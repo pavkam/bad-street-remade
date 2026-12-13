@@ -54,11 +54,11 @@ test('the publisher splash and both title pictures match the frozen opening disp
 
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
     'font.bmp',
-    'intro-cga.bmp',
-    'intro-ega.bmp',
     'panoramas',
     'splash.bmp',
     'sprites',
+    'title-cga.bmp',
+    'title-ega.bmp',
   ]);
 
   assert.equal(
