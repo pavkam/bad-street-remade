@@ -1094,7 +1094,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameInput.readActiveControls",
-          "line": 34,
+          "line": 33,
           "signature": "(source: ControlSource): ControlReading"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -7481,7 +7481,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.runSessionLoop",
-          "line": 215,
+          "line": 213,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -9545,7 +9545,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.handleAttractDemoExit",
-          "line": 523,
+          "line": 521,
           "signature": "(): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -9952,7 +9952,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.waitWithSceneUpdates",
-          "line": 174,
+          "line": 172,
           "signature": "(delay: number): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -16195,7 +16195,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.awardRemainingTimeBonus",
-          "line": 567,
+          "line": 565,
           "signature": "(): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -19524,7 +19524,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.runTitleMenuOrEnterDemo",
-          "line": 300,
+          "line": 298,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -31294,7 +31294,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.initializeAndPrefillStageScene",
-          "line": 410,
+          "line": 408,
           "signature": "(layout: BackgroundLayoutId, color: SceneColor): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -34837,7 +34837,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "HighScores.insertHighScoreAndRequestName",
-          "line": 184,
+          "line": 188,
           "signature": "(services: HighScoreServices): Promise<{ returnToMenu: boolean; inserted: boolean; }>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -37724,7 +37724,7 @@
         "typescript": {
           "name": "BadstrGame.pollKey",
           "line": 132,
-          "signature": "(): number"
+          "signature": "(): string | undefined"
         },
         "migration_notes": "Cached-key read and refresh use the named controller input method.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -37933,7 +37933,7 @@
         "typescript": {
           "name": "BadstrGame.pollKey",
           "line": 132,
-          "signature": "(): number"
+          "signature": "(): string | undefined"
         },
         "migration_notes": "Cached-key refresh uses the named controller input method.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -39727,7 +39727,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameInput.readFireHistory",
-          "line": 52,
+          "line": 51,
           "signature": "(source: ControlSource): { history: number; pressed: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -89012,7 +89012,7 @@
         "typescript": {
           "name": "BadstrGame.pollKey",
           "line": 132,
-          "signature": "(): number"
+          "signature": "(): string | undefined"
         },
         "migration_notes": "Input thunk eliminated.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -96179,7 +96179,7 @@
         "typescript": {
           "name": "BadstrGame.pollKey",
           "line": 132,
-          "signature": "(): number"
+          "signature": "(): string | undefined"
         },
         "migration_notes": "Input thunk eliminated.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -98439,7 +98439,7 @@
         "typescript": {
           "name": "waitNominalSecondsOrKey",
           "line": 29,
-          "signature": "(clock: GameClock, seconds: number, pollKey: () => number): Promise<{ key: number; remaining: number; }>"
+          "signature": "(clock: GameClock, seconds: number, pollKey: () => string | undefined): Promise<{ key: string | undefined; remaining: number; }>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -98686,7 +98686,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BadstrGame.run",
-          "line": 188,
+          "line": 186,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Startup uses asset, video, clock and input adapters.",
@@ -98958,7 +98958,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.run",
-          "line": 188,
+          "line": 186,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Resource loads and title setup use direct named methods.",
@@ -104274,7 +104274,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BadstrGame.run",
-          "line": 188,
+          "line": 186,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Browser initialization replaces DOS memory/vector/device installation.",
@@ -105751,7 +105751,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BrowserGame.playTone",
-          "line": 275,
+          "line": 272,
           "signature": "(frequencyHz: number): void"
         },
         "migration_notes": "Native oscillator frequency replaces period programming.",
@@ -105879,7 +105879,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BrowserGame.silence",
-          "line": 283,
+          "line": 280,
           "signature": "(): void"
         },
         "migration_notes": "Native gain control replaces speaker gating.",
@@ -106164,10 +106164,10 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameKeyboard.pollKeysAndHotkeys",
-          "line": 99,
-          "signature": "(keyboard: GameKeyboard, speaker: SpeakerGate): KeyPollResult"
+          "line": 71,
+          "signature": "(speaker: { silence(): void; }): KeyPollResult"
         },
-        "migration_notes": "KeyPollResult expresses key input or exit.",
+        "migration_notes": "Drain buffered presses in order, toggle audio, filter menu digits or exit on Ctrl-X. The result carries a character or physical key name.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
       },
       "typescript_verification": null,
@@ -106776,17 +106776,17 @@
         "decompiler_warnings": [],
         "semantic_classified": true,
         "native_effect_cases": 128,
-        "disposition": "translated",
+        "disposition": "split",
         "typescript": {
-          "name": "GameKeyboard.keyboardInterruptHandler",
-          "line": 68,
-          "signature": "(inputScan: number): void"
+          "name": "GameKeyboard.press",
+          "line": 42,
+          "signature": "(key: GameKey, character?: string): void"
         },
-        "migration_notes": "Original body translated to named domain parameters, state and results.",
+        "migration_notes": "Physical press and release update the shared control bits and last key event. BrowserGame delivers keys and releases them on blur. Port reads, reset bytes and interrupt chaining stay in the reference.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
       },
       "typescript_verification": null,
-      "production_disposition": "translated",
+      "production_disposition": "split",
       "annotation": {
         "proposed_name": "keyboard_interrupt_handler",
         "confidence": "strong static evidence",
@@ -107041,7 +107041,7 @@
       "warnings": [],
       "port": {
         "name": "restoreInterruptVectorsAndSilence",
-        "source": "src/game/actors/actor.ts",
+        "source": "src/game/controller.ts",
         "coverage": "See production tests for scoped gameplay/rendering comparisons. Native RNG, audio and monotonic timing intentionally differ; reference_coverage describes only the isolated instruction oracle.",
         "contract": {
           "proposed_name": "restore_interrupt_vectors_and_silence",
@@ -107067,8 +107067,8 @@
         "native_effect_cases": 56,
         "disposition": "platform-adapter",
         "typescript": {
-          "name": "Actor.stop",
-          "line": 69,
+          "name": "BadstrGame.stop",
+          "line": 149,
           "signature": "(): void"
         },
         "migration_notes": "Stop plus browser disposal release input, clock and speaker.",
@@ -165819,7 +165819,7 @@
           "evidence": "2544 store;253D returns it."
         },
         "typescript_name": "input.cachedKey",
-        "disposition": "component-field"
+        "disposition": "buffered character, non-character key or timeout; original byte is verification-only"
       },
       "annotation": {
         "proposed_name": "cachedKey",
@@ -203681,7 +203681,7 @@
       "code_overlap_candidate": false,
       "port": {
         "name": "lastRawKeyboardScan",
-        "source": "src/game/input/controls.ts",
+        "source": "src/game/input/keyboard.ts",
         "contract": {
           "proposed_name": "last_raw_keyboard_scan",
           "confidence": "evidence-backed role; original name unknown",
@@ -203690,8 +203690,8 @@
           "evidence": "8F61CSwrite;8EB6 keypad filtering."
         },
         "representation": "ByteCell shared-byte view",
-        "typescript_name": "input.lastKeyboardScan",
-        "disposition": "component-field"
+        "typescript_name": "keyboard.lastChange",
+        "disposition": "physical key press or release; original byte is verification-only"
       },
       "annotation": {
         "proposed_name": "last_raw_keyboard_scan",

@@ -10,7 +10,7 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:0001` | [drawStaminaBarFrame](../src/game/rendering/tiles.ts#L107) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:002b` | [drawStaminaBarFill](../src/game/rendering/tiles.ts#L119) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0061` | [randomInteger](../src/game/random.ts#L5) | platform-adapter | Math.random replaces the original random sequence by user request. |
-| `0000:0086` | [GameInput.readActiveControls](../src/game/input/controls.ts#L34) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:0086` | [GameInput.readActiveControls](../src/game/input/controls.ts#L33) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:00be` | [returnFromReservedHook](../docs/typescript-architecture.md) | eliminated | Original empty hook has no game effect; callers need no substitute function. |
 | `0000:00c0` | [BackgroundBands.resetSceneRendererState](../src/game/rendering/scene/bands.ts#L199) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:00ff` | [BackgroundBands.resetSceneContinuation](../src/game/rendering/scene/bands.ts#L14) | translated | Original body translated to named domain parameters, state and results. |
@@ -21,10 +21,10 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:0252` | [BackgroundBands.rebuildBackgroundBandConfiguration](../src/game/rendering/scene/bands.ts#L124) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:04ae` | [BackgroundBands.selectFirstBackgroundTransition](../src/game/rendering/scene/bands.ts#L94) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:04f9` | [BackgroundBands.selectSecondBackgroundTransition](../src/game/rendering/scene/bands.ts#L109) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:0526` | [BadstrGame.runSessionLoop](../src/game/controller.ts#L215) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:0526` | [BadstrGame.runSessionLoop](../src/game/controller.ts#L213) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0671` | [PlayerSession.handlePlayerDeathOrStageCompletion](../src/game/session/players.ts#L214) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:06f8` | [BadstrGame.handleAttractDemoExit](../src/game/controller.ts#L523) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:0738` | [BadstrGame.waitWithSceneUpdates](../src/game/controller.ts#L174) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:06f8` | [BadstrGame.handleAttractDemoExit](../src/game/controller.ts#L521) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:0738` | [BadstrGame.waitWithSceneUpdates](../src/game/controller.ts#L172) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0750` | [PlayerSession.initializeStageTimerDigits](../src/game/session/players.ts#L188) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:07aa` | [EntityPool.countActiveNonplayerEntities](../src/game/entities/pool.ts#L214) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:07c7` | [GameHud.drawPlayerTurnLabel](../src/game/session/hud.ts#L42) | translated | Original body translated to named domain parameters, state and results. |
@@ -41,7 +41,7 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:0a75` | [GameHud.clearOpponentStaminaPanel](../src/game/session/hud.ts#L139) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0aec` | [drawLivesBar](../src/game/rendering/tiles.ts#L134) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0b37` | [clearLevelTileWorkspace](../docs/typescript-architecture.md) | eliminated | The intro image and city tile layers are independently owned; clearing the old shared tile workspace is obsolete. |
-| `0000:0b5a` | [BadstrGame.awardRemainingTimeBonus](../src/game/controller.ts#L567) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:0b5a` | [BadstrGame.awardRemainingTimeBonus](../src/game/controller.ts#L565) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0bdb` | [PlayerSession.advanceStageState](../src/game/session/players.ts#L112) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0c24` | [SceneSetup.updateStageNumberPanels](../src/game/rendering/scene/setup.ts#L119) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0c5d` | [SceneSetup.prepareStageStartMessage](../src/game/rendering/scene/setup.ts#L132) | split | Message preparation returns a boolean; the controller supplies the original scene wait. |
@@ -49,7 +49,7 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:0c91` | [GameHud.drawHighScoreLeader](../src/game/session/hud.ts#L209) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0cf5` | [SceneSetup.prepareStageBackdrop](../src/game/rendering/scene/setup.ts#L113) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:0d06` | [GameHud.initializePlayerSessionState](../src/game/session/hud.ts#L241) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:0dcf` | [BadstrGame.runTitleMenuOrEnterDemo](../src/game/controller.ts#L300) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:0dcf` | [BadstrGame.runTitleMenuOrEnterDemo](../src/game/controller.ts#L298) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:106d` | [StageDirector.advanceEncounters](../src/game/world/stage.ts#L45) | split | All ten native level scripts replace stage-table interpretation. Full supported schedules and checkpoints are compared against the frozen interpreter; arbitrary custom bytecode remains offline evidence. |
 | `0000:1196` | [StageDirector.advanceEncounters](../src/game/world/stage.ts#L45) | merged | Native generator control flow replaces inline stage-pointer operands; no runtime pointer helper remains. |
 | `0000:124d` | [EntityPool.countActiveEntitiesAndKindMatches](../src/game/entities/pool.ts#L229) | translated | Original body translated to named domain parameters, state and results. |
@@ -75,7 +75,7 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:1ca8` | [BackgroundWorld.resetBackgroundColumnSlots](../src/game/world/background.ts#L79) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:1cd7` | [BackgroundWorld.initializeBackgroundColumnStream](../src/game/world/background.ts#L92) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:1d1c` | [BackgroundWorld.setBackgroundProcessingMode](../src/game/world/background.ts#L104) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:1d21` | [BadstrGame.initializeAndPrefillStageScene](../src/game/controller.ts#L410) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:1d21` | [BadstrGame.initializeAndPrefillStageScene](../src/game/controller.ts#L408) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:1dc6` | [BackgroundWorld.interpretBackgroundColumnStream](../src/game/world/background.ts#L410) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:1e8a` | [BackgroundWorld.readBackgroundColumnDescriptorOperand](../src/game/world/background.ts#L354) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:1eac` | [BackgroundWorld.initializeBackgroundColumnSlot](../src/game/world/background.ts#L371) | translated | Original body translated to named domain parameters, state and results. |
@@ -84,7 +84,7 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:1fe7` | [BackgroundWorld.randomizeRendererResponsePhases](../src/game/world/background.ts#L108) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:2005` | [BackgroundWorld.shiftTileViewportLeft](../src/game/world/background.ts#L232) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:201e` | [BackgroundWorld.clearViewportRightColumn](../src/game/world/background.ts#L243) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:236a` | [HighScores.insertHighScoreAndRequestName](../src/game/session/high-scores.ts#L184) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:236a` | [HighScores.insertHighScoreAndRequestName](../src/game/session/high-scores.ts#L188) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:2462` | [drawEncodedTileText](../src/game/rendering/tiles.ts#L58) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:2492` | [writeOverlayTile](../src/game/rendering/tiles.ts#L40) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:24c3` | [writePrimaryTile](../src/game/rendering/tiles.ts#L22) | translated | Original body translated to named domain parameters, state and results. |
@@ -95,7 +95,7 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:2544` | [BadstrGame.pollKey](../src/game/controller.ts#L132) | merged | Cached-key refresh uses the named controller input method. |
 | `0000:2564` | [HighScores.drawHighScoreTable](../src/game/session/high-scores.ts#L46) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:261f` | [HighScores.collectHighScoreName](../src/game/session/high-scores.ts#L88) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:2704` | [GameInput.readFireHistory](../src/game/input/controls.ts#L52) | translated | Original body translated to named domain parameters, state and results. |
+| `0000:2704` | [GameInput.readFireHistory](../src/game/input/controls.ts#L51) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:270f` | [HighScores.blinkHighScoreNameEntry](../src/game/session/high-scores.ts#L75) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:272f` | [PlayerScore.addPackedBcdScore](../src/game/session/score.ts#L52) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:2767` | [drawBcdScore](../src/game/rendering/tiles.ts#L82) | translated | Original body translated to named domain parameters, state and results. |
@@ -239,8 +239,8 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:82ee` | [SceneFrames.shakeSceneAndPlayNoise](../src/game/rendering/scene/frame.ts#L229) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:8332` | [SpeakerMixer.playNoiseBurst](../src/game/audio/speaker.ts#L24) | merged | Sound thunk becomes a native noise request. |
 | `0000:8336` | [waitNominalSecondsOrKey](../src/game/clock.ts#L29) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:834c` | [BadstrGame.run](../src/game/controller.ts#L188) | platform-adapter | Startup uses asset, video, clock and input adapters. |
-| `0000:83da` | [BadstrGame.run](../src/game/controller.ts#L188) | merged | Resource loads and title setup use direct named methods. |
+| `0000:834c` | [BadstrGame.run](../src/game/controller.ts#L186) | platform-adapter | Startup uses asset, video, clock and input adapters. |
+| `0000:83da` | [BadstrGame.run](../src/game/controller.ts#L186) | merged | Resource loads and title setup use direct named methods. |
 | `0000:845d` | [loadResourceByIndex](../docs/platform-profiles.md) | outside-browser-profile | DOS filename/index loading, filesystem errors and key waits are outside the bundled browser profile. BrowserGame validates embedded BMP artwork; startup initializes rendering owners directly. Frozen loader/startup evidence remains offline. |
 | `0000:8485` | [SceneSetup.prepareTitleTilePlanes](../src/game/rendering/scene/setup.ts#L147) | translated | Original body translated to named domain parameters, state and results. |
 | `0000:8901` | [SceneRenderer.renderAndFlushEnabledRectangle](../src/game/rendering/scene/renderer.ts#L304) | split | Embedded BMP artwork is initialized by BrowserGame; rendering takes an explicit rectangle. |
@@ -254,16 +254,16 @@ Every one of the 298 recovered entries has an explicit disposition below. An ori
 | `0000:8c14` | [convertGameportToKeyMask](../docs/platform-profiles.md) | outside-browser-profile | Original joystick or Tandy hardware path is outside the browser CGA/EGA keyboard profiles. |
 | `0000:8c5a` | [measureGameportAxes](../docs/platform-profiles.md) | outside-browser-profile | Original joystick or Tandy hardware path is outside the browser CGA/EGA keyboard profiles. |
 | `0000:8c97` | [calibrateGameport](../docs/platform-profiles.md) | outside-browser-profile | Original joystick or Tandy hardware path is outside the browser CGA/EGA keyboard profiles. |
-| `0000:8cdc` | [BadstrGame.run](../src/game/controller.ts#L188) | platform-adapter | Browser initialization replaces DOS memory/vector/device installation. |
+| `0000:8cdc` | [BadstrGame.run](../src/game/controller.ts#L186) | platform-adapter | Browser initialization replaces DOS memory/vector/device installation. |
 | `0000:8d36` | [SpeakerMixer.playNoiseBurst](../src/game/audio/speaker.ts#L24) | platform-adapter | Native Web Audio noise replaces the DOS gate sequence. |
 | `0000:8d91` | [BadstrGame.serviceSoundTimer](../src/game/controller.ts#L103) | platform-adapter | Clock ticks call the original sequencer twice and mixer once. |
 | `0000:8dd6` | [SpeakerMixer.mixVirtualVoicesToSpeaker](../src/game/audio/speaker.ts#L34) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:8e9c` | [BrowserGame.playTone](../src/game.ts#L275) | platform-adapter | Native oscillator frequency replaces period programming. |
-| `0000:8eaf` | [BrowserGame.silence](../src/game.ts#L283) | platform-adapter | Native gain control replaces speaker gating. |
-| `0000:8eb6` | [GameKeyboard.pollKeysAndHotkeys](../src/game/input/keyboard.ts#L99) | translated | KeyPollResult expresses key input or exit. |
+| `0000:8e9c` | [BrowserGame.playTone](../src/game.ts#L272) | platform-adapter | Native oscillator frequency replaces period programming. |
+| `0000:8eaf` | [BrowserGame.silence](../src/game.ts#L280) | platform-adapter | Native gain control replaces speaker gating. |
+| `0000:8eb6` | [GameKeyboard.pollKeysAndHotkeys](../src/game/input/keyboard.ts#L71) | translated | Drain buffered presses in order, toggle audio, filter menu digits or exit on Ctrl-X. The result carries a character or physical key name. |
 | `0000:8f32` | [BrowserGame](../src/game.ts#L1) | platform-adapter | BrowserGame owns keyboard listeners, monotonic time, canvas and native Web Audio. |
-| `0000:8f61` | [GameKeyboard.keyboardInterruptHandler](../src/game/input/keyboard.ts#L68) | translated | Original body translated to named domain parameters, state and results. |
-| `0000:8fd0` | [Actor.stop](../src/game/actors/actor.ts#L69) | platform-adapter | Stop plus browser disposal release input, clock and speaker. |
+| `0000:8f61` | [GameKeyboard.press](../src/game/input/keyboard.ts#L42) | split | Physical press and release update the shared control bits and last key event. BrowserGame delivers keys and releases them on blur. Port reads, reset bytes and interrupt chaining stay in the reference. |
+| `0000:8fd0` | [BadstrGame.stop](../src/game/controller.ts#L149) | platform-adapter | Stop plus browser disposal release input, clock and speaker. |
 | `0000:8fec` | [waitTimerTickChanges](../src/game/clock.ts#L14) | translated | Timer waiting uses GameClock. |
 | `0000:901a` | [stepPollingRandom](../docs/typescript-architecture.md) | eliminated | Keyboard polling no longer advances an unused hardware noise seed. |
 | `0000:9032` | [buildResourceFilename](../docs/platform-profiles.md) | outside-browser-profile | DOS filename/index loading, filesystem errors and key waits are outside the bundled browser profile. BrowserGame validates embedded BMP artwork; startup initializes rendering owners directly. Frozen loader/startup evidence remains offline. |

@@ -677,6 +677,8 @@
       "component": "input",
       "field": "input.cachedKey",
       "source": "src/game/input/controls.ts",
+      "codec_field": "input.cachedKey",
+      "disposition": "buffered character, non-character key or timeout; original byte is verification-only",
       "codec_line": 956
     },
     {
@@ -685,8 +687,10 @@
       "stride": 0,
       "width": 1,
       "component": "input",
-      "field": "input.lastKeyboardScan",
-      "source": "src/game/input/controls.ts",
+      "field": "keyboard.lastChange",
+      "source": "src/game/input/keyboard.ts",
+      "codec_field": "input.lastKeyboardScan",
+      "disposition": "physical key press or release; original byte is verification-only",
       "codec_line": 969
     },
     {
