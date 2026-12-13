@@ -109,7 +109,7 @@ interface SuspendedAction {
 /** Native action ownership: reactions select methods, and suspended generators retain local progress. */
 
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import { ANIMATION_CONTENT as bulldogContent } from '../../data/actor-animations/bulldog.js';
+import { BULLDOG_MOVES } from '../../data/actor-animations/bulldog.js';
 import { ACTOR_RULES } from './rule-values.js';
 
 export abstract class GameActor extends Actor<string> {
@@ -868,59 +868,62 @@ export abstract class GameActor extends Actor<string> {
       { name: 'bulldogNearAttack', create: () => this.bulldogNearAttack() },
     );
 
-    cycle1: for (;;) {
+    for (;;) {
       yield* this.bulldogHop();
       this.face('linked');
-      continue cycle1;
     }
   }
 
   protected *bulldogNearAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogNearAttack.frames[0]);
+    const move = BULLDOG_MOVES.bulldogNearAttack;
+
+    yield this.presentFrame(move.crouch);
     yield* this.bulldogLeapAttack();
-    phase1: {
-      if (this.randomAtLeast(bulldogContent.bulldogNearAttack.randomThresholds[0])) {
-        break phase1;
-      } else {
-        yield* this.bulldogSoundAttack();
-        yield* this.bulldogStandingAttack();
-        yield* this.bulldogStandingAttack();
-        break phase1;
-      }
+
+    if (!this.randomAtLeast(move.skipBarkThreshold)) {
+      yield* this.bulldogSoundAttack();
+      yield* this.bulldogStandingAttack();
+      yield* this.bulldogStandingAttack();
     }
 
     yield this.refresh();
   }
 
   protected *bulldogStandingAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[0]);
+    const move = BULLDOG_MOVES.bulldogStandingAttack;
+
+    yield this.presentFrame(move.turn);
     this.face('reverse');
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[3]);
+
+    for (const frame of move.scoot) {
+      yield this.presentFrame(frame);
+    }
+
+    yield this.presentFrame(move.lookUp);
     this.face('reverse');
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[6]);
+
+    for (const frame of move.scoot) {
+      yield this.presentFrame(frame);
+    }
+
+    yield this.presentFrame(move.turn);
     this.face('reverse');
   }
 
   protected *bulldogSoundAttack(): ActorSequence {
-    cycle1: for (;;) {
-      this.sound(bulldogContent.bulldogSoundAttack.sounds[0]);
-      yield this.presentFrame(bulldogContent.bulldogSoundAttack.frames[0]);
-      yield this.presentFrame(bulldogContent.bulldogSoundAttack.frames[1]);
+    const move = BULLDOG_MOVES.bulldogSoundAttack;
 
-      if (this.repeat(bulldogContent.bulldogSoundAttack.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        return;
-      }
-    }
+    do {
+      this.sound(move.barkCue);
+      yield this.presentFrame(move.sit);
+      yield this.presentFrame(move.bark);
+    } while (this.repeat(move.extraBarks));
   }
 
   protected *bulldogLeapAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[0]);
+    const move = BULLDOG_MOVES.bulldogLeapAttack;
+
+    yield this.presentFrame(move.takeoff);
     this.react(
       'interruptible',
       () =>
@@ -929,21 +932,20 @@ export abstract class GameActor extends Actor<string> {
         }, true),
       { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
     );
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[3]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[6]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[7]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[8]);
+
+    for (const frame of move.flight) {
+      yield this.presentFrame(frame);
+    }
+
     this.stopReaction('interruptible');
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[9]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[10]);
+    yield this.presentFrame(move.touchdown);
+    yield this.presentFrame(move.settle);
   }
 
   protected *bulldogLinkedAttack(): ActorSequence {
-    if (!this.interact(bulldogContent.bulldogLinkedAttack.interactions[0])) {
+    const move = BULLDOG_MOVES.bulldogLinkedAttack;
+
+    if (!this.interact(move.hit)) {
       this.react(
         'interruptible',
         () =>
@@ -953,24 +955,28 @@ export abstract class GameActor extends Actor<string> {
         { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
       );
       yield this.resume();
-    } else {
-      yield this.presentFrame(bulldogContent.bulldogLinkedAttack.frames[0]);
-      this.face('reverse');
-      yield* this.bulldogHop();
-      yield* this.bulldogHop();
-      yield this.refresh();
+
+      return;
     }
+
+    yield this.presentFrame(move.bite);
+    this.face('reverse');
+    yield* this.bulldogHop();
+    yield* this.bulldogHop();
+    yield this.refresh();
   }
 
   protected *bulldogHop(): ActorSequence {
+    const move = BULLDOG_MOVES.bulldogHop;
+
     this.face('forward');
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[0]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[3]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[6]);
+    yield this.presentFrame(move.pushOff);
+
+    for (const frame of move.arc) {
+      yield this.presentFrame(frame);
+    }
+
+    yield this.presentFrame(move.land);
   }
 
   increaseJumpMomentum(): number {
