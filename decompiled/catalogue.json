@@ -7481,7 +7481,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.runSessionLoop",
-          "line": 213,
+          "line": 214,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -9545,7 +9545,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.handleAttractDemoExit",
-          "line": 521,
+          "line": 522,
           "signature": "(): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -9952,7 +9952,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.waitWithSceneUpdates",
-          "line": 172,
+          "line": 174,
           "signature": "(delay: number): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -10790,7 +10790,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.drawPlayerTurnLabel",
-          "line": 42,
+          "line": 43,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -12336,7 +12336,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.drawActivePlayerScore",
-          "line": 34,
+          "line": 35,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -13262,7 +13262,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.updateStageTimerTiles",
-          "line": 65,
+          "line": 66,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -13643,7 +13643,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.blinkLowTimeWarning",
-          "line": 89,
+          "line": 90,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -13936,7 +13936,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.markTimerTileCellsDirty",
-          "line": 81,
+          "line": 82,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -14131,8 +14131,8 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.drawActivePlayerLives",
-          "line": 117,
-          "signature": "(invalidate: InvalidateTiles): void"
+          "line": 118,
+          "signature": "(invalidate: InvalidateTiles): DrawnLivesBar | undefined"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -14357,7 +14357,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.drawPlayerStamina",
-          "line": 130,
+          "line": 133,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -14615,7 +14615,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.updateOpponentStaminaPanel",
-          "line": 146,
+          "line": 149,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -15272,7 +15272,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.clearOpponentStaminaPanel",
-          "line": 139,
+          "line": 142,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -15629,8 +15629,8 @@
         "disposition": "translated",
         "typescript": {
           "name": "drawLivesBar",
-          "line": 134,
-          "signature": "(state: GameComponents, rightCell: number, lives: number, invalidate: InvalidateTiles): void"
+          "line": 139,
+          "signature": "(state: GameComponents, rightCell: number, lives: number, invalidate: InvalidateTiles): DrawnLivesBar"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -16195,7 +16195,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.awardRemainingTimeBonus",
-          "line": 565,
+          "line": 562,
           "signature": "(): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -17796,7 +17796,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.drawHighScoreLeader",
-          "line": 209,
+          "line": 212,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -18595,7 +18595,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameHud.initializePlayerSessionState",
-          "line": 241,
+          "line": 244,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -19524,7 +19524,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.runTitleMenuOrEnterDemo",
-          "line": 298,
+          "line": 299,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -23005,7 +23005,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityPool.checkSpawnCapacityAndFindSlot",
-          "line": 255,
+          "line": 251,
           "signature": "(): SpawnCapacity"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -26554,7 +26554,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.advanceSceneScrollAndTileCache",
-          "line": 278,
+          "line": 274,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -28727,7 +28727,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.paintBackgroundOverlayColumns",
-          "line": 207,
+          "line": 205,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -30238,7 +30238,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BackgroundWorld.interpretBackgroundColumnStream",
-          "line": 410,
+          "line": 399,
           "signature": "(): void"
         },
         "migration_notes": "The stream cursor advances as an ordinary local/data update.",
@@ -31294,7 +31294,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BadstrGame.initializeAndPrefillStageScene",
-          "line": 408,
+          "line": 409,
           "signature": "(layout: BackgroundLayoutId, color: SceneColor): Promise<boolean>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -32082,7 +32082,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.interpretBackgroundColumnStream",
-          "line": 410,
+          "line": 399,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -32676,7 +32676,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.readBackgroundColumnDescriptorOperand",
-          "line": 354,
+          "line": 350,
           "signature": "(): BackgroundDescriptor"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -32930,7 +32930,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.initializeBackgroundColumnSlot",
-          "line": 371,
+          "line": 360,
           "signature": "(slot: number, descriptor: BackgroundDescriptor, overlayColor: number): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -33867,7 +33867,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.updateScrollRequestFromPlayerX",
-          "line": 249,
+          "line": 245,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -34454,7 +34454,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.shiftTileViewportLeft",
-          "line": 232,
+          "line": 228,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -34643,7 +34643,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BackgroundWorld.clearViewportRightColumn",
-          "line": 243,
+          "line": 239,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -34837,7 +34837,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "HighScores.insertHighScoreAndRequestName",
-          "line": 188,
+          "line": 192,
           "signature": "(services: HighScoreServices): Promise<{ returnToMenu: boolean; inserted: boolean; }>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -37723,7 +37723,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.pollKey",
-          "line": 132,
+          "line": 134,
           "signature": "(): string | undefined"
         },
         "migration_notes": "Cached-key read and refresh use the named controller input method.",
@@ -37932,7 +37932,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.pollKey",
-          "line": 132,
+          "line": 134,
           "signature": "(): string | undefined"
         },
         "migration_notes": "Cached-key refresh uses the named controller input method.",
@@ -38114,7 +38114,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "HighScores.drawHighScoreTable",
-          "line": 46,
+          "line": 50,
           "signature": "(invalidate: InvalidateTiles): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -39017,7 +39017,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "HighScores.collectHighScoreName",
-          "line": 88,
+          "line": 92,
           "signature": "(entryOffset: number, services: HighScoreServices): Promise<void>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -39984,7 +39984,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "HighScores.blinkHighScoreNameEntry",
-          "line": 75,
+          "line": 79,
           "signature": "(services: HighScoreServices): Promise<void>"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -40292,7 +40292,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerScore.addPackedBcdScore",
-          "line": 52,
+          "line": 74,
           "signature": "(addition: ScoreAddition, redrawLives: () => void): ScoreResult"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -41064,7 +41064,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityAssets.resetEntityPool",
-          "line": 174,
+          "line": 164,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -41520,7 +41520,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityAssets.initializeEntityFromDescriptor",
-          "line": 214,
+          "line": 204,
           "signature": "(entity: number, inputDescriptor: number, behavior?: SpawnBehavior): SpawnResult"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -43163,7 +43163,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityAssets.selectAvailableAssetVariant",
-          "line": 154,
+          "line": 144,
           "signature": "(inputRequested: number): AssetAvailability"
         },
         "migration_notes": "Variant selection returns an allocation decision.",
@@ -44240,7 +44240,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityAssets.releaseEntityAssetStorage",
-          "line": 92,
+          "line": 88,
           "signature": "(entity: number): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -44652,7 +44652,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "EntityAssets.initializeEntityFromDescriptor",
-          "line": 214,
+          "line": 204,
           "signature": "(entity: number, inputDescriptor: number, behavior?: SpawnBehavior): SpawnResult"
         },
         "migration_notes": "Descriptor pointer selection is an explicit local table lookup.",
@@ -55240,7 +55240,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityAssets.removeConflictingRoleThirteenEntity",
-          "line": 131,
+          "line": 125,
           "signature": "(requested: number): void"
         },
         "migration_notes": "Original role conflict removal.",
@@ -56089,7 +56089,7 @@
         "disposition": "split",
         "typescript": {
           "name": "PlayerActor.readSelection",
-          "line": 279,
+          "line": 270,
           "signature": "(controls: ControlSource): ActionSelection"
         },
         "migration_notes": "Physical/demo input belongs to PlayerActor; non-player selection is GameActor.readSelection over actor-owned control.",
@@ -56784,7 +56784,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityPool.classifyDirectionConflict",
-          "line": 277,
+          "line": 273,
           "signature": "(controls: number): { value: number; conflicting: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -57225,7 +57225,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "EntityAssets.initializeEntityActionState",
-          "line": 198,
+          "line": 188,
           "signature": "(entity: number, behavior: SpawnBehavior): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -57860,7 +57860,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "GameActor.advanceAnimation",
-          "line": 523,
+          "line": 522,
           "signature": "(services: ActorServices): void"
         },
         "migration_notes": "Each actor owns frame expiry, lifecycle requests, reaction order and behavior advancement.",
@@ -64709,7 +64709,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.requestLifecycleAction",
-          "line": 419,
+          "line": 418,
           "signature": "(): void"
         },
         "migration_notes": "Health and timeout select named behavior methods with typed lifecycle state.",
@@ -65518,7 +65518,7 @@
         "disposition": "split",
         "typescript": {
           "name": "GameActor.refreshAction",
-          "line": 495,
+          "line": 494,
           "signature": "(services: ActorServices): ActorUpdate"
         },
         "migration_notes": "An actor refreshes its own selection and explicit facing policy; physical input is handled by PlayerActor.",
@@ -65799,7 +65799,7 @@
         "disposition": "split",
         "typescript": {
           "name": "GameActor.selectFacing",
-          "line": 448,
+          "line": 447,
           "signature": "(selection: ActionSelection): void"
         },
         "migration_notes": "Facing selection remains local; actor/family methods select named behaviors without numeric command lookup.",
@@ -66215,7 +66215,7 @@
         "disposition": "split",
         "typescript": {
           "name": "GameActor.startSelection",
-          "line": 453,
+          "line": 452,
           "signature": "(selection: ActionSelection): boolean"
         },
         "migration_notes": "Typed actor initialization returns whether the caller must select the death behavior; no nonlocal return machinery.",
@@ -67390,7 +67390,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "GameActor.react",
-          "line": 252,
+          "line": 250,
           "signature": "(phase: ReactionPhase, test: () => boolean, respond: ActorBehavior): void"
         },
         "migration_notes": "Native actor-owned predicates and behavior factories replace callback tokens and a global registry.",
@@ -68386,7 +68386,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "GameActor.beforeFrame",
-          "line": 201,
+          "line": 199,
           "signature": "(services: ActorServices): void"
         },
         "migration_notes": "Interruptible reactions are direct predicates on actor state. The original eligibility and second-before-first ordering are retained.",
@@ -68723,7 +68723,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "GameActor.beforeFrame",
-          "line": 201,
+          "line": 199,
           "signature": "(services: ActorServices): void"
         },
         "migration_notes": "Always-active reactions are actor-owned native predicates and behavior factories; no callback bank exists.",
@@ -69055,7 +69055,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "GameActor.sound",
-          "line": 641,
+          "line": 640,
           "signature": "(selection: number): void"
         },
         "migration_notes": "Native actor sound selection retains sequence priority and same-selection retrigger rules.",
@@ -69415,7 +69415,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.setPlayerSideFromEntityProjectedX",
-          "line": 985,
+          "line": 981,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -69643,7 +69643,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ThrownObjectActor.copyPlayerMotionDirection",
-          "line": 199,
+          "line": 197,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -69828,7 +69828,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ThrownObjectActor.restorePlayerStaminaToTen",
-          "line": 190,
+          "line": 188,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -69989,7 +69989,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ThrownObjectActor.setRendererControlToNegativeTwo",
-          "line": 195,
+          "line": 193,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -70124,7 +70124,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ThrownObjectActor.compareEntityHeightWithSeventy",
-          "line": 178,
+          "line": 176,
           "signature": "(): { above: boolean; equal: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -70274,7 +70274,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SpeechBubbleActor.setEntityHeightToOneHundredFortyThree",
-          "line": 66,
+          "line": 62,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -70445,7 +70445,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SpeechBubbleActor.placeEntityTwentyFourXUnitsAfterPlayer",
-          "line": 70,
+          "line": 66,
           "signature": "(): number"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -70665,7 +70665,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "BulldogActor.triggerEntityTimeoutAction",
-          "line": 66,
+          "line": 64,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -70822,7 +70822,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.comparePlayerTargetWithBulldog",
-          "line": 1229,
+          "line": 1220,
           "signature": "(): { role: number; matches: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -71015,7 +71015,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.targetRoleIsFatty",
-          "line": 1225,
+          "line": 1216,
           "signature": "(): boolean"
         },
         "migration_notes": "Meaningful boolean replaces carry output.",
@@ -71195,7 +71195,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.currentRoleIsFatty",
-          "line": 643,
+          "line": 639,
           "signature": "(): boolean"
         },
         "migration_notes": "Meaningful boolean replaces carry output.",
@@ -71343,7 +71343,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.entityStaminaIsNonpositive",
-          "line": 634,
+          "line": 630,
           "signature": "(): { stamina: number; nonpositive: boolean; }"
         },
         "migration_notes": "Typed stamina/decision result.",
@@ -71478,7 +71478,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.compareLinkedEntityCommand",
-          "line": 995,
+          "line": 991,
           "signature": "(): { matches: boolean; command: ActionIdentity | null; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -71669,7 +71669,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.restoreMusicAfterSequenceTwenty",
-          "line": 647,
+          "line": 643,
           "signature": "(): { restored: boolean; beforeTwenty: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -71843,7 +71843,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.selectInteractionDamage",
-          "line": 1241,
+          "line": 1232,
           "signature": "(): number"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -72029,7 +72029,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.increaseEntityHeightByThirtyTwo",
-          "line": 1171,
+          "line": 1162,
           "signature": "(): { height: number; withinRange: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -72196,7 +72196,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.decreaseEntityHeightByThirtyTwo",
-          "line": 1183,
+          "line": 1174,
           "signature": "(): { height: number; belowRange: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -72363,7 +72363,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.increaseJumpMomentum",
-          "line": 976,
+          "line": 972,
           "signature": "(): number"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -72523,7 +72523,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.compareJumpMomentumWithLongJumpThreshold",
-          "line": 1204,
+          "line": 1195,
           "signature": "(): { below: boolean; equal: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -72666,7 +72666,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.compareJumpMomentumWithMaximum",
-          "line": 1216,
+          "line": 1207,
           "signature": "(): { below: boolean; saturated: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -72823,7 +72823,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.compareFacingAdjustedPlayerCommand",
-          "line": 1247,
+          "line": 1238,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -73088,7 +73088,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.linkedRecoveryReady",
-          "line": 296,
+          "line": 294,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -73299,7 +73299,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.linkedRecoveryIdle",
-          "line": 315,
+          "line": 313,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -73503,7 +73503,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.saveEntityInterruptedAssetVariant",
-          "line": 663,
+          "line": 659,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -73671,7 +73671,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.restoreEntityInterruptedAssetVariant",
-          "line": 1010,
+          "line": 1006,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -73846,7 +73846,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.selectEntityAssetActionAndComparePlayerFacing",
-          "line": 1060,
+          "line": 1056,
           "signature": "(assign: (variant: number, action: number) => void): { below: boolean; equal: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -74038,7 +74038,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.clearSceneBoundaryResponse",
-          "line": 618,
+          "line": 614,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -74181,7 +74181,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.markSceneBoundaryResponse",
-          "line": 622,
+          "line": 618,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -74331,7 +74331,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.useNormalBoundaryMode",
-          "line": 626,
+          "line": 622,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -74481,7 +74481,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.useReactiveBoundaryMode",
-          "line": 630,
+          "line": 626,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -74624,7 +74624,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GorillaActor.enableLinkedCommandBypass",
-          "line": 234,
+          "line": 230,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -74767,7 +74767,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GorillaActor.disableLinkedCommandBypass",
-          "line": 238,
+          "line": 234,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -74910,7 +74910,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GorillaAttackActor.compareLinkedCommandUnlessBypassed",
-          "line": 83,
+          "line": 81,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -75066,7 +75066,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GorillaActor.setRendererResponseToFive",
-          "line": 242,
+          "line": 238,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -75237,7 +75237,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GorillaActor.comparePlayerHorizontalDistanceWithFortyFive",
-          "line": 246,
+          "line": 242,
           "signature": "(): { distance: number; near: boolean; equal: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -75443,7 +75443,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GorillaActor.comparePlayerHorizontalDistanceWithThirtyThree",
-          "line": 260,
+          "line": 256,
           "signature": "(): { distance: number; near: boolean; equal: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -75642,7 +75642,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.copyLinkedMovementFacing",
-          "line": 1021,
+          "line": 1017,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -75828,7 +75828,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.chooseRandomHeightPhase",
-          "line": 1029,
+          "line": 1025,
           "signature": "(): number"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -76380,7 +76380,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.selectEntityAssetActionWithRendererFlag",
-          "line": 1072,
+          "line": 1068,
           "signature": "(assign: (variant: number, action: number) => { shortBank: boolean; }): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -76561,7 +76561,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.saveCurrentAction",
-          "line": 260,
+          "line": 258,
           "signature": "(): boolean"
         },
         "migration_notes": "Saved script and branch decision replace implicit flag output.",
@@ -76765,7 +76765,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ScalperBaseActor.compareLinkSlotWithOneThenClearIt",
-          "line": 139,
+          "line": 135,
           "signature": "(): { below: boolean; linkedToOne: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -76974,7 +76974,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ScalperBaseActor.advanceLinkForNearPlayerOutsideCenterBand",
-          "line": 154,
+          "line": 150,
           "signature": "(): { advanced: boolean; accepted: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -77190,7 +77190,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ScalperBaseActor.hasTimeoutEvent",
-          "line": 150,
+          "line": 146,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -77359,7 +77359,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "ScalperBaseActor.clearLinkAndConditionallyPlaceEntityOnRight",
-          "line": 179,
+          "line": 175,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -77727,7 +77727,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GrannyActor.selectRewardChance",
-          "line": 191,
+          "line": 190,
           "signature": "(): { operand: number; secondBitSet: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -77906,7 +77906,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GrannyActor.recordBonusProgress",
-          "line": 203,
+          "line": 202,
           "signature": "(): { previous: number; current: number; increased: boolean; equal: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -78108,7 +78108,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GrannyActor.spendBonusProgress",
-          "line": 217,
+          "line": 216,
           "signature": "(): { value: number; clamped: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -78260,7 +78260,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "KarateGuyActor.linkedActorAllowsFollowup",
-          "line": 190,
+          "line": 186,
           "signature": "(): boolean"
         },
         "migration_notes": "Linked target eligibility is an explicit selection policy, including input and impact recovery states.",
@@ -78466,7 +78466,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "KarateGuyActor.linkedActorAllowsFollowup",
-          "line": 190,
+          "line": 186,
           "signature": "(): boolean"
         },
         "migration_notes": "The shared follow-up policy replaces the second comparison against encoded action bits.",
@@ -78694,7 +78694,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.comparePlayerHorizontalDistanceWithStageMargin",
-          "line": 667,
+          "line": 663,
           "signature": "(): { distance: number; near: boolean; threshold: number; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -78950,7 +78950,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.saveWhenFacingChanges",
-          "line": 279,
+          "line": 277,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -79213,7 +79213,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.snapshotFacingAndSuppressBoundaryMode",
-          "line": 1037,
+          "line": 1033,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -79421,7 +79421,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.saveFixedAction",
-          "line": 275,
+          "line": 273,
           "signature": "(create: BehaviorFactory): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -80178,7 +80178,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "PlayerActor.testEntityStaminaAtLeastOne",
-          "line": 1195,
+          "line": 1186,
           "signature": "(): { stamina: number; depleted: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -80349,7 +80349,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.comparePlayerHorizontalDistanceWithStageThreshold",
-          "line": 1042,
+          "line": 1038,
           "signature": "(): { distance: number; near: boolean; threshold: number; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -80581,7 +80581,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "GameActor.clearBoundaryModeAndCheckExitBand",
-          "line": 1053,
+          "line": 1049,
           "signature": "(): boolean"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -80766,7 +80766,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "CombatantActor.compareEntityXWithWrapDependentLimit",
-          "line": 685,
+          "line": 677,
           "signature": "(): { below: boolean; equal: boolean; }"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -89011,7 +89011,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.pollKey",
-          "line": 132,
+          "line": 134,
           "signature": "(): string | undefined"
         },
         "migration_notes": "Input thunk eliminated.",
@@ -89413,7 +89413,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.invalidateTiles",
-          "line": 93,
+          "line": 95,
           "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
         },
         "migration_notes": "Inline rectangle becomes an ordinary argument.",
@@ -89612,7 +89612,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.invalidateTiles",
-          "line": 93,
+          "line": 95,
           "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
         },
         "migration_notes": "Interior entry merges into ordinary invalidation.",
@@ -92986,7 +92986,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.renderClippedEntityBackgroundRectangle",
-          "line": 417,
+          "line": 400,
           "signature": "(sprites: readonly IndexedBitmap[], buffers: VideoBuffers, entity: number): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -93829,7 +93829,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.composeEntitySpritesInCurrentRectangle",
-          "line": 344,
+          "line": 327,
           "signature": "(sprites: readonly IndexedBitmap[], buffers: VideoBuffers): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -94498,7 +94498,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.flushAccumulatedSceneRectangle",
-          "line": 334,
+          "line": 317,
           "signature": "(buffers: VideoBuffers): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -94694,7 +94694,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.flushNonemptyRectangleWithinScreenWidth",
-          "line": 329,
+          "line": 312,
           "signature": "(buffers: VideoBuffers): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -94983,7 +94983,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.alignRendererRegionsAndCollectDirtyBits",
-          "line": 435,
+          "line": 418,
           "signature": "(): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -95451,7 +95451,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.scrollVideoWorkBufferRowAddresses",
-          "line": 452,
+          "line": 435,
           "signature": "(buffers: VideoBuffers): void"
         },
         "migration_notes": "Explicit work-buffer row table.",
@@ -96178,7 +96178,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.pollKey",
-          "line": 132,
+          "line": 134,
           "signature": "(): string | undefined"
         },
         "migration_notes": "Input thunk eliminated.",
@@ -96966,7 +96966,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.invalidateTiles",
-          "line": 93,
+          "line": 95,
           "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
         },
         "migration_notes": "Embedded rectangle words become explicit rectangle fields.",
@@ -98686,7 +98686,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BadstrGame.run",
-          "line": 186,
+          "line": 188,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Startup uses asset, video, clock and input adapters.",
@@ -98958,7 +98958,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "BadstrGame.run",
-          "line": 186,
+          "line": 188,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Resource loads and title setup use direct named methods.",
@@ -99901,7 +99901,7 @@
         "disposition": "split",
         "typescript": {
           "name": "SceneRenderer.renderAndFlushEnabledRectangle",
-          "line": 304,
+          "line": 287,
           "signature": "(buffers: VideoBuffers): void"
         },
         "migration_notes": "Embedded BMP artwork is initialized by BrowserGame; rendering takes an explicit rectangle.",
@@ -100140,7 +100140,7 @@
         "disposition": "merged",
         "typescript": {
           "name": "SceneRenderer.renderAndFlushEnabledRectangle",
-          "line": 304,
+          "line": 287,
           "signature": "(buffers: VideoBuffers): void"
         },
         "migration_notes": "Inline argument words become a rectangle object.",
@@ -100395,7 +100395,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.renderUnionOfRegionBounds",
-          "line": 537,
+          "line": 520,
           "signature": "(buffers: VideoBuffers, requested: number): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -100532,7 +100532,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.initializeAndCollectRegionBounds",
-          "line": 532,
+          "line": 515,
           "signature": "(requested: number): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -100775,7 +100775,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.collectDirtyRendererRegionBounds",
-          "line": 483,
+          "line": 466,
           "signature": "(requested: number): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -101549,7 +101549,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.renderAndFlushEnabledRectangle",
-          "line": 304,
+          "line": 287,
           "signature": "(buffers: VideoBuffers): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -102102,7 +102102,7 @@
         "disposition": "translated",
         "typescript": {
           "name": "SceneRenderer.prepareAndRenderTileRectangle",
-          "line": 234,
+          "line": 217,
           "signature": "(buffers: VideoBuffers): void"
         },
         "migration_notes": "Original body translated to named domain parameters, state and results.",
@@ -103206,7 +103206,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "SceneRenderer.flushCurrentRectangle",
-          "line": 323,
+          "line": 306,
           "signature": "(buffers: VideoBuffers, verticalOffset?: number): void"
         },
         "migration_notes": "CGA and EGA profiles use their original rendering paths with explicit buffers.",
@@ -104274,7 +104274,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BadstrGame.run",
-          "line": 186,
+          "line": 188,
           "signature": "(): Promise<void>"
         },
         "migration_notes": "Browser initialization replaces DOS memory/vector/device installation.",
@@ -104799,7 +104799,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BadstrGame.serviceSoundTimer",
-          "line": 103,
+          "line": 105,
           "signature": "(): void"
         },
         "migration_notes": "Clock ticks call the original sequencer twice and mixer once.",
@@ -106987,7 +106987,7 @@
         "digest_sha256": "d30e9b00adc25fc368b28eefd9eeca8e295fad2d4afcbeefc3672482bae84749"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite current",
+      "status": "recovered; instruction-tested; split; production suite current",
       "discovery": null
     },
     {
@@ -107068,7 +107068,7 @@
         "disposition": "platform-adapter",
         "typescript": {
           "name": "BadstrGame.stop",
-          "line": 149,
+          "line": 151,
           "signature": "(): void"
         },
         "migration_notes": "Stop plus browser disposal release input, clock and speaker.",
@@ -125930,7 +125930,7 @@
       "code_overlap_candidate": false,
       "port": {
         "name": "tileCursor",
-        "source": "src/game/rendering/scene/renderer.ts",
+        "source": "tools/verification/data-codecs/original-components.ts",
         "contract": {
           "proposed_name": "tileCursor",
           "confidence": "evidence-backed role; original name unknown",
@@ -125939,8 +125939,8 @@
           "evidence": "252B,24C3,124D.",
           "notes": "Logical index and biased DS pointer are successive states of the same bytes."
         },
-        "typescript_name": "renderer.workspace.tileCursor",
-        "disposition": "component-field"
+        "typescript_name": "original renderer workspace: tileCursor",
+        "disposition": "original-format-evidence"
       },
       "annotation": {
         "proposed_name": "tileCursor",
@@ -127226,7 +127226,7 @@
       "code_overlap_candidate": false,
       "port": {
         "name": "sourceOrOverlay",
-        "source": "src/game/rendering/scene/renderer.ts",
+        "source": "tools/verification/data-codecs/original-components.ts",
         "contract": {
           "proposed_name": "sourceOrOverlay",
           "confidence": "evidence-backed role; original name unknown",
@@ -127235,8 +127235,8 @@
           "evidence": "2462,2492,2767,0AEC,0B37 and gameplay callers.",
           "notes": "Lifetime/role must follow call path. A permanent descriptive JS scalar would erase these aliases."
         },
-        "typescript_name": "renderer.workspace.sourceOrOverlay",
-        "disposition": "component-field"
+        "typescript_name": "original renderer workspace: sourceOrOverlay",
+        "disposition": "original-format-evidence"
       },
       "annotation": {
         "proposed_name": "sourceOrOverlay",
@@ -139878,7 +139878,7 @@
       "code_overlap_candidate": false,
       "port": {
         "name": "tileIndex",
-        "source": "src/game/rendering/scene/renderer.ts",
+        "source": "tools/verification/data-codecs/original-components.ts",
         "contract": {
           "proposed_name": "tileIndex",
           "confidence": "evidence-backed role; original name unknown",
@@ -139887,8 +139887,8 @@
           "evidence": "24C3/2492 writers;24DE DIV40 reader.",
           "notes": "Shared temporary, not durable entity state."
         },
-        "typescript_name": "renderer.workspace.tileIndex",
-        "disposition": "component-field"
+        "typescript_name": "original renderer workspace: tileIndex",
+        "disposition": "original-format-evidence"
       },
       "annotation": {
         "proposed_name": "tileIndex",
@@ -145722,7 +145722,7 @@
       "code_overlap_candidate": false,
       "port": {
         "name": "savedLowRegisterScratch",
-        "source": "src/game/rendering/scene/renderer.ts",
+        "source": "tools/verification/data-codecs/original-components.ts",
         "contract": {
           "proposed_name": "saved_low_register_scratch",
           "confidence": "evidence-backed role; original name unknown",
@@ -145732,8 +145732,8 @@
           "notes": "Other callers also use scratch; only low bytes are preserved."
         },
         "representation": "ByteTable shared-byte view",
-        "typescript_name": "requiredAt(renderer.workspace.temporaryValues, index)",
-        "disposition": "component-field"
+        "typescript_name": "original renderer workspace: temporaryValues",
+        "disposition": "original-format-evidence"
       },
       "annotation": {
         "proposed_name": "saved_low_register_scratch",
@@ -154209,7 +154209,7 @@
       "code_overlap_candidate": false,
       "port": {
         "name": "cursorCopy",
-        "source": "src/game/rendering/scene/renderer.ts",
+        "source": "tools/verification/data-codecs/original-components.ts",
         "contract": {
           "proposed_name": "cursorCopy",
           "confidence": "evidence-backed role; original name unknown",
@@ -154218,8 +154218,8 @@
           "evidence": "252B copies7548;124D writes totals.",
           "notes": "Do not globally type as pointer."
         },
-        "typescript_name": "renderer.workspace.cursorCopy",
-        "disposition": "component-field"
+        "typescript_name": "original renderer workspace: cursorCopy",
+        "disposition": "original-format-evidence"
       },
       "annotation": {
         "proposed_name": "cursorCopy",
@@ -199945,7 +199945,7 @@
       "code_overlap_candidate": false,
       "port": {
         "name": "machineModelByte",
-        "source": "src/game/rendering/scene/renderer.ts",
+        "source": "docs/typescript-architecture.md",
         "contract": {
           "proposed_name": "machine_model_byte",
           "confidence": "evidence-backed role; original name unknown",
@@ -199954,8 +199954,8 @@
           "evidence": "8CDC ROMread;8F61 model compare."
         },
         "representation": "ByteCell shared-byte view",
-        "typescript_name": "renderer.hardwareProfile",
-        "disposition": "component-field"
+        "typescript_name": "both browser profiles select PC-speaker title music directly",
+        "disposition": "execution-plumbing-eliminated"
       },
       "annotation": {
         "proposed_name": "machine_model_byte",

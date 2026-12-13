@@ -12,7 +12,6 @@
     "hud": "src/game/session/hud.ts",
     "stage": "src/game/world/stage.ts",
     "resources": "tests/native-fixture.mjs",
-    "workspace": "src/game/components.ts",
     "timing": "src/game/clock.ts",
     "highScores": "src/game/session/high-scores.ts"
   },
@@ -1409,8 +1408,10 @@
       "stride": 0,
       "width": 1,
       "component": "renderer",
-      "field": "renderer.hardwareProfile",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original machine model used for title-music selection",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.hardwareProfile",
+      "disposition": "original-format-evidence",
       "codec_line": 2033
     },
     {
@@ -1545,8 +1546,10 @@
       "stride": 1,
       "width": 1,
       "component": "renderer",
-      "field": "requiredAt(renderer.workspace.temporaryValues, index)",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: temporaryValues",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "requiredAt(renderer.workspace.temporaryValues, index)",
+      "disposition": "original-format-evidence",
       "codec_line": 2219
     },
     {
@@ -1555,8 +1558,10 @@
       "stride": 0,
       "width": 2,
       "component": "renderer",
-      "field": "renderer.workspace.tileIndex",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: tileIndex",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.tileIndex",
+      "disposition": "original-format-evidence",
       "codec_line": 2233
     },
     {
@@ -1565,8 +1570,10 @@
       "stride": 0,
       "width": 2,
       "component": "renderer",
-      "field": "renderer.workspace.sourceOrOverlay",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: sourceOrOverlay",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.sourceOrOverlay",
+      "disposition": "original-format-evidence",
       "codec_line": 2246
     },
     {
@@ -1575,8 +1582,10 @@
       "stride": 0,
       "width": 2,
       "component": "renderer",
-      "field": "renderer.workspace.tileCursor",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: tileCursor",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.tileCursor",
+      "disposition": "original-format-evidence",
       "codec_line": 2259
     },
     {
@@ -1585,8 +1594,10 @@
       "stride": 0,
       "width": 2,
       "component": "renderer",
-      "field": "renderer.workspace.cursorCopy",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: cursorCopy",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.cursorCopy",
+      "disposition": "original-format-evidence",
       "codec_line": 2272
     },
     {
@@ -3225,8 +3236,10 @@
       "stride": 0,
       "width": 2,
       "component": "renderer",
-      "field": "renderer.workspace.descriptorPointer",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: descriptorPointer",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.descriptorPointer",
+      "disposition": "original-format-evidence",
       "codec_line": 4468
     },
     {
@@ -3235,8 +3248,10 @@
       "stride": 0,
       "width": 2,
       "component": "renderer",
-      "field": "renderer.workspace.motionCalculation",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: motionCalculation",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.motionCalculation",
+      "disposition": "original-format-evidence",
       "codec_line": 4481
     },
     {
@@ -3245,8 +3260,10 @@
       "stride": 0,
       "width": 2,
       "component": "renderer",
-      "field": "renderer.workspace.spriteBank",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: spriteBank",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.spriteBank",
+      "disposition": "original-format-evidence",
       "codec_line": 4494
     },
     {
@@ -3255,8 +3272,10 @@
       "stride": 0,
       "width": 1,
       "component": "renderer",
-      "field": "renderer.workspace.assetColumns",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: assetColumns",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.assetColumns",
+      "disposition": "original-format-evidence",
       "codec_line": 4507
     },
     {
@@ -3265,8 +3284,10 @@
       "stride": 0,
       "width": 1,
       "component": "renderer",
-      "field": "renderer.workspace.assetRow",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: assetRow",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.assetRow",
+      "disposition": "original-format-evidence",
       "codec_line": 4520
     },
     {
@@ -3275,8 +3296,10 @@
       "stride": 0,
       "width": 1,
       "component": "renderer",
-      "field": "renderer.workspace.assetColumn",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: assetColumn",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.assetColumn",
+      "disposition": "original-format-evidence",
       "codec_line": 4533
     },
     {
@@ -3285,8 +3308,10 @@
       "stride": 0,
       "width": 1,
       "component": "renderer",
-      "field": "renderer.workspace.assetParameter",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: assetParameter",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "renderer.workspace.assetParameter",
+      "disposition": "original-format-evidence",
       "codec_line": 4546
     },
     {
@@ -3675,8 +3700,10 @@
       "stride": 1,
       "width": 1,
       "component": "renderer",
-      "field": "requiredAt(renderer.workspace.savedScore, index)",
-      "source": "src/game/rendering/scene/renderer.ts",
+      "field": "original renderer workspace: savedScore",
+      "source": "tools/verification/data-codecs/original-components.ts",
+      "codec_field": "requiredAt(renderer.workspace.savedScore, index)",
+      "disposition": "original-format-evidence",
       "codec_line": 5064
     },
     {
