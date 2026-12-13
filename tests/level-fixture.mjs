@@ -65,7 +65,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     },
     advance(frame) {
       tick = frame;
-      game.background.worldColumn =
+      game.camera.worldColumn =
         Math.min(250, Math.floor(frame / 3)) + (scenario === 'wrapped-world' ? 256 : 0);
 
       if (frame % (scenario === 'backpressure' ? 37 : 11) === 0) {

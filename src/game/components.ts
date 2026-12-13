@@ -11,6 +11,7 @@ import { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
 import { RenderGeometry } from './entities/render-geometry.js';
 import { EntityFrames } from './entities/frames.js';
+import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
 import { BackgroundWorld } from './world/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
@@ -52,6 +53,7 @@ export class GameComponents {
   readonly assetActions = new AssetActions(this);
   readonly entityAssets = new EntityAssets(this);
   readonly entities = new EntityPool(this);
+  readonly camera = new StreetCamera();
   readonly background = new BackgroundWorld(this);
   readonly renderer = new SceneRenderer(this);
   readonly session = new PlayerSession(this);
@@ -177,9 +179,8 @@ export class GameComponents {
       this.session.timeDigits[index] = 0;
     }
 
-    this.background.cameraScrollStep = 0;
-    this.background.cameraTilePhase = 0;
-    this.background.worldColumn = 0;
+    this.camera.resetViewport(0);
+    this.camera.requestedPixelsPerUpdate = 0;
     this.background.backgroundStream = 0;
     this.background.stageLayoutSelector = 0;
 
@@ -212,13 +213,6 @@ export class GameComponents {
     this.hud.opponentSlot = 0;
     this.hud.previousOpponentSlot = 0;
     this.hud.opponentPanelStatus = 0;
-    this.background.scrollThreshold = 0;
-    this.background.accumulatedScroll = 0;
-    this.background.scrollPaused = 0;
-    this.background.pendingScroll = 0;
-    this.background.savedThreshold = 0;
-    this.background.scrollBoundary = 0;
-    this.background.titleTileCount = 0;
     this.renderer.sceneMode = 0;
     this.renderer.sceneParameter = 0;
     this.renderer.backgroundColor = 0;

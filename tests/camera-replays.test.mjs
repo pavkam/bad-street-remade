@@ -33,12 +33,12 @@ test('player position selects and releases both scroll requests at the original 
 
   for (const expected of scrollRequests) {
     player.x = expected.x;
-    game.background.updateScrollRequestFromPlayerX();
+    game.camera.followPlayer(player.x);
     assert.deepEqual(
       {
         x: player.x,
-        request: game.background.titleTileCount,
-        step: game.background.cameraScrollStep,
+        request: game.camera.requestedPixelsPerUpdate,
+        step: game.camera.stepPixels,
       },
       expected,
       `player x ${player.x}: scroll request and applied step`,

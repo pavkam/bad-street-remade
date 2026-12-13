@@ -43,7 +43,7 @@ export async function verifyCameraRoute(expected) {
       }
     },
     onBoundary(name, current) {
-      const { background } = current.components;
+      const { background, camera } = current.components;
 
       if (name === 'menu.ready') {
         if (menuSteps-- > 0) {
@@ -61,8 +61,8 @@ export async function verifyCameraRoute(expected) {
         assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
       }
 
-      if (name === 'frame.before' && !started && background.cameraScrollStep === 8) {
-        assert.equal(background.worldColumn, expected.origin, `${label} checkpoint origin`);
+      if (name === 'frame.before' && !started && camera.stepPixels === 8) {
+        assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
         assert.equal(background.stageLayoutSelector, expected.layout, `${label} layout`);
         assert.equal(current.components.session.active.variant, level);
         assert.equal(current.components.session.active.difficulty, checkpoint);
@@ -78,7 +78,7 @@ export async function verifyCameraRoute(expected) {
       }
     },
   });
-  const { background, stage, renderer } = game.components;
+  const { background, camera, stage, renderer } = game.components;
 
   function observe() {
     frame++;
@@ -92,10 +92,10 @@ export async function verifyCameraRoute(expected) {
     recording.frame(
       frame,
       clock.readTick(),
-      background.worldColumn,
-      background.cameraTilePhase,
+      camera.worldColumn,
+      camera.phasePixels,
       gate,
-      background.cameraScrollStep,
+      camera.stepPixels,
     );
 
     if (frame === expected.firstHold.frame || frame === recording.firstHold?.frame) {
@@ -109,7 +109,7 @@ export async function verifyCameraRoute(expected) {
     if (recording.segments.length > segment) {
       const actual = recording.segments[segment];
       const start = segment > 0 ? expected.segments[segment - 1].frame + 1 : 1;
-      const where = `${label} camera frames ${start}–${frame}, column ${background.worldColumn}`;
+      const where = `${label} camera frames ${start}–${frame}, column ${camera.worldColumn}`;
 
       assert.deepEqual(actual, expected.segments[segment], where);
       segment++;
@@ -132,7 +132,7 @@ export async function verifyCameraRoute(expected) {
       const input = cameraInput(frame + 1);
 
       if (input.step !== undefined) {
-        background.cameraScrollStep = input.step;
+        camera.stepPixels = input.step;
       }
 
       if (input.pause !== undefined) {
