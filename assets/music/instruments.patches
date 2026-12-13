@@ -1,0 +1,3 @@
+patch 3 award-slide
+  gate=20 volume=10 transpose=1 glide=3
+  envelopePhase=128 modulation=240 masterVolume=31 noiseControl=98
