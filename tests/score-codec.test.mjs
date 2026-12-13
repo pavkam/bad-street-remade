@@ -15,8 +15,8 @@ test('extra life resolves a shared patch phrase, pitched parts and the silent tr
 
   assert.deepEqual(definition.patterns, [
     [{ kind: 'instrument', instrument: 3 }],
-    [{ kind: 'note', note: 1, octave: 4, duration: 8, articulation: 0 }],
-    [{ kind: 'note', note: 8, octave: 2, duration: 8, articulation: 0 }],
+    [{ kind: 'note', spelling: 'C', octave: 4, steps: 72, legato: false }],
+    [{ kind: 'note', spelling: 'G', octave: 2, steps: 72, legato: false }],
   ]);
   assert.deepEqual(
     definition.tracks.map((commands) => commands.map((cmd) => cmd.pattern ?? cmd.kind)),
@@ -58,8 +58,8 @@ test('a timed loop and a bounded repeat compile to their own track labels', () =
     { kind: 'jump', cursor: 1 },
   ]);
   assert.deepEqual(definition.patterns[1], [
-    { kind: 'note', note: 9, octave: 4, duration: 14, articulation: 64 },
-    { kind: 'note', note: 0, octave: 4, duration: 10, articulation: 0 },
+    { kind: 'note', spelling: 'G#', octave: 4, steps: 1, legato: true },
+    { kind: 'note', spelling: 'hold', octave: 4, steps: 4, legato: false },
   ]);
 });
 

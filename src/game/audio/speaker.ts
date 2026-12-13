@@ -1,11 +1,5 @@
-import { SPEAKER_VOLUME_DELAYS } from '../../data/sound-tables.js';
 import { requiredAt } from '../encoding.js';
-import {
-  AUDIBLE_FLOOR_HZ,
-  FREQUENCY_STEP_HZ,
-  REFRESH_BAND_HZ,
-  sameRefreshOffset,
-} from './frequency.js';
+import { AUDIBLE_FLOOR_HZ, REFRESH_BAND_HZ, sameRefreshOffset } from './frequency.js';
 import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
 import type { GameComponents } from '../components.js';
 
@@ -70,15 +64,15 @@ export class SpeakerMixer {
     const audio = this.game.audio;
 
     for (const index of [0, 2] as const) {
-      const source = requiredAt(audio.synthVoices, index);
+      const source = requiredAt(audio.signals, index);
       const consumed = requiredAt(this.envelopes, index).refresh(
-        source.pitch * FREQUENCY_STEP_HZ,
-        source.control % 2 === 1,
-        requiredAt(SPEAKER_VOLUME_DELAYS, source.volume % 16),
+        source.frequencyHz,
+        source.triggered,
+        source.sustainTicks,
       );
 
       if (consumed) {
-        source.control -= source.control % 2;
+        source.triggered = false;
       }
     }
 

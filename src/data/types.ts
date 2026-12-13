@@ -33,26 +33,3 @@ export interface InteractionDefinition {
   readonly far: number;
   readonly action: Impact;
 }
-export interface InstrumentDefinition {
-  readonly gate: number;
-  readonly envelopeAttack: number;
-  readonly envelopeDecay: number;
-  readonly envelopePhase: number;
-  readonly instrumentParameter4: number;
-  readonly instrumentParameter5: number;
-  readonly volume: number;
-  readonly noise: number;
-  readonly glideEnabled: number;
-  readonly glideStep: number;
-  readonly octaveOffset: number;
-  readonly vibratoEnabled: number;
-  readonly vibratoGated: number;
-  readonly vibratoStep: number;
-  readonly vibratoPeriod: number;
-  readonly modulation: number;
-  readonly masterVolume: number;
-  readonly noiseControl: number;
-  readonly envelopeReset: number;
-  readonly modulationParameterA: number;
-  readonly modulationParameterB: number;
-}
