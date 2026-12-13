@@ -1,10 +1,11 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { NO_SCORE } from './session/score-value.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
+import { DIGIT_CHARACTER_BASE } from './session/stage-number.js';
 import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
-import { requiredAt } from './encoding.js';
+import { BYTE_MASK, requiredAt } from './encoding.js';
 
 import { ControlButton, SoundSequence } from './game-rules.js';
 import { GameComponents } from './components.js';
@@ -27,6 +28,11 @@ import type { SceneColor } from './rendering/scene/colors.js';
 
 /** The menu shows the stage to start on as a stored character: "1" (49) is the first stage. */
 const MENU_STAGE_CHARACTER_BASE = 49;
+/** The menu's player-count choice swaps one player for two by flipping both low bits. */
+const PLAYER_COUNT_TOGGLE = 3;
+/** Stored characters the menu text reads: a blank cell and the plural "S". */
+const BLANK_CHARACTER = 47;
+const LETTER_S_CHARACTER = 83;
 const ATTRACT_EXIT_WAITS = 100;
 
 export interface GameEnvironment {
@@ -164,7 +170,7 @@ export class BadstrGame {
   }
 
   async waitWithSceneUpdates(delay: number): Promise<boolean> {
-    this.components.timing.waitCountdown = delay & 255;
+    this.components.timing.waitCountdown = delay;
     do {
       if (this.pollKey() === '1') {
         return true;
@@ -205,14 +211,14 @@ export class BadstrGame {
   async runSessionLoop(): Promise<void> {
     const state = this.components;
 
-    state.renderer.adapterParameterA = state.renderer.adapterParameterA & 253 & 255;
-    state.renderer.adapterParameterB = state.renderer.adapterParameterB & 253 & 255;
+    state.renderer.adapterParameterA &= 253;
+    state.renderer.adapterParameterB &= 253;
     state.renderer.renderParameter = 0;
     state.renderer.rendererFlags = 0;
     state.renderer.rendererDirtyRegions = 0;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.resetSessionWorkspace();
-    state.renderer.sceneCallbackFlag = (state.renderer.sceneCallbackFlag + 1) & 255;
+    state.renderer.sceneCallbackFlag++;
     state.session.furthestVariant = 3;
     state.session.playerCount = 1;
     state.bands.resetSceneRendererState();
@@ -225,7 +231,7 @@ export class BadstrGame {
 
     for (;;) {
       state.renderer.rendererResponseCount = 255;
-      state.renderer.sceneCallbackFlag = (state.renderer.sceneCallbackFlag + 1) & 255;
+      state.renderer.sceneCallbackFlag++;
       state.hud.markTimerTileCellsDirty();
       state.audio.soundSequence = SoundSequence.Music;
       await this.runTitleMenuOrEnterDemo();
@@ -292,13 +298,12 @@ export class BadstrGame {
     const state = this.components;
 
     if (state.session.mode.kind === 'attract') {
-      state.session.playerCount = state.session.savedPlayerCountBeforeDemo & 255;
+      state.session.playerCount = state.session.savedPlayerCountBeforeDemo;
     }
 
     state.session.alternate.variant = 0;
     state.session.active.progress = 0;
     state.session.alternate.progress = 0;
-    state.session.stageEntryDepth = 0;
     state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.selectStartingStage(state.session.menuStageCharacter - MENU_STAGE_CHARACTER_BASE);
@@ -312,8 +317,9 @@ export class BadstrGame {
 
     for (;;) {
       state.session.attractCountdown = 0;
-      state.session.menuPlayerMarker = (state.session.playerCount | 48) & 255;
-      state.session.menuDeviceMarker = (state.session.playerCount & 1 ? 47 : 83) & 255;
+      state.session.menuPlayerMarker = DIGIT_CHARACTER_BASE + state.session.playerCount;
+      state.session.menuDeviceMarker =
+        state.session.playerCount === 1 ? BLANK_CHARACTER : LETTER_S_CHARACTER;
       drawScreenText(state, screenText.menu, this.invalidateTiles);
       drawScreenText(
         state,
@@ -335,8 +341,6 @@ export class BadstrGame {
         const key = fire ? undefined : this.pollKey();
 
         if (fire || key === '4') {
-          state.session.stageEntryDepth = (state.session.stageEntryDepth + 1) & 255;
-
           return;
         }
 
@@ -353,7 +357,7 @@ export class BadstrGame {
         }
 
         if (key === '2') {
-          state.session.playerCount = (state.session.playerCount ^ 3) & 255;
+          state.session.playerCount ^= PLAYER_COUNT_TOGGLE;
 
           if (state.input.inputDeviceChoice > 1) {
             state.input.inputDeviceChoice = 1;
@@ -363,7 +367,7 @@ export class BadstrGame {
         }
 
         if (key === '3') {
-          state.input.inputDeviceChoice = (state.input.inputDeviceChoice ^ 1) & 255;
+          state.input.inputDeviceChoice ^= 1;
           break;
         }
 
@@ -371,10 +375,10 @@ export class BadstrGame {
           await this.renderFrame();
         } while (state.timing.waitCountdown !== 0);
 
-        state.session.attractCountdown = (state.session.attractCountdown + 1) & 255;
+        state.session.attractCountdown++;
 
         if (state.session.attractCountdown === 160) {
-          state.session.savedPlayerCountBeforeDemo = state.session.playerCount & 255;
+          state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
           state.session.playerCount = 0;
           state.session.active.variant = 0;
 
@@ -392,7 +396,6 @@ export class BadstrGame {
 
     state.stage.encounter.scrollGate = 'background-held';
     state.camera.stepPixels = 0;
-    state.session.stageEntryDepth = 0;
     state.scenes.loadSceneResourceAndResetViewport(6, this.invalidateTiles);
     const entryColumn = state.background.enterStreet(layout);
 
@@ -403,7 +406,7 @@ export class BadstrGame {
     state.actionFrames.advanceEntityActionFrames(this.actions);
     state.frames.updateEntitySpriteFrames();
     state.frames.primeZeroEntityFramePhases();
-    state.entities.framesPending = (state.entities.framesPending + 1) & 255;
+    state.entities.framesPending++;
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
     do {
@@ -415,7 +418,6 @@ export class BadstrGame {
     } while (state.camera.worldColumn < firstPlayableColumn);
 
     state.camera.stepPixels = 0;
-    state.session.stageEntryDepth = (state.session.stageEntryDepth - 1) & 255;
 
     return false;
   }
@@ -484,7 +486,7 @@ export class BadstrGame {
       state.actionFrames.advanceEntityActionFrames(this.actions);
       state.frames.updateEntitySpriteFrames();
       state.frames.primeZeroEntityFramePhases();
-      state.entities.framesPending = (state.entities.framesPending + 1) & 255;
+      state.entities.framesPending++;
       state.actors.prepareActions();
     }
   }
@@ -500,7 +502,8 @@ export class BadstrGame {
       return true;
     }
 
-    state.session.attractCountdown = (state.session.attractCountdown - 1) & 255;
+    // The original counts this down in a byte: a demo that outlasts its countdown wraps to 255.
+    state.session.attractCountdown = (state.session.attractCountdown - 1) & BYTE_MASK;
 
     if (state.session.attractCountdown === 0) {
       return this.finishAttractDemo();
@@ -534,8 +537,10 @@ export class BadstrGame {
 
     if (state.session.stageSecondsRemaining !== 0) {
       for (let digit = 2; digit >= 0; digit--) {
-        this.components.renderer.primaryTiles[505 + digit] =
-          requiredAt(this.components.renderer.primaryTiles, 19 + digit) & 255;
+        this.components.renderer.primaryTiles[505 + digit] = requiredAt(
+          this.components.renderer.primaryTiles,
+          19 + digit,
+        );
       }
 
       this.invalidateTiles({ left: 100, right: 112, top: 96, bottom: 104 });
