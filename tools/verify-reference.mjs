@@ -115,7 +115,11 @@ try {
 
     await verifyCandidate(reference, captures, evidenceCommit);
     run(process.execPath, ['tools/reference/observations/opening.mjs', reference], candidate);
-    run(process.execPath, ['tests/replays/original-camera.mjs', '--archive', reference], candidate);
+    run(
+      process.execPath,
+      ['tests/replays/original-camera.mjs', '--archive', reference, '--check-art'],
+      candidate,
+    );
     run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], reference);
   }
 
