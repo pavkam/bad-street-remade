@@ -19,7 +19,6 @@ export class BasketBallerActor extends CombatantActor {
     switch (impact) {
       case Impact.Linked:
         return this.unsupportedResponse('impact:Linked', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       default:
@@ -30,9 +29,7 @@ export class BasketBallerActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection {
     switch (signal) {
       case ActorSignal.ThrowRelease:
-        return this.select(this.basketBallerRetreat.bind(this), 'signal:ThrowRelease', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.basketBallerRetreat.bind(this), 'signal:ThrowRelease');
       default:
         return super.signalResponse(signal);
     }
@@ -40,7 +37,6 @@ export class BasketBallerActor extends CombatantActor {
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.fourFrameExit.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }

@@ -12,26 +12,21 @@ export class MafiosoActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.select(this.mafiosoApproach.bind(this), 'spawn:default');
       case SpawnBehavior.Patrol:
-        return this.select(this.mafiosoPatrol.bind(this), 'spawn:Patrol', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.mafiosoPatrol.bind(this), 'spawn:Patrol');
       case SpawnBehavior.FastApproach:
         return this.select(this.mafiosoFastApproach.bind(this), 'spawn:FastApproach', {
           allowsLinkedFollowup: false,
         });
       case SpawnBehavior.MarginApproach:
         return this.select(this.mafiosoMarginApproach.bind(this), 'spawn:MarginApproach', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Left,
         });
       case SpawnBehavior.SlowApproach:
         return this.select(this.mafiosoSlowApproach.bind(this), 'spawn:SlowApproach', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       case SpawnBehavior.RepeatedApproach:
         return this.select(this.mafiosoRepeatedApproach.bind(this), 'spawn:RepeatedApproach', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Right,
         });
       default:
@@ -52,7 +47,6 @@ export class MafiosoActor extends CombatantActor {
     switch (signal) {
       case ActorSignal.Jump:
         return this.select(this.briefInterruption.bind(this), 'signal:Jump', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Right,
         });
       default:
@@ -62,7 +56,6 @@ export class MafiosoActor extends CombatantActor {
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.mafiosoExit.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }

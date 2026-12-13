@@ -18,9 +18,7 @@ export class FattyActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection {
     switch (signal) {
       case ActorSignal.ThrowRelease:
-        return this.select(this.fattyRetreat.bind(this), 'signal:ThrowRelease', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.fattyRetreat.bind(this), 'signal:ThrowRelease');
       default:
         return super.signalResponse(signal);
     }
@@ -28,7 +26,6 @@ export class FattyActor extends CombatantActor {
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.mafiosoExit.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }
