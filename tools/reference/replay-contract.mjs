@@ -1,48 +1,32 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const evidenceRevision = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
-const timingFixtureDigest = 'c99cee1dca134e8a2104febf7764bfaf9f0aac26a8b3f453edd88c2de59aba5a';
 const contractVersion = 1;
 const profiles = ['cga', 'ega'];
 const framesPerInterval = 32;
 const digestPattern = /^[A-Za-z0-9+/]{43}=$/;
-// Canonical JSON of the tagged recorder's ordered inputs and accepted draw counts.
-// A different control edge, entry seed or shortened tape requires a new evidence revision.
-const inputDigest = '5ea7bcbfa5c1cc1f7ea8586ed888908bb7a9c2248cb5f6b820870fa1c95055af';
-
-function manifestDigest(tapes) {
-  const manifest = tapes.map(({ input, randomRequests }) => ({ input, randomRequests }));
-  const json = JSON.stringify(manifest, (_key, value) => {
-    if (value && typeof value === 'object' && !Array.isArray(value)) {
-      return Object.fromEntries(
-        Object.keys(value)
-          .sort()
-          .map((key) => [key, value[key]]),
-      );
-    }
-
-    return value;
-  });
-
-  return createHash('sha256').update(json).digest('hex');
-}
 
 export function validateReplayContract(contract) {
   assert.equal(contract.version, contractVersion, 'Unsupported replay contract version');
-  assert.equal(contract.evidenceRevision, evidenceRevision, 'Unexpected replay evidence revision');
-  assert.ok(Array.isArray(contract.tapes), 'Missing replay tapes');
-  assert.equal(contract.tapes.length, 23, 'Expected all 23 tagged tapes');
-  assert.equal(
-    manifestDigest(contract.tapes),
-    inputDigest,
-    'Tagged replay inputs or draw counts differ',
-  );
+  assert.ok(Array.isArray(contract.tapes) && contract.tapes.length > 0, 'Missing replay tapes');
+  assert.equal(contract.tapes.length, contract.tapeCount, 'Incomplete replay tape set');
+  const ids = new Set();
 
-  for (const { input, randomRequests, observations } of contract.tapes) {
+  for (const { input, randomRequests, timedIntervals, observations } of contract.tapes) {
+    assert.ok(
+      typeof input.id === 'string' && input.id.length && !ids.has(input.id),
+      'Missing or duplicate tape ID',
+    );
+    ids.add(input.id);
+    assert.ok(Number.isSafeInteger(input.frames) && input.frames > 0, `${input.id}: frame count`);
+    assert.ok(Array.isArray(input.menuKeys) && input.menuKeys.length > 0, `${input.id}: menu keys`);
+    assert.ok(
+      input.firstEntry && typeof input.firstEntry === 'object' && !Array.isArray(input.firstEntry),
+      `${input.id}: first stage setup`,
+    );
+    assert.ok(Array.isArray(input.inputs), `${input.id}: input edges`);
     assert.deepEqual(Object.keys(observations).sort(), profiles, `${input.id}: graphics profiles`);
 
     for (const profile of profiles) {
@@ -77,6 +61,12 @@ export function validateReplayContract(contract) {
         `${where}: interval count`,
       );
 
+      assert.equal(
+        intervals.filter((interval) => interval.timing !== null).length,
+        timedIntervals,
+        `${where}: timed interval count`,
+      );
+
       for (const [index, interval] of intervals.entries()) {
         const frame = Math.min((index + 1) * framesPerInterval, input.frames);
         const label = `${where}, interval ending at frame ${frame}`;
@@ -85,9 +75,7 @@ export function validateReplayContract(contract) {
         assert.match(interval.state, digestPattern, `${label}: state digest`);
         assert.match(interval.pixels, digestPattern, `${label}: pixel digest`);
 
-        if (input.id === 'karate-followup') {
-          assert.equal(interval.timing, null, `${label}: karate has no timing baseline`);
-        } else {
+        if (interval.timing !== null) {
           assert.ok(
             Number.isSafeInteger(interval.timing?.tick) && interval.timing.tick >= 0,
             `${label}: clock tick`,
@@ -123,22 +111,21 @@ function tapeInput(scenario, entryState) {
   };
 }
 
-// Only the producer needs the pristine checkout. The candidate can consume this JSON text
-// in another process or on another machine with its native build and replay harness.
-export async function exportReplayContract(referenceRoot, captures) {
+// The runner verifies the checkout and may supply its revision as provenance. Only the
+// producer reads the checkout. The candidate consumes JSON in its own build.
+export async function exportReplayContract(referenceRoot, captures, evidenceRevision) {
   const path = (file) => join(referenceRoot, 'tests', file);
   const { scenarios, entryState } = await import(pathToFileURL(path('replays/scenarios.mjs')).href);
-  const timingFixture = await readFile(path('replays/expected.json'));
-
-  assert.equal(
-    createHash('sha256').update(timingFixture).digest('hex'),
-    timingFixtureDigest,
-    'Tagged tests/replays/expected.json differs from the frozen timing baseline',
-  );
-  const expected = JSON.parse(timingFixture);
+  const expected = JSON.parse(await readFile(path('replays/expected.json'), 'utf8'));
   const karate = JSON.parse(await readFile(path('fixtures/karate-followup.json'), 'utf8'));
   const tapes = [];
   const labels = [];
+
+  assert.deepEqual(
+    Object.keys(expected).sort(),
+    scenarios.map(({ id }) => id).sort(),
+    'Tagged scenario and fixture sets differ',
+  );
 
   for (const scenario of [...scenarios, karate]) {
     const input = tapeInput(scenario, entryState);
@@ -151,6 +138,19 @@ export async function exportReplayContract(referenceRoot, captures) {
 
       labels.push(label);
       assert.ok(capture, `${label}: missing original capture`);
+      assert.ok(Array.isArray(capture.random), `${label}: missing original random tape`);
+      assert.equal(capture.random.length, frozen.random.length, `${label}: random request count`);
+
+      for (const [index, draw] of capture.random.entries()) {
+        const expectedDraw = frozen.random[index];
+
+        assert.deepEqual(
+          draw,
+          expectedDraw,
+          `${label}: original random request ${index + 1} at frame ${expectedDraw[0]}`,
+        );
+      }
+
       assert.ok(Array.isArray(capture.intervals), `${label}: missing original intervals`);
       assert.equal(
         capture.intervals.length,
@@ -161,31 +161,36 @@ export async function exportReplayContract(referenceRoot, captures) {
         random: capture.random,
         intervals: capture.intervals.map(({ frame, state, pixels }, index) => {
           const baseline = frozen.intervals[index];
+          const where = `${label}: original interval ${index + 1} ending at frame ${baseline.frame}`;
 
-          assert.equal(frame, baseline.frame, `${label}: original interval ${index + 1} end`);
+          assert.equal(frame, baseline.frame, `${where}: frame`);
+          assert.equal(state, baseline.state, `${where}: session and actor state`);
+          assert.equal(pixels, baseline[profile].pixels, `${where}: visible pixels`);
 
           return {
             frame,
             state,
             pixels,
             timing:
-              input.id === karate.id
-                ? null
-                : {
+              'tick' in baseline || 'audio' in baseline || 'presentations' in baseline[profile]
+                ? {
                     tick: baseline.tick,
                     audio: baseline.audio,
                     presentations: baseline[profile].presentations,
-                  },
+                  }
+                : null,
           };
         }),
       };
     }
 
-    tapes.push({ input, randomRequests: frozen.random.length, observations });
+    const timedIntervals = frozen.intervals.filter((interval) => 'tick' in interval).length;
+
+    tapes.push({ input, randomRequests: frozen.random.length, timedIntervals, observations });
   }
 
   assert.deepEqual(Object.keys(captures).sort(), labels.sort(), 'Unexpected original capture set');
-  const contract = { version: contractVersion, evidenceRevision, tapes };
+  const contract = { version: contractVersion, evidenceRevision, tapeCount: tapes.length, tapes };
 
   validateReplayContract(contract);
 

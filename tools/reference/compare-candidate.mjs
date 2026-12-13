@@ -60,8 +60,8 @@ export async function compareCandidate(serializedContract) {
   return recordings;
 }
 
-export async function verifyCandidate(referenceRoot, captures) {
-  const contract = await exportReplayContract(referenceRoot, captures);
+export async function verifyCandidate(referenceRoot, captures, evidenceRevision) {
+  const contract = await exportReplayContract(referenceRoot, captures, evidenceRevision);
   const recordings = await compareCandidate(contract);
 
   console.log(`Candidate matched all ${recordings} tagged CGA/EGA recordings.`);
