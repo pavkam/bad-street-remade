@@ -5,8 +5,8 @@ import { requiredAt } from './game/encoding.js';
 
 import fontSheet from '../assets/graphics/font.bmp';
 import splash0 from '../assets/graphics/splash.bmp';
-import titleCga from '../assets/graphics/intro-cga.bmp';
-import titleEga from '../assets/graphics/intro-ega.bmp';
+import titleCga from '../assets/graphics/title-cga.bmp';
+import titleEga from '../assets/graphics/title-ega.bmp';
 import { CGA_RGB, ORIGINAL_EGA_PALETTE } from './game/rendering/video-format.js';
 import type { GraphicsProfile } from './game/rendering/video-buffers.js';
 
