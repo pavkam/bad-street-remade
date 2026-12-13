@@ -100,7 +100,7 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
     );
 
     if (step % 2 === 0) {
-      game.speaker.mixVirtualVoicesToSpeaker({ playTone() {}, silence() {} });
+      game.speaker.renderTick({ playTone() {}, silence() {} });
     }
   }
 });
@@ -127,10 +127,10 @@ test('a mistuned or mistimed note and a coalesced repeated frequency fail the in
     Object.assign(note, { frequencyHz, steps });
   }
 
-  const mix = SpeakerMixer.prototype.mixVirtualVoicesToSpeaker;
+  const mix = SpeakerMixer.prototype.renderTick;
   const previous = new WeakMap();
 
-  t.mock.method(SpeakerMixer.prototype, 'mixVirtualVoicesToSpeaker', function (speaker) {
+  t.mock.method(SpeakerMixer.prototype, 'renderTick', function (speaker) {
     return mix.call(this, {
       ...speaker,
       playTone: (frequency) => {
