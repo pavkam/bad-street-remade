@@ -1,4 +1,4 @@
-import { HUD_TILE_TEMPLATE, STAGE_PANEL_DESTINATIONS } from '../../../data/hud-layout.js';
+import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { screenText } from '../../../data/screen-text.js';
 import { BYTE_MASK, requiredAt } from '../../encoding.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
@@ -70,14 +70,17 @@ export class SceneSetup {
   }
 
   buildHudTileTemplate(invalidate: InvalidateTiles): void {
-    for (let cell = 119; cell >= 0; cell--) {
-      const tile = requiredAt(HUD_TILE_TEMPLATE, cell) & BYTE_MASK;
+    const { primaryTiles, overlayTiles } = this.game.renderer;
 
-      this.game.renderer.primaryTiles[cell] = tile & 255;
-      this.game.renderer.overlayTiles[cell] = (tile === 0 ? 1 : 7) & 255;
+    primaryTiles.fill(0, 0, hudLayout.panelCells);
+    overlayTiles.fill(hudInk.blank, 0, hudLayout.panelCells);
+
+    for (const label of hudLayout.labels) {
+      primaryTiles.set(label.glyphs, label.at);
+      overlayTiles.fill(hudInk.text, label.at, label.at + label.glyphs.length);
     }
 
-    invalidate({ left: 0, right: 160, top: 0, bottom: 24 });
+    invalidate(hudLayout.panel);
   }
 
   initializeSceneResourceAndHudTemplate(invalidate: InvalidateTiles): void {
@@ -93,9 +96,10 @@ export class SceneSetup {
   }
 
   updateStageNumberPanels(): void {
-    const player = this.game.session.activePlayerOrdinal;
-    const destination = requiredAt(STAGE_PANEL_DESTINATIONS, player);
-    const other = requiredAt(STAGE_PANEL_DESTINATIONS, player + 1);
+    const panel = playerPanel(this.game.session.activePlayerOrdinal);
+    const destination = panel?.stageOnes ?? hudLayout.unassignedIndicator;
+    const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
+      .stageOnes;
 
     this.game.renderer.primaryTiles[destination] = (this.game.session.active.stageOnes - 47) & 255;
     const tens = (this.game.session.active.stageTens - 48) & BYTE_MASK;

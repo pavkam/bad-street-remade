@@ -1,8 +1,4 @@
-import {
-  HUD_PLAYER_DESTINATIONS,
-  OPPONENT_DESTINATIONS,
-  SCORE_DESTINATIONS,
-} from '../../data/hud-layout.js';
+import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
@@ -32,10 +28,10 @@ export class GameHud {
   stageLabelOnes = 0;
   constructor(readonly game: GameComponents) {}
   drawActivePlayerScore(invalidate: InvalidateTiles): void {
-    const player = this.game.session.activePlayerOrdinal;
+    const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
-    if (player !== 0) {
-      drawBcdScore(this.game, requiredAt(SCORE_DESTINATIONS, player), invalidate);
+    if (panel) {
+      drawBcdScore(this.game, panel.score, invalidate);
     }
   }
 
@@ -45,43 +41,53 @@ export class GameHud {
     }
 
     const player = this.game.session.activePlayerOrdinal;
-    const destination = requiredAt(HUD_PLAYER_DESTINATIONS, player);
+    const panel = playerPanel(player);
 
     this.playerTurnCharacter = (player | 48) & 255;
-    drawScreenText(this.game, screenText.playerTurn, invalidate, destination, 7);
+    drawScreenText(
+      this.game,
+      screenText.playerTurn,
+      invalidate,
+      panel?.turn ?? hudLayout.unassignedIndicator,
+      hudInk.text,
+    );
 
     if (this.game.session.playerCount === 2) {
       drawScreenText(
         this.game,
         screenText.blankPlayerTurn,
         invalidate,
-        requiredAt(HUD_PLAYER_DESTINATIONS, player + 1),
+        (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne).turn,
       );
     }
   }
 
   updateStageTimerTiles(invalidate: InvalidateTiles): void {
-    for (let digit = 2; digit >= 0; digit--) {
+    for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
       const value = requiredAt(this.game.session.timeDigits, digit);
       const increment =
-        digit === 2 || requiredAt(this.game.session.timeDigits, 0) !== 0 || value >= 1;
+        digit === hudLayout.timer.digits - 1 ||
+        requiredAt(this.game.session.timeDigits, 0) !== 0 ||
+        value >= 1;
       const tile = (value + Number(increment)) & BYTE_MASK;
 
-      if (requiredAt(this.game.renderer.primaryTiles, 19 + digit) === tile) {
+      if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
         continue;
       }
 
-      this.game.renderer.primaryTiles[19 + digit] = tile & 255;
-      invalidate({ left: 76, right: 88, top: 0, bottom: 8 });
+      this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile & 255;
+      invalidate(hudLayout.timer.dirty);
     }
   }
 
   markTimerTileCellsDirty(): void {
-    for (let cell = 7; cell >= 0; cell--) {
-      this.game.renderer.overlayTiles[19 + cell] = 1;
-    }
+    this.game.renderer.overlayTiles.fill(
+      hudInk.blank,
+      hudLayout.timer.at,
+      hudLayout.timer.at + hudLayout.timer.resetColorCells,
+    );
 
-    this.warningCountdown = 255;
+    this.warningCountdown = 0;
   }
 
   blinkLowTimeWarning(invalidate: InvalidateTiles): void {
@@ -94,50 +100,45 @@ export class GameHud {
       return;
     }
 
-    const countdown = (this.warningCountdown - 1) & BYTE_MASK;
+    if (this.warningCountdown > 0) {
+      this.warningCountdown--;
 
-    this.warningCountdown = countdown & 255;
-
-    if (!(countdown & BYTE_HIGH_BIT)) {
       return;
     }
 
-    this.warningCountdown = 2;
-    const color = requiredAt(this.game.renderer.overlayTiles, 19) ^ 7;
+    this.warningCountdown = hudLayout.timer.updatesBetweenFlashes - 1;
+    const color = requiredAt(this.game.renderer.overlayTiles, hudLayout.timer.at) ^ hudInk.text;
 
-    for (let cell = 2; cell >= 0; cell--) {
-      this.game.renderer.overlayTiles[19 + cell] = color & 255;
-    }
+    this.game.renderer.overlayTiles.fill(
+      color,
+      hudLayout.timer.at,
+      hudLayout.timer.at + hudLayout.timer.digits,
+    );
 
-    invalidate({ left: 76, right: 88, top: 0, bottom: 8 });
+    invalidate(hudLayout.timer.dirty);
   }
 
   drawActivePlayerLives(invalidate: InvalidateTiles): DrawnLivesBar | undefined {
-    const player = this.game.session.activePlayerOrdinal;
+    const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
-    if (player === 0) {
+    if (!panel) {
       return undefined;
     }
 
-    return drawLivesBar(
-      this.game,
-      requiredAt(OPPONENT_DESTINATIONS, player),
-      this.game.session.active.lives,
-      invalidate,
-    );
+    return drawLivesBar(this.game, panel.livesRight, this.game.session.active.lives, invalidate);
   }
 
   drawPlayerStamina(invalidate: InvalidateTiles): void {
     drawStaminaBarFill(
       this.game,
-      59,
+      hudLayout.stamina.player,
       requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).health,
       invalidate,
     );
   }
 
   clearOpponentStaminaPanel(invalidate: InvalidateTiles): void {
-    drawScreenText(this.game, screenText.blankPanel, invalidate, 93);
+    drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.opponentLabel);
     this.opponentSlot = 255;
     this.previousOpponentSlot = 255;
     this.opponentPanelStatus = 255;
@@ -175,14 +176,17 @@ export class GameHud {
     if (entity !== previous) {
       this.previousOpponentSlot = entity & 255;
 
-      if (entity >= 5 || isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role)) {
+      if (
+        entity >= ENTITY_CAPACITY ||
+        isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role)
+      ) {
         this.clearOpponentStaminaPanel(invalidate);
 
         return;
       }
 
-      drawScreenText(this.game, screenText.opponentLabel, invalidate, 0, 7);
-      drawStaminaBarFrame(this.game, 99, 13, invalidate);
+      drawScreenText(this.game, screenText.opponentLabel, invalidate, 0, hudInk.text);
+      drawStaminaBarFrame(this.game, hudLayout.stamina.opponent, invalidate);
       this.opponentPanelStatus = 0;
     }
 
@@ -190,7 +194,10 @@ export class GameHud {
       return;
     }
 
-    if (entity >= 5 || isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role)) {
+    if (
+      entity >= ENTITY_CAPACITY ||
+      isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role)
+    ) {
       this.clearOpponentStaminaPanel(invalidate);
 
       return;
@@ -198,7 +205,7 @@ export class GameHud {
 
     drawStaminaBarFill(
       this.game,
-      99,
+      hudLayout.stamina.opponent,
       requiredAt(this.game.entities.items, entity).health,
       invalidate,
     );
@@ -212,7 +219,7 @@ export class GameHud {
     this.game.session.active.score[2] = requiredAt(this.game.highScores.entries, 0).score[0] & 255;
     this.game.session.active.score[1] = requiredAt(this.game.highScores.entries, 0).score[1] & 255;
     this.game.session.active.score[0] = requiredAt(this.game.highScores.entries, 0).score[2] & 255;
-    drawBcdScore(this.game, 70, invalidate);
+    drawBcdScore(this.game, hudLayout.playerTwo.score, invalidate);
 
     if (
       (this.game.session.active.score[0] |
@@ -231,7 +238,7 @@ export class GameHud {
       }
     }
 
-    drawScreenText(this.game, screenText.leader, invalidate, 0, 7);
+    drawScreenText(this.game, screenText.leader, invalidate, 0, hudInk.text);
   }
 
   initializePlayerSessionState(invalidate: InvalidateTiles): void {
@@ -243,7 +250,7 @@ export class GameHud {
         this.game.session.activePlayerOrdinal = 2;
         this.drawActivePlayerLives(invalidate);
       } else {
-        drawScreenText(this.game, screenText.blankPanel, invalidate, 110);
+        drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.singlePlayerBlank);
       }
 
       this.game.session.activePlayerOrdinal = 1;
@@ -254,7 +261,7 @@ export class GameHud {
       }
 
       this.updateStageTimerTiles(invalidate);
-      drawStaminaBarFrame(this.game, 59, 13, invalidate);
+      drawStaminaBarFrame(this.game, hudLayout.stamina.player, invalidate);
       this.clearOpponentStaminaPanel(invalidate);
       this.drawHighScoreLeader(invalidate);
     }
@@ -274,10 +281,10 @@ export class GameHud {
 
     if (this.game.session.mode.kind !== 'attract') {
       if (this.game.session.playerCount !== 1) {
-        drawBcdScore(this.game, 70, invalidate);
+        drawBcdScore(this.game, hudLayout.playerTwo.score, invalidate);
       }
 
-      drawBcdScore(this.game, 41, invalidate);
+      drawBcdScore(this.game, hudLayout.playerOne.score, invalidate);
     }
   }
 }
