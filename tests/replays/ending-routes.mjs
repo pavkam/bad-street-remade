@@ -1,11 +1,12 @@
 // Recorded key edges after each gameplay frame. Each key begins released and alternates
 // between pressed and released at the listed frame numbers. No policy runs during playback.
-// Menu routes start on the title screen. Checkpoint routes load the indicated normal restart
-// once and play the whole remaining schedule, including any deaths. Near-exit routes also
-// load an exhausted spawn schedule after the indicated frame of checkpoint play. The listed
-// actors are still on screen (including dying actors/effects). The player must finish the
-// encounter and scroll to the background's own stop before the real countdown can begin.
-// The route includes eight gameplay frames beyond entry into the successor.
+// Levels 1–3 use only menu and gameplay keys. For levels 4–10, checkpointSeed lists
+// every field assigned to session.active at the first stage.setup, before stage initialization.
+// stageTens and stageOnes hold the displayed ASCII digits. progress is the saved progress byte.
+// finishSpawnSchedule marks a second, scripted write after the named frame is sampled and
+// before that frame's key edges. Only stage.encounter.finished is set; worldColumn and actors
+// are observations immediately before the write. Each recorded actor pair is [role, health].
+// These routes continue for eight gameplay frames beyond entry into the successor.
 const routes = [
   {
     level: 1,
@@ -74,6 +75,14 @@ const routes = [
     level: 4,
     start: 'checkpoint',
     checkpoint: 2,
+    checkpointSeed: {
+      variant: 4,
+      difficulty: 2,
+      stageTens: 48,
+      stageOnes: 52,
+      progress: 52,
+      completionCountdown: 250,
+    },
     ending: { successor: 5, arrival: 363, display: 5 },
     keys: {
       ArrowRight: [1],
@@ -88,6 +97,14 @@ const routes = [
     level: 5,
     start: 'checkpoint',
     checkpoint: 2,
+    checkpointSeed: {
+      variant: 5,
+      difficulty: 2,
+      stageTens: 48,
+      stageOnes: 53,
+      progress: 53,
+      completionCountdown: 250,
+    },
     ending: { successor: 6, arrival: 1212, display: 6 },
     keys: {
       ArrowRight: [
@@ -128,10 +145,18 @@ const routes = [
   },
   {
     level: 6,
-    start: 'near-exit',
+    start: 'checkpoint',
     checkpoint: 1,
+    checkpointSeed: {
+      variant: 6,
+      difficulty: 1,
+      stageTens: 48,
+      stageOnes: 54,
+      progress: 54,
+      completionCountdown: 250,
+    },
     ending: { successor: 7, arrival: 275, display: 7 },
-    nearExit: {
+    finishSpawnSchedule: {
       afterFrame: 140,
       worldColumn: 92,
       actors: [
@@ -152,6 +177,14 @@ const routes = [
     level: 7,
     start: 'checkpoint',
     checkpoint: 1,
+    checkpointSeed: {
+      variant: 7,
+      difficulty: 1,
+      stageTens: 48,
+      stageOnes: 55,
+      progress: 55,
+      completionCountdown: 250,
+    },
     ending: { successor: 9, arrival: 619, display: 8 },
     keys: {
       ArrowRight: [1, 181, 301, 331, 361, 451, 481, 541, 571],
@@ -162,10 +195,18 @@ const routes = [
   },
   {
     level: 8,
-    start: 'near-exit',
+    start: 'checkpoint',
     checkpoint: 2,
+    checkpointSeed: {
+      variant: 8,
+      difficulty: 2,
+      stageTens: 48,
+      stageOnes: 57,
+      progress: 57,
+      completionCountdown: 250,
+    },
     ending: { successor: 10, arrival: 244, display: 10 },
-    nearExit: {
+    finishSpawnSchedule: {
       afterFrame: 180,
       worldColumn: 158,
       actors: [
@@ -184,10 +225,18 @@ const routes = [
   },
   {
     level: 9,
-    start: 'near-exit',
+    start: 'checkpoint',
     checkpoint: 2,
+    checkpointSeed: {
+      variant: 9,
+      difficulty: 2,
+      stageTens: 48,
+      stageOnes: 56,
+      progress: 56,
+      completionCountdown: 250,
+    },
     ending: { successor: 8, arrival: 364, display: 9 },
-    nearExit: {
+    finishSpawnSchedule: {
       afterFrame: 180,
       worldColumn: 210,
       actors: [
@@ -210,6 +259,14 @@ const routes = [
     level: 10,
     start: 'checkpoint',
     checkpoint: 2,
+    checkpointSeed: {
+      variant: 10,
+      difficulty: 2,
+      stageTens: 49,
+      stageOnes: 48,
+      progress: 48,
+      completionCountdown: 250,
+    },
     ending: { successor: 6, arrival: 753, display: 11 },
     keys: {
       ArrowRight: [1, 111, 155, 199, 265, 309, 375, 397, 485, 529, 595, 617, 705],
@@ -223,16 +280,19 @@ const routes = [
 ];
 
 const entryDescriptions = {
-  menu: 'full clear from the menu',
-  checkpoint: 'clear from a seeded final checkpoint',
-  'near-exit': 'clear from a seeded near-exit encounter',
+  menu: 'input-only clear from the menu',
+  checkpoint: 'input-only clear after the checkpoint seed',
 };
 
 export const endingRoutes = routes.map(({ keys, ...route }) => {
+  const description = route.finishSpawnSchedule
+    ? `scripted transition after the checkpoint seed, sets stage.encounter.finished to true after frame ${route.finishSpawnSchedule.afterFrame}`
+    : entryDescriptions[route.start];
+
   return {
     ...route,
     id: `ending-${route.level}`,
-    name: `${entryDescriptions[route.start]}, enters variant ${route.ending.successor}`,
+    name: `${description}, enters variant ${route.ending.successor}`,
     frames: route.ending.arrival + 8,
     inputs: Object.entries(keys)
       .flatMap(([key, frames]) => frames.map((frame, index) => [frame, key, index % 2 === 0]))
