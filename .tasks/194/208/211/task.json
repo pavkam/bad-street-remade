@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Record every reachable checkpoint, both scroll speeds, stops, hit shake and end boundaries across the five layouts. Extend the real browser beyond Stage 1 with distinct color, position, input and transition assertions. Share the fixed clock with the controller checks.\n\nAcceptance\nEach affected street replacement has an original viewport and a calibrated browser or controller route through its risky boundaries. Changing a checkpoint origin, overlay or stop tick gives a located mismatch.",
+  "effective_status": "done",
+  "owner_agent": "agent-witness",
+  "owner_block": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+  "owner_pane_name": "agent-witness",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Capture scrolling, checkpoints and real browser transitions",
+  "version": 2440
+}

@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Publish restored baseline; exercise the same checks from an empty checkout locally and in GitHub Actions. Remove workstation-only dependencies and artefacts from verification.",
+  "effective_status": "done",
+  "owner_agent": "coordinator",
+  "owner_block": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "owner_pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Make the reference baseline reproducible from a public clone",
+  "version": 1068
+}

@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Run the tagged recorder and its original-only checks in their own checkout. Feed portable input and observations through a versioned test adapter to a separately built candidate. Exercise new asset formats in Node and through the shipped page. Keep current routine comparisons executable on the reference.\n\nAcceptance\nDemonstrate that independently changing a candidate frame, an RNG limit and an audio event causes three located failures. The pristine evidence tag reproduces its old captures.",
+  "effective_status": "done",
+  "owner_agent": "badstr-coordinator",
+  "owner_block": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "owner_pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Separate the DOS oracle build from the candidate build",
+  "version": 2436
+}
