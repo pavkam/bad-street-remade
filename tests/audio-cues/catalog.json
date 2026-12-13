@@ -1,0 +1,2204 @@
+{
+  "cues": [
+    {
+      "cue": 1,
+      "requests": ["title/session/scene and effect return"],
+      "priority": 0,
+      "tracks": [
+        {
+          "track": 0,
+          "voice": 0,
+          "commands": [
+            0,
+            0,
+            1,
+            0,
+            2,
+            11,
+            11,
+            12,
+            12,
+            11,
+            13,
+            {
+              "kind": "repeat",
+              "cursor": 5,
+              "count": 2
+            },
+            {
+              "kind": "jump",
+              "cursor": 0
+            }
+          ]
+        },
+        {
+          "track": 1,
+          "voice": 1,
+          "commands": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            {
+              "kind": "jump",
+              "cursor": 0
+            }
+          ]
+        },
+        {
+          "track": 2,
+          "voice": 2,
+          "commands": [
+            5,
+            5,
+            6,
+            5,
+            7,
+            11,
+            11,
+            12,
+            12,
+            11,
+            13,
+            14,
+            11,
+            6,
+            11,
+            15,
+            8,
+            9,
+            8,
+            10,
+            {
+              "kind": "jump",
+              "cursor": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 2,
+      "requests": ["player.heldLinkedStrike"],
+      "priority": 255,
+      "tracks": [
+        {
+          "track": 3,
+          "voice": 0,
+          "commands": [
+            19,
+            20,
+            16,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 4,
+          "voice": 1,
+          "commands": [
+            21,
+            18,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 5,
+          "voice": 2,
+          "commands": [
+            22,
+            17,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 3,
+      "requests": ["bulldog.bulldogSoundAttack"],
+      "priority": 127,
+      "tracks": [
+        {
+          "track": 6,
+          "voice": 0,
+          "commands": [
+            23,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 7,
+          "voice": 1,
+          "commands": [
+            25,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 8,
+          "voice": 2,
+          "commands": [
+            24,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 4,
+      "requests": ["extra life award", "thrown-object.collectableApproach"],
+      "priority": 126,
+      "tracks": [
+        {
+          "track": 9,
+          "voice": 0,
+          "commands": [
+            26,
+            27,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 10,
+          "voice": 1,
+          "commands": [
+            26,
+            28,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 11,
+          "voice": 2,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 5,
+      "requests": [],
+      "priority": 100,
+      "tracks": [
+        {
+          "track": 12,
+          "voice": 0,
+          "commands": [
+            29,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 13,
+          "voice": 1,
+          "commands": [
+            30,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 14,
+          "voice": 2,
+          "commands": [
+            31,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 6,
+      "requests": ["granny.grannyTurn"],
+      "priority": 1,
+      "tracks": [
+        {
+          "track": 15,
+          "voice": 0,
+          "commands": [
+            32,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 16,
+          "voice": 1,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 17,
+          "voice": 2,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 7,
+      "requests": ["player.forwardStrike"],
+      "priority": 0,
+      "tracks": [
+        {
+          "track": 18,
+          "voice": 0,
+          "commands": [
+            33,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 19,
+          "voice": 1,
+          "commands": [
+            35,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 20,
+          "voice": 2,
+          "commands": [
+            34,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 8,
+      "requests": ["combat.lowHitReaction", "combat.airborneHitReaction", "player.extendedStrike"],
+      "priority": 129,
+      "tracks": [
+        {
+          "track": 21,
+          "voice": 0,
+          "commands": [
+            36,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 22,
+          "voice": 1,
+          "commands": [
+            38,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 23,
+          "voice": 2,
+          "commands": [
+            37,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 9,
+      "requests": ["combat.spinningHitReaction", "combat.impactReaction"],
+      "priority": 129,
+      "tracks": [
+        {
+          "track": 24,
+          "voice": 0,
+          "commands": [
+            39,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 25,
+          "voice": 1,
+          "commands": [
+            41,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 26,
+          "voice": 2,
+          "commands": [
+            40,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 10,
+      "requests": ["mafioso.mafiosoSecondStrike", "mafioso.mafiosoThirdStrike"],
+      "priority": 4,
+      "tracks": [
+        {
+          "track": 27,
+          "voice": 0,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 28,
+          "voice": 1,
+          "commands": [
+            42,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 29,
+          "voice": 2,
+          "commands": [
+            43,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 11,
+      "requests": ["player.jumpKick", "player.runningJump", "player.standingJump"],
+      "priority": 90,
+      "tracks": [
+        {
+          "track": 30,
+          "voice": 0,
+          "commands": [
+            44,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 31,
+          "voice": 1,
+          "commands": [
+            45,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 32,
+          "voice": 2,
+          "commands": [
+            46,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 12,
+      "requests": [
+        "gorilla.gorillaJumpAttack",
+        "gorilla.gorillaLeap",
+        "player.runningJump",
+        "player.standingJump"
+      ],
+      "priority": 1,
+      "tracks": [
+        {
+          "track": 33,
+          "voice": 0,
+          "commands": [
+            47,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 34,
+          "voice": 1,
+          "commands": [
+            48,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 35,
+          "voice": 2,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 13,
+      "requests": [],
+      "priority": 120,
+      "tracks": [
+        {
+          "track": 36,
+          "voice": 0,
+          "commands": [
+            49,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 37,
+          "voice": 1,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 38,
+          "voice": 2,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 14,
+      "requests": ["player.liftStrike"],
+      "priority": 3,
+      "tracks": [
+        {
+          "track": 39,
+          "voice": 0,
+          "commands": [
+            50,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 40,
+          "voice": 1,
+          "commands": [
+            51,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 41,
+          "voice": 2,
+          "commands": [
+            52,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 15,
+      "requests": ["player.shortPunch", "player.alternatePunch", "player.combinationStrike"],
+      "priority": 0,
+      "tracks": [
+        {
+          "track": 42,
+          "voice": 0,
+          "commands": [
+            53,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 43,
+          "voice": 1,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 44,
+          "voice": 2,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 16,
+      "requests": ["mafioso.mafiosoFirstStrike", "mafioso.mafiosoFourthStrike"],
+      "priority": 4,
+      "tracks": [
+        {
+          "track": 45,
+          "voice": 0,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 46,
+          "voice": 1,
+          "commands": [
+            55,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 47,
+          "voice": 2,
+          "commands": [
+            54,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 17,
+      "requests": [
+        "combat.timeoutKnockback",
+        "combat.linkedKnockback",
+        "motorcyclist.motorcyclistImpact",
+        "player.sweep",
+        "player.raisedStrike",
+        "player.heldLinkedStrike"
+      ],
+      "priority": 0,
+      "tracks": [
+        {
+          "track": 48,
+          "voice": 0,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 49,
+          "voice": 1,
+          "commands": [
+            56,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 50,
+          "voice": 2,
+          "commands": [
+            57,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 18,
+      "requests": ["granny.grannyProjectileAttack"],
+      "priority": 126,
+      "tracks": [
+        {
+          "track": 51,
+          "voice": 0,
+          "commands": [
+            58,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 52,
+          "voice": 1,
+          "commands": [
+            59,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 53,
+          "voice": 2,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 19,
+      "requests": [],
+      "priority": 0,
+      "tracks": [
+        {
+          "track": 54,
+          "voice": 0,
+          "commands": [
+            60,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 55,
+          "voice": 1,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 56,
+          "voice": 2,
+          "commands": [
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 20,
+      "requests": ["player.heldLinkedStrike"],
+      "priority": 130,
+      "tracks": [
+        {
+          "track": 57,
+          "voice": 0,
+          "commands": [
+            61,
+            62,
+            {
+              "kind": "jump",
+              "cursor": 1
+            }
+          ]
+        },
+        {
+          "track": 58,
+          "voice": 1,
+          "commands": [
+            63,
+            64,
+            {
+              "kind": "jump",
+              "cursor": 1
+            }
+          ]
+        },
+        {
+          "track": 59,
+          "voice": 2,
+          "commands": [
+            65,
+            66,
+            {
+              "kind": "jump",
+              "cursor": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 21,
+      "requests": ["motorcyclist.finishMotorcyclistImpact", "thrown-object.bombFuse"],
+      "priority": 160,
+      "tracks": [
+        {
+          "track": 60,
+          "voice": 0,
+          "commands": [
+            67,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 61,
+          "voice": 1,
+          "commands": [
+            68,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 62,
+          "voice": 2,
+          "commands": [
+            69,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 22,
+      "requests": ["recovery.beginFixedRecovery", "recovery.restartFacingRecovery"],
+      "priority": 160,
+      "tracks": [
+        {
+          "track": 63,
+          "voice": 0,
+          "commands": [
+            72,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 64,
+          "voice": 1,
+          "commands": [
+            71,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 65,
+          "voice": 2,
+          "commands": [
+            70,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cue": 23,
+      "requests": ["combat.heavyKnockdown", "combat.deathAnimation", "player.slidingKnockdown"],
+      "priority": 255,
+      "tracks": [
+        {
+          "track": 66,
+          "voice": 0,
+          "commands": [
+            73,
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 67,
+          "voice": 1,
+          "commands": [
+            74,
+            75,
+            {
+              "kind": "repeat",
+              "cursor": 1,
+              "count": 8
+            },
+            {
+              "kind": "stop"
+            }
+          ]
+        },
+        {
+          "track": 68,
+          "voice": 2,
+          "commands": [
+            76,
+            77,
+            {
+              "kind": "stop"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "patterns": [
+    {
+      "pattern": 0,
+      "steps": 64,
+      "instruments": [34]
+    },
+    {
+      "pattern": 1,
+      "steps": 64,
+      "instruments": []
+    },
+    {
+      "pattern": 2,
+      "steps": 128,
+      "instruments": []
+    },
+    {
+      "pattern": 3,
+      "steps": 64,
+      "instruments": [35]
+    },
+    {
+      "pattern": 4,
+      "steps": 128,
+      "instruments": []
+    },
+    {
+      "pattern": 5,
+      "steps": 64,
+      "instruments": [36]
+    },
+    {
+      "pattern": 6,
+      "steps": 64,
+      "instruments": []
+    },
+    {
+      "pattern": 7,
+      "steps": 128,
+      "instruments": []
+    },
+    {
+      "pattern": 8,
+      "steps": 20,
+      "instruments": [37]
+    },
+    {
+      "pattern": 9,
+      "steps": 268,
+      "instruments": []
+    },
+    {
+      "pattern": 10,
+      "steps": 76,
+      "instruments": []
+    },
+    {
+      "pattern": 11,
+      "steps": 64,
+      "instruments": []
+    },
+    {
+      "pattern": 12,
+      "steps": 32,
+      "instruments": []
+    },
+    {
+      "pattern": 13,
+      "steps": 128,
+      "instruments": []
+    },
+    {
+      "pattern": 14,
+      "steps": 64,
+      "instruments": [36]
+    },
+    {
+      "pattern": 15,
+      "steps": 128,
+      "instruments": []
+    },
+    {
+      "pattern": 16,
+      "steps": 56,
+      "instruments": [8]
+    },
+    {
+      "pattern": 17,
+      "steps": 56,
+      "instruments": [9]
+    },
+    {
+      "pattern": 18,
+      "steps": 56,
+      "instruments": [10]
+    },
+    {
+      "pattern": 19,
+      "steps": 0,
+      "instruments": [12]
+    },
+    {
+      "pattern": 20,
+      "steps": 17,
+      "instruments": []
+    },
+    {
+      "pattern": 21,
+      "steps": 17,
+      "instruments": [24, 14]
+    },
+    {
+      "pattern": 22,
+      "steps": 17,
+      "instruments": [24, 14]
+    },
+    {
+      "pattern": 23,
+      "steps": 6,
+      "instruments": [21]
+    },
+    {
+      "pattern": 24,
+      "steps": 6,
+      "instruments": [23]
+    },
+    {
+      "pattern": 25,
+      "steps": 6,
+      "instruments": [22]
+    },
+    {
+      "pattern": 26,
+      "steps": 0,
+      "instruments": [3]
+    },
+    {
+      "pattern": 27,
+      "steps": 72,
+      "instruments": []
+    },
+    {
+      "pattern": 28,
+      "steps": 72,
+      "instruments": []
+    },
+    {
+      "pattern": 29,
+      "steps": 36,
+      "instruments": [0]
+    },
+    {
+      "pattern": 30,
+      "steps": 36,
+      "instruments": [1]
+    },
+    {
+      "pattern": 31,
+      "steps": 37,
+      "instruments": [7]
+    },
+    {
+      "pattern": 32,
+      "steps": 18,
+      "instruments": [6]
+    },
+    {
+      "pattern": 33,
+      "steps": 96,
+      "instruments": [8]
+    },
+    {
+      "pattern": 34,
+      "steps": 96,
+      "instruments": [9]
+    },
+    {
+      "pattern": 35,
+      "steps": 96,
+      "instruments": [10]
+    },
+    {
+      "pattern": 36,
+      "steps": 24,
+      "instruments": [17]
+    },
+    {
+      "pattern": 37,
+      "steps": 24,
+      "instruments": [18]
+    },
+    {
+      "pattern": 38,
+      "steps": 24,
+      "instruments": [19]
+    },
+    {
+      "pattern": 39,
+      "steps": 12,
+      "instruments": [17]
+    },
+    {
+      "pattern": 40,
+      "steps": 12,
+      "instruments": [20]
+    },
+    {
+      "pattern": 41,
+      "steps": 12,
+      "instruments": [19]
+    },
+    {
+      "pattern": 42,
+      "steps": 17,
+      "instruments": [5]
+    },
+    {
+      "pattern": 43,
+      "steps": 17,
+      "instruments": [11]
+    },
+    {
+      "pattern": 44,
+      "steps": 37,
+      "instruments": [2]
+    },
+    {
+      "pattern": 45,
+      "steps": 37,
+      "instruments": [3]
+    },
+    {
+      "pattern": 46,
+      "steps": 37,
+      "instruments": [4]
+    },
+    {
+      "pattern": 47,
+      "steps": 24,
+      "instruments": [0]
+    },
+    {
+      "pattern": 48,
+      "steps": 24,
+      "instruments": [1]
+    },
+    {
+      "pattern": 49,
+      "steps": 16,
+      "instruments": [6]
+    },
+    {
+      "pattern": 50,
+      "steps": 39,
+      "instruments": [26]
+    },
+    {
+      "pattern": 51,
+      "steps": 25,
+      "instruments": [27]
+    },
+    {
+      "pattern": 52,
+      "steps": 25,
+      "instruments": [27]
+    },
+    {
+      "pattern": 53,
+      "steps": 10,
+      "instruments": [5]
+    },
+    {
+      "pattern": 54,
+      "steps": 24,
+      "instruments": [6]
+    },
+    {
+      "pattern": 55,
+      "steps": 20,
+      "instruments": [11]
+    },
+    {
+      "pattern": 56,
+      "steps": 24,
+      "instruments": [1]
+    },
+    {
+      "pattern": 57,
+      "steps": 24,
+      "instruments": [15]
+    },
+    {
+      "pattern": 58,
+      "steps": 58,
+      "instruments": [16]
+    },
+    {
+      "pattern": 59,
+      "steps": 56,
+      "instruments": [25]
+    },
+    {
+      "pattern": 60,
+      "steps": 24,
+      "instruments": [16]
+    },
+    {
+      "pattern": 61,
+      "steps": 0,
+      "instruments": [12]
+    },
+    {
+      "pattern": 62,
+      "steps": 2,
+      "instruments": []
+    },
+    {
+      "pattern": 63,
+      "steps": 0,
+      "instruments": [13]
+    },
+    {
+      "pattern": 64,
+      "steps": 14,
+      "instruments": []
+    },
+    {
+      "pattern": 65,
+      "steps": 1,
+      "instruments": [14]
+    },
+    {
+      "pattern": 66,
+      "steps": 48,
+      "instruments": []
+    },
+    {
+      "pattern": 67,
+      "steps": 96,
+      "instruments": [33]
+    },
+    {
+      "pattern": 68,
+      "steps": 96,
+      "instruments": [33]
+    },
+    {
+      "pattern": 69,
+      "steps": 96,
+      "instruments": [32]
+    },
+    {
+      "pattern": 70,
+      "steps": 116,
+      "instruments": [28, 29]
+    },
+    {
+      "pattern": 71,
+      "steps": 116,
+      "instruments": [30, 29]
+    },
+    {
+      "pattern": 72,
+      "steps": 116,
+      "instruments": [31]
+    },
+    {
+      "pattern": 73,
+      "steps": 89,
+      "instruments": [38]
+    },
+    {
+      "pattern": 74,
+      "steps": 50,
+      "instruments": [38]
+    },
+    {
+      "pattern": 75,
+      "steps": 4,
+      "instruments": []
+    },
+    {
+      "pattern": 76,
+      "steps": 48,
+      "instruments": [38]
+    },
+    {
+      "pattern": 77,
+      "steps": 64,
+      "instruments": []
+    }
+  ],
+  "instruments": [
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 128,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 9,
+      "noise": 0,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 254,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 164,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 128,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 9,
+      "noise": 0,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 79,
+      "vibratoPeriod": 4,
+      "modulation": 128,
+      "masterVolume": 31,
+      "noiseControl": 112,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 65,
+      "envelopeAttack": 0,
+      "envelopeDecay": 3,
+      "envelopePhase": 1,
+      "instrumentParameter4": 3,
+      "instrumentParameter5": 27,
+      "volume": 9,
+      "noise": 9,
+      "glideEnabled": 255,
+      "glideStep": 5,
+      "octaveOffset": 254,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 98,
+      "envelopeReset": 3,
+      "modulationParameterA": 3,
+      "modulationParameterB": 255
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 128,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 10,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 3,
+      "octaveOffset": 1,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 98,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 128,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 9,
+      "noise": 0,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 253,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 98,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 1,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 137,
+      "noise": 5,
+      "glideEnabled": 255,
+      "glideStep": 21,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 95,
+      "noiseControl": 109,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 1,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 137,
+      "noise": 9,
+      "glideEnabled": 255,
+      "glideStep": 21,
+      "octaveOffset": 7,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 128,
+      "masterVolume": 31,
+      "noiseControl": 73,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 65,
+      "envelopeAttack": 0,
+      "envelopeDecay": 3,
+      "envelopePhase": 1,
+      "instrumentParameter4": 3,
+      "instrumentParameter5": 27,
+      "volume": 9,
+      "noise": 9,
+      "glideEnabled": 255,
+      "glideStep": 3,
+      "octaveOffset": 254,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 20,
+      "vibratoPeriod": 2,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 173,
+      "envelopeReset": 3,
+      "modulationParameterA": 3,
+      "modulationParameterB": 255
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 3,
+      "envelopePhase": 1,
+      "instrumentParameter4": 1,
+      "instrumentParameter5": 4,
+      "volume": 25,
+      "noise": 4,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 9,
+      "vibratoPeriod": 4,
+      "modulation": 143,
+      "masterVolume": 31,
+      "noiseControl": 112,
+      "envelopeReset": 3,
+      "modulationParameterA": 3,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 0,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 10,
+      "noise": 8,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 102,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 0,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 43,
+      "noise": 9,
+      "glideEnabled": 255,
+      "glideStep": 1,
+      "octaveOffset": 3,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 252,
+      "vibratoPeriod": 2,
+      "modulation": 128,
+      "masterVolume": 31,
+      "noiseControl": 73,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 16,
+      "envelopeAttack": 0,
+      "envelopeDecay": 5,
+      "envelopePhase": 1,
+      "instrumentParameter4": 3,
+      "instrumentParameter5": 45,
+      "volume": 7,
+      "noise": 2,
+      "glideEnabled": 255,
+      "glideStep": 52,
+      "octaveOffset": 2,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 255,
+      "vibratoPeriod": 2,
+      "modulation": 240,
+      "masterVolume": 95,
+      "noiseControl": 109,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 88,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 115,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 114,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 18,
+      "noise": 0,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 255,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 104,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 2,
+      "envelopePhase": 31,
+      "instrumentParameter4": 2,
+      "instrumentParameter5": 31,
+      "volume": 128,
+      "noise": 121,
+      "glideEnabled": 255,
+      "glideStep": 17,
+      "octaveOffset": 255,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 114,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 8,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 3,
+      "octaveOffset": 1,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 240,
+      "masterVolume": 255,
+      "noiseControl": 255,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 138,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 17,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 255,
+      "vibratoStep": 252,
+      "vibratoPeriod": 4,
+      "modulation": 255,
+      "masterVolume": 79,
+      "noiseControl": 87,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 95,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 54,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 3,
+      "octaveOffset": 2,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 160,
+      "vibratoPeriod": 2,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 102,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 9,
+      "noise": 8,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 173,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 40,
+      "noise": 9,
+      "glideEnabled": 255,
+      "glideStep": 1,
+      "octaveOffset": 2,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 252,
+      "vibratoPeriod": 2,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 102,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 8,
+      "noise": 8,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 254,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 173,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 54,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 3,
+      "octaveOffset": 2,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 160,
+      "vibratoPeriod": 2,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 102,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 40,
+      "noise": 7,
+      "glideEnabled": 255,
+      "glideStep": 1,
+      "octaveOffset": 3,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 252,
+      "vibratoPeriod": 2,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 102,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 95,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 74,
+      "noise": 4,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 253,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 78,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 2,
+      "envelopePhase": 31,
+      "instrumentParameter4": 3,
+      "instrumentParameter5": 31,
+      "volume": 128,
+      "noise": 121,
+      "glideEnabled": 255,
+      "glideStep": 3,
+      "octaveOffset": 255,
+      "vibratoEnabled": 255,
+      "vibratoGated": 255,
+      "vibratoStep": 40,
+      "vibratoPeriod": 4,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 104,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 16,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 153,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 12,
+      "octaveOffset": 1,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 240,
+      "masterVolume": 79,
+      "noiseControl": 5,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 2,
+      "instrumentParameter5": 11,
+      "volume": 165,
+      "noise": 52,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 47,
+      "noiseControl": 66,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 15,
+      "envelopePhase": 255,
+      "instrumentParameter4": 2,
+      "instrumentParameter5": 7,
+      "volume": 153,
+      "noise": 0,
+      "glideEnabled": 255,
+      "glideStep": 3,
+      "octaveOffset": 255,
+      "vibratoEnabled": 255,
+      "vibratoGated": 255,
+      "vibratoStep": 254,
+      "vibratoPeriod": 4,
+      "modulation": 255,
+      "masterVolume": 47,
+      "noiseControl": 64,
+      "envelopeReset": 4,
+      "modulationParameterA": 7,
+      "modulationParameterB": 255
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 1,
+      "envelopePhase": 1,
+      "instrumentParameter4": 4,
+      "instrumentParameter5": 31,
+      "volume": 128,
+      "noise": 121,
+      "glideEnabled": 255,
+      "glideStep": 6,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 57,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 1,
+      "envelopePhase": 1,
+      "instrumentParameter4": 4,
+      "instrumentParameter5": 31,
+      "volume": 140,
+      "noise": 3,
+      "glideEnabled": 255,
+      "glideStep": 2,
+      "octaveOffset": 255,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 109,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 31,
+      "instrumentParameter4": 7,
+      "instrumentParameter5": 15,
+      "volume": 128,
+      "noise": 121,
+      "glideEnabled": 255,
+      "glideStep": 7,
+      "octaveOffset": 255,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 57,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 20,
+      "envelopeAttack": 0,
+      "envelopeDecay": 3,
+      "envelopePhase": 31,
+      "instrumentParameter4": 1,
+      "instrumentParameter5": 32,
+      "volume": 140,
+      "noise": 6,
+      "glideEnabled": 0,
+      "glideStep": 40,
+      "octaveOffset": 253,
+      "vibratoEnabled": 255,
+      "vibratoGated": 255,
+      "vibratoStep": 64,
+      "vibratoPeriod": 2,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 79,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 95,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 76,
+      "noise": 4,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 253,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 84,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 128,
+      "envelopeAttack": 0,
+      "envelopeDecay": 0,
+      "envelopePhase": 0,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 12,
+      "noise": 8,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 31,
+      "noiseControl": 93,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 3,
+      "envelopePhase": 31,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 40,
+      "noise": 16,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 255,
+      "masterVolume": 24,
+      "noiseControl": 76,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 1,
+      "envelopePhase": 128,
+      "instrumentParameter4": 1,
+      "instrumentParameter5": 0,
+      "volume": 74,
+      "noise": 0,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 255,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 5,
+      "vibratoPeriod": 8,
+      "modulation": 240,
+      "masterVolume": 15,
+      "noiseControl": 252,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 3,
+      "envelopePhase": 1,
+      "instrumentParameter4": 2,
+      "instrumentParameter5": 4,
+      "volume": 122,
+      "noise": 0,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 0,
+      "vibratoEnabled": 0,
+      "vibratoGated": 0,
+      "vibratoStep": 0,
+      "vibratoPeriod": 0,
+      "modulation": 0,
+      "masterVolume": 15,
+      "noiseControl": 0,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 9,
+      "envelopePhase": 1,
+      "instrumentParameter4": 2,
+      "instrumentParameter5": 21,
+      "volume": 26,
+      "noise": 3,
+      "glideEnabled": 255,
+      "glideStep": 4,
+      "octaveOffset": 0,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 30,
+      "vibratoPeriod": 4,
+      "modulation": 0,
+      "masterVolume": 15,
+      "noiseControl": 0,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    },
+    {
+      "gate": 64,
+      "envelopeAttack": 0,
+      "envelopeDecay": 15,
+      "envelopePhase": 128,
+      "instrumentParameter4": 0,
+      "instrumentParameter5": 0,
+      "volume": 154,
+      "noise": 122,
+      "glideEnabled": 0,
+      "glideStep": 0,
+      "octaveOffset": 255,
+      "vibratoEnabled": 255,
+      "vibratoGated": 0,
+      "vibratoStep": 48,
+      "vibratoPeriod": 3,
+      "modulation": 240,
+      "masterVolume": 31,
+      "noiseControl": 76,
+      "envelopeReset": 0,
+      "modulationParameterA": 0,
+      "modulationParameterB": 0
+    }
+  ]
+}
