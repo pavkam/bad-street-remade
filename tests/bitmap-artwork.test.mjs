@@ -226,16 +226,20 @@ test('animation selection updates image IDs without packed entity tile caches', 
 
 test('an edited title palette uses the actual displayed colors in each graphics mode', () => {
   const bitmaps = loadRuntimeBitmaps();
+
   for (const profile of ['cga', 'ega']) {
     const title = bitmaps.title[profile].slice();
     const view = new DataView(title.buffer, title.byteOffset, title.byteLength);
     const paletteOffset = 14 + view.getUint32(14, true);
     const nextInk = view.getUint32(paletteOffset + 4, true);
+
     view.setUint32(paletteOffset, nextInk, true);
     const indices = decodeIndexedBitmap(title).pixels;
     const first = indices.indexOf(0);
+
     assert.ok(first >= 0);
     const sources = { ...bitmaps, title: { ...bitmaps.title, [profile]: title } };
+
     assert.equal(decodeGameArtwork(sources).title[profile].pixels[first], 1);
     view.setUint32(paletteOffset, 0x010203, true);
     assert.throws(() => decodeGameArtwork(sources), /outside the .* palette/);
