@@ -1,0 +1,27 @@
+# Street 1 and 6 artwork
+
+The two 928 × 168 PNGs are the complete street in displayed CGA and EGA colors. Edit them directly in an image editor. The 32 × 24 checkpoint PNGs replace a section of the lower edge at panorama coordinates (320, 144). All four files are opaque, lossless RGB. Their combined size at this revision is 25,907 bytes. Decoding both complete streets and both patches to RGBA takes 1,253,376 bytes.
+
+[The manifest](../../assets/graphics/panoramas/street-01.json) uses original display pixels. The panorama begins at world x = 0 and display y = 32. A full viewport at world column `c` uses source x = `8 * c - 320`, width 320 and height 168. The last crop spans [608, 928). During entry, new strips appear on the right while the previous presentation scrolls out on the left, including the stage label. Capture the previous playfield at entry to reproduce that transition. The opening prefill advances from 0 to 40 and the checkpoint prefill advances from 40 to 80.
+
+## Reproduce offline
+
+Prepare a disposable checkout of `dos-verification-v1` at commit `30da342def0e045a49adff4ea7f76b03e1b8fe8d`. In that checkout, install its locked dependencies with `npm ci` and run `npm run build:reference` (Python 3.12 is supported). This generates the archived instruction runner from the executable. In the artwork checkout, install the locked Node dependencies once. With both prepared, these commands run without network access.
+
+```sh
+node tools/artwork/verify-street-one.mjs --archive ../bad-street-remade-evidence
+node --test tests/panoramas.test.mjs
+```
+
+The verifier checks the tag, revision, archived scene helpers, generated instruction runner and all seven original file hashes. It only reads the evidence checkout. The game reads its original resources into isolated memory for each pass. There are no browser runtime imports. Pass `--bake` to rebuild the four PNGs from the original underlay and verify the results against the checked recordings. Pass `--record PATH` to export new measurements for review. Normal verification compares against [the archived observations](street-one-observations.json).
+
+## What the original displayed
+
+The sweep starts from the original menu and stage setup, selecting variant 1 or 6 and the opening or saved checkpoint. At 1DB1h it samples the completed original scene. The first 40 frames are the ordinary prefill with its actors, labels and HUD. After prefill, the harness extends the loop bound and requests one camera unit per frame. This isolates the camera from encounter input while the original stream interpreter, scene bands, actor drawing and video copies still run. The stream sets its end gate at 116. The sweep records two further frames with the gate held. The measurements cover 650 opening and 330 checkpoint frames per variant and profile, 3,920 in total.
+
+- **Crops and phases.** The verifier reads the original underlay through its rolling scanline directory and compares every displayed-color pixel, including covered ones, against a crop decoded from the PNGs. It also compares every exposed pixel against the independent original video banks. The original displays the same passive crop through phases 7 to 0. It moves eight pixels when the world column advances. This includes the prefill seams, both field edges, scanline compaction and the last held crop.
+- **Checkpoint fence pattern.** The logical primary or overlay planes differ at playable columns 80–86. Exactly 200 displayed pixels differ between the two strips. They lie at x = 320–351 and y = 149–167 within the artwork. The patch changes the visible portion at 80–83. The first shared playable crop is column 84 in both profiles and variants. The checkpoint patch fills the omitted fence markings with their original solid background color.
+- **Actors.** Two additional original executions replace only the sprite inks in private memory. The difference between low and high diagnostic inks identifies the exact covered pixels through clipping, holes, overlap, cache restore and display copies. This includes clipped shapes at both edges and normal inks matching the street. Every exposed output pixel must match the projected street. The complete unmodified frame sequence and the exact coverage masks also have independent digests.
+- **Glyph 255.** The independent lookup at 989Fh (CGA) or A2C6h (EGA) reads the eight live glyph-255 bytes at D7F8h–D7FFh on display rows 24–31. Inverting just those returned pattern bytes in a fourth pass leaves the displayed RGB unchanged on these eight sweeps. This live lookup remains a compositor input. City tile 255 belongs to the separate city pattern bank. The street images contain only display rows 32–199.
+
+A frame digest hashes row-major displayed RGBI color numbers, one byte per pixel. The EGA path uses the original BIOS palette, so equivalent visible colors hash equally. CGA reads 80 bytes per scanline from the two visible banks with their actual palette selection. The coverage digest hashes row-major 0/1 values in the 320 × 168 playfield. The full-game replay and timing checks remain separate from this controlled camera sweep.

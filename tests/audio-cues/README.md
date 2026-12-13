@@ -1,0 +1,67 @@
+# BADSTR cue recordings
+
+All 23 selectors start with the shipped track cursors, instrument state and music fade. In each isolated take the test selects a cue with the initialized selector cleared. These takes cover every defined cue, including effects which the game does not select.
+
+## Reproduction
+
+The two recorders use separate code and inputs. Neither reads the other's output.
+
+- `original.tsv` and `phrasing.tsv` come from the **original x86 instructions** in the MZ load image. The Python reader checks all seven original SHA-256 digests against the Git manifest in `dos-verification-v1` (commit `30da342def0e045a49adff4ea7f76b03e1b8fe8d`). It relocates the image in memory, sets the two selector bytes, calls 64C1 twice and 8DD6 once per tick and records every speaker program or gate clear. It observes ports 43h, 42h and 61h and the selected voice at 8D6E. When recording half-steps it reads the track fields at the offsets in the archive's `analysis/component-layout.json`.
+- `requests.tsv` records the accepted browser controller's speaker boundary at `0ba1e9dc554120588faebdf1a04397740060665b`. Each tab-delimited token is one tick, counting from 1. `voice/pitch` is one tone request, `-` one silence, `.` no call, and commas preserve same-tick call order. Equal adjacent tokens are separate requests. The original uses `voice/divisor` in the corresponding column. The interrupted take is a frozen native interaction, independently of the isolated DOS recordings.
+- `catalog.json` joins the actual actor animation requests and direct assignments to track IDs, global phrase IDs, durations in sequencer steps, ordered instrument selections and all 39 original instrument definitions. An integer in a track's command list plays that global phrase. A jump or counted repeat targets a zero-based command index in the same track. Instrument selection persists across phrase boundaries. The three tracks belong to logical voices 0, 1, 2 in order. Voice 1 still sequences, but only 0 and 2 feed the PC speaker mixer.
+- `phrasing.tsv` has columns cue, absolute track, half-step, note, target pitch, modulated pitch, gate bit, remaining note count, release count, articulation. Examples include the open gate on cue 10's note zero at step 10, the closed gate on cue 3's note zero at step 6, cue 20's inner voice and cue 23's short release and ties.
+
+From this checkout, point `EVIDENCE` at a clean checkout of the tag and `FROZEN` at a separate checkout of the frozen browser commit built with its own `npm ci && npm run build`. The archive supplies Python with Unicorn 2.1.4. These commands compare the checked fixtures without rewriting them.
+
+```sh
+"$EVIDENCE/.analysis/venv/bin/python" tests/audio-cues/capture-original.py "$EVIDENCE" | diff tests/audio-cues/original.tsv -
+"$EVIDENCE/.analysis/venv/bin/python" tests/audio-cues/capture-original.py "$EVIDENCE" --phrasing | diff tests/audio-cues/phrasing.tsv -
+node tests/audio-cues/capture.mjs "$FROZEN" | diff tests/audio-cues/requests.tsv -
+npm run build && node --test tests/audio-cues.test.mjs
+```
+
+## Timing and tuning
+
+The browser emits one mix per 1/18 second (55.5556 ms) after two sequencer steps. Durations below are in steps of 1/36 second (27.7778 ms). The steps in a phrase include its release. Instrument changes, jumps and selecting the next phrase consume no extra step. The music's three tracks loop after 1536, 384 and 1536 steps measured from their first event. The 900-tick take includes the saved position, fade, a complete 768-tick cycle and the next pass. Cue 20 repeats its three tails every 2, 14 and 48 steps. Its 180-tick take crosses every individual loop edge. Every finite effect is recorded for 80 ticks, past its longest track, the fade and the return to music.
+
+| Duration field | 0   | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   | 9   | 10  | 11  | 12  | 13  | 14  | 15  |
+| -------------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Total steps    | 3   | 6   | 9   | 12  | 18  | 24  | 36  | 48  | 72  | 2   | 4   | 8   | 7   | 5   | 1   | 2   |
+
+The last step normally clears the gate. Articulation 64 leaves it open through release and allows the next note to glide from the previous pitch. Field 14 starts with release already consumed. A zero note retains the target and octave and does not open the gate. Its modulation can continue changing the audible pitch, including when the preceding note kept the gate open.
+
+The pitch names below describe the unshifted pitch before an instrument's octave offset, glide or vibrato. Multiply the base unit by 2 to raise one octave. The effective octave and the 16-bit pitch at exceptional offsets follow the frozen player's wrapping rules. The browser requests `pitch × (1193181.6666666667 / 19517796)` Hz. The DOS output divider at every audible recorded tick equals `floor(19517796 / pitch)`. Pitches below 768 units fail the mixer threshold. The cents column measures the offset from twelve-tone equal temperament with A4 at 440 Hz.
+
+| Event | Name | Base units | Effective octave 4 (Hz) | Cents |
+| ----- | ---- | ---------- | ----------------------- | ----- |
+| 1     | C    | 268        | 262.1384                | +3.39 |
+| 2     | C#   | 284        | 277.7884                | +3.78 |
+| 3     | D    | 301        | 294.4166                | +4.43 |
+| 4     | D#   | 318        | 311.0448                | -0.46 |
+| 5     | E    | 337        | 329.6292                | +0.01 |
+| 6     | F    | 358        | 350.1699                | +4.66 |
+| 7     | F#   | 379        | 370.7106                | +3.35 |
+| 8     | G    | 401        | 392.2294                | +1.03 |
+| 9     | G#   | 425        | 415.7045                | +1.67 |
+| 10    | A    | 451        | 441.1358                | +4.46 |
+| 11    | A#   | 477        | 466.5672                | +1.50 |
+| 12    | B    | 506        | 494.9329                | +3.68 |
+
+## Selection and interruption
+
+`GameActor.sound` requires strictly greater priority. Cues 5, 13 and 19 have no request in the browser actor content or direct selector assignments. Actor calls exist for 7, 15 and 17, but their priorities are zero and cannot exceed any current selector's priority. The original catalog and the direct-selector takes retain all six. Music and the extra life award also have direct selection paths. The controller and combat actors can restore music explicitly after cues 23 and 20.
+
+The interrupted take starts with music and submits requests after each indicated mix. Tick 20 requests jump (11). Tick 21 tries a lower-priority cue and the high-bit same selector. Tick 23 replaces jump with held strike (20). Tick 27 selects its finale (2), and tick 28's equal-priority knockdown (23) loses. Tick 32 adds the independent 80 ms impact. F1 at ticks 35 and 45 silences immediately and freezes sequencing while disabled. F2 at 100 and 125 pauses music, while the bulldog effect requested at 110 still plays. Repeated requests from the mixer retain the coarse pitch change, fine pitch change and held-trigger refresh order. The tests alter a real note's octave and duration and deliberately coalesce equal pitches to demonstrate that the independent comparison rejects each change.
+
+## Instrument fields at the speaker boundary
+
+Each instrument in the catalog includes the fields read by `GameAudio.loadSoundInstrumentDefinition`. The sequencer writes one synthesized voice per active track. The PC speaker mixer consumes its pitch, the low control bit and the low volume nibble.
+
+| Instrument settings                                                                                           | Effect in the frozen player                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `octaveOffset`, `glideEnabled`, `glideStep`                                                                   | Offset the authored octave, then move toward the target by an octave-scaled increment on each step with glide enabled.                                                                                                                                                                          |
+| `vibratoEnabled`, `vibratoStep`, `vibratoPeriod`, `vibratoGated`                                              | Step pitch up and down. Gated vibrato publishes the pitch only at a half-cycle or cycle boundary.                                                                                                                                                                                               |
+| `gate`, `volume`                                                                                              | Supply initial control and a refresh countdown selected by the low volume nibble. Note and release events can change the gate.                                                                                                                                                                  |
+| `envelopeAttack`, `envelopeDecay`, `noise`                                                                    | Populate synth attack, decay and noise. The PC speaker mixer reads none of these three outputs. Native impact noise has its own request path.                                                                                                                                                   |
+| `envelopePhase`, `instrumentParameter4`, `instrumentParameter5`                                               | Set track-local state. The accepted PC speaker path has no consumer for those values.                                                                                                                                                                                                           |
+| `modulation`, `masterVolume`, `noiseControl`, `envelopeReset`, `modulationParameterA`, `modulationParameterB` | Modulation flags gate these global settings. The instrument replaces the **high** master-volume nibble only. The independent low-nibble fade delays music takeover, while the speaker reads its volume from the individual voice. The remaining global outputs do not enter the PC speaker mix. |

@@ -1,0 +1,103 @@
+import { EntityKind } from '../game/entities/kinds.js';
+import { SpawnPreset } from '../game/entities/spawn_presets.js';
+import { Facing } from '../game/game-rules.js';
+
+interface EntryPosition {
+  readonly sceneX: number;
+  readonly facing: Facing;
+}
+
+export interface ActorSpawn {
+  readonly role: EntityKind;
+  readonly health: number;
+  readonly entry: EntryPosition;
+  /** One timeout step elapses every sixteen entity updates. Omit it for actors without a timer. */
+  readonly timeoutSteps?: number;
+}
+
+const faceLeftAt = (sceneX: number): EntryPosition => ({ sceneX, facing: Facing.Left });
+const faceRightAt = (sceneX: number): EntryPosition => ({ sceneX, facing: Facing.Right });
+// Linked actors start at zero before their owner positions them.
+const linkedOrigin = faceRightAt(0);
+
+export const actorSpawns = {
+  [SpawnPreset.Player]: { role: EntityKind.Player, health: 10, entry: faceRightAt(460) },
+  [SpawnPreset.MafiosoA]: {
+    role: EntityKind.Mafioso,
+    health: 3,
+    entry: faceLeftAt(380),
+    timeoutSteps: 40,
+  },
+  [SpawnPreset.BasketBaller]: { role: EntityKind.BasketBaller, health: 6, entry: faceLeftAt(380) },
+  [SpawnPreset.MafiosoBlade]: { role: EntityKind.MafiosoBlade, health: 3, entry: linkedOrigin },
+  [SpawnPreset.GorillaAttack]: { role: EntityKind.GorillaAttack, health: 3, entry: linkedOrigin },
+  [SpawnPreset.GrannyA]: {
+    role: EntityKind.Granny,
+    health: 4,
+    entry: faceLeftAt(380),
+    timeoutSteps: 15,
+  },
+  [SpawnPreset.Gorilla]: {
+    role: EntityKind.Gorilla,
+    health: 5,
+    entry: faceLeftAt(360),
+    timeoutSteps: 90,
+  },
+  [SpawnPreset.Bulldog]: {
+    role: EntityKind.Bulldog,
+    health: 5,
+    entry: faceRightAt(400),
+    timeoutSteps: 30,
+  },
+  [SpawnPreset.KarateGuy]: {
+    role: EntityKind.KarateGuy,
+    health: 4,
+    entry: faceLeftAt(380),
+    timeoutSteps: 80,
+  },
+  [SpawnPreset.GrannyPurse]: { role: EntityKind.GrannyPurse, health: 3, entry: linkedOrigin },
+  [SpawnPreset.KarateHands]: { role: EntityKind.KarateHands, health: 3, entry: linkedOrigin },
+  [SpawnPreset.Basketball]: { role: EntityKind.Basketball, health: 3, entry: linkedOrigin },
+  [SpawnPreset.MafiosoB]: {
+    role: EntityKind.Mafioso,
+    health: 4,
+    entry: faceRightAt(400),
+    timeoutSteps: 30,
+  },
+  [SpawnPreset.GrannyB]: {
+    role: EntityKind.Granny,
+    health: 3,
+    entry: faceRightAt(400),
+    timeoutSteps: 20,
+  },
+  [SpawnPreset.Fatty]: { role: EntityKind.Fatty, health: 5, entry: faceLeftAt(380) },
+  [SpawnPreset.SpeechBubble]: {
+    role: EntityKind.SpeechBubble,
+    health: 3,
+    entry: linkedOrigin,
+    timeoutSteps: 3,
+  },
+  [SpawnPreset.Motorcyclist]: {
+    role: EntityKind.Motorcyclist,
+    health: 10,
+    entry: faceRightAt(400),
+  },
+  [SpawnPreset.InvisibleScalper]: {
+    role: EntityKind.InvisibleScalper,
+    health: 3,
+    entry: faceRightAt(400),
+  },
+  [SpawnPreset.FlyingHeart]: { role: EntityKind.FlyingHeart, health: 3, entry: linkedOrigin },
+  [SpawnPreset.InvisibleProjectile]: {
+    role: EntityKind.InvisibleProjectile,
+    health: 3,
+    entry: linkedOrigin,
+  },
+  [SpawnPreset.Scalper]: {
+    role: EntityKind.Scalper,
+    health: 10,
+    entry: faceLeftAt(340),
+    timeoutSteps: 8,
+  },
+  [SpawnPreset.Bomb]: { role: EntityKind.Bomb, health: 3, entry: linkedOrigin },
+} as const satisfies Readonly<Record<SpawnPreset, ActorSpawn>>;
