@@ -22,6 +22,20 @@ const components = {
 };
 
 // The frozen codec names historical fields; this records their current ownership honestly.
+const inputFields = {
+  'input.lastKeyboardScan': {
+    field: 'keyboard.lastChange',
+    source: 'src/game/input/keyboard.ts',
+    disposition: 'physical key press or release; original byte is verification-only',
+  },
+  'input.cachedKey': {
+    field: 'input.cachedKey',
+    source: 'src/game/input/controls.ts',
+    disposition:
+      'buffered character, non-character key or timeout; original byte is verification-only',
+  },
+};
+
 const stageFields = {
   'stage.stageScriptCursor': {
     field: 'stage.level / level.currentStep',
@@ -212,7 +226,8 @@ export function componentLayout() {
                 disposition: 'original-format-evidence',
               }
             : undefined;
-      const current = resource ?? stageFields[expression] ?? actorField(expression);
+      const current =
+        resource ?? inputFields[expression] ?? stageFields[expression] ?? actorField(expression);
 
       entries.push({
         original_offset: address.base,

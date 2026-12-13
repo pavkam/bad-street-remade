@@ -12,7 +12,7 @@ const DIFFICULTY_TIME_PENALTIES_TENS = [0, 3, 4, 6] as const;
 
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 export interface LifecycleServices {
-  pollKey(): number;
+  pollKey(): string | undefined;
   redrawLives(): void;
   markTimerTilesDirty(): void;
   enterHighScore(): Promise<void>;
@@ -212,7 +212,7 @@ export class PlayerSession {
   }
 
   async handlePlayerDeathOrStageCompletion(services: LifecycleServices): Promise<LifecycleOutcome> {
-    if (services.pollKey() === 49) {
+    if (services.pollKey() === '1') {
       return 'attract';
     }
 

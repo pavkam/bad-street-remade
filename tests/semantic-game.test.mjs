@@ -1,3 +1,4 @@
+import { submitOriginalKey } from './components/keyboard.mjs';
 import { actorComparisonByte } from './actor-native-state.mjs';
 import { originalRandomStream } from './original-random.mjs';
 import { loadRuntimeArtwork } from './artwork.mjs';
@@ -191,7 +192,7 @@ for (const graphics of ['cga', 'ega']) {
       },
       onBoundary(name, game) {
         if (name === 'menu.ready') {
-          game.keyboard.submit({ scan: 5, ascii: 52 });
+          game.keyboard.press('Digit4', '4');
         }
 
         if (name === 'frame.before' && ++frames > 3000) {
@@ -311,7 +312,7 @@ for (const graphics of ['cga', 'ega']) {
           if (name === 'menu.ready') {
             legacyState(game).stageVariant.value = variant;
             game.components.resources.original.writeByte(0x1029, 48 + variant);
-            game.keyboard.submit({ scan: 5, ascii: 52 });
+            game.keyboard.press('Digit4', '4');
           }
 
           if (name === 'stage.enter') {
@@ -349,7 +350,7 @@ for (const graphics of ['cga', 'ega']) {
 
             for (const [scan, ascii] of inputs.get(frame) ?? []) {
               bios.hardwareKeys.push({ scan, ascii });
-              game.keyboard.submit({ scan, ascii });
+              submitOriginalKey(game.keyboard, scan, ascii);
             }
 
             enteredRender = false;

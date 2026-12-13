@@ -4,6 +4,7 @@ import { BrowserGame } from '../dist/game.js';
 import { BadstrGame } from '../dist/game/controller.js';
 import { VideoMode } from '../dist/game/rendering/video-format.js';
 import { loadEmbeddedArtwork } from './artwork.mjs';
+import { originalScans } from './components/keyboard.mjs';
 
 const embedded = loadEmbeddedArtwork();
 
@@ -170,14 +171,12 @@ test('one browser owner loads artwork, reuses pixels and supports both display p
 
 test('sessions own input, native audio and timers, then release everything before restart', async (t) => {
   const h = harness(t);
-  const keys = [];
   let end;
   let active;
   const started = [];
 
   t.mock.method(BadstrGame.prototype, 'run', function () {
     active = this;
-    t.mock.method(this.keyboard, 'submit', (key) => keys.push(key));
     started.push(this.environment);
 
     return new Promise((resolve) => {
@@ -225,11 +224,10 @@ test('sessions own input, native audio and timers, then release everything befor
 
     h.elements.canvas.dispatchEvent(down);
     assert.equal(down.defaultPrevented, true);
+    assert.equal(active.keyboard.readActiveLowControls() & 4, 0);
     h.window.dispatchEvent(new Event('blur'));
-    assert.deepEqual(keys.slice(-2), [
-      { scan: 75, ascii: 0 },
-      { scan: 203, ascii: 0 },
-    ]);
+    assert.equal(active.keyboard.readActiveLowControls() & 4, 4);
+    assert.equal(active.pollKey(), 'ArrowLeft');
     end();
     await session;
     assert.equal(audio.closed, true);
@@ -302,7 +300,7 @@ test('disposing an active session stops its controller and removes input listene
 
   await new Promise(setImmediate);
   const stop = t.mock.method(active, 'stop');
-  const input = t.mock.method(active.keyboard, 'submit');
+  const input = t.mock.method(active.keyboard, 'press');
 
   await h.browser.dispose();
   assert.equal(stop.mock.callCount(), 1);
@@ -320,4 +318,95 @@ test('disposing an active session stops its controller and removes input listene
   end();
   await session;
   assert.equal(h.elements.start.disabled, true, 'completion cannot resurrect a disposed page');
+});
+
+test('DOM physical keys, characters, modifiers, repeat and blur reach the game', async (t) => {
+  const h = harness(t);
+  let active;
+  let end;
+
+  t.mock.method(BadstrGame.prototype, 'run', function () {
+    active = this;
+
+    return new Promise((resolve) => {
+      end = resolve;
+    });
+  });
+  h.browser.initialize(embedded);
+  const session = h.browser.start();
+
+  await new Promise(setImmediate);
+
+  function send(type, code, key, options = {}) {
+    const event = Object.assign(new Event(type, { cancelable: true }), {
+      code,
+      key,
+      ctrlKey: false,
+      altKey: false,
+      ...options,
+    });
+
+    h.elements.canvas.dispatchEvent(event);
+
+    return event.defaultPrevented;
+  }
+
+  const modifiers = new Set([
+    'ControlLeft',
+    'ControlRight',
+    'ShiftLeft',
+    'ShiftRight',
+    'AltLeft',
+    'AltRight',
+    'CapsLock',
+  ]);
+
+  // run() is paused above; use the idle controls it sets at startup.
+  active.components.input.activeLowControls = 31;
+  const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
+
+  for (const code of Object.keys(originalScans)) {
+    assert.equal(send('keydown', code, '!'), true, code);
+    assert.equal(active.pollKey(), modifiers.has(code) ? undefined : '!', code);
+    assert.equal(active.keyboard.readActiveLowControls() & 31, 31 & ~(buttons[code] ?? 0), code);
+    assert.equal(send('keyup', code, '!'), true, code);
+    assert.equal(send('keyup', code, '!'), false, 'duplicate keyup');
+    assert.equal(active.keyboard.readActiveLowControls() & 31, 31, code);
+  }
+
+  assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
+  assert.equal(send('keydown', 'F3', 'F3'), false);
+
+  for (const [code, key, options, expected] of [
+    ['KeyQ', 'a', {}, 'A'],
+    ['KeyQ', 'é', {}, 'é'],
+    ['KeyQ', '€', {}, 'KeyQ'],
+    ['KeyQ', '😀', {}, 'KeyQ'],
+    ['KeyQ', 'a', { altKey: true }, 'KeyQ'],
+    ['KeyQ', 'a', { ctrlKey: true, altKey: true }, '\x11'],
+    ['Enter', 'Enter', {}, '\r'],
+    ['Backspace', 'Backspace', {}, '\b'],
+    ['Backspace', 'Backspace', { altKey: true }, 'Backspace'],
+  ]) {
+    send('keydown', code, key, options);
+    assert.equal(active.pollKey(), expected);
+  }
+
+  const sound = active.components.audio.soundEnabled;
+
+  send('keydown', 'F1', 'F1');
+  send('keydown', 'F1', 'F1', { repeat: true });
+  assert.equal(active.keyboard.pending, 2);
+  assert.equal(active.pollKey(), 'F1');
+  assert.equal(active.components.audio.soundEnabled, sound);
+  send('keydown', 'ArrowLeft', 'ArrowLeft');
+  send('keydown', 'ArrowDown', 'ArrowDown');
+  h.window.dispatchEvent(new Event('blur'));
+  assert.equal(active.keyboard.readActiveLowControls() & 31, 31);
+  assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
+  assert.equal(active.pollKey(), 'ArrowDown');
+  send('keydown', 'KeyX', 'x', { ctrlKey: true });
+  assert.throws(() => active.pollKey(), { exitCode: 255 });
+  end();
+  await session;
 });

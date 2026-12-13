@@ -20,8 +20,7 @@ export interface PlayerControls {
 export class GameInput {
   inputDeviceChoice = 0;
   activeLowControls = 0;
-  cachedKey = 0;
-  lastKeyboardScan = 0;
+  cachedKey: string | undefined;
   demoInputCountdown = 0;
   demoInputMask = 0;
   players: PlayerControls[] = Array.from({ length: 2 }, () => ({ fireHistory: 0, controls: 0 }));
