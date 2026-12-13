@@ -1,1 +1,1 @@
-export const ARTWORK_COUNTS = { glyphs: 76, sprites: 142 } as const;
+export const ARTWORK_COUNTS = { sprites: 142 } as const;

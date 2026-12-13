@@ -1,84 +1,9 @@
 import spriteArtwork from 'badstr:actor-artwork';
 import { ARTWORK_COUNTS } from './data/artwork.js';
+import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS } from './data/font.js';
 import { requiredAt } from './game/encoding.js';
 
-// HUD and interface glyphs use individual source bitmaps.
-import glyph0 from '../assets/graphics/glyphs/blank.bmp';
-import glyph1 from '../assets/graphics/glyphs/digit-0.bmp';
-import glyph2 from '../assets/graphics/glyphs/digit-1.bmp';
-import glyph3 from '../assets/graphics/glyphs/digit-2.bmp';
-import glyph4 from '../assets/graphics/glyphs/digit-3.bmp';
-import glyph5 from '../assets/graphics/glyphs/digit-4.bmp';
-import glyph6 from '../assets/graphics/glyphs/digit-5.bmp';
-import glyph7 from '../assets/graphics/glyphs/digit-6.bmp';
-import glyph8 from '../assets/graphics/glyphs/digit-7.bmp';
-import glyph9 from '../assets/graphics/glyphs/digit-8.bmp';
-import glyph10 from '../assets/graphics/glyphs/digit-9.bmp';
-import glyph11 from '../assets/graphics/interface/stamina-body.bmp';
-import glyph12 from '../assets/graphics/interface/stamina-end.bmp';
-import glyph13 from '../assets/graphics/interface/life-mark.bmp';
-import glyph14 from '../assets/graphics/interface/life-end.bmp';
-import glyph15 from '../assets/graphics/interface/mark-015.bmp';
-import glyph16 from '../assets/graphics/interface/mark-016.bmp';
-import glyph17 from '../assets/graphics/interface/mark-017.bmp';
-import glyph18 from '../assets/graphics/glyphs/upper-a.bmp';
-import glyph19 from '../assets/graphics/glyphs/upper-b.bmp';
-import glyph20 from '../assets/graphics/glyphs/upper-c.bmp';
-import glyph21 from '../assets/graphics/glyphs/upper-d.bmp';
-import glyph22 from '../assets/graphics/glyphs/upper-e.bmp';
-import glyph23 from '../assets/graphics/glyphs/upper-f.bmp';
-import glyph24 from '../assets/graphics/glyphs/upper-g.bmp';
-import glyph25 from '../assets/graphics/glyphs/upper-h.bmp';
-import glyph26 from '../assets/graphics/glyphs/upper-i.bmp';
-import glyph27 from '../assets/graphics/glyphs/upper-j.bmp';
-import glyph28 from '../assets/graphics/glyphs/upper-k.bmp';
-import glyph29 from '../assets/graphics/glyphs/upper-l.bmp';
-import glyph30 from '../assets/graphics/glyphs/upper-m.bmp';
-import glyph31 from '../assets/graphics/glyphs/upper-n.bmp';
-import glyph32 from '../assets/graphics/glyphs/upper-o.bmp';
-import glyph33 from '../assets/graphics/glyphs/upper-p.bmp';
-import glyph34 from '../assets/graphics/glyphs/upper-q.bmp';
-import glyph35 from '../assets/graphics/glyphs/upper-r.bmp';
-import glyph36 from '../assets/graphics/glyphs/upper-s.bmp';
-import glyph37 from '../assets/graphics/glyphs/upper-t.bmp';
-import glyph38 from '../assets/graphics/glyphs/upper-u.bmp';
-import glyph39 from '../assets/graphics/glyphs/upper-v.bmp';
-import glyph40 from '../assets/graphics/glyphs/upper-w.bmp';
-import glyph41 from '../assets/graphics/glyphs/upper-x.bmp';
-import glyph42 from '../assets/graphics/glyphs/upper-y.bmp';
-import glyph43 from '../assets/graphics/glyphs/upper-z.bmp';
-import glyph44 from '../assets/graphics/interface/mark-044.bmp';
-import glyph45 from '../assets/graphics/interface/mark-045.bmp';
-import glyph46 from '../assets/graphics/interface/mark-046.bmp';
-import glyph47 from '../assets/graphics/interface/mark-047.bmp';
-import glyph48 from '../assets/graphics/interface/mark-048.bmp';
-import glyph49 from '../assets/graphics/interface/mark-049.bmp';
-import glyph50 from '../assets/graphics/interface/mark-050.bmp';
-import glyph51 from '../assets/graphics/interface/mark-051.bmp';
-import glyph52 from '../assets/graphics/interface/mark-052.bmp';
-import glyph53 from '../assets/graphics/interface/mark-053.bmp';
-import glyph54 from '../assets/graphics/interface/mark-054.bmp';
-import glyph55 from '../assets/graphics/interface/mark-055.bmp';
-import glyph56 from '../assets/graphics/interface/mark-056.bmp';
-import glyph57 from '../assets/graphics/interface/mark-057.bmp';
-import glyph58 from '../assets/graphics/interface/mark-058.bmp';
-import glyph59 from '../assets/graphics/interface/mark-059.bmp';
-import glyph60 from '../assets/graphics/interface/mark-060.bmp';
-import glyph61 from '../assets/graphics/interface/mark-061.bmp';
-import glyph62 from '../assets/graphics/interface/mark-062.bmp';
-import glyph63 from '../assets/graphics/interface/mark-063.bmp';
-import glyph64 from '../assets/graphics/interface/mark-064.bmp';
-import glyph65 from '../assets/graphics/interface/mark-065.bmp';
-import glyph66 from '../assets/graphics/interface/mark-066.bmp';
-import glyph67 from '../assets/graphics/interface/mark-067.bmp';
-import glyph68 from '../assets/graphics/interface/mark-068.bmp';
-import glyph69 from '../assets/graphics/interface/mark-069.bmp';
-import glyph70 from '../assets/graphics/interface/mark-070.bmp';
-import glyph71 from '../assets/graphics/interface/mark-071.bmp';
-import glyph72 from '../assets/graphics/interface/mark-072.bmp';
-import glyph73 from '../assets/graphics/interface/mark-073.bmp';
-import glyph74 from '../assets/graphics/interface/mark-074.bmp';
-import glyph75 from '../assets/graphics/interface/mark-075.bmp';
+import fontSheet from '../assets/graphics/font.bmp';
 import splash0 from '../assets/graphics/splash.bmp';
 import titleCga from '../assets/graphics/intro-cga.bmp';
 import titleEga from '../assets/graphics/intro-ega.bmp';
@@ -86,84 +11,7 @@ import { CGA_RGB, ORIGINAL_EGA_PALETTE } from './game/rendering/video-format.js'
 import type { GraphicsProfile } from './game/rendering/video-buffers.js';
 
 export const BUNDLED_ARTWORK = {
-  glyphs: [
-    glyph0,
-    glyph1,
-    glyph2,
-    glyph3,
-    glyph4,
-    glyph5,
-    glyph6,
-    glyph7,
-    glyph8,
-    glyph9,
-    glyph10,
-    glyph11,
-    glyph12,
-    glyph13,
-    glyph14,
-    glyph15,
-    glyph16,
-    glyph17,
-    glyph18,
-    glyph19,
-    glyph20,
-    glyph21,
-    glyph22,
-    glyph23,
-    glyph24,
-    glyph25,
-    glyph26,
-    glyph27,
-    glyph28,
-    glyph29,
-    glyph30,
-    glyph31,
-    glyph32,
-    glyph33,
-    glyph34,
-    glyph35,
-    glyph36,
-    glyph37,
-    glyph38,
-    glyph39,
-    glyph40,
-    glyph41,
-    glyph42,
-    glyph43,
-    glyph44,
-    glyph45,
-    glyph46,
-    glyph47,
-    glyph48,
-    glyph49,
-    glyph50,
-    glyph51,
-    glyph52,
-    glyph53,
-    glyph54,
-    glyph55,
-    glyph56,
-    glyph57,
-    glyph58,
-    glyph59,
-    glyph60,
-    glyph61,
-    glyph62,
-    glyph63,
-    glyph64,
-    glyph65,
-    glyph66,
-    glyph67,
-    glyph68,
-    glyph69,
-    glyph70,
-    glyph71,
-    glyph72,
-    glyph73,
-    glyph74,
-    glyph75,
-  ],
+  font: fontSheet,
   sprites: spriteArtwork,
   splash: splash0,
   title: { cga: titleCga, ega: titleEga },
@@ -252,6 +100,7 @@ export function decodeBitmapDataUrl(url: string): Uint8Array<ArrayBuffer> {
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */
 export interface GameArtwork {
+  /** One 8 × 8 picture per font tile code. */
   glyphs: readonly IndexedBitmap[];
   splash: Uint8Array;
   title: Readonly<Record<GraphicsProfile, IndexedBitmap>>;
@@ -259,13 +108,13 @@ export interface GameArtwork {
 }
 
 export interface EmbeddedArtwork {
-  readonly glyphs: readonly string[];
+  readonly font: string;
   readonly sprites: readonly string[];
   readonly splash: string;
   readonly title: Readonly<Record<GraphicsProfile, string>>;
 }
 export interface ArtworkBitmaps {
-  readonly glyphs: readonly Uint8Array[];
+  readonly font: Uint8Array;
   readonly sprites: readonly Uint8Array[];
   readonly splash: Uint8Array;
   readonly title: Readonly<Record<GraphicsProfile, Uint8Array>>;
@@ -324,24 +173,44 @@ function titlePicture(source: Uint8Array, profile: GraphicsProfile): IndexedBitm
   return { ...picture, palette, pixels: picture.pixels.map((pixel) => requiredAt(inks, pixel)) };
 }
 
+/** Cut the font sheet into one picture per tile code, left to right and top to bottom. */
+function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
+  const rows = Math.ceil(FONT_GLYPH_COUNT / FONT_SHEET_COLUMNS);
+
+  if (
+    sheet.width !== FONT_SHEET_COLUMNS * TILE_SIZE ||
+    sheet.height !== rows * TILE_SIZE ||
+    sheet.palette.length !== 2
+  ) {
+    throw new Error('Font sheet dimensions/palette differ');
+  }
+
+  return Array.from({ length: FONT_GLYPH_COUNT }, (_, tile) => {
+    const left = (tile % FONT_SHEET_COLUMNS) * TILE_SIZE;
+    const top = Math.floor(tile / FONT_SHEET_COLUMNS) * TILE_SIZE;
+    const pixels = new Uint8Array(TILE_SIZE * TILE_SIZE);
+
+    for (let y = 0; y < TILE_SIZE; y++) {
+      pixels.set(
+        sheet.pixels.subarray(
+          (top + y) * sheet.width + left,
+          (top + y) * sheet.width + left + TILE_SIZE,
+        ),
+        y * TILE_SIZE,
+      );
+    }
+
+    return { width: TILE_SIZE, height: TILE_SIZE, pixels, palette: sheet.palette };
+  });
+}
+
 /** Decode each authored picture independently. */
 export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
-  if (
-    assets.glyphs.length !== ARTWORK_COUNTS.glyphs ||
-    assets.sprites.length !== ARTWORK_COUNTS.sprites
-  ) {
+  if (assets.sprites.length !== ARTWORK_COUNTS.sprites) {
     throw new Error('Artwork is missing an image');
   }
 
-  const glyphs = assets.glyphs.map((bytes) => {
-    const bitmap = decodeIndexedBitmap(bytes);
-
-    if (bitmap.width !== TILE_SIZE || bitmap.height !== TILE_SIZE || bitmap.palette.length !== 2) {
-      throw new Error('Glyph dimensions/palette differ');
-    }
-
-    return bitmap;
-  });
+  const glyphs = fontGlyphs(decodeIndexedBitmap(assets.font));
   const sprites = assets.sprites.map((bytes) => {
     const bitmap = decodeIndexedBitmap(bytes);
 
@@ -370,7 +239,7 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
 
 export function decodeEmbeddedArtwork(sources: EmbeddedArtwork): GameArtwork {
   return decodeGameArtwork({
-    glyphs: sources.glyphs.map(decodeBitmapDataUrl),
+    font: decodeBitmapDataUrl(sources.font),
     splash: decodeBitmapDataUrl(sources.splash),
     title: {
       cga: decodeBitmapDataUrl(sources.title.cga),

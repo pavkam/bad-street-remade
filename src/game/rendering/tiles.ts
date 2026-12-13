@@ -1,4 +1,5 @@
-import { barGlyph, hudInk, hudLayout } from '../../data/hud-layout.js';
+import { GlyphTile } from '../../data/font.js';
+import { hudInk, hudLayout } from '../../data/hud-layout.js';
 import type { ScreenLine } from '../../data/screen-text.js';
 import { MAX_PLAYER_LIVES } from '../game-rules.js';
 import { TileGrid } from './video-format.js';
@@ -96,7 +97,7 @@ export function drawBcdScore(
       writePrimaryTile(
         state,
         destination + cursor,
-        significant || cursor === 5 ? digit + 1 : 0,
+        significant || cursor === 5 ? GlyphTile.digitZero + digit : GlyphTile.blank,
         invalidate,
       );
       cursor++;
@@ -113,7 +114,7 @@ export function drawStaminaBarFrame(
     writePrimaryTile(
       state,
       destination + cell,
-      cell === hudLayout.stamina.segments ? barGlyph.staminaEnd : barGlyph.stamina,
+      cell === hudLayout.stamina.segments ? GlyphTile.staminaEnd : GlyphTile.staminaSegment,
       invalidate,
     );
     state.renderer.overlayTiles[destination + cell] = hudInk.filled;
@@ -159,8 +160,8 @@ export function drawLivesBar(
   primaryTiles.fill(0, leftCell, rightCell + 1);
 
   if (hasLives) {
-    primaryTiles.fill(barGlyph.life, rightCell - lives, rightCell);
-    primaryTiles[rightCell] = barGlyph.livesEnd;
+    primaryTiles.fill(GlyphTile.lifeSegment, rightCell - lives, rightCell);
+    primaryTiles[rightCell] = GlyphTile.livesEnd;
     overlayTiles.fill(hudInk.filled, rightCell - lives, rightCell + 1);
   }
 

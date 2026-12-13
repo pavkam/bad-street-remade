@@ -1,3 +1,4 @@
+import { tileForStoredCharacter } from '../../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { screenText } from '../../../data/screen-text.js';
 import { BYTE_MASK, requiredAt } from '../../encoding.js';
@@ -94,7 +95,8 @@ export class SceneSetup {
     const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
       .stageOnes;
 
-    this.game.renderer.primaryTiles[destination] = (this.game.session.active.stageOnes - 47) & 255;
+    this.game.renderer.primaryTiles[destination] =
+      tileForStoredCharacter(this.game.session.active.stageOnes) & 255;
     const tens = (this.game.session.active.stageTens - 48) & BYTE_MASK;
 
     this.game.renderer.primaryTiles[destination - 1] = (tens + Number(tens !== 0)) & 255;
