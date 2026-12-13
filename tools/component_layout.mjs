@@ -34,6 +34,12 @@ const rendererFields = Object.fromEntries(
   ]),
 );
 
+rendererFields['renderer.hardwareProfile'] = {
+  field: 'original machine model used for title-music selection',
+  source: codec,
+  disposition: 'original-format-evidence',
+};
+
 const inputFields = {
   'input.lastKeyboardScan': {
     field: 'keyboard.lastChange',

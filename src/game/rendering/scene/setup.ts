@@ -154,8 +154,6 @@ export class SceneSetup {
     this.game.renderer.rendererModeFlags = 128;
     this.game.renderer.setCurrentRectangle({ left: 0, right: 160, top: 0, bottom: 200 });
 
-    if (this.game.renderer.hardwareProfile !== 253) {
-      this.game.audio.soundSequence = SoundSequence.Music;
-    }
+    this.game.audio.soundSequence = SoundSequence.Music;
   }
 }
