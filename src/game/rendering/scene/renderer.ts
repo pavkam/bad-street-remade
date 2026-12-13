@@ -55,10 +55,7 @@ export interface BackgroundRegion {
   x: number;
   y: number;
 }
-/** Owns workspace values independently of the original packed layout. */
-export class RenderingWorkspace {
-  temporaryValues: number[] = Array.from({ length: 4 }, () => 0);
-}
+
 export class SceneRenderer {
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
   primaryTiles = new Uint8Array(TILE_LAYER_CELLS);
@@ -90,7 +87,6 @@ export class SceneRenderer {
     return packed;
   }
 
-  readonly workspace = new RenderingWorkspace();
   spriteActions: number[] = Array.from({ length: 8 }, () => 0);
   pendingBounds = { left: 0, right: 0, top: 0, bottom: 0 };
   flushBounds = { left: 0, right: 0, top: 0, bottom: 0 };

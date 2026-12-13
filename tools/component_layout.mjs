@@ -17,7 +17,6 @@ const components = {
   hud: 'src/game/session/hud.ts',
   stage: 'src/game/world/stage.ts',
   resources: 'tests/native-fixture.mjs',
-  workspace: 'src/game/components.ts',
   timing: 'src/game/clock.ts',
   highScores: 'src/game/session/high-scores.ts',
 };

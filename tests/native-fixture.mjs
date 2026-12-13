@@ -172,7 +172,7 @@ function project(game, image) {
   const raw = new Map();
   const extraActorGlobals = structuredClone(actorDefaults.globals);
   const extraActorItems = structuredClone(actorDefaults.items);
-  const rendererScratch = createOriginalRendererScratch();
+  const originalWorkspace = { workspace: createOriginalRendererScratch() };
   // Both supported browser profiles use the original PC-speaker title-music path.
   const originalMachine = { hardwareProfile: 0xfe };
   const extraResources = {
@@ -500,8 +500,8 @@ function project(game, image) {
       return cache.get(target);
     }
 
-    // Frozen actor methods operate on their historical workspace. On native games
-    // the original image owns the retired words, including byte writes to either half.
+    // Frozen actor methods install their historical workspace. Other games expose
+    // that object only through this original-image projection.
     const storage = (key) => {
       if (Object.hasOwn(target, key)) {
         return target;
@@ -511,9 +511,7 @@ function project(game, image) {
         return originalMachine;
       }
 
-      return path === 'renderer.workspace' && Object.hasOwn(rendererScratch, key)
-        ? rendererScratch
-        : target;
+      return path === 'renderer' && key === 'workspace' ? originalWorkspace : target;
     };
 
     const proxy = new Proxy(target, {

@@ -195,10 +195,6 @@ export class GameComponents {
     this.stage.reset();
     this.session.stageTimerTickCountdown = 0;
 
-    for (let index = 0; index < 4; index++) {
-      this.renderer.workspace.temporaryValues[index] = 0;
-    }
-
     this.stage.encounter.scrollGate = 'scrolling';
     this.stage.encounter.finished = false;
     this.session.active.difficulty = 0;

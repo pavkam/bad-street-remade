@@ -22,6 +22,8 @@ import { getLevelDefinition } from './levels/registry.js';
 import type { BackgroundLayoutId } from '../data/backgrounds.js';
 import type { SceneColor } from './rendering/scene/colors.js';
 
+const ATTRACT_EXIT_WAITS = 100;
+
 export interface GameEnvironment {
   randomInteger?: RandomInteger;
   graphics?: GraphicsProfile;
@@ -548,15 +550,11 @@ export class BadstrGame {
       return true;
     }
 
-    state.renderer.workspace.temporaryValues[0] = 100;
-    do {
+    for (let remaining = ATTRACT_EXIT_WAITS; remaining > 0; remaining--) {
       if ((await this.waitWithSceneUpdates(3)) || this.readFire()) {
         return true;
       }
-
-      state.renderer.workspace.temporaryValues[0] =
-        (requiredAt(state.renderer.workspace.temporaryValues, 0) - 1) & 255;
-    } while (requiredAt(state.renderer.workspace.temporaryValues, 0) !== 0);
+    }
 
     return true;
   }
