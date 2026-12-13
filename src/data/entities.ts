@@ -1,5 +1,6 @@
 /** Extracted from the verified original. Regenerate explicitly with npm run extract:data. */
 import { Impact } from '../game/actors/action.js';
+import { ArtworkVariant } from './artwork-variant.js';
 import type {
   AssetVariantDefinition,
   EntityRoleDefinition,
@@ -110,26 +111,26 @@ export const ASSET_VARIANTS = [
   },
 ] as const satisfies readonly AssetVariantDefinition[];
 export const ENTITY_ROLES = [
-  { assetVariant: 8, defaultAction: 7 },
-  { assetVariant: 4, defaultAction: 1 },
-  { assetVariant: 0, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 4, defaultAction: 2 },
-  { assetVariant: 4, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 8 },
-  { assetVariant: 4, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 2 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 6 },
-  { assetVariant: 2, defaultAction: 1 },
-  { assetVariant: 7, defaultAction: 1 },
-  { assetVariant: 4, defaultAction: 6 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 7 },
+  { assetVariant: ArtworkVariant.Player, defaultAction: 7 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.TallLeft, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 2 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 8 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 2 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 6 },
+  { assetVariant: ArtworkVariant.UpperBand, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.FullField, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 6 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 7 },
 ] as const satisfies readonly EntityRoleDefinition[];
 export const FRAME_GEOMETRY = [
   {

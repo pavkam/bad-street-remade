@@ -5,6 +5,7 @@ import {
   artworkCells,
   artworkCellsOverlap,
   ArtworkVariant,
+  NO_ARTWORK_VARIANT,
   SHARED_ARTWORK_VARIANT_COUNT,
 } from '../../data/artwork-rules.js';
 import { HEIGHT_LANE_OFFSETS } from '../../data/entity-rules.js';
@@ -93,7 +94,7 @@ export class EntityAssets {
     const previous = actor.assetVariant;
 
     actor.previousAssetVariant = previous & 255;
-    actor.assetVariant = 255;
+    actor.assetVariant = NO_ARTWORK_VARIANT;
     const allocation = this.selectAvailableAssetVariant(requested);
 
     actor.assetVariant = previous & 255;
@@ -137,7 +138,7 @@ export class EntityAssets {
 
       this.releaseEntityAssetStorage(entity);
       actor.role = EntityRole.Unused;
-      actor.assetVariant = 255;
+      actor.assetVariant = NO_ARTWORK_VARIANT;
       break;
     }
   }
@@ -175,7 +176,7 @@ export class EntityAssets {
 
       actor.motionPhase = MotionPhase.Inactive;
       actor.role = EntityRole.Unused;
-      actor.assetVariant = 255;
+      actor.assetVariant = NO_ARTWORK_VARIANT;
       actor.xFraction = 0;
       actor.x = 0;
       actor.actionAuxiliary = 0;
