@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const evidenceRevision = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
-const timingFixtureDigest = 'c99cee1dca134e8a2104febf7764bfaf9f0aac26a8b3f453edd88c2de59aba5a';
+const expectedDigest = 'c99cee1dca134e8a2104febf7764bfaf9f0aac26a8b3f453edd88c2de59aba5a';
+const karateDigest = 'd3d6b4de4e4fe4fb70dbf0b24f44bc3f9ce0ad3df9056fe56db18e92c13ffb44';
 const contractVersion = 1;
 const profiles = ['cga', 'ega'];
 const framesPerInterval = 32;
@@ -123,20 +124,25 @@ function tapeInput(scenario, entryState) {
   };
 }
 
+async function readFrozenFixture(path, digest) {
+  const fixture = await readFile(path);
+
+  assert.equal(
+    createHash('sha256').update(fixture).digest('hex'),
+    digest,
+    `Changed tagged fixture ${path}`,
+  );
+
+  return JSON.parse(fixture);
+}
+
 // Only the producer needs the pristine checkout. The candidate can consume this JSON text
 // in another process or on another machine with its native build and replay harness.
 export async function exportReplayContract(referenceRoot, captures) {
   const path = (file) => join(referenceRoot, 'tests', file);
   const { scenarios, entryState } = await import(pathToFileURL(path('replays/scenarios.mjs')).href);
-  const timingFixture = await readFile(path('replays/expected.json'));
-
-  assert.equal(
-    createHash('sha256').update(timingFixture).digest('hex'),
-    timingFixtureDigest,
-    'Tagged tests/replays/expected.json differs from the frozen timing baseline',
-  );
-  const expected = JSON.parse(timingFixture);
-  const karate = JSON.parse(await readFile(path('fixtures/karate-followup.json'), 'utf8'));
+  const expected = await readFrozenFixture(path('replays/expected.json'), expectedDigest);
+  const karate = await readFrozenFixture(path('fixtures/karate-followup.json'), karateDigest);
   const tapes = [];
   const labels = [];
 
@@ -151,6 +157,19 @@ export async function exportReplayContract(referenceRoot, captures) {
 
       labels.push(label);
       assert.ok(capture, `${label}: missing original capture`);
+      assert.ok(Array.isArray(capture.random), `${label}: missing original random tape`);
+      assert.equal(capture.random.length, frozen.random.length, `${label}: random request count`);
+
+      for (const [index, draw] of capture.random.entries()) {
+        const expectedDraw = frozen.random[index];
+
+        assert.deepEqual(
+          draw,
+          expectedDraw,
+          `${label}: original random request ${index + 1} at frame ${expectedDraw[0]}`,
+        );
+      }
+
       assert.ok(Array.isArray(capture.intervals), `${label}: missing original intervals`);
       assert.equal(
         capture.intervals.length,
@@ -161,8 +180,11 @@ export async function exportReplayContract(referenceRoot, captures) {
         random: capture.random,
         intervals: capture.intervals.map(({ frame, state, pixels }, index) => {
           const baseline = frozen.intervals[index];
+          const where = `${label}: original interval ${index + 1} ending at frame ${baseline.frame}`;
 
-          assert.equal(frame, baseline.frame, `${label}: original interval ${index + 1} end`);
+          assert.equal(frame, baseline.frame, `${where}: frame`);
+          assert.equal(state, baseline.state, `${where}: session and actor state`);
+          assert.equal(pixels, baseline[profile].pixels, `${where}: visible pixels`);
 
           return {
             frame,
