@@ -826,6 +826,20 @@ test('the original image retains renderer scratch, partial words and definition-
 
   for (const { field, address, width, initial } of originalRendererScratch) {
     assert.equal(Object.hasOwn(native.renderer.workspace, field), false);
+
+    if (Array.isArray(initial)) {
+      assert.deepEqual(Array.from(image.bytes.subarray(address, address + width)), initial);
+      image.importBytes(address, [0x98, 0x76, 0x54]);
+      assert.deepEqual(
+        Array.from(image.bytes.subarray(address, address + width)),
+        [0x98, 0x76, 0x54],
+      );
+      const other = originalImage(new GameComponents());
+
+      assert.deepEqual(Array.from(other.bytes.subarray(address, address + width)), initial);
+      continue;
+    }
+
     assert.equal(width === 1 ? image.readByte(address) : image.readWord(address), initial);
     image.writeByte(address, 0x5a);
 
@@ -847,9 +861,11 @@ test('the original image retains renderer scratch, partial words and definition-
     originalBytes.writeByte(address, index + 1);
   }
 
-  // Each byte of these workspace words also belongs to a different instrument pointer.
-  originalBytes.writeWord(0x7546, 0xffff);
-  originalBytes.writeWord(0x7560, 0xffff);
+  // The original instrument pointer table starts at an odd address and overlaps these words.
+  for (const address of [0x7540, 0x7544, 0x7546, 0x7548, 0x754a, 0x7560]) {
+    originalBytes.writeWord(address, 0xffff);
+  }
+
   const after = decodeOriginalDefinitions(originalBytes);
 
   assert.deepEqual(
@@ -862,7 +878,7 @@ test('the original image retains renderer scratch, partial words and definition-
       : [],
   );
 
-  assert.deepEqual(changed, [67, 68, 80, 81]);
+  assert.deepEqual(changed, [64, 65, 66, 67, 68, 69, 70, 80, 81]);
 });
 
 test('asset action channels and ownership loops use ordinary parameters with original data effects', async () => {
@@ -1753,7 +1769,15 @@ test('capacity decisions use actual actor slots and region unions use typed boun
   const { checkSpawnCapacityAndFindSlot } = await import('./components/entities.mjs');
   const { initializeAndCollectRegionBounds } = await import('./components/scene-compositor.mjs');
 
-  for (const occupied of [0, 1, 2, 5]) {
+  let occupiedAtCheck;
+
+  dependency = (original) => {
+    if (original.moduleOffset() === 0x12a9) {
+      occupiedAtCheck = original.registers.cl;
+    }
+  };
+
+  for (let occupied = 0; occupied <= 5; occupied++) {
     for (const cursor of [0, 1, 127]) {
       for (let entity = 0; entity < 5; entity++) {
         state.entityAssetVariant.set(entity, entity < occupied ? 0 : 255);
@@ -1761,9 +1785,11 @@ test('capacity decisions use actual actor slots and region unions use typed boun
       }
 
       data.writeByte(0x1052, cursor);
+      occupiedAtCheck = undefined;
       run(0x1297);
       const result = checkSpawnCapacityAndFindSlot(state);
 
+      assert.equal(result.occupiedAssets, occupiedAtCheck);
       assert.equal(result.available, reference.flags.sign);
 
       if (result.available) {
@@ -1771,6 +1797,8 @@ test('capacity decisions use actual actor slots and region unions use typed boun
       }
     }
   }
+
+  dependency = undefined;
 
   let seed = 836;
   const random = () => {
@@ -1803,5 +1831,26 @@ test('capacity decisions use actual actor slots and region unions use typed boun
       ...Array.from({ length: 5 }, (_, i) => 0x8584 + i),
       ...Array.from({ length: 4 }, (_, i) => 0x8569 + i),
     ]);
+  }
+});
+
+test('entity counts match both original outputs across active slots, player and kind', () => {
+  for (let mask = 0; mask < 32; mask++) {
+    for (const [slot, actor] of state.entities.items.entries()) {
+      actor.role = mask & (1 << slot) ? 0 : 255;
+      actor.descriptorKind = slot % 3;
+    }
+
+    for (const player of [0, 2, 4]) {
+      state.entities.playerEntitySlot = player;
+
+      for (const kind of [0, 2, 255]) {
+        run(0x124d, { ax: kind });
+        assert.deepEqual(state.entities.countActiveEntitiesAndKindMatches(kind), {
+          active: reference.memory.read8(0x1000, 0x754a),
+          matching: reference.memory.read8(0x1000, 0x754b),
+        });
+      }
+    }
   }
 });

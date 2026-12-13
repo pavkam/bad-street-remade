@@ -675,10 +675,6 @@ export abstract class CombatantActor extends GameActor {
       BYTE_MASK;
     const distance = this.horizontalPlayerDistance();
 
-    this.game.renderer.workspace.tileCursor =
-      (this.game.renderer.workspace.tileCursor & ACTOR_RULES.workspaceHighMask) |
-      (threshold & ACTOR_RULES.byteMask);
-
     return { distance, near: distance < threshold, threshold };
   }
 

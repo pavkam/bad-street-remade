@@ -25,7 +25,6 @@ export const ACTOR_RULES = {
   wrapExitLimit: 37,
   assetActionOverride: 129,
   assetEffectOverride: 135,
-  workspaceHighMask: 65280,
   despawnBandStart: 169,
   despawnBandEnd: 221,
   playerEffectOffset: 24,

@@ -75,7 +75,6 @@ export class EntityMotion {
             ? (actor.motionRate * actor.frameDurationCopy) % (SUBPIXEL_UNITS * HALF_WORLD_WIDTH)
             : 0;
 
-        this.game.renderer.workspace.tileIndex = displacement;
         const distance = displacement / SUBPIXEL_UNITS;
         const position = wrapSceneX(
           actor.x + actor.xFraction / SUBPIXEL_UNITS + (actor.movingLeft ? -distance : distance),
