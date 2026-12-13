@@ -13,6 +13,12 @@ npm start
 
 Open [the local game](http://127.0.0.1:8088), choose a graphics mode and click **Play**. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
 
+## Resume work on another machine
+
+Clone or pull `main`, then open Rex Tasks from inside the checkout and select **BADSTR — authored game content and browser modernization** (project 194). Its lanes, task statuses, dependencies and history travel with [the board](.tasks/tasks.sqlite3). The [modernization plan](docs/modernization-plan.md) describes the work in each lane.
+
+After updating tasks, commit and push `.tasks/tasks.sqlite3` before switching machines. Pull before editing the board on the next machine so the SQLite file has one line of changes.
+
 ## Check gameplay
 
 ```sh
