@@ -1757,6 +1757,10 @@ export const InteractionId = {
   Transform: 13,
   /** Hit by the mafioso's first and fourth strikes; no other attacker uses it. */
   MafiosoOuterStrike: 16,
+  /** Hit by the thrown banana (the gorilla's attack effect, spinBanana). */
+  GorillaBanana: 17,
+  /** Hit by the gorilla's swinging arms (swingGorillaArms). */
+  GorillaArms: 24,
 } as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;
