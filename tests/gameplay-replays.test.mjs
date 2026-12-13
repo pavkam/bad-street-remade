@@ -43,7 +43,7 @@ const landmarks = {
   },
 };
 
-function checkEnding(scenario, frame, { session, entities, stage, background }, where) {
+function checkEnding(scenario, frame, { session, entities, stage, camera }, where) {
   const player = session.active;
   const { arrival, successor, display } = scenario.ending;
   // The successor opens one gameplay frame after the last countdown tick.
@@ -58,7 +58,7 @@ function checkEnding(scenario, frame, { session, entities, stage, background }, 
   if (frame === scenario.finishSpawnSchedule?.afterFrame) {
     assert.equal(stage.encounter.finished, false, where);
     assert.equal(player.completionCountdown, 250, where);
-    assert.equal(background.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
+    assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
       entities.items
         .filter((e) => e.role !== 255 && e.role !== 0)

@@ -31,6 +31,21 @@ export class EntityMotion {
     }
   }
 
+  scrollActorsLeft(distancePixels: number): void {
+    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
+      const actor = requiredAt(this.game.entities.items, slot);
+
+      if (isUnusedEntityRole(actor.role)) {
+        continue;
+      }
+
+      // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
+      actor.linkedAnchorX =
+        (actor.linkedAnchorX - distancePixels + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
+      actor.x = wrapSceneX(actor.x - distancePixels);
+    }
+  }
+
   stopEntityHorizontalMotion(entity: number): void {
     const actor = requiredAt(this.game.entities.items, entity);
 

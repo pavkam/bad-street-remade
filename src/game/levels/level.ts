@@ -25,8 +25,6 @@ export interface LevelEncounterState {
   finished: boolean;
 }
 
-const WORLD_COLUMN_PERIOD = 256;
-
 /** Owns encounter execution. Actor allocation, drawing and audio remain in the verified engine. */
 export abstract class Level extends Script<boolean> {
   abstract readonly entryCheckpoint: LevelCheckpoint;
@@ -153,9 +151,7 @@ export abstract class Level extends Script<boolean> {
 
     // This is the world-column counter, including the original 40-column background prefill.
     return this.retry(() =>
-      this.game.background.worldColumn % WORLD_COLUMN_PERIOD > column
-        ? ScriptSignal.Continue
-        : ScriptSignal.Wait,
+      this.game.camera.hasPassedColumn(column) ? ScriptSignal.Continue : ScriptSignal.Wait,
     );
   }
 
@@ -173,7 +169,7 @@ export abstract class Level extends Script<boolean> {
 
   protected repeatUntilProgress(column: number, label: string): ScriptSignal {
     this.currentLabel = label;
-    const repeat = this.game.background.worldColumn % WORLD_COLUMN_PERIOD <= column;
+    const repeat = !this.game.camera.hasPassedColumn(column);
 
     return this.repeatWave(repeat);
   }
