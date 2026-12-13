@@ -5,7 +5,7 @@ import { legacyState } from './legacy-state.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createSceneReference } from './scene-reference.mjs';
+import { assertReferenceFrame, createSceneReference } from './scene-reference.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 
 // The removed tile cache borrowed score-digit scratch for layout pointers and
@@ -50,9 +50,8 @@ function differences(actual, expected, start, length) {
   const result = [];
 
   for (let byte = start; byte < start + length; byte++) {
-    const gameData = actual.length === 65536 && expected.length === 65536;
-    const left = gameData ? actorComparisonByte(actual[byte], byte) : actual[byte];
-    const right = gameData ? actorComparisonByte(expected[byte], byte) : expected[byte];
+    const left = actorComparisonByte(actual[byte], byte);
+    const right = actorComparisonByte(expected[byte], byte);
 
     if (left !== right) {
       result.push([byte.toString(16), actual[byte], expected[byte]]);
@@ -121,11 +120,7 @@ for (const graphics of ['cga', 'ega']) {
     ].filter(([address]) => !RETIRED_SCRATCH.has(parseInt(address, 16)));
 
     assert.deepEqual(fields, [], 'menu game data differences');
-    assert.deepEqual(
-      differences(game.buffers.video, readVideo(), 0, readVideo().length).slice(0, 20),
-      [],
-      'menu video differences',
-    );
+    assertReferenceFrame(game.buffers.video, readVideo(), 'menu video differences');
   });
 
   test(`${graphics}: ordinary controller reaches the first stage along the original call chain`, async () => {
@@ -214,11 +209,7 @@ for (const graphics of ['cga', 'ega']) {
     );
 
     assert.deepEqual(fields.slice(0, 40), [], 'first-stage game data differences');
-    assert.deepEqual(
-      differences(game.buffers.video, readVideo(), 0, readVideo().length).slice(0, 20),
-      [],
-      'first-stage video differences',
-    );
+    assertReferenceFrame(game.buffers.video, readVideo(), 'first-stage video differences');
   });
 
   test(`${graphics}: ordinary gameplay state and video match successive original frames across ten variants`, async () => {
@@ -334,9 +325,9 @@ for (const graphics of ['cga', 'ega']) {
             );
 
             assert.deepEqual(fields.slice(0, 15), [], `variant ${variant} frame ${frame} data`);
-            assert.deepEqual(
-              differences(game.buffers.video, readVideo(), 0, readVideo().length).slice(0, 15),
-              [],
+            assertReferenceFrame(
+              game.buffers.video,
+              readVideo(),
               `variant ${variant} frame ${frame} video`,
             );
             frame++;
