@@ -12,7 +12,7 @@ export async function actorArtwork(root, files) {
   assert.equal(new Set(files).size, files.length, 'Two poses refer to the same sprite file');
   assert.deepEqual([...files].sort(), actual.sort(), 'Every sprite must belong to a named pose');
   const imports = files.map(
-    (file, index) => `import image${index} from ${JSON.stringify(`./${  file}`)};`,
+    (file, index) => `import image${index} from ${JSON.stringify(`./${file}`)};`,
   );
   const images = files.map((_, index) => `image${index}`);
 
