@@ -3,3 +3,9 @@ declare module '*.bmp' {
 
   export default dataUrl;
 }
+
+declare module 'badstr:actor-artwork' {
+  const images: readonly string[];
+
+  export default images;
+}

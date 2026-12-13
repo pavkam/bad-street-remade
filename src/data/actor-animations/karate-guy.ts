@@ -1,42 +1,46 @@
+import { actorPoses } from '../actor-poses.js';
+import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import type { ActorAnimationDefinition } from './types.js';
+
+const poses = actorPoses[EntityKind.KarateGuy].frames;
 
 /** Poses, timing and rule values for native actor routines. No control-flow records. */
 export const ANIMATION_CONTENT = {
   karateGuyNearAttack: {
     frames: [
-      { image: 6, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 6, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 4, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 4, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: 4, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 6, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Followup, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.Standing, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Standing, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Standing, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     randomThresholds: [190],
   },
   karateGuyLinkedAttack: {
     frames: [
-      { image: 6, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 6, duration: 2, verticalStep: 0, motion: 'stop' },
-      { image: 4, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 6, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'stop' },
+      { image: poses.Standing, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
   },
   karateGuyWalk: {
     frames: [
-      { image: 0, duration: 2, verticalStep: 0, motion: { speed: 9.0 } },
-      { image: 1, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 0, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 2, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.RollSide, duration: 2, verticalStep: 0, motion: { speed: 9.0 } },
+      { image: poses.RollTucked, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.RollSide, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.RollFront, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     interactions: [{ definition: 19, anchor: null }],
   },
   karateGuyFirstProjectile: {
     frames: [
-      { image: 4, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 4, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Block, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     spawns: [
       {
@@ -50,9 +54,9 @@ export const ANIMATION_CONTENT = {
   },
   karateGuySecondProjectile: {
     frames: [
-      { image: 4, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 4, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 8, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.Strike, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     spawns: [
       {
