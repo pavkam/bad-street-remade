@@ -27,6 +27,7 @@ export type EncounterScene = Pick<
   Level,
   | 'spawnPlayer'
   | 'spawn'
+  | 'repeatThrough'
   | 'waitPast'
   | 'triggerEnemyTimeouts'
   | 'pauseScrolling'
@@ -190,6 +191,10 @@ export abstract class Level extends Script<boolean> {
 
       return waiting ? ScriptSignal.Wait : ScriptSignal.Continue;
     });
+  }
+
+  repeatThrough(landmark: StreetLandmark): ScriptSignal {
+    return this.repeatUntilProgress(landmark.afterWorldColumn, landmark.name);
   }
 
   protected repeatUntilProgress(column: number, label: string): ScriptSignal {
