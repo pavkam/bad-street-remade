@@ -1,6 +1,6 @@
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import type { JumpArc, JumpArcs, MoveStep } from '../../data/actor-animations/types.js';
+import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
 import { INTERACTION_DAMAGE_BY_DEFINITION } from '../../data/entity-rules.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ActionMode, ControlButton, Facing } from '../game-rules.js';
@@ -13,7 +13,6 @@ import {
   SpawnBehavior,
 } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
-import type { ActorInteraction } from './game-actor.js';
 import { CombatantActor } from './combatant.js';
 import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -297,146 +296,102 @@ export class PlayerActor extends CombatantActor {
   }
 
   protected *heavyKnockdown(): ActorSequence {
+    const move = COMBAT_MOVES.heavyKnockdown;
+
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker-direction');
-    this.hurt(combatContent.heavyKnockdown.healthCosts[0]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[0]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[1]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[2]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[3]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[4]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[5]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[6]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[7]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[8]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[9]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[10]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[11]);
+    this.hurt(move.healthCost);
+
+    for (const frame of move.fall) {
+      yield this.presentFrame(frame);
+    }
 
     if (this.testEntityStaminaAtLeastOne().depleted) {
-      this.sound(combatContent.heavyKnockdown.sounds[0]);
+      this.sound(move.knockdownCue);
 
-      cycle1: for (;;) {
-        yield this.presentFrame(combatContent.heavyKnockdown.frames[12]);
+      do {
+        yield this.presentFrame(move.deathHold);
+      } while (this.repeat(move.deathHoldCycles));
 
-        if (this.repeat(combatContent.heavyKnockdown.repeatCounts[0])) {
-          continue cycle1;
-        } else {
-          yield this.remove();
+      yield this.remove();
 
-          return;
-        }
-      }
-    } else {
-      cycle2: for (;;) {
-        yield this.presentFrame(combatContent.heavyKnockdown.frames[13]);
-
-        if (this.repeat(combatContent.heavyKnockdown.repeatCounts[1])) {
-          continue cycle2;
-        } else {
-          yield this.refresh();
-
-          return;
-        }
-      }
+      return;
     }
+
+    do {
+      yield this.presentFrame(move.lieDown);
+    } while (this.repeat(move.lieDownCycles));
+
+    yield this.refresh();
   }
 
   protected *spinningHitReaction(): ActorSequence {
+    const move = COMBAT_MOVES.spinningHitReaction;
+
     this.restoreMusicAfterSequenceTwenty();
     this.state.actionMode = ActionMode.Locked;
     this.face('backward');
-    this.alignLinkedAnchor(combatContent.spinningHitReaction.shifts[0]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[0]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[1]);
-    this.face('forward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[2]);
-    this.face('backward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[3]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[4]);
-    this.face('forward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[5]);
-    this.face('backward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[6]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[7]);
-    this.face('forward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[8]);
-    this.face('backward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[9]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[10]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[11]);
-    this.sound(combatContent.spinningHitReaction.sounds[0]);
-    this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[12]);
+    this.alignLinkedAnchor(move.alignShift);
+    yield this.presentFrame(move.struck);
+    yield this.presentFrame(move.opening);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(combatContent.spinningHitReaction.frames[13]);
+    for (const turn of move.turns) {
+      this.face('forward');
+      yield this.presentFrame(turn.front);
+      this.face('backward');
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
+      for (const frame of turn.back) {
+        yield this.presentFrame(frame);
       }
     }
+
+    yield this.presentFrame(move.falling);
+    this.sound(move.hitCue);
+    this.hurt(this.selectInteractionDamage());
+    yield this.presentFrame(move.fallen);
+
+    do {
+      yield this.presentFrame(move.getUp);
+    } while (this.commandUnchanged());
+
+    yield this.refresh();
   }
 
   protected *impactReaction(): ActorSequence {
+    const move = COMBAT_MOVES.impactReaction;
+
     this.restoreMusicAfterSequenceTwenty();
     this.state.actionMode = ActionMode.Locked;
-    this.alignLinkedAnchor(combatContent.impactReaction.shifts[0]);
-    yield this.presentFrame(combatContent.impactReaction.frames[0]);
-    this.sound(combatContent.impactReaction.sounds[0]);
+    this.alignLinkedAnchor(move.alignShift);
+    yield this.presentFrame(move.struck);
+    this.sound(move.hitCue);
     this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(combatContent.impactReaction.frames[1]);
+    yield this.presentFrame(move.fallen);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(combatContent.impactReaction.frames[2]);
+    do {
+      yield this.presentFrame(move.getUp);
+    } while (this.commandUnchanged());
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *deathAnimation(): ActorSequence {
+    const move = COMBAT_MOVES.deathAnimation;
+
     this.restoreMusicAfterSequenceTwenty();
     this.state.actionMode = ActionMode.Locked;
-    yield this.presentFrame(combatContent.deathAnimation.frames[0]);
-    yield this.presentFrame(combatContent.deathAnimation.frames[1]);
-    this.sound(combatContent.deathAnimation.sounds[0]);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(combatContent.deathAnimation.frames[2]);
-
-      if (this.repeat(combatContent.deathAnimation.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.remove();
-
-        return;
-      }
+    for (const frame of move.fall) {
+      yield this.presentFrame(frame);
     }
-  }
 
-  /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  protected *playSteps(steps: readonly MoveStep[], hit?: ActorInteraction): ActorSequence {
-    for (const step of steps) {
-      if (step.shiftBefore !== undefined) {
-        this.nudge(step.shiftBefore);
-      }
+    this.sound(move.knockdownCue);
 
-      yield this.presentFrame(step.frame);
+    do {
+      yield this.presentFrame(move.lieDown);
+    } while (this.repeat(move.lieDownCycles));
 
-      if (hit !== undefined) {
-        this.interact(hit);
-      }
-    }
+    yield this.remove();
   }
 
   /** Holds the ready pose until the command changes, then hands control back to the player. */

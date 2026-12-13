@@ -5,6 +5,34 @@ interface PoseSheet<Name extends string> {
   readonly images: readonly string[];
 }
 
+/**
+ * Every actor sheet that takes part in the shared hit reactions (mafioso, basket baller, granny,
+ * gorilla, bulldog, karate guy, fatty) must place its reaction poses at these slots. The shared
+ * reactions in actor-animations/combat.ts name a slot by the part it plays in the reaction; the
+ * sheet decides which drawing that is (tests/reaction-slots.test.mjs lists them per sheet).
+ */
+export const ReactionSlot = {
+  /** Upright pose the actor starts from and returns to; also the first pose of the walk. */
+  stance: 0,
+  walkSecond: 1,
+  walkThird: 2,
+  /** Leaning back from a blow, ready to be knocked further. */
+  recoil: 4,
+  /** Lying flat on the ground. */
+  grounded: 5,
+  /** Reeling backwards while being pushed. */
+  reel: 6,
+  /** The head drawn alone, shown while an actor is thrown overhead. */
+  head: 8,
+  /** Doubling over from a body blow. */
+  flinch: 9,
+} as const;
+
+/** Frame selectors from here up name a drawing on any sheet instead of one relative to the actor. */
+export const FIRST_ABSOLUTE_SELECTOR = 90;
+/** An absolute selector is the drawing's global image number plus this offset. */
+export const ABSOLUTE_SELECTOR_OFFSET = 44;
+
 // The names used by move authors and the individual BMPs share one declaration.
 // Order within a sheet preserves the verified local pose identities.
 function poseSheet<Name extends string>(
@@ -213,4 +241,14 @@ let nextFrame = 0;
 for (const sheet of Object.values(actorPoses)) {
   firstSpriteFrames.push(nextFrame);
   nextFrame += sheet.images.length;
+}
+
+/** The selector that shows `pose` of any sheet on any actor (for poses outside the actor's own sheet). */
+export function absoluteSelector<Kind extends keyof typeof actorPoses>(
+  kind: Kind,
+  pose: keyof (typeof actorPoses)[Kind]['frames'],
+): number {
+  const local = (actorPoses[kind].frames as Record<string, number>)[pose as string];
+
+  return (firstSpriteFrames[kind] ?? 0) + (local ?? 0) + ABSOLUTE_SELECTOR_OFFSET;
 }

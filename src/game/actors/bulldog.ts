@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -35,30 +35,14 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *timeoutKnockback(): ActorSequence {
+    const move = COMBAT_MOVES.timeoutKnockback;
+
     this.triggerEntityTimeoutAction();
-    this.hurt(combatContent.timeoutKnockback.healthCosts[0]);
-    this.award(combatContent.timeoutKnockback.scoreAwards[0]);
+    this.hurt(move.healthCost);
+    this.award(move.scoreAward);
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
-    this.nudge(combatContent.timeoutKnockback.shifts[0]);
-    this.alignLinkedAnchor(combatContent.timeoutKnockback.shifts[1]);
-    yield this.presentFrame(combatContent.timeoutKnockback.frames[0]);
-    this.sound(combatContent.timeoutKnockback.sounds[0]);
-    this.nudge(combatContent.timeoutKnockback.shifts[1]);
-    yield this.presentFrame(combatContent.timeoutKnockback.frames[1]);
-
-    cycle1: for (;;) {
-      yield this.presentFrame(combatContent.timeoutKnockback.frames[2]);
-
-      if (this.linkedActionActive()) {
-        continue cycle1;
-      } else {
-        yield this.presentFrame(combatContent.timeoutKnockback.frames[3]);
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield* this.knockedBack(move);
   }
 
   triggerEntityTimeoutAction(): void {
