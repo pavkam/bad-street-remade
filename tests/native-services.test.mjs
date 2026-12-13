@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { randomInteger } from '../dist/game/random.js';
 import { waitNominalSecondsOrKey, waitTimerTickChanges } from '../dist/game/clock.js';
-import { frequencyForPitch, NOISE_BURST_MILLISECONDS } from '../dist/game/audio/tuning.js';
+import { NOISE_BURST_MILLISECONDS } from '../dist/game/audio/impact-noise.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
   const random = t.mock.method(Math, 'random', () => 0);
@@ -91,14 +91,16 @@ test('the mixer requests frequencies, cycles pending voices and silences an empt
   Object.assign(voice, { pitch: 7680, control: 1, volume: 15 });
   assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
     voice: 0,
-    frequencyHz: frequencyForPitch(7680),
+    frequencyHz: 469.50153593161855,
   });
   assert.equal(voice.control, 1, 'a pitch change must not consume the held trigger');
   game.speaker.mixVirtualVoicesToSpeaker(speaker);
   assert.equal(voice.control, 0, 'the stable pitch consumes its trigger on a later refresh');
-  Object.assign(game.audio.voices[1], { countdown: 2, frequencyHz: 880 });
-  assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), { voice: 1, frequencyHz: 880 });
-  assert.equal(game.audio.voices[1].countdown, 1);
+  Object.assign(game.audio.synthVoices[2], { pitch: 8576, control: 1, volume: 9 });
+  assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
+    voice: 2,
+    frequencyHz: 524.2767151236407,
+  });
   game.audio.soundEnabled = 0;
   assert.equal(game.speaker.playNoiseBurst(speaker), 0);
   game.audio.soundEnabled = 1;
