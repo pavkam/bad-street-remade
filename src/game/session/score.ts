@@ -24,26 +24,13 @@ function addDecimalByte(
   digit: number;
   carry: boolean;
 } {
-  let left = inputLeft;
-  let right = inputRight;
-
-  left &= BYTE_MASK;
-  right &= BYTE_MASK;
+  const left = inputLeft & BYTE_MASK;
+  const right = inputRight & BYTE_MASK;
+  const ones = (left & LOW_NIBBLE_MASK) + (right & LOW_NIBBLE_MASK) + Number(incoming);
   const sum = left + right + Number(incoming);
-  const truncated = sum & BYTE_MASK;
-  const halfCarry = ((left ^ right ^ truncated) & 16) !== 0;
-  const binaryCarry = sum > BYTE_MASK;
-  let adjusted = truncated;
-
-  if ((truncated & LOW_NIBBLE_MASK) > 9 || halfCarry) {
-    adjusted += 6;
-  }
-
-  const carry = truncated > 0x99 || binaryCarry;
-
-  if (carry) {
-    adjusted += 0x60;
-  }
+  const carry = sum > 0x99;
+  // Apply each packed-decimal correction once, even for bonus values such as 0x6d.
+  const adjusted = sum + (ones > 9 ? 0x06 : 0) + (carry ? 0x60 : 0);
 
   return { digit: adjusted & BYTE_MASK, carry };
 }
