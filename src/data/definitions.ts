@@ -5,11 +5,9 @@ import {
   FRAME_GEOMETRY,
   INTERACTIONS,
 } from './entities.js';
-import { DEMO_INPUTS } from './input.js';
 import { INSTRUMENTS } from './instruments.js';
 import type {
   AssetVariantDefinition,
-  DemoInput,
   EntityDescriptorDefinition,
   EntityRoleDefinition,
   FrameGeometryDefinition,
@@ -24,7 +22,6 @@ export interface GameDefinitions {
   readonly roles: readonly EntityRoleDefinition[];
   readonly frames: readonly FrameGeometryDefinition[];
   readonly interactions: readonly InteractionDefinition[];
-  readonly demoInputs: readonly DemoInput[];
   readonly instruments: readonly InstrumentDefinition[];
 }
 export const GAME_DEFINITIONS: GameDefinitions = {
@@ -33,6 +30,5 @@ export const GAME_DEFINITIONS: GameDefinitions = {
   roles: ENTITY_ROLES,
   frames: FRAME_GEOMETRY,
   interactions: INTERACTIONS,
-  demoInputs: DEMO_INPUTS,
   instruments: INSTRUMENTS,
 };

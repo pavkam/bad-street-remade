@@ -50,4 +50,6 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 [BrowserGame](src/game.ts) owns keyboard events, Canvas, timing and Web Audio. [BadstrGame](src/game/controller.ts) runs the game session. [Levels](src/game/levels) own progression and encounters. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) contains 476 individual BMPs.
 
+The [attract demo](src/data/attract-demo.ts) chooses weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
+
 The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised CGA and EGA paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles.

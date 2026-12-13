@@ -1,0 +1,68 @@
+{
+  "cga/timeout": {
+    "frames": 119,
+    "polls": 41,
+    "tick": 596,
+    "draws": 19,
+    "presentations": 491,
+    "expiries": 1,
+    "display": "41c136b44330a8634eff6eba96ddd64cae842981745cc520c06a31b0abbba529",
+    "sound": "e9bf7891157c5d506b3439f681bf7717cb63d9df71f446ac90e1c81bc1650142",
+    "actions": "2d0ca9901860ada9a3a95da1cfc4031eaa2145cbc8d7a84c4347e61ac7b07b6c"
+  },
+  "cga/key": {
+    "frames": 14,
+    "polls": 6,
+    "tick": 321,
+    "draws": 1,
+    "presentations": 216,
+    "expiries": 0,
+    "display": "b69bea027272c643f1f855707c0288eadcbefab9da5eb8d127d0d07f15015042",
+    "sound": "9958ae245d9ec62585654eb68800647d8528e304b87b51b17c5513f5e022f2fa",
+    "actions": "76b14d8b2baaf344b9c7b8ac411d72644de12fcd5ce1f0a645ed8d24caf65782"
+  },
+  "cga/fire": {
+    "frames": 14,
+    "polls": 6,
+    "tick": 321,
+    "draws": 1,
+    "presentations": 216,
+    "expiries": 0,
+    "display": "b69bea027272c643f1f855707c0288eadcbefab9da5eb8d127d0d07f15015042",
+    "sound": "9958ae245d9ec62585654eb68800647d8528e304b87b51b17c5513f5e022f2fa",
+    "actions": "76b14d8b2baaf344b9c7b8ac411d72644de12fcd5ce1f0a645ed8d24caf65782"
+  },
+  "ega/timeout": {
+    "frames": 119,
+    "polls": 41,
+    "tick": 596,
+    "draws": 19,
+    "presentations": 491,
+    "expiries": 1,
+    "display": "db26f54c0a26756851d6235f92e35ec9676f82294367530b61905a052b2ec76e",
+    "sound": "e9bf7891157c5d506b3439f681bf7717cb63d9df71f446ac90e1c81bc1650142",
+    "actions": "2d0ca9901860ada9a3a95da1cfc4031eaa2145cbc8d7a84c4347e61ac7b07b6c"
+  },
+  "ega/key": {
+    "frames": 14,
+    "polls": 6,
+    "tick": 321,
+    "draws": 1,
+    "presentations": 216,
+    "expiries": 0,
+    "display": "4e1306fbfb8ae404dbbd74ecb514702e382dffce12b9115c3c0b3fae1ddea5d2",
+    "sound": "9958ae245d9ec62585654eb68800647d8528e304b87b51b17c5513f5e022f2fa",
+    "actions": "76b14d8b2baaf344b9c7b8ac411d72644de12fcd5ce1f0a645ed8d24caf65782"
+  },
+  "ega/fire": {
+    "frames": 14,
+    "polls": 6,
+    "tick": 321,
+    "draws": 1,
+    "presentations": 216,
+    "expiries": 0,
+    "display": "4e1306fbfb8ae404dbbd74ecb514702e382dffce12b9115c3c0b3fae1ddea5d2",
+    "sound": "9958ae245d9ec62585654eb68800647d8528e304b87b51b17c5513f5e022f2fa",
+    "actions": "76b14d8b2baaf344b9c7b8ac411d72644de12fcd5ce1f0a645ed8d24caf65782"
+  }
+}
