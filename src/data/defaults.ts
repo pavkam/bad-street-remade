@@ -1,5 +1,6 @@
 /** Independently owned starting values; script and content references are installed by their components. */
 import type { GameComponents } from '../game/components.js';
+import { NO_SCORE, scoreFromPoints } from '../game/session/score-value.js';
 import { ActionMode, Facing } from '../game/game-rules.js';
 
 interface ComponentDefaults {
@@ -119,7 +120,7 @@ interface ComponentDefaults {
     | 'mode'
     | 'activePlayerOrdinal'
     | 'savedPlayerCountBeforeDemo'
-    | 'timeDigits'
+    | 'stageSecondsRemaining'
     | 'stageTimerTickCountdown'
     | 'furthestVariant'
     | 'stageEntryDepth'
@@ -141,7 +142,6 @@ interface ComponentDefaults {
   hud: Pick<
     GameComponents['hud'],
     | 'leaderName'
-    | 'scoreDigits'
     | 'warningCountdown'
     | 'opponentCountdown'
     | 'opponentSlot'
@@ -658,7 +658,7 @@ export const COMPONENT_DEFAULTS = {
   session: {
     active: {
       lives: 0,
-      score: [0, 0, 0],
+      score: NO_SCORE,
       spawnMemory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       variant: 0,
       progress: 0,
@@ -671,7 +671,7 @@ export const COMPONENT_DEFAULTS = {
     },
     alternate: {
       lives: 0,
-      score: [0, 0, 0],
+      score: NO_SCORE,
       spawnMemory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       variant: 0,
       progress: 0,
@@ -685,7 +685,7 @@ export const COMPONENT_DEFAULTS = {
     mode: { kind: 'attract' },
     activePlayerOrdinal: 0,
     savedPlayerCountBeforeDemo: 0,
-    timeDigits: [0, 0, 0],
+    stageSecondsRemaining: 0,
     stageTimerTickCountdown: 0,
     furthestVariant: 0,
     stageEntryDepth: 0,
@@ -708,7 +708,6 @@ export const COMPONENT_DEFAULTS = {
   },
   hud: {
     leaderName: [84, 79, 80],
-    scoreDigits: [0, 0, 0, 0, 0, 0],
     warningCountdown: 0,
     opponentCountdown: 0,
     opponentSlot: 0,
@@ -724,17 +723,17 @@ export const COMPONENT_DEFAULTS = {
     nameTarget: { rank: 0, position: 0 },
     highScoreEntryTimeout: 0,
     entries: [
-      { score: [0, 152, 32], name: [18, 30, 19] },
-      { score: [0, 151, 128], name: [31, 36, 19] },
-      { score: [0, 129, 128], name: [19, 32, 24] },
-      { score: [0, 129, 96], name: [35, 26, 20] },
-      { score: [0, 119, 112], name: [37, 22, 41] },
-      { score: [0, 96, 112], name: [35, 18, 42] },
-      { score: [0, 96, 16], name: [31, 30, 19] },
-      { score: [0, 87, 96], name: [21, 18, 39] },
-      { score: [0, 34, 80], name: [19, 36, 19] },
-      { score: [0, 23, 48], name: [40, 26, 29] },
-      { score: [0, 0, 0], name: [0, 0, 0] },
+      { score: scoreFromPoints(9820), name: [18, 30, 19] },
+      { score: scoreFromPoints(9780), name: [31, 36, 19] },
+      { score: scoreFromPoints(8180), name: [19, 32, 24] },
+      { score: scoreFromPoints(8160), name: [35, 26, 20] },
+      { score: scoreFromPoints(7770), name: [37, 22, 41] },
+      { score: scoreFromPoints(6070), name: [35, 18, 42] },
+      { score: scoreFromPoints(6010), name: [31, 30, 19] },
+      { score: scoreFromPoints(5760), name: [21, 18, 39] },
+      { score: scoreFromPoints(2250), name: [19, 36, 19] },
+      { score: scoreFromPoints(1730), name: [40, 26, 29] },
+      { score: scoreFromPoints(0), name: [0, 0, 0] },
     ],
     blinkCharacter: 0,
     highlightCell: 0,

@@ -124,7 +124,8 @@ function checkFrame(scenario, frame, components, where) {
       checkpoint: player.difficulty,
       lives: player.lives,
       health: entities.items[entities.playerEntitySlot].health,
-      score: player.score,
+      // The marks below list the score as low, middle and high packed-decimal bytes.
+      score: [player.score & 255, (player.score >> 8) & 255, (player.score >> 16) & 255],
       actors: actors.map(({ role, health }) => [role, health]),
       drops,
     };
