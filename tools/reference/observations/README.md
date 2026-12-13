@@ -1,0 +1,80 @@
+# Reference observations, version 1
+
+[intervals.json](intervals.json) contains 638 SHA-256 intervals covering all 23 tagged tapes in CGA
+and EGA, or 19,872 gameplay frames. Each record is keyed by `tape-id/profile`. The last interval
+of a tape may be shorter than 32 frames.
+
+## Reproduce
+
+Use Node 22.18 or later and a disposable clone at `dos-verification-v1`
+(`30da342def0e045a49adff4ea7f76b03e1b8fe8d`). In that clone run `npm ci`,
+`npm run build:reference` and `npm run build`. Those commands use the tag's own package lock,
+original-instruction generator, TypeScript build and assets. With those dependencies installed and
+outputs built, the reader runs offline. From the checkout containing this reader, run the following
+commands with `TAG_ROOT` set to the absolute path of the disposable clone.
+
+```sh
+node tools/reference/observations/capture.mjs "$TAG_ROOT" > /tmp/badstr-observations.json
+node -e "require('node:assert/strict').deepEqual(require('/tmp/badstr-observations.json'), require('./tools/reference/observations/intervals.json'))"
+node --test tools/reference/observations/projection.test.mjs
+```
+
+Pass a tape ID as the last argument to capture both profiles of one tape. The module also exports
+`captureObservations(referenceRoot, scenarioId?)`, returning the same `{version, records}` object.
+Per-route legacy checks go to stderr. The reader checks the tag commit, the clean working tree and
+all seven original SHA-256 values against the tag's `decompiled/executable.json` before loading
+any game code.
+
+## Sources and units
+
+**Gameplay.** A worker observes `createSceneReference().readVideo()` in the unchanged tagged
+`tests/replays/capture-original.mjs`. The recorder calls it at instruction 0658 after a render at
+7AE7 and handles keyboard-interrupt revisits. Its checks retain the accepted x86 random requests
+at 0082, ordered state, raw 16,384-byte CGA banks and 64,000 EGA color indices. The seven originals,
+input routes, entry writes and scripted end-of-wave overrides all come from the tag.
+
+- `pixels` hashes 320 × 200 opaque RGBA bytes in scanline order for **every** completed stage frame.
+  Each CGA bank contributes 100 rows of 80 bytes. Its trailing 192 bytes are outside the picture.
+  The decoder reads the current BIOS ink selection and background. EGA uses the original bus's
+  four-plane pixel indices and live palette registers with the frozen browser's RGBI mapping.
+- `state` hashes one UTF-8 JSON object and a newline per stage frame. Its key order is
+  `level, checkpoint, lives, clearFramesRemaining, activePlayer, scorePoints, timeSeconds, worldColumn, actors`.
+  The level is the content variant, checkpoint starts at zero, and the active player starts at one.
+  The clear countdown is in stage updates and is `null` while inactive. Score is in points decoded
+  from three low-first packed decimal pairs. Time is in seconds from the three HUD digits.
+  The world column includes the 40-column background prefill.
+- `actors` lists occupied pool slots in increasing slot order. Each object has keys
+  `slot, kind, health, sceneX, sceneY, facing, heightOffset, spriteFrame`. The slot starts at zero.
+  The names in `kind` correspond to the tag's 20 entity roles. Health is in game stamina units.
+  The integral movement origin `sceneX` wraps over 512 units before drawing and `sceneY` is the
+  integral actor height coordinate. `facing` is `left` or `right`. The lane-derived body offset
+  `heightOffset` preserves the original 36BA result (called `animationFrame` in the frozen game).
+  `spriteFrame` is the rendered image's absolute content ID, including blank images, or `null`
+  for an uninitialized frame.
+
+**Presentation and sound.** The native controller, decoder, page presenter and tape driver are
+also built from the tag. Its `src` tree is `2eca8771bbf6550bc25c9c1f12b8cef3febf75fd`, identical
+to the pinned modernization baseline `a55f40de62648f5ed3aea9fcebfba6ae82557192`. The tagged
+controller tests attribute the prior timing baseline to `f1023d8b409e09e1298b783e226eb503a7eacb9f`.
+The reader reproduces the existing clock, packed-presentation and speaker fixtures on 22 tapes.
+The karate follow-up's older fixture covers state, gameplay pixels and RNG only. Its clock,
+presentations and audio here are **new recordings from the frozen native controller**. Its 879th
+stage frame occurs at tick 1126 in both profiles.
+
+- `tick` is the injected nominal 18 Hz clock at the final stage frame of an interval.
+- `presentations` hashes JSON `[tick,width,height]`, a newline, then the RGBA bytes of every
+  `BrowserGame.present` call that reaches `putImageData`, in call order. The Node canvas stand-in
+  receives the frozen presenter's actual `ImageData`. It checks dimensions and destination (0,0).
+  The 640 × 200 publisher splash and both 320 × 200 title frames also match the tag's independent
+  Chromium Canvas goldens. At each completed gameplay frame, the last Canvas output is hashed
+  again and compared with the original x86 gameplay RGBA interval.
+- `audio` hashes the frozen speaker requests in call order, each as JSON plus newline. The events
+  are `[tick,"tone",frequencyHz]`, `[tick,"noise",durationMilliseconds]` and `[tick,"silence"]`.
+
+All interval digests use standard base64 SHA-256 and start fresh after the numbered frame. The first
+interval includes startup presentations and sound. The original and native tape drivers keep their
+unmodified bodies. The worker redirects just their scene/controller imports to two forwarding
+factories, which observe calls while running the tagged factories underneath.
+
+The focused tests change the CGA padding, the last pixel on each bank, an EGA palette entry, an
+actor position, a presentation tick and the order of same-tick sound requests.
