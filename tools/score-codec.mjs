@@ -18,7 +18,6 @@ const baseHertz = {
 };
 const stepLengths = new Set([1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48, 72]);
 const frequencyStepHz = 0.061133012491096164;
-const sustainTicks = [1, 1, 1, 1, 2, 3, 3, 4, 5, 13, 27, 43, 54, 163, 255, 255];
 const identifier = /^[a-z][a-z0-9-]*$/;
 const scalarSettings = [
   'gate',
@@ -455,7 +454,6 @@ function audiblePatch({ settings: patch }) {
   return {
     transpose: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
     gateOpen: patch.gate % 2 === 1,
-    sustainTicks: sustainTicks[patch.volume % 16],
     glideHz: patch.glideEnabled ? patch.glideStep * frequencyStepHz : null,
     vibrato: patch.vibratoEnabled
       ? {
@@ -471,6 +469,7 @@ export async function compileScore(directory) {
   const { cues, patches } = await readScore(directory);
 
   return {
+    frequencyStepHz,
     cues: cues.map(({ name, phraseNames, definition }) => ({
       name,
       phrases: Object.fromEntries(

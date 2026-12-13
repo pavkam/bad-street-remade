@@ -1,8 +1,7 @@
-import type { ScoreInstrument } from './music.js';
+import { SCORE_INSTRUMENTS, type ScoreInstrument } from './music.js';
 import type { SpawnPreset } from '../game/entities/spawn_presets.js';
 import { type ActorSpawn, actorSpawns } from './spawns.js';
 import { ASSET_VARIANTS, ENTITY_ROLES, FRAME_GEOMETRY, INTERACTIONS } from './entities.js';
-import { INSTRUMENTS } from './instruments.js';
 import type {
   AssetVariantDefinition,
   EntityRoleDefinition,
@@ -25,5 +24,5 @@ export const GAME_DEFINITIONS: GameDefinitions = {
   roles: ENTITY_ROLES,
   frames: FRAME_GEOMETRY,
   interactions: INTERACTIONS,
-  instruments: INSTRUMENTS,
+  instruments: SCORE_INSTRUMENTS,
 };
