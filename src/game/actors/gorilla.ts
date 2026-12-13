@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as gorillaContent } from '../../data/actor-animations/gorilla.js';
+import { GORILLA_MOVES } from '../../data/actor-animations/gorilla.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -36,7 +36,7 @@ export class GorillaActor extends CombatantActor {
   }
 
   protected *gorillaApproach(): ActorSequence {
-    cycle1: for (;;) {
+    for (;;) {
       this.disableLinkedCommandBypass();
       this.state.actionMode = ActionMode.ForcedOnly;
       this.face('linked');
@@ -46,29 +46,26 @@ export class GorillaActor extends CombatantActor {
         () => this.comparePlayerHorizontalDistanceWithThirtyThree().near,
         { name: 'gorillaNearAttack', create: () => this.gorillaNearAttack() },
       );
-      continue cycle1;
     }
   }
 
   protected *gorillaNearAttack(): ActorSequence {
-    yield this.presentFrame(gorillaContent.gorillaNearAttack.frames[0]);
+    const move = GORILLA_MOVES.gorillaNearAttack;
+
+    yield this.presentFrame(move.windUp);
     yield* this.gorillaProjectileAttack();
     this.face('reverse');
 
-    cycle1: for (;;) {
+    do {
       yield* this.gorillaWalk();
+    } while (this.repeat(move.retreatWalks));
 
-      if (this.repeat(gorillaContent.gorillaNearAttack.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *boundaryApproach(): ActorSequence {
+    const move = GORILLA_MOVES.boundaryApproach;
+
     this.disableLinkedCommandBypass();
     this.face('linked');
     this.state.actionMode = ActionMode.ForcedOnly;
@@ -76,152 +73,123 @@ export class GorillaActor extends CombatantActor {
     if (this.compareEntityXWithWrapDependentLimit().below) {
       yield* this.gorillaWalk();
       yield this.refresh();
-    } else {
-      cycle1: for (;;) {
-        yield* this.gorillaJumpAttack();
 
-        if (this.randomAtLeast(gorillaContent.boundaryApproach.randomThresholds[0])) {
-          continue cycle1;
-        } else {
-          this.react('interruptible', () => this.compareEntityXWithWrapDependentLimit().below, {
-            name: 'boundaryTurn',
-            create: () => this.boundaryTurn(),
-          });
+      return;
+    }
 
-          cycle2: for (;;) {
-            if (this.comparePlayerHorizontalDistanceWithFortyFive().near) {
-              yield* this.gorillaLeap();
+    for (;;) {
+      yield* this.gorillaJumpAttack();
 
-              cycle3: for (;;) {
-                phase4: {
-                  if (this.comparePlayerHorizontalDistanceWithStageMargin().near) {
-                    yield this.presentFrame(gorillaContent.boundaryApproach.frames[0]);
-                    yield* this.gorillaProjectileAttack();
-                    this.face('reverse');
-                    break phase4;
-                  } else {
-                    break phase4;
-                  }
-                }
+      if (this.randomAtLeast(move.jumpAgainThreshold)) {
+        continue;
+      }
 
-                yield* this.gorillaWalk();
-                continue cycle3;
-              }
-            } else {
-              yield* this.gorillaWalk();
-              continue cycle2;
-            }
-          }
+      this.react('interruptible', () => this.compareEntityXWithWrapDependentLimit().below, {
+        name: 'boundaryTurn',
+        create: () => this.boundaryTurn(),
+      });
+
+      while (!this.comparePlayerHorizontalDistanceWithFortyFive().near) {
+        yield* this.gorillaWalk();
+      }
+
+      yield* this.gorillaLeap();
+
+      // Once he has leapt at the player he stalks them until a reaction takes over.
+      for (;;) {
+        if (this.comparePlayerHorizontalDistanceWithStageMargin().near) {
+          yield this.presentFrame(move.beforeProjectile);
+          yield* this.gorillaProjectileAttack();
+          this.face('reverse');
         }
+
+        yield* this.gorillaWalk();
       }
     }
   }
 
   protected *boundaryTurn(): ActorSequence {
     this.face('linked');
-    yield this.presentFrame(gorillaContent.boundaryTurn.frames[0]);
+    yield this.presentFrame(GORILLA_MOVES.boundaryTurn.turned);
     yield this.refresh();
   }
 
   protected *gorillaProjectileAttack(): ActorSequence {
+    const move = GORILLA_MOVES.gorillaProjectileAttack;
+
     this.state.actionMode = ActionMode.ForcedOnly;
     this.face('linked');
     this.enableLinkedCommandBypass();
-    yield this.presentFrame(gorillaContent.gorillaProjectileAttack.frames[0]);
+    yield this.presentFrame(move.windUp);
 
-    cycle1: for (;;) {
-      phase2: {
-        if (!this.spawn(gorillaContent.gorillaProjectileAttack.spawns[0])) {
-          break phase2;
-        } else {
-          yield this.presentFrame(gorillaContent.gorillaProjectileAttack.frames[1]);
-          yield this.presentFrame(gorillaContent.gorillaProjectileAttack.frames[2]);
-          yield this.presentFrame(gorillaContent.gorillaProjectileAttack.frames[3]);
-
-          if (this.repeat(gorillaContent.gorillaProjectileAttack.repeatCounts[0])) {
-            continue cycle1;
-          } else {
-            break phase2;
-          }
-        }
+    while (this.spawn(move.attack)) {
+      for (const frame of move.throwSequence) {
+        yield this.presentFrame(frame);
       }
 
-      this.disableLinkedCommandBypass();
-      yield this.presentFrame(gorillaContent.gorillaProjectileAttack.frames[4]);
-
-      return;
+      if (!this.repeat(move.extraThrows)) {
+        break;
+      }
     }
+
+    this.disableLinkedCommandBypass();
+    yield this.presentFrame(move.recover);
   }
 
   protected *gorillaJumpAttack(): ActorSequence {
-    yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[0]);
-    phase1: {
-      if (!this.replaceAsset(gorillaContent.gorillaJumpAttack.variants[0])) {
-        break phase1;
-      } else {
-        this.state.actionMode = ActionMode.Locked;
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[1]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[2]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[3]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[4]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[5]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[6]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[7]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[8]);
-        this.spawn(gorillaContent.gorillaJumpAttack.spawns[0]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[9]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[10]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[11]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[12]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[13]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[14]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[15]);
-        this.sound(gorillaContent.gorillaJumpAttack.sounds[0]);
-        yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[16]);
-        this.setRendererResponseToFive();
-        this.replaceAsset(gorillaContent.gorillaJumpAttack.variants[1]);
-        break phase1;
+    const move = GORILLA_MOVES.gorillaJumpAttack;
+
+    yield this.presentFrame(move.windUp);
+
+    if (this.replaceAsset(move.leapVariant)) {
+      this.state.actionMode = ActionMode.Locked;
+      yield this.presentFrame(move.crouch);
+      yield this.presentFrame(move.tuck);
+
+      for (const frame of move.ascent) {
+        yield this.presentFrame(frame);
       }
+
+      this.spawn(move.shockwave);
+
+      for (const frame of move.descent) {
+        yield this.presentFrame(frame);
+      }
+
+      this.sound(move.landingCue);
+      yield this.presentFrame(move.touchdown);
+      this.setRendererResponseToFive();
+      this.replaceAsset(move.restoreVariant);
     }
 
     this.state.actionMode = ActionMode.Interruptible;
-    yield this.presentFrame(gorillaContent.gorillaJumpAttack.frames[17]);
+    yield this.presentFrame(move.recover);
   }
 
   protected *gorillaWalk(): ActorSequence {
-    yield this.presentFrame(gorillaContent.gorillaWalk.frames[0]);
-    yield this.presentFrame(gorillaContent.gorillaWalk.frames[1]);
-    yield this.presentFrame(gorillaContent.gorillaWalk.frames[2]);
+    for (const frame of GORILLA_MOVES.gorillaWalk.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 
   protected *gorillaLeap(): ActorSequence {
-    yield this.presentFrame(gorillaContent.gorillaLeap.frames[0]);
+    const move = GORILLA_MOVES.gorillaLeap;
+
+    yield this.presentFrame(move.windUp);
     this.state.actionMode = ActionMode.Locked;
-    phase1: {
-      if (!this.replaceAsset(gorillaContent.gorillaLeap.variants[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[1]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[2]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[3]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[4]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[5]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[6]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[7]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[8]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[9]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[10]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[11]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[12]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[13]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[14]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[15]);
-        this.sound(gorillaContent.gorillaLeap.sounds[0]);
-        yield this.presentFrame(gorillaContent.gorillaLeap.frames[16]);
-        this.setRendererResponseToFive();
-        this.replaceAsset(gorillaContent.gorillaLeap.variants[1]);
-        break phase1;
+
+    if (this.replaceAsset(move.leapVariant)) {
+      yield this.presentFrame(move.crouch);
+      yield this.presentFrame(move.tuck);
+
+      for (const frame of [...move.ascent, ...move.descent]) {
+        yield this.presentFrame(frame);
       }
+
+      this.sound(move.landingCue);
+      yield this.presentFrame(move.touchdown);
+      this.setRendererResponseToFive();
+      this.replaceAsset(move.restoreVariant);
     }
 
     this.state.actionMode = ActionMode.Interruptible;
