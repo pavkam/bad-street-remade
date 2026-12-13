@@ -6,8 +6,8 @@
 
 | Original candidate | Current meaning / evidence | Widths | Readers | Writers | Disposition |
 | --- | --- | --- | --- | --- | --- |
-| `g_0000_7548` | [renderer.workspace.tileCursor](../src/game/rendering/scene/renderer.ts) | 1, 2 | 17 | 23 | component-field |
-| `g_0000_7544` | [renderer.workspace.sourceOrOverlay](../src/game/rendering/scene/renderer.ts) | 1, 2 | 21 | 25 | component-field |
+| `g_0000_7548` | [original renderer workspace: tileCursor](../tools/verification/data-codecs/original-components.ts) | 1, 2 | 17 | 23 | original-format-evidence |
+| `g_0000_7544` | [original renderer workspace: sourceOrOverlay](../tools/verification/data-codecs/original-components.ts) | 1, 2 | 21 | 25 | original-format-evidence |
 | `g_0000_7545` | [original candidate](globals/g_0000_7545.md) | 1 | 4 | 9 | analysis candidate |
 | `g_0000_7546` | [original candidate](globals/g_0000_7546.md) | 1, 2 | 7 | 7 | analysis candidate |
 | `g_0000_7549` | [original candidate](globals/g_0000_7549.md) | 1 | 8 | 18 | analysis candidate |
@@ -172,7 +172,7 @@
 | `g_0000_8559` | [original candidate](globals/g_0000_8559.md) | 1 | 1 | 1 | analysis candidate |
 | `g_0000_8519` | [original candidate](globals/g_0000_8519.md) | 1 | 0 | 2 | analysis candidate |
 | `g_0000_8511` | [renderer.rendererFlags](../src/game/rendering/scene/renderer.ts) | 1 | 5 | 2 | component-field |
-| `g_0000_7540` | [renderer.workspace.tileIndex](../src/game/rendering/scene/renderer.ts) | 1, 2 | 3 | 4 | component-field |
+| `g_0000_7540` | [original renderer workspace: tileIndex](../tools/verification/data-codecs/original-components.ts) | 1, 2 | 3 | 4 | original-format-evidence |
 | `g_0000_7631` | [audio.soundSequence](../src/game/audio/tracks.ts) | 1 | 5 | 7 | component-field |
 | `g_0000_7629` | [renderer.sceneCallbackFlag](../src/game/rendering/scene/renderer.ts) | 1 | 3 | 5 | component-field |
 | `g_0000_762f` | [original candidate](globals/g_0000_762f.md) | 1 | 2 | 2 | analysis candidate |
@@ -199,7 +199,7 @@
 | `g_0000_7556` | [requiredAt(session.active.score, index)](../src/game/session/players.ts) | 1 | 5 | 7 | component-field |
 | `g_0000_7557` | [original candidate](globals/g_0000_7557.md) | 1 | 4 | 7 | analysis candidate |
 | `g_0000_7558` | [original candidate](globals/g_0000_7558.md) | 1 | 4 | 7 | analysis candidate |
-| `g_0000_754c` | [requiredAt(renderer.workspace.temporaryValues, index)](../src/game/rendering/scene/renderer.ts) | 1 | 6 | 8 | component-field |
+| `g_0000_754c` | [original renderer workspace: temporaryValues](../tools/verification/data-codecs/original-components.ts) | 1 | 6 | 8 | original-format-evidence |
 | `g_0000_0790` | [original candidate](globals/g_0000_0790.md) | 1 | 1 | 0 | analysis candidate |
 | `g_0000_75af` | [requiredAt(session.timeDigits, index)](../src/game/session/players.ts) | 1 | 5 | 3 | component-field |
 | `g_0000_079b` | [original candidate](globals/g_0000_079b.md) | 1 | 1 | 0 | analysis candidate |
@@ -280,7 +280,7 @@
 | `g_0000_780e` | [requiredAt(entities.items, index).timeoutTrigger](../src/game/entities/pool.ts) | 1 | 2 | 4 | component-field |
 | `g_0000_7809` | [requiredAt(entities.items, index).descriptorKind](../src/game/entities/pool.ts) | 1 | 2 | 1 | component-field |
 | `g_0000_754b` | [original candidate](globals/g_0000_754b.md) | 1 | 3 | 4 | analysis candidate |
-| `g_0000_754a` | [renderer.workspace.cursorCopy](../src/game/rendering/scene/renderer.ts) | 1, 2 | 6 | 6 | component-field |
+| `g_0000_754a` | [original renderer workspace: cursorCopy](../tools/verification/data-codecs/original-components.ts) | 1, 2 | 6 | 6 | original-format-evidence |
 | `g_0000_1301` | [entities.timeoutPrescaler](../src/game/entities/pool.ts) | 1 | 1 | 1 | component-field |
 | `g_0000_783b` | [requiredAt(entities.items, index).timeout](../src/game/entities/pool.ts) | 1 | 1 | 2 | component-field |
 | `g_0000_1353` | [original candidate](globals/g_0000_1353.md) | 1 | 1 | 0 | analysis candidate |
@@ -760,7 +760,7 @@
 | `g_0000_840b` | [original candidate](globals/g_0000_840b.md) | 1 | 1 | 0 | analysis candidate |
 | `g_0000_e710` | [original candidate](globals/g_0000_e710.md) | 1 | 1 | 0 | analysis candidate |
 | `g_0000_ebe7` | [original candidate](globals/g_0000_ebe7.md) |  | 0 | 0 | analysis candidate |
-| `g_0000_88cf` | [renderer.hardwareProfile](../src/game/rendering/scene/renderer.ts) | 1 | 3 | 1 | component-field |
+| `g_0000_88cf` | [both browser profiles select PC-speaker title music directly](../docs/typescript-architecture.md) | 1 | 3 | 1 | execution-plumbing-eliminated |
 | `g_0000_8586` | [original candidate](globals/g_0000_8586.md) | 1 | 0 | 1 | analysis candidate |
 | `g_0000_8588` | [original candidate](globals/g_0000_8588.md) | 1 | 1 | 1 | analysis candidate |
 | `g_0000_8584` | [original candidate](globals/g_0000_8584.md) | 1 | 1 | 1 | analysis candidate |
