@@ -1,5 +1,5 @@
 import spriteArtwork from 'badstr:actor-artwork';
-import { ARTWORK_COUNTS, INTRO_BACKGROUND, INTRO_CELLS } from './data/artwork.js';
+import { ARTWORK_COUNTS } from './data/artwork.js';
 import { requiredAt } from './game/encoding.js';
 
 // City and screen artwork use individual source bitmaps.
@@ -336,7 +336,10 @@ import tiles329 from '../assets/graphics/interface/mark-073.bmp';
 import tiles330 from '../assets/graphics/interface/mark-074.bmp';
 import tiles331 from '../assets/graphics/interface/mark-075.bmp';
 import splash0 from '../assets/graphics/splash.bmp';
-import intro0 from '../assets/graphics/intro.bmp';
+import titleCga from '../assets/graphics/intro-cga.bmp';
+import titleEga from '../assets/graphics/intro-ega.bmp';
+import { CGA_RGB, ORIGINAL_EGA_PALETTE } from './game/rendering/video-format.js';
+import type { GraphicsProfile } from './game/rendering/video-buffers.js';
 
 export const BUNDLED_ARTWORK = {
   tiles: [
@@ -675,7 +678,7 @@ export const BUNDLED_ARTWORK = {
   ],
   sprites: spriteArtwork,
   splash: splash0,
-  intro: intro0,
+  title: { cga: titleCga, ega: titleEga },
 } satisfies EmbeddedArtwork;
 
 export interface IndexedBitmap {
@@ -763,7 +766,7 @@ export function decodeBitmapDataUrl(url: string): Uint8Array<ArrayBuffer> {
 export interface GameArtwork {
   tiles: readonly IndexedBitmap[];
   splash: Uint8Array;
-  introTiles: Uint8Array;
+  title: Readonly<Record<GraphicsProfile, IndexedBitmap>>;
   sprites: readonly IndexedBitmap[];
 }
 
@@ -771,38 +774,20 @@ export interface EmbeddedArtwork {
   readonly tiles: readonly string[];
   readonly sprites: readonly string[];
   readonly splash: string;
-  readonly intro: string;
+  readonly title: Readonly<Record<GraphicsProfile, string>>;
 }
 export interface ArtworkBitmaps {
   readonly tiles: readonly Uint8Array[];
   readonly sprites: readonly Uint8Array[];
   readonly splash: Uint8Array;
-  readonly intro: Uint8Array;
+  readonly title: Readonly<Record<GraphicsProfile, Uint8Array>>;
 }
 const CITY_PATTERN_COUNT = 256;
 const TILE_SIZE = 8;
 const PIXELS_PER_PAIR = 2;
-const INTRO_COLUMNS = 40;
 
 function pixel(bitmap: IndexedBitmap, x: number, y: number): number {
   return requiredAt(bitmap.pixels, y * bitmap.width + x);
-}
-
-/** Adapt four bitmap selectors to the packed tile format still consumed by the rasterizers. */
-function tileLine(bitmap: IndexedBitmap, x: number, y: number): number {
-  let packed = 0;
-
-  for (let pair = 0; pair < TILE_SIZE / PIXELS_PER_PAIR; pair++) {
-    const color = pixel(bitmap, x + pair * PIXELS_PER_PAIR, y);
-
-    if (color > 3 || color !== pixel(bitmap, x + pair * PIXELS_PER_PAIR + 1, y)) {
-      throw new Error('Tile artwork must use four colors in horizontal pixel pairs');
-    }
-
-    packed = packed * 4 + color;
-  }
-
-  return packed;
 }
 
 function splashPixels(bitmap: IndexedBitmap): Uint8Array {
@@ -825,24 +810,32 @@ function splashPixels(bitmap: IndexedBitmap): Uint8Array {
   return result;
 }
 
-function introTiles(bitmap: IndexedBitmap): Uint8Array {
-  const result = new Uint8Array(10001);
+function titlePicture(source: Uint8Array, profile: GraphicsProfile): IndexedBitmap {
+  const picture = decodeIndexedBitmap(source);
 
-  for (const [cell, colors] of INTRO_CELLS.entries()) {
-    const x = (cell % INTRO_COLUMNS) * TILE_SIZE;
-    const y = Math.floor(cell / INTRO_COLUMNS) * TILE_SIZE;
-
-    for (let row = 0; row < TILE_SIZE; row++) {
-      result[cell * TILE_SIZE + row] = tileLine(bitmap, x, y + row);
-    }
-
-    result[8000 + cell] = colors[0] * 16 + colors[1];
-    result[9000 + cell] = colors[2];
+  if (picture.width !== 320 || picture.height !== 200) {
+    throw new Error('The title picture must be 320 × 200');
   }
 
-  result[10000] = INTRO_BACKGROUND;
+  const palette =
+    profile === 'cga'
+      ? [0, 3, 5, 7].map((index) => requiredAt(CGA_RGB, index))
+      : ORIGINAL_EGA_PALETTE.map((entry) => requiredAt(CGA_RGB, (entry & 7) | ((entry >>> 1) & 8)));
+  const inks = picture.palette.map((rgb, index) => {
+    if (palette[index] === rgb) {
+      return index;
+    }
 
-  return result;
+    const ink = palette.findIndex((color) => color === rgb);
+
+    if (ink < 0) {
+      throw new Error(`The title picture contains a color outside the ${profile} palette`);
+    }
+
+    return ink;
+  });
+
+  return { ...picture, palette, pixels: picture.pixels.map((pixel) => requiredAt(inks, pixel)) };
 }
 
 /** Every sprite/glyph/tile retains its own bitmap; no atlas or compressed sprite bank is rebuilt. */
@@ -885,22 +878,19 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
     return bitmap;
   });
   const splash = decodeIndexedBitmap(assets.splash);
-  const intro = decodeIndexedBitmap(assets.intro);
 
-  if (
-    splash.width !== 640 ||
-    splash.height !== 200 ||
-    intro.width !== 320 ||
-    intro.height !== 200
-  ) {
-    throw new Error('Opening image dimensions differ');
+  if (splash.width !== 640 || splash.height !== 200) {
+    throw new Error('The publisher splash must be 640 × 200');
   }
 
   return {
     tiles,
     sprites,
     splash: splashPixels(splash),
-    introTiles: introTiles(intro),
+    title: {
+      cga: titlePicture(assets.title.cga, 'cga'),
+      ega: titlePicture(assets.title.ega, 'ega'),
+    },
   };
 }
 
@@ -908,7 +898,10 @@ export function decodeEmbeddedArtwork(sources: EmbeddedArtwork): GameArtwork {
   return decodeGameArtwork({
     tiles: sources.tiles.map(decodeBitmapDataUrl),
     splash: decodeBitmapDataUrl(sources.splash),
-    intro: decodeBitmapDataUrl(sources.intro),
+    title: {
+      cga: decodeBitmapDataUrl(sources.title.cga),
+      ega: decodeBitmapDataUrl(sources.title.ega),
+    },
     sprites: sources.sprites.map(decodeBitmapDataUrl),
   });
 }

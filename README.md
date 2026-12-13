@@ -21,7 +21,7 @@ npx playwright install chromium --only-shell
 npm run test:e2e:browser
 ```
 
-`verify` checks types, lint, formatting, native behavior and gameplay replays. To run only the controller replays, use `npm run test:scenes`. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through the menu, a fight worth 225 points, exit and restart. GitHub Actions runs both suites on pushes and pull requests.
+`verify` checks types, lint, formatting, native behavior and gameplay replays. To run only the controller replays, use `npm run test:scenes`. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, and menu-selected walks and attacks on Stages 2 and 3. GitHub Actions runs both suites on pushes and pull requests.
 
 Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten content variants have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
@@ -48,7 +48,7 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 ## Runtime
 
-[BrowserGame](src/game.ts) owns keyboard events, Canvas, timing and Web Audio. [BadstrGame](src/game/controller.ts) runs the game session. [Levels](src/game/levels) own progression and encounters. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) contains 476 individual BMPs.
+[BrowserGame](src/game.ts) owns keyboard events, Canvas, timing and Web Audio. [BadstrGame](src/game/controller.ts) runs the game session. [Levels](src/game/levels) own progression and encounters. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) includes individual sprites and glyphs, the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
 
 [Actor spawns](src/data/spawns.ts) declare starting health, scene position, facing and optional expiry for each named preset. The [pose sheets](src/data/actor-poses.ts) connect named animation poses to their editable bitmaps. The build checks that every sprite belongs to a pose, including the deliberately blank images.
 
@@ -57,3 +57,5 @@ The [screen layouts](src/data/screen-text.ts) place words and live values by gly
 The [attract demo](src/data/attract-demo.ts) chooses weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
 
 The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised CGA and EGA paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles.
+
+The music lives in [editable score files](assets/music). Each cue defines note lengths, instruments and named phrases. The [street theme](assets/music/01-street-theme.score) is a complete example.

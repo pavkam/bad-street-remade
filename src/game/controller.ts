@@ -1,3 +1,4 @@
+import { placeTitlePicture } from './rendering/opening-picture.js';
 import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
@@ -201,9 +202,8 @@ export class BadstrGame {
       state.cga.initializeCgaVideoWorkBuffers();
     }
 
-    state.scenes.initializeTitleArtwork(this.assets.introTiles);
-    state.scenes.prepareTitleTilePlanes();
-    state.renderer.renderAndFlushEnabledRectangle(this.buffers);
+    placeTitlePicture(this.assets.title[this.buffers.kind], this.buffers);
+    state.audio.soundSequence = SoundSequence.Music;
     this.environment.present(this.buffers.video, state.renderer.videoMode);
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
     state.renderer.tileImages = this.assets.tiles;

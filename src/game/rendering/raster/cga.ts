@@ -150,7 +150,7 @@ export class CgaRenderer {
             pixels = this.expandFourColorTile(packed, palette);
           } else {
             const tile = requiredAt(
-              this.game.renderer.tileCells,
+              this.game.renderer.primaryTiles,
               this.game.renderer.tileRow + column,
             );
 
@@ -212,9 +212,9 @@ export class CgaRenderer {
 
         if (this.game.renderer.rendererFlags & 32) {
           const tileSource = this.game.renderer.tileRow - 40 + column;
-          const next = requiredAt(this.game.renderer.tileCells, tileSource + 40);
+          const next = requiredAt(this.game.renderer.primaryTiles, tileSource + 40);
 
-          if (next !== requiredAt(this.game.renderer.tileCells, tileSource)) {
+          if (next !== requiredAt(this.game.renderer.primaryTiles, tileSource)) {
             for (const [offset, color] of [
               [1, next >>> 4],
               [2, next & LOW_NIBBLE_MASK],
