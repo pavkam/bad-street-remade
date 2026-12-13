@@ -21,7 +21,7 @@ npx playwright install chromium --only-shell
 npm run test:e2e:browser
 ```
 
-`verify` checks types, lint, formatting, native behavior and gameplay replays. To run only the controller replays, use `npm run test:scenes`. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, and menu-selected walks and attacks on Stages 2 and 3. GitHub Actions runs both suites on pushes and pull requests.
+`verify` checks types, lint, formatting, native behavior and gameplay replays. To run only the controller replays, use `npm run test:scenes`. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3. GitHub Actions runs both suites on pushes and pull requests.
 
 Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten content variants have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
@@ -31,7 +31,7 @@ Each [controller replay](tests/replays/scenarios.mjs) records its starting state
 | Variants 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and level transition.                                                                                         |
 | Variants 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
 
-The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. A separate [Level 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart. The tests check every displayed gameplay frame, live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](tests/replays/expected.json). Gameplay pixels, state and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline. Failures identify the route, graphics mode and frame or interval.
+The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. A separate [Level 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart. The tests check every displayed gameplay frame, live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](tests/replays/observations.json). Gameplay pixels, state and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline. Failures identify the route, graphics mode and frame or interval.
 
 To add coverage, record a tape with an explicit entry state. In the evidence checkout, use `node tests/replays/capture-original.mjs --capture <scenario-id>` to obtain independent CGA and EGA observations. Use the same tape and random draws on the accepted timing baseline for presentations and sound. Check the changed behavior in both modes before accepting new expected values.
 
@@ -48,11 +48,13 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 ## Runtime
 
-[BrowserGame](src/game.ts) owns keyboard events, Canvas, timing and Web Audio. [BadstrGame](src/game/controller.ts) runs the game session. [Levels](src/game/levels) own progression and encounters. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) includes individual sprites and glyphs, the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
+[BrowserGame](src/game.ts) owns keyboard events, Canvas, timing and Web Audio. [BadstrGame](src/game/controller.ts) runs the game session. [Levels](src/game/levels) own progression and select the street, cast and encounters. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) includes individual sprites and glyphs, the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
 
 [Actor spawns](src/data/spawns.ts) declare starting health, scene position, facing and optional expiry for each named preset. The [pose sheets](src/data/actor-poses.ts) connect named animation poses to their editable bitmaps. The build checks that every sprite belongs to a pose, including the deliberately blank images.
 
-The [screen layouts](src/data/screen-text.ts) place words and live values by glyph column and row. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
+Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an EGA version. Stages five apart share a street, so 1 and 6 use the same pair. Checkpoint images supply the sections that differ when play resumes. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
+
+The [HUD layout](src/data/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [screen layouts](src/data/screen-text.ts) place words and live values by glyph column and row. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
 
 The [first three stage scenarios](src/scenarios) name the cast, street landmarks and checkpoint fights. A stage can wait until a landmark passes, repeat a wave, pause for a fight, and resume from an earned checkpoint. The scripts run as ordinary TypeScript generators.
 

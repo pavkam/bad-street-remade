@@ -11,12 +11,12 @@ Preserve update order, facing at refresh, linked follow-ups, suspended generator
 ## Runtime architecture
 
 - `src/game.ts` owns the page, DOM listeners, Canvas, monotonic clock and native Web Audio. `index.html` constructs it directly. `src/game/controller.ts` runs the game session.
-- Level definitions own progression, time limits, background layouts and palettes. Each level owns its encounter methods. `StageDirector` assembles levels and consumers use `getLevelDefinition`.
+- Level definitions own progression, time limits, background layouts and palettes. Author level encounters as stage-specific TypeScript generators in `src/scenarios/` as their original routes are verified. `StageDirector` assembles levels and consumers use `getLevelDefinition`.
 - Actor classes own action selection, request policy, lifecycle, reactions and suspension. Family classes implement shared behavior. Preserve descending actor order and the same entity record across actors, movement, geometry and drawing.
 - Scripts perform effects in methods and yield primitive scheduling signals. Keep same-update continuation, next-update pauses, wave replies, cancellation and resumption timing.
 - Use direct named calls, local variables, meaningful domain parameters and typed results. Keep original registers, numeric continuations, byte streams and shared machine state outside the browser runtime.
-- Keep independent CGA and EGA rasterizers, original palettes and original tile, span, copy and scroll behavior. Keep the shared glyph-255 edge mask. Render sprites from their individual BMP pixels and preserve blank animation frames.
-- `src/resources.ts` owns embedded BMP imports and decoding. Browser builds use the files in `assets/graphics/` and typed content under `src/data/`. Retain checked content IDs and verified exceptional values. Sprite banks, atlases, executable reads, resource IDs and DOS error paths have no place in the browser bundle.
+- Use the authored street panoramas and checkpoint patches for scrolling. Preserve the verified CGA and EGA colors, entry transitions, occlusion, hit displacement and end gates. Keep the shared glyph-255 edge mask. Render sprites from their individual BMP pixels and preserve blank animation frames.
+- `src/resources.ts` owns embedded BMP imports and decoding. Browser builds use the images in `assets/graphics/`, cues and instruments in `assets/music/`, and typed content under `src/data/` and `src/scenarios/`. Retain checked content IDs and verified exceptional values. Sprite banks, atlases, executable reads, resource IDs and DOS error paths have no place in the browser bundle.
 - Use `Math.random` for production randomness, monotonic numeric time and native Web Audio frequency/noise/silence requests. Inject deterministic values in comparisons. Keep hardware emulation and hardware-specific test representations confined to the historical reference.
 
 ## Verification and original evidence
