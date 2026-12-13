@@ -1,3 +1,5 @@
+/** Measured duration of the native impact request. */
+export const NOISE_BURST_MILLISECONDS = 80;
 /** The original impact uses 75 irregular pulses, rather than broadband white noise. */
 export const IMPACT_PULSE_COUNT = 75;
 const MIN_PULSE_MILLISECONDS = 0.05;
