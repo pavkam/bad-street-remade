@@ -9,18 +9,8 @@ export { decodeCgaFrame, decodeEgaFrame, decodeVideoFrame } from './game/renderi
 export { BrowserGame } from './game.js';
 export { Script, type ScriptSequence, ScriptSignal } from './game/scripting.js';
 export { Level, type LevelDefinition, type LevelCheckpoint } from './game/levels/level.js';
-export { LevelOne, LEVEL_ONE_DEFINITION } from './game/levels/level_one.js';
 export { EntityKind } from './game/entities/kinds.js';
 export { SpawnPreset } from './game/entities/spawn_presets.js';
-export { LevelTwo, LEVEL_TWO_DEFINITION } from './game/levels/level_two.js';
-export { LevelThree, LEVEL_THREE_DEFINITION } from './game/levels/level_three.js';
-export { LevelFour, LEVEL_FOUR_DEFINITION } from './game/levels/level_four.js';
-export { LevelFive, LEVEL_FIVE_DEFINITION } from './game/levels/level_five.js';
-export { LevelSix, LEVEL_SIX_DEFINITION } from './game/levels/level_six.js';
-export { LevelSeven, LEVEL_SEVEN_DEFINITION } from './game/levels/level_seven.js';
-export { LevelEight, LEVEL_EIGHT_DEFINITION } from './game/levels/level_eight.js';
-export { LevelNine, LEVEL_NINE_DEFINITION } from './game/levels/level_nine.js';
-export { LevelTen, LEVEL_TEN_DEFINITION } from './game/levels/level_ten.js';
 export { LEVEL_DEFINITIONS, createLevel, getLevelDefinition } from './game/levels/registry.js';
 export {
   Actor,
