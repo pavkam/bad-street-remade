@@ -13,11 +13,9 @@ export abstract class ThrownObjectActor extends EffectActor {
       case SpawnBehavior.Default:
         return this.select(this.travelingImpact.bind(this), 'spawn:default');
       case SpawnBehavior.Collectable:
-        return this.select(this.collectableApproach.bind(this), 'spawn:Collectable', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
       case SpawnBehavior.Bomb:
-        return this.select(this.bombFuse.bind(this), 'spawn:Bomb', { allowsLinkedFollowup: false });
+        return this.select(this.bombFuse.bind(this), 'spawn:Bomb');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -33,7 +31,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.bombFuse.bind(this), 'death', { allowsLinkedFollowup: false });
+    return this.select(this.bombFuse.bind(this), 'death');
   }
 
   protected *bombFuse(): ActorSequence {

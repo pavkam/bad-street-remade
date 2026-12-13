@@ -134,12 +134,11 @@ export abstract class GameActor extends Actor<string> {
   }
 
   protected deathResponse(): ActionSelection {
-    return this.unsupportedResponse('death', { allowsLinkedFollowup: false });
+    return this.unsupportedResponse('death');
   }
 
   protected timeoutResponse(): ActionSelection {
     return this.unsupportedResponse('timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }
@@ -337,10 +336,11 @@ export abstract class GameActor extends Actor<string> {
   select(
     routine: BehaviorFactory,
     identity: string | ActionIdentity,
-    policy: ActionPolicy = { allowsLinkedFollowup: true },
+    policy: ActionPolicy = {},
   ): ActionSelection {
     return {
       ...policy,
+      allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
         name: routine.name
@@ -354,7 +354,7 @@ export abstract class GameActor extends Actor<string> {
 
   protected unsupportedResponse(
     identity: string | ActionIdentity,
-    policy: ActionPolicy = { allowsLinkedFollowup: true },
+    policy: ActionPolicy = {},
   ): ActionSelection {
     return this.select(this.restoreAssetAndRefresh.bind(this), identity, {
       ...policy,

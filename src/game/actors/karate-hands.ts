@@ -11,9 +11,7 @@ export class KarateHandsActor extends EffectActor {
       case SpawnBehavior.Default:
         return this.select(this.firstLinkedImpact.bind(this), 'spawn:default');
       case SpawnBehavior.SecondaryImpact:
-        return this.select(this.secondLinkedImpact.bind(this), 'spawn:SecondaryImpact', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.secondLinkedImpact.bind(this), 'spawn:SecondaryImpact');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }

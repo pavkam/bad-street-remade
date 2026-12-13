@@ -55,9 +55,11 @@ export type ActionIdentity =
 export interface ActionPolicy {
   readonly acceptsRequest?: boolean;
   readonly facingOnRefresh?: Facing;
-  readonly allowsLinkedFollowup: boolean;
+  /** The karate follow-up is allowed unless the linked action specifically blocks it. */
+  readonly allowsLinkedFollowup?: boolean;
 }
 export interface ActionSelection extends ActionPolicy {
+  readonly allowsLinkedFollowup: boolean;
   readonly behavior: ActorActionBehavior;
   readonly identity: ActionIdentity;
 }

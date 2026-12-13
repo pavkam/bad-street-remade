@@ -1,0 +1,515 @@
+{
+  "id": "karate-followup",
+  "name": "linked karate strike and checkpoint restart",
+  "level": 6,
+  "checkpoint": 1,
+  "frames": 879,
+  "inputs": [
+    [1, "ArrowRight", true],
+    [1, "ArrowUp", true],
+    [23, "ArrowUp", false],
+    [45, "ArrowUp", true],
+    [67, "ArrowUp", false],
+    [89, "ArrowRight", false],
+    [89, "ArrowLeft", true],
+    [89, "ArrowUp", true],
+    [111, "ArrowLeft", false],
+    [111, "ArrowUp", false],
+    [111, "ArrowDown", true],
+    [111, "Enter", true],
+    [133, "ArrowLeft", true],
+    [133, "ArrowUp", true],
+    [133, "ArrowDown", false],
+    [133, "Enter", false],
+    [155, "ArrowRight", true],
+    [155, "ArrowLeft", false],
+    [177, "ArrowUp", false],
+    [177, "Enter", true],
+    [199, "ArrowRight", false],
+    [199, "ArrowLeft", true],
+    [199, "ArrowUp", true],
+    [199, "Enter", false],
+    [221, "ArrowUp", false],
+    [243, "ArrowRight", true],
+    [243, "ArrowLeft", false],
+    [265, "ArrowUp", true],
+    [309, "ArrowRight", false],
+    [331, "ArrowLeft", true],
+    [353, "ArrowUp", false],
+    [375, "ArrowRight", true],
+    [375, "ArrowLeft", false],
+    [375, "ArrowUp", true],
+    [397, "ArrowRight", false],
+    [397, "Enter", true],
+    [419, "ArrowLeft", true],
+    [419, "Enter", false],
+    [463, "ArrowLeft", false],
+    [485, "ArrowRight", true],
+    [485, "ArrowUp", false],
+    [529, "ArrowRight", false],
+    [529, "ArrowLeft", true],
+    [529, "ArrowUp", true],
+    [551, "ArrowUp", false],
+    [595, "ArrowRight", true],
+    [595, "ArrowLeft", false],
+    [595, "ArrowUp", true],
+    [617, "ArrowUp", false],
+    [617, "Enter", true],
+    [639, "ArrowRight", false],
+    [639, "ArrowLeft", true],
+    [639, "ArrowUp", true],
+    [639, "Enter", false],
+    [661, "ArrowUp", false],
+    [683, "ArrowRight", true],
+    [683, "ArrowLeft", false],
+    [716, "Enter", true],
+    [727, "ArrowDown", true],
+    [731, "ArrowDown", false],
+    [731, "Enter", false],
+    [740, "Enter", true],
+    [754, "Enter", false],
+    [763, "ArrowRight", false],
+    [763, "ArrowUp", true],
+    [763, "Enter", true],
+    [771, "ArrowRight", true],
+    [771, "ArrowUp", false],
+    [791, "Enter", false],
+    [800, "ArrowRight", false],
+    [800, "ArrowLeft", true],
+    [800, "Enter", true],
+    [804, "ArrowRight", true],
+    [804, "ArrowLeft", false],
+    [815, "ArrowRight", false],
+    [815, "ArrowUp", true],
+    [817, "ArrowRight", true],
+    [817, "ArrowUp", false],
+    [817, "Enter", false],
+    [825, "ArrowRight", false],
+    [825, "ArrowUp", true],
+    [825, "Enter", true],
+    [830, "ArrowRight", true],
+    [830, "ArrowUp", false],
+    [830, "Enter", false],
+    [837, "ArrowUp", true],
+    [848, "ArrowUp", false]
+  ],
+  "random": [
+    [9, 200, 170],
+    [9, 200, 73],
+    [13, 200, 146],
+    [13, 200, 57],
+    [17, 200, 114],
+    [17, 200, 183],
+    [21, 200, 115],
+    [21, 200, 191],
+    [25, 200, 99],
+    [25, 200, 198],
+    [29, 200, 145],
+    [29, 200, 63],
+    [41, 200, 126],
+    [41, 200, 179],
+    [45, 200, 123],
+    [45, 200, 171],
+    [49, 200, 75],
+    [49, 200, 150],
+    [53, 200, 49],
+    [53, 200, 98],
+    [57, 200, 196],
+    [57, 200, 149],
+    [61, 200, 55],
+    [61, 200, 110],
+    [73, 200, 165],
+    [73, 200, 87],
+    [77, 200, 174],
+    [77, 200, 65],
+    [81, 200, 130],
+    [81, 200, 25],
+    [85, 200, 50],
+    [85, 200, 100],
+    [89, 200, 141],
+    [89, 200, 7],
+    [93, 200, 14],
+    [93, 200, 28],
+    [105, 200, 56],
+    [105, 200, 112],
+    [109, 200, 167],
+    [109, 200, 83],
+    [113, 200, 166],
+    [113, 200, 81],
+    [117, 200, 162],
+    [117, 200, 89],
+    [121, 200, 178],
+    [121, 200, 121],
+    [125, 200, 195],
+    [125, 200, 155],
+    [137, 200, 43],
+    [137, 200, 86],
+    [141, 200, 172],
+    [141, 200, 69],
+    [145, 200, 138],
+    [145, 200, 9],
+    [149, 200, 18],
+    [149, 200, 36],
+    [153, 200, 72],
+    [153, 200, 144],
+    [157, 200, 61],
+    [157, 200, 122],
+    [169, 200, 139],
+    [169, 200, 11],
+    [173, 200, 22],
+    [173, 200, 44],
+    [177, 200, 88],
+    [177, 200, 176],
+    [181, 200, 125],
+    [181, 200, 131],
+    [185, 200, 27],
+    [185, 200, 54],
+    [189, 200, 108],
+    [189, 200, 173],
+    [201, 200, 71],
+    [201, 200, 142],
+    [205, 200, 1],
+    [205, 200, 2],
+    [209, 200, 4],
+    [209, 200, 8],
+    [213, 200, 16],
+    [213, 200, 32],
+    [217, 200, 64],
+    [217, 200, 128],
+    [221, 200, 29],
+    [221, 200, 58],
+    [233, 200, 116],
+    [233, 200, 135],
+    [237, 200, 19],
+    [237, 200, 38],
+    [276, 200, 76],
+    [352, 200, 152],
+    [360, 200, 45],
+    [372, 200, 90],
+    [423, 200, 180],
+    [431, 200, 117],
+    [439, 200, 143],
+    [447, 200, 3],
+    [455, 200, 6],
+    [463, 200, 12],
+    [472, 200, 24],
+    [526, 200, 48],
+    [550, 200, 96],
+    [602, 200, 192],
+    [690, 200, 157],
+    [739, 200, 39],
+    [788, 200, 78],
+    [804, 200, 156],
+    [804, 200, 37],
+    [808, 200, 74],
+    [808, 200, 148],
+    [812, 200, 53],
+    [812, 200, 106],
+    [816, 200, 181],
+    [816, 200, 119],
+    [820, 200, 193],
+    [820, 200, 159],
+    [824, 200, 35],
+    [824, 200, 70],
+    [836, 200, 140],
+    [836, 200, 5],
+    [840, 200, 10],
+    [840, 200, 20],
+    [844, 200, 40],
+    [844, 200, 80],
+    [848, 200, 160],
+    [848, 200, 93],
+    [852, 200, 186],
+    [852, 200, 105],
+    [856, 200, 185],
+    [856, 200, 111],
+    [868, 200, 161],
+    [868, 200, 95],
+    [872, 200, 190],
+    [872, 200, 97],
+    [876, 200, 194],
+    [876, 200, 153]
+  ],
+  "intervals": [
+    {
+      "frame": 32,
+      "state": "Ko+atGcInzp4kLjUWm1Apw23gZtl3LJBLzllY5i6icA=",
+      "cga": {
+        "pixels": "be4tcOj8s14hcVg2eeE0o13FyG9cpi405cHnM40Xp2o="
+      },
+      "ega": {
+        "pixels": "zHvHyiKul2HUHC+C/KeXD+j+V9cmfn5TaLyGUxtTKtk="
+      }
+    },
+    {
+      "frame": 64,
+      "state": "xjMcsiWgeFAQ2ISSdR+FAIG64YrdP+mMlROJD5t7cJ4=",
+      "cga": {
+        "pixels": "UIyzF5Tv4cwPUuGaK75bHVtOuObfRv1j/1y7zaoFwVk="
+      },
+      "ega": {
+        "pixels": "2LWed1BKZYYh1prq7R/pzEk03O+Myhi9p24CWbGVVYU="
+      }
+    },
+    {
+      "frame": 96,
+      "state": "AGcjHirPv/6fU4tf8n5l/pvMhi3fFMQ2KPTJik3fEfo=",
+      "cga": {
+        "pixels": "rfVkg+LxTIjv3vtNM5jzwiTpa5rmHkXe+n59oFvMfUg="
+      },
+      "ega": {
+        "pixels": "96FCkTsISyIN/w1OGpDDDXjVy/O7Y6+uJh2BFUNnleM="
+      }
+    },
+    {
+      "frame": 128,
+      "state": "qt6K4OCtiY8v9bNQCb+/ra4liBNA6anwfrh6rP1cUOQ=",
+      "cga": {
+        "pixels": "H88KpzxIKlV1sm7kEikb0WOvaA7GAac3IgsRMoX1kwM="
+      },
+      "ega": {
+        "pixels": "ug0mQ17dwHhZKb37Zl1WNcrPl8KE1ZNVaj2PNACHdls="
+      }
+    },
+    {
+      "frame": 160,
+      "state": "kNZ83vuvxSM+9CD8Nl0WOfCj5naVjdjXCtd5AKgVIq8=",
+      "cga": {
+        "pixels": "/R423G3f96dFZ5S3DzEHJa3ruOe39bcyWx6F0WYcqHA="
+      },
+      "ega": {
+        "pixels": "YY10ixsyvuk411kFa1O0N5wkrujyY+doqZB7hxSNR2c="
+      }
+    },
+    {
+      "frame": 192,
+      "state": "4bg7j6oJHYMD8r449JXbtgAFhgyHjpf1n/04OBgH1OA=",
+      "cga": {
+        "pixels": "080KOLAJhuTFUrWkOhm8Nn7R33NmCLvxBy8exBT0XdI="
+      },
+      "ega": {
+        "pixels": "HZDwzEeIGMs6VRwAAtfrKbq7mEyReb/o9IcozdEGL40="
+      }
+    },
+    {
+      "frame": 224,
+      "state": "Gwn37jcCgbXKKor0crrT5PvIoFR+nijD6FAcL2AVIFI=",
+      "cga": {
+        "pixels": "R6E0WrO0wp0OmX3Sl5yNbeqkgzJBq6XH4lyxrZpAim8="
+      },
+      "ega": {
+        "pixels": "j6b9+gTxbuAnUM2Ey/6EI4wjOy6y2UUedBh78Ktjphc="
+      }
+    },
+    {
+      "frame": 256,
+      "state": "+3luREYtv5o/vlVYMnanHgcEOZB8huYn/dPx0Mx+8tQ=",
+      "cga": {
+        "pixels": "i+UGx3oyEbt6wcigxGzz3f3a4a1jpGGnJGeVKUOdAbg="
+      },
+      "ega": {
+        "pixels": "vfKTws0P5sEDwBadhzqfYkNSjiBF1akqNfdNtc8vPMQ="
+      }
+    },
+    {
+      "frame": 288,
+      "state": "REKJ/ezygcuukCT2eKuEagYWjsiCRGs8P6MwfYQcO2E=",
+      "cga": {
+        "pixels": "1NW5vbo9d/FLL3N+mRXOO+9DRdjZwFqMxVX6ckFiGa4="
+      },
+      "ega": {
+        "pixels": "I1OKYWefL1F0AV11+hLJT4H6RDgzzZY29WkoI1hf5mo="
+      }
+    },
+    {
+      "frame": 320,
+      "state": "9Ld7MqXvbFSX/5QVYmd0n2yRCptFfPe5oVauLKlpDq4=",
+      "cga": {
+        "pixels": "zKw2GD5eIrVvge8iwNb1/d4ldqF/Nf4fSErGuXzNRDc="
+      },
+      "ega": {
+        "pixels": "WH+n18UDlDSsT7IFGlIxhy1unnzsNS89suQ0AjHn6RU="
+      }
+    },
+    {
+      "frame": 352,
+      "state": "QJqbi7TPLwImLEVofmCjBtmmkrxE4s8XxuBjjHY+cE8=",
+      "cga": {
+        "pixels": "CSJL7xTLFeitDKsZ4/wsHKO3S8Pei+nm+4WKRux/KNM="
+      },
+      "ega": {
+        "pixels": "IksJ8zaL3h7t7pIbQK5/LihxPDCWcw0ngloMbLq8k+I="
+      }
+    },
+    {
+      "frame": 384,
+      "state": "PZvLzx4eWZj4IMDhD4CO7dCpcSbpLU/rEcS0uMTSFyg=",
+      "cga": {
+        "pixels": "Msz5KRRRXkAUY4CjUQZSX6fFBtisaCefwyJWlDyQ+P8="
+      },
+      "ega": {
+        "pixels": "6kIAOqqQ0iPUDmUz2btRH40f8dUlY4iy6DpxUSnqgPE="
+      }
+    },
+    {
+      "frame": 416,
+      "state": "3sq4TkoaJcIc32+8pppyV6Ky9Ii1NDpiuZiHmGqw6xA=",
+      "cga": {
+        "pixels": "ztF0wNZcinNlz5N/kvKr1LRCFjo+ioHXkKUrRbTvyac="
+      },
+      "ega": {
+        "pixels": "WNHdkzRoJTO6Pp4o7Po4ispBVQsWjjNzBk5Mwfjwur8="
+      }
+    },
+    {
+      "frame": 448,
+      "state": "GSrH3qHsp9FKjJ7qXBGFiss5VUN+0xAZR+6bBGWgQvg=",
+      "cga": {
+        "pixels": "zoAwyysvAU8Kbgs9/wrytq4UBlrZnxXYOXuLS0LU750="
+      },
+      "ega": {
+        "pixels": "iwGqS2vpGexPwnkfm905vfcPHoBKx8hjwZy8NALZiz8="
+      }
+    },
+    {
+      "frame": 480,
+      "state": "CiBsbnYut/jwIo/SxltJQX94S2zfZ7zZLrLGNX9RDQo=",
+      "cga": {
+        "pixels": "yQC5C7QlfYYe6vxu/+MVzF4CXlkm6W2JhlNpxGMsOeI="
+      },
+      "ega": {
+        "pixels": "ce3XqafBSQEnZyQWZdd/Ye+lqjrLwcSwQepsWmHRTnw="
+      }
+    },
+    {
+      "frame": 512,
+      "state": "ceZTzLqggPtSsKdjV8gRYCknijM6zuNfpM781zm+ETU=",
+      "cga": {
+        "pixels": "H2zi0HPCbuWHveTu5UHjU5VaB9UsB3vYNPZK2PO5iaE="
+      },
+      "ega": {
+        "pixels": "PS1LXZ5uUBjz4KrFfbrTASu+NMmuwfL6gFBQcAfcsmk="
+      }
+    },
+    {
+      "frame": 544,
+      "state": "fiJFqAW+AB4WaLDXOEvERp/oVZhB3GuUgwqMZm0udw4=",
+      "cga": {
+        "pixels": "DG+0oW21bATkOlb/J5fkswfNT2FxX1VevGP7doG0T6w="
+      },
+      "ega": {
+        "pixels": "2uFZlscACKZ5aDXVeuJP9X/eS5igmFUkD4yXjfkBuuE="
+      }
+    },
+    {
+      "frame": 576,
+      "state": "LfJ29uFaGfqnhmPkfFX/OV4ERI5XYK6vgSVxebxT2PQ=",
+      "cga": {
+        "pixels": "RvU4vJ6DdYrqVOglx0VifHHq64XawbAXCZhRa3PnvZs="
+      },
+      "ega": {
+        "pixels": "7KwjKKtgnmMeLBrRljAlZUKIi9/WeCXpr8E9Ke3vI/I="
+      }
+    },
+    {
+      "frame": 608,
+      "state": "KvLLGUz9cQOvhmH5/RnmeBSAMe+Mv/F4klZUjrU3NEk=",
+      "cga": {
+        "pixels": "Ocj6Ma9TAbrSrUvm36zAsQtXVd7j77x3Aw10d5iwtxY="
+      },
+      "ega": {
+        "pixels": "pI/YGNauK/VF7kJrinlngsIsQH1By28MrDCk5TxEh4c="
+      }
+    },
+    {
+      "frame": 640,
+      "state": "xpDJJk7HCdHcsOk95okq87ux0TRmFHp10MPl6wriRX4=",
+      "cga": {
+        "pixels": "6GpGbKp7MQhXV/Djrm2X035DdzxxGVuIkYBa7Dewe1Y="
+      },
+      "ega": {
+        "pixels": "H1U9mTzE1Xp9gLP0OLPiF8157TtvH/CtHcMGUzUDo+Q="
+      }
+    },
+    {
+      "frame": 672,
+      "state": "i+wyTo7NFPPv4xgk4qwPNDdpQISBRD1rasHzD814jAw=",
+      "cga": {
+        "pixels": "Q4MGL1ZPCw4lGVdo3fIMj6G1GpRX03QsMd1aMHg8JyA="
+      },
+      "ega": {
+        "pixels": "d+8ppd94UCc4C6XbjhZE9XE/KH/VLkqJEiORe7D+wG4="
+      }
+    },
+    {
+      "frame": 704,
+      "state": "4dki1WJpw5GbzZsjNe5FX7A1OpY4VUwUdq1IC8kMXyE=",
+      "cga": {
+        "pixels": "BMrQ4cabeRu0ILKw5nDafXbpvBDIo2OBYV4ZvdbXI8g="
+      },
+      "ega": {
+        "pixels": "40GHz6odODTJnZxLf3qDvukeSwbiHZj851hPXH4JnyI="
+      }
+    },
+    {
+      "frame": 736,
+      "state": "qw0mZ7jkMYaOmfGL3cdDfIfEeiMIsQVeBdWaQzic89U=",
+      "cga": {
+        "pixels": "WOKFABN2FnFkE/2rZBLRyInTWMlF86FuqrP8azGsRSA="
+      },
+      "ega": {
+        "pixels": "GIzhW56i+oQsuf6O6f5IGphbmaaWv8W4augpoWf9CUU="
+      }
+    },
+    {
+      "frame": 768,
+      "state": "oEDKby6BjSnVOLoPjNjkaNGw95WcD/ojXmaORDsnJvM=",
+      "cga": {
+        "pixels": "TVBUmH1hYQuGkvROK29tw7Zq/jgbK91Doa84HDEYmEo="
+      },
+      "ega": {
+        "pixels": "xtlCiYDya5LsXAv29EnqcvvoXCWsxSkVhpFt2YozzTY="
+      }
+    },
+    {
+      "frame": 800,
+      "state": "nE93u/CW8KG4PgCHX5/cok1KGBz0w2QANBz2Kiu2R6o=",
+      "cga": {
+        "pixels": "ptBUnXndF+S0zYoILzy5vLe7POXV7t0f8a0Imsd9dnE="
+      },
+      "ega": {
+        "pixels": "U3Xcg5O5uJJpLLJBTmWzVQRup68mOSxwSkydg8YHADI="
+      }
+    },
+    {
+      "frame": 832,
+      "state": "SVaRs1m7rzQEoWPo0cUdoI7HEsmzsIPP7I57ffHJcLQ=",
+      "cga": {
+        "pixels": "oG4klRp5Ngv6sqaNP2ZM3jSxtnLx4r2uJyirAe3a0ok="
+      },
+      "ega": {
+        "pixels": "6QoU5ZaVSdPw8JmGtaKRufA0hyrdnGkUIIhzENPqlJI="
+      }
+    },
+    {
+      "frame": 864,
+      "state": "Y5cb6KKtCQlQ8i//imJ3OWNPFKxdj0ZMpd41Hla7brQ=",
+      "cga": {
+        "pixels": "y0z4pJNdBE+M5f9H1K1NzNhwAgGIRgNj5utdtwKwZFU="
+      },
+      "ega": {
+        "pixels": "uhNa6tTfP4JX8IVGkdWhhKouGAqFLhW8Hcx/3Pdhc6M="
+      }
+    },
+    {
+      "frame": 879,
+      "state": "FPG8UUb/7yPqJi4tyZlATs0aOOwbfaKpaA4x1h1zwjo=",
+      "cga": {
+        "pixels": "+9aXWy/CgNcv3kKg3hhZZL94hoMl2zNr9D65RDp2Z0s="
+      },
+      "ega": {
+        "pixels": "IydmCvO0w6aOz14VnKdrrIKf6fnE8K0bHlMBrppyKbc="
+      }
+    }
+  ]
+}
