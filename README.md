@@ -56,7 +56,7 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 [BrowserGame](src/game.ts) owns keyboard events, Canvas, timing and Web Audio. [BadstrGame](src/game/controller.ts) runs the game session. [Levels](src/game/levels) own progression and select the street, cast and encounters. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.bmp), the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
 
-[Actor spawns](src/data/spawns.ts) declare starting health, scene position, facing and optional expiry for each named preset. The [pose sheets](src/data/actor-poses.ts) connect named animation poses to their editable bitmaps. The build checks that every sprite belongs to a pose, including the deliberately blank images.
+[Actor spawns](src/data/spawns.ts) declare starting health, scene position, facing and optional expiry for each named preset. The [pose sheets](src/data/actor-poses.ts) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.bmp`. The build checks that every sprite belongs to a pose, including the deliberately blank images.
 
 Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an EGA version. Stages five apart share a street, so 1 and 6 use the same pair. Checkpoint images supply the sections that differ when play resumes. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
 
