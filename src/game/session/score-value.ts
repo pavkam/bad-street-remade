@@ -71,9 +71,22 @@ export function additionForPoints(points: number): ScoreAddition {
   };
 }
 
-/** One decimal digit placed in the tens nibble of a packed byte. */
-export function tensNibble(digit: number): number {
-  return digit * PACKED_PAIR_BASE;
+/** The addend for one decimal digit in the ones place. */
+export function additionForOnes(digit: number): ScoreAddition {
+  return { low: digit, middle: 0 };
+}
+
+/**
+ * The addend for one decimal digit in the tens place. `middleOperand` is added to the middle
+ * byte as it stands, without being read as decimal digits.
+ */
+export function additionForTens(digit: number, middleOperand: number): ScoreAddition {
+  return { low: digit * PACKED_PAIR_BASE, middle: middleOperand };
+}
+
+/** The addend for one decimal digit in the hundreds place, which lands in the middle byte. */
+export function additionForHundreds(digit: number): ScoreAddition {
+  return { low: 0, middle: digit };
 }
 
 function packedPair(value: number): number {
