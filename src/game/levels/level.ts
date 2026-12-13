@@ -28,10 +28,13 @@ export type EncounterScene = Pick<
   | 'spawnPlayer'
   | 'spawn'
   | 'repeatThrough'
+  | 'repeatWhileEnemiesRemain'
   | 'waitPast'
   | 'triggerEnemyTimeouts'
   | 'pauseScrolling'
   | 'waitForEnemies'
+  | 'resumeScrolling'
+  | 'advanceCheckpoint'
   | 'resumeAtNextCheckpoint'
 >;
 
@@ -167,8 +170,13 @@ export abstract class Level extends Script<boolean> {
     this.encounter.scrollGate = 'encounter-paused';
   }
 
-  resumeAtNextCheckpoint(): void {
+  /** Release the scroll gate without earning the checkpoint yet; a spawn may sit between the two. */
+  resumeScrolling(): void {
     this.encounter.scrollGate = 'scrolling';
+  }
+
+  resumeAtNextCheckpoint(): void {
+    this.resumeScrolling();
     this.advanceCheckpoint();
   }
 
@@ -204,7 +212,7 @@ export abstract class Level extends Script<boolean> {
     return this.repeatWave(repeat);
   }
 
-  protected repeatWhileEnemiesRemain(preset: SpawnPreset, label: string): ScriptSignal {
+  repeatWhileEnemiesRemain(preset: SpawnPreset, label: string): ScriptSignal {
     this.currentLabel = label;
     const repeat = this.game.entities.countActiveEntitiesAndKindMatches(preset).matching !== 0;
 
