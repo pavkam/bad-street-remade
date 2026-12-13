@@ -1771,6 +1771,8 @@ export const InteractionId = {
   FattyBelly: 27,
   /** Hit by the thrown basketball (throwBasketball). */
   Basketball: 22,
+  /** Bitten by the leaping bulldog (bulldogLinkedAttack). */
+  BulldogBite: 23,
 } as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;
