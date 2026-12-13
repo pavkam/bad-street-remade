@@ -307,14 +307,7 @@ function hudScore() {
         setScore(session.active, score);
         hud.drawActivePlayerScore(noRedraw);
         hud.drawHighScoreLeader(noRedraw);
-        rows.push([
-          ordinal,
-          score,
-          players,
-          scoreOf(session.active),
-          [...hud.leaderName],
-          sha([...renderer.primaryTiles]),
-        ]);
+        rows.push([ordinal, score, players, [...hud.leaderName], sha([...renderer.primaryTiles])]);
       }
     }
   }

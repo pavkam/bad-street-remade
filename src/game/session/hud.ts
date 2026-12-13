@@ -219,8 +219,6 @@ export class GameHud {
 
     const leader = requiredAt(this.game.highScores.entries, 0);
 
-    // The leader's score is staged as the active score while the panel is drawn.
-    this.game.session.active.score = leader.score;
     drawBcdScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
 
     if (leader.score !== NO_SCORE) {

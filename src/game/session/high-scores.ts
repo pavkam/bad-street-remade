@@ -60,7 +60,6 @@ export class HighScores {
 
       const rankNumber = scoreFromPoints(rank + 1);
 
-      this.game.session.active.score = rankNumber;
       drawBcdScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, invalidate);
 
       for (let character = 0; character < 3; character++) {
@@ -72,7 +71,6 @@ export class HighScores {
         );
       }
 
-      this.game.session.active.score = entry.score;
       drawBcdScore(this.game, rowStart + highScoreTable.pointsColumn, entry.score, invalidate);
     }
   }
@@ -195,7 +193,7 @@ export class HighScores {
     inserted: boolean;
   }> {
     this.game.scenes.loadSceneResourceAndResetViewport(6, services.invalidate);
-    const saved = this.game.session.active.score;
+    const playerScore = this.game.session.active.score;
 
     let highlight =
       (highScoreTable.firstRow + highScoreTable.ranks) * TileGrid.Columns +
@@ -208,7 +206,7 @@ export class HighScores {
     while (entry !== 0) {
       const previousEntry = requiredAt(this.entries, entry / 6 - 1);
 
-      if (compareScores(saved, previousEntry.score) <= 0) {
+      if (compareScores(playerScore, previousEntry.score) <= 0) {
         break;
       }
 
@@ -221,7 +219,7 @@ export class HighScores {
     const inserted = entry !== 60;
 
     if (inserted) {
-      this.entries[entry / 6] = { score: saved, name: [0, 0, 0] };
+      this.entries[entry / 6] = { score: playerScore, name: [0, 0, 0] };
       this.drawHighScoreTable(services.invalidate);
 
       while (services.readFire()) {
@@ -254,8 +252,6 @@ export class HighScores {
         }
       }
     }
-
-    this.game.session.active.score = saved;
 
     return { returnToMenu, inserted };
   }
