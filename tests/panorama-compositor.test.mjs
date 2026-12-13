@@ -101,6 +101,12 @@ for (const level of [1, 6]) {
             const ink = pixels[start] === 3 ? 0 : 3;
 
             pixels[start] = ink;
+            // The original low/high sprite-ink runs at playable entry identify
+            // (135, 94) as covered and its right neighbor as exposed, even when
+            // the covered sprite and the checkpoint background are both black.
+            const behindActor = (94 - 32) * picture.width + start + 135;
+
+            pixels.fill(5, behindActor, behindActor + 2);
             expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
             renderer.street = { firstColumn, picture: { ...picture, pixels } };
             const read = renderer.readTilePattern.bind(renderer);
@@ -130,6 +136,15 @@ for (const level of [1, 6]) {
                 expected,
                 `frame ${frames} x=${x}`,
               );
+
+              if (frames === 40) {
+                const edge = (94 * 320 + 135) * 4;
+
+                assert.deepEqual(
+                  [...pixels.subarray(edge, edge + 8)],
+                  [0, 0, 0, 255, 170, 0, 170, 255],
+                );
+              }
             }
           }
 
