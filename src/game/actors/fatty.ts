@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as fattyContent } from '../../data/actor-animations/fatty.js';
+import { FATTY_MOVES } from '../../data/actor-animations/fatty.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, ActorSignal, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -38,40 +38,34 @@ export class FattyActor extends CombatantActor {
       { name: 'fattyStrike', create: () => this.fattyStrike() },
     );
 
-    cycle1: for (;;) {
+    for (;;) {
       yield* this.fattyWalk();
-      continue cycle1;
     }
   }
 
   protected *fattyStrike(): ActorSequence {
-    yield this.presentFrame(fattyContent.fattyStrike.frames[0]);
+    const move = FATTY_MOVES.fattyStrike;
+
+    yield this.presentFrame(move.charge);
     this.state.actionMode = ActionMode.ForcedOnly;
 
-    cycle1: for (;;) {
-      yield this.presentFrame(fattyContent.fattyStrike.frames[1]);
-      this.interact(fattyContent.fattyStrike.interactions[0]);
+    do {
+      yield this.presentFrame(move.bump);
+      this.interact(move.hit);
+    } while (this.repeat(move.extraBumps));
 
-      if (this.repeat(fattyContent.fattyStrike.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        this.state.actionMode = ActionMode.Interruptible;
-        this.face('linked');
-        this.face('reverse');
-        yield* this.fattyWalk();
-        yield* this.fattyWalk();
-        yield this.refresh();
-
-        return;
-      }
-    }
+    this.state.actionMode = ActionMode.Interruptible;
+    this.face('linked');
+    this.face('reverse');
+    yield* this.fattyWalk();
+    yield* this.fattyWalk();
+    yield this.refresh();
   }
 
   protected *fattyWalk(): ActorSequence {
-    yield this.presentFrame(fattyContent.fattyWalk.frames[0]);
-    yield this.presentFrame(fattyContent.fattyWalk.frames[1]);
-    yield this.presentFrame(fattyContent.fattyWalk.frames[2]);
-    yield this.presentFrame(fattyContent.fattyWalk.frames[3]);
+    for (const frame of FATTY_MOVES.fattyWalk.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 
   protected *fattyRetreat(): ActorSequence {

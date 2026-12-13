@@ -1767,6 +1767,10 @@ export const InteractionId = {
   KarateDiagonalBlast: 20,
   /** Struck by the karate fighter's second (horizontal) hand-blast. */
   KarateHorizontalBlast: 21,
+  /** Struck by the fatty's belly bump (fattyStrike). */
+  FattyBelly: 27,
+  /** Hit by the thrown basketball (throwBasketball). */
+  Basketball: 22,
 } as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;

@@ -7,7 +7,7 @@ import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { actorPoses, firstSpriteFrames, spriteFiles } from '../dist/data/actor-poses.js';
 import { actorArtwork } from '../tools/actor-artwork.mjs';
-import { ANIMATION_CONTENT as basketBaller } from '../dist/data/actor-animations/basket-baller.js';
+import { BASKET_BALLER_MOVES as basketBaller } from '../dist/data/actor-animations/basket-baller.js';
 import { GRANNY_MOVES as granny } from '../dist/data/actor-animations/granny.js';
 import { GORILLA_MOVES as gorilla } from '../dist/data/actor-animations/gorilla.js';
 import { KARATE_GUY_MOVES as karateGuy } from '../dist/data/actor-animations/karate-guy.js';
@@ -117,7 +117,7 @@ test('all spawn presets enter with their original position, facing, health and e
 });
 
 test('linked attack and drop names agree with their spawning characters', () => {
-  assert.equal(basketBaller.basketBallerPatrol.spawns[0].preset, SpawnPreset.Basketball);
+  assert.equal(basketBaller.basketBallerPatrol.ball.preset, SpawnPreset.Basketball);
   assert.equal(granny.grannyProjectileAttack.purse.preset, SpawnPreset.GrannyPurse);
   assert.equal(gorilla.gorillaProjectileAttack.attack.preset, SpawnPreset.GorillaAttack);
   assert.equal(gorilla.gorillaJumpAttack.shockwave.preset, SpawnPreset.GorillaAttack);
