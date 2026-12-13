@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { bonusCases, packedScore, timeDigits } from './time-bonus-cases.mjs';
+import { bonusCases, packedScore } from './time-bonus-cases.mjs';
 
 test('the remaining-time award preserves each player’s score and extra lives', () => {
   // No active HUD is a separate scoring case. The lives increase, but all ten
@@ -21,9 +21,7 @@ test('the remaining-time award preserves each player’s score and extra lives',
     game.session.activePlayerOrdinal = bonus.player;
     game.session.active.lives = bonus.lives;
     game.session.active.score = packedScore(bonus.score);
-    game.score.awardTimeBonus(timeDigits(bonus.seconds), () =>
-      game.hud.drawActivePlayerLives(() => {}),
-    );
+    game.score.awardTimeBonus(bonus.seconds, () => game.hud.drawActivePlayerLives(() => {}));
 
     const description = `P${bonus.player}, starting score ${bonus.score}, lives ${bonus.lives}, time ${bonus.seconds}`;
 

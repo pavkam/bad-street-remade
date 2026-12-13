@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Capture the original failure on the checkpoint route at frame 645. Trace the earliest cause against the DOS instructions. Retain a regression and verify both CGA and EGA. Coordinate with the ending-replays worker.",
+  "effective_status": "done",
+  "owner_agent": "agent-parity",
+  "owner_block": "block:01a26f90-a927-7edc-8513-643815940bbe",
+  "owner_pane_name": "agent-parity",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Trace and fix the Level Six karate sprite divergence",
+  "version": 1040
+}

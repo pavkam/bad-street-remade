@@ -70,11 +70,7 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
       );
       const remaining = seconds >= penalty ? seconds - penalty : 30;
 
-      assert.deepEqual(game.session.timeDigits, [
-        Math.floor(remaining / 100),
-        Math.floor(remaining / 10) % 10,
-        0,
-      ]);
+      assert.equal(game.session.stageSecondsRemaining, remaining);
       assert.deepEqual(events, ['dirty', 'draw']);
       assert.deepEqual(game.session.advanceStageState(), {
         variant: successors[variant],

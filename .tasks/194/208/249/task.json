@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Capture a deterministic playthrough from the Level 10 opening to its successor using only controller inputs after entry. Record the entry source and RNG bounds, and keep the existing shorter route. Existing ending scope: Final checkpoint → 6 (display 11), 150 s, street 4.\n\nAcceptance\nVerify original pixel and state observations for both profiles and independent timed presentation and audio. Preserve the specific old-route witness. Full final wave through 218 and both end-cap lengths. Old checkpoint arrival 753. Verify first loop and independent decimal stage-digit carry.",
+  "effective_status": "todo",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "status": "todo",
+  "title": "Record a complete input-only Level 10 clear",
+  "version": 2058
+}

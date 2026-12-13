@@ -1,98 +1,95 @@
 import { MAX_PLAYER_LIVES, SoundSequence } from '../game-rules.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../encoding.js';
+import { BYTE_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
+import {
+  additionForHundreds,
+  additionForOnes,
+  additionForTens,
+  addToScore,
+  isInExtraLifeBand,
+  type Score,
+  type ScoreAddition,
+} from './score-value.js';
+import { clockDigits } from './stage-clock.js';
 
-const BONUS_LIFE_SCORE_BANDS = [0x05, 0x10] as const;
 const TIME_BONUS_ROUNDS = 10;
 
-export interface ScoreAddition {
-  low: number;
-  middle: number;
-}
+/**
+ * Verified original behaviour (executable's time-bonus loop; see tests/time-bonus-cases.mjs):
+ * drawing the lives bar is not only display, it feeds back into the bonus in two ways.
+ *
+ * - After a redraw the loop restarts its count of rounds left at the number of lives just drawn.
+ * - The tile index of the cell left of the new bar becomes the tens addition's middle byte. Player
+ *   two's bar ends in column 36 of row 2, so with five lives that cell is 0x6d (109); player one's
+ *   is below it. This is why the same score and lives produce different totals for the two players.
+ *
+ * Both effects are reproduced here by name so the HUD never has to be redrawn to get the right
+ * score, and only a drawn bar (an active player ordinal) takes part.
+ */
+const LivesBarRedrawRule = {
+  /** The operand when no bar was redrawn during the addition. */
+  noRedrawCell: 0,
+  roundsAfterRedraw: (bar: DrawnLivesBar): number => bar.lives,
+  cellOperandAfterRedraw: (bar: DrawnLivesBar): number => bar.nextCell,
+} as const;
+
 export interface ScoreResult {
   bonusLife: boolean;
   lives: number;
-  score: readonly [number, number, number];
-}
-
-function addDecimalByte(
-  inputLeft: number,
-  inputRight: number,
-  incoming: boolean,
-): {
-  digit: number;
-  carry: boolean;
-} {
-  const left = inputLeft & BYTE_MASK;
-  const right = inputRight & BYTE_MASK;
-  const ones = (left & LOW_NIBBLE_MASK) + (right & LOW_NIBBLE_MASK) + Number(incoming);
-  const sum = left + right + Number(incoming);
-  const carry = sum > 0x99;
-  // Apply each packed-decimal correction once, even for bonus values such as 0x6d.
-  const adjusted = sum + (ones > 9 ? 0x06 : 0) + (carry ? 0x60 : 0);
-
-  return { digit: adjusted & BYTE_MASK, carry };
+  score: Score;
 }
 
 /** PlayerScore owns this subsystem's values and operations. */
 export class PlayerScore {
   constructor(readonly game: GameComponents) {}
-  awardTimeBonus(digits: readonly number[], redrawLives: () => DrawnLivesBar | undefined): void {
-    const hundreds = requiredAt(digits, 0);
-    const tens = requiredAt(digits, 1) << 4;
-    const ones = requiredAt(digits, 2);
-    let remaining = TIME_BONUS_ROUNDS;
+  /**
+   * Credit the seconds left on the clock, ten rounds of ones, tens and hundreds additions.
+   * The original ties this loop to the lives panel. A bonus life during an addition redraws the
+   * bar, and each redraw feeds back into the score (see `LivesBarRedrawRule`). A hidden panel
+   * (no active player ordinal) never redraws, so all ten rounds always run.
+   */
+  awardTimeBonus(seconds: number, redrawLives: () => DrawnLivesBar | undefined): void {
+    const { hundreds, tens, ones } = clockDigits(seconds);
+    let roundsLeft = TIME_BONUS_ROUNDS;
 
     const credit = (addition: ScoreAddition): number => {
-      let nextCell = 0;
+      let barCell: number = LivesBarRedrawRule.noRedrawCell;
 
-      this.addPackedBcdScore(addition, () => {
+      this.award(addition, () => {
         const bar = redrawLives();
 
         if (bar) {
-          // Each actual redraw restarts the count at the new number of lives.
-          remaining = bar.lives;
-          nextCell = bar.nextCell;
+          roundsLeft = LivesBarRedrawRule.roundsAfterRedraw(bar);
+          barCell = LivesBarRedrawRule.cellOperandAfterRedraw(bar);
         }
       });
 
-      return nextCell;
+      return barCell;
     };
 
-    while (remaining > 0) {
-      // Only the tens addition inherits the cell just left of the lives bar.
-      // Use its value directly as the middle score byte, including P2's 0x6d.
-      const nextCell = credit({ low: ones, middle: 0 });
+    while (roundsLeft > 0) {
+      const barCell = credit(additionForOnes(ones));
 
-      credit({ low: tens, middle: nextCell });
-      credit({ low: 0, middle: hundreds });
-      remaining--;
+      // Only the tens addition inherits the cell the previous addition's redraw left behind.
+      credit(additionForTens(tens, barCell));
+      credit(additionForHundreds(hundreds));
+      roundsLeft--;
     }
   }
 
-  addPackedBcdScore(addition: ScoreAddition, redrawLives: () => void): ScoreResult {
-    const low = addDecimalByte(addition.low, this.game.session.active.score[0], false);
-    const middle = addDecimalByte(addition.middle, this.game.session.active.score[1], low.carry);
-    const high = addDecimalByte(0, this.game.session.active.score[2], middle.carry);
+  award(addition: ScoreAddition, redrawLives: () => void): ScoreResult {
+    const { active } = this.game.session;
 
-    this.game.session.active.score[0] = low.digit & 255;
-    this.game.session.active.score[1] = middle.digit & 255;
-    this.game.session.active.score[2] = high.digit & 255;
-    const bonusLife =
-      BONUS_LIFE_SCORE_BANDS.some((band) => band === high.digit) &&
-      this.game.session.active.lives !== MAX_PLAYER_LIVES;
+    active.score = addToScore(active.score, addition);
+    const bonusLife = isInExtraLifeBand(active.score) && active.lives !== MAX_PLAYER_LIVES;
 
     if (bonusLife) {
-      this.game.session.active.lives = (this.game.session.active.lives + 1) & BYTE_MASK;
+      active.lives = (active.lives + 1) & BYTE_MASK;
       this.game.audio.soundSequence = SoundSequence.ExtraLife;
       redrawLives();
     }
 
-    return {
-      bonusLife,
-      lives: this.game.session.active.lives,
-      score: [low.digit, middle.digit, high.digit],
-    };
+    return { bonusLife, lives: active.lives, score: active.score };
   }
 }

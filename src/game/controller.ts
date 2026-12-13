@@ -1,4 +1,5 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
+import { NO_SCORE } from './session/score-value.js';
 import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
@@ -520,9 +521,7 @@ export class BadstrGame {
   async finishAttractDemo(): Promise<boolean> {
     const state = this.components;
 
-    state.session.active.score[0] = 0;
-    state.session.active.score[1] = 0;
-    state.session.active.score[2] = 0;
+    state.session.active.score = NO_SCORE;
 
     if ((await state.highScores.insertHighScoreAndRequestName(this.highScores)).returnToMenu) {
       return true;
@@ -542,12 +541,7 @@ export class BadstrGame {
 
     drawScreenText(state, screenText.stageComplete, this.invalidateTiles);
 
-    if (
-      (requiredAt(state.session.timeDigits, 0) |
-        requiredAt(state.session.timeDigits, 1) |
-        requiredAt(state.session.timeDigits, 2)) !==
-      0
-    ) {
+    if (state.session.stageSecondsRemaining !== 0) {
       for (let digit = 2; digit >= 0; digit--) {
         this.components.renderer.primaryTiles[505 + digit] =
           requiredAt(this.components.renderer.primaryTiles, 19 + digit) & 255;
@@ -557,7 +551,7 @@ export class BadstrGame {
       drawScreenText(state, screenText.timeBonus, this.invalidateTiles);
     }
 
-    state.score.awardTimeBonus(state.session.timeDigits, () =>
+    state.score.awardTimeBonus(state.session.stageSecondsRemaining, () =>
       state.hud.drawActivePlayerLives(this.invalidateTiles),
     );
     state.hud.drawActivePlayerScore(this.invalidateTiles);

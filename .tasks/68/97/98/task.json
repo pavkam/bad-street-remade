@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Keep useful current TypeScript/browser unit tests, graphics/audio regressions and gameplay replays runnable from embedded artwork without any analysis files or original tools. Classify each historical oracle test for preservation on the evidence ref. Supply exact retained/moved file lists and validation.",
+  "effective_status": "done",
+  "owner_agent": "agent-replay",
+  "owner_block": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+  "owner_pane_name": "agent-replay",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Separate native tests from the archived DOS test harness",
+  "version": 767
+}

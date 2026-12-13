@@ -1,4 +1,5 @@
 import { ActorRoster } from './actors/registry.js';
+import { NO_SCORE } from './session/score-value.js';
 import { ActionMode, Facing } from './game-rules.js';
 import { requiredAt } from './encoding.js';
 import { GameInput } from './input/controls.js';
@@ -163,21 +164,10 @@ export class GameComponents {
     this.session.alternate.lives = 0;
     this.session.alternate.progress = 0;
 
-    for (let index = 0; index < 3; index++) {
-      this.session.active.score[index] = 0;
-    }
+    this.session.active.score = NO_SCORE;
+    this.session.alternate.score = NO_SCORE;
 
-    for (let index = 0; index < 3; index++) {
-      this.session.alternate.score[index] = 0;
-    }
-
-    for (let index = 0; index < 6; index++) {
-      this.hud.scoreDigits[index] = 0;
-    }
-
-    for (let index = 0; index < 3; index++) {
-      this.session.timeDigits[index] = 0;
-    }
+    this.session.stageSecondsRemaining = 0;
 
     this.camera.resetViewport(0);
     this.camera.requestedPixelsPerUpdate = 0;

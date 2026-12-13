@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Build repeatable production game replays against fixed expected frames, state, random and audio observations from the baseline, cross-check with the available original oracle. Cover meaningful controls, death/restart, transitions and exclusive drops. Give failures a level, tick and observable.",
+  "effective_status": "done",
+  "owner_agent": "agent-replay",
+  "owner_block": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+  "owner_pane_name": "agent-replay",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Pin gameplay replays across all ten variants",
+  "version": 544
+}

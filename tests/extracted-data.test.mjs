@@ -20,9 +20,9 @@ test('native starting records own their state and retain the original gameplay d
     [0, 0, 0, 0, 0],
   );
   first.entities.items[0].health = 9;
-  first.session.active.score[0] = 12;
+  first.session.active.score = 12;
   assert.notEqual(first.entities.items[0], second.entities.items[0]);
-  assert.equal(second.session.active.score[0], 0);
+  assert.equal(second.session.active.score, 0);
 });
 
 // The archived soundtrack check verified these notes, instruments, durations, repeats and
@@ -53,13 +53,12 @@ test('the publisher splash and both title pictures match the frozen opening disp
   const artwork = loadRuntimeArtwork();
 
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
-    'glyphs',
-    'interface',
-    'intro-cga.bmp',
-    'intro-ega.bmp',
+    'font.bmp',
     'panoramas',
     'splash.bmp',
     'sprites',
+    'title-cga.bmp',
+    'title-ega.bmp',
   ]);
 
   assert.equal(

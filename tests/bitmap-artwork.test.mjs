@@ -11,6 +11,7 @@ import {
 import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
+import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/data/font.js';
 import { EGA_SPRITE_COLORS } from '../dist/data/palettes.js';
 import { CGA_RGB, ORIGINAL_EGA_PALETTE } from '../dist/game/rendering/video-format.js';
 import { embeddedBitmapFile, loadRuntimeArtwork, loadRuntimeBitmaps } from './artwork.mjs';
@@ -47,32 +48,35 @@ test('glyph and interface artwork matches the original character rows', () => {
   const artwork = loadRuntimeArtwork();
 
   assert.equal(existsSync('assets/graphics/city'), false);
-  assert.equal(readdirSync('assets/graphics/glyphs').length, 37);
-  assert.equal(readdirSync('assets/graphics/interface').length, 39);
-  assert.equal(BUNDLED_ARTWORK.glyphs[1], embeddedBitmapFile('glyphs/digit-0.bmp'));
-  assert.equal(BUNDLED_ARTWORK.glyphs[18], embeddedBitmapFile('glyphs/upper-a.bmp'));
-  assert.equal(existsSync('assets/graphics/font.bmp'), false);
+  assert.equal(existsSync('assets/graphics/glyphs'), false);
+  assert.equal(existsSync('assets/graphics/interface'), false);
+  assert.equal(BUNDLED_ARTWORK.font, embeddedBitmapFile('font.bmp'));
+  assert.equal(artwork.glyphs.length, FONT_GLYPH_COUNT);
   const game = new GameComponents();
 
   game.renderer.glyphs = artwork.glyphs;
 
-  const rows = Uint8Array.from({ length: 76 * 8 }, (_, i) =>
+  const rows = Uint8Array.from({ length: FONT_GLYPH_COUNT * 8 }, (_, i) =>
     game.renderer.readGlyphRow(Math.floor(i / 8), i % 8),
   );
 
+  // The sheet holds the first 47 of the 76 individual glyph bitmaps this font replaced. This is
+  // the hash of exactly those rows, computed from the old files at commit 4f4d045. The other 29
+  // were fragments of a large title logo (tile codes 47 to 73) and two blanks that no text,
+  // HUD, score, high-score name or stage digit can select.
   assert.equal(
     createHash('sha256').update(rows).digest('hex'),
-    '0ae62ce8977c2bfae6b0c9f7910eb32ca71c7f6da0758129ccc09149528e4c29',
+    '248d7ce6b66315fbb94d072673c4c9bdaa786e480f35a1b5d9a409d6c14e5889',
   );
 
-  const zero = artwork.glyphs[1];
+  const zero = artwork.glyphs[GlyphTile.digitZero];
 
   assert.equal(zero.palette.length, 2);
   assert.deepEqual([...zero.pixels.slice(0, 8)], [0, 0, 1, 1, 1, 1, 0, 0]);
 });
 
 test('BMP decoding handles scanline orientation and refuses malformed files', () => {
-  const original = loadRuntimeBitmaps().glyphs[0];
+  const original = loadRuntimeBitmaps().font;
   const expected = decodeIndexedBitmap(original);
   const topDown = original.slice();
   const view = new DataView(topDown.buffer);
@@ -122,12 +126,11 @@ test('BMP decoding handles scanline orientation and refuses malformed files', ()
   const bitmaps = loadRuntimeBitmaps();
 
   assert.throws(
-    () =>
-      decodeGameArtwork({ ...bitmaps, glyphs: [bitmaps.sprites[0], ...bitmaps.glyphs.slice(1)] }),
-    /Glyph dimensions\/palette differ/,
+    () => decodeGameArtwork({ ...bitmaps, font: bitmaps.sprites[0] }),
+    /Font sheet dimensions\/palette differ/,
   );
   assert.throws(
-    () => decodeGameArtwork({ ...loadRuntimeBitmaps(), glyphs: [] }),
+    () => decodeGameArtwork({ ...loadRuntimeBitmaps(), sprites: [] }),
     /missing an image/,
   );
 });
@@ -138,7 +141,7 @@ test('every individual image is embedded and no atlas or bank is reconstructed',
   );
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
   const sources = [
-    ...BUNDLED_ARTWORK.glyphs,
+    BUNDLED_ARTWORK.font,
     ...BUNDLED_ARTWORK.sprites,
     BUNDLED_ARTWORK.splash,
     ...Object.values(BUNDLED_ARTWORK.title),
@@ -150,7 +153,7 @@ test('every individual image is embedded and no atlas or bank is reconstructed',
     assert.ok(bundle.includes(image), 'page bundle embeds each bitmap');
   }
 
-  assert.equal(files.length, 221);
+  assert.equal(files.length, 146);
   assert.equal(existsSync('dist/assets'), false);
   assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
   assert.doesNotMatch(

@@ -1,0 +1,84 @@
+{
+  "timeBonus": {
+    "rows": 2700,
+    "digest": "caa3e6c1d3fe74b1611b1d8fe11613ae6a9348083267a1f15759852aab9f34a2"
+  },
+  "awards": {
+    "rows": 360,
+    "digest": "9cc0d0abf7d1ed5bef27adc36e633975cc7264f109ecdd21c34294fdb41cc682"
+  },
+  "stageClockStart": [
+    [1, 0, 160, "dirty,draw"],
+    [1, 1, 130, "dirty,draw"],
+    [1, 2, 120, "dirty,draw"],
+    [1, 3, 100, "dirty,draw"],
+    [2, 0, 150, "dirty,draw"],
+    [2, 1, 120, "dirty,draw"],
+    [2, 2, 110, "dirty,draw"],
+    [2, 3, 90, "dirty,draw"],
+    [3, 0, 150, "dirty,draw"],
+    [3, 1, 120, "dirty,draw"],
+    [3, 2, 110, "dirty,draw"],
+    [3, 3, 90, "dirty,draw"],
+    [4, 0, 150, "dirty,draw"],
+    [4, 1, 120, "dirty,draw"],
+    [4, 2, 110, "dirty,draw"],
+    [4, 3, 90, "dirty,draw"],
+    [5, 0, 150, "dirty,draw"],
+    [5, 1, 120, "dirty,draw"],
+    [5, 2, 110, "dirty,draw"],
+    [5, 3, 90, "dirty,draw"],
+    [6, 0, 120, "dirty,draw"],
+    [6, 1, 90, "dirty,draw"],
+    [6, 2, 80, "dirty,draw"],
+    [6, 3, 60, "dirty,draw"],
+    [7, 0, 130, "dirty,draw"],
+    [7, 1, 100, "dirty,draw"],
+    [7, 2, 90, "dirty,draw"],
+    [7, 3, 70, "dirty,draw"],
+    [8, 0, 140, "dirty,draw"],
+    [8, 1, 110, "dirty,draw"],
+    [8, 2, 100, "dirty,draw"],
+    [8, 3, 80, "dirty,draw"],
+    [9, 0, 150, "dirty,draw"],
+    [9, 1, 120, "dirty,draw"],
+    [9, 2, 110, "dirty,draw"],
+    [9, 3, 90, "dirty,draw"],
+    [10, 0, 150, "dirty,draw"],
+    [10, 1, 120, "dirty,draw"],
+    [10, 2, 110, "dirty,draw"],
+    [10, 3, 90, "dirty,draw"]
+  ],
+  "stageClockTicks": {
+    "rows": 120,
+    "digest": "5cf34b80308068c9863f37f9bdeff6af8b61b9c8cbae37d0fe706a2af65db8d7"
+  },
+  "playerAlternation": [
+    [1, 0, 1, false, 1, 4, 6, 3, 4660, 0, 9, 5, 489216],
+    [1, 0, 2, false, 2, 4, 6, 3, 4660, 0, 9, 5, 489216],
+    [1, 3, 1, false, 1, 4, 6, 3, 4660, 3, 9, 5, 489216],
+    [1, 3, 2, false, 2, 4, 6, 3, 4660, 3, 9, 5, 489216],
+    [2, 0, 1, false, 1, 4, 6, 3, 4660, 0, 9, 5, 489216],
+    [2, 0, 2, false, 2, 4, 6, 3, 4660, 0, 9, 5, 489216],
+    [2, 3, 1, true, 2, 3, 9, 5, 489216, 4, 9, 3, 4660],
+    [2, 3, 2, true, 1, 3, 9, 5, 489216, 4, 9, 3, 4660]
+  ],
+  "lifecycle": {
+    "rows": 576,
+    "digest": "f7de6113d230c1508f292284002d879c2f82c7349bf79c7188d0265aad72dc9e"
+  },
+  "highScoreInsertion": {
+    "rows": 24,
+    "digest": "3d8be1fecfc45a32818b3514bd007aee72f4b292bf0462c742dd039236764f7d"
+  },
+  "hudScore": {
+    "rows": 63,
+    "digest": "c8600711437fba52b8075c818bd2731fe3476cde30a8b1de3374cc9ff44636a1"
+  },
+  "sessionInitialization": [
+    [0, 0, 0, 0, 0, 0, 321, "5a314d59dfe9ba42c2a25b887a6d358f9384ba85dba0adce90520c4ccc0b8d74"],
+    [1, 5, 5, 0, 0, 1, 0, "8db6af579c2d5152e5c712b7a9cf7b103905da622dadacc8f6eed1ee84e7c72a"],
+    [2, 5, 5, 0, 0, 1, 0, "35eabf269a68ebd46fabf1e957fe125ddea11e34fe8f4dd739f6c3445b1ad886"]
+  ],
+  "resetToMenu": [0, 0, 0, 0, 0, 0, 0, 4]
+}

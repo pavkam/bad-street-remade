@@ -1,0 +1,6931 @@
+{
+  "artifacts": [
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 10,
+      "item": 78,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/f1023d8",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Restored production game before native input changes"
+    },
+    {
+      "agent": "agent-browser",
+      "block_id": "block:01a26f68-9f69-7714-92e7-c5231e5e934a",
+      "description": "",
+      "id": 11,
+      "item": 70,
+      "kind": "commit",
+      "location": "406df374f2fe8314cfd1588e028ad93be88ca5f7",
+      "pane_name": "agent-browser",
+      "removed": 0,
+      "title": "Playwright CGA/EGA browser replays"
+    },
+    {
+      "agent": "agent-replay",
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "description": "",
+      "id": 12,
+      "item": 72,
+      "kind": "patch",
+      "location": "ab7f27ea19bffdc1319530005e656622d80d4a38",
+      "pane_name": "agent-replay",
+      "removed": 0,
+      "title": "Fixed controller replay suite"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 13,
+      "item": 78,
+      "kind": "url",
+      "location": "https://github.com/pavkam/bad-street-remade/actions/runs/49111185515",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Public main and hosted verification"
+    },
+    {
+      "agent": "agent-input",
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "description": "",
+      "id": 14,
+      "item": 74,
+      "kind": "commit",
+      "location": "ef25a62cdfbfec5326cbce7c79c08787e0dd4bf0",
+      "pane_name": "agent-input",
+      "removed": 0,
+      "title": "Native keyboard API and equivalence tests"
+    },
+    {
+      "agent": "agent-input",
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "description": "",
+      "id": 15,
+      "item": 74,
+      "kind": "commit",
+      "location": "8ac9a298303257cf8242e2596bdb03c4a88aa012",
+      "pane_name": "agent-input",
+      "removed": 0,
+      "title": "Verified native keyboard routine dispositions and catalogue"
+    },
+    {
+      "agent": "agent-replay",
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "description": "",
+      "id": 16,
+      "item": 98,
+      "kind": "patch",
+      "location": "e1626bea340838021f0000d31b39a8b06bdcf653",
+      "pane_name": "agent-replay",
+      "removed": 0,
+      "title": "Evidence ref only: original replay verifier"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 17,
+      "item": 76,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/c19c93d",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Native keyboard and replay integration"
+    },
+    {
+      "agent": "agent-browser",
+      "block_id": "block:01a26f68-9f69-7714-92e7-c5231e5e934a",
+      "description": "",
+      "id": 18,
+      "item": 87,
+      "kind": "commit",
+      "location": "c75c1cbbe0de0debd14e6df994904db2bc5b0609",
+      "pane_name": "agent-browser",
+      "removed": 0,
+      "title": "Time bonus scoring fix and original/native regression cases"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 19,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade/.analysis/workers/input/.analysis/renderer-workspace/research.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Alias map and controlled replay research"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 20,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade/.analysis/workers/input/.analysis/renderer-workspace/evidence.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Source uses, original instruction references, offline table aliases and replay hashes"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 23,
+      "item": 87,
+      "kind": "commit",
+      "location": "2aeb0b7",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Native input and original time-bonus fix integrated"
+    },
+    {
+      "agent": "agent-replay",
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "description": "",
+      "id": 24,
+      "item": 98,
+      "kind": "commit",
+      "location": "2d797e7cb177122e03de80fb204dd5fe848bc102",
+      "pane_name": "agent-replay",
+      "removed": 0,
+      "title": "Clean native tests after archiving the oracle"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 27,
+      "item": 98,
+      "kind": "commit",
+      "location": "2d797e7",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Native test selection after preserving the original reference"
+    },
+    {
+      "agent": "agent-browser",
+      "block_id": "block:01a26f68-9f69-7714-92e7-c5231e5e934a",
+      "description": "",
+      "id": 28,
+      "item": 124,
+      "kind": "commit",
+      "location": "ea808f58822d75c6107e80121336dd743c8d558b",
+      "pane_name": "agent-browser",
+      "removed": 0,
+      "title": "Add packed decimal scores without reconstructed flags"
+    },
+    {
+      "agent": "agent-input",
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "description": "",
+      "id": 36,
+      "item": 81,
+      "kind": "commit",
+      "location": "a6df5ac9be19be2a90fe5b48ba88c529bae57373",
+      "pane_name": "agent-input",
+      "removed": 0,
+      "title": "Renderer workspace retirement"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 37,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade/.analysis/workers/input/.analysis/renderer-workspace/task-81-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "CGA/EGA captures, comparisons, exact Unicorn scripts and raw evidence"
+    },
+    {
+      "agent": "agent-replay",
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "description": "",
+      "id": 38,
+      "item": 119,
+      "kind": "commit",
+      "location": "01e7afc2b1e95283060f46a5d895533f1b0f8aa6",
+      "pane_name": "agent-replay",
+      "removed": 0,
+      "title": "Original-backed endings for all ten variants"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 39,
+      "item": 160,
+      "kind": "commit",
+      "location": "1aa72c4b484a82291f85f97b7188df8284d89d0f",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Use PC-speaker title music on CGA and EGA"
+    },
+    {
+      "agent": "agent-input",
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "description": "",
+      "id": 40,
+      "item": 81,
+      "kind": "commit",
+      "location": "8ea88496c5951771a5c0fa9c5c0caf565a6c1a94",
+      "pane_name": "agent-input",
+      "removed": 0,
+      "title": "Five further renderer workspace retirements"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 41,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade/.analysis/workers/input/.analysis/renderer-extension/task-81-extension.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Extension raw inputs, captures, independent x86 probes and results"
+    },
+    {
+      "agent": "agent-parity",
+      "block_id": "block:01a26f90-a927-7edc-8513-643815940bbe",
+      "description": "",
+      "id": 43,
+      "item": 157,
+      "kind": "patch",
+      "location": "bad-street-remade commit 022f82a8652005187f6f3dbfd25ba361a8600f4d",
+      "pane_name": "agent-parity",
+      "removed": 0,
+      "title": "Portable karate fix and input replay"
+    },
+    {
+      "agent": "agent-parity",
+      "block_id": "block:01a26f90-a927-7edc-8513-643815940bbe",
+      "description": "",
+      "id": 44,
+      "item": 157,
+      "kind": "patch",
+      "location": "bad-street-remade commit cd76fdf5953a8d29b0f70dd4bce5176be481743f",
+      "pane_name": "agent-parity",
+      "removed": 0,
+      "title": "DOS evidence recorder and offline action adapter"
+    },
+    {
+      "agent": "agent-parity",
+      "block_id": "block:01a26f90-a927-7edc-8513-643815940bbe",
+      "description": "",
+      "id": 45,
+      "item": 157,
+      "kind": "patch",
+      "location": "bad-street-remade commit f0161c83c6982b6fe29a62f5684b1adca9dbaf74",
+      "pane_name": "agent-parity",
+      "removed": 0,
+      "title": "Archived original karate verifier"
+    },
+    {
+      "agent": "agent-input",
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "description": "",
+      "id": 46,
+      "item": 163,
+      "kind": "commit",
+      "location": "3e14489778c5d5182e2d55e4347de3a492f15164",
+      "pane_name": "agent-input",
+      "removed": 0,
+      "title": "Local score-display and attract waits"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 47,
+      "item": 163,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade/.analysis/workers/input/.analysis/final-workspace/task-163-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "44 replays, wait and asset captures, Unicorn probes and quality results"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 48,
+      "item": 157,
+      "kind": "url",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/771cb0e",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Integrated change on public main"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 49,
+      "item": 163,
+      "kind": "url",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/5afdbf5",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Integrated change on public main"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 50,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade-evidence/.analysis/workers/input/.analysis/renderer-workspace/research.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Alias map and controlled replay research (evidence checkout)"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 51,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade-evidence/.analysis/workers/input/.analysis/renderer-workspace/evidence.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Source uses, original instruction references, offline table aliases and replay hashes (evidence checkout)"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 52,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade-evidence/.analysis/workers/input/.analysis/renderer-workspace/task-81-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "CGA/EGA captures, comparisons, exact Unicorn scripts and raw evidence (evidence checkout)"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 53,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade-evidence/.analysis/workers/input/.analysis/renderer-extension/task-81-extension.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Extension raw inputs, captures, independent x86 probes and results (evidence checkout)"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 54,
+      "item": 163,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade-evidence/.analysis/workers/input/.analysis/final-workspace/task-163-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "44 replays, wait and asset captures, Unicorn probes and quality results (evidence checkout)"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 55,
+      "item": 99,
+      "kind": "url",
+      "location": "https://github.com/pavkam/bad-street-remade/tree/a55f40de62648f5ed3aea9fcebfba6ae82557192",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Public TypeScript game"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 56,
+      "item": 99,
+      "kind": "url",
+      "location": "https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Original evidence and full differential suite"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 57,
+      "item": 99,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade-evidence",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Historical local worktree and research"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 58,
+      "item": 99,
+      "kind": "url",
+      "location": "https://github.com/pavkam/bad-street-remade/actions/runs/49117871153",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Published revision CI"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 59,
+      "item": 99,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade-evidence/.analysis/publication-2026-12/public-clone.log",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Fresh public clone including native tests, Chromium, archive overlays and original instruction checks"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 67,
+      "item": 196,
+      "kind": "file",
+      "location": "/Users/alex/Development/bad-street-remade/docs/modernization-inventory.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Baseline inventory and behavior audit (661 files)"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 68,
+      "item": 196,
+      "kind": "file",
+      "location": "/tmp/badstr-plan-194/planner-tasks.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Prioritized modernization lanes, file scopes and acceptance tasks"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 69,
+      "item": 194,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/a668e8ab5a35fc85d503474f8daf43f89124b6c7/docs/modernization-plan.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Published modernization plan and board map"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 70,
+      "item": 194,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/a668e8ab5a35fc85d503474f8daf43f89124b6c7/docs/modernization-inventory.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Verified 661-file inventory"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 71,
+      "item": 196,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/a668e8ab5a35fc85d503474f8daf43f89124b6c7/docs/modernization-inventory.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Published planner inventory"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 72,
+      "item": 197,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/a668e8ab5a35fc85d503474f8daf43f89124b6c7/docs/modernization-plan.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Published plan and acceptance criteria"
+    },
+    {
+      "agent": "agent-adapter",
+      "block_id": "block:01a2702e-bb8e-7d75-8206-fe6d132988a9",
+      "description": "",
+      "id": 73,
+      "item": 209,
+      "kind": "patch",
+      "location": "65459ed5d4309462572ef39dac3a028b34e1d5c9",
+      "pane_name": "agent-adapter",
+      "removed": 0,
+      "title": "Reference replay adapter"
+    },
+    {
+      "agent": "agent-adapter",
+      "block_id": "block:01a2702e-bb8e-7d75-8206-fe6d132988a9",
+      "description": "",
+      "id": 74,
+      "item": 209,
+      "kind": "patch",
+      "location": "ec859e03e8201c37d26c13939f26d3e0c5d77428",
+      "pane_name": "agent-adapter",
+      "removed": 0,
+      "title": "Check fresh DOS samples against tagged expectations"
+    },
+    {
+      "agent": "agent-adapter",
+      "block_id": "block:01a2702e-bb8e-7d75-8206-fe6d132988a9",
+      "description": "",
+      "id": 75,
+      "item": 209,
+      "kind": "patch",
+      "location": "e23c5db88b6a18b860ed5affafeb27ada8a06048",
+      "pane_name": "agent-adapter",
+      "removed": 0,
+      "title": "Accept future tapes using their declared coverage"
+    },
+    {
+      "agent": "agent-observations",
+      "block_id": "block:01a27030-9f1a-7cec-ac16-dcbdd0da841e",
+      "description": "",
+      "id": 76,
+      "item": 275,
+      "kind": "patch",
+      "location": "bad-street-remade@35d046887dd71ec795b98ba6070c61629a1265fa",
+      "pane_name": "agent-observations",
+      "removed": 0,
+      "title": "Canonical replay reader and 638 intervals"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 77,
+      "item": 209,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/8d43c51badb8",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Independent builds and recorded replay contract"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "Exact 8d43c51 candidate and 30da342 tag, stdout/stderr, per-mutant cause, Node/page checks, failing old-build control and source diffs.",
+      "id": 78,
+      "item": 209,
+      "kind": "file",
+      "location": "/tmp/badstr-work-209/witness-tree/.analysis/witness/logs/integrated-8d43c51badb8/report.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Integrated candidate mutation and asset evidence"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 79,
+      "item": 210,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/0ba1e9dc554120588faebdf1a04397740060665b",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Visible RGBA, gameplay units and mutation checks"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 80,
+      "item": 229,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/9cd8b913799652321079876ba990d29dd1c5974e",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Weighted attract demo and recorded exits"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 81,
+      "item": 235,
+      "kind": "commit",
+      "location": "bfa0a1e5cb422fbc91d158de956b54f4c35eaf8e",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Complete DOS and frozen cue transcripts, tuning and mutations"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 82,
+      "item": 235,
+      "kind": "commit",
+      "location": "1dcdee37f33142eb1f2f3527e685d382d4ecd212",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Instrument field to output consumer map"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 83,
+      "item": 214,
+      "kind": "patch",
+      "location": "55337468eb0811dd0c6dcb3aa08f7b346870452d",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "Street 1/6 artwork and offline original viewport verifier"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 84,
+      "item": 236,
+      "kind": "commit",
+      "location": "5ef04afc53ff86983605116b75c3c07db51313b1",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Representative playable extra-life score and build codec"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 85,
+      "item": 214,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/aa52a86a51e44ff340a8b12a8d5ea5532b7a4c64",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Editable panoramic art verified at each entry and scroll phase"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 86,
+      "item": 209,
+      "kind": "file",
+      "location": "/tmp/badstr-work-209/witness-tree/.analysis/witness/logs/integrated-335aa78fd7a6/report.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "335aa78 checkpoint mutation and loader proof"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 87,
+      "item": 236,
+      "kind": "commit",
+      "location": "6bcea4227b7820833248dd8ef7e005410fa4ba45",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Complete authored score, 23 selectors and 39 patches"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "Canonical candidate 0ba1e9d, opening-1/cga frames 1–32. XOR at byte 8000 changed zero channels; byte 7999 changed exactly (319,198); byte 16191 changed exactly (319,199). Delaying the splash from tick 0 to 54 kept all 104 ordered image hashes equal, changed only the presentation channel.",
+      "id": 88,
+      "item": 210,
+      "kind": "file",
+      "location": "/tmp/badstr-work-209/witness-tree/.analysis/witness/logs/edges210.jsonl",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Candidate CGA last-visible-pixel and tick-only controls"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 89,
+      "item": 221,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/cf67bd9ec2c3cc44beb478c9b3e6428a0b88334f",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "All 142 individually named poses and checked image references"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 90,
+      "item": 236,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/fe70558eddaaefcbd0480b14ddfc145809c4c8d2",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "All 23 text scores, named instruments and checked score compiler"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 91,
+      "item": 214,
+      "kind": "patch",
+      "location": "e6e8032e76a6a84dcb6285ae789c914639ab3f74",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "Use public pngjs codec with exact pixel parity"
+    },
+    {
+      "agent": "agent-witness",
+      "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+      "description": "",
+      "id": 92,
+      "item": 211,
+      "kind": "patch",
+      "location": "6e0c1f83023bb9f3168db562b710594be68fc1e8",
+      "pane_name": "agent-witness",
+      "removed": 0,
+      "title": "Frozen real Chromium level 2/3 routes"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 93,
+      "item": 216,
+      "kind": "patch",
+      "location": "2b5e517954d07c58680038322d5219a2bb741d38",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "BEFORE camera gates, prefill actors, speed and ordered hit draws"
+    },
+    {
+      "agent": "agent-witness",
+      "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+      "description": "",
+      "id": 94,
+      "item": 211,
+      "kind": "patch",
+      "location": "13be1d371166be410db2a009e19744bfb5f72a0f",
+      "pane_name": "agent-witness",
+      "removed": 0,
+      "title": "All 26 original camera entries across five layouts"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 95,
+      "item": 216,
+      "kind": "patch",
+      "location": "300784504cd0dbdf43c9fbaf9e3a9d2c0e63d41e",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "Native camera production checkpoint after separate BEFORE capture"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 96,
+      "item": 232,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/eec5966",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Readable layouts and full title pictures verified on the original"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 97,
+      "item": 211,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/72cf1ed",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "All 26 legal starts and 10 real browser tests"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 98,
+      "item": 216,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/935681d",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Camera motion verified against original viewports"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 99,
+      "item": 237,
+      "kind": "commit",
+      "location": "1c31d0307ee0c2d8082a0385aa1b751488a1583c",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Native cue scheduler and 529 frozen interruption tapes"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 100,
+      "item": 217,
+      "kind": "patch",
+      "location": "818799293552f9157e7267f5a6630e888798eb30",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "Pilot compositor and 3,920 independently recorded full-frame comparisons"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 101,
+      "item": 217,
+      "kind": "patch",
+      "location": "02c394142a90b23b5640a84713e1f8e25580a300",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "Original actor edge mutation acceptance test"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 102,
+      "item": 237,
+      "kind": "commit",
+      "location": "1e01655",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Two audible Hz envelopes and duration-table retirement"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 103,
+      "item": 211,
+      "kind": "report",
+      "location": "/tmp/badstr-work-211/witness-tree/.analysis/211/results.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Verified source, public suites and mutation stderr"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 104,
+      "item": 217,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/2105b20",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Pilot PNGs draw the live streets and respect actor occlusion"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 105,
+      "item": 217,
+      "kind": "file",
+      "location": "/tmp/badstr-work-209/perf/before-after.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Alternating real Chromium startup and render measurements"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 106,
+      "item": 237,
+      "kind": "commit",
+      "location": "4672192",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Freeze extra-life reselection during the prior release"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 107,
+      "item": 250,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/0728fee",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Editable panoramic art and original comparisons"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 108,
+      "item": 251,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/0728fee",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Editable panoramic art and original comparisons"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 109,
+      "item": 252,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/0728fee",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Editable panoramic art and original comparisons"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 110,
+      "item": 253,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/0728fee",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Editable panoramic art and original comparisons"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 111,
+      "item": 215,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/fbd470e",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "All five pictures and checkpoint bindings in the live game"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 112,
+      "item": 215,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/21629c9",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "All 43,324 single-pixel phase frames verified against DOS"
+    },
+    {
+      "agent": "agent-witness",
+      "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+      "description": "",
+      "id": 113,
+      "item": 217,
+      "kind": "patch",
+      "location": "b46487d113cf64a28acaed63ff88ab2719d98742",
+      "pane_name": "agent-witness",
+      "removed": 0,
+      "title": "Frozen Stage 1 compositor screenshots across 22 old column joins"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 114,
+      "item": 217,
+      "kind": "report",
+      "location": "/tmp/badstr-work-211/witness-tree/.analysis/217/result.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Stage 1 live displacement, screenshots and one-pixel mutation"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 115,
+      "item": 228,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/813c68c",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "First street authored as native TypeScript"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 116,
+      "item": 265,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/69c262f",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Authored street encounter and original-route checks"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 117,
+      "item": 266,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/69c262f",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Authored street encounter and original-route checks"
+    },
+    {
+      "agent": "agent-score",
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "description": "",
+      "id": 118,
+      "item": 237,
+      "kind": "commit",
+      "location": "3d66194",
+      "pane_name": "agent-score",
+      "removed": 0,
+      "title": "Author native Hz patches and name the three title entrances"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 119,
+      "item": 218,
+      "kind": "patch",
+      "location": "555451b",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "Before capture of original hit draw groups and all ends"
+    },
+    {
+      "agent": "agent-panorama",
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "description": "",
+      "id": 120,
+      "item": 218,
+      "kind": "patch",
+      "location": "321b02d",
+      "pane_name": "agent-panorama",
+      "removed": 0,
+      "title": "Calibrated cue retirement and city bitmap removal"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 121,
+      "item": 233,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/cc9b6da",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Named HUD cells and calibrated pixel frames"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 122,
+      "item": 237,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/ee6afca",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Native audible instruments and named title entrance"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 123,
+      "item": 218,
+      "kind": "report",
+      "location": "/tmp/badstr-work-209/panorama-tree/.analysis/218/results.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Original comparisons and byte-identical art rebake"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 124,
+      "item": 218,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/d17ee8c",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Published removal of all 256 city bitmaps and column interpreter"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 125,
+      "item": 238,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/0cb674e",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Real Chromium Web Audio controls and native switches"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 126,
+      "item": 237,
+      "kind": "commit",
+      "location": "https://github.com/pavkam/bad-street-remade/commit/759f240",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Original 23-cue and phrasing transcripts now reproduced in CI"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 127,
+      "item": 194,
+      "kind": "url",
+      "location": "https://github.com/pavkam/bad-street-remade/actions/runs/49141626615",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Public integrated verification run for 759f240"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 128,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/evidence-worker-input/.analysis/renderer-workspace/research.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Alias map and controlled replay research"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 129,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/evidence-worker-input/.analysis/renderer-workspace/evidence.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Source uses, original instruction references, offline table aliases and replay hashes"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 130,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/evidence-worker-input/.analysis/renderer-workspace/task-81-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "CGA/EGA captures, comparisons, exact Unicorn scripts and raw evidence"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 131,
+      "item": 81,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/evidence-worker-input/.analysis/renderer-extension/task-81-extension.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Extension raw inputs, captures, independent x86 probes and results"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 132,
+      "item": 163,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/evidence-worker-input/.analysis/final-workspace/task-163-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "44 replays, wait and asset captures, Unicorn probes and quality results"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 133,
+      "item": 99,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/evidence/.analysis/publication-2026-12/public-clone.log",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Fresh public clone including native tests, Chromium, archive overlays and original instruction checks"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "Exact 8d43c51 candidate and 30da342 tag, stdout/stderr, per-mutant cause, Node/page checks, failing old-build control and source diffs.",
+      "id": 134,
+      "item": 209,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/209-witness-tree/.analysis/witness/logs/integrated-8d43c51badb8/report.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Integrated candidate mutation and asset evidence"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 135,
+      "item": 209,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/209-witness-tree/.analysis/witness/logs/integrated-335aa78fd7a6/report.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "335aa78 checkpoint mutation and loader proof"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "Canonical candidate 0ba1e9d, opening-1/cga frames 1–32. XOR at byte 8000 changed zero channels; byte 7999 changed exactly (319,198); byte 16191 changed exactly (319,199). Delaying the splash from tick 0 to 54 kept all 104 ordered image hashes equal, changed only the presentation channel.",
+      "id": 136,
+      "item": 210,
+      "kind": "file",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/209-witness-tree/.analysis/witness/logs/edges210.jsonl",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Candidate CGA last-visible-pixel and tick-only controls"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 137,
+      "item": 211,
+      "kind": "report",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/211-witness-tree/.analysis/211/results.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Verified source, public suites and mutation stderr"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 138,
+      "item": 217,
+      "kind": "report",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/211-witness-tree/.analysis/217/result.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Stage 1 live displacement, screenshots and one-pixel mutation"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 139,
+      "item": 218,
+      "kind": "report",
+      "location": "/Users/alex/.local/share/rex/badstr-evidence/worktrees-3d38599/209-panorama-tree/.analysis/218/results.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 1,
+      "title": "Original comparisons and byte-identical art rebake"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 140,
+      "item": 196,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-196/68-planner-tasks.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Prioritized modernization lanes, file scopes and acceptance tasks"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 141,
+      "item": 217,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-217/105-before-after.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Alternating real Chromium startup and render measurements"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 142,
+      "item": 81,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-81/128-research.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Alias map and controlled replay research"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 143,
+      "item": 81,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-81/129-evidence.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Source uses, original instruction references, offline table aliases and replay hashes"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 144,
+      "item": 81,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-81/130-task-81-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "CGA/EGA captures, comparisons, exact Unicorn scripts and raw evidence"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 145,
+      "item": 81,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-81/131-task-81-extension.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Extension raw inputs, captures, independent x86 probes and results"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 146,
+      "item": 163,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-163/132-task-163-evidence.tar.gz",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "44 replays, wait and asset captures, Unicorn probes and quality results"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 147,
+      "item": 99,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-99/133-public-clone.log",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Fresh public clone including native tests, Chromium, archive overlays and original instruction checks"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "Exact 8d43c51 candidate and 30da342 tag, stdout/stderr, per-mutant cause, Node/page checks, failing old-build control and source diffs.",
+      "id": 148,
+      "item": 209,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-209/134-report.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Integrated candidate mutation and asset evidence"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 149,
+      "item": 209,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-209/135-report.json",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "335aa78 checkpoint mutation and loader proof"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "Canonical candidate 0ba1e9d, opening-1/cga frames 1–32. XOR at byte 8000 changed zero channels; byte 7999 changed exactly (319,198); byte 16191 changed exactly (319,199). Delaying the splash from tick 0 to 54 kept all 104 ordered image hashes equal, changed only the presentation channel.",
+      "id": 150,
+      "item": 210,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-210/136-edges210.jsonl",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Candidate CGA last-visible-pixel and tick-only controls"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 151,
+      "item": 211,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-211/137-results.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Verified source, public suites and mutation stderr"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 152,
+      "item": 217,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-217/138-result.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Stage 1 live displacement, screenshots and one-pixel mutation"
+    },
+    {
+      "agent": "shell",
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "description": "",
+      "id": 153,
+      "item": 218,
+      "kind": "link",
+      "location": "https://github.com/pavkam/bad-street-remade/blob/2cd4c76af9d4d29832cae0640891f81edbf61718/task-218/139-results.md",
+      "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+      "removed": 0,
+      "title": "Original comparisons and byte-identical art rebake"
+    }
+  ],
+  "coordinators": [],
+  "dependencies": [
+    {
+      "dependent": 76,
+      "prerequisite": 70
+    },
+    {
+      "dependent": 76,
+      "prerequisite": 72
+    },
+    {
+      "dependent": 76,
+      "prerequisite": 74
+    },
+    {
+      "dependent": 81,
+      "prerequisite": 76
+    },
+    {
+      "dependent": 81,
+      "prerequisite": 87
+    },
+    {
+      "dependent": 81,
+      "prerequisite": 124
+    },
+    {
+      "dependent": 99,
+      "prerequisite": 81
+    },
+    {
+      "dependent": 99,
+      "prerequisite": 98
+    },
+    {
+      "dependent": 99,
+      "prerequisite": 119
+    },
+    {
+      "dependent": 99,
+      "prerequisite": 157
+    },
+    {
+      "dependent": 99,
+      "prerequisite": 160
+    },
+    {
+      "dependent": 99,
+      "prerequisite": 163
+    },
+    {
+      "dependent": 119,
+      "prerequisite": 98
+    },
+    {
+      "dependent": 124,
+      "prerequisite": 87
+    },
+    {
+      "dependent": 163,
+      "prerequisite": 81
+    },
+    {
+      "dependent": 163,
+      "prerequisite": 160
+    },
+    {
+      "dependent": 197,
+      "prerequisite": 196
+    },
+    {
+      "dependent": 209,
+      "prerequisite": 197
+    },
+    {
+      "dependent": 210,
+      "prerequisite": 209
+    },
+    {
+      "dependent": 210,
+      "prerequisite": 275
+    },
+    {
+      "dependent": 211,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 212,
+      "prerequisite": 243
+    },
+    {
+      "dependent": 212,
+      "prerequisite": 244
+    },
+    {
+      "dependent": 212,
+      "prerequisite": 245
+    },
+    {
+      "dependent": 212,
+      "prerequisite": 246
+    },
+    {
+      "dependent": 212,
+      "prerequisite": 247
+    },
+    {
+      "dependent": 212,
+      "prerequisite": 248
+    },
+    {
+      "dependent": 212,
+      "prerequisite": 249
+    },
+    {
+      "dependent": 214,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 215,
+      "prerequisite": 250
+    },
+    {
+      "dependent": 215,
+      "prerequisite": 251
+    },
+    {
+      "dependent": 215,
+      "prerequisite": 252
+    },
+    {
+      "dependent": 215,
+      "prerequisite": 253
+    },
+    {
+      "dependent": 216,
+      "prerequisite": 214
+    },
+    {
+      "dependent": 217,
+      "prerequisite": 211
+    },
+    {
+      "dependent": 217,
+      "prerequisite": 214
+    },
+    {
+      "dependent": 217,
+      "prerequisite": 216
+    },
+    {
+      "dependent": 218,
+      "prerequisite": 215
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 218
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 225
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 226
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 233
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 254
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 255
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 256
+    },
+    {
+      "dependent": 219,
+      "prerequisite": 257
+    },
+    {
+      "dependent": 221,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 222,
+      "prerequisite": 221
+    },
+    {
+      "dependent": 223,
+      "prerequisite": 221
+    },
+    {
+      "dependent": 224,
+      "prerequisite": 221
+    },
+    {
+      "dependent": 224,
+      "prerequisite": 222
+    },
+    {
+      "dependent": 225,
+      "prerequisite": 223
+    },
+    {
+      "dependent": 225,
+      "prerequisite": 224
+    },
+    {
+      "dependent": 226,
+      "prerequisite": 223
+    },
+    {
+      "dependent": 226,
+      "prerequisite": 224
+    },
+    {
+      "dependent": 228,
+      "prerequisite": 216
+    },
+    {
+      "dependent": 228,
+      "prerequisite": 221
+    },
+    {
+      "dependent": 229,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 230,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 230,
+      "prerequisite": 233
+    },
+    {
+      "dependent": 232,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 233,
+      "prerequisite": 232
+    },
+    {
+      "dependent": 235,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 236,
+      "prerequisite": 235
+    },
+    {
+      "dependent": 237,
+      "prerequisite": 236
+    },
+    {
+      "dependent": 238,
+      "prerequisite": 237
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 219
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 229
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 230
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 238
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 258
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 259
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 260
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 261
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 262
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 263
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 264
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 265
+    },
+    {
+      "dependent": 240,
+      "prerequisite": 266
+    },
+    {
+      "dependent": 241,
+      "prerequisite": 211
+    },
+    {
+      "dependent": 241,
+      "prerequisite": 212
+    },
+    {
+      "dependent": 241,
+      "prerequisite": 240
+    },
+    {
+      "dependent": 243,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 244,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 245,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 246,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 247,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 248,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 249,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 250,
+      "prerequisite": 217
+    },
+    {
+      "dependent": 251,
+      "prerequisite": 217
+    },
+    {
+      "dependent": 252,
+      "prerequisite": 217
+    },
+    {
+      "dependent": 253,
+      "prerequisite": 217
+    },
+    {
+      "dependent": 254,
+      "prerequisite": 223
+    },
+    {
+      "dependent": 254,
+      "prerequisite": 224
+    },
+    {
+      "dependent": 255,
+      "prerequisite": 223
+    },
+    {
+      "dependent": 255,
+      "prerequisite": 224
+    },
+    {
+      "dependent": 256,
+      "prerequisite": 223
+    },
+    {
+      "dependent": 256,
+      "prerequisite": 224
+    },
+    {
+      "dependent": 257,
+      "prerequisite": 223
+    },
+    {
+      "dependent": 257,
+      "prerequisite": 224
+    },
+    {
+      "dependent": 258,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 258,
+      "prerequisite": 243
+    },
+    {
+      "dependent": 258,
+      "prerequisite": 251
+    },
+    {
+      "dependent": 259,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 259,
+      "prerequisite": 244
+    },
+    {
+      "dependent": 259,
+      "prerequisite": 253
+    },
+    {
+      "dependent": 260,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 260,
+      "prerequisite": 245
+    },
+    {
+      "dependent": 260,
+      "prerequisite": 252
+    },
+    {
+      "dependent": 261,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 261,
+      "prerequisite": 246
+    },
+    {
+      "dependent": 261,
+      "prerequisite": 252
+    },
+    {
+      "dependent": 262,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 262,
+      "prerequisite": 247
+    },
+    {
+      "dependent": 262,
+      "prerequisite": 250
+    },
+    {
+      "dependent": 263,
+      "prerequisite": 217
+    },
+    {
+      "dependent": 263,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 263,
+      "prerequisite": 248
+    },
+    {
+      "dependent": 264,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 264,
+      "prerequisite": 249
+    },
+    {
+      "dependent": 264,
+      "prerequisite": 253
+    },
+    {
+      "dependent": 265,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 265,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 265,
+      "prerequisite": 251
+    },
+    {
+      "dependent": 266,
+      "prerequisite": 210
+    },
+    {
+      "dependent": 266,
+      "prerequisite": 228
+    },
+    {
+      "dependent": 266,
+      "prerequisite": 250
+    },
+    {
+      "dependent": 356,
+      "prerequisite": 355
+    }
+  ],
+  "event_floor": 2444,
+  "fingerprints": {
+    "100": [
+      "1c59c8be872d43d12aaecc9f983a1e8fa010baffc9713bd2831d1bff860bfcf2",
+      "comment",
+      68,
+      86,
+      87,
+      ""
+    ],
+    "101": [
+      "7dc2a065a12de13e66ab87a7cb208f9698babaf40ca6e37b955c0001ad6a3aa3",
+      "comment",
+      68,
+      73,
+      74,
+      ""
+    ],
+    "102": [
+      "a9de6996bef08091f5feadf1d46db53c1836ccd5975fc48c0a8bafba4f6907d3",
+      "comment",
+      68,
+      73,
+      74,
+      ""
+    ],
+    "112": [
+      "738bcdd54e7c4e198736f9f87aacfdefb2ed6cfd50fa8b73bcc1691e31251e09",
+      "comment",
+      68,
+      75,
+      76,
+      ""
+    ],
+    "113": [
+      "43e2f36b46c6c2c72da522fc3f4f8beba95909901534d4007d811fda75d4b080",
+      "comment",
+      68,
+      86,
+      87,
+      ""
+    ],
+    "114": [
+      "b528bb48df9e58a56fce4f99a7f8ceb440f8d7c621f8395c21648d772be0836c",
+      "comment",
+      68,
+      97,
+      98,
+      ""
+    ],
+    "115": [
+      "99f539cfe686444043c87d1c92c190a2f93c59e36f514c9448d3cf29e096df66",
+      "comment",
+      68,
+      97,
+      98,
+      ""
+    ],
+    "116": [
+      "eca6c50f5fdca63a71d0b1ed9e7aeee6a67b225be08e2bd2912f73fac011bb02",
+      "comment",
+      68,
+      97,
+      98,
+      ""
+    ],
+    "117": [
+      "6802595c964eb3e15ac6bf76a7fa3a7d20f399df4ca166a3eb985c58677be560",
+      "comment",
+      68,
+      80,
+      81,
+      ""
+    ],
+    "119": [
+      "15f6bbe112cc0d5699bc7b1953cca0d9b9690eb093da081759d5b2efa5b28ac9",
+      "task",
+      68,
+      71,
+      71,
+      "Exercise the end of each level in the portable replay suite"
+    ],
+    "120": [
+      "2597b6b2191d21f6e58ddff3967efd2f0e785d294f74727cd7214c020051aa19",
+      "comment",
+      68,
+      97,
+      98,
+      ""
+    ],
+    "121": [
+      "29925a659ddbb2b50ae1abb11beac9a0caf7caf0a1f45d9d2a59ad59e7dee2fc",
+      "comment",
+      68,
+      80,
+      81,
+      ""
+    ],
+    "123": [
+      "692da8c941b0ed6e266b81dcaa7484c963a8508b668f9503e5cde169541fef0c",
+      "comment",
+      68,
+      86,
+      87,
+      ""
+    ],
+    "124": [
+      "ab25f94493d53f5ce2f21ec57407ec88cfce4fdd90058d08b34d8b0863390539",
+      "task",
+      68,
+      86,
+      86,
+      "Replace simulated CPU flags in score addition"
+    ],
+    "126": [
+      "7399efec97794b33cad5afe48c1bd911fc2ac67d554e4c8997e4af3d8ef787bc",
+      "comment",
+      68,
+      86,
+      87,
+      ""
+    ],
+    "127": [
+      "05a8b305927b55a5fa500401edc24ba003b6098dcc7f2f85298c0436e722bf92",
+      "comment",
+      68,
+      97,
+      98,
+      ""
+    ],
+    "128": [
+      "84030b0d86fc680d55347aea9bd05ebbbe8081cc9c7d34552c5ee840a7af20ee",
+      "comment",
+      68,
+      97,
+      98,
+      ""
+    ],
+    "130": [
+      "6e1911efb41b19a37b55d7c19234cd4cf1a70773cf91ba35e23532edfb78957b",
+      "comment",
+      68,
+      86,
+      124,
+      ""
+    ],
+    "132": [
+      "c4b82277e2c5453270c36199dc17269ec9fda515171ffc5a203fb3e8d8e524a2",
+      "comment",
+      68,
+      86,
+      124,
+      ""
+    ],
+    "134": [
+      "9f11362308643b382c9f5db12bce6f9d06922fe06d386252b537cd3cee0cba83",
+      "comment",
+      68,
+      80,
+      81,
+      ""
+    ],
+    "145": [
+      "ca4ca3081cf456fe72aef992021f6fe849ae69fa795e2bcd0247d89abd045796",
+      "comment",
+      68,
+      97,
+      99,
+      ""
+    ],
+    "151": [
+      "b60b51f15bce648f07dc5c2c52ef3abfb92cc5702809f185dda2024190e0c350",
+      "comment",
+      68,
+      71,
+      119,
+      ""
+    ],
+    "153": [
+      "74b76ad71123e08d74d875d6de8beca127cc890326a89a80cbde786aedc1fa4f",
+      "comment",
+      68,
+      80,
+      81,
+      ""
+    ],
+    "156": [
+      "8c7bd0ed243793c34013ba7e35ca01fea1804fbfa4c5381c4de389a1355c16ec",
+      "comment",
+      68,
+      71,
+      119,
+      ""
+    ],
+    "157": [
+      "05eb6641c19e1cb30680946e58174796aeb1b25eaf643e66fe176b5ef8ec8ad7",
+      "task",
+      68,
+      71,
+      71,
+      "Trace and fix the Level Six karate sprite divergence"
+    ],
+    "160": [
+      "61a0a806ad927de73d35d271d7c48f53c8628d4dacadecd023e5b00af6cae50b",
+      "task",
+      68,
+      80,
+      80,
+      "Remove the obsolete DOS machine-model selection from browser startup"
+    ],
+    "161": [
+      "06e55743487691683a8697afe1e9d47d189bac1d69db1d53ae42107f993dc0ce",
+      "comment",
+      68,
+      71,
+      119,
+      ""
+    ],
+    "163": [
+      "efdbc8aa3ed4dbc2d4e8e5aacedc08c7dcfcde502ef1a2a814907d4253546466",
+      "task",
+      68,
+      80,
+      80,
+      "Give high-score and attract waits their own countdowns"
+    ],
+    "164": [
+      "7793d7037c2960f3bf4086e30fc0aebf0cacfff64d47efdd4dde0c61fbf3751f",
+      "comment",
+      68,
+      80,
+      160,
+      ""
+    ],
+    "165": [
+      "607e6f25a0666d2e79748341cd4f4554405ed7ae89e121b9696ac6096867d624",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "166": [
+      "ce55810227755e0deb5b00b0802259f454209c1232c4f4553a6a12a5028c180f",
+      "comment",
+      68,
+      97,
+      98,
+      ""
+    ],
+    "167": [
+      "6635bdfecba65e94a6f1feab73c3935198516849d3317d4634d5d571ae506701",
+      "comment",
+      68,
+      80,
+      81,
+      ""
+    ],
+    "168": [
+      "b08cc748a519cb20143bc9e6623bb11cfdd1f4b530091d006be9b440521778af",
+      "comment",
+      68,
+      80,
+      81,
+      ""
+    ],
+    "169": [
+      "fea006a1446a662be00b38ab0b3e0c90ee02176afea50f628830225b29776cbf",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "171": [
+      "f124183e905625556fe9b12ca53746315df303e3ad8d5e70807c8add8c133702",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "177": [
+      "5be34cae1e013d3ccebaf828f468839c1654fb273eb042970dd5d87c6bd31b34",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "178": [
+      "d5264cb873ac839b60cf52b61e4284808f55865543958a10a35d4aa237efbc36",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "179": [
+      "91aa819aeaca666dd0db9bc0d2814a22f318b6b8db540cca36a21b7d41494c43",
+      "comment",
+      68,
+      80,
+      163,
+      ""
+    ],
+    "180": [
+      "da364198d88325300a58eaa37f7fdb17d1c84dff0dd86bdd9363a93443607ce8",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "181": [
+      "fd862263708f9c5f398c347632e3b285138acbd4da5419756b1a25c03c57d51a",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "182": [
+      "2d4b2077176fa09aca22b8241c89c0b556b2176315cc5c5aeab92ef971dde9da",
+      "comment",
+      68,
+      80,
+      163,
+      ""
+    ],
+    "183": [
+      "c7fbd22aa9bb6262f08a0191cfbdffdbbfd4a07f2f78a9a3fc32bd1d2ba2420d",
+      "comment",
+      68,
+      71,
+      157,
+      ""
+    ],
+    "184": [
+      "64fb1a031ac58ffae5b2aedf71744418543fa0cfbe32c53d1027d3733855c0ce",
+      "comment",
+      68,
+      97,
+      99,
+      ""
+    ],
+    "185": [
+      "f67c478a9d1ec3284b355b56baee06219ece008a64bbffdb42d8be88164468f3",
+      "comment",
+      68,
+      97,
+      99,
+      ""
+    ],
+    "194": [
+      "5cb0ee70aab746bfbcd95b5314cb931f6074adcec422a3d235d6b939167c31d6",
+      "project",
+      194,
+      null,
+      null,
+      "BADSTR — authored game content and browser modernization"
+    ],
+    "195": [
+      "558ab847dd7c2c2e4fff7b4249ad2c5d4e6a1e23a216c36923bf91c3b9d9a2f7",
+      "lane",
+      194,
+      195,
+      194,
+      "Planning and file inventory"
+    ],
+    "196": [
+      "21038e5716af832fdff28404d7c1cb028167b7853f746093b6744648c971b8f6",
+      "task",
+      194,
+      195,
+      195,
+      "Audit every tracked file and propose migration lanes"
+    ],
+    "197": [
+      "5fe088443d6e4d54cf2a97cd0f0f8dd8e859527a0aa3ab99d6d9571eb975a181",
+      "task",
+      194,
+      195,
+      195,
+      "Publish the reviewed migration plan and dependency graph"
+    ],
+    "208": [
+      "4da7b74c204fb0b82b1f03b30b4a374760f7a34cef707ab6796f3a00b82cffc1",
+      "lane",
+      194,
+      208,
+      194,
+      "Replay evidence and compatibility"
+    ],
+    "209": [
+      "96936b6333651c5419c9300fa77a4083de77f1e7d406f7a03811177de7e83a96",
+      "task",
+      194,
+      208,
+      208,
+      "Separate the DOS oracle build from the candidate build"
+    ],
+    "210": [
+      "10504aeae884d268fd0fe563103b47afc3ba9c94853a94ada47b6a7674662c21",
+      "task",
+      194,
+      208,
+      208,
+      "Record visible pixels and named game observations"
+    ],
+    "211": [
+      "22fc799cd26910a792e86bf05e5ee849c3a237d02ef419c8dcc1696a9807d9d8",
+      "task",
+      194,
+      208,
+      208,
+      "Capture scrolling, checkpoints and real browser transitions"
+    ],
+    "212": [
+      "d5013d30e3d229f6b8bdd85b328096297a4724f1a24aac6fd5f82ff1da91b41e",
+      "task",
+      194,
+      208,
+      208,
+      "Integrate the full-route coverage matrix"
+    ],
+    "213": [
+      "41e6fdc533bd543b2362b2d363c8048ba6f9096862ba827a625b2807dad6a381",
+      "lane",
+      194,
+      213,
+      194,
+      "Street artwork and scrolling"
+    ],
+    "214": [
+      "09b7538944ac1e5c2bdaed008a0a495246b7107a7c84c1b2b5b8b683410638da",
+      "task",
+      194,
+      213,
+      213,
+      "Bake and verify a first street panorama"
+    ],
+    "215": [
+      "c1861b5a5b6941b57a8755ec2530256cad3b530dc363f31b57cee1d4cadbead8",
+      "task",
+      194,
+      213,
+      213,
+      "Bind all ten variants to their finished street images"
+    ],
+    "216": [
+      "47a36db44db1fc2482e53088c9b28988e4ee99f28507e27717a15a4ade00d2a2",
+      "task",
+      194,
+      213,
+      213,
+      "Separate camera movement and encounter progress"
+    ],
+    "217": [
+      "58ea00a9f8dbdda8d602fa9eb8dacef8e20e2e445aed8e384c5d5da97e325f8a",
+      "task",
+      194,
+      213,
+      213,
+      "Draw the pilot panorama and dynamic foreground layers"
+    ],
+    "218": [
+      "3302675d33338abbd5e7fb43caf859ba0952119c8167b99bb8bcd48ef39f81b4",
+      "task",
+      194,
+      213,
+      213,
+      "Remove the city tile stream from shipped content"
+    ],
+    "219": [
+      "95058cbc2c898231766279f644e95a137d0c384ceac46f4ac8350437d6d375a4",
+      "task",
+      194,
+      213,
+      213,
+      "Retire raster memory and redraw bookkeeping"
+    ],
+    "220": [
+      "241b5c5a39738f55c17015fb38e810e6a88de9ff39c1bdf0157458eea536d55f",
+      "lane",
+      194,
+      220,
+      194,
+      "Actor definitions and interactions"
+    ],
+    "221": [
+      "5793f31d86c80a3ed9563425da725b9896a628467c31c382c554ae5458179a65",
+      "task",
+      194,
+      220,
+      220,
+      "Define named actors, spawn variants and poses"
+    ],
+    "222": [
+      "309956631a712c4d09d466a4cae0e0c16a15cd2362b34f80fa8ea03e16b83f3d",
+      "task",
+      194,
+      220,
+      220,
+      "Express geometry, movement and combat in game units"
+    ],
+    "223": [
+      "946ee74b76a85fc36f842fd071dae4685e602dac1728db7b70de26d594faf10c",
+      "task",
+      194,
+      220,
+      220,
+      "Replace storage masks with spawn and ownership rules"
+    ],
+    "224": [
+      "129fdedcd1c7731e83ef965845d54b83853e96cce8da352424bf8f26cc5b0064",
+      "task",
+      194,
+      220,
+      220,
+      "Author player and shared combat moves as timed poses"
+    ],
+    "225": [
+      "90806f2474c7d174d6115ddb638fa9911a1f77fba494cd1c6aac196e06677185",
+      "task",
+      194,
+      220,
+      220,
+      "Author Mafioso and blade attacks"
+    ],
+    "226": [
+      "60e9422d52d73ef3afe027e0c2e49046b0fe6229f5b52cb3c5a86d63a137bf98",
+      "task",
+      194,
+      220,
+      220,
+      "Author Granny, carriers and thrown objects"
+    ],
+    "227": [
+      "2ad7879342abc26e3c6c4c191fc54f0d0596168662f4bc76e01e95e0ee90c10c",
+      "lane",
+      194,
+      227,
+      194,
+      "Level scenarios, inputs and session"
+    ],
+    "228": [
+      "1cf4836f53905071a9efff56d32c5c132e1104d2ad43ba89ee2cba89b0dc148f",
+      "task",
+      194,
+      227,
+      227,
+      "Author Level 1 and its landmark vocabulary"
+    ],
+    "229": [
+      "dc5fe72015a80354c604bf0affa77b8ce22d3e144b5b4210f221e5a8d663f63d",
+      "task",
+      194,
+      227,
+      227,
+      "Write the attract demo as a timed control scenario"
+    ],
+    "230": [
+      "20cac1c1361598708be050ee84aaf2eff683121d65c6f3d8c819cb05400334e2",
+      "task",
+      194,
+      227,
+      227,
+      "Own score, saves, timers and lifecycle as session rules"
+    ],
+    "231": [
+      "96521984e8b9ba1dcce20273fd0c590611d5e428ce7f2fd13c7a1c47fa98d9de",
+      "lane",
+      194,
+      231,
+      194,
+      "Screens, typography and overlays"
+    ],
+    "232": [
+      "eff58596e935d660696b3a4920f6b29f5d152af009713c26bd5336c7b3c887f2",
+      "task",
+      194,
+      231,
+      231,
+      "Author text screens and typography in layout units"
+    ],
+    "233": [
+      "d3f247185b2dfd3e2ee221f84dcb83fab51db282b8e3b3cda88c82eb3850efc1",
+      "task",
+      194,
+      231,
+      231,
+      "Compose the in-game HUD from named widgets"
+    ],
+    "234": [
+      "061d0f82124f0eab60e76bea2fd7a43c804d97c90e74fcbf8da57fcf9f4ac9ce",
+      "lane",
+      194,
+      234,
+      194,
+      "Authored music and browser audio"
+    ],
+    "235": [
+      "8e52d9d65b7696801482415a1c641887a6487a79cef56526562866eeec0ff62b",
+      "task",
+      194,
+      234,
+      234,
+      "Capture each cue and prove the tuning map"
+    ],
+    "236": [
+      "5789a91236db6ab578b7ced7e23cd0f0d4da6deb463c679390920013f18e1bec",
+      "task",
+      194,
+      234,
+      234,
+      "Author named score and cue files with notes"
+    ],
+    "237": [
+      "856bb08fb59290e8f49361c6e8264170cf5cd08da6509aaaecd08dad56e9f723",
+      "task",
+      194,
+      234,
+      234,
+      "Schedule voices, effects and music in native units"
+    ],
+    "238": [
+      "2e01648a4a4263be4e0f7f35550fad0391e8bb2a5e66b0c87f8b5dd845eec93b",
+      "task",
+      194,
+      234,
+      234,
+      "Connect the score scheduler to Web Audio and controls"
+    ],
+    "239": [
+      "83f0c16d8bbfc46c206f1179f231d14c6d72259a9f73dfe35d6ac1f5e0f89de8",
+      "lane",
+      194,
+      239,
+      194,
+      "Integration and retirement"
+    ],
+    "240": [
+      "9f2a8007c41a2d7ef2a177cde8c8e9dd1a4424f953396bc708e8262ebf70095c",
+      "task",
+      194,
+      239,
+      239,
+      "Consolidate resources, reset ownership and remove residues"
+    ],
+    "241": [
+      "82bd857a482be2d8dc4f2b21d5e567f1c3dfdbced8334223f013e06ea8e62d25",
+      "task",
+      194,
+      239,
+      239,
+      "Publish the authoring guide and compatibility results"
+    ],
+    "243": [
+      "3a07b0ca1acc398c35206d7c83b4f0fbe570b0000ece56f53a550c334edc6edd",
+      "task",
+      194,
+      208,
+      208,
+      "Record a complete input-only Level 8 clear"
+    ],
+    "244": [
+      "c5aa41e982087bb6c194e3d367f8a9e64c80b2a8391efc5a1be44a091b0d81bc",
+      "task",
+      194,
+      208,
+      208,
+      "Record a complete input-only Level 5 clear"
+    ],
+    "245": [
+      "d6e9ecfac0333404d8b1ca1cd6c49096f6b4e2109d2c8da2d66d2d4cd81874a3",
+      "task",
+      194,
+      208,
+      208,
+      "Record a complete input-only Level 4 clear"
+    ],
+    "246": [
+      "70a19580c977594b59ecbd7bd237250c4cfc8176158675fb9f2d5594e4860186",
+      "task",
+      194,
+      208,
+      208,
+      "Record a complete input-only Level 9 clear"
+    ],
+    "247": [
+      "a7be9e9b6f5002794b76bb154231de23d19c491e22e48a8476d36855afef5dac",
+      "task",
+      194,
+      208,
+      208,
+      "Record a complete input-only Level 7 clear"
+    ],
+    "248": [
+      "b31e770eaa7b9b389124f60a10392ce48af47c9afbfdb899410af5d78db07e61",
+      "task",
+      194,
+      208,
+      208,
+      "Record a complete input-only Level 6 clear"
+    ],
+    "249": [
+      "4bed26f03b8bdcc555961e6eb64a1c09a5fca81bc431b82687e1b41f5abe1b5a",
+      "task",
+      194,
+      208,
+      208,
+      "Record a complete input-only Level 10 clear"
+    ],
+    "250": [
+      "0a54529b593c3e259d7099663f645e7eb25a43700d91bff009dfd06b8337ceae",
+      "task",
+      194,
+      213,
+      213,
+      "Bake the street for Levels 2 and 7"
+    ],
+    "251": [
+      "fcb079ea60174cddcc75170279ba0cd4df7201f6d26f1d1423b08e61a1dbe6d7",
+      "task",
+      194,
+      213,
+      213,
+      "Bake the street for Levels 3 and 8"
+    ],
+    "252": [
+      "4cb2b0d4f3cc281f3f0acf5e6f9494b5706a0b35772ea7776f5decb3e4157f9f",
+      "task",
+      194,
+      213,
+      213,
+      "Bake the street for Levels 4 and 9"
+    ],
+    "253": [
+      "65890c57c08dae89b9930851d3f77b26a0f78ec657ed11869d0868208c0dbbab",
+      "task",
+      194,
+      213,
+      213,
+      "Bake the street for Levels 5 and 10"
+    ],
+    "254": [
+      "dc7bbe28e20de75ff4f4eb3e5c33e2faf66316d559d00614b29aadb3f0528e59",
+      "task",
+      194,
+      220,
+      220,
+      "Author Gorilla, attached attacks and Bulldog"
+    ],
+    "255": [
+      "3338fea9a6fa3632e30d6a779e0c1032f331afc1ec5c64a725107e47062b72ba",
+      "task",
+      194,
+      220,
+      220,
+      "Author Karate Guy and linked hands"
+    ],
+    "256": [
+      "f81fbf67d9e658da054124580b256c96ab1186de31a1d64aa5694c6a42f6ecde",
+      "task",
+      194,
+      220,
+      220,
+      "Author basketball, Fatty and motorcycle encounters"
+    ],
+    "257": [
+      "3510e9506fc0e60544ee9cbea2e815130011471a617ede16e20ccd71e59731f7",
+      "task",
+      194,
+      220,
+      220,
+      "Author speech bubbles and shared effects"
+    ],
+    "258": [
+      "3d7b8cabc202db987ff28cef7e41bc5ff049bcfb37a42365ec35611c048c7153",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 8 encounter scenario"
+    ],
+    "259": [
+      "70a7b082c70cda88812fd2e17b7b21e9130bb88b3afa049a9e53531b4a9c15ec",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 5 encounter scenario"
+    ],
+    "260": [
+      "6b85fae302029b8e6af49b83739a2cf2243851d3533f3e6ad265fdf58b159a68",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 4 encounter scenario"
+    ],
+    "261": [
+      "cb909090a14f42cfdb3283e5923a5c13caa3faee675e7d57f6777b892a8d633b",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 9 encounter scenario"
+    ],
+    "262": [
+      "36760c608f341ea0a8c739cec5e4b48cad30222c9febe22d52eda12a7735ab1b",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 7 encounter scenario"
+    ],
+    "263": [
+      "4eec37dd97ed1eea46d132973b25b5786412e4b7a02f6f8b8678764f8bc8e31b",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 6 encounter scenario"
+    ],
+    "264": [
+      "2de4fe2f269d932d6818089d0679fe8496fbe0f1ae6a480a1888207d2bf6182a",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 10 encounter scenario"
+    ],
+    "265": [
+      "ee191bb4ecd7d7ec3283b530bd9306080c4a6d265cac81a6d430bdad418e6e3f",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 3 encounter scenario"
+    ],
+    "266": [
+      "42949ffb28d9db93295d0ff7cfad05ebaa5eb37e4bc8e1db09a4b9c695edd0d1",
+      "task",
+      194,
+      227,
+      227,
+      "Author the Level 2 encounter scenario"
+    ],
+    "268": [
+      "03e8658754cf69240f9f6b18357a002e75798049a2acdd9162313bb4f7974701",
+      "comment",
+      194,
+      195,
+      196,
+      ""
+    ],
+    "269": [
+      "73e5579aa8cc94c1a5a17c58e1b8b25275cdbfcb45fc989b3bf7a8d008c1ec76",
+      "comment",
+      194,
+      195,
+      196,
+      ""
+    ],
+    "272": [
+      "351bfc9482a9897212e19aac84f90d4a7bdeef17c16400508077f7291a8976c7",
+      "comment",
+      194,
+      195,
+      196,
+      ""
+    ],
+    "273": [
+      "ef1925c4cd595a590d27d44d58bd603c0fb2c8726f96ffa9e7532e3ff9324163",
+      "comment",
+      194,
+      195,
+      196,
+      ""
+    ],
+    "274": [
+      "5394b6a5cd88530278b07c52331ecab8b403327c76f78aa77c57c686314ececa",
+      "comment",
+      194,
+      195,
+      197,
+      ""
+    ],
+    "275": [
+      "5dbe24176da990e491c5f44eca09c5c31763a17e7093eb53406515f788696929",
+      "task",
+      194,
+      208,
+      208,
+      "Capture independent displayed pixels and named state before the verifier cutover"
+    ],
+    "276": [
+      "9ff5fff664deabfa45f89b85f4cd2a558080c787c483c8c779589bc670ffa990",
+      "comment",
+      194,
+      208,
+      209,
+      ""
+    ],
+    "277": [
+      "cbc1c72ede1d9bc284ba0d3b09881144c9384180d0a1dfa501af0709ca00df77",
+      "comment",
+      194,
+      208,
+      275,
+      ""
+    ],
+    "278": [
+      "58beb3e659fc6c8f0f7c2da0bb9b27bd8ba62f9b93cde2f7051546885dfe83bf",
+      "comment",
+      194,
+      208,
+      209,
+      ""
+    ],
+    "279": [
+      "27cd55f7ed5b0d8cc1d2438ec3f70b1548d93e294fedc23d0fa86f60050e12da",
+      "comment",
+      194,
+      208,
+      209,
+      ""
+    ],
+    "280": [
+      "dfeed4efa54120e602765d9e64f46a1766e47095b3cb3b4372853d13263138bf",
+      "comment",
+      194,
+      208,
+      275,
+      ""
+    ],
+    "281": [
+      "2712dc88fba38a052fe1959388ad22d5f02cbccbda510e9ecb3b6075bd92c27b",
+      "comment",
+      194,
+      208,
+      209,
+      ""
+    ],
+    "282": [
+      "3590802436f59c27669999772eba68eea0fe7405f653c5518a80c392ebe45350",
+      "comment",
+      194,
+      208,
+      209,
+      ""
+    ],
+    "283": [
+      "ea28b866cdd7745829f10a1845aa3b59f63cffb2535ce1fda70d87c0edd27f5d",
+      "comment",
+      194,
+      208,
+      275,
+      ""
+    ],
+    "284": [
+      "2dc104a7811ffd0169a74959c0971bc1a6973e43fe3057090b682088a309f645",
+      "comment",
+      194,
+      208,
+      209,
+      ""
+    ],
+    "285": [
+      "950bc2e04a55492dac17313d3c9d6cd31717d2fc5f2e3c510f5d7054b52bc91c",
+      "comment",
+      194,
+      213,
+      214,
+      ""
+    ],
+    "286": [
+      "7b001c86def892d9791a597a7ce25e9bc126619e6ce1afd653ccdaef5deeaae8",
+      "comment",
+      194,
+      213,
+      214,
+      ""
+    ],
+    "287": [
+      "6a77863517a5062b08ec730b89d767e9babfb3803fe3f66189c07ff18e09ac2d",
+      "comment",
+      194,
+      234,
+      235,
+      ""
+    ],
+    "288": [
+      "4f09f2c5bea29eb930f12f05ac3d43e9049d0431e6431e84b3c2ca2b8c4c105f",
+      "comment",
+      194,
+      227,
+      229,
+      ""
+    ],
+    "289": [
+      "b9375cdf9b4dd04498e54815b9782e6199ca170388bbd6b995d8d08ce8ea2c96",
+      "comment",
+      194,
+      234,
+      235,
+      ""
+    ],
+    "290": [
+      "3e5a9f95e1f2995531affae2e09df1fca689f27b47ad6fc3e873cb9b34d75242",
+      "comment",
+      194,
+      234,
+      235,
+      ""
+    ],
+    "291": [
+      "21181b7c48fa5518622316610569287a3652229df6f929ee5faedaf203f15235",
+      "comment",
+      194,
+      213,
+      214,
+      ""
+    ],
+    "292": [
+      "0022d9cbd6d26f7368a2fd9a157f2ca00034d0dd008168436e4007ad4a50ff6c",
+      "comment",
+      194,
+      213,
+      214,
+      ""
+    ],
+    "293": [
+      "d1f9fc92a7633891cf1029df4dbc0af3cb22937eeeb3ad2940c0ed57a7995fd7",
+      "comment",
+      194,
+      208,
+      209,
+      ""
+    ],
+    "294": [
+      "37acd37f0f2bc371b020023c099f2d53dad8d2c18ef886a214ca7a7ff1731e0a",
+      "comment",
+      194,
+      208,
+      211,
+      ""
+    ],
+    "295": [
+      "5e21bddfba48a706862cd3a7a88d3b719b0b33a5f6f8cf1b449dd9a60c269582",
+      "comment",
+      194,
+      213,
+      216,
+      ""
+    ],
+    "296": [
+      "57e4b6b8b37d7c32071250056b426d8400d8f2a59985a975bc49ecfbb94d967c",
+      "comment",
+      194,
+      213,
+      214,
+      ""
+    ],
+    "297": [
+      "a6479eaff6edb03f423309f2c15015358d9553d5e01c7b9a63246999835fa0b8",
+      "comment",
+      194,
+      234,
+      236,
+      ""
+    ],
+    "298": [
+      "8ba803e2e9196de5ac58ec785fe6d17e0b3d3fc059e5d4848b7e66123f9cc264",
+      "comment",
+      194,
+      234,
+      236,
+      ""
+    ],
+    "299": [
+      "efa464bc6de3da9065d8cfa51b01dff094343305dc317d46d14e12c0e258434e",
+      "comment",
+      194,
+      234,
+      236,
+      ""
+    ],
+    "300": [
+      "86780df1d17566e0c0149e469abeac444e60a61d898df0dac6424414ca5bbbf4",
+      "comment",
+      194,
+      213,
+      216,
+      ""
+    ],
+    "301": [
+      "cfd6a368cfcd7bf63e25652622751f3b84d1e30ee5126e56ba0df97fff022057",
+      "comment",
+      194,
+      220,
+      221,
+      ""
+    ],
+    "302": [
+      "c0f257271777b53c01c895c9cfe2fea937733f5998a6fc6aa226c573d094867d",
+      "comment",
+      194,
+      213,
+      214,
+      ""
+    ],
+    "303": [
+      "a4e8232f5b3d704bedd7fb4b1508295c134865ee8b3b80552f58d3b38fee922d",
+      "comment",
+      194,
+      213,
+      214,
+      ""
+    ],
+    "304": [
+      "856e3c8a04235f7d7a7e96d1b9c721103f4bfd798b61fa957896f2df44137c2c",
+      "comment",
+      194,
+      208,
+      211,
+      ""
+    ],
+    "305": [
+      "4f3bc3eed08c24000fbbbe93d2bd9f1bce413a754d21072d9972259184f9e375",
+      "comment",
+      194,
+      234,
+      235,
+      ""
+    ],
+    "306": [
+      "bccb61ba67a2f7db2d82c703c3f61ad670cdef09bd29e36d02f942b45c26433e",
+      "comment",
+      194,
+      213,
+      216,
+      ""
+    ],
+    "307": [
+      "8ce85c9c7166439f0d54bbe2f1521a8c9894f5b6431424a5b43638c8064f311e",
+      "comment",
+      194,
+      234,
+      236,
+      ""
+    ],
+    "308": [
+      "e9663b732a0911fd0568702546809cae530e345142a2e8143851b7f57e77bc37",
+      "comment",
+      194,
+      231,
+      232,
+      ""
+    ],
+    "309": [
+      "20d8c8a8812dfa37739d07ca61afb7ffa26e14294dc32f0073ae1f5c0fc8cc68",
+      "comment",
+      194,
+      208,
+      211,
+      ""
+    ],
+    "310": [
+      "eccca5269dc9f01cd68af6b9f343a94073ba470d641db8ecbcc4ed4ae0e65ea2",
+      "comment",
+      194,
+      213,
+      216,
+      ""
+    ],
+    "311": [
+      "8fc533ce28f12e4d4ea5eca2f770fbc5f4f9d2c6b541f9590a7e7e7b0e91918d",
+      "comment",
+      194,
+      208,
+      211,
+      ""
+    ],
+    "312": [
+      "be3840ae91eb676868d7a8bd08a9aaaae57badfdff068c18663b0532b99b3059",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "313": [
+      "6a83a9a53ac2ae0e0f59595bdc5f25780d5f734b926d1940d1434f4f9775359e",
+      "comment",
+      194,
+      213,
+      216,
+      ""
+    ],
+    "314": [
+      "bbb3eb0dbc8eccea28a2c42af84eb60a6c725962a28d5ba2e4e78e1fae958d5d",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "315": [
+      "a6bf2ce3eadef12d584db01096ed74ae9bf26970b9b6b33efc7d368fefeea6f8",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "316": [
+      "725dbd92100f7ac88ca453eeac59ea7b631c3b5303999349df5c0e4fa5b5d482",
+      "comment",
+      194,
+      231,
+      232,
+      ""
+    ],
+    "317": [
+      "749d30bf90e9d3f642565cbb4b18ea9a55a12ef47127065a29cba019495b6fb8",
+      "comment",
+      194,
+      208,
+      211,
+      ""
+    ],
+    "318": [
+      "26f07aa21c3fd714fce88eb7cf15cd98a65890b0fcb902e0a1250c53cd6a6a9a",
+      "comment",
+      194,
+      213,
+      216,
+      ""
+    ],
+    "319": [
+      "08319188a55d1d5e157d9979d9f66233fcdec6bbcb66bcb6c24e34fb8e6ffbf8",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "320": [
+      "dd9a29ad857d10b6ae4f6e9ed08ad02dac50f025c95ab499e3835b0332e695ae",
+      "comment",
+      194,
+      208,
+      211,
+      ""
+    ],
+    "321": [
+      "50f80c33fa507954ba645f9a35e5071ca8ae032a186dbb13c9e7947e2dab19a0",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "322": [
+      "60ec5e17c51b53f69610c1d6814f0775d59220ef278d497e3fbfeb96f872f277",
+      "comment",
+      194,
+      213,
+      215,
+      ""
+    ],
+    "323": [
+      "ca1e4cc58a175eed9b74757bad40fc08f248b1ef47a9c544b269e7ae394b8fef",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "324": [
+      "c3070ce8c46c534e6255751b0ad6d1d9aac8f3563095bf6acc29ad8d8274dd71",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "325": [
+      "6272bb6c7a2a367c52b28d71e0fe3509e0ceccbbb3451ef67195b2f6c5e409a2",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "326": [
+      "af7391e32b68027351f4c44c61afffc34eb55d36821ab3603a420e1a55ead62c",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "327": [
+      "d891d2de9b528ff3d611296bbe39ea2a29a64a0fcf6666244ebd6ec61578e708",
+      "comment",
+      194,
+      208,
+      211,
+      ""
+    ],
+    "328": [
+      "cce430c786ef486c251692c2bee33fa143c1fa64e9fa2f9717f67051b68835f9",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "329": [
+      "0879c4f0f108068549809b76e8eca4f7c4cd407413a992d5b4ee405ef8974ba3",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "330": [
+      "a1421e299f348a2f79e6f87f4ef121f7584ac907c50ddfec8d3d770dfab840de",
+      "comment",
+      194,
+      213,
+      218,
+      ""
+    ],
+    "331": [
+      "d6f4774da34fee4fb74a4618eeb6596707ba37093f2717c198a387ed7adb0140",
+      "comment",
+      194,
+      213,
+      250,
+      ""
+    ],
+    "332": [
+      "ef8dfc3ac7c09549420933586a2ff90f0dc153bc1fa4ee06572b9658dfad0a3b",
+      "comment",
+      194,
+      213,
+      251,
+      ""
+    ],
+    "333": [
+      "b0411aa7211b78773a8079ee4d395e3f2e9adf7e838563062ed7870255c3993c",
+      "comment",
+      194,
+      213,
+      252,
+      ""
+    ],
+    "334": [
+      "5b42daa08b5a2c600819d8ab8cd4d3591f8b7790378dd84d252142e6568ead4e",
+      "comment",
+      194,
+      213,
+      253,
+      ""
+    ],
+    "335": [
+      "732a8636ab6b6ce20c495cacbe49687e298b2a30c2ea714ca7f01bb885c36bfb",
+      "comment",
+      194,
+      213,
+      215,
+      ""
+    ],
+    "336": [
+      "9507a5d1cbe58aaa5c67bdd694f68b6e0a28151218f296c2e750c6d6b36a89c2",
+      "comment",
+      194,
+      213,
+      216,
+      ""
+    ],
+    "337": [
+      "2cb3d05bd64e93014e7c001a2d025e6429b20cc756e64b85f536bac1b06e4c66",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "338": [
+      "bd2f1c64c98a46353149ed814a27f2e18f5de2008cd216010962cc6f4aa617e4",
+      "comment",
+      194,
+      213,
+      218,
+      ""
+    ],
+    "339": [
+      "3e9dab17f40e2cfa72b2c0491ddb7f3dd993c2ea508055837e0f6941771c3f1e",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "340": [
+      "aeb826a7b826d13a11cdf535606a3c15024766106c003a3db1ca1e2af126fdc5",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "341": [
+      "a53f49e738fdbc84b510bf2710e0ec3c9f3307d6636663cec2e069a63a79f3da",
+      "comment",
+      194,
+      227,
+      228,
+      ""
+    ],
+    "342": [
+      "6fd91910beb41294225c36646cf7ebf19327a2ebcb2f67175bca764e56f8721d",
+      "comment",
+      194,
+      213,
+      217,
+      ""
+    ],
+    "343": [
+      "dea87d5524bdd55199aba86a4a608846e6353187253e99e35a59d2bbdc77240d",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "344": [
+      "104c6a9c5155998c328cbcf815b88ebe2d22e1b63a14c1ec923aec8878aefb29",
+      "comment",
+      194,
+      227,
+      265,
+      ""
+    ],
+    "345": [
+      "8f8f8966e9c9e7c9b6a7be5d58612d6526ec1555aabb027c1d13c1fe6bb325dc",
+      "comment",
+      194,
+      227,
+      266,
+      ""
+    ],
+    "346": [
+      "c8f90682c3c96ab2f0c77df01435937a9e910b4dc3a567264bb795a45eab7f29",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "347": [
+      "f2a8d27a23d7dcfdae945c61855f341f852805e81252bdad4b601180a0a784d3",
+      "comment",
+      194,
+      231,
+      233,
+      ""
+    ],
+    "348": [
+      "18efac97d5463a0874c4b7dfea8f51766aa06ede07d3575a21fe2034c0fe1e63",
+      "comment",
+      194,
+      213,
+      218,
+      ""
+    ],
+    "349": [
+      "ccfa28c80fdfbbd57a59c03d2dfa003bb5932c2b4fb411e9484457a286c4a2cc",
+      "comment",
+      194,
+      234,
+      238,
+      ""
+    ],
+    "350": [
+      "c4efb110d7f7c92a96610e6914776f7b9dbb27417d5cbc18769e3a08d67266e7",
+      "comment",
+      194,
+      234,
+      237,
+      ""
+    ],
+    "351": [
+      "8aa976e60d6943f20240475665219fe8e71e262cc128a336523cb84b6c3a0525",
+      "comment",
+      194,
+      213,
+      218,
+      ""
+    ],
+    "352": [
+      "6d4f8a49781a1c29565f5a323a0cb1f1ed0c3877f2ca44c5c0f70298a5c5d100",
+      "comment",
+      194,
+      213,
+      218,
+      ""
+    ],
+    "353": [
+      "26b4c44bbfb03fd6b070f27205e55c6224c8501c18b33dd835570b7923c3b3fe",
+      "comment",
+      194,
+      null,
+      194,
+      ""
+    ],
+    "354": [
+      "536734e7ce7cebda7994f855b4b1ec05e20b67d872a68a61e34f81a3b3c57aff",
+      "comment",
+      194,
+      null,
+      194,
+      ""
+    ],
+    "355": [
+      "4184314977a89f497548e2f68aa6b726d851468e9a831686354cd11433568c4a",
+      "task",
+      194,
+      231,
+      231,
+      "Package the glyphs as one named font and name the interface artwork"
+    ],
+    "356": [
+      "234dd40fd4943bdbc659abf72391ae7f1e049e6761e4009cf691af14b2044ef8",
+      "task",
+      194,
+      213,
+      213,
+      "Name sprite bitmaps after their poses"
+    ],
+    "357": [
+      "5b49d7045b08ee35deff7839e4ccf5ce54fee5fe3223d7705bc689ed8a1db63e",
+      "task",
+      194,
+      220,
+      220,
+      "Replace numeric move indexes with named steps, cues and hits"
+    ],
+    "358": [
+      "9a0835744b9865166789bc9d4df6f4b197c5da6f4e1a5f43a4531a7a6e422033",
+      "task",
+      194,
+      227,
+      227,
+      "Port Levels 4–10 encounters to authored scenario generators"
+    ],
+    "359": [
+      "9e4ff6a75de987c80dd0e6a48a67f7eb544fb2eec1b44b62aea2365d468b4a75",
+      "comment",
+      194,
+      231,
+      355,
+      ""
+    ],
+    "360": [
+      "fc49de7e75cf5107e8ad6e55804289ece7aea59658f7a073c28da841f9ca6104",
+      "comment",
+      194,
+      227,
+      358,
+      ""
+    ],
+    "361": [
+      "873f08cd4818c68654bb10f813ae299ea56e2ab63cb9c999c861d51f40a44a83",
+      "task",
+      194,
+      227,
+      227,
+      "Collapse the ten Level subclasses into one scenario-driven stage"
+    ],
+    "68": [
+      "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",
+      "project",
+      68,
+      null,
+      null,
+      "BADSTR — faithful browser reconstruction"
+    ],
+    "69": [
+      "755252e313a96018236eb8580184bf07ed5ca2adeabcfaa6a831fb37292ffe3c",
+      "lane",
+      68,
+      69,
+      68,
+      "Browser end-to-end"
+    ],
+    "70": [
+      "38a8aa70f8e8c09520c65924c68da214dbbc17793ef06b42e3077c1063d017c4",
+      "task",
+      68,
+      69,
+      69,
+      "Play the bundled game in Chromium"
+    ],
+    "71": [
+      "81b7dde9d92f28d96264b61e8350fdc10b8cc5bd8001ddbd8fa686fbb4f3721d",
+      "lane",
+      68,
+      71,
+      68,
+      "Level and interaction parity"
+    ],
+    "72": [
+      "f4a22daace4c70065bea75346eb62820eeef9a279602333c0275fee952607697",
+      "task",
+      68,
+      71,
+      71,
+      "Pin gameplay replays across all ten variants"
+    ],
+    "73": [
+      "2a7a95c3d63d339a6c52888582994796848eb24b6b90882f187543da21c7d431",
+      "lane",
+      68,
+      73,
+      68,
+      "Native input"
+    ],
+    "74": [
+      "ed68030323da94a1efb9d1d260544abe760023069ed9ebc4fe37cc08414f814a",
+      "task",
+      68,
+      73,
+      73,
+      "Replace hardware-style keyboard input with native domain operations"
+    ],
+    "75": [
+      "631d3d4576415db397746935ed25479e83ed80858331dcb2d0e3f4dcac1ed9e1",
+      "lane",
+      68,
+      75,
+      68,
+      "Integration"
+    ],
+    "76": [
+      "d8fd9ce4e5d21351fbd8194277df82d0083ee920e8c46c72201afd87d85f0c5e",
+      "task",
+      68,
+      75,
+      75,
+      "Verify clean checkout and publish the accepted game"
+    ],
+    "77": [
+      "b3843e6d57148585f0cd2fff092d925c625884fd98f9dc3c46c3d89dd94b9d57",
+      "comment",
+      68,
+      71,
+      72,
+      ""
+    ],
+    "78": [
+      "e592400fd2b20f637936c5b1811c53239d127189bc619513394bf6bbd60cb2bb",
+      "task",
+      68,
+      75,
+      75,
+      "Make the reference baseline reproducible from a public clone"
+    ],
+    "79": [
+      "098745de3c578f3b6435cdd825ddee7689f57bf138daf226b42a4d8bfa9e7227",
+      "comment",
+      68,
+      69,
+      70,
+      ""
+    ],
+    "80": [
+      "bbae4648b9f0dab8b2af50d44dc46f5d3dadad519ed4108160ac1aec0e5967c2",
+      "lane",
+      68,
+      80,
+      68,
+      "Rendering workspace cleanup"
+    ],
+    "81": [
+      "2ea1ad4b111bff0fcdf20b931251a543fee3a081f0ce1959d526baba62ead4bd",
+      "task",
+      68,
+      80,
+      80,
+      "Retire unused rendering scratch from production"
+    ],
+    "82": [
+      "5b4b32a58a1624b199ee172785b1744fcfd2e6f3f4dfde7696ca7e6201a604ee",
+      "comment",
+      68,
+      73,
+      74,
+      ""
+    ],
+    "83": [
+      "cc892c0406541c4d73d1f15623d21ed9bec5e4c193c87fb174009f17247e61e7",
+      "comment",
+      68,
+      69,
+      70,
+      ""
+    ],
+    "84": [
+      "f52eaa3e9f6c85fc5aade3f095978c23b91e492cf23992698b4a7c2366015bfe",
+      "comment",
+      68,
+      71,
+      72,
+      ""
+    ],
+    "85": [
+      "2da3f12148b2d301bd5ec2174831bf2631919b8c2cb05da0048b40d6b1e6aad1",
+      "comment",
+      68,
+      69,
+      70,
+      ""
+    ],
+    "86": [
+      "8d109406564b92870c39dad56f48ec0372f1d5a8c58d1e14040a8b31b7631d69",
+      "lane",
+      68,
+      86,
+      68,
+      "Time-bonus parity"
+    ],
+    "87": [
+      "cc93ad5567e90cb77f51f8b7b4dde6d8b806b9ef6e1edb2ffa4ceb365a625326",
+      "task",
+      68,
+      86,
+      86,
+      "Restore original time bonus when an extra life redraws the HUD"
+    ],
+    "88": [
+      "5647bcd98502ce96fda785a4f128588728da5bcb635c6e2faf1ea9e506a9a9cd",
+      "comment",
+      68,
+      86,
+      87,
+      ""
+    ],
+    "89": [
+      "eec47f8cbdb2c8ede2264f1a87e8706af437987aa7d089b82f8de9ffd781e1b6",
+      "comment",
+      68,
+      73,
+      74,
+      ""
+    ],
+    "90": [
+      "f453acc6633a580e1169d053e4ca9dc8a8a44c19d8423e699c69106f6e8c19bc",
+      "comment",
+      68,
+      86,
+      87,
+      ""
+    ],
+    "91": [
+      "7a152c58a1c44d6fc3e2fb8fe7f2b66c37c17d524f15b491ea14ec30ba36fbd3",
+      "comment",
+      68,
+      71,
+      72,
+      ""
+    ],
+    "92": [
+      "0bd09c06e978dc4707917f7912f0da10dbce29921979365342fcff70a4e6f7bb",
+      "comment",
+      68,
+      73,
+      74,
+      ""
+    ],
+    "93": [
+      "467caab3b3aca210646685d29a3415d4df0f772e008a533ca8fba859736d6017",
+      "comment",
+      68,
+      75,
+      78,
+      ""
+    ],
+    "94": [
+      "d8a5a19af1e99aa56e3e16bfa0db67ce3be6a1e07eb10aed6cfe497e2187f1ce",
+      "comment",
+      68,
+      71,
+      72,
+      ""
+    ],
+    "95": [
+      "165927c8932d6cd8eea82f2394997f4a10ea017aed34ebbc36b5d574fdd97e2a",
+      "comment",
+      68,
+      86,
+      87,
+      ""
+    ],
+    "96": [
+      "e0661c12824b1715487e004122881fe4408b7c9180c26d605ca00c7db2b24bc7",
+      "comment",
+      68,
+      75,
+      78,
+      ""
+    ],
+    "97": [
+      "88df489f3244fb33dad37b507f63a557692bc8664f98e234bb3266c7daf913f9",
+      "lane",
+      68,
+      97,
+      68,
+      "Archive decompilation tools"
+    ],
+    "98": [
+      "a5153dea5368b3b9135092da00b9b8a6d3833090795bd49e4a6b725d78f876a1",
+      "task",
+      68,
+      97,
+      97,
+      "Separate native tests from the archived DOS test harness"
+    ],
+    "99": [
+      "505fe479cef7cb53db3d6516dcc416fe4348263d5558fdc1847048074246afde",
+      "task",
+      68,
+      97,
+      97,
+      "Publish the evidence snapshot and remove decompilation artifacts from main"
+    ]
+  },
+  "item_floor": 354,
+  "project_read_positions": [],
+  "reminder_deliveries": [],
+  "reminders": [],
+  "scope_floor": 546,
+  "sqlite_import": "3634a5ba78e0edc96dceb8c0a4693f9e8de96dfda85936f3dab4a5df0a101c47",
+  "task_scopes": [
+    {
+      "id": 15,
+      "path": "tests/browser-e2e",
+      "repo": "bad-street-remade",
+      "task": 70
+    },
+    {
+      "id": 16,
+      "path": "package.json",
+      "repo": "bad-street-remade",
+      "task": 70
+    },
+    {
+      "id": 17,
+      "path": "package-lock.json",
+      "repo": "bad-street-remade",
+      "task": 70
+    },
+    {
+      "id": 18,
+      "path": "tests/replays",
+      "repo": "bad-street-remade",
+      "task": 72
+    },
+    {
+      "id": 19,
+      "path": "tests/gameplay-replays.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 72
+    },
+    {
+      "id": 20,
+      "path": "src/game.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 21,
+      "path": "src/game/input",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 22,
+      "path": "tests/browser-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 23,
+      "path": "tools/verification/data-codecs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 24,
+      "path": "README.md",
+      "repo": "bad-street-remade",
+      "task": 76
+    },
+    {
+      "id": 25,
+      "path": ".github",
+      "repo": "bad-street-remade",
+      "task": 76
+    },
+    {
+      "id": 26,
+      "path": "tools/semantic_catalogue.mjs",
+      "repo": "bad-street-remade",
+      "task": 76
+    },
+    {
+      "id": 29,
+      "path": ".github",
+      "repo": "bad-street-remade",
+      "task": 78
+    },
+    {
+      "id": 30,
+      "path": "README.md",
+      "repo": "bad-street-remade",
+      "task": 78
+    },
+    {
+      "id": 31,
+      "path": "tools/catalogue.py",
+      "repo": "bad-street-remade",
+      "task": 78
+    },
+    {
+      "id": 33,
+      "path": "tools/build_reference.py",
+      "repo": "bad-street-remade",
+      "task": 78
+    },
+    {
+      "id": 34,
+      "path": "src/game/rendering/scene/renderer.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 35,
+      "path": "src/game/world/background.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 36,
+      "path": "src/game/entities/motion.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 37,
+      "path": "src/game/entities/assets.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 38,
+      "path": "src/data/defaults.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 39,
+      "path": "tools/verification/data-codecs",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 40,
+      "path": "src/data/definitions.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 41,
+      "path": "src/data/input.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 42,
+      "path": "src/data/types.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 43,
+      "path": "src/data/defaults.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 44,
+      "path": "src/game/clock.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 45,
+      "path": "src/game/components.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 47,
+      "path": "src/game/session/high-scores.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 48,
+      "path": "src/game/session/players.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 49,
+      "path": "src/index.ts",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 50,
+      "path": "tests/components/keyboard.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 51,
+      "path": "tests/semantic-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 53,
+      "path": "tests/level-game-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 54,
+      "path": "tests/level-one-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 55,
+      "path": "tests/native-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 56,
+      "path": "tests/native-services.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 57,
+      "path": "tests/keyboard-original.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 58,
+      "path": "tools/component_layout.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 60,
+      "path": "src/game/controller.ts",
+      "repo": "bad-street-remade",
+      "task": 87
+    },
+    {
+      "id": 61,
+      "path": "src/game/session/hud.ts",
+      "repo": "bad-street-remade",
+      "task": 87
+    },
+    {
+      "id": 62,
+      "path": "src/game/session/score.ts",
+      "repo": "bad-street-remade",
+      "task": 87
+    },
+    {
+      "id": 64,
+      "path": "docs/platform-profiles.md",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 65,
+      "path": "docs/analysis/input.md",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 66,
+      "path": "docs/reconstruction.md",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 67,
+      "path": "src/game/rendering/tiles.ts",
+      "repo": "bad-street-remade",
+      "task": 87
+    },
+    {
+      "id": 68,
+      "path": "tools/semantic_catalogue.mjs",
+      "repo": "bad-street-remade",
+      "task": 74
+    },
+    {
+      "id": 70,
+      "path": "tools",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 71,
+      "path": "analysis",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 72,
+      "path": "decompiled",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 73,
+      "path": "docs",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 74,
+      "path": ".github",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 75,
+      "path": "README.md",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 76,
+      "path": "AGENTS.md",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 77,
+      "path": "game",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 78,
+      "path": "package.json",
+      "repo": "bad-street-remade",
+      "task": 99
+    },
+    {
+      "id": 79,
+      "path": "tests/artwork.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 80,
+      "path": "tests/audio-effects.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 81,
+      "path": "tests/bitmap-artwork.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 82,
+      "path": "tests/platform.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 83,
+      "path": "tests/replays",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 84,
+      "path": "tests/actor-actions.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 85,
+      "path": "tests/actor-engine.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 86,
+      "path": "tests/actor-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 87,
+      "path": "tests/actor-identities.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 88,
+      "path": "tests/actor-intent-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 89,
+      "path": "tests/actor-native-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 90,
+      "path": "tests/actor-native-state.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 91,
+      "path": "tests/actor-native.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 92,
+      "path": "tests/actor-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 93,
+      "path": "tests/actor-transitions.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 94,
+      "path": "tests/actors.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 95,
+      "path": "tests/architecture.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 96,
+      "path": "tests/compare-native-effects.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 97,
+      "path": "tests/compare-original.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 98,
+      "path": "tests/compare-platform-paths.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 99,
+      "path": "tests/compare-scenes.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 100,
+      "path": "tests/components.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 101,
+      "path": "tests/domain-types.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 102,
+      "path": "tests/ega-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 103,
+      "path": "tests/ega-renderer.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 104,
+      "path": "tests/extracted-data.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 105,
+      "path": "tests/legacy-fields.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 106,
+      "path": "tests/legacy-state.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 107,
+      "path": "tests/level-configuration-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 108,
+      "path": "tests/level-configuration.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 109,
+      "path": "tests/level-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 110,
+      "path": "tests/level-one-projection.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 111,
+      "path": "tests/level-one.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 112,
+      "path": "tests/level-projection.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 113,
+      "path": "tests/levels-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 114,
+      "path": "tests/levels.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 115,
+      "path": "tests/native-programs.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 116,
+      "path": "tests/original-random.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 117,
+      "path": "tests/program-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 118,
+      "path": "tests/resource-startup.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 119,
+      "path": "tests/resources.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 120,
+      "path": "tests/scene-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 121,
+      "path": "tests/semantic-original.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 122,
+      "path": "tests/stage-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 123,
+      "path": "tests/fixtures",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 124,
+      "path": "tests/components",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 125,
+      "path": "tests/browser-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 126,
+      "path": "tests/level-game-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 127,
+      "path": "tests/level-one-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 128,
+      "path": "tests/native-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 129,
+      "path": "tests/semantic-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 130,
+      "path": "tests/keyboard-original.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 131,
+      "path": "tests/session-lifecycle.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 134,
+      "path": "tests/time-bonus.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 87
+    },
+    {
+      "id": 137,
+      "path": "tests/time-bonus-cases.mjs",
+      "repo": "bad-street-remade",
+      "task": 87
+    },
+    {
+      "id": 138,
+      "path": "tests/replays",
+      "repo": "bad-street-remade",
+      "task": 119
+    },
+    {
+      "id": 139,
+      "path": "tests/gameplay-replays.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 119
+    },
+    {
+      "id": 142,
+      "path": "src/game/session/score.ts",
+      "repo": "bad-street-remade",
+      "task": 124
+    },
+    {
+      "id": 143,
+      "path": "tests/semantic-lifecycle.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 98
+    },
+    {
+      "id": 144,
+      "path": "src/game/components.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 145,
+      "path": "tools/component_layout.mjs",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 146,
+      "path": "tests/actor-native-state.mjs",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 147,
+      "path": "tests/actor-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 148,
+      "path": "tests/native-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 150,
+      "path": "tests/semantic-original.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 151,
+      "path": "docs/verification/renderer-workspace.json",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 154,
+      "path": "src/game/actors/combatant.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 155,
+      "path": "src/game/actors/game-actor.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 156,
+      "path": "src/game/actors/rule-values.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 157,
+      "path": "src/game/entities/asset-actions.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 158,
+      "path": "src/game/entities/geometry.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 159,
+      "path": "src/game/entities/pool.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 160,
+      "path": "src/game/session/high-scores.ts",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 161,
+      "path": "tests/semantic-lifecycle.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 81
+    },
+    {
+      "id": 162,
+      "path": "src/game/rendering/scene/setup.ts",
+      "repo": "bad-street-remade",
+      "task": 160
+    },
+    {
+      "id": 163,
+      "path": "tests/karate-followup.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 164,
+      "path": "tests/actor-actions.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 165,
+      "path": "tests/actor-intent-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 166,
+      "path": "tests/fixtures/karate-followup.json",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 167,
+      "path": "src/game/actors/action.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 168,
+      "path": "src/game/actors/basket-baller.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 169,
+      "path": "src/game/actors/bulldog.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 170,
+      "path": "src/game/actors/fatty.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 171,
+      "path": "src/game/actors/gorilla-attack.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 172,
+      "path": "src/game/actors/gorilla.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 173,
+      "path": "src/game/actors/granny.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 174,
+      "path": "src/game/actors/karate-guy.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 175,
+      "path": "src/game/actors/karate-hands.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 176,
+      "path": "src/game/actors/mafioso-blade.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 177,
+      "path": "src/game/actors/mafioso.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 178,
+      "path": "src/game/actors/player.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 179,
+      "path": "src/game/actors/scalper-base.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 180,
+      "path": "src/game/actors/speech-bubble.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 181,
+      "path": "src/game/actors/thrown-object.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 182,
+      "path": "tests/replays/capture-original.mjs",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 183,
+      "path": "src/data/defaults.ts",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 184,
+      "path": "src/game/rendering/scene/renderer.ts",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 185,
+      "path": "src/game/entities/assets.ts",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 186,
+      "path": "src/game/session/high-scores.ts",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 187,
+      "path": "src/game/controller.ts",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 188,
+      "path": "src/game/components.ts",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 189,
+      "path": "tests/native-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 190,
+      "path": "tests/actor-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 191,
+      "path": "tests/semantic-original.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 192,
+      "path": "tests/score-display-waits.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 193,
+      "path": "tools/verification/data-codecs/renderer-scratch.mjs",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 194,
+      "path": "tools/component_layout.mjs",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 195,
+      "path": "docs/verification/renderer-workspace.json",
+      "repo": "bad-street-remade",
+      "task": 163
+    },
+    {
+      "id": 196,
+      "path": "src/game/actors/combatant.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 197,
+      "path": "src/game/actors/game-actor.ts",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 198,
+      "path": "tools/verification/actors/verify_karate.py",
+      "repo": "bad-street-remade",
+      "task": 157
+    },
+    {
+      "id": 206,
+      "path": "docs/modernization-inventory.md",
+      "repo": "bad-street-remade",
+      "task": 196
+    },
+    {
+      "id": 207,
+      "path": "docs/modernization-plan.md",
+      "repo": "bad-street-remade",
+      "task": 197
+    },
+    {
+      "id": 213,
+      "path": ".github/workflows/verify.yml",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 214,
+      "path": "tests/architecture.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 215,
+      "path": "tests/replays",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 216,
+      "path": "tools/build.mjs",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 217,
+      "path": "tools/verify-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 218,
+      "path": "tests/browser-e2e",
+      "repo": "bad-street-remade",
+      "task": 210
+    },
+    {
+      "id": 219,
+      "path": "tests/fixtures",
+      "repo": "bad-street-remade",
+      "task": 210
+    },
+    {
+      "id": 220,
+      "path": "tests/gameplay-replays.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 210
+    },
+    {
+      "id": 221,
+      "path": "tests/karate-followup.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 210
+    },
+    {
+      "id": 222,
+      "path": "tests/replays",
+      "repo": "bad-street-remade",
+      "task": 210
+    },
+    {
+      "id": 223,
+      "path": "tests/browser-e2e",
+      "repo": "bad-street-remade",
+      "task": 211
+    },
+    {
+      "id": 224,
+      "path": "tests/gameplay-replays.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 211
+    },
+    {
+      "id": 225,
+      "path": "tests/levels-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 211
+    },
+    {
+      "id": 226,
+      "path": "tests/replays",
+      "repo": "bad-street-remade",
+      "task": 211
+    },
+    {
+      "id": 227,
+      "path": "tests/gameplay-replays.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 212
+    },
+    {
+      "id": 228,
+      "path": "tests/replays",
+      "repo": "bad-street-remade",
+      "task": 212
+    },
+    {
+      "id": 229,
+      "path": "assets/graphics/panoramas",
+      "repo": "bad-street-remade",
+      "task": 214
+    },
+    {
+      "id": 230,
+      "path": "tests/panoramas.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 214
+    },
+    {
+      "id": 231,
+      "path": "tools/artwork",
+      "repo": "bad-street-remade",
+      "task": 214
+    },
+    {
+      "id": 232,
+      "path": "assets/graphics/panoramas",
+      "repo": "bad-street-remade",
+      "task": 215
+    },
+    {
+      "id": 233,
+      "path": "src/data/backgrounds.ts",
+      "repo": "bad-street-remade",
+      "task": 215
+    },
+    {
+      "id": 234,
+      "path": "src/game/levels",
+      "repo": "bad-street-remade",
+      "task": 215
+    },
+    {
+      "id": 235,
+      "path": "tests/panoramas.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 215
+    },
+    {
+      "id": 236,
+      "path": "tools/artwork",
+      "repo": "bad-street-remade",
+      "task": 215
+    },
+    {
+      "id": 237,
+      "path": "src/data/scroll-timing.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 238,
+      "path": "src/game/controller.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 239,
+      "path": "src/game/entities/motion.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 240,
+      "path": "src/game/levels/level.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 241,
+      "path": "src/game/world/background.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 242,
+      "path": "src/game/world/stage.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 244,
+      "path": "src/game.ts",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 245,
+      "path": "src/game/rendering/display.ts",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 246,
+      "path": "src/game/rendering/raster",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 247,
+      "path": "src/game/rendering/scene",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 248,
+      "path": "src/game/rendering/sprites",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 249,
+      "path": "src/game/rendering/video-buffers.ts",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 250,
+      "path": "src/game/rendering/video-format.ts",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 251,
+      "path": "src/game/world/background.ts",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 252,
+      "path": "src/resources.ts",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 253,
+      "path": "tests/browser-e2e",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 254,
+      "path": "tests/ega-renderer.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 255,
+      "path": "tools/build.mjs",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 256,
+      "path": "assets/README.md",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 257,
+      "path": "assets/graphics/city",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 258,
+      "path": "src/data/artwork.ts",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 259,
+      "path": "src/data/backgrounds.ts",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 260,
+      "path": "src/data/scroll-timing.ts",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 261,
+      "path": "src/game/entities/pool.ts",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 262,
+      "path": "src/game/world/background.ts",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 263,
+      "path": "src/resources.ts",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 264,
+      "path": "tests/architecture.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 265,
+      "path": "tests/bitmap-artwork.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 266,
+      "path": "tests/extracted-data.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 267,
+      "path": "tests/resources.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 218
+    },
+    {
+      "id": 268,
+      "path": "src/data/drawing-rules.ts",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 269,
+      "path": "src/data/palettes.ts",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 270,
+      "path": "src/game.ts",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 271,
+      "path": "src/game/entities/render-geometry.ts",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 272,
+      "path": "src/game/rendering",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 273,
+      "path": "src/resources.ts",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 274,
+      "path": "tests/architecture.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 275,
+      "path": "tests/bitmap-artwork.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 276,
+      "path": "tests/ega-renderer.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 219
+    },
+    {
+      "id": 277,
+      "path": "assets/graphics/sprites",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 278,
+      "path": "src/data/entities.ts",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 279,
+      "path": "src/data/sprite-frames.ts",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 280,
+      "path": "src/data/types.ts",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 281,
+      "path": "src/game/actors/registry.ts",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 282,
+      "path": "src/game/entities/kinds.ts",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 283,
+      "path": "src/game/entities/spawn_presets.ts",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 284,
+      "path": "src/resources.ts",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 285,
+      "path": "tests/actor-identities.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 286,
+      "path": "tests/bitmap-artwork.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 221
+    },
+    {
+      "id": 287,
+      "path": "src/data/entities.ts",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 288,
+      "path": "src/data/entity-rules.ts",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 289,
+      "path": "src/game/actors/rule-values.ts",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 290,
+      "path": "src/game/entities/frames.ts",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 291,
+      "path": "src/game/entities/geometry.ts",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 292,
+      "path": "src/game/entities/motion.ts",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 293,
+      "path": "src/game/entities/render-geometry.ts",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 294,
+      "path": "tests/actor-engine.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 295,
+      "path": "tests/actor-transitions.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 222
+    },
+    {
+      "id": 296,
+      "path": "src/data/entity-rules.ts",
+      "repo": "bad-street-remade",
+      "task": 223
+    },
+    {
+      "id": 297,
+      "path": "src/game/components.ts",
+      "repo": "bad-street-remade",
+      "task": 223
+    },
+    {
+      "id": 298,
+      "path": "src/game/entities/asset-actions.ts",
+      "repo": "bad-street-remade",
+      "task": 223
+    },
+    {
+      "id": 299,
+      "path": "src/game/entities/assets.ts",
+      "repo": "bad-street-remade",
+      "task": 223
+    },
+    {
+      "id": 300,
+      "path": "src/game/entities/pool.ts",
+      "repo": "bad-street-remade",
+      "task": 223
+    },
+    {
+      "id": 301,
+      "path": "tests/actor-engine.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 223
+    },
+    {
+      "id": 302,
+      "path": "tests/actors.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 223
+    },
+    {
+      "id": 303,
+      "path": "src/data/actor-animations",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 304,
+      "path": "src/game/actors/action.ts",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 305,
+      "path": "src/game/actors/actor.ts",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 306,
+      "path": "src/game/actors/combatant.ts",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 307,
+      "path": "src/game/actors/game-actor.ts",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 308,
+      "path": "src/game/actors/player.ts",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 309,
+      "path": "tests/actor-actions.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 310,
+      "path": "tests/karate-followup.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 224
+    },
+    {
+      "id": 317,
+      "path": "src/data/actor-animations/mafioso-blade.ts",
+      "repo": "bad-street-remade",
+      "task": 225
+    },
+    {
+      "id": 318,
+      "path": "src/data/actor-animations/mafioso.ts",
+      "repo": "bad-street-remade",
+      "task": 225
+    },
+    {
+      "id": 326,
+      "path": "src/game/actors/mafioso-blade.ts",
+      "repo": "bad-street-remade",
+      "task": 225
+    },
+    {
+      "id": 327,
+      "path": "src/game/actors/mafioso.ts",
+      "repo": "bad-street-remade",
+      "task": 225
+    },
+    {
+      "id": 328,
+      "path": "tests/actor-transitions.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 225
+    },
+    {
+      "id": 335,
+      "path": "src/data/actor-animations/scalper.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 337,
+      "path": "src/data/actor-animations/thrown-object.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 338,
+      "path": "src/game/actors/bomb.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 341,
+      "path": "src/game/actors/flying-heart.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 344,
+      "path": "src/game/actors/invisible-projectile.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 345,
+      "path": "src/game/actors/invisible-scalper.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 347,
+      "path": "src/game/actors/scalper-base.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 348,
+      "path": "src/game/actors/scalper.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 350,
+      "path": "src/game/actors/thrown-object.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 351,
+      "path": "tests/actors.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 353,
+      "path": "src/game/scripting.ts",
+      "repo": "bad-street-remade",
+      "task": 228
+    },
+    {
+      "id": 354,
+      "path": "src/game/world/stage.ts",
+      "repo": "bad-street-remade",
+      "task": 228
+    },
+    {
+      "id": 355,
+      "path": "tests/level-configuration.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 228
+    },
+    {
+      "id": 356,
+      "path": "tests/level-one.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 228
+    },
+    {
+      "id": 358,
+      "path": "src/data/input.ts",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 359,
+      "path": "src/game/controller.ts",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 360,
+      "path": "src/game/input",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 361,
+      "path": "src/game/session/players.ts",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 362,
+      "path": "tests/browser-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 363,
+      "path": "tests/native-services.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 364,
+      "path": "tests/score-display-waits.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 365,
+      "path": "src/data/defaults.ts",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 366,
+      "path": "src/game/controller.ts",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 367,
+      "path": "src/game/game-rules.ts",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 368,
+      "path": "src/game/session",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 369,
+      "path": "tests/score-display-waits.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 370,
+      "path": "tests/session-lifecycle.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 371,
+      "path": "tests/time-bonus-cases.mjs",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 372,
+      "path": "tests/time-bonus.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 230
+    },
+    {
+      "id": 373,
+      "path": "assets/graphics/glyphs",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 374,
+      "path": "assets/graphics/interface",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 375,
+      "path": "assets/graphics/intro.bmp",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 376,
+      "path": "assets/graphics/splash.bmp",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 377,
+      "path": "src/data/hud-layout.ts",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 378,
+      "path": "src/data/tile-text.ts",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 379,
+      "path": "src/game/rendering/scene/setup.ts",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 380,
+      "path": "src/game/rendering/tiles.ts",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 381,
+      "path": "src/resources.ts",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 382,
+      "path": "tests/bitmap-artwork.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 383,
+      "path": "tests/browser-game.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 232
+    },
+    {
+      "id": 384,
+      "path": "src/data/hud-layout.ts",
+      "repo": "bad-street-remade",
+      "task": 233
+    },
+    {
+      "id": 385,
+      "path": "src/game/rendering/scene/setup.ts",
+      "repo": "bad-street-remade",
+      "task": 233
+    },
+    {
+      "id": 386,
+      "path": "src/game/rendering/tiles.ts",
+      "repo": "bad-street-remade",
+      "task": 233
+    },
+    {
+      "id": 387,
+      "path": "src/game/session/hud.ts",
+      "repo": "bad-street-remade",
+      "task": 233
+    },
+    {
+      "id": 388,
+      "path": "src/game/session/score.ts",
+      "repo": "bad-street-remade",
+      "task": 233
+    },
+    {
+      "id": 389,
+      "path": "tests/score-display-waits.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 233
+    },
+    {
+      "id": 390,
+      "path": "tests/time-bonus.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 233
+    },
+    {
+      "id": 391,
+      "path": "tests/audio-cues",
+      "repo": "bad-street-remade",
+      "task": 235
+    },
+    {
+      "id": 392,
+      "path": "tests/audio-cues.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 235
+    },
+    {
+      "id": 393,
+      "path": "tests/audio-effects.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 235
+    },
+    {
+      "id": 394,
+      "path": "assets/music",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 395,
+      "path": "src/asset-modules.d.ts",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 396,
+      "path": "src/data/instruments.ts",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 397,
+      "path": "src/data/music.ts",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 398,
+      "path": "src/data/sound-tables.ts",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 399,
+      "path": "tests/audio-effects.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 400,
+      "path": "tests/extracted-data.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 401,
+      "path": "tools/build.mjs",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 403,
+      "path": "src/game/audio",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 404,
+      "path": "src/game/clock.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 405,
+      "path": "src/game/game-rules.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 406,
+      "path": "tests/audio-cues.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 407,
+      "path": "tests/audio-effects.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 408,
+      "path": "tests/native-services.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 409,
+      "path": "src/game.ts",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 410,
+      "path": "src/game/audio",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 411,
+      "path": "src/game/clock.ts",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 412,
+      "path": "src/game/controller.ts",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 413,
+      "path": "tests/audio-effects.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 414,
+      "path": "tests/browser-e2e",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 415,
+      "path": "tests/native-services.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 416,
+      "path": "tests/platform.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 238
+    },
+    {
+      "id": 417,
+      "path": "src/asset-modules.d.ts",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 418,
+      "path": "src/data",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 419,
+      "path": "src/game/components.ts",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 420,
+      "path": "src/game/encoding.ts",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 421,
+      "path": "src/game/game-rules.ts",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 422,
+      "path": "src/index.ts",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 423,
+      "path": "src/resources.ts",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 424,
+      "path": "tests/architecture.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 425,
+      "path": "tests/components.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 426,
+      "path": "tests/resources.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 427,
+      "path": "tools/build.mjs",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 428,
+      "path": "tools/serve.mjs",
+      "repo": "bad-street-remade",
+      "task": 240
+    },
+    {
+      "id": 429,
+      "path": ".github/workflows",
+      "repo": "bad-street-remade",
+      "task": 241
+    },
+    {
+      "id": 430,
+      "path": "AGENTS.md",
+      "repo": "bad-street-remade",
+      "task": 241
+    },
+    {
+      "id": 431,
+      "path": "README.md",
+      "repo": "bad-street-remade",
+      "task": 241
+    },
+    {
+      "id": 432,
+      "path": "assets/README.md",
+      "repo": "bad-street-remade",
+      "task": 241
+    },
+    {
+      "id": 433,
+      "path": "docs",
+      "repo": "bad-street-remade",
+      "task": 241
+    },
+    {
+      "id": 434,
+      "path": "package.json",
+      "repo": "bad-street-remade",
+      "task": 241
+    },
+    {
+      "id": 435,
+      "path": "tests/browser-e2e/README.md",
+      "repo": "bad-street-remade",
+      "task": 241
+    },
+    {
+      "id": 436,
+      "path": "tests/fixtures/full-routes/eight.json",
+      "repo": "bad-street-remade",
+      "task": 243
+    },
+    {
+      "id": 437,
+      "path": "tests/replays/full-routes/eight.mjs",
+      "repo": "bad-street-remade",
+      "task": 243
+    },
+    {
+      "id": 438,
+      "path": "tests/replays/full-routes/five.mjs",
+      "repo": "bad-street-remade",
+      "task": 244
+    },
+    {
+      "id": 439,
+      "path": "tests/fixtures/full-routes/five.json",
+      "repo": "bad-street-remade",
+      "task": 244
+    },
+    {
+      "id": 440,
+      "path": "tests/fixtures/full-routes/four.json",
+      "repo": "bad-street-remade",
+      "task": 245
+    },
+    {
+      "id": 441,
+      "path": "tests/replays/full-routes/four.mjs",
+      "repo": "bad-street-remade",
+      "task": 245
+    },
+    {
+      "id": 442,
+      "path": "tests/fixtures/full-routes/nine.json",
+      "repo": "bad-street-remade",
+      "task": 246
+    },
+    {
+      "id": 443,
+      "path": "tests/replays/full-routes/nine.mjs",
+      "repo": "bad-street-remade",
+      "task": 246
+    },
+    {
+      "id": 444,
+      "path": "tests/replays/full-routes/seven.mjs",
+      "repo": "bad-street-remade",
+      "task": 247
+    },
+    {
+      "id": 445,
+      "path": "tests/fixtures/full-routes/seven.json",
+      "repo": "bad-street-remade",
+      "task": 247
+    },
+    {
+      "id": 446,
+      "path": "tests/fixtures/full-routes/six.json",
+      "repo": "bad-street-remade",
+      "task": 248
+    },
+    {
+      "id": 447,
+      "path": "tests/replays/full-routes/six.mjs",
+      "repo": "bad-street-remade",
+      "task": 248
+    },
+    {
+      "id": 448,
+      "path": "tests/fixtures/full-routes/ten.json",
+      "repo": "bad-street-remade",
+      "task": 249
+    },
+    {
+      "id": 449,
+      "path": "tests/replays/full-routes/ten.mjs",
+      "repo": "bad-street-remade",
+      "task": 249
+    },
+    {
+      "id": 450,
+      "path": "tests/panoramas/street-2.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 250
+    },
+    {
+      "id": 451,
+      "path": "assets/graphics/panoramas/street-2",
+      "repo": "bad-street-remade",
+      "task": 250
+    },
+    {
+      "id": 452,
+      "path": "tests/panoramas/street-3.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 251
+    },
+    {
+      "id": 453,
+      "path": "assets/graphics/panoramas/street-3",
+      "repo": "bad-street-remade",
+      "task": 251
+    },
+    {
+      "id": 454,
+      "path": "tests/panoramas/street-4.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 252
+    },
+    {
+      "id": 455,
+      "path": "assets/graphics/panoramas/street-4",
+      "repo": "bad-street-remade",
+      "task": 252
+    },
+    {
+      "id": 456,
+      "path": "tests/panoramas/street-5.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 253
+    },
+    {
+      "id": 457,
+      "path": "assets/graphics/panoramas/street-5",
+      "repo": "bad-street-remade",
+      "task": 253
+    },
+    {
+      "id": 458,
+      "path": "src/data/actor-animations/granny.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 459,
+      "path": "src/game/actors/granny.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 460,
+      "path": "src/game/actors/granny-purse.ts",
+      "repo": "bad-street-remade",
+      "task": 226
+    },
+    {
+      "id": 461,
+      "path": "src/game/actors/bulldog.ts",
+      "repo": "bad-street-remade",
+      "task": 254
+    },
+    {
+      "id": 462,
+      "path": "tests/actors/gorilla-bulldog.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 254
+    },
+    {
+      "id": 463,
+      "path": "src/data/actor-animations/gorilla.ts",
+      "repo": "bad-street-remade",
+      "task": 254
+    },
+    {
+      "id": 464,
+      "path": "src/game/actors/gorilla.ts",
+      "repo": "bad-street-remade",
+      "task": 254
+    },
+    {
+      "id": 465,
+      "path": "src/data/actor-animations/gorilla-attack.ts",
+      "repo": "bad-street-remade",
+      "task": 254
+    },
+    {
+      "id": 466,
+      "path": "src/data/actor-animations/bulldog.ts",
+      "repo": "bad-street-remade",
+      "task": 254
+    },
+    {
+      "id": 467,
+      "path": "src/game/actors/gorilla-attack.ts",
+      "repo": "bad-street-remade",
+      "task": 254
+    },
+    {
+      "id": 468,
+      "path": "src/game/actors/karate-hands.ts",
+      "repo": "bad-street-remade",
+      "task": 255
+    },
+    {
+      "id": 469,
+      "path": "src/data/actor-animations/karate-hands.ts",
+      "repo": "bad-street-remade",
+      "task": 255
+    },
+    {
+      "id": 470,
+      "path": "tests/karate-followup.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 255
+    },
+    {
+      "id": 471,
+      "path": "src/data/actor-animations/karate-guy.ts",
+      "repo": "bad-street-remade",
+      "task": 255
+    },
+    {
+      "id": 472,
+      "path": "src/game/actors/karate-guy.ts",
+      "repo": "bad-street-remade",
+      "task": 255
+    },
+    {
+      "id": 473,
+      "path": "src/data/actor-animations/basket-baller.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 474,
+      "path": "src/data/actor-animations/fatty.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 475,
+      "path": "src/data/actor-animations/basketball.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 476,
+      "path": "src/game/actors/basketball.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 477,
+      "path": "tests/actors/ball-fatty-rider.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 478,
+      "path": "src/data/actor-animations/motorcyclist.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 479,
+      "path": "src/game/actors/fatty.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 480,
+      "path": "src/game/actors/basket-baller.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 481,
+      "path": "src/game/actors/motorcyclist.ts",
+      "repo": "bad-street-remade",
+      "task": 256
+    },
+    {
+      "id": 482,
+      "path": "src/game/actors/effect.ts",
+      "repo": "bad-street-remade",
+      "task": 257
+    },
+    {
+      "id": 483,
+      "path": "src/data/actor-animations/effects.ts",
+      "repo": "bad-street-remade",
+      "task": 257
+    },
+    {
+      "id": 484,
+      "path": "src/data/actor-animations/speech-bubble.ts",
+      "repo": "bad-street-remade",
+      "task": 257
+    },
+    {
+      "id": 485,
+      "path": "src/game/actors/speech-bubble.ts",
+      "repo": "bad-street-remade",
+      "task": 257
+    },
+    {
+      "id": 486,
+      "path": "tests/actors/speech-effects.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 257
+    },
+    {
+      "id": 487,
+      "path": "src/game/levels/level.ts",
+      "repo": "bad-street-remade",
+      "task": 228
+    },
+    {
+      "id": 488,
+      "path": "src/game/levels/level_one.ts",
+      "repo": "bad-street-remade",
+      "task": 228
+    },
+    {
+      "id": 489,
+      "path": "src/game/levels/registry.ts",
+      "repo": "bad-street-remade",
+      "task": 228
+    },
+    {
+      "id": 490,
+      "path": "tests/levels/level-8.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 258
+    },
+    {
+      "id": 491,
+      "path": "src/game/levels/level_eight.ts",
+      "repo": "bad-street-remade",
+      "task": 258
+    },
+    {
+      "id": 492,
+      "path": "src/game/levels/level_five.ts",
+      "repo": "bad-street-remade",
+      "task": 259
+    },
+    {
+      "id": 493,
+      "path": "tests/levels/level-5.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 259
+    },
+    {
+      "id": 494,
+      "path": "src/game/levels/level_four.ts",
+      "repo": "bad-street-remade",
+      "task": 260
+    },
+    {
+      "id": 495,
+      "path": "tests/levels/level-4.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 260
+    },
+    {
+      "id": 496,
+      "path": "src/game/levels/level_nine.ts",
+      "repo": "bad-street-remade",
+      "task": 261
+    },
+    {
+      "id": 497,
+      "path": "tests/levels/level-9.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 261
+    },
+    {
+      "id": 498,
+      "path": "src/game/levels/level_seven.ts",
+      "repo": "bad-street-remade",
+      "task": 262
+    },
+    {
+      "id": 499,
+      "path": "tests/levels/level-7.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 262
+    },
+    {
+      "id": 500,
+      "path": "src/game/levels/level_six.ts",
+      "repo": "bad-street-remade",
+      "task": 263
+    },
+    {
+      "id": 501,
+      "path": "tests/levels/level-6.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 263
+    },
+    {
+      "id": 502,
+      "path": "src/game/levels/level_ten.ts",
+      "repo": "bad-street-remade",
+      "task": 264
+    },
+    {
+      "id": 503,
+      "path": "tests/levels/level-10.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 264
+    },
+    {
+      "id": 504,
+      "path": "src/game/levels/level_three.ts",
+      "repo": "bad-street-remade",
+      "task": 265
+    },
+    {
+      "id": 505,
+      "path": "tests/levels/level-3.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 265
+    },
+    {
+      "id": 506,
+      "path": "src/game/levels/level_two.ts",
+      "repo": "bad-street-remade",
+      "task": 266
+    },
+    {
+      "id": 507,
+      "path": "tests/levels/level-2.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 266
+    },
+    {
+      "id": 509,
+      "path": "README.md",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 510,
+      "path": "tools/reference/observations",
+      "repo": "bad-street-remade",
+      "task": 275
+    },
+    {
+      "id": 511,
+      "path": "tools/reference/compare-candidate.mjs",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 512,
+      "path": "tools/reference/replay-contract.mjs",
+      "repo": "bad-street-remade",
+      "task": 209
+    },
+    {
+      "id": 513,
+      "path": "src/game/actors/player.ts",
+      "repo": "bad-street-remade",
+      "task": 229
+    },
+    {
+      "id": 514,
+      "path": "tools/score-codec.mjs",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 515,
+      "path": "tests/score-codec.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 516,
+      "path": "src/data/compiled-score.d.ts",
+      "repo": "bad-street-remade",
+      "task": 236
+    },
+    {
+      "id": 517,
+      "path": "tests/street-camera.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 518,
+      "path": "src/game/world/street-camera.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 519,
+      "path": "src/game/components.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 520,
+      "path": "src/data/defaults.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 521,
+      "path": "src/game/entities/render-geometry.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 522,
+      "path": "src/game/rendering/scene/frame.ts",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 523,
+      "path": "tests/level-fixture.mjs",
+      "repo": "bad-street-remade",
+      "task": 216
+    },
+    {
+      "id": 524,
+      "path": "tests/camera-replays.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 211
+    },
+    {
+      "id": 525,
+      "path": "tools/verify-reference.mjs",
+      "repo": "bad-street-remade",
+      "task": 211
+    },
+    {
+      "id": 526,
+      "path": "tools/score-codec.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 527,
+      "path": "src/data/music.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 528,
+      "path": "src/data/compiled-score.d.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 529,
+      "path": "src/data/instruments.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 530,
+      "path": "src/data/types.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 531,
+      "path": "src/data/sound-tables.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 532,
+      "path": "tests/audio-cues/catalog.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 533,
+      "path": "tests/audio-cues/README.md",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 534,
+      "path": "tests/score-codec.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 536,
+      "path": "tests/components.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 537,
+      "path": "src/data/definitions.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 538,
+      "path": "tests/audio-cues/overlaps.mjs",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 539,
+      "path": "tests/audio-cues/overlaps.tsv",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 540,
+      "path": "src/data/defaults.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 541,
+      "path": "src/game/controller.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 542,
+      "path": "src/game/components.ts",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 543,
+      "path": "tests/panorama-compositor.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 217
+    },
+    {
+      "id": 544,
+      "path": "assets/music/instruments.patches",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 545,
+      "path": "assets/music/README.md",
+      "repo": "bad-street-remade",
+      "task": 237
+    },
+    {
+      "id": 546,
+      "path": "tests/street-cues.test.mjs",
+      "repo": "bad-street-remade",
+      "task": 218
+    }
+  ],
+  "watchers": [
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a26a71-2220-7d59-8d4d-8c08e7d380e5",
+      "revision": 1
+    },
+    {
+      "acknowledged": 162,
+      "block_id": "block:01a26acd-b0cb-7c19-9e54-0adad32aa2c7",
+      "revision": 3
+    },
+    {
+      "acknowledged": 163,
+      "block_id": "block:01a26acd-c8ff-7bb0-b9d2-920958f9ef87",
+      "revision": 3
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a269b4-13d2-7dcb-bef0-a6bb5a96d503",
+      "revision": 2
+    },
+    {
+      "acknowledged": 1066,
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "revision": 13
+    },
+    {
+      "acknowledged": 585,
+      "block_id": "block:01a26f68-9f69-7714-92e7-c5231e5e934a",
+      "revision": 9
+    },
+    {
+      "acknowledged": 461,
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "revision": 5
+    },
+    {
+      "acknowledged": 584,
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "revision": 5
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a26f52-f967-749f-9436-c79cf6535c9b",
+      "revision": 1
+    },
+    {
+      "acknowledged": 1973,
+      "block_id": "block:01a26f74-3dba-7a9e-866d-12d14059ea07",
+      "revision": 12
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a26f78-a786-7877-a3bb-7806f518b1b1",
+      "revision": 1
+    },
+    {
+      "acknowledged": 879,
+      "block_id": "block:01a26f78-a73f-7124-b45f-b6a833e4e86e",
+      "revision": 5
+    },
+    {
+      "acknowledged": 723,
+      "block_id": "block:01a26f78-a7d4-7708-9c5c-8cdf5201b1f5",
+      "revision": 2
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a26f90-a927-7edc-8513-643815940bbe",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a26fdc-c502-7cae-9080-65721c2a13ff",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a26fdd-0afc-71fb-9141-f0f92f7ffb98",
+      "revision": 1
+    },
+    {
+      "acknowledged": 1174,
+      "block_id": "block:01a26fe4-f925-7148-9dbb-b6f46fbc5f89",
+      "revision": 2
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a26fe6-dda0-7762-87ce-8653ddc87cfa",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a2702e-bb8e-7d75-8206-fe6d132988a9",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a27030-9f1a-7cec-ac16-dcbdd0da841e",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "revision": 1
+    }
+  ],
+  "watches": [
+    {
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "id": 2,
+      "item": 68,
+      "starts_after": 392
+    },
+    {
+      "block_id": "block:01a26f68-9f69-7714-92e7-c5231e5e934a",
+      "id": 3,
+      "item": 68,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "id": 4,
+      "item": 68,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "id": 5,
+      "item": 68,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f68-9f69-7714-92e7-c5231e5e934a",
+      "id": 6,
+      "item": 86,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f52-f967-749f-9436-c79cf6535c9b",
+      "id": 7,
+      "item": 68,
+      "starts_after": 580
+    },
+    {
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "id": 8,
+      "item": 97,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "id": 11,
+      "item": 80,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f68-9fbc-7d7d-ad5e-92ee34b60f9f",
+      "id": 15,
+      "item": 71,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f90-a927-7edc-8513-643815940bbe",
+      "id": 16,
+      "item": 68,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+      "id": 17,
+      "item": 163,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+      "id": 20,
+      "item": 194,
+      "starts_after": 1121
+    },
+    {
+      "block_id": "block:01a26fe4-f925-7148-9dbb-b6f46fbc5f89",
+      "id": 21,
+      "item": 194,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+      "id": 23,
+      "item": 194,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a2702e-bb8e-7d75-8206-fe6d132988a9",
+      "id": 24,
+      "item": 194,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a27030-9f1a-7cec-ac16-dcbdd0da841e",
+      "id": 25,
+      "item": 194,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+      "id": 26,
+      "item": 194,
+      "starts_after": 0
+    },
+    {
+      "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+      "id": 27,
+      "item": 194,
+      "starts_after": 0
+    }
+  ]
+}

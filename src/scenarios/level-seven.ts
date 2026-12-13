@@ -1,0 +1,63 @@
+import { cast } from './cast.js';
+import { SpawnBehavior } from '../game/actors/action.js';
+import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
+import type { EncounterScene, LevelDefinition, StreetLandmark } from '../game/levels/level.js';
+import type { ScriptSequence } from '../game/scripting.js';
+
+/** The progression visits variant 9 before variant 8, as the original stage order does. */
+export const seventhStreet = {
+  id: 7,
+  nextId: 9,
+  timeLimitSeconds: 130,
+  backgroundLayout: 1,
+  colors: DEFAULT_LEVEL_PALETTE,
+} as const satisfies LevelDefinition;
+
+export type SeventhStreetEntry = 'opening' | 'second-encounter';
+
+const landmarks = {
+  openingMafiosoWave: { name: 'Opening mafioso wave', afterWorldColumn: 60 },
+  gorillaFight: { name: 'Gorilla fight', afterWorldColumn: 102 },
+  secondMafiosoWave: { name: 'Second mafioso wave', afterWorldColumn: 120 },
+  closingGorilla: { name: 'Closing gorilla', afterWorldColumn: 144 },
+} as const satisfies Record<string, StreetLandmark>;
+
+export function* playSeventhStreet(
+  scene: EncounterScene,
+  entry: SeventhStreetEntry,
+): ScriptSequence<boolean> {
+  yield scene.spawnPlayer('Enter the seventh street');
+
+  if (entry === 'opening') {
+    yield scene.spawn(cast.leftFacingGranny, 'Opening granny');
+    yield scene.spawn(cast.rightFacingGranny, 'Second opening granny');
+    yield scene.waitPast(landmarks.openingMafiosoWave);
+    scene.triggerEnemyTimeouts();
+    do {
+      yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+    } while (yield scene.repeatThrough(landmarks.gorillaFight));
+
+    scene.pauseScrolling();
+    yield scene.spawn(cast.gorilla, 'Checkpoint gorilla', SpawnBehavior.Patrol);
+    // Mafiosi keep arriving for as long as the gorilla is alive.
+    do {
+      yield scene.spawn(cast.leftFacingMafioso, 'Margin mafioso', SpawnBehavior.MarginApproach);
+    } while (yield scene.repeatWhileEnemiesRemain(cast.gorilla, 'Gorilla reinforcements'));
+
+    scene.triggerEnemyTimeouts();
+    scene.resumeAtNextCheckpoint();
+  }
+
+  yield scene.spawn(cast.scalper, 'Checkpoint scalper');
+  yield scene.spawn(cast.leftFacingGranny, 'Checkpoint granny');
+  yield scene.waitPast(landmarks.secondMafiosoWave);
+  scene.triggerEnemyTimeouts();
+  do {
+    yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+  } while (yield scene.repeatThrough(landmarks.closingGorilla));
+
+  scene.triggerEnemyTimeouts();
+  yield scene.spawn(cast.gorilla, 'Closing gorilla', SpawnBehavior.Patrol);
+  yield scene.spawn(cast.fatty, 'Closing fatty');
+  yield scene.spawn(cast.rightFacingGranny, 'Closing granny');
+}

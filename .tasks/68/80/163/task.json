@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Trace the four shared renderer temporary slots after the write-only fields are retired. Recover original wait counts, recursive attract exit behavior and actor storage interactions. Replace shared values with local countdowns or explicit observable state only after proving CGA/EGA frames, wait counts, sound and actor allocation agree. Keep the old byte image solely in the offline reference.",
+  "effective_status": "done",
+  "owner_agent": "agent-input",
+  "owner_block": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+  "owner_pane_name": "agent-input",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Give high-score and attract waits their own countdowns",
+  "version": 2430
+}

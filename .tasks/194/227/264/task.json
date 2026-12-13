@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Move Level 10 landmarks, named encounters, checkpoint entries and cue/art references to its authored scenario. Keep the generator’s immediate, suspended and resumed updates. Existing ending scope: Final checkpoint → 6 (display 11), 150 s, street 4.\n\nAcceptance\nFull final wave through 218 and both end-cap lengths. Old checkpoint arrival 753. Verify first loop and independent decimal stage-digit carry. Compare every legal entry, blocked/available spawns and the accepted full-route tape in both modes.",
+  "effective_status": "unmet prerequisites",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "status": "todo",
+  "title": "Author the Level 10 encounter scenario",
+  "version": 1966
+}

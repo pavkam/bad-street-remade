@@ -1,7 +1,14 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
+import { ASCII_TILE_OFFSET } from '../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
+import { NO_SCORE } from './score-value.js';
+import { clockDigits } from './stage-clock.js';
+
+/** The low-time warning flashes only once the tens and hundreds digits are both zero. */
+const SECONDS_BELOW_WARNING_LIMIT = 10;
 
 import type { GameComponents } from '../components.js';
 import {
@@ -17,7 +24,6 @@ import {
 /** GameHud owns this subsystem's values and operations. */
 export class GameHud {
   leaderName: number[] = [0, 0, 0];
-  scoreDigits: number[] = Array.from({ length: 6 }, () => 0);
   warningCountdown = 0;
   opponentCountdown = 0;
   opponentSlot = 0;
@@ -31,7 +37,7 @@ export class GameHud {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
     if (panel) {
-      drawBcdScore(this.game, panel.score, invalidate);
+      drawBcdScore(this.game, panel.score, this.game.session.active.score, invalidate);
     }
   }
 
@@ -63,12 +69,13 @@ export class GameHud {
   }
 
   updateStageTimerTiles(invalidate: InvalidateTiles): void {
+    const { hundreds, tens, ones } = clockDigits(this.game.session.stageSecondsRemaining);
+    const places = [hundreds, tens, ones];
+
     for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-      const value = requiredAt(this.game.session.timeDigits, digit);
-      const increment =
-        digit === hudLayout.timer.digits - 1 ||
-        requiredAt(this.game.session.timeDigits, 0) !== 0 ||
-        value >= 1;
+      const value = requiredAt(places, digit);
+      // Leading zeros stay blank; the ones place always shows.
+      const increment = digit === hudLayout.timer.digits - 1 || hundreds !== 0 || value >= 1;
       const tile = (value + Number(increment)) & BYTE_MASK;
 
       if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
@@ -93,9 +100,7 @@ export class GameHud {
   blinkLowTimeWarning(invalidate: InvalidateTiles): void {
     if (
       this.game.session.mode.kind === 'attract' ||
-      (requiredAt(this.game.session.timeDigits, 0) |
-        requiredAt(this.game.session.timeDigits, 1)) !==
-        0
+      this.game.session.stageSecondsRemaining >= SECONDS_BELOW_WARNING_LIMIT
     ) {
       return;
     }
@@ -157,8 +162,8 @@ export class GameHud {
           if (
             isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role) ||
             entity === this.game.entities.playerEntitySlot ||
-            variant === 9 ||
-            variant === 2
+            variant === ArtworkVariant.Prop ||
+            variant === ArtworkVariant.UpperBand
           ) {
             continue;
           }
@@ -216,22 +221,15 @@ export class GameHud {
       return;
     }
 
-    this.game.session.active.score[2] = requiredAt(this.game.highScores.entries, 0).score[0] & 255;
-    this.game.session.active.score[1] = requiredAt(this.game.highScores.entries, 0).score[1] & 255;
-    this.game.session.active.score[0] = requiredAt(this.game.highScores.entries, 0).score[2] & 255;
-    drawBcdScore(this.game, hudLayout.playerTwo.score, invalidate);
+    const leader = requiredAt(this.game.highScores.entries, 0);
 
-    if (
-      (this.game.session.active.score[0] |
-        this.game.session.active.score[1] |
-        this.game.session.active.score[2]) !==
-      0
-    ) {
+    drawBcdScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
+
+    if (leader.score !== NO_SCORE) {
       let carry = 0;
 
       for (let character = 0; character < 3; character++) {
-        const value =
-          requiredAt(requiredAt(this.game.highScores.entries, 0).name, character) + 47 + carry;
+        const value = requiredAt(leader.name, character) + ASCII_TILE_OFFSET + carry;
 
         this.game.hud.leaderName[character] = value & 255;
         carry = value > 255 ? 1 : 0;
@@ -256,9 +254,7 @@ export class GameHud {
       this.game.session.activePlayerOrdinal = 1;
       this.drawActivePlayerLives(invalidate);
 
-      for (let digit = 0; digit < 3; digit++) {
-        this.game.session.timeDigits[digit] = 0;
-      }
+      this.game.session.stageSecondsRemaining = 0;
 
       this.updateStageTimerTiles(invalidate);
       drawStaminaBarFrame(this.game, hudLayout.stamina.player, invalidate);
@@ -274,17 +270,27 @@ export class GameHud {
     for (const player of [this.game.session.active, this.game.session.alternate]) {
       player.bonusCounter = 0;
       player.rewardCounter = 0;
-      player.score = [0, 0, 0];
+      player.score = NO_SCORE;
       player.difficulty = 0;
       player.completionCountdown = 0;
     }
 
     if (this.game.session.mode.kind !== 'attract') {
       if (this.game.session.playerCount !== 1) {
-        drawBcdScore(this.game, hudLayout.playerTwo.score, invalidate);
+        drawBcdScore(
+          this.game,
+          hudLayout.playerTwo.score,
+          this.game.session.alternate.score,
+          invalidate,
+        );
       }
 
-      drawBcdScore(this.game, hudLayout.playerOne.score, invalidate);
+      drawBcdScore(
+        this.game,
+        hudLayout.playerOne.score,
+        this.game.session.active.score,
+        invalidate,
+      );
     }
   }
 }

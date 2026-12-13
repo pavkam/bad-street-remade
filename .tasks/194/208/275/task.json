@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Source-side preparation for #210. In a pristine evidence checkout collect canonical visible gameplay, ordered named actor/session projections and time-stamped display/audio witnesses in both modes for all 23 tapes. Identify provenance, verify the original raw fixtures unchanged, and hand the independent reader and evidence to #210. No candidate or production edits.",
+  "effective_status": "done",
+  "owner_agent": "agent-observations",
+  "owner_block": "block:01a27030-9f1a-7cec-ac16-dcbdd0da841e",
+  "owner_pane_name": "agent-observations",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Capture independent displayed pixels and named state before the verifier cutover",
+  "version": 2027
+}
