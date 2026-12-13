@@ -1,25 +1,57 @@
 import { SPEAKER_VOLUME_DELAYS } from '../../data/sound-tables.js';
-import { LOW_NIBBLE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import {
-  frequencyForPitch,
-  MIN_AUDIBLE_PITCH,
-  NOISE_BURST_MILLISECONDS,
-  PITCH_COMPONENT_RANGE,
-} from './tuning.js';
+  AUDIBLE_FLOOR_HZ,
+  FREQUENCY_STEP_HZ,
+  REFRESH_BAND_HZ,
+  sameRefreshOffset,
+} from './frequency.js';
+import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
 import type { GameComponents } from '../components.js';
 
-/** Audio requests describe sound; the browser owns how it is produced. */
 export interface GameSpeaker {
   playTone(frequencyHz: number): void;
   playNoise(durationMilliseconds: number): void;
   silence(): void;
 }
-export enum VoiceControl {
-  Retrigger = 1,
+
+/** An excursion to another band, settling its exact frequency, and a held
+ * onset each sustain one more refresh. Interruptions can occur between any
+ * two of these ticks. Both remembered frequencies are real played tones. */
+class VoiceEnvelope {
+  frequencyHz = 0;
+  settledFrequencyHz = 0;
+  remainingTicks = 0;
+  refresh(frequencyHz: number, triggered: boolean, sustainTicks: number): boolean {
+    if (frequencyHz < AUDIBLE_FLOOR_HZ) {
+      this.remainingTicks = 0;
+
+      return false;
+    }
+
+    const crossedBand =
+      Math.floor(frequencyHz / REFRESH_BAND_HZ) !== Math.floor(this.frequencyHz / REFRESH_BAND_HZ);
+    const needsAdjustment = !sameRefreshOffset(frequencyHz, this.settledFrequencyHz);
+
+    if (!crossedBand && !needsAdjustment && !triggered) {
+      this.remainingTicks = 0;
+
+      return false;
+    }
+
+    this.frequencyHz = frequencyHz;
+    this.remainingTicks = sustainTicks;
+
+    if (!crossedBand) {
+      this.settledFrequencyHz = frequencyHz;
+    }
+
+    return !crossedBand && !needsAdjustment;
+  }
 }
 
-/** Mix the soundtrack's voices into a sequence of audible tones. */
 export class SpeakerMixer {
+  private readonly envelopes = [new VoiceEnvelope(), new VoiceEnvelope(), new VoiceEnvelope()];
   constructor(readonly game: GameComponents) {}
   playNoiseBurst(speaker: GameSpeaker): number {
     if (this.game.audio.soundEnabled === 0) {
@@ -35,55 +67,37 @@ export class SpeakerMixer {
     voice: number | null;
     frequencyHz: number | null;
   } {
-    const { voices, synthVoices } = this.game.audio;
-    const sourceVoices = [0, 2] as const;
+    const audio = this.game.audio;
 
-    for (const index of sourceVoices) {
-      const synthesized = requiredAt(synthVoices, index);
-      const voice = requiredAt(voices, index);
-      const retrigger = (synthesized.control & VoiceControl.Retrigger) !== 0;
-      const pitch = synthesized.pitch;
-      const pitchRange = Math.floor(pitch / PITCH_COMPONENT_RANGE);
-      const previousRange = Math.floor(voice.cachedPitch / PITCH_COMPONENT_RANGE);
+    for (const index of [0, 2] as const) {
+      const source = requiredAt(audio.synthVoices, index);
+      const consumed = requiredAt(this.envelopes, index).refresh(
+        source.pitch * FREQUENCY_STEP_HZ,
+        source.control % 2 === 1,
+        requiredAt(SPEAKER_VOLUME_DELAYS, source.volume % 16),
+      );
 
-      if (pitch < MIN_AUDIBLE_PITCH || (!retrigger && pitch === voice.cachedPitch)) {
-        voice.countdown = 0;
-        continue;
+      if (consumed) {
+        source.control -= source.control % 2;
       }
-
-      // A coarse change, a fine change and a held trigger are separate refreshes.
-      // Acknowledging all three together clips the tail and changes which voice wins.
-      if (pitchRange !== previousRange) {
-        voice.cachedPitch =
-          pitchRange * PITCH_COMPONENT_RANGE + (voice.cachedPitch % PITCH_COMPONENT_RANGE);
-      } else if (pitch !== voice.cachedPitch) {
-        voice.cachedPitch = pitch;
-      } else {
-        synthesized.control &= ~VoiceControl.Retrigger;
-      }
-
-      voice.frequencyHz = frequencyForPitch(pitch);
-      voice.countdown = requiredAt(SPEAKER_VOLUME_DELAYS, synthesized.volume & LOW_NIBBLE_MASK);
     }
 
-    const previous = this.game.audio.speakerVoiceCursor;
+    const previous = audio.speakerVoiceCursor;
 
-    for (let offset = 1; offset <= voices.length; offset++) {
-      const index = (previous + offset) % voices.length;
-      const voice = requiredAt(voices, index);
+    for (let distance = 1; distance <= this.envelopes.length; distance++) {
+      const index = (previous + distance) % this.envelopes.length;
+      const envelope = requiredAt(this.envelopes, index);
 
-      if (voice.countdown === 0) {
-        continue;
+      if (envelope.remainingTicks > 0) {
+        audio.speakerVoiceCursor = index;
+        speaker.playTone(envelope.frequencyHz);
+
+        for (const voice of this.envelopes) {
+          voice.remainingTicks = Math.max(0, voice.remainingTicks - 1);
+        }
+
+        return { voice: index, frequencyHz: envelope.frequencyHz };
       }
-
-      this.game.audio.speakerVoiceCursor = index;
-      speaker.playTone(voice.frequencyHz);
-
-      for (const pending of voices) {
-        pending.countdown = Math.max(0, pending.countdown - 1);
-      }
-
-      return { voice: index, frequencyHz: voice.frequencyHz };
     }
 
     speaker.silence();

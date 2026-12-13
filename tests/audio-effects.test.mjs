@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { fillImpactNoise } from '../dist/game/audio/impact-noise.js';
-import { NOISE_BURST_MILLISECONDS } from '../dist/game/audio/tuning.js';
+import { fillImpactNoise, NOISE_BURST_MILLISECONDS } from '../dist/game/audio/impact-noise.js';
 import { GameComponents } from '../dist/game/components.js';
 
 test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
