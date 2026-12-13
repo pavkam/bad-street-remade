@@ -16,6 +16,8 @@ export const ReactionSlot = {
   stance: 0,
   walkSecond: 1,
   walkThird: 2,
+  /** Only the sheets that walk off with four poses (granny, basket baller) draw this one. */
+  walkFourth: 3,
   /** Leaning back from a blow, ready to be knocked further. */
   recoil: 4,
   /** Lying flat on the ground. */

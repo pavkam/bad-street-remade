@@ -1,10 +1,10 @@
 import { EntityKind } from '../entities/kinds.js';
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import type { MoveStep } from '../../data/actor-animations/types.js';
-import { ANIMATION_CONTENT as effectsContent } from '../../data/actor-animations/effects.js';
+import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
 import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
-import { ANIMATION_CONTENT as movementContent } from '../../data/actor-animations/movement.js';
-import { ANIMATION_CONTENT as playerContent } from '../../data/actor-animations/player.js';
+import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
+import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { VARIANT_TIMERS } from '../../data/entity-rules.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ActionMode, Facing, SoundSequence } from '../game-rules.js';
@@ -472,19 +472,15 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *timedRemoval(): ActorSequence {
+    const move = EFFECT_MOVES.timedRemoval;
+
     this.state.actionMode = ActionMode.Locked;
 
-    cycle1: for (;;) {
-      yield this.presentFrame(effectsContent.timedRemoval.frames[0]);
+    do {
+      yield this.presentFrame(move.lieStill);
+    } while (this.repeat(move.extraRests));
 
-      if (this.repeat(effectsContent.timedRemoval.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.remove();
-
-        return;
-      }
-    }
+    yield this.remove();
   }
 
   protected *mafiosoWalk(): ActorSequence {
@@ -530,28 +526,23 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *fourFrameWalk(): ActorSequence {
-    yield this.presentFrame(movementContent.fourFrameWalk.frames[0]);
-    yield this.presentFrame(movementContent.fourFrameWalk.frames[1]);
-    yield this.presentFrame(movementContent.fourFrameWalk.frames[2]);
-    yield this.presentFrame(movementContent.fourFrameWalk.frames[3]);
+    for (const frame of MOVEMENT_MOVES.fourFrameWalk.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 
   protected *heldGuard(): ActorSequence {
-    this.nudge(playerContent.heldGuard.shifts[0]);
-    yield this.presentFrame(playerContent.heldGuard.frames[0]);
-    this.nudge(playerContent.heldGuard.shifts[1]);
+    const move = PLAYER_MOVES.heldGuard;
 
-    cycle1: for (;;) {
-      yield this.presentFrame(playerContent.heldGuard.frames[1]);
+    this.nudge(move.duck.shiftBefore);
+    yield this.presentFrame(move.duck.frame);
+    this.nudge(move.ready.shiftBefore);
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
+    do {
+      yield this.presentFrame(move.ready.frame);
+    } while (this.commandUnchanged());
 
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   clearSceneBoundaryResponse(): void {
@@ -654,7 +645,7 @@ export abstract class CombatantActor extends GameActor {
 
   /** Recovered interior entry; retained for original-program correspondence. */
   protected *oneFramePause(): ActorSequence {
-    yield this.presentFrame(movementContent.oneFramePause.frames[0]);
+    yield this.presentFrame(MOVEMENT_MOVES.oneFramePause.pause);
     yield this.refresh();
   }
 }
