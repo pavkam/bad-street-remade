@@ -9,16 +9,7 @@ const maintainedFiles = ['src/**/*.ts', 'tests/**/*.mjs', 'tools/*.mjs', '*.mjs'
 
 export default tseslint.config(
   {
-    ignores: [
-      '.analysis/**',
-      'analysis/**',
-      'decompiled/**',
-      'game/**',
-      'dist/**',
-      'node_modules/**',
-      'tools/verification/reference-template/**',
-      'tools/verification/data-codecs/**',
-    ],
+    ignores: ['.analysis/**', 'test-results/**', 'dist/**', 'node_modules/**'],
   },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   { ...js.configs.recommended, files: maintainedFiles },
