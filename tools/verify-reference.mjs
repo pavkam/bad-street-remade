@@ -125,6 +125,25 @@ try {
       ['tools/artwork/verify-street-cues.mjs', '--archive', reference],
       candidate,
     );
+    const python = join(reference, '.analysis/venv/bin/python');
+    const cueRecorder = join(candidate, 'tests/audio-cues/capture-original.py');
+
+    for (const [fixture, options] of [
+      ['original.tsv', []],
+      ['phrasing.tsv', ['--phrasing']],
+    ]) {
+      const recorded = execFileSync(python, [cueRecorder, reference, ...options], {
+        encoding: 'utf8',
+      });
+
+      assert.equal(
+        recorded,
+        readFileSync(join(candidate, 'tests/audio-cues', fixture), 'utf8'),
+        fixture,
+      );
+    }
+
+    console.log('Matched original playback for all 23 cues and all recorded phrasing steps.');
     run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], reference);
   }
 
