@@ -1761,6 +1761,12 @@ export const InteractionId = {
   GorillaBanana: 17,
   /** Hit by the gorilla's swinging arms (swingGorillaArms). */
   GorillaArms: 24,
+  /** Bumped by the karate fighter's rolling walk (karateGuyWalk). */
+  KarateRoll: 19,
+  /** Struck by the karate fighter's first (diagonal) hand-blast. */
+  KarateDiagonalBlast: 20,
+  /** Struck by the karate fighter's second (horizontal) hand-blast. */
+  KarateHorizontalBlast: 21,
 } as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;
