@@ -5,7 +5,7 @@ import { SpeakerMixer } from '../dist/game/audio/speaker.js';
 import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/timing.js';
 import { SOUND_CUES } from '../dist/data/music.js';
-import { capture, hertzPerUnit } from './audio-cues/capture.mjs';
+import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
 import { captureOverlaps } from './audio-cues/overlaps.mjs';
 import { catalog } from './audio-cues/catalog.mjs';
 
@@ -160,4 +160,22 @@ test('all ordered cue pairs retain timed requests through takeover, restoration 
 
     assert.equal(actual[index], row, `cue ${lead} interrupted by cue ${next}`);
   }
+});
+
+test('an extra life awarded in its own release tail stays quiet until a new effect takes over', async () => {
+  const replay = await cueRecorder('.');
+  const recorded = replay(4, 70, { 37: ['extraLife'], 62: [2] });
+
+  assert.deepEqual(recorded.slice(0, 37), expected['4'].slice(0, 37));
+  assert.deepEqual(recorded.slice(37, 62), Array(25).fill('-'));
+  assert.deepEqual(recorded.slice(62), [
+    '2/4816',
+    '0/12832',
+    '2/4872',
+    '0/9152',
+    '2/4768',
+    '0/9152',
+    '2/4632',
+    '0/10992',
+  ]);
 });
