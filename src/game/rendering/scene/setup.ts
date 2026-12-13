@@ -55,6 +55,7 @@ export class SceneSetup {
   }
 
   loadSceneResourceAndResetViewport(color: number, invalidate: InvalidateTiles): void {
+    this.game.renderer.street = undefined;
     this.game.renderer.sceneParameter = color & 255;
     this.resetAuxiliaryPoolsAndStageLookup();
     this.resetViewportAndSceneTiles(invalidate);
