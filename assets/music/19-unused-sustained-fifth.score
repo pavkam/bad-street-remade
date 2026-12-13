@@ -1,0 +1,15 @@
+cue 19 unused-sustained-fifth
+
+phrase sustained-fifth
+  @projectile-slide
+  G4/24
+
+track fifth
+  sustained-fifth
+  stop
+
+track silent-middle
+  stop
+
+track silent-high
+  stop

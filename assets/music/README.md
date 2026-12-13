@@ -1,0 +1,23 @@
+# Editing the BADSTR score
+
+Each `.score` file owns one game cue. The cue's numeric selector is used by actors and the session. Give phrases and tracks local names. Instruments are shared across cues and declared in `instruments.patches`. The build compiles these files into the same JavaScript data module for the browser bundle and Node.
+
+In the street theme, `C2/8 E2/8 G2/8` plays three notes, each eight sequencer steps long. The pitch is written before instrument transposition. Twelve steps take one third of a second on the accepted game clock. The mixer hears the result after every second step.
+
+| Notation                       | Playback                                                                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@street-arpeggio`             | Select a named instrument. It stays selected on this track across phrases.                                                                          |
+| `A4/7`                         | Play A in octave 4 for seven steps including the final release. With zero transpose its nominal frequency is 441.1358 Hz.                           |
+| `A4/7~`                        | Keep the gate open through the final step so the next event can continue the pitch modulation.                                                      |
+| `A4/1`                         | Play the one-step event with no separate release step.                                                                                              |
+| `hold/4`                       | Spend four steps at the previous target pitch. An open gate can keep sounding and modulating. A closed gate stays closed until a new pitched event. |
+| `hold@5/2`                     | Same hold. The optional octave preserves the source spelling in two phrase-opening holds and has no pitch effect.                                   |
+| `:refrain`, `repeat 2 refrain` | Name a position in this track, then play the marked section twice more.                                                                             |
+| `:cycle`, `loop cycle`         | Jump back to the label indefinitely. A loop must include a timed event.                                                                             |
+| `stop`                         | End this track. The other tracks continue.                                                                                                          |
+
+The supported total lengths are 1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48 and 72 steps. Spell pitches C through B with optional sharps and octaves 0–7. Put each phrase declaration above the tracks which use it. Consecutive phrase names on a track play in order. Declare the three voices in mixer order. The center voice advances musically even when the PC speaker selects an outer voice. The current player's saved startup cursors depend on the order of the original tracks, phrases and events.
+
+Patch settings use `key=value` and default to zero. `transpose=-1` lowers the note by one octave. `glide=3` sets an octave-scaled pitch step. `vibrato=30/4` sets depth and half-cycle length in sequencer steps (initial phase starts halfway through). `gatedVibrato=on` publishes only at half-cycle and cycle boundaries. The `off/` prefix stores an inactive setting. The other numeric fields preserve the checked instrument envelope and mixer settings. A semicolon begins a score or patch comment.
+
+Run `npm run build` followed by `node --test tests/score-codec.test.mjs tests/audio-cues.test.mjs`. Malformed score input reports the file and line. The independent fixtures cover pitch, timing, individual speaker calls, all loop edges and mute/resume. [Original and frozen recordings](../../tests/audio-cues/README.md)

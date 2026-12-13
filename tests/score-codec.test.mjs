@@ -41,3 +41,42 @@ test('score errors identify the file, line and offending duration, instrument, l
     assert.throws(() => parseCue(file, input, library), new RegExp(`${file}:${line}:.*${message}`));
   }
 });
+
+test('a timed loop and a bounded repeat compile to their own track labels', () => {
+  const input = example
+    .replace(
+      'bell upper-chime\n  stop',
+      'bell\n  :cycle\n  :refrain\n  upper-chime\n  repeat 2 refrain\n  loop cycle',
+    )
+    .replace('C4/72', 'G#4/1~ hold/4');
+  const { definition } = parseCue(file, input, library);
+
+  assert.deepEqual(definition.tracks[0], [
+    { kind: 'playPattern', pattern: 0 },
+    { kind: 'playPattern', pattern: 1 },
+    { kind: 'repeat', cursor: 1, count: 2 },
+    { kind: 'jump', cursor: 1 },
+  ]);
+  assert.deepEqual(definition.patterns[1], [
+    { kind: 'note', note: 9, octave: 4, duration: 14, articulation: 64 },
+    { kind: 'note', note: 0, octave: 4, duration: 10, articulation: 0 },
+  ]);
+});
+
+test('malformed patch declarations and settings identify the original line', () => {
+  for (const text of [
+    'patch 128 broken',
+    'patch 3 award-slide',
+    'unknown=17',
+    'transpose=-129',
+    'glide=1/2',
+    'vibrato=on/2',
+    'gate=256',
+    'volume=1 volume=2',
+  ]) {
+    assert.throws(
+      () => parseInstruments('instruments.patches', `patch 3 award-slide\n; comment\n${text}`),
+      /instruments\.patches:3:/,
+    );
+  }
+});

@@ -1,0 +1,15 @@
+cue 6 granny-turn
+
+phrase octave-drop
+  @octave-wrap
+  G6/3~ G5/9 hold/6
+
+track octave-drop
+  octave-drop
+  stop
+
+track silent-middle
+  stop
+
+track silent-high
+  stop

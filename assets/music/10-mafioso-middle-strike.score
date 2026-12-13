@@ -1,0 +1,20 @@
+cue 10 mafioso-middle-strike
+
+phrase falling-fifth
+  @falling-slide
+  G5/3 hold/12 hold/2
+
+phrase tied-octaves
+  @tied-slide
+  A#3/2~ A#4/3~ A#3/3~ hold/9
+
+track silent
+  stop
+
+track falling-fifth
+  falling-fifth
+  stop
+
+track octaves
+  tied-octaves
+  stop
