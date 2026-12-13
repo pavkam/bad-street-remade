@@ -49,7 +49,7 @@ export class SpeakerMixer {
   private readonly last = new VoiceEnvelope();
   constructor(readonly game: GameComponents) {}
   playNoiseBurst(speaker: GameSpeaker): number {
-    if (this.game.audio.soundEnabled === 0) {
+    if (!this.game.audio.soundEnabled) {
       return 0;
     }
 

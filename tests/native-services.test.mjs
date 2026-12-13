@@ -98,9 +98,9 @@ test('the mixer requests frequencies, cycles pending voices and silences an empt
     voice: 2,
     frequencyHz: 524.2767151236407,
   });
-  game.audio.soundEnabled = 0;
+  game.audio.soundEnabled = false;
   assert.equal(game.speaker.playNoiseBurst(speaker), 0);
-  game.audio.soundEnabled = 1;
+  game.audio.soundEnabled = true;
   assert.equal(game.speaker.playNoiseBurst(speaker), NOISE_BURST_MILLISECONDS);
   assert.deepEqual(events.at(-1), ['noise', NOISE_BURST_MILLISECONDS]);
 });

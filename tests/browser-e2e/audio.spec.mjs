@@ -1,0 +1,164 @@
+import { expect, test } from 'playwright/test';
+import { readFileSync } from 'node:fs';
+import { openGame } from './page.mjs';
+
+const reference = JSON.parse(readFileSync(new URL('./audio-controls.json', import.meta.url)));
+
+// Observe the actual native nodes. Keep their connections, methods and audio clock running.
+function observeWebAudio() {
+  const contexts = [];
+
+  globalThis.playbackSessions = contexts;
+  const NativeContext = globalThis.AudioContext;
+
+  globalThis.AudioContext = class extends NativeContext {
+    constructor(...args) {
+      super(...args);
+      const start = performance.now();
+      const stamp = () => Math.round((performance.now() - start) * 1000);
+      const session = { context: this, events: [], gains: [], noise: [], lookahead: 0 };
+      const bookmark = (at) => {
+        session.lookahead = Math.max(session.lookahead, at - this.currentTime);
+      };
+
+      contexts.push(session);
+      const createOscillator = this.createOscillator.bind(this);
+
+      this.createOscillator = () => {
+        const oscillator = createOscillator();
+        const setPitch = oscillator.frequency.setValueAtTime.bind(oscillator.frequency);
+
+        oscillator.frequency.setValueAtTime = (frequency, at) => {
+          bookmark(at);
+          session.events.push([stamp(), 'tone', frequency]);
+
+          return setPitch(frequency, at);
+        };
+
+        return oscillator;
+      };
+
+      const createGain = this.createGain.bind(this);
+
+      this.createGain = () => {
+        const node = createGain();
+
+        if (!session.toneGain) {
+          session.toneGain = node;
+          const setGain = node.gain.setValueAtTime.bind(node.gain);
+
+          node.gain.setValueAtTime = (gain, at) => {
+            bookmark(at);
+            session.gains.push(gain);
+
+            return setGain(gain, at);
+          };
+        }
+
+        return node;
+      };
+
+      const createSource = this.createBufferSource.bind(this);
+
+      this.createBufferSource = () => {
+        const source = createSource();
+        const startSource = source.start.bind(source);
+
+        source.start = (...when) => {
+          const duration = source.buffer.duration * 1000;
+
+          session.events.push([stamp(), 'impact', duration]);
+          session.noise.push({
+            toneGainAtStart: session.gains.at(-1),
+            ended: new Promise((resolve) => {
+              source.addEventListener('ended', resolve, { once: true });
+            }),
+          });
+
+          return startSource(...when);
+        };
+
+        return source;
+      };
+    }
+  };
+}
+
+for (const profile of ['cga', 'ega']) {
+  test(`${profile} plays the score, toggles music and sound, yields to impact and restarts audio`, async ({
+    page,
+  }) => {
+    await page.addInitScript(observeWebAudio);
+    await openGame(page, profile);
+    expect(
+      await page.evaluate(() => globalThis.playbackSessions.map((entry) => entry.context.state)),
+    ).toEqual(['running']);
+    await page.clock.runFor(8000);
+
+    for (const key of ['F2', 'F1']) {
+      for (const expectedGain of [0, 1]) {
+        await page.keyboard.press(key);
+        await page.clock.runFor(600);
+        const gain = await page.evaluate(() => globalThis.playbackSessions[0].gains.at(-1));
+
+        expect(gain, `${key} changes the audible gain`).toBe(expectedGain);
+      }
+    }
+
+    await page.keyboard.press('Digit4');
+    await page.clock.runFor(600);
+
+    await page.clock.runFor(5500);
+    await page.keyboard.down('ArrowRight');
+    await page.clock.runFor(900);
+    await page.keyboard.down('Enter');
+    await page.clock.runFor(400);
+
+    if (profile === 'ega') {
+      await page.evaluate(() => globalThis.dispatchEvent(new Event('blur')));
+    } else {
+      await page.keyboard.up('Enter');
+      await page.keyboard.up('ArrowRight');
+    }
+
+    await page.clock.runFor(430);
+    const impact = await page.evaluate(async () => {
+      const audio = globalThis.playbackSessions[0];
+      const noise = audio.noise.at(-1);
+
+      if (!noise) {
+        throw new Error('missing impact on the stage-one strike');
+      }
+
+      await noise.ended;
+
+      return [noise.toneGainAtStart, audio.gains.at(-1)];
+    });
+
+    expect(impact, 'tone is muted for the real noise buffer, then restored').toEqual([0, 1]);
+    await page.clock.runFor(70);
+    await page.keyboard.press('Control+x');
+    await page.clock.runFor(500);
+    const restart = page.getByRole('button', { name: 'Restart' });
+
+    await expect(restart).toBeEnabled();
+    const performance = await page.evaluate(() => {
+      const { events, lookahead, context, gains } = globalThis.playbackSessions[0];
+
+      return { events, lookahead, state: context.state, lastGain: gains.at(-1) };
+    });
+
+    expect(performance.events).toEqual(reference);
+    expect([performance.lookahead, performance.state, performance.lastGain]).toEqual([
+      0,
+      'closed',
+      0,
+    ]);
+    await restart.click();
+    await expect(page.locator('canvas')).toBeFocused();
+    expect(
+      await page.evaluate(() => globalThis.playbackSessions.map((entry) => entry.context.state)),
+    ).toEqual(['closed', 'running']);
+    expect(await page.pageErrors()).toEqual([]);
+  });
+}

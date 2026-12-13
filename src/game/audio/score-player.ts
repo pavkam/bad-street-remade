@@ -139,8 +139,8 @@ function openingParts(instruments: ScoreInstruments): PlayingPart[] {
 export class ScorePlayer {
   soundSequence = 0;
   initializedSoundSequence = 0;
-  soundEnabled = 255;
-  musicEnabled = 255;
+  soundEnabled = true;
+  musicEnabled = true;
   speakerVoiceCursor = 0;
   readonly sequencePriorities = [
     0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,

@@ -78,10 +78,10 @@ export class GameKeyboard {
       }
 
       if (next === 'F1') {
-        this.game.audio.soundEnabled = ~this.game.audio.soundEnabled & BYTE_MASK;
+        this.game.audio.soundEnabled = !this.game.audio.soundEnabled;
         speaker.silence();
       } else if (next === 'F2') {
-        this.game.audio.musicEnabled = ~this.game.audio.musicEnabled & BYTE_MASK;
+        this.game.audio.musicEnabled = !this.game.audio.musicEnabled;
         speaker.silence();
       }
 
