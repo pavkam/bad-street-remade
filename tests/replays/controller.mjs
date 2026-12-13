@@ -3,12 +3,9 @@ import { createHash } from 'node:crypto';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 
+import { gameObservation, replayCanvas } from './visible.mjs';
+
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
-// The controller exposes a larger backing workspace. Only the displayed CGA banks or
-// 320 × 200 EGA color indices belong in a frame recording.
-const CGA_FRAME_BYTES = 16384;
-const EGA_FRAME_BYTES = 64000;
-const EGA_VIDEO_MODE = 13;
 const FRAMES_PER_INTERVAL = 32;
 const characters = { Digit1: '1', Digit4: '4', Enter: '\r' };
 
@@ -18,24 +15,6 @@ function submit(keyboard, code, pressed) {
   } else {
     keyboard.release(code);
   }
-}
-
-function actorsAndSession({ session, entities, background }) {
-  const player = session.active;
-
-  return [
-    player.variant,
-    player.difficulty,
-    player.lives,
-    player.completionCountdown,
-    session.activePlayerOrdinal,
-    ...player.score,
-    ...session.timeDigits,
-    background.worldColumn,
-    ...entities.items.map(({ role, health, x, y, facing, animationFrame, renderedFrame }) =>
-      role === 255 ? null : [role, health, x, y, facing, animationFrame, renderedFrame],
-    ),
-  ];
 }
 
 // Start a fresh digest for each interval. Newline delimiters preserve event boundaries.
@@ -81,6 +60,12 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
   let state = eventDigest();
   const location = () =>
     `level ${input.level} ${graphics} ${input.name}, stage frame ${frame}, clock tick ${tick}`;
+  let lastDisplay;
+  const browser = replayCanvas((image) => {
+    presentations.write([tick, image.width, image.height]);
+    presentations.bytes(image.data);
+    lastDisplay = image;
+  });
   const game = new BadstrGame(artwork, {
     graphics,
     randomInteger(limit) {
@@ -109,10 +94,7 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
     },
     present(video, mode) {
       assert.ok(++presented < 2500, `${location()}: presentation budget exhausted`);
-      presentations.write([tick, mode]);
-      presentations.bytes(
-        video.subarray(0, mode === EGA_VIDEO_MODE ? EGA_FRAME_BYTES : CGA_FRAME_BYTES),
-      );
+      browser.present(video, mode);
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
@@ -133,10 +115,9 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
 
       frame++;
       inspectFrame?.(frame, current.components, location());
-      state.write(actorsAndSession(current.components));
-      pixels.bytes(
-        current.buffers.video.subarray(0, graphics === 'ega' ? EGA_FRAME_BYTES : CGA_FRAME_BYTES),
-      );
+      state.write(gameObservation(current.components));
+      assert.ok(lastDisplay, `${location()}: no displayed frame`);
+      pixels.bytes(lastDisplay.data);
 
       if (frame % FRAMES_PER_INTERVAL === 0 || frame === input.frames) {
         observe(
@@ -185,6 +166,8 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
     assert.ok(initialized, `${location()}: first stage setup was never reached`);
 
     return;
+  } finally {
+    await browser.dispose();
   }
 
   assert.fail(`${location()}: the controller exited before the end of the tape`);

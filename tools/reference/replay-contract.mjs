@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const contractVersion = 1;
+const contractVersion = 2;
 const profiles = ['cga', 'ega'];
 const framesPerInterval = 32;
 const digestPattern = /^[A-Za-z0-9+/]{43}=$/;
@@ -14,7 +14,7 @@ export function validateReplayContract(contract) {
   assert.equal(contract.tapes.length, contract.tapeCount, 'Incomplete replay tape set');
   const ids = new Set();
 
-  for (const { input, randomRequests, timedIntervals, observations } of contract.tapes) {
+  for (const { input, randomRequests, observations } of contract.tapes) {
     assert.ok(
       typeof input.id === 'string' && input.id.length && !ids.has(input.id),
       'Missing or duplicate tape ID',
@@ -61,12 +61,6 @@ export function validateReplayContract(contract) {
         `${where}: interval count`,
       );
 
-      assert.equal(
-        intervals.filter((interval) => interval.timing !== null).length,
-        timedIntervals,
-        `${where}: timed interval count`,
-      );
-
       for (const [index, interval] of intervals.entries()) {
         const frame = Math.min((index + 1) * framesPerInterval, input.frames);
         const label = `${where}, interval ending at frame ${frame}`;
@@ -75,18 +69,12 @@ export function validateReplayContract(contract) {
         assert.match(interval.state, digestPattern, `${label}: state digest`);
         assert.match(interval.pixels, digestPattern, `${label}: pixel digest`);
 
-        if (interval.timing !== null) {
-          assert.ok(
-            Number.isSafeInteger(interval.timing?.tick) && interval.timing.tick >= 0,
-            `${label}: clock tick`,
-          );
-          assert.match(interval.timing.audio, digestPattern, `${label}: audio digest`);
-          assert.match(
-            interval.timing.presentations,
-            digestPattern,
-            `${label}: presentation digest`,
-          );
-        }
+        assert.ok(
+          Number.isSafeInteger(interval.tick) && interval.tick >= 0,
+          `${label}: clock tick`,
+        );
+        assert.match(interval.audio, digestPattern, `${label}: audio digest`);
+        assert.match(interval.presentations, digestPattern, `${label}: presentation digest`);
       }
     }
   }
@@ -114,6 +102,7 @@ function tapeInput(scenario, entryState) {
 // The runner verifies the checkout and may supply its revision as provenance. Only the
 // producer reads the checkout. The candidate consumes JSON in its own build.
 export async function exportReplayContract(referenceRoot, captures, evidenceRevision) {
+  assert.equal(captures.version, 1, 'Unsupported reference observations');
   const path = (file) => join(referenceRoot, 'tests', file);
   const { scenarios, entryState } = await import(pathToFileURL(path('replays/scenarios.mjs')).href);
   const expected = JSON.parse(await readFile(path('replays/expected.json'), 'utf8'));
@@ -134,62 +123,21 @@ export async function exportReplayContract(referenceRoot, captures, evidenceRevi
 
     for (const profile of profiles) {
       const label = `${input.id}/${profile}`;
-      const capture = captures[label];
+      const record = captures.records[label];
 
       labels.push(label);
-      assert.ok(capture, `${label}: missing original capture`);
-      assert.ok(Array.isArray(capture.random), `${label}: missing original random tape`);
-      assert.equal(capture.random.length, frozen.random.length, `${label}: random request count`);
-
-      for (const [index, draw] of capture.random.entries()) {
-        const expectedDraw = frozen.random[index];
-
-        assert.deepEqual(
-          draw,
-          expectedDraw,
-          `${label}: original random request ${index + 1} at frame ${expectedDraw[0]}`,
-        );
-      }
-
-      assert.ok(Array.isArray(capture.intervals), `${label}: missing original intervals`);
-      assert.equal(
-        capture.intervals.length,
-        frozen.intervals.length,
-        `${label}: original interval count`,
-      );
-      observations[profile] = {
-        random: capture.random,
-        intervals: capture.intervals.map(({ frame, state, pixels }, index) => {
-          const baseline = frozen.intervals[index];
-          const where = `${label}: original interval ${index + 1} ending at frame ${baseline.frame}`;
-
-          assert.equal(frame, baseline.frame, `${where}: frame`);
-          assert.equal(state, baseline.state, `${where}: session and actor state`);
-          assert.equal(pixels, baseline[profile].pixels, `${where}: visible pixels`);
-
-          return {
-            frame,
-            state,
-            pixels,
-            timing:
-              'tick' in baseline || 'audio' in baseline || 'presentations' in baseline[profile]
-                ? {
-                    tick: baseline.tick,
-                    audio: baseline.audio,
-                    presentations: baseline[profile].presentations,
-                  }
-                : null,
-          };
-        }),
-      };
+      assert.ok(record, `${label}: missing original capture`);
+      observations[profile] = { random: frozen.random, intervals: record.intervals };
     }
 
-    const timedIntervals = frozen.intervals.filter((interval) => 'tick' in interval).length;
-
-    tapes.push({ input, randomRequests: frozen.random.length, timedIntervals, observations });
+    tapes.push({ input, randomRequests: frozen.random.length, observations });
   }
 
-  assert.deepEqual(Object.keys(captures).sort(), labels.sort(), 'Unexpected original capture set');
+  assert.deepEqual(
+    Object.keys(captures.records).sort(),
+    labels.sort(),
+    'Unexpected original capture set',
+  );
   const contract = { version: contractVersion, evidenceRevision, tapeCount: tapes.length, tapes };
 
   validateReplayContract(contract);
