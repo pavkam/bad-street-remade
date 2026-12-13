@@ -1,3 +1,4 @@
+import type { SpawnPreset } from './spawn_presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import {
   ASSET_COLUMN_OFFSETS,
@@ -7,6 +8,7 @@ import {
 } from '../../data/entity-rules.js';
 import {
   ActionMode,
+  DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
   EntityRole,
   Facing,
@@ -203,22 +205,15 @@ export class EntityAssets {
 
   initializeEntityFromDescriptor(
     entity: number,
-    inputDescriptor: number,
+    preset: SpawnPreset,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
-    let descriptor = inputDescriptor;
-
-    descriptor &= BYTE_MASK;
-
-    const definition = requiredAt(
-      this.game.definitions.descriptors,
-      ((descriptor * 4) & BYTE_MASK) / 4,
-    );
+    const definition = this.game.definitions.spawns[preset];
     const role = definition.role;
 
     const actor = requiredAt(this.game.entities.items, entity);
 
-    actor.health = definition.health & 255;
+    actor.health = definition.health;
 
     if (!(actor.assetVariant & BYTE_HIGH_BIT)) {
       return { initialized: false, accepted: true, entity };
@@ -235,7 +230,7 @@ export class EntityAssets {
     const variant = allocation.variant;
 
     this.assignAssetVariantStorageOwner(variant, entity);
-    actor.descriptorKind = descriptor & 255;
+    actor.descriptorKind = preset;
     actor.role = role;
 
     if (role === EntityKind.Player) {
@@ -268,16 +263,11 @@ export class EntityAssets {
     }
 
     this.initializeEntityActionState(entity, behavior);
-    actor.timeout = definition.timeoutTicks & 255;
-    const startingX = definition.startingX;
-    const doubled = startingX * 2;
-
-    actor.x = doubled & 65535;
-    const mirrored = startingX >= 80 && startingX < 195;
-
-    actor.facing = mirrored ? Facing.Left : Facing.Right;
-    actor.geometryFacing = mirrored ? Facing.Left : Facing.Right;
-    actor.direction = (mirrored ? 255 : 0) & 255;
+    actor.timeout = definition.timeoutSteps ?? DISABLED_ENTITY_TIMEOUT;
+    actor.x = definition.entry.sceneX;
+    actor.facing = definition.entry.facing;
+    actor.geometryFacing = definition.entry.facing;
+    actor.direction = definition.entry.facing === Facing.Left ? 255 : 0;
     const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
     let height = 236;
 

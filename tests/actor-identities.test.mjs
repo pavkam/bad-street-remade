@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
-import { ENTITY_DESCRIPTORS } from '../dist/data/entities.js';
+import { actorSpawns } from '../dist/data/spawns.js';
 import { ANIMATION_CONTENT as basketBaller } from '../dist/data/actor-animations/basket-baller.js';
 import { ANIMATION_CONTENT as granny } from '../dist/data/actor-animations/granny.js';
 import { ANIMATION_CONTENT as gorilla } from '../dist/data/actor-animations/gorilla.js';
@@ -58,13 +58,60 @@ test('named actor classes retain every original content ID and spawn identity', 
   }
 
   assert.deepEqual(
-    ENTITY_DESCRIPTORS.map(({ role }) => role),
+    Object.values(actorSpawns).map(({ role }) => role),
     [0, 1, 2, 3, 8, 4, 5, 6, 7, 9, 10, 11, 1, 4, 12, 13, 14, 15, 16, 17, 18, 19],
   );
   assert.equal(SpawnPreset.MafiosoA, 1);
   assert.equal(SpawnPreset.MafiosoB, 12);
   assert.equal(SpawnPreset.GrannyA, 5);
   assert.equal(SpawnPreset.GrannyB, 13);
+});
+
+test('all spawn presets enter with their original position, facing, health and expiry', () => {
+  // Original 27D0 resets the pool before 2819 initializes each preset.
+  // Each row is role, stamina, timeout steps, scene X/Y, facing, geometry facing and direction.
+  const entries = [
+    [0, 10, 255, 460, 236, 0, 0, 0],
+    [1, 3, 40, 380, 227, 1, 1, 255],
+    [2, 6, 255, 380, 227, 1, 1, 255],
+    [3, 3, 255, 0, 236, 0, 0, 0],
+    [8, 3, 255, 0, 236, 0, 0, 0],
+    [4, 4, 15, 380, 227, 1, 1, 255],
+    [5, 5, 90, 360, 227, 1, 1, 255],
+    [6, 5, 30, 400, 227, 0, 0, 0],
+    [7, 4, 80, 380, 227, 1, 1, 255],
+    [9, 3, 255, 0, 236, 0, 0, 0],
+    [10, 3, 255, 0, 236, 0, 0, 0],
+    [11, 3, 255, 0, 236, 0, 0, 0],
+    [1, 4, 30, 400, 227, 0, 0, 0],
+    [4, 3, 20, 400, 227, 0, 0, 0],
+    [12, 5, 255, 380, 227, 1, 1, 255],
+    [13, 3, 3, 0, 143, 0, 0, 0],
+    [14, 10, 255, 400, 227, 0, 0, 0],
+    [15, 3, 255, 400, 227, 0, 0, 0],
+    [16, 3, 255, 0, 236, 0, 0, 0],
+    [17, 3, 255, 0, 236, 0, 0, 0],
+    [18, 10, 8, 340, 227, 1, 1, 255],
+    [19, 3, 255, 0, 236, 0, 0, 0],
+  ];
+
+  assert.equal(Object.keys(actorSpawns).length, entries.length);
+
+  for (const [preset, expected] of entries.entries()) {
+    const game = new GameComponents();
+
+    game.entityAssets.resetEntityPool();
+    game.session.initializeEntityHeightLanes();
+    assert.ok(game.entityAssets.initializeEntityFromDescriptor(0, preset).initialized);
+    const { role, health, timeout, x, y, facing, geometryFacing, direction } =
+      game.entities.items[0];
+
+    assert.deepEqual(
+      [role, health, timeout, x, y, facing, geometryFacing, direction],
+      expected,
+      SpawnPreset[preset],
+    );
+  }
 });
 
 test('linked attack and drop names agree with their spawning characters', () => {

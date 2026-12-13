@@ -5,7 +5,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
 import { LEVEL_ONE_DEFINITION, LevelOne } from '../dist/game/levels/level_one.js';
-import { ENTITY_DESCRIPTORS } from '../dist/data/entities.js';
+import { actorSpawns } from '../dist/data/spawns.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {
@@ -20,12 +20,12 @@ test('stable kinds distinguish an actor identity from its original spawn presets
     [...presets].sort((left, right) => left - right),
     Array.from({ length: 22 }, (_, index) => index),
   );
-  assert.equal(ENTITY_DESCRIPTORS[SpawnPreset.MafiosoA].role, EntityKind.Mafioso);
-  assert.equal(ENTITY_DESCRIPTORS[SpawnPreset.MafiosoB].role, EntityKind.Mafioso);
-  assert.equal(ENTITY_DESCRIPTORS[SpawnPreset.MafiosoA].health, 3);
-  assert.equal(ENTITY_DESCRIPTORS[SpawnPreset.MafiosoB].health, 4);
-  assert.equal(ENTITY_DESCRIPTORS[SpawnPreset.GrannyA].role, EntityKind.Granny);
-  assert.equal(ENTITY_DESCRIPTORS[SpawnPreset.GrannyB].role, EntityKind.Granny);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoA].role, EntityKind.Mafioso);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoB].role, EntityKind.Mafioso);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoA].health, 3);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoB].health, 4);
+  assert.equal(actorSpawns[SpawnPreset.GrannyA].role, EntityKind.Granny);
+  assert.equal(actorSpawns[SpawnPreset.GrannyB].role, EntityKind.Granny);
 });
 
 test('stage identities and reachable checkpoints select the native level classes', () => {

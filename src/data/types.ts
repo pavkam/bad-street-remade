@@ -1,5 +1,4 @@
 import type { Impact } from '../game/actors/action.js';
-import type { EntityKind } from '../game/entities/kinds.js';
 
 /** Immutable definitions; mutable session records belong to components. */
 export interface AssetVariantDefinition {
@@ -17,12 +16,6 @@ export interface EntityRoleDefinition {
   readonly assetVariant: number;
   readonly defaultAction: number;
   readonly firstFrame: number;
-}
-export interface EntityDescriptorDefinition {
-  readonly role: EntityKind;
-  readonly health: number;
-  readonly timeoutTicks: number;
-  readonly startingX: number;
 }
 export interface FrameGeometryDefinition {
   readonly anchor: number;
