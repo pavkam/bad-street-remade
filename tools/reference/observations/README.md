@@ -1,6 +1,6 @@
 # Reference observations, version 1
 
-[intervals.json](intervals.json) contains 638 SHA-256 intervals covering all 23 tagged tapes in CGA
+[The recorded intervals](../../../tests/replays/observations.json) contains 638 SHA-256 intervals covering all 23 tagged tapes in CGA
 and EGA, or 19,872 gameplay frames. Each record is keyed by `tape-id/profile`. The last interval
 of a tape may be shorter than 32 frames.
 
@@ -15,7 +15,7 @@ commands with `TAG_ROOT` set to the absolute path of the disposable clone.
 
 ```sh
 node tools/reference/observations/capture.mjs "$TAG_ROOT" > /tmp/badstr-observations.json
-node -e "require('node:assert/strict').deepEqual(require('/tmp/badstr-observations.json'), require('./tools/reference/observations/intervals.json'))"
+node -e "require('node:assert/strict').deepEqual(require('/tmp/badstr-observations.json'), require('./tests/replays/observations.json'))"
 node --test tools/reference/observations/projection.test.mjs
 ```
 
