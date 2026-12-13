@@ -1,14 +1,6 @@
 /** Extracted from the verified original. Regenerate explicitly with npm run extract:data. */
-import type { DemoInput, KeyMapping } from './types.js';
+import type { DemoInput } from './types.js';
 
-export const KEY_MAPPINGS = [
-  { scan: 76, mask: 16 },
-  { scan: 28, mask: 16 },
-  { scan: 77, mask: 8 },
-  { scan: 75, mask: 4 },
-  { scan: 80, mask: 2 },
-  { scan: 72, mask: 1 },
-] as const satisfies readonly KeyMapping[];
 export const DEMO_INPUTS = [
   { controls: 8, duration: 6 },
   { controls: 8, duration: 6 },

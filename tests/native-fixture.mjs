@@ -1,3 +1,4 @@
+import { originalKeyChange, originalMenuValue, originalScans } from './components/keyboard.mjs';
 import { installReferenceActors } from './actor-reference.mjs';
 
 const actorDefaults = JSON.parse(readFileSync('tools/verification/actors/actor-defaults.json'));
@@ -195,6 +196,16 @@ function project(game, image) {
     );
 
   function encode(path, inputValue) {
+    if (path === 'input.cachedKey') {
+      return originalMenuValue(inputValue);
+    }
+
+    if (path === 'input.lastKeyboardScan') {
+      const change = game.keyboard.lastChange;
+
+      return change ? originalScans[change.key] | (change.pressed ? 0 : 0x80) : 0;
+    }
+
     const motion = path.match(/^entities\.items\.(\d+)\.motionPacked$/);
     const item = motion ? game.entities.items[Number(motion[1])] : null;
     const value =
@@ -325,6 +336,10 @@ function project(game, image) {
   }
 
   function decode(path, value, target) {
+    if (path === 'input.cachedKey') {
+      return value ? String.fromCharCode(value) : undefined;
+    }
+
     if (!projectedFields.has(path.slice(path.lastIndexOf('.') + 1))) {
       return value;
     }
@@ -528,6 +543,12 @@ function project(game, image) {
         return typeof value === 'function' ? value.bind(object) : wrap(value, name);
       },
       set(object, key, value) {
+        if (path === 'input' && key === 'lastKeyboardScan') {
+          game.keyboard.lastChange = originalKeyChange(value);
+
+          return true;
+        }
+
         const name = `${path}${path ? '.' : ''}${String(key)}`;
         const actual =
           key === 'callbackMode'

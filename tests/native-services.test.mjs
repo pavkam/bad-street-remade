@@ -57,8 +57,14 @@ test('native timing uses full monotonic ticks, handles pauses and accepts zero w
   assert.equal(paused.elapsed, 1, 'a suspended tab does not accumulate a huge backlog');
   game.timing.elapsedTickAccumulator = 40;
   assert.equal((await game.timing.paceGameFrame(clock)).reset, true);
-  assert.deepEqual(await waitNominalSecondsOrKey(clock, 0, () => 99), { key: 0, remaining: 0 });
-  assert.deepEqual(await waitNominalSecondsOrKey(clock, 1, () => 13), { key: 13, remaining: 18 });
+  assert.deepEqual(await waitNominalSecondsOrKey(clock, 0, () => 'c'), {
+    key: undefined,
+    remaining: 0,
+  });
+  assert.deepEqual(await waitNominalSecondsOrKey(clock, 1, () => '\r'), {
+    key: '\r',
+    remaining: 18,
+  });
 });
 
 test('the mixer requests frequencies, cycles pending voices and silences an empty mix', () => {

@@ -41,10 +41,6 @@ export interface InteractionDefinition {
   readonly far: number;
   readonly action: Impact;
 }
-export interface KeyMapping {
-  readonly scan: number;
-  readonly mask: number;
-}
 export interface DemoInput {
   readonly controls: number;
   readonly duration: number;

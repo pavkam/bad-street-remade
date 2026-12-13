@@ -16,7 +16,7 @@ Keep address identities until their behavior and shared data are understood. A p
 
 The random routine [sampleBoundedRandom](../src/game/random.ts) is a useful first complete reconstruction because it has a small state surface and a recorded original-instruction probe. Its bound/result byte aliases an input and output, so it also establishes the memory conventions the port must respect.
 
-The input boundary is preserved through input-mask production and consumption through [keyboardInterruptHandler](../src/game/input/keyboard.ts) and [readActiveControls](../src/game/input/controls.ts), and the speaker boundary through [programSpeakerDivisor](../src/game/audio/speaker.ts), [silenceSpeaker](../src/game/audio/speaker.ts), and the timer handler [BadstrGame.serviceSoundTimer](../src/game/controller.ts). Their hardware effects define the adapters without requiring invented gameplay.
+The input boundary is preserved through input-mask production and consumption through [GameKeyboard.press and GameKeyboard.release](../src/game/input/keyboard.ts) and [readActiveControls](../src/game/input/controls.ts), and the speaker boundary through [programSpeakerDivisor](../src/game/audio/speaker.ts), [silenceSpeaker](../src/game/audio/speaker.ts), and the timer handler [BadstrGame.serviceSoundTimer](../src/game/controller.ts). Their hardware effects define the adapters without requiring invented gameplay.
 
 The resource loader and mode-selected rendering routines now execute in TypeScript. Follow their global readers/writers into the game update functions. Use the call graph to work from understood dependencies into larger routines; retain dispatch blocks inside their original owner unless evidence supports a separate semantic function.
 
@@ -24,7 +24,7 @@ The resource loader and mode-selected rendering routines now execute in TypeScri
 
 The embedded action callback at `4C8B` uses pointers assembled from the original entity state. Recovery seeds 63 literal script callbacks and preserves their interior entries. The original dispatch tables retain their indices and original byte streams.
 
-The timer and keyboard interrupt bodies are now direct game/platform methods. Buffered keys and held controls stay separate, with original scan mappings and hotkeys. No interrupt frame is simulated in production.
+Browser key presses and releases update the held controls immediately. Menu polling drains the separate 15-press buffer in order and applies sound and music hotkeys. The original scan table and interrupt delivery remain in the verification fixtures.
 
 Original span-stack and renderer continuations become typed span records and direct BackgroundBands phase methods. Inline operands become arguments; nonlocal returns become typed lifecycle outcomes. The original callback tokens remain in action data and resolve to named closures.
 

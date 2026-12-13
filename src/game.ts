@@ -11,7 +11,7 @@ import { fillImpactNoise } from './game/audio/impact-noise.js';
 import { decodeVideoFrame } from './game/rendering/display.js';
 import { VideoMode } from './game/rendering/video-format.js';
 import type { GraphicsProfile } from './game/rendering/video-buffers.js';
-import { KEY_RELEASE_BIT, KeyCharacter, scanForBrowserCode } from './game/input/key-codes.js';
+import { type GameKey, isGameKey } from './game/input/key-codes.js';
 import { MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/timing.js';
 
 const TICK_MILLISECONDS = MILLISECONDS_PER_SECOND / NOMINAL_TICKS_PER_SECOND;
@@ -19,7 +19,6 @@ const AUDIO_VOLUME = 0.1;
 const AUDIO_HIGH_PASS_HERTZ = 80;
 const CONTROL_KEY_OFFSET = 64;
 const LETTER_CODE_INDEX = 3;
-const BYTE_CHARACTER_LIMIT = 255;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
 type BrowserPhase = 'loading' | 'ready' | 'running' | 'failed' | 'disposed';
@@ -37,7 +36,7 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
   readonly speaker = this;
   graphics: GraphicsProfile = 'cga';
   private readonly listeners = new AbortController();
-  private readonly heldKeys = new Map<string, number>();
+  private readonly heldKeys = new Set<GameKey>();
   private readonly context: CanvasRenderingContext2D;
   private phase: BrowserPhase = 'loading';
   private artwork: GameArtwork | undefined;
@@ -198,47 +197,45 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
   }
 
   private readonly keyDown = (event: KeyboardEvent): void => {
-    const scan = scanForBrowserCode(event.code);
+    const { code, key } = event;
 
-    if (!this.game || scan === undefined) {
+    if (!this.game || !isGameKey(code)) {
       return;
     }
 
     event.preventDefault();
-    let ascii =
-      event.key.length === 1
-        ? event.key.charCodeAt(0)
-        : event.code === 'Enter'
-          ? KeyCharacter.Enter
-          : event.code === 'Backspace'
-            ? KeyCharacter.Backspace
-            : KeyCharacter.None;
+    let character: string | undefined;
 
-    if (event.ctrlKey && /^Key[A-Z]$/.test(event.code)) {
-      ascii = event.code.charCodeAt(LETTER_CODE_INDEX) - CONTROL_KEY_OFFSET;
-    } else if (event.altKey || ascii > BYTE_CHARACTER_LIMIT) {
-      ascii = KeyCharacter.None;
+    if (event.ctrlKey && /^Key[A-Z]$/.test(code)) {
+      character = String.fromCharCode(code.charCodeAt(LETTER_CODE_INDEX) - CONTROL_KEY_OFFSET);
+    } else if (!event.altKey) {
+      if (key.length === 1) {
+        character = key;
+      } else if (code === 'Enter') {
+        character = '\r';
+      } else if (code === 'Backspace') {
+        character = '\b';
+      }
     }
 
-    this.heldKeys.set(event.code, scan);
-    this.game.keyboard.submit({ scan, ascii });
+    this.heldKeys.add(code);
+    this.game.keyboard.press(code, character);
   };
 
   private readonly keyUp = (event: KeyboardEvent): void => {
-    const scan = this.heldKeys.get(event.code);
+    const { code } = event;
 
-    if (!this.game || scan === undefined) {
+    if (!this.game || !isGameKey(code) || !this.heldKeys.delete(code)) {
       return;
     }
 
     event.preventDefault();
-    this.heldKeys.delete(event.code);
-    this.game.keyboard.submit({ scan: scan | KEY_RELEASE_BIT, ascii: KeyCharacter.None });
+    this.game.keyboard.release(code);
   };
 
   private readonly releaseKeys = (): void => {
-    for (const scan of this.heldKeys.values()) {
-      this.game?.keyboard.submit({ scan: scan | KEY_RELEASE_BIT, ascii: KeyCharacter.None });
+    for (const key of this.heldKeys) {
+      this.game?.keyboard.release(key);
     }
 
     this.heldKeys.clear();

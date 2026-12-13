@@ -1,6 +1,7 @@
 export { BadstrGame, GameExit, type GameEnvironment } from './game/controller.js';
 export { GameComponents } from './game/components.js';
-export { GameKeyboard, type GameKey } from './game/input/keyboard.js';
+export { GameKeyboard } from './game/input/keyboard.js';
+export type { GameKey } from './game/input/key-codes.js';
 export { type GameClock } from './game/clock.js';
 export { type GameSpeaker } from './game/audio/speaker.js';
 export { type GraphicsProfile, type VideoBuffers } from './game/rendering/video-buffers.js';
