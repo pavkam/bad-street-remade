@@ -1,0 +1,241 @@
+// From the evidence checkout, run npm ci and npm run build:reference, then:
+//   node tests/replays/capture-original.mjs                     # verify all accepted observations
+//   node tests/replays/capture-original.mjs --capture victory  # emit a scenario's original observations
+// A new scenario in scenarios.mjs can be captured before it has an expected.json entry.
+// Timed browser presentations and speaker requests are separate baseline observations.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { entryState, scenarios } from './scenarios.mjs';
+import { createSceneReference } from '../scene-reference.mjs';
+
+const ORIGINAL_SHA256 = '8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b';
+const originalFiles = [
+  'badstr.exe',
+  'brchr.bin',
+  'brnib.dat',
+  'mindscap.pic',
+  'newmat.dat',
+  'title.pic',
+];
+const assets = new Map(
+  originalFiles.map((name) => [
+    name,
+    new Uint8Array(readFileSync(new URL(`../../game/${name}`, import.meta.url))),
+  ]),
+);
+const points = {
+  menuReady: 0xe84,
+  stageSetup: 0x5b9,
+  randomAccepted: 0x82,
+  render: 0x7ae7,
+  afterStageFrame: 0x658,
+};
+const dataSegment = 0x1000;
+const checkpointAddress = 0x7620;
+const stageDigitsAddress = 0x1028;
+const keys = { Enter: [0x1c, 13], ArrowRight: [0x4d, 0], ArrowUp: [0x48, 0] };
+const framesPerInterval = 32;
+
+assert.equal(createHash('sha256').update(assets.get('badstr.exe')).digest('hex'), ORIGINAL_SHA256);
+
+function setInitialEntry(game, scenario) {
+  const entry = entryState(scenario);
+  const state = game.state;
+
+  if (entry.variant !== undefined) {
+    state.stageVariant.value = entry.variant;
+  }
+
+  if (entry.progress !== undefined) {
+    state.stageProgress.value = entry.progress;
+  }
+
+  if (entry.completionCountdown !== undefined) {
+    state.stageCompletionCountdown.value = entry.completionCountdown;
+  }
+
+  if (entry.difficulty !== undefined) {
+    game.memory.write8(dataSegment, checkpointAddress, entry.difficulty);
+  }
+
+  if (entry.stageTens !== undefined) {
+    game.memory.write8(dataSegment, stageDigitsAddress, entry.stageTens);
+  }
+
+  if (entry.stageOnes !== undefined) {
+    game.memory.write8(dataSegment, stageDigitsAddress + 1, entry.stageOnes);
+  }
+}
+
+// Match the public state projection in controller.mjs from the original data segment.
+// Ignore bytes in free actor slots. Position uses the two original x tables.
+function sessionAndActors(game) {
+  const s = game.state;
+  const actors = Array.from({ length: 5 }, (_, slot) => {
+    const role = s.entityRole.get(slot);
+
+    if (role === 255) {
+      return null;
+    }
+
+    return [
+      role,
+      s.entityHealth.get(slot),
+      s.entityXLow.get(slot) | (s.entityXHigh.get(slot) << 8),
+      s.entityY.get(slot),
+      s.entityFacing.get(slot),
+      s.entityAnimationFrame.get(slot),
+      s.entityRenderedFrame.get(slot),
+    ];
+  });
+
+  return [
+    s.stageVariant.value,
+    game.memory.read8(dataSegment, checkpointAddress),
+    s.activeLives.value,
+    s.stageCompletionCountdown.value,
+    s.activePlayerOrdinal.value,
+    ...[0, 1, 2].map((i) => s.scoreBytes.get(i)),
+    ...[0, 1, 2].map((i) => s.stageTimeDigits.get(i)),
+    s.worldColumn.value,
+    ...actors,
+  ];
+}
+
+function capture(scenario, graphics) {
+  const { game, bios, readVideo } = createSceneReference(assets, graphics);
+  const random = [];
+  const intervals = [];
+  let menuSteps = scenario.checkpoint === 0 && scenario.level <= 3 ? scenario.level - 1 : 0;
+  let initialized = false;
+  let rendered = false;
+  let frame = 0;
+  let pixels = createHash('sha256');
+  let state = createHash('sha256');
+  const complete = Symbol('last frame');
+
+  game.beforePoint = () => {
+    const address = game.moduleOffset();
+
+    switch (address) {
+      case points.menuReady:
+        if (menuSteps > 0) {
+          menuSteps--;
+          bios.keys.push(0x0231);
+        } else {
+          bios.keys.push(0x0534);
+        }
+
+        break;
+      case points.stageSetup:
+        if (!initialized) {
+          initialized = true;
+          setInitialEntry(game, scenario);
+        }
+
+        break;
+      case points.randomAccepted:
+        // AL holds the accepted sample. The bound is about to be overwritten by that sample.
+        random.push([frame, game.state.randomBoundOrResult.value, game.registers.al]);
+        break;
+      case points.render:
+        rendered = true;
+        break;
+      case points.afterStageFrame:
+        // Returning from a keyboard interrupt can revisit the same instruction.
+        if (!rendered) {
+          break;
+        }
+
+        rendered = false;
+        frame++;
+        state.update(JSON.stringify(sessionAndActors(game))).update('\n');
+        pixels.update(readVideo());
+
+        if (frame % framesPerInterval === 0 || frame === scenario.frames) {
+          intervals.push({ frame, state: state.digest('base64'), pixels: pixels.digest('base64') });
+          state = createHash('sha256');
+          pixels = createHash('sha256');
+        }
+
+        if (frame === scenario.frames) {
+          throw complete;
+        }
+
+        for (const [afterFrame, code, pressed] of scenario.inputs) {
+          if (frame === afterFrame) {
+            const [scan, ascii] = keys[code];
+
+            bios.hardwareKeys.push({
+              scan: pressed ? scan : scan | 0x80,
+              ascii: pressed ? ascii : 0,
+            });
+          }
+        }
+
+        break;
+    }
+  };
+
+  try {
+    for (let slice = 0; slice < 10000; slice++) {
+      game.run(100000);
+    }
+  } catch (error) {
+    if (error !== complete) {
+      throw error;
+    }
+
+    return { random, intervals };
+  }
+
+  assert.fail(`${scenario.id}/${graphics} stopped at ${frame}/${scenario.frames} gameplay frames`);
+}
+
+const [option, id] = process.argv.slice(2);
+
+assert.ok(
+  !option || option === '--capture',
+  'Usage: capture-original.mjs [--capture [scenario-id]]',
+);
+const selected = scenarios.filter((s) => !id || s.id === id);
+
+assert.ok(selected.length, `Unknown scenario ${id}`);
+const fixtures = option
+  ? {}
+  : JSON.parse(readFileSync(new URL('./expected.json', import.meta.url)));
+const captures = {};
+
+for (const scenario of selected) {
+  for (const profile of ['cga', 'ega']) {
+    const actual = capture(scenario, profile);
+    const label = `${scenario.id}/${profile}`;
+
+    if (option) {
+      captures[label] = actual;
+    } else {
+      const expected = fixtures[scenario.id];
+
+      assert.deepEqual(actual.random, expected.random, `${label}: random requests/results`);
+      assert.equal(actual.intervals.length, expected.intervals.length, label);
+
+      for (const [i, sample] of actual.intervals.entries()) {
+        const interval = expected.intervals[i];
+        const where = `${label} at frame ${sample.frame}`;
+
+        assert.equal(sample.frame, interval.frame, where);
+        assert.equal(sample.state, interval.state, `${where}: original actor and session state`);
+        assert.equal(sample.pixels, interval[profile].pixels, `${where}: original visible pixels`);
+      }
+
+      console.log(
+        `${label}: matched ${scenario.frames} gameplay frames and ${actual.random.length} random requests`,
+      );
+    }
+  }
+}
+
+if (option) {
+  console.log(JSON.stringify(captures, null, 2));
+}
