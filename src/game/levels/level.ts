@@ -28,6 +28,7 @@ export type EncounterScene = Pick<
   | 'spawnPlayer'
   | 'spawn'
   | 'repeatThrough'
+  | 'repeatWhileEnemiesRemain'
   | 'waitPast'
   | 'triggerEnemyTimeouts'
   | 'pauseScrolling'
@@ -211,7 +212,7 @@ export abstract class Level extends Script<boolean> {
     return this.repeatWave(repeat);
   }
 
-  protected repeatWhileEnemiesRemain(preset: SpawnPreset, label: string): ScriptSignal {
+  repeatWhileEnemiesRemain(preset: SpawnPreset, label: string): ScriptSignal {
     this.currentLabel = label;
     const repeat = this.game.entities.countActiveEntitiesAndKindMatches(preset).matching !== 0;
 
