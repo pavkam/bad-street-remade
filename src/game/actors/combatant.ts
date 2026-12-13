@@ -1,7 +1,7 @@
 import { EntityKind } from '../entities/kinds.js';
 import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
 import { ANIMATION_CONTENT as effectsContent } from '../../data/actor-animations/effects.js';
-import { ANIMATION_CONTENT as mafiosoContent } from '../../data/actor-animations/mafioso.js';
+import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { ANIMATION_CONTENT as movementContent } from '../../data/actor-animations/movement.js';
 import { ANIMATION_CONTENT as playerContent } from '../../data/actor-animations/player.js';
 import { VARIANT_TIMERS } from '../../data/entity-rules.js';
@@ -545,9 +545,9 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *mafiosoWalk(): ActorSequence {
-    yield this.presentFrame(mafiosoContent.mafiosoWalk.frames[0]);
-    yield this.presentFrame(mafiosoContent.mafiosoWalk.frames[1]);
-    yield this.presentFrame(mafiosoContent.mafiosoWalk.frames[2]);
+    for (const frame of MAFIOSO_MOVES.mafiosoWalk.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 
   protected *mafiosoExit(): ActorSequence {

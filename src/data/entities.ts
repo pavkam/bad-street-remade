@@ -1737,8 +1737,8 @@ export const INTERACTIONS = [
   { height: 240, near: 30, far: 58, action: Impact.Knockdown },
 ] as const satisfies readonly InteractionDefinition[];
 /**
- * Index into {@link INTERACTIONS}, named by the impact the hit delivers. Only the first
- * fourteen entries have a distinct impact; the remaining entries serve other attackers.
+ * Index into {@link INTERACTIONS}, named by the impact the hit delivers. Entries 0–13 are the
+ * player's hits (one per impact); later entries belong to one attacker each and are named as traced.
  */
 export const InteractionId = {
   Knockdown: 0,
@@ -1755,6 +1755,8 @@ export const InteractionId = {
   Low: 11,
   Guard: 12,
   Transform: 13,
+  /** Hit by the mafioso's first and fourth strikes; no other attacker uses it. */
+  MafiosoOuterStrike: 16,
 } as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;
