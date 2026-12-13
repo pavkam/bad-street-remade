@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { ASCII_TILE_OFFSET } from '../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
@@ -158,8 +159,8 @@ export class GameHud {
           if (
             isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role) ||
             entity === this.game.entities.playerEntitySlot ||
-            variant === 9 ||
-            variant === 2
+            variant === ArtworkVariant.Prop ||
+            variant === ArtworkVariant.UpperBand
           ) {
             continue;
           }

@@ -4,7 +4,6 @@ export const PLAYER_SAVE_BYTES = 20;
 export const ENTITY_TIMEOUT_PRESCALER = 16;
 export const DISABLED_ENTITY_TIMEOUT = 0xff;
 export const MAX_SHARED_ASSET_OWNERS = 2;
-export const SHARED_ASSET_VARIANT_COUNT = 8;
 export const EntityRole = { Player: 0, Unused: 0xff } as const;
 export function isUnusedEntityRole(role: number): boolean {
   return (role & 0x80) !== 0;
