@@ -64,7 +64,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     'nine',
     'ten',
   ]) {
-    assert.ok(inputs.includes(`src/game/levels/level_${name}.ts`));
+    assert.ok(inputs.includes(`src/scenarios/level-${name}.ts`));
   }
 
   const stages = readFileSync('src/game/world/stage.ts', 'utf8');

@@ -4,9 +4,13 @@ import { SpawnPreset } from '../entities/spawn_presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, ScriptSignal } from '../scripting.js';
 import type { BackgroundLayoutId } from '../../data/backgrounds.js';
+import type { ScriptSequence } from '../scripting.js';
 import type { LevelPalette } from './appearance.js';
 
-export type LevelCheckpoint = 'opening' | 'second-encounter' | 'final-encounter';
+/** The restart points of a street, in the order the player earns them. */
+export const LEVEL_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
+
+export type LevelCheckpoint = (typeof LEVEL_CHECKPOINTS)[number];
 
 export type LevelScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
@@ -16,6 +20,17 @@ export interface LevelDefinition {
   readonly timeLimitSeconds: number;
   readonly backgroundLayout: BackgroundLayoutId;
   readonly colors: LevelPalette;
+}
+
+/**
+ * One street's encounter: its definition, the checkpoints the original game can restart from
+ * and the generator that plays them. Method syntax keeps `play` assignable from a street whose
+ * entry type is narrower than `LevelCheckpoint`; the registry only plays a listed entry.
+ */
+export interface LevelScenario {
+  readonly definition: LevelDefinition;
+  readonly entries: readonly LevelCheckpoint[];
+  play(scene: EncounterScene, entry: LevelCheckpoint): ScriptSequence<boolean>;
 }
 
 export interface StreetLandmark {
@@ -46,17 +61,19 @@ export interface LevelEncounterState {
 }
 
 /** Owns encounter execution. Actor allocation, drawing and audio remain in the verified engine. */
-export abstract class Level extends Script<boolean> {
-  abstract readonly entryCheckpoint: LevelCheckpoint;
+export class Level extends Script<boolean> {
+  readonly definition: LevelDefinition;
   readonly encounter: LevelEncounterState;
   private spawnedThisTick = 0;
 
   constructor(
     protected readonly game: GameComponents,
-    readonly definition: LevelDefinition,
+    private readonly scenario: LevelScenario,
+    readonly entryCheckpoint: LevelCheckpoint,
     scrollGate: LevelScrollGate,
   ) {
     super();
+    this.definition = scenario.definition;
     this.encounter = {
       initialPlayerPending: true,
 
@@ -64,6 +81,10 @@ export abstract class Level extends Script<boolean> {
       scrollGate,
       finished: false,
     };
+  }
+
+  protected override execute(): ScriptSequence<boolean> {
+    return this.scenario.play(this, this.entryCheckpoint);
   }
 
   advance(): { spawned: number } {
