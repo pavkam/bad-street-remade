@@ -34,7 +34,8 @@ export class GameInput {
   private heldDemoButtons = 0;
   players: PlayerControls[] = Array.from({ length: 2 }, () => ({ fireHistory: 0, controls: 0 }));
 
-  directionConflicts: number[] = Array.from({ length: 16 }, () => 0);
+  /** Per control mask, 255 where opposite directions are held together, else 0. */
+  directionConflicts: number[] = [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255];
   pollingParameterA = 0;
   pollingParameterB = 0;
   constructor(readonly game: GameComponents) {}

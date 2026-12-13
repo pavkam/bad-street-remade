@@ -27,7 +27,8 @@ import {
 
 /** GameHud owns this subsystem's values and operations. */
 export class GameHud {
-  leaderName: number[] = [0, 0, 0];
+  /** The leader's initials as stored characters; "TOP" until a score is on the table. */
+  leaderName: number[] = [84, 79, 80];
   warningCountdown = 0;
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
@@ -36,7 +37,7 @@ export class GameHud {
   previousOpponentSlot: number | undefined = 0;
   /** Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. */
   opponentPanel: 'framed' | 'blank' = 'framed';
-  playerTurnCharacter = 0;
+  playerTurnCharacter = DIGIT_CHARACTER_BASE + 1;
   stageLabelTens = 0;
   stageLabelOnes = 0;
   constructor(readonly game: GameComponents) {}
