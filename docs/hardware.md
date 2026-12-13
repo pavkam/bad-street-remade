@@ -36,9 +36,9 @@ These are static instruction sites. Register-selected port numbers and service p
 | `0000:8f47` | [BrowserGame](../src/game.ts) | `int 0x21` |
 | `0000:8f4d` | [BrowserGame](../src/game.ts) | `int 0x21` |
 | `0000:8f5e` | [BrowserGame](../src/game.ts) | `int 0x21` |
-| `0000:8f6b` | [GameKeyboard.keyboardInterruptHandler](../src/game/input/keyboard.ts) | `in al, 0x60` |
-| `0000:8fd9` | [Actor.stop](../src/game/actors/actor.ts) | `int 0x21` |
-| `0000:8fe5` | [Actor.stop](../src/game/actors/actor.ts) | `int 0x21` |
+| `0000:8f6b` | [GameKeyboard.press](../src/game/input/keyboard.ts) | `in al, 0x60` |
+| `0000:8fd9` | [BadstrGame.stop](../src/game/controller.ts) | `int 0x21` |
+| `0000:8fe5` | [BadstrGame.stop](../src/game/controller.ts) | `int 0x21` |
 | `0000:9061` | [readResourceWithDos](../docs/platform-profiles.md) | `int 0x21` |
 | `0000:9078` | [readResourceWithDos](../docs/platform-profiles.md) | `int 0x21` |
 | `0000:9081` | [readResourceWithDos](../docs/platform-profiles.md) | `int 0x21` |

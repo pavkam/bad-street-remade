@@ -154,7 +154,7 @@ This list includes dispatch tables, callback slots, continuation pointers, chain
 | `0000:8c06` | [SceneRenderer.flushCurrentRectangle](../src/game/rendering/scene/renderer.ts) | `call word ptr [0x909d]` | 0000:a8aa | [copyTandyRectangleToVideo](../docs/platform-profiles.md) |
 | `0000:8c06` | [SceneRenderer.flushCurrentRectangle](../src/game/rendering/scene/renderer.ts) | `call word ptr [0x909d]` | 0000:a486 | [EgaRenderer.copyEgaRectangleToVideo](../src/game/rendering/raster/ega.ts) |
 | `0000:8dd1` | [BadstrGame.serviceSoundTimer](../src/game/controller.ts) | `ljmp cs:[0x8d68]` | unresolved | unowned |
-| `0000:8fab` | [GameKeyboard.keyboardInterruptHandler](../src/game/input/keyboard.ts) | `ljmp cs:[0x88d1]` | unresolved | unowned |
+| `0000:8fab` | [GameKeyboard.press](../src/game/input/keyboard.ts) | `ljmp cs:[0x88d1]` | unresolved | unowned |
 | `0000:939b` | [SpriteRenderer.paintSprite](../src/game/rendering/sprites/renderer.ts) | `call word ptr [0x921b]` | 0000:94c7 | [drawCgaSpans](../src/game/rendering/raster/cga-spans.ts) |
 | `0000:939b` | [SpriteRenderer.paintSprite](../src/game/rendering/sprites/renderer.ts) | `call word ptr [0x921b]` | 0000:9643 | [drawTandyStackSpans](../docs/platform-profiles.md) |
 | `0000:939b` | [SpriteRenderer.paintSprite](../src/game/rendering/sprites/renderer.ts) | `call word ptr [0x921b]` | 0000:9583 | [EgaRenderer.drawEgaSpans](../src/game/rendering/raster/ega.ts) |

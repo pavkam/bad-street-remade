@@ -336,7 +336,7 @@
       "name": "readActiveControls",
       "qualified": "GameInput.readActiveControls",
       "source": "src/game/input/controls.ts",
-      "line": 34,
+      "line": 33,
       "signature": "(source: ControlSource): ControlReading",
       "original_entries": [
         "f_0000_0086"
@@ -358,7 +358,7 @@
       "name": "readFireHistory",
       "qualified": "GameInput.readFireHistory",
       "source": "src/game/input/controls.ts",
-      "line": 52,
+      "line": 51,
       "signature": "(source: ControlSource): { history: number; pressed: boolean; }",
       "original_entries": [
         "f_0000_2704"
@@ -368,7 +368,7 @@
           "call": "this.readActiveControls",
           "target": "GameInput.readActiveControls",
           "source": "src/game/input/controls.ts",
-          "line": 34
+          "line": 33
         },
         {
           "call": "requiredAt",
@@ -484,9 +484,7 @@
       "source": "src/game/actors/actor.ts",
       "line": 69,
       "signature": "(): void",
-      "original_entries": [
-        "f_0000_8fd0"
-      ],
+      "original_entries": [],
       "calls": [
         {
           "call": "this.sequence?.cancel",
@@ -8514,7 +8512,7 @@
           "call": "this.game.input.readActiveControls",
           "target": "GameInput.readActiveControls",
           "source": "src/game/input/controls.ts",
-          "line": 34
+          "line": 33
         },
         {
           "call": "this.game.entities.classifyDirectionConflict",
@@ -12917,7 +12915,7 @@
       "qualified": "waitNominalSecondsOrKey",
       "source": "src/game/clock.ts",
       "line": 29,
-      "signature": "(clock: GameClock, seconds: number, pollKey: () => number): Promise<{ key: number; remaining: number; }>",
+      "signature": "(clock: GameClock, seconds: number, pollKey: () => string | undefined): Promise<{ key: string | undefined; remaining: number; }>",
       "original_entries": [
         "f_0000_8336"
       ],
@@ -12930,7 +12928,7 @@
         },
         {
           "call": "pollKey",
-          "contract": "() => number"
+          "contract": "() => string | undefined"
         }
       ]
     },
@@ -14166,7 +14164,7 @@
       "calls": [
         {
           "call": "services.pollKey",
-          "contract": "pollKey(): number;"
+          "contract": "pollKey(): string | undefined;"
         },
         {
           "call": "requiredAt",
@@ -14347,7 +14345,7 @@
         },
         {
           "call": "services.pollKey",
-          "contract": "pollKey(): number;"
+          "contract": "pollKey(): string | undefined;"
         },
         {
           "call": "services.readFire",
@@ -14355,7 +14353,7 @@
         },
         {
           "call": "services.readNameKey",
-          "contract": "readNameKey(): number;"
+          "contract": "readNameKey(): string | undefined;"
         }
       ]
     },
@@ -14363,7 +14361,7 @@
       "name": "insertHighScoreAndRequestName",
       "qualified": "HighScores.insertHighScoreAndRequestName",
       "source": "src/game/session/high-scores.ts",
-      "line": 184,
+      "line": 188,
       "signature": "(services: HighScoreServices): Promise<{ returnToMenu: boolean; inserted: boolean; }>",
       "original_entries": [
         "f_0000_236a"
@@ -14423,36 +14421,31 @@
       "calls": []
     },
     {
-      "name": "scanForBrowserCode",
-      "qualified": "scanForBrowserCode",
+      "name": "isGameKey",
+      "qualified": "isGameKey",
       "source": "src/game/input/key-codes.ts",
-      "line": 83,
-      "signature": "(code: string): number | undefined",
+      "line": 74,
+      "signature": "(code: string): code is GameKey",
       "original_entries": [],
       "calls": []
     },
     {
-      "name": "submit",
-      "qualified": "GameKeyboard.submit",
+      "name": "press",
+      "qualified": "GameKeyboard.press",
       "source": "src/game/input/keyboard.ts",
-      "line": 43,
-      "signature": "(key: GameKey): void",
-      "original_entries": [],
-      "calls": [
-        {
-          "call": "this.game.keyboard.keyboardInterruptHandler",
-          "target": "GameKeyboard.keyboardInterruptHandler",
-          "source": "src/game/input/keyboard.ts",
-          "line": 68
-        }
-      ]
+      "line": 42,
+      "signature": "(key: GameKey, character?: string): void",
+      "original_entries": [
+        "f_0000_8f61"
+      ],
+      "calls": []
     },
     {
-      "name": "read",
-      "qualified": "GameKeyboard.read",
+      "name": "release",
+      "qualified": "GameKeyboard.release",
       "source": "src/game/input/keyboard.ts",
-      "line": 55,
-      "signature": "(): GameKey | undefined",
+      "line": 57,
+      "signature": "(key: GameKey): void",
       "original_entries": [],
       "calls": []
     },
@@ -14460,48 +14453,24 @@
       "name": "readActiveLowControls",
       "qualified": "GameKeyboard.readActiveLowControls",
       "source": "src/game/input/keyboard.ts",
-      "line": 63,
+      "line": 67,
       "signature": "(): number",
       "original_entries": [],
       "calls": []
     },
     {
-      "name": "keyboardInterruptHandler",
-      "qualified": "GameKeyboard.keyboardInterruptHandler",
-      "source": "src/game/input/keyboard.ts",
-      "line": 68,
-      "signature": "(inputScan: number): void",
-      "original_entries": [
-        "f_0000_8f61"
-      ],
-      "calls": [
-        {
-          "call": "requiredAt",
-          "target": "requiredAt",
-          "source": "src/game/encoding.ts",
-          "line": 8
-        }
-      ]
-    },
-    {
       "name": "pollKeysAndHotkeys",
       "qualified": "GameKeyboard.pollKeysAndHotkeys",
       "source": "src/game/input/keyboard.ts",
-      "line": 99,
-      "signature": "(keyboard: GameKeyboard, speaker: SpeakerGate): KeyPollResult",
+      "line": 71,
+      "signature": "(speaker: { silence(): void; }): KeyPollResult",
       "original_entries": [
         "f_0000_8eb6"
       ],
       "calls": [
         {
-          "call": "keyboard.read",
-          "target": "GameKeyboard.read",
-          "source": "src/game/input/keyboard.ts",
-          "line": 55
-        },
-        {
           "call": "speaker.silence",
-          "contract": "silence(): void;"
+          "contract": "silence(): void"
         }
       ]
     },
@@ -14893,7 +14862,7 @@
       "name": "initializeComponentDefaults",
       "qualified": "initializeComponentDefaults",
       "source": "src/data/defaults.ts",
-      "line": 1248,
+      "line": 1246,
       "signature": "(game: GameComponents): void",
       "original_entries": [],
       "calls": [
@@ -14938,7 +14907,7 @@
       "qualified": "BadstrGame.invalidateTiles",
       "source": "src/game/controller.ts",
       "line": 93,
-      "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void",
+      "signature": "(rectangle: import(\"/Users/alex/Development/bad-street-remade/.analysis/workers/input/src/game/rendering/tiles\").TileRectangle): void",
       "original_entries": [
         "f_0000_7add",
         "f_0000_7ae0",
@@ -15010,7 +14979,7 @@
       "qualified": "BadstrGame.pollKey",
       "source": "src/game/controller.ts",
       "line": 132,
-      "signature": "(): number",
+      "signature": "(): string | undefined",
       "original_entries": [
         "f_0000_2544",
         "f_0000_253d",
@@ -15025,14 +14994,10 @@
           "line": 103
         },
         {
-          "call": "this.components.keyboard.pollKeysAndHotkeys",
+          "call": "this.keyboard.pollKeysAndHotkeys",
           "target": "GameKeyboard.pollKeysAndHotkeys",
           "source": "src/game/input/keyboard.ts",
-          "line": 99
-        },
-        {
-          "call": "this.environment.speaker.silence",
-          "contract": "silence(): void;"
+          "line": 71
         }
       ]
     },
@@ -15040,7 +15005,7 @@
       "name": "readFire",
       "qualified": "BadstrGame.readFire",
       "source": "src/game/controller.ts",
-      "line": 147,
+      "line": 145,
       "signature": "(): boolean",
       "original_entries": [],
       "calls": [
@@ -15048,7 +15013,7 @@
           "call": "this.components.input.readFireHistory",
           "target": "GameInput.readFireHistory",
           "source": "src/game/input/controls.ts",
-          "line": 52
+          "line": 51
         }
       ]
     },
@@ -15056,9 +15021,11 @@
       "name": "stop",
       "qualified": "BadstrGame.stop",
       "source": "src/game/controller.ts",
-      "line": 151,
+      "line": 149,
       "signature": "(): void",
-      "original_entries": [],
+      "original_entries": [
+        "f_0000_8fd0"
+      ],
       "calls": [
         {
           "call": "this.environment.speaker.silence",
@@ -15070,7 +15037,7 @@
       "name": "renderFrame",
       "qualified": "BadstrGame.renderFrame",
       "source": "src/game/controller.ts",
-      "line": 156,
+      "line": 154,
       "signature": "(): Promise<void>",
       "original_entries": [],
       "calls": [
@@ -15102,7 +15069,7 @@
       "name": "waitWithSceneUpdates",
       "qualified": "BadstrGame.waitWithSceneUpdates",
       "source": "src/game/controller.ts",
-      "line": 174,
+      "line": 172,
       "signature": "(delay: number): Promise<boolean>",
       "original_entries": [
         "f_0000_0738"
@@ -15118,7 +15085,7 @@
           "call": "this.renderFrame",
           "target": "BadstrGame.renderFrame",
           "source": "src/game/controller.ts",
-          "line": 156
+          "line": 154
         }
       ]
     },
@@ -15126,7 +15093,7 @@
       "name": "run",
       "qualified": "BadstrGame.run",
       "source": "src/game/controller.ts",
-      "line": 188,
+      "line": 186,
       "signature": "(): Promise<void>",
       "original_entries": [
         "f_0000_834c",
@@ -15188,7 +15155,7 @@
           "call": "this.runSessionLoop",
           "target": "BadstrGame.runSessionLoop",
           "source": "src/game/controller.ts",
-          "line": 215
+          "line": 213
         }
       ]
     },
@@ -15196,7 +15163,7 @@
       "name": "runSessionLoop",
       "qualified": "BadstrGame.runSessionLoop",
       "source": "src/game/controller.ts",
-      "line": 215,
+      "line": 213,
       "signature": "(): Promise<void>",
       "original_entries": [
         "f_0000_0526"
@@ -15254,7 +15221,7 @@
           "call": "this.runTitleMenuOrEnterDemo",
           "target": "BadstrGame.runTitleMenuOrEnterDemo",
           "source": "src/game/controller.ts",
-          "line": 300
+          "line": 298
         },
         {
           "call": "this.boundary",
@@ -15272,7 +15239,7 @@
           "call": "this.awardRemainingTimeBonus",
           "target": "BadstrGame.awardRemainingTimeBonus",
           "source": "src/game/controller.ts",
-          "line": 567
+          "line": 565
         },
         {
           "call": "state.session.advanceStageState",
@@ -15290,7 +15257,7 @@
           "call": "this.waitWithSceneUpdates",
           "target": "BadstrGame.waitWithSceneUpdates",
           "source": "src/game/controller.ts",
-          "line": 174
+          "line": 172
         },
         {
           "call": "state.session.initializeStageTimerDigits",
@@ -15332,13 +15299,13 @@
           "call": "this.initializeAndPrefillStageScene",
           "target": "BadstrGame.initializeAndPrefillStageScene",
           "source": "src/game/controller.ts",
-          "line": 410
+          "line": 408
         },
         {
           "call": "this.runStageFrames",
           "target": "BadstrGame.runStageFrames",
           "source": "src/game/controller.ts",
-          "line": 456
+          "line": 454
         }
       ]
     },
@@ -15346,7 +15313,7 @@
       "name": "runTitleMenuOrEnterDemo",
       "qualified": "BadstrGame.runTitleMenuOrEnterDemo",
       "source": "src/game/controller.ts",
-      "line": 300,
+      "line": 298,
       "signature": "(): Promise<void>",
       "original_entries": [
         "f_0000_0dcf"
@@ -15386,13 +15353,13 @@
           "call": "this.readFire",
           "target": "BadstrGame.readFire",
           "source": "src/game/controller.ts",
-          "line": 147
+          "line": 145
         },
         {
           "call": "this.renderFrame",
           "target": "BadstrGame.renderFrame",
           "source": "src/game/controller.ts",
-          "line": 156
+          "line": 154
         }
       ]
     },
@@ -15400,7 +15367,7 @@
       "name": "initializeAndPrefillStageScene",
       "qualified": "BadstrGame.initializeAndPrefillStageScene",
       "source": "src/game/controller.ts",
-      "line": 410,
+      "line": 408,
       "signature": "(layout: BackgroundLayoutId, color: SceneColor): Promise<boolean>",
       "original_entries": [
         "f_0000_1d21"
@@ -15458,13 +15425,13 @@
           "call": "this.waitWithSceneUpdates",
           "target": "BadstrGame.waitWithSceneUpdates",
           "source": "src/game/controller.ts",
-          "line": 174
+          "line": 172
         },
         {
           "call": "this.handleAttractDemoExit",
           "target": "BadstrGame.handleAttractDemoExit",
           "source": "src/game/controller.ts",
-          "line": 523
+          "line": 521
         }
       ]
     },
@@ -15472,7 +15439,7 @@
       "name": "runStageFrames",
       "qualified": "BadstrGame.runStageFrames",
       "source": "src/game/controller.ts",
-      "line": 456,
+      "line": 454,
       "signature": "(): Promise<LifecycleOutcome>",
       "original_entries": [],
       "calls": [
@@ -15504,7 +15471,7 @@
           "call": "this.handleAttractDemoExit",
           "target": "BadstrGame.handleAttractDemoExit",
           "source": "src/game/controller.ts",
-          "line": 523
+          "line": 521
         },
         {
           "call": "state.session.handlePlayerDeathOrStageCompletion",
@@ -15534,13 +15501,13 @@
           "call": "state.highScores.insertHighScoreAndRequestName",
           "target": "HighScores.insertHighScoreAndRequestName",
           "source": "src/game/session/high-scores.ts",
-          "line": 184
+          "line": 188
         },
         {
           "call": "this.finishAttractDemo",
           "target": "BadstrGame.finishAttractDemo",
           "source": "src/game/controller.ts",
-          "line": 543
+          "line": 541
         },
         {
           "call": "state.session.tickStageTimeOrDrainStamina",
@@ -15576,7 +15543,7 @@
           "call": "this.renderFrame",
           "target": "BadstrGame.renderFrame",
           "source": "src/game/controller.ts",
-          "line": 156
+          "line": 154
         },
         {
           "call": "this.boundary",
@@ -15614,7 +15581,7 @@
       "name": "handleAttractDemoExit",
       "qualified": "BadstrGame.handleAttractDemoExit",
       "source": "src/game/controller.ts",
-      "line": 523,
+      "line": 521,
       "signature": "(): Promise<boolean>",
       "original_entries": [
         "f_0000_06f8"
@@ -15630,13 +15597,13 @@
           "call": "this.finishAttractDemo",
           "target": "BadstrGame.finishAttractDemo",
           "source": "src/game/controller.ts",
-          "line": 543
+          "line": 541
         },
         {
           "call": "this.readFire",
           "target": "BadstrGame.readFire",
           "source": "src/game/controller.ts",
-          "line": 147
+          "line": 145
         }
       ]
     },
@@ -15644,7 +15611,7 @@
       "name": "finishAttractDemo",
       "qualified": "BadstrGame.finishAttractDemo",
       "source": "src/game/controller.ts",
-      "line": 543,
+      "line": 541,
       "signature": "(): Promise<boolean>",
       "original_entries": [],
       "calls": [
@@ -15652,19 +15619,19 @@
           "call": "state.highScores.insertHighScoreAndRequestName",
           "target": "HighScores.insertHighScoreAndRequestName",
           "source": "src/game/session/high-scores.ts",
-          "line": 184
+          "line": 188
         },
         {
           "call": "this.waitWithSceneUpdates",
           "target": "BadstrGame.waitWithSceneUpdates",
           "source": "src/game/controller.ts",
-          "line": 174
+          "line": 172
         },
         {
           "call": "this.readFire",
           "target": "BadstrGame.readFire",
           "source": "src/game/controller.ts",
-          "line": 147
+          "line": 145
         },
         {
           "call": "requiredAt",
@@ -15678,7 +15645,7 @@
       "name": "awardRemainingTimeBonus",
       "qualified": "BadstrGame.awardRemainingTimeBonus",
       "source": "src/game/controller.ts",
-      "line": 567,
+      "line": 565,
       "signature": "(): Promise<boolean>",
       "original_entries": [
         "f_0000_0b5a"
@@ -15722,7 +15689,7 @@
           "call": "this.waitWithSceneUpdates",
           "target": "BadstrGame.waitWithSceneUpdates",
           "source": "src/game/controller.ts",
-          "line": 174
+          "line": 172
         },
         {
           "call": "state.scenes.loadSceneResourceAndResetViewport",
@@ -15820,7 +15787,7 @@
       "name": "fromDocument",
       "qualified": "BrowserGame.fromDocument",
       "source": "src/game.ts",
-      "line": 71,
+      "line": 70,
       "signature": "(): BrowserGame",
       "original_entries": [],
       "calls": [
@@ -15828,7 +15795,7 @@
           "call": "requiredElement",
           "target": "requiredElement",
           "source": "src/game.ts",
-          "line": 368
+          "line": 365
         }
       ]
     },
@@ -15836,7 +15803,7 @@
       "name": "initialize",
       "qualified": "BrowserGame.initialize",
       "source": "src/game.ts",
-      "line": 80,
+      "line": 79,
       "signature": "(sources?: EmbeddedArtwork): void",
       "original_entries": [],
       "calls": [
@@ -15850,7 +15817,7 @@
           "call": "this.showMessage",
           "target": "BrowserGame.showMessage",
           "source": "src/game.ts",
-          "line": 152
+          "line": 151
         }
       ]
     },
@@ -15858,7 +15825,7 @@
       "name": "onStart",
       "qualified": "BrowserGame.onStart",
       "source": "src/game.ts",
-      "line": 97,
+      "line": 96,
       "signature": "(): void",
       "original_entries": [],
       "calls": [
@@ -15866,13 +15833,13 @@
           "call": "this.start",
           "target": "BrowserGame.start",
           "source": "src/game.ts",
-          "line": 104
+          "line": 103
         },
         {
           "call": "this.showMessage",
           "target": "BrowserGame.showMessage",
           "source": "src/game.ts",
-          "line": 152
+          "line": 151
         }
       ]
     },
@@ -15880,7 +15847,7 @@
       "name": "start",
       "qualified": "BrowserGame.start",
       "source": "src/game.ts",
-      "line": 104,
+      "line": 103,
       "signature": "(): Promise<void>",
       "original_entries": [],
       "calls": [
@@ -15888,7 +15855,7 @@
           "call": "this.activateAudio",
           "target": "BrowserGame.activateAudio",
           "source": "src/game.ts",
-          "line": 247
+          "line": 244
         },
         {
           "call": "game.serviceSoundTimer",
@@ -15900,19 +15867,19 @@
           "call": "this.showMessage",
           "target": "BrowserGame.showMessage",
           "source": "src/game.ts",
-          "line": 152
+          "line": 151
         },
         {
           "call": "game.run",
           "target": "BadstrGame.run",
           "source": "src/game/controller.ts",
-          "line": 188
+          "line": 186
         },
         {
           "call": "this.stopSession",
           "target": "BrowserGame.stopSession",
           "source": "src/game.ts",
-          "line": 324
+          "line": 321
         }
       ]
     },
@@ -15920,7 +15887,7 @@
       "name": "showMessage",
       "qualified": "BrowserGame.showMessage",
       "source": "src/game.ts",
-      "line": 152,
+      "line": 151,
       "signature": "(message: string): void",
       "original_entries": [],
       "calls": []
@@ -15929,7 +15896,7 @@
       "name": "readTick",
       "qualified": "BrowserGame.readTick",
       "source": "src/game.ts",
-      "line": 156,
+      "line": 155,
       "signature": "(): number",
       "original_entries": [],
       "calls": []
@@ -15938,7 +15905,7 @@
       "name": "waitForNextTick",
       "qualified": "BrowserGame.waitForNextTick",
       "source": "src/game.ts",
-      "line": 160,
+      "line": 159,
       "signature": "(previous: number): Promise<number>",
       "original_entries": [],
       "calls": [
@@ -15946,13 +15913,13 @@
           "call": "this.readTick",
           "target": "BrowserGame.readTick",
           "source": "src/game.ts",
-          "line": 156
+          "line": 155
         },
         {
           "call": "this.waitMilliseconds",
           "target": "BrowserGame.waitMilliseconds",
           "source": "src/game.ts",
-          "line": 170
+          "line": 169
         }
       ]
     },
@@ -15960,7 +15927,7 @@
       "name": "waitMilliseconds",
       "qualified": "BrowserGame.waitMilliseconds",
       "source": "src/game.ts",
-      "line": 170,
+      "line": 169,
       "signature": "(milliseconds: number): Promise<void>",
       "original_entries": [],
       "calls": []
@@ -15969,7 +15936,7 @@
       "name": "yieldInput",
       "qualified": "BrowserGame.yieldInput",
       "source": "src/game.ts",
-      "line": 176,
+      "line": 175,
       "signature": "(): Promise<void>",
       "original_entries": [],
       "calls": [
@@ -15977,7 +15944,7 @@
           "call": "this.waitMilliseconds",
           "target": "BrowserGame.waitMilliseconds",
           "source": "src/game.ts",
-          "line": 170
+          "line": 169
         }
       ]
     },
@@ -15985,7 +15952,7 @@
       "name": "present",
       "qualified": "BrowserGame.present",
       "source": "src/game.ts",
-      "line": 180,
+      "line": 179,
       "signature": "(video: Uint8Array, mode: number): void",
       "original_entries": [],
       "calls": [
@@ -16001,21 +15968,21 @@
       "name": "keyDown",
       "qualified": "BrowserGame.keyDown",
       "source": "src/game.ts",
-      "line": 200,
+      "line": 199,
       "signature": "(event: KeyboardEvent): void",
       "original_entries": [],
       "calls": [
         {
-          "call": "scanForBrowserCode",
-          "target": "scanForBrowserCode",
+          "call": "isGameKey",
+          "target": "isGameKey",
           "source": "src/game/input/key-codes.ts",
-          "line": 83
+          "line": 74
         },
         {
-          "call": "this.game.keyboard.submit",
-          "target": "GameKeyboard.submit",
+          "call": "this.game.keyboard.press",
+          "target": "GameKeyboard.press",
           "source": "src/game/input/keyboard.ts",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -16023,15 +15990,21 @@
       "name": "keyUp",
       "qualified": "BrowserGame.keyUp",
       "source": "src/game.ts",
-      "line": 227,
+      "line": 225,
       "signature": "(event: KeyboardEvent): void",
       "original_entries": [],
       "calls": [
         {
-          "call": "this.game.keyboard.submit",
-          "target": "GameKeyboard.submit",
+          "call": "isGameKey",
+          "target": "isGameKey",
+          "source": "src/game/input/key-codes.ts",
+          "line": 74
+        },
+        {
+          "call": "this.game.keyboard.release",
+          "target": "GameKeyboard.release",
           "source": "src/game/input/keyboard.ts",
-          "line": 43
+          "line": 57
         }
       ]
     },
@@ -16039,15 +16012,15 @@
       "name": "releaseKeys",
       "qualified": "BrowserGame.releaseKeys",
       "source": "src/game.ts",
-      "line": 239,
+      "line": 236,
       "signature": "(): void",
       "original_entries": [],
       "calls": [
         {
-          "call": "this.game?.keyboard.submit",
-          "target": "GameKeyboard.submit",
+          "call": "this.game?.keyboard.release",
+          "target": "GameKeyboard.release",
           "source": "src/game/input/keyboard.ts",
-          "line": 43
+          "line": 57
         }
       ]
     },
@@ -16055,7 +16028,7 @@
       "name": "activateAudio",
       "qualified": "BrowserGame.activateAudio",
       "source": "src/game.ts",
-      "line": 247,
+      "line": 244,
       "signature": "(): Promise<void>",
       "original_entries": [],
       "calls": [
@@ -16063,7 +16036,7 @@
           "call": "this.closeAudio",
           "target": "BrowserGame.closeAudio",
           "source": "src/game.ts",
-          "line": 337
+          "line": 334
         }
       ]
     },
@@ -16071,7 +16044,7 @@
       "name": "playTone",
       "qualified": "BrowserGame.playTone",
       "source": "src/game.ts",
-      "line": 275,
+      "line": 272,
       "signature": "(frequencyHz: number): void",
       "original_entries": [
         "f_0000_8e9c"
@@ -16082,7 +16055,7 @@
       "name": "silence",
       "qualified": "BrowserGame.silence",
       "source": "src/game.ts",
-      "line": 283,
+      "line": 280,
       "signature": "(): void",
       "original_entries": [
         "f_0000_8eaf"
@@ -16093,7 +16066,7 @@
       "name": "playNoise",
       "qualified": "BrowserGame.playNoise",
       "source": "src/game.ts",
-      "line": 291,
+      "line": 288,
       "signature": "(durationMilliseconds: number): void",
       "original_entries": [],
       "calls": [
@@ -16109,7 +16082,7 @@
       "name": "stopSession",
       "qualified": "BrowserGame.stopSession",
       "source": "src/game.ts",
-      "line": 324,
+      "line": 321,
       "signature": "(): Promise<void>",
       "original_entries": [],
       "calls": [
@@ -16117,19 +16090,19 @@
           "call": "this.releaseKeys",
           "target": "BrowserGame.releaseKeys",
           "source": "src/game.ts",
-          "line": 239
+          "line": 236
         },
         {
           "call": "this.game?.stop",
           "target": "BadstrGame.stop",
           "source": "src/game/controller.ts",
-          "line": 151
+          "line": 149
         },
         {
           "call": "this.closeAudio",
           "target": "BrowserGame.closeAudio",
           "source": "src/game.ts",
-          "line": 337
+          "line": 334
         }
       ]
     },
@@ -16137,7 +16110,7 @@
       "name": "closeAudio",
       "qualified": "BrowserGame.closeAudio",
       "source": "src/game.ts",
-      "line": 337,
+      "line": 334,
       "signature": "(): Promise<void>",
       "original_entries": [],
       "calls": []
@@ -16146,7 +16119,7 @@
       "name": "onPageHide",
       "qualified": "BrowserGame.onPageHide",
       "source": "src/game.ts",
-      "line": 357,
+      "line": 354,
       "signature": "(): void",
       "original_entries": [],
       "calls": [
@@ -16154,7 +16127,7 @@
           "call": "this.dispose",
           "target": "BrowserGame.dispose",
           "source": "src/game.ts",
-          "line": 361
+          "line": 358
         }
       ]
     },
@@ -16162,7 +16135,7 @@
       "name": "dispose",
       "qualified": "BrowserGame.dispose",
       "source": "src/game.ts",
-      "line": 361,
+      "line": 358,
       "signature": "(): Promise<void>",
       "original_entries": [],
       "calls": [
@@ -16170,7 +16143,7 @@
           "call": "this.stopSession",
           "target": "BrowserGame.stopSession",
           "source": "src/game.ts",
-          "line": 324
+          "line": 321
         }
       ]
     },
@@ -16178,7 +16151,7 @@
       "name": "requiredElement",
       "qualified": "requiredElement",
       "source": "src/game.ts",
-      "line": 368,
+      "line": 365,
       "signature": "<T extends Element>(selector: string, elementType: new () => T): T",
       "original_entries": [],
       "calls": []
@@ -16209,13 +16182,13 @@
     "src/data/actor-animations/types.ts": "217dfecc85cedffdac5d201d6587ccec22a6da05dee07c057d9ee0f5e0e095e5",
     "src/data/artwork.ts": "2dab7a24ac5d4c2b8486d790ead84e3b4a13275f1cb68cb75916fdface906d58",
     "src/data/backgrounds.ts": "f734211b7daf3fa59d1453044cf9c32cbd8df60d8a39dca6a7edc3f3432ac645",
-    "src/data/defaults.ts": "be851e892f20d36ff504e5bb6070d17fa27097b26a47b9c7124646cea65b67cb",
-    "src/data/definitions.ts": "e22dc18bd14052a3ee03999016a30ebc0e3561052dd84f5a93d0bb6d93b688bf",
+    "src/data/defaults.ts": "76b619d9f46960e7d3c19f3346fc97ed8858cf895a5979ad01bb671aaa895f61",
+    "src/data/definitions.ts": "d5be046c17b66fbd6d4ac9bcca86baaba96fced4d94d7b4bd380f92027aa87bb",
     "src/data/drawing-rules.ts": "f8ae0a651e91a2408e7ab8f25eeac75378b048c5646b5dad259c1cff1b3fad22",
     "src/data/entities.ts": "adc754c75e45bdc5ecccf777e473ff647be5a4e919b2e0ce5d23329b687fc6ce",
     "src/data/entity-rules.ts": "18baa221d082fa0b07f559497d1ad61e618f91e2fc755a452a9017fa0a407285",
     "src/data/hud-layout.ts": "78e3a19a928e99a99ab1508d84523d4ea1e7635661f5377b4ef9d7ca2d2bb3df",
-    "src/data/input.ts": "1d31ab317f0e39136a59ac25c686c4fd66c11c2ae728684923073497efa1d7cb",
+    "src/data/input.ts": "26d985d018dd7ca9372e3d5ab0ceb71ee43010c26d520d106f4bf23a58b624dc",
     "src/data/instruments.ts": "7b7704bc9027545dc867af0846560f2ae57834b65222201fe77b8abfd5b2ef6c",
     "src/data/music.ts": "05ed1e2c50c40128f5f63c6ab5c06cb09267893ac5a0d0334ed614feccf210af",
     "src/data/palettes.ts": "7c34918688dbcd307ae1e240c57cff4dab5cfeef04ca56ed0855aa9b691d547c",
@@ -16223,8 +16196,8 @@
     "src/data/sound-tables.ts": "9b42a7feefc1b1580e7c35857b575e3222027a3ff4ef44598ea540b8fa480aba",
     "src/data/sprite-frames.ts": "c42e5ceec4c0198d386eb9476afb2e10872ff6ea0b5fb7de8d447fe3696cbea8",
     "src/data/tile-text.ts": "f1df39fdc0c120c43eb37ca62a12abc940e22ee97eea4fa9d340ddbe48d14846",
-    "src/data/types.ts": "c513f5c656c77688dfa946311048f4bc54b4f26aecc9d002dbf81732149b93f9",
-    "src/game.ts": "0ac1bc27f769779a2b5255177ac2699bd84a769e1fca3e894daf952a17188c36",
+    "src/data/types.ts": "31524af08ebf691f5a5fc647fe07de0a0ab95d64625b0210e92ed6c961070836",
+    "src/game.ts": "0b4285d252e1c080c4c806c1fc96048b9ecebc7f3f06de6b279b863a46c92e52",
     "src/game/actors/action.ts": "c5b12e3fe3a1288b567a2450cbc3e0ffbc03278a286f537c4de365f57504027a",
     "src/game/actors/actor.ts": "b036e1013e68300364fb6be2eb6db8ca4d5e27d77777d8fcde018296cbd3822b",
     "src/game/actors/basket-baller.ts": "36450ef410d74a10570c3f0dcfe4ed3c3791c8c14eb9e8e67e9fd72db3ae8181",
@@ -16259,9 +16232,9 @@
     "src/game/audio/speaker.ts": "c9f17e2cb80031bb6dd84ac78377c832699d9a96c075ab85ccd12badd17e6789",
     "src/game/audio/tracks.ts": "48fdd7b46ea8bb0ab43512ae13fa92d95b01141c73805c5196cecaa6f56b8e70",
     "src/game/audio/tuning.ts": "942c6b78f54214dc5a9803377765290281dda16401d934d9924ce5c85e6c4277",
-    "src/game/clock.ts": "684299b941c9ba40e67b556a17e53459caa16b6e8423106d52987f01d82a1fce",
-    "src/game/components.ts": "5720f302de053575d36b6493608b6e0b889705701ecde67d5ee4f7ee42317368",
-    "src/game/controller.ts": "3d34ce7cd4836abe9633b37604ab93294b6188fc4c7f97683c55229622b05a92",
+    "src/game/clock.ts": "d2735e4f7a470a50f74fb415ddd7cd6892c81a9b4c2688fc9a39bd91676fa583",
+    "src/game/components.ts": "24ecb315e7b17bdae9cb02970102bd6833c6d73bf98ac1c5b62916358019040c",
+    "src/game/controller.ts": "9b4ffe7a10a74474352cef37788a2c01904cb5ef132114bb03ff995dc685396c",
     "src/game/encoding.ts": "ed56eede934c38a270fdd9e8569dbc0bff7970788912dcffbe5e1894002ffbbc",
     "src/game/entities/asset-actions.ts": "357605226ac94a94e6f85fe520408a02dd593afc5a951dbe3d17b5cb9bea2d92",
     "src/game/entities/assets.ts": "969f4de879175bf8db692cbab3048e9f0abee7510671a7060716b673b8e25a41",
@@ -16273,9 +16246,9 @@
     "src/game/entities/render-geometry.ts": "6f9dd76f6439cb485e59d621478c823318ccbc0724443be11eaafa818b35a4bf",
     "src/game/entities/spawn_presets.ts": "0e3a291d076dd1b8c1179b95e954ee8f4174e3595d00d5dc6838fb8d32627ee4",
     "src/game/game-rules.ts": "7791c179002e9331864f78781ab8fb1d0f5a93c889644d5a0dd8ef5e911ed311",
-    "src/game/input/controls.ts": "85370968d4cd1a0940c88f8085422170cffce266c94c903fc32fc6e42e9d0f83",
-    "src/game/input/key-codes.ts": "a90144283124ef3956c8fc3391fa30b305f00c5e6ef94b3507c355ed368a2411",
-    "src/game/input/keyboard.ts": "5a20b5b78e7999009823d363e9ba2412b2c1f2e005e06ffe43a033cfd9b88020",
+    "src/game/input/controls.ts": "837e6262424f209a4a0c004eda3d5e6e339a3a830a7b4fc749478ed9b8a03a79",
+    "src/game/input/key-codes.ts": "ef31f46185843fca32c12882d9097e95045665b4ffdd64816a503f65477f870e",
+    "src/game/input/keyboard.ts": "9be478ac8a4cdb9db54a4f30651728cbde83c3ceb54a474306ca3ddd2ecc0b1d",
     "src/game/levels/appearance.ts": "e8adc384c05d9713574ce9882a5db6b29a4409bf11b14f19a2eab54450d23611",
     "src/game/levels/level.ts": "9abd54f0ee45563c09c0dfa0ae6df2a2ad88a75c26d0f0ee2622ad930514bb97",
     "src/game/levels/level_eight.ts": "f55f2e2aec7416d9a20aaf88e993fd60748bb3e5a24c05e5c4e90b2f7d247b94",
@@ -16305,14 +16278,14 @@
     "src/game/rendering/video-buffers.ts": "7fc25c366915fd5a2c9bfd6b2071fb62331302ea7be09f3e776e22695d8321d2",
     "src/game/rendering/video-format.ts": "7cdfdffe82a8a6674b9c1357ea482d36c85b6796bb4101914580934f22d62670",
     "src/game/scripting.ts": "0f012a371dcd9ec44d8fc6ced2b51aebbe82e10a7676905163034925939b67ee",
-    "src/game/session/high-scores.ts": "ef1485f7862a580380d439a07dd0960874e9cbe8951f38025fec368af1dac72b",
+    "src/game/session/high-scores.ts": "f976fff095954dc4759cb562c6b1a43d8c455ce829876f1e800cf684ea9f18e9",
     "src/game/session/hud.ts": "74f01b53ee268cda71c6f2f12c63bb8a498c9336e8aa00cc61b34c69768899c8",
-    "src/game/session/players.ts": "762defd1efd10ae796555af7d3ca8111a59d6b1c3690775056959414de5781a6",
+    "src/game/session/players.ts": "4976b59764c92075ab2540e4fd1f84df1842d82fb1fec655346d4660dfab8921",
     "src/game/session/score.ts": "fc47d83a9ea6d1477608ec55af6037dc49b0d8c70bfaf23e850517d6b9fd9b77",
     "src/game/timing.ts": "3a690f9d338bd20a62ebf83c1216b103190ee97d775d3faa45cd458b6b4edb3e",
     "src/game/world/background.ts": "35cb6b741055cc50a5ce8b6bf5ee5ccfd88b599f6cdd3c91f90c515691027303",
     "src/game/world/stage.ts": "a0b4636aef0de75ecd83c246e3fa24e479dee538ae31600f2110a24c74cd1ed1",
-    "src/index.ts": "0fcfb00a4f146b1c3acdef4e09e749056a1a0d5d7d44969a75990ce5fb7d0e8d",
+    "src/index.ts": "09a2dd95fe817b70bd9e5e19eabc5d8210d9b0c098e576a0275d92c2ec527b12",
     "src/resources.ts": "478d8394d262199721498d707e24e305c0b3933f860da3387cb3a7e1b209c999"
   }
 }
