@@ -3,10 +3,7 @@ import { test } from 'node:test';
 import { BrowserGame } from '../dist/game.js';
 import { BadstrGame } from '../dist/game/controller.js';
 import { VideoMode } from '../dist/game/rendering/video-format.js';
-import { loadEmbeddedArtwork } from './artwork.mjs';
-import { originalScans } from './components/keyboard.mjs';
-
-const embedded = loadEmbeddedArtwork();
+import { BUNDLED_ARTWORK as embedded } from '../dist/resources.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
 function harness(t) {
@@ -365,7 +362,36 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   active.components.input.activeLowControls = 31;
   const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
 
-  for (const code of Object.keys(originalScans)) {
+  const keys = [
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Enter',
+    'Numpad5',
+    ...Array.from('1234567890', (n) => `Digit${n}`),
+    ...Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ', (c) => `Key${c}`),
+    'Minus',
+    'Equal',
+    'F1',
+    'F2',
+    'Escape',
+    'Backspace',
+    'Tab',
+    'Space',
+    'BracketLeft',
+    'BracketRight',
+    'Semicolon',
+    'Quote',
+    'Backquote',
+    'Backslash',
+    'Comma',
+    'Period',
+    'Slash',
+    ...modifiers,
+  ];
+
+  for (const code of keys) {
     assert.equal(send('keydown', code, '!'), true, code);
     assert.equal(active.pollKey(), modifiers.has(code) ? undefined : '!', code);
     assert.equal(active.keyboard.readActiveLowControls() & 31, 31 & ~(buttons[code] ?? 0), code);

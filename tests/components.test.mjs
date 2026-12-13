@@ -1,15 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { GameComponents } from './native-fixture.mjs';
-import { OriginalAssetImage } from '../.analysis/test-data-codecs/original-image.js';
-
-const original = new Uint8Array(readFileSync('game/badstr.exe')).subarray(512);
-const create = () => new GameComponents(new OriginalAssetImage(original));
+import { GameComponents } from '../dist/game/components.js';
 
 test('components own independent entity, audio, background and high-score records', () => {
-  const first = create();
-  const second = create();
+  const first = new GameComponents();
+  const second = new GameComponents();
   const previous = second.entities.items[0].x;
 
   first.entities.items[0].x = 511;
@@ -22,13 +17,10 @@ test('components own independent entity, audio, background and high-score record
   assert.notEqual(first.audio.tracks[0], second.audio.tracks[0]);
   assert.notEqual(first.background.columns[0], second.background.columns[0]);
   assert.notEqual(first.highScores.entries[0].name[0], second.highScores.entries[0].name[0]);
-  // Serialization follows the owned value; encoded bytes are no longer the entity's state.
-  assert.equal(first.resources.original.readByte(0x75bc), 255);
-  assert.equal(first.resources.original.readByte(0x75c1), 1);
 });
 
 test('player switching exchanges complete records and preserves the original progress-copy quirk', () => {
-  const world = create();
+  const world = new GameComponents();
   const session = world.session;
 
   session.playerCount = 2;
@@ -49,4 +41,45 @@ test('player switching exchanges complete records and preserves the original pro
   assert.equal(session.alternate.progress, 9);
   session.playerCount = 0;
   assert.deepEqual(session.mode, { kind: 'attract' });
+});
+
+test('keyboard buffering retains held controls on overflow and queued keys after Ctrl-X', () => {
+  const game = new GameComponents();
+  const { keyboard } = game;
+  let silences = 0;
+  const poll = () =>
+    keyboard.pollKeysAndHotkeys({
+      silence() {
+        silences++;
+      },
+    });
+
+  game.input.activeLowControls = 31;
+  keyboard.press('Enter', '\r');
+  keyboard.press('Numpad5', '5');
+  keyboard.release('Enter');
+  assert.equal(keyboard.readActiveLowControls(), 31);
+  assert.deepEqual(poll(), { exited: false, key: '5' });
+
+  for (let count = 0; count < 15; count++) {
+    keyboard.press('F1');
+  }
+
+  keyboard.press('ArrowLeft', '3');
+  keyboard.press('F2');
+  assert.equal(keyboard.pending, 15);
+  assert.equal(keyboard.readActiveLowControls(), 27);
+  assert.deepEqual(poll(), { exited: false, key: 'F1' });
+  assert.equal(silences, 15);
+  keyboard.release('ArrowLeft');
+  keyboard.press('KeyA', 'a');
+  keyboard.press('KeyZ', 'z');
+  assert.deepEqual(poll(), { exited: false, key: 'Z' });
+  keyboard.press('ControlLeft');
+  keyboard.press('KeyX', '\x18');
+  keyboard.press('F2');
+  assert.deepEqual(poll(), { exited: true, exitCode: 255 });
+  assert.equal(keyboard.pending, 1);
+  assert.deepEqual(poll(), { exited: false, key: 'F2' });
+  assert.equal(silences, 16);
 });
