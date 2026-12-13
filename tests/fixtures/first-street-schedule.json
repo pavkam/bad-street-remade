@@ -1,0 +1,34 @@
+{
+  "0-ordinary": {
+    "count": 320,
+    "digest": "a0f1a15d7a4330fe2890c3bd6ae33533f6eea8ae553da8cebe446228357343cd"
+  },
+  "0-backpressure": {
+    "count": 374,
+    "digest": "940ae191c6dfc6fadcf4bb31060f0e8a42513297333861c9c63e7bceeeb8d709"
+  },
+  "0-allocation-results": {
+    "count": 310,
+    "digest": "e12247b1c2314c320e62e8dfdd71ee269a824d16c51ac7b44cdb618c5640ab12"
+  },
+  "0-wrapped-world": {
+    "count": 320,
+    "digest": "8fc93b077264a6476dd992a74ee52116cd12669cbfd8b79e7b234e022c43d9a1"
+  },
+  "1-ordinary": {
+    "count": 320,
+    "digest": "de2e8ecc13950e7282b05c07e84ac15ab15e9ece7fcf375fef827ad50f0e3efa"
+  },
+  "1-backpressure": {
+    "count": 374,
+    "digest": "a1fa845ce4c4e90c739dbbd5ac34fe68e45c7d1516658cc1c42acc4ed4c3ae54"
+  },
+  "1-allocation-results": {
+    "count": 310,
+    "digest": "1309d40654635c083d30e0918723ba78c64c40e66923798f46045f23fbdbb1d1"
+  },
+  "1-wrapped-world": {
+    "count": 320,
+    "digest": "e378766faffefbbb67da62478d02099810bb2c4ff6552899cf13ddc566c6c4f5"
+  }
+}

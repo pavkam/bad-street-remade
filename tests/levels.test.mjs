@@ -36,10 +36,14 @@ for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === s
       assert.equal(game.stage.level.entryCheckpoint, entry);
     }
 
-    const source = readFileSync(`src/game/levels/level_${names[definition.id]}.ts`, 'utf8');
+    const sourceFile =
+      definition.id === 1
+        ? 'src/scenarios/level-one.ts'
+        : `src/game/levels/level_${names[definition.id]}.ts`;
+    const source = readFileSync(sourceFile, 'utf8');
 
     assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
-    assert.match(source, /yield this\.spawnPlayer/);
+    assert.match(source, /yield (?:this|scene)\.spawnPlayer/);
   });
 
   for (const [checkpoint] of entries.entries()) {

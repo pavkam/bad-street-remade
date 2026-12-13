@@ -60,11 +60,11 @@ test('stage identities and reachable checkpoints select the native level classes
 });
 
 test('Level One scripts run code and retain original palette/layout values without importing the schedule graph', () => {
-  const source = readFileSync('src/game/levels/level_one.ts', 'utf8');
+  const source = readFileSync('src/scenarios/level-one.ts', 'utf8');
 
   assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
-  assert.match(source, /yield this\.spawnPlayer/);
-  assert.match(source, /yield this\.absoluteProgressWait/);
+  assert.match(source, /yield scene\.spawnPlayer/);
+  assert.match(source, /yield scene\.waitPast\(landmarks\./);
   assert.deepEqual(LEVEL_ONE_DEFINITION, {
     id: 1,
     nextId: 2,
