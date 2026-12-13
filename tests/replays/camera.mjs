@@ -143,7 +143,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
         renderer.rendererResponseCount = 3;
       }
 
-      background.interpretBackgroundColumnStream();
+      background.updateStreetCues();
       await game.waitWithSceneUpdates(0);
     }
 

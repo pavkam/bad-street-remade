@@ -3,7 +3,7 @@ import { BUNDLED_ARTWORK, decodeBitmapDataUrl, decodeEmbeddedArtwork } from '../
 
 export function loadRuntimeBitmaps() {
   return {
-    tiles: BUNDLED_ARTWORK.tiles.map(decodeBitmapDataUrl),
+    glyphs: BUNDLED_ARTWORK.glyphs.map(decodeBitmapDataUrl),
     sprites: BUNDLED_ARTWORK.sprites.map(decodeBitmapDataUrl),
     splash: decodeBitmapDataUrl(BUNDLED_ARTWORK.splash),
     title: {

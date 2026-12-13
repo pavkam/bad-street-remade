@@ -193,7 +193,7 @@ export class BadstrGame {
     state.audio.soundSequence = SoundSequence.Music;
     this.environment.present(this.buffers.video, state.renderer.videoMode);
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
-    state.renderer.tileImages = this.assets.tiles;
+    state.renderer.glyphs = this.assets.glyphs;
     state.audio.soundSequence = SoundSequence.Music;
     await this.runSessionLoop();
   }
@@ -398,20 +398,14 @@ export class BadstrGame {
   ): Promise<boolean> {
     const state = this.components;
 
-    state.background.stageLayoutSelector = layout;
     state.stage.encounter.scrollGate = 'background-held';
     state.camera.stepPixels = 0;
     state.session.stageEntryDepth = 0;
-    state.background.active = 1;
     state.scenes.loadSceneResourceAndResetViewport(6, this.invalidateTiles);
-    state.background.resetBackgroundColumnSlots();
-    const entryColumn = state.background.initializeBackgroundColumnStream();
+    const entryColumn = state.background.enterStreet(layout);
 
-    for (let cell = 160; cell < 1024; cell++) {
-      state.renderer.overlayTiles[cell] = 6;
-      state.renderer.primaryTiles[cell] = 255;
-    }
-
+    // The band compositor takes ownership of these eight live edge-mask rows.
+    state.renderer.primaryTiles.fill(255, 1016);
     state.renderer.backgroundColor = color;
     state.stage.advanceEncounters();
     state.actionFrames.advanceEntityActionFrames(this.actions);
@@ -421,7 +415,7 @@ export class BadstrGame {
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
     do {
-      state.background.interpretBackgroundColumnStream();
+      state.background.updateStreetCues();
 
       if ((await this.waitWithSceneUpdates(0)) || (await this.handleAttractDemoExit())) {
         return true;
@@ -444,7 +438,7 @@ export class BadstrGame {
         state.hud.drawActivePlayerScore(this.invalidateTiles);
       }
 
-      state.background.interpretBackgroundColumnStream();
+      state.background.updateStreetCues();
       const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
 
       state.camera.followPlayer(player.x);

@@ -43,38 +43,36 @@ test('each sprite is an independent image with original dimensions and pixels', 
   );
 });
 
-test('city patterns, real glyphs and interface marks are separated and correctly decoded', () => {
+test('glyph and interface artwork matches the original character rows', () => {
   const artwork = loadRuntimeArtwork();
 
-  assert.equal(readdirSync('assets/graphics/city').length, 256);
+  assert.equal(existsSync('assets/graphics/city'), false);
   assert.equal(readdirSync('assets/graphics/glyphs').length, 37);
   assert.equal(readdirSync('assets/graphics/interface').length, 39);
-  assert.equal(BUNDLED_ARTWORK.tiles[257], embeddedBitmapFile('glyphs/digit-0.bmp'));
-  assert.equal(BUNDLED_ARTWORK.tiles[274], embeddedBitmapFile('glyphs/upper-a.bmp'));
+  assert.equal(BUNDLED_ARTWORK.glyphs[1], embeddedBitmapFile('glyphs/digit-0.bmp'));
+  assert.equal(BUNDLED_ARTWORK.glyphs[18], embeddedBitmapFile('glyphs/upper-a.bmp'));
   assert.equal(existsSync('assets/graphics/font.bmp'), false);
   const game = new GameComponents();
 
-  game.renderer.tileImages = artwork.tiles;
+  game.renderer.glyphs = artwork.glyphs;
 
-  const rows = Uint8Array.from({ length: 2656 }, (_, index) =>
-    index < 2048
-      ? game.renderer.readTilePattern(index, 'city')
-      : game.renderer.readTilePattern(index - 2048, 'glyphs'),
+  const rows = Uint8Array.from({ length: 76 * 8 }, (_, i) =>
+    game.renderer.readGlyphRow(Math.floor(i / 8), i % 8),
   );
 
   assert.equal(
     createHash('sha256').update(rows).digest('hex'),
-    '1ddc5f9ef6b857d8707d10e145f0a22ac1cea5444b15d368f7880e1b48289696',
+    '0ae62ce8977c2bfae6b0c9f7910eb32ca71c7f6da0758129ccc09149528e4c29',
   );
 
-  const zero = artwork.tiles[257];
+  const zero = artwork.glyphs[1];
 
   assert.equal(zero.palette.length, 2);
   assert.deepEqual([...zero.pixels.slice(0, 8)], [0, 0, 1, 1, 1, 1, 0, 0]);
 });
 
 test('BMP decoding handles scanline orientation and refuses malformed files', () => {
-  const original = loadRuntimeBitmaps().tiles[0];
+  const original = loadRuntimeBitmaps().glyphs[0];
   const expected = decodeIndexedBitmap(original);
   const topDown = original.slice();
   const view = new DataView(topDown.buffer);
@@ -122,15 +120,14 @@ test('BMP decoding handles scanline orientation and refuses malformed files', ()
   assert.throws(() => decodeIndexedBitmap(original.subarray(0, original.length - 1)), /bitmap/);
   assert.throws(() => decodeBitmapDataUrl('assets/font.bin'), /embedded BMP/);
   const bitmaps = loadRuntimeBitmaps();
-  const splitPair = bitmaps.tiles[0].slice();
 
-  splitPair[offset + 1] = splitPair[offset] === 0 ? 1 : 0;
   assert.throws(
-    () => decodeGameArtwork({ ...bitmaps, tiles: [splitPair, ...bitmaps.tiles.slice(1)] }),
-    /horizontal pairs/,
+    () =>
+      decodeGameArtwork({ ...bitmaps, glyphs: [bitmaps.sprites[0], ...bitmaps.glyphs.slice(1)] }),
+    /Glyph dimensions\/palette differ/,
   );
   assert.throws(
-    () => decodeGameArtwork({ ...loadRuntimeBitmaps(), tiles: [] }),
+    () => decodeGameArtwork({ ...loadRuntimeBitmaps(), glyphs: [] }),
     /missing an image/,
   );
 });
@@ -141,7 +138,7 @@ test('every individual image is embedded and no atlas or bank is reconstructed',
   );
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
   const sources = [
-    ...BUNDLED_ARTWORK.tiles,
+    ...BUNDLED_ARTWORK.glyphs,
     ...BUNDLED_ARTWORK.sprites,
     BUNDLED_ARTWORK.splash,
     ...Object.values(BUNDLED_ARTWORK.title),
@@ -153,7 +150,7 @@ test('every individual image is embedded and no atlas or bank is reconstructed',
     assert.ok(bundle.includes(image), 'page bundle embeds each bitmap');
   }
 
-  assert.equal(files.length, 477);
+  assert.equal(files.length, 221);
   assert.equal(existsSync('dist/assets'), false);
   assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
   assert.doesNotMatch(

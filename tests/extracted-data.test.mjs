@@ -53,7 +53,6 @@ test('the publisher splash and both title pictures match the frozen opening disp
   const artwork = loadRuntimeArtwork();
 
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
-    'city',
     'glyphs',
     'interface',
     'intro-cga.bmp',
