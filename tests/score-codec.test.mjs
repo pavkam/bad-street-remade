@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseCue, parseInstruments } from '../tools/score-codec.mjs';
 
-const library = parseInstruments('patches', 'patch 3 award-slide\nglide=3 transpose=1');
+const library = parseInstruments(
+  'patches',
+  'patch award-slide\nglide=0.1833990374732885Hz transpose=1',
+);
 const file = 'extra-life.score';
 const example = readFileSync(
   new URL('../assets/music/04-extra-life.score', import.meta.url),
@@ -14,7 +17,7 @@ test('extra life resolves a shared patch phrase, pitched parts and the silent tr
   const { definition } = parseCue(file, example, library);
 
   assert.deepEqual(definition.patterns, [
-    [{ kind: 'instrument', instrument: 3 }],
+    [{ kind: 'instrument', instrument: 'award-slide' }],
     [{ kind: 'note', spelling: 'C', octave: 4, steps: 72, legato: false }],
     [{ kind: 'note', spelling: 'G', octave: 2, steps: 72, legato: false }],
   ]);
@@ -63,19 +66,43 @@ test('a timed loop and a bounded repeat compile to their own track labels', () =
   ]);
 });
 
+test('patch settings use signed octaves, absolute Hz per step and an explicit gate', () => {
+  const patches = parseInstruments(
+    'patches',
+    'patch straight\npatch bend\n  gate=open transpose=-2 glide=0.5Hz vibrato=1.25Hz/4steps/stepped',
+  );
+
+  assert.deepEqual(patches.get('straight'), {
+    transpose: 0,
+    gateOpen: false,
+    glideHz: null,
+    vibrato: null,
+  });
+  assert.deepEqual(patches.get('bend'), {
+    transpose: -2,
+    gateOpen: true,
+    glideHz: 0.5,
+    vibrato: { stepHz: 1.25, halfCycleSteps: 4, stepped: true },
+  });
+});
+
 test('malformed patch declarations and settings identify the original line', () => {
   for (const text of [
     'patch 128 broken',
-    'patch 3 award-slide',
+    'patch award-slide',
     'unknown=17',
-    'transpose=-129',
+    'transpose=1.5',
     'glide=1/2',
     'vibrato=on/2',
     'gate=256',
-    'volume=1 volume=2',
+    'gate=open gate=closed',
+    'volume=1',
+    'glide=InfinityHz',
+    'vibrato=1Hz/0steps',
+    'vibrato=1Hz/2steps/unknown',
   ]) {
     assert.throws(
-      () => parseInstruments('instruments.patches', `patch 3 award-slide\n; comment\n${text}`),
+      () => parseInstruments('instruments.patches', `patch award-slide\n; comment\n${text}`),
       /instruments\.patches:3:/,
     );
   }
