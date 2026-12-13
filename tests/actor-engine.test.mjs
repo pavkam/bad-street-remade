@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ENTITY_DESCRIPTORS } from '../dist/data/entities.js';
+import { actorSpawns } from '../dist/data/spawns.js';
 import { runSession } from './level-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
-  for (const [preset, descriptor] of ENTITY_DESCRIPTORS.entries()) {
-    if (ENTITY_DESCRIPTORS.findIndex(({ role }) => role === descriptor.role) !== preset) {
+  for (const [preset, descriptor] of Object.values(actorSpawns).entries()) {
+    if (Object.values(actorSpawns).findIndex(({ role }) => role === descriptor.role) !== preset) {
       continue;
     }
 
