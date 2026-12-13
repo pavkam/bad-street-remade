@@ -4,6 +4,7 @@ import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.j
 
 import type { GameComponents } from '../components.js';
 import { NO_SCORE, type Score } from './score-value.js';
+import { nextStageNumber, progressAfterStage } from './stage-number.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
@@ -39,8 +40,8 @@ export interface PlayerState {
   difficulty: number;
   bonusCounter: number;
   rewardCounter: number;
-  stageTens: number;
-  stageOnes: number;
+  /** Stages passed so far, shown on the panel as two digits. */
+  stageNumber: number;
 }
 /** A session is either the original attract sequence or a player session. */
 export type SessionMode =
@@ -63,8 +64,7 @@ function createPlayerState(): PlayerState {
     difficulty: 0,
     bonusCounter: 0,
     rewardCounter: 0,
-    stageTens: 0,
-    stageOnes: 0,
+    stageNumber: 0,
   };
 }
 
@@ -121,35 +121,26 @@ export class PlayerSession {
     this.game.renderer.baseHeight = 236;
   }
 
-  advanceStageState(): {
-    variant: number;
-    displayedDigits: readonly [number, number];
-  } {
-    let ones = (this.active.stageOnes + 1) & BYTE_MASK;
-
-    this.active.progress = ones & 255;
-
-    if (ones >= 58) {
-      ones = 48;
-      let tens = (this.active.stageTens + 1) & BYTE_MASK;
-
-      if (tens >= 58) {
-        tens = 48;
-      }
-
-      this.active.stageTens = tens & 255;
-    }
-
-    this.active.stageOnes = ones & 255;
+  advanceStageState(): { variant: number } {
+    this.active.progress = progressAfterStage(this.active.stageNumber);
+    this.active.stageNumber = nextStageNumber(this.active.stageNumber);
     const variant = getLevelDefinition(this.active.variant).nextId;
 
-    this.active.variant = variant & 255;
+    this.active.variant = variant & BYTE_MASK;
 
     if (variant < 8 && variant >= this.furthestVariant) {
-      this.furthestVariant = variant & 255;
+      this.furthestVariant = variant & BYTE_MASK;
     }
 
-    return { variant, displayedDigits: [this.active.stageTens, ones] };
+    return { variant };
+  }
+
+  /** Start the next game at `stage`, a content variant that also seeds the displayed stage count. */
+  selectStartingStage(stage: number): void {
+    for (const player of [this.active, this.alternate]) {
+      player.variant = stage & BYTE_MASK;
+      player.stageNumber = stage;
+    }
   }
 
   initializeStageSpawnStream(): void {

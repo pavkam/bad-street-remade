@@ -188,8 +188,7 @@ export class GameComponents {
     this.session.alternate.rewardCounter = 0;
     this.session.alternate.completionCountdown = 0;
     this.session.alternate.variant = 0;
-    this.session.alternate.stageTens = 0;
-    this.session.alternate.stageOnes = 0;
+    this.session.alternate.stageNumber = 0;
     this.session.furthestVariant = 0;
     this.session.stageEntryDepth = 0;
     this.session.attractCountdown = 0;

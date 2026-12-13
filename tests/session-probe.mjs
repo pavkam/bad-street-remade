@@ -22,12 +22,20 @@ export function entryScoreOf(entry) {
 
 // A stage number counts the stages passed; the panel shows it as two decimal digits.
 export function setStageNumber(player, number) {
-  player.stageTens = 48 + (Math.floor(number / 10) % 10);
-  player.stageOnes = 48 + (number % 10);
+  player.stageNumber = number;
 }
 
 export function stageNumberOf(player) {
-  return (player.stageTens - 48) * 10 + (player.stageOnes - 48);
+  return player.stageNumber;
+}
+
+// Recorded entry states hold the displayed ASCII digits, as the original kept them.
+export function assignPlayerState(player, { stageTens, stageOnes, ...rest }) {
+  Object.assign(player, rest);
+
+  if (stageTens !== undefined || stageOnes !== undefined) {
+    player.stageNumber = (stageTens - 48) * 10 + (stageOnes - 48);
+  }
 }
 
 // The opponent panel tracks one actor slot, or none (reported as 255 here).
@@ -49,4 +57,9 @@ export function opponentPanelOf(hud) {
 
 export function menuStageOf(session) {
   return session.menuStageCharacter;
+}
+
+// The ASCII digits the stage panel shows for a player's stage number.
+export function displayedDigitsOf(player) {
+  return [48 + (Math.floor(player.stageNumber / 10) % 10), 48 + (player.stageNumber % 10)];
 }

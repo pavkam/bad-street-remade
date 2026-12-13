@@ -81,11 +81,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
 
   if (frame === arrival) {
     assert.equal(player.difficulty, 0, `${where}: successor opening checkpoint`);
-    assert.deepEqual(
-      [player.stageTens, player.stageOnes],
-      [48 + Math.floor(display / 10), 48 + (display % 10)],
-      `${where}: displayed stage`,
-    );
+    assert.equal(player.stageNumber, display, `${where}: displayed stage`);
   }
 }
 

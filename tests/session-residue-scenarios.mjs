@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 import { runSession } from './level-game-fixture.mjs';
 import {
+  displayedDigitsOf,
   menuStageOf,
   opponentPanelOf,
   setOpponentPanel,
@@ -42,7 +43,7 @@ function stageNumbers() {
         variant,
         result.variant,
         stageNumberOf(active),
-        result.displayedDigits,
+        displayedDigitsOf(active),
         active.progress,
         game.session.furthestVariant,
       ]);
@@ -282,8 +283,9 @@ function workspaceReset() {
   game.resetSessionWorkspace();
 
   return {
-    active: observePlayer(session.active),
-    alternate: observePlayer(session.alternate),
+    active: observePlayer(session.active, true),
+    // A reset leaves the alternate stage digits unset, and the menu rewrites them before display.
+    alternate: observePlayer(session.alternate, false),
     session: [
       session.activePlayerOrdinal,
       session.savedPlayerCountBeforeDemo,
@@ -333,7 +335,7 @@ function workspaceReset() {
   };
 }
 
-function observePlayer(player) {
+function observePlayer(player, showsStage) {
   return [
     player.lives,
     player.variant,
@@ -344,6 +346,6 @@ function observePlayer(player) {
     player.rewardCounter,
     player.score,
     [...player.spawnMemory].join(''),
-    stageNumberOf(player),
+    showsStage ? stageNumberOf(player) : null,
   ];
 }
