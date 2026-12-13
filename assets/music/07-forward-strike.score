@@ -1,0 +1,25 @@
+cue 7 forward-strike
+
+phrase low-pulse
+  @low-strike
+  C2/48~ C2/48
+
+phrase middle-pulse
+  @middle-strike
+  G4/48~ G4/48
+
+phrase high-pulse
+  @high-strike
+  C6/48~ C6/48
+
+track low-pulse
+  low-pulse
+  stop
+
+track middle-pulse
+  high-pulse
+  stop
+
+track high-pulse
+  middle-pulse
+  stop

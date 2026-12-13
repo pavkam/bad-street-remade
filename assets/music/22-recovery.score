@@ -1,0 +1,30 @@
+cue 22 recovery
+
+phrase low-rise
+  @recovery-low
+  C2/1~ G4/18
+  @recovery-tail
+  C3/1~ B4/48~ B4/48
+
+phrase middle-rise
+  @recovery-middle
+  D2/1~ A4/18
+  @recovery-tail
+  C3/1~ B4/48~ B4/48
+
+phrase high-answer
+  hold@4/1 hold/18
+  @recovery-high
+  G#5/1~ B6/72 hold/24
+
+track answer
+  high-answer
+  stop
+
+track middle-rise
+  middle-rise
+  stop
+
+track low-rise
+  low-rise
+  stop
