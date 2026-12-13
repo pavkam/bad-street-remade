@@ -124,7 +124,7 @@ try {
       pathToFileURL(join(candidate, 'tools/reference/compare-candidate.mjs')).href
     );
 
-    await verifyCandidate(reference, captures);
+    await verifyCandidate(reference, captures, evidenceCommit);
     run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], reference);
   }
 
