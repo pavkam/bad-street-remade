@@ -19,22 +19,6 @@ const baseHertz = {
 const stepLengths = new Set([1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48, 72]);
 const frequencyStepHz = 0.061133012491096164;
 const identifier = /^[a-z][a-z0-9-]*$/;
-const scalarSettings = [
-  'gate',
-  'envelopeAttack',
-  'envelopeDecay',
-  'envelopePhase',
-  'instrumentParameter4',
-  'instrumentParameter5',
-  'volume',
-  'noise',
-  'modulation',
-  'masterVolume',
-  'noiseControl',
-  'envelopeReset',
-  'modulationParameterA',
-  'modulationParameterB',
-];
 
 function* lines(file, text) {
   for (const [index, raw] of text.split(/\r?\n/).entries()) {
@@ -68,40 +52,36 @@ function name(value, fail) {
   return value;
 }
 
+function hertz(value, fail) {
+  const match = /^(\d+(?:\.\d+)?)Hz$/.exec(value);
+
+  if (!match || !Number.isFinite(Number(match[1]))) {
+    fail(`expected a frequency in Hz, got ${value}`);
+  }
+
+  return Number(match[1]);
+}
+
 export function parseInstruments(file, text) {
   const patches = new Map();
-  const ids = new Set();
   let current;
   let assigned;
 
-  for (const { words, fail, number } of lines(file, text)) {
+  for (const { words, fail } of lines(file, text)) {
     if (words[0] === 'patch') {
-      if (words.length !== 3) {
-        fail('expected patch ID name');
+      if (words.length !== 2) {
+        fail('expected patch name');
       }
 
-      const id = integer(words[1], 0, 127, fail);
-      const key = name(words[2], fail);
+      const key = name(words[1], fail);
 
-      if (patches.has(key) || ids.has(id)) {
-        fail('duplicate instrument name or ID');
+      if (patches.has(key)) {
+        fail(`duplicate instrument ${key}`);
       }
 
-      ids.add(id);
-      const settings = Object.fromEntries(scalarSettings.map((field) => [field, 0]));
-
-      Object.assign(settings, {
-        glideEnabled: 0,
-        glideStep: 0,
-        octaveOffset: 0,
-        vibratoEnabled: 0,
-        vibratoGated: 0,
-        vibratoStep: 0,
-        vibratoPeriod: 0,
-      });
-      current = settings;
+      current = { transpose: 0, gateOpen: false, glideHz: null, vibrato: null };
       assigned = new Set();
-      patches.set(key, { id, settings, line: number });
+      patches.set(key, current);
       continue;
     }
 
@@ -110,7 +90,7 @@ export function parseInstruments(file, text) {
     }
 
     for (const word of words) {
-      const pair = /^([A-Za-z][A-Za-z0-9]*)=(.+)$/.exec(word);
+      const pair = /^([a-z]+)=(.+)$/.exec(word);
 
       if (!pair) {
         fail(`expected setting=value, got ${word}`);
@@ -124,31 +104,32 @@ export function parseInstruments(file, text) {
 
       assigned.add(field);
 
-      if (field === 'transpose') {
-        current.octaveOffset = (integer(value, -128, 127, fail) + 256) % 256;
-      } else if (field === 'glide' || field === 'vibrato') {
-        // Disabled patches can store a dormant glide/vibrato depth in the original score.
-        const enabled = !value.startsWith('off/');
-        const parts = (enabled ? value : value.slice(4)).split('/');
-
-        if (parts.length !== (field === 'glide' ? 1 : 2)) {
-          fail(`invalid ${field}: ${value}`);
+      if (field === 'gate') {
+        if (value !== 'open' && value !== 'closed') {
+          fail(`expected open or closed gate, got ${value}`);
         }
 
-        current[`${field}Enabled`] = enabled ? 255 : 0;
-        current[`${field}Step`] = integer(parts[0], 0, 255, fail);
-
-        if (field === 'vibrato') {
-          current.vibratoPeriod = integer(parts[1], 0, 255, fail);
-        }
-      } else if (field === 'gatedVibrato') {
-        if (value !== 'on' && value !== 'off') {
-          fail(`invalid gatedVibrato: ${value}`);
+        current.gateOpen = value === 'open';
+      } else if (field === 'transpose') {
+        if (!/^-?\d+$/.test(value) || !Number.isSafeInteger(Number(value))) {
+          fail(`expected a whole number of octaves, got ${value}`);
         }
 
-        current.vibratoGated = value === 'on' ? 255 : 0;
-      } else if (scalarSettings.includes(field)) {
-        current[field] = integer(value, 0, 255, fail);
+        current.transpose = Number(value);
+      } else if (field === 'glide') {
+        current.glideHz = hertz(value, fail);
+      } else if (field === 'vibrato') {
+        const wave = /^([^/]+)\/([1-9]\d*)steps(\/stepped)?$/.exec(value);
+
+        if (!wave || !Number.isSafeInteger(Number(wave[2]))) {
+          fail(`expected vibrato Hz/steps with optional /stepped, got ${value}`);
+        }
+
+        current.vibrato = {
+          stepHz: hertz(wave[1], fail),
+          halfCycleSteps: Number(wave[2]),
+          stepped: wave[3] !== undefined,
+        };
       } else {
         fail(`unknown instrument setting ${field}`);
       }
@@ -256,13 +237,13 @@ export function parseCue(file, text, patches) {
     if (block.type === 'phrase') {
       for (const token of words) {
         if (token.startsWith('@')) {
-          const patch = patches.get(token.slice(1));
+          const patch = token.slice(1);
 
-          if (!patch) {
+          if (!patches.has(patch)) {
             fail(`unknown instrument ${token}`);
           }
 
-          block.events.push({ kind: 'instrument', instrument: patch.id });
+          block.events.push({ kind: 'instrument', instrument: patch });
         } else {
           const event = note(token, block.octave, fail);
 
@@ -349,6 +330,7 @@ export function parseCue(file, text, patches) {
     id,
     name: cueName,
     phraseNames: [...phrases.keys()],
+    trackNames: [...trackNames],
     definition: { tracks, patterns: [...phrases.values()].map((phrase) => phrase.events) },
   };
 }
@@ -380,15 +362,7 @@ export async function readScore(directory) {
     }
   }
 
-  const instruments = [...patches.values()].sort((a, b) => a.id - b.id);
-
-  for (const [index, patch] of instruments.entries()) {
-    if (patch.id !== index) {
-      throw new Error(`${library}:${patch.line}: missing instrument ID ${index}`);
-    }
-  }
-
-  return { cues: cues.sort((a, b) => a.id - b.id), patches: instruments };
+  return { cues: cues.sort((a, b) => a.id - b.id), patches: Object.fromEntries(patches) };
 }
 
 function arrangePart(commands, names) {
@@ -450,33 +424,21 @@ function playbackEvent(event) {
   };
 }
 
-function audiblePatch({ settings: patch }) {
-  return {
-    transpose: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
-    gateOpen: patch.gate % 2 === 1,
-    glideHz: patch.glideEnabled ? patch.glideStep * frequencyStepHz : null,
-    vibrato: patch.vibratoEnabled
-      ? {
-          stepHz: patch.vibratoStep * frequencyStepHz,
-          halfCycleSteps: patch.vibratoPeriod,
-          stepped: patch.vibratoGated !== 0,
-        }
-      : null,
-  };
-}
-
 export async function compileScore(directory) {
   const { cues, patches } = await readScore(directory);
 
   return {
     frequencyStepHz,
-    cues: cues.map(({ name, phraseNames, definition }) => ({
+    cues: cues.map(({ name, phraseNames, trackNames, definition }) => ({
       name,
       phrases: Object.fromEntries(
         definition.patterns.map((events, index) => [phraseNames[index], events.map(playbackEvent)]),
       ),
-      parts: definition.tracks.map((commands) => arrangePart(commands, phraseNames)),
+      parts: definition.tracks.map((commands, index) => ({
+        name: trackNames[index],
+        ...arrangePart(commands, phraseNames),
+      })),
     })),
-    instruments: patches.map(audiblePatch),
+    instruments: patches,
   };
 }

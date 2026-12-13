@@ -1,11 +1,75 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { hertzPerUnit } from './capture.mjs';
+
+// Names for the original instrument slots belong to the historical correspondence.
+const originalPatchOrder = [
+  'low-octaves',
+  'wide-vibrato',
+  'rising-jump',
+  'award-slide',
+  'low-jump',
+  'falling-slide',
+  'octave-wrap',
+  'rising-vibrato',
+  'low-strike',
+  'middle-strike',
+  'high-strike',
+  'tied-slide',
+  'held-drone',
+  'held-answer',
+  'held-glide',
+  'knockback-pulse',
+  'projectile-slide',
+  'impact-rise',
+  'impact-fifth',
+  'impact-top',
+  'spinning-fifth',
+  'bark-low',
+  'bark-middle',
+  'bark-high',
+  'finale-attack',
+  'projectile-rise',
+  'lift-pickup',
+  'lift-vibrato',
+  'recovery-low',
+  'recovery-tail',
+  'recovery-middle',
+  'recovery-high',
+  'fuse-low',
+  'fuse-pulse',
+  'street-arpeggio',
+  'street-pulse',
+  'street-melody',
+  'street-fanfare',
+  'knockdown-vibrato',
+];
+
+export function nativePatchesFromArchive(instruments) {
+  return Object.fromEntries(
+    instruments.map((patch, index) => [
+      originalPatchOrder[index],
+      {
+        transpose: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
+        gateOpen: (patch.gate & 1) !== 0,
+        glideHz: patch.glideEnabled ? patch.glideStep * hertzPerUnit : null,
+        vibrato: patch.vibratoEnabled
+          ? {
+              stepHz: patch.vibratoStep * hertzPerUnit,
+              halfCycleSteps: patch.vibratoPeriod,
+              stepped: patch.vibratoGated !== 0,
+            }
+          : null,
+      },
+    ]),
+  );
+}
 
 // The original-content hashes use byte-era note and duration codes. The browser only
 // receives named pitches, hertz, gate lengths and arranged bars from the build.
 export async function originalScoreRecords(root) {
   const { readScore } = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
-  const { cues, patches } = await readScore(resolve(root, 'assets/music'));
+  const { cues } = await readScore(resolve(root, 'assets/music'));
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const durationCode = new Map([
     [3, 0],
@@ -28,7 +92,7 @@ export async function originalScoreRecords(root) {
     patterns: definition.patterns.map((events) =>
       events.map((event) =>
         event.kind === 'instrument'
-          ? event
+          ? { kind: event.kind, instrument: originalPatchOrder.indexOf(event.instrument) }
           : {
               kind: 'note',
               note: spellings.indexOf(event.spelling),
@@ -44,14 +108,12 @@ export async function originalScoreRecords(root) {
     SOUND_SEQUENCES,
     NOTE_PATTERNS: SOUND_SEQUENCES.flatMap((c) => c.patterns),
     SOUND_TRACKS: SOUND_SEQUENCES.flatMap((c) => c.tracks),
-    INSTRUMENTS: patches.map((p) => p.settings),
   };
 }
 
 export async function catalog(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
-  const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES, INSTRUMENTS } =
-    await originalScoreRecords(root);
+  const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES } = await originalScoreRecords(root);
   const NOTE_DURATIONS = [2, 5, 8, 11, 17, 23, 35, 47, 71, 1, 3, 7, 6, 4, 1, 1];
   const { GameComponents } = await module('game/components.js');
   const actors = [
@@ -111,5 +173,5 @@ export async function catalog(root) {
     })),
   }));
 
-  return { cues, patterns, instruments: INSTRUMENTS };
+  return { cues, patterns };
 }

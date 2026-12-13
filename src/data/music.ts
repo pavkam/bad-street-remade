@@ -14,7 +14,7 @@ export interface ScoreInstrument {
 }
 
 export type ScoreEvent =
-  | { readonly kind: 'instrument'; readonly instrument: number }
+  | { readonly kind: 'instrument'; readonly instrument: string }
   | { readonly kind: 'hold'; readonly steps: number; readonly legato: boolean }
   | {
       readonly kind: 'tone';
@@ -25,7 +25,10 @@ export type ScoreEvent =
       readonly legato: boolean;
     };
 
+export type ScoreInstruments = Readonly<Record<string, ScoreInstrument>>;
+
 export interface ScorePart {
+  readonly name: string;
   readonly bars: readonly string[];
   readonly loopFrom: number | null;
 }
