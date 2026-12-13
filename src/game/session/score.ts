@@ -3,15 +3,36 @@ import { BYTE_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
 import {
+  additionForHundreds,
+  additionForOnes,
+  additionForTens,
   addToScore,
   isInExtraLifeBand,
   type Score,
   type ScoreAddition,
-  tensNibble,
 } from './score-value.js';
 import { clockDigits } from './stage-clock.js';
 
 const TIME_BONUS_ROUNDS = 10;
+
+/**
+ * Verified original behaviour (executable's time-bonus loop; see tests/time-bonus-cases.mjs):
+ * drawing the lives bar is not only display, it feeds back into the bonus in two ways.
+ *
+ * - After a redraw the loop restarts its count of rounds left at the number of lives just drawn.
+ * - The tile index of the cell left of the new bar becomes the tens addition's middle byte. Player
+ *   two's bar ends in column 36 of row 2, so with five lives that cell is 0x6d (109); player one's
+ *   is below it. This is why the same score and lives produce different totals for the two players.
+ *
+ * Both effects are reproduced here by name so the HUD never has to be redrawn to get the right
+ * score, and only a drawn bar (an active player ordinal) takes part.
+ */
+const LivesBarRedrawRule = {
+  /** The operand when no bar was redrawn during the addition. */
+  noRedrawCell: 0,
+  roundsAfterRedraw: (bar: DrawnLivesBar): number => bar.lives,
+  cellOperandAfterRedraw: (bar: DrawnLivesBar): number => bar.nextCell,
+} as const;
 
 export interface ScoreResult {
   bonusLife: boolean;
@@ -22,37 +43,38 @@ export interface ScoreResult {
 /** PlayerScore owns this subsystem's values and operations. */
 export class PlayerScore {
   constructor(readonly game: GameComponents) {}
+  /**
+   * Credit the seconds left on the clock, ten rounds of ones, tens and hundreds additions.
+   * The original ties this loop to the lives panel. A bonus life during an addition redraws the
+   * bar, and each redraw feeds back into the score (see `LivesBarRedrawRule`). A hidden panel
+   * (no active player ordinal) never redraws, so all ten rounds always run.
+   */
   awardTimeBonus(seconds: number, redrawLives: () => DrawnLivesBar | undefined): void {
-    const digits = clockDigits(seconds);
-    const hundreds = digits.hundreds;
-    const tens = tensNibble(digits.tens);
-    const ones = digits.ones;
-    let remaining = TIME_BONUS_ROUNDS;
+    const { hundreds, tens, ones } = clockDigits(seconds);
+    let roundsLeft = TIME_BONUS_ROUNDS;
 
     const credit = (addition: ScoreAddition): number => {
-      let nextCell = 0;
+      let barCell: number = LivesBarRedrawRule.noRedrawCell;
 
       this.award(addition, () => {
         const bar = redrawLives();
 
         if (bar) {
-          // Each actual redraw restarts the count at the new number of lives.
-          remaining = bar.lives;
-          nextCell = bar.nextCell;
+          roundsLeft = LivesBarRedrawRule.roundsAfterRedraw(bar);
+          barCell = LivesBarRedrawRule.cellOperandAfterRedraw(bar);
         }
       });
 
-      return nextCell;
+      return barCell;
     };
 
-    while (remaining > 0) {
-      // Only the tens addition inherits the cell just left of the lives bar.
-      // Use its value directly as the middle score byte, including P2's 0x6d.
-      const nextCell = credit({ low: ones, middle: 0 });
+    while (roundsLeft > 0) {
+      const barCell = credit(additionForOnes(ones));
 
-      credit({ low: tens, middle: nextCell });
-      credit({ low: 0, middle: hundreds });
-      remaining--;
+      // Only the tens addition inherits the cell the previous addition's redraw left behind.
+      credit(additionForTens(tens, barCell));
+      credit(additionForHundreds(hundreds));
+      roundsLeft--;
     }
   }
 

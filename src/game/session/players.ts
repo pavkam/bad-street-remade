@@ -12,6 +12,14 @@ const SECONDS_PER_TEN = 10;
 /** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
 const MINIMUM_PENALIZED_SECONDS = 30;
 const TICKS_PER_CLOCK_SECOND = 50;
+/** Updates the finished stage keeps running after its last opponent is gone, before the next one starts. */
+const STAGE_CLEAR_DELAY_UPDATES = 25;
+const PLAYER_ORDINAL_SWAP = 3;
+
+/** Player one and player two trade places; ordinal 1 becomes 2 and 2 becomes 1. */
+function otherPlayerOrdinal(ordinal: number): number {
+  return (ordinal ^ PLAYER_ORDINAL_SWAP) & BYTE_MASK;
+}
 
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 export interface LifecycleServices {
@@ -91,7 +99,7 @@ export class PlayerSession {
       return false;
     }
 
-    this.activePlayerOrdinal = (this.activePlayerOrdinal ^ 3) & 255;
+    this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
     const incomingProgress = this.alternate.progress;
 
     [this.active, this.alternate] = [this.alternate, this.active];
@@ -225,7 +233,7 @@ export class PlayerSession {
           this.game.stage.encounter.finished &&
           this.countNonplayers() === 0
         ) {
-          this.active.completionCountdown = 25;
+          this.active.completionCountdown = STAGE_CLEAR_DELAY_UPDATES;
         }
 
         return 'continue';

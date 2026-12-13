@@ -88,8 +88,7 @@ export class HighScores {
     this.drawHighScoreTable(services.invalidate);
   }
 
-  async collectHighScoreName(entryOffset: number, services: HighScoreServices): Promise<void> {
-    const rank = Math.floor((entryOffset & BYTE_MASK) / 6);
+  async collectHighScoreName(rank: number, services: HighScoreServices): Promise<void> {
     const name = requiredAt(this.entries, rank).name;
     let entry = 0;
 
@@ -201,32 +200,33 @@ export class HighScores {
 
     this.highlightCell = highlight & 65535;
     this.drawHighScoreTable(services.invalidate);
-    let entry = 60;
+    // The new score starts in the spare entry below the table and moves up past lower scores.
+    let rank: number = highScoreTable.ranks;
 
-    while (entry !== 0) {
-      const previousEntry = requiredAt(this.entries, entry / 6 - 1);
+    while (rank !== 0) {
+      const previousEntry = requiredAt(this.entries, rank - 1);
 
       if (compareScores(playerScore, previousEntry.score) <= 0) {
         break;
       }
 
-      this.entries[entry / 6] = { score: previousEntry.score, name: [...previousEntry.name] };
-      entry -= 6;
+      this.entries[rank] = { score: previousEntry.score, name: [...previousEntry.name] };
+      rank--;
       highlight = (highlight - TileGrid.Columns) & WORD_MASK;
       this.highlightCell = highlight & 65535;
     }
 
-    const inserted = entry !== 60;
+    const inserted = rank !== highScoreTable.ranks;
 
     if (inserted) {
-      this.entries[entry / 6] = { score: playerScore, name: [0, 0, 0] };
+      this.entries[rank] = { score: playerScore, name: [0, 0, 0] };
       this.drawHighScoreTable(services.invalidate);
 
       while (services.readFire()) {
         await services.yieldInput();
       }
 
-      await this.collectHighScoreName(entry, services);
+      await this.collectHighScoreName(rank, services);
     }
 
     let returnToMenu = false;
