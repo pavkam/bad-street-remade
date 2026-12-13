@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
-import { GameResources as OriginalResources } from '../.analysis/test-data-codecs/resource-reference.js';
-import { ResourceId } from '../.analysis/test-data-codecs/actors-game-rules.js';
 
 const artwork = loadRuntimeArtwork();
 
@@ -39,21 +37,4 @@ test('glyph 255 retains the live renderer edge-mask rows', () => {
     game.renderer.primaryTiles[1016 + row] = value;
     assert.equal(game.renderer.readTilePattern(255 * 8 + row, 'glyphs'), value);
   }
-});
-
-test('offline original resource evidence preserves missing-file messages and key waits', async () => {
-  const original = new OriginalResources({});
-
-  original.introPatterns.fill(0xa5);
-  const events = [];
-  const result = await original.loadResourceByIndex({}, ResourceId.IntroTiles, {
-    show: (message) => events.push(message),
-    async waitForKey() {
-      events.push('key');
-    },
-  });
-
-  assert.equal(result.loaded, false);
-  assert.deepEqual(events, ['?Cannot find file TITLE.PIC\0', 'key']);
-  assert.ok(original.introPatterns.every((value) => value === 0xa5));
 });

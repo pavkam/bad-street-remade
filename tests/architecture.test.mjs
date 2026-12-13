@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 
 function files(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
@@ -39,8 +39,9 @@ test('production functions and browser dependencies contain no CPU execution sca
     /AudioWorkletProcessor|loadSquareWave|writeGate|readGate/,
   );
 
-  const inputs = Object.keys(
-    JSON.parse(readFileSync('.analysis/browser-bundle-inputs.json', 'utf8')).inputs,
+  const sourceMap = JSON.parse(readFileSync('dist/browser-bundle.js.map', 'utf8'));
+  const inputs = sourceMap.sources.map((source) =>
+    relative('.', resolve('dist', source)).replaceAll('\\', '/'),
   );
 
   assert.ok(inputs.includes('src/game/controller.ts'));

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { installNativeRoutines, NativeRuntime } from '../.analysis/abi-reference/dist/index.js';
 import { fillImpactNoise } from '../dist/game/audio/impact-noise.js';
 import { NOISE_BURST_MILLISECONDS } from '../dist/game/audio/tuning.js';
-import { GameComponents } from './native-fixture.mjs';
+import { GameComponents } from '../dist/game/components.js';
 
 test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
   let randomIndex = 0;
@@ -33,98 +32,54 @@ test('impact noise retains the original pulse count, low-frequency body and full
   );
 });
 
-test('all 23 soundtrack sequences retain original voice choices and audible tone lengths', () => {
-  const executable = new Uint8Array(readFileSync('game/badstr.exe'));
-  const returned = Symbol('returned');
-  let gate = 0;
-  let divisor = 0;
-  let low;
-  let frequency;
-  const reference = new NativeRuntime(executable, {
-    interrupt() {
-      throw Error('Unexpected audio interrupt');
-    },
-    readPort: () => gate,
-    writePort(port, _width, value) {
-      if (port === 0x42) {
-        if (low === undefined) {
-          low = value;
-        } else {
-          divisor = low + value * 256;
-          low = undefined;
-        }
-      }
+// Each 64-tick trace was recorded while the archived mixer comparison checked the original
+// voice, silence boundaries and pitch at every tick. Native pitch uses linear hertz.
+const expectedTraces = [
+  'iWnoMbaw2gCKtvXjQY0rIeyguEsM1DVbkz04DQ5uT0s=', // sequence 1
+  's1lfwkiGJmaGZkfzmV/+wmUsvD0b9gh73NKvkgU+FYQ=', // sequence 2
+  'f9svJ6fjSdgWLN30bNAO+iL2hEt1P54jforeBaJ/8+A=', // sequence 3
+  '1Y/RA3x9PrxqJwqZhJWGjMFPBR0D40Fr3fO/RYCTDSk=', // sequence 4
+  'nZvv9A7TUMkC9uoFMBagQxsiaSLLFMTn9d7A+nkASxI=', // sequence 5
+  'BVmsK/SddHRW7Vwg+930Jrnscfx8OhTHCun2YmOmpi8=', // sequence 6
+  'PECKdtR67UsX+QCMNi2YQPZo9gL65YMpfn2UrNkgVmQ=', // sequence 7
+  'ZP7q5LvT6N8JB3zsjxRQLxxr//EA+uRocxtIYrPOcn0=', // sequence 8
+  'ueFugKVqCpXrF9DTs0FpWU2NJicrZ4DHIbZkVUy5EXo=', // sequence 9
+  'BMagU7qk0FFlUXOAHMJFw1Vx4f1xpuW2srY5TJwyqgA=', // sequence 10
+  'q2qdIzWQdc5xo9RvJjSJSnFsQUkJ5ujMcu2mqzf/exY=', // sequence 11
+  '66aWJb8IusMwSgFiGv1LYCbfqNJ2qeD2gjx4cCHLMCM=', // sequence 12
+  '6xcikwsg86P3VdR5vyY3Ap0sSSYXWUglKeNBLOzxqQg=', // sequence 13
+  'cRgJ7/JfJY+PWbn/3KqS7nVle9OxEEBzlGcUIbboodI=', // sequence 14
+  '52dzgTzDAq5QoTAHXpPJ9q5bW+FWw3dpIyacFOntMJM=', // sequence 15
+  'ZdAM5tvRcDJvnI/HeF+ldAqktd3dDO7OLMWtd0o1n0U=', // sequence 16
+  '/+8EICSA55BFNP2pUabgK/uJmHuM0GFSkfmjKAmx26o=', // sequence 17
+  'TsStblkvVLuJxhpDhoXWX6MsVQt3hhRZWMsHdvGfwso=', // sequence 18
+  'Z5LxOvG1RFoWRDTpke/NRE2UyDDgbvFxwIL0LHx1v+w=', // sequence 19
+  'K86v7L+dIflUHYplSVEeJrxqc5bJ8ud+gHOMUSOoPqs=', // sequence 20
+  '2nH+l8NNbDtUHH8LO7QfOObq5NluwD4JT4oqSqzICU4=', // sequence 21
+  'eCbzfVf8P0tJ/Oo6u0FBbI8rx3dqEQDhN3QK5WuBspA=', // sequence 22
+  '1EnxBBdSaRi1pGAy7auEeDLRhBK+Zxb6McDk/QFqmTI=', // sequence 23
+];
 
-      if (port === 0x61) {
-        gate = value;
-        frequency = (gate & 3) === 3 ? 1193181.6666666667 / (divisor || 65536) : null;
-      }
-    },
-    externalContinuation() {
-      throw returned;
-    },
-  });
-
-  installNativeRoutines(reference);
-
-  function run(point) {
-    reference.registers.assign({
-      ax: 0,
-      bx: 0,
-      cx: 0,
-      dx: 0,
-      si: 0,
-      di: 0,
-      bp: 0,
-      cs: 0x1000,
-      ds: 0x1000,
-      es: 0x1000,
-      ss: 0x2000,
-      sp: 0x8000,
-      ip: point,
-    });
-    reference.flags.value = 0x202;
-    reference.push(0xffff);
-
-    assert.throws(
-      () => reference.run(100000),
-      (error) => error === returned,
-    );
-    assert.equal(reference.registers.ip, 0xffff);
-  }
-
-  for (let sequence = 1; sequence <= 23; sequence++) {
+for (const [index, expected] of expectedTraces.entries()) {
+  test(`sound sequence ${index + 1} keeps its voice, tone and silence for 64 ticks`, () => {
     const game = new GameComponents();
 
-    game.audio.soundSequence = sequence;
+    game.audio.soundSequence = index + 1;
     game.audio.initializedSoundSequence = 0;
-    reference.memory.bytes.set(game.resources.original.bytes, 0x10000);
-    gate = 0;
-    divisor = 0;
-    low = undefined;
+    const hash = createHash('sha256');
 
     for (let tick = 0; tick < 64; tick++) {
-      run(0x64c1);
-      run(0x64c1);
-      run(0x8dd6);
       game.audio.advanceSoundSequencer();
       game.audio.advanceSoundSequencer();
-      const actual = game.speaker.mixVirtualVoicesToSpeaker({
+      const { voice, frequencyHz } = game.speaker.mixVirtualVoicesToSpeaker({
         playTone() {},
         playNoise() {},
         silence() {},
       });
-      const label = `sequence ${sequence}, tick ${tick}`;
 
-      if (frequency === null) {
-        assert.equal(actual.frequencyHz, null, `${label}: same silence boundary`);
-        continue;
-      }
-
-      assert.equal(actual.voice, reference.memory.read8(0x1000, 0x8d6e), `${label}: voice`);
-      assert.notEqual(actual.frequencyHz, null, `${label}: missing tone tail`);
-      // Native hertz deliberately omit the old integer-divider rounding (<0.4%).
-      assert.ok(Math.abs(actual.frequencyHz - frequency) < frequency * 0.004, `${label}: pitch`);
+      hash.update(JSON.stringify([voice, frequencyHz])).update('\n');
     }
-  }
-});
+
+    assert.equal(hash.digest('base64'), expected);
+  });
+}

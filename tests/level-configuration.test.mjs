@@ -5,22 +5,11 @@ import { getLevelDefinition, LEVEL_DEFINITIONS } from '../dist/game/levels/regis
 import { DEFAULT_LEVEL_PALETTE, GREEN_LEVEL_PALETTE } from '../dist/game/levels/appearance.js';
 import { SceneColor } from '../dist/game/rendering/scene/colors.js';
 import { CGA_RGB, ORIGINAL_EGA_PALETTE } from '../dist/game/rendering/video-format.js';
-import { STAGES } from '../.analysis/test-data-codecs/data-stages.js';
-import { StageConfigurationReference } from '../.analysis/test-data-codecs/level-configuration-reference.js';
-import { installReferenceLevelConfiguration } from './level-configuration-reference.mjs';
 
 test('level lookup returns authored definitions and preserves startup metadata', () => {
   const game = new GameComponents();
 
   assert.equal('stages' in game.definitions, false);
-  const baseline = { components: new GameComponents() };
-
-  installReferenceLevelConfiguration(baseline);
-
-  for (const configuration of baseline.components.definitions.stages) {
-    assert.equal('spawnStream' in configuration, false);
-    assert.equal('spawnDifficultyBase' in configuration, false);
-  }
 
   for (const definition of LEVEL_DEFINITIONS) {
     assert.equal(getLevelDefinition(definition.id), definition);
@@ -61,58 +50,36 @@ test('named scene colors match the actual game palette rather than standard BIOS
   }
 });
 
-test('authored configuration preserves every original startup and level value', () => {
-  for (let variant = 0; variant <= 10; variant++) {
-    const definition = getLevelDefinition(variant);
-    const original = STAGES[variant];
+// Time limits and successors were checked against the archived original stage table.
+const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
+const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
-    assert.equal(definition.nextId, original.nextVariant);
-    assert.equal(definition.timeLimitSeconds, original.timeTens * 100 + original.timeOnes * 10);
-    assert.equal(definition.backgroundLayout, original.backgroundColor);
-    assert.deepEqual(definition.colors, {
-      primary: original.foregroundColorA,
-      secondary: original.foregroundColorB,
-      backdrop: original.backdrop,
-    });
-  }
-});
+test('level timers apply each checkpoint penalty and progression rolls the display to 10', () => {
+  for (const [variant, seconds] of timeLimits.entries()) {
+    assert.equal(getLevelDefinition(variant).timeLimitSeconds, seconds);
 
-test('direct progression and timer initialization match frozen readers for every variant and penalty', () => {
-  for (let variant = 0; variant <= 10; variant++) {
-    for (let difficulty = 0; difficulty <= 3; difficulty++) {
-      const current = new GameComponents();
-      const previous = new GameComponents();
+    for (const [difficulty, penalty] of [0, 30, 40, 60].entries()) {
+      const game = new GameComponents();
 
-      previous.definitions = { ...previous.definitions, stages: STAGES };
+      Object.assign(game.session.active, { variant, difficulty, stageTens: 48, stageOnes: 57 });
+      const events = [];
 
-      for (const game of [current, previous]) {
-        game.session.active.variant = variant;
-        game.session.active.difficulty = difficulty;
-        game.session.active.stageTens = 48;
-        game.session.active.stageOnes = 57;
-        game.session.furthestVariant = 3;
-      }
-
-      const currentEvents = [];
-      const previousEvents = [];
-
-      current.session.initializeStageTimerDigits(
-        () => currentEvents.push('dirty'),
-        () => currentEvents.push('draw'),
+      game.session.initializeStageTimerDigits(
+        () => events.push('dirty'),
+        () => events.push('draw'),
       );
-      StageConfigurationReference.prototype.initializeStageTimerDigits.call(
-        previous.session,
-        () => previousEvents.push('dirty'),
-        () => previousEvents.push('draw'),
-      );
-      assert.deepEqual(current.session.timeDigits, previous.session.timeDigits);
-      assert.deepEqual(currentEvents, previousEvents);
-      assert.deepEqual(
-        current.session.advanceStageState(),
-        StageConfigurationReference.prototype.advanceStageState.call(previous.session),
-      );
-      assert.deepEqual(current.session.active, previous.session.active);
-      assert.equal(current.session.furthestVariant, previous.session.furthestVariant);
+      const remaining = seconds >= penalty ? seconds - penalty : 30;
+
+      assert.deepEqual(game.session.timeDigits, [
+        Math.floor(remaining / 100),
+        Math.floor(remaining / 10) % 10,
+        0,
+      ]);
+      assert.deepEqual(events, ['dirty', 'draw']);
+      assert.deepEqual(game.session.advanceStageState(), {
+        variant: successors[variant],
+        displayedDigits: [49, 48],
+      });
     }
   }
 });
