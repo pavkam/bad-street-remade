@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Port speech-bubble, effect to named poses, timed moves, cue and role references, landing one actor family per checkpoint. Preserve each distinct spawn, reaction and interruption.\n\nAcceptance\nThree speech images, expiry on the observed tick, follow-up policy, single release and the pixels revealed underneath. Compare full frames, actor state, time and sound in both graphics modes.",
+  "effective_status": "unmet prerequisites",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "status": "todo",
+  "title": "Author speech bubbles and shared effects",
+  "version": 1959
+}

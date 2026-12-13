@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Join 20 roles, 22 spawn descriptors and 142 frames by gameplay names. Preserve variant health, entry side, timeout and each image including empty frames. Distinguish actor identity, pose, frame image and simulation tick.\n\nAcceptance\nAll existing calls resolve to the same entity and visible frame in both modes. Missing art and duplicate or dangling references fail at build time.",
+  "effective_status": "done",
+  "owner_agent": "badstr-coordinator",
+  "owner_block": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "owner_pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Define named actors, spawn variants and poses",
+  "version": 2131
+}

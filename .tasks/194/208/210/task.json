@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Dual-record canonical displayed pixels, ordered actor/session observations, clocked presentations, and tone/noise/silence. Define units for positions, frames and score. Preserve the raw CGA-bank goldens and old mappings on the evidence side.\n\nAcceptance\nAll 23 tapes in both profiles match their appropriate independent source. Changing CGA padding alone passes the visible comparison. Changing a pixel on either bank, an actor, or a presentation tick fails.",
+  "effective_status": "done",
+  "owner_agent": "badstr-coordinator",
+  "owner_block": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "owner_pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Record visible pixels and named game observations",
+  "version": 2438
+}

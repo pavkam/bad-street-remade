@@ -146,27 +146,22 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.deepEqual(
     BUNDLED_ARTWORK.sprites.slice(101, 104),
     [
-      'sprites/gorilla-attack/arm-00.bmp',
-      'sprites/gorilla-attack/arm-01.bmp',
+      'sprites/gorilla-attack/arm-first.bmp',
+      'sprites/gorilla-attack/arm-second.bmp',
       'sprites/gorilla-attack/banana.bmp',
     ].map(embeddedBitmapFile),
   );
   assert.equal(GorillaAttackImage.Banana, 2);
   assert.equal(MafiosoBladeImage.Diagonal, 1);
   assert.equal(BombImage.Explosion, 2);
-  assert.equal(
-    BUNDLED_ARTWORK.sprites[107],
-    embeddedBitmapFile('sprites/basketball/basketball-00.bmp'),
-  );
+  assert.equal(BUNDLED_ARTWORK.sprites[107], embeddedBitmapFile('sprites/basketball/ball.bmp'));
   assert.equal(BUNDLED_ARTWORK.sprites[141], embeddedBitmapFile('sprites/bomb/explosion.bmp'));
 });
 
 test('player filenames are local and all blank lifecycle images remain present', () => {
   assert.deepEqual(
     BUNDLED_ARTWORK.sprites.slice(0, 33),
-    Array.from({ length: 33 }, (_, i) =>
-      embeddedBitmapFile(`sprites/player/player-${String(i).padStart(2, '0')}.bmp`),
-    ),
+    actorPoses[EntityKind.Player].images.map((image) => embeddedBitmapFile(`sprites/${image}`)),
   );
   assert.ok(readdirSync('assets/graphics/sprites').every((name) => !name.startsWith('role-')));
   const artwork = loadRuntimeArtwork();
@@ -182,7 +177,7 @@ test('player filenames are local and all blank lifecycle images remain present',
   assert.equal(BUNDLED_ARTWORK.sprites[122], embeddedBitmapFile('sprites/motorcyclist/hidden.bmp'));
   assert.equal(
     BUNDLED_ARTWORK.sprites[134],
-    embeddedBitmapFile('sprites/invisible-projectile/invisible-projectile-00.bmp'),
+    embeddedBitmapFile('sprites/invisible-projectile/blank.bmp'),
   );
 });
 

@@ -1,3 +1,4 @@
+import { SHARED_ARTWORK_VARIANT_COUNT } from '../../data/artwork-rules.js';
 import type { EntityRole } from '../game-rules.js';
 import { EntityKind } from './kinds.js';
 import {
@@ -8,7 +9,6 @@ import {
   Facing,
   isUnusedEntityRole,
   MAX_SHARED_ASSET_OWNERS,
-  SHARED_ASSET_VARIANT_COUNT,
 } from '../game-rules.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../encoding.js';
 
@@ -230,11 +230,16 @@ export class EntityPool {
     return { active, matching };
   }
 
+  /**
+   * A new actor needs a free slot, and at most MAX_SHARED_ASSET_OWNERS actors may hold shared
+   * artwork at once. Slots are counted from the last and the free slot is the first, so spawned
+   * actors fill the pool from the front while artwork conflicts are scanned from the back.
+   */
   checkSpawnCapacityAndFindSlot(): SpawnCapacity {
     let occupiedAssets = 0;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (requiredAt(this.items, slot).assetVariant < SHARED_ASSET_VARIANT_COUNT) {
+      if (requiredAt(this.items, slot).assetVariant < SHARED_ARTWORK_VARIANT_COUNT) {
         occupiedAssets++;
       }
     }

@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Express stamina, score, timer, lives and opponent panel in screen units. Capture all effects of a lives redraw before changing the renderer contract. Keep a diagnostic of the existing bonus case until L3 owns the rule.\n\nAcceptance\nVerify player one, player two, hidden HUD, low-time flashing, full/empty bars, score changes and timing against fixed full frames and bonus outcomes.",
+  "effective_status": "done",
+  "owner_agent": "badstr-coordinator",
+  "owner_block": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "owner_pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Compose the in-game HUD from named widgets",
+  "version": 2349
+}

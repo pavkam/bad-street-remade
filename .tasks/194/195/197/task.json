@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Validate complete baseline coverage, inspect planner findings, publish scopes, prerequisites and acceptance criteria to Rex, and link both planning documents on GitHub.",
+  "effective_status": "done",
+  "owner_agent": "badstr-coordinator",
+  "owner_block": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "owner_pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Publish the reviewed migration plan and dependency graph",
+  "version": 1990
+}

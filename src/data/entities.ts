@@ -9,7 +9,6 @@ import type {
 
 export const ASSET_VARIANTS = [
   {
-    storageMask: 128,
     firstCell: 10,
     rows: 4,
     columns: 2,
@@ -20,7 +19,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 48,
   },
   {
-    storageMask: 64,
     firstCell: 12,
     rows: 4,
     columns: 2,
@@ -31,7 +29,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 48,
   },
   {
-    storageMask: 32,
     firstCell: 10,
     rows: 2,
     columns: 4,
@@ -42,7 +39,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 96,
   },
   {
-    storageMask: 16,
     firstCell: 18,
     rows: 2,
     columns: 4,
@@ -53,7 +49,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 96,
   },
   {
-    storageMask: 8,
     firstCell: 18,
     rows: 2,
     columns: 2,
@@ -64,7 +59,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 48,
   },
   {
-    storageMask: 4,
     firstCell: 20,
     rows: 2,
     columns: 2,
@@ -75,7 +69,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 48,
   },
   {
-    storageMask: 2,
     firstCell: 10,
     rows: 4,
     columns: 3,
@@ -86,7 +79,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 72,
   },
   {
-    storageMask: 1,
     firstCell: 10,
     rows: 4,
     columns: 4,
@@ -97,7 +89,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 96,
   },
   {
-    storageMask: 1,
     firstCell: 1,
     rows: 3,
     columns: 3,
@@ -108,7 +99,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 72,
   },
   {
-    storageMask: 0,
     firstCell: 0,
     rows: 1,
     columns: 1,

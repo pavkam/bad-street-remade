@@ -12,8 +12,6 @@ export const ASSET_ACTION_CHANNELS = [
   [1, 2, 3, 255],
   [0, 255, 255, 255],
 ] as const;
-export const ASSET_FALLBACK_VARIANTS = [1, 0, 255, 255, 5, 4, 255, 255, 255, 255] as const;
-export const ASSET_CONFLICT_MASKS = [187, 119, 227, 223, 155, 87, 255, 255, 0, 0, 0] as const;
 export const ASSET_COLUMN_OFFSETS = [0, 24, 48, 72] as const;
 export const FRAME_CELL_OFFSETS = [
   0, 1, 4, 7, 2, 5, 8, 3, 6, 9, 10, 14, 18, 22, 11, 15, 19, 23, 12, 16, 20, 24, 13, 17, 21, 25,

@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Create finished lossless street images, named entry views and bounds for the Level 2/7 pair. Derive them offline from the pinned source and document any shared art, mask or unique restart segment.\n\nAcceptance\nCompare visible CGA and EGA pixels at every reachable entry, scroll phase, overlap and end. Check second entry must match after prefill through column 148.",
+  "effective_status": "done",
+  "owner_agent": "badstr-coordinator",
+  "owner_block": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "owner_pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Bake the street for Levels 2 and 7",
+  "version": 2249
+}

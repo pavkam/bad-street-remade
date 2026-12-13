@@ -1,11 +1,13 @@
 import type { SpawnPreset } from './spawn_presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import {
-  ASSET_COLUMN_OFFSETS,
-  ASSET_CONFLICT_MASKS,
-  ASSET_FALLBACK_VARIANTS,
-  HEIGHT_LANE_OFFSETS,
-} from '../../data/entity-rules.js';
+  ALTERNATE_ARTWORK,
+  artworkCells,
+  artworkCellsOverlap,
+  ArtworkVariant,
+  SHARED_ARTWORK_VARIANT_COUNT,
+} from '../../data/artwork-rules.js';
+import { HEIGHT_LANE_OFFSETS } from '../../data/entity-rules.js';
 import {
   ActionMode,
   DISABLED_ENTITY_TIMEOUT,
@@ -23,8 +25,14 @@ import { EntityKind } from './kinds.js';
 
 export interface AssetAvailability {
   available: boolean;
+  /** The variant that was granted, or the last one tried when none was free. */
   variant: number;
-  negativeBlock: boolean;
+  /**
+   * A denied spawn is dropped from the encounter's schedule unless this is set, in which case
+   * the spawn is reported as not accepted and the level may retry it. It is set when the last
+   * variant tried was TallLeft or has no alternative.
+   */
+  retryLater: boolean;
 }
 export interface SpawnResult {
   initialized: boolean;
@@ -34,56 +42,40 @@ export interface SpawnResult {
 /** EntityAssets owns this subsystem's values and operations. */
 export class EntityAssets {
   constructor(readonly game: GameComponents) {}
+  /**
+   * Scan the slots from the last to the first for an actor whose artwork blocks `inputVariant`.
+   * A shared variant is blocked by any actor holding shared artwork that overlaps its cells,
+   * including its own variant. A direct variant (the player's or a prop's) is blocked only by
+   * another actor holding that same variant.
+   */
   findEntityUsingAssetVariantOrGroup(inputVariant: number): AssetAvailability {
-    let variant = inputVariant;
+    const variant = inputVariant & BYTE_MASK;
 
-    variant &= BYTE_MASK;
     this.game.entities.requestedAssetVariant = variant & 255;
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const current = requiredAt(this.game.entities.items, entity).assetVariant;
 
-      if (variant < 8) {
-        if (current >= 8) {
+      if (variant < SHARED_ARTWORK_VARIANT_COUNT) {
+        if (current >= SHARED_ARTWORK_VARIANT_COUNT) {
           continue;
         }
 
-        const overlap =
-          requiredAt(ASSET_CONFLICT_MASKS, current) &
-          requiredAt(this.game.definitions.variants, variant).storageMask;
-
-        if (overlap) {
-          return { available: false, variant, negativeBlock: Boolean(overlap & BYTE_HIGH_BIT) };
+        if (artworkCellsOverlap(current, variant)) {
+          return { available: false, variant, retryLater: variant === ArtworkVariant.TallLeft };
         }
       } else if (variant === current) {
-        return { available: false, variant, negativeBlock: false };
+        return { available: false, variant, retryLater: false };
       }
     }
 
-    return { available: true, variant, negativeBlock: false };
+    return { available: true, variant, retryLater: false };
   }
 
   assignAssetVariantStorageOwner(inputVariant: number, owner: number): void {
-    let variant = inputVariant;
-
-    variant &= BYTE_MASK;
-    let first = requiredAt(this.game.definitions.variants, variant).firstCell;
-    const rows = requiredAt(this.game.definitions.variants, variant).rows || 256;
-
-    for (let row = 0; row < rows; row++) {
-      let cell = first;
-      const columns = requiredAt(this.game.definitions.variants, variant).columns || 256;
-
-      for (let column = 0; column < columns; column++) {
-        requiredAt(this.game.renderer.ownerCells, cell).owner = owner & 255;
-        requiredAt(this.game.renderer.ownerCells, cell).offset = requiredAt(
-          ASSET_COLUMN_OFFSETS,
-          column & BYTE_MASK,
-        );
-        cell = (cell + 1) & BYTE_MASK;
-      }
-
-      first = (first + requiredAt(this.game.definitions.variants, variant).cellStride) & BYTE_MASK;
+    for (const { cell, columnOffset } of artworkCells(inputVariant & BYTE_MASK)) {
+      requiredAt(this.game.renderer.ownerCells, cell).owner = owner & 255;
+      requiredAt(this.game.renderer.ownerCells, cell).offset = columnOffset;
     }
   }
 
@@ -124,8 +116,15 @@ export class EntityAssets {
     return true;
   }
 
-  removeConflictingRoleThirteenEntity(requested: number): void {
-    if (requested >= 3 && (requested < 6 || requested >= 8)) {
+  /**
+   * A speech bubble gives way to any shared artwork that needs its cells. Only the last such
+   * slot is cleared, and it is cleared before anyone knows whether the request will succeed.
+   */
+  removeSpeechBubbleOverlapping(requested: number): void {
+    if (
+      requested >= SHARED_ARTWORK_VARIANT_COUNT ||
+      !artworkCellsOverlap(requested, ArtworkVariant.UpperBand)
+    ) {
       return;
     }
 
@@ -147,20 +146,20 @@ export class EntityAssets {
     let requested = inputRequested;
 
     requested &= BYTE_MASK;
-    this.removeConflictingRoleThirteenEntity(requested);
+    this.removeSpeechBubbleOverlapping(requested);
     const first = this.findEntityUsingAssetVariantOrGroup(requested);
 
     if (first.available) {
       return first;
     }
 
-    const fallback = requiredAt(ASSET_FALLBACK_VARIANTS, requested);
+    const alternate = ALTERNATE_ARTWORK[requested];
 
-    if (fallback & BYTE_HIGH_BIT) {
-      return { available: false, variant: requested, negativeBlock: true };
+    if (alternate === undefined) {
+      return { available: false, variant: requested, retryLater: true };
     }
 
-    return this.findEntityUsingAssetVariantOrGroup(fallback);
+    return this.findEntityUsingAssetVariantOrGroup(alternate);
   }
 
   resetEntityPool(): void {
@@ -224,7 +223,7 @@ export class EntityAssets {
     );
 
     if (!allocation.available) {
-      return { initialized: false, accepted: !allocation.negativeBlock, entity };
+      return { initialized: false, accepted: !allocation.retryLater, entity };
     }
 
     const variant = allocation.variant;
@@ -241,7 +240,7 @@ export class EntityAssets {
     actor.assetVariant = variant & 255;
     actor.previousAssetVariant = variant & 255;
 
-    if (variant === 9) {
+    if (variant === ArtworkVariant.Prop) {
       this.game.renderer.rendererControl = 255;
     }
 
@@ -258,7 +257,7 @@ export class EntityAssets {
     actor.motionPhase = MotionPhase.Inactive;
     actor.targetSlot = 255;
 
-    if (variant !== 9 && variant !== 2) {
+    if (variant !== ArtworkVariant.Prop && variant !== ArtworkVariant.UpperBand) {
       actor.actionLockTicks = 0;
     }
 

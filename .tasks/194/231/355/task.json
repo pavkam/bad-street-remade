@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Replace the 75 numbered glyph imports (glyph0..74, interface/mark-0NN.bmp) with one font asset and a typed character map; identify each mark glyph and name or retire it. Pixel-identical in CGA and EGA. Worker: agent-assets, worktree .worktrees/assets, branch work/assets.",
+  "effective_status": "done",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Package the glyphs as one named font and name the interface artwork",
+  "version": 2468
+}

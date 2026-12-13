@@ -1,30 +1,46 @@
 import type { GameComponents } from '../components.js';
-import type { Level, LevelCheckpoint, LevelDefinition, LevelScrollGate } from './level.js';
+import {
+  Level,
+  LEVEL_CHECKPOINTS,
+  type LevelCheckpoint,
+  type LevelDefinition,
+  type LevelScenario,
+  type LevelScrollGate,
+} from './level.js';
 import { SceneColor } from '../rendering/scene/colors.js';
-import { LEVEL_ONE_DEFINITION, LevelOne } from './level_one.js';
-import { LEVEL_TWO_DEFINITION, LevelTwo } from './level_two.js';
-import { LEVEL_THREE_DEFINITION, LevelThree } from './level_three.js';
-import { LEVEL_FOUR_DEFINITION, LevelFour } from './level_four.js';
-import { LEVEL_FIVE_DEFINITION, LevelFive } from './level_five.js';
-import { LEVEL_SIX_DEFINITION, LevelSix } from './level_six.js';
-import { LEVEL_SEVEN_DEFINITION, LevelSeven } from './level_seven.js';
-import { LEVEL_EIGHT_DEFINITION, LevelEight } from './level_eight.js';
-import { LEVEL_NINE_DEFINITION, LevelNine } from './level_nine.js';
-import { LEVEL_TEN_DEFINITION, LevelTen } from './level_ten.js';
+import { firstStreet, playFirstStreet } from '../../scenarios/level-one.js';
+import { playSecondStreet, secondStreet } from '../../scenarios/level-two.js';
+import { playThirdStreet, thirdStreet } from '../../scenarios/level-three.js';
+import { fourthStreet, playFourthStreet } from '../../scenarios/level-four.js';
+import { fifthStreet, playFifthStreet } from '../../scenarios/level-five.js';
+import { playSixthStreet, sixthStreet } from '../../scenarios/level-six.js';
+import { playSeventhStreet, seventhStreet } from '../../scenarios/level-seven.js';
+import { eighthStreet, playEighthStreet } from '../../scenarios/level-eight.js';
+import { ninthStreet, playNinthStreet } from '../../scenarios/level-nine.js';
+import { playTenthStreet, tenthStreet } from '../../scenarios/level-ten.js';
 
-/** IDs identify original content variants; the displayed stage number advances independently. */
-export const LEVEL_DEFINITIONS = [
-  LEVEL_ONE_DEFINITION,
-  LEVEL_TWO_DEFINITION,
-  LEVEL_THREE_DEFINITION,
-  LEVEL_FOUR_DEFINITION,
-  LEVEL_FIVE_DEFINITION,
-  LEVEL_SIX_DEFINITION,
-  LEVEL_SEVEN_DEFINITION,
-  LEVEL_EIGHT_DEFINITION,
-  LEVEL_NINE_DEFINITION,
-  LEVEL_TEN_DEFINITION,
-] as const;
+const ALL_ENTRIES = LEVEL_CHECKPOINTS;
+/** Streets 1, 2, 6 and 7 end at their second encounter; the original has no third restart point. */
+const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
+
+/**
+ * Every playable street by original variant. IDs identify original content variants; the
+ * displayed stage number advances independently, following each definition's `nextId`.
+ */
+const LEVEL_SCENARIOS: readonly LevelScenario[] = [
+  { definition: firstStreet, entries: TWO_ENTRIES, play: playFirstStreet },
+  { definition: secondStreet, entries: TWO_ENTRIES, play: playSecondStreet },
+  { definition: thirdStreet, entries: ALL_ENTRIES, play: playThirdStreet },
+  { definition: fourthStreet, entries: ALL_ENTRIES, play: playFourthStreet },
+  { definition: fifthStreet, entries: ALL_ENTRIES, play: playFifthStreet },
+  { definition: sixthStreet, entries: TWO_ENTRIES, play: playSixthStreet },
+  { definition: seventhStreet, entries: TWO_ENTRIES, play: playSeventhStreet },
+  { definition: eighthStreet, entries: ALL_ENTRIES, play: playEighthStreet },
+  { definition: ninthStreet, entries: ALL_ENTRIES, play: playNinthStreet },
+  { definition: tenthStreet, entries: ALL_ENTRIES, play: playTenthStreet },
+];
+
+export const LEVEL_DEFINITIONS = LEVEL_SCENARIOS.map((scenario) => scenario.definition);
 
 /** Variant zero precedes the first playable level; it has no encounter script. */
 const STARTUP_LEVEL_DEFINITION = {
@@ -54,86 +70,19 @@ export function getLevelDefinition(variant: number): LevelDefinition {
   return definition;
 }
 
+/** Build the level that plays `variant` from the restart point earned at `difficulty`. */
 export function createLevel(
   game: GameComponents,
   variant: number,
   difficulty: number,
   scrollGate: LevelScrollGate,
 ): Level | null {
-  let checkpoint: LevelCheckpoint;
+  const checkpoint: LevelCheckpoint | undefined = LEVEL_CHECKPOINTS[difficulty];
+  const scenario = LEVEL_SCENARIOS.find(({ definition }) => definition.id === variant);
 
-  switch (difficulty) {
-    case 0:
-      checkpoint = 'opening';
-      break;
-    case 1:
-      checkpoint = 'second-encounter';
-      break;
-    case 2:
-      checkpoint = 'final-encounter';
-      break;
-    default:
-      return null;
+  if (!checkpoint || !scenario?.entries.includes(checkpoint)) {
+    return null;
   }
 
-  switch (variant) {
-    case 1: {
-      if (checkpoint === 'final-encounter') {
-        return null;
-      }
-
-      return new LevelOne(game, checkpoint, scrollGate);
-    }
-
-    case 2: {
-      if (checkpoint === 'final-encounter') {
-        return null;
-      }
-
-      return new LevelTwo(game, checkpoint, scrollGate);
-    }
-
-    case 3: {
-      return new LevelThree(game, checkpoint, scrollGate);
-    }
-
-    case 4: {
-      return new LevelFour(game, checkpoint, scrollGate);
-    }
-
-    case 5: {
-      return new LevelFive(game, checkpoint, scrollGate);
-    }
-
-    case 6: {
-      if (checkpoint === 'final-encounter') {
-        return null;
-      }
-
-      return new LevelSix(game, checkpoint, scrollGate);
-    }
-
-    case 7: {
-      if (checkpoint === 'final-encounter') {
-        return null;
-      }
-
-      return new LevelSeven(game, checkpoint, scrollGate);
-    }
-
-    case 8: {
-      return new LevelEight(game, checkpoint, scrollGate);
-    }
-
-    case 9: {
-      return new LevelNine(game, checkpoint, scrollGate);
-    }
-
-    case 10: {
-      return new LevelTen(game, checkpoint, scrollGate);
-    }
-
-    default:
-      return null;
-  }
+  return new Level(game, scenario, checkpoint, scrollGate);
 }

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
-import { LEVEL_ONE_DEFINITION, LevelOne } from '../dist/game/levels/level_one.js';
+import { firstStreet } from '../dist/scenarios/level-one.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 
@@ -28,14 +28,14 @@ test('stable kinds distinguish an actor identity from its original spawn presets
   assert.equal(actorSpawns[SpawnPreset.GrannyB].role, EntityKind.Granny);
 });
 
-test('stage identities and reachable checkpoints select the native level classes', () => {
+test('stage identities and reachable checkpoints select the authored street scenarios', () => {
   for (let variant = 1; variant <= 10; variant++) {
     const game = new GameComponents();
 
     game.session.active.variant = variant;
     game.session.active.difficulty = 0;
     game.session.initializeStageSpawnStream();
-    assert.equal(game.stage.level instanceof LevelOne, variant === 1);
+    assert.equal(game.stage.level.definition === firstStreet, variant === 1);
   }
 
   const game = new GameComponents();
@@ -44,7 +44,7 @@ test('stage identities and reachable checkpoints select the native level classes
   game.session.active.difficulty = 1;
   game.session.initializeStageSpawnStream();
   assert.equal(game.stage.level.entryCheckpoint, 'second-encounter');
-  assert.equal(game.stage.level.definition, LEVEL_ONE_DEFINITION);
+  assert.equal(game.stage.level.definition, firstStreet);
   game.session.active.difficulty = 2;
   assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
   assert.equal(game.stage.level, null);
@@ -54,7 +54,7 @@ test('stage identities and reachable checkpoints select the native level classes
   custom.session.active.variant = 1;
   custom.session.initializeStageSpawnStream();
   assert.ok(
-    custom.stage.level instanceof LevelOne,
+    custom.stage.level.definition === firstStreet,
     'Cloned shared definitions still select the authored schedule without a stage table',
   );
 });
@@ -65,7 +65,7 @@ test('Level One scripts run code and retain original palette/layout values witho
   assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
   assert.match(source, /yield scene\.spawnPlayer/);
   assert.match(source, /yield scene\.waitPast\(landmarks\./);
-  assert.deepEqual(LEVEL_ONE_DEFINITION, {
+  assert.deepEqual(firstStreet, {
     id: 1,
     nextId: 2,
     timeLimitSeconds: 160,
