@@ -124,7 +124,6 @@ export class BackgroundBands implements SceneContinuation {
   rebuildBackgroundBandConfiguration(): void {
     const state = this.game;
 
-    state.renderer.rendererModeFlags = (state.renderer.sceneMode | 4) & 255;
     const phase = state.renderer.rendererPhaseAndFlags & 248;
 
     state.renderer.rendererPhaseAndFlags =
@@ -143,7 +142,7 @@ export class BackgroundBands implements SceneContinuation {
       state.renderer.spriteChoices[7] = requiredAt(state.renderer.spriteActions, 3);
     }
 
-    state.background.advanceSceneScrollAndTileCache();
+    state.background.advanceCamera();
     state.renderGeometry.prepareSceneRendererFlagsAndDerivedPositions();
     const height = state.renderer.baseHeight;
 
@@ -198,7 +197,6 @@ export class BackgroundBands implements SceneContinuation {
 
   resetSceneRendererState(): void {
     this.game.renderer.tilePlane = this.game.renderer.tilePlane & 252 & 255;
-    this.game.renderer.rendererModeFlags = 84;
     this.game.input.pollingParameterA = 0;
     this.game.input.pollingParameterB = 0;
     this.game.renderer.rendererActiveRegions = 0;

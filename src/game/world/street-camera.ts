@@ -11,19 +11,12 @@ const START_FAST_FOLLOW_X = 205;
 const STOP_FAST_FOLLOW_X = 203;
 const WRAPPED_PLAYER_X = 256;
 
-interface CameraMovement {
-  readonly distancePixels: number;
-  readonly crossedColumn: boolean;
-  readonly shiftTileGrid: boolean;
-}
-
 /** World columns include the 40-column entry prefill. Steps and phases are measured in displayed pixels. */
 export class StreetCamera {
   worldColumn = 0;
   stepPixels: 0 | 1 | 2 | 3 | 4 | 8 = 0;
   phasePixels = 0;
   requestedPixelsPerUpdate: 0 | 1 | 2 = 0;
-  private gridShiftedBeforeBoundary = false;
   // Initial response samples 2, 5, 6, 1 select offsets modulo four.
   private readonly hitOffsets = [2, 1, 2, 1];
 
@@ -36,7 +29,6 @@ export class StreetCamera {
     this.worldColumn = 0;
     this.stepPixels = 0;
     this.phasePixels = phasePixels;
-    this.gridShiftedBeforeBoundary = false;
   }
 
   beginPrefill(entryColumn: number): number {
@@ -73,11 +65,11 @@ export class StreetCamera {
     }
   }
 
-  advance(gate: LevelScrollGate): CameraMovement {
+  advance(gate: LevelScrollGate): number {
     const distancePixels = gate === 'scrolling' ? this.stepPixels : 0;
 
     if (distancePixels === 0) {
-      return { distancePixels, crossedColumn: false, shiftTileGrid: false };
+      return distancePixels;
     }
 
     const nextPhase = this.phasePixels - distancePixels;
@@ -85,20 +77,11 @@ export class StreetCamera {
 
     this.phasePixels = crossedColumn ? nextPhase + COLUMN_PIXELS : nextPhase;
 
-    // Of the original partial steps, only a single pixel reaching phase zero
-    // shifts the logical grid before the next column enters. The displayed
-    // crop and the new right edge still wait for the boundary.
-    const earlyShift = distancePixels === 1 && this.phasePixels === 0;
-    const shiftTileGrid = !this.gridShiftedBeforeBoundary && (crossedColumn || earlyShift);
-
     if (crossedColumn) {
       this.worldColumn++;
-      this.gridShiftedBeforeBoundary = false;
-    } else if (earlyShift) {
-      this.gridShiftedBeforeBoundary = true;
     }
 
-    return { distancePixels, crossedColumn, shiftTileGrid };
+    return distancePixels;
   }
 
   /** Every visited scenery command consumes four shared draws, even a wait or a full painter bank. */

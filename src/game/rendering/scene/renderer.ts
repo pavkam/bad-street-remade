@@ -11,12 +11,8 @@ import type { TileRectangle } from '../tiles.js';
 
 const TILE_SIDE = 8;
 const TILE_LAYER_CELLS = 1024;
-const CITY_PATTERN_COUNT = 256;
-const EDGE_MASK_TILE = CITY_PATTERN_COUNT - 1;
+const EDGE_MASK_GLYPH = 255;
 const EDGE_MASK_CELL = 1016;
-const TILE_PAIR_COLORS = 4;
-
-export type PatternBank = 'city' | 'glyphs';
 
 /** SceneRenderer owns this subsystem's values and operations. */
 /** Composite AssetTileOwner state; original encodings are decoded at the format boundary. */
@@ -56,27 +52,21 @@ export class SceneRenderer {
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
   primaryTiles = new Uint8Array(TILE_LAYER_CELLS);
   overlayTiles = new Uint8Array(TILE_LAYER_CELLS);
-  tileImages: readonly IndexedBitmap[] = [];
+  glyphs: readonly IndexedBitmap[] = [];
 
-  readTilePattern(offset: number, bank: PatternBank): number {
-    const tile = Math.floor(offset / TILE_SIDE) + (bank === 'glyphs' ? CITY_PATTERN_COUNT : 0);
-
-    // Tile 255 is the renderer's shared edge-mask cell, not a font glyph.
-    if (bank === 'glyphs' && tile === CITY_PATTERN_COUNT + EDGE_MASK_TILE) {
-      return requiredAt(this.primaryTiles, EDGE_MASK_CELL + (offset % TILE_SIDE));
+  readGlyphRow(glyph: number, row: number): number {
+    if (glyph === EDGE_MASK_GLYPH) {
+      return requiredAt(this.primaryTiles, EDGE_MASK_CELL + row);
     }
 
-    const image = requiredAt(this.tileImages, tile);
-    const row = offset % TILE_SIDE;
-    let packed = 0;
-    const stride = image.palette.length === 2 ? 1 : 2;
-    const colors = image.palette.length === 2 ? 2 : TILE_PAIR_COLORS;
+    const image = requiredAt(this.glyphs, glyph);
+    let mask = 0;
 
-    for (let x = 0; x < TILE_SIDE; x += stride) {
-      packed = packed * colors + requiredAt(image.pixels, row * TILE_SIDE + x);
+    for (let x = 0; x < TILE_SIDE; x++) {
+      mask = (mask << 1) | requiredAt(image.pixels, row * TILE_SIDE + x);
     }
 
-    return packed;
+    return mask;
   }
 
   spriteActions: number[] = Array.from({ length: 8 }, () => 0);
@@ -95,7 +85,6 @@ export class SceneRenderer {
   rendererActiveRegions = 0;
   rendererDirtyRegions = 0;
   rendererControl = 0;
-  rendererModeFlags = 0;
   rendererPhaseAndFlags = 0;
   ownerCells: AssetTileOwner[] = Array.from({ length: 26 }, () => ({
     savedOffset: 0,
@@ -129,7 +118,6 @@ export class SceneRenderer {
   rowAddresses: number[] = Array.from({ length: 200 }, () => 0);
   palettes: number[] = Array.from({ length: 320 }, () => 0);
   tileColorModes: number[] = Array.from({ length: 40 }, () => 0);
-  sceneMode = 0;
   sceneParameter = 0;
   backgroundColor = 0;
   foregroundColorA = 0;
@@ -146,7 +134,6 @@ export class SceneRenderer {
   paletteParameter = 0;
   regionCount = 0;
   tilePlane = 0;
-  tilePlanePage = 0;
   tileLine = 0;
   firstTileColumn = 0;
   lastTileColumn = 0;
@@ -161,7 +148,6 @@ export class SceneRenderer {
   cacheMode = 0;
   leftByteOffset = 0;
   egaLeftByteOffset = 0;
-  savedMode = 0;
   savedPhase = 0;
   baseHeight = 0;
   firstBandHeight = 0;
@@ -182,11 +168,8 @@ export class SceneRenderer {
   secondTransitionEnd = 0;
   colorRow = 0;
   tileRow = 0;
-  tilePixels = 0;
   destinationRow = 0;
   rectangleWords = 0;
-  tileBankEnd = 0;
-  patternBank: PatternBank = 'glyphs';
   rectangleWidth = 0;
   paletteRow = 0;
   monoPalette = 0;
@@ -251,13 +234,9 @@ export class SceneRenderer {
   private renderTileRectangle(buffers: VideoBuffers): void {
     const row = Math.floor(this.clipTop / TileGrid.TileHeight) * TileGrid.Columns;
 
-    this.patternBank = (this.rendererModeFlags & 14) === 4 ? 'glyphs' : 'city';
     this.tileLine = this.clipTop % 8;
-    this.tileBankEnd = 1016;
     this.tileRow = row;
-    const fourColor = Boolean(this.rendererFlags & 32);
 
-    this.tilePixels = fourColor ? row * 8 : 0;
     this.colorRow = row;
     const first = Math.floor(this.clipLeft / TileGrid.SceneTileWidth);
     const last = Math.floor((this.clipRight - 1) / TileGrid.SceneTileWidth);
@@ -279,21 +258,13 @@ export class SceneRenderer {
 
         this.game.renderer.palettes[first * 4 + cell * 4] = this.paletteBackground & 255;
 
-        if (fourColor) {
-          const tile = requiredAt(this.primaryTiles, this.tileRow + first + cell);
+        this.game.renderer.palettes[1 + (first * 4 + cell * 4)] = this.paletteForegroundA & 255;
+        this.game.renderer.palettes[2 + (first * 4 + cell * 4)] = this.paletteForegroundB & 255;
+        const special = ((this.rendererPhaseAndFlags & 16) >>> 1) & color;
 
-          this.game.renderer.palettes[1 + (first * 4 + cell * 4)] = (tile >>> 4) & 255;
-          this.game.renderer.palettes[2 + (first * 4 + cell * 4)] = tile & LOW_NIBBLE_MASK & 255;
-          this.game.renderer.palettes[3 + (first * 4 + cell * 4)] = color & 255;
-        } else {
-          this.game.renderer.palettes[1 + (first * 4 + cell * 4)] = this.paletteForegroundA & 255;
-          this.game.renderer.palettes[2 + (first * 4 + cell * 4)] = this.paletteForegroundB & 255;
-          const special = ((this.rendererPhaseAndFlags & 16) >>> 1) & color;
-
-          this.tileColorModes[first + cell] = special & 255;
-          this.game.renderer.palettes[3 + (first * 4 + cell * 4)] =
-            (special ^ LOW_NIBBLE_MASK) & color & 255;
-        }
+        this.tileColorModes[first + cell] = special & 255;
+        this.game.renderer.palettes[3 + (first * 4 + cell * 4)] =
+          (special ^ LOW_NIBBLE_MASK) & color & 255;
       }
     }
 

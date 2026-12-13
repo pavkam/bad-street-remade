@@ -139,10 +139,6 @@ export class RenderGeometry {
   }
 
   prepareSceneRendererFlagsAndDerivedPositions(): void {
-    this.game.renderer.savedMode =
-      (this.game.renderer.sceneMode |
-        (this.game.background.backgroundProcessingMode !== 0 ? 2 : 4)) &
-      255;
     const response = this.game.renderer.rendererResponseCount;
     const phase =
       !(response & BYTE_HIGH_BIT) && this.game.renderer.rendererCombinedPhase !== 0
@@ -160,7 +156,6 @@ export class RenderGeometry {
 
   restoreSceneRendererConfiguration(): void {
     this.game.renderer.rendererPhaseAndFlags = this.game.renderer.savedPhase & 255;
-    this.game.renderer.rendererModeFlags = this.game.renderer.savedMode & 255;
     this.game.renderer.paletteBackground = this.game.renderer.backgroundColor & 255;
     this.game.renderer.paletteForegroundA = this.game.renderer.foregroundColorA & 255;
     this.game.renderer.paletteForegroundB = this.game.renderer.foregroundColorB & 255;

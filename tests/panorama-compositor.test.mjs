@@ -72,7 +72,7 @@ for (const level of [1, 6]) {
         game.components.camera.stepPixels = 1;
 
         while (held < 2 && frames < original.frames) {
-          game.components.background.interpretBackgroundColumnStream();
+          game.components.background.updateStreetCues();
           await game.waitWithSceneUpdates(0);
         }
 
@@ -109,19 +109,19 @@ for (const level of [1, 6]) {
             pixels.fill(5, behindActor, behindActor + 2);
             expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
             renderer.street = { firstColumn, picture: { ...picture, pixels } };
-            const read = renderer.readTilePattern.bind(renderer);
+            const read = renderer.readGlyphRow.bind(renderer);
 
-            renderer.readTilePattern = (offset, bank) => {
+            renderer.readGlyphRow = (glyph, row) => {
               assert.ok(
                 renderer.clipTop < 32,
                 `passive street sampled tile row ${renderer.clipTop}`,
               );
 
-              if (bank === 'glyphs' && Math.floor(offset / 8) === 255) {
+              if (glyph === 255) {
                 glyphReads++;
               }
 
-              return read(offset, bank);
+              return read(glyph, row);
             };
           } else if (boundary === 'frame.after' && renderer.street) {
             frames++;
