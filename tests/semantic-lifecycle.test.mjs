@@ -1,4 +1,5 @@
 import { submitOriginalKey } from './components/keyboard.mjs';
+import { bonusCases, packedScore, timeDigits } from './time-bonus-cases.mjs';
 import { actorComparisonByte } from './actor-native-state.mjs';
 import { originalRandomStream } from './original-random.mjs';
 import { loadRuntimeArtwork } from './artwork.mjs';
@@ -65,12 +66,19 @@ function diff(actual, expected, start, end) {
 }
 
 for (const graphics of ['cga', 'ega']) {
-  test(`${graphics}: two-player death and stage completion preserve state/video across restart and player changes`, async () => {
-    for (const scenario of ['two-player', 'transition']) {
-      const { game: reference, readVideo } = makeReference(
-        scenario === 'two-player' ? 2 : 1,
-        graphics,
-      );
+  const scenarios = [
+    { scenario: 'two-player' },
+    { scenario: 'transition' },
+    ...bonusCases.map((bonus) => ({
+      scenario: `time bonus P${bonus.player}, ${bonus.lives} lives, ${bonus.score} points, ${bonus.seconds}s`,
+      bonus,
+    })),
+  ];
+
+  for (const { scenario, bonus } of scenarios) {
+    test(`${graphics}: ${scenario} preserves state and video across stage restart`, async () => {
+      const players = scenario === 'two-player' || bonus?.player === 2 ? 2 : 1;
+      const { game: reference, readVideo } = makeReference(players, graphics);
       let entered = false;
 
       reference.beforePoint = (g) => {
@@ -139,7 +147,7 @@ for (const graphics of ['cga', 'ega']) {
         },
         onBoundary(name, game) {
           if (name === 'menu.ready') {
-            legacyState(game).playerCountOrDemo.value = scenario === 'two-player' ? 2 : 1;
+            legacyState(game).playerCountOrDemo.value = players;
             game.keyboard.press('Digit4', '4');
           }
 
@@ -161,16 +169,41 @@ for (const graphics of ['cga', 'ega']) {
           assertReferenceFrame(game.buffers.video, readVideo(), `${scenario} frame ${frame} video`);
           frame++;
 
+          if (bonus && game.components.session.active.variant === 2) {
+            assert.equal(game.components.session.active.lives, bonus.finalLives);
+            assert.deepEqual(game.components.session.active.score, packedScore(bonus.finalScore));
+            complete = true;
+
+            throw stop;
+          }
+
           if (frame === 220) {
+            assert.ok(!bonus, 'Time bonus did not advance the level');
             complete = true;
 
             throw stop;
           }
 
           if (frame === 5 || (scenario === 'two-player' && frame === 120)) {
-            if (scenario === 'transition') {
+            if (scenario !== 'two-player') {
               legacyState(game).stageCompletionCountdown.value = 0;
               reference.state.stageCompletionCountdown.value = 0;
+
+              if (bonus) {
+                const digits = timeDigits(bonus.seconds);
+                const score = packedScore(bonus.score);
+
+                for (const state of [legacyState(game), reference.state]) {
+                  state.stageProgress.value = 1;
+                  state.activePlayerOrdinal.value = bonus.player;
+                  state.activeLives.value = bonus.lives;
+
+                  for (let index = 0; index < 3; index++) {
+                    state.scoreBytes.set(index, score[index]);
+                    state.stageTimeDigits.set(index, digits[index]);
+                  }
+                }
+              }
             } else {
               legacyState(game).entityHealth.set(legacyState(game).playerEntitySlot.value, 0);
               reference.state.entityHealth.set(reference.state.playerEntitySlot.value, 0);
@@ -185,8 +218,8 @@ for (const graphics of ['cga', 'ega']) {
 
       await assert.rejects(game.run(), (error) => error === stop);
       assert.ok(complete);
-    }
-  });
+    });
+  }
 
   test(`${graphics}: final life and high-score name entry return to the original menu with the edited name`, async () => {
     for (const insert of [false, true]) {

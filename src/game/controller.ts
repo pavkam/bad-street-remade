@@ -582,26 +582,9 @@ export class BadstrGame {
       drawEncodedTileText(state, TILE_TEXT.timeBonus, 489, this.invalidateTiles);
     }
 
-    this.components.renderer.workspace.sourceOrOverlay =
-      (this.components.renderer.workspace.sourceOrOverlay & 65280) | 10;
-    do {
-      state.score.addPackedBcdScore(
-        { low: requiredAt(state.session.timeDigits, 2), middle: 0 },
-        () => state.hud.drawActivePlayerLives(this.invalidateTiles),
-      );
-      state.score.addPackedBcdScore(
-        { low: (requiredAt(state.session.timeDigits, 1) * 16) & BYTE_MASK, middle: 0 },
-        () => state.hud.drawActivePlayerLives(this.invalidateTiles),
-      );
-      state.score.addPackedBcdScore(
-        { low: 0, middle: requiredAt(state.session.timeDigits, 0) },
-        () => state.hud.drawActivePlayerLives(this.invalidateTiles),
-      );
-      this.components.renderer.workspace.sourceOrOverlay =
-        (this.components.renderer.workspace.sourceOrOverlay & 65280) |
-        (((this.components.renderer.workspace.sourceOrOverlay & 255) - 1) & 255);
-    } while ((this.components.renderer.workspace.sourceOrOverlay & 255) !== 0);
-
+    state.score.awardTimeBonus(state.session.timeDigits, () =>
+      state.hud.drawActivePlayerLives(this.invalidateTiles),
+    );
     state.hud.drawActivePlayerScore(this.invalidateTiles);
 
     if (await this.waitWithSceneUpdates(150)) {
