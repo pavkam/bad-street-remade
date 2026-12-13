@@ -461,7 +461,7 @@ def main():
     # Remove superseded generated function artifacts after boundaries change.
     for directory, suffixes in [(ROOT / "decompiled/functions", {".c", ".asm"}),
                                 (ROOT / "docs/functions", {".md"})]:
-        for path in directory.iterdir():
+        for path in directory.glob("*"):
             if path.suffix in suffixes and (path.stem not in functions or path.stem in PORTS['functions']):
                 path.unlink()
     for path in (ROOT / "docs/globals").glob("*.md"):

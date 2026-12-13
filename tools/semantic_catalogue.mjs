@@ -54,7 +54,9 @@ function visit(node, parents = []) {
       source,
       line,
       signature: signature
-        ? checker.signatureToString(signature, node, ts.TypeFormatFlags.NoTruncation)
+        ? checker
+            .signatureToString(signature, node, ts.TypeFormatFlags.NoTruncation)
+            .replaceAll(`import("${root}/`, 'import("')
         : '',
       original_entries: [],
       calls: [],
