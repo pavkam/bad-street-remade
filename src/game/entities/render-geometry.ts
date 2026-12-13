@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { FRAME_BORDER_MASKS, FRAME_CELL_OFFSETS } from '../../data/entity-rules.js';
 import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
 
@@ -112,7 +113,7 @@ export class RenderGeometry {
 
       if (
         owner & BYTE_HIGH_BIT ||
-        (requiredAt(this.game.entities.items, owner).assetVariant === 2 &&
+        (requiredAt(this.game.entities.items, owner).assetVariant === ArtworkVariant.UpperBand &&
           requiredAt(this.game.entities.items, owner).actionLockTicks !== 0)
       ) {
         this.game.renderer.derivedX[cell] = 0;
