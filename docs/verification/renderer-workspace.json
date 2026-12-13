@@ -69,5 +69,35 @@
       "sha256_of_cases_and_matching_native_observations": "7347a4d37b01d3e87f0c7f01f5ae1bdb86671bb4a3c19545d46d06d09ff111b6"
     }
   },
+  "final_workspace_retirement": {
+    "baseline": "512ea4801779e80567148043cc705a062f8fa960",
+    "direct_instruction_consumers": {
+      "754C": "17 instruction references across nine original routines. 06F8 and 236A count display waits. 2564 saves a table-drawing temporary. 2819 and the replacement entry in 44C7 supply the owner for 2A61. Release at 2B05 supplies 255. The conflict scan at 3FE4 saves and restores its caller's owner around a speech-bubble release. 40B3 saves its player-action argument. The translated ownership calls receive the entity or 255 directly.",
+      "754D": "11 instruction references across three routines. 2564 walks the displayed ranks, 2819 retains the selected role, and 40B3 retains a player-action argument. Their translated consumers already use local values.",
+      "754E–754F": "The exported disassembly contains no direct instruction references. The accepted runtime only initialized and cleared these two slots.",
+      "original_image": "All four bytes have one codec binding each. Writes in a frozen game reach its own workspace. A native game's offline image has its own scratch. Flipping 754C, 754D, 754E or 754F in the executable image changes the oversized instrument decoding at indices 70, 71, 71 or 72 respectively. The semantic RAM comparison now excludes those four retired bytes. The wait, actor, owner-grid and original image comparisons check the effects separately."
+    },
+    "lifetime": "A score wait polls input and renders the scene, servicing timing and sound. Actor allocation runs in the gameplay update. A nested demo exit always returns to the menu and propagates through the calling score wait before it can decrement again. Each score display can therefore own its remaining waits. The final demo wait also owns its count. The session attract countdown and frame wait countdown continue to participate in the original ordering.",
+    "score_display": {
+      "test": "tests/score-display-waits.test.mjs",
+      "fixture": "The initialized game runs eight scripted cases per graphics mode. The deterministic clock, full displayed buffers and timed speaker requests were recorded on the integrated baseline. Both revisions used the same inputs. A separate instruction probe executes the branches in 236A, 06F8 and 0738 with controlled name entry, polling, fire, drawing and rendering services.",
+      "observations": "Wait counts for unranked, ranked, held fire after name entry and menu interruption were 70, 89, 0 and 6 respectively. Full demo exit, expiry inside the table, menu interruption of the nested exit and fire in the final demo wait took 170, 172, 5 and 73 waits. The instruction probe agreed on these counts, attract countdowns and menu exits. The game tests also check score restoration, menu/insert outcomes, elapsed ticks, pixels and speaker requests, including the name editor's own frames.",
+      "timing_limit": "The original requests delay 1 for the final 100 demo waits. The baseline requests 3. Both consume one scene update per uninterrupted wait at three countdown ticks per update. This change retains the integrated game's delay argument. The original pacing probe substitutes its scene and speaker dependencies. The pixel and audio comparisons for these eight cases use the native baseline."
+    },
+    "asset_ownership": {
+      "allocation": "264 direct comparisons against original 2819 exercise all 22 descriptors, three caller slots and four pool configurations, including a rival speech bubble. Checked initialization and acceptance, roles, variants, health, descriptor, player slot and all 26 owner/offset cells. 156 successful initializations also match the executable after release at 2B05. 99 calls accepted without initializing and nine declined.",
+      "replacement": "132 comparisons against the replacement entry at 4DF1 cover authored requests 0, 2 and restoration of a previous variant with a valid spawn lane (0–7), using free and blocked pools. 66 completed and 66 declined. The oracle compared continuations, every actor's role and variant, all owners and offsets, and the caller's saved variant, height, frame phase and animation frame.",
+      "allocation_capture_sha256": "8561a6abb114250ee77adeef5901c251846f0e37f9b30321af2c3279b050ccf6",
+      "replacement_capture_sha256": "42b35b5e55c72847fae0167f76d9c743a6538bfdcaf63c7e4817c46cd8c9cece"
+    },
+    "controller_replay": {
+      "runs": 44,
+      "frames": 18114,
+      "intervals": 582,
+      "random_requests": 2008,
+      "coverage": "Ten openings, ten endings, checkpoint death/restart and bomb use in each graphics mode. Both captures checked the original recorded state and pixel intervals, presentations, audio and random tape. Per-frame observations also cover all entity records, artwork choices and action assignments, owner cells, entity views, spawn availability, background columns and overlays, both players, the attract timer and high-score table.",
+      "sha256_of_each_capture": "56b688a6a32441ea13a8befd7f3058ddae89815149266476e3e8590d97aa4d7a"
+    }
+  },
   "limits": "Specified controller inputs, random values and clocks, plus sampled routine inputs. Audio observations are timed requests. Browser pixels in these comparisons come from the game output buffer. No exhaustive input, browser presentation timing, DOS waveform or unsupported hardware claim."
 }

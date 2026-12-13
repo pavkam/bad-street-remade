@@ -86,7 +86,6 @@ export class EntityAssets {
   }
 
   releaseEntityAssetStorage(entity: number): void {
-    this.game.renderer.workspace.temporaryValues[0] = 255;
     const variant = requiredAt(this.game.entities.items, entity).assetVariant;
 
     this.game.entities.requestedAssetVariant = variant & 255;
@@ -111,7 +110,6 @@ export class EntityAssets {
 
     this.releaseEntityAssetStorage(entity);
     this.game.entities.requestedAssetVariant = allocation.variant & 255;
-    this.game.renderer.workspace.temporaryValues[0] = entity & 255;
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
     this.game.assetActions.configureEntityAssetAndActions(allocation.variant, actor.role);
     actor.assetVariant = allocation.variant & 255;
@@ -129,8 +127,6 @@ export class EntityAssets {
       return;
     }
 
-    const savedOwner = requiredAt(this.game.renderer.workspace.temporaryValues, 0);
-
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = requiredAt(this.game.entities.items, entity);
 
@@ -143,8 +139,6 @@ export class EntityAssets {
       actor.assetVariant = 255;
       break;
     }
-
-    this.game.renderer.workspace.temporaryValues[0] = savedOwner & 255;
   }
 
   selectAvailableAssetVariant(inputRequested: number): AssetAvailability {
@@ -216,14 +210,12 @@ export class EntityAssets {
 
     descriptor &= BYTE_MASK;
 
-    this.game.renderer.workspace.temporaryValues[0] = entity & 255;
     const definition = requiredAt(
       this.game.definitions.descriptors,
       ((descriptor * 4) & BYTE_MASK) / 4,
     );
     const role = definition.role;
 
-    this.game.renderer.workspace.temporaryValues[1] = role & 255;
     const actor = requiredAt(this.game.entities.items, entity);
 
     actor.health = definition.health & 255;
