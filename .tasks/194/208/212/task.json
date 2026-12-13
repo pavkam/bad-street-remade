@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Integrate the seven independently captured routes with the three existing menu clears in the portable suite. Publish input and entry provenance, link the original recordings and retain all checkpoint and schedule-seeded regressions.\n\nAcceptance\nEach of the ten variants has a verified opening-to-successor run, with interruptions, checkpoints and the first loop identified separately. A changed successor or skipped encounter fails at the divergence.",
+  "effective_status": "unmet prerequisites",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "status": "todo",
+  "title": "Integrate the full-route coverage matrix",
+  "version": 1733
+}

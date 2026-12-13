@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Give score/time/players domain values and explicit lifecycle outcomes. Remove HUD-cell feedback only after encoding its P1/P2 reward and redraw effects as named scoring rules. Keep initialization and high-score restoration at their owner.\n\nAcceptance\nCheck every bonus case including 49,999 with two lives, hidden HUD and life cap, alternating players, death, timer drain, high-score entry and return to menu. Match original transitions and timed output.",
+  "effective_status": "todo",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "status": "todo",
+  "title": "Own score, saves, timers and lifecycle as session rules",
+  "version": 2351
+}

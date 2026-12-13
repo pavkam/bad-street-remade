@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Trace browser key input and dependencies, eliminate synthetic interrupt/make-break calls in production, preserve verified menu, modifiers, aliases, controls, repeat, releases and audio hotkeys. Keep historical encodings only where genuinely required. Prove by differential tests and production replays.",
+  "effective_status": "done",
+  "owner_agent": "agent-input",
+  "owner_block": "block:01a26f68-9ff3-736b-a6b6-816104e74e29",
+  "owner_pane_name": "agent-input",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Replace hardware-style keyboard input with native domain operations",
+  "version": 630
+}

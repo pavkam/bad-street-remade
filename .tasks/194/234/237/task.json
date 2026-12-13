@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Replace coarse/fine voice state, masks and clock-divisor tuning with named Hz/duration/envelope data and a tick-based music/effect scheduler. Model audible arbitration, retrigger tail and resume rules directly. Exercise it through the production cue path.\n\nAcceptance\nExact per-cue and integrated timed tone/noise/silence traces match, including holds, vibrato and simultaneous requests. Retire tuning.ts and numeric command tables only after their last observable effect is covered.",
+  "effective_status": "done",
+  "owner_agent": "agent-score",
+  "owner_block": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+  "owner_pane_name": "agent-score",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Schedule voices, effects and music in native units",
+  "version": 2379
+}

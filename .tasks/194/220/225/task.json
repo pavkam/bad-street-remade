@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Port mafioso, mafioso-blade to named poses, timed moves, cue and role references, landing one actor family per checkpoint. Preserve each distinct spawn, reaction and interruption.\n\nAcceptance\nDistinct A/B presets, interruptible strikes, upper/lower/crossing impacts and the linked blade’s exact anchor. Compare full frames, actor state, time and sound in both graphics modes.",
+  "effective_status": "unmet prerequisites",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "status": "todo",
+  "title": "Author Mafioso and blade attacks",
+  "version": 1818
+}

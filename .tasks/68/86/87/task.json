@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Live dual-profile x86 comparison at 49,999 points and one second remaining gives 5,000 extra points beyond the current TypeScript port. Preserve both life caps, both player ordinals, scoring bands and the countdown change. Prove with real scene comparisons; replace shared renderer scratch in the time-bonus loop with meaningful state.",
+  "effective_status": "done",
+  "owner_agent": "agent-browser",
+  "owner_block": "block:01a26f68-9f69-7714-92e7-c5231e5e934a",
+  "owner_pane_name": "agent-browser",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Restore original time bonus when an extra life redraws the HUD",
+  "version": 1069
+}

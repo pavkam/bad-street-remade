@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "description": "Move Level 6 landmarks, named encounters, checkpoint entries and cue/art references to its authored scenario. Keep the generator’s immediate, suspended and resumed updates. Existing ending scope: Seeded and schedule truncated → 7, 120 s, street 0.\n\nAcceptance\nCapture full unshortened reinforcement/clear. Old setup suppresses waves after 140. Preserve karate running-jump follow-up and death/restore. Existing synthetic arrival at 275 is a separate check. Compare every legal entry, blocked/available spawns and the accepted full-route tape in both modes.",
+  "effective_status": "unmet prerequisites",
+  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "status": "todo",
+  "title": "Author the Level 6 encounter scenario",
+  "version": 1965
+}

@@ -1,0 +1,7394 @@
+[
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.133Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2048,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.133Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2049,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.133Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2050,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.133Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2051,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.133Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2052,
+    "item": 243,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.134Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2053,
+    "item": 244,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.134Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2054,
+    "item": 245,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.134Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2055,
+    "item": 246,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.134Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2056,
+    "item": 247,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.134Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2057,
+    "item": 248,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.134Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2058,
+    "item": 249,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:20.135Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        2,
+        3
+      ]
+    },
+    "id": 2059,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T16:31:21.301Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2060,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T16:31:21.302Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2061,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "shell",
+    "at": "2026-12-13T16:31:34.297Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "path": [
+        null,
+        "src/game/actors/player.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2062,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:31:45.239Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "All 320 original prefill frames are captured. In the four archive sweeps per profile, variants 1 and 6 share the same 928×168 underlay. Checkpoint 1 differs in exactly 200 pixels in world tile columns 40–43 in each mode. Thus playable views 80–83 differ visibly and 84–86 already agree, despite the seven logical differences. The native underlay stays column-aligned at phases 0–7. I am verifying actor coverage and lossless file reprojection."
+      ],
+      "id": [
+        null,
+        286
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        214
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2063,
+    "item": 286,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 214,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:31:51.510Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "owner_agent": [
+        "",
+        "agent-panorama"
+      ],
+      "owner_block": [
+        "",
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "owner_pane_name": [
+        "",
+        "agent-panorama"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2064,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:31:51.512Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2065,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:32:11.010Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Registered and watching. #210 is in review. Capturing frozen and original BEFORE evidence in isolated score-tree."
+      ],
+      "id": [
+        null,
+        287
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        235
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2066,
+    "item": 287,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 235,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:32:31.361Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "owner_agent": [
+        "",
+        "agent-score"
+      ],
+      "owner_block": [
+        "",
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "owner_pane_name": [
+        "",
+        "agent-score"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2067,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:32:31.362Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2068,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T16:33:30.170Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        80
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/9cd8b913799652321079876ba990d29dd1c5974e"
+      ],
+      "title": [
+        null,
+        "Weighted attract demo and recorded exits"
+      ]
+    },
+    "id": 2069,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:33:30.545Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Original x86 40B3 was run for 300 input polls with all 16 choices selected cyclically. Captured all six baseline idle-menu to second-menu runs using the frozen controller and real presenter. Natural timeout ran for 119 stage frames, 41 input polls, 491 presentations and returned at tick 596. Keyboard and fire at frame 14 both returned at tick 321. All named holds, draws, visible RGBA, clocked sound and input choices match the new implementation in CGA and EGA. Full integration tests running."
+      ],
+      "id": [
+        null,
+        288
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        229
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2070,
+    "item": 288,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 229,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T16:33:30.844Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2071,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:33:30.844Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2072,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:33:55.784Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "All seven original hashes verified. Executed the original x86 sequencer and mixer in Unicorn from the untouched MZ image, every cue including the long music loop. All 2,760 isolated ticks match frozen voice/silence and exact floor(19517796/pitch) divider writes. Building checked fixtures, use map and negative tests."
+      ],
+      "id": [
+        null,
+        289
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        235
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2073,
+    "item": 289,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 235,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T16:34:51.019Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2074,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T16:34:51.020Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2075,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:36:40.013Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "artifact": [
+        null,
+        81
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "bfa0a1e5cb422fbc91d158de956b54f4c35eaf8e"
+      ],
+      "title": [
+        null,
+        "Complete DOS and frozen cue transcripts, tuning and mutations"
+      ]
+    },
+    "id": 2076,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:36:41.486Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2077,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:36:41.492Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2078,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:37:49.437Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "artifact": [
+        null,
+        82
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "1dcdee37f33142eb1f2f3527e685d382d4ecd212"
+      ],
+      "title": [
+        null,
+        "Instrument field to output consumer map"
+      ]
+    },
+    "id": 2079,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:38:10.249Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "npm run verify passed 409/409 with zero lint/format problems. Additional doc-only field-to-output trace at 1dcdee3. Full verify:reference is running."
+      ],
+      "id": [
+        null,
+        290
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        235
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2080,
+    "item": 290,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 235,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T16:38:42.087Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2081,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:38:42.089Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2082,
+    "item": 235,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:38:42.090Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2083,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:38:42.090Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        0,
+        1
+      ]
+    },
+    "id": 2084,
+    "item": 234,
+    "kind": "lane",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T16:38:42.393Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2085,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:38:42.394Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2086,
+    "item": 229,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:38:42.394Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        0,
+        1
+      ]
+    },
+    "id": 2087,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:38:59.569Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "artifact": [
+        null,
+        83
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "55337468eb0811dd0c6dcb3aa08f7b346870452d"
+      ],
+      "title": [
+        null,
+        "Street 1/6 artwork and offline original viewport verifier"
+      ]
+    },
+    "id": 2088,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:38:59.829Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Pilot #214 is ready for integration at 55337468eb0811dd0c6dcb3aa08f7b346870452d. The offline verifier matched 3,920 original frames over the eight routes. Both 928×168 editable PNGs and two 32×24 checkpoint patches are included. Files total 25,907 bytes. Shared crop starts at column 84; both stop at 116. Real clipped actor masks passed both screen edges. Glyph-255 reads are at y24–31, outside the art. Five focused tests pass. Full repo verification is running independently; you can review or cherry-pick now."
+      ],
+      "id": [
+        null,
+        291
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        214
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2089,
+    "item": 291,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 214,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:39:00.040Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2090,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:39:00.041Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2091,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:39:19.067Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "owner_agent": [
+        "",
+        "agent-score"
+      ],
+      "owner_block": [
+        "",
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "owner_pane_name": [
+        "",
+        "agent-score"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2092,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:39:19.068Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2093,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:39:20.849Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tools/score-codec.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2094,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:39:21.064Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/score-codec.test.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2095,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:40:40.946Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Integration action: npm run verify passed type/lint/format and 403/404 tests. The existing tests/extracted-data.test.mjs:71 asserts exactly six directories/files under assets/graphics. It now correctly sees the seventh entry panoramas. That test is outside my explicitly assigned paths; please add panoramas to its expected list in the integration checkout. All five new panorama tests passed."
+      ],
+      "id": [
+        null,
+        292
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        214
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2096,
+    "item": 292,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 214,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:40:53.631Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/compiled-score.d.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2097,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:41:31.921Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "artifact": [
+        null,
+        84
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "5ef04afc53ff86983605116b75c3c07db51313b1"
+      ],
+      "title": [
+        null,
+        "Representative playable extra-life score and build codec"
+      ]
+    },
+    "id": 2098,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:41:40.396Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "agent": [
+        null,
+        "agent-witness"
+      ],
+      "block_id": [
+        null,
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "description": [
+        null,
+        "Top-level verification on 8d43c51 passed (exit 0) with the new untracked .bsw asset and candidate-only esbuild loader. The exact normal verifier snapshot passed the real Play canvas and Node on both graphics selections, then 633 tagged tests, 46 comparisons, 40,077 instruction-effect cases and 103,953 native contract cases. Restored clean worktree, rebuilt and repeated all 46 comparisons (exit 0). Artifact #78 includes full logs and located stderr. No production changes or pushes."
+      ],
+      "id": [
+        null,
+        293
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        209
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2099,
+    "item": 293,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 209,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T16:42:09.460Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        85
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/aa52a86a51e44ff340a8b12a8d5ea5532b7a4c64"
+      ],
+      "title": [
+        null,
+        "Editable panoramic art verified at each entry and scroll phase"
+      ]
+    },
+    "id": 2100,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T16:42:09.632Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2101,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:42:09.633Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2102,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:42:09.633Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2103,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:42:09.633Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        0,
+        1
+      ]
+    },
+    "id": 2104,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:43:18.948Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "artifact": [
+        null,
+        86
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "file"
+      ],
+      "location": [
+        null,
+        "/tmp/badstr-work-209/witness-tree/.analysis/witness/logs/integrated-335aa78fd7a6/report.json"
+      ],
+      "title": [
+        null,
+        "335aa78 checkpoint mutation and loader proof"
+      ]
+    },
+    "id": 2105,
+    "item": 209,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:43:30.081Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Witness worker is assigned #211 after #209. The integrated SHA was proven. Old queued #209 messages are historical; #211 is eligible now."
+      ],
+      "id": [
+        null,
+        294
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        211
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2106,
+    "item": 294,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 211,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:43:30.272Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Panorama worker has been assigned #216 after accepted #214. The coordinator independently repeated all 3,920 original crop comparisons on main aa52a86. Claim and proceed."
+      ],
+      "id": [
+        null,
+        295
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        216
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2107,
+    "item": 295,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 216,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:43:31.591Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Final standalone run compared all eight pinned recordings (3,920 frames), exit 0. A deliberate edit to one CGA PNG pixel failed at original column 1, phase 7, display (312,32), as expected. Confirmed pilot integrated at aa52a86 with the same four PNG blobs. The graphics inventory assertion is at tests/extracted-data.test.mjs:53. The isolated reference rerun remains active in task-panorama block:01a2703c-48a7-70fa-8951-0e96f8559dde."
+      ],
+      "id": [
+        null,
+        296
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        214
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2108,
+    "item": 296,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 214,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:43:32.826Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Representative checkpoint 5ef04af compiled the real extra-life chime, shared named instrument and three tracks. All original/frozen tests passed and Chromium replayed the same 270 timestamped page speaker requests. Remaining 22 cues and patches now compile; Node candidate passes all 36 focused checks including original hashes, both speaker transcripts and every named action/track/phrase/instrument."
+      ],
+      "id": [
+        null,
+        297
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        236
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2109,
+    "item": 297,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 236,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:44:26.377Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "artifact": [
+        null,
+        87
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "6bcea4227b7820833248dd8ef7e005410fa4ba45"
+      ],
+      "title": [
+        null,
+        "Complete authored score, 23 selectors and 39 patches"
+      ]
+    },
+    "id": 2110,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:44:27.668Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2111,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:44:27.669Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2112,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:44:33.304Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "artifact": [
+        null,
+        88
+      ],
+      "description": [
+        null,
+        "Canonical candidate 0ba1e9d, opening-1/cga frames 1–32. XOR at byte 8000 changed zero channels; byte 7999 changed exactly (319,198); byte 16191 changed exactly (319,199). Delaying the splash from tick 0 to 54 kept all 104 ordered image hashes equal, changed only the presentation channel."
+      ],
+      "kind": [
+        null,
+        "file"
+      ],
+      "location": [
+        null,
+        "/tmp/badstr-work-209/witness-tree/.analysis/witness/logs/edges210.jsonl"
+      ],
+      "title": [
+        null,
+        "Candidate CGA last-visible-pixel and tick-only controls"
+      ]
+    },
+    "id": 2113,
+    "item": 210,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:44:53.175Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Disposable authoring mutation changed C5 to B5 in the street fanfare. Node cue 1 first diverged at tick 8 (pitch 8606 -> 16222). The actual Chromium page first diverged at request 8, same 3444.444 ms timestamp, 526.110705498 Hz -> 991.699728631 Hz. The unchanged authored build matched all 270 original page calls exactly."
+      ],
+      "id": [
+        null,
+        298
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        236
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2114,
+    "item": 298,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 236,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:44:55.671Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "owner_agent": [
+        "",
+        "agent-witness"
+      ],
+      "owner_block": [
+        "",
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "owner_pane_name": [
+        "",
+        "agent-witness"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2115,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:44:55.672Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2116,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:45:27.070Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Full candidate verify passed 413/413, lint/Prettier clean. Six shipped-page CGA/EGA Playwright replays passed. Both candidate and BEFORE reference jobs are active; normal source and working tree are clean."
+      ],
+      "id": [
+        null,
+        299
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        236
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2117,
+    "item": 299,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 236,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T16:45:34.905Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        89
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/cf67bd9ec2c3cc44beb478c9b3e6428a0b88334f"
+      ],
+      "title": [
+        null,
+        "All 142 individually named poses and checked image references"
+      ]
+    },
+    "id": 2118,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T16:45:35.153Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2119,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:45:35.154Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2120,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T16:45:35.411Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        90
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/fe70558eddaaefcbd0480b14ddfc145809c4c8d2"
+      ],
+      "title": [
+        null,
+        "All 23 text scores, named instruments and checked score compiler"
+      ]
+    },
+    "id": 2121,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T16:46:11.279Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2122,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:46:11.281Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2123,
+    "item": 236,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:46:11.281Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2124,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:46:11.281Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        1,
+        2
+      ]
+    },
+    "id": 2125,
+    "item": 234,
+    "kind": "lane",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:46:11.904Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Verified firsthand: the worker suite graphics inventory finding is fixed in ece0c9f. The coordinator used the regular pngjs public API on integration. No more #214 work is needed. Camera #216 is ready."
+      ],
+      "id": [
+        null,
+        300
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        216
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2126,
+    "item": 300,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 216,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "shell",
+    "at": "2026-12-13T16:47:11.705Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "path": [
+        null,
+        "tests/street-camera.test.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2127,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "unscope",
+    "agent": "shell",
+    "at": "2026-12-13T16:47:18.644Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "path": [
+        "tests/levels-game.test.mjs",
+        null
+      ],
+      "repo": [
+        "bad-street-remade",
+        null
+      ]
+    },
+    "id": 2128,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:48:27.875Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Compared 22 fresh live spawns to original Unicorn 27D0→2819 for role, health, timeout, X/Y, facing, geometry facing and direction. The 20 typed pose sheets drive actual asset bundling and move selection. All 142 physical BMPs, the exact 14 blanks, deliberate missing/duplicate/dangling files, all 46 gameplay replays and all six shipped-page Chromium cases passed. Public commits 034b935 and cf67bd9; full integrated native run 428/428."
+      ],
+      "id": [
+        null,
+        301
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        221
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2129,
+    "item": 301,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 221,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T16:48:28.206Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2130,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:48:28.209Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2131,
+    "item": 221,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:48:28.209Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2132,
+    "item": 222,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:48:28.209Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2133,
+    "item": 223,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T16:48:28.211Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        0,
+        1
+      ]
+    },
+    "id": 2134,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T16:49:08.354Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2135,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T16:49:08.355Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2136,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:49:44.089Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "All #214 checks are green. Fresh integrated snapshot ece0c9f passed npm run verify (422/422), then the standalone verifier matched all 3,920 original viewport samples using the integrated pngjs dependency. My full npm run verify:reference exited 0: 633 archived tests, 46 gameplay recordings, 40,077 instruction-effect comparisons and 103,953 original-instruction cases. Both task panes have finished."
+      ],
+      "id": [
+        null,
+        302
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        214
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2137,
+    "item": 302,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 214,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:50:32.371Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "artifact": [
+        null,
+        91
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "e6e8032e76a6a84dcb6285ae789c914639ab3f74"
+      ],
+      "title": [
+        null,
+        "Use public pngjs codec with exact pixel parity"
+      ]
+    },
+    "id": 2138,
+    "item": 214,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:50:32.503Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Codec review commit e6e8032e76a6a84dcb6285ae789c914639ab3f74 changes only tools/artwork/street-one.mjs. All four files matched across both decoders (313,344 RGBA pixels) and both encoders reproduced all four original PNG byte streams. Five panorama tests passed. pngjs@7.0.0 was installed locally without saving. The resulting artwork module matches main byte-for-byte, where the integrated verifier passed 3,920 archive samples and 422 tests."
+      ],
+      "id": [
+        null,
+        303
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        214
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2139,
+    "item": 303,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 214,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:50:35.595Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "artifact": [
+        null,
+        92
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "6e0c1f83023bb9f3168db562b710594be68fc1e8"
+      ],
+      "title": [
+        null,
+        "Frozen real Chromium level 2/3 routes"
+      ]
+    },
+    "id": 2140,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:50:35.760Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "agent": [
+        null,
+        "agent-witness"
+      ],
+      "block_id": [
+        null,
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "description": [
+        null,
+        "Independent first checkpoint 6e0c1f8: pristine 30da342 Chromium recorded 28 full-canvas checkpoints over menu-selected levels 2/3 in both profiles. Directional walks, attacks, menu confirmation, announcements, street/actor colors and player position are asserted on the shipped page with a fixed 18 Hz replay clock shared by controller tests. All 10 browser cases and 411 Node tests passed; quality clean. DOS camera sweep still in progress."
+      ],
+      "id": [
+        null,
+        304
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        211
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2141,
+    "item": 304,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 211,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:51:12.332Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "owner_agent": [
+        "",
+        "agent-panorama"
+      ],
+      "owner_block": [
+        "",
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "owner_pane_name": [
+        "",
+        "agent-panorama"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2142,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:51:12.333Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2143,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:51:18.557Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Full npm run verify:reference exited 0. Candidate matched all 46 tagged CGA/EGA recordings. Original verification passed all 40,077 instruction-effect comparisons and 103,953 cases across 27 TypeScript contracts."
+      ],
+      "id": [
+        null,
+        305
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        235
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2144,
+    "item": 305,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 235,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:53:02.126Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "path": [
+        null,
+        "src/game/world/street-camera.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2145,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:53:02.326Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "path": [
+        null,
+        "src/game/components.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2146,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:53:02.466Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "path": [
+        null,
+        "src/data/defaults.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2147,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:53:02.571Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "path": [
+        null,
+        "src/game/entities/render-geometry.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2148,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:53:02.823Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "path": [
+        null,
+        "src/game/rendering/scene/frame.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2149,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:53:03.037Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "path": [
+        null,
+        "tests/level-fixture.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2150,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:55:00.814Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Pre-change capture on 52a2bcb: levels 1/6 and CGA/EGA matched 40-frame prefill and all actor/linked positions. Level 1 pauses at frame 280 column 81, resumes at frame 444 column 82, holds at frame 835 column 116 and enters level 2 at frame 906. Level 6 saved entry prefills to 80 and holds at 116 on frame 249. RNG tapes consumed 49 and 21 draws. At x190 request 1 produces alternating 8/0 physical steps. Command replay at first layout produced 5 groups of 4 bound-100 draws between bound-17 and bound-5 combat samples."
+      ],
+      "id": [
+        null,
+        306
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        216
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2151,
+    "item": 306,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 216,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:55:52.965Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Final npm run verify:reference exited 0. Authored candidate matched all 46 tagged CGA/EGA recordings. Tagged suite passed 633/633, 40,077 instruction-effect comparisons and 103,953 original cases. Candidate verify 413/413 and Playwright 6/6. All owned test panes closed."
+      ],
+      "id": [
+        null,
+        307
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        236
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2152,
+    "item": 307,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 236,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T16:55:57.277Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "artifact": [
+        null,
+        93
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "2b5e517954d07c58680038322d5219a2bb741d38"
+      ],
+      "title": [
+        null,
+        "BEFORE camera gates, prefill actors, speed and ordered hit draws"
+      ]
+    },
+    "id": 2153,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:57:08.926Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Published e390c0a: 13 frozen text layouts across ten live field values each match both tile planes and redraw order. Native 441/441 and Chromium 6/6. The historical title still had 1,000 per-tile palettes; testing direct 320 × 200 title pictures captured in the two display profiles before accepting this lane."
+      ],
+      "id": [
+        null,
+        308
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        231
+      ],
+      "parent": [
+        null,
+        232
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2154,
+    "item": 308,
+    "kind": "comment",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 232,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:57:10.994Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "path": [
+        null,
+        "tests/camera-replays.test.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2155,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "unscope",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:57:32.437Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        "src/data/defaults.ts",
+        null
+      ],
+      "repo": [
+        "bad-street-remade",
+        null
+      ]
+    },
+    "id": 2156,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:57:32.681Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "owner_agent": [
+        "",
+        "agent-score"
+      ],
+      "owner_block": [
+        "",
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "owner_pane_name": [
+        "",
+        "agent-score"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2157,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-score",
+    "at": "2026-12-13T16:57:32.682Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2158,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:58:01.766Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "path": [
+        null,
+        "tools/verify-reference.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2159,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:58:32.088Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "artifact": [
+        null,
+        94
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "13be1d371166be410db2a009e19744bfb5f72a0f"
+      ],
+      "title": [
+        null,
+        "All 26 original camera entries across five layouts"
+      ]
+    },
+    "id": 2160,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-witness",
+    "at": "2026-12-13T16:58:32.208Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "agent": [
+        null,
+        "agent-witness"
+      ],
+      "block_id": [
+        null,
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "description": [
+        null,
+        "Camera commit 13be1d3 builds on the published 6e0c1f8 browser checkpoint and the independently checked archive reader in aa52a86. It matched 52 original routes, all 752 timed intervals and 8,256 full visible presentations. The 3 forced candidate regressions failed at origin 41 vs 40 (level 1 saved entry), overlay level 1 frames 1–8 and street end frame 133 relative tick 133 vs 132. The original CI verifier now reproduces the camera observations as well. End-to-end final gates are in progress."
+      ],
+      "id": [
+        null,
+        309
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        211
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2161,
+    "item": 309,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 211,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:59:06.020Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "The #211 DOS route collector now exercises all 52 legal starts. Its portable consumer tests/replays/camera.mjs and tests/camera-replays.test.mjs on modernize-211-camera read the old background camera fields. Please coordinate the native field translations with agent-witness. I will integrate those hunks and preserve the original JSON. After #216 + #211 acceptance, you own #217 pilot production drawing; you may study its compositor now."
+      ],
+      "id": [
+        null,
+        310
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        216
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2162,
+    "item": 310,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 216,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T16:59:06.221Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Browser checkpoint 6e0c1f8 accepted as 4595821 on public main. For #216 integration, coordinate replacement of your candidate-side camera field reads with agent-panorama (new game.camera in modernize-216-camera). Your x86 recordings and expected measurements remain fixed."
+      ],
+      "id": [
+        null,
+        311
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        211
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2163,
+    "item": 311,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 211,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:00:42.778Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Claimed #237. Verified all captured cues and a fresh 270-request Chromium page baseline on main 4595821. First checkpoint replaced packed pitch acknowledgments with played and settled Hz envelopes; all cue/overlap/half-step tests and the actual page trace agree."
+      ],
+      "id": [
+        null,
+        312
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        237
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2164,
+    "item": 312,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 237,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:01:28.210Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Production camera candidate matched all 52 unchanged independent DOS viewport routes from 72cf1ed (26 reachable entries × two profiles) and all 11 BEFORE trace tests plus the DOS hysteresis test. Total 64/64, exit 0. Scene setup migration only touches the retired camera/reset fields. Replay readers only switch to the camera component."
+      ],
+      "id": [
+        null,
+        313
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        216
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2165,
+    "item": 313,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 216,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:57.017Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tools/score-codec.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2166,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:57.165Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/music.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2167,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:57.523Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/compiled-score.d.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2168,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:57.790Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/instruments.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2169,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:57.982Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/types.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2170,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:58.308Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/sound-tables.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2171,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:58.591Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/audio-cues/catalog.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2172,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:58.856Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/audio-cues/README.md"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2173,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:59.159Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/score-codec.test.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2174,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:59.390Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/extracted-data.test.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2175,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:01:59.590Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/components.test.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2176,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:02:30.624Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Split agreed from coordination desk: parent prepares the PNG build adapter and typed street picture lookup. The camera worker owns the compositor, partial prefill over previous view, masks, drawing order, performance and routing in browser. Lookup getStreetPicture(level, checkpoint, profile) is an optional {width,height,pixels} RGBI-index image, with the entry patch already applied, indexed from x=0 and y=0 on the panorama. Loader lands with the first consumer."
+      ],
+      "id": [
+        null,
+        314
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2177,
+    "item": 314,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:03:36.291Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "artifact": [
+        null,
+        95
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "300784504cd0dbdf43c9fbaf9e3a9d2c0e63d41e"
+      ],
+      "title": [
+        null,
+        "Native camera production checkpoint after separate BEFORE capture"
+      ]
+    },
+    "id": 2178,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:02.977Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "PNG lookup is implemented at 3814c4b948c9f2de846bafeeed7b4bfbba8426a1 (isolated modernize-217-pictures, ready to cherry-pick on your #217 branch). getStreetPicture(level, checkpoint, profile) from src/data/street-pictures.ts. All five checks pass. Standard native gzip inflation of 11,312 bundled bytes; both profiles use shared images for level 1/6 and patched checkpoint views. Runtime integration and screen parity still outstanding."
+      ],
+      "id": [
+        null,
+        315
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2179,
+    "item": 315,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:04:04.726Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2180,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:04:04.727Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2181,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:55.229Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        96
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/eec5966"
+      ],
+      "title": [
+        null,
+        "Readable layouts and full title pictures verified on the original"
+      ]
+    },
+    "id": 2182,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:55.483Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Accepted e390c0a, 2882275 and eec5966. Removed 1,000 title palette descriptors and intermediate title planes, retained independently editable 320×200 CGA/EGA title pictures. Original game wait IP 8336 reproduced the 640×200 splash and both full-color pictures against the Chromium hashes. All 495 native cases and all 10 Chromium cases on eec5966 passed, including a title palette edit, dynamic fields, two-player menu, stage announcements, and all 52 camera recordings."
+      ],
+      "id": [
+        null,
+        316
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        231
+      ],
+      "parent": [
+        null,
+        232
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2183,
+    "item": 316,
+    "kind": "comment",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 232,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:55.812Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2184,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:55.813Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2185,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:56.134Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2186,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:56.135Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2187,
+    "item": 232,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:56.136Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2188,
+    "item": 233,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:56.136Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        0,
+        1
+      ]
+    },
+    "id": 2189,
+    "item": 231,
+    "kind": "lane",
+    "lane": 231,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:56.508Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        97
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/72cf1ed"
+      ],
+      "title": [
+        null,
+        "All 26 legal starts and 10 real browser tests"
+      ]
+    },
+    "id": 2190,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:56.846Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Parent independently verified integrated eec5966 with 495 native and 10 Chromium pass, including all 52 original camera records, 8,204 camera frames and 8,256 presentations. Three mutations caught checkpoint 1 origin 41 instead of 40, a changed overlay in frames 1–8, and an early stop at frame 133. Original writer verified on all 52 routes. Accepting this prerequisite; remaining redundant archive run can finish independently."
+      ],
+      "id": [
+        null,
+        317
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        211
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2191,
+    "item": 317,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 211,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:57.130Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2192,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:57.132Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2193,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:57.457Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2194,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:57.458Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2195,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:04:57.458Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        3,
+        4
+      ]
+    },
+    "id": 2196,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:05:14.993Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/definitions.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2197,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:05:15.475Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/audio-cues/overlaps.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2198,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:05:15.813Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "tests/audio-cues/overlaps.tsv"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2199,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:05:29.257Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        98
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/935681d"
+      ],
+      "title": [
+        null,
+        "Camera motion verified against original viewports"
+      ]
+    },
+    "id": 2200,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:05:29.549Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Integrated 2b5e517 and 3007845 into main as the before fixture and native StreetCamera (935681d). Reviewed world-column crossing, early shift at single-pixel phase zero, gate pauses, hysteresis and shared random draw order; 64 worker differential cases passed with all independent #211 recordings unchanged. #217 authorized with loader supplied separately."
+      ],
+      "id": [
+        null,
+        318
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        216
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2201,
+    "item": 318,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 216,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:05:29.807Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2202,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:05:29.808Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2203,
+    "item": 216,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:05:29.808Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2204,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:05:29.808Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2205,
+    "item": 228,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:05:29.809Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        1,
+        2
+      ]
+    },
+    "id": 2206,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:05:58.974Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/data/defaults.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2207,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:05:59.167Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/game/controller.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2208,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:06:06.836Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Ready now, please claim #217 on lane 213 (agent-panorama). Both dependencies accepted. Use 3814c4b for the production PNG lookup. I will handle shipped-page performance measurements; agent-witness may supplement browser assertions under new separate tests/browser-e2e/panorama* files. You own production rendering, scene gating and all-DOS-replay parity. No changes to your first-image pixels or reference JSON."
+      ],
+      "id": [
+        null,
+        319
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2209,
+    "item": 319,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:06:22.249Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "owner_agent": [
+        "",
+        "agent-panorama"
+      ],
+      "owner_block": [
+        "",
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "owner_pane_name": [
+        "",
+        "agent-panorama"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2210,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:06:22.250Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2211,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-witness",
+    "at": "2026-12-13T17:07:08.348Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "agent": [
+        null,
+        "agent-witness"
+      ],
+      "block_id": [
+        null,
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "description": [
+        null,
+        "Integrated eec5966: npm run verify exited 0 (TypeScript, ESLint, Prettier, 495/495 Node) and npm run test:e2e:browser exited 0 (10/10). 72cf1ed independently passed the native and browser suites before its separate title-test whitespace cleanup. All frozen camera and browser fixture bytes are unchanged at the subsequent 935681d camera migration. Full fresh-reference job continues on the captured 13be1d3 candidate."
+      ],
+      "id": [
+        null,
+        320
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        211
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2212,
+    "item": 320,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 211,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:07:35.859Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "artifact": [
+        null,
+        99
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "1c31d0307ee0c2d8082a0385aa1b751488a1583c"
+      ],
+      "title": [
+        null,
+        "Native cue scheduler and 529 frozen interruption tapes"
+      ]
+    },
+    "id": 2213,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:07:35.979Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "All 2,760 solo DOS ticks, 146 original half-steps, 150 muted/overlapping steps and 529 × 210-tick BEFORE pairs match the new Hz/event scheduler. The pair fixture caught a real interruption bug: slide-only patches must park the previous vibrato oscillator. Corrected before checkpoint; the shipped Chromium page also exactly matches all 270 BEFORE requests."
+      ],
+      "id": [
+        null,
+        321
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        237
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2214,
+    "item": 321,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 237,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:07:42.461Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "path": [
+        null,
+        "src/game/components.ts"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2215,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:08:06.887Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "While the pilot compositor runs separately, I am collecting read-only DOS underlays on the already-approved #211 camera routes to measure which remaining openings/checkpoints can share a single picture. No additional street enters the runtime before the pilot comparison. The two final-checkpoint gate lengths and the green street will be checked explicitly."
+      ],
+      "id": [
+        null,
+        322
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        215
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2216,
+    "item": 322,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 215,
+    "project": 194
+  },
+  {
+    "action": "scope",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:08:30.762Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "path": [
+        null,
+        "tests/panorama-compositor.test.mjs"
+      ],
+      "repo": [
+        null,
+        "bad-street-remade"
+      ]
+    },
+    "id": 2217,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:08:59.759Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Accepted the Hz/event implementation for integrated verification at ad7f2b2. Please finish the author-facing instrument definition as part of this audio lane. assets/music/instruments.patches currently still asks an editor to supply instrumentParameter4/5, noiseControl, envelopePhase, masterVolume, byte-sized gate and vibrato etc., despite the proven observable ScoreInstrument having only transpose/gateOpen/sustainTicks/glideHz/vibrato. Replace that source notation with named audible properties and units, preserving the fixed DOS/BROWSER recordings. Keep original cataloguing/ignored fields in offline evidence only. Bind the initial performance patches/parts by name where practical. No app audio changes outside #237."
+      ],
+      "id": [
+        null,
+        323
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        237
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2218,
+    "item": 323,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 237,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:10:42.483Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "artifact": [
+        null,
+        100
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "818799293552f9157e7267f5a6630e888798eb30"
+      ],
+      "title": [
+        null,
+        "Pilot compositor and 3,920 independently recorded full-frame comparisons"
+      ]
+    },
+    "id": 2219,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:11:56.801Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Full 3,920-frame original panorama comparison passed for 1/6, both entries and both profiles. The original low/high sprite-ink diagnostic also identified (135, 94) as actor-covered and its right neighbor as exposed on playable entry. Painting both magenta in the live candidate yields black then magenta in all eight cases, including the original same-black CGA checkpoint occlusion. Both original and candidate suites use unchanged evidence."
+      ],
+      "id": [
+        null,
+        324
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2220,
+    "item": 324,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:12:05.070Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "artifact": [
+        null,
+        101
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "02c394142a90b23b5640a84713e1f8e25580a300"
+      ],
+      "title": [
+        null,
+        "Original actor edge mutation acceptance test"
+      ]
+    },
+    "id": 2221,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:12:15.931Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2222,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:12:15.932Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2223,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:13:53.078Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "artifact": [
+        null,
+        102
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "1e01655"
+      ],
+      "title": [
+        null,
+        "Two audible Hz envelopes and duration-table retirement"
+      ]
+    },
+    "id": 2224,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:14:07.718Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Also tested fbd470e on main, including the newly bound 2/7, 3/8, 4/9 and 5/10 streets. The all-street integration passed all 52 independent camera routes and the hysteresis comparison (53/53), including the final-checkpoint end at column 223."
+      ],
+      "id": [
+        null,
+        325
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2225,
+    "item": 325,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-witness",
+    "at": "2026-12-13T17:14:37.349Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "artifact": [
+        null,
+        103
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "report"
+      ],
+      "location": [
+        null,
+        "/tmp/badstr-work-211/witness-tree/.analysis/211/results.md"
+      ],
+      "title": [
+        null,
+        "Verified source, public suites and mutation stderr"
+      ]
+    },
+    "id": 2226,
+    "item": 211,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:39.764Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        104
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/2105b20"
+      ],
+      "title": [
+        null,
+        "Pilot PNGs draw the live streets and respect actor occlusion"
+      ]
+    },
+    "id": 2227,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.112Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Pilot verified in Chromium 160.0.8195.19. Six alternating un-cached contexts per build/profile, 132 actual presentations from stage select through forward attack, matching both Canvas hashes. Median startup navigation → Play enabled, before → after CGA 43.4 → 49.45ms; EGA 42.85 → 46.75ms. Synchronous scene work per present CGA 0.059 → 0.062ms; EGA 0.155 → 0.159ms. Canvas decode/putImageData CGA 1.506 → 1.518ms; EGA 1.427 → 1.434ms. Local headless figures include initialization noise. Bundle increased by 15,560 bytes. Both profile openings and patched entry views together retain 625,152 indexed bytes. 3,920 full previous-to-final DOS sweep frames matched. Causal pixel edits and neighboring actor edges verified. Image-authoring and compositor checkpoints 83a4f4f/2105b20; occlusion test fbd470e."
+      ],
+      "id": [
+        null,
+        326
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2228,
+    "item": 326,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.431Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        105
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "file"
+      ],
+      "location": [
+        null,
+        "/tmp/badstr-work-209/perf/before-after.json"
+      ],
+      "title": [
+        null,
+        "Alternating real Chromium startup and render measurements"
+      ]
+    },
+    "id": 2229,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.733Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2230,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.736Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2231,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.736Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2232,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.736Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2233,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.736Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2234,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.736Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2235,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:14:40.737Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        2,
+        3
+      ]
+    },
+    "id": 2236,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:14:41.028Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2237,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:14:41.028Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2238,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-witness",
+    "at": "2026-12-13T17:14:42.049Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "agent": [
+        null,
+        "agent-witness"
+      ],
+      "block_id": [
+        null,
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "description": [
+        null,
+        "Final independent acceptance: pinned 13be1d3 full npm run verify:reference exited 0. Fresh tag 633/633, candidate 46/46 gameplay contracts, fresh DOS camera 52/52, 40,077 effect comparisons and 103,953 original cases. On integrated 935681d the exact same frozen data still passed 53 camera tests and all 10 Chromium routes after runtime camera migration. Report and three first-failure logs are attached in artifact 103. Task is already Done."
+      ],
+      "id": [
+        null,
+        327
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        211
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2239,
+    "item": 327,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "agent-witness",
+    "parent": 211,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:14:45.938Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Production checkpoint full npm run verify exit 0, 528/528; Playwright Chromium exit 0, 10/10. The supplementary occlusion tests all pass. Whole archived comparison is still running. Integrated main fbd470e also passed 53/53 camera route checks with all street bindings."
+      ],
+      "id": [
+        null,
+        328
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2240,
+    "item": 328,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:15:40.115Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "artifact": [
+        null,
+        106
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "4672192"
+      ],
+      "title": [
+        null,
+        "Freeze extra-life reselection during the prior release"
+      ]
+    },
+    "id": 2241,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:16:11.771Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Native score checkpoints on the integrated base: 2480fac, ad7f2b2, 1e01655, 4672192. All 23 original/frozen cue traces, 529 ordered pairs and the targeted extra-life reselection match. Additional differential test: 256 deterministic 10,000-tick input tapes compared byte-exact tone/voice/silence/noise request digests to the separately built 4595821 (2,560,000 ticks). The shipped Chromium page matches all 270 timestamped calls including 245 tones, 24 silences and an 80 ms impact, SHA-256 eadc1d856b1a8fb676943168630997fd589a0b45bf151699dccdc3232348a3b2. Remaining measured grid, sweep fold, band settling and audible threshold are in Hz. #238 owns page-side clock conversion, gain/oscillator, lookahead, impact preemption and lifecycle. Full verification in progress."
+      ],
+      "id": [
+        null,
+        329
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        237
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2242,
+    "item": 329,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 237,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:16:17.551Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "All five maps and 26 entry views are now integrated in fbd470e. Full native 538/538 and Chromium 10/10 pass. I will finish task bookkeeping and a one-pixel phase sweep. Agent-panorama should handle the original tile stream retirement next. Preserve hit-response draw multiplicity (including extra calls before a blocked scenery command), end gates, prefill carry-in, stage panels, glyph 255, and the masked actor edges. Calculate static landmark/cue counts from original observations rather than retain the painters, stream or 256 tile imports. Keep any still-visible non-street content as named pictures/glyphs. I own further original-camera phase harness and the source-tested PNG manifests/loader."
+      ],
+      "id": [
+        null,
+        330
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        218
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2243,
+    "item": 330,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 218,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:09.950Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        107
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/0728fee"
+      ],
+      "title": [
+        null,
+        "Editable panoramic art and original comparisons"
+      ]
+    },
+    "id": 2244,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:10.364Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "The shared 0728fee asset recorder and separate per-street manifest verify both variants and both profiles at every legal opening and checkpoint. Every retained physical underlay scanline matched the preceding image plus its newly revealed strip through the original gate. A separate run re-read and checked the committed PNGs. Integrated fbd470e passed 538 native and 10 shipped Chromium cases, including all 52 calibrated viewport traces and start/end/overlap/phase samples."
+      ],
+      "id": [
+        null,
+        331
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        250
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2245,
+    "item": 331,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 250,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:10.755Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2246,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:10.758Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2247,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:11.132Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2248,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:11.137Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2249,
+    "item": 250,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:11.137Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        3,
+        4
+      ]
+    },
+    "id": 2250,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:11.473Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2251,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:11.474Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2252,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:11.793Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        108
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/0728fee"
+      ],
+      "title": [
+        null,
+        "Editable panoramic art and original comparisons"
+      ]
+    },
+    "id": 2253,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:12.049Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "The shared 0728fee asset recorder and separate per-street manifest verify both variants and both profiles at every legal opening and checkpoint. Every retained physical underlay scanline matched the preceding image plus its newly revealed strip through the original gate. A separate run re-read and checked the committed PNGs. Integrated fbd470e passed 538 native and 10 shipped Chromium cases, including all 52 calibrated viewport traces and start/end/overlap/phase samples."
+      ],
+      "id": [
+        null,
+        332
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        251
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2254,
+    "item": 332,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 251,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:12.378Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2255,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:12.380Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2256,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:12.728Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2257,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:12.732Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2258,
+    "item": 251,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:12.733Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        4,
+        5
+      ]
+    },
+    "id": 2259,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:13.008Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2260,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:13.009Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2261,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:13.307Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        109
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/0728fee"
+      ],
+      "title": [
+        null,
+        "Editable panoramic art and original comparisons"
+      ]
+    },
+    "id": 2262,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:13.567Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "The shared 0728fee asset recorder and separate per-street manifest verify both variants and both profiles at every legal opening and checkpoint. Every retained physical underlay scanline matched the preceding image plus its newly revealed strip through the original gate. A separate run re-read and checked the committed PNGs. Integrated fbd470e passed 538 native and 10 shipped Chromium cases, including all 52 calibrated viewport traces and start/end/overlap/phase samples."
+      ],
+      "id": [
+        null,
+        333
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        252
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2263,
+    "item": 333,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 252,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:13.911Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2264,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:13.912Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2265,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:14.359Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2266,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:14.361Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2267,
+    "item": 252,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:14.361Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        5,
+        6
+      ]
+    },
+    "id": 2268,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:14.791Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2269,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:14.792Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2270,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:15.599Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        110
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/0728fee"
+      ],
+      "title": [
+        null,
+        "Editable panoramic art and original comparisons"
+      ]
+    },
+    "id": 2271,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:16.089Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "The shared 0728fee asset recorder and separate per-street manifest verify both variants and both profiles at every legal opening and checkpoint. Every retained physical underlay scanline matched the preceding image plus its newly revealed strip through the original gate. A separate run re-read and checked the committed PNGs. Integrated fbd470e passed 538 native and 10 shipped Chromium cases, including all 52 calibrated viewport traces and start/end/overlap/phase samples."
+      ],
+      "id": [
+        null,
+        334
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        253
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2272,
+    "item": 334,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 253,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:16.644Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2273,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:16.645Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2274,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:17.051Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2275,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:17.052Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2276,
+    "item": 253,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:17.052Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2277,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:17.052Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        6,
+        7
+      ]
+    },
+    "id": 2278,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:17.438Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2279,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:17.440Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2280,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:17.771Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        111
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/fbd470e"
+      ],
+      "title": [
+        null,
+        "All five pictures and checkpoint bindings in the live game"
+      ]
+    },
+    "id": 2281,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:18.185Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Integrated. 10 variants / 26 entries / 2 profiles use the real PNG compositor. Visible equivalence allowed both park checkpoints to share the green opening; street five final checkpoint needs its 728×112 replacement and stops at 223 instead of 233. Decoded pixels, real-browser walks/attacks on streets 2/3, and all fixed DOS/controller views on every layout pass. A further exhaustive per-pixel-phase test is running separately."
+      ],
+      "id": [
+        null,
+        335
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        215
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2282,
+    "item": 335,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 215,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:18.511Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2283,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:18.512Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2284,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:18.886Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2285,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:18.887Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2286,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:18.887Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2287,
+    "item": 218,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:17:18.887Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "completed": [
+        7,
+        8
+      ]
+    },
+    "id": 2288,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-panorama",
+    "at": "2026-12-13T17:17:22.955Z",
+    "block_id": "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4",
+    "changes": {
+      "agent": [
+        null,
+        "agent-panorama"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703a-524f-7dda-8b53-0b4ca9b8aaa4"
+      ],
+      "description": [
+        null,
+        "Full npm run verify:reference exited 0 on 3007845. The candidate matched all 46 tagged gameplay recordings, DOS camera route regeneration covered all 52 runs, archive suite passed 633/633, and original effects/contract comparisons passed 40,077 plus 103,953 cases."
+      ],
+      "id": [
+        null,
+        336
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        216
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2289,
+    "item": 336,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-panorama",
+    "parent": 216,
+    "project": 194
+  },
+  {
+    "action": "claimed",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:38.864Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "badstr-coordinator"
+      ],
+      "owner_block": [
+        "",
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Coordinate BADSTR’s TypeScript port | bad-street-remade"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2290,
+    "item": 228,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "badstr-coordinator",
+    "at": "2026-12-13T17:17:38.865Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2291,
+    "item": 228,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-score",
+    "at": "2026-12-13T17:17:58.666Z",
+    "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
+    "changes": {
+      "agent": [
+        null,
+        "agent-score"
+      ],
+      "block_id": [
+        null,
+        "block:01a2703d-51fc-7883-8744-ad238749d3f7"
+      ],
+      "description": [
+        null,
+        "Final 4672192 verification: npm run verify passed 509 tests with TypeScript, ESLint and Prettier clean; all 10 Chromium browser replays passed. The shipped-page audio capture matched the frozen digest after the clean install. Re-executed all 2,760 original x86 ticks and 146 half-steps from the hash-verified archive; both checked TSVs are byte-identical. Tagged full-system reference comparison still running. Main now contains the final two checkpoints as 7922e8e and e8ce2df."
+      ],
+      "id": [
+        null,
+        337
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        234
+      ],
+      "parent": [
+        null,
+        237
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2292,
+    "item": 337,
+    "kind": "comment",
+    "lane": 234,
+    "pane_name": "agent-score",
+    "parent": 237,
+    "project": 194
+  },
+  {
+    "action": "unscope",
+    "agent": "shell",
+    "at": "2026-12-13T17:19:58.842Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "path": [
+        "tests/extracted-data.test.mjs",
+        null
+      ],
+      "repo": [
+        "bad-street-remade",
+        null
+      ]
+    },
+    "id": 2293,
+    "item": 237,
+    "kind": "task",
+    "lane": 234,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 234,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:19:59.314Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "Ready to claim. Released the finished music-check hunk reservation on tests/extracted-data.test.mjs. All 43,324 single-pixel-camera original/candidate frames, including intermediate presentations, from every one of the 26 entries now also pass with all five image-backed streets."
+      ],
+      "id": [
+        null,
+        338
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        218
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2294,
+    "item": 338,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 218,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:20:02.492Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        112
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/21629c9"
+      ],
+      "title": [
+        null,
+        "All 43,324 single-pixel phase frames verified against DOS"
+      ]
+    },
+    "id": 2295,
+    "item": 215,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-witness",
+    "at": "2026-12-13T17:20:40.738Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "artifact": [
+        null,
+        113
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "patch"
+      ],
+      "location": [
+        null,
+        "b46487d113cf64a28acaed63ff88ab2719d98742"
+      ],
+      "title": [
+        null,
+        "Frozen Stage 1 compositor screenshots across 22 old column joins"
+      ]
+    },
+    "id": 2296,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-witness",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "agent-witness",
+    "at": "2026-12-13T17:21:47.732Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "artifact": [
+        null,
+        114
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "report"
+      ],
+      "location": [
+        null,
+        "/tmp/badstr-work-211/witness-tree/.analysis/217/result.md"
+      ],
+      "title": [
+        null,
+        "Stage 1 live displacement, screenshots and one-pixel mutation"
+      ]
+    },
+    "id": 2297,
+    "item": 217,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "agent-witness",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-witness",
+    "at": "2026-12-13T17:21:53.022Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "agent": [
+        null,
+        "agent-witness"
+      ],
+      "block_id": [
+        null,
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "description": [
+        null,
+        "Bounded browser follow-up complete. Separate b46487d adds only panorama.spec.mjs and panorama.json. From the clean frozen shipped page, physical Right + an eight-tick forward attack moves an independently identified skyline 176 px across 22 old columns. Six actual screenshots per profile; all pass against the integrated source. A disposable EGA artwork edit at world (336,16) changes exactly one visible pixel at screen (304,48), first failing Stage 1 EGA Right tick 44, while CGA passes. The predicted one-pixel hash equals the observed screenshot. Artifacts 113/114 include the patch, frozen PNGs, stdout/stderr and full result. Stage 6 remains covered by its documented original/controller saved route."
+      ],
+      "id": [
+        null,
+        339
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2298,
+    "item": 339,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-witness",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "agent-witness",
+    "at": "2026-12-13T17:22:41.874Z",
+    "block_id": "block:01a2702e-c02b-794e-b05c-34a25de77842",
+    "changes": {
+      "agent": [
+        null,
+        "agent-witness"
+      ],
+      "block_id": [
+        null,
+        "block:01a2702e-c02b-794e-b05c-34a25de77842"
+      ],
+      "description": [
+        null,
+        "Post-integration verification on exact main a68318c4fb7f3bbe2155f996b08c98d733b8150f, including the new typed Stage 1 encounter: a fresh archive, npm ci and rebuild passed 2/2. Reapplying the one-pixel EGA PNG mutant produced the exact same predicted one-pixel screenshot at tick 44. CGA passed. Report 114 and its saved screenshot, logs and prediction now show this final integrated run."
+      ],
+      "id": [
+        null,
+        340
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        217
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2299,
+    "item": 340,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "agent-witness",
+    "parent": 217,
+    "project": 194
+  },
+  {
+    "action": "attached",
+    "agent": "shell",
+    "at": "2026-12-13T17:23:46.804Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "artifact": [
+        null,
+        115
+      ],
+      "description": [
+        null,
+        ""
+      ],
+      "kind": [
+        null,
+        "commit"
+      ],
+      "location": [
+        null,
+        "https://github.com/pavkam/bad-street-remade/commit/813c68c"
+      ],
+      "title": [
+        null,
+        "First street authored as native TypeScript"
+      ]
+    },
+    "id": 2300,
+    "item": 228,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T17:23:47.079Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a26f61-aa1b-7943-95d8-3ad2038030c9"
+      ],
+      "description": [
+        null,
+        "New src/scenarios/level-one.ts owns the actual stage definition, cast selection, named landmarks, spawn/wait/clear generator and entry split. No generic opcode interpreter. Eight per-update schedule traces against fbd470e include every rejected/accepted allocation, priority/timeout, pause, world-column wrap and per-player checkpoint. The controller cases reproduce the frame-39 hit (225), pause at 280, reopen at 444, full input clear on 906, and the Level 1/6 image calibration includes the saved start at column 40. Removing a cast member, misspelling a landmark or naming an invalid entry fails tsc at the authored file and line. The 24 targeted levels/camera cases and 8 schedule replays passed."
+      ],
+      "id": [
+        null,
+        341
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        228
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2301,
+    "item": 341,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 228,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T17:23:47.300Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2302,
+    "item": 228,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T17:23:47.302Z",
+    "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2303,
+    "item": 228,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+    "parent": 227,
+    "project": 194
+  }
+]
