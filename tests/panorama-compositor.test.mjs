@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { rgb } from '../tools/artwork/street-one.mjs';
+import { decodeVideoFrame } from '../dist/game/rendering/display.js';
+import { runSession } from './level-game-fixture.mjs';
+import { entryState } from './replays/scenarios.mjs';
+
+const originals = JSON.parse(
+  readFileSync(new URL('../tools/artwork/street-one-observations.json', import.meta.url)),
+);
+const colorIndices = new Map(rgb.map((color, index) => [color, index]));
+
+function selectEntry(name, game, level, checkpoint) {
+  if (name === 'menu.ready') {
+    game.keyboard.press('Digit4', '4');
+  } else if (name === 'stage.setup') {
+    Object.assign(game.components.session.active, entryState({ level, checkpoint }));
+  }
+}
+
+for (const level of [1, 6]) {
+  for (const checkpoint of [0, 1]) {
+    for (const graphics of ['cga', 'ega']) {
+      test(`level ${level}/${checkpoint} ${graphics} matches every one-pixel DOS panorama presentation`, async () => {
+        const original = originals[[graphics, level, checkpoint].join('-')];
+        const sweep = createHash('sha256');
+        const prefill = createHash('sha256');
+        const indices = Buffer.alloc(320 * 200);
+        let frames = 0;
+        let held = 0;
+        let rgba;
+        let game;
+
+        await runSession(graphics, (name, current) => {
+          selectEntry(name, current, level, checkpoint);
+          const { renderer, stage } = current.components;
+
+          if (name === 'frame.after' && renderer.street) {
+            frames++;
+            rgba = decodeVideoFrame(current.buffers.video, renderer.videoMode, rgba).pixels;
+
+            for (let i = 0; i < indices.length; i++) {
+              const pixel = i * 4;
+              const color = rgba[pixel] * 65536 + rgba[pixel + 1] * 256 + rgba[pixel + 2];
+
+              indices[i] = colorIndices.get(color) ?? 255;
+            }
+
+            sweep.update(indices);
+
+            if (frames <= 40) {
+              prefill.update(indices);
+            }
+
+            if (stage.encounter.scrollGate === 'background-held') {
+              held++;
+            }
+
+            if (frames === 40) {
+              game = current;
+
+              return true;
+            }
+          }
+
+          return false;
+        });
+
+        // Continue the original artwork sweep from the last genuine prefill update.
+        game.components.camera.stepPixels = 1;
+
+        while (held < 2 && frames < original.frames) {
+          game.components.background.interpretBackgroundColumnStream();
+          await game.waitWithSceneUpdates(0);
+        }
+
+        assert.equal(held, 2);
+        assert.equal(frames, original.frames);
+        assert.equal(prefill.digest('hex'), original.prefillDisplay);
+        assert.equal(sweep.digest('hex'), original.sweepDisplay);
+      });
+
+      test(`level ${level}/${checkpoint} ${graphics} presents an edited street pixel and keeps the live HUD edge`, async () => {
+        let frames = 0;
+        let glyphReads = 0;
+        let expected;
+
+        await runSession(graphics, (boundary, game) => {
+          const { renderer } = game.components;
+
+          selectEntry(boundary, game, level, checkpoint);
+
+          if (boundary === 'frame.before' && renderer.street && frames === 0) {
+            const { picture, firstColumn } = renderer.street;
+
+            assert.equal(firstColumn, checkpoint * 40);
+            const pixels = picture.pixels.slice();
+            const start = firstColumn * 8;
+            const ink = pixels[start] === 3 ? 0 : 3;
+
+            pixels[start] = ink;
+            expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
+            renderer.street = { firstColumn, picture: { ...picture, pixels } };
+            const read = renderer.readTilePattern.bind(renderer);
+
+            renderer.readTilePattern = (offset, bank) => {
+              assert.ok(
+                renderer.clipTop < 32,
+                `passive street sampled tile row ${renderer.clipTop}`,
+              );
+
+              if (bank === 'glyphs' && Math.floor(offset / 8) === 255) {
+                glyphReads++;
+              }
+
+              return read(offset, bank);
+            };
+          } else if (boundary === 'frame.after' && renderer.street) {
+            frames++;
+
+            if ([1, 20, 40].includes(frames)) {
+              const { pixels } = decodeVideoFrame(game.buffers.video, renderer.videoMode);
+              const x = 320 - frames * 8;
+              const offset = (32 * 320 + x) * 4;
+
+              assert.deepEqual(
+                [...pixels.subarray(offset, offset + 4)],
+                expected,
+                `frame ${frames} x=${x}`,
+              );
+            }
+          }
+
+          return boundary === 'stage.enter';
+        });
+
+        assert.equal(frames, 40);
+        assert.ok(glyphReads > 0, 'the original glyph-255 edge remains live above the panorama');
+      });
+    }
+  }
+}

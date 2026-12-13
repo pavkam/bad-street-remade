@@ -193,6 +193,7 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
       this.frame = new ImageData(frame.pixels, frame.width, frame.height);
     }
 
+    this.context.imageSmoothingEnabled = false;
     this.context.putImageData(this.frame, 0, 0);
   }
 

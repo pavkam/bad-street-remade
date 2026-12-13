@@ -1,5 +1,6 @@
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { TileGrid } from '../video-format.js';
+import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../../encoding.js';
@@ -51,6 +52,7 @@ export interface BackgroundRegion {
 }
 
 export class SceneRenderer {
+  street: StreetEntry | undefined;
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
   primaryTiles = new Uint8Array(TILE_LAYER_CELLS);
   overlayTiles = new Uint8Array(TILE_LAYER_CELLS);
@@ -211,6 +213,42 @@ export class SceneRenderer {
       return;
     }
 
+    const street = this.street;
+
+    if (street && this.cacheMode === 0 && this.clipBottom > 32) {
+      const bottom = this.clipBottom;
+      const top = Math.max(32, this.clipTop);
+
+      // HUD and the live glyph-255 band finish on row 31.
+      if (this.clipTop < 32) {
+        this.clipBottom = 32;
+        this.renderTileRectangle(buffers);
+      }
+
+      this.clipBottom = bottom;
+      this.clipLeft = Math.floor(this.clipLeft / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
+      this.clipRight =
+        Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
+      paintStreetRectangle(
+        street,
+        this.game.camera.viewportLeftPixels,
+        this.rowAddresses,
+        buffers,
+        {
+          left: this.clipLeft * 2,
+          right: this.clipRight * 2,
+          top,
+          bottom,
+        },
+      );
+
+      return;
+    }
+
+    this.renderTileRectangle(buffers);
+  }
+
+  private renderTileRectangle(buffers: VideoBuffers): void {
     const row = Math.floor(this.clipTop / TileGrid.TileHeight) * TileGrid.Columns;
 
     this.patternBank = (this.rendererModeFlags & 14) === 4 ? 'glyphs' : 'city';

@@ -6,6 +6,8 @@ import {
   type ColumnDefinition,
 } from '../../data/backgrounds.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { getStreetPicture } from '../../data/street-pictures.js';
+import { VideoMode } from '../rendering/video-format.js';
 import { ENTITY_CAPACITY } from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
@@ -79,6 +81,11 @@ export class BackgroundWorld {
       this.game.session.active.difficulty,
     );
 
+    const active = this.game.session.active;
+    const profile = this.game.renderer.videoMode === VideoMode.Ega ? 'ega' : 'cga';
+    const picture = getStreetPicture(active.variant, active.difficulty, profile);
+
+    this.game.renderer.street = picture ? { picture, firstColumn: start.worldColumn } : undefined;
     this.layout = requiredAt(BACKGROUND_LAYOUTS, this.stageLayoutSelector);
     this.backgroundStream = start.cursor;
     this.backgroundProcessingMode = 1;
