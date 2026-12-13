@@ -19,3 +19,34 @@ export function setSeconds(session, seconds) {
 export function entryScoreOf(entry) {
   return entry.score;
 }
+
+// A stage number counts the stages passed; the panel shows it as two decimal digits.
+export function setStageNumber(player, number) {
+  player.stageTens = 48 + (Math.floor(number / 10) % 10);
+  player.stageOnes = 48 + (number % 10);
+}
+
+export function stageNumberOf(player) {
+  return (player.stageTens - 48) * 10 + (player.stageOnes - 48);
+}
+
+// The opponent panel tracks one actor slot, or none (reported as 255 here).
+export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
+  hud.opponentSlot = slot;
+  hud.previousOpponentSlot = previous;
+  hud.opponentPanelStatus = cleared ? 255 : 0;
+  hud.opponentCountdown = countdown;
+}
+
+export function opponentPanelOf(hud) {
+  return [
+    hud.opponentSlot,
+    hud.previousOpponentSlot,
+    hud.opponentPanelStatus === 255,
+    hud.opponentCountdown,
+  ];
+}
+
+export function menuStageOf(session) {
+  return session.menuStageCharacter;
+}
