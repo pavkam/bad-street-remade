@@ -14,3 +14,10 @@ export interface ActorAnimationDefinition {
   readonly variants?: readonly (number | 'previous')[];
   readonly randomThresholds?: readonly number[];
 }
+
+/** One timed pose of a move, optionally preceded by a horizontal shift in the actor's facing. */
+export interface MoveStep {
+  readonly frame: ActorFrame;
+  /** Nudge applied just before the pose is shown; positive is forward. */
+  readonly shiftBefore: number;
+}

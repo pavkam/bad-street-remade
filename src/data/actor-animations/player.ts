@@ -2,60 +2,90 @@ import { actorPoses } from '../actor-poses.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
+import { InteractionId } from '../entities.js';
+import { SoundCueId } from '../sound-cues.js';
 import type { ActorAnimationDefinition } from './types.js';
 
 const poses = actorPoses[EntityKind.Player].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Horizontal shift of the rising strike's first two arc steps, then of the remaining steps. */
+const LAUNCH_SHIFT = 6;
+const CLIMB_SHIFT = 5;
+
+/** Moves authored as named, timed poses, in order of play. Decisions stay in the actor's methods. */
+export const PLAYER_MOVES = {
+  /** Hop into the air along a fixed vertical arc, hitting low on every step, then land. */
   risingStrike: {
-    frames: [
-      { image: poses.Ready, duration: 2, verticalStep: 0, motion: 'stop' },
-      { image: poses.Rising, duration: 1, verticalStep: -16, motion: 'preserve' },
-      { image: poses.Rising, duration: 1, verticalStep: -2, motion: 'preserve' },
-      { image: poses.Rising, duration: 1, verticalStep: -1, motion: 'preserve' },
-      { image: poses.Rising, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Rising, duration: 1, verticalStep: 1, motion: 'preserve' },
-      { image: poses.Rising, duration: 1, verticalStep: 2, motion: 'preserve' },
-      { image: poses.Rising, duration: 1, verticalStep: 16, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    shifts: [6, 5],
-    interactions: [{ definition: 11, anchor: 34 }],
-  },
-  forwardThrow: {
-    frames: [
-      { image: poses.ThrowReach, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ThrowExtend, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ThrowReach, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ThrowExtend, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ThrowReach, duration: 3, verticalStep: 0, motion: 'preserve' },
-    ],
-    spawns: [
+    windUp: { image: poses.Ready, duration: 2, verticalStep: 0, motion: 'stop' },
+    arc: [
       {
-        preset: SpawnPreset.SpeechBubble,
-        behavior: SpawnBehavior.NiceDogBubble,
-        xOffset: 24,
-        yOffset: 1,
-        inheritFacing: false,
+        frame: { image: poses.Rising, duration: 1, verticalStep: -16, motion: 'preserve' },
+        shiftBefore: LAUNCH_SHIFT,
+      },
+      {
+        frame: { image: poses.Rising, duration: 1, verticalStep: -2, motion: 'preserve' },
+        shiftBefore: LAUNCH_SHIFT,
+      },
+      {
+        frame: { image: poses.Rising, duration: 1, verticalStep: -1, motion: 'preserve' },
+        shiftBefore: CLIMB_SHIFT,
+      },
+      {
+        frame: { image: poses.Rising, duration: 1, verticalStep: 0, motion: 'preserve' },
+        shiftBefore: CLIMB_SHIFT,
+      },
+      {
+        frame: { image: poses.Rising, duration: 1, verticalStep: 1, motion: 'preserve' },
+        shiftBefore: CLIMB_SHIFT,
+      },
+      {
+        frame: { image: poses.Rising, duration: 1, verticalStep: 2, motion: 'preserve' },
+        shiftBefore: CLIMB_SHIFT,
+      },
+      {
+        frame: { image: poses.Rising, duration: 1, verticalStep: 16, motion: 'preserve' },
+        shiftBefore: CLIMB_SHIFT,
       },
     ],
-    interactions: [{ definition: 7, anchor: 44 }],
+    landing: { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
+    hit: { definition: InteractionId.Low, anchor: 34 },
   },
-  sweep: {
-    frames: [
-      { image: poses.SweepGuard, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.GuardBent, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.SweepTurn, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.SideKick, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.SideKick, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
+  /** Reach out and grab; a miss whiffs, a catch holds and may draw the dog's compliment. */
+  forwardThrow: {
+    grab: { image: poses.ThrowReach, duration: 1, verticalStep: 0, motion: 'preserve' },
+    hit: { definition: InteractionId.Knockback, anchor: 44 },
+    whiff: [
+      { image: poses.ThrowExtend, duration: 3, verticalStep: 0, motion: 'preserve' },
+      { image: poses.ThrowReach, duration: 3, verticalStep: 0, motion: 'preserve' },
     ],
-    sounds: [17],
-    shifts: [-42, 42],
-    interactions: [{ definition: 9, anchor: 44 }],
+    holdExtend: { image: poses.ThrowExtend, duration: 3, verticalStep: 0, motion: 'preserve' },
+    holdReach: { image: poses.ThrowReach, duration: 3, verticalStep: 0, motion: 'preserve' },
+    dogBubble: {
+      preset: SpawnPreset.SpeechBubble,
+      behavior: SpawnBehavior.NiceDogBubble,
+      xOffset: 24,
+      yOffset: 1,
+      inheritFacing: false,
+    },
   },
+  /** Crouch back, slide forward into a low kick, then recover. */
+  sweep: {
+    guard: { image: poses.SweepGuard, duration: 2, verticalStep: 0, motion: 'preserve' },
+    crouch: { image: poses.GuardBent, duration: 2, verticalStep: 0, motion: 'preserve' },
+    turn: { image: poses.SweepTurn, duration: 2, verticalStep: 0, motion: 'preserve' },
+    kick: { image: poses.SideKick, duration: 1, verticalStep: 0, motion: 'preserve' },
+    kickHold: { image: poses.SideKick, duration: 3, verticalStep: 0, motion: 'preserve' },
+    recover: { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
+    settle: { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
+    crouchShift: -42,
+    returnShift: 42,
+    hit: { definition: InteractionId.Upper, anchor: 44 },
+    hitCue: SoundCueId.Knockback,
+  },
+} as const;
+
+/** Poses, timing and rule values for native actor routines. No control-flow records. */
+export const ANIMATION_CONTENT = {
   raisedStrike: {
     frames: [
       { image: poses.StrikeExtended, duration: 1, verticalStep: 0, motion: 'preserve' },

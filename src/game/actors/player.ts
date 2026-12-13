@@ -1,5 +1,8 @@
 import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
-import { ANIMATION_CONTENT as playerContent } from '../../data/actor-animations/player.js';
+import {
+  PLAYER_MOVES,
+  ANIMATION_CONTENT as playerContent,
+} from '../../data/actor-animations/player.js';
 import { INTERACTION_DAMAGE_BY_DEFINITION } from '../../data/entity-rules.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ActionMode, ControlButton, Facing } from '../game-rules.js';
@@ -423,32 +426,19 @@ export class PlayerActor extends CombatantActor {
   }
 
   protected *risingStrike(): ActorSequence {
-    yield this.presentFrame(playerContent.risingStrike.frames[0]);
-    this.nudge(playerContent.risingStrike.shifts[0]);
-    yield this.presentFrame(playerContent.risingStrike.frames[1]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[0]);
-    yield this.presentFrame(playerContent.risingStrike.frames[2]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[3]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[4]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[5]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[6]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[7]);
-    this.interact(playerContent.risingStrike.interactions[0]);
+    const move = PLAYER_MOVES.risingStrike;
+
+    yield this.presentFrame(move.windUp);
+
+    for (const step of move.arc) {
+      this.nudge(step.shiftBefore);
+      yield this.presentFrame(step.frame);
+      this.interact(move.hit);
+    }
 
     cycle1: for (;;) {
       this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.risingStrike.frames[8]);
+      yield this.presentFrame(move.landing);
 
       if (this.commandUnchanged()) {
         continue cycle1;
@@ -461,27 +451,31 @@ export class PlayerActor extends CombatantActor {
   }
 
   protected *forwardThrow(): ActorSequence {
-    this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(playerContent.forwardThrow.frames[0]);
+    const move = PLAYER_MOVES.forwardThrow;
 
-    if (!this.interact(playerContent.forwardThrow.interactions[0])) {
-      yield this.presentFrame(playerContent.forwardThrow.frames[1]);
-      yield this.presentFrame(playerContent.forwardThrow.frames[2]);
+    this.broadcast(ActorSignal.ThrowRelease);
+    yield this.presentFrame(move.grab);
+
+    if (!this.interact(move.hit)) {
+      for (const frame of move.whiff) {
+        yield this.presentFrame(frame);
+      }
+
       yield this.refresh();
     } else {
       phase1: {
         if (!this.comparePlayerTargetWithBulldog().matches) {
           break phase1;
         } else {
-          this.spawn(playerContent.forwardThrow.spawns[0]);
+          this.spawn(move.dogBubble);
           break phase1;
         }
       }
 
-      yield this.presentFrame(playerContent.forwardThrow.frames[3]);
+      yield this.presentFrame(move.holdExtend);
 
       cycle2: for (;;) {
-        yield this.presentFrame(playerContent.forwardThrow.frames[4]);
+        yield this.presentFrame(move.holdReach);
 
         if (this.commandUnchanged()) {
           continue cycle2;
@@ -496,35 +490,33 @@ export class PlayerActor extends CombatantActor {
   }
 
   protected *sweep(): ActorSequence {
+    const move = PLAYER_MOVES.sweep;
+
     this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(playerContent.sweep.frames[0]);
+    yield this.presentFrame(move.guard);
     this.state.actionMode = ActionMode.Locked;
-    this.nudge(playerContent.sweep.shifts[0]);
-    yield this.presentFrame(playerContent.sweep.frames[1]);
-    this.nudge(playerContent.sweep.shifts[1]);
+    this.nudge(move.crouchShift);
+    yield this.presentFrame(move.crouch);
+    this.nudge(move.returnShift);
     this.state.actionMode = ActionMode.Interruptible;
-    yield this.presentFrame(playerContent.sweep.frames[2]);
-    yield this.presentFrame(playerContent.sweep.frames[3]);
-    phase1: {
-      if (!this.interact(playerContent.sweep.interactions[0])) {
-        break phase1;
-      } else {
-        this.sound(playerContent.sweep.sounds[0]);
-        break phase1;
-      }
+    yield this.presentFrame(move.turn);
+    yield this.presentFrame(move.kick);
+
+    if (this.interact(move.hit)) {
+      this.sound(move.hitCue);
     }
 
-    yield this.presentFrame(playerContent.sweep.frames[4]);
+    yield this.presentFrame(move.kickHold);
 
     cycle2: for (;;) {
-      yield this.presentFrame(playerContent.sweep.frames[5]);
+      yield this.presentFrame(move.recover);
 
       if (this.commandUnchanged()) {
         continue cycle2;
       } else {
         cycle3: for (;;) {
           this.state.linkedState = 0;
-          yield this.presentFrame(playerContent.sweep.frames[6]);
+          yield this.presentFrame(move.settle);
 
           if (this.commandUnchanged()) {
             continue cycle3;
