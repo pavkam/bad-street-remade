@@ -1,3 +1,4 @@
+import { submitOriginalKey } from './components/keyboard.mjs';
 import { actorComparisonByte } from './actor-native-state.mjs';
 import { originalRandomStream } from './original-random.mjs';
 import { loadRuntimeArtwork } from './artwork.mjs';
@@ -139,7 +140,7 @@ for (const graphics of ['cga', 'ega']) {
         onBoundary(name, game) {
           if (name === 'menu.ready') {
             legacyState(game).playerCountOrDemo.value = scenario === 'two-player' ? 2 : 1;
-            game.keyboard.submit({ scan: 5, ascii: 52 });
+            game.keyboard.press('Digit4', '4');
           }
 
           if (name !== 'stage.frame.after') {
@@ -274,7 +275,7 @@ for (const graphics of ['cga', 'ega']) {
         },
         onBoundary(name, game) {
           if (name === 'menu.ready') {
-            game.keyboard.submit({ scan: 5, ascii: 52 });
+            game.keyboard.press('Digit4', '4');
           }
 
           if (name === 'stage.enter') {
@@ -284,8 +285,8 @@ for (const graphics of ['cga', 'ega']) {
           if (name === 'high-score.key' && nameIndex < names.length) {
             const [scan, ascii] = names[nameIndex++];
 
-            game.keyboard.submit({ scan, ascii });
-            game.keyboard.submit({ scan: scan | 128, ascii: 0 });
+            submitOriginalKey(game.keyboard, scan, ascii);
+            submitOriginalKey(game.keyboard, scan | 128, 0);
           }
 
           if (name === 'stage.frame.after') {
@@ -447,7 +448,7 @@ for (const graphics of ['cga', 'ega']) {
           if (name === 'menu.ready') {
             legacyState(game).savedPlayerCountBeforeDemo.value = 0;
             legacyState(game).playerCountOrDemo.value = 0;
-            game.keyboard.submit({ scan: 5, ascii: 52 });
+            game.keyboard.press('Digit4', '4');
           }
 
           if (name === 'stage.frame.after') {
@@ -479,7 +480,7 @@ for (const graphics of ['cga', 'ega']) {
               }
 
               if (scenario === 'key') {
-                game.keyboard.submit({ scan: 0x1e, ascii: 65 });
+                game.keyboard.press('KeyA', 'A');
                 bios.keys.push(0x1e41);
               }
             }

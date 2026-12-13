@@ -1,3 +1,4 @@
+import { submitOriginalKey } from './components/keyboard.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { BadstrGame } from '../dist/game/controller.js';
@@ -82,7 +83,7 @@ export async function recordLevelGame(
 
       if (name === 'menu.ready') {
         current.components.session.playerCount = scenario === 'alternating' ? 2 : 1;
-        current.keyboard.submit({ scan: 5, ascii: 52 });
+        current.keyboard.press('Digit4', '4');
       }
 
       if (
@@ -156,7 +157,7 @@ export async function recordLevelGame(
       ]);
 
       for (const [scan, ascii] of keys.get(frames) ?? []) {
-        current.keyboard.submit({ scan, ascii });
+        submitOriginalKey(current.keyboard, scan, ascii);
       }
 
       if (frames === 50 || (scenario === 'alternating' && frames === 150)) {

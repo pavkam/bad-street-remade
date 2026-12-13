@@ -204,7 +204,6 @@ interface ComponentDefaults {
     | 'inputDeviceChoice'
     | 'activeLowControls'
     | 'cachedKey'
-    | 'lastKeyboardScan'
     | 'demoInputCountdown'
     | 'demoInputMask'
     | 'players'
@@ -1199,8 +1198,7 @@ export const COMPONENT_DEFAULTS = {
   input: {
     inputDeviceChoice: 0,
     activeLowControls: 0,
-    cachedKey: 0,
-    lastKeyboardScan: 0,
+    cachedKey: undefined,
     demoInputCountdown: 0,
     demoInputMask: 0,
     players: [

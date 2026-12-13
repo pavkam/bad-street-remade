@@ -1,3 +1,4 @@
+import { submitOriginalKey } from './components/keyboard.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -70,7 +71,7 @@ async function recordGame(graphics, scenario, reference) {
 
       if (name === 'menu.ready') {
         current.components.session.playerCount = scenario === 'alternating' ? 2 : 1;
-        current.keyboard.submit({ scan: 5, ascii: 52 });
+        current.keyboard.press('Digit4', '4');
       }
 
       if (name === 'stage.setup' && scenario === 'checkpoint-restart' && entries === 0) {
@@ -129,7 +130,7 @@ async function recordGame(graphics, scenario, reference) {
       ]);
 
       for (const [scan, ascii] of keys.get(frames) ?? []) {
-        current.keyboard.submit({ scan, ascii });
+        submitOriginalKey(current.keyboard, scan, ascii);
       }
 
       if (frames === 50 || (scenario === 'alternating' && frames === 150)) {

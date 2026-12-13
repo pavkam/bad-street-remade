@@ -5,7 +5,7 @@ import {
   FRAME_GEOMETRY,
   INTERACTIONS,
 } from './entities.js';
-import { DEMO_INPUTS, KEY_MAPPINGS } from './input.js';
+import { DEMO_INPUTS } from './input.js';
 import { INSTRUMENTS } from './instruments.js';
 import type {
   AssetVariantDefinition,
@@ -15,7 +15,6 @@ import type {
   FrameGeometryDefinition,
   InstrumentDefinition,
   InteractionDefinition,
-  KeyMapping,
 } from './types.js';
 
 /** Immutable source definitions are shared; per-game state is never stored here. */
@@ -25,7 +24,6 @@ export interface GameDefinitions {
   readonly roles: readonly EntityRoleDefinition[];
   readonly frames: readonly FrameGeometryDefinition[];
   readonly interactions: readonly InteractionDefinition[];
-  readonly keys: readonly KeyMapping[];
   readonly demoInputs: readonly DemoInput[];
   readonly instruments: readonly InstrumentDefinition[];
 }
@@ -35,7 +33,6 @@ export const GAME_DEFINITIONS: GameDefinitions = {
   roles: ENTITY_ROLES,
   frames: FRAME_GEOMETRY,
   interactions: INTERACTIONS,
-  keys: KEY_MAPPINGS,
   demoInputs: DEMO_INPUTS,
   instruments: INSTRUMENTS,
 };
