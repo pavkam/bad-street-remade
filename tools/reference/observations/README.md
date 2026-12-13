@@ -78,3 +78,5 @@ factories, which observe calls while running the tagged factories underneath.
 
 The focused tests change the CGA padding, the last pixel on each bank, an EGA palette entry, an
 actor position, a presentation tick and the order of same-tick sound requests.
+
+The [opening-screen check](opening.mjs) reads the original video memory at the two waits for keyboard input or timeout. It checks the 640 × 200 monochrome splash and the full 320 × 200 title in each profile against the same RGBA hashes used in Chromium.
