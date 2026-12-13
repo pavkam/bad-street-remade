@@ -1,5 +1,6 @@
 import { originalKeyChange, originalMenuValue, originalScans } from './components/keyboard.mjs';
 import { installReferenceActors } from './actor-reference.mjs';
+import { originalRendererDefaults } from '../tools/verification/data-codecs/renderer-scratch.mjs';
 
 const actorDefaults = JSON.parse(readFileSync('tools/verification/actors/actor-defaults.json'));
 
@@ -171,6 +172,7 @@ function project(game, image) {
   const raw = new Map();
   const extraActorGlobals = structuredClone(actorDefaults.globals);
   const extraActorItems = structuredClone(actorDefaults.items);
+  const rendererScratch = { ...originalRendererDefaults };
   const extraResources = {
     assetDestinationOffset: 0,
     filenameCharacters: Array(32).fill(0),
@@ -496,6 +498,15 @@ function project(game, image) {
       return cache.get(target);
     }
 
+    // Frozen actor methods operate on their historical workspace. On native games
+    // the original image owns the retired words, including byte writes to either half.
+    const storage = (key) =>
+      path === 'renderer.workspace' &&
+      Object.hasOwn(rendererScratch, key) &&
+      !Object.hasOwn(target, key)
+        ? rendererScratch
+        : target;
+
     const proxy = new Proxy(target, {
       get(object, key) {
         const name = `${path}${path ? '.' : ''}${String(key)}`;
@@ -515,7 +526,7 @@ function project(game, image) {
                       : key === 'highlightAddress'
                         ? 'highlightCell'
                         : key;
-        let value = Reflect.get(object, actual);
+        let value = Reflect.get(storage(actual), actual);
 
         if (value === undefined && path === 'entities' && actual in extraActorGlobals) {
           value = extraActorGlobals[actual];
@@ -567,7 +578,7 @@ function project(game, image) {
                         ? 'highlightCell'
                         : key;
 
-        return Reflect.set(object, actual, decode(name, value, object));
+        return Reflect.set(storage(actual), actual, decode(name, value, object));
       },
     });
 

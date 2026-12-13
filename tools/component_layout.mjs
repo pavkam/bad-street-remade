@@ -2,6 +2,7 @@
 import ts from 'typescript';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { originalRendererScratch } from './verification/data-codecs/renderer-scratch.mjs';
 
 const codec = 'tools/verification/data-codecs/original-components.ts';
 const text = readFileSync(codec, 'utf8');
@@ -22,6 +23,17 @@ const components = {
 };
 
 // The frozen codec names historical fields; this records their current ownership honestly.
+const rendererFields = Object.fromEntries(
+  originalRendererScratch.map(({ field }) => [
+    `renderer.workspace.${field}`,
+    {
+      field: `original renderer workspace: ${field}`,
+      source: codec,
+      disposition: 'original-format-evidence',
+    },
+  ]),
+);
+
 const inputFields = {
   'input.lastKeyboardScan': {
     field: 'keyboard.lastChange',
@@ -227,7 +239,11 @@ export function componentLayout() {
               }
             : undefined;
       const current =
-        resource ?? inputFields[expression] ?? stageFields[expression] ?? actorField(expression);
+        resource ??
+        inputFields[expression] ??
+        stageFields[expression] ??
+        rendererFields[expression] ??
+        actorField(expression);
 
       entries.push({
         original_offset: address.base,

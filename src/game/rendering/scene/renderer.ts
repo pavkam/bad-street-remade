@@ -62,13 +62,6 @@ export class RenderingWorkspace {
   sourceOrOverlay = 0;
   tileCursor = 0;
   cursorCopy = 0;
-  descriptorPointer = 0;
-  motionCalculation = 0;
-  spriteBank = 0;
-  assetColumns = 0;
-  assetRow = 0;
-  assetColumn = 0;
-  assetParameter = 0;
   savedScore: number[] = Array.from({ length: 3 }, () => 0);
 }
 export class SceneRenderer {

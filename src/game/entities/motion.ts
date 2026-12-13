@@ -64,11 +64,6 @@ export class EntityMotion {
         actor.horizontalDelta = 0;
         const distance = delta >= 128 ? delta - 255 : delta;
 
-        if (distance < 0) {
-          this.game.renderer.workspace.motionCalculation =
-            (this.game.renderer.workspace.motionCalculation & 65280) | -distance;
-        }
-
         actor.x = wrapSceneX(actor.x + distance);
       } else if (phase < 128) {
         if (phase !== MotionPhase.Continuous) {
@@ -100,9 +95,6 @@ export class EntityMotion {
       if (entity === this.game.entities.playerEntitySlot) {
         const anchor = this.game.entities.playerAnchorCorrection;
         const position = wrapSceneX(actor.x + anchor);
-
-        this.game.renderer.workspace.motionCalculation =
-          (this.game.renderer.workspace.motionCalculation & 65280) | (position % HALF_WORLD_WIDTH);
 
         if (position < PLAYER_LEFT_LIMIT || position > PLAYER_WRAP_LIMIT) {
           actor.x = anchor === 0 ? PLAYER_LEFT_LIMIT : 0;
@@ -205,8 +197,6 @@ export class EntityMotion {
           2) &
         BYTE_MASK;
 
-      this.game.renderer.workspace.motionCalculation =
-        (this.game.renderer.workspace.motionCalculation & 65280) | (correction & 255);
       actor.x = wrapSceneX(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 

@@ -83,10 +83,6 @@ export class EntityAssets {
 
       first = (first + requiredAt(this.game.definitions.variants, variant).cellStride) & BYTE_MASK;
     }
-
-    this.game.renderer.workspace.assetColumns = first & 255;
-    this.game.renderer.workspace.assetRow = 0;
-    this.game.renderer.workspace.assetColumn = 0;
   }
 
   releaseEntityAssetStorage(entity: number): void {
