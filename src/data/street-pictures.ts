@@ -1,5 +1,5 @@
 import type { GraphicsProfile } from '../game/rendering/video-buffers.js';
-import pilotStreet from './compiled-street-art.js';
+import streetArt, { type CompiledStreet } from './compiled-street-art.js';
 
 export interface StreetPicture {
   readonly width: number;
@@ -8,41 +8,55 @@ export interface StreetPicture {
   readonly pixels: Uint8Array;
 }
 
-async function readProfile(profile: GraphicsProfile): Promise<readonly StreetPicture[]> {
-  const { width, height, patch } = pilotStreet;
-  const compressed = Uint8Array.from(atob(pilotStreet.images[profile]), (byte) =>
-    byte.charCodeAt(0),
-  );
+async function readProfile(
+  street: CompiledStreet,
+  profile: GraphicsProfile,
+): Promise<readonly StreetPicture[]> {
+  const { width, height } = street;
+  const compressed = Uint8Array.from(atob(street.images[profile]), (byte) => byte.charCodeAt(0));
   const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  const length = width * height;
+  let next = width * height;
+  const opening = { width, height, pixels: bytes.subarray(0, next) };
+  const entries = street.patches.map((patch) => {
+    if (!patch) {
+      return opening;
+    }
 
-  if (bytes.length !== length + patch.width * patch.height) {
+    const pixels = opening.pixels.slice();
+
+    for (let row = 0; row < patch.height; row++) {
+      pixels.set(bytes.subarray(next, next + patch.width), (row + patch.y) * width + patch.x);
+      next += patch.width;
+    }
+
+    return { width, height, pixels };
+  });
+
+  if (next !== bytes.length) {
     throw new Error(`Invalid ${profile} street picture size`);
   }
 
-  const opening = bytes.subarray(0, length);
-  const checkpoint = opening.slice();
-
-  for (let row = 0; row < patch.height; row++) {
-    const start = length + row * patch.width;
-
-    checkpoint.set(bytes.subarray(start, start + patch.width), (row + patch.y) * width + patch.x);
-  }
-
-  return [
-    { width, height, pixels: opening },
-    { width, height, pixels: checkpoint },
-  ];
+  return entries;
 }
 
-const [cga, ega] = await Promise.all([readProfile('cga'), readProfile('ega')]);
-const entries = { cga, ega };
+const pictures = new Map<number, Readonly<Record<GraphicsProfile, readonly StreetPicture[]>>>();
+
+await Promise.all(
+  streetArt.map(async (street) => {
+    const [cga, ega] = await Promise.all([readProfile(street, 'cga'), readProfile(street, 'ega')]);
+    const entries = { cga, ega };
+
+    for (const level of street.levels) {
+      pictures.set(level, entries);
+    }
+  }),
+);
 
 export function getStreetPicture(
   level: number,
   checkpoint: number,
   profile: GraphicsProfile,
 ): StreetPicture | undefined {
-  return pilotStreet.levels.includes(level) ? entries[profile][checkpoint] : undefined;
+  return pictures.get(level)?.[profile][checkpoint];
 }
