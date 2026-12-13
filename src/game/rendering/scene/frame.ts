@@ -240,7 +240,7 @@ export class SceneFrames {
     this.game.renderer.flushCurrentRectangle(buffers, rows);
     environment.present();
 
-    if (this.game.audio.soundEnabled !== 0) {
+    if (this.game.audio.soundEnabled) {
       await environment.playNoise();
     } else {
       await waitTimerTickChanges(environment.clock, 1);

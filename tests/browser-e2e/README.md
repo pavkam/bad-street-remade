@@ -23,3 +23,9 @@ The additional recordings in [selected-levels.json](selected-levels.json) came f
 Starting from Play, the menu appears at tick 117. Press 1 once for stage 2 or twice for stage 3, allowing 6 ticks per selection. Press 4, sample the announcement 9 ticks later and the first street after another 99 ticks. Hold Left on stage 2 or Right on stage 3 for 16 ticks, add Enter for 7 ticks, then release both controls and advance 9 ticks. Every sample includes the full 320 × 200 Canvas. The street sample also checks the brick wall or park fence at (4,116). Player head pixels on row 100 mark the walk from x=134 to 95 on stage 2 and x=139 to 161 on stage 3, followed by the stage 3 attack at x=185.
 
 The [camera calibration](../replays/camera.md) covers every reachable checkpoint, including both scroll speeds, encounter holds, hit shake and street ends in both graphics profiles.
+
+## Web Audio
+
+The [playback test](audio.spec.mjs) listens to Chromium's native oscillator and noise buffer on the shipped page. The [reference events](audio-controls.json) are the tone frequencies in hertz and impact durations in milliseconds, timestamped in microseconds from Play on the controlled browser clock. The same F2, F1, movement, attack and quit sequence reproduced all 246 audible requests in the pinned `dos-verification-v1` browser build. CGA releases the keys and EGA blurs the window at the same instant.
+
+Both runs check the muted intervals, the 80 ms impact taking over the tone channel, the tone resuming when the native buffer ends, and the audio context closing on quit. Restart creates a new running context. Parameter changes are applied at the current Web Audio time. Device latency depends on the audio output.

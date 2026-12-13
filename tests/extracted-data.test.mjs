@@ -13,8 +13,8 @@ test('native starting records own their state and retain the original gameplay d
   const first = new GameComponents();
   const second = new GameComponents();
 
-  assert.equal(first.audio.soundEnabled, 255);
-  assert.equal(first.audio.musicEnabled, 255);
+  assert.equal(first.audio.soundEnabled, true);
+  assert.equal(first.audio.musicEnabled, true);
   assert.deepEqual(
     first.entities.items.map((actor) => actor.health),
     [0, 0, 0, 0, 0],
