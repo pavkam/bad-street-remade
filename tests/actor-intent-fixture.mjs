@@ -129,8 +129,7 @@ export function initializeLegacySpawn(game, slot, preset, command) {
 
   actor.setDefaultSelection(
     actor.select(actor[name].bind(actor), identity, {
-      allowsLinkedFollowup:
-        command !== ControlButton.Down && !(command & (ControlButton.Attack | ControlButton.Up)),
+      allowsLinkedFollowup: command !== ControlButton.Down,
       ...(command < ControlButton.Attack && command & ControlButton.Horizontal
         ? { facingOnRefresh: command & ControlButton.Left ? Facing.Left : Facing.Right }
         : {}),
