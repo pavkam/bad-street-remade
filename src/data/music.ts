@@ -1,3 +1,6 @@
+import compiled from './compiled-score.js';
+import { requiredAt } from '../game/encoding.js';
+
 /** Soundtrack commands and note patterns, indexed as musical records rather than bytes. */
 export type SoundCommand =
   | { readonly kind: 'stop' }
@@ -337,13 +340,10 @@ const notePattern25: readonly PatternEvent[] = [
   { kind: 'note', note: 1, octave: 6, duration: 10, articulation: 0 },
   { kind: 'note', note: 0, octave: 6, duration: 15, articulation: 0 },
 ];
-const notePattern26: readonly PatternEvent[] = [{ kind: 'instrument', instrument: 3 }];
-const notePattern27: readonly PatternEvent[] = [
-  { kind: 'note', note: 1, octave: 4, duration: 8, articulation: 0 },
-];
-const notePattern28: readonly PatternEvent[] = [
-  { kind: 'note', note: 8, octave: 2, duration: 8, articulation: 0 },
-];
+const extraLife = requiredAt(compiled.cues, 0).definition;
+const notePattern26: readonly PatternEvent[] = requiredAt(extraLife.patterns, 0);
+const notePattern27: readonly PatternEvent[] = requiredAt(extraLife.patterns, 1);
+const notePattern28: readonly PatternEvent[] = requiredAt(extraLife.patterns, 2);
 const notePattern29: readonly PatternEvent[] = [
   { kind: 'instrument', instrument: 0 },
   { kind: 'note', note: 10, octave: 3, duration: 5, articulation: 0 },
@@ -684,17 +684,9 @@ const soundTrack8: readonly SoundCommand[] = [
   { kind: 'playPattern', pattern: 1 },
   { kind: 'stop' },
 ];
-const soundTrack9: readonly SoundCommand[] = [
-  { kind: 'playPattern', pattern: 0 },
-  { kind: 'playPattern', pattern: 1 },
-  { kind: 'stop' },
-];
-const soundTrack10: readonly SoundCommand[] = [
-  { kind: 'playPattern', pattern: 0 },
-  { kind: 'playPattern', pattern: 2 },
-  { kind: 'stop' },
-];
-const soundTrack11: readonly SoundCommand[] = [{ kind: 'stop' }];
+const soundTrack9: readonly SoundCommand[] = requiredAt(extraLife.tracks, 0);
+const soundTrack10: readonly SoundCommand[] = requiredAt(extraLife.tracks, 1);
+const soundTrack11: readonly SoundCommand[] = requiredAt(extraLife.tracks, 2);
 const soundTrack12: readonly SoundCommand[] = [
   { kind: 'playPattern', pattern: 0 },
   { kind: 'stop' },

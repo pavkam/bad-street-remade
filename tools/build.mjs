@@ -1,8 +1,9 @@
-import { actorArtwork } from './actor-artwork.mjs';
-import { rm } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { actorArtwork } from './actor-artwork.mjs';
+import { compileScore } from './score-codec.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -19,11 +20,24 @@ if (result.status !== 0) {
 
 const { spriteFiles } = await import('../dist/data/actor-poses.js');
 const spriteArtwork = await actorArtwork(root, spriteFiles);
+const scoreModule = fileURLToPath(new URL('../dist/data/compiled-score.js', import.meta.url));
+const score = await compileScore(fileURLToPath(new URL('../assets/music', import.meta.url)));
+
+await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
+await writeFile(scoreModule, `export default ${JSON.stringify(score)};\n`);
 
 await build({
   entryPoints: ['src/game.ts'],
+  plugins: [
+    spriteArtwork,
+    {
+      name: 'authored-score',
+      setup(builder) {
+        builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({ path: scoreModule }));
+      },
+    },
+  ],
   bundle: true,
-  plugins: [spriteArtwork],
   loader: { '.bmp': 'dataurl' },
   format: 'esm',
   target: 'es2022',
@@ -37,8 +51,8 @@ await build({
 // Both outputs embed the same BMP sources; only the game bundle is loaded by the page.
 await build({
   entryPoints: ['src/resources.ts'],
-  bundle: true,
   plugins: [spriteArtwork],
+  bundle: true,
   loader: { '.bmp': 'dataurl' },
   external: ['./data/artwork.js', './game/encoding.js'],
   format: 'esm',
