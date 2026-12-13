@@ -131,14 +131,17 @@ export function drawStaminaBarFill(
   }
 }
 
+export interface DrawnLivesBar {
+  lives: number;
+  nextCell: number;
+}
+
 export function drawLivesBar(
   state: GameComponents,
   rightCell: number,
   lives: number,
   invalidate: InvalidateTiles,
-): void {
-  state.renderer.workspace.sourceOrOverlay =
-    (state.renderer.workspace.sourceOrOverlay & 65280) | (lives & 255);
+): DrawnLivesBar {
   let cell = rightCell & BYTE_MASK;
   let count = 0;
 
@@ -162,4 +165,6 @@ export function drawLivesBar(
 
   invalidate({ left: 8, right: 32, top: 16, bottom: 24 });
   invalidate({ left: 128, right: 148, top: 16, bottom: 24 });
+
+  return { lives, nextCell: cell };
 }

@@ -1,8 +1,10 @@
 import { MAX_PLAYER_LIVES, SoundSequence } from '../game-rules.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK } from '../encoding.js';
+import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../encoding.js';
 import type { GameComponents } from '../components.js';
+import type { DrawnLivesBar } from '../rendering/tiles.js';
 
 const BONUS_LIFE_SCORE_BANDS = [0x05, 0x10] as const;
+const TIME_BONUS_ROUNDS = 10;
 
 export interface ScoreAddition {
   low: number;
@@ -49,6 +51,39 @@ function addDecimalByte(
 /** PlayerScore owns this subsystem's values and operations. */
 export class PlayerScore {
   constructor(readonly game: GameComponents) {}
+  awardTimeBonus(digits: readonly number[], redrawLives: () => DrawnLivesBar | undefined): void {
+    const hundreds = requiredAt(digits, 0);
+    const tens = requiredAt(digits, 1) << 4;
+    const ones = requiredAt(digits, 2);
+    let remaining = TIME_BONUS_ROUNDS;
+
+    const credit = (addition: ScoreAddition): number => {
+      let nextCell = 0;
+
+      this.addPackedBcdScore(addition, () => {
+        const bar = redrawLives();
+
+        if (bar) {
+          // Each actual redraw restarts the count at the new number of lives.
+          remaining = bar.lives;
+          nextCell = bar.nextCell;
+        }
+      });
+
+      return nextCell;
+    };
+
+    while (remaining > 0) {
+      // Only the tens addition inherits the cell just left of the lives bar.
+      // Use its value directly as the middle score byte, including P2's 0x6d.
+      const nextCell = credit({ low: ones, middle: 0 });
+
+      credit({ low: tens, middle: nextCell });
+      credit({ low: 0, middle: hundreds });
+      remaining--;
+    }
+  }
+
   addPackedBcdScore(addition: ScoreAddition, redrawLives: () => void): ScoreResult {
     const low = addDecimalByte(addition.low, this.game.session.active.score[0], false);
     const middle = addDecimalByte(addition.middle, this.game.session.active.score[1], low.carry);
