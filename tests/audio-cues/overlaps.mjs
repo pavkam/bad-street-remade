@@ -1,0 +1,67 @@
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+// Same input tape on the accepted pre-migration game and on the candidate.
+// Explicit selections include the otherwise unrequested archive cues. Actor
+// requests exercise priority, and polling drives the actual timer and hotkeys.
+export async function captureOverlaps(root) {
+  const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
+  const { BadstrGame } = await module('game/controller.js');
+  const { PlayerActor } = await module('game/actors/player.js');
+  const rows = [];
+
+  for (let lead = 1; lead <= 23; lead++) {
+    for (let next = 1; next <= 23; next++) {
+      let tick = 0;
+      const hash = createHash('sha256');
+      const speaker = {
+        playTone(frequency) {
+          hash.update(JSON.stringify([tick, game.components.audio.speakerVoiceCursor, frequency]));
+        },
+        silence() {
+          hash.update(`s${tick}`);
+        },
+      };
+      const game = new BadstrGame({}, { clock: { readTick: () => tick }, speaker });
+      const audio = game.components.audio;
+      const actor = new PlayerActor(game.components, 0, game.components.entities.items[0]);
+
+      game.soundTimerActive = true;
+      audio.soundSequence = 1;
+
+      for (tick = 1; tick <= 210; tick++) {
+        if (tick === 7 || tick === 61 || tick === 13 || tick === 65) {
+          audio.soundSequence = tick === 7 || tick === 61 ? lead : next;
+          audio.initializedSoundSequence = 0;
+        }
+
+        if (tick === 17 || tick === 69) {
+          actor.sound(lead);
+        }
+
+        if (tick === 19 || tick === 90) {
+          audio.soundSequence = 1;
+        }
+
+        if (tick === 100 || tick === 109) {
+          game.keyboard.press('F2');
+        }
+
+        if (tick === 110 || tick === 120) {
+          game.keyboard.press('F1');
+        }
+
+        game.pollKey();
+      }
+
+      rows.push(`${lead}\t${next}\t${hash.digest('base64')}`);
+    }
+  }
+
+  return `${rows.join('\n')}\n`;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.stdout.write(await captureOverlaps(process.argv[2]));
+}

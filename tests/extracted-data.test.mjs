@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 
-import { NOTE_PATTERNS, SOUND_TRACKS } from '../dist/data/music.js';
+import { originalScoreRecords } from './audio-cues/catalog.mjs';
 import { loadRuntimeArtwork } from './artwork.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -27,7 +27,9 @@ test('native starting records own their state and retain the original gameplay d
 
 // The archived soundtrack check verified these notes, instruments, durations, repeats and
 // destinations independently against the original content. Canonicalize field order for hashing.
-test('music retains its note patterns and track commands', () => {
+test('music retains its note patterns and track commands', async () => {
+  const { NOTE_PATTERNS, SOUND_TRACKS } = await originalScoreRecords('.');
+
   assert.equal(
     hash(
       JSON.stringify(NOTE_PATTERNS, [

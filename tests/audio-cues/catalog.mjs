@@ -1,11 +1,58 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
+// The original-content hashes use byte-era note and duration codes. The browser only
+// receives named pitches, hertz, gate lengths and arranged bars from the build.
+export async function originalScoreRecords(root) {
+  const { readScore } = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
+  const { cues, patches } = await readScore(resolve(root, 'assets/music'));
+  const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const durationCode = new Map([
+    [3, 0],
+    [6, 1],
+    [9, 2],
+    [12, 3],
+    [18, 4],
+    [24, 5],
+    [36, 6],
+    [48, 7],
+    [72, 8],
+    [4, 10],
+    [8, 11],
+    [7, 12],
+    [1, 14],
+    [2, 15],
+  ]);
+  const SOUND_SEQUENCES = cues.map(({ definition }) => ({
+    tracks: definition.tracks,
+    patterns: definition.patterns.map((events) =>
+      events.map((event) =>
+        event.kind === 'instrument'
+          ? event
+          : {
+              kind: 'note',
+              note: spellings.indexOf(event.spelling),
+              octave: event.octave,
+              duration: durationCode.get(event.steps),
+              articulation: event.legato ? 64 : 0,
+            },
+      ),
+    ),
+  }));
+
+  return {
+    SOUND_SEQUENCES,
+    NOTE_PATTERNS: SOUND_SEQUENCES.flatMap((c) => c.patterns),
+    SOUND_TRACKS: SOUND_SEQUENCES.flatMap((c) => c.tracks),
+    INSTRUMENTS: patches.map((p) => p.settings),
+  };
+}
+
 export async function catalog(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
-  const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES } = await module('data/music.js');
-  const { INSTRUMENTS } = await module('data/instruments.js');
-  const { NOTE_DURATIONS } = await module('data/sound-tables.js');
+  const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES, INSTRUMENTS } =
+    await originalScoreRecords(root);
+  const NOTE_DURATIONS = [2, 5, 8, 11, 17, 23, 35, 47, 71, 1, 3, 7, 6, 4, 1, 1];
   const { GameComponents } = await module('game/components.js');
   const actors = [
     'bulldog',

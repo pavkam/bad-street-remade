@@ -68,8 +68,8 @@ for (const [index, expected] of expectedTraces.entries()) {
     const hash = createHash('sha256');
 
     for (let tick = 0; tick < 64; tick++) {
-      game.audio.advanceSoundSequencer();
-      game.audio.advanceSoundSequencer();
+      game.audio.advanceStep();
+      game.audio.advanceStep();
       const { voice, frequencyHz } = game.speaker.mixVirtualVoicesToSpeaker({
         playTone() {},
         playNoise() {},

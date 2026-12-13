@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import { SpeakerMixer } from '../dist/game/audio/speaker.js';
 import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/timing.js';
-import { NOTE_PATTERNS } from '../dist/data/music.js';
+import { SOUND_CUES } from '../dist/data/music.js';
 import { capture, hertzPerUnit } from './audio-cues/capture.mjs';
+import { captureOverlaps } from './audio-cues/overlaps.mjs';
 import { catalog } from './audio-cues/catalog.mjs';
 
 const read = (name) => readFileSync(new URL(`./audio-cues/${name}`, import.meta.url), 'utf8');
@@ -79,12 +80,22 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
       previous = cue;
     }
 
-    game.audio.advanceSoundSequencer();
+    game.audio.advanceStep();
     const t = game.audio.tracks[track];
 
+    const [note, target, pitch, gate, remaining, released, articulation] = originalState;
+    const names = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
     assert.deepEqual(
-      [t.note, t.targetPitch, t.pitch, t.gate & 1, t.noteTicks, t.releaseTicks, t.noteFlags],
-      originalState,
+      [t.note, t.targetHz, t.frequencyHz, t.gateOpen, t.remainingSteps, t.legato],
+      [
+        names[note],
+        target * hertzPerUnit,
+        pitch * hertzPerUnit,
+        gate === 1,
+        remaining + Number(released === 0),
+        articulation === 64,
+      ],
       `cue ${cue} track ${track} step ${step}`,
     );
 
@@ -99,21 +110,21 @@ test('score catalog retains all track assignments, phrase selections, instrument
 });
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async (t) => {
-  const note = NOTE_PATTERNS[27][0]; // Extra life, first audible sustained note.
-  const { octave, duration } = note;
+  const note = SOUND_CUES[3].phrases['upper-chime'][0];
+  const { frequencyHz, steps } = note;
 
   try {
-    note.octave++;
+    note.frequencyHz *= 2;
     const mistuned = await capture('.');
 
     assert.throws(() => compare(4, mistuned[4]), /cue 4 tick 1/);
-    note.octave = octave;
-    note.duration = 7;
+    note.frequencyHz = frequencyHz;
+    note.steps = 48;
     const earlyRelease = await capture('.');
 
     assert.throws(() => compare(4, earlyRelease[4]), /cue 4 tick /);
   } finally {
-    Object.assign(note, { octave, duration });
+    Object.assign(note, { frequencyHz, steps });
   }
 
   const mix = SpeakerMixer.prototype.mixVirtualVoicesToSpeaker;
@@ -135,4 +146,18 @@ test('a mistuned or mistimed note and a coalesced repeated frequency fail the in
 
   assert.throws(() => compare(4, coalesced[4]), /cue 4 tick 2/);
   assert.equal(4288 * hertzPerUnit, 262.1383575618203);
+});
+
+test('all ordered cue pairs retain timed requests through takeover, restoration and hotkeys', async () => {
+  const expectedPairs = read('overlaps.tsv').trimEnd().split('\n');
+  const actual = (await captureOverlaps('.')).trimEnd().split('\n');
+
+  assert.equal(actual.length, 23 * 23);
+  assert.equal(actual.length, expectedPairs.length);
+
+  for (const [index, row] of expectedPairs.entries()) {
+    const [lead, next] = row.split('\t');
+
+    assert.equal(actual[index], row, `cue ${lead} interrupted by cue ${next}`);
+  }
 });
