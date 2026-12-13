@@ -4,7 +4,7 @@
     "decompiler_completed": 298,
     "typescript_routines": 255,
     "original_entries_with_disposition": 298,
-    "production_suite_current": false,
+    "production_suite_current": true,
     "typescript_compared_routines": 0,
     "typescript_cases": 0,
     "named_typescript_globals": 149,
@@ -141,7 +141,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -423,7 +423,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -726,7 +726,7 @@
       "instruction_count": 22,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -1004,7 +1004,7 @@
         "digest_sha256": "11000fd74a75f6fc727b0ae31e54269942ac8b4d8594b746e6a3b3e0909308e3"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; platform-adapter; production suite needs refresh",
+      "status": "recovered; instruction-tested; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -1275,7 +1275,7 @@
         "digest_sha256": "27a0d876bf6b013ecaf10ebb9e3db1b6e2452f6bd5e0ca2936ba4949fc03b636"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -1384,7 +1384,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -1739,7 +1739,7 @@
       "instruction_count": 22,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -1934,7 +1934,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -2129,7 +2129,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 278,
@@ -2635,7 +2635,7 @@
       "instruction_count": 24,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 294,
@@ -3345,7 +3345,7 @@
       "instruction_count": 36,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 436,
@@ -3767,7 +3767,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 540,
@@ -6543,7 +6543,7 @@
       "instruction_count": 195,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -6968,7 +6968,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 1198,
@@ -7343,7 +7343,7 @@
       "instruction_count": 15,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 1273,
@@ -8808,7 +8808,7 @@
       "instruction_count": 117,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -9414,7 +9414,7 @@
       "instruction_count": 52,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -9822,7 +9822,7 @@
       "instruction_count": 25,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -10114,7 +10114,7 @@
       "instruction_count": 10,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -10518,7 +10518,7 @@
       "instruction_count": 23,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -10681,7 +10681,7 @@
         "digest_sha256": "4938ab690d4fb29ea42e7f0fc49ea52d5ce6b91cda66108eec95c3503c4dff54"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -11098,7 +11098,7 @@
       "instruction_count": 26,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -12241,7 +12241,7 @@
         "digest_sha256": "aac2521f94ad93360344ef30fded9425b6e0f46984dbabc0616967c6c54c6c07"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -12475,7 +12475,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -12662,7 +12662,7 @@
       "instruction_count": 11,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -13109,7 +13109,7 @@
       "instruction_count": 27,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -13505,7 +13505,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -13834,7 +13834,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -14050,7 +14050,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -14276,7 +14276,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -14484,7 +14484,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -15169,7 +15169,7 @@
       "instruction_count": 66,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -15479,7 +15479,7 @@
       "instruction_count": 12,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -15822,7 +15822,7 @@
       "instruction_count": 26,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -16057,7 +16057,7 @@
       "instruction_count": 15,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -16626,7 +16626,7 @@
       "instruction_count": 45,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -16960,7 +16960,7 @@
       "instruction_count": 22,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -17281,7 +17281,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -17585,7 +17585,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -17694,7 +17694,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -18260,7 +18260,7 @@
       "instruction_count": 36,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -18462,7 +18462,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -19347,7 +19347,7 @@
       "instruction_count": 66,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -20643,7 +20643,7 @@
       "instruction_count": 122,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -22274,7 +22274,7 @@
       "instruction_count": 175,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -22557,7 +22557,7 @@
       "instruction_count": 14,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -22881,7 +22881,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -23131,7 +23131,7 @@
       "instruction_count": 23,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -23418,7 +23418,7 @@
         "digest_sha256": "ad6bc39e4aa9a43689ccbac5aa185a3493c32390410c0addf44af72b079f9acc"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -23916,7 +23916,7 @@
       "instruction_count": 27,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -24082,7 +24082,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -24567,7 +24567,7 @@
       "instruction_count": 22,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -24824,7 +24824,7 @@
       "instruction_count": 16,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -25060,7 +25060,7 @@
       "instruction_count": 17,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -25240,7 +25240,7 @@
       "instruction_count": 10,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -25456,7 +25456,7 @@
       "instruction_count": 15,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -25707,7 +25707,7 @@
       "instruction_count": 16,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -25891,7 +25891,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -26050,7 +26050,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -26402,7 +26402,7 @@
       "instruction_count": 24,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -27401,7 +27401,7 @@
       "instruction_count": 88,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -28210,7 +28210,7 @@
       "instruction_count": 75,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -28611,7 +28611,7 @@
       "instruction_count": 30,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -29875,7 +29875,7 @@
       "instruction_count": 128,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -30143,7 +30143,7 @@
       "instruction_count": 17,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -30357,7 +30357,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -30598,7 +30598,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -30999,7 +30999,7 @@
       "instruction_count": 25,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -31171,7 +31171,7 @@
       "instruction_count": 2,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -31923,7 +31923,7 @@
       "instruction_count": 58,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -32552,7 +32552,7 @@
       "instruction_count": 80,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -32800,7 +32800,7 @@
       "instruction_count": 16,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -33598,7 +33598,7 @@
       "instruction_count": 71,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -33765,7 +33765,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -34118,7 +34118,7 @@
       "instruction_count": 42,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -34336,7 +34336,7 @@
       "instruction_count": 11,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -34548,7 +34548,7 @@
       "instruction_count": 13,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -34700,7 +34700,7 @@
       "instruction_count": 10,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -35702,7 +35702,7 @@
       "instruction_count": 89,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -36138,7 +36138,7 @@
       "instruction_count": 20,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -36484,7 +36484,7 @@
         "digest_sha256": "a347b6de03c91ab30d1d03c19799f90cc708fb45919477ac9037191a91b0fcb5"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -36808,7 +36808,7 @@
         "digest_sha256": "a347b6de03c91ab30d1d03c19799f90cc708fb45919477ac9037191a91b0fcb5"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -37068,7 +37068,7 @@
         "digest_sha256": "238b06b1bd02d7933999e64913cdb2898aad282d1a4d32f4715e3ecf9ebb974d"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -37375,7 +37375,7 @@
       "instruction_count": 15,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -37642,7 +37642,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -37844,7 +37844,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -38005,7 +38005,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -38866,7 +38866,7 @@
       "instruction_count": 60,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -39646,7 +39646,7 @@
       "instruction_count": 89,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -39882,7 +39882,7 @@
         "digest_sha256": "f136eff65ca80c9bd9f8cc576f008de450fd630b1f0a3fd7a08aaeee5579c2d8"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -40152,7 +40152,7 @@
       "instruction_count": 11,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -40548,7 +40548,7 @@
         "digest_sha256": "218c992031ad36e1dbb9271d86773331cc39baba4ba709b0a396be54fb572c4a"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -40954,7 +40954,7 @@
         "digest_sha256": "fa2b89bd950859bf120ec9e0986fb5afe254b7c1aaa363bb07c8ecb5009df0ea"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -41323,7 +41323,7 @@
       "instruction_count": 24,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -42654,7 +42654,7 @@
       "instruction_count": 128,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -43012,7 +43012,7 @@
       "instruction_count": 35,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -43312,7 +43312,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -43624,7 +43624,7 @@
       "instruction_count": 22,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -44152,7 +44152,7 @@
       "instruction_count": 27,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -44373,7 +44373,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -44564,7 +44564,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -44723,7 +44723,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -44854,7 +44854,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -46713,7 +46713,7 @@
       "instruction_count": 206,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -48723,7 +48723,7 @@
       "instruction_count": 220,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -48911,7 +48911,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -49446,7 +49446,7 @@
       "instruction_count": 49,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -50109,7 +50109,7 @@
       "instruction_count": 63,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -51429,7 +51429,7 @@
       "instruction_count": 110,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -51680,7 +51680,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -52026,7 +52026,7 @@
       "instruction_count": 32,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -52297,7 +52297,7 @@
       "instruction_count": 27,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -53437,7 +53437,7 @@
       "instruction_count": 82,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -53954,7 +53954,7 @@
       "instruction_count": 32,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -54224,7 +54224,7 @@
       "instruction_count": 12,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -54445,7 +54445,7 @@
       "instruction_count": 12,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -54810,7 +54810,7 @@
       "instruction_count": 33,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -55117,7 +55117,7 @@
       "instruction_count": 24,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -55383,7 +55383,7 @@
       "instruction_count": 31,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -55933,7 +55933,7 @@
       "instruction_count": 51,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -56688,7 +56688,7 @@
       "instruction_count": 56,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -56849,7 +56849,7 @@
         "digest_sha256": "98b343fd5b3aa223282a3ce3c030dba8c9c05d1e52504ccd9ff62926ff8f1b03"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -57102,7 +57102,7 @@
       "instruction_count": 17,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -57731,7 +57731,7 @@
       "instruction_count": 38,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -58386,7 +58386,7 @@
       "instruction_count": 43,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -64604,7 +64604,7 @@
         "digest_sha256": "8635166cead74f92e653944c920040c55e680c3d58f5d9721723192f24b798de"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -64983,7 +64983,7 @@
       "instruction_count": 33,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -65391,7 +65391,7 @@
       "instruction_count": 27,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -65694,7 +65694,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -66066,7 +66066,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -66635,7 +66635,7 @@
       "instruction_count": 40,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -66875,7 +66875,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -67043,7 +67043,7 @@
         "digest_sha256": "f217c76baec8530fa692defdf15614b60071181514b201ecf037f44ff506b811"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -67301,7 +67301,7 @@
         "digest_sha256": "576096936faeaad91bc3171b57e01d9d72c9410a39bbb5fdde6fe8d715b3f779"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; eliminated; production suite needs refresh",
+      "status": "recovered; instruction-tested; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -68287,7 +68287,7 @@
         "digest_sha256": "621cc2228f398d87ef43dedbd5302d0efd007c59376543943fcd024ff3f07e6a"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; merged; production suite needs refresh",
+      "status": "recovered; instruction-tested; merged; production suite current",
       "discovery": null
     },
     {
@@ -68625,7 +68625,7 @@
       "instruction_count": 16,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -68943,7 +68943,7 @@
       "instruction_count": 13,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -69305,7 +69305,7 @@
       "instruction_count": 21,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -69547,7 +69547,7 @@
       "instruction_count": 14,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -69739,7 +69739,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -69907,7 +69907,7 @@
       "instruction_count": 4,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -70050,7 +70050,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -70185,7 +70185,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -70335,7 +70335,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -70576,7 +70576,7 @@
       "instruction_count": 11,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -70726,7 +70726,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -70919,7 +70919,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -71106,7 +71106,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -71269,7 +71269,7 @@
       "instruction_count": 2,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -71404,7 +71404,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -71587,7 +71587,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -71747,7 +71747,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -71940,7 +71940,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -72107,7 +72107,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -72274,7 +72274,7 @@
       "instruction_count": 4,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -72441,7 +72441,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -72584,7 +72584,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -72727,7 +72727,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -72985,7 +72985,7 @@
       "instruction_count": 24,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -73203,7 +73203,7 @@
       "instruction_count": 13,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -73414,7 +73414,7 @@
       "instruction_count": 11,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -73582,7 +73582,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -73750,7 +73750,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -73956,7 +73956,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -74099,7 +74099,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -74242,7 +74242,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -74392,7 +74392,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -74542,7 +74542,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -74685,7 +74685,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -74828,7 +74828,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -74984,7 +74984,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -75127,7 +75127,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -75333,7 +75333,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -75539,7 +75539,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -75739,7 +75739,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -75920,7 +75920,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -76148,7 +76148,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -76298,7 +76298,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -76472,7 +76472,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -76676,7 +76676,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -76843,7 +76843,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -77101,7 +77101,7 @@
       "instruction_count": 17,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -77263,7 +77263,7 @@
       "instruction_count": 4,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -77492,7 +77492,7 @@
       "instruction_count": 12,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -77638,7 +77638,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -77824,7 +77824,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -78019,7 +78019,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -78186,7 +78186,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -78363,7 +78363,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -78570,7 +78570,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -78861,7 +78861,7 @@
       "instruction_count": 16,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -79124,7 +79124,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -79332,7 +79332,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -79500,7 +79500,7 @@
       "instruction_count": 4,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -79722,7 +79722,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -79865,7 +79865,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -80104,7 +80104,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -80239,7 +80239,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -80481,7 +80481,7 @@
       "instruction_count": 11,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 24826,
@@ -80677,7 +80677,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -80862,7 +80862,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -84783,7 +84783,7 @@
       "instruction_count": 369,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -84957,7 +84957,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -85495,7 +85495,7 @@
       "instruction_count": 26,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -85674,7 +85674,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -86200,7 +86200,7 @@
       "instruction_count": 32,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -86956,7 +86956,7 @@
       "instruction_count": 71,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -87810,7 +87810,7 @@
       "instruction_count": 65,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -88153,7 +88153,7 @@
       "instruction_count": 11,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -88938,7 +88938,7 @@
       "instruction_count": 53,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -89064,7 +89064,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -89297,7 +89297,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -89414,7 +89414,7 @@
         "typescript": {
           "name": "BadstrGame.invalidateTiles",
           "line": 93,
-          "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void"
+          "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
         },
         "migration_notes": "Inline rectangle becomes an ordinary argument.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -89538,7 +89538,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -89613,7 +89613,7 @@
         "typescript": {
           "name": "BadstrGame.invalidateTiles",
           "line": 93,
-          "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void"
+          "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
         },
         "migration_notes": "Interior entry merges into ordinary invalidation.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -89666,7 +89666,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -92891,7 +92891,7 @@
       "instruction_count": 337,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -93373,7 +93373,7 @@
       "instruction_count": 23,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -93720,7 +93720,7 @@
         "digest_sha256": "ff3218864f637deba88ac47f903902bce980563cc1943b4208708aa85813fc0e"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -94403,7 +94403,7 @@
       "instruction_count": 64,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -94613,7 +94613,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -94867,7 +94867,7 @@
       "instruction_count": 13,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -95195,7 +95195,7 @@
       "instruction_count": 27,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -96105,7 +96105,7 @@
       "instruction_count": 122,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -96231,7 +96231,7 @@
       "instruction_count": 2,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -96437,7 +96437,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -96654,7 +96654,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -96849,7 +96849,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; eliminated; production suite needs refresh",
+      "status": "recovered; static interpretation; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -96967,7 +96967,7 @@
         "typescript": {
           "name": "BadstrGame.invalidateTiles",
           "line": 93,
-          "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void"
+          "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
         },
         "migration_notes": "Embedded rectangle words become explicit rectangle fields.",
         "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -97089,7 +97089,7 @@
       "instruction_count": 13,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -97279,7 +97279,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -97686,7 +97686,7 @@
       "instruction_count": 30,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -97836,7 +97836,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -98213,7 +98213,7 @@
       "instruction_count": 26,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -98339,7 +98339,7 @@
       "instruction_count": 2,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -98519,7 +98519,7 @@
       "instruction_count": 10,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -98873,7 +98873,7 @@
       "instruction_count": 44,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -99101,7 +99101,7 @@
       "instruction_count": 17,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": null
     },
     {
@@ -99371,7 +99371,7 @@
         "digest_sha256": "b9f48fa0557556a6539d9d3870abc03405b51437855061c7bd88e8036de1e4dd"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; instruction-tested; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -99813,7 +99813,7 @@
       "instruction_count": 33,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -100052,7 +100052,7 @@
       "instruction_count": 13,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; split; production suite needs refresh",
+      "status": "recovered; static interpretation; split; production suite current",
       "discovery": null
     },
     {
@@ -100318,7 +100318,7 @@
       "instruction_count": 13,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; merged; production suite needs refresh",
+      "status": "recovered; static interpretation; merged; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 35117,
@@ -100447,7 +100447,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": {
         "segment": 0,
         "offset": 35144,
@@ -100659,7 +100659,7 @@
       "instruction_count": 6,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -101447,7 +101447,7 @@
       "instruction_count": 87,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -101886,7 +101886,7 @@
       "instruction_count": 29,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -103125,7 +103125,7 @@
       "instruction_count": 135,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -103399,7 +103399,7 @@
       "instruction_count": 8,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -103687,7 +103687,7 @@
         "digest_sha256": "cd4a4a2a63e6a387741d7a9b5dba4748d582ea4d0b2c22bafab01da4d06248e0"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; instruction-tested; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -103853,7 +103853,7 @@
         "digest_sha256": "d4e2fcef50526bba4f84df57444d5abb18852ac8ca9c33dd7b506f817cd0c117"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; instruction-tested; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -104150,7 +104150,7 @@
         "digest_sha256": "a186601979819f87d0aeb57d63e2455094dece98ce470939b0deb71ee0314460"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; instruction-tested; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -104492,7 +104492,7 @@
       "instruction_count": 31,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -104680,7 +104680,7 @@
       "instruction_count": 25,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -104960,7 +104960,7 @@
       "instruction_count": 35,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -105647,7 +105647,7 @@
       "instruction_count": 70,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -105797,7 +105797,7 @@
         "digest_sha256": "1103f4236690cabfcb1af59c9cd77645b5167012bd831c73c2b135c8a1bae635"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; platform-adapter; production suite needs refresh",
+      "status": "recovered; instruction-tested; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -105972,7 +105972,7 @@
         "digest_sha256": "c4474a0992bc256a0450b3761f975296046519584ac99f3590afd9c27333075f"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; platform-adapter; production suite needs refresh",
+      "status": "recovered; instruction-tested; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -106420,7 +106420,7 @@
       "instruction_count": 57,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -106634,7 +106634,7 @@
       "instruction_count": 19,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -106987,7 +106987,7 @@
         "digest_sha256": "d30e9b00adc25fc368b28eefd9eeca8e295fad2d4afcbeefc3672482bae84749"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -107159,7 +107159,7 @@
       "instruction_count": 14,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -107351,7 +107351,7 @@
         "digest_sha256": "c0c1c0d7287322517dde9aadcc9c892bae4d0fed9d9c2873a3433f0bba16dd22"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; translated; production suite needs refresh",
+      "status": "recovered; instruction-tested; translated; production suite current",
       "discovery": null
     },
     {
@@ -107571,7 +107571,7 @@
         "digest_sha256": "f89d80d12d09a1187fa5082a205d9198a7089d88ad103e096cd74e09736361a8"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; eliminated; production suite needs refresh",
+      "status": "recovered; instruction-tested; eliminated; production suite current",
       "discovery": null
     },
     {
@@ -107815,7 +107815,7 @@
         "digest_sha256": "44ba0cfd3309166795bb3ca83db31efdc1c6601020beb0174d56324edb202a58"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; instruction-tested; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -108108,7 +108108,7 @@
         "digest_sha256": "1a3ae21bc59c6a41ab49ad4efc0f796b93cb253ed73eb42807e129a32c54daab"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; instruction-tested; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -108465,7 +108465,7 @@
       "instruction_count": 34,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; platform-adapter; production suite needs refresh",
+      "status": "recovered; static interpretation; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -108660,7 +108660,7 @@
         "digest_sha256": "acd464e0d6766cf41902b219741c7c3576cefa92ba7beb0ffb41d1045f8f2e48"
       },
       "semantic_status": "instruction-tested",
-      "status": "recovered; instruction-tested; platform-adapter; production suite needs refresh",
+      "status": "recovered; instruction-tested; platform-adapter; production suite current",
       "discovery": null
     },
     {
@@ -110583,7 +110583,7 @@
       "instruction_count": 241,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -111228,7 +111228,7 @@
       "instruction_count": 83,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -111953,7 +111953,7 @@
       "instruction_count": 79,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -112535,7 +112535,7 @@
       "instruction_count": 71,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -112812,7 +112812,7 @@
       "instruction_count": 29,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -114764,7 +114764,7 @@
       "instruction_count": 325,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -115257,7 +115257,7 @@
       "instruction_count": 68,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -115457,7 +115457,7 @@
       "instruction_count": 57,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -117200,7 +117200,7 @@
       "instruction_count": 266,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -117682,7 +117682,7 @@
       "instruction_count": 53,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; translated; production suite needs refresh",
+      "status": "recovered; static interpretation; translated; production suite current",
       "discovery": null
     },
     {
@@ -118007,7 +118007,7 @@
       "instruction_count": 78,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -119843,7 +119843,7 @@
       "instruction_count": 278,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -120319,7 +120319,7 @@
       "instruction_count": 52,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -120443,7 +120443,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -120579,7 +120579,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -120690,7 +120690,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": {
         "segment": 2711,
         "offset": 40,
@@ -120805,7 +120805,7 @@
       "instruction_count": 18,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": {
         "segment": 2711,
         "offset": 60,
@@ -121004,7 +121004,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -121164,7 +121164,7 @@
       "instruction_count": 10,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -121359,7 +121359,7 @@
       "instruction_count": 9,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -121519,7 +121519,7 @@
       "instruction_count": 10,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -121697,7 +121697,7 @@
       "instruction_count": 21,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -122283,7 +122283,7 @@
       "instruction_count": 116,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": {
         "segment": 2711,
         "offset": 191,
@@ -122657,7 +122657,7 @@
       "instruction_count": 23,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -123105,7 +123105,7 @@
       "instruction_count": 1,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -123216,7 +123216,7 @@
       "instruction_count": 3,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -123388,7 +123388,7 @@
       "instruction_count": 7,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -123618,7 +123618,7 @@
       "instruction_count": 25,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -123754,7 +123754,7 @@
       "instruction_count": 4,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -123928,7 +123928,7 @@
       "instruction_count": 14,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -124062,7 +124062,7 @@
       "instruction_count": 5,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": {
         "segment": 2711,
         "offset": 677,
@@ -124213,7 +124213,7 @@
       "instruction_count": 33,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -124626,7 +124626,7 @@
       "instruction_count": 77,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     },
     {
@@ -124809,7 +124809,7 @@
       "instruction_count": 16,
       "verification": null,
       "semantic_status": "static interpretation",
-      "status": "recovered; static interpretation; outside-browser-profile; production suite needs refresh",
+      "status": "recovered; static interpretation; outside-browser-profile; production suite current",
       "discovery": null
     }
   ],

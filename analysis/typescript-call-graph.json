@@ -14938,7 +14938,7 @@
       "qualified": "BadstrGame.invalidateTiles",
       "source": "src/game/controller.ts",
       "line": 93,
-      "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void",
+      "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void",
       "original_entries": [
         "f_0000_7add",
         "f_0000_7ae0",

@@ -8051,7 +8051,7 @@
       "typescript": {
         "name": "BadstrGame.invalidateTiles",
         "line": 93,
-        "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void"
+        "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
       },
       "migration_notes": "Inline rectangle becomes an ordinary argument.",
       "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -8087,7 +8087,7 @@
       "typescript": {
         "name": "BadstrGame.invalidateTiles",
         "line": 93,
-        "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void"
+        "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
       },
       "migration_notes": "Interior entry merges into ordinary invalidation.",
       "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."
@@ -8567,7 +8567,7 @@
       "typescript": {
         "name": "BadstrGame.invalidateTiles",
         "line": 93,
-        "signature": "(rectangle: import(\"/Users/alex/Development/bdstr/src/game/rendering/tiles\").TileRectangle): void"
+        "signature": "(rectangle: import(\"src/game/rendering/tiles\").TileRectangle): void"
       },
       "migration_notes": "Embedded rectangle words become explicit rectangle fields.",
       "reference_coverage": "Four controlled operand/flag sets for every recovered instruction; original call/stack/branch semantics retained. Integration coverage is reported separately."

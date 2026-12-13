@@ -3,7 +3,7 @@
   "decompiler_completed": 298,
   "typescript_routines": 255,
   "original_entries_with_disposition": 298,
-  "production_suite_current": false,
+  "production_suite_current": true,
   "typescript_compared_routines": 0,
   "typescript_cases": 0,
   "named_typescript_globals": 149,
