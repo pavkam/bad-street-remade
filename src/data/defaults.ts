@@ -71,7 +71,6 @@ interface ComponentDefaults {
     | 'rendererControl'
     | 'rendererModeFlags'
     | 'rendererPhaseAndFlags'
-    | 'hardwareProfile'
     | 'ownerCells'
     | 'entityViews'
     | 'drawOrder'
@@ -635,7 +634,6 @@ export const COMPONENT_DEFAULTS = {
     rendererControl: 0,
     rendererModeFlags: 0,
     rendererPhaseAndFlags: 0,
-    hardwareProfile: 0,
     ownerCells: [
       { savedOffset: 0, savedOwner: 0, owner: 0, offset: 0, tile: 0 },
       { savedOffset: 0, savedOwner: 0, owner: 0, offset: 0, tile: 0 },

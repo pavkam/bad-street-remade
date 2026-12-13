@@ -114,7 +114,6 @@ export class SceneRenderer {
   rendererControl = 0;
   rendererModeFlags = 0;
   rendererPhaseAndFlags = 0;
-  hardwareProfile = 0;
   ownerCells: AssetTileOwner[] = Array.from({ length: 26 }, () => ({
     savedOffset: 0,
     savedOwner: 0,

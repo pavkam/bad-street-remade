@@ -651,11 +651,11 @@ const componentLayout = writeComponentLayout();
 const globalAliases = {
   savedLowRegisterScratch: 'temporaryValues',
   lastBiosTickLow: 'lastClockTick',
-  machineModelByte: 'hardwareProfile',
   resourceDestinationOffset: 'assetDestinationOffset',
   virtualSoundRegisters: 'voiceParameters',
 };
 const retiredGlobals = {
+  machineModelByte: 'both browser profiles select PC-speaker title music directly',
   stageScriptCursor:
     'native level generator continuation; original cursor exists only in verification',
   resourceFileHandle: 'unused DOS/gameport storage removed from the browser API',

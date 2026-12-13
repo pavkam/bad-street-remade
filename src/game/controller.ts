@@ -186,7 +186,6 @@ export class BadstrGame {
   async run(): Promise<void> {
     const state = this.components;
 
-    state.renderer.hardwareProfile = 254;
     state.input.activeLowControls = ControlButton.All;
     this.buffers.video.set(this.assets.splash);
     this.environment.present(this.buffers.video, 6);
