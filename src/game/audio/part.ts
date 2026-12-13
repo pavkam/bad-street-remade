@@ -1,6 +1,7 @@
 import type {
   ScoreEvent,
   ScoreInstrument,
+  ScoreInstruments,
   ScorePart,
   SoundCue,
   Vibrato,
@@ -160,11 +161,7 @@ export class PlayingPart {
     }
   }
 
-  advance(
-    instruments: readonly ScoreInstrument[],
-    musicLead: PlayingPart,
-    signal: VoiceSignal,
-  ): void {
+  advance(instruments: ScoreInstruments, musicLead: PlayingPart, signal: VoiceSignal): void {
     if (!this.active) {
       return;
     }
@@ -182,7 +179,7 @@ export class PlayingPart {
         const patch = instruments[event.instrument];
 
         if (!patch) {
-          throw new Error(`Missing score instrument ${String(event.instrument)}`);
+          throw new Error(`Missing score instrument ${event.instrument}`);
         }
 
         this.instrument = patch;

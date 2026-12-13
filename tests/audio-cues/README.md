@@ -55,7 +55,7 @@ The interrupted take starts with music and submits requests after each indicated
 
 ## Instrument fields at the speaker boundary
 
-The catalog preserves all instrument fields read by the frozen player. Its sequencer wrote one synthesized voice per active track. Its PC speaker mixer consumed the pitch, the low control bit and the low volume nibble.
+The frozen `catalog.json` preserves every original instrument field. The test maps its 39 numbered entries to the authored patch names and independently derives each audible gate, octave shift and Hz glide/vibrato setting for comparison against the built Node module. The codec reads only the named native patches. Its sequencer wrote one synthesized voice per active track. Its PC speaker mixer consumed the pitch, the low control bit and the low volume nibble.
 
 | Instrument settings                                                                                           | Effect in the frozen player                                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

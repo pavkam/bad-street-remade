@@ -16,8 +16,18 @@ In the street theme, `C2/8 E2/8 G2/8` plays three notes, each eight sequencer st
 | `:cycle`, `loop cycle`         | Jump back to the label indefinitely. A loop must include a timed event.                                                                             |
 | `stop`                         | End this track. The other tracks continue.                                                                                                          |
 
-The supported total lengths are 1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48 and 72 steps. Spell pitches C through B with optional sharps and octaves 0–7. Put each phrase declaration above the tracks which use it. Consecutive phrase names on a track play in order. Declare the three voices in mixer order. The center voice advances musically even when the PC speaker selects an outer voice. The current player's saved startup cursors depend on the order of the original tracks, phrases and events.
+The supported total lengths are 1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48 and 72 steps. Spell pitches C through B with optional sharps and octaves 0–7. Put each phrase declaration above the tracks which use it. Consecutive phrase names on a track play in order. Declare the three voices in mixer order. The center voice advances musically even when the PC speaker selects an outer voice. The title resumes in the seventh visit to `walking-line` on the arpeggio, the first `bass-pulse` on the pulse and the first `fanfare-call` on the melody.
 
-Patch settings use `key=value` and default to zero. `transpose=-1` lowers the note by one octave. `glide=3` sets an octave-scaled pitch step. `vibrato=30/4` sets depth and half-cycle length in sequencer steps (initial phase starts halfway through). `gatedVibrato=on` publishes only at half-cycle and cycle boundaries. The `off/` prefix stores an inactive setting. The other numeric fields preserve the checked instrument envelope and mixer settings. A semicolon begins a score or patch comment.
+Declare each instrument with `patch name`. Phrases select it with `@name`. Omitted settings give a closed gate, zero transposition and no glide or vibrato. A semicolon begins a comment.
+
+```text
+patch street-fanfare
+  gate=closed glide=0.24453204996438466Hz vibrato=1.833990374732885Hz/4steps
+```
+
+- `gate=open` opens the gate when the patch is selected, including before a hold. A pitched event opens either gate.
+- `transpose=-1` lowers a note by one octave.
+- `glide=0.24453204996438466Hz` moves the pitch toward the target by this increment each step at octave zero. Each higher octave doubles the increment.
+- `vibrato=1.833990374732885Hz/4steps` moves the pitch by that many hertz each step and reverses every four steps. Add `/stepped` to publish only at the midpoint and end of each half-cycle.
 
 Run `npm run build` followed by `node --test tests/score-codec.test.mjs tests/audio-cues.test.mjs`. Malformed score input reports the file and line. The independent fixtures cover pitch, timing, individual speaker calls, all loop edges and mute/resume. [Original and frozen recordings](../../tests/audio-cues/README.md)

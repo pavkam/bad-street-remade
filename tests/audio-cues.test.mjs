@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import { SpeakerMixer } from '../dist/game/audio/speaker.js';
 import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/timing.js';
-import { SOUND_CUES } from '../dist/data/music.js';
+import { SCORE_INSTRUMENTS, SOUND_CUES } from '../dist/data/music.js';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
 import { captureOverlaps } from './audio-cues/overlaps.mjs';
-import { catalog } from './audio-cues/catalog.mjs';
+import { catalog, nativePatchesFromArchive } from './audio-cues/catalog.mjs';
 
 const read = (name) => readFileSync(new URL(`./audio-cues/${name}`, import.meta.url), 'utf8');
 const rows = (name) =>
@@ -106,7 +106,10 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
 });
 
 test('score catalog retains all track assignments, phrase selections, instrument settings and action requests', async () => {
-  assert.deepEqual(await catalog('.'), JSON.parse(read('catalog.json')));
+  const { instruments, ...arrangement } = JSON.parse(read('catalog.json'));
+
+  assert.deepEqual(await catalog('.'), arrangement);
+  assert.deepEqual(SCORE_INSTRUMENTS, nativePatchesFromArchive(instruments));
 });
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async (t) => {
