@@ -29,22 +29,22 @@ export interface FramePacing {
 export async function waitNominalSecondsOrKey(
   clock: GameClock,
   seconds: number,
-  pollKey: () => number,
-): Promise<{ key: number; remaining: number }> {
+  pollKey: () => string | undefined,
+): Promise<{ key: string | undefined; remaining: number }> {
   let remaining = Math.max(0, Math.ceil(seconds * NOMINAL_TICKS_PER_SECOND));
 
   while (remaining > 0) {
     await waitTimerTickChanges(clock, 1);
     const key = pollKey();
 
-    if (key !== 0) {
+    if (key !== undefined) {
       return { key, remaining };
     }
 
     remaining--;
   }
 
-  return { key: 0, remaining: 0 };
+  return { key: undefined, remaining: 0 };
 }
 
 /** Pace game frames without wrapping clocks or emulating unsigned subtraction. */

@@ -3,7 +3,7 @@ import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from './encoding.js';
 
-import { SoundSequence } from './game-rules.js';
+import { ControlButton, SoundSequence } from './game-rules.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import {
@@ -129,17 +129,15 @@ export class BadstrGame {
     }
   }
 
-  pollKey(): number {
+  pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const result = this.components.keyboard.pollKeysAndHotkeys(this.keyboard, {
-      silence: () => this.environment.speaker.silence(),
-    });
+    const result = this.keyboard.pollKeysAndHotkeys(this.environment.speaker);
 
     if (this.stopped || result.exited) {
       throw new GameExit(result.exited ? result.exitCode : 0);
     }
 
-    this.components.input.cachedKey = result.key & 255;
+    this.components.input.cachedKey = result.key;
 
     return result.key;
   }
@@ -174,7 +172,7 @@ export class BadstrGame {
   async waitWithSceneUpdates(delay: number): Promise<boolean> {
     this.components.timing.waitCountdown = delay & 255;
     do {
-      if (this.pollKey() === 49) {
+      if (this.pollKey() === '1') {
         return true;
       }
 
@@ -189,7 +187,7 @@ export class BadstrGame {
     const state = this.components;
 
     state.renderer.hardwareProfile = 254;
-    state.input.activeLowControls = 31;
+    state.input.activeLowControls = ControlButton.All;
     this.buffers.video.set(this.assets.splash);
     this.environment.present(this.buffers.video, 6);
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
@@ -343,7 +341,7 @@ export class BadstrGame {
         this.invalidateTiles,
       );
 
-      while (this.pollKey() !== 0) {
+      while (this.pollKey() !== undefined) {
         // Drain buffered keys before accepting the next menu choice.
       }
 
@@ -352,15 +350,15 @@ export class BadstrGame {
       for (;;) {
         state.timing.waitCountdown = 3;
         const fire = this.readFire();
-        const key = fire ? 0 : this.pollKey();
+        const key = fire ? undefined : this.pollKey();
 
-        if (fire || key === 52) {
+        if (fire || key === '4') {
           state.session.stageEntryDepth = (state.session.stageEntryDepth + 1) & 255;
 
           return;
         }
 
-        if (key === 49) {
+        if (key === '1') {
           let selected = state.session.menuStageCharacter - 48;
 
           if (selected === state.session.furthestVariant) {
@@ -375,7 +373,7 @@ export class BadstrGame {
           break;
         }
 
-        if (key === 50) {
+        if (key === '2') {
           state.session.playerCount = (state.session.playerCount ^ 3) & 255;
 
           if (state.input.inputDeviceChoice > 1) {
@@ -385,7 +383,7 @@ export class BadstrGame {
           break;
         }
 
-        if (key === 51) {
+        if (key === '3') {
           state.input.inputDeviceChoice = (state.input.inputDeviceChoice ^ 1) & 255;
           break;
         }
@@ -527,7 +525,7 @@ export class BadstrGame {
       return false;
     }
 
-    if (this.pollKey() !== 0) {
+    if (this.pollKey() !== undefined) {
       return true;
     }
 

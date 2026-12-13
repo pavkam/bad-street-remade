@@ -1,59 +1,63 @@
 import { ControlButton } from '../game-rules.js';
-import {
-  AsciiCase,
-  EXTENDED_KEY_MARKER,
-  KEY_BUFFER_CAPACITY,
-  KEY_RELEASE_BIT,
-  KEYBOARD_RESET_SCAN,
-  KeyCharacter,
-  SCAN_CODE_MASK,
-  SCAN_DIRECTION_RANGE_END,
-  ScanCode,
-} from './key-codes.js';
-import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { BYTE_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
+import type { GameKey } from './key-codes.js';
 
-const MODIFIER_SCANS: ReadonlySet<number> = new Set([
-  ScanCode.ControlLeft,
-  ScanCode.ShiftLeft,
-  ScanCode.ShiftRight,
-  ScanCode.AltLeft,
-  ScanCode.CapsLock,
+const KEY_BUFFER_CAPACITY = 15;
+const LAST_MENU_CHARACTER = 255;
+const EXIT_CHARACTER = '\x18';
+const MODIFIERS: ReadonlySet<GameKey> = new Set([
+  'ControlLeft',
+  'ControlRight',
+  'ShiftLeft',
+  'ShiftRight',
+  'AltLeft',
+  'AltRight',
+  'CapsLock',
+]);
+const CONTROL_BUTTONS: Partial<Record<GameKey, number>> = {
+  ArrowUp: ControlButton.Up,
+  ArrowDown: ControlButton.Down,
+  ArrowLeft: ControlButton.Left,
+  ArrowRight: ControlButton.Right,
+  Enter: ControlButton.Attack,
+  Numpad5: ControlButton.Attack,
+};
+const SUPPRESS_MENU_NUMBERS: ReadonlySet<GameKey> = new Set([
+  'ArrowLeft',
+  'Numpad5',
+  'ArrowRight',
+  'ArrowDown',
 ]);
 
-export interface GameKey {
-  scan: number;
-  ascii: number;
-}
-export interface SpeakerGate {
-  silence(): void;
-}
 export type KeyPollResult =
-  | {
-      exited: true;
-      exitCode: number;
-    }
-  | {
-      exited: false;
-      key: number;
-    };
-export class GameKeyboard {
-  private readonly queued: GameKey[] = [];
-  constructor(readonly game: GameComponents) {}
-  submit(key: GameKey): void {
-    this.game.keyboard.keyboardInterruptHandler(key.scan);
+  { exited: true; exitCode: number } | { exited: false; key: string | undefined };
 
-    if (
-      !(key.scan & KEY_RELEASE_BIT) &&
-      !MODIFIER_SCANS.has(key.scan) &&
-      this.queued.length < KEY_BUFFER_CAPACITY
-    ) {
-      this.queued.push({ scan: key.scan & BYTE_MASK, ascii: key.ascii & BYTE_MASK });
+/** A key can change a held control immediately and leave a separate buffered menu press. */
+export class GameKeyboard {
+  private readonly queued: string[] = [];
+  lastChange: { key: GameKey; pressed: boolean } | undefined;
+  constructor(readonly game: GameComponents) {}
+
+  press(key: GameKey, character?: string): void {
+    this.lastChange = { key, pressed: true };
+    this.game.input.activeLowControls &= ~(CONTROL_BUTTONS[key] ?? 0);
+
+    if (!MODIFIERS.has(key) && this.queued.length < KEY_BUFFER_CAPACITY) {
+      // Non-character keys still wake the game. F1 and F2 only toggle in that form.
+      const isMenuCharacter =
+        character?.length === 1 &&
+        character !== '\0' &&
+        character.charCodeAt(0) <= LAST_MENU_CHARACTER;
+
+      this.queued.push(isMenuCharacter ? character : key);
     }
   }
 
-  read(): GameKey | undefined {
-    return this.queued.shift();
+  release(key: GameKey): void {
+    this.lastChange = { key, pressed: false };
+    // Both attack keys operate the same button. Either release clears it.
+    this.game.input.activeLowControls |= CONTROL_BUTTONS[key] ?? 0;
   }
 
   get pending(): number {
@@ -64,79 +68,35 @@ export class GameKeyboard {
     return this.game.input.activeLowControls;
   }
 
-  /** Scan mappings remain original data; make/break input updates ordinary control state. */
-  keyboardInterruptHandler(inputScan: number): void {
-    let scan = inputScan;
+  pollKeysAndHotkeys(speaker: { silence(): void }): KeyPollResult {
+    let key: string | undefined;
+    let next: string | undefined;
 
-    scan &= BYTE_MASK;
-
-    if (scan === KEYBOARD_RESET_SCAN) {
-      this.game.input.activeLowControls = ControlButton.All & BYTE_MASK;
-
-      return;
-    }
-
-    this.game.input.lastKeyboardScan = scan & BYTE_MASK;
-    const key = scan & SCAN_CODE_MASK;
-
-    for (let mapping = this.game.definitions.keys.length - 1; mapping >= 0; mapping--) {
-      const entry = requiredAt(this.game.definitions.keys, mapping);
-
-      if (entry.scan !== key) {
-        continue;
+    while ((next = this.queued.shift()) !== undefined) {
+      if (next === EXIT_CHARACTER) {
+        return { exited: true, exitCode: BYTE_MASK };
       }
 
-      const mask = entry.mask;
-
-      this.game.input.activeLowControls =
-        (scan & KEY_RELEASE_BIT
-          ? this.game.input.activeLowControls | mask
-          : this.game.input.activeLowControls & ~mask) & BYTE_MASK;
-      break;
-    }
-  }
-
-  pollKeysAndHotkeys(keyboard: GameKeyboard, speaker: SpeakerGate): KeyPollResult {
-    let result = 0;
-    let next: GameKey | undefined;
-
-    while ((next = keyboard.read()) !== undefined) {
-      let ascii = next.ascii;
-
-      if (ascii !== 0) {
-        if (ascii >= AsciiCase.LowerA && ascii <= AsciiCase.LowerZ) {
-          ascii -= AsciiCase.UppercaseOffset;
-        }
-
-        if (ascii === KeyCharacter.Exit) {
-          return { exited: true, exitCode: BYTE_MASK };
-        }
-
-        result = ascii;
-      } else {
-        if (next.scan === ScanCode.F1) {
-          this.game.audio.soundEnabled = ~this.game.audio.soundEnabled & BYTE_MASK;
-          speaker.silence();
-        }
-
-        if (next.scan === ScanCode.F2) {
-          this.game.audio.musicEnabled = ~this.game.audio.musicEnabled & BYTE_MASK;
-          speaker.silence();
-        }
-
-        result = next.scan | EXTENDED_KEY_MARKER;
+      if (next === 'F1') {
+        this.game.audio.soundEnabled = ~this.game.audio.soundEnabled & BYTE_MASK;
+        speaker.silence();
+      } else if (next === 'F2') {
+        this.game.audio.musicEnabled = ~this.game.audio.musicEnabled & BYTE_MASK;
+        speaker.silence();
       }
+
+      key = /^[a-z]$/.test(next) ? next.toUpperCase() : next;
     }
 
     if (
-      result >= KeyCharacter.Stage &&
-      result <= KeyCharacter.Start &&
-      this.game.input.lastKeyboardScan >= ScanCode.ArrowLeft &&
-      this.game.input.lastKeyboardScan <= SCAN_DIRECTION_RANGE_END
+      key &&
+      /^[1-4]$/.test(key) &&
+      this.lastChange?.pressed &&
+      SUPPRESS_MENU_NUMBERS.has(this.lastChange.key)
     ) {
-      result = 0;
+      key = undefined;
     }
 
-    return { exited: false, key: result };
+    return { exited: false, key };
   }
 }

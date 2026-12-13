@@ -13,8 +13,8 @@ export interface HighScoreServices {
   renderFrame(): Promise<void>;
   waitWithSceneUpdates(delay: number): Promise<boolean>;
   checkAttractExit(): Promise<boolean>;
-  pollKey(): number;
-  readNameKey(): number;
+  pollKey(): string | undefined;
+  readNameKey(): string | undefined;
   readFire(): boolean;
   yieldInput(): Promise<void>;
 }
@@ -99,13 +99,13 @@ export class HighScores {
       this.drawHighScoreTable(services.invalidate);
       do {
         await this.blinkHighScoreNameEntry(services);
-      } while (services.pollKey() !== 0);
+      } while (services.pollKey() !== undefined);
 
       for (;;) {
         this.highScoreEntryTimeout = (this.highScoreEntryTimeout + 1) & 65535;
 
         if (this.highScoreEntryTimeout === 0) {
-          this.game.input.cachedKey = 1;
+          this.game.input.cachedKey = 'timeout';
           finished = true;
           break;
         }
@@ -118,15 +118,15 @@ export class HighScores {
         await this.blinkHighScoreNameEntry(services);
         const key = services.readNameKey();
 
-        this.game.input.cachedKey = key & 255;
+        this.game.input.cachedKey = key;
 
-        if (key === 0) {
+        if (key === undefined) {
           continue;
         }
 
         this.highScoreEntryTimeout = 57568;
 
-        if (key === 8) {
+        if (key === '\b') {
           const count = this.highScoreNameCursor;
 
           if (count === 0) {
@@ -144,12 +144,16 @@ export class HighScores {
           break;
         }
 
-        if (key === 13 || key === 49) {
+        if (key === '\r' || key === '1') {
           finished = true;
           break;
         }
 
-        const character = (key - 47) & BYTE_MASK;
+        if (key.length !== 1) {
+          continue;
+        }
+
+        const character = (key.charCodeAt(0) - 47) & BYTE_MASK;
 
         if (character & BYTE_HIGH_BIT || character === 0 || character >= 44) {
           continue;
