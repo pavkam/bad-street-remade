@@ -4,13 +4,11 @@ import test from 'node:test';
 import { replay } from './replays/controller.mjs';
 import { scenarios } from './replays/scenarios.mjs';
 
-// The original-routine scene oracle supplied the random tape (bound and result at 0082),
-// live actors, session fields and visible pixels (after each stage render at 0658).
-// Source executable SHA-256: 8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b.
-// Timed presentation and speaker digests came from clean f1023d8b409e09e1298b783e226eb503a7eacb9f.
-// Frozen actor, stage and configuration implementations independently matched those digests using
-// the same renderer, mixer and injected clock. Each interval starts a fresh SHA-256 recording.
-const expected = JSON.parse(readFileSync(new URL('./replays/expected.json', import.meta.url)));
+// Independent original-game pixels and state, frozen browser timing, and original RNG requests.
+const { records } = JSON.parse(
+  readFileSync(new URL('./replays/observations.json', import.meta.url)),
+);
+const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
 
 // Actor identities are the original content IDs. Scores use low/middle/high packed BCD bytes.
 const FLYING_HEART = 16;
@@ -149,7 +147,8 @@ test('a portable ending tape covers each of the ten content variants', () => {
 for (const scenario of scenarios) {
   for (const graphics of ['cga', 'ega']) {
     test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
-      const fixture = expected[scenario.id];
+      const fixture = records[`${scenario.id}/${graphics}`];
+      const tape = random[scenario.id];
       let draws = 0;
       let intervals = 0;
 
@@ -157,7 +156,7 @@ for (const scenario of scenarios) {
         scenario,
         graphics,
         (frame, limit, where) => {
-          const next = fixture.random[draws++];
+          const next = tape[draws++];
 
           assert.ok(next, `${where}: unexpected random request ${draws}, bound ${limit}`);
           assert.deepEqual(
@@ -176,10 +175,10 @@ for (const scenario of scenarios) {
           assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
           assert.equal(actual.tick, interval.tick, `${label}: clock`);
           assert.equal(actual.state, interval.state, `${label}: session and live actors`);
-          assert.equal(actual.pixels, interval[graphics].pixels, `${label}: gameplay pixels`);
+          assert.equal(actual.pixels, interval.pixels, `${label}: gameplay pixels`);
           assert.equal(
             actual.presentations,
-            interval[graphics].presentations,
+            interval.presentations,
             `${label}: timed video presentations`,
           );
           assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
@@ -187,7 +186,7 @@ for (const scenario of scenarios) {
         (frame, components, where) => checkFrame(scenario, frame, components, where),
       );
 
-      assert.equal(draws, fixture.random.length, 'Consumed the complete random tape');
+      assert.equal(draws, tape.length, 'Consumed the complete random tape');
       assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
     });
   }

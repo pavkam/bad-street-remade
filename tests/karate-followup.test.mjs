@@ -12,8 +12,14 @@ import { replay } from './replays/controller.mjs';
 // Each recorded interval includes every gameplay frame from the original executable.
 const tape = JSON.parse(readFileSync(new URL('./fixtures/karate-followup.json', import.meta.url)));
 
+const { records } = JSON.parse(
+  readFileSync(new URL('./replays/observations.json', import.meta.url)),
+);
+const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)))[tape.id];
+
 for (const profile of ['cga', 'ega']) {
   test(`${profile} Level 6 karate strike during a running jump and subsequent restart`, async () => {
+    const recording = records[`${tape.id}/${profile}`].intervals;
     let draws = 0;
     let intervals = 0;
 
@@ -21,7 +27,7 @@ for (const profile of ['cga', 'ega']) {
       tape,
       profile,
       (frame, bound, where) => {
-        const next = tape.random[draws++];
+        const next = random[draws++];
 
         assert.ok(next, where);
         assert.deepEqual([frame, bound], next.slice(0, 2), where);
@@ -29,11 +35,14 @@ for (const profile of ['cga', 'ega']) {
         return next[2];
       },
       (actual, where) => {
-        const expected = tape.intervals[intervals++];
+        const expected = recording[intervals++];
 
         assert.equal(actual.frame, expected.frame, where);
+        assert.equal(actual.tick, expected.tick, `${where}: clock`);
+        assert.equal(actual.audio, expected.audio, `${where}: timed speaker requests`);
+        assert.equal(actual.presentations, expected.presentations, `${where}: timed Canvas frames`);
         assert.equal(actual.state, expected.state, `${where}: session and live actors`);
-        assert.equal(actual.pixels, expected[profile].pixels, `${where}: gameplay pixels`);
+        assert.equal(actual.pixels, expected.pixels, `${where}: gameplay pixels`);
       },
       (frame, { entities, session }, where) => {
         if (frame === 645) {
@@ -55,8 +64,8 @@ for (const profile of ['cga', 'ega']) {
         }
       },
     );
-    assert.equal(draws, tape.random.length);
-    assert.equal(intervals, tape.intervals.length);
+    assert.equal(draws, random.length);
+    assert.equal(intervals, recording.length);
   });
 }
 

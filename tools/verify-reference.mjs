@@ -1,15 +1,7 @@
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-  closeSync,
-  cpSync,
-  lstatSync,
-  mkdirSync,
-  mkdtempSync,
-  openSync,
-  readFileSync,
-  rmSync,
-} from 'node:fs';
+import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -58,21 +50,6 @@ function checkOriginalFiles(checkout) {
   }
 }
 
-function captureOriginal(checkout, output) {
-  const file = openSync(output, 'wx');
-
-  try {
-    execFileSync(process.execPath, ['tests/replays/capture-original.mjs', '--capture'], {
-      cwd: checkout,
-      stdio: ['ignore', file, 'inherit'],
-    });
-  } finally {
-    closeSync(file);
-  }
-
-  return JSON.parse(readFileSync(output, 'utf8'));
-}
-
 let resolved;
 
 try {
@@ -119,7 +96,19 @@ try {
 
   if (!originalOnly) {
     run('npm', ['test'], reference);
-    const captures = captureOriginal(reference, join(temporary, 'captures.json'));
+    const { captureObservations } = await import(
+      pathToFileURL(join(candidate, 'tools/reference/observations/capture.mjs')).href
+    );
+    const captures = await captureObservations(reference);
+    const frozen = JSON.parse(
+      readFileSync(join(candidate, 'tests/replays/observations.json'), 'utf8'),
+    );
+
+    for (const [label, record] of Object.entries(captures.records)) {
+      assert.deepEqual(record, frozen.records[label], `${label}: independent observations changed`);
+    }
+
+    assert.deepEqual(Object.keys(captures.records).sort(), Object.keys(frozen.records).sort());
     const { verifyCandidate } = await import(
       pathToFileURL(join(candidate, 'tools/reference/compare-candidate.mjs')).href
     );

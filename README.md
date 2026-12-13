@@ -44,7 +44,7 @@ git fetch origin tag dos-verification-v1
 npm run verify:reference
 ```
 
-This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag. The candidate replays the reference inputs and compares its output to the captured DOS observations and the accepted timing recordings. Both copies are removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
+This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag. The reference converts each stage frame to visible RGBA pixels and named session and actor values, and records every frozen browser presentation and speaker request on an injected clock. The [observation format](tools/reference/observations/README.md) documents the units, sources, and reproduction command. The candidate replays the reference inputs and compares its output to the captured DOS observations and the accepted timing recordings. Both copies are removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
 
 ## Runtime
 
