@@ -195,7 +195,6 @@ export class HighScores {
     inserted: boolean;
   }> {
     this.game.scenes.loadSceneResourceAndResetViewport(6, services.invalidate);
-    this.game.background.backgroundProcessingMode = 0;
     const saved = [
       this.game.session.active.score[0],
       this.game.session.active.score[1],

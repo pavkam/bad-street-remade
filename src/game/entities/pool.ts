@@ -162,24 +162,6 @@ export class EntityPool {
     return { found: false };
   }
 
-  findFreeAuxiliarySlotDescending(start: number): SlotSearch {
-    let slot = Math.min(start, this.game.background.columns.length - 1);
-
-    for (;;) {
-      const status = requiredAt(this.game.background.columns, slot).status;
-
-      if (status & BYTE_HIGH_BIT) {
-        return { found: true, slot, status };
-      }
-
-      slot = (slot - 1) & BYTE_MASK;
-
-      if (slot & BYTE_HIGH_BIT) {
-        return { found: false };
-      }
-    }
-  }
-
   /** Decrement inactive-opponent timeouts every sixteenth pass; FF is disabled. */
   advanceEntityTimeouts(): void {
     this.timeoutPrescaler = (this.timeoutPrescaler - 1) & BYTE_MASK;

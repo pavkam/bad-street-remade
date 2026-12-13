@@ -181,13 +181,6 @@ export class GameComponents {
 
     this.camera.resetViewport(0);
     this.camera.requestedPixelsPerUpdate = 0;
-    this.background.backgroundStream = 0;
-    this.background.stageLayoutSelector = 0;
-
-    for (let index = 0; index < 7; index++) {
-      requiredAt(this.background.columns, index).sourceCursor = 0;
-    }
-
     this.renderer.rendererResponseCount = 0;
     this.renderer.rendererResponsePhase = 0;
     this.renderer.rendererCombinedPhase = 0;
@@ -213,7 +206,6 @@ export class GameComponents {
     this.hud.opponentSlot = 0;
     this.hud.previousOpponentSlot = 0;
     this.hud.opponentPanelStatus = 0;
-    this.renderer.sceneMode = 0;
     this.renderer.sceneParameter = 0;
     this.renderer.backgroundColor = 0;
     this.renderer.foregroundColorA = 0;

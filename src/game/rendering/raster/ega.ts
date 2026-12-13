@@ -87,39 +87,18 @@ export class EgaRenderer {
         const first = this.game.renderer.firstTileColumn;
         const cells = ((this.game.renderer.lastTileColumn - first) & BYTE_MASK) + 1;
         const palettes = this.game.renderer.paletteRow;
-        const fourColor = (this.game.renderer.rendererFlags & 32) !== 0;
 
         for (let cell = 0; cell < cells; cell++) {
           const column = (first + cell) & BYTE_MASK;
           const palette = (palettes + cell * 4) & WORD_MASK;
           const target = destination + cell;
-          let packed = 0;
-          let useFourColors = fourColor;
-
-          if (fourColor) {
-            const tileOffset = ((column * 8) & WORD_MASK) | this.game.renderer.tileLine;
-
-            packed = this.game.renderer.readTilePattern(
-              this.game.renderer.tilePixels + tileOffset,
-              this.game.renderer.patternBank,
-            );
-          } else {
-            const tile = requiredAt(
-              this.game.renderer.primaryTiles,
-              this.game.renderer.tileRow + column,
-            );
-
-            if (tile !== 0) {
-              const source = (this.game.renderer.tilePixels + tile * 8) & WORD_MASK;
-
-              packed = this.game.renderer.readTilePattern(
-                source + this.game.renderer.tileLine,
-                this.game.renderer.patternBank,
-              );
-            }
-
-            useFourColors = requiredAt(this.game.renderer.tileColorModes, column) !== 0;
-          }
+          const glyph = requiredAt(
+            this.game.renderer.primaryTiles,
+            this.game.renderer.tileRow + column,
+          );
+          const packed =
+            glyph === 0 ? 0 : this.game.renderer.readGlyphRow(glyph, this.game.renderer.tileLine);
+          const useFourColors = requiredAt(this.game.renderer.tileColorModes, column) !== 0;
 
           if (packed === 0) {
             paintByte(buffers.work, target, requiredAt(this.game.renderer.palettes, palette));
@@ -163,7 +142,6 @@ export class EgaRenderer {
       const first = this.game.renderer.firstTileColumn;
       const colors = this.game.renderer.colorRow;
       const palettes = this.game.renderer.paletteRow;
-      const fourColor = (this.game.renderer.rendererFlags & 32) !== 0;
 
       this.game.renderer.colorRow = (colors + 40) & 65535;
 
@@ -172,34 +150,14 @@ export class EgaRenderer {
         const palette = palettes + cell * 4;
         const source = colors + column;
 
-        if (fourColor) {
-          const tileSource = this.game.renderer.tileRow - 40 + column;
-          const tile = requiredAt(this.game.renderer.primaryTiles, tileSource + 40);
+        const color = requiredAt(this.game.renderer.overlayTiles, source + 40);
 
-          if (tile !== requiredAt(this.game.renderer.primaryTiles, tileSource)) {
-            this.game.renderer.palettes[palette + 1] = (tile >>> 4) & 255;
-            this.game.renderer.palettes[palette + 2] = tile & LOW_NIBBLE_MASK & 255;
-          }
+        if (color !== requiredAt(this.game.renderer.overlayTiles, source)) {
+          const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & color;
 
-          const color = requiredAt(this.game.renderer.overlayTiles, source + 40);
-
-          if (color !== requiredAt(this.game.renderer.overlayTiles, source)) {
-            this.game.renderer.palettes[palette + 3] = color & 255;
-          }
-        } else {
-          const color = requiredAt(this.game.renderer.overlayTiles, source + 40);
-
-          if (color !== requiredAt(this.game.renderer.overlayTiles, source)) {
-            const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & color;
-
-            this.game.renderer.tileColorModes[column] = special & 255;
-            this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK) & 255;
-          }
+          this.game.renderer.tileColorModes[column] = special & 255;
+          this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK) & 255;
         }
-      }
-
-      if (fourColor) {
-        this.game.renderer.tilePixels = (this.game.renderer.tilePixels + 320) & 65535;
       }
     }
   }

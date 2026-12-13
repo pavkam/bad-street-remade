@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
 
-test('capacity and auxiliary searches inspect only their owned actor and column records', () => {
+test('a full actor pool has no spawn capacity', () => {
   const game = new GameComponents();
 
   for (const actor of game.entities.items) {
@@ -11,15 +11,9 @@ test('capacity and auxiliary searches inspect only their owned actor and column 
   }
 
   assert.equal(game.entities.checkSpawnCapacityAndFindSlot().available, false);
-
-  for (const column of game.background.columns) {
-    column.status = 0;
-  }
-
-  assert.deepEqual(game.entities.findFreeAuxiliarySlotDescending(255), { found: false });
 });
 
-test('actor and background allocation select the highest free slot at or below their starting point', () => {
+test('actor allocation selects the highest free slot', () => {
   const game = new GameComponents();
 
   for (const actor of game.entities.items) {
@@ -29,29 +23,6 @@ test('actor and background allocation select the highest free slot at or below t
   for (const slot of [0, 2, 4]) {
     game.entities.items[slot].role = 255;
     assert.deepEqual(game.entities.findFreeEntitySlot(), { found: true, slot, status: 255 });
-  }
-
-  for (const column of game.background.columns) {
-    column.status = 0;
-  }
-
-  for (const slot of [0, 2, 5]) {
-    game.background.columns[slot].status = 255;
-  }
-
-  for (const [start, slot] of [
-    [0, 0],
-    [1, 0],
-    [2, 2],
-    [4, 2],
-    [5, 5],
-    [6, 5],
-  ]) {
-    assert.deepEqual(game.entities.findFreeAuxiliarySlotDescending(start), {
-      found: true,
-      slot,
-      status: 255,
-    });
   }
 });
 
