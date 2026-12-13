@@ -41,7 +41,7 @@ export const scenarios = [
     id: 'victory',
     start: 'menu',
     ending: { successor: 3, arrival: 1067, display: 3 },
-    name: 'full level, earned checkpoint and time bonus',
+    name: 'input-only clear from the menu, earned checkpoint and time bonus, enters variant 3',
     level: 2,
     checkpoint: 0,
     frames: 1090,
@@ -77,7 +77,12 @@ export const scenarios = [
   ...endingRoutes,
 ];
 
-export function entryState({ level, checkpoint }) {
+export function entryState(scenario) {
+  if (scenario.ending) {
+    return scenario.checkpointSeed ?? {};
+  }
+
+  const { level, checkpoint } = scenario;
   const display = { 8: 9, 9: 8 }[level] ?? level;
 
   if (checkpoint === 0) {

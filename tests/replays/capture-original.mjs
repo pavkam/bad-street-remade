@@ -42,7 +42,7 @@ const keys = {
   ArrowLeft: [0x4b, 0],
 };
 const framesPerInterval = 32;
-// Terminal opcode of each original stage program used for a near-exit encounter.
+// Terminal opcode of each original stage program used by a scripted transition.
 const finalSpawnInstructions = { 6: 0x1583, 8: 0x160e, 9: 0x1678 };
 const spawnContinuationAddress = 0x7593;
 const spawnScheduleFinishedAddress = 0x7597;
@@ -212,20 +212,22 @@ function capture(scenario, graphics) {
           throw complete;
         }
 
-        if (frame === scenario.nearExit?.afterFrame) {
+        if (frame === scenario.finishSpawnSchedule?.afterFrame) {
           assert.equal(
             game.state.worldColumn.value,
-            scenario.nearExit.worldColumn,
-            'original near-exit column',
+            scenario.finishSpawnSchedule.worldColumn,
+            'original column before the scripted transition',
           );
           assert.deepEqual(
             fields
               .slice(12)
               .filter((actor) => actor && actor[0] !== 0)
               .map(([role, health]) => [role, health]),
-            scenario.nearExit.actors,
-            'original occupants of the near-exit encounter',
+            scenario.finishSpawnSchedule.actors,
+            'original occupants before the scripted transition',
           );
+          assert.equal(game.memory.read8(dataSegment, spawnScheduleFinishedAddress), 0);
+          assert.equal(game.state.stageCompletionCountdown.value, 250);
           const finish = finalSpawnInstructions[scenario.level];
 
           assert.equal(
@@ -233,6 +235,8 @@ function capture(scenario, graphics) {
             255,
             'original end-of-waves instruction',
           );
+          // The original interpreter resumes from a stored instruction. Mark its schedule
+          // finished with both writes: the terminal opcode address and the finished flag.
           game.memory.write16(dataSegment, spawnContinuationAddress, finish);
           game.memory.write8(dataSegment, spawnScheduleFinishedAddress, 255);
         }
