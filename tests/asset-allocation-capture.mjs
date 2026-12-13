@@ -1,0 +1,268 @@
+import { createHash } from 'node:crypto';
+import { GameComponents } from '../dist/game/components.js';
+import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { EntityKind } from '../dist/game/entities/kinds.js';
+
+// Records every observable result of the shared-artwork allocation rules through the public
+// entity API, so the rules can be restated by name without changing a decision.
+const FREE = 255;
+const VARIANTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, FREE];
+const REQUESTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const SLOTS = 5;
+
+function newGame() {
+  const game = new GameComponents(undefined, () => 0);
+
+  game.entityAssets.resetEntityPool();
+  game.session.initializeEntityHeightLanes();
+
+  return game;
+}
+
+function occupy(game, variants, role = EntityKind.Mafioso) {
+  for (const [slot, variant] of variants.entries()) {
+    const actor = game.entities.items[slot];
+
+    actor.assetVariant = variant;
+    actor.role = variant === FREE ? 0xff : role;
+  }
+}
+
+function outcome(result) {
+  return `${result.available ? 'free' : 'denied'}:${result.variant}:${result.negativeBlock ? 'blocked' : 'open'}`;
+}
+
+function digest(parts) {
+  const hash = createHash('sha256');
+
+  for (const part of parts) {
+    hash.update(`${part}\n`);
+  }
+
+  return hash.digest('hex');
+}
+
+function* configurations(length, values) {
+  const counters = Array.from({ length }, () => 0);
+
+  for (;;) {
+    yield counters.map((index) => values[index]);
+    let place = length - 1;
+
+    while (place >= 0 && ++counters[place] === values.length) {
+      counters[place--] = 0;
+    }
+
+    if (place < 0) {
+      return;
+    }
+  }
+}
+
+function ownerSnapshot(game) {
+  return game.renderer.ownerCells.map((cell) => `${cell.owner}/${cell.offset}`).join(' ');
+}
+
+function actorSnapshot(game, slot) {
+  const { role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, descriptorKind } =
+    game.entities.items[slot];
+
+  return [role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, descriptorKind].join(
+    ',',
+  );
+}
+
+export function captureAssetAllocation() {
+  const game = newGame();
+
+  // 1. One requested artwork against one resident artwork.
+  const singleOccupant = {};
+
+  for (const resident of VARIANTS) {
+    occupy(game, [resident, FREE, FREE, FREE, FREE]);
+    singleOccupant[resident] = REQUESTS.map((request) =>
+      outcome(game.entityAssets.selectAvailableAssetVariant(request)),
+    );
+  }
+
+  // 2. Every mix of residents in the five slots, for every request.
+  const selection = [];
+
+  for (const residents of configurations(SLOTS, VARIANTS)) {
+    occupy(game, residents);
+
+    for (const request of REQUESTS) {
+      selection.push(outcome(game.entityAssets.selectAvailableAssetVariant(request)));
+    }
+  }
+
+  // 3. Speech-bubble eviction runs before availability is decided.
+  const bubbleStates = [
+    [FREE, EntityKind.Mafioso],
+    [2, EntityKind.SpeechBubble],
+    [2, EntityKind.Mafioso],
+    [4, EntityKind.Mafioso],
+    [9, EntityKind.Bomb],
+    [0, EntityKind.BasketBaller],
+  ];
+  const eviction = [];
+  const shared = newGame();
+
+  for (const states of configurations(SLOTS, bubbleStates)) {
+    for (const request of REQUESTS) {
+      const fresh = shared;
+
+      fresh.entityAssets.resetEntityPool();
+      fresh.entities.requestedAssetVariant = 0;
+      const releasedBefore = ownerSnapshot(fresh);
+
+      for (const [slot, [variant, role]] of states.entries()) {
+        fresh.entities.items[slot].assetVariant = variant;
+        fresh.entities.items[slot].role = variant === FREE ? 0xff : role;
+      }
+
+      const result = fresh.entityAssets.selectAvailableAssetVariant(request);
+
+      eviction.push(
+        [
+          outcome(result),
+          fresh.entities.items.map((actor) => `${actor.role}:${actor.assetVariant}`).join(' '),
+          fresh.entities.requestedAssetVariant,
+          ownerSnapshot(fresh) === releasedBefore,
+        ].join('|'),
+      );
+    }
+  }
+
+  // 4. The artwork cells each variant owns, and their release.
+  const cells = {};
+
+  for (const variant of VARIANTS.slice(0, 10)) {
+    const fresh = newGame();
+
+    fresh.entityAssets.assignAssetVariantStorageOwner(variant, 3);
+    const owned = ownerSnapshot(fresh);
+
+    fresh.entities.items[3].assetVariant = variant;
+    fresh.entityAssets.releaseEntityAssetStorage(3);
+    cells[variant] = { owned, released: ownerSnapshot(fresh) };
+  }
+
+  // 5. Spawning each preset beside every pair of resident artworks.
+  const spawn = [];
+
+  for (const [first, second] of configurations(2, VARIANTS)) {
+    for (const preset of Object.values(SpawnPreset).filter((value) => typeof value === 'number')) {
+      const fresh = newGame();
+
+      occupy(fresh, [first, second, FREE, FREE, FREE]);
+      const result = fresh.entityAssets.initializeEntityFromDescriptor(2, preset);
+
+      spawn.push(
+        [
+          preset,
+          result.initialized,
+          result.accepted,
+          result.entity,
+          actorSnapshot(fresh, 2),
+          fresh.renderer.rendererControl,
+          ownerSnapshot(fresh),
+        ].join('|'),
+      );
+    }
+  }
+
+  // 6. Capacity: two shared artworks fill the pool, first free slot wins.
+  const capacity = [];
+  const pool = newGame();
+  const states = [
+    [0xff, FREE],
+    ...VARIANTS.slice(0, 10).map((variant) => [EntityKind.Mafioso, variant]),
+    [EntityKind.Mafioso, FREE],
+  ];
+
+  for (const residents of configurations(SLOTS, states)) {
+    const fresh = pool;
+
+    for (const [slot, [role, variant]] of residents.entries()) {
+      fresh.entities.items[slot].role = role;
+      fresh.entities.items[slot].assetVariant = variant;
+    }
+
+    const result = fresh.entities.checkSpawnCapacityAndFindSlot();
+
+    capacity.push(`${result.available}:${result.slot}:${result.occupiedAssets}`);
+  }
+
+  // 7. The bomb and the extra-life heart cannot both exist, and neither can other props.
+  const props = {};
+
+  for (const [first, second] of [
+    [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],
+    [SpawnPreset.FlyingHeart, SpawnPreset.Bomb],
+    [SpawnPreset.Bomb, SpawnPreset.Bomb],
+  ]) {
+    const fresh = newGame();
+    const a = fresh.entityAssets.initializeEntityFromDescriptor(1, first);
+    const b = fresh.entityAssets.initializeEntityFromDescriptor(2, second);
+
+    fresh.entityAssets.releaseEntityAssetStorage(1);
+    fresh.entities.items[1].assetVariant = FREE;
+    fresh.entities.items[1].role = 0xff;
+    const c = fresh.entityAssets.initializeEntityFromDescriptor(3, second);
+
+    props[`${first}>${second}`] = [a, b, c].map(
+      (result) => `${result.initialized}/${result.accepted}`,
+    );
+  }
+
+  // 8. Swapping a live actor's artwork for another one.
+  const replace = [];
+
+  for (const own of VARIANTS.slice(0, 10)) {
+    for (const other of VARIANTS) {
+      for (const request of REQUESTS) {
+        const fresh = newGame();
+
+        occupy(fresh, [FREE, own, other, FREE, FREE]);
+        fresh.entityAssets.assignAssetVariantStorageOwner(own, 1);
+        let ok;
+
+        try {
+          ok = fresh.entityAssets.replaceEntityAssetVariant(1, request);
+        } catch (error) {
+          ok = String(error);
+        }
+
+        replace.push(
+          [
+            ok,
+            actorSnapshot(fresh, 1),
+            fresh.entities.requestedAssetVariant,
+            ownerSnapshot(fresh),
+          ].join('|'),
+        );
+      }
+    }
+  }
+
+  return {
+    singleOccupant,
+    cells,
+    props,
+    counts: {
+      selection: selection.length,
+      eviction: eviction.length,
+      spawn: spawn.length,
+      capacity: capacity.length,
+      replace: replace.length,
+    },
+    hashes: {
+      selection: digest(selection),
+      eviction: digest(eviction),
+      spawn: digest(spawn),
+      capacity: digest(capacity),
+      replace: digest(replace),
+    },
+  };
+}
