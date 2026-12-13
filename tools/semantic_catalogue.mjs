@@ -353,14 +353,23 @@ const aliases = {
     'platform-adapter',
     'Clock ticks call the original sequencer twice and mixer once.',
   ],
-  '8eb6': ['pollKeysAndHotkeys', 'translated', 'KeyPollResult expresses key input or exit.'],
+  '8eb6': [
+    'pollKeysAndHotkeys',
+    'translated',
+    'Drain buffered presses in order, toggle audio, filter menu digits or exit on Ctrl-X. The result carries a character or physical key name.',
+  ],
   '8f32': [
     'BrowserGame',
     'platform-adapter',
     'BrowserGame owns keyboard listeners, monotonic time, canvas and native Web Audio.',
   ],
+  '8f61': [
+    'GameKeyboard.press',
+    'split',
+    'Physical press and release update the shared control bits and last key event. BrowserGame delivers keys and releases them on blur. Port reads, reset bytes and interrupt chaining stay in the reference.',
+  ],
   '8fd0': [
-    'stop',
+    'BadstrGame.stop',
     'platform-adapter',
     'Stop plus browser disposal release input, clock and speaker.',
   ],
@@ -643,7 +652,6 @@ const globalAliases = {
   savedLowRegisterScratch: 'temporaryValues',
   lastBiosTickLow: 'lastClockTick',
   machineModelByte: 'hardwareProfile',
-  lastRawKeyboardScan: 'lastKeyboardScan',
   resourceDestinationOffset: 'assetDestinationOffset',
   virtualSoundRegisters: 'voiceParameters',
 };
@@ -731,6 +739,7 @@ write('analysis/semantic-implementations.json', {
   verification: [
     'tests/architecture.test.mjs',
     'tests/semantic-original.test.mjs',
+    'tests/keyboard-original.test.mjs',
     'tests/semantic-game.test.mjs',
     'tests/semantic-lifecycle.test.mjs',
     'tests/resources.test.mjs',

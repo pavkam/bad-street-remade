@@ -386,7 +386,7 @@
 | `g_0000_8560` | [original candidate](globals/g_0000_8560.md) | 1 | 13 | 11 | analysis candidate |
 | `g_0000_855d` | [renderer.clipLeft](../src/game/rendering/scene/renderer.ts) | 1 | 13 | 10 | component-field |
 | `g_0000_855e` | [original candidate](globals/g_0000_855e.md) | 1 | 14 | 11 | analysis candidate |
-| `g_0000_755f` | [input.cachedKey](../src/game/input/controls.ts) | 1 | 2 | 2 | component-field |
+| `g_0000_755f` | [input.cachedKey](../src/game/input/controls.ts) | 1 | 2 | 2 | buffered character, non-character key or timeout; original byte is verification-only |
 | `g_0000_754d` | [original candidate](globals/g_0000_754d.md) | 1 | 3 | 3 | analysis candidate |
 | `g_0000_785c` | [highScores.highScoreNameCursor](../src/game/session/high-scores.ts) | 1 | 2 | 1 | component-field |
 | `g_0000_785e` | [highScores.highScoreEntryTimeout](../src/game/session/high-scores.ts) | 1 | 1 | 1 | component-field |
@@ -799,7 +799,7 @@
 | `g_0000_8d81` | [original candidate](globals/g_0000_8d81.md) | 1 | 1 | 0 | analysis candidate |
 | `g_0000_8d6e` | [audio.speakerVoiceCursor](../src/game/audio/tracks.ts) | 1 | 1 | 1 | component-field |
 | `g_0000_8548` | [original candidate](globals/g_0000_8548.md) | 1 | 0 | 1 | analysis candidate |
-| `g_0000_88d5` | [input.lastKeyboardScan](../src/game/input/controls.ts) | 1 | 1 | 1 | component-field |
+| `g_0000_88d5` | [keyboard.lastChange](../src/game/input/keyboard.ts) | 1 | 1 | 1 | physical key press or release; original byte is verification-only |
 | `g_0000_88d1` | [original candidate](globals/g_0000_88d1.md) | 2, 4 | 2 | 1 | analysis candidate |
 | `g_0000_88d3` | [original candidate](globals/g_0000_88d3.md) | 2 | 0 | 1 | analysis candidate |
 | `g_0000_8d6a` | [original candidate](globals/g_0000_8d6a.md) | 2 | 0 | 1 | analysis candidate |
