@@ -1,0 +1,254 @@
+{
+  "table_offset": 17841,
+  "dispatch_offset": 17837,
+  "opcodes": [
+    {
+      "opcode": 97,
+      "target": 20215,
+      "proposed_name": "select_sound_priority",
+      "nominal_operand_bytes": 1,
+      "meaning": "Select a sound only when its table priority exceeds the current sequence. A high-bit operand equal to the current selector avoids retriggering.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 98,
+      "target": 20187,
+      "proposed_name": "random_branch",
+      "nominal_operand_bytes": 3,
+      "meaning": "Sample the byte RNG with bound 200. If sample >= threshold, follow the next near pointer; otherwise skip the pointer.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 99,
+      "target": 19741,
+      "proposed_name": "install_callback_b",
+      "nominal_operand_bytes": 4,
+      "meaning": "Install the second callback bank by entering the 6C installer with entity index + 5.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 100,
+      "target": 18698,
+      "proposed_name": "adjust_linked_geometry",
+      "nominal_operand_bytes": 0,
+      "meaning": "Use linked entity 77AA and geometry helpers to adjust accumulator 7611. Read a lookahead byte without consuming it here; the next dispatch sees it again.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 101,
+      "target": 20153,
+      "proposed_name": "add_bcd_score",
+      "nominal_operand_bytes": 2,
+      "meaning": "Pass two packed-BCD amount bytes to 272F, restore the current entity index and continue.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 102,
+      "target": 20128,
+      "proposed_name": "subtract_health",
+      "nominal_operand_bytes": 1,
+      "meaning": "Subtract the operand from health 75FD; an unsigned borrow clamps the result to zero.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 103,
+      "target": 20107,
+      "proposed_name": "remove_entity",
+      "nominal_operand_bytes": 0,
+      "meaning": "Release the asset through 2B05, set type and status to FF, discard one return word and enter 44C6.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 104,
+      "target": 19937,
+      "proposed_name": "replace_asset_or_branch",
+      "nominal_operand_bytes": 3,
+      "meaning": "Try an asset change, using saved type 77EB if the operand is negative. Success replaces type/frame/Y and skips a pointer; failure follows that pointer.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 105,
+      "target": 19910,
+      "proposed_name": "restore_interrupted_script",
+      "nominal_operand_bytes": 0,
+      "meaning": "Restore interrupted script base from 77F0/77F5 and previous command from 782C; reset CL.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 106,
+      "target": 19856,
+      "proposed_name": "call_script_single_return",
+      "nominal_operand_bytes": 2,
+      "meaning": "Save the return pointer in 77FA/77FF, load the two-byte script destination and reset CL. Only one return is saved per entity.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 107,
+      "target": 19837,
+      "proposed_name": "return_script_single_return",
+      "nominal_operand_bytes": 0,
+      "meaning": "Restore script base from 77FA/77FF and reset CL.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 108,
+      "target": 19672,
+      "proposed_name": "install_callback_a",
+      "nominal_operand_bytes": 4,
+      "meaning": "Read callback low/high and replacement-script low/high, clear callback flag 77B4 and continue.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 109,
+      "target": 19638,
+      "proposed_name": "disable_callback_bank",
+      "nominal_operand_bytes": 1,
+      "meaning": "Operand sign selects callback flag 77B4 or 77B9; set the selected byte to FF.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 110,
+      "target": 19627,
+      "proposed_name": "branch_on_saved_callback_carry",
+      "nominal_operand_bytes": 2,
+      "meaning": "Use saved carry in 4CB5: clear carry follows the pointer; set carry skips it.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 111,
+      "target": 19614,
+      "proposed_name": "call_callback_and_branch",
+      "nominal_operand_bytes": 4,
+      "meaning": "Read/call a two-byte callback and save its flag byte in 4CB5. Set carry follows the following pointer; clear carry skips it.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 112,
+      "target": 19559,
+      "proposed_name": "call_callback",
+      "nominal_operand_bytes": 2,
+      "meaning": "Read/call a two-byte near callback through 4C6D/4C87 and continue.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 113,
+      "target": 18911,
+      "proposed_name": "clear_link_state",
+      "nominal_operand_bytes": 0,
+      "meaning": "Clear current entity link state 77AF.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 114,
+      "target": 18920,
+      "proposed_name": "branch_on_linked_state",
+      "nominal_operand_bytes": 2,
+      "meaning": "Read linked entity index 77AA. Negative linked 77AF follows the pointer; otherwise skip it.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 115,
+      "target": 18832,
+      "proposed_name": "broadcast_link_command",
+      "nominal_operand_bytes": 1,
+      "meaning": "Set 75DA command and 77AA source link in other active entities except type 9. Set current 77AF to FE.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 116,
+      "target": 18492,
+      "proposed_name": "set_action_mode",
+      "nominal_operand_bytes": 1,
+      "meaning": "Store the operand in action mode 761B.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 117,
+      "target": 19217,
+      "proposed_name": "spawn_linked_entity",
+      "nominal_operand_bytes": 6,
+      "meaning": "Read descriptor/spawn data and offsets; allocate through 4C54/2819, copy motion/facing/link state and offset position. Y offset includes +1. Failure follows the trailing pointer.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 118,
+      "target": 18511,
+      "proposed_name": "link_selected_entity",
+      "nominal_operand_bytes": 4,
+      "meaning": "Select an entity through lookup 4427 and helper 3493, then store relation, position and command fields. Failure follows a trailing pointer.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 119,
+      "target": 18481,
+      "proposed_name": "branch_if_command_equal",
+      "nominal_operand_bytes": 2,
+      "meaning": "If current command equals previous command 7778, follow the pointer; otherwise skip it.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 120,
+      "target": 19159,
+      "proposed_name": "add_facing_relative_horizontal_delta",
+      "nominal_operand_bytes": 1,
+      "meaning": "XOR operand with direction byte 7616; if direction is negative, add 1. Add the result to 7611 and reset frame phase. Common directions 00/FF give plus/minus operand.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 121,
+      "target": 18952,
+      "proposed_name": "set_facing_mode",
+      "nominal_operand_bytes": 1,
+      "meaning": "Set facing/direction using a small operand or special FA..FF cases involving saved or linked state. Reset frame phase.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 122,
+      "target": 18428,
+      "proposed_name": "counted_branch_while_command_equal",
+      "nominal_operand_bytes": 3,
+      "meaning": "Initialize a counter once. While command equals 7778 and counter is nonzero, decrement and follow the pointer; otherwise clear the initialized latch and skip.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 123,
+      "target": 18345,
+      "proposed_name": "counted_branch",
+      "nominal_operand_bytes": 3,
+      "meaning": "Initialize a counter once. Nonzero count decrements and follows the pointer; zero clears the latch and skips. A negative initial count follows the pointer immediately.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 124,
+      "target": 18372,
+      "proposed_name": "jump_script",
+      "nominal_operand_bytes": 2,
+      "meaning": "Read the two-byte near pointer, replace script base 7573 and reset CL.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 125,
+      "target": 18206,
+      "proposed_name": "continue_if_command_equal",
+      "nominal_operand_bytes": 0,
+      "meaning": "An unchanged command continues decoding. A changed command refreshes command/facing and selects an action script.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 126,
+      "target": 18335,
+      "proposed_name": "branch_if_fire",
+      "nominal_operand_bytes": 2,
+      "meaning": "A sampled command >= 0x10 (fire bit) follows the pointer; otherwise skip it.",
+      "status": "static handler interpretation; selected paths probed separately"
+    },
+    {
+      "opcode": 127,
+      "target": 18192,
+      "proposed_name": "refresh_command_action",
+      "nominal_operand_bytes": 0,
+      "meaning": "Read bit 6 of 7773, but both branches reach command refresh at 469A and action-script selection.",
+      "status": "static handler interpretation; selected paths probed separately"
+    }
+  ]
+}

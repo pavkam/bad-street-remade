@@ -1,0 +1,1122 @@
+[
+  {
+    "address": 30554,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.scriptCursor"]
+  },
+  {
+    "address": 30555,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.scriptCursor"]
+  },
+  {
+    "address": 30556,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.scriptCursor"]
+  },
+  {
+    "address": 30557,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.scriptCursor"]
+  },
+  {
+    "address": 30558,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.scriptCursor"]
+  },
+  {
+    "address": 30559,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.scriptCursor"]
+  },
+  {
+    "address": 30560,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.scriptCursor"]
+  },
+  {
+    "address": 30561,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.scriptCursor"]
+  },
+  {
+    "address": 30562,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.scriptCursor"]
+  },
+  {
+    "address": 30563,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.scriptCursor"]
+  },
+  {
+    "address": 30704,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.0",
+      "entities.items.0.interruptedScript"
+    ]
+  },
+  {
+    "address": 30705,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.1",
+      "entities.items.1.interruptedScript"
+    ]
+  },
+  {
+    "address": 30706,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.2",
+      "entities.items.2.interruptedScript"
+    ]
+  },
+  {
+    "address": 30707,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.3",
+      "entities.items.3.interruptedScript"
+    ]
+  },
+  {
+    "address": 30708,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.4",
+      "entities.items.4.interruptedScript"
+    ]
+  },
+  {
+    "address": 30714,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.returnScript"]
+  },
+  {
+    "address": 30715,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.returnScript"]
+  },
+  {
+    "address": 30716,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.returnScript"]
+  },
+  {
+    "address": 30717,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.returnScript"]
+  },
+  {
+    "address": 30718,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.returnScript"]
+  },
+  {
+    "address": 30589,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.actionTable"]
+  },
+  {
+    "address": 30590,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.actionTable"]
+  },
+  {
+    "address": 30591,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.actionTable"]
+  },
+  {
+    "address": 30592,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.actionTable"]
+  },
+  {
+    "address": 30593,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.actionTable"]
+  },
+  {
+    "address": 30594,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.actionTable"]
+  },
+  {
+    "address": 30595,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.actionTable"]
+  },
+  {
+    "address": 30596,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.actionTable"]
+  },
+  {
+    "address": 30597,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.actionTable"]
+  },
+  {
+    "address": 30598,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.actionTable"]
+  },
+  {
+    "address": 30574,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.0",
+      "entities.items.0.scriptLoopCounter"
+    ]
+  },
+  {
+    "address": 30575,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.1",
+      "entities.items.1.scriptLoopCounter"
+    ]
+  },
+  {
+    "address": 30576,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.2",
+      "entities.items.2.scriptLoopCounter"
+    ]
+  },
+  {
+    "address": 30577,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.3",
+      "entities.items.3.scriptLoopCounter"
+    ]
+  },
+  {
+    "address": 30578,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.4",
+      "entities.items.4.scriptLoopCounter"
+    ]
+  },
+  {
+    "address": 30579,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.scriptFlags"]
+  },
+  {
+    "address": 30580,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.scriptFlags"]
+  },
+  {
+    "address": 30581,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.scriptFlags"]
+  },
+  {
+    "address": 30582,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.scriptFlags"]
+  },
+  {
+    "address": 30583,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.scriptFlags"]
+  },
+  {
+    "address": 30165,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.motionPacked"]
+  },
+  {
+    "address": 30166,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.motionPacked"]
+  },
+  {
+    "address": 30167,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.motionPacked"]
+  },
+  {
+    "address": 30168,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.motionPacked"]
+  },
+  {
+    "address": 30169,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.motionPacked"]
+  },
+  {
+    "address": 30644,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.callbackFlagA"]
+  },
+  {
+    "address": 30645,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.callbackFlagA"]
+  },
+  {
+    "address": 30646,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.callbackFlagA"]
+  },
+  {
+    "address": 30647,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.callbackFlagA"]
+  },
+  {
+    "address": 30648,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.callbackFlagA"]
+  },
+  {
+    "address": 30649,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.callbackFlagB"]
+  },
+  {
+    "address": 30650,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.callbackFlagB"]
+  },
+  {
+    "address": 30651,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.callbackFlagB"]
+  },
+  {
+    "address": 30652,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.callbackFlagB"]
+  },
+  {
+    "address": 30653,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.callbackFlagB"]
+  },
+  {
+    "address": 30067,
+    "length": 2,
+    "paths": ["entities", "entities.scriptBase"]
+  },
+  {
+    "address": 30069,
+    "length": 1,
+    "paths": ["entities", "entities.verticalDelta"]
+  },
+  {
+    "address": 30709,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.0",
+      "entities.items.0.interruptedScript"
+    ]
+  },
+  {
+    "address": 30710,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.1",
+      "entities.items.1.interruptedScript"
+    ]
+  },
+  {
+    "address": 30711,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.2",
+      "entities.items.2.interruptedScript"
+    ]
+  },
+  {
+    "address": 30712,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.3",
+      "entities.items.3.interruptedScript"
+    ]
+  },
+  {
+    "address": 30713,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.items",
+      "entities.items.4",
+      "entities.items.4.interruptedScript"
+    ]
+  },
+  {
+    "address": 30719,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.0", "entities.items.0.returnScript"]
+  },
+  {
+    "address": 30720,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.1", "entities.items.1.returnScript"]
+  },
+  {
+    "address": 30721,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.2", "entities.items.2.returnScript"]
+  },
+  {
+    "address": 30722,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.3", "entities.items.3.returnScript"]
+  },
+  {
+    "address": 30723,
+    "length": 1,
+    "paths": ["entities", "entities.items", "entities.items.4", "entities.items.4.returnScript"]
+  },
+  {
+    "address": 30654,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.0",
+      "entities.callbackBanks.0.token"
+    ]
+  },
+  {
+    "address": 30655,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.1",
+      "entities.callbackBanks.1.token"
+    ]
+  },
+  {
+    "address": 30656,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.2",
+      "entities.callbackBanks.2.token"
+    ]
+  },
+  {
+    "address": 30657,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.3",
+      "entities.callbackBanks.3.token"
+    ]
+  },
+  {
+    "address": 30658,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.4",
+      "entities.callbackBanks.4.token"
+    ]
+  },
+  {
+    "address": 30659,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.5",
+      "entities.callbackBanks.5.token"
+    ]
+  },
+  {
+    "address": 30660,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.6",
+      "entities.callbackBanks.6.token"
+    ]
+  },
+  {
+    "address": 30661,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.7",
+      "entities.callbackBanks.7.token"
+    ]
+  },
+  {
+    "address": 30662,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.8",
+      "entities.callbackBanks.8.token"
+    ]
+  },
+  {
+    "address": 30663,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.9",
+      "entities.callbackBanks.9.token"
+    ]
+  },
+  {
+    "address": 30664,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.0",
+      "entities.callbackBanks.0.token"
+    ]
+  },
+  {
+    "address": 30665,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.1",
+      "entities.callbackBanks.1.token"
+    ]
+  },
+  {
+    "address": 30666,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.2",
+      "entities.callbackBanks.2.token"
+    ]
+  },
+  {
+    "address": 30667,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.3",
+      "entities.callbackBanks.3.token"
+    ]
+  },
+  {
+    "address": 30668,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.4",
+      "entities.callbackBanks.4.token"
+    ]
+  },
+  {
+    "address": 30669,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.5",
+      "entities.callbackBanks.5.token"
+    ]
+  },
+  {
+    "address": 30670,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.6",
+      "entities.callbackBanks.6.token"
+    ]
+  },
+  {
+    "address": 30671,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.7",
+      "entities.callbackBanks.7.token"
+    ]
+  },
+  {
+    "address": 30672,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.8",
+      "entities.callbackBanks.8.token"
+    ]
+  },
+  {
+    "address": 30673,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.9",
+      "entities.callbackBanks.9.token"
+    ]
+  },
+  {
+    "address": 30674,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.0",
+      "entities.callbackBanks.0.replacement"
+    ]
+  },
+  {
+    "address": 30675,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.1",
+      "entities.callbackBanks.1.replacement"
+    ]
+  },
+  {
+    "address": 30676,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.2",
+      "entities.callbackBanks.2.replacement"
+    ]
+  },
+  {
+    "address": 30677,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.3",
+      "entities.callbackBanks.3.replacement"
+    ]
+  },
+  {
+    "address": 30678,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.4",
+      "entities.callbackBanks.4.replacement"
+    ]
+  },
+  {
+    "address": 30679,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.5",
+      "entities.callbackBanks.5.replacement"
+    ]
+  },
+  {
+    "address": 30680,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.6",
+      "entities.callbackBanks.6.replacement"
+    ]
+  },
+  {
+    "address": 30681,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.7",
+      "entities.callbackBanks.7.replacement"
+    ]
+  },
+  {
+    "address": 30682,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.8",
+      "entities.callbackBanks.8.replacement"
+    ]
+  },
+  {
+    "address": 30683,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.9",
+      "entities.callbackBanks.9.replacement"
+    ]
+  },
+  {
+    "address": 30684,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.0",
+      "entities.callbackBanks.0.replacement"
+    ]
+  },
+  {
+    "address": 30685,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.1",
+      "entities.callbackBanks.1.replacement"
+    ]
+  },
+  {
+    "address": 30686,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.2",
+      "entities.callbackBanks.2.replacement"
+    ]
+  },
+  {
+    "address": 30687,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.3",
+      "entities.callbackBanks.3.replacement"
+    ]
+  },
+  {
+    "address": 30688,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.4",
+      "entities.callbackBanks.4.replacement"
+    ]
+  },
+  {
+    "address": 30689,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.5",
+      "entities.callbackBanks.5.replacement"
+    ]
+  },
+  {
+    "address": 30690,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.6",
+      "entities.callbackBanks.6.replacement"
+    ]
+  },
+  {
+    "address": 30691,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.7",
+      "entities.callbackBanks.7.replacement"
+    ]
+  },
+  {
+    "address": 30692,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.8",
+      "entities.callbackBanks.8.replacement"
+    ]
+  },
+  {
+    "address": 30693,
+    "length": 1,
+    "paths": [
+      "entities",
+      "entities.callbackBanks",
+      "entities.callbackBanks.9",
+      "entities.callbackBanks.9.replacement"
+    ]
+  },
+  {
+    "address": 30107,
+    "length": 1,
+    "paths": ["entities", "entities.callbackResult"]
+  },
+  {
+    "address": 21682,
+    "length": 1,
+    "paths": ["entities", "entities.callbackProbeA"]
+  },
+  {
+    "address": 22338,
+    "length": 1,
+    "paths": ["entities", "entities.callbackProbeB"]
+  },
+  {
+    "address": 19637,
+    "length": 1,
+    "paths": ["entities", "entities.callbackDecision"]
+  },
+  {
+    "address": 16995,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.0"]
+  },
+  {
+    "address": 16996,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.1"]
+  },
+  {
+    "address": 16997,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.2"]
+  },
+  {
+    "address": 16998,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.3"]
+  },
+  {
+    "address": 16999,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.4"]
+  },
+  {
+    "address": 17000,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.5"]
+  },
+  {
+    "address": 17001,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.6"]
+  },
+  {
+    "address": 17002,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.7"]
+  },
+  {
+    "address": 17003,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.8"]
+  },
+  {
+    "address": 17004,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.9"]
+  },
+  {
+    "address": 17005,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.10"]
+  },
+  {
+    "address": 17006,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.11"]
+  },
+  {
+    "address": 17007,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.12"]
+  },
+  {
+    "address": 17008,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.13"]
+  },
+  {
+    "address": 17009,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.14"]
+  },
+  {
+    "address": 17010,
+    "length": 1,
+    "paths": ["entities", "entities.stageActionLookup", "entities.stageActionLookup.15"]
+  },
+  {
+    "address": 30175,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).aiCommand"]
+  },
+  {
+    "address": 30176,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).aiCommand"]
+  },
+  {
+    "address": 30177,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).aiCommand"]
+  },
+  {
+    "address": 30178,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).aiCommand"]
+  },
+  {
+    "address": 30179,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).aiCommand"]
+  },
+  {
+    "address": 30584,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).previousCommand"]
+  },
+  {
+    "address": 30585,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).previousCommand"]
+  },
+  {
+    "address": 30586,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).previousCommand"]
+  },
+  {
+    "address": 30587,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).previousCommand"]
+  },
+  {
+    "address": 30588,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).previousCommand"]
+  },
+  {
+    "address": 30170,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).pendingCommand"]
+  },
+  {
+    "address": 30171,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).pendingCommand"]
+  },
+  {
+    "address": 30172,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).pendingCommand"]
+  },
+  {
+    "address": 30173,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).pendingCommand"]
+  },
+  {
+    "address": 30174,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).pendingCommand"]
+  },
+  {
+    "address": 16351,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).requestKind"]
+  },
+  {
+    "address": 16352,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).requestKind"]
+  },
+  {
+    "address": 16353,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).requestKind"]
+  },
+  {
+    "address": 16354,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).requestKind"]
+  },
+  {
+    "address": 16355,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).requestKind"]
+  },
+  {
+    "address": 30759,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).baseCommand"]
+  },
+  {
+    "address": 30760,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).baseCommand"]
+  },
+  {
+    "address": 30761,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).baseCommand"]
+  },
+  {
+    "address": 30762,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).baseCommand"]
+  },
+  {
+    "address": 30763,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).baseCommand"]
+  },
+  {
+    "address": 30794,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).storedLinkedCommand"]
+  },
+  {
+    "address": 30795,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).storedLinkedCommand"]
+  },
+  {
+    "address": 30796,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).storedLinkedCommand"]
+  },
+  {
+    "address": 30797,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).storedLinkedCommand"]
+  },
+  {
+    "address": 30798,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).storedLinkedCommand"]
+  },
+  {
+    "address": 30749,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).commandInterrupt"]
+  },
+  {
+    "address": 30750,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).commandInterrupt"]
+  },
+  {
+    "address": 30751,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).commandInterrupt"]
+  },
+  {
+    "address": 30752,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).commandInterrupt"]
+  },
+  {
+    "address": 30753,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).commandInterrupt"]
+  },
+  {
+    "address": 30764,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).interruptedCommand"]
+  },
+  {
+    "address": 30765,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).interruptedCommand"]
+  },
+  {
+    "address": 30766,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).interruptedCommand"]
+  },
+  {
+    "address": 30767,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).interruptedCommand"]
+  },
+  {
+    "address": 30768,
+    "length": 1,
+    "paths": ["requiredAt(entities.items, index).interruptedCommand"]
+  },
+  {
+    "address": 4182,
+    "length": 1,
+    "paths": ["stage.spawnPosition"]
+  },
+  {
+    "address": 30025,
+    "length": 1,
+    "paths": ["renderer.workspace.tileCursor.retiredInitializationCommandMirror"]
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "callee_module_offsets": [
+    31453,
+    33380
+  ],
+  "inline_bytes": 4,
+  "call_sites": [
+    2459,
+    2513,
+    2856,
+    2863,
+    2952,
+    5938,
+    6204
+  ],
+  "evidence": "0000:8264 POP SI; REP MOVSB with CX=4; PUSH SI; RET at 827F. The return address advances four bytes. 7ADD jumps to 8264."
+}

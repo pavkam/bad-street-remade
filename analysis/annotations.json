@@ -1,0 +1,36 @@
+{
+  "policy": "Address IDs remain authoritative. Proposed aliases have explicit evidence and confidence. Static interpretations, controlled original-instruction tests, and JavaScript equivalence are separate stages. Shared scratch, flag interfaces, partial-register writes, lifetimes and interior entries must be preserved.",
+  "functions": {},
+  "globals": {
+    "g_0000_855b": {
+      "proposed_name": "continuation_offset",
+      "confidence": "static",
+      "summary": "Word read into SI and jumped through at 8247..824B. Both word and bytewise writes exist; high byte at 855C aliases this pointer."
+    },
+    "g_0000_88d1": {
+      "proposed_name": "saved_int09_vector",
+      "confidence": "static",
+      "summary": "Offset half of the saved four-byte INT 09h vector. Segment half is 88D3. Restored/chained as a far pointer."
+    },
+    "g_0000_8d68": {
+      "proposed_name": "saved_int1c_vector",
+      "confidence": "static",
+      "summary": "Offset half of the saved four-byte INT 1Ch vector. Segment half is 8D6A. Chained by the timer handler."
+    },
+    "g_0000_909b": {
+      "proposed_name": "render_callback_a",
+      "confidence": "static",
+      "summary": "Near function-pointer slot initialized to A201 and assigned A5F2 or 9782 by video setup. Exact rendering operation needs review."
+    },
+    "g_0000_909d": {
+      "proposed_name": "render_callback_b",
+      "confidence": "static",
+      "summary": "Near function-pointer slot initialized to A486 and assigned A8AA or 9AAF by video setup. Exact rendering operation needs review."
+    },
+    "g_0000_9217": {
+      "proposed_name": "span_return_offset",
+      "confidence": "static",
+      "summary": "Span callbacks pop their near return address into this word, consume stack-held spans, then jump through the saved offset."
+    }
+  }
+}

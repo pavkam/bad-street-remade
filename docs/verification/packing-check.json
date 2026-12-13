@@ -1,0 +1,166 @@
+{
+  "executable": "game/badstr.exe",
+  "sha256": "8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b",
+  "file_size": 45529,
+  "load_image_size": 45017,
+  "entry_module_address": "0000:834c",
+  "entry_file_offset": 34124,
+  "relocation_count": 3,
+  "overlay_bytes": 0,
+  "tool": "Detect It Easy 3.21, official macOS Qt6 arm64 package",
+  "tool_source": "https://github.com/horsicq/DIE-engine/releases/tag/3.21",
+  "tool_binary_sha256": "9a605c40a7af284cb67c69619f2cbbf7abd955808c2c6751a9f671e630d2ceb8",
+  "database_compatibility": "Guard optional MSDOS.getEntryPointOffset fallback because native method is read-only; local database copy only; packer rules unchanged",
+  "packer_rule_count": 43,
+  "packer_rules_sha256": {
+    "packer_32LiTe.2.sg": "0a0afcf7314c493af08c9aaf2f6614b6a1f5d5171b86674aa933ab021a2ed5f2",
+    "packer_AINEXE.2.sg": "fbac3c7dd584810d2999719a31feeeeede896e283f4e240410f8aa6ae82f1c3b",
+    "packer_AVPACK.2.sg": "9cb7329c7df41cc72704928f353ab2d9f457eeab5684e52a97aba920fe2eb92f",
+    "packer_Amisetup.1.sg": "2fdf342688a4effa4baf5177935b17ed25f8d8ee7ad0f9218a0aca4ecb6c5b19",
+    "packer_COMPACK.2.sg": "cf0c3045ba18208ca9902bf1200d46abeac7300085410d06512e036f3c1ed6e3",
+    "packer_CRYPACK.2.sg": "4e4a695f2355419076248428fc4d51735d4aa863a288a8f50e188ce0e0172aaf",
+    "packer_Compress-EXE.2.sg": "bf9b28c974abdb6d51bd07928814b56cd46496a2b9bb3c9293ac74d8f5a07457",
+    "packer_DIET.2.sg": "d278c7c9d3d0f7debaa84ca336c52b31c5fa0199eed8fc92abcbbb5a0ecab418",
+    "packer_DSHIELD.2.sg": "bc5de06a8bdb15af2b67728a37b4f338d1cb2ebce98d29d9eca602e184c21565",
+    "packer_DexEXE.2.sg": "075d34ccb160b400379df04dd41025819dc3dcf0c20cb3aa22b32b250b3108ab",
+    "packer_EXECUTRIX.2.sg": "bc61a6c092170ef271b26cdbd5fa8615acf030ffe93da696cf245921ee7e376f",
+    "packer_EXEPACK.2.sg": "176bf7fa9d0b4b0d2932e2218fce7af98185cb265ea2a4ec1a918934fb38fd70",
+    "packer_ExeLITE.2.sg": "860c194c95d565d65a708446afc627cd3bf5f0d9896ac1e2048064108d5d5e93",
+    "packer_LGLZ.2.sg": "2d3dc0ba0a68ee6295a1a988039f7593a72b7d4416648ab5b4540b9db4860948",
+    "packer_LZEXE.2.sg": "06d6897ba63ea775df2ebbd4f88320c1d5a160c37666e45555b0cee8ca9531d6",
+    "packer_MSLite.1.sg": "0a3620284df0c47125f88d3f0b968d2c5c927c4e2cbcf24047b4e6ef265e58b2",
+    "packer_Optlink.2.sg": "27345a69d5ee1b392c79f00130f58689faefddb38405dc8fcfa5d19e0b2c7694",
+    "packer_PGMPAK.2.sg": "6a976342bb983dbe83001708544227174dd4041ff7e1fc4ae50bb1e54c5289a8",
+    "packer_PKEXE.2.sg": "ee7110a731850dfed184f44193f8fa897ba9f591a137b306c45dabb372416d99",
+    "packer_PKLITE.2.sg": "b3d9ab3c39141261b38520115f2499bb2e66d66cddb655dee41e343caa4661d6",
+    "packer_PKTINY.2.sg": "35146578690adfc8b15e96be81e9d4fd08874a778739f95bac2c74bc13e529f4",
+    "packer_PMWLite.2.sg": "453b5b6cea1ee59c9dd86939d578e4e40f3f9847ac3680fdb841c5f80773d98b",
+    "packer_PRO-PACK.2.sg": "869347cc43be8d96bc6152a23523e8500605e63ee05552b4b1c8f52895aef726",
+    "packer_Pack.2.sg": "d78c5b1d0406e23a01eb6f74cd5f4c25a7c618ce4148746f2c14e92d3b276399",
+    "packer_Packers.2.sg": "1adc9262f67202ac90e80e0e13387de3a306473e6d5e3be06e4313f2d8f4f273",
+    "packer_RERP.2.sg": "08c4151c8469eec86df53433551d47e8926dfb44e8e07f0834db5838a1166c60",
+    "packer_RIXEPACK.2.sg": "828490a2545a8ece265af108526effe779de16d9f0174e46ecb95880288e5224",
+    "packer_RJcrush.2.sg": "ea1d9440ad2b01871c88ee197dfa84b2469ea8d693dd3e16c1d6059be1f6ecf7",
+    "packer_Relpack.2.sg": "365350d32df6dc8fc04d3e425bfc4e4f78b531b0bbdcfc4daf38a355a546f68c",
+    "packer_SCRNCH.2.sg": "92da849746fe136e8b3cd0aec563387e0c8d8861a6881d8cc281292673e66ad5",
+    "packer_SEA-AXE.2.sg": "88be3be286c90793e5d8b0bf92fcb07871a5a87d47a4f7bc0d51c0eaa43c5891",
+    "packer_Scramb.2.sg": "9eb74836960366daf22133db93560a3ba48d0c6ac157b5f4227066c66bc3dbc2",
+    "packer_Shrinker.2.sg": "49731f93832bc6415773ab70620f29285531c484e86c88f9ef172f56d1282e39",
+    "packer_TSCRUNCH.2.sg": "6e26a113f6a877ba104c2bd2cd9b8e90d1fb43c8d5a805efd05737d64b280e79",
+    "packer_Tenth_Planet.2.sg": "be52ef203df6efba3a764db2ae05d6b7f16d0d6c49c686db51fc9f73433dbb37",
+    "packer_TinyProg.2.sg": "6a26cbf0065c3c4bdbaa748baa975cc799a66db2b73a535d4b8629adb2db64e3",
+    "packer_Tinyprot.2.sg": "6967c8a4ba34db18495d5feddc6cccf60629a915576b8efcdcf992b9e7278f2e",
+    "packer_UCEXE.2.sg": "ab120ed1d9fa78f65501800cf3ba020ec9d1622186ea06057888a285c1865de2",
+    "packer_UPX.2.sg": "5e075ab9664f5e846be2828f5647a23a275674e20a3d2d51604249ceae8d71e3",
+    "packer_WWPACK.2.sg": "49f344079c5ee3c721018de3a309222ac3d50ceb9e0284cfa61a336bdc2548b7",
+    "packer_XPACK.2.sg": "8a9723695c129a207012b664ee6b4f28903e069727af941c7fa8c254048924de",
+    "packer_ZIPSCRUB.2.sg": "5125bc1438c917beadde44b3b302f886e8749a1eda459c6bb7da91b39de4e0c5",
+    "packer_aPACK.2.sg": "91ce1d38aaad3dfbb1e79dbed4a0949a6e80ae258131ba5582e2d6d9aea9805f"
+  },
+  "marker_file_offsets": {
+    "LZ90": [],
+    "LZ91": [],
+    "LZEXE": [],
+    "PKLITE": [],
+    "PKlite": [],
+    "EXEPACK": [],
+    "UPX!": [],
+    "aPACK": [],
+    "AINEXE": [],
+    "WWPACK": [],
+    "RJCRUSH": [],
+    "DIET": []
+  },
+  "detector_runs": [
+    {
+      "file": "game/badstr.exe",
+      "expected_packer": null,
+      "packers_detected": [],
+      "result": {
+        "detects": [
+          {
+            "filetype": "MSDOS",
+            "info": "",
+            "offset": "0",
+            "parentfilepart": "Header",
+            "size": "45529",
+            "values": [
+              {
+                "info": "",
+                "name": "Unknown",
+                "string": "Unknown: Unknown",
+                "type": "Unknown",
+                "version": ""
+              }
+            ]
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    {
+      "file": ".analysis/packer-controls/lzexe-signature-control.exe",
+      "expected_packer": "LZEXE",
+      "packers_detected": [
+        "LZEXE"
+      ],
+      "result": {
+        "detects": [
+          {
+            "filetype": "MSDOS",
+            "info": "",
+            "offset": "0",
+            "parentfilepart": "Header",
+            "size": "45529",
+            "values": [
+              {
+                "info": "",
+                "name": "LZEXE",
+                "string": "Packer: LZEXE(0.91, 1.0)",
+                "type": "packer",
+                "version": "0.91, 1.0"
+              }
+            ]
+          }
+        ]
+      },
+      "stderr": ""
+    },
+    {
+      "file": ".analysis/packer-controls/pklite-signature-control.exe",
+      "expected_packer": "PKLITE",
+      "packers_detected": [
+        "PKLITE"
+      ],
+      "result": {
+        "detects": [
+          {
+            "filetype": "MSDOS",
+            "info": "",
+            "offset": "0",
+            "parentfilepart": "Header",
+            "size": "45529",
+            "values": [
+              {
+                "info": "",
+                "name": "PKLITE",
+                "string": "Packer: PKLITE(0.01)",
+                "type": "packer",
+                "version": "0.01"
+              }
+            ]
+          }
+        ]
+      },
+      "stderr": ""
+    }
+  ],
+  "startup_evidence": [
+    "Entry reads PSP allocation information and sets DS=CS before an available-memory check",
+    "Success path sets stack, requests BIOS mode 06h, and calls the original resource loader",
+    "Startup copies the loaded display resource to B800 and initializes game/platform routines",
+    "Final direct jump is to original game routine 0000:0526; no whole-image decompression stub identified"
+  ],
+  "conclusion": "No known DOS executable packer detected; startup and directly present code support treating this copy as unpacked",
+  "limits": "Negative signatures alone cannot exclude custom or localized compression/encryption. Existing data decoding and self-modification still require analysis. Controls validate selected signature matching, not decompression or every packer version."
+}

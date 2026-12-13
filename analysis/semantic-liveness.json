@@ -1,0 +1,6658 @@
+{
+  "stage": "analysis candidates; saved locals and domain outcomes still require interpretation",
+  "iterations": 13,
+  "entries": [
+    {
+      "entry": 0,
+      "name": "returnImmediately",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 1,
+      "name": "drawStaminaBarFrame",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "biasTileCursor",
+        "writePrimaryTile"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 43,
+      "name": "drawStaminaBarFill",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "writeOverlayTile"
+      ],
+      "tail_methods": [],
+      "instruction_count": 22
+    },
+    {
+      "entry": 97,
+      "name": "sampleBoundedRandom",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 15
+    },
+    {
+      "entry": 134,
+      "name": "readActiveControls",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "convertGameportToKeyMask"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 190,
+      "name": "returnFromReservedHook",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 192,
+      "name": "resetSceneRendererState",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 22
+    },
+    {
+      "entry": 255,
+      "name": "resetSceneContinuation",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 278,
+      "name": "restoreRendererBoundsAndContinuation",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bl",
+        "cl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "restoreSceneRendererConfiguration"
+      ],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 294,
+      "name": "selectFirstBackgroundBand",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 24
+    },
+    {
+      "entry": 345,
+      "name": "selectFirstBackgroundBand",
+      "interior": true,
+      "input_candidates": [
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 436,
+      "name": "selectSecondBackgroundBand",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "selectFirstBackgroundBand"
+      ],
+      "instruction_count": 36
+    },
+    {
+      "entry": 540,
+      "name": "selectThirdBackgroundBand",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "selectFirstBackgroundBand"
+      ],
+      "instruction_count": 19
+    },
+    {
+      "entry": 594,
+      "name": "rebuildBackgroundBandConfiguration",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "advanceSceneScrollAndTileCache",
+        "prepareSceneRendererFlagsAndDerivedPositions"
+      ],
+      "tail_methods": [],
+      "instruction_count": 195
+    },
+    {
+      "entry": 1198,
+      "name": "selectFirstBackgroundTransition",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 1238,
+      "name": "selectFirstBackgroundTransition",
+      "interior": true,
+      "input_candidates": [
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 1273,
+      "name": "selectSecondBackgroundTransition",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "selectFirstBackgroundTransition"
+      ],
+      "instruction_count": 15
+    },
+    {
+      "entry": 1318,
+      "name": "mainGameStateController",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "advanceEntityAnimationDurations",
+        "advanceStageState",
+        "awardRemainingTimeBonus",
+        "blinkLowTimeWarning",
+        "buildEntityFrameTileWorkspaces",
+        "drawActivePlayerScore",
+        "drawPlayerStamina",
+        "drawPlayerTurnLabel",
+        "handleAttractDemoExit",
+        "handlePlayerDeathOrStageCompletion",
+        "initializeAndPrefillStageScene",
+        "initializeEntityHeightLanes",
+        "initializePlayerSessionState",
+        "initializeSceneResourceAndHudTemplate",
+        "initializeStageSpawnStream",
+        "initializeStageTimerDigits",
+        "interpretBackgroundColumnStream",
+        "interpretStageSpawnBytecode",
+        "loadStageActionLookup",
+        "markTimerTileCellsDirty",
+        "prepareStageBackdrop",
+        "primeZeroEntityFramePhases",
+        "resetEntityPool",
+        "resetSceneContinuation",
+        "resetSceneRendererState",
+        "returnFromFrameDescriptorHook",
+        "returnFromReservedHook",
+        "returnFromStageSetupHook",
+        "runTitleMenuOrEnterDemo",
+        "showStageStartMessage",
+        "thunkRenderEntityScene",
+        "tickStageTimeOrDrainStamina",
+        "updateEntityRequestedActions",
+        "updateOpponentStaminaPanel",
+        "updateScrollRequestFromPlayerX"
+      ],
+      "tail_methods": [],
+      "instruction_count": 117
+    },
+    {
+      "entry": 1442,
+      "name": "mainGameStateController",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "advanceEntityAnimationDurations",
+        "advanceStageState",
+        "awardRemainingTimeBonus",
+        "blinkLowTimeWarning",
+        "buildEntityFrameTileWorkspaces",
+        "drawActivePlayerScore",
+        "drawPlayerStamina",
+        "drawPlayerTurnLabel",
+        "handleAttractDemoExit",
+        "handlePlayerDeathOrStageCompletion",
+        "initializeAndPrefillStageScene",
+        "initializePlayerSessionState",
+        "initializeStageSpawnStream",
+        "initializeStageTimerDigits",
+        "interpretBackgroundColumnStream",
+        "interpretStageSpawnBytecode",
+        "loadStageActionLookup",
+        "markTimerTileCellsDirty",
+        "prepareStageBackdrop",
+        "primeZeroEntityFramePhases",
+        "resetEntityPool",
+        "returnFromFrameDescriptorHook",
+        "returnFromReservedHook",
+        "returnFromStageSetupHook",
+        "runTitleMenuOrEnterDemo",
+        "showStageStartMessage",
+        "thunkRenderEntityScene",
+        "tickStageTimeOrDrainStamina",
+        "updateEntityRequestedActions",
+        "updateOpponentStaminaPanel",
+        "updateScrollRequestFromPlayerX"
+      ],
+      "tail_methods": [],
+      "instruction_count": 73
+    },
+    {
+      "entry": 1465,
+      "name": "mainGameStateController",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "advanceEntityAnimationDurations",
+        "advanceStageState",
+        "awardRemainingTimeBonus",
+        "blinkLowTimeWarning",
+        "buildEntityFrameTileWorkspaces",
+        "drawActivePlayerScore",
+        "drawPlayerStamina",
+        "drawPlayerTurnLabel",
+        "handleAttractDemoExit",
+        "handlePlayerDeathOrStageCompletion",
+        "initializeAndPrefillStageScene",
+        "initializeStageSpawnStream",
+        "initializeStageTimerDigits",
+        "interpretBackgroundColumnStream",
+        "interpretStageSpawnBytecode",
+        "loadStageActionLookup",
+        "prepareStageBackdrop",
+        "primeZeroEntityFramePhases",
+        "resetEntityPool",
+        "returnFromFrameDescriptorHook",
+        "returnFromReservedHook",
+        "returnFromStageSetupHook",
+        "showStageStartMessage",
+        "thunkRenderEntityScene",
+        "tickStageTimeOrDrainStamina",
+        "updateEntityRequestedActions",
+        "updateOpponentStaminaPanel",
+        "updateScrollRequestFromPlayerX"
+      ],
+      "tail_methods": [],
+      "instruction_count": 65
+    },
+    {
+      "entry": 1649,
+      "name": "handlePlayerDeathOrStageCompletion",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "countActiveNonplayerEntities",
+        "drawActivePlayerLives",
+        "insertHighScoreAndRequestName",
+        "markTimerTileCellsDirty",
+        "readCachedKey",
+        "switchPlayerState"
+      ],
+      "tail_methods": [
+        "handleAttractDemoExit",
+        "mainGameStateController"
+      ],
+      "instruction_count": 52
+    },
+    {
+      "entry": 1784,
+      "name": "handleAttractDemoExit",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "insertHighScoreAndRequestName",
+        "readCachedKey",
+        "readFireHistory",
+        "waitWithSceneUpdates"
+      ],
+      "tail_methods": [
+        "mainGameStateController"
+      ],
+      "instruction_count": 25
+    },
+    {
+      "entry": 1804,
+      "name": "handleAttractDemoExit",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "insertHighScoreAndRequestName",
+        "readFireHistory",
+        "waitWithSceneUpdates"
+      ],
+      "tail_methods": [
+        "mainGameStateController"
+      ],
+      "instruction_count": 14
+    },
+    {
+      "entry": 1848,
+      "name": "waitWithSceneUpdates",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "readCachedKey",
+        "thunkRenderEntityScene"
+      ],
+      "tail_methods": [
+        "mainGameStateController"
+      ],
+      "instruction_count": 10
+    },
+    {
+      "entry": 1872,
+      "name": "initializeStageTimerDigits",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "markTimerTileCellsDirty",
+        "updateStageTimerTiles"
+      ],
+      "tail_methods": [],
+      "instruction_count": 23
+    },
+    {
+      "entry": 1962,
+      "name": "countActiveNonplayerEntities",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [
+        "ZF",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 13
+    },
+    {
+      "entry": 1991,
+      "name": "drawPlayerTurnLabel",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "drawEncodedTileText",
+        "fillTileTextSpanFragment"
+      ],
+      "tail_methods": [],
+      "instruction_count": 26
+    },
+    {
+      "entry": 2072,
+      "name": "switchPlayerState",
+      "interior": false,
+      "input_candidates": [
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 71
+    },
+    {
+      "entry": 2299,
+      "name": "drawActivePlayerScore",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawBcdScore"
+      ],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 2325,
+      "name": "initializeEntityHeightLanes",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 11
+    },
+    {
+      "entry": 2349,
+      "name": "tickStageTimeOrDrainStamina",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "updateStageTimerTiles"
+      ],
+      "instruction_count": 27
+    },
+    {
+      "entry": 2421,
+      "name": "updateStageTimerTiles",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "thunkInlineRectangleUpdate",
+        "updateStageTimerTiles"
+      ],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 2466,
+      "name": "updateStageTimerTiles",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "thunkInlineRectangleUpdate",
+        "updateStageTimerTiles"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 2470,
+      "name": "updateStageTimerTiles",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 2471,
+      "name": "blinkLowTimeWarning",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "blinkLowTimeWarning",
+        "thunkInlineRectangleUpdate"
+      ],
+      "tail_methods": [
+        "updateStageTimerTiles"
+      ],
+      "instruction_count": 18
+    },
+    {
+      "entry": 2520,
+      "name": "blinkLowTimeWarning",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 2521,
+      "name": "markTimerTileCellsDirty",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 2539,
+      "name": "drawActivePlayerLives",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawLivesBar"
+      ],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 2562,
+      "name": "drawPlayerStamina",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawStaminaBarFill"
+      ],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 2585,
+      "name": "updateOpponentStaminaPanel",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawEncodedTileText",
+        "drawStaminaBarFill",
+        "drawStaminaBarFrame",
+        "fillTileTextSpanFragment"
+      ],
+      "tail_methods": [
+        "clearOpponentStaminaPanel"
+      ],
+      "instruction_count": 66
+    },
+    {
+      "entry": 2677,
+      "name": "clearOpponentStaminaPanel",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawEncodedTileText"
+      ],
+      "tail_methods": [],
+      "instruction_count": 12
+    },
+    {
+      "entry": 2795,
+      "name": "clearOpponentStaminaPanel",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 2796,
+      "name": "drawLivesBar",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawLivesBar",
+        "thunkInlineRectangleUpdate"
+      ],
+      "tail_methods": [],
+      "instruction_count": 26
+    },
+    {
+      "entry": 2863,
+      "name": "drawLivesBar",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawLivesBar",
+        "thunkInlineRectangleUpdate"
+      ],
+      "tail_methods": [],
+      "instruction_count": 2
+    },
+    {
+      "entry": 2870,
+      "name": "drawLivesBar",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 2871,
+      "name": "clearLevelTileWorkspace",
+      "interior": false,
+      "input_candidates": [
+        "ch"
+      ],
+      "result_candidates": [
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 15
+    },
+    {
+      "entry": 2906,
+      "name": "awardRemainingTimeBonus",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "addPackedBcdScore",
+        "awardRemainingTimeBonus",
+        "drawActivePlayerScore",
+        "drawEncodedTileText",
+        "loadSceneResourceAndResetViewport",
+        "thunkInlineRectangleUpdate",
+        "waitWithSceneUpdates"
+      ],
+      "tail_methods": [],
+      "instruction_count": 45
+    },
+    {
+      "entry": 2959,
+      "name": "awardRemainingTimeBonus",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "addPackedBcdScore",
+        "drawActivePlayerScore",
+        "drawEncodedTileText",
+        "loadSceneResourceAndResetViewport",
+        "waitWithSceneUpdates"
+      ],
+      "tail_methods": [],
+      "instruction_count": 29
+    },
+    {
+      "entry": 3035,
+      "name": "advanceStageState",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 22
+    },
+    {
+      "entry": 3108,
+      "name": "updateStageNumberPanels",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 3165,
+      "name": "showStageStartMessage",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "drawEncodedTileText",
+        "updateStageNumberPanels",
+        "waitWithSceneUpdates"
+      ],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 3216,
+      "name": "returnFromStageSetupHook",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 3217,
+      "name": "drawHighScoreLeader",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawBcdScore",
+        "drawEncodedTileText",
+        "fillTileTextSpanFragment"
+      ],
+      "tail_methods": [],
+      "instruction_count": 36
+    },
+    {
+      "entry": 3317,
+      "name": "prepareStageBackdrop",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "clearLevelTileWorkspace",
+        "loadSceneResourceAndResetViewport",
+        "setBackgroundProcessingMode"
+      ],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 3334,
+      "name": "initializePlayerSessionState",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "clearOpponentStaminaPanel",
+        "drawActivePlayerLives",
+        "drawBcdScore",
+        "drawEncodedTileText",
+        "drawHighScoreLeader",
+        "drawStaminaBarFrame",
+        "updateStageTimerTiles"
+      ],
+      "tail_methods": [],
+      "instruction_count": 66
+    },
+    {
+      "entry": 3535,
+      "name": "runTitleMenuOrEnterDemo",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "drawEncodedTileText",
+        "drawHighScoreLeader",
+        "prepareStageBackdrop",
+        "readCachedKey",
+        "readFireHistory",
+        "thunkRenderEntityScene"
+      ],
+      "tail_methods": [],
+      "instruction_count": 122
+    },
+    {
+      "entry": 4205,
+      "name": "interpretStageSpawnBytecode",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [
+        "advanceEntityTimeouts",
+        "checkSpawnCapacityAndFindSlot",
+        "countActiveEntitiesAndKindMatches",
+        "initializeEntityFromDescriptor",
+        "jumpStageScriptFromInlinePointer"
+      ],
+      "tail_methods": [],
+      "instruction_count": 175
+    },
+    {
+      "entry": 4502,
+      "name": "jumpStageScriptFromInlinePointer",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 14
+    },
+    {
+      "entry": 4685,
+      "name": "countActiveEntitiesAndKindMatches",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh"
+      ],
+      "result_candidates": [
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 4759,
+      "name": "checkSpawnCapacityAndFindSlot",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [
+        "SF",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 23
+    },
+    {
+      "entry": 4813,
+      "name": "advanceEntityTimeouts",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 20
+    },
+    {
+      "entry": 4866,
+      "name": "initializeStageSpawnStream",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 27
+    },
+    {
+      "entry": 5828,
+      "name": "initializeSceneResourceAndHudTemplate",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "buildHudTileTemplate",
+        "loadSceneResourceAndResetViewport"
+      ],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 5842,
+      "name": "loadSceneResourceAndResetViewport",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "invalidateFirstSceneTileRow",
+        "resetAuxiliaryPoolsAndStageLookup",
+        "resetViewportAndSceneTiles",
+        "resetViewportRenderFlags"
+      ],
+      "tail_methods": [],
+      "instruction_count": 22
+    },
+    {
+      "entry": 5903,
+      "name": "buildHudTileTemplate",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "buildHudTileTemplate",
+        "thunkInlineRectangleUpdate"
+      ],
+      "tail_methods": [],
+      "instruction_count": 16
+    },
+    {
+      "entry": 5945,
+      "name": "buildHudTileTemplate",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 6066,
+      "name": "resetAuxiliaryPoolsAndStageLookup",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "bl"
+      ],
+      "direct_methods": [
+        "loadStageActionLookup"
+      ],
+      "tail_methods": [],
+      "instruction_count": 17
+    },
+    {
+      "entry": 6108,
+      "name": "invalidateFirstSceneTileRow",
+      "interior": false,
+      "input_candidates": [
+        "ch"
+      ],
+      "result_candidates": [
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 10
+    },
+    {
+      "entry": 6131,
+      "name": "resetSceneTileOverlayAttributes",
+      "interior": false,
+      "input_candidates": [
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 15
+    },
+    {
+      "entry": 6168,
+      "name": "clearSceneTileViewport",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "clearSceneTileViewport",
+        "thunkInlineRectangleUpdate"
+      ],
+      "tail_methods": [],
+      "instruction_count": 16
+    },
+    {
+      "entry": 6211,
+      "name": "clearSceneTileViewport",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 6212,
+      "name": "resetViewportAndSceneTiles",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "clearSceneTileViewport",
+        "resetSceneTileOverlayAttributes"
+      ],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 6231,
+      "name": "resetViewportRenderFlags",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 6287,
+      "name": "restoreSceneRendererConfiguration",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bl",
+        "cl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 24
+    },
+    {
+      "entry": 6344,
+      "name": "advanceSceneScrollAndTileCache",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [
+        "advanceBackgroundTileColumns",
+        "advanceRendererResponsePhase",
+        "clearViewportRightColumn",
+        "paintBackgroundOverlayColumns",
+        "returnImmediately",
+        "shiftTileViewportLeft"
+      ],
+      "tail_methods": [],
+      "instruction_count": 88
+    },
+    {
+      "entry": 6595,
+      "name": "advanceBackgroundTileColumns",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "ch",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 75
+    },
+    {
+      "entry": 6813,
+      "name": "prepareSceneRendererFlagsAndDerivedPositions",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "ch"
+      ],
+      "direct_methods": [
+        "deriveEntityAndBackgroundRenderGeometry"
+      ],
+      "tail_methods": [],
+      "instruction_count": 30
+    },
+    {
+      "entry": 6890,
+      "name": "paintBackgroundOverlayColumns",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 128
+    },
+    {
+      "entry": 7276,
+      "name": "advanceRendererResponsePhase",
+      "interior": false,
+      "input_candidates": [
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 17
+    },
+    {
+      "entry": 7319,
+      "name": "advanceBackgroundStreamCursor",
+      "interior": false,
+      "input_candidates": [
+        "cl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 7336,
+      "name": "resetBackgroundColumnSlots",
+      "interior": false,
+      "input_candidates": [
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 7383,
+      "name": "initializeBackgroundColumnStream",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "setBackgroundProcessingMode"
+      ],
+      "tail_methods": [],
+      "instruction_count": 25
+    },
+    {
+      "entry": 7452,
+      "name": "setBackgroundProcessingMode",
+      "interior": false,
+      "input_candidates": [
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 2
+    },
+    {
+      "entry": 7457,
+      "name": "initializeAndPrefillStageScene",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "advanceEntityAnimationDurations",
+        "buildEntityFrameTileWorkspaces",
+        "handleAttractDemoExit",
+        "initializeBackgroundColumnStream",
+        "interpretBackgroundColumnStream",
+        "interpretStageSpawnBytecode",
+        "loadSceneResourceAndResetViewport",
+        "primeZeroEntityFramePhases",
+        "resetBackgroundColumnSlots",
+        "returnFromFrameDescriptorHook",
+        "waitWithSceneUpdates"
+      ],
+      "tail_methods": [],
+      "instruction_count": 58
+    },
+    {
+      "entry": 7622,
+      "name": "interpretBackgroundColumnStream",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [
+        "advanceBackgroundStreamCursor",
+        "findFreeAuxiliarySlotDescending",
+        "initializeBackgroundColumnSlot",
+        "randomizeRendererResponsePhases",
+        "readBackgroundColumnDescriptorOperand"
+      ],
+      "tail_methods": [],
+      "instruction_count": 80
+    },
+    {
+      "entry": 7818,
+      "name": "readBackgroundColumnDescriptorOperand",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 16
+    },
+    {
+      "entry": 7852,
+      "name": "initializeBackgroundColumnSlot",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 71
+    },
+    {
+      "entry": 8052,
+      "name": "findFreeAuxiliarySlotDescending",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "SF",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 8067,
+      "name": "updateScrollRequestFromPlayerX",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 42
+    },
+    {
+      "entry": 8167,
+      "name": "randomizeRendererResponsePhases",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "bl"
+      ],
+      "direct_methods": [
+        "sampleBoundedRandom"
+      ],
+      "tail_methods": [],
+      "instruction_count": 11
+    },
+    {
+      "entry": 8197,
+      "name": "shiftTileViewportLeft",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 13
+    },
+    {
+      "entry": 8222,
+      "name": "clearViewportRightColumn",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 10
+    },
+    {
+      "entry": 9066,
+      "name": "insertHighScoreAndRequestName",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "collectHighScoreName",
+        "drawHighScoreTable",
+        "handleAttractDemoExit",
+        "loadSceneResourceAndResetViewport",
+        "readFireHistory",
+        "setBackgroundProcessingMode",
+        "waitWithSceneUpdates"
+      ],
+      "tail_methods": [],
+      "instruction_count": 89
+    },
+    {
+      "entry": 9314,
+      "name": "drawEncodedTileText",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "biasTileCursor",
+        "writePrimaryTile"
+      ],
+      "tail_methods": [],
+      "instruction_count": 20
+    },
+    {
+      "entry": 9362,
+      "name": "writeOverlayTile",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "flushTileRectangle"
+      ],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 9411,
+      "name": "writePrimaryTile",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "flushTileRectangle"
+      ],
+      "instruction_count": 10
+    },
+    {
+      "entry": 9438,
+      "name": "flushTileRectangle",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "thunkFlushCurrentRectangle"
+      ],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 9479,
+      "name": "fillTileTextSpanFragment",
+      "interior": false,
+      "input_candidates": [
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "biasTileCursor"
+      ],
+      "instruction_count": 15
+    },
+    {
+      "entry": 9515,
+      "name": "biasTileCursor",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 9532,
+      "name": "biasTileCursor",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 9533,
+      "name": "readCachedKey",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [
+        "refreshCachedKey"
+      ],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 9540,
+      "name": "refreshCachedKey",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [
+        "thunkPollPlatformKey"
+      ],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 9572,
+      "name": "drawHighScoreTable",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawBcdScore",
+        "drawEncodedTileText",
+        "writePrimaryTile"
+      ],
+      "tail_methods": [],
+      "instruction_count": 60
+    },
+    {
+      "entry": 9759,
+      "name": "collectHighScoreName",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "blinkHighScoreNameEntry",
+        "drawHighScoreTable",
+        "pollBiosKeyAndHotkeys",
+        "readFireHistory"
+      ],
+      "tail_methods": [],
+      "instruction_count": 89
+    },
+    {
+      "entry": 9988,
+      "name": "readFireHistory",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "SF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "readActiveControls"
+      ],
+      "tail_methods": [],
+      "instruction_count": 4
+    },
+    {
+      "entry": 9999,
+      "name": "blinkHighScoreNameEntry",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "drawHighScoreTable",
+        "thunkRenderEntityScene"
+      ],
+      "tail_methods": [],
+      "instruction_count": 11
+    },
+    {
+      "entry": 10031,
+      "name": "addPackedBcdScore",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "drawActivePlayerLives"
+      ],
+      "tail_methods": [],
+      "instruction_count": 23
+    },
+    {
+      "entry": 10087,
+      "name": "drawBcdScore",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "biasTileCursor",
+        "writePrimaryTile"
+      ],
+      "tail_methods": [],
+      "instruction_count": 44
+    },
+    {
+      "entry": 10192,
+      "name": "resetEntityPool",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 24
+    },
+    {
+      "entry": 10265,
+      "name": "initializeEntityFromDescriptor",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "SF",
+        "ah",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [
+        "assignAssetVariantRenderActions",
+        "assignAssetVariantStorageOwner",
+        "initializeEntityActionState",
+        "prepareAssetVariantChange",
+        "selectFrameDescriptorPointer"
+      ],
+      "tail_methods": [],
+      "instruction_count": 128
+    },
+    {
+      "entry": 10614,
+      "name": "assignAssetVariantRenderActions",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 35
+    },
+    {
+      "entry": 10743,
+      "name": "prepareAssetVariantChange",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "SF",
+        "ZF",
+        "ah",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [
+        "findEntityUsingAssetVariantOrGroup",
+        "removeRoleThirteenEntityForAssetChange"
+      ],
+      "tail_methods": [
+        "findEntityUsingAssetVariantOrGroup"
+      ],
+      "instruction_count": 8
+    },
+    {
+      "entry": 10765,
+      "name": "findEntityUsingAssetVariantOrGroup",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "SF",
+        "ZF",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 22
+    },
+    {
+      "entry": 10807,
+      "name": "findEntityUsingAssetVariantOrGroup",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 10849,
+      "name": "assignAssetVariantStorageOwner",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 27
+    },
+    {
+      "entry": 11013,
+      "name": "releaseEntityAssetStorage",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "cl"
+      ],
+      "direct_methods": [
+        "assignAssetVariantStorageOwner"
+      ],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 11029,
+      "name": "primeZeroEntityFramePhases",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 11137,
+      "name": "selectFrameDescriptorPointer",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "returnFromFrameDescriptorHook"
+      ],
+      "instruction_count": 5
+    },
+    {
+      "entry": 11149,
+      "name": "returnFromFrameDescriptorHook",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 11176,
+      "name": "deriveEntityAndBackgroundRenderGeometry",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "ch"
+      ],
+      "direct_methods": [
+        "advanceEntityHorizontalMotionAndFacing"
+      ],
+      "tail_methods": [],
+      "instruction_count": 206
+    },
+    {
+      "entry": 11800,
+      "name": "advanceEntityHorizontalMotionAndFacing",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah",
+        "ch"
+      ],
+      "direct_methods": [
+        "computeTwiceEntityAnchorDifference",
+        "computeTwiceEntityHorizontalAnchor",
+        "requestRendererResponseIfIdle"
+      ],
+      "tail_methods": [],
+      "instruction_count": 220
+    },
+    {
+      "entry": 12389,
+      "name": "requestRendererResponseIfIdle",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 12819,
+      "name": "copyEntityFrameTilesForward",
+      "interior": false,
+      "input_candidates": [
+        "al"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 49
+    },
+    {
+      "entry": 12823,
+      "name": "copyEntityFrameTilesForward",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 31
+    },
+    {
+      "entry": 12948,
+      "name": "copyEntityFrameTilesMirrored",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "copyEntityFrameTilesForward"
+      ],
+      "instruction_count": 63
+    },
+    {
+      "entry": 13248,
+      "name": "buildEntityFrameTileWorkspaces",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "continueEntityFrameBuildUntilSlotsExhausted",
+        "copyEntityFrameTilesForward",
+        "copyEntityFrameTilesMirrored"
+      ],
+      "tail_methods": [
+        "continueEntityFrameBuildUntilSlotsExhausted"
+      ],
+      "instruction_count": 110
+    },
+    {
+      "entry": 13254,
+      "name": "buildEntityFrameTileWorkspaces",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "continueEntityFrameBuildUntilSlotsExhausted",
+        "copyEntityFrameTilesForward",
+        "copyEntityFrameTilesMirrored"
+      ],
+      "tail_methods": [
+        "continueEntityFrameBuildUntilSlotsExhausted"
+      ],
+      "instruction_count": 108
+    },
+    {
+      "entry": 13447,
+      "name": "continueEntityFrameBuildUntilSlotsExhausted",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "buildEntityFrameTileWorkspaces"
+      ],
+      "instruction_count": 4
+    },
+    {
+      "entry": 13457,
+      "name": "continueEntityFrameBuildUntilSlotsExhausted",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 13459,
+      "name": "findEntityMeetingInteractionTests",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "SF",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [
+        "testCandidateActionScriptByte",
+        "testCandidateHorizontalCollisionRange",
+        "testCandidateVerticalCollisionRange"
+      ],
+      "tail_methods": [],
+      "instruction_count": 32
+    },
+    {
+      "entry": 13536,
+      "name": "testCandidateActionScriptByte",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "SF",
+        "ah",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 27
+    },
+    {
+      "entry": 13597,
+      "name": "testCandidateHorizontalCollisionRange",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "SF",
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 82
+    },
+    {
+      "entry": 13835,
+      "name": "testCandidateHorizontalCollisionRange",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [
+        "SF"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 13840,
+      "name": "testCandidateVerticalCollisionRange",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "SF",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "testCandidateHorizontalCollisionRange"
+      ],
+      "instruction_count": 32
+    },
+    {
+      "entry": 13934,
+      "name": "computeTwiceEntityAnchorDifference",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 12
+    },
+    {
+      "entry": 13970,
+      "name": "computeTwiceEntityHorizontalAnchor",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 12
+    },
+    {
+      "entry": 14010,
+      "name": "deriveEntityFrameFromHeight",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 33
+    },
+    {
+      "entry": 16293,
+      "name": "advanceEntityAnimationDurations",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "updateEntityScript"
+      ],
+      "tail_methods": [],
+      "instruction_count": 24
+    },
+    {
+      "entry": 16356,
+      "name": "removeRoleThirteenEntityForAssetChange",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "cl"
+      ],
+      "direct_methods": [
+        "releaseEntityAssetStorage"
+      ],
+      "tail_methods": [],
+      "instruction_count": 31
+    },
+    {
+      "entry": 16420,
+      "name": "updateEntityRequestedActions",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 51
+    },
+    {
+      "entry": 16563,
+      "name": "selectEntityInputCommand",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "classifyDirectionConflict",
+        "readActiveControls",
+        "sampleBoundedRandom"
+      ],
+      "tail_methods": [],
+      "instruction_count": 56
+    },
+    {
+      "entry": 16754,
+      "name": "classifyDirectionConflict",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh"
+      ],
+      "result_candidates": [
+        "SF"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 16781,
+      "name": "loadStageActionLookup",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 17
+    },
+    {
+      "entry": 16821,
+      "name": "initializeEntityActionState",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 38
+    },
+    {
+      "entry": 17477,
+      "name": "updateEntityScript",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "applyScriptVerticalDelta",
+        "checkEntityCallbackBankA",
+        "checkEntityCallbackBankB",
+        "interpretEntityActions",
+        "lookupEntityActionForCommand",
+        "switchToEntityCommandScript",
+        "updateForcedEntityCommand"
+      ],
+      "tail_methods": [],
+      "instruction_count": 43
+    },
+    {
+      "entry": 17508,
+      "name": "updateEntityScript",
+      "interior": true,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "applyScriptVerticalDelta",
+        "lookupEntityActionForCommand",
+        "switchToEntityCommandScript"
+      ],
+      "tail_methods": [],
+      "instruction_count": 23
+    },
+    {
+      "entry": 17606,
+      "name": "updateEntityScript",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 17607,
+      "name": "interpretEntityActions",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "addPackedBcdScore",
+        "assignAssetVariantRenderActions",
+        "assignAssetVariantStorageOwner",
+        "computeTwiceEntityAnchorDifference",
+        "computeTwiceEntityHorizontalAnchor",
+        "findEntityMeetingInteractionTests",
+        "findFreeEntitySlot",
+        "initializeEntityFromDescriptor",
+        "initializeScriptLoopCounter",
+        "prepareAssetVariantChange",
+        "readScriptCallback",
+        "refreshEntityCommandAndFacing",
+        "releaseEntityAssetStorage",
+        "sampleBoundedRandom",
+        "selectEntityInputCommand"
+      ],
+      "tail_methods": [
+        "selectSoundSequence",
+        "switchToEntityCommandScript",
+        "updateEntityScript"
+      ],
+      "instruction_count": 699
+    },
+    {
+      "entry": 17903,
+      "name": "updateForcedEntityCommand",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "cl"
+      ],
+      "result_candidates": [
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 33
+    },
+    {
+      "entry": 17996,
+      "name": "applyScriptVerticalDelta",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "cl"
+      ],
+      "direct_methods": [
+        "deriveEntityFrameFromHeight"
+      ],
+      "tail_methods": [],
+      "instruction_count": 27
+    },
+    {
+      "entry": 18074,
+      "name": "refreshEntityCommandAndFacing",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "selectEntityInputCommand"
+      ],
+      "tail_methods": [
+        "lookupEntityActionForCommand"
+      ],
+      "instruction_count": 19
+    },
+    {
+      "entry": 18121,
+      "name": "lookupEntityActionForCommand",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 18250,
+      "name": "switchToEntityCommandScript",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "interpretEntityActions"
+      ],
+      "tail_methods": [
+        "updateEntityScript"
+      ],
+      "instruction_count": 40
+    },
+    {
+      "entry": 18403,
+      "name": "initializeScriptLoopCounter",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "SF",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 19540,
+      "name": "findFreeEntitySlot",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [
+        "SF",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 19565,
+      "name": "readScriptCallback",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "CF",
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "invokeScriptCallback"
+      ],
+      "instruction_count": 10
+    },
+    {
+      "entry": 19591,
+      "name": "invokeScriptCallback",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "CF",
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "advanceCallbackProgressCounter",
+        "advanceLinkForNearPlayerOutsideCenterBand",
+        "applyRandomHeightOffsetAndResetMotionPhase",
+        "chooseRandomCallbackOffsetIndex",
+        "clearCallbackModeAndCompareHorizontalBand",
+        "clearLinkAndConditionallyPlaceEntityOnRight",
+        "clearSceneCallbackFlag",
+        "compareAndSnapshotPlayerCallbackState",
+        "compareCallbackProgressWithSaturatedValue",
+        "compareCallbackProgressWithThreeSteps",
+        "compareEntityCallbackLatchWithOne",
+        "compareEntityHeightWithSeventy",
+        "compareEntityHeightWithTwenty",
+        "compareEntityXWithWrapDependentLimit",
+        "compareFacingAdjustedPlayerCommand",
+        "compareLinkSlotWithOneThenClearIt",
+        "compareLinkedCommandUnlessBypassed",
+        "compareLinkedEntityCommand",
+        "compareLinkedPreviousCommandWithTwo",
+        "comparePlayerHorizontalDistanceWithFortyFive",
+        "comparePlayerHorizontalDistanceWithStageMargin",
+        "comparePlayerHorizontalDistanceWithStageThreshold",
+        "comparePlayerHorizontalDistanceWithThirtyThree",
+        "comparePlayerTargetRoleWithSix",
+        "copyLinkedFacingIntoPackedMotion",
+        "copyPlayerMotionDirection",
+        "decreaseEntityHeightByThirtyTwo",
+        "decreasePlayerCallbackStateByTwoSaturating",
+        "disableLinkedCommandBypass",
+        "enableLinkedCommandBypass",
+        "increaseEntityHeightByThirtyTwo",
+        "placeEntityTwentyFourXUnitsAfterPlayer",
+        "replaceScriptWhenLinkedStateIsActive",
+        "replaceScriptWhenLinkedStateIsOne",
+        "restoreEntityInterruptedAssetVariant",
+        "restoreEntityXAndAdvanceRecoveryCounter",
+        "restoreMusicAfterSequenceTwenty",
+        "restorePlayerStaminaToTen",
+        "saveCurrentEntityScriptAndSetCarry",
+        "saveEntityInterruptedAssetVariant",
+        "saveEntityXForCallbackRecovery",
+        "saveFixedRecoveryScript",
+        "saveScriptWhenEntityFacingChanges",
+        "selectCallbackOperandFromEntityLookup",
+        "selectCallbackOperandFromQuarterPlayerState",
+        "selectEntityAssetActionAndComparePlayerFacing",
+        "selectEntityAssetActionWithRendererFlag",
+        "setCallbackRecoveryCounterToNegativeEleven",
+        "setEntityCallbackModeOne",
+        "setEntityCallbackModeTwo",
+        "setEntityHeightToOneHundredFortyThree",
+        "setPlayerSideFromEntityProjectedX",
+        "setRendererControlToNegativeTwo",
+        "setRendererResponseToFive",
+        "setSceneCallbackFlag",
+        "snapshotFacingAndResetEntityCallbackMode",
+        "testCurrentRoleTwelveCarry",
+        "testEntityEventThroughComplement",
+        "testEntityStaminaAtLeastOne",
+        "testLinkedCommandFireOrLowBit",
+        "testNonpositiveEntityStaminaCarry",
+        "testTargetRoleTwelveCarry",
+        "triggerEntityTimeoutAction"
+      ],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 19749,
+      "name": "checkEntityCallbackBankA",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "invokeScriptCallback"
+      ],
+      "tail_methods": [],
+      "instruction_count": 16
+    },
+    {
+      "entry": 19797,
+      "name": "checkEntityCallbackBankB",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "invokeScriptCallback"
+      ],
+      "tail_methods": [],
+      "instruction_count": 13
+    },
+    {
+      "entry": 20215,
+      "name": "selectSoundSequence",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "interpretEntityActions"
+      ],
+      "tail_methods": [],
+      "instruction_count": 21
+    },
+    {
+      "entry": 20527,
+      "name": "setPlayerSideFromEntityProjectedX",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 14
+    },
+    {
+      "entry": 20604,
+      "name": "copyPlayerMotionDirection",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 20683,
+      "name": "restorePlayerStaminaToTen",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 4
+    },
+    {
+      "entry": 20694,
+      "name": "setRendererControlToNegativeTwo",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 20700,
+      "name": "compareEntityHeightWithSeventy",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 20707,
+      "name": "setEntityHeightToOneHundredFortyThree",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 20714,
+      "name": "placeEntityTwentyFourXUnitsAfterPlayer",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 11
+    },
+    {
+      "entry": 20889,
+      "name": "triggerEntityTimeoutAction",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 21049,
+      "name": "comparePlayerTargetRoleWithSix",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 21153,
+      "name": "testTargetRoleTwelveCarry",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 21163,
+      "name": "testTargetRoleTwelveCarry",
+      "interior": true,
+      "input_candidates": [
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 21171,
+      "name": "testCurrentRoleTwelveCarry",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "testTargetRoleTwelveCarry"
+      ],
+      "instruction_count": 2
+    },
+    {
+      "entry": 21344,
+      "name": "testNonpositiveEntityStaminaCarry",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 21533,
+      "name": "compareLinkedEntityCommand",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 21655,
+      "name": "restoreMusicAfterSequenceTwenty",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 21691,
+      "name": "selectCallbackOperandFromEntityLookup",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 21949,
+      "name": "increaseEntityHeightByThirtyTwo",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 21961,
+      "name": "decreaseEntityHeightByThirtyTwo",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 4
+    },
+    {
+      "entry": 22025,
+      "name": "advanceCallbackProgressCounter",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 22039,
+      "name": "compareCallbackProgressWithThreeSteps",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22045,
+      "name": "compareCallbackProgressWithSaturatedValue",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22278,
+      "name": "compareFacingAdjustedPlayerCommand",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "selectEntityInputCommand"
+      ],
+      "tail_methods": [],
+      "instruction_count": 24
+    },
+    {
+      "entry": 22407,
+      "name": "replaceScriptWhenLinkedStateIsActive",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 13
+    },
+    {
+      "entry": 22603,
+      "name": "replaceScriptWhenLinkedStateIsOne",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 11
+    },
+    {
+      "entry": 22631,
+      "name": "saveEntityInterruptedAssetVariant",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22640,
+      "name": "restoreEntityInterruptedAssetVariant",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22654,
+      "name": "selectEntityAssetActionAndComparePlayerFacing",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [
+        "assignAssetVariantRenderActions"
+      ],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 22676,
+      "name": "clearSceneCallbackFlag",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22682,
+      "name": "setSceneCallbackFlag",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22688,
+      "name": "setEntityCallbackModeOne",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22695,
+      "name": "setEntityCallbackModeTwo",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22840,
+      "name": "enableLinkedCommandBypass",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22846,
+      "name": "disableLinkedCommandBypass",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 22853,
+      "name": "compareLinkedCommandUnlessBypassed",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "compareLinkedEntityCommand"
+      ],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 22953,
+      "name": "setRendererResponseToFive",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 23020,
+      "name": "comparePlayerHorizontalDistanceWithFortyFive",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 23043,
+      "name": "comparePlayerHorizontalDistanceWithThirtyThree",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 23122,
+      "name": "copyLinkedFacingIntoPackedMotion",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 23143,
+      "name": "chooseRandomCallbackOffsetIndex",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [
+        "sampleBoundedRandom"
+      ],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 23156,
+      "name": "applyRandomHeightOffsetAndResetMotionPhase",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 23185,
+      "name": "compareEntityHeightWithTwenty",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 23192,
+      "name": "selectEntityAssetActionWithRendererFlag",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [
+        "assignAssetVariantRenderActions"
+      ],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 23435,
+      "name": "saveCurrentEntityScriptAndSetCarry",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 23610,
+      "name": "compareLinkSlotWithOneThenClearIt",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 23623,
+      "name": "advanceLinkForNearPlayerOutsideCenterBand",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "testEntityEventThroughComplement"
+      ],
+      "tail_methods": [],
+      "instruction_count": 17
+    },
+    {
+      "entry": 23665,
+      "name": "testEntityEventThroughComplement",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "CF"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 4
+    },
+    {
+      "entry": 23674,
+      "name": "clearLinkAndConditionallyPlaceEntityOnRight",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 12
+    },
+    {
+      "entry": 23707,
+      "name": "compareEntityCallbackLatchWithOne",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 23754,
+      "name": "selectCallbackOperandFromQuarterPlayerState",
+      "interior": false,
+      "input_candidates": [
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 23798,
+      "name": "compareAndSnapshotPlayerCallbackState",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 23853,
+      "name": "decreasePlayerCallbackStateByTwoSaturating",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 24109,
+      "name": "compareLinkedPreviousCommandWithTwo",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 24124,
+      "name": "compareLinkedPreviousCommandWithTwo",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 24125,
+      "name": "testLinkedCommandFireOrLowBit",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "compareLinkedPreviousCommandWithTwo"
+      ],
+      "instruction_count": 8
+    },
+    {
+      "entry": 24245,
+      "name": "comparePlayerHorizontalDistanceWithStageMargin",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 16
+    },
+    {
+      "entry": 24435,
+      "name": "saveScriptWhenEntityFacingChanges",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "snapshotFacingAndResetEntityCallbackMode"
+      ],
+      "instruction_count": 7
+    },
+    {
+      "entry": 24459,
+      "name": "snapshotFacingAndResetEntityCallbackMode",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 24473,
+      "name": "snapshotFacingAndResetEntityCallbackMode",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 1
+    },
+    {
+      "entry": 24474,
+      "name": "saveFixedRecoveryScript",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 4
+    },
+    {
+      "entry": 24486,
+      "name": "saveEntityXForCallbackRecovery",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 24506,
+      "name": "setCallbackRecoveryCounterToNegativeEleven",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 24512,
+      "name": "restoreEntityXAndAdvanceRecoveryCounter",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 24576,
+      "name": "testEntityStaminaAtLeastOne",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 24826,
+      "name": "comparePlayerHorizontalDistanceWithStageThreshold",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 11
+    },
+    {
+      "entry": 25157,
+      "name": "clearCallbackModeAndCompareHorizontalBand",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 25197,
+      "name": "compareEntityXWithWrapDependentLimit",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 25793,
+      "name": "advanceMusicAndEffectsSequencer",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "advanceSoundPitchGlide",
+        "advanceSoundPitchVibrato",
+        "loadSoundInstrumentDefinition",
+        "resetSoundTracksInSelectedRange",
+        "resetVirtualSoundRegisterBank",
+        "restartPitchVibratoWhenTargetChanges"
+      ],
+      "tail_methods": [
+        "stopSoundTrackAndHandleTimedSteps"
+      ],
+      "instruction_count": 369
+    },
+    {
+      "entry": 26266,
+      "name": "advanceMusicAndEffectsSequencer",
+      "interior": true,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "advanceSoundPitchGlide",
+        "advanceSoundPitchVibrato",
+        "loadSoundInstrumentDefinition",
+        "restartPitchVibratoWhenTargetChanges"
+      ],
+      "tail_methods": [
+        "stopSoundTrackAndHandleTimedSteps"
+      ],
+      "instruction_count": 220
+    },
+    {
+      "entry": 26363,
+      "name": "advanceMusicAndEffectsSequencer",
+      "interior": true,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "advanceSoundPitchGlide",
+        "advanceSoundPitchVibrato",
+        "loadSoundInstrumentDefinition",
+        "restartPitchVibratoWhenTargetChanges"
+      ],
+      "tail_methods": [
+        "stopSoundTrackAndHandleTimedSteps"
+      ],
+      "instruction_count": 220
+    },
+    {
+      "entry": 26835,
+      "name": "resetVirtualSoundRegisterBank",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 26848,
+      "name": "resetVirtualSoundTrack",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 26
+    },
+    {
+      "entry": 26941,
+      "name": "resetSoundTracksInSelectedRange",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "resetVirtualSoundTrack"
+      ],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 26974,
+      "name": "stopSoundTrackAndHandleTimedSteps",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "resetVirtualSoundTrack"
+      ],
+      "tail_methods": [
+        "advanceMusicAndEffectsSequencer"
+      ],
+      "instruction_count": 6
+    },
+    {
+      "entry": 26991,
+      "name": "stopSoundTrackAndHandleTimedSteps",
+      "interior": true,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "advanceMusicAndEffectsSequencer"
+      ],
+      "instruction_count": 26
+    },
+    {
+      "entry": 27068,
+      "name": "loadSoundInstrumentDefinition",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh",
+        "bl",
+        "ch"
+      ],
+      "result_candidates": [
+        "ah",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 71
+    },
+    {
+      "entry": 27258,
+      "name": "advanceSoundPitchGlide",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 65
+    },
+    {
+      "entry": 27477,
+      "name": "restartPitchVibratoWhenTargetChanges",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [
+        "advanceSoundPitchVibrato"
+      ],
+      "instruction_count": 11
+    },
+    {
+      "entry": 27518,
+      "name": "advanceSoundPitchVibrato",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 53
+    },
+    {
+      "entry": 27542,
+      "name": "advanceSoundPitchVibrato",
+      "interior": true,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 46
+    },
+    {
+      "entry": 27564,
+      "name": "advanceSoundPitchVibrato",
+      "interior": true,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 39
+    },
+    {
+      "entry": 31446,
+      "name": "thunkPollPlatformKey",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "pollOriginalKeyboardThunk"
+      ],
+      "instruction_count": 1
+    },
+    {
+      "entry": 31449,
+      "name": "thunkRenderEntityScene",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "renderEntitySceneAndPaceFrame"
+      ],
+      "instruction_count": 1
+    },
+    {
+      "entry": 31453,
+      "name": "thunkInlineRectangleUpdate",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "copyInlineRectangleAndDispatch"
+      ],
+      "instruction_count": 1
+    },
+    {
+      "entry": 31456,
+      "name": "thunkFlushCurrentRectangle",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "cl"
+      ],
+      "result_candidates": [
+        "al",
+        "bh",
+        "bl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "copyInlineRectangleAndDispatch"
+      ],
+      "instruction_count": 1
+    },
+    {
+      "entry": 31463,
+      "name": "renderEntitySceneAndPaceFrame",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "alignRendererRegionsAndCollectDirtyBits",
+        "composeEntitySpritesInCurrentRectangle",
+        "flushAccumulatedSceneRectangle",
+        "invokeSceneContinuation",
+        "paceGameFrame",
+        "renderAndFlushEnabledRectangle",
+        "renderClippedEntityBackgroundRectangle",
+        "resetDirtyRectangleToEmpty",
+        "restoreLowDispatchRegistersAndClearHighBytes",
+        "saveLowDispatchRegisters",
+        "scrollVideoWorkBufferRowAddresses",
+        "shakeSceneByFourRows"
+      ],
+      "tail_methods": [],
+      "instruction_count": 337
+    },
+    {
+      "entry": 32457,
+      "name": "renderClippedEntityBackgroundRectangle",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "composeEntitySpritesInCurrentRectangle"
+      ],
+      "tail_methods": [],
+      "instruction_count": 23
+    },
+    {
+      "entry": 32533,
+      "name": "paceGameFrame",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [
+        "waitBiosTickByteChanges"
+      ],
+      "tail_methods": [],
+      "instruction_count": 27
+    },
+    {
+      "entry": 32715,
+      "name": "composeEntitySpritesInCurrentRectangle",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "decodeClippedSpriteSpans",
+        "flushNonemptyRectangleWithinScreenWidth",
+        "prepareAndRenderTileRectangle",
+        "restoreLowDispatchRegistersAndClearHighBytes",
+        "saveLowDispatchRegisters"
+      ],
+      "tail_methods": [],
+      "instruction_count": 64
+    },
+    {
+      "entry": 32901,
+      "name": "flushAccumulatedSceneRectangle",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "flushNonemptyRectangleWithinScreenWidth",
+        "restoreLowDispatchRegistersAndClearHighBytes",
+        "saveLowDispatchRegisters"
+      ],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 32926,
+      "name": "flushNonemptyRectangleWithinScreenWidth",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "flushCurrentRectangleToSelectedVideoBackend"
+      ],
+      "tail_methods": [],
+      "instruction_count": 13
+    },
+    {
+      "entry": 32961,
+      "name": "alignRendererRegionsAndCollectDirtyBits",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "bl",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 27
+    },
+    {
+      "entry": 33031,
+      "name": "scrollVideoWorkBufferRowAddresses",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 122
+    },
+    {
+      "entry": 33342,
+      "name": "pollOriginalKeyboardThunk",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [
+        "pollBiosKeyAndHotkeys"
+      ],
+      "tail_methods": [],
+      "instruction_count": 2
+    },
+    {
+      "entry": 33346,
+      "name": "invokeSceneContinuation",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "ch",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "rebuildBackgroundBandConfiguration"
+      ],
+      "instruction_count": 5
+    },
+    {
+      "entry": 33358,
+      "name": "saveLowDispatchRegisters",
+      "interior": false,
+      "input_candidates": [
+        "bl",
+        "cl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 33367,
+      "name": "restoreLowDispatchRegistersAndClearHighBytes",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 33380,
+      "name": "copyInlineRectangleAndDispatch",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [
+        "includeCurrentRectangleInBounds",
+        "restoreLowDispatchRegistersAndClearHighBytes",
+        "saveLowDispatchRegisters"
+      ],
+      "tail_methods": [],
+      "instruction_count": 13
+    },
+    {
+      "entry": 33395,
+      "name": "copyInlineRectangleAndDispatch",
+      "interior": true,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "cl"
+      ],
+      "result_candidates": [
+        "al",
+        "bh",
+        "bl",
+        "di"
+      ],
+      "direct_methods": [
+        "includeCurrentRectangleInBounds",
+        "restoreLowDispatchRegistersAndClearHighBytes",
+        "saveLowDispatchRegisters"
+      ],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 33408,
+      "name": "resetDirtyRectangleToEmpty",
+      "interior": false,
+      "input_candidates": [
+        "di"
+      ],
+      "result_candidates": [
+        "ch",
+        "cl",
+        "di"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 33424,
+      "name": "includeCurrentRectangleInBounds",
+      "interior": false,
+      "input_candidates": [
+        "di"
+      ],
+      "result_candidates": [
+        "al",
+        "ch"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 30
+    },
+    {
+      "entry": 33506,
+      "name": "shakeSceneByFourRows",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "restoreLowDispatchRegistersAndClearHighBytes",
+        "saveLowDispatchRegisters",
+        "shakeSceneAndPlayNoise"
+      ],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 33518,
+      "name": "shakeSceneAndPlayNoise",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "ch",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "flushCurrentRectangleToSelectedVideoBackend",
+        "playSoftwareNoiseThunk",
+        "waitBiosTickByteChanges"
+      ],
+      "tail_methods": [],
+      "instruction_count": 26
+    },
+    {
+      "entry": 33586,
+      "name": "playSoftwareNoiseThunk",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [
+        "playSoftwareNoiseBurst"
+      ],
+      "tail_methods": [],
+      "instruction_count": 2
+    },
+    {
+      "entry": 33590,
+      "name": "waitNominalSecondsOrKey",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "dh"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [
+        "pollBiosKeyAndHotkeys",
+        "waitBiosTickByteChanges"
+      ],
+      "tail_methods": [],
+      "instruction_count": 10
+    },
+    {
+      "entry": 33612,
+      "name": "dosEntry",
+      "interior": false,
+      "input_candidates": [
+        "bp",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "initializeDosPlatform",
+        "loadMainGameResources",
+        "loadResourceByIndex",
+        "mainGameStateController",
+        "selectSpanDrawer",
+        "waitNominalSecondsOrKey"
+      ],
+      "tail_methods": [],
+      "instruction_count": 44
+    },
+    {
+      "entry": 33754,
+      "name": "loadMainGameResources",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bp",
+        "ch"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "loadResourceByIndex",
+        "prepareTitleTilePlanes"
+      ],
+      "tail_methods": [],
+      "instruction_count": 17
+    },
+    {
+      "entry": 33885,
+      "name": "loadResourceByIndex",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "direct_methods": [
+        "buildResourceFilename",
+        "readResourceWithDos"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 33925,
+      "name": "prepareTitleTilePlanes",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "bp",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "ch"
+      ],
+      "direct_methods": [
+        "verifyAndRenderFullScreenRectangle",
+        "waitNominalSecondsOrKey"
+      ],
+      "tail_methods": [],
+      "instruction_count": 33
+    },
+    {
+      "entry": 35073,
+      "name": "verifyAndRenderFullScreenRectangle",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "result_candidates": [
+        "dh"
+      ],
+      "direct_methods": [
+        "legacyFarVerifyEmbeddedBlocks",
+        "renderAndFlushEnabledRectangle"
+      ],
+      "tail_methods": [
+        "pollBiosKeyAndHotkeys"
+      ],
+      "instruction_count": 13
+    },
+    {
+      "entry": 35117,
+      "name": "renderRectangleFromInlineArguments",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "renderAndFlushEnabledRectangle"
+      ],
+      "tail_methods": [],
+      "instruction_count": 13
+    },
+    {
+      "entry": 35144,
+      "name": "renderUnionOfRegionBounds",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "initializeAndCollectRegionBounds",
+        "renderAndFlushEnabledRectangle"
+      ],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 35151,
+      "name": "initializeAndCollectRegionBounds",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [
+        "collectDirtyRendererRegionBounds"
+      ],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 35175,
+      "name": "collectDirtyRendererRegionBounds",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 87
+    },
+    {
+      "entry": 35407,
+      "name": "renderAndFlushEnabledRectangle",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "ch",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [
+        "copyCgaRectangleToVideo",
+        "copyEgaRectangleToVideo",
+        "copyTandyRectangleToVideo",
+        "prepareAndRenderTileRectangle"
+      ],
+      "tail_methods": [],
+      "instruction_count": 29
+    },
+    {
+      "entry": 35486,
+      "name": "prepareAndRenderTileRectangle",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "renderCgaRectangleIntoWorkBuffer",
+        "renderEgaRectangleIntoWorkBuffer",
+        "renderTandyRectangleIntoWorkBuffer"
+      ],
+      "tail_methods": [],
+      "instruction_count": 135
+    },
+    {
+      "entry": 35826,
+      "name": "flushCurrentRectangleToSelectedVideoBackend",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "copyCgaRectangleToVideo",
+        "copyEgaRectangleToVideo",
+        "copyTandyRectangleToVideo"
+      ],
+      "tail_methods": [],
+      "instruction_count": 8
+    },
+    {
+      "entry": 35860,
+      "name": "convertGameportToKeyMask",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "measureGameportAxes"
+      ],
+      "tail_methods": [],
+      "instruction_count": 29
+    },
+    {
+      "entry": 35930,
+      "name": "measureGameportAxes",
+      "interior": false,
+      "input_candidates": [
+        "ah"
+      ],
+      "result_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 30
+    },
+    {
+      "entry": 35991,
+      "name": "calibrateGameport",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di",
+        "si"
+      ],
+      "result_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di",
+        "si"
+      ],
+      "direct_methods": [
+        "measureGameportAxes"
+      ],
+      "tail_methods": [],
+      "instruction_count": 24
+    },
+    {
+      "entry": 36060,
+      "name": "initializeDosPlatform",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bp",
+        "ch"
+      ],
+      "direct_methods": [
+        "calibrateGameport",
+        "installKeyboardAndTimerHandlers",
+        "legacyFarCheckPatchedMediaRecords",
+        "selectVideoBackend"
+      ],
+      "tail_methods": [
+        "pollBiosKeyAndHotkeys"
+      ],
+      "instruction_count": 31
+    },
+    {
+      "entry": 36150,
+      "name": "playSoftwareNoiseBurst",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [
+        "stepPollingRandom"
+      ],
+      "tail_methods": [],
+      "instruction_count": 25
+    },
+    {
+      "entry": 36241,
+      "name": "timerInterruptHandler",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "advanceMusicAndEffectsSequencer",
+        "mixVirtualVoicesToSpeaker",
+        "silenceSpeaker"
+      ],
+      "tail_methods": [],
+      "instruction_count": 35
+    },
+    {
+      "entry": 36310,
+      "name": "mixVirtualVoicesToSpeaker",
+      "interior": false,
+      "input_candidates": [
+        "bh"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "programSpeakerDivisor",
+        "silenceSpeaker"
+      ],
+      "tail_methods": [],
+      "instruction_count": 70
+    },
+    {
+      "entry": 36508,
+      "name": "programSpeakerDivisor",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 11
+    },
+    {
+      "entry": 36527,
+      "name": "silenceSpeaker",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 4
+    },
+    {
+      "entry": 36534,
+      "name": "pollBiosKeyAndHotkeys",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [
+        "restoreInterruptVectorsAndSilence",
+        "silenceSpeaker",
+        "stepPollingRandom"
+      ],
+      "tail_methods": [],
+      "instruction_count": 57
+    },
+    {
+      "entry": 36653,
+      "name": "pollBiosKeyAndHotkeys",
+      "interior": true,
+      "input_candidates": [],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 2
+    },
+    {
+      "entry": 36658,
+      "name": "installKeyboardAndTimerHandlers",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 19
+    },
+    {
+      "entry": 36705,
+      "name": "keyboardInterruptHandler",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "si"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 32
+    },
+    {
+      "entry": 36816,
+      "name": "restoreInterruptVectorsAndSilence",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [
+        "silenceSpeaker"
+      ],
+      "tail_methods": [],
+      "instruction_count": 14
+    },
+    {
+      "entry": 36844,
+      "name": "waitBiosTickByteChanges",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 25
+    },
+    {
+      "entry": 36890,
+      "name": "stepPollingRandom",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "ZF",
+        "ah",
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 6
+    },
+    {
+      "entry": 36914,
+      "name": "buildResourceFilename",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bl",
+        "ch",
+        "cl"
+      ],
+      "result_candidates": [
+        "CF",
+        "ch"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 14
+    },
+    {
+      "entry": 36946,
+      "name": "readResourceWithDos",
+      "interior": false,
+      "input_candidates": [
+        "CF",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "di"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "pollBiosKeyAndHotkeys"
+      ],
+      "tail_methods": [],
+      "instruction_count": 30
+    },
+    {
+      "entry": 37024,
+      "name": "selectVideoBackend",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [
+        "initializeCgaVideoWorkBuffers",
+        "initializeEgaVideoWorkBuffers",
+        "initializeTandyVideoIfAvailable"
+      ],
+      "tail_methods": [],
+      "instruction_count": 34
+    },
+    {
+      "entry": 37414,
+      "name": "selectSpanDrawer",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "ah"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 14
+    },
+    {
+      "entry": 37447,
+      "name": "decodeClippedSpriteSpans",
+      "interior": false,
+      "input_candidates": [
+        "DF",
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [
+        "drawCgaStackSpans",
+        "drawEgaStackSpans",
+        "drawTandyStackSpans"
+      ],
+      "tail_methods": [],
+      "instruction_count": 241
+    },
+    {
+      "entry": 38087,
+      "name": "drawCgaStackSpans",
+      "interior": false,
+      "input_candidates": [
+        "DF"
+      ],
+      "result_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 83
+    },
+    {
+      "entry": 38275,
+      "name": "drawEgaStackSpans",
+      "interior": false,
+      "input_candidates": [
+        "DF"
+      ],
+      "result_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 79
+    },
+    {
+      "entry": 38467,
+      "name": "drawTandyStackSpans",
+      "interior": false,
+      "input_candidates": [
+        "DF"
+      ],
+      "result_candidates": [
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 71
+    },
+    {
+      "entry": 38708,
+      "name": "initializeCgaVideoWorkBuffers",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 29
+    },
+    {
+      "entry": 38786,
+      "name": "renderCgaRectangleIntoWorkBuffer",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 325
+    },
+    {
+      "entry": 39599,
+      "name": "copyCgaRectangleToVideo",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh",
+        "dh",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 68
+    },
+    {
+      "entry": 41314,
+      "name": "initializeEgaVideoWorkBuffers",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 57
+    },
+    {
+      "entry": 41473,
+      "name": "renderEgaRectangleIntoWorkBuffer",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "ch"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 266
+    },
+    {
+      "entry": 42118,
+      "name": "copyEgaRectangleToVideo",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 53
+    },
+    {
+      "entry": 42262,
+      "name": "initializeTandyVideoIfAvailable",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "ZF",
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 78
+    },
+    {
+      "entry": 42482,
+      "name": "renderTandyRectangleIntoWorkBuffer",
+      "interior": false,
+      "input_candidates": [
+        "ch",
+        "dh",
+        "dl"
+      ],
+      "result_candidates": [
+        "DF",
+        "bh",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 278
+    },
+    {
+      "entry": 43178,
+      "name": "copyTandyRectangleToVideo",
+      "interior": false,
+      "input_candidates": [
+        "al",
+        "bh",
+        "dh",
+        "di"
+      ],
+      "result_candidates": [
+        "DF",
+        "ah",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 52
+    },
+    {
+      "entry": 43376,
+      "name": "legacyFarVerifyEmbeddedBlocks",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl"
+      ],
+      "direct_methods": [
+        "legacyVerifyEmbeddedBlocksAndTranslateResult"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 43396,
+      "name": "legacyFarCheckPatchedMediaRecords",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "direct_methods": [
+        "legacyCheckPatchedMediaRecords"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 43416,
+      "name": "legacyFarReadOneDiskSector",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "legacyReadOneDiskSector"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 43436,
+      "name": "legacyFarWriteOneDiskSector",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "bp",
+        "ch",
+        "cl",
+        "dh",
+        "di",
+        "dl",
+        "si"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "legacyWriteOneDiskSector"
+      ],
+      "tail_methods": [],
+      "instruction_count": 18
+    },
+    {
+      "entry": 43456,
+      "name": "legacyReadOneDiskSector",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "legacyInvokeBiosSectorRead"
+      ],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 43473,
+      "name": "legacyInvokeBiosSectorRead",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "CF",
+        "ah",
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 10
+    },
+    {
+      "entry": 43494,
+      "name": "legacyWriteOneDiskSector",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "legacyInvokeBiosSectorWrite"
+      ],
+      "tail_methods": [],
+      "instruction_count": 9
+    },
+    {
+      "entry": 43511,
+      "name": "legacyInvokeBiosSectorWrite",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "CF",
+        "ah",
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 10
+    },
+    {
+      "entry": 43532,
+      "name": "legacyCheckPatchedMediaRecords",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl",
+        "bp"
+      ],
+      "result_candidates": [
+        "ah",
+        "al"
+      ],
+      "direct_methods": [
+        "legacyPrepareAndPassInlineFilename"
+      ],
+      "tail_methods": [],
+      "instruction_count": 21
+    },
+    {
+      "entry": 43567,
+      "name": "legacyDiskBlockVerificationContinuation",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl",
+        "bp",
+        "di",
+        "si"
+      ],
+      "result_candidates": [],
+      "direct_methods": [
+        "legacyChainBiosDiskInterrupt",
+        "legacyCompareSignatureBlocks",
+        "legacyLocateEmbeddedBlockTable",
+        "legacyReadSectorAndCopySignatureBytes"
+      ],
+      "tail_methods": [],
+      "instruction_count": 116
+    },
+    {
+      "entry": 43819,
+      "name": "legacyCompareSignatureBlocks",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "di",
+        "si"
+      ],
+      "result_candidates": [
+        "ah",
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 23
+    },
+    {
+      "entry": 43869,
+      "name": "legacyLocateEmbeddedBlockTable",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [
+        "legacyConsumeTableLocatorReturnWord"
+      ],
+      "instruction_count": 1
+    },
+    {
+      "entry": 43872,
+      "name": "legacyConsumeTableLocatorReturnWord",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 3
+    },
+    {
+      "entry": 43941,
+      "name": "legacyChainBiosDiskInterrupt",
+      "interior": false,
+      "input_candidates": [
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "CF",
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 7
+    },
+    {
+      "entry": 43955,
+      "name": "legacyReadSectorAndCopySignatureBytes",
+      "interior": false,
+      "input_candidates": [
+        "dh",
+        "di",
+        "dl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 25
+    },
+    {
+      "entry": 43999,
+      "name": "legacyPrepareAndPassInlineFilename",
+      "interior": false,
+      "input_candidates": [
+        "bp"
+      ],
+      "result_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "direct_methods": [
+        "legacyConsumeFilenameAndCheckPatchedRecords",
+        "legacyPreparePatchedDirectoryRecords"
+      ],
+      "tail_methods": [],
+      "instruction_count": 4
+    },
+    {
+      "entry": 44022,
+      "name": "legacyConsumeFilenameAndCheckPatchedRecords",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 14
+    },
+    {
+      "entry": 44053,
+      "name": "legacyChainDosInterrupt",
+      "interior": false,
+      "input_candidates": [],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 5
+    },
+    {
+      "entry": 44692,
+      "name": "legacyPreparePatchedDirectoryRecords",
+      "interior": false,
+      "input_candidates": [
+        "bp"
+      ],
+      "result_candidates": [],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 33
+    },
+    {
+      "entry": 44761,
+      "name": "legacyVerifyEmbeddedBlocksAndTranslateResult",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bp",
+        "di",
+        "si"
+      ],
+      "result_candidates": [
+        "ah",
+        "al"
+      ],
+      "direct_methods": [
+        "legacyCompareSignatureBlocks",
+        "legacyLocateEmbeddedBlockTable",
+        "legacyTranslateVerificationCode"
+      ],
+      "tail_methods": [],
+      "instruction_count": 77
+    },
+    {
+      "entry": 44935,
+      "name": "legacyTranslateVerificationCode",
+      "interior": false,
+      "input_candidates": [
+        "ah",
+        "al",
+        "bh",
+        "bl"
+      ],
+      "result_candidates": [
+        "ah",
+        "al"
+      ],
+      "direct_methods": [],
+      "tail_methods": [],
+      "instruction_count": 16
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+export const ScanCode = {
+  ArrowUp: 0x48,
+  ArrowDown: 0x50,
+  ArrowLeft: 0x4b,
+  ArrowRight: 0x4d,
+  Enter: 0x1c,
+  Numpad5: 0x4c,
+  Digit1: 2,
+  Digit2: 3,
+  Digit3: 4,
+  Digit4: 5,
+  Digit5: 6,
+  Digit6: 7,
+  Digit7: 8,
+  Digit8: 9,
+  Digit9: 10,
+  Digit0: 11,
+  Minus: 12,
+  Equal: 13,
+  F1: 0x3b,
+  F2: 0x3c,
+  Escape: 1,
+  Backspace: 0x0e,
+  Tab: 0x0f,
+  Space: 0x39,
+  KeyQ: 0x10,
+  KeyW: 0x11,
+  KeyE: 0x12,
+  KeyR: 0x13,
+  KeyT: 0x14,
+  KeyY: 0x15,
+  KeyU: 0x16,
+  KeyI: 0x17,
+  KeyO: 0x18,
+  KeyP: 0x19,
+  BracketLeft: 0x1a,
+  BracketRight: 0x1b,
+  ControlLeft: 0x1d,
+  ControlRight: 0x1d,
+  KeyA: 0x1e,
+  KeyS: 0x1f,
+  KeyD: 0x20,
+  KeyF: 0x21,
+  KeyG: 0x22,
+  KeyH: 0x23,
+  KeyJ: 0x24,
+  KeyK: 0x25,
+  KeyL: 0x26,
+  Semicolon: 0x27,
+  Quote: 0x28,
+  Backquote: 0x29,
+  ShiftLeft: 0x2a,
+  Backslash: 0x2b,
+  KeyZ: 0x2c,
+  KeyX: 0x2d,
+  KeyC: 0x2e,
+  KeyV: 0x2f,
+  KeyB: 0x30,
+  KeyN: 0x31,
+  KeyM: 0x32,
+  Comma: 0x33,
+  Period: 0x34,
+  Slash: 0x35,
+  ShiftRight: 0x36,
+  AltLeft: 0x38,
+  AltRight: 0x38,
+  CapsLock: 0x3a,
+} as const;
+export const KEY_RELEASE_BIT = 0x80;
+export const KEY_BUFFER_CAPACITY = 15;
+export const KeyCharacter = {
+  None: 0,
+  Enter: 13,
+  Backspace: 8,
+  Exit: 24,
+  Stage: 49,
+  Players: 50,
+  Controls: 51,
+  Start: 52,
+} as const;
+const browserScans: ReadonlyMap<string, number> = new Map(Object.entries(ScanCode));
+
+export function scanForBrowserCode(code: string): number | undefined {
+  return browserScans.get(code);
+}
+
+export const KEYBOARD_RESET_SCAN = 0xff;
+export const SCAN_CODE_MASK = 0x7f;
+export const EXTENDED_KEY_MARKER = 0x80;
+export const AsciiCase = { LowerA: 97, LowerZ: 122, UppercaseOffset: 32 } as const;
+export const SCAN_DIRECTION_RANGE_END = 0x51;

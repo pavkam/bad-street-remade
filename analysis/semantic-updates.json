@@ -1,0 +1,1786 @@
+{
+  "f_0000_0000": {
+    "name": "returnImmediately",
+    "summary": "Original one-byte RET entry; no state or flags changed.",
+    "category": "compatibility",
+    "evidence": [
+      "0000 is a single original C3 byte."
+    ]
+  },
+  "f_0000_0001": {
+    "name": "drawStaminaBarFrame",
+    "summary": "Draw eleven bar-frame tile positions through24C3, then store their color/overlay bytes. BL supplies the frame fill byte.",
+    "category": "hud",
+    "evidence": [
+      "000F..0028 uses glyphs0B/0C, CL10..0 and tile cursor7548; 0A19 invokes it before stamina fill."
+    ]
+  },
+  "f_0000_002b": {
+    "name": "drawStaminaBarFill",
+    "summary": "For AL below11, draw filled bar glyph0D followed by empty glyph0A through2492. Higher values return without drawing.",
+    "category": "hud",
+    "evidence": [
+      "002B unsigned AL<11 guard; CL advances through AL then10. 0A02 and0A19 pass entity health75FD."
+    ]
+  },
+  "f_0000_00be": {
+    "name": "returnFromReservedHook",
+    "summary": "A separate original one-byte RET entry. Its wider role is unclassified; the executable supplies no body effects.",
+    "category": "compatibility",
+    "evidence": [
+      "00BE is an originalC3 byte;0086 returns at00AE and does not use this entry."
+    ]
+  },
+  "f_0000_00c0": {
+    "name": "resetSceneRendererState",
+    "summary": "Reset rendering flags, offsets, bounds and selector bytes used by the original scene renderer.",
+    "category": "rendering",
+    "evidence": [
+      "00C0 writes renderer state8510..8524,854C/854D and855A; main initialization calls it at0584."
+    ]
+  },
+  "f_0000_00ff": {
+    "name": "resetSceneContinuation",
+    "summary": "Set initial renderer bound8512 and restore0252 as the near continuation at855B and2EA.",
+    "category": "rendering",
+    "evidence": [
+      "00FF..0115 literal stores; main setup0587 calls this helper."
+    ]
+  },
+  "f_0000_0116": {
+    "name": "restoreRendererBoundsAndContinuation",
+    "summary": "Restore renderer bound2D5 and near continuation2EC, preserving AX through the shared188F epilogue.",
+    "category": "rendering",
+    "evidence": [
+      "0116 PUSH AX; field copies to8512/855B; JMP188F."
+    ]
+  },
+  "f_0000_0126": {
+    "name": "selectFirstBackgroundBand",
+    "summary": "Install the first background-band values and continuation, then share the renderer boundary update and AX-preserving return.",
+    "category": "rendering",
+    "evidence": [
+      "0126 copies168,16E/173/178/17D,2D6 and2EE to renderer state; boundary value65."
+    ]
+  },
+  "f_0000_01b4": {
+    "name": "selectSecondBackgroundBand",
+    "summary": "Install the second background-band values, paired geometry and palette fields; share boundary8F and the AX-preserving return.",
+    "category": "rendering",
+    "evidence": [
+      "01B4 uses16A,17F..1A2,2D7,2F2 and766B..766E; JMP0159."
+    ]
+  },
+  "f_0000_021c": {
+    "name": "selectThirdBackgroundBand",
+    "summary": "Install the third background-band values and continuation; share boundaryB9 and the AX-preserving return.",
+    "category": "rendering",
+    "evidence": [
+      "021C uses16C,1A4..1B3,2D8,2F6; JMP0159."
+    ]
+  },
+  "f_0000_0252": {
+    "name": "rebuildBackgroundBandConfiguration",
+    "summary": "Recompute band boundaries and their renderer continuation records from stage geometry, then install tile, color and position fields while preserving AX and low BL/CL.",
+    "category": "rendering",
+    "evidence": [
+      "0252 saves AX/BL/CL; calls18C8/1A9D; uses42-unit boundary spacing; writes2EA continuation table and8510..852C renderer state; 04A3..04AA restores the saved values."
+    ]
+  },
+  "f_0000_04ae": {
+    "name": "selectFirstBackgroundTransition",
+    "summary": "Install the first transition tile triplet, renderer continuation and shared horizontal-band fields, preserving AX.",
+    "category": "rendering",
+    "evidence": [
+      "04AE copies4E2/4E7/4EC intoD7F9..D7FB,2DA/2F0 into renderer state; uses76C1."
+    ]
+  },
+  "f_0000_04f9": {
+    "name": "selectSecondBackgroundTransition",
+    "summary": "Install the second transition tile triplet and continuation, then use04D6 to update horizontal-band fields and restore AX.",
+    "category": "rendering",
+    "evidence": [
+      "04F9 copies4EE/4F3/4F8 and2DB/2F4; reads76C2; JMP04D6."
+    ]
+  },
+  "f_0000_0738": {
+    "name": "waitWithSceneUpdates",
+    "summary": "Wait for countdown7555 to reach zero while polling the original cached key and rendering scenes. Key1 transfers to the main menu continuation.",
+    "category": "timing",
+    "evidence": [
+      "0738 stores AL in7555; repeated253D and7AD9; 074D JMP05A2 for key31."
+    ]
+  },
+  "f_0000_07c7": {
+    "name": "drawPlayerTurnLabel",
+    "summary": "Display the active player number and, in two-player mode, the turn label at the original player-specific tile positions.",
+    "category": "hud",
+    "evidence": [
+      "07C7 player/demo guard; writes ordinal+30 to0FF8; 2462 text and2507 overlay; alternate text0FE8 only when759D=2."
+    ]
+  },
+  "f_0000_08fb": {
+    "name": "drawActivePlayerScore",
+    "summary": "Choose the active player's HUD tile position from0912 and draw the current packed-BCD score.",
+    "category": "hud",
+    "evidence": [
+      "08FB reads759C, indexes0912, updates7548 and calls2767."
+    ]
+  },
+  "f_0000_092d": {
+    "name": "tickStageTimeOrDrainStamina",
+    "summary": "Every50 countdown units, decrement the three decimal stage-time digits with borrow. Once time is zero, drain positive player stamina instead. Share the timer tile updater.",
+    "category": "timing",
+    "evidence": [
+      "0934 countdown762A; reset50; digits75AF..75B1 with borrow9; 0961 player75FD decrement."
+    ]
+  },
+  "f_0000_0975": {
+    "name": "updateStageTimerTiles",
+    "summary": "Convert the three stage-time digits to their original tile codes and update changed timer cells through inline rectangle drawing.",
+    "category": "hud",
+    "evidence": [
+      "0975 loopsBL2..0, reads75AF digits andD413 tile cells, usescarry/CMC for leading-digit conversion, calls7ADD only on change."
+    ]
+  },
+  "f_0000_09a7": {
+    "name": "blinkLowTimeWarning",
+    "summary": "When the first two time digits are zero, periodically XOR the three timer overlay cells with7 and redraw them.",
+    "category": "hud",
+    "evidence": [
+      "09A7 player/demo guard and75AF/75B0 zero check; prescaler09EA reset2; XOR E813..E815 with7."
+    ]
+  },
+  "f_0000_0a02": {
+    "name": "drawPlayerStamina",
+    "summary": "Draw the player entity's stamina fill at HUD tile cursor003B.",
+    "category": "hud",
+    "evidence": [
+      "0A02 sets7548=3B/7549=0; reads75FD indexed by7577; calls002B."
+    ]
+  },
+  "f_0000_0a19": {
+    "name": "updateOpponentStaminaPanel",
+    "summary": "Select an eligible active nonplayer entity, draw the opponent label/frame when selection changes, and refresh its stamina fill. Preserve the original selection timeout and exclusions.",
+    "category": "hud",
+    "evidence": [
+      "0A19 scansBL4..0 excluding player and variants2/9; selection7590/7591, latch7592, prescaler0A18; draw text0FD8 and bar tile63."
+    ]
+  },
+  "f_0000_0a75": {
+    "name": "clearOpponentStaminaPanel",
+    "summary": "Draw the empty opponent-panel text and reset its selection/latch bytes toFF.",
+    "category": "hud",
+    "evidence": [
+      "0A75 text0FDE at tile5D; storesFF into7590,7591,7592; shared return0AEB."
+    ]
+  },
+  "f_0000_0b5a": {
+    "name": "awardRemainingTimeBonus",
+    "summary": "Display the remaining-time bonus, add the original decimal time-derived amounts to packed-BCD score ten times, update the player score, and wait through the recovered scene-update loop.",
+    "category": "score",
+    "evidence": [
+      "0B5A copies timer tiles to bonus display; 0BA2 scratch counter10; three272F additions from75B1/75B0/75AF; 0BCD draw score; wait150; resource index6."
+    ]
+  },
+  "f_0000_0c24": {
+    "name": "updateStageNumberPanels",
+    "summary": "Update the active player's stage-number tile pair with original leading-digit conversion and blank the other player's pair.",
+    "category": "hud",
+    "evidence": [
+      "0C24 selects offsets using759C/C59/C5A; writesD3FF/D400; subtracts2F/30 and usesCMC/ADC for leading digit."
+    ]
+  },
+  "f_0000_0c5d": {
+    "name": "showStageStartMessage",
+    "summary": "In player mode, update stage-number panels and display the original stage-start text and digits, then wait75 countdown units.",
+    "category": "hud",
+    "evidence": [
+      "0C5D player/demo guard; C24; copies1028/1029 into1025/1026; text101F at tile019F; call0738 with4B."
+    ]
+  },
+  "f_0000_0c90": {
+    "name": "returnFromStageSetupHook",
+    "summary": "The supplied executable's stage setup hook is a single RET; preserve its disabled behavior.",
+    "category": "compatibility",
+    "evidence": [
+      "05C3 calls0C90; original byte at0C90 isC3."
+    ]
+  },
+  "f_0000_0c91": {
+    "name": "drawHighScoreLeader",
+    "summary": "Outside two-player mode, copy the leading high-score entry into the score display and convert its three encoded name characters for tile text.",
+    "category": "score",
+    "evidence": [
+      "0C91 shift759D guard; score2328..232A ->7558..7556; name232B..232D ->0FF0..0FF2 with2F/ADC; draw via2767/2462."
+    ]
+  },
+  "f_0000_0cf5": {
+    "name": "prepareStageBackdrop",
+    "summary": "Load resource index6, clear viewport offset758A, invoke the recovered1D1C helper and clear the level tile workspace.",
+    "category": "rendering",
+    "evidence": [
+      "0CF5 AL6->16D2;758A=0; calls1D1C and clearLevelTileWorkspace0B37 before stage setup."
+    ]
+  },
+  "f_0000_507c": {
+    "name": "copyPlayerMotionDirection",
+    "summary": "Copy the player entity motion-direction byte into the current entity.",
+    "category": "entity callback",
+    "evidence": [
+      "507C loads7577, indexes7616 and writes7616[BX].",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_50cb": {
+    "name": "restorePlayerStaminaToTen",
+    "summary": "Set the player entity health/stamina byte to10, retaining the original BL assignment.",
+    "category": "entity callback",
+    "evidence": [
+      "50CB setsBL from7577, AL10 and75FD[BX].",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_50d6": {
+    "name": "setRendererControlToNegativeTwo",
+    "summary": "StoreFE into renderer control8515; broader callback intent remains unspecified.",
+    "category": "entity callback",
+    "evidence": [
+      "50D6 MOV AL,FE; MOV[8515],AL; RET.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_50dc": {
+    "name": "compareEntityHeightWithSeventy",
+    "summary": "Compare constant70 with the entity vertical coordinate; return the original CMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "50DC AL46h; CMP AL,[BX+75E4].",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_50e3": {
+    "name": "setEntityHeightToOneHundredFortyThree",
+    "summary": "Set the entity vertical coordinate to143.",
+    "category": "entity callback",
+    "evidence": [
+      "50E3 AL8Fh; MOV[BX+75E4],AL.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_50ea": {
+    "name": "placeEntityTwentyFourXUnitsAfterPlayer",
+    "summary": "Copy the player integer X position plus24 into the entity low/high X bytes; complement the final carry as the original callback result.",
+    "category": "entity callback",
+    "evidence": [
+      "50EA low75BC ADD18h then high75C1 ADC0; CMC.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_5199": {
+    "name": "triggerEntityTimeoutAction",
+    "summary": "Set the entity timeout/event-trigger byte to1.",
+    "category": "entity callback",
+    "evidence": [
+      "5199 MOV AL,1; MOV[BX+780E],AL.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_5239": {
+    "name": "comparePlayerTargetRoleWithSix",
+    "summary": "Look up the player target slot through7854 and compare its entity role with6; preserve CMP flags on equality and forcecarry on inequality.",
+    "category": "entity callback",
+    "evidence": [
+      "5239 changesBL to7577, uses7854->SI, compares75B2 with6, STC only on mismatch.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_52a1": {
+    "name": "testTargetRoleTwelveCarry",
+    "summary": "Set carry exactly when the role in the7854-selected entity slot equals12.",
+    "category": "entity callback",
+    "evidence": [
+      "52A1 slot7854->SI; common52AB CMP0C; CLC/STC.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_52b3": {
+    "name": "testCurrentRoleTwelveCarry",
+    "summary": "Load the current entity role and enter the common callback that sets carry when it equals12.",
+    "category": "entity callback",
+    "evidence": [
+      "52B3 reads75B2[BX], JMP52AB.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_5360": {
+    "name": "testNonpositiveEntityStaminaCarry",
+    "summary": "Setcarry for zero or negative-signed entity health; clearcarry for positive health. Retain the OR-derived flags.",
+    "category": "entity callback",
+    "evidence": [
+      "5360 OR AL,AL; STC; JS/JZ bypassCLC.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_541d": {
+    "name": "compareLinkedEntityCommand",
+    "summary": "Compare saved784A command with the linked entity previous-command byte7778; preserveCMP on equality, otherwise forcecarry.",
+    "category": "entity callback",
+    "evidence": [
+      "541D reads784A and77AA[BX], indexes7778 with linked slot.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_5497": {
+    "name": "restoreMusicAfterSequenceTwenty",
+    "summary": "When sound selector20 is active, replace it with music selector1; otherwise retain it.",
+    "category": "entity callback",
+    "evidence": [
+      "5497 compares7631 with14h; conditionalwrite1.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_54bb": {
+    "name": "selectCallbackOperandFromEntityLookup",
+    "summary": "Use the entity7804 byte to index54C9 and write the resulting callback action operand54B2.",
+    "category": "entity callback",
+    "evidence": [
+      "54BB CL=[BX+7804]; AL=[SI+54C9]; [54B2]=AL.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_55bd": {
+    "name": "increaseEntityHeightByThirtyTwo",
+    "summary": "Add32 to the byte vertical coordinate and complement resultingcarry.",
+    "category": "entity callback",
+    "evidence": [
+      "55BD ADD AL,20h; write75E4; CMC.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_55c9": {
+    "name": "decreaseEntityHeightByThirtyTwo",
+    "summary": "Subtract32 from the byte vertical coordinate, retaining subtractionflags and wrap.",
+    "category": "entity callback",
+    "evidence": [
+      "55C9 SUB AL,20h; write75E4.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_5609": {
+    "name": "advanceCallbackProgressCounter",
+    "summary": "Add65 to callback progress759F; clamp unsigned overflow to255 and explicitly clearcarry.",
+    "category": "entity callback",
+    "evidence": [
+      "5609 ADD41h; JAE; ALFF overflow; store759F; CLC.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_5617": {
+    "name": "compareCallbackProgressWithThreeSteps",
+    "summary": "Compare callback progress759F with195, returning originalCMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "5617 CMP AL,C3h after759F read.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_561d": {
+    "name": "compareCallbackProgressWithSaturatedValue",
+    "summary": "Compare callback progress759F with255, returning originalCMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "561D CMP AL,FFh after759F read.",
+      "Literal embedded action-script callback sites are recorded in analysis/script-callbacks.json; instruction effects have independent mechanical comparisons."
+    ]
+  },
+  "f_0000_502f": {
+    "name": "setPlayerSideFromEntityProjectedX",
+    "summary": "Set player side7840 toFF when current projected X is at/after player projected X, otherwise0; set renderer response7626 to20.",
+    "category": "entity callback",
+    "evidence": [
+      "502F compares75F3[BX]/75F3[player] and writes7840[player],7626.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5706": {
+    "name": "compareFacingAdjustedPlayerCommand",
+    "summary": "Normalize saved command7778 according to motion direction7616 and facing75E9, sample the current command through40B3, and forcecarry when it differs.",
+    "category": "entity callback",
+    "evidence": [
+      "5706 tests command>=10h, swaps left/right bits0C under original direction conditions; scratch5742; 5730 CMP; STC on mismatch.5740 follows complementaryJNE and cannot enter data.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5787": {
+    "name": "replaceScriptWhenLinkedStateIsActive",
+    "summary": "For linked state1 orFE, install replacement script5786 in77D7/77E1 and setcarry; otherwise retain the comparison result.",
+    "category": "entity callback",
+    "evidence": [
+      "5787 reads linked77AA slot77AF; state1/FE branch579A; stores pointer5786.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_584b": {
+    "name": "replaceScriptWhenLinkedStateIsOne",
+    "summary": "For linked state1, install replacement script583F in77D7/77E1 and setcarry; otherwise retainCMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "584B linked77AA ->77AF; CMP1; replacement583F.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5867": {
+    "name": "saveEntityInterruptedAssetVariant",
+    "summary": "Save entity interrupted-asset byte77EB into the per-entity5879 scratch bank.",
+    "category": "entity callback",
+    "evidence": [
+      "5867 copies77EB[BX] to5879[BX].",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5870": {
+    "name": "restoreEntityInterruptedAssetVariant",
+    "summary": "Restore entity interrupted-asset byte77EB from the per-entity5879 scratch bank.",
+    "category": "entity callback",
+    "evidence": [
+      "5870 reverse copy of5867.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_587e": {
+    "name": "selectEntityAssetActionAndComparePlayerFacing",
+    "summary": "Select entity asset/action via2976 with CL81, then compare player facing75E9 with1.",
+    "category": "entity callback",
+    "evidence": [
+      "587E reads7602, CL81, CALL2976; player7577 indexes75E9; CMP1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5894": {
+    "name": "clearSceneCallbackFlag",
+    "summary": "Clear shared scene callback flag7629.",
+    "category": "entity callback",
+    "evidence": [
+      "5894 [7629]=0.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_589a": {
+    "name": "setSceneCallbackFlag",
+    "summary": "Set shared scene callback flag7629.",
+    "category": "entity callback",
+    "evidence": [
+      "589A [7629]=1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_58a0": {
+    "name": "setEntityCallbackModeOne",
+    "summary": "Set per-entity callback mode7831 to1.",
+    "category": "entity callback",
+    "evidence": [
+      "58A0 [BX+7831]=1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_58a7": {
+    "name": "setEntityCallbackModeTwo",
+    "summary": "Set per-entity callback mode7831 to2.",
+    "category": "entity callback",
+    "evidence": [
+      "58A7 [BX+7831]=2.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5938": {
+    "name": "enableLinkedCommandBypass",
+    "summary": "Set scratch5944 to1, making5945 retainCMP flags rather than check the linked command.",
+    "category": "entity callback",
+    "evidence": [
+      "5938 write1;5945 CMP5944,1 andJAE skips541D.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_593e": {
+    "name": "disableLinkedCommandBypass",
+    "summary": "Clear scratch5944 so5945 checks the linked command.",
+    "category": "entity callback",
+    "evidence": [
+      "593E write0;5945 calls541D only when5944<1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5945": {
+    "name": "compareLinkedCommandUnlessBypassed",
+    "summary": "Compare5944 with1; when below1, run the original linked-command callback541D.",
+    "category": "entity callback",
+    "evidence": [
+      "5945 CMP5944,1; JAE594F; CALL541D.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_59a9": {
+    "name": "setRendererResponseToFive",
+    "summary": "Set renderer response7626 to5. Its wider gameplay meaning remains unclassified.",
+    "category": "entity callback",
+    "evidence": [
+      "59A9 [7626]=5.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_59ec": {
+    "name": "comparePlayerHorizontalDistanceWithFortyFive",
+    "summary": "Compute byte-width absolute separation of current/player projected X and compare it with45. Preserve wrap andCMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "59EC SUB75F3 coordinates; XORFF/ADC1 on borrow; CMP2Dh.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5a03": {
+    "name": "comparePlayerHorizontalDistanceWithThirtyThree",
+    "summary": "Compute byte-width absolute separation of current/player projected X and compare it with33.",
+    "category": "entity callback",
+    "evidence": [
+      "5A03 shares the recovered SUB/XOR/ADC shape; CMP21h.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5a52": {
+    "name": "copyLinkedFacingIntoPackedMotion",
+    "summary": "Convert linked-entity facing75E9 to0/FF and store it in the current packed-motion byte75D5.",
+    "category": "entity callback",
+    "evidence": [
+      "5A52 linked slot77AA; OR facing; nonzero becomesFF; store75D5.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5a67": {
+    "name": "chooseRandomCallbackOffsetIndex",
+    "summary": "Sample the original bounded byte RNG with bound4 and store its result in scratch5A73.",
+    "category": "entity callback",
+    "evidence": [
+      "5A67 writes7543=4; CALL0061; store5A73.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5a74": {
+    "name": "applyRandomHeightOffsetAndResetMotionPhase",
+    "summary": "Add the5A8D table entry selected by5A73 to entity Y and set motion phase75D0 to20.",
+    "category": "entity callback",
+    "evidence": [
+      "5A74 table lookup5A8D, ADD75E4, phase14h.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5a91": {
+    "name": "compareEntityHeightWithTwenty",
+    "summary": "Compare current entity Y with20, returning originalCMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "5A91 reads75E4; CMP14h.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5a98": {
+    "name": "selectEntityAssetActionWithRendererFlag",
+    "summary": "Set renderer control8515 toFE, then call2976 with current asset variant7602 and action87.",
+    "category": "entity callback",
+    "evidence": [
+      "5A98 8515=FE; AL7602[BX]; CL87; CALL2976.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5b8b": {
+    "name": "saveCurrentEntityScriptAndSetCarry",
+    "summary": "Copy current script7573/7574 into entity interrupted-script77F0/77F5 and setcarry.",
+    "category": "entity callback",
+    "evidence": [
+      "5B8B byte-pointer copy; STC.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5c3a": {
+    "name": "compareLinkSlotWithOneThenClearIt",
+    "summary": "Compare entity link77AA with1, then clear the link without changingCMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "5C3A CMP AL,1 precedes MOV0 to77AA; MOV retainsflags.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5c47": {
+    "name": "advanceLinkForNearPlayerOutsideCenterBand",
+    "summary": "When timeout/event780E is zero, projected X is outside40..120, and player separation is below30, increment link77AA. Retain original branch/carry outcomes.",
+    "category": "entity callback",
+    "evidence": [
+      "5C47 calls5C71; tests75F3<28h or>=79h; absolute separation CMP1Eh; INC77AA.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5c71": {
+    "name": "testEntityEventThroughComplement",
+    "summary": "Complement entity event780E and compare the result withFF. Carry is clear exactly when the original event is zero.",
+    "category": "entity callback",
+    "evidence": [
+      "5C71 XORFF thenCMPFF.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5c7a": {
+    "name": "clearLinkAndConditionallyPlaceEntityOnRight",
+    "summary": "Clear entity link77AA; when player projected X is at least79, set entity integer X to479.",
+    "category": "entity callback",
+    "evidence": [
+      "5C7A player75F3 CMP4Fh; writes75BC=DF and75C1=1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5c9b": {
+    "name": "compareEntityCallbackLatchWithOne",
+    "summary": "Compare entity latch7827 with1; its wider state-machine meaning remains unclassified.",
+    "category": "entity callback",
+    "evidence": [
+      "5C9B CMP [BX+7827],1 viaAL.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5cca": {
+    "name": "selectCallbackOperandFromQuarterPlayerState",
+    "summary": "Shift shared player state75A0 right twice, use it to index5CDD, and store the selected action operand5CB3.",
+    "category": "entity callback",
+    "evidence": [
+      "5CCA SHR75A0 twice; table5CDD; destination5CB3.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5cf6": {
+    "name": "compareAndSnapshotPlayerCallbackState",
+    "summary": "Compare saved762B with current75A0, then copy75A0 into762B without changing the comparison flags.",
+    "category": "entity callback",
+    "evidence": [
+      "5CF6 CMP762B,75A0; MOV snapshot.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5d2d": {
+    "name": "decreasePlayerCallbackStateByTwoSaturating",
+    "summary": "Subtract2 from player callback state75A0 and clamp an unsigned borrow to0.",
+    "category": "entity callback",
+    "evidence": [
+      "5D2D SUB2; JAE; AL0 on borrow; store75A0.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5e2d": {
+    "name": "compareLinkedPreviousCommandWithTwo",
+    "summary": "Compare linked previous-command7778 with2; preserveCMP on equality and forcecarry otherwise.",
+    "category": "entity callback",
+    "evidence": [
+      "5E2D slot77AA; CMP2; STC on mismatch.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5e3d": {
+    "name": "testLinkedCommandFireOrLowBit",
+    "summary": "For linked previous-command>=10h, retainCMP flags via5E3C. Otherwise AND with1 and retain its flags; all shared-tail paths preserve original carry behavior.",
+    "category": "entity callback",
+    "evidence": [
+      "5E3D CMP10h; JAE5E3C; AND1; JNE5E3C.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5eb5": {
+    "name": "comparePlayerHorizontalDistanceWithStageMargin",
+    "summary": "Compute byte-width absolute player separation and compare it with stage threshold6119 plus8, retaining the original ADC and scratch7548 effects.",
+    "category": "entity callback",
+    "evidence": [
+      "5EB5 SUB/XOR/ADC distance; stage7589 indexes6119; ADC8; scratch7548; CMP.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5f73": {
+    "name": "saveScriptWhenEntityFacingChanges",
+    "summary": "When entity facing differs from shared5FDA, save current script7573 in77F0/77F5, then enter the facing snapshot/reset callback5F8B.",
+    "category": "entity callback",
+    "evidence": [
+      "5F73 CMP75E9,5FDA; changed path saves script and falls into5F8B; equal goes5F99.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5f8b": {
+    "name": "snapshotFacingAndResetEntityCallbackMode",
+    "summary": "Copy entity facing75E9 to5FDA, clear callback mode7831, and setcarry.",
+    "category": "entity callback",
+    "evidence": [
+      "5F8B facing copy;7831=0; STC.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5f9a": {
+    "name": "saveFixedRecoveryScript",
+    "summary": "Store original recovery-script pointer5EFB in entity interrupted-script77F0/77F5.",
+    "category": "entity callback",
+    "evidence": [
+      "5F9A AX5EFB; byte-pointer stores.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5fa6": {
+    "name": "saveEntityXForCallbackRecovery",
+    "summary": "Save integer X low/high into5FD7/5FD8 and initialize recovery counter5FD9 toE1.",
+    "category": "entity callback",
+    "evidence": [
+      "5FA6 copies75BC/75C1;5FD9=E1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5fba": {
+    "name": "setCallbackRecoveryCounterToNegativeEleven",
+    "summary": "Set recovery counter5FD9 toF5. Its broader callback phase remains unclassified.",
+    "category": "entity callback",
+    "evidence": [
+      "5FBA writesF5.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_5fc0": {
+    "name": "restoreEntityXAndAdvanceRecoveryCounter",
+    "summary": "Restore entity integer X from5FD7/5FD8 and increment byte recovery counter5FD9 with originalADD flags/wrap.",
+    "category": "entity callback",
+    "evidence": [
+      "5FC0 reverseX copy; ADD5FD9,1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_6000": {
+    "name": "testEntityStaminaAtLeastOne",
+    "summary": "For negative-signed health, returncarry set fromSTC. Otherwise compare health with1 and returnCMP flags.",
+    "category": "entity callback",
+    "evidence": [
+      "6000 OR health; STC; JS bypassesCMP1.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_60fa": {
+    "name": "comparePlayerHorizontalDistanceWithStageThreshold",
+    "summary": "Compute original byte-width absolute projected-X distance from the player and compare it with the6119 threshold selected by stage7589.",
+    "category": "entity callback",
+    "evidence": [
+      "60FA SUB75F3 coordinates; XORFF/ADC1 afterborrow; stage6119 lookup; CMP.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_6245": {
+    "name": "clearCallbackModeAndCompareHorizontalBand",
+    "summary": "Clear entity callback mode7831, then preserve the original comparison sequence for projected X at169 and221.",
+    "category": "entity callback",
+    "evidence": [
+      "6245 mode0; CMP AL169 with75F3; ifnotJAE thenCMP entityX221.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_626d": {
+    "name": "compareEntityXWithWrapDependentLimit",
+    "summary": "If integer X high75C1 is nonzero, compare37 with the low byte. Otherwise compare low byte with24. Preserve distinct operand order andflags.",
+    "category": "entity callback",
+    "evidence": [
+      "626D OR75C1; highpath AL25h CMPAL,75BC; lowpath CMP75BC,18h.",
+      "Literal embedded callback references and original instruction effects are retained in the provenance map."
+    ]
+  },
+  "f_0000_1302": {
+    "name": "initializeStageSpawnStream",
+    "summary": "Select the stage/difficulty spawn-stream pointer from1353/135E/1378, store7593/7594 with original byte carry, copy its initial descriptor into1057 and clear spawn flags.",
+    "category": "stage rendering",
+    "evidence": [
+      "1302 variant7589 plus difficulty7620 selects offset;1339 cursor0;1055/1056/7597 clear."
+    ]
+  },
+  "f_0000_16c4": {
+    "name": "initializeSceneResourceAndHudTemplate",
+    "summary": "Clear1856, load scene resource6 through16D2, then build the original HUD tile template170F.",
+    "category": "stage rendering",
+    "evidence": [
+      "16C4 writes1856=0; AL6; calls16D2 and170F."
+    ]
+  },
+  "f_0000_16d2": {
+    "name": "loadSceneResourceAndResetViewport",
+    "summary": "Load the supplied original scene resource index, reset tile/overlay and viewport state, copy its extent and resource selection into renderer fields, and invalidate the first scene tile row.",
+    "category": "stage rendering",
+    "evidence": [
+      "16D2 savesAL75AE; calls17B2,1844,1857; resets7553/7554/7563..7565/7588; maps758B to8520;17DC."
+    ]
+  },
+  "f_0000_170f": {
+    "name": "buildHudTileTemplate",
+    "summary": "Convert120 original template bytes173A to tile indices by subtracting2F, assign overlay7 or1 according to the recovered zero-tile branch, and preserve the conditional rectangle flush.",
+    "category": "stage rendering",
+    "evidence": [
+      "170F BL77h..0; writesD400 andE800; zero-glyph path1728; final7ADD on that path."
+    ]
+  },
+  "f_0000_17dc": {
+    "name": "invalidateFirstSceneTileRow",
+    "summary": "Set40 overlay cells startingE878 to6 and their primary tile cellsD478 toFF.",
+    "category": "stage rendering",
+    "evidence": [
+      "17DC CL27h..0; indexedE878/D478 stores."
+    ]
+  },
+  "f_0000_17f3": {
+    "name": "resetSceneTileOverlayAttributes",
+    "summary": "Fill the original lower-scene overlay ranges with attribute7, preserving the byte-cursor wrap and CH alias.",
+    "category": "stage rendering",
+    "evidence": [
+      "17F3 CLB8..FF then00..FF; basesE800,E900,EA00,EB00."
+    ]
+  },
+  "f_0000_1818": {
+    "name": "clearSceneTileViewport",
+    "summary": "Clear the original840-cell scene viewport through its byte-cursor loops and flush its inline rectangle.",
+    "category": "stage rendering",
+    "evidence": [
+      "1818 writes D4A0..D7E7 underCH0; loopsusefullSI=CX; call7ADD."
+    ]
+  },
+  "f_0000_1844": {
+    "name": "resetViewportAndSceneTiles",
+    "summary": "Clear viewport offset7553, select default scene resource6 in7586, reset overlay attributes and clear scene tiles.",
+    "category": "stage rendering",
+    "evidence": [
+      "1844 stores7553=0 and7586=6; calls17F3/1818."
+    ]
+  },
+  "f_0000_1857": {
+    "name": "resetViewportRenderFlags",
+    "summary": "Clear viewport flag7552 and set base render flags7551 to50h.",
+    "category": "stage rendering",
+    "evidence": [
+      "1857 literal stores;0252 reads7551 andORs4 into8516."
+    ]
+  },
+  "f_0000_188f": {
+    "name": "restoreSceneRendererConfiguration",
+    "summary": "Restore renderer flags/resource extents from the saved scene fields, decrement nonzero7587, restore low BL/CL and consume the outer saved AX word. Preserve its custom epilogue entry convention.",
+    "category": "stage rendering",
+    "evidence": [
+      "188F pushes CL/BL throughAX; copies188C/188E and7586/758C/758D;18C0..18C7 popBL/CL/AX andRET."
+    ]
+  },
+  "f_0000_18c8": {
+    "name": "advanceSceneScrollAndTileCache",
+    "summary": "Advance scroll phase, world-column progress and active entity X positions under the original scroll guards; update exposed tile columns, background tile slots and overlay columns on a tile-boundary crossing.",
+    "category": "background rendering",
+    "evidence": [
+      "18C8 scroll7553/phase7550/column7564..7565; subtractscroll fromentity75BC and7818;1956 loop;1988 rendererresponse;19B9 calls201E/19C3/1AEA."
+    ]
+  },
+  "f_0000_19c3": {
+    "name": "advanceBackgroundTileColumns",
+    "summary": "Process seven active background-column slots, their delays and optional overlay reservations. Copy source column bytes into the primary tile map at40-cell row strides, advance source pointers, retire completed slots and update the original right-edge footer.",
+    "category": "background rendering",
+    "evidence": [
+      "19C3 status7705/delay771A/source7578+757F/destination76E2+76E9; add39to destination plus cursor1;1A48 decrement status;1A55 footerD7E7."
+    ]
+  },
+  "f_0000_1a9d": {
+    "name": "prepareSceneRendererFlagsAndDerivedPositions",
+    "summary": "Prepare renderer flags and phase using background mode1CA7 and response7626/7628, reset strip state and invoke the original entity/background derived-position builder2BA8.",
+    "category": "background rendering",
+    "evidence": [
+      "1A9D mode choosesOR4/2 in188C; rendererphase188E;8519/851F/8520/8521 setup;CALL2BA8."
+    ]
+  },
+  "f_0000_1aea": {
+    "name": "paintBackgroundOverlayColumns",
+    "summary": "Paint active overlay-column slots through the25-entry1C3A dispatch table, using original40-cell row stepping, byte cursor wrap and slot retirement.",
+    "category": "background rendering",
+    "evidence": [
+      "1AEA slots7728, base773C/7732, extent7750, fill7746; computedJMP1B19; original explicit40-stride writes and commonretirementtail."
+    ]
+  },
+  "f_0000_1c6c": {
+    "name": "advanceRendererResponsePhase",
+    "summary": "For nonnegative response7626, decrement its countdown, choose a phase from2001 using the original low-two-bit lookup and derive boundedphase7628 from7550.",
+    "category": "background rendering",
+    "evidence": [
+      "1C6C negativeguard; AND3; table2001; phase7627/7628; preserveCMC/SBB boundary8."
+    ]
+  },
+  "f_0000_1c97": {
+    "name": "advanceBackgroundStreamCursor",
+    "summary": "Add low CL to background-stream cursor756B and increment its high byte756C on unsigned carry.",
+    "category": "background rendering",
+    "evidence": [
+      "1C97 byteADD, JAE, highINC."
+    ]
+  },
+  "f_0000_1ca8": {
+    "name": "resetBackgroundColumnSlots",
+    "summary": "Reset the original background column-slot and overlay-slot banks with their exact1-based cursor ranges and zero/FF sentinels.",
+    "category": "background rendering",
+    "evidence": [
+      "1CA8 CL7..1 writes7719/7704/770B/7712; CLa..1 writes7727; slot0 leftunmodified."
+    ]
+  },
+  "f_0000_1cd7": {
+    "name": "initializeBackgroundColumnStream",
+    "summary": "Choose background-stream cursor and descriptor tables from stage, difficulty and selected layout756D; set descriptor base227C and background processing mode1.",
+    "category": "background rendering",
+    "evidence": [
+      "1CD7 stage7589/difficulty7620 tables206E/2079/207A; layout756D tables2064/2065; cursor756B/C;7569=227C;CALL1D1C AL1."
+    ]
+  },
+  "f_0000_1d1c": {
+    "name": "setBackgroundProcessingMode",
+    "summary": "Store AL in background mode1CA7, consumed by renderer flag preparation.",
+    "category": "background rendering",
+    "evidence": [
+      "1D1C singleMOV[1CA7],AL;1A9D testsit tochooseOR4/2."
+    ]
+  },
+  "f_0000_1d21": {
+    "name": "initializeAndPrefillStageScene",
+    "summary": "Load the stage layout and scene resource, reset background slots, initialize tile/overlay banks, run entity/background setup, and prefill forty world columns through the original scroll/spawn loop.",
+    "category": "background rendering",
+    "evidence": [
+      "1D21 saveslayout756D andCLresource; calls16D2/1CA8/1CD7; fillsD4A0..D7FF/E8A0..EBFF; calls106D/2B8D/3FA5/33C0/2B15; loops1DC6 until7564 reachesinitial+40."
+    ]
+  },
+  "f_0000_1dc6": {
+    "name": "interpretBackgroundColumnStream",
+    "summary": "Interpret background stream records, allocate primary/overlay column slots, attach eligible queued slots and retain progress waits/end markers. Stream records below40h allocate descriptors;40h is a progress wait; larger records wait for slot retirement and mark7588 when empty.",
+    "category": "background rendering",
+    "evidence": [
+      "1DC6 currentcursor756B; recordclasses00..1F,20..3F,40,above40; allocation1F74; descriptor1E8A/1EAC; progresscompare7564;7588=FF."
+    ]
+  },
+  "f_0000_1eac": {
+    "name": "initializeBackgroundColumnSlot",
+    "summary": "Initialize a background-column slot from four-byte descriptor data and row tables; optionally reserve an overlay-column slot and initialize its fill/position/extent.",
+    "category": "background rendering",
+    "evidence": [
+      "1EAC index7544*4 at7569; status7705,source7578/757F,height76FE,destination76E2/76E9; row204B/2032; optional7728slot from7547."
+    ]
+  },
+  "f_0000_94c7": {
+    "name": "drawCgaStackSpans",
+    "summary": "Consume the original sentinel-terminated custom-stack spans and fill CGA work-buffer bytes with masks at partial span ends. Remove the return word into9217 and jump through it at termination.",
+    "category": "video backend",
+    "evidence": [
+      "94C7 POP9217; x/4 byte addressing and96E9 masks; CGA2-bit color LUT9701; REPSTOS; negative span sentinel.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_9583": {
+    "name": "drawEgaStackSpans",
+    "summary": "Consume custom-stack spans for EGA, map X to one byte per8pixels, program graphics-controller bit masks at3CE and preserve latch reads and the9217 continuation.",
+    "category": "video backend",
+    "evidence": [
+      "9583 x/8, port3CE bitmaskindex8, readES toloadlatches, customstack negative sentinel.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_9643": {
+    "name": "drawTandyStackSpans",
+    "summary": "Consume custom-stack spans for mode9, map two4-bit pixels perbyte, mask partial nibbles and fill the original interleaved work-buffer rows.",
+    "category": "video backend",
+    "evidence": [
+      "9643 x/2, lowbit masksF0, color96F1; sentinel jumps9217.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_9734": {
+    "name": "initializeCgaVideoWorkBuffers",
+    "summary": "Allocate the original CGA buffer segments below DOS memory top, request mode4 and palette1, set the original background color, and build200 row offsets with80-byte stride.",
+    "category": "video backend",
+    "evidence": [
+      "9734 PSP2 minus400 twice; mode4; paletteBIOS0B; rowoffsettable873D seeded3E30 anddecrement80.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_9782": {
+    "name": "renderCgaRectangleIntoWorkBuffer",
+    "summary": "Render the prepared rectangle into the original CGA work buffer, retaining source/color LUT conversion, row-table offsets, clipping, masks and all renderer option branches.",
+    "category": "video backend",
+    "evidence": [
+      "9782 flag873A, LUT9A8F, rectangle855D..8560, worksegment856E; output remains original interleaved2-bit bytes.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_9aaf": {
+    "name": "copyCgaRectangleToVideo",
+    "summary": "Copy the clipped original CGA work-buffer rectangle toB800 using two interleaved scanline banks, original row offsets and word-copy counts.",
+    "category": "video backend",
+    "evidence": [
+      "9AAF DS856E, ESB800; rowwidth80; bankbit2000; REPMOVSW; restoreDS.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_a162": {
+    "name": "initializeEgaVideoWorkBuffers",
+    "summary": "Initialize original EGA controller registers, offscreen/video segments and row offsets for mode0D. BrowserEGA device/profile support is separate from this compiled original body.",
+    "category": "video backend",
+    "evidence": [
+      "A162 selected after BIOSmode0D succeeds in90A0; original3CE/3C4 controllerwrites and873D rowtable.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_a201": {
+    "name": "renderEgaRectangleIntoWorkBuffer",
+    "summary": "Render the prepared rectangle into EGA offscreen memory using original graphics-controller modes, masks and latches.",
+    "category": "video backend",
+    "evidence": [
+      "A201 rectangle855D..8560; port3CE; ESA200; source873A options; bitmask/plane operations retained.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_a486": {
+    "name": "copyEgaRectangleToVideo",
+    "summary": "Copy the prepared EGA rectangle fromA200 work memory toA000 video memory using original write mode1 and row stepping.",
+    "category": "video backend",
+    "evidence": [
+      "A486 port3CE register5=1; ESA000/DSA200; rowstride40 and rectanglebounds.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_a516": {
+    "name": "initializeTandyVideoIfAvailable",
+    "summary": "Recognize the original Tandy/PCjr machine conditions, enforce memory placement, initialize mode9, palette entries, work-buffer segments and row offsets; return the original availability flags.",
+    "category": "video backend",
+    "evidence": [
+      "A516 machine88CF=FD or88D0=1; FD path requiresCS>2000; mode9, BIOS1000 palette services.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_a5f2": {
+    "name": "renderTandyRectangleIntoWorkBuffer",
+    "summary": "Render the prepared rectangle into the mode9 packed4-bit work buffer, preserving the original palette conversion, clipping and masks.",
+    "category": "video backend",
+    "evidence": [
+      "90EA/90F0 installA8AA/A5F2 whenA516 succeeds; mode9 uses packednibbles and four interleavedbanks.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_a8aa": {
+    "name": "copyTandyRectangleToVideo",
+    "summary": "Copy the clipped packed mode9 work-buffer rectangle intoB800 using the original four-bank scanline organization.",
+    "category": "video backend",
+    "evidence": [
+      "A8AA selected by90EA; originalbank/rowtable at873D and worksegment856E; B800 destination.",
+      "Mechanical instruction effects are compared; browser platform coverage currentlyCGA/keyboard."
+    ]
+  },
+  "f_0000_8085": {
+    "name": "flushAccumulatedSceneRectangle",
+    "summary": "Preserve lowBL/CL, copy accumulated7FC1 bounds into the active rectangle, flush it if nonempty, then restore dispatch registers with high bytes cleared.",
+    "category": "rendering helpers",
+    "evidence": [
+      "8085 calls824E, copiesfourbytes7FC1->855D, calls809E then8257."
+    ]
+  },
+  "f_0000_809e": {
+    "name": "flushNonemptyRectangleWithinScreenWidth",
+    "summary": "Clamp right bound855E to160 original horizontal units, then flush only when left<right and top<bottom.",
+    "category": "rendering helpers",
+    "evidence": [
+      "809E right<=A0; unsignedchecks855D/855E and855F/8560; AL0->8BF2."
+    ]
+  },
+  "f_0000_80c1": {
+    "name": "alignRendererRegionsAndCollectDirtyBits",
+    "summary": "Mask eight renderer-region entries to their original alignment boundaries and collect eligible dirty-region flags in8513.",
+    "category": "rendering helpers",
+    "evidence": [
+      "80C1 index7..0, regionwords8500, lowAND F8/highAND FE; masks8561 and8510/8513."
+    ]
+  },
+  "f_0000_8107": {
+    "name": "scrollVideoWorkBufferRowAddresses",
+    "summary": "Advance scene rows32..199 by one8-pixel tile in the selected CGA/EGA/Tandy work buffers. Compact wrapped rows in both foreground/background buffers and reset accumulated scene bounds.",
+    "category": "rendering helpers",
+    "evidence": [
+      "8107 SI40..18E rowtable873D; incrementsCGA2/EGA1/Tandy4 bytes; wraplimits3E80/1F40/7D00; paired buffersegments856E/873B; common8211 resetbounds."
+    ]
+  },
+  "f_0000_823e": {
+    "name": "pollOriginalKeyboardThunk",
+    "summary": "Call the original BIOS-key/hotkey routine8EB6 and return with its register/flag results.",
+    "category": "rendering helpers",
+    "evidence": [
+      "823E CALL8EB6;RET."
+    ]
+  },
+  "f_0000_8242": {
+    "name": "invokeSceneContinuation",
+    "summary": "Clear8557 and jump through the near continuation855B. Retain the separate0523 RET entry selected by main scene setup.",
+    "category": "rendering helpers",
+    "evidence": [
+      "8242 stores0, loadsSI855B andJMP SI; functionbodyalsoincludes0523 C3."
+    ]
+  },
+  "f_0000_824e": {
+    "name": "saveLowDispatchRegisters",
+    "summary": "Save BL and CL in shared dispatch scratch7AD1/7AD2 without changing flags.",
+    "category": "rendering helpers",
+    "evidence": [
+      "824E two byteMOV stores."
+    ]
+  },
+  "f_0000_8257": {
+    "name": "restoreLowDispatchRegistersAndClearHighBytes",
+    "summary": "Restore saved BL/CL and explicitly zero BH/CH with the original XOR flag effects.",
+    "category": "rendering helpers",
+    "evidence": [
+      "8257 loads7AD1/7AD2, XORBH/BH andCH/CH."
+    ]
+  },
+  "f_0000_8280": {
+    "name": "resetDirtyRectangleToEmpty",
+    "summary": "Write the original empty min/max rectangle sentinelFF,0,FF,0 atDI and consume its four-entry loop.",
+    "category": "rendering helpers",
+    "evidence": [
+      "8280 DI+=3; AL0; alternatingXORFF whiledecrementDI; CX4 LOOP."
+    ]
+  },
+  "f_0000_8290": {
+    "name": "includeCurrentRectangleInBounds",
+    "summary": "Union active rectangle855D..8560 into the rectangle atDI using minimum left/top and maximum right/bottom. Its interior8299 entry accepts an original source pointerSI.",
+    "category": "rendering helpers",
+    "evidence": [
+      "8290 SI855D then8299 savesSI/DI in7AE3/7AE5; alternating unsignedmin/max loop4."
+    ]
+  },
+  "f_0000_82e2": {
+    "name": "shakeSceneByFourRows",
+    "summary": "Preserve low dispatch registers, invoke the original scene-shake/noise routine with amplitude4, then restore dispatch registers.",
+    "category": "rendering helpers",
+    "evidence": [
+      "82E2 calls824E, AL4->82EE,8257."
+    ]
+  },
+  "f_0000_82ee": {
+    "name": "shakeSceneAndPlayNoise",
+    "summary": "Copy the scene viewport with the supplied vertical offset, play original software noise when sound is enabled (otherwise execute the original delay), then restore the unshifted viewport.",
+    "category": "rendering helpers",
+    "evidence": [
+      "82EE boundsX0..160,Y32..200-offset; ALoffset->8BF2;8332 or8FEC BX1; restoreY32..200 andAL0->8BF2."
+    ]
+  },
+  "f_0000_8332": {
+    "name": "playSoftwareNoiseThunk",
+    "summary": "Invoke the original software-noise burst8D36 and return.",
+    "category": "rendering helpers",
+    "evidence": [
+      "8332 CALL8D36;RET."
+    ]
+  },
+  "f_0000_1e8a": {
+    "name": "readBackgroundColumnDescriptorOperand",
+    "summary": "Advance CL, read the background stream operand, split its descriptor index from its high-bit row selection, and advance CL again.",
+    "category": "rendering helpers",
+    "evidence": [
+      "1E8A stream756B, indexoperand&7F to7544; signselectsrow4 or19 into7546; bytecursorwrap retained."
+    ]
+  },
+  "f_0000_1f83": {
+    "name": "updateScrollRequestFromPlayerX",
+    "summary": "Choose scroll state0/1/2 from player integer X with the original hysteresis thresholds, then switch scroll request7553 to0 or8 when it differs.",
+    "category": "rendering helpers",
+    "evidence": [
+      "1F83 readsplayer7577/75BC/75C1; thresholdsBE/CD/BC/CB; state758A; compares7553 andsets0/8."
+    ]
+  },
+  "f_0000_1fe7": {
+    "name": "randomizeRendererResponsePhases",
+    "summary": "When renderer response7626 is nonnegative, fill four2001 phase entries using the original RNG with bound100.",
+    "category": "rendering helpers",
+    "evidence": [
+      "1FE7 signedguard7626; BL3..0; bound7543=64h; CALL0061; stores2001[BX]."
+    ]
+  },
+  "f_0a97_0000": {
+    "name": "legacyFarVerifyEmbeddedBlocks",
+    "summary": "Far-call wrapper preserving BX/CX/DX/SI/DI/ES/DS/BP around0569; return verification resultAX and liveflags.",
+    "category": "legacy verification",
+    "evidence": [
+      "0000..0013 push/pop wrapper; CALL0569;RETF.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0014": {
+    "name": "legacyFarCheckPatchedMediaRecords",
+    "summary": "Far-call wrapper preserving registers other thanAX around009C; retain originalflags and far stack.",
+    "category": "legacy verification",
+    "evidence": [
+      "0014..0027 wrapper; CALL009C;RETF.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0028": {
+    "name": "legacyFarReadOneDiskSector",
+    "summary": "Preserve wrapper registers while invoking0050 sector-read helper, then far-return.",
+    "category": "legacy verification",
+    "evidence": [
+      "0028..003B CALL0050 wrapper.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_003c": {
+    "name": "legacyFarWriteOneDiskSector",
+    "summary": "Preserve wrapper registers while invoking0076 sector-write helper, then far-return.",
+    "category": "legacy verification",
+    "evidence": [
+      "003C..004F CALL0076 wrapper.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0050": {
+    "name": "legacyReadOneDiskSector",
+    "summary": "Use inputAL as drive, head0/sector1, invoke the original BIOSread bridge, and zeroAX on success.",
+    "category": "legacy verification",
+    "evidence": [
+      "0050 DL=AL,DH0,CX1; PUSHF/PUSHCS/CALL0061; JBCerror elseXORAX.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0061": {
+    "name": "legacyInvokeBiosSectorRead",
+    "summary": "Construct an interrupt frame for the original INT13 vector, preserve inputBX across the vector lookup, setAX0201 and transfer throughIRET.",
+    "category": "legacy verification",
+    "evidence": [
+      "0061 DS0; vector004C/004E; AX0201; IRET.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0076": {
+    "name": "legacyWriteOneDiskSector",
+    "summary": "Use inputAL as drive, head0/sector1, invoke the BIOSwrite bridge, and zeroAX on success.",
+    "category": "legacy verification",
+    "evidence": [
+      "0076 mirrors0050 butCALL0087.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0087": {
+    "name": "legacyInvokeBiosSectorWrite",
+    "summary": "Construct a frame for the INT13 vector and transfer withAX0301 while restoring the input bufferBX.",
+    "category": "legacy verification",
+    "evidence": [
+      "0087 DS0; vector004C/004E; AX0301; IRET.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_009c": {
+    "name": "legacyCheckPatchedMediaRecords",
+    "summary": "PreserveDS, execute the supplied NOP-patched media/file checks, prepare the inline-filename record pair and return53 when the resultingAX iszero, otherwise0.",
+    "category": "legacy verification",
+    "evidence": [
+      "009C AH1C callsite isNOP;00A9/AANOP; CALL026F; zeroAX selectsBX35h; preserve original patch behavior.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_00bf": {
+    "name": "legacyDiskBlockVerificationContinuation",
+    "summary": "Retain the orphan disk-verification continuation and its outer-frame preconditions: BIOSverify/reset, four signature-sector reads, six block comparisons, patched-record fallback and register restoration. Reachability is unverified.",
+    "category": "legacy verification",
+    "evidence": [
+      "00BF startsPOPAX inside an established caller frame; BIOSbridges0235/0243; signature comparisons01BB; records0522/0322.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_01bb": {
+    "name": "legacyCompareSignatureBlocks",
+    "summary": "Check the three-byteDEM marker, count mismatches in twelve compared bytes inAH and four tail bytes inAL, retaining byte overflow and CMPS pointer/flag effects.",
+    "category": "legacy verification",
+    "evidence": [
+      "01BB additionsBC/BB/B3 check44/45/4D; loops12 and4 incrementAH/AL on mismatch.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_01ed": {
+    "name": "legacyLocateEmbeddedBlockTable",
+    "summary": "Call the custom return-word consumer01F0, which yields the embedded table address inBX and returns directly to this helper caller.",
+    "category": "legacy verification",
+    "evidence": [
+      "01ED CALL01F0 pushes01F0; helper consumes it and adds5.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_01f0": {
+    "name": "legacyConsumeTableLocatorReturnWord",
+    "summary": "Pop the inner call return word intoBX, add5 to point past its helper body and return via the outer saved return word.",
+    "category": "legacy verification",
+    "evidence": [
+      "01F0 POPBX; ADDBX,5;RET.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0235": {
+    "name": "legacyChainBiosDiskInterrupt",
+    "summary": "Transfer through the original INT13 vector by pushing its offset/segment and executingIRET, preserving the existing caller return frame.",
+    "category": "legacy verification",
+    "evidence": [
+      "0235 PUSHF;DS0; vector004C;IRET.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0243": {
+    "name": "legacyReadSectorAndCopySignatureBytes",
+    "summary": "Read a sector throughINT13 into secondary-module buffer0322, preserve loop arguments and copy16 signature bytes to the requestedDI in the original module.",
+    "category": "legacy verification",
+    "evidence": [
+      "0243 AX0201,CX0,ESCS,BX0322; INT13; DS/ESCS; CLD/REPMOVSB16.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_026f": {
+    "name": "legacyPrepareAndPassInlineFilename",
+    "summary": "Prepare patched directory records, setDS=CS and CALL0286 with the inlineASCIIZ filename at0279 as the consumed return word.",
+    "category": "legacy verification",
+    "evidence": [
+      "026F CALL0524;0276 CALL0286; inline0279..0285 data is not code.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0286": {
+    "name": "legacyConsumeFilenameAndCheckPatchedRecords",
+    "summary": "Consume the inline filename offset from the stack and retain the executable supplied NOP/CLC patch: storeE3F7 at0322 and return0522+0322.",
+    "category": "legacy verification",
+    "evidence": [
+      "0286 POPDX; MOVAX3D00/NOP/CLC; signaturewordE3F7; finalADD0522,0322. No replacement file access is invented.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_02a5": {
+    "name": "legacyChainDosInterrupt",
+    "summary": "Retain the orphan trampoline through the INT21 vector. Its DS/caller frame assumptions and reachability remain explicit.",
+    "category": "legacy verification",
+    "evidence": [
+      "02A5 PUSHF; vector0084/0086;IRET.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0524": {
+    "name": "legacyPreparePatchedDirectoryRecords",
+    "summary": "Preserve BP/DS/ES, query original directory/setDTA, retain NOP-patched directory/search calls, restore directory throughDOS and store the supplied1C09 record word.",
+    "category": "legacy verification",
+    "evidence": [
+      "0524..055B DOS47/1A/3B services; omittedcalls remain originalNOPs;0522=1C09.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0569": {
+    "name": "legacyVerifyEmbeddedBlocksAndTranslateResult",
+    "summary": "Compare six pairs of embedded signature blocks, retain mismatch/record fallback behavior and translate the saved caller code through0617 while preserving outer registers.",
+    "category": "legacy verification",
+    "evidence": [
+      "0569 six01BB calls;0522+0322 fallback; savedAX pops intoBX before0617; original register epilogue.",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0a97_0617": {
+    "name": "legacyTranslateVerificationCode",
+    "summary": "Choose one of the original24-entry translation tables from verificationAX, then map the saved caller low-byte code into the result table.",
+    "category": "legacy verification",
+    "evidence": [
+      "0617 status selects0639/0651; PUSHBX/POPAX recovers inputcode; CX24 linearsearch; result[BX+0651].",
+      "The original release copy has patched/NOP paths; keep them exactly. BIOS disk services are outside current browserCGA profile."
+    ]
+  },
+  "f_0000_270f": {
+    "name": "blinkHighScoreNameEntry",
+    "summary": "Render the scene, XOR the current name-entry character with11h, update the high-score name byte when cursor<3, and redraw the name-entry tile panel.",
+    "category": "game helper",
+    "evidence": [
+      "270F renderer7AD9; character261D; cursor785C andentry785D; scoreName232B; CALL2564."
+    ]
+  },
+  "f_0000_2976": {
+    "name": "assignAssetVariantRenderActions",
+    "summary": "Resolve the supplied actionCL through3C4D unless its high bit is set, then assign it to the original render-action slots selected by the asset-variant table29CF.",
+    "category": "game helper",
+    "evidence": [
+      "2976 inputALvariant*4,3-entry loopcounter3..0; destinationgroups8525/7663/7667/765B selectedbytablebytes."
+    ]
+  },
+  "f_0000_29f7": {
+    "name": "prepareAssetVariantChange",
+    "summary": "Remove a conflicting role13 entity when required, search asset occupancy through2A0D, and retain the request-category2A4C lookup and original shared tails.",
+    "category": "game helper",
+    "evidence": [
+      "29F7 calls3FE4/2A0D; requestedvariant758F indexes2A4C; liveZF/SF andfallthrough retained."
+    ]
+  },
+  "f_0000_2a0d": {
+    "name": "findEntityUsingAssetVariantOrGroup",
+    "summary": "Save requested variant758F and search five entity asset variants. Requests below8 use original groupmask tables; larger requests compare exact variants. Preserve the original sentinelBL and returnflags.",
+    "category": "game helper",
+    "evidence": [
+      "2A0D table2A56 AND2A44 for<8; otherwisecompare7602 directly; BL4..0, shared2A35/2A37."
+    ]
+  },
+  "f_0000_2a61": {
+    "name": "assignAssetVariantStorageOwner",
+    "summary": "Fill the selected asset-variant storage grid with owner754C and original companion values2AB5, preserving table-driven row/column counts and strides.",
+    "category": "game helper",
+    "evidence": [
+      "2A61 variant758F selects2AB9/2AC3/2ACD/2AD7; writes766F and7689 grids."
+    ]
+  },
+  "f_0000_2b05": {
+    "name": "releaseEntityAssetStorage",
+    "summary": "Set storageowner754C toFF, select the entity current asset variant and release its grid through2A61.",
+    "category": "game helper",
+    "evidence": [
+      "2B05 ALFF->754C;7602[BX]->758F;CALL2A61."
+    ]
+  },
+  "f_0000_2b15": {
+    "name": "primeZeroEntityFramePhases",
+    "summary": "For five slots, increment frame phase778C only when it is zero.",
+    "category": "game helper",
+    "evidence": [
+      "2B15 BL4..0; OR/JNE avoidsnonzero; INC778C."
+    ]
+  },
+  "f_0000_2b81": {
+    "name": "selectFrameDescriptorPointer",
+    "summary": "Multiply the byte frame identifierAL by4 with original byte truncation, clearAH, add3BE1 and store the descriptor pointer7546; fall into the originalRET hook.",
+    "category": "game helper",
+    "evidence": [
+      "2B81 twoSHL AL; XORAH; ADDAX3BE1;word7546; falls2B8D."
+    ]
+  },
+  "f_0000_2b8d": {
+    "name": "returnFromFrameDescriptorHook",
+    "summary": "Retain the original one-byteRET tail and disabled background-update call site.",
+    "category": "game helper",
+    "evidence": [
+      "2B8D C3; 2B81 falls through;1D86 callsit."
+    ]
+  },
+  "f_0000_3065": {
+    "name": "requestRendererResponseIfIdle",
+    "summary": "When scene callback flag7629 iszero, set both renderer response7626 and flag7629 to10. Otherwise retain them.",
+    "category": "game helper",
+    "evidence": [
+      "3065 zero guard thenbothwrites0A."
+    ]
+  },
+  "f_0000_3487": {
+    "name": "continueEntityFrameBuildUntilSlotsExhausted",
+    "summary": "Decrement entity frame-build slot7568, return whennegative and otherwise jump into33C6 to process the next slot. Retain separate3491 RET.",
+    "category": "core game",
+    "evidence": [
+      "3487 DEC7568; JS3490; JMP33C6.33C0 builds frame tiles, not collision data."
+    ]
+  },
+  "f_0000_3493": {
+    "name": "findEntityMeetingInteractionTests",
+    "summary": "Save interaction profile7543, choose player or nonplayer candidates according toBL, and run action-script, horizontal and vertical tests; return candidateCL orFF with originalsign/flags.",
+    "category": "game helper",
+    "evidence": [
+      "3493 player7577 routing; mode761B<2; helpers34E0/351D/3610; inactive75B2 skip; failureCLFF."
+    ]
+  },
+  "f_0000_34e0": {
+    "name": "testCandidateActionScriptByte",
+    "summary": "Require candidate mode761B<2 and a nonzero byte at the candidate777D/7782 action pointer plus759B. Return originalAL/sign success orFF/sign failure while restoring lowCL.",
+    "category": "game helper",
+    "evidence": [
+      "34E0 actionpointerto7544/7545;759B indexing; ALFF failure; candidateCL push/pop."
+    ]
+  },
+  "f_0000_3610": {
+    "name": "testCandidateVerticalCollisionRange",
+    "summary": "Derive candidate vertical limits from its frame geometry3D91/3D92 and baseline75F8, derive the tested point from interaction profile3F3B and current baseline, and return original0/FF sign result with inclusive bounds.",
+    "category": "game helper",
+    "evidence": [
+      "3610 CLcandidate,BLinitiator/profile7543; lower/upper7544/7545; CMP tests; successXORAL; failures360B."
+    ]
+  },
+  "f_0000_366e": {
+    "name": "computeTwiceEntityAnchorDifference",
+    "summary": "For corrected-anchor entities, compute twice the variant2AE1 anchor minus selected frame3EAD anchor; restore originalCL. If correction isdisabled, return the originalzero flag byte.",
+    "category": "game helper",
+    "evidence": [
+      "366E correctionflag7845; saveCL3691; variant7602; frame3EAD; SUBthenSHL."
+    ]
+  },
+  "f_0000_3692": {
+    "name": "computeTwiceEntityHorizontalAnchor",
+    "summary": "Return twice the variant anchor2AE1 when correction7845 isenabled, otherwise twice the selected frame anchor3EAD.",
+    "category": "game helper",
+    "evidence": [
+      "3692 guard7845; lookupvariant7602 orframeCX; SHLAL."
+    ]
+  },
+  "f_0000_3fa5": {
+    "name": "advanceEntityAnimationDurations",
+    "summary": "Advance action scripts when active eligible entity duration7769 reacheszero, then decay shared callback progress759F by2 or3 according to the original stage comparison and clampborrow tozero.",
+    "category": "game helper",
+    "evidence": [
+      "3FA5 roles75B2,7822<2; duration7769;CALL4445;stage7589 CMP6/CMC/SBB2 gives2 below6,3 otherwise."
+    ]
+  },
+  "f_0000_3fe4": {
+    "name": "removeRoleThirteenEntityForAssetChange",
+    "summary": "For the original selected request ranges, find role13, release its asset storage and mark role/assetFF while preserving inputAL and scratch754C.",
+    "category": "game helper",
+    "evidence": [
+      "3FE4 rangesAL<3 or6<=AL<8; scan75B2 for0D;2B05;75B2/7602=FF; savedAX/754C restored."
+    ]
+  },
+  "f_0000_68d3": {
+    "name": "resetVirtualSoundRegisterBank",
+    "summary": "Zero the original23-byte virtual sound register bank852D..8543.",
+    "category": "game helper",
+    "evidence": [
+      "68D3 BL16h..0; indexed852D writes0."
+    ]
+  },
+  "f_0000_68e0": {
+    "name": "resetVirtualSoundTrack",
+    "summary": "Reset all original per-track sequencer/envelope/counter state banks, initialize6418 to1, restore default6442 from6448 and set the original80h sentinels.",
+    "category": "game helper",
+    "evidence": [
+      "68E0 BXtrack; explicit638E..6486 bankwrites,6418=1,63A0/63EB=80."
+    ]
+  },
+  "f_0000_693d": {
+    "name": "resetSoundTracksInSelectedRange",
+    "summary": "Reset tracks from upper63F2 down through the original signed comparison against lower63F3.",
+    "category": "game helper",
+    "evidence": [
+      "693D BL63F2;68E0;DECBL;CMP63F3/JNS."
+    ]
+  },
+  "f_0000_695e": {
+    "name": "stopSoundTrackAndHandleTimedSteps",
+    "summary": "Reset the current track, decrement active count63F1 and restore music selector1 whennegative, then continue66FB. Preserve the interior696F timed-step command logic and its separate entries.",
+    "category": "game helper",
+    "evidence": [
+      "695E calls68E0;63F1 DEC;7631=1;JMP66FB;696F uses6412/6486 countdown and bytecursor steps."
+    ]
+  },
+  "f_0000_7ec9": {
+    "name": "renderClippedEntityBackgroundRectangle",
+    "summary": "Load selected entity old rectangle7FAD..7FBC, clip its vertical extent with7FC7/7FC6 and retain the original top-bound adjustment, then render the rectangle with background option873A when a second buffer exists.",
+    "category": "game helper",
+    "evidence": [
+      "7EC9 bboxbanks; top<32 increasesright8;873B controls873A;CALL7FCB then873A0."
+    ]
+  },
+  "f_0000_8901": {
+    "name": "verifyAndRenderFullScreenRectangle",
+    "summary": "Run the original legacy verification with code31 and require translated42, otherwise take the original DOSexit. On success set full screen bounds0..160/0..200 and render through8A4F.",
+    "category": "game helper",
+    "evidence": [
+      "8901 farCALL0A97:0000;CMP42; failure8F2D; resetBX/CX andbounds."
+    ]
+  },
+  "f_0000_892d": {
+    "name": "renderRectangleFromInlineArguments",
+    "summary": "Consume four inlineCS-relative bytes as current rectangle bounds, advance the saved return word, render through8A4F and return after the inline data.",
+    "category": "game helper",
+    "evidence": [
+      "892D POPSI;CLD;fourCSLODSB;PUSHSI;8A4F;RET."
+    ]
+  },
+  "f_0000_8948": {
+    "name": "renderUnionOfRegionBounds",
+    "summary": "Initialize and aggregate original region bounds through894F, then render the resulting rectangle through8A4F.",
+    "category": "game helper",
+    "evidence": [
+      "8948 calls894F then8A4F."
+    ]
+  },
+  "f_0000_894f": {
+    "name": "initializeAndCollectRegionBounds",
+    "summary": "Set rectangle boundsFF,0,FF,0 and collect renderer region extents through8967.",
+    "category": "game helper",
+    "evidence": [
+      "894F literalemptybounds thenCALL8967."
+    ]
+  },
+  "f_0000_8a4f": {
+    "name": "renderAndFlushEnabledRectangle",
+    "summary": "When rendererflag8511 bit10 isenabled, clamp bounds to160x200, reject empty rectangles, preserve dispatch registers, render its work-buffer content through8A9E and flush through backend909D.",
+    "category": "game helper",
+    "evidence": [
+      "8A4F flagguard,clipbounds, BX/CX save;8A9E;restoretop;AL0->909D."
+    ]
+  },
+  "f_0000_8bf2": {
+    "name": "flushCurrentRectangleToSelectedVideoBackend",
+    "summary": "Invoke video callback909D only when current rectangle has positive width andheight. Retain originalAL offset andregister/flag effects.",
+    "category": "game helper",
+    "evidence": [
+      "8BF2 unsigned855F<8560 and855D<855E; computedCALL909D."
+    ]
+  },
+  "f_0000_236a": {
+    "name": "insertHighScoreAndRequestName",
+    "summary": "Preserve the player score, display the top-ten table, insert a qualifying packed-BCD score by shifting six-byte entries, collect the original three-character name, wait through the original fire/timeout logic and restore the player score.",
+    "category": "core game",
+    "evidence": [
+      "236A score7859..785B; entries2328..232D,stride6; comparisons2396..23B4; helpers2564/261F/2704; restore244C..245E."
+    ]
+  },
+  "f_0000_2564": {
+    "name": "drawHighScoreTable",
+    "summary": "Draw the original top-ten headings and ten ranked name/score rows, using the shared packed-BCD formatter and tile text routines. Preserve its scratch score/row pointer effects.",
+    "category": "core game",
+    "evidence": [
+      "2564 text254B/2557; rank1..10; entriesstride6; three namebytes232B..D andscore2328..A; tile rowpointer7546."
+    ]
+  },
+  "f_0000_261f": {
+    "name": "collectHighScoreName",
+    "summary": "Run the original three-character high-score name-entry loop, cursor blink, key filtering, backspace, Enter/key1 completion, fire handling and dual-byte timeout. Preserve original incomplete/empty-name behavior.",
+    "category": "core game",
+    "evidence": [
+      "261F cursor785C,entry785D,timeout785E/F;270F blink;8EB6 uppercase/hotkeys; ASCIIminus2F range1..2B; backspace08 andreturn0D/31 paths."
+    ]
+  },
+  "f_0000_2ba8": {
+    "name": "deriveEntityAndBackgroundRenderGeometry",
+    "summary": "Update entity baseline/frame geometry and facing-anchor corrections, advance horizontal motion, build the original asset-region geometry/visibility fields and compute projected interaction X coordinates.",
+    "category": "core game",
+    "evidence": [
+      "2BA8 activeentities75B2; baseline75F8/frame75EE; cachedfacing7845;CALL2E18; regionconfiguration76A3..76DD; 2DB5 fullX/2 withframe/variant anchor correction into75F3."
+    ]
+  },
+  "f_0000_2e18": {
+    "name": "advanceEntityHorizontalMotionAndFacing",
+    "summary": "Apply script horizontal deltas and fixed-point frame motion to active entities, preserve fractional accumulation, original byte carry/high-X toggles, boundary states, facing changes and patrol resets.",
+    "category": "core game",
+    "evidence": [
+      "2E18 five entityslots; deltas7611; motion75C6/75CB andfraction75B7; phase75D0/75D5; highX75C1 carrytoggle; boundary7831/7836 andfacing75E9/7616."
+    ]
+  },
+  "f_0000_3213": {
+    "name": "copyEntityFrameTilesForward",
+    "summary": "Resolve the source frame tile or the originalFF blank tile, compute packed source/destination tile addresses and copy two32-byte halves fromSS resource data into the entity frame workspace.",
+    "category": "core game",
+    "evidence": [
+      "3213 source3075/3076 or5780; packedtileindex7544; destinationsC000; SSsource/ESoriginalDS; twoREPMOVSB32 copies."
+    ]
+  },
+  "f_0000_3294": {
+    "name": "copyEntityFrameTilesMirrored",
+    "summary": "Resolve frame tile addresses and mirror the original packed frame bytes/nibbles into the entity frame workspace, retaining the sharedFF blank-tile path through3217.",
+    "category": "core game",
+    "evidence": [
+      "3294 packedsource3075/3076; reverse source33xx pointers anddestC000; original rotate/mask/shuffle loops; FFJMP3217."
+    ]
+  },
+  "f_0000_33c0": {
+    "name": "buildEntityFrameTileWorkspaces",
+    "summary": "For active entities whose frame phase iszero, resolve current frame data and asset storage shape, select forward/mirrored tile copying from facing75E9, build the original frame workspace and advance its per-entity budget.",
+    "category": "core game",
+    "evidence": [
+      "33C0 slots4..0/frame778C; frame7764; descriptor3BE1; sourceSS/copyfunctions3213/3294 via33BB; owner766F/shape tables2AB9..2AD7; budget7568/3487."
+    ]
+  },
+  "f_0000_351d": {
+    "name": "testCandidateHorizontalCollisionRange",
+    "summary": "Build facing-corrected horizontal attack bounds from current projected X and interaction profile3F58/3F59, derive candidate frame extents from3C75/3C76, choose its near edge and return0/FF sign result. Preserve the lower-inclusive/upper-exclusive comparisons.",
+    "category": "core game",
+    "evidence": [
+      "351D projected75F3+40h, anchor7845/frame3EAD; profile7543; candidate7595/7596 extents;3600 JB and3606 JAE failure; AL0success/FFfailure."
+    ]
+  },
+  "f_0000_4024": {
+    "name": "updateEntityRequestedActions",
+    "summary": "Update entity action-lock countdown7822, classify pending command75DA, check its action-map entry and install a forced action in75DF wheneligible; otherwise reset command to7F and restore7827.",
+    "category": "core game",
+    "evidence": [
+      "4024 slots4..0; pending75DA low/high type3FDF; actionmode761B; table777D/7782; acceptedcommand|80 to75DF andduration7769=0."
+    ]
+  },
+  "f_0000_41b5": {
+    "name": "initializeEntityActionState",
+    "summary": "Select the entity action-map pointer from4231, reset motion/script/callback/frame state with original0/FF/7F sentinels, then resolve its initial action script through4F50/4F51.",
+    "category": "core game",
+    "evidence": [
+      "41B5 CX*2 table4231 ->777D/7782; reset7616/775A/7773/761B/781D/780E/7769; frame/callbackFF;75DA7F;7827 actionlookup ->script775A/775F."
+    ]
+  },
+  "f_0000_64c1": {
+    "name": "advanceMusicAndEffectsSequencer",
+    "summary": "Advance the original music tracks0..2 or effect tracks3..5, preserve music/effect save/restore and fade behavior, interpret original stream commands, update instrument/pitch state and emit three seven-byte virtual-voice register blocks.",
+    "category": "core game",
+    "evidence": [
+      "64C1 selector7631/cursor7632; trackbounds63F2/63F3; commanddispatch64B9/6298; helpers68E0/69BC/6A7A/6B55/6B7E; register emission852D bank at6706..6768."
+    ]
+  },
+  "f_0000_69bc": {
+    "name": "loadSoundInstrumentDefinition",
+    "summary": "Resolve the original instrument table entry, copy fifteen parameters into interleaved six-track state banks, retain instrument-byte mutation/fade bits, mixer masks and optional shared sound parameters.",
+    "category": "core game",
+    "evidence": [
+      "69BC AL*2 ->74BF plus718C;15-copy stride6 from638E; instrument6298;63E8/63E9 nibblemerge andoptionalbytes16..20."
+    ]
+  },
+  "f_0000_6a7a": {
+    "name": "advanceSoundPitchGlide",
+    "summary": "Move the original16-bit pitch word6468/646E toward target6474/647A by a shifted instrument step, preserving carry/borrow, byte overflow and target clamping.",
+    "category": "core game",
+    "evidence": [
+      "6A7A comparehigh/lowword; step63C4/6480 shifted6436 viaSHL/RCL; ADD/ADC orSUB/SBB; clamp to target."
+    ]
+  },
+  "f_0000_6b55": {
+    "name": "restartPitchVibratoWhenTargetChanges",
+    "summary": "When target-low6474 differs from cached6C38, reset the current pitch and vibrato cached words, then enter the original common vibrato step6B96.",
+    "category": "core game",
+    "evidence": [
+      "6B55 CMP6474/6C38; copies647A to646E/6C44 and6474 to6468/6C38/6C3E; common6B96."
+    ]
+  },
+  "f_0000_6b7e": {
+    "name": "advanceSoundPitchVibrato",
+    "summary": "Snapshot current pitch, reset/toggle the original modulation phase and countdown, add or subtract the byte modulation depth into a cached16-bit pitch and commit it under the original phase/gating conditions.",
+    "category": "core game",
+    "evidence": [
+      "6B7E current6468/646E ->6C3E/6C44; phase6C2C,count6C4A,period63E2,depth63DC;63D6 controlscommit to currentword."
+    ]
+  },
+  "f_0000_7ae7": {
+    "name": "renderEntitySceneAndPaceFrame",
+    "summary": "Run the original scene continuation and dirty-region updates, scroll work-buffer rows, sort/compare entity render bounds, restore backgrounds and compose clipped entity spans, flush accumulated rectangles, perform requested screen shake, then pace the frame and decrement original countdowns.",
+    "category": "core game",
+    "evidence": [
+      "7AE7 helpers8242/80C1/8107; bounds7F70..7FC7; entityspan9247;7FCB rectanglecompositor;8085 flush;82E2 shake;7F15 pacing; countdown762A/7555 subtract3."
+    ]
+  },
+  "f_0000_7fcb": {
+    "name": "composeEntitySpritesInCurrentRectangle",
+    "summary": "Reject an empty rectangle, rebuild its tile background, visit original sorted entity order, clip entity bounds, and compose overlapping entity sprites through9247 while accumulating/flush-preserving original damage bounds.",
+    "category": "core game",
+    "evidence": [
+      "7FCB boundsguard;8A9E; order8080, framevalid7F8F/7FA3; overlaptests8002..8034;9247; original regionunion/dispatchregister restoration."
+    ]
+  },
+  "f_0000_8967": {
+    "name": "collectDirtyRendererRegionBounds",
+    "summary": "Collect eligible dirty renderer-region extents using requested maskAL and8513, original size/visibility flags, coordinate transforms and screen clipping; union them into the active rectangle while preservingBX/CX.",
+    "category": "core game",
+    "evidence": [
+      "8967 regions7..0; masks8586/8513/851B/8515/8510; sizes12/21 optionallydoubled; Yminus50 andXtransform; clamp160x200; activebounds855D..8560."
+    ]
+  },
+  "f_0000_8a9e": {
+    "name": "prepareAndRenderTileRectangle",
+    "summary": "Clamp/reject the requested rectangle, derive original tile/color/source pointers and renderer options from viewport and flag state, then invoke selected renderer909B through the original row/band loop.",
+    "category": "core game",
+    "evidence": [
+      "8A9E bounds160x200; tileY/8*40; sourcebitfields855A/8516/8511; pointers8571..8582; glyph/color/block mapping; computedrenderer909B."
+    ]
+  }
+}

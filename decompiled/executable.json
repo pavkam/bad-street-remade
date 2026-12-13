@@ -1,0 +1,919 @@
+{
+  "upstream_repository": "https://github.com/pavkam/EC1841",
+  "upstream_directory": "C/Games/BADSTR",
+  "upstream_revision": "cd4d2f42074f247d6f8e3da1a5148f0faab960d9",
+  "files": [
+    {
+      "name": "badst.doc",
+      "size": 5767,
+      "git_blob": "dc9dfff5ce5777c46177530f99fd92e9a7a61176",
+      "sha256": "770ebecc9a20952b09970b24e891e11ced15c3904f7f5354234feec8fd061e5a"
+    },
+    {
+      "name": "badstr.exe",
+      "size": 45529,
+      "git_blob": "505589cccda5c56cc6bfe3c71a3af0cf2f58f6a8",
+      "sha256": "8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b"
+    },
+    {
+      "name": "brchr.bin",
+      "size": 2656,
+      "git_blob": "132e78caa2cf1649b440efc8d1936db363b9c3c2",
+      "sha256": "1ddc5f9ef6b857d8707d10e145f0a22ac1cea5444b15d368f7880e1b48289696"
+    },
+    {
+      "name": "brnib.dat",
+      "size": 36154,
+      "git_blob": "cee4395192f02474c1503c2a7bf9cd3008598cbb",
+      "sha256": "968bbef618068ba2c4fc0861f097c398cf315e5a850ada570f8e0b22bb00ce85"
+    },
+    {
+      "name": "mindscap.pic",
+      "size": 16384,
+      "git_blob": "05394c9411d4d62df335fc5be4c72f338330d8f3",
+      "sha256": "bdaa8291d2500d6cce34f64e1aa1700cbda1be190af2cf008b21b33ac19e069c"
+    },
+    {
+      "name": "newmat.dat",
+      "size": 3996,
+      "git_blob": "d0c87c5d5f22b139b2e84ae4ccda8f92c374b805",
+      "sha256": "4fe8b2bb0342a9579a3c27c4d510bcaa0074c036879d57e7ba9a06f1790e0e36"
+    },
+    {
+      "name": "title.pic",
+      "size": 10001,
+      "git_blob": "c5d17d138e5d2eb24922ed926e3088e611246f10",
+      "sha256": "b22736b9135e4ad20dafa3aef110b39a48e02c6e610e460b494fa8f2067ffe7b"
+    }
+  ],
+  "missing_optional_files": [
+    "badst.bat"
+  ],
+  "mz_header": {
+    "magic": 23117,
+    "last_page_bytes": 473,
+    "pages": 89,
+    "relocation_count": 3,
+    "header_paragraphs": 32,
+    "minimum_extra_paragraphs": 0,
+    "maximum_extra_paragraphs": 65535,
+    "initial_ss": 2707,
+    "initial_sp": 64,
+    "checksum": 59092,
+    "initial_ip": 33612,
+    "initial_cs": 0,
+    "relocation_table_offset": 30,
+    "overlay_number": 0
+  },
+  "file_size": 45529,
+  "load_image_file_offset": 512,
+  "load_image_size": 45017,
+  "entry_module_offset": 33612,
+  "relocations": [
+    {
+      "segment": 0,
+      "offset": 35079,
+      "file_offset": 35591,
+      "original_word": 2711
+    },
+    {
+      "segment": 0,
+      "offset": 36119,
+      "file_offset": 36631,
+      "original_word": 2711
+    },
+    {
+      "segment": 0,
+      "offset": 36131,
+      "file_offset": 36643,
+      "original_word": 2711
+    }
+  ],
+  "ascii_strings": [
+    {
+      "module_offset": 717,
+      "file_offset": 1229,
+      "text": "v<er&"
+    },
+    {
+      "module_offset": 2953,
+      "file_offset": 3465,
+      "text": "Rodp`h"
+    },
+    {
+      "module_offset": 3732,
+      "file_offset": 4244,
+      "text": "<4t{<1u%"
+    },
+    {
+      "module_offset": 3803,
+      "file_offset": 4315,
+      "text": "u3<3t'"
+    },
+    {
+      "module_offset": 3867,
+      "file_offset": 4379,
+      "text": "//BAD/STREET/BRAWLER"
+    },
+    {
+      "module_offset": 3893,
+      "file_offset": 4405,
+      "text": "STAGE/1"
+    },
+    {
+      "module_offset": 3905,
+      "file_offset": 4417,
+      "text": "/PLAYER"
+    },
+    {
+      "module_offset": 3918,
+      "file_offset": 4430,
+      "text": "START"
+    },
+    {
+      "module_offset": 3924,
+      "file_offset": 4436,
+      "text": "PROGRAM"
+    },
+    {
+      "module_offset": 3932,
+      "file_offset": 4444,
+      "text": "ANDREW/DAVIE"
+    },
+    {
+      "module_offset": 3945,
+      "file_offset": 4457,
+      "text": "DAVID/PENTECOST"
+    },
+    {
+      "module_offset": 3965,
+      "file_offset": 4477,
+      "text": "RUSSEL/COMTE"
+    },
+    {
+      "module_offset": 3978,
+      "file_offset": 4490,
+      "text": "COPYRIGHT/[\\1987/BEAM/SOFTWARE"
+    },
+    {
+      "module_offset": 4009,
+      "file_offset": 4521,
+      "text": "ALL/RIGHTS/RESERVED"
+    },
+    {
+      "module_offset": 4032,
+      "file_offset": 4544,
+      "text": "KEYBOARD///"
+    },
+    {
+      "module_offset": 4047,
+      "file_offset": 4559,
+      "text": "JOYSTICK"
+    },
+    {
+      "module_offset": 4056,
+      "file_offset": 4568,
+      "text": "ENEMY"
+    },
+    {
+      "module_offset": 4062,
+      "file_offset": 4574,
+      "text": "/////////////////"
+    },
+    {
+      "module_offset": 4080,
+      "file_offset": 4592,
+      "text": "TOP////"
+    },
+    {
+      "module_offset": 4088,
+      "file_offset": 4600,
+      "text": "1UP//S]"
+    },
+    {
+      "module_offset": 4096,
+      "file_offset": 4608,
+      "text": "STAGE/COMPLETE"
+    },
+    {
+      "module_offset": 4111,
+      "file_offset": 4623,
+      "text": "TIME/BONUS/10/>"
+    },
+    {
+      "module_offset": 4127,
+      "file_offset": 4639,
+      "text": "STAGE/"
+    },
+    {
+      "module_offset": 5946,
+      "file_offset": 6458,
+      "text": "//////////////TIME//////////////////////////////////PLAYER//////////////////////////////////////////////////////////////"
+    },
+    {
+      "module_offset": 7640,
+      "file_offset": 8152,
+      "text": "< sV<"
+    },
+    {
+      "module_offset": 7730,
+      "file_offset": 8242,
+      "text": "<@s\"<0s"
+    },
+    {
+      "module_offset": 9115,
+      "file_offset": 9627,
+      "text": "\"#r7u"
+    },
+    {
+      "module_offset": 9126,
+      "file_offset": 9638,
+      "text": "##r,u"
+    },
+    {
+      "module_offset": 9547,
+      "file_offset": 10059,
+      "text": "THE/TOP/TEN"
+    },
+    {
+      "module_offset": 9559,
+      "file_offset": 10071,
+      "text": "NAME///SCORE"
+    },
+    {
+      "module_offset": 9878,
+      "file_offset": 10390,
+      "text": "t1<1t-"
+    },
+    {
+      "module_offset": 12033,
+      "file_offset": 12545,
+      "text": "`u<%r"
+    },
+    {
+      "module_offset": 12160,
+      "file_offset": 12672,
+      "text": "-v<Pr"
+    },
+    {
+      "module_offset": 13282,
+      "file_offset": 13794,
+      "text": "dw,Zr"
+    },
+    {
+      "module_offset": 14259,
+      "file_offset": 14771,
+      "text": "(&C1L=1C=(7VH"
+    },
+    {
+      "module_offset": 14385,
+      "file_offset": 14897,
+      "text": "024135"
+    },
+    {
+      "module_offset": 14529,
+      "file_offset": 15041,
+      "text": "hjlikm"
+    },
+    {
+      "module_offset": 15066,
+      "file_offset": 15578,
+      "text": "8(818:8C8L8U8^8g8p8y8"
+    },
+    {
+      "module_offset": 15136,
+      "file_offset": 15648,
+      "text": "9\"9*929:9B9J9R9Z9b9j9r9z9"
+    },
+    {
+      "module_offset": 15238,
+      "file_offset": 15750,
+      "text": ": :$:(:,:0:1:2:3:4:5:6:7:;:?:C:G:K:O:S:W:[:_:o:"
+    },
+    {
+      "module_offset": 15458,
+      "file_offset": 15970,
+      "text": "!2<>IR\\ehiklsv{"
+    },
+    {
+      "module_offset": 16163,
+      "file_offset": 16675,
+      "text": "00000"
+    },
+    {
+      "module_offset": 16948,
+      "file_offset": 17460,
+      "text": "C/CKCOCQCmC"
+    },
+    {
+      "module_offset": 17172,
+      "file_offset": 17684,
+      "text": "59.$:;4$<J"
+    },
+    {
+      "module_offset": 17186,
+      "file_offset": 17698,
+      "text": " !\"#&'(*+,"
+    },
+    {
+      "module_offset": 17214,
+      "file_offset": 17726,
+      "text": " !C#&'(*+,\\"
+    },
+    {
+      "module_offset": 17227,
+      "file_offset": 17739,
+      "text": "/123=H6["
+    },
+    {
+      "module_offset": 17248,
+      "file_offset": 17760,
+      "text": " !C#&'(*+,"
+    },
+    {
+      "module_offset": 17276,
+      "file_offset": 17788,
+      "text": " !CG&'(*+,"
+    },
+    {
+      "module_offset": 17308,
+      "file_offset": 17820,
+      "text": "&'(*+,"
+    },
+    {
+      "module_offset": 17332,
+      "file_offset": 17844,
+      "text": " !C#&'(*+,"
+    },
+    {
+      "module_offset": 17395,
+      "file_offset": 17907,
+      "text": " !C#&'(*+,X"
+    },
+    {
+      "module_offset": 17720,
+      "file_offset": 18232,
+      "text": "<as_:"
+    },
+    {
+      "module_offset": 17882,
+      "file_offset": 18394,
+      "text": "KOH1H"
+    },
+    {
+      "module_offset": 18172,
+      "file_offset": 18684,
+      "text": "00``00H`H"
+    },
+    {
+      "module_offset": 18194,
+      "file_offset": 18706,
+      "text": "sw$@t/"
+    },
+    {
+      "module_offset": 20307,
+      "file_offset": 20819,
+      "text": "V/T=T1UNR"
+    },
+    {
+      "module_offset": 20331,
+      "file_offset": 20843,
+      "text": "V1U%U"
+    },
+    {
+      "module_offset": 20375,
+      "file_offset": 20887,
+      "text": "QbTgT"
+    },
+    {
+      "module_offset": 20381,
+      "file_offset": 20893,
+      "text": "UqRCW"
+    },
+    {
+      "module_offset": 20417,
+      "file_offset": 20929,
+      "text": "]y`[`"
+    },
+    {
+      "module_offset": 20435,
+      "file_offset": 20947,
+      "text": "^jTgU"
+    },
+    {
+      "module_offset": 20447,
+      "file_offset": 20959,
+      "text": "QPY2b$a-Q"
+    },
+    {
+      "module_offset": 20479,
+      "file_offset": 20991,
+      "text": "[aQSP!Q"
+    },
+    {
+      "module_offset": 20510,
+      "file_offset": 21022,
+      "text": "Pp/Pa"
+    },
+    {
+      "module_offset": 20571,
+      "file_offset": 21083,
+      "text": "cEbQZ"
+    },
+    {
+      "module_offset": 20785,
+      "file_offset": 21297,
+      "text": "`:QjWQ|4Q"
+    },
+    {
+      "module_offset": 20816,
+      "file_offset": 21328,
+      "text": "jWQjWQ"
+    },
+    {
+      "module_offset": 21020,
+      "file_offset": 21532,
+      "text": ",4Ro9R+Ru"
+    },
+    {
+      "module_offset": 21098,
+      "file_offset": 21610,
+      "text": "@wiR|"
+    },
+    {
+      "module_offset": 21292,
+      "file_offset": 21804,
+      "text": "w&Sqx"
+    },
+    {
+      "module_offset": 21331,
+      "file_offset": 21843,
+      "text": "HSo`SHS|:St"
+    },
+    {
+      "module_offset": 22384,
+      "file_offset": 22896,
+      "text": "o`S`W|[Wy"
+    },
+    {
+      "module_offset": 22519,
+      "file_offset": 23031,
+      "text": "FXpgXx"
+    },
+    {
+      "module_offset": 22535,
+      "file_offset": 23047,
+      "text": "?Xo~X"
+    },
+    {
+      "module_offset": 22541,
+      "file_offset": 23053,
+      "text": "Xx2cKX.Xx"
+    },
+    {
+      "module_offset": 22573,
+      "file_offset": 23085,
+      "text": "XcEb?X"
+    },
+    {
+      "module_offset": 22581,
+      "file_offset": 23093,
+      "text": "@[@\\@]@|3XppXh"
+    },
+    {
+      "module_offset": 22754,
+      "file_offset": 23266,
+      "text": "jkYbd"
+    },
+    {
+      "module_offset": 22832,
+      "file_offset": 23344,
+      "text": "!Yp>Y"
+    },
+    {
+      "module_offset": 22866,
+      "file_offset": 23378,
+      "text": "cEYQZ"
+    },
+    {
+      "module_offset": 23068,
+      "file_offset": 23580,
+      "text": "ZpgZpRZt"
+    },
+    {
+      "module_offset": 23077,
+      "file_offset": 23589,
+      "text": "cEbQZo"
+    },
+    {
+      "module_offset": 23084,
+      "file_offset": 23596,
+      "text": "ZQZptZy"
+    },
+    {
+      "module_offset": 23098,
+      "file_offset": 23610,
+      "text": "?Z|QZo"
+    },
+    {
+      "module_offset": 23105,
+      "file_offset": 23617,
+      "text": "ZQZptZy"
+    },
+    {
+      "module_offset": 23301,
+      "file_offset": 23813,
+      "text": "pgZpRZt"
+    },
+    {
+      "module_offset": 23309,
+      "file_offset": 23821,
+      "text": "cEbQZo"
+    },
+    {
+      "module_offset": 23316,
+      "file_offset": 23828,
+      "text": "ZQZptZ"
+    },
+    {
+      "module_offset": 23348,
+      "file_offset": 23860,
+      "text": "`jl[b2E[j`[jF[jF["
+    },
+    {
+      "module_offset": 23502,
+      "file_offset": 24014,
+      "text": "[j*\\{"
+    },
+    {
+      "module_offset": 23578,
+      "file_offset": 24090,
+      "text": "cEb)\\y"
+    },
+    {
+      "module_offset": 23868,
+      "file_offset": 24380,
+      "text": "cEbI]"
+    },
+    {
+      "module_offset": 23895,
+      "file_offset": 24407,
+      "text": "ombc]u"
+    },
+    {
+      "module_offset": 23996,
+      "file_offset": 24508,
+      "text": "]jP^|"
+    },
+    {
+      "module_offset": 24016,
+      "file_offset": 24528,
+      "text": "jm^j{^"
+    },
+    {
+      "module_offset": 24024,
+      "file_offset": 24536,
+      "text": "jm^j{^"
+    },
+    {
+      "module_offset": 24034,
+      "file_offset": 24546,
+      "text": "jP^jP^"
+    },
+    {
+      "module_offset": 24043,
+      "file_offset": 24555,
+      "text": "jP^jP^jP^c"
+    },
+    {
+      "module_offset": 24088,
+      "file_offset": 24600,
+      "text": "jm^j{^jm^j{^"
+    },
+    {
+      "module_offset": 24295,
+      "file_offset": 24807,
+      "text": "^jP^|"
+    },
+    {
+      "module_offset": 24369,
+      "file_offset": 24881,
+      "text": "cEbH_"
+    },
+    {
+      "module_offset": 24388,
+      "file_offset": 24900,
+      "text": "@|B_f"
+    },
+    {
+      "module_offset": 24428,
+      "file_offset": 24940,
+      "text": "@ls_S_i"
+    },
+    {
+      "module_offset": 24633,
+      "file_offset": 25145,
+      "text": "bb2@`y"
+    },
+    {
+      "module_offset": 24640,
+      "file_offset": 25152,
+      "text": "bZI`{"
+    },
+    {
+      "module_offset": 24659,
+      "file_offset": 25171,
+      "text": "4`jSa|4`l"
+    },
+    {
+      "module_offset": 24669,
+      "file_offset": 25181,
+      "text": "^q`ombk`y"
+    },
+    {
+      "module_offset": 24713,
+      "file_offset": 25225,
+      "text": "jSaj5ay"
+    },
+    {
+      "module_offset": 24724,
+      "file_offset": 25236,
+      "text": "jhajSa"
+    },
+    {
+      "module_offset": 24761,
+      "file_offset": 25273,
+      "text": "jSab2"
+    },
+    {
+      "module_offset": 24767,
+      "file_offset": 25279,
+      "text": "`j}a{"
+    },
+    {
+      "module_offset": 24815,
+      "file_offset": 25327,
+      "text": "jhaj}a{"
+    },
+    {
+      "module_offset": 24861,
+      "file_offset": 25373,
+      "text": "       t"
+    },
+    {
+      "module_offset": 25126,
+      "file_offset": 25638,
+      "text": "oEb1bj"
+    },
+    {
+      "module_offset": 25146,
+      "file_offset": 25658,
+      "text": "oEb1bjZb|2b"
+    },
+    {
+      "module_offset": 25244,
+      "file_offset": 25756,
+      "text": "Plklrlulzl}l"
+    },
+    {
+      "module_offset": 25341,
+      "file_offset": 25853,
+      "text": "m,m1m4m5m8m9m<m?mBmEmHmImJmMmNmQmTmUmVm\\m_mbm"
+    },
+    {
+      "module_offset": 25441,
+      "file_offset": 25953,
+      "text": "p)p1pCpKp]pipup"
+    },
+    {
+      "module_offset": 25477,
+      "file_offset": 25989,
+      "text": "q\"qHq"
+    },
+    {
+      "module_offset": 25603,
+      "file_offset": 26115,
+      "text": "lbmHoSn"
+    },
+    {
+      "module_offset": 25611,
+      "file_offset": 26123,
+      "text": "nHqnq"
+    },
+    {
+      "module_offset": 25759,
+      "file_offset": 26271,
+      "text": "->Qf{"
+    },
+    {
+      "module_offset": 25785,
+      "file_offset": 26297,
+      "text": "^iigMioi"
+    },
+    {
+      "module_offset": 26595,
+      "file_offset": 27107,
+      "text": "0d$@u"
+    },
+    {
+      "module_offset": 26693,
+      "file_offset": 27205,
+      "text": "zdX$p"
+    },
+    {
+      "module_offset": 27472,
+      "file_offset": 27984,
+      "text": "nhmgm"
+    },
+    {
+      "module_offset": 28396,
+      "file_offset": 28908,
+      "text": "VJXJV"
+    },
+    {
+      "module_offset": 28798,
+      "file_offset": 29310,
+      "text": ";OK@;@0"
+    },
+    {
+      "module_offset": 28834,
+      "file_offset": 29346,
+      "text": "(OhO("
+    },
+    {
+      "module_offset": 28876,
+      "file_offset": 29388,
+      "text": ";OK@;@0"
+    },
+    {
+      "module_offset": 28896,
+      "file_offset": 29408,
+      "text": "HOXA8"
+    },
+    {
+      "module_offset": 28904,
+      "file_offset": 29416,
+      "text": "HOXA8"
+    },
+    {
+      "module_offset": 28968,
+      "file_offset": 29480,
+      "text": "1NLGL"
+    },
+    {
+      "module_offset": 28981,
+      "file_offset": 29493,
+      "text": "1NLGL"
+    },
+    {
+      "module_offset": 29015,
+      "file_offset": 29527,
+      "text": "QEQKQ"
+    },
+    {
+      "module_offset": 31290,
+      "file_offset": 31802,
+      "text": "TTTTTR*JFRNTjjJPTJTNL"
+    },
+    {
+      "module_offset": 31312,
+      "file_offset": 31824,
+      "text": "NL@@TRlTNRHRTTLL"
+    },
+    {
+      "module_offset": 31329,
+      "file_offset": 31841,
+      "text": "LT\"RLRL&(&(~~~~~&~~*z"
+    },
+    {
+      "module_offset": 31352,
+      "file_offset": 31864,
+      "text": ">>>>>"
+    },
+    {
+      "module_offset": 31363,
+      "file_offset": 31875,
+      "text": "HDDHD*RRD(*(*6"
+    },
+    {
+      "module_offset": 31386,
+      "file_offset": 31898,
+      "text": "P&>TP"
+    },
+    {
+      "module_offset": 31398,
+      "file_offset": 31910,
+      "text": "TTTTR&T***HHRN"
+    },
+    {
+      "module_offset": 33637,
+      "file_offset": 34149,
+      "text": "!Not enough memory to run program$"
+    },
+    {
+      "module_offset": 33794,
+      "file_offset": 34306,
+      "text": "a:br.exe"
+    },
+    {
+      "module_offset": 33831,
+      "file_offset": 34343,
+      "text": "xxxBRCHR.BINxxMINDSCAP.PICTITLE.PICBRNIB.DATNEWMAT.DATWS"
+    },
+    {
+      "module_offset": 35035,
+      "file_offset": 35547,
+      "text": "?Cannot find file "
+    },
+    {
+      "module_offset": 36250,
+      "file_offset": 36762,
+      "text": "PSQRUVW"
+    },
+    {
+      "module_offset": 36298,
+      "file_offset": 36810,
+      "text": "_^]ZY[X."
+    },
+    {
+      "module_offset": 39424,
+      "file_offset": 39936,
+      "text": "F(>:F"
+    },
+    {
+      "module_offset": 43055,
+      "file_offset": 43567,
+      "text": "F(>:F"
+    },
+    {
+      "module_offset": 43164,
+      "file_offset": 43676,
+      "text": "\"3DUfw"
+    },
+    {
+      "module_offset": 43376,
+      "file_offset": 43888,
+      "text": "SQRVW"
+    },
+    {
+      "module_offset": 43390,
+      "file_offset": 43902,
+      "text": "_^ZY["
+    },
+    {
+      "module_offset": 43396,
+      "file_offset": 43908,
+      "text": "SQRVW"
+    },
+    {
+      "module_offset": 43410,
+      "file_offset": 43922,
+      "text": "_^ZY["
+    },
+    {
+      "module_offset": 43416,
+      "file_offset": 43928,
+      "text": "SQRVW"
+    },
+    {
+      "module_offset": 43430,
+      "file_offset": 43942,
+      "text": "_^ZY["
+    },
+    {
+      "module_offset": 43436,
+      "file_offset": 43948,
+      "text": "SQRVW"
+    },
+    {
+      "module_offset": 43450,
+      "file_offset": 43962,
+      "text": "_^ZY["
+    },
+    {
+      "module_offset": 44009,
+      "file_offset": 44521,
+      "text": "C:\\DEMAB.COM"
+    },
+    {
+      "module_offset": 44142,
+      "file_offset": 44654,
+      "text": "DEMAA   COM"
+    },
+    {
+      "module_offset": 44975,
+      "file_offset": 45487,
+      "text": "_G4a ]58CFJB!"
+    },
+    {
+      "module_offset": 44992,
+      "file_offset": 45504,
+      "text": "L38JB"
+    },
+    {
+      "module_offset": 45005,
+      "file_offset": 45517,
+      "text": "A]%YO^)*"
+    }
+  ]
+}

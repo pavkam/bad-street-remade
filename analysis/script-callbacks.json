@@ -1,0 +1,511 @@
+[
+  {
+    "target": 20527,
+    "literal_sites": [
+      20511,
+      21199
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 20604,
+    "literal_sites": [
+      20565
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 20683,
+    "literal_sites": [
+      20674
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 20694,
+    "literal_sites": [
+      20492,
+      20619
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 20700,
+    "literal_sites": [
+      20668
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 20707,
+    "literal_sites": [
+      20744,
+      20756,
+      20769
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 20714,
+    "literal_sites": [
+      20772
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 20889,
+    "literal_sites": [
+      20896
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21049,
+    "literal_sites": [
+      21023
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21153,
+    "literal_sites": [
+      21141,
+      22463
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21171,
+    "literal_sites": [
+      21248,
+      22528
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21344,
+    "literal_sites": [
+      21333,
+      22384,
+      22566
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21533,
+    "literal_sites": [
+      21213,
+      21229,
+      21393,
+      21479,
+      21829,
+      24203,
+      24225,
+      25004,
+      25030,
+      25047,
+      25064
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21655,
+    "literal_sites": [
+      21192,
+      21610,
+      21668,
+      21734
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21691,
+    "literal_sites": [
+      21678
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21949,
+    "literal_sites": [
+      21902
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 21961,
+    "literal_sites": [
+      21933
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22025,
+    "literal_sites": [
+      21986,
+      22055
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22039,
+    "literal_sites": [
+      21991,
+      22060
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22045,
+    "literal_sites": [
+      21996,
+      22065
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22278,
+    "literal_sites": [
+      22241,
+      22258,
+      22476,
+      22483
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22407,
+    "literal_sites": [
+      21306,
+      22339
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22603,
+    "literal_sites": [
+      22544
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22631,
+    "literal_sites": [
+      22521
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22640,
+    "literal_sites": [
+      22591
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22654,
+    "literal_sites": [
+      22537
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22676,
+    "literal_sites": [
+      21509
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22682,
+    "literal_sites": [
+      21520
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22688,
+    "literal_sites": [
+      21527
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22695,
+    "literal_sites": [
+      21506
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22840,
+    "literal_sites": [
+      22811
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22846,
+    "literal_sites": [
+      22702,
+      22735,
+      22834
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22853,
+    "literal_sites": [
+      22866
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 22953,
+    "literal_sites": [
+      22941,
+      23010
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23020,
+    "literal_sites": [
+      22766
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23043,
+    "literal_sites": [
+      22712
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23122,
+    "literal_sites": [
+      23072,
+      23304
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23143,
+    "literal_sites": [
+      23069,
+      23301
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23156,
+    "literal_sites": [
+      23087,
+      23108,
+      23319
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23185,
+    "literal_sites": [
+      23082,
+      23103,
+      23314
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23192,
+    "literal_sites": [
+      23066
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23435,
+    "literal_sites": [
+      23407,
+      23467
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23610,
+    "literal_sites": [
+      23523
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23623,
+    "literal_sites": [
+      23498,
+      23539
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23665,
+    "literal_sites": [
+      23518
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23674,
+    "literal_sites": [
+      23493
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23707,
+    "literal_sites": [
+      23552
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23754,
+    "literal_sites": [
+      23724
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23798,
+    "literal_sites": [
+      23780
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 23853,
+    "literal_sites": [
+      23847
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24109,
+    "literal_sites": [
+      24060
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24125,
+    "literal_sites": [
+      24076
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24245,
+    "literal_sites": [
+      22786,
+      23992,
+      24052,
+      24667
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24435,
+    "literal_sites": [
+      24429
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24459,
+    "literal_sites": [
+      24303
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24474,
+    "literal_sites": [
+      24306
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24486,
+    "literal_sites": [
+      24309,
+      24403
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24506,
+    "literal_sites": [
+      24416
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24512,
+    "literal_sites": [
+      24409,
+      24422
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24576,
+    "literal_sites": [
+      20877,
+      24560
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 24826,
+    "literal_sites": [
+      20783,
+      23334,
+      24598,
+      24697,
+      24735,
+      24787
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 25157,
+    "literal_sites": [
+      20495,
+      20571,
+      20624,
+      22574,
+      23077,
+      23309,
+      23578,
+      23868,
+      24291,
+      24369,
+      25126,
+      25146
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  },
+  {
+    "target": 25197,
+    "literal_sites": [
+      22742,
+      22761,
+      23207,
+      23220,
+      23237,
+      23742,
+      23895,
+      24672
+    ],
+    "basis": "Embedded63/6C/6F/70 action-script callback word plus coherent original8086 register/field/return body; static candidates, execution coverage separately recorded."
+  }
+]
