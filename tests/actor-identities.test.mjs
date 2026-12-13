@@ -199,12 +199,12 @@ test('all 142 named poses select their individual source image on the rendered f
     for (const [pose, index] of Object.entries(sheet.frames)) {
       Object.assign(actor, { role: kind, frameSelector: index, framePhase: 0 });
       game.frames.updateEntitySpriteFrames();
-      const where = `${name  }.${  pose}`;
+      const where = `${name}.${pose}`;
 
       assert.equal(actor.renderedFrame, frame, where);
       assert.equal(
         BUNDLED_ARTWORK.sprites[frame],
-        embeddedBitmapFile(`sprites/${  sheet.images[index]}`),
+        embeddedBitmapFile(`sprites/${sheet.images[index]}`),
         where,
       );
       const { width, height, pixels } = images[frame];
