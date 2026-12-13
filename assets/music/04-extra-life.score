@@ -2,16 +2,20 @@ cue 4 extra-life
 
 phrase bell
   @award-slide
+
 phrase upper-chime
   C4/72
+
 phrase lower-chime
   G2/72
 
-track low
+track upper-chime
   bell upper-chime
   stop
-track middle
+
+track lower-chime
   bell lower-chime
   stop
-track high
+
+track silent
   stop

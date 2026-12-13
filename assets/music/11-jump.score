@@ -1,0 +1,25 @@
+cue 11 jump
+
+phrase low-slide
+  @rising-jump
+  D4/1~ G5/36
+
+phrase middle-slide
+  @award-slide
+  D4/1~ G5/36
+
+phrase high-fifth
+  @low-jump
+  D4/1~ G5/36
+
+track low-slide
+  low-slide
+  stop
+
+track middle-slide
+  middle-slide
+  stop
+
+track fifth
+  high-fifth
+  stop

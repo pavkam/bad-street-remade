@@ -1,0 +1,25 @@
+cue 5 unused-rising-slide
+
+phrase low-fall
+  @low-octaves
+  A3/24 hold/12
+
+phrase middle-pulse
+  @wide-vibrato
+  G4/24 hold/12
+
+phrase high-rise
+  @rising-vibrato
+  D4/1~ G6/36
+
+track low-fall
+  low-fall
+  stop
+
+track middle-pulse
+  middle-pulse
+  stop
+
+track high-rise
+  high-rise
+  stop
