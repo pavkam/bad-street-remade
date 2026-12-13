@@ -238,8 +238,6 @@ export class GameComponents {
     this.entities.requestedAssetVariant = 0;
     this.entities.interactionNear = 0;
     this.entities.interactionFar = 0;
-    this.renderer.workspace.descriptorPointer = 0;
-    this.renderer.workspace.motionCalculation = 0;
     this.timing.waitCountdown = 0;
     this.renderer.defaultForegroundColor = 0;
     this.entities.boundaryMeasurement = 0;

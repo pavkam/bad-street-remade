@@ -8,6 +8,10 @@ import {
   NativeTransfer,
 } from '../.analysis/abi-reference/dist/index.js';
 import { OriginalAssetImage } from '../.analysis/test-data-codecs/original-image.js';
+import { decodeOriginalDefinitions } from '../.analysis/test-data-codecs/definitions.js';
+import { GameComponents } from '../dist/game/components.js';
+import { originalRendererScratch } from '../tools/verification/data-codecs/renderer-scratch.mjs';
+import { originalImage } from './native-fixture.mjs';
 import { GameState } from './legacy-state.mjs';
 import {
   advanceEntityTimeouts,
@@ -815,6 +819,52 @@ test('remaining callback comparisons and saturating state expose the original br
   }
 });
 
+test('the original image retains renderer scratch, partial words and definition-table aliases', () => {
+  const native = new GameComponents();
+  const workspace = structuredClone(native.renderer.workspace);
+  const image = originalImage(native);
+
+  for (const { field, address, width, initial } of originalRendererScratch) {
+    assert.equal(Object.hasOwn(native.renderer.workspace, field), false);
+    assert.equal(width === 1 ? image.readByte(address) : image.readWord(address), initial);
+    image.writeByte(address, 0x5a);
+
+    if (width === 2) {
+      image.writeByte(address + 1, 0xa5);
+      assert.equal(image.readWord(address), 0xa55a);
+      image.writeByte(address, 0x3c);
+      assert.equal(image.readWord(address), 0xa53c);
+    } else {
+      assert.equal(image.readByte(address), 0x5a);
+    }
+  }
+
+  assert.deepEqual({ ...native.renderer.workspace }, workspace);
+  const originalBytes = new OriginalAssetImage(original.subarray(512));
+  const before = decodeOriginalDefinitions(originalBytes);
+
+  for (const [index, address] of [0x2a5e, 0x2a5f, 0x2a60, 0x2a61].entries()) {
+    originalBytes.writeByte(address, index + 1);
+  }
+
+  // Each byte of these workspace words also belongs to a different instrument pointer.
+  originalBytes.writeWord(0x7546, 0xffff);
+  originalBytes.writeWord(0x7560, 0xffff);
+  const after = decodeOriginalDefinitions(originalBytes);
+
+  assert.deepEqual(
+    after.variants.slice(26, 30).map((variant) => variant.storageMask),
+    [1, 2, 3, 4],
+  );
+  const changed = after.instruments.flatMap((instrument, index) =>
+    Object.keys(instrument).some((field) => instrument[field] !== before.instruments[index][field])
+      ? [index]
+      : [],
+  );
+
+  assert.deepEqual(changed, [67, 68, 80, 81]);
+});
+
 test('asset action channels and ownership loops use ordinary parameters with original data effects', async () => {
   const { configureEntityAssetAndActions } = await import('./components/asset-actions.mjs');
   const {
@@ -838,13 +888,26 @@ test('asset action channels and ownership loops use ordinary parameters with ori
     }
   }
 
+  const native = new GameComponents();
+
   for (let variant = 0; variant < 10; variant++) {
     for (const owner of [0, 2, 4, 255]) {
+      for (const [index, cell] of native.renderer.ownerCells.entries()) {
+        cell.owner = state.data.readByte(0x766f + index);
+        cell.offset = state.data.readByte(0x7689 + index);
+      }
+
       state.data.writeByte(0x758f, variant);
       state.temporaryValues.set(0, owner);
       run(0x2a61);
       assignAssetVariantStorageOwner(state, variant, owner);
       compare([0x2a5e, 0x2a5f, 0x2a60, ...Array.from({ length: 80 }, (_, i) => 0x766f + i)]);
+      native.entityAssets.assignAssetVariantStorageOwner(variant, owner);
+
+      for (const [index, cell] of native.renderer.ownerCells.entries()) {
+        assert.equal(cell.owner, reference.memory.read8(0x1000, 0x766f + index));
+        assert.equal(cell.offset, reference.memory.read8(0x1000, 0x7689 + index));
+      }
     }
   }
 
