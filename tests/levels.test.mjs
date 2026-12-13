@@ -36,11 +36,7 @@ for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === s
       assert.equal(game.stage.level.entryCheckpoint, entry);
     }
 
-    const sourceFile =
-      definition.id <= 3
-        ? `src/scenarios/level-${names[definition.id]}.ts`
-        : `src/game/levels/level_${names[definition.id]}.ts`;
-    const source = readFileSync(sourceFile, 'utf8');
+    const source = readFileSync(`src/scenarios/level-${names[definition.id]}.ts`, 'utf8');
 
     assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
     assert.match(source, /yield (?:this|scene)\.spawnPlayer/);

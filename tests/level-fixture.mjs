@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
@@ -75,4 +76,48 @@ export function scheduleFixture(variant, checkpoint, scenario) {
       return game.stage.advanceEncounters();
     },
   };
+}
+
+/** Hash every allocation attempt and per-update encounter state of one schedule path. */
+export function scheduleDigest(level, entry, path) {
+  const { game, advance } = scheduleFixture(level, entry, path);
+  const digest = createHash('sha256');
+  let count = 0;
+  const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
+
+  game.entityAssets.initializeEntityFromDescriptor = (...args) => {
+    const result = allocate(...args);
+
+    digest.update(JSON.stringify([count, args, result.accepted, result.initialized]));
+
+    return result;
+  };
+
+  for (; count < 960 && !game.stage.encounter.finished; count++) {
+    const result = advance(count);
+    const encounter = game.stage.encounter;
+    const actors = game.entities.items.map(({ role, health, timeoutTrigger, x, y }) => [
+      role,
+      health,
+      timeoutTrigger,
+      x,
+      y,
+    ]);
+
+    digest.update(
+      JSON.stringify([
+        count,
+        game.camera.worldColumn,
+        result.spawned,
+        game.session.active.difficulty,
+        encounter.scrollGate,
+        encounter.initialPlayerPending,
+        encounter.unavailableSpawn,
+        encounter.finished,
+        actors,
+      ]),
+    );
+  }
+
+  return { count, digest: digest.digest('hex') };
 }
