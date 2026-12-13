@@ -55,6 +55,7 @@ test('opening image adapters preserve original bytes while individual tile/sprit
     'glyphs',
     'interface',
     'intro.bmp',
+    'panoramas',
     'splash.bmp',
     'sprites',
   ]);
