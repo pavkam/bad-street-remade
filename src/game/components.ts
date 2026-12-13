@@ -1,8 +1,7 @@
 import { ActorRoster } from './actors/registry.js';
 import { STAGE_FINISHED_COUNTDOWN } from './session/stage-completion.js';
 import { NO_SCORE } from './session/score-value.js';
-import { ActionMode, Facing } from './game-rules.js';
-import { requiredAt } from './encoding.js';
+import { ActionMode, ENTITY_CAPACITY, Facing } from './game-rules.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -77,72 +76,24 @@ export class GameComponents {
   resetSessionWorkspace(): void {
     this.actors.clear();
 
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).role = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).health = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).direction = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).horizontalDelta = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).actionMode = ActionMode.Interruptible;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).x = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).y = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).facing = Facing.Right;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).initialYOrYCopy = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).assetVariant = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).animationFrame = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).xFraction = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).projectedX = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).geometryFrame = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).motionPhase = 0;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).movingLeft = false;
-    }
-
-    for (let index = 0; index < 5; index++) {
-      requiredAt(this.entities.items, index).motionRate = 0;
+    for (const actor of this.entities.items.slice(0, ENTITY_CAPACITY)) {
+      actor.role = 0;
+      actor.health = 0;
+      actor.direction = 0;
+      actor.horizontalDelta = 0;
+      actor.actionMode = ActionMode.Interruptible;
+      actor.x = 0;
+      actor.y = 0;
+      actor.facing = Facing.Right;
+      actor.initialYOrYCopy = 0;
+      actor.assetVariant = 0;
+      actor.animationFrame = 0;
+      actor.xFraction = 0;
+      actor.projectedX = 0;
+      actor.geometryFrame = 0;
+      actor.motionPhase = 0;
+      actor.movingLeft = false;
+      actor.motionRate = 0;
     }
 
     this.entities.currentEntitySlot = 0;
@@ -151,10 +102,12 @@ export class GameComponents {
     this.input.inputDeviceChoice = 0;
     this.input.cachedKey = undefined;
     this.input.resetDemoControls();
-    requiredAt(this.input.players, 0).fireHistory = 0;
-    requiredAt(this.input.players, 1).fireHistory = 0;
-    requiredAt(this.input.players, 0).controls = 0;
-    requiredAt(this.input.players, 1).controls = 0;
+
+    for (const player of this.input.players) {
+      player.fireHistory = 0;
+      player.controls = 0;
+    }
+
     this.session.playerCount = 0;
     this.session.activePlayerOrdinal = 0;
     this.session.savedPlayerCountBeforeDemo = 0;
@@ -191,7 +144,6 @@ export class GameComponents {
     this.session.alternate.variant = 0;
     this.session.alternate.stageNumber = 0;
     this.session.furthestVariant = 0;
-    this.session.stageEntryDepth = 0;
     this.session.attractCountdown = 0;
     this.hud.opponentSlot = 0;
     this.hud.previousOpponentSlot = 0;

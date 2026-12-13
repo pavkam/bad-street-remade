@@ -1,5 +1,5 @@
 import { getLevelDefinition } from '../levels/registry.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
@@ -10,6 +10,10 @@ import { nextStageNumber, progressAfterStage } from './stage-number.js';
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
 const DIFFICULTY_WRAP_MASK = 3;
+/** Health is a signed byte in the original: 128 and up is below zero, where the drain stops. */
+const FIRST_NEGATIVE_HEALTH = 128;
+/** Rows between the baselines of neighbouring entity height lanes. */
+const LANE_SPACING = 42;
 const SECONDS_PER_TEN = 10;
 /** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
 const MINIMUM_PENALIZED_SECONDS = 30;
@@ -20,7 +24,7 @@ const PLAYER_ORDINAL_SWAP = 3;
 
 /** Player one and player two trade places; ordinal 1 becomes 2 and 2 becomes 1. */
 function otherPlayerOrdinal(ordinal: number): number {
-  return (ordinal ^ PLAYER_ORDINAL_SWAP) & BYTE_MASK;
+  return ordinal ^ PLAYER_ORDINAL_SWAP;
 }
 
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
@@ -78,9 +82,7 @@ export class PlayerSession {
   }
 
   set playerCount(count: number) {
-    const players = count & 255;
-
-    this.mode = players === 0 ? { kind: 'attract' } : { kind: 'players', count: players };
+    this.mode = count === 0 ? { kind: 'attract' } : { kind: 'players', count };
   }
 
   activePlayerOrdinal = 0;
@@ -89,7 +91,6 @@ export class PlayerSession {
   stageSecondsRemaining = 0;
   stageTimerTickCountdown = 0;
   furthestVariant = 0;
-  stageEntryDepth = 0;
   attractCountdown = 0;
   menuStageCharacter = 0;
   menuPlayerMarker = 0;
@@ -115,8 +116,8 @@ export class PlayerSession {
     let height = 227;
 
     for (let lane = 3; lane >= 0; lane--) {
-      height = (height - 42) & BYTE_MASK;
-      this.game.entities.laneBaselines[lane] = height & 255;
+      height -= LANE_SPACING;
+      this.game.entities.laneBaselines[lane] = height;
     }
 
     this.game.renderer.baseHeight = 236;
@@ -127,10 +128,10 @@ export class PlayerSession {
     this.active.stageNumber = nextStageNumber(this.active.stageNumber);
     const variant = getLevelDefinition(this.active.variant).nextId;
 
-    this.active.variant = variant & BYTE_MASK;
+    this.active.variant = variant;
 
     if (variant < 8 && variant >= this.furthestVariant) {
-      this.furthestVariant = variant & BYTE_MASK;
+      this.furthestVariant = variant;
     }
 
     return { variant };
@@ -139,7 +140,7 @@ export class PlayerSession {
   /** Start the next game at `stage`, a content variant that also seeds the displayed stage count. */
   selectStartingStage(stage: number): void {
     for (const player of [this.active, this.alternate]) {
-      player.variant = stage & BYTE_MASK;
+      player.variant = stage;
       player.stageNumber = stage;
     }
   }
@@ -166,8 +167,8 @@ export class PlayerSession {
         const player = this.game.entities.playerEntitySlot;
         const stamina = requiredAt(this.game.entities.items, player).health;
 
-        if (stamina !== 0 && !(stamina & BYTE_HIGH_BIT)) {
-          requiredAt(this.game.entities.items, player).health = (stamina - 1) & 255;
+        if (stamina > 0 && stamina < FIRST_NEGATIVE_HEALTH) {
+          requiredAt(this.game.entities.items, player).health = stamina - 1;
         }
       }
     }
@@ -201,7 +202,7 @@ export class PlayerSession {
         return 'end-demo';
       }
 
-      this.active.lives = (this.active.lives - 1) & BYTE_MASK;
+      this.active.lives--;
       const exhausted = this.active.lives === 0;
 
       services.redrawLives();
@@ -247,7 +248,7 @@ export class PlayerSession {
     }
 
     this.game.renderer.rendererResponseCount = 255;
-    this.game.renderer.sceneCallbackFlag = (this.game.renderer.sceneCallbackFlag + 1) & BYTE_MASK;
+    this.game.renderer.sceneCallbackFlag++;
     this.active.completionCountdown = countdownAfterLeavingStage(this.active.completionCountdown);
     services.markTimerTilesDirty();
 

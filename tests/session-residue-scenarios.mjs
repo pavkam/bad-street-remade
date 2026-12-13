@@ -116,7 +116,6 @@ async function menuSelections() {
           session.playerCount,
           input.inputDeviceChoice,
           session.furthestVariant,
-          session.stageEntryDepth,
           session.menuPlayerMarker,
           session.menuDeviceMarker,
         ];
@@ -249,7 +248,6 @@ function workspaceReset() {
     stageSecondsRemaining: 88,
     stageTimerTickCountdown: 9,
     furthestVariant: 7,
-    stageEntryDepth: 2,
     attractCountdown: 44,
   });
   session.playerCount = 2;
@@ -292,7 +290,6 @@ function workspaceReset() {
       session.stageSecondsRemaining,
       session.stageTimerTickCountdown,
       session.furthestVariant,
-      session.stageEntryDepth,
       session.attractCountdown,
       session.playerCount,
     ],

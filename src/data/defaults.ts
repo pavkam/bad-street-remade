@@ -123,7 +123,6 @@ interface ComponentDefaults {
     | 'stageSecondsRemaining'
     | 'stageTimerTickCountdown'
     | 'furthestVariant'
-    | 'stageEntryDepth'
     | 'attractCountdown'
     | 'menuStageCharacter'
     | 'menuPlayerMarker'
@@ -686,7 +685,6 @@ export const COMPONENT_DEFAULTS = {
     stageSecondsRemaining: 0,
     stageTimerTickCountdown: 0,
     furthestVariant: 0,
-    stageEntryDepth: 0,
     attractCountdown: 0,
     menuStageCharacter: 49,
     menuPlayerMarker: 0,

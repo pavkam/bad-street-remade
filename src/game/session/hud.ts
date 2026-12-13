@@ -1,11 +1,12 @@
 import { ASCII_TILE_OFFSET } from '../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
-import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { NO_SCORE } from './score-value.js';
 import { clockDigits } from './stage-clock.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
+import { DIGIT_CHARACTER_BASE } from './stage-number.js';
 
 /** Updates the panel waits before it looks for another opponent once it has none. */
 const OPPONENT_SEARCH_DELAY_UPDATES = 9;
@@ -55,7 +56,7 @@ export class GameHud {
     const player = this.game.session.activePlayerOrdinal;
     const panel = playerPanel(player);
 
-    this.playerTurnCharacter = (player | 48) & 255;
+    this.playerTurnCharacter = DIGIT_CHARACTER_BASE + player;
     drawScreenText(
       this.game,
       screenText.playerTurn,
@@ -82,13 +83,13 @@ export class GameHud {
       const value = requiredAt(places, digit);
       // Leading zeros stay blank; the ones place always shows.
       const increment = digit === hudLayout.timer.digits - 1 || hundreds !== 0 || value >= 1;
-      const tile = (value + Number(increment)) & BYTE_MASK;
+      const tile = value + Number(increment);
 
       if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
         continue;
       }
 
-      this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile & 255;
+      this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile;
       invalidate(hudLayout.timer.dirty);
     }
   }
@@ -231,7 +232,7 @@ export class GameHud {
   }
 
   drawHighScoreLeader(invalidate: InvalidateTiles): void {
-    if (this.game.session.playerCount >>> 1 !== 0) {
+    if (this.game.session.playerCount >= 2) {
       return;
     }
 
@@ -240,13 +241,10 @@ export class GameHud {
     drawBcdScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
 
     if (leader.score !== NO_SCORE) {
-      let carry = 0;
-
+      // Names hold font tiles (at most the capital Z), so the stored character never exceeds a byte.
       for (let character = 0; character < 3; character++) {
-        const value = requiredAt(leader.name, character) + ASCII_TILE_OFFSET + carry;
-
-        this.game.hud.leaderName[character] = value & 255;
-        carry = value > 255 ? 1 : 0;
+        this.game.hud.leaderName[character] =
+          requiredAt(leader.name, character) + ASCII_TILE_OFFSET;
       }
     }
 

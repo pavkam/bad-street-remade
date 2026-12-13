@@ -1,5 +1,5 @@
 import { attractDemoChoices } from '../../data/attract-demo.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import { ControlButton } from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
@@ -18,6 +18,14 @@ export interface PlayerControls {
   fireHistory: number;
   controls: number;
 }
+/** Each player keeps the last eight fire samples in a byte: the newest enters at the top bit. */
+const NEWEST_FIRE_SAMPLE = 0x80;
+const OLDEST_FIRE_SAMPLE = 0x01;
+
+function shiftFireHistory(history: number, fire: boolean): number {
+  return (history >>> 1) | (fire ? NEWEST_FIRE_SAMPLE : 0);
+}
+
 export class GameInput {
   inputDeviceChoice = 0;
   activeLowControls = 0;
@@ -51,21 +59,19 @@ export class GameInput {
 
   /** The history byte shifts independently from the current positive control mask. */
   readActiveControls(source: ControlSource): ControlReading {
-    const activeLow = source.readActiveLowControls(this.inputDeviceChoice) & BYTE_MASK;
+    const activeLow = source.readActiveLowControls(this.inputDeviceChoice);
 
-    this.activeLowControls = activeLow & 255;
+    this.activeLowControls = activeLow;
     const mask = ~activeLow & ControlButton.All;
-
-    requiredAt(this.players, 0).controls = mask & 255;
-    requiredAt(this.players, 1).controls = mask & 255;
     const fire = (mask & ControlButton.Attack) !== 0;
-    const oldFirst = requiredAt(this.players, 0).fireHistory;
+    const previousFireBit = (requiredAt(this.players, 0).fireHistory & OLDEST_FIRE_SAMPLE) !== 0;
 
-    requiredAt(this.players, 0).fireHistory = ((oldFirst >>> 1) | (fire ? 128 : 0)) & 255;
-    requiredAt(this.players, 1).fireHistory =
-      ((requiredAt(this.players, 1).fireHistory >>> 1) | (fire ? 128 : 0)) & 255;
+    for (const player of this.players) {
+      player.controls = mask;
+      player.fireHistory = shiftFireHistory(player.fireHistory, fire);
+    }
 
-    return { mask, firePressed: fire, previousFireBit: (oldFirst & 1) !== 0 };
+    return { mask, firePressed: fire, previousFireBit };
   }
 
   readFireHistory(source: ControlSource): {
@@ -76,6 +82,15 @@ export class GameInput {
     const history =
       requiredAt(this.players, 0).fireHistory | requiredAt(this.players, 1).fireHistory;
 
-    return { history, pressed: (history & BYTE_HIGH_BIT) !== 0 };
+    return { history, pressed: (history & NEWEST_FIRE_SAMPLE) !== 0 };
+  }
+
+  /** Whether the newest fire sample of either player is down, without polling again. */
+  isFireHeld(): boolean {
+    return (
+      ((requiredAt(this.players, 0).fireHistory | requiredAt(this.players, 1).fireHistory) &
+        NEWEST_FIRE_SAMPLE) !==
+      0
+    );
   }
 }
