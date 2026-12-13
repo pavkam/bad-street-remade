@@ -12,6 +12,7 @@ import {
   cameraRecording,
   checkpointCounts,
   scrollPlayerPositions,
+  singlePixelCameraInput,
 } from './camera-route.mjs';
 
 const { values } = parseArgs({
@@ -20,6 +21,7 @@ const { values } = parseArgs({
     record: { type: 'string' },
     'bake-art': { type: 'boolean' },
     'check-art': { type: 'boolean' },
+    'every-phase': { type: 'boolean' },
   },
 });
 
@@ -44,7 +46,7 @@ const revision = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
 
 const streetArt = values['bake-art'] || values['check-art'] ? [] : undefined;
 
-function capture(level, checkpoint, graphics) {
+function capture(level, checkpoint, graphics, inputAt) {
   const machine = create(graphics);
   const { game, bios, readVideo } = machine;
   let strips;
@@ -109,7 +111,7 @@ function capture(level, checkpoint, graphics) {
 
       origin ??= state.worldColumn.value;
       layout ??= state.stageLayoutSelector.value;
-      const input = cameraInput(frame + 1);
+      const input = inputAt(frame + 1);
 
       if (input.step !== undefined) {
         state.cameraScrollStep.value = input.step;
@@ -154,7 +156,7 @@ function capture(level, checkpoint, graphics) {
         memory.write8(ds, 0x1dc5, 255);
       }
 
-      assert.ok(frame < 320, 'no original end gate');
+      assert.ok(frame < (values['every-phase'] ? 2100 : 320), 'no original end gate');
     }
   };
 
@@ -211,13 +213,24 @@ function captureScrollRequests() {
 
 const scrollRequests = captureScrollRequests();
 const routes = [];
+const inputAt = values['every-phase'] ? singlePixelCameraInput : cameraInput;
+const verifyRoute = values['every-phase']
+  ? (await import('./camera.mjs')).verifyCameraRoute
+  : undefined;
 
 for (const [index, count] of checkpointCounts.entries()) {
   for (let checkpoint = 0; checkpoint < count; checkpoint++) {
     for (const profile of ['cga', 'ega']) {
       const name = [index + 1, checkpoint, profile].join('/');
 
-      routes.push(capture(index + 1, checkpoint, profile));
+      const route = capture(index + 1, checkpoint, profile, inputAt);
+
+      routes.push(route);
+
+      if (verifyRoute) {
+        await verifyRoute(route, inputAt);
+      }
+
       console.log(`Captured original camera route ${name}`);
     }
   }
@@ -239,14 +252,29 @@ if (values.record) {
   assert.equal(actual.routes.length, expected.routes.length);
 
   for (const [index, route] of actual.routes.entries()) {
-    assert.deepEqual(
-      route,
-      expected.routes[index],
-      `original ${route.level}/${route.checkpoint}/${route.graphics}`,
-    );
+    const calibrated = expected.routes[index];
+    const label = `original ${route.level}/${route.checkpoint}/${route.graphics}`;
+
+    if (verifyRoute) {
+      assert.deepEqual(
+        [route.level, route.checkpoint, route.graphics, route.origin, route.firstHold.column],
+        [
+          calibrated.level,
+          calibrated.checkpoint,
+          calibrated.graphics,
+          calibrated.origin,
+          calibrated.firstHold.column,
+        ],
+        label,
+      );
+    } else {
+      assert.deepEqual(route, calibrated, label);
+    }
   }
 
-  console.log(`Matched ${routes.length} original camera routes.`);
+  const frames = routes.reduce((sum, route) => sum + route.segments.at(-1).frame, 0);
+
+  console.log(`Matched ${routes.length} original camera routes across ${frames} frames.`);
 }
 
 if (streetArt) {

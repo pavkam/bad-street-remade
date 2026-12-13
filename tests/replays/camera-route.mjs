@@ -26,6 +26,11 @@ export function cameraInput(frame) {
   }
 }
 
+// After the 40-frame entry, request single-pixel movement all the way to the end.
+export function singlePixelCameraInput(frame) {
+  return frame === 41 ? { step: 1 } : {};
+}
+
 // Each digest starts at the previous breakpoint. Include all presented frames,
 // including the extra, displaced display during a hit before the final restoration.
 export function cameraRecording() {
