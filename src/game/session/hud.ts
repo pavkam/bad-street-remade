@@ -12,6 +12,7 @@ import {
   drawBcdScore,
   drawEncodedTileText,
   drawLivesBar,
+  type DrawnLivesBar,
   drawStaminaBarFill,
   drawStaminaBarFrame,
   fillTileTextSpan,
@@ -114,17 +115,19 @@ export class GameHud {
     invalidate({ left: 76, right: 88, top: 0, bottom: 8 });
   }
 
-  drawActivePlayerLives(invalidate: InvalidateTiles): void {
+  drawActivePlayerLives(invalidate: InvalidateTiles): DrawnLivesBar | undefined {
     const player = this.game.session.activePlayerOrdinal;
 
-    if (player !== 0) {
-      drawLivesBar(
-        this.game,
-        requiredAt(OPPONENT_DESTINATIONS, player),
-        this.game.session.active.lives,
-        invalidate,
-      );
+    if (player === 0) {
+      return undefined;
     }
+
+    return drawLivesBar(
+      this.game,
+      requiredAt(OPPONENT_DESTINATIONS, player),
+      this.game.session.active.lives,
+      invalidate,
+    );
   }
 
   drawPlayerStamina(invalidate: InvalidateTiles): void {
