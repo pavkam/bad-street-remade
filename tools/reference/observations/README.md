@@ -21,9 +21,10 @@ node --test tools/reference/observations/projection.test.mjs
 
 Pass a tape ID as the last argument to capture both profiles of one tape. The module also exports
 `captureObservations(referenceRoot, scenarioId?)`, returning the same `{version, records}` object.
-Per-route legacy checks go to stderr. The reader checks the tag commit, the clean working tree and
-all seven original SHA-256 values against the tag's `decompiled/executable.json` before loading
-any game code.
+Per-route legacy checks go to stderr. Before loading game code, the reader checks the tag commit,
+compares tracked build and replay inputs with `HEAD`, and verifies the seven original SHA-256 values
+in the tag's `decompiled/executable.json`. The tagged test suite can write its production report
+under `docs/verification` in the disposable clone.
 
 ## Sources and units
 

@@ -7,6 +7,30 @@ import { pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
 
 const tagCommit = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
+// The tagged native build, instruction generator, two recorders and their inputs.
+// npm test also writes a production report under docs/verification.
+const replayInputs = [
+  'analysis/annotations.json',
+  'analysis/ports.json',
+  'assets',
+  'decompiled/executable.json',
+  'decompiled/program.json',
+  'game',
+  'package-lock.json',
+  'package.json',
+  'src',
+  'tests/browser-e2e/baseline.json',
+  'tests/ega-reference.mjs',
+  'tests/fixtures/karate-followup.json',
+  'tests/replays',
+  'tests/scene-reference.mjs',
+  'tools/build.mjs',
+  'tools/build_reference.py',
+  'tools/native_generate.py',
+  'tools/requirements-analysis.txt',
+  'tools/verification/reference-template',
+  'tsconfig.json',
+];
 
 export async function captureObservations(referenceRoot, scenarioId) {
   const root = realpathSync(referenceRoot);
@@ -14,7 +38,11 @@ export async function captureObservations(referenceRoot, scenarioId) {
 
   assert.equal(realpathSync(git('rev-parse', '--show-toplevel')), root);
   assert.equal(git('rev-parse', 'HEAD'), tagCommit, 'expected dos-verification-v1 checkout');
-  assert.equal(git('status', '--porcelain'), '', 'expected clean tagged inputs');
+  assert.equal(
+    git('diff', '--name-only', 'HEAD', '--', ...replayInputs),
+    '',
+    'tracked tagged replay inputs have changed',
+  );
   const { files } = JSON.parse(readFileSync(join(root, 'decompiled/executable.json'), 'utf8'));
 
   assert.equal(files.length, 7);
