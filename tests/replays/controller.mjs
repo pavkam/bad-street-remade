@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { entryState } from './scenarios.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
 // The controller exposes a larger backing workspace. Only the displayed CGA banks or
@@ -57,18 +56,31 @@ function eventDigest() {
 }
 
 export async function replay(scenario, graphics, drawRandom, observe, inspectFrame) {
+  const { entryState } = await import('./scenarios.mjs');
+  const menuSteps = scenario.checkpoint === 0 && scenario.level <= 3 ? scenario.level - 1 : 0;
+  const input = {
+    ...scenario,
+    menuKeys: [...Array(menuSteps).fill('Digit1'), 'Digit4'],
+    firstEntry: entryState(scenario),
+  };
+
+  return replayInput(input, graphics, drawRandom, observe, inspectFrame);
+}
+
+// The reference bridge supplies concrete keys and first-entry fields from its frozen checkout.
+export async function replayInput(input, graphics, drawRandom, observe, inspectFrame) {
   const complete = Symbol('last replay frame');
   let frame = 0;
   let tick = 0;
-  let entries = 0;
-  let menuSteps = scenario.checkpoint === 0 && scenario.level <= 3 ? scenario.level - 1 : 0;
+  let initialized = false;
+  let menuIndex = 0;
   let presented = 0;
   let audio = eventDigest();
   let presentations = eventDigest();
   let pixels = eventDigest();
   let state = eventDigest();
   const location = () =>
-    `level ${scenario.level} ${graphics} ${scenario.name}, stage frame ${frame}, clock tick ${tick}`;
+    `level ${input.level} ${graphics} ${input.name}, stage frame ${frame}, clock tick ${tick}`;
   const game = new BadstrGame(artwork, {
     graphics,
     randomInteger(limit) {
@@ -104,20 +116,15 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
-        if (menuSteps > 0) {
-          menuSteps--;
-          submit(current.keyboard, 'Digit1', true);
-        } else {
-          submit(current.keyboard, 'Digit4', true);
-        }
+        const code = input.menuKeys[menuIndex++];
+
+        assert.ok(code, `${location()}: unexpected menu input request`);
+        submit(current.keyboard, code, true);
       }
 
-      if (name === 'stage.setup' && entries === 0) {
-        Object.assign(current.components.session.active, entryState(scenario));
-      }
-
-      if (name === 'stage.enter') {
-        entries++;
+      if (name === 'stage.setup' && !initialized) {
+        initialized = true;
+        Object.assign(current.components.session.active, input.firstEntry);
       }
 
       if (name !== 'stage.frame.after') {
@@ -131,7 +138,7 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
         current.buffers.video.subarray(0, graphics === 'ega' ? EGA_FRAME_BYTES : CGA_FRAME_BYTES),
       );
 
-      if (frame % FRAMES_PER_INTERVAL === 0 || frame === scenario.frames) {
+      if (frame % FRAMES_PER_INTERVAL === 0 || frame === input.frames) {
         observe(
           {
             frame,
@@ -149,17 +156,17 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
         audio = eventDigest();
       }
 
-      if (frame === scenario.frames) {
+      if (frame === input.frames) {
         throw complete;
       }
 
-      if (frame === scenario.finishSpawnSchedule?.afterFrame) {
+      if (frame === input.finishSpawnSchedule?.afterFrame) {
         // Scripted transition: suppress all future waves after this frame.
         // The controller continues to update the existing opponents, scroll gate and countdown.
         current.components.stage.encounter.finished = true;
       }
 
-      for (const [afterFrame, code, pressed] of scenario.inputs) {
+      for (const [afterFrame, code, pressed] of input.inputs) {
         if (frame === afterFrame) {
           submit(current.keyboard, code, pressed);
         }
@@ -173,6 +180,9 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
     if (error !== complete) {
       throw error;
     }
+
+    assert.equal(menuIndex, input.menuKeys.length, `${location()}: unused menu keys`);
+    assert.ok(initialized, `${location()}: first stage setup was never reached`);
 
     return;
   }
