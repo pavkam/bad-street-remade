@@ -15,7 +15,6 @@ export interface AssetVariantDefinition {
 export interface EntityRoleDefinition {
   readonly assetVariant: number;
   readonly defaultAction: number;
-  readonly firstFrame: number;
 }
 export interface FrameGeometryDefinition {
   readonly anchor: number;

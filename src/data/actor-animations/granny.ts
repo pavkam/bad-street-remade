@@ -1,6 +1,10 @@
+import { actorPoses } from '../actor-poses.js';
+import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import type { ActorAnimationDefinition } from './types.js';
+
+const poses = actorPoses[EntityKind.Granny].frames;
 
 /** Poses, timing and rule values for native actor routines. No control-flow records. */
 export const ANIMATION_CONTENT = {
@@ -9,37 +13,37 @@ export const ANIMATION_CONTENT = {
   },
   grannyRewardCheck: {
     frames: [
-      { image: 9, duration: 4, verticalStep: 0, motion: 'stop' },
-      { image: 7, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 1, verticalStep: -5, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: -5, motion: 'preserve' },
-      { image: 9, duration: 1, verticalStep: -5, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: -5, motion: 'preserve' },
-      { image: 9, duration: 1, verticalStep: -5, motion: { speed: 1.5 } },
-      { image: 7, duration: 1, verticalStep: -5, motion: { speed: 3.0 } },
-      { image: 9, duration: 1, verticalStep: -5, motion: { speed: 6.0 } },
-      { image: 7, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: 5, motion: { speed: 3.0 } },
-      { image: 9, duration: 1, verticalStep: 5, motion: { speed: 1.5 } },
-      { image: 7, duration: 1, verticalStep: 5, motion: 'stop' },
-      { image: 9, duration: 1, verticalStep: 5, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: 5, motion: 'preserve' },
-      { image: 9, duration: 1, verticalStep: 5, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: 5, motion: 'preserve' },
-      { image: 0, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 4, verticalStep: 0, motion: 'stop' },
+      { image: poses.PurseRaised, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 3, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 3, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: -5, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 1, verticalStep: -5, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: -5, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 1, verticalStep: -5, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: -5, motion: { speed: 1.5 } },
+      { image: poses.PurseRaised, duration: 1, verticalStep: -5, motion: { speed: 3.0 } },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: -5, motion: { speed: 6.0 } },
+      { image: poses.PurseRaised, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 1, verticalStep: 5, motion: { speed: 3.0 } },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 5, motion: { speed: 1.5 } },
+      { image: poses.PurseRaised, duration: 1, verticalStep: 5, motion: 'stop' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 5, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 1, verticalStep: 5, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 5, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 1, verticalStep: 5, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 3, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 3, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 4, verticalStep: 0, motion: 'preserve' },
     ],
     repeatCounts: [1, 10],
     spawns: [
@@ -63,24 +67,24 @@ export const ANIMATION_CONTENT = {
   },
   grannyWalk: {
     frames: [
-      { image: 0, duration: 2, verticalStep: 0, motion: { speed: 3.0 } },
-      { image: 1, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 2, verticalStep: 0, motion: { speed: 3.0 } },
+      { image: poses.WalkUpright, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
   },
   grannyTurn: {
     frames: [
-      { image: 9, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 7, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.PurseRaised, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseRaised, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     sounds: [6],
     repeatCounts: [1],
   },
   grannyProjectileAttack: {
     frames: [
-      { image: 9, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.PurseDrawn, duration: 1, verticalStep: 0, motion: 'preserve' },
     ],
     sounds: [18],
     spawns: [

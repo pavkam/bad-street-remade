@@ -1,77 +1,81 @@
+import { actorPoses } from '../actor-poses.js';
+import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import type { ActorAnimationDefinition } from './types.js';
+
+const poses = actorPoses[EntityKind.Mafioso].frames;
 
 /** Poses, timing and rule values for native actor routines. No control-flow records. */
 export const ANIMATION_CONTENT = {
   mafiosoNearAttack: {
     frames: [
-      { image: 0, duration: 2, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: 0, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 2, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     randomThresholds: [110],
   },
   mafiosoPatrol: {
     frames: [
-      { image: 0, duration: 3, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 3, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     repeatCounts: [7],
     randomThresholds: [50, 90, 160],
   },
   mafiosoMarginApproach: {
-    frames: [{ image: 11, duration: 4, verticalStep: 0, motion: 'stop' }],
+    frames: [{ image: poses.BladeOverhead, duration: 4, verticalStep: 0, motion: 'stop' }],
   },
   mafiosoMarginAttack: {
     frames: [
-      { image: 7, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.BladeRaised, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'preserve' },
     ],
     repeatCounts: [2],
   },
   mafiosoFastAttack: {
     frames: [
-      { image: 0, duration: 3, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 4, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 3, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 3, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 4, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 3, verticalStep: 0, motion: 'preserve' },
     ],
     repeatCounts: [1],
   },
   mafiosoSlowAttack: {
     frames: [
-      { image: 0, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 0, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     repeatCounts: [3, 1],
     randomThresholds: [50],
   },
   mafiosoRepeatedAttack: {
     frames: [
-      { image: 0, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'preserve' },
     ],
     repeatCounts: [2],
   },
   briefInterruption: {
     frames: [
-      { image: 9, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: 9, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeLow, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeLow, duration: 4, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 1, verticalStep: 0, motion: 'preserve' },
     ],
     randomThresholds: [150],
   },
   mafiosoFirstStrike: {
     frames: [
-      { image: 11, duration: 2, verticalStep: 0, motion: 'stop' },
-      { image: 7, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 10, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 12, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.BladeOverhead, duration: 2, verticalStep: 0, motion: 'stop' },
+      { image: poses.BladeRaised, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.BladeRaised, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeRetracted, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.StrikeRecover, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     sounds: [16],
     spawns: [
@@ -87,9 +91,9 @@ export const ANIMATION_CONTENT = {
   },
   mafiosoSecondStrike: {
     frames: [
-      { image: 3, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 3, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 10, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeForward, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.KnifeForward, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeRetracted, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     sounds: [10],
     spawns: [
@@ -104,9 +108,9 @@ export const ANIMATION_CONTENT = {
   },
   mafiosoThirdStrike: {
     frames: [
-      { image: 3, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 3, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 12, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeForward, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.KnifeForward, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.StrikeRecover, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     sounds: [10],
     spawns: [
@@ -121,14 +125,14 @@ export const ANIMATION_CONTENT = {
   },
   mafiosoFourthStrike: {
     frames: [
-      { image: 11, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 7, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 10, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 12, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 12, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 10, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 7, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 11, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.BladeOverhead, duration: 1, verticalStep: 0, motion: 'stop' },
+      { image: poses.BladeRaised, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeRetracted, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.StrikeRecover, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.StrikeRecover, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.KnifeRetracted, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.BladeRaised, duration: 1, verticalStep: 0, motion: 'preserve' },
+      { image: poses.BladeOverhead, duration: 1, verticalStep: 0, motion: 'preserve' },
     ],
     sounds: [16],
     spawns: [
@@ -144,16 +148,16 @@ export const ANIMATION_CONTENT = {
   },
   mafiosoWalk: {
     frames: [
-      { image: 0, duration: 2, verticalStep: 'ground', motion: { speed: 3.75 } },
-      { image: 1, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 2, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 2, verticalStep: 'ground', motion: { speed: 3.75 } },
+      { image: poses.WalkUpright, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkStep, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
   },
   mafiosoFastWalk: {
     frames: [
-      { image: 0, duration: 2, verticalStep: 'ground', motion: { speed: 4.5 } },
-      { image: 1, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 2, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkWide, duration: 2, verticalStep: 'ground', motion: { speed: 4.5 } },
+      { image: poses.WalkUpright, duration: 2, verticalStep: 0, motion: 'preserve' },
+      { image: poses.WalkStep, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
   },
 } as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;

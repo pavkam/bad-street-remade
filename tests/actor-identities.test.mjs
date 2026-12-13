@@ -5,6 +5,8 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
 import { actorSpawns } from '../dist/data/spawns.js';
+import { actorPoses, firstSpriteFrames, spriteFiles } from '../dist/data/actor-poses.js';
+import { actorArtwork } from '../tools/actor-artwork.mjs';
 import { ANIMATION_CONTENT as basketBaller } from '../dist/data/actor-animations/basket-baller.js';
 import { ANIMATION_CONTENT as granny } from '../dist/data/actor-animations/granny.js';
 import { ANIMATION_CONTENT as gorilla } from '../dist/data/actor-animations/gorilla.js';
@@ -180,4 +182,53 @@ test('player filenames are local and all blank lifecycle images remain present',
     BUNDLED_ARTWORK.sprites[134],
     embeddedBitmapFile('sprites/invisible-projectile/invisible-projectile-00.bmp'),
   );
+});
+
+test('all 142 named poses select their individual source image on the rendered frame', () => {
+  const game = new GameComponents();
+  const actor = game.entities.items[0];
+  const images = loadRuntimeArtwork().sprites;
+  const blanks = [];
+  let frame = 0;
+
+  for (const [kind, name] of identities.entries()) {
+    const sheet = actorPoses[kind];
+
+    assert.equal(firstSpriteFrames[kind], frame, name);
+
+    for (const [pose, index] of Object.entries(sheet.frames)) {
+      Object.assign(actor, { role: kind, frameSelector: index, framePhase: 0 });
+      game.frames.updateEntitySpriteFrames();
+      const where = `${name  }.${  pose}`;
+
+      assert.equal(actor.renderedFrame, frame, where);
+      assert.equal(
+        BUNDLED_ARTWORK.sprites[frame],
+        embeddedBitmapFile(`sprites/${  sheet.images[index]}`),
+        where,
+      );
+      const { width, height, pixels } = images[frame];
+
+      if (width === 1 && height === 1 && pixels[0] === 0) {
+        blanks.push(frame);
+      }
+
+      frame++;
+    }
+  }
+
+  assert.equal(frame, 142);
+  assert.deepEqual(blanks, [72, 91, 95, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 134]);
+});
+
+test('the artwork build rejects duplicate, missing and dangling pose images', async () => {
+  const duplicate = [...spriteFiles];
+
+  duplicate[1] = duplicate[0];
+  await assert.rejects(actorArtwork('.', duplicate), /Two poses/);
+  await assert.rejects(actorArtwork('.', spriteFiles.slice(1)), /Every sprite/);
+  const unknown = [...spriteFiles];
+
+  unknown[0] = 'player/missing-pose.bmp';
+  await assert.rejects(actorArtwork('.', unknown), /Every sprite/);
 });

@@ -1,3 +1,4 @@
+import { firstSpriteFrames } from '../../data/actor-poses.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { requiredAt } from '../encoding.js';
 
@@ -20,7 +21,7 @@ export class EntityFrames {
 
       actor.renderedFrame =
         actor.frameSelector < FIRST_ABSOLUTE_SELECTOR
-          ? requiredAt(this.game.definitions.roles, actor.role).firstFrame + actor.frameSelector
+          ? requiredAt(firstSpriteFrames, actor.role) + actor.frameSelector
           : actor.frameSelector - ABSOLUTE_FRAME_OFFSET;
     }
   }

@@ -1,3 +1,4 @@
+import { actorArtwork } from './actor-artwork.mjs';
 import { rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +17,13 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
+const { spriteFiles } = await import('../dist/data/actor-poses.js');
+const spriteArtwork = await actorArtwork(root, spriteFiles);
+
 await build({
   entryPoints: ['src/game.ts'],
   bundle: true,
+  plugins: [spriteArtwork],
   loader: { '.bmp': 'dataurl' },
   format: 'esm',
   target: 'es2022',
@@ -33,6 +38,7 @@ await build({
 await build({
   entryPoints: ['src/resources.ts'],
   bundle: true,
+  plugins: [spriteArtwork],
   loader: { '.bmp': 'dataurl' },
   external: ['./data/artwork.js', './game/encoding.js'],
   format: 'esm',

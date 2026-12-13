@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readdir } from 'node:fs/promises';
+import { join, sep } from 'node:path';
+
+// Both the shipped page and Node load the artwork named by the same pose declarations.
+export async function actorArtwork(root, files) {
+  const directory = join(root, 'assets/graphics/sprites');
+  const actual = (await readdir(directory, { recursive: true }))
+    .filter((file) => file.endsWith('.bmp'))
+    .map((file) => file.split(sep).join('/'));
+
+  assert.equal(new Set(files).size, files.length, 'Two poses refer to the same sprite file');
+  assert.deepEqual([...files].sort(), actual.sort(), 'Every sprite must belong to a named pose');
+  const imports = files.map(
+    (file, index) => `import image${index} from ${JSON.stringify(`./${  file}`)};`,
+  );
+  const images = files.map((_, index) => `image${index}`);
+
+  return {
+    name: 'actor-artwork',
+    setup(builder) {
+      builder.onResolve({ filter: /^badstr:actor-artwork$/ }, () => ({
+        path: 'poses',
+        namespace: 'actor-artwork',
+      }));
+      builder.onLoad({ filter: /^poses$/, namespace: 'actor-artwork' }, () => ({
+        contents: [...imports, `export default [${images.join(',')}];`].join('\n'),
+        resolveDir: directory,
+      }));
+    },
+  };
+}
