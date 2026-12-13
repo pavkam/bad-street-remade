@@ -146,7 +146,7 @@ interface ComponentDefaults {
     | 'opponentCountdown'
     | 'opponentSlot'
     | 'previousOpponentSlot'
-    | 'opponentPanelStatus'
+    | 'opponentPanel'
     | 'playerTurnCharacter'
     | 'stageLabelTens'
     | 'stageLabelOnes'
@@ -710,7 +710,7 @@ export const COMPONENT_DEFAULTS = {
     opponentCountdown: 0,
     opponentSlot: 0,
     previousOpponentSlot: 0,
-    opponentPanelStatus: 0,
+    opponentPanel: 'framed',
     playerTurnCharacter: 49,
     stageLabelTens: 0,
     stageLabelOnes: 0,

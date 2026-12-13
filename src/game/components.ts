@@ -194,7 +194,7 @@ export class GameComponents {
     this.session.attractCountdown = 0;
     this.hud.opponentSlot = 0;
     this.hud.previousOpponentSlot = 0;
-    this.hud.opponentPanelStatus = 0;
+    this.hud.opponentPanel = 'framed';
     this.renderer.sceneParameter = 0;
     this.renderer.backgroundColor = 0;
     this.renderer.foregroundColorA = 0;

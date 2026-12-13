@@ -40,17 +40,17 @@ export function assignPlayerState(player, { stageTens, stageOnes, ...rest }) {
 
 // The opponent panel tracks one actor slot, or none (reported as 255 here).
 export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
-  hud.opponentSlot = slot;
-  hud.previousOpponentSlot = previous;
-  hud.opponentPanelStatus = cleared ? 255 : 0;
+  hud.opponentSlot = slot === 255 ? undefined : slot;
+  hud.previousOpponentSlot = previous === 255 ? undefined : previous;
+  hud.opponentPanel = cleared ? 'blank' : 'framed';
   hud.opponentCountdown = countdown;
 }
 
 export function opponentPanelOf(hud) {
   return [
-    hud.opponentSlot,
-    hud.previousOpponentSlot,
-    hud.opponentPanelStatus === 255,
+    hud.opponentSlot ?? 255,
+    hud.previousOpponentSlot ?? 255,
+    hud.opponentPanel === 'blank',
     hud.opponentCountdown,
   ];
 }
