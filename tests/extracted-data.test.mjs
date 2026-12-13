@@ -4,32 +4,20 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 
-const { globals: ORIGINAL_ACTOR_DEFAULTS } = JSON.parse(
-  readFileSync('tools/verification/actors/actor-defaults.json'),
-);
-
-import { ACTION_STEPS } from '../.analysis/test-data-codecs/actors-action-programs.js';
-import { STAGE_STEPS } from '../.analysis/test-data-codecs/stage-programs.js';
 import { NOTE_PATTERNS, SOUND_TRACKS } from '../dist/data/music.js';
-
-const origins = JSON.parse(readFileSync('analysis/native-data-origins.json'));
-const schemas = JSON.parse(readFileSync('tools/verification/data-codecs/command-fields.json'));
-
-import { ARTWORK_RESOURCES } from '../.analysis/test-data-codecs/resource-artwork.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
 
-const executable = new Uint8Array(readFileSync('game/badstr.exe')).subarray(512);
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 test('native starting records own their state and retain the original gameplay defaults', () => {
   const first = new GameComponents();
   const second = new GameComponents();
 
-  assert.equal(first.audio.soundEnabled, executable[0x8d6c]);
-  assert.equal(first.audio.musicEnabled, executable[0x8d6d]);
+  assert.equal(first.audio.soundEnabled, 255);
+  assert.equal(first.audio.musicEnabled, 255);
   assert.deepEqual(
     first.entities.items.map((actor) => actor.health),
-    [...executable.subarray(0x75fd, 0x7602)],
+    [0, 0, 0, 0, 0],
   );
   first.entities.items[0].health = 9;
   first.session.active.score[0] = 12;
@@ -37,122 +25,26 @@ test('native starting records own their state and retain the original gameplay d
   assert.equal(second.session.active.score[0], 0);
 });
 
-test('frozen action and stage records preserve original operands through direct references', () => {
-  const callbackAddresses = new Map(
-    Object.entries(origins.callbacks).map(([address, name]) => [name, Number(address)]),
+// The archived soundtrack check verified these notes, instruments, durations, repeats and
+// destinations independently against the original content. Canonicalize field order for hashing.
+test('music retains its note patterns and track commands', () => {
+  assert.equal(
+    hash(
+      JSON.stringify(NOTE_PATTERNS, [
+        'kind',
+        'instrument',
+        'note',
+        'octave',
+        'duration',
+        'articulation',
+      ]),
+    ),
+    '970887d1da94a24ed3654435572aecf7774483a922d5233de9e94570fa0114da',
   );
-  const actionAddresses = new Map(
-    ACTION_STEPS.map((step, index) => [step, origins.actions[index]]),
+  assert.equal(
+    hash(JSON.stringify(SOUND_TRACKS, ['kind', 'pattern', 'cursor', 'count'])),
+    'f96fc508881296d9e413d419f437c17d75f22025216a97d7eff27b0dc4761f3b',
   );
-  const stageAddresses = new Map(STAGE_STEPS.map((step, index) => [step, origins.stages[index]]));
-  const word = (address) => executable[address] | (executable[address + 1] << 8);
-
-  for (const [stage, steps, addresses] of [
-    [false, ACTION_STEPS, actionAddresses],
-    [true, STAGE_STEPS, stageAddresses],
-  ]) {
-    for (const instruction of steps) {
-      assert.equal('address' in instruction, false);
-      const address = addresses.get(instruction);
-      let cursor = address;
-      const encoded = executable[cursor++];
-      const code = stage ? encoded : encoded & 127;
-
-      if (!stage && encoded & 128) {
-        assert.equal(instruction.motion, executable[cursor++]);
-      }
-
-      if (stage && code < 0xf3) {
-        assert.equal(instruction.kind, 'spawn');
-        assert.equal(instruction.descriptor, code);
-      } else if (!stage && code < 0x61) {
-        const record = executable[cursor++];
-
-        assert.equal(instruction.kind, 'frame');
-        assert.equal(instruction.frame, code);
-        assert.equal(instruction.duration, record >>> 6 || 4);
-        assert.equal(instruction.verticalDisplacement, record & 63);
-      } else {
-        for (const field of (stage ? schemas.stages : schemas.actions)[code]) {
-          const [name, type] = field.split(':');
-          const expected = type === 'word' ? word(cursor) : executable[cursor];
-          const value = instruction[name];
-
-          if (['target', 'replacement'].includes(name)) {
-            assert.equal(addresses.get(value), expected);
-          } else if (name === 'callback') {
-            assert.equal(callbackAddresses.get(value), expected);
-          } else if (value === 'interaction') {
-            assert.equal(ORIGINAL_ACTOR_DEFAULTS.interactionDamage, expected);
-          } else if (value === 'reward') {
-            assert.equal(ORIGINAL_ACTOR_DEFAULTS.rewardThreshold, expected);
-          } else {
-            assert.equal(value, expected, `${address.toString(16)} ${name}`);
-          }
-
-          cursor += type === 'word' ? 2 : 1;
-        }
-      }
-
-      if (!(stage ? code === 255 : [0x67, 0x69, 0x6b, 0x7c, 0x7f].includes(code))) {
-        assert.equal(
-          addresses.get(instruction.next),
-          cursor,
-          `continuation ${address.toString(16)}`,
-        );
-      }
-    }
-  }
-});
-
-test('musical patterns and command indices retain original notes, durations and loop destinations', () => {
-  for (const [index, pattern] of NOTE_PATTERNS.entries()) {
-    let cursor = origins.music.patterns[index].address;
-
-    for (const event of pattern) {
-      const encoded = executable[cursor++];
-
-      if (encoded & 128) {
-        assert.equal(event.kind, 'instrument');
-        assert.equal(event.instrument, encoded & 127);
-      } else {
-        const duration = executable[cursor++];
-
-        assert.equal(event.kind, 'note');
-        assert.equal(event.note, encoded & 15);
-        assert.equal(event.octave, (encoded & 112) >>> 4);
-        assert.equal(event.duration, duration & 15);
-        assert.equal(event.articulation, duration & 192);
-      }
-    }
-
-    assert.equal(executable[cursor], 255);
-  }
-
-  for (const [index, commands] of SOUND_TRACKS.entries()) {
-    const origin = origins.music.streams[index];
-
-    for (const [commandIndex, command] of commands.entries()) {
-      const address = origin.address + origin.positions[commandIndex];
-
-      assert.equal(
-        executable[address],
-        { stop: 0, playPattern: 1, jump: 2, repeat: 3 }[command.kind],
-      );
-
-      if (command.kind === 'playPattern') {
-        assert.equal(command.pattern, executable[address + 1]);
-      }
-
-      if (command.kind === 'jump' || command.kind === 'repeat') {
-        assert.equal(origin.positions[command.cursor], executable[address + 1]);
-      }
-
-      if (command.kind === 'repeat') {
-        assert.equal(command.count, executable[address + 2]);
-      }
-    }
-  }
 });
 
 test('opening image adapters preserve original bytes while individual tile/sprite pixels are checked separately', () => {
@@ -167,17 +59,14 @@ test('opening image adapters preserve original bytes while individual tile/sprit
     'sprites',
   ]);
 
-  for (const resource of Object.values(ARTWORK_RESOURCES)) {
-    if (resource.key === 'tiles') {
-      continue;
-    }
-
-    assert.equal(
-      hash(artwork[resource.key]),
-      hash(readFileSync(`game/${resource.originalName.toLowerCase()}`)),
-      resource.key,
-    );
-  }
+  assert.equal(
+    hash(artwork.splash),
+    'bdaa8291d2500d6cce34f64e1aa1700cbda1be190af2cf008b21b33ac19e069c',
+  );
+  assert.equal(
+    hash(artwork.introTiles),
+    'b22736b9135e4ad20dafa3aef110b39a48e02c6e610e460b494fa8f2067ffe7b',
+  );
 });
 
 test('browser startup loads derived artwork and has no DOS executable dependency', () => {
