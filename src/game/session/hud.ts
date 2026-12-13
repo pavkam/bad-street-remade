@@ -1,3 +1,4 @@
+import { ASCII_TILE_OFFSET } from '../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
@@ -231,7 +232,9 @@ export class GameHud {
 
       for (let character = 0; character < 3; character++) {
         const value =
-          requiredAt(requiredAt(this.game.highScores.entries, 0).name, character) + 47 + carry;
+          requiredAt(requiredAt(this.game.highScores.entries, 0).name, character) +
+          ASCII_TILE_OFFSET +
+          carry;
 
         this.game.hud.leaderName[character] = value & 255;
         carry = value > 255 ? 1 : 0;

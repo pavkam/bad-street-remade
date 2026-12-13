@@ -1,5 +1,6 @@
 import type { GameComponents } from '../game/components.js';
 import { requiredAt } from '../game/encoding.js';
+import { fontTiles, GlyphTile, tileForStoredCharacter } from './font.js';
 
 type LiveGlyph = (game: GameComponents) => number;
 
@@ -9,55 +10,24 @@ export interface ScreenLine {
   readonly glyphs: readonly (number | LiveGlyph)[];
 }
 
-const bonusMark = 15;
-const scoreMark = 46;
-const copyrightSign = [44, 45];
-const firstDigit = 1;
-const firstCapital = 18;
-
-// Live text fields store an ASCII digit or capital; the value before '0' is a blank.
-function storedCharacter(code: number): number {
-  return code - '0'.charCodeAt(0) + firstDigit;
-}
-
-export function fontGlyphs(text: string): number[] {
-  const glyphs: number[] = [];
-
-  for (const character of text) {
-    if (character === ' ') {
-      glyphs.push(0);
-    } else if (character === '©') {
-      glyphs.push(...copyrightSign);
-    } else if (character >= 'A' && character <= 'Z') {
-      glyphs.push(firstCapital + character.charCodeAt(0) - 'A'.charCodeAt(0));
-    } else if (character >= '0' && character <= '9') {
-      glyphs.push(storedCharacter(character.charCodeAt(0)));
-    } else {
-      throw new Error(`The screen font has no glyph for ${JSON.stringify(character)}`);
-    }
-  }
-
-  return glyphs;
-}
-
 function line(column: number, row: number, ...parts: (string | number | LiveGlyph)[]): ScreenLine {
   const glyphs = parts.flatMap<number | LiveGlyph>((part) =>
-    typeof part === 'string' ? fontGlyphs(part) : [part],
+    typeof part === 'string' ? fontTiles(part) : [part],
   );
 
   return { column, row, glyphs };
 }
 
-const stageSelection: LiveGlyph = (game) => storedCharacter(game.session.menuStageCharacter);
-const playerCount: LiveGlyph = (game) => storedCharacter(game.session.menuPlayerMarker);
-const plural: LiveGlyph = (game) => storedCharacter(game.session.menuDeviceMarker);
-const activePlayer: LiveGlyph = (game) => storedCharacter(game.hud.playerTurnCharacter);
-const stageTens: LiveGlyph = (game) => storedCharacter(game.hud.stageLabelTens);
-const stageOnes: LiveGlyph = (game) => storedCharacter(game.hud.stageLabelOnes);
+const stageSelection: LiveGlyph = (game) => tileForStoredCharacter(game.session.menuStageCharacter);
+const playerCount: LiveGlyph = (game) => tileForStoredCharacter(game.session.menuPlayerMarker);
+const plural: LiveGlyph = (game) => tileForStoredCharacter(game.session.menuDeviceMarker);
+const activePlayer: LiveGlyph = (game) => tileForStoredCharacter(game.hud.playerTurnCharacter);
+const stageTens: LiveGlyph = (game) => tileForStoredCharacter(game.hud.stageLabelTens);
+const stageOnes: LiveGlyph = (game) => tileForStoredCharacter(game.hud.stageLabelOnes);
 const initial =
   (index: number): LiveGlyph =>
   (game) =>
-    storedCharacter(requiredAt(game.hud.leaderName, index));
+    tileForStoredCharacter(requiredAt(game.hud.leaderName, index));
 
 // Positions are glyph columns and rows. Spaces erase cells even when the ink is blank.
 export const highScoreTable = {
@@ -92,9 +62,9 @@ export const screenText = {
   // The following three labels are anchored by the active player's HUD layout.
   blankPanel: [line(0, 0, ' '.repeat(17))],
   blankPlayerTurn: [line(0, 0, ' '.repeat(7))],
-  playerTurn: [line(0, 0, activePlayer, 'UP  S', scoreMark)],
+  playerTurn: [line(0, 0, activePlayer, 'UP  S', GlyphTile.scoreLabelEnd)],
   stageComplete: [line(12, 10, 'STAGE COMPLETE')],
-  timeBonus: [line(9, 12, 'TIME BONUS 10 ', bonusMark)],
+  timeBonus: [line(9, 12, 'TIME BONUS 10 ', GlyphTile.timesSign)],
   stageStart: [line(15, 10, 'STAGE ', stageTens, stageOnes)],
   highScoreTitle: [line(14, 7, 'THE TOP TEN')],
   highScoreColumns: [line(16, 9, 'NAME   SCORE')],

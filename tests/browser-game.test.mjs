@@ -246,7 +246,7 @@ test('damaged embedded artwork and disposed pages cannot start a session', async
   t.mock.method(console, 'error', () => {});
   h.browser.initialize({
     ...embedded,
-    glyphs: ['data:image/bmp;base64,AA==', ...embedded.glyphs.slice(1)],
+    font: 'data:image/bmp;base64,AA==',
   });
   assert.equal(h.elements.start.disabled, true);
   assert.equal(h.elements.status.textContent, 'Game artwork is unavailable');
