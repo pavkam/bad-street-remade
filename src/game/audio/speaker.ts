@@ -1,6 +1,7 @@
 import { requiredAt } from '../encoding.js';
-import { AUDIBLE_FLOOR_HZ, REFRESH_BAND_HZ, sameRefreshOffset } from './frequency.js';
+import { AUDIBLE_FLOOR_HZ, refreshBand, sameRefreshOffset } from './frequency.js';
 import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
+import type { VoiceSignal } from './part.js';
 import type { GameComponents } from '../components.js';
 
 export interface GameSpeaker {
@@ -11,41 +12,41 @@ export interface GameSpeaker {
 
 /** An excursion to another band, settling its exact frequency, and a held
  * onset each sustain one more refresh. Interruptions can occur between any
- * two of these ticks. Both remembered frequencies are real played tones. */
+ * two of these ticks. Both remembered values are voice frequencies in Hz. */
 class VoiceEnvelope {
-  frequencyHz = 0;
-  settledFrequencyHz = 0;
-  remainingTicks = 0;
-  refresh(frequencyHz: number, triggered: boolean, sustainTicks: number): boolean {
-    if (frequencyHz < AUDIBLE_FLOOR_HZ) {
-      this.remainingTicks = 0;
+  private lastFrequencyHz = 0;
+  private settledFrequencyHz = 0;
+  offer(signal: VoiceSignal): number | null {
+    const { frequencyHz } = signal;
 
-      return false;
+    if (frequencyHz < AUDIBLE_FLOOR_HZ) {
+      return null;
     }
 
-    const crossedBand =
-      Math.floor(frequencyHz / REFRESH_BAND_HZ) !== Math.floor(this.frequencyHz / REFRESH_BAND_HZ);
+    const crossedBand = refreshBand(frequencyHz) !== refreshBand(this.lastFrequencyHz);
     const needsAdjustment = !sameRefreshOffset(frequencyHz, this.settledFrequencyHz);
 
-    if (!crossedBand && !needsAdjustment && !triggered) {
-      this.remainingTicks = 0;
-
-      return false;
+    if (!crossedBand && !needsAdjustment && !signal.triggered) {
+      return null;
     }
 
-    this.frequencyHz = frequencyHz;
-    this.remainingTicks = sustainTicks;
+    this.lastFrequencyHz = frequencyHz;
 
     if (!crossedBand) {
       this.settledFrequencyHz = frequencyHz;
+
+      if (!needsAdjustment) {
+        signal.triggered = false;
+      }
     }
 
-    return !crossedBand && !needsAdjustment;
+    return frequencyHz;
   }
 }
 
 export class SpeakerMixer {
-  private readonly envelopes = [new VoiceEnvelope(), new VoiceEnvelope(), new VoiceEnvelope()];
+  private readonly first = new VoiceEnvelope();
+  private readonly last = new VoiceEnvelope();
   constructor(readonly game: GameComponents) {}
   playNoiseBurst(speaker: GameSpeaker): number {
     if (this.game.audio.soundEnabled === 0) {
@@ -57,45 +58,24 @@ export class SpeakerMixer {
     return NOISE_BURST_MILLISECONDS;
   }
 
-  mixVirtualVoicesToSpeaker(speaker: GameSpeaker): {
-    voice: number | null;
-    frequencyHz: number | null;
-  } {
+  renderTick(speaker: GameSpeaker): { voice: number | null; frequencyHz: number | null } {
     const audio = this.game.audio;
+    // The inner part advances in the score but never drives a speaker refresh.
+    // Both outer envelopes refresh before the alternating choice is made.
+    const firstHz = this.first.offer(requiredAt(audio.signals, 0));
+    const lastHz = this.last.offer(requiredAt(audio.signals, 2));
+    const useLast = lastHz !== null && (firstHz === null || audio.speakerVoiceCursor === 0);
+    const frequencyHz = useLast ? lastHz : firstHz;
 
-    for (const index of [0, 2] as const) {
-      const source = requiredAt(audio.signals, index);
-      const consumed = requiredAt(this.envelopes, index).refresh(
-        source.frequencyHz,
-        source.triggered,
-        source.sustainTicks,
-      );
+    if (frequencyHz === null) {
+      speaker.silence();
 
-      if (consumed) {
-        source.triggered = false;
-      }
+      return { voice: null, frequencyHz: null };
     }
 
-    const previous = audio.speakerVoiceCursor;
+    audio.speakerVoiceCursor = useLast ? 2 : 0;
+    speaker.playTone(frequencyHz);
 
-    for (let distance = 1; distance <= this.envelopes.length; distance++) {
-      const index = (previous + distance) % this.envelopes.length;
-      const envelope = requiredAt(this.envelopes, index);
-
-      if (envelope.remainingTicks > 0) {
-        audio.speakerVoiceCursor = index;
-        speaker.playTone(envelope.frequencyHz);
-
-        for (const voice of this.envelopes) {
-          voice.remainingTicks = Math.max(0, voice.remainingTicks - 1);
-        }
-
-        return { voice: index, frequencyHz: envelope.frequencyHz };
-      }
-    }
-
-    speaker.silence();
-
-    return { voice: null, frequencyHz: null };
+    return { voice: audio.speakerVoiceCursor, frequencyHz };
   }
 }

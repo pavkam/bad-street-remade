@@ -9,7 +9,6 @@ export interface Vibrato {
 export interface ScoreInstrument {
   readonly transpose: number;
   readonly gateOpen: boolean;
-  readonly sustainTicks: number;
   readonly glideHz: number | null;
   readonly vibrato: Vibrato | null;
 }
@@ -38,3 +37,6 @@ export interface SoundCue {
 }
 
 export const SOUND_CUES = compiled.cues;
+
+export const SCORE_INSTRUMENTS = compiled.instruments;
+export const FREQUENCY_STEP_HZ = compiled.frequencyStepHz;

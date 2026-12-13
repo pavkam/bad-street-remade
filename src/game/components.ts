@@ -2,7 +2,7 @@ import { ActorRoster } from './actors/registry.js';
 import { ActionMode, Facing } from './game-rules.js';
 import { requiredAt } from './encoding.js';
 import { GameInput } from './input/controls.js';
-import { GameAudio } from './audio/tracks.js';
+import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
 import { EntityAssets } from './entities/assets.js';
 import { AssetActions } from './entities/asset-actions.js';
@@ -57,7 +57,7 @@ export class GameComponents {
   readonly background = new BackgroundWorld(this);
   readonly renderer = new SceneRenderer(this);
   readonly session = new PlayerSession(this);
-  readonly audio = new GameAudio(this);
+  readonly audio = new ScorePlayer(this);
   readonly input = new GameInput(this);
   readonly hud = new GameHud(this);
   readonly stage = new StageDirector(this);
