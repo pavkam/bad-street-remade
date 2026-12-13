@@ -58,7 +58,7 @@ for (const graphics of ['cga', 'ega']) {
 
       for (const player of [1, 2]) {
         session.activePlayerOrdinal = player;
-        session.active.score = player === 1 ? [0x45, 0x23, 0x01] : [0x09, 0, 0];
+        session.active.score = player === 1 ? 0x01_2345 : 0x09;
         session.active.stageTens = player === 1 ? 48 : 49;
         session.active.stageOnes = player === 1 ? 55 : 48;
         scenes.updateStageNumberPanels();
@@ -73,7 +73,7 @@ for (const graphics of ['cga', 'ega']) {
       }
 
       session.activePlayerOrdinal = 0;
-      session.active.score = [0x99, 0x99, 0x99];
+      session.active.score = 0x99_9999;
       session.active.lives = 3;
       hud.drawActivePlayerScore(invalidate);
       assert.equal(hud.drawActivePlayerLives(invalidate), undefined);

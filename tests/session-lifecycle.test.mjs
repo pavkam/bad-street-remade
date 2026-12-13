@@ -74,7 +74,7 @@ for (const graphics of ['cga', 'ega']) {
           scoresBefore = structuredClone(highScores.entries);
 
           if (insert) {
-            session.active.score.fill(0x99);
+            session.active.score = 0x99_9999;
           }
         }
 

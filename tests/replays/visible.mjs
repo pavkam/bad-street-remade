@@ -6,10 +6,7 @@ const actorNames = new Map(Object.entries(EntityKind).map(([name, id]) => [id, n
 
 export function gameObservation({ session, entities, camera }) {
   const { active } = session;
-  const scorePoints = active.score.reduceRight(
-    (score, pair) => score * 100 + (pair >>> 4) * 10 + (pair & 15),
-    0,
-  );
+  const scorePoints = Number(active.score.toString(16));
 
   return {
     level: active.variant,

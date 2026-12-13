@@ -1,4 +1,5 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
+import { NO_SCORE } from './session/score-value.js';
 import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
@@ -520,9 +521,7 @@ export class BadstrGame {
   async finishAttractDemo(): Promise<boolean> {
     const state = this.components;
 
-    state.session.active.score[0] = 0;
-    state.session.active.score[1] = 0;
-    state.session.active.score[2] = 0;
+    state.session.active.score = NO_SCORE;
 
     if ((await state.highScores.insertHighScoreAndRequestName(this.highScores)).returnToMenu) {
       return true;

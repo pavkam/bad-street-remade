@@ -3,9 +3,10 @@ import { hudInk, hudLayout } from '../../data/hud-layout.js';
 import type { ScreenLine } from '../../data/screen-text.js';
 import { MAX_PLAYER_LIVES } from '../game-rules.js';
 import { TileGrid } from './video-format.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
+import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
+import { type Score, scoreDigits } from '../session/score-value.js';
 
 export interface TileRectangle {
   left: number;
@@ -83,25 +84,20 @@ export function drawScreenText(
 export function drawBcdScore(
   state: GameComponents,
   destination: number,
+  score: Score,
   invalidate: InvalidateTiles,
 ): void {
+  const digits = scoreDigits(score);
   let significant = false;
-  let cursor = 0;
 
-  for (let byte = 2; byte >= 0; byte--) {
-    const packed = requiredAt(state.session.active.score, byte);
-
-    for (const digit of [packed >>> 4, packed & LOW_NIBBLE_MASK]) {
-      state.hud.scoreDigits[cursor] = digit & 255;
-      significant ||= digit !== 0;
-      writePrimaryTile(
-        state,
-        destination + cursor,
-        significant || cursor === 5 ? GlyphTile.digitZero + digit : GlyphTile.blank,
-        invalidate,
-      );
-      cursor++;
-    }
+  for (const [cursor, digit] of digits.entries()) {
+    significant ||= digit !== 0;
+    writePrimaryTile(
+      state,
+      destination + cursor,
+      significant || cursor === digits.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
+      invalidate,
+    );
   }
 }
 
