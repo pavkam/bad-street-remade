@@ -158,16 +158,20 @@ export class ScorePlayer {
 
     const first = music ? 0 : 3;
     const lead = requiredAt(this.tracks, 0);
-    let active = false;
+    let hadActivePart = false;
+    let stillPlaying = false;
 
     for (const voice of [2, 1, 0] as const) {
       const part = requiredAt(this.tracks, first + voice);
 
+      hadActivePart ||= part.active;
       part.advance(this.game.definitions.instruments, lead, requiredAt(this.signals, voice));
-      active ||= part.active;
+      stillPlaying ||= part.active;
     }
 
-    if (!music && !active) {
+    // Return to music once, when the last effect part ends. A second extra
+    // life awarded during that return selects the already-ended cue directly.
+    if (!music && hadActivePart && !stillPlaying) {
       this.soundSequence = SoundSequence.Music;
     }
   }

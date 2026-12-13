@@ -5,12 +5,12 @@ import { resolve } from 'node:path';
 // The output encodes one call per token. Repeated tones and repeated silence survive.
 export const hertzPerUnit = 1193181.6666666667 / 19517796;
 
-export async function capture(root) {
+export async function cueRecorder(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
   const { BadstrGame } = await module('game/controller.js');
   const { PlayerActor } = await module('game/actors/player.js');
 
-  function replay(cue, length, actions = {}) {
+  return function replay(cue, length, actions = {}) {
     let tick = 0;
     let calls = [];
     const speaker = {
@@ -41,6 +41,12 @@ export async function capture(root) {
       for (const action of actions[tick] ?? []) {
         if (typeof action === 'number') {
           actor.sound(action);
+        } else if (action === 'extraLife') {
+          game.components.session.active.score[2] = 5;
+          game.components.session.active.lives = 2;
+          assert.ok(
+            game.components.score.addPackedBcdScore({ low: 1, middle: 0 }, () => {}).bonusLife,
+          );
         } else if (action === 'noise') {
           game.components.speaker.playNoiseBurst(speaker);
         } else {
@@ -55,8 +61,11 @@ export async function capture(root) {
     }
 
     return ticks;
-  }
+  };
+}
 
+export async function capture(root) {
+  const replay = await cueRecorder(root);
   const result = {};
 
   for (let cue = 1; cue <= 23; cue++) {
