@@ -1,6 +1,6 @@
 import type { TileRectangle } from '../game/rendering/tiles.js';
 import { TileGrid } from '../game/rendering/video-format.js';
-import { fontGlyphs } from './screen-text.js';
+import { fontTiles } from './font.js';
 
 function cell(column: number, row: number): number {
   return row * TileGrid.Columns + column;
@@ -49,8 +49,8 @@ export const hudLayout = {
   panel: glyphArea(0, 0, TileGrid.Columns, 3),
   panelCells: 3 * TileGrid.Columns,
   labels: [
-    { at: cell(14, 0), glyphs: fontGlyphs('TIME') },
-    { at: cell(12, 1), glyphs: fontGlyphs('PLAYER') },
+    { at: cell(14, 0), glyphs: fontTiles('TIME') },
+    { at: cell(12, 1), glyphs: fontTiles('PLAYER') },
   ],
   timer: {
     at: cell(19, 0),
@@ -67,4 +67,3 @@ export const hudLayout = {
 } as const;
 
 export const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 } as const;
-export const barGlyph = { stamina: 11, staminaEnd: 12, life: 13, livesEnd: 14 } as const;

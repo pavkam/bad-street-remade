@@ -1,3 +1,4 @@
+import { GlyphTile, tileForStoredCharacter } from '../../data/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText } from '../../data/screen-text.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
@@ -79,7 +80,7 @@ export class HighScores {
 
   async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
     await services.renderFrame();
-    const value = this.blinkCharacter ^ 17;
+    const value = this.blinkCharacter ^ GlyphTile.underscore;
 
     this.blinkCharacter = value & 255;
 
@@ -158,9 +159,9 @@ export class HighScores {
           continue;
         }
 
-        const character = (key.charCodeAt(0) - 47) & BYTE_MASK;
+        const character = tileForStoredCharacter(key.charCodeAt(0)) & BYTE_MASK;
 
-        if (character & BYTE_HIGH_BIT || character === 0 || character >= 44) {
+        if (character & BYTE_HIGH_BIT || character === 0 || character > GlyphTile.capitalZ) {
           continue;
         }
 
@@ -179,7 +180,7 @@ export class HighScores {
 
     if (count < 3) {
       requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] =
-        (count === 0 ? 16 : 0) & 255;
+        (count === 0 ? GlyphTile.questionMark : GlyphTile.blank) & 255;
     }
 
     this.drawHighScoreTable(services.invalidate);
