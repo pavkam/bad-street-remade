@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import utils from 'playwright-core/lib/utilsBundle';
+import { PNG } from 'pngjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 export const street = JSON.parse(readFileSync(new URL('street-01.json', directory)));
@@ -11,7 +11,7 @@ export const rgb = [
 
 // Work in visible RGBI colors. Two EGA palette slots may display the same RGB.
 export function readImage(filename, bounds) {
-  const { width, height, data } = utils.PNG.sync.read(readFileSync(new URL(filename, directory)));
+  const { width, height, data } = PNG.sync.read(readFileSync(new URL(filename, directory)));
   assert.equal(width, bounds.width, filename);
   assert.equal(height, bounds.height, filename);
   const pixels = Buffer.alloc(width * height);
@@ -33,7 +33,7 @@ export function writeImage(filename, width, height, pixels) {
   }
   writeFileSync(
     new URL(filename, directory),
-    utils.PNG.sync.write({ width, height, data }, { colorType: 2 }),
+    PNG.sync.write({ width, height, data }, { colorType: 2 }),
   );
 }
 
