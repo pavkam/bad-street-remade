@@ -15,9 +15,7 @@ export class SpeechBubbleActor extends EffectActor {
       case SpawnBehavior.Default:
         return this.select(this.showBruteBubble.bind(this), 'spawn:default');
       case SpawnBehavior.NiceDogBubble:
-        return this.select(this.showNiceDogBubble.bind(this), 'spawn:NiceDogBubble', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.showNiceDogBubble.bind(this), 'spawn:NiceDogBubble');
       case SpawnBehavior.ExclamationBubble:
         return this.select(this.showExclamationBubble.bind(this), 'spawn:ExclamationBubble', {
           allowsLinkedFollowup: false,
@@ -28,9 +26,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.beginFixedRecovery.bind(this), 'death', {
-      allowsLinkedFollowup: false,
-    });
+    return this.select(this.beginFixedRecovery.bind(this), 'death');
   }
 
   protected *showNiceDogBubble(): ActorSequence {

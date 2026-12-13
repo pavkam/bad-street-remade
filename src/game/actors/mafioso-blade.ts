@@ -11,26 +11,20 @@ export class MafiosoBladeActor extends EffectActor {
       case SpawnBehavior.Default:
         return this.select(this.doubleLinkedImpact.bind(this), 'spawn:default');
       case SpawnBehavior.UpperImpact:
-        return this.select(this.upperLinkedImpact.bind(this), 'spawn:UpperImpact', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.upperLinkedImpact.bind(this), 'spawn:UpperImpact');
       case SpawnBehavior.LowerImpact:
         return this.select(this.lowerLinkedImpact.bind(this), 'spawn:LowerImpact', {
           allowsLinkedFollowup: false,
         });
       case SpawnBehavior.CrossingImpact:
-        return this.select(this.crossingLinkedImpact.bind(this), 'spawn:CrossingImpact', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.crossingLinkedImpact.bind(this), 'spawn:CrossingImpact');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.crossingLinkedImpact.bind(this), 'death', {
-      allowsLinkedFollowup: false,
-    });
+    return this.select(this.crossingLinkedImpact.bind(this), 'death');
   }
 
   protected *doubleLinkedImpact(): ActorSequence {

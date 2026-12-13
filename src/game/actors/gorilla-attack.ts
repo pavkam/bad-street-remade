@@ -12,9 +12,7 @@ export class GorillaAttackActor extends EffectActor {
       case SpawnBehavior.Default:
         return this.select(this.spinBanana.bind(this), 'spawn:default');
       case SpawnBehavior.LinkedAttack:
-        return this.select(this.swingGorillaArms.bind(this), 'spawn:LinkedAttack', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.swingGorillaArms.bind(this), 'spawn:LinkedAttack');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }

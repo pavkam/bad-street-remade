@@ -11,9 +11,7 @@ export class KarateGuyActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.select(this.karateGuyApproach.bind(this), 'spawn:default');
       case SpawnBehavior.Patrol:
-        return this.select(this.karateGuyPatrol.bind(this), 'spawn:Patrol', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.karateGuyPatrol.bind(this), 'spawn:Patrol');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -23,7 +21,6 @@ export class KarateGuyActor extends CombatantActor {
     switch (impact) {
       case Impact.Lift:
         return this.unsupportedResponse('impact:Lift', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Stagger:
@@ -37,7 +34,6 @@ export class KarateGuyActor extends CombatantActor {
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.karateGuyExit.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }
@@ -186,7 +182,7 @@ export class KarateGuyActor extends CombatantActor {
     }
   }
 
-  /** A linked target's recovery window controls the projectile follow-up. */
+  /** Use the target’s last selected action, even while a new request is pending. */
   linkedActorAllowsFollowup(): boolean {
     return (
       this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.allowsLinkedFollowup ??

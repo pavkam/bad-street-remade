@@ -19,7 +19,6 @@ export class BulldogActor extends CombatantActor {
     switch (impact) {
       case Impact.Lift:
         return this.unsupportedResponse('impact:Lift', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Knockback:
@@ -31,7 +30,6 @@ export class BulldogActor extends CombatantActor {
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.mafiosoExit.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }
