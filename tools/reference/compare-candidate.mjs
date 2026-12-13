@@ -36,19 +36,13 @@ export async function compareCandidate(serializedContract) {
           assert.equal(actual.state, interval.state, `${location}: session and actor state`);
           assert.equal(actual.pixels, interval.pixels, `${location}: gameplay pixels`);
 
-          if (interval.timing) {
-            assert.equal(actual.tick, interval.timing.tick, `${location}: clock tick`);
-            assert.equal(
-              actual.audio,
-              interval.timing.audio,
-              `${location}: timed speaker requests`,
-            );
-            assert.equal(
-              actual.presentations,
-              interval.timing.presentations,
-              `${location}: timed video presentations`,
-            );
-          }
+          assert.equal(actual.tick, interval.tick, `${location}: clock tick`);
+          assert.equal(actual.audio, interval.audio, `${location}: timed speaker requests`);
+          assert.equal(
+            actual.presentations,
+            interval.presentations,
+            `${location}: timed video presentations`,
+          );
         },
       );
       assert.equal(drawIndex, random.length, `${label}: consumed random requests`);
