@@ -1,5 +1,5 @@
 import { SpawnBehavior } from '../game/actors/action.js';
-import { SpawnPreset } from '../game/entities/spawn_presets.js';
+import { cast } from './cast.js';
 import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
 import type { EncounterScene, LevelDefinition, StreetLandmark } from '../game/levels/level.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -13,14 +13,6 @@ export const firstStreet = {
 } as const satisfies LevelDefinition;
 
 export type FirstStreetEntry = 'opening' | 'second-encounter';
-
-const cast = {
-  leftFacingMafioso: SpawnPreset.MafiosoA,
-  rightFacingMafioso: SpawnPreset.MafiosoB,
-  leftFacingGranny: SpawnPreset.GrannyA,
-  rightFacingGranny: SpawnPreset.GrannyB,
-  bulldog: SpawnPreset.Bulldog,
-} as const;
 
 // The opening fills 40 world columns. Each following column brings eight more street pixels into view.
 const landmarks = {

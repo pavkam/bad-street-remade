@@ -37,8 +37,8 @@ for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === s
     }
 
     const sourceFile =
-      definition.id === 1
-        ? 'src/scenarios/level-one.ts'
+      definition.id <= 3
+        ? `src/scenarios/level-${names[definition.id]}.ts`
         : `src/game/levels/level_${names[definition.id]}.ts`;
     const source = readFileSync(sourceFile, 'utf8');
 
