@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { GameComponents } from '../dist/game/components.js';
+import { verifyCameraRoute } from './replays/camera.mjs';
+import { checkpointCounts } from './replays/camera-route.mjs';
+
+const { revision, scrollRequests, routes } = JSON.parse(
+  readFileSync(new URL('./replays/camera-observations.json', import.meta.url)),
+);
+
+assert.equal(revision, '30da342def0e045a49adff4ea7f76b03e1b8fe8d');
+const expectedNames = checkpointCounts.flatMap((count, index) =>
+  Array.from({ length: count }, (_, checkpoint) =>
+    ['cga', 'ega'].map((graphics) => [index + 1, checkpoint, graphics]),
+  ).flat(),
+);
+
+assert.deepEqual(
+  routes.map(({ level, checkpoint, graphics }) => [level, checkpoint, graphics]),
+  expectedNames,
+);
+
+for (const route of routes) {
+  test(`camera ${route.level}/${route.checkpoint}/${route.graphics} prefill, paced scroll, encounter stop, impact and street end`, async () => {
+    await verifyCameraRoute(route);
+  });
+}
+
+test('player position selects and releases both scroll requests at the original thresholds', () => {
+  const game = new GameComponents();
+  const player = game.entities.items[game.entities.playerEntitySlot];
+
+  for (const expected of scrollRequests) {
+    player.x = expected.x;
+    game.background.updateScrollRequestFromPlayerX();
+    assert.deepEqual(
+      {
+        x: player.x,
+        request: game.background.titleTileCount,
+        step: game.background.cameraScrollStep,
+      },
+      expected,
+      `player x ${player.x}: scroll request and applied step`,
+    );
+  }
+});

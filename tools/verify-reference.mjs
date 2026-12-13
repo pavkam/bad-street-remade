@@ -114,6 +114,7 @@ try {
     );
 
     await verifyCandidate(reference, captures, evidenceCommit);
+    run(process.execPath, ['tests/replays/original-camera.mjs', '--archive', reference], candidate);
     run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], reference);
   }
 
