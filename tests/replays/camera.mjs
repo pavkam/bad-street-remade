@@ -8,7 +8,7 @@ import { replayCanvas } from './visible.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
 
-export async function verifyCameraRoute(expected) {
+export async function verifyCameraRoute(expected, inputAt = cameraInput) {
   const { level, checkpoint, graphics } = expected;
   let menuSteps = checkpoint === 0 && level <= 3 ? level - 1 : 0;
   const clock = replayClock();
@@ -129,7 +129,7 @@ export async function verifyCameraRoute(expected) {
     // Keep the prefilled scene intact and run the same background-stream and
     // paced scene update calls that the original executes at 1DA6h/1DABh.
     while (frame < expected.segments.at(-1).frame) {
-      const input = cameraInput(frame + 1);
+      const input = inputAt(frame + 1);
 
       if (input.step !== undefined) {
         camera.stepPixels = input.step;
