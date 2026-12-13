@@ -44,14 +44,13 @@ export class SceneSetup {
   }
 
   resetViewportAndSceneTiles(invalidate: InvalidateTiles): void {
-    this.game.background.cameraScrollStep = 0;
+    this.game.camera.stepPixels = 0;
     this.game.renderer.backgroundColor = 6;
     this.resetSceneTileOverlayAttributes();
     this.clearSceneTileViewport(invalidate);
   }
 
   resetViewportRenderFlags(): void {
-    this.game.background.scrollThreshold = 0;
     this.game.renderer.sceneMode = 80;
   }
 
@@ -60,12 +59,8 @@ export class SceneSetup {
     this.resetAuxiliaryPoolsAndStageLookup();
     this.resetViewportAndSceneTiles(invalidate);
     this.resetViewportRenderFlags();
-    this.game.background.cameraScrollStep = 0;
-    this.game.background.accumulatedScroll = 0;
-    this.game.background.pendingScroll = 0;
-    this.game.background.worldColumn = 0;
+    this.game.camera.resetViewport();
     this.game.stage.encounter.scrollGate = 'scrolling';
-    this.game.background.cameraTilePhase = 7;
     this.game.renderer.paletteForegroundA = this.game.renderer.defaultForegroundColor & 255;
     this.game.renderer.paletteForegroundB = 0;
     this.game.renderer.backgroundColor = color & 255;
@@ -92,7 +87,7 @@ export class SceneSetup {
 
   prepareStageBackdrop(invalidate: InvalidateTiles): void {
     this.loadSceneResourceAndResetViewport(6, invalidate);
-    this.game.background.titleTileCount = 0;
+    this.game.camera.requestedPixelsPerUpdate = 0;
     this.game.background.backgroundProcessingMode = 0;
   }
 

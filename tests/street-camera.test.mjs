@@ -39,13 +39,13 @@ const before = {
 };
 
 function cameraSample(game) {
-  const camera = game.background;
+  const camera = game.camera;
 
   return [
     camera.worldColumn,
-    camera.cameraTilePhase,
-    camera.cameraScrollStep,
-    camera.titleTileCount,
+    camera.phasePixels,
+    camera.stepPixels,
+    camera.requestedPixelsPerUpdate,
     game.stage.encounter.scrollGate,
     game.session.active.difficulty,
     game.renderer.rendererResponsePhase,
@@ -73,10 +73,11 @@ for (const level of [1, 6]) {
           game.keyboard.press('Digit4', '4');
         } else if (name === 'stage.setup') {
           Object.assign(game.components.session.active, entryState(scenario));
-        } else if (name === 'frame.after' && game.components.background.cameraScrollStep === 8) {
+        } else if (name === 'frame.after' && game.components.camera.stepPixels === 8) {
           const sample = cameraSample(game.components);
 
           seen.push(sample[0]);
+          assert.equal(game.components.camera.viewportLeftPixels, (sample[0] - 40) * 8);
           writeSample(hash, sample);
         }
 
@@ -145,8 +146,8 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
     player.x = x;
-    game.background.updateScrollRequestFromPlayerX();
-    observed.push([game.background.titleTileCount, game.background.cameraScrollStep]);
+    game.camera.followPlayer(player.x);
+    observed.push([game.camera.requestedPixelsPerUpdate, game.camera.stepPixels]);
   }
 
   assert.deepEqual(observed, [
@@ -200,7 +201,7 @@ test('partial camera steps shift the grid once, including a pause at the last pi
   const world = game.background;
 
   world.resetBackgroundColumnSlots();
-  world.cameraTilePhase = 7;
+  game.camera.phasePixels = 7;
   game.renderer.rendererResponseCount = 255;
 
   for (let i = 0; i < 40; i++) {
@@ -242,11 +243,11 @@ test('partial camera steps shift the grid once, including a pause at the last pi
     [0, 'scrolling'],
   ]) {
     game.stage.encounter.scrollGate = gate;
-    world.cameraScrollStep = step;
+    game.camera.stepPixels = step;
     world.advanceSceneScrollAndTileCache();
     events.push([
-      world.worldColumn,
-      world.cameraTilePhase,
+      game.camera.worldColumn,
+      game.camera.phasePixels,
       game.renderer.primaryTiles[160],
       game.entities.items.slice(0, 4).map((actor) => [actor.x, actor.linkedAnchorX]),
     ]);

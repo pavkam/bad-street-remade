@@ -2,7 +2,7 @@ import { placeTitlePicture } from './rendering/opening-picture.js';
 import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from './encoding.js';
+import { BYTE_HIGH_BIT, requiredAt } from './encoding.js';
 
 import { ControlButton, SoundSequence } from './game-rules.js';
 import { GameComponents } from './components.js';
@@ -413,12 +413,12 @@ export class BadstrGame {
 
     state.background.stageLayoutSelector = layout;
     state.stage.encounter.scrollGate = 'background-held';
-    state.background.cameraScrollStep = 0;
+    state.camera.stepPixels = 0;
     state.session.stageEntryDepth = 0;
     state.background.active = 1;
     state.scenes.loadSceneResourceAndResetViewport(6, this.invalidateTiles);
     state.background.resetBackgroundColumnSlots();
-    state.background.initializeBackgroundColumnStream();
+    const entryColumn = state.background.initializeBackgroundColumnStream();
 
     for (let cell = 160; cell < 1024; cell++) {
       state.renderer.overlayTiles[cell] = 6;
@@ -431,21 +431,17 @@ export class BadstrGame {
     state.frames.updateEntitySpriteFrames();
     state.frames.primeZeroEntityFramePhases();
     state.entities.framesPending = (state.entities.framesPending + 1) & 255;
-    state.background.worldColumn =
-      (state.background.worldColumn & 65280) | (state.background.firstWorldColumn & 255);
-    const finish = (state.background.firstWorldColumn + 40) & BYTE_MASK;
+    const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
-    state.background.setupEndColumn = finish & 255;
-    state.background.cameraScrollStep = 8;
     do {
       state.background.interpretBackgroundColumnStream();
 
       if ((await this.waitWithSceneUpdates(0)) || (await this.handleAttractDemoExit())) {
         return true;
       }
-    } while ((state.background.worldColumn & 255) < finish);
+    } while (state.camera.worldColumn < firstPlayableColumn);
 
-    state.background.cameraScrollStep = 0;
+    state.camera.stepPixels = 0;
     state.session.stageEntryDepth = (state.session.stageEntryDepth - 1) & 255;
 
     return false;
@@ -462,7 +458,9 @@ export class BadstrGame {
       }
 
       state.background.interpretBackgroundColumnStream();
-      state.background.updateScrollRequestFromPlayerX();
+      const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
+
+      state.camera.followPlayer(player.x);
       state.stage.advanceEncounters();
 
       if (await this.handleAttractDemoExit()) {

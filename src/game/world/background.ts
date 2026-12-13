@@ -1,4 +1,3 @@
-import { SCROLL_PHASE_PROGRESS } from '../../data/scroll-timing.js';
 import {
   BACKGROUND_COLUMNS,
   BACKGROUND_LAYOUTS,
@@ -7,7 +6,7 @@ import {
   type ColumnDefinition,
 } from '../../data/backgrounds.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
+import { ENTITY_CAPACITY } from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
 
@@ -36,11 +35,6 @@ export interface BackgroundOverlay {
   fill: number;
 }
 export class BackgroundWorld {
-  responses: number[] = [0, 0, 0, 0];
-  cameraScrollStep = 0;
-  cameraTilePhase = 0;
-  tileScrollProgress = 0;
-  worldColumn = 0;
   backgroundStream = 0;
   layout: readonly BackgroundCommand[] = [];
   stageLayoutSelector = 0;
@@ -64,16 +58,6 @@ export class BackgroundWorld {
     fill: 0,
   }));
 
-  firstWorldColumn = 0;
-  setupEndColumn = 0;
-  scrollThreshold = 0;
-  accumulatedScroll = 0;
-  scrollPaused = 0;
-  pendingScroll = 0;
-  savedThreshold = 0;
-  scrollBoundary = 0;
-  titleTileCount = 0;
-  savedScrollParameter = 0;
   active = 0;
   constructor(readonly game: GameComponents) {}
   resetBackgroundColumnSlots(): void {
@@ -89,16 +73,17 @@ export class BackgroundWorld {
     }
   }
 
-  initializeBackgroundColumnStream(): void {
+  initializeBackgroundColumnStream(): number {
     const start = requiredAt(
       requiredAt(BACKGROUND_STARTS, this.game.session.active.variant),
       this.game.session.active.difficulty,
     );
 
-    this.firstWorldColumn = start.worldColumn;
     this.layout = requiredAt(BACKGROUND_LAYOUTS, this.stageLayoutSelector);
     this.backgroundStream = start.cursor;
     this.backgroundProcessingMode = 1;
+
+    return start.worldColumn;
   }
 
   setBackgroundProcessingMode(mode: number): void {
@@ -110,9 +95,7 @@ export class BackgroundWorld {
       return;
     }
 
-    for (let phase = 3; phase >= 0; phase--) {
-      this.game.background.responses[phase] = this.game.randomInteger(100) & 255;
-    }
+    this.game.camera.sampleHitOffsets(this.game.randomInteger);
   }
 
   advanceRendererResponsePhase(): void {
@@ -122,14 +105,11 @@ export class BackgroundWorld {
       return;
     }
 
-    this.game.renderer.rendererResponseCount = (this.game.renderer.rendererResponseCount - 1) & 255;
-    const phase = requiredAt(this.game.background.responses, response & 3) & 3;
+    this.game.renderer.rendererResponseCount = response === 0 ? 255 : response - 1;
+    const offset = this.game.camera.hitOffsetPixels(response);
 
-    this.game.renderer.rendererResponsePhase = phase & 255;
-    const combined = (phase + this.cameraTilePhase) & BYTE_MASK;
-
-    this.game.renderer.rendererCombinedPhase =
-      (combined > 7 ? (combined - phase - 1) & BYTE_MASK : combined) & 255;
+    this.game.renderer.rendererResponsePhase = offset;
+    this.game.renderer.rendererCombinedPhase = this.game.camera.phaseDuringHit(offset);
   }
 
   advanceBackgroundTileColumns(): void {
@@ -226,10 +206,6 @@ export class BackgroundWorld {
   }
 
   shiftTileViewportLeft(): void {
-    if (this.tileScrollProgress < 13) {
-      return;
-    }
-
     for (let cell = 0; cell < 839; cell++) {
       this.game.renderer.primaryTiles[160 + cell] =
         requiredAt(this.game.renderer.primaryTiles, 161 + cell) & 255;
@@ -242,105 +218,20 @@ export class BackgroundWorld {
     }
   }
 
-  updateScrollRequestFromPlayerX(): void {
-    const player = this.game.entities.playerEntitySlot;
-    const x = requiredAt(this.game.entities.items, player).x & 255;
-    const old = this.titleTileCount;
-    let requested = old;
-
-    if (requiredAt(this.game.entities.items, player).x >>> 8 !== 0) {
-      requested = 2;
-    } else if (old === 0) {
-      if (x >= 190) {
-        requested = 1;
-      }
-    } else if (old === 1) {
-      if (x >= 205) {
-        requested = 2;
-      } else if (x < 188) {
-        requested = 0;
-      }
-    } else if (x < 203) {
-      requested = 1;
-    }
-
-    this.titleTileCount = requested & 255;
-
-    if (requested !== this.cameraScrollStep) {
-      this.cameraScrollStep = (requested < this.cameraScrollStep ? 0 : 8) & 255;
-    }
-  }
-
   advanceSceneScrollAndTileCache(): void {
-    this.scrollPaused = 0;
-    this.savedThreshold = this.scrollThreshold & 255;
-    this.scrollBoundary = 255;
-    const step = this.cameraScrollStep;
+    const movement = this.game.camera.advance(this.game.stage.encounter.scrollGate);
 
-    if (this.game.stage.encounter.scrollGate === 'scrolling' && step !== 0) {
-      const phase = (this.cameraTilePhase - step) & BYTE_MASK;
-      const previous = this.accumulatedScroll;
-
-      if (phase < 8) {
-        this.cameraTilePhase = phase & 255;
-        const progress = requiredAt(
-          SCROLL_PHASE_PROGRESS,
-          (step * 8 + phase + (step & 32 ? 1 : 0)) & BYTE_MASK,
-        );
-
-        this.tileScrollProgress = progress & 255;
-
-        if (previous < progress) {
-          this.accumulatedScroll = progress & 255;
-          this.scrollBoundary = previous & 255;
-        }
-      } else {
-        this.cameraTilePhase = phase & 7 & 255;
-
-        if (previous < 13) {
-          this.tileScrollProgress = 13;
-          this.scrollBoundary = previous & 255;
-        }
-
-        this.scrollPaused = 1;
-        this.accumulatedScroll = 0;
-        this.worldColumn = (this.worldColumn + 1) & 65535;
-      }
-
-      for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-        const actor = requiredAt(this.game.entities.items, entity);
-
-        if (isUnusedEntityRole(actor.role)) {
-          continue;
-        }
-
-        actor.linkedAnchorX = (actor.linkedAnchorX - step) & 255;
-        const x = actor.x & 255;
-
-        actor.x = (actor.x & 65280) | ((x - step) & 255);
-
-        if (x < step) {
-          actor.x = (actor.x & 255) | ((((actor.x >>> 8) ^ 1) & 255) << 8);
-        }
-      }
+    if (movement.distancePixels > 0) {
+      this.game.motion.scrollActorsLeft(movement.distancePixels);
     }
 
     this.advanceRendererResponsePhase();
-    const callbackDelay = this.pendingScroll;
 
-    if (callbackDelay !== 0) {
-      this.pendingScroll = (callbackDelay - 1) & 255;
-    }
-
-    if ((callbackDelay === 0 || this.pendingScroll !== 0) && this.scrollPaused === 0) {
-      this.pendingScroll = (this.pendingScroll + 1) & 255;
-    }
-
-    if (!(this.scrollBoundary & BYTE_HIGH_BIT)) {
+    if (movement.shiftTileGrid) {
       this.shiftTileViewportLeft();
     }
 
-    if (this.scrollPaused !== 0) {
+    if (movement.crossedColumn) {
       this.clearViewportRightColumn();
       this.advanceBackgroundTileColumns();
       this.paintBackgroundOverlayColumns();
@@ -445,7 +336,7 @@ export class BackgroundWorld {
       }
 
       if (command.kind === 'wait') {
-        if (command.worldColumn >= (this.worldColumn & 255)) {
+        if (!this.game.camera.hasPassedColumn(command.worldColumn)) {
           return;
         }
 

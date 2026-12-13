@@ -272,7 +272,7 @@ export class SceneFrames {
     }
 
     this.resetDirtyRectangleToEmpty(this.game.renderer.flushBounds);
-    const column = this.game.background.worldColumn & 255;
+    const column = this.game.camera.worldColumn % 256;
     const previous = this.game.renderer.framePulse;
 
     if (column !== previous) {

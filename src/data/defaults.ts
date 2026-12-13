@@ -27,26 +27,11 @@ interface ComponentDefaults {
   >;
   background: Pick<
     GameComponents['background'],
-    | 'responses'
-    | 'cameraScrollStep'
-    | 'cameraTilePhase'
-    | 'tileScrollProgress'
-    | 'worldColumn'
     | 'backgroundStream'
     | 'stageLayoutSelector'
     | 'backgroundProcessingMode'
     | 'columns'
     | 'overlays'
-    | 'firstWorldColumn'
-    | 'setupEndColumn'
-    | 'scrollThreshold'
-    | 'accumulatedScroll'
-    | 'scrollPaused'
-    | 'pendingScroll'
-    | 'savedThreshold'
-    | 'scrollBoundary'
-    | 'titleTileCount'
-    | 'savedScrollParameter'
     | 'active'
     | 'layout'
   >;
@@ -492,11 +477,6 @@ export const COMPONENT_DEFAULTS = {
     recovery: { x: 0, ticksRemaining: 0 },
   },
   background: {
-    responses: [2, 5, 6, 1],
-    cameraScrollStep: 0,
-    cameraTilePhase: 0,
-    tileScrollProgress: 0,
-    worldColumn: 0,
     backgroundStream: 0,
     stageLayoutSelector: 0,
     backgroundProcessingMode: 1,
@@ -591,16 +571,6 @@ export const COMPONENT_DEFAULTS = {
       { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
       { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
     ],
-    firstWorldColumn: 0,
-    setupEndColumn: 40,
-    scrollThreshold: 0,
-    accumulatedScroll: 0,
-    scrollPaused: 0,
-    pendingScroll: 0,
-    savedThreshold: 0,
-    scrollBoundary: 0,
-    titleTileCount: 0,
-    savedScrollParameter: 0,
     active: 0,
     layout: [],
   },
