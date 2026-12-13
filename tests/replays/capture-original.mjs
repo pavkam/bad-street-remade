@@ -1,6 +1,7 @@
 // From the evidence checkout, run npm ci and npm run build:reference, then:
 //   node tests/replays/capture-original.mjs                     # verify all accepted observations
 //   node tests/replays/capture-original.mjs --capture victory  # emit a scenario's original observations
+//   node tests/replays/capture-original.mjs --verify karate-followup
 // A new scenario in scenarios.mjs can be captured before it has an expected.json entry.
 // Timed browser presentations and speaker requests are separate baseline observations.
 import assert from 'node:assert/strict';
@@ -273,17 +274,24 @@ function capture(scenario, graphics) {
 }
 
 const [option, id] = process.argv.slice(2);
+const emit = option === '--capture';
+const karateFollowup = JSON.parse(
+  readFileSync(new URL('../fixtures/karate-followup.json', import.meta.url)),
+);
 
 assert.ok(
-  !option || option === '--capture',
-  'Usage: capture-original.mjs [--capture [scenario-id]]',
+  !option || emit || option === '--verify',
+  'Usage: capture-original.mjs [--capture|--verify [scenario-id]]',
 );
-const selected = scenarios.filter((s) => !id || s.id === id);
+const selected = [...scenarios, karateFollowup].filter((s) => !id || s.id === id);
 
 assert.ok(selected.length, `Unknown scenario ${id}`);
-const fixtures = option
+const fixtures = emit
   ? {}
-  : JSON.parse(readFileSync(new URL('./expected.json', import.meta.url)));
+  : {
+      ...JSON.parse(readFileSync(new URL('./expected.json', import.meta.url))),
+      [karateFollowup.id]: karateFollowup,
+    };
 const captures = {};
 
 for (const scenario of selected) {
@@ -291,7 +299,7 @@ for (const scenario of selected) {
     const actual = capture(scenario, profile);
     const label = `${scenario.id}/${profile}`;
 
-    if (option) {
+    if (emit) {
       captures[label] = actual;
     } else {
       const expected = fixtures[scenario.id];
@@ -315,6 +323,6 @@ for (const scenario of selected) {
   }
 }
 
-if (option) {
+if (emit) {
   console.log(JSON.stringify(captures, null, 2));
 }
