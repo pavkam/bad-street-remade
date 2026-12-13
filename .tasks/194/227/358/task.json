@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Move level_four..level_ten generators to src/scenarios/ in the Level 1–3 style with named cast, landmarks and encounters; record current schedules first. Form-only port verified by existing replays and the reference gate; the input-only full clears (#243–249) stay open as evidence for #258–264. Worker: agent-levels, branch work/levels.",
+  "effective_status": "done",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Port Levels 4–10 encounters to authored scenario generators",
+  "version": 2477
+}

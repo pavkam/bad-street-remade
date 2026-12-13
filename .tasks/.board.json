@@ -2018,6 +2018,10 @@
     {
       "dependent": 266,
       "prerequisite": 250
+    },
+    {
+      "dependent": 356,
+      "prerequisite": 355
     }
   ],
   "event_floor": 2444,
@@ -2375,7 +2379,7 @@
       ""
     ],
     "194": [
-      "ee07b55c88e441d58b786ad25a159c9884781dc3597d9165b909eb312aa0d839",
+      "5cb0ee70aab746bfbcd95b5314cb931f6074adcec422a3d235d6b939167c31d6",
       "project",
       194,
       null,
@@ -2447,7 +2451,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "c9ca0cbdf77fe450c0b146fa38ec6aa0196a9c65b69397accd50fd36aaf10c8c",
+      "41e6fdc533bd543b2362b2d363c8048ba6f9096862ba827a625b2807dad6a381",
       "lane",
       194,
       213,
@@ -2503,7 +2507,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "764687b216ba57c16780141eb90509ff7fba59f75c3f5d2c0af19cc64f8d89eb",
+      "241b5c5a39738f55c17015fb38e810e6a88de9ff39c1bdf0157458eea536d55f",
       "lane",
       194,
       220,
@@ -2527,7 +2531,7 @@
       "Express geometry, movement and combat in game units"
     ],
     "223": [
-      "aa4eff32ea681f384698865e5e9445213e58d9508e01dba8fcc2fc24f96b6ade",
+      "946ee74b76a85fc36f842fd071dae4685e602dac1728db7b70de26d594faf10c",
       "task",
       194,
       220,
@@ -2559,7 +2563,7 @@
       "Author Granny, carriers and thrown objects"
     ],
     "227": [
-      "c632d1b238217934589d05100707a5a1bdbe8305b0c4e698aa33d2c1fbdfba24",
+      "2ad7879342abc26e3c6c4c191fc54f0d0596168662f4bc76e01e95e0ee90c10c",
       "lane",
       194,
       227,
@@ -2583,7 +2587,7 @@
       "Write the attract demo as a timed control scenario"
     ],
     "230": [
-      "250bc449910354cbcd262d291ee47d0998c5839b15bb228c831c03417c677060",
+      "20cac1c1361598708be050ee84aaf2eff683121d65c6f3d8c819cb05400334e2",
       "task",
       194,
       227,
@@ -2591,7 +2595,7 @@
       "Own score, saves, timers and lifecycle as session rules"
     ],
     "231": [
-      "0440bd2c1e674c1af26b828da810d00f9fe82c8644e63edeb76bad42abda4a9f",
+      "96521984e8b9ba1dcce20273fd0c590611d5e428ce7f2fd13c7a1c47fa98d9de",
       "lane",
       194,
       231,
@@ -3549,6 +3553,62 @@
       null,
       194,
       ""
+    ],
+    "355": [
+      "4184314977a89f497548e2f68aa6b726d851468e9a831686354cd11433568c4a",
+      "task",
+      194,
+      231,
+      231,
+      "Package the glyphs as one named font and name the interface artwork"
+    ],
+    "356": [
+      "234dd40fd4943bdbc659abf72391ae7f1e049e6761e4009cf691af14b2044ef8",
+      "task",
+      194,
+      213,
+      213,
+      "Name sprite bitmaps after their poses"
+    ],
+    "357": [
+      "5b49d7045b08ee35deff7839e4ccf5ce54fee5fe3223d7705bc689ed8a1db63e",
+      "task",
+      194,
+      220,
+      220,
+      "Replace numeric move indexes with named steps, cues and hits"
+    ],
+    "358": [
+      "9a0835744b9865166789bc9d4df6f4b197c5da6f4e1a5f43a4531a7a6e422033",
+      "task",
+      194,
+      227,
+      227,
+      "Port Levels 4–10 encounters to authored scenario generators"
+    ],
+    "359": [
+      "9e4ff6a75de987c80dd0e6a48a67f7eb544fb2eec1b44b62aea2365d468b4a75",
+      "comment",
+      194,
+      231,
+      355,
+      ""
+    ],
+    "360": [
+      "fc49de7e75cf5107e8ad6e55804289ece7aea59658f7a073c28da841f9ca6104",
+      "comment",
+      194,
+      227,
+      358,
+      ""
+    ],
+    "361": [
+      "873f08cd4818c68654bb10f813ae299ea56e2ab63cb9c999c861d51f40a44a83",
+      "task",
+      194,
+      227,
+      227,
+      "Collapse the ten Level subclasses into one scenario-driven stage"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",

@@ -1,11 +1,11 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "completed": 3,
   "description": "Plan and deliver native authored scenarios, panorama rendering, actor content and music notation with original-mode replay verification. Map the whole repository before implementation.",
   "effective_status": "open",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
+  "pane_name": "Claude Code",
   "title": "BADSTR — authored game content and browser modernization",
   "total": 8,
-  "version": 2385
+  "version": 2471
 }

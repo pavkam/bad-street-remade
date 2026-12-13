@@ -3897,5 +3897,1219 @@
     "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
     "parent": 213,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:28.994Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Replace the 75 numbered glyph imports (glyph0..74, interface/mark-0NN.bmp) with one font asset and a typed character map; identify each mark glyph and name or retire it. Pixel-identical in CGA and EGA. Worker: agent-assets, worktree .worktrees/assets, branch work/assets."
+      ],
+      "id": [
+        null,
+        355
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        231
+      ],
+      "parent": [
+        null,
+        231
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Package the glyphs as one named font and name the interface artwork"
+      ]
+    },
+    "id": 2445,
+    "item": 355,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:29.064Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2446,
+    "item": 355,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:29.192Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        2,
+        3
+      ]
+    },
+    "id": 2447,
+    "item": 231,
+    "kind": "lane",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:29.318Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        3,
+        2
+      ]
+    },
+    "id": 2448,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:33.831Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Rename assets/graphics/sprites/<actor>/<actor>-NN.bmp to the kebab-case pose names declared in src/data/actor-poses.ts, keeping pose order and blank frames. Worker: agent-assets (part 2)."
+      ],
+      "id": [
+        null,
+        356
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        213
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Name sprite bitmaps after their poses"
+      ]
+    },
+    "id": 2449,
+    "item": 356,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:33.886Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2450,
+    "item": 356,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:33.934Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        10,
+        11
+      ]
+    },
+    "id": 2451,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:38.307Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Actor generators index parallel arrays (frames[3], shifts[1], interactions[0], sounds[0], repeatCounts[0]) about 1000 times. Give each move named parts, named sound cues and named hit definitions while keeping yield order and timing. Pilot: player risingStrike, sweep, forwardThrow. Worker: agent-moves, branch work/moves."
+      ],
+      "id": [
+        null,
+        357
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Replace numeric move indexes with named steps, cues and hits"
+      ]
+    },
+    "id": 2452,
+    "item": 357,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:38.410Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2453,
+    "item": 357,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:38.432Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        10,
+        11
+      ]
+    },
+    "id": 2454,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:42.780Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Move level_four..level_ten generators to src/scenarios/ in the Level 1–3 style with named cast, landmarks and encounters; record current schedules first. Form-only port verified by existing replays and the reference gate; the input-only full clears (#243–249) stay open as evidence for #258–264. Worker: agent-levels, branch work/levels."
+      ],
+      "id": [
+        null,
+        358
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        227
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Port Levels 4–10 encounters to authored scenario generators"
+      ]
+    },
+    "id": 2455,
+    "item": 358,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:42.977Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2456,
+    "item": 358,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:06:43.012Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        12,
+        13
+      ]
+    },
+    "id": 2457,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "depend",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:00.156Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "requires": [
+        null,
+        355
+      ]
+    },
+    "id": 2458,
+    "item": 356,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:00.204Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "unmet prerequisites"
+      ]
+    },
+    "id": 2459,
+    "item": 356,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:06.492Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2460,
+    "item": 355,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:06.581Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2461,
+    "item": 355,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:09.725Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2462,
+    "item": 357,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:09.771Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2463,
+    "item": 357,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:12.673Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2464,
+    "item": 358,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T19:07:12.957Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2465,
+    "item": 358,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T21:02:20.413Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Merged into branch modernization (fd0f5f9). Worker gates: verify 597 pass, test:e2e:browser 14 pass, verify:reference exit 0. One 128x24 font.bmp plus src/data/font.ts named tile codes; 29 unreachable title-logo fragments and blanks (tile codes 47-75) removed. Lead re-running verify on the merged head."
+      ],
+      "id": [
+        null,
+        359
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        231
+      ],
+      "parent": [
+        null,
+        355
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2466,
+    "item": 359,
+    "kind": "comment",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 355,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T21:12:32.656Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2467,
+    "item": 355,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:12:32.668Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2468,
+    "item": 355,
+    "kind": "task",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 231,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:12:32.676Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2469,
+    "item": 356,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:12:32.688Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        2,
+        3
+      ],
+      "effective_status": [
+        "open",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2470,
+    "item": 231,
+    "kind": "lane",
+    "lane": 231,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:12:32.702Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        2,
+        3
+      ]
+    },
+    "id": 2471,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T21:28:13.530Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Merged into modernization (c593055). Worker gates on 9388cdd: verify 673 pass, verify:reference exit 0, test:e2e:browser 14 pass. Pre-change schedule digests for L4-10 recorded from unmodified 4f4d045 first (9f18f8c). The input-only full-route tapes (#243-249) remain the open evidence for #258-264."
+      ],
+      "id": [
+        null,
+        360
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        358
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2472,
+    "item": 360,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 358,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T21:28:16.136Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "After #358 every src/game/levels/level_<n>.ts is a thin wrapper that forwards to its scenario generator. Replace the ten classes with a single Level driven by a typed scenario table (definition, entry type, play function) so the registry selects scenarios by name. Keep entry checkpoint typing and the level registry behaviour."
+      ],
+      "id": [
+        null,
+        361
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        227
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Collapse the ten Level subclasses into one scenario-driven stage"
+      ]
+    },
+    "id": 2473,
+    "item": 361,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:28:16.170Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2474,
+    "item": 361,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:28:16.186Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        13,
+        14
+      ]
+    },
+    "id": 2475,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T21:38:19.321Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2476,
+    "item": 358,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:38:19.380Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2477,
+    "item": 358,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:38:19.402Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        4,
+        5
+      ]
+    },
+    "id": 2478,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T21:40:28.429Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2479,
+    "item": 361,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:40:28.445Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "in review"
+      ]
+    },
+    "id": 2480,
+    "item": 361,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T21:40:34.044Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2481,
+    "item": 230,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:40:34.078Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2482,
+    "item": 230,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T21:50:12.428Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in review",
+        "done"
+      ]
+    },
+    "id": 2483,
+    "item": 361,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:50:12.465Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in review",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2484,
+    "item": 361,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T21:50:12.513Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        5,
+        6
+      ]
+    },
+    "id": 2485,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T22:16:11.421Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2486,
+    "item": 223,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T22:16:11.462Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2487,
+    "item": 223,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T22:19:36.048Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2488,
+    "item": 356,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T22:19:36.066Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2489,
+    "item": 356,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T22:19:36.080Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        9,
+        10
+      ]
+    },
+    "id": 2490,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
   }
 ]
