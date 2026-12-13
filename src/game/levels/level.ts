@@ -18,6 +18,22 @@ export interface LevelDefinition {
   readonly colors: LevelPalette;
 }
 
+export interface StreetLandmark {
+  readonly name: string;
+  readonly afterWorldColumn: number;
+}
+
+export type EncounterScene = Pick<
+  Level,
+  | 'spawnPlayer'
+  | 'spawn'
+  | 'waitPast'
+  | 'triggerEnemyTimeouts'
+  | 'pauseScrolling'
+  | 'waitForEnemies'
+  | 'resumeAtNextCheckpoint'
+>;
+
 export interface LevelEncounterState {
   initialPlayerPending: boolean;
   unavailableSpawn: 'retry' | 'skip';
@@ -84,7 +100,7 @@ export abstract class Level extends Script<boolean> {
     this.game.session.active.difficulty++;
   }
 
-  protected spawnPlayer(label: string): ScriptSignal {
+  spawnPlayer(label: string): ScriptSignal {
     this.currentLabel = label;
 
     return this.retry(() => {
@@ -112,11 +128,7 @@ export abstract class Level extends Script<boolean> {
     });
   }
 
-  protected spawn(
-    preset: SpawnPreset,
-    label: string,
-    command = SpawnBehavior.Default,
-  ): ScriptSignal {
+  spawn(preset: SpawnPreset, label: string, command = SpawnBehavior.Default): ScriptSignal {
     this.currentLabel = label;
 
     return this.retry(() => {
@@ -146,6 +158,19 @@ export abstract class Level extends Script<boolean> {
     });
   }
 
+  waitPast(landmark: StreetLandmark): ScriptSignal {
+    return this.absoluteProgressWait(landmark.afterWorldColumn, landmark.name);
+  }
+
+  pauseScrolling(): void {
+    this.encounter.scrollGate = 'encounter-paused';
+  }
+
+  resumeAtNextCheckpoint(): void {
+    this.encounter.scrollGate = 'scrolling';
+    this.advanceCheckpoint();
+  }
+
   protected absoluteProgressWait(column: number, label: string): ScriptSignal {
     this.currentLabel = label;
 
@@ -155,7 +180,7 @@ export abstract class Level extends Script<boolean> {
     );
   }
 
-  protected waitForEnemies(preset: SpawnPreset, label: string): ScriptSignal {
+  waitForEnemies(preset: SpawnPreset, label: string): ScriptSignal {
     this.currentLabel = label;
 
     return this.retry(() => {

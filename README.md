@@ -54,6 +54,8 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 The [screen layouts](src/data/screen-text.ts) place words and live values by glyph column and row. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
 
+The [first street scenario](src/scenarios/level-one.ts) names the cast, six encounter landmarks and the checkpoint fight. Spawns, waits and waves run as ordinary TypeScript generators.
+
 The [attract demo](src/data/attract-demo.ts) chooses weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
 
 The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised CGA and EGA paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles.
