@@ -17,7 +17,3 @@ export const bonusCases = [
 export function packedScore(points) {
   return Number.parseInt(String(points).padStart(6, '0'), 16);
 }
-
-export function timeDigits(seconds) {
-  return String(seconds).padStart(3, '0').split('').map(Number);
-}

@@ -167,9 +167,7 @@ export class GameComponents {
     this.session.active.score = NO_SCORE;
     this.session.alternate.score = NO_SCORE;
 
-    for (let index = 0; index < 3; index++) {
-      this.session.timeDigits[index] = 0;
-    }
+    this.session.stageSecondsRemaining = 0;
 
     this.camera.resetViewport(0);
     this.camera.requestedPixelsPerUpdate = 0;

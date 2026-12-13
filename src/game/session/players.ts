@@ -5,11 +5,13 @@ import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.j
 import type { GameComponents } from '../components.js';
 import { NO_SCORE, type Score } from './score-value.js';
 
-// The existing HUD timer stores one decimal digit per cell.
-const SECONDS_PER_HUNDRED = 100;
+/** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
+const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
+const DIFFICULTY_WRAP_MASK = 3;
 const SECONDS_PER_TEN = 10;
-const DECIMAL_BASE = 10;
-const DIFFICULTY_TIME_PENALTIES_TENS = [0, 3, 4, 6] as const;
+/** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
+const MINIMUM_PENALIZED_SECONDS = 30;
+const TICKS_PER_CLOCK_SECOND = 50;
 
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 export interface LifecycleServices {
@@ -74,7 +76,8 @@ export class PlayerSession {
 
   activePlayerOrdinal = 0;
   savedPlayerCountBeforeDemo = 0;
-  timeDigits: number[] = Array.from({ length: 3 }, () => 0);
+  /** Whole seconds left on the stage clock; the panel shows them as three decimal digits. */
+  stageSecondsRemaining = 0;
   stageTimerTickCountdown = 0;
   furthestVariant = 0;
   stageEntryDepth = 0;
@@ -155,24 +158,10 @@ export class PlayerSession {
     }
 
     if (this.stageTimerTickCountdown === 0) {
-      this.stageTimerTickCountdown = 50;
-      const remaining =
-        requiredAt(this.timeDigits, 0) |
-        requiredAt(this.timeDigits, 1) |
-        requiredAt(this.timeDigits, 2);
+      this.stageTimerTickCountdown = TICKS_PER_CLOCK_SECOND;
 
-      if (remaining !== 0) {
-        for (let digit = 2; digit >= 0; digit--) {
-          const next = (requiredAt(this.timeDigits, digit) - 1) & BYTE_MASK;
-
-          this.timeDigits[digit] = next & 255;
-
-          if (!(next & BYTE_HIGH_BIT)) {
-            break;
-          }
-
-          this.timeDigits[digit] = 9;
-        }
+      if (this.stageSecondsRemaining !== 0) {
+        this.stageSecondsRemaining--;
       } else {
         const player = this.game.entities.playerEntitySlot;
         const stamina = requiredAt(this.game.entities.items, player).health;
@@ -188,26 +177,14 @@ export class PlayerSession {
 
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {
     const { timeLimitSeconds } = getLevelDefinition(this.active.variant);
+    // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
+    const limit = Math.floor(timeLimitSeconds / SECONDS_PER_TEN) * SECONDS_PER_TEN;
+    const penalty = requiredAt(
+      DIFFICULTY_TIME_PENALTY_SECONDS,
+      this.active.difficulty & DIFFICULTY_WRAP_MASK,
+    );
 
-    this.timeDigits[0] = Math.floor(timeLimitSeconds / SECONDS_PER_HUNDRED);
-    this.timeDigits[1] = Math.floor(timeLimitSeconds / SECONDS_PER_TEN) % DECIMAL_BASE;
-    this.timeDigits[2] = 0;
-    const penalty = requiredAt(DIFFICULTY_TIME_PENALTIES_TENS, this.active.difficulty & 3);
-    const oldMiddle = requiredAt(this.timeDigits, 1);
-    let middle = (oldMiddle - penalty) & BYTE_MASK;
-
-    if (oldMiddle < penalty) {
-      middle = (middle + 10) & BYTE_MASK;
-      const tens = (requiredAt(this.timeDigits, 0) - 1) & BYTE_MASK;
-
-      if (tens & BYTE_HIGH_BIT) {
-        middle = 3;
-      } else {
-        this.timeDigits[0] = tens & 255;
-      }
-    }
-
-    this.timeDigits[1] = middle & 255;
+    this.stageSecondsRemaining = limit >= penalty ? limit - penalty : MINIMUM_PENALIZED_SECONDS;
     markDirty();
     drawDigits();
   }

@@ -9,13 +9,11 @@ export function setScore(player, score) {
 }
 
 export function secondsOf(session) {
-  const [hundreds, tens, ones] = session.timeDigits;
-
-  return hundreds * 100 + tens * 10 + ones;
+  return session.stageSecondsRemaining;
 }
 
 export function setSeconds(session, seconds) {
-  session.timeDigits = [Math.floor(seconds / 100), Math.floor(seconds / 10) % 10, seconds % 10];
+  session.stageSecondsRemaining = seconds;
 }
 
 export function entryScoreOf(entry) {

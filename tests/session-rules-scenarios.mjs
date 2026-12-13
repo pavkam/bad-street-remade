@@ -41,7 +41,7 @@ function timeBonusMatrix() {
           game.session.active.lives = lives;
           setScore(game.session.active, score);
           setSeconds(game.session, seconds);
-          game.score.awardTimeBonus(game.session.timeDigits, () => {
+          game.score.awardTimeBonus(game.session.stageSecondsRemaining, () => {
             redraws++;
 
             return game.hud.drawActivePlayerLives(noRedraw);

@@ -1,5 +1,5 @@
 import { MAX_PLAYER_LIVES, SoundSequence } from '../game-rules.js';
-import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { BYTE_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
 import {
@@ -9,6 +9,7 @@ import {
   type ScoreAddition,
   tensNibble,
 } from './score-value.js';
+import { clockDigits } from './stage-clock.js';
 
 const TIME_BONUS_ROUNDS = 10;
 
@@ -21,10 +22,11 @@ export interface ScoreResult {
 /** PlayerScore owns this subsystem's values and operations. */
 export class PlayerScore {
   constructor(readonly game: GameComponents) {}
-  awardTimeBonus(digits: readonly number[], redrawLives: () => DrawnLivesBar | undefined): void {
-    const hundreds = requiredAt(digits, 0);
-    const tens = tensNibble(requiredAt(digits, 1));
-    const ones = requiredAt(digits, 2);
+  awardTimeBonus(seconds: number, redrawLives: () => DrawnLivesBar | undefined): void {
+    const digits = clockDigits(seconds);
+    const hundreds = digits.hundreds;
+    const tens = tensNibble(digits.tens);
+    const ones = digits.ones;
     let remaining = TIME_BONUS_ROUNDS;
 
     const credit = (addition: ScoreAddition): number => {
