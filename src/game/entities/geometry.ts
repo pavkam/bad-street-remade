@@ -191,8 +191,6 @@ export class EntityGeometry {
       if (baseline >= y) {
         const halfDistance = Math.min(baseline - y, 41) >>> 1;
 
-        this.game.renderer.workspace.cursorCopy =
-          (this.game.renderer.workspace.cursorCopy & 65280) | (halfDistance & 255);
         actor.animationFrame = (halfDistance * 3) & 255;
 
         return;

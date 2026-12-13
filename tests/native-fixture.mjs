@@ -1,6 +1,6 @@
 import { originalKeyChange, originalMenuValue, originalScans } from './components/keyboard.mjs';
 import { installReferenceActors } from './actor-reference.mjs';
-import { originalRendererDefaults } from '../tools/verification/data-codecs/renderer-scratch.mjs';
+import { createOriginalRendererScratch } from '../tools/verification/data-codecs/renderer-scratch.mjs';
 
 const actorDefaults = JSON.parse(readFileSync('tools/verification/actors/actor-defaults.json'));
 
@@ -172,7 +172,7 @@ function project(game, image) {
   const raw = new Map();
   const extraActorGlobals = structuredClone(actorDefaults.globals);
   const extraActorItems = structuredClone(actorDefaults.items);
-  const rendererScratch = { ...originalRendererDefaults };
+  const rendererScratch = createOriginalRendererScratch();
   const extraResources = {
     assetDestinationOffset: 0,
     filenameCharacters: Array(32).fill(0),

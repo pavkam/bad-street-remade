@@ -24,8 +24,10 @@ const components = {
 
 // The frozen codec names historical fields; this records their current ownership honestly.
 const rendererFields = Object.fromEntries(
-  originalRendererScratch.map(({ field }) => [
-    `renderer.workspace.${field}`,
+  originalRendererScratch.map(({ field, initial }) => [
+    Array.isArray(initial)
+      ? `requiredAt(renderer.workspace.${field}, index)`
+      : `renderer.workspace.${field}`,
     {
       field: `original renderer workspace: ${field}`,
       source: codec,

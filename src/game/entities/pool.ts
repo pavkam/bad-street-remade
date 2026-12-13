@@ -230,8 +230,6 @@ export class EntityPool {
     active: number;
     matching: number;
   } {
-    this.game.renderer.workspace.tileCursor =
-      (this.game.renderer.workspace.tileCursor & 65280) | (kind & 255);
     let active = 0;
     let matching = 0;
 
@@ -246,8 +244,6 @@ export class EntityPool {
         matching++;
       }
     }
-
-    this.game.renderer.workspace.cursorCopy = (active & 255) | ((matching & 255) << 8);
 
     return { active, matching };
   }
