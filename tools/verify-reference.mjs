@@ -120,6 +120,11 @@ try {
       ['tests/replays/original-camera.mjs', '--archive', reference, '--check-art'],
       candidate,
     );
+    run(
+      process.execPath,
+      ['tools/artwork/verify-street-cues.mjs', '--archive', reference],
+      candidate,
+    );
     run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], reference);
   }
 
