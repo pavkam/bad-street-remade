@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict';
+import { BadstrGame } from '../../dist/game/controller.js';
+import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
+import { cameraInput, cameraRecording } from './camera-route.mjs';
+import { replayClock } from './clock.mjs';
+import { entryState } from './scenarios.mjs';
+import { replayCanvas } from './visible.mjs';
+
+const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+
+export async function verifyCameraRoute(expected) {
+  const { level, checkpoint, graphics } = expected;
+  let menuSteps = checkpoint === 0 && level <= 3 ? level - 1 : 0;
+  const clock = replayClock();
+  const recording = cameraRecording();
+  let frame = 0;
+  let started = false;
+  let draw = 0;
+  let segment = 0;
+  let bootFrames = 0;
+  const prefilled = Symbol('playable viewport');
+  const label = `level ${level} checkpoint ${checkpoint} ${graphics}`;
+  const canvas = replayCanvas((image) => recording.display(image.data, clock.readTick()));
+  const game = new BadstrGame(artwork, {
+    graphics,
+    clock,
+    randomInteger(bound) {
+      const sample = expected.draws[draw++];
+
+      assert.ok(sample, `${label} after frame ${frame}: unexpected random request ${draw}`);
+      assert.deepEqual([frame, bound], sample.slice(0, 2), `${label} random request ${draw}`);
+
+      return sample[2];
+    },
+    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    async waitMilliseconds() {},
+    async yieldInput() {
+      assert.fail(`${label}: unexpected input wait`);
+    },
+    present(bytes, mode) {
+      if (started) {
+        canvas.present(bytes, mode);
+      }
+    },
+    onBoundary(name, current) {
+      const { background } = current.components;
+
+      if (name === 'menu.ready') {
+        if (menuSteps-- > 0) {
+          current.keyboard.press('Digit1', '1');
+        } else {
+          current.keyboard.press('Digit4', '4');
+        }
+      }
+
+      if (name === 'stage.setup') {
+        Object.assign(current.components.session.active, entryState({ level, checkpoint }));
+      }
+
+      if (name === 'frame.before' && !started) {
+        assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
+      }
+
+      if (name === 'frame.before' && !started && background.cameraScrollStep === 8) {
+        assert.equal(background.worldColumn, expected.origin, `${label} checkpoint origin`);
+        assert.equal(background.stageLayoutSelector, expected.layout, `${label} layout`);
+        assert.equal(current.components.session.active.variant, level);
+        assert.equal(current.components.session.active.difficulty, checkpoint);
+        started = true;
+      }
+
+      if (name === 'frame.after' && started) {
+        observe();
+
+        if (frame === 40) {
+          throw prefilled;
+        }
+      }
+    },
+  });
+  const { background, stage, renderer } = game.components;
+
+  function observe() {
+    frame++;
+    const gate =
+      stage.encounter.scrollGate === 'scrolling'
+        ? 'open'
+        : stage.encounter.scrollGate === 'background-held'
+          ? 'end'
+          : 'paused';
+
+    recording.frame(
+      frame,
+      clock.readTick(),
+      background.worldColumn,
+      background.cameraTilePhase,
+      gate,
+      background.cameraScrollStep,
+    );
+
+    if (frame === expected.firstHold.frame || frame === recording.firstHold?.frame) {
+      assert.deepEqual(
+        recording.firstHold,
+        expected.firstHold,
+        `${label} street end at frame ${frame}`,
+      );
+    }
+
+    if (recording.segments.length > segment) {
+      const actual = recording.segments[segment];
+      const start = segment > 0 ? expected.segments[segment - 1].frame + 1 : 1;
+      const where = `${label} camera frames ${start}–${frame}, column ${background.worldColumn}`;
+
+      assert.deepEqual(actual, expected.segments[segment], where);
+      segment++;
+    }
+  }
+
+  try {
+    try {
+      await game.run();
+      assert.fail(`${label}: ended before prefill`);
+    } catch (error) {
+      if (error !== prefilled) {
+        throw error;
+      }
+    }
+
+    // Keep the prefilled scene intact and run the same background-stream and
+    // paced scene update calls that the original executes at 1DA6h/1DABh.
+    while (frame < expected.segments.at(-1).frame) {
+      const input = cameraInput(frame + 1);
+
+      if (input.step !== undefined) {
+        background.cameraScrollStep = input.step;
+      }
+
+      if (input.pause !== undefined) {
+        stage.encounter.scrollGate = input.pause ? 'encounter-paused' : 'scrolling';
+      }
+
+      if (input.impact) {
+        renderer.rendererResponseCount = 3;
+      }
+
+      background.interpretBackgroundColumnStream();
+      await game.waitWithSceneUpdates(0);
+    }
+
+    assert.equal(segment, expected.segments.length, `${label} completed intervals`);
+    assert.equal(draw, expected.draws.length, `${label} random count`);
+  } finally {
+    await canvas.dispose();
+  }
+}

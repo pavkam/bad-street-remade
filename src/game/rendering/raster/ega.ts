@@ -105,7 +105,7 @@ export class EgaRenderer {
             );
           } else {
             const tile = requiredAt(
-              this.game.renderer.tileCells,
+              this.game.renderer.primaryTiles,
               this.game.renderer.tileRow + column,
             );
 
@@ -174,9 +174,9 @@ export class EgaRenderer {
 
         if (fourColor) {
           const tileSource = this.game.renderer.tileRow - 40 + column;
-          const tile = requiredAt(this.game.renderer.tileCells, tileSource + 40);
+          const tile = requiredAt(this.game.renderer.primaryTiles, tileSource + 40);
 
-          if (tile !== requiredAt(this.game.renderer.tileCells, tileSource)) {
+          if (tile !== requiredAt(this.game.renderer.primaryTiles, tileSource)) {
             this.game.renderer.palettes[palette + 1] = (tile >>> 4) & 255;
             this.game.renderer.palettes[palette + 2] = tile & LOW_NIBBLE_MASK & 255;
           }

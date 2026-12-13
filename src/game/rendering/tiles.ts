@@ -1,4 +1,4 @@
-import type { TileText } from '../../data/tile-text.js';
+import type { ScreenLine } from '../../data/screen-text.js';
 import { TileGrid } from './video-format.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
@@ -55,28 +55,26 @@ export function writeOverlayTile(
   return true;
 }
 
-export function drawEncodedTileText(
+export function drawScreenText(
   state: GameComponents,
-  source: TileText,
-  destination: number,
+  lines: readonly ScreenLine[],
   invalidate: InvalidateTiles,
-): number {
-  for (const cell of source.cells) {
-    const tile = typeof cell.tile === 'number' ? cell.tile : cell.tile(state);
-
-    writePrimaryTile(state, destination + cell.offset, tile, invalidate);
-  }
-
-  return destination + source.tailOffset;
-}
-
-export function fillTileTextSpan(
-  state: GameComponents,
-  source: TileText,
-  destination: number,
-  color: number,
+  origin = 0,
+  color?: number,
 ): void {
-  state.renderer.overlayTiles.fill(color, destination, destination + source.colorSpan);
+  for (const line of lines) {
+    const start = origin + line.row * TileGrid.Columns + line.column;
+    let cursor = start;
+
+    for (const glyph of line.glyphs) {
+      writePrimaryTile(state, cursor, typeof glyph === 'number' ? glyph : glyph(state), invalidate);
+      cursor++;
+    }
+
+    if (color !== undefined) {
+      state.renderer.overlayTiles.fill(color, start, cursor);
+    }
+  }
 }
 
 export function drawBcdScore(
