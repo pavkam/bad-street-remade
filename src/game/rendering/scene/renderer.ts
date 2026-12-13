@@ -2,13 +2,7 @@ import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { TileGrid } from '../video-format.js';
 import { Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import {
-  BYTE_MASK,
-  HIGH_NIBBLE_MASK,
-  LOW_NIBBLE_MASK,
-  requiredAt,
-  WORD_MASK,
-} from '../../encoding.js';
+import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
@@ -21,7 +15,7 @@ const EDGE_MASK_TILE = CITY_PATTERN_COUNT - 1;
 const EDGE_MASK_CELL = 1016;
 const TILE_PAIR_COLORS = 4;
 
-export type PatternBank = 'intro' | 'city' | 'glyphs';
+export type PatternBank = 'city' | 'glyphs';
 
 /** SceneRenderer owns this subsystem's values and operations. */
 /** Composite AssetTileOwner state; original encodings are decoded at the format boundary. */
@@ -63,10 +57,6 @@ export class SceneRenderer {
   tileImages: readonly IndexedBitmap[] = [];
 
   readTilePattern(offset: number, bank: PatternBank): number {
-    if (bank === 'intro') {
-      return this.game.scenes.introPatterns[offset] ?? 0;
-    }
-
     const tile = Math.floor(offset / TILE_SIDE) + (bank === 'glyphs' ? CITY_PATTERN_COUNT : 0);
 
     // Tile 255 is the renderer's shared edge-mask cell, not a font glyph.
@@ -194,7 +184,6 @@ export class SceneRenderer {
   destinationRow = 0;
   rectangleWords = 0;
   tileBankEnd = 0;
-  tileCells: Uint8Array = new Uint8Array();
   patternBank: PatternBank = 'glyphs';
   rectangleWidth = 0;
   paletteRow = 0;
@@ -223,15 +212,8 @@ export class SceneRenderer {
     }
 
     const row = Math.floor(this.clipTop / TileGrid.TileHeight) * TileGrid.Columns;
-    const title = (this.rendererModeFlags & HIGH_NIBBLE_MASK) === 128;
 
-    this.tileCells = title ? this.game.scenes.introCells : this.game.renderer.primaryTiles;
-    this.patternBank =
-      (this.rendererModeFlags & 14) === 0
-        ? 'intro'
-        : (this.rendererModeFlags & 14) === 4
-          ? 'glyphs'
-          : 'city';
+    this.patternBank = (this.rendererModeFlags & 14) === 4 ? 'glyphs' : 'city';
     this.tileLine = this.clipTop % 8;
     this.tileBankEnd = 1016;
     this.tileRow = row;
@@ -260,7 +242,7 @@ export class SceneRenderer {
         this.game.renderer.palettes[first * 4 + cell * 4] = this.paletteBackground & 255;
 
         if (fourColor) {
-          const tile = requiredAt(this.tileCells, this.tileRow + first + cell);
+          const tile = requiredAt(this.primaryTiles, this.tileRow + first + cell);
 
           this.game.renderer.palettes[1 + (first * 4 + cell * 4)] = (tile >>> 4) & 255;
           this.game.renderer.palettes[2 + (first * 4 + cell * 4)] = tile & LOW_NIBBLE_MASK & 255;

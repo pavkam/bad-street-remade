@@ -1,4 +1,5 @@
-import { TILE_TEXT } from '../data/tile-text.js';
+import { placeTitlePicture } from './rendering/opening-picture.js';
+import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from './encoding.js';
@@ -14,7 +15,7 @@ import {
 import type { BackgroundBands } from './rendering/scene/bands.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import type { LifecycleOutcome } from './session/players.js';
-import { drawEncodedTileText, type InvalidateTiles } from './rendering/tiles.js';
+import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
@@ -201,9 +202,8 @@ export class BadstrGame {
       state.cga.initializeCgaVideoWorkBuffers();
     }
 
-    state.scenes.initializeTitleArtwork(this.assets.introTiles);
-    state.scenes.prepareTitleTilePlanes();
-    state.renderer.renderAndFlushEnabledRectangle(this.buffers);
+    placeTitlePicture(this.assets.title[this.buffers.kind], this.buffers);
+    state.audio.soundSequence = SoundSequence.Music;
     this.environment.present(this.buffers.video, state.renderer.videoMode);
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
     state.renderer.tileImages = this.assets.tiles;
@@ -332,13 +332,12 @@ export class BadstrGame {
       state.session.attractCountdown = 0;
       state.session.menuPlayerMarker = (state.session.playerCount | 48) & 255;
       state.session.menuDeviceMarker = (state.session.playerCount & 1 ? 47 : 83) & 255;
-      drawEncodedTileText(state, TILE_TEXT.menu, 208, this.invalidateTiles);
-      drawEncodedTileText(
+      drawScreenText(state, screenText.menu, this.invalidateTiles);
+      drawScreenText(
         state,
         state.input.inputDeviceChoice === 0
-          ? TILE_TEXT.keyboardControls
-          : TILE_TEXT.joystickControls,
-        573,
+          ? screenText.keyboardControls
+          : screenText.joystickControls,
         this.invalidateTiles,
       );
 
@@ -562,7 +561,7 @@ export class BadstrGame {
   async awardRemainingTimeBonus(): Promise<boolean> {
     const state = this.components;
 
-    drawEncodedTileText(state, TILE_TEXT.stageComplete, 412, this.invalidateTiles);
+    drawScreenText(state, screenText.stageComplete, this.invalidateTiles);
 
     if (
       (requiredAt(state.session.timeDigits, 0) |
@@ -576,7 +575,7 @@ export class BadstrGame {
       }
 
       this.invalidateTiles({ left: 100, right: 112, top: 96, bottom: 104 });
-      drawEncodedTileText(state, TILE_TEXT.timeBonus, 489, this.invalidateTiles);
+      drawScreenText(state, screenText.timeBonus, this.invalidateTiles);
     }
 
     state.score.awardTimeBonus(state.session.timeDigits, () =>

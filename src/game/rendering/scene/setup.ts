@@ -1,33 +1,13 @@
 import { HUD_TILE_TEMPLATE, STAGE_PANEL_DESTINATIONS } from '../../../data/hud-layout.js';
-import { TILE_TEXT } from '../../../data/tile-text.js';
+import { screenText } from '../../../data/screen-text.js';
 import { BYTE_MASK, requiredAt } from '../../encoding.js';
-import { ENTITY_CAPACITY, EntityRole, SoundSequence } from '../../game-rules.js';
+import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 
 import type { GameComponents } from '../../components.js';
-import { drawEncodedTileText, type InvalidateTiles } from '../tiles.js';
-
-const TILE_SIDE = 8;
-const INTRO_CELL_COUNT = 1000;
-const INTRO_PATTERN_BYTES = INTRO_CELL_COUNT * TILE_SIDE;
-const INTRO_PRIMARY_OFFSET = INTRO_PATTERN_BYTES;
-const INTRO_COLOR_OFFSET = INTRO_PRIMARY_OFFSET + INTRO_CELL_COUNT;
-const INTRO_BACKGROUND_OFFSET = INTRO_COLOR_OFFSET + INTRO_CELL_COUNT;
+import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 
 /** SceneSetup owns this subsystem's values and operations. */
 export class SceneSetup {
-  introPatterns = new Uint8Array(INTRO_PATTERN_BYTES);
-  introCells = new Uint8Array(INTRO_CELL_COUNT);
-  introColors = new Uint8Array(INTRO_CELL_COUNT);
-  introBackground = 0;
-
-  /** Decode the opening image adapter at the same point in startup as the original title load. */
-  initializeTitleArtwork(intro: Uint8Array): void {
-    this.introPatterns.set(intro.subarray(0, INTRO_PATTERN_BYTES));
-    this.introCells.set(intro.subarray(INTRO_PRIMARY_OFFSET, INTRO_COLOR_OFFSET));
-    this.introColors.set(intro.subarray(INTRO_COLOR_OFFSET, INTRO_BACKGROUND_OFFSET));
-    this.introBackground = intro[INTRO_BACKGROUND_OFFSET] ?? 0;
-  }
-
   constructor(readonly game: GameComponents) {}
   resetStageAttackProgress(): void {
     this.game.entities.jumpMomentum = 0;
@@ -139,21 +119,8 @@ export class SceneSetup {
     const tens = this.game.session.active.stageTens;
 
     this.game.hud.stageLabelTens = (tens - Number(tens < 49)) & 255;
-    drawEncodedTileText(this.game, TILE_TEXT.stageStart, 415, invalidate);
+    drawScreenText(this.game, screenText.stageStart, invalidate);
 
     return true;
-  }
-
-  prepareTitleTilePlanes(): void {
-    this.game.renderer.rendererPhaseAndFlags = 16;
-    this.game.renderer.paletteBackground = this.game.scenes.introBackground;
-    this.game.renderer.overlayTiles.set(this.game.scenes.introColors);
-
-    this.game.renderer.tilePlane = 0;
-    this.game.renderer.rendererFlags = 59;
-    this.game.renderer.rendererModeFlags = 128;
-    this.game.renderer.setCurrentRectangle({ left: 0, right: 160, top: 0, bottom: 200 });
-
-    this.game.audio.soundSequence = SoundSequence.Music;
   }
 }

@@ -1,9 +1,10 @@
-import { TILE_TEXT } from '../../data/tile-text.js';
+import { TileGrid } from '../rendering/video-format.js';
+import { highScoreTable, screenText } from '../../data/screen-text.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import {
   drawBcdScore,
-  drawEncodedTileText,
+  drawScreenText,
   type InvalidateTiles,
   writePrimaryTile,
 } from '../rendering/tiles.js';
@@ -48,22 +49,22 @@ export class HighScores {
   highlightCell = 0;
   constructor(readonly game: GameComponents) {}
   drawHighScoreTable(invalidate: InvalidateTiles): void {
-    drawEncodedTileText(this.game, TILE_TEXT.highScoreTitle, 294, invalidate);
-    drawEncodedTileText(this.game, TILE_TEXT.highScoreColumns, 376, invalidate);
+    drawScreenText(this.game, screenText.highScoreTitle, invalidate);
+    drawScreenText(this.game, screenText.highScoreColumns, invalidate);
 
-    for (let rank = 0; rank < 10; rank++) {
-      const destination = 407 + rank * 40;
+    for (let rank = 0; rank < highScoreTable.ranks; rank++) {
+      const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
       const entry = requiredAt(this.entries, rank);
 
       this.game.session.active.score[2] = 0;
       this.game.session.active.score[1] = 0;
       this.game.session.active.score[0] = (rank === 9 ? 16 : rank + 1) & 255;
-      drawBcdScore(this.game, destination, invalidate);
+      drawBcdScore(this.game, rowStart + highScoreTable.rankColumn, invalidate);
 
       for (let character = 0; character < 3; character++) {
         writePrimaryTile(
           this.game,
-          destination + 9 + character,
+          rowStart + highScoreTable.nameColumn + character,
           requiredAt(entry.name, character),
           invalidate,
         );
@@ -72,7 +73,7 @@ export class HighScores {
       this.game.session.active.score[2] = entry.score[0] & 255;
       this.game.session.active.score[1] = entry.score[1] & 255;
       this.game.session.active.score[0] = entry.score[2] & 255;
-      drawBcdScore(this.game, destination + 15, invalidate);
+      drawBcdScore(this.game, rowStart + highScoreTable.pointsColumn, invalidate);
     }
   }
 
@@ -201,7 +202,9 @@ export class HighScores {
       this.game.session.active.score[2],
     ] as const;
 
-    let highlight = 807;
+    let highlight =
+      (highScoreTable.firstRow + highScoreTable.ranks) * TileGrid.Columns +
+      highScoreTable.rankColumn;
 
     this.highlightCell = highlight & 65535;
     this.drawHighScoreTable(services.invalidate);
@@ -219,7 +222,7 @@ export class HighScores {
 
       this.entries[entry / 6] = { score: [...previousEntry.score], name: [...previousEntry.name] };
       entry -= 6;
-      highlight = (highlight - 40) & WORD_MASK;
+      highlight = (highlight - TileGrid.Columns) & WORD_MASK;
       this.highlightCell = highlight & 65535;
     }
 
