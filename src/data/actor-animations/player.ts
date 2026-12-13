@@ -6,13 +6,16 @@ import { InteractionId } from '../entities.js';
 import { SoundCueId } from '../sound-cues.js';
 import { aloft, pose } from './frames.js';
 import type { ActorFrame, ActorMotion } from '../../game/actors/actor.js';
-import type { ActorAnimationDefinition, JumpArcs } from './types.js';
+import type { JumpArcs } from './types.js';
 
 const poses = actorPoses[EntityKind.Player].frames;
 
 /** Horizontal shift of the rising strike's first two arc steps, then of the remaining steps. */
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
+
+/** How far the guard ducks back from the strike line before standing ready again. */
+const GUARD_SHIFT = 20;
 
 const rising = (verticalStep: number): ActorFrame => aloft(poses.Rising, verticalStep);
 
@@ -326,15 +329,9 @@ export const PLAYER_MOVES = {
       pose(poses.FallingSeated, 2),
     ],
   },
-} as const;
-
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+  /** Ducks back out of the strike line, then holds the ready pose until the command changes. */
   heldGuard: {
-    frames: [
-      { image: poses.GuardBent, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    shifts: [-20, 20],
+    duck: { frame: pose(poses.GuardBent, 2), shiftBefore: -GUARD_SHIFT },
+    ready: { frame: pose(poses.Ready, 1), shiftBefore: GUARD_SHIFT },
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;
