@@ -1,10 +1,10 @@
 import { HUD_TILE_TEMPLATE, STAGE_PANEL_DESTINATIONS } from '../../../data/hud-layout.js';
-import { TILE_TEXT } from '../../../data/tile-text.js';
+import { screenText } from '../../../data/screen-text.js';
 import { BYTE_MASK, requiredAt } from '../../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, SoundSequence } from '../../game-rules.js';
 
 import type { GameComponents } from '../../components.js';
-import { drawEncodedTileText, type InvalidateTiles } from '../tiles.js';
+import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 
 const TILE_SIDE = 8;
 const INTRO_CELL_COUNT = 1000;
@@ -139,7 +139,7 @@ export class SceneSetup {
     const tens = this.game.session.active.stageTens;
 
     this.game.hud.stageLabelTens = (tens - Number(tens < 49)) & 255;
-    drawEncodedTileText(this.game, TILE_TEXT.stageStart, 415, invalidate);
+    drawScreenText(this.game, screenText.stageStart, invalidate);
 
     return true;
   }
