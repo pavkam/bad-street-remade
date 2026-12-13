@@ -114,20 +114,7 @@ export class BadstrGame {
     while (this.soundTicks < tick) {
       this.soundTicks++;
 
-      if (this.components.audio.soundEnabled === 0) {
-        continue;
-      }
-
-      if (
-        this.components.audio.soundSequence === SoundSequence.Music &&
-        this.components.audio.musicEnabled === 0
-      ) {
-        this.environment.speaker.silence();
-      } else {
-        this.components.audio.advanceSoundSequencer();
-        this.components.audio.advanceSoundSequencer();
-        this.components.speaker.mixVirtualVoicesToSpeaker(this.environment.speaker);
-      }
+      this.components.audio.tick(this.environment.speaker);
     }
   }
 
