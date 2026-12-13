@@ -6,7 +6,10 @@ export function loadRuntimeBitmaps() {
     tiles: BUNDLED_ARTWORK.tiles.map(decodeBitmapDataUrl),
     sprites: BUNDLED_ARTWORK.sprites.map(decodeBitmapDataUrl),
     splash: decodeBitmapDataUrl(BUNDLED_ARTWORK.splash),
-    intro: decodeBitmapDataUrl(BUNDLED_ARTWORK.intro),
+    title: {
+      cga: decodeBitmapDataUrl(BUNDLED_ARTWORK.title.cga),
+      ega: decodeBitmapDataUrl(BUNDLED_ARTWORK.title.ega),
+    },
   };
 }
 

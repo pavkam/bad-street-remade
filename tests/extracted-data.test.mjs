@@ -47,14 +47,15 @@ test('music retains its note patterns and track commands', () => {
   );
 });
 
-test('opening image adapters preserve original bytes while individual tile/sprite pixels are checked separately', () => {
+test('the publisher splash and both title pictures match the frozen opening displays', () => {
   const artwork = loadRuntimeArtwork();
 
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
     'city',
     'glyphs',
     'interface',
-    'intro.bmp',
+    'intro-cga.bmp',
+    'intro-ega.bmp',
     'panoramas',
     'splash.bmp',
     'sprites',
@@ -65,8 +66,12 @@ test('opening image adapters preserve original bytes while individual tile/sprit
     'bdaa8291d2500d6cce34f64e1aa1700cbda1be190af2cf008b21b33ac19e069c',
   );
   assert.equal(
-    hash(artwork.introTiles),
-    'b22736b9135e4ad20dafa3aef110b39a48e02c6e610e460b494fa8f2067ffe7b',
+    hash(artwork.title.cga.pixels),
+    '9bed78022ad9baecce8a017625231cec9210a426dd312bdbed16556ee21559c9',
+  );
+  assert.equal(
+    hash(artwork.title.ega.pixels),
+    '722608e7e34f3ea3e79ef6c6778be0ca799894efd0c108cdce2711add27b27c2',
   );
 });
 
