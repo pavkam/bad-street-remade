@@ -76,26 +76,25 @@ test('the mixer requests frequencies, cycles pending voices and silences an empt
     silence: () => events.push(['silence']),
   };
 
-  assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
+  assert.deepEqual(game.speaker.renderTick(speaker), {
     voice: null,
     frequencyHz: null,
   });
   const voice = game.audio.signals[0];
 
-  Object.assign(voice, { frequencyHz: 469.50153593161855, triggered: true, sustainTicks: 255 });
-  assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
+  Object.assign(voice, { frequencyHz: 469.50153593161855, triggered: true });
+  assert.deepEqual(game.speaker.renderTick(speaker), {
     voice: 0,
     frequencyHz: 469.50153593161855,
   });
   assert.equal(voice.triggered, true, 'a pitch change must not consume the held trigger');
-  game.speaker.mixVirtualVoicesToSpeaker(speaker);
+  game.speaker.renderTick(speaker);
   assert.equal(voice.triggered, false, 'the stable pitch consumes its trigger on a later refresh');
   Object.assign(game.audio.signals[2], {
     frequencyHz: 524.2767151236407,
     triggered: true,
-    sustainTicks: 13,
   });
-  assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
+  assert.deepEqual(game.speaker.renderTick(speaker), {
     voice: 2,
     frequencyHz: 524.2767151236407,
   });
@@ -104,6 +103,21 @@ test('the mixer requests frequencies, cycles pending voices and silences an empt
   game.audio.soundEnabled = 1;
   assert.equal(game.speaker.playNoiseBurst(speaker), NOISE_BURST_MILLISECONDS);
   assert.deepEqual(events.at(-1), ['noise', NOISE_BURST_MILLISECONDS]);
+});
+
+test('a released tone refreshes on a band crossing and again as its pitch settles', () => {
+  const game = new GameComponents();
+  const speaker = { playTone() {}, silence() {} };
+  const signal = game.audio.signals[0];
+  const tick = () => game.speaker.renderTick(speaker).frequencyHz;
+  // Two adjacent measured frequencies on opposite sides of a refresh boundary.
+  const bandEdgeHz = 135 * 15.650051197720618;
+  const previousHz = 34559 * 0.061133012491096164;
+
+  signal.frequencyHz = previousHz;
+  assert.deepEqual([tick(), tick(), tick()], [previousHz, previousHz, null]);
+  signal.frequencyHz = bandEdgeHz;
+  assert.deepEqual([tick(), tick(), tick()], [bandEdgeHz, bandEdgeHz, null]);
 });
 
 test('recovery owns a position and positive countdown rather than split bytes', () => {

@@ -16,7 +16,6 @@ function atOctave(frequencyHz: number, octave: number): number {
 export interface VoiceSignal {
   frequencyHz: number;
   triggered: boolean;
-  sustainTicks: number;
 }
 
 export class PlayingPart {
@@ -107,11 +106,11 @@ export class PlayingPart {
     const { glideHz, vibrato } = this.instrument;
 
     if (glideHz !== null) {
-      const rising = this.frequencyHz < this.targetHz;
-      const step = atOctave(glideHz, this.octave);
-      const changed = sweepFrequency(this.frequencyHz + (rising ? step : -step));
-
       if (this.frequencyHz !== this.targetHz) {
+        const rising = this.frequencyHz < this.targetHz;
+        const step = atOctave(glideHz, this.octave);
+        const changed = sweepFrequency(this.frequencyHz + (rising ? step : -step));
+
         this.frequencyHz = rising
           ? Math.min(changed, this.targetHz)
           : Math.max(changed, this.targetHz);
@@ -221,6 +220,5 @@ export class PlayingPart {
     this.modulate();
     signal.frequencyHz = this.frequencyHz;
     signal.triggered = this.gateOpen;
-    signal.sustainTicks = this.instrument.sustainTicks;
   }
 }

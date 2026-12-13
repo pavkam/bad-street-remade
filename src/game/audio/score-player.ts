@@ -1,5 +1,4 @@
-import { type ScoreInstrument, SOUND_CUES } from '../../data/music.js';
-import { INSTRUMENTS } from '../../data/instruments.js';
+import { SCORE_INSTRUMENTS, type ScoreInstrument, SOUND_CUES } from '../../data/music.js';
 import { SoundSequence } from '../game-rules.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal } from './part.js';
@@ -82,7 +81,7 @@ function openingParts(instruments: readonly ScoreInstrument[]): PlayingPart[] {
   return parts;
 }
 
-export class GameAudio {
+export class ScorePlayer {
   soundSequence = 0;
   initializedSoundSequence = 0;
   soundEnabled = 255;
@@ -92,11 +91,10 @@ export class GameAudio {
     0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,
   ];
 
-  readonly tracks = openingParts(INSTRUMENTS);
+  readonly tracks = openingParts(SCORE_INSTRUMENTS);
   readonly signals: VoiceSignal[] = Array.from({ length: 3 }, () => ({
     frequencyHz: 0,
     triggered: false,
-    sustainTicks: 0,
   }));
 
   private resumeDelay = EFFECT_RELEASE_STEPS;
@@ -107,7 +105,6 @@ export class GameAudio {
     for (const signal of this.signals) {
       signal.frequencyHz = 0;
       signal.triggered = false;
-      signal.sustainTicks = 0;
     }
   }
 
@@ -188,6 +185,6 @@ export class GameAudio {
 
     this.advanceStep();
     this.advanceStep();
-    this.game.speaker.mixVirtualVoicesToSpeaker(speaker);
+    this.game.speaker.renderTick(speaker);
   }
 }
