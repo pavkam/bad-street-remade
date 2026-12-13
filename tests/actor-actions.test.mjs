@@ -74,26 +74,20 @@ test('projectile follow-ups use the linked target recovery policy for physical i
 
   actor.state.linkedSlot = 0;
 
-  for (const [buttons, allows] of [
-    [0, true],
-    [ControlButton.Down, false],
-    [ControlButton.Left, true],
-    [ControlButton.Up, false],
-    [ControlButton.Attack, false],
-  ]) {
+  for (let buttons = 0; buttons <= ControlButton.All; buttons++) {
+    player.control.lastSelection = player.control.defaultSelection;
     player.control.lastSelection = player.readSelection({
       readActiveLowControls: () => 255 ^ buttons,
     });
-    assert.equal(actor.linkedActorAllowsFollowup(), allows, `input ${buttons}`);
+    assert.equal(
+      actor.linkedActorAllowsFollowup(),
+      buttons !== ControlButton.Down,
+      `input ${buttons}`,
+    );
   }
 
-  for (const [impact, allows] of [
-    [Impact.Linked, true],
-    [Impact.Airborne, false],
-    [Impact.Lift, true],
-    [Impact.Combination, false],
-  ]) {
+  for (const impact of Object.values(Impact)) {
     player.control.lastSelection = player.impactResponse(impact);
-    assert.equal(actor.linkedActorAllowsFollowup(), allows, `impact ${impact}`);
+    assert.equal(actor.linkedActorAllowsFollowup(), true, `impact ${impact}`);
   }
 });

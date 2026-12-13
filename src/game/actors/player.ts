@@ -46,27 +46,22 @@ export class PlayerActor extends CombatantActor {
     switch (impact) {
       case Impact.Knockdown:
         return this.select(this.slidingKnockdown.bind(this), 'impact:Knockdown', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Linked:
         return this.select(this.heavyKnockdown.bind(this), 'impact:Linked', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Airborne:
         return this.unsupportedResponse('impact:Airborne', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Lift:
         return this.select(this.spinningHitReaction.bind(this), 'impact:Lift', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Combination:
         return this.select(this.impactReaction.bind(this), 'impact:Combination', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Light:
@@ -96,26 +91,23 @@ export class PlayerActor extends CombatantActor {
     switch (signal) {
       case ActorSignal.Jump:
         return this.select(this.heldCrouch.bind(this), 'signal:Jump', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Right,
         });
       case ActorSignal.Blast:
         return this.select(this.heavyKnockdown.bind(this), 'signal:Blast', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Right,
         });
       case ActorSignal.ThrowRelease:
-        return this.unsupportedResponse('signal:ThrowRelease', { allowsLinkedFollowup: false });
+        return this.unsupportedResponse('signal:ThrowRelease');
     }
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.deathAnimation.bind(this), 'death', { allowsLinkedFollowup: false });
+    return this.select(this.deathAnimation.bind(this), 'death');
   }
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.slidingKnockdown.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }
@@ -213,8 +205,7 @@ export class PlayerActor extends CombatantActor {
     const identity = { kind: 'input', buttons } as const;
     const move = (method: () => ActorSequence): ActionSelection =>
       this.select(method, identity, {
-        allowsLinkedFollowup:
-          buttons !== ControlButton.Down && !(buttons & (ControlButton.Attack | ControlButton.Up)),
+        allowsLinkedFollowup: buttons !== ControlButton.Down,
       });
     const up = Boolean(buttons & ControlButton.Up);
     const down = Boolean(buttons & ControlButton.Down);
@@ -225,7 +216,7 @@ export class PlayerActor extends CombatantActor {
       const moveset = this.attackMoveset();
 
       if ((up && down) || (left && right)) {
-        return this.unsupportedResponse(identity, { allowsLinkedFollowup: false });
+        return this.unsupportedResponse(identity);
       }
 
       if (down) {
@@ -250,7 +241,7 @@ export class PlayerActor extends CombatantActor {
 
       if (right) {
         return this.stageVariant === 0
-          ? this.unsupportedResponse(identity, { allowsLinkedFollowup: false })
+          ? this.unsupportedResponse(identity)
           : move(moveset.secondary);
       }
 

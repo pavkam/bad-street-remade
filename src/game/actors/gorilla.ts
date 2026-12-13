@@ -12,9 +12,7 @@ export class GorillaActor extends CombatantActor {
       case SpawnBehavior.Default:
         return this.select(this.gorillaApproach.bind(this), 'spawn:default');
       case SpawnBehavior.Patrol:
-        return this.select(this.boundaryApproach.bind(this), 'spawn:Patrol', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.boundaryApproach.bind(this), 'spawn:Patrol');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -24,7 +22,6 @@ export class GorillaActor extends CombatantActor {
     switch (impact) {
       case Impact.Lift:
         return this.unsupportedResponse('impact:Lift', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       default:
@@ -34,7 +31,6 @@ export class GorillaActor extends CombatantActor {
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.mafiosoExit.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }

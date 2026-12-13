@@ -13,9 +13,7 @@ export abstract class ScalperBaseActor extends GameActor {
       case SpawnBehavior.Default:
         return this.select(this.scalperPatrol.bind(this), 'spawn:default');
       case SpawnBehavior.Patrol:
-        return this.select(this.scalperPatrol.bind(this), 'spawn:Patrol', {
-          allowsLinkedFollowup: false,
-        });
+        return this.select(this.scalperPatrol.bind(this), 'spawn:Patrol');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -25,7 +23,6 @@ export abstract class ScalperBaseActor extends GameActor {
     switch (impact) {
       case Impact.Knockdown:
         return this.select(this.scalperPatrol.bind(this), 'impact:Knockdown', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Left,
         });
       default:
@@ -35,7 +32,6 @@ export abstract class ScalperBaseActor extends GameActor {
 
   protected override timeoutResponse(): ActionSelection {
     return this.select(this.scalperPatrol.bind(this), 'timeout', {
-      allowsLinkedFollowup: false,
       facingOnRefresh: Facing.Left,
     });
   }

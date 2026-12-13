@@ -20,22 +20,18 @@ export abstract class CombatantActor extends GameActor {
         return this.timeoutResponse();
       case Impact.Linked:
         return this.select(this.linkedHitReaction.bind(this), 'impact:Linked', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Airborne:
         return this.select(this.airborneHitReaction.bind(this), 'impact:Airborne', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Lift:
         return this.select(this.heldLiftReaction.bind(this), 'impact:Lift', {
-          allowsLinkedFollowup: true,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Combination:
         return this.select(this.heldComboReaction.bind(this), 'impact:Combination', {
-          allowsLinkedFollowup: false,
           facingOnRefresh: Facing.Left,
         });
       case Impact.Light:
@@ -60,7 +56,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.timedRemoval.bind(this), 'death', { allowsLinkedFollowup: false });
+    return this.select(this.timedRemoval.bind(this), 'death');
   }
 
   protected *linkedKnockback(): ActorSequence {
