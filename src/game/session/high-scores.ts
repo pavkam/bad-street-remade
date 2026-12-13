@@ -1,9 +1,10 @@
 import { GlyphTile, tileForStoredCharacter } from '../../data/font.js';
+import { initialHighScoreTable } from '../../data/high-score-table.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText } from '../../data/screen-text.js';
 import { requiredAt, WORD_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
-import { compareScores, NO_SCORE, type Score, scoreFromPoints } from './score-value.js';
+import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 import {
   drawBcdScore,
   drawScreenText,
@@ -42,10 +43,7 @@ export class HighScores {
   }
 
   highScoreEntryTimeout = 0;
-  entries: HighScoreEntry[] = Array.from({ length: 11 }, () => ({
-    score: NO_SCORE,
-    name: [0, 0, 0],
-  }));
+  entries: HighScoreEntry[] = initialHighScoreTable();
 
   blinkCharacter = 0;
   highlightCell = 0;

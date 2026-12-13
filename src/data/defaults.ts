@@ -1,6 +1,5 @@
 /** Independently owned starting values; script and content references are installed by their components. */
 import type { GameComponents } from '../game/components.js';
-import { NO_SCORE, scoreFromPoints } from '../game/session/score-value.js';
 import { ActionMode, Facing } from '../game/game-rules.js';
 
 interface ComponentDefaults {
@@ -112,56 +111,6 @@ interface ComponentDefaults {
     | 'defaultForegroundColor'
     | 'adapterParameterA'
     | 'adapterParameterB'
-  >;
-  session: Pick<
-    GameComponents['session'],
-    | 'active'
-    | 'alternate'
-    | 'mode'
-    | 'activePlayerOrdinal'
-    | 'savedPlayerCountBeforeDemo'
-    | 'stageSecondsRemaining'
-    | 'stageTimerTickCountdown'
-    | 'furthestVariant'
-    | 'attractCountdown'
-    | 'menuStageCharacter'
-    | 'menuPlayerMarker'
-    | 'menuDeviceMarker'
-  >;
-  input: Pick<
-    GameComponents['input'],
-    | 'inputDeviceChoice'
-    | 'activeLowControls'
-    | 'cachedKey'
-    | 'players'
-    | 'directionConflicts'
-    | 'pollingParameterA'
-    | 'pollingParameterB'
-  >;
-  hud: Pick<
-    GameComponents['hud'],
-    | 'leaderName'
-    | 'warningCountdown'
-    | 'opponentCountdown'
-    | 'opponentSlot'
-    | 'previousOpponentSlot'
-    | 'opponentPanel'
-    | 'playerTurnCharacter'
-    | 'stageLabelTens'
-    | 'stageLabelOnes'
-  >;
-  timing: Pick<
-    GameComponents['timing'],
-    'lastClockTick' | 'elapsedTickAccumulator' | 'gameFrameCounter' | 'waitCountdown'
-  >;
-  highScores: Pick<
-    GameComponents['highScores'],
-    | 'highScoreNameCursor'
-    | 'nameTarget'
-    | 'highScoreEntryTimeout'
-    | 'entries'
-    | 'blinkCharacter'
-    | 'highlightCell'
   >;
 }
 
@@ -654,93 +603,8 @@ export const COMPONENT_DEFAULTS = {
     adapterParameterA: 0,
     adapterParameterB: 0,
   },
-  session: {
-    active: {
-      lives: 0,
-      score: NO_SCORE,
-      spawnMemory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      variant: 0,
-      progress: 0,
-      completionCountdown: 0,
-      difficulty: 0,
-      bonusCounter: 0,
-      rewardCounter: 0,
-      stageNumber: 0,
-    },
-    alternate: {
-      lives: 0,
-      score: NO_SCORE,
-      spawnMemory: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-      variant: 0,
-      progress: 0,
-      completionCountdown: 0,
-      difficulty: 0,
-      bonusCounter: 0,
-      rewardCounter: 0,
-      stageNumber: 0,
-    },
-    mode: { kind: 'attract' },
-    activePlayerOrdinal: 0,
-    savedPlayerCountBeforeDemo: 0,
-    stageSecondsRemaining: 0,
-    stageTimerTickCountdown: 0,
-    furthestVariant: 0,
-    attractCountdown: 0,
-    menuStageCharacter: 49,
-    menuPlayerMarker: 0,
-    menuDeviceMarker: 0,
-  },
-  input: {
-    inputDeviceChoice: 0,
-    activeLowControls: 0,
-    cachedKey: undefined,
-    players: [
-      { fireHistory: 0, controls: 0 },
-      { fireHistory: 0, controls: 0 },
-    ],
-    directionConflicts: [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255],
-    pollingParameterA: 0,
-    pollingParameterB: 0,
-  },
-  hud: {
-    leaderName: [84, 79, 80],
-    warningCountdown: 0,
-    opponentCountdown: 0,
-    opponentSlot: 0,
-    previousOpponentSlot: 0,
-    opponentPanel: 'framed',
-    playerTurnCharacter: 49,
-    stageLabelTens: 0,
-    stageLabelOnes: 0,
-  },
-  timing: { lastClockTick: 0, elapsedTickAccumulator: 0, gameFrameCounter: 0, waitCountdown: 0 },
-  highScores: {
-    highScoreNameCursor: 0,
-    nameTarget: { rank: 0, position: 0 },
-    highScoreEntryTimeout: 0,
-    entries: [
-      { score: scoreFromPoints(9820), name: [18, 30, 19] },
-      { score: scoreFromPoints(9780), name: [31, 36, 19] },
-      { score: scoreFromPoints(8180), name: [19, 32, 24] },
-      { score: scoreFromPoints(8160), name: [35, 26, 20] },
-      { score: scoreFromPoints(7770), name: [37, 22, 41] },
-      { score: scoreFromPoints(6070), name: [35, 18, 42] },
-      { score: scoreFromPoints(6010), name: [31, 30, 19] },
-      { score: scoreFromPoints(5760), name: [21, 18, 39] },
-      { score: scoreFromPoints(2250), name: [19, 36, 19] },
-      { score: scoreFromPoints(1730), name: [40, 26, 29] },
-      { score: scoreFromPoints(0), name: [0, 0, 0] },
-    ],
-    blinkCharacter: 0,
-    highlightCell: 0,
-  },
 } satisfies ComponentDefaults;
 export function initializeComponentDefaults(game: GameComponents): void {
   Object.assign(game.entities, structuredClone(COMPONENT_DEFAULTS.entities));
   Object.assign(game.renderer, structuredClone(COMPONENT_DEFAULTS.renderer));
-  Object.assign(game.session, structuredClone(COMPONENT_DEFAULTS.session));
-  Object.assign(game.input, structuredClone(COMPONENT_DEFAULTS.input));
-  Object.assign(game.hud, structuredClone(COMPONENT_DEFAULTS.hud));
-  Object.assign(game.timing, structuredClone(COMPONENT_DEFAULTS.timing));
-  Object.assign(game.highScores, structuredClone(COMPONENT_DEFAULTS.highScores));
 }

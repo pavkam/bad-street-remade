@@ -92,7 +92,7 @@ export class PlayerSession {
   stageTimerTickCountdown = 0;
   furthestVariant = 0;
   attractCountdown = 0;
-  menuStageCharacter = 0;
+  menuStageCharacter = 49;
   menuPlayerMarker = 0;
   menuDeviceMarker = 0;
   constructor(readonly game: GameComponents) {}
