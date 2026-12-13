@@ -139,7 +139,7 @@ export async function catalog(root) {
     // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.
     const named = Object.values(exports).flatMap((moves) => Object.entries(moves));
 
-    for (const [action, animation] of [...named, ...Object.entries(ANIMATION_CONTENT)]) {
+    for (const [action, animation] of [...named, ...Object.entries(ANIMATION_CONTENT ?? {})]) {
       const selections = [
         ...(animation.sounds ?? []),
         ...Object.entries(animation)

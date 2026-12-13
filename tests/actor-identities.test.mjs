@@ -11,7 +11,7 @@ import { ANIMATION_CONTENT as basketBaller } from '../dist/data/actor-animations
 import { ANIMATION_CONTENT as granny } from '../dist/data/actor-animations/granny.js';
 import { ANIMATION_CONTENT as gorilla } from '../dist/data/actor-animations/gorilla.js';
 import { ANIMATION_CONTENT as karateGuy } from '../dist/data/actor-animations/karate-guy.js';
-import { ANIMATION_CONTENT as mafioso } from '../dist/data/actor-animations/mafioso.js';
+import { MAFIOSO_MOVES as mafioso } from '../dist/data/actor-animations/mafioso.js';
 import { ANIMATION_CONTENT as scalper } from '../dist/data/actor-animations/scalper.js';
 import { ANIMATION_CONTENT as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
 import {
@@ -122,7 +122,7 @@ test('linked attack and drop names agree with their spawning characters', () => 
   assert.equal(gorilla.gorillaProjectileAttack.spawns[0].preset, SpawnPreset.GorillaAttack);
   assert.equal(gorilla.gorillaJumpAttack.spawns[0].preset, SpawnPreset.GorillaAttack);
   assert.equal(karateGuy.karateGuyFirstProjectile.spawns[0].preset, SpawnPreset.KarateHands);
-  assert.equal(mafioso.mafiosoFirstStrike.spawns[0].preset, SpawnPreset.MafiosoBlade);
+  assert.equal(mafioso.mafiosoFirstStrike.blade.preset, SpawnPreset.MafiosoBlade);
   assert.deepEqual(
     scalper.scalperPlayerEncounter.spawns.map(({ preset }) => preset),
     [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],

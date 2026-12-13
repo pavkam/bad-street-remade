@@ -4,6 +4,7 @@ import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import { InteractionId } from '../entities.js';
 import { SoundCueId } from '../sound-cues.js';
+import { aloft, pose } from './frames.js';
 import type { ActorFrame, ActorMotion } from '../../game/actors/actor.js';
 import type { ActorAnimationDefinition, JumpArcs } from './types.js';
 
@@ -12,11 +13,6 @@ const poses = actorPoses[EntityKind.Player].frames;
 /** Horizontal shift of the rising strike's first two arc steps, then of the remaining steps. */
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
-
-/** One update of a pose displaced vertically by `verticalStep` while airborne. */
-function aloft(image: number, verticalStep: number, motion: ActorMotion = 'preserve'): ActorFrame {
-  return { image, duration: 1, verticalStep, motion };
-}
 
 const rising = (verticalStep: number): ActorFrame => aloft(poses.Rising, verticalStep);
 
@@ -47,11 +43,6 @@ function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArc
     highRaised: { arc: jumpArc(poses.JumpRaised, HIGH_RAISED_ARC, raisedLaunch), landing },
     lowRaised: { arc: jumpArc(poses.JumpRaised, LOW_RAISED_ARC, raisedLaunch), landing },
   };
-}
-
-/** A pose held in place for `duration` updates. */
-function pose(image: number, duration: number): ActorFrame {
-  return { image, duration, verticalStep: 0, motion: 'preserve' };
 }
 
 /** The ready stance on the ground; every move that returns control to the player ends here. */
