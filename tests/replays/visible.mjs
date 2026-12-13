@@ -4,7 +4,7 @@ import { EntityKind } from '../../dist/game/entities/kinds.js';
 
 const actorNames = new Map(Object.entries(EntityKind).map(([name, id]) => [id, name]));
 
-export function gameObservation({ session, entities, background }) {
+export function gameObservation({ session, entities, camera }) {
   const { active } = session;
   const scorePoints = active.score.reduceRight(
     (score, pair) => score * 100 + (pair >>> 4) * 10 + (pair & 15),
@@ -19,7 +19,7 @@ export function gameObservation({ session, entities, background }) {
     activePlayer: session.activePlayerOrdinal,
     scorePoints,
     timeSeconds: session.timeDigits.reduce((total, digit) => total * 10 + digit, 0),
-    worldColumn: background.worldColumn,
+    worldColumn: camera.worldColumn,
     actors: entities.items.flatMap((actor, slot) => {
       if (actor.role === 255) {
         return [];

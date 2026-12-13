@@ -147,11 +147,10 @@ export class RenderGeometry {
     const phase =
       !(response & BYTE_HIGH_BIT) && this.game.renderer.rendererCombinedPhase !== 0
         ? this.game.renderer.rendererCombinedPhase
-        : this.game.background.cameraTilePhase;
+        : this.game.camera.phasePixels;
 
     this.game.renderer.savedPhase =
       ((this.game.renderer.rendererPhaseAndFlags & 248) | phase) & 255;
-    this.game.background.savedScrollParameter = 0;
     this.game.renderer.renderParameter = 0;
     this.game.renderer.paletteBackground = 6;
     this.game.renderer.paletteForegroundA = 1;
