@@ -3,6 +3,7 @@ import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
+import { NO_SCORE } from './score-value.js';
 
 import type { GameComponents } from '../components.js';
 import {
@@ -18,7 +19,6 @@ import {
 /** GameHud owns this subsystem's values and operations. */
 export class GameHud {
   leaderName: number[] = [0, 0, 0];
-  scoreDigits: number[] = Array.from({ length: 6 }, () => 0);
   warningCountdown = 0;
   opponentCountdown = 0;
   opponentSlot = 0;
@@ -32,7 +32,7 @@ export class GameHud {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
     if (panel) {
-      drawBcdScore(this.game, panel.score, invalidate);
+      drawBcdScore(this.game, panel.score, this.game.session.active.score, invalidate);
     }
   }
 
@@ -217,24 +217,17 @@ export class GameHud {
       return;
     }
 
-    this.game.session.active.score[2] = requiredAt(this.game.highScores.entries, 0).score[0] & 255;
-    this.game.session.active.score[1] = requiredAt(this.game.highScores.entries, 0).score[1] & 255;
-    this.game.session.active.score[0] = requiredAt(this.game.highScores.entries, 0).score[2] & 255;
-    drawBcdScore(this.game, hudLayout.playerTwo.score, invalidate);
+    const leader = requiredAt(this.game.highScores.entries, 0);
 
-    if (
-      (this.game.session.active.score[0] |
-        this.game.session.active.score[1] |
-        this.game.session.active.score[2]) !==
-      0
-    ) {
+    // The leader's score is staged as the active score while the panel is drawn.
+    this.game.session.active.score = leader.score;
+    drawBcdScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
+
+    if (leader.score !== NO_SCORE) {
       let carry = 0;
 
       for (let character = 0; character < 3; character++) {
-        const value =
-          requiredAt(requiredAt(this.game.highScores.entries, 0).name, character) +
-          ASCII_TILE_OFFSET +
-          carry;
+        const value = requiredAt(leader.name, character) + ASCII_TILE_OFFSET + carry;
 
         this.game.hud.leaderName[character] = value & 255;
         carry = value > 255 ? 1 : 0;
@@ -277,17 +270,27 @@ export class GameHud {
     for (const player of [this.game.session.active, this.game.session.alternate]) {
       player.bonusCounter = 0;
       player.rewardCounter = 0;
-      player.score = [0, 0, 0];
+      player.score = NO_SCORE;
       player.difficulty = 0;
       player.completionCountdown = 0;
     }
 
     if (this.game.session.mode.kind !== 'attract') {
       if (this.game.session.playerCount !== 1) {
-        drawBcdScore(this.game, hudLayout.playerTwo.score, invalidate);
+        drawBcdScore(
+          this.game,
+          hudLayout.playerTwo.score,
+          this.game.session.alternate.score,
+          invalidate,
+        );
       }
 
-      drawBcdScore(this.game, hudLayout.playerOne.score, invalidate);
+      drawBcdScore(
+        this.game,
+        hudLayout.playerOne.score,
+        this.game.session.active.score,
+        invalidate,
+      );
     }
   }
 }

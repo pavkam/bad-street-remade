@@ -1,13 +1,11 @@
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
 export function scoreOf(player) {
-  const [low, middle, high] = player.score;
-
-  return (high << 16) | (middle << 8) | low;
+  return player.score;
 }
 
 export function setScore(player, score) {
-  player.score = [score & 255, (score >> 8) & 255, (score >> 16) & 255];
+  player.score = score;
 }
 
 export function secondsOf(session) {
@@ -21,7 +19,5 @@ export function setSeconds(session, seconds) {
 }
 
 export function entryScoreOf(entry) {
-  const [high, middle, low] = entry.score;
-
-  return (high << 16) | (middle << 8) | low;
+  return entry.score;
 }

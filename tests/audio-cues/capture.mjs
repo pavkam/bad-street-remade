@@ -42,11 +42,14 @@ export async function cueRecorder(root) {
         if (typeof action === 'number') {
           actor.sound(action);
         } else if (action === 'extraLife') {
-          game.components.session.active.score[2] = 5;
-          game.components.session.active.lives = 2;
-          assert.ok(
-            game.components.score.addPackedBcdScore({ low: 1, middle: 0 }, () => {}).bonusLife,
-          );
+          const { score, session } = game.components;
+
+          // The same recording drives both the current build and the archived original checkout.
+          session.active.score = typeof session.active.score === 'number' ? 0x05_0000 : [0, 0, 5];
+          session.active.lives = 2;
+          const award = score.award ?? score.addPackedBcdScore;
+
+          assert.ok(award.call(score, { low: 1, middle: 0 }, () => {}).bonusLife);
         } else if (action === 'noise') {
           game.components.speaker.playNoiseBurst(speaker);
         } else {

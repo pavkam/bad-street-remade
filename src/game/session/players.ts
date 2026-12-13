@@ -3,6 +3,7 @@ import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
+import { NO_SCORE, type Score } from './score-value.js';
 
 // The existing HUD timer stores one decimal digit per cell.
 const SECONDS_PER_HUNDRED = 100;
@@ -20,7 +21,7 @@ export interface LifecycleServices {
 /** PlayerSession owns this subsystem's values and operations. */
 export interface PlayerState {
   lives: number;
-  score: [number, number, number];
+  score: Score;
   spawnMemory: number[];
   variant: number;
   progress: number;
@@ -44,7 +45,7 @@ export type SessionMode =
 function createPlayerState(): PlayerState {
   return {
     lives: 0,
-    score: [0, 0, 0],
+    score: NO_SCORE,
     spawnMemory: Array.from({ length: 20 }, () => 0),
     variant: 0,
     progress: 0,

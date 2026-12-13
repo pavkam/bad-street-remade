@@ -78,7 +78,7 @@ function awardMatrix() {
         setScore(game.session.active, start);
         const low = (((points % 100) / 10) | 0) * 16 + (points % 10);
         const middle = ((Math.floor(points / 100) / 10) | 0) * 16 + (Math.floor(points / 100) % 10);
-        const result = game.score.addPackedBcdScore({ low, middle }, () => redraws++);
+        const result = game.score.award({ low, middle }, () => redraws++);
 
         rows.push([
           points,

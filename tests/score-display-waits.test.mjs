@@ -87,9 +87,9 @@ async function observe(graphics, scenario) {
     session.attractCountdown = scenario.attract;
   }
 
-  const score = scenario.ranked ? [0x78, 0x56, 0x34] : [0, 0, 0];
+  const score = scenario.ranked ? 0x34_5678 : 0;
 
-  session.active.score = [...score];
+  session.active.score = score;
   const wait = game.waitWithSceneUpdates.bind(game);
 
   game.waitWithSceneUpdates = (delay) => {
