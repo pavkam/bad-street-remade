@@ -217,7 +217,6 @@ export class EntityAssets {
     descriptor &= BYTE_MASK;
 
     this.game.renderer.workspace.temporaryValues[0] = entity & 255;
-    this.game.renderer.workspace.tileCursor = descriptor;
     const definition = requiredAt(
       this.game.definitions.descriptors,
       ((descriptor * 4) & BYTE_MASK) / 4,

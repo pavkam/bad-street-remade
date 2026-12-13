@@ -42,7 +42,6 @@ const RULES = {
   linkedGeometryNone: 128,
   lockNewActor: 2,
   extraLifeBand: 100,
-  preservedWorkspaceHigh: 65280,
   soundSelectionMask: 127,
   soundSameSelection: 128,
 } as const;
@@ -642,9 +641,6 @@ export abstract class GameActor extends Actor<string> {
     const selected = selection % RULES.soundSameSelection;
     const current = this.game.audio.soundSequence;
     const oldPriority = requiredAt(this.game.audio.sequencePriorities, current);
-
-    this.game.renderer.workspace.sourceOrOverlay =
-      (this.game.renderer.workspace.sourceOrOverlay & RULES.preservedWorkspaceHigh) | oldPriority;
 
     if (
       !(selection >= RULES.soundSameSelection && selected === current) &&

@@ -20,9 +20,6 @@ export class AssetActions {
     let shortBank = false;
     const channels: number[] = [];
 
-    this.game.renderer.workspace.sourceOrOverlay =
-      (this.game.renderer.workspace.sourceOrOverlay & 65280) | 3;
-
     for (let entry = 0; entry < 4; entry++) {
       const channel = requiredAt(
         requiredAt(ASSET_ACTION_CHANNELS, Math.floor(cursor / 4)),
@@ -50,9 +47,6 @@ export class AssetActions {
 
       shortBank = channel < 8;
       cursor = (cursor + 1) & BYTE_MASK;
-      this.game.renderer.workspace.sourceOrOverlay =
-        (this.game.renderer.workspace.sourceOrOverlay & 65280) |
-        (((this.game.renderer.workspace.sourceOrOverlay & 255) - 1) & BYTE_MASK);
     }
 
     return { action, channels, shortBank };

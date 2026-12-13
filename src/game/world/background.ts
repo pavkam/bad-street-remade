@@ -354,12 +354,7 @@ export class BackgroundWorld {
       throw new Error('Expected a background column command');
     }
 
-    const descriptor = { kind: command.descriptor, firstRow: command.firstRow };
-
-    this.game.renderer.workspace.sourceOrOverlay =
-      (this.game.renderer.workspace.sourceOrOverlay & 65280) | (descriptor.kind & 255);
-
-    return descriptor;
+    return { kind: command.descriptor, firstRow: command.firstRow };
   }
 
   initializeBackgroundColumnSlot(

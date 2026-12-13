@@ -199,10 +199,6 @@ export class GameComponents {
       this.renderer.workspace.temporaryValues[index] = 0;
     }
 
-    this.renderer.workspace.tileIndex = 0;
-    this.renderer.workspace.sourceOrOverlay = 0;
-    this.renderer.workspace.tileCursor = 0;
-    this.renderer.workspace.cursorCopy = 0;
     this.stage.encounter.scrollGate = 'scrolling';
     this.stage.encounter.finished = false;
     this.session.active.difficulty = 0;

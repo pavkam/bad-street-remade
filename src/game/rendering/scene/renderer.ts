@@ -58,11 +58,6 @@ export interface BackgroundRegion {
 /** Owns workspace values independently of the original packed layout. */
 export class RenderingWorkspace {
   temporaryValues: number[] = Array.from({ length: 4 }, () => 0);
-  tileIndex = 0;
-  sourceOrOverlay = 0;
-  tileCursor = 0;
-  cursorCopy = 0;
-  savedScore: number[] = Array.from({ length: 3 }, () => 0);
 }
 export class SceneRenderer {
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
