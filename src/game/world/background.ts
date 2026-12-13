@@ -187,8 +187,6 @@ export class BackgroundWorld {
         const linked = requiredAt(this.columns, slot).repeat;
 
         if (!(linked & BYTE_HIGH_BIT)) {
-          this.game.renderer.workspace.motionCalculation =
-            (this.game.renderer.workspace.motionCalculation & 65280) | (linked & 255);
           requiredAt(this.columns, linked).delay = Number(slot >= linked);
         }
       }
@@ -216,8 +214,6 @@ export class BackgroundWorld {
       if (height > 24) {
         throw new Error(`Invalid original overlay height ${String(height)}`);
       }
-
-      this.game.renderer.workspace.motionCalculation = pointer & 65535;
 
       for (let row = height; row >= 0; row--) {
         this.game.renderer.overlayTiles[pointer + row * 40] = requiredAt(this.overlays, slot).fill;
@@ -362,8 +358,6 @@ export class BackgroundWorld {
 
     this.game.renderer.workspace.sourceOrOverlay =
       (this.game.renderer.workspace.sourceOrOverlay & 65280) | (descriptor.kind & 255);
-    this.game.renderer.workspace.descriptorPointer =
-      (this.game.renderer.workspace.descriptorPointer & 65280) | (descriptor.firstRow & 255);
 
     return descriptor;
   }
@@ -412,15 +406,9 @@ export class BackgroundWorld {
       this.randomizeRendererResponsePhases();
       const command = requiredAt(this.layout, this.backgroundStream);
 
-      this.game.renderer.workspace.descriptorPointer =
-        (this.game.renderer.workspace.descriptorPointer & 255) | (255 << 8);
-
       if (command.kind === 'column') {
         const firstBank = command.bank === 'primary';
         const color = command.overlay ? command.color : 255;
-
-        this.game.renderer.workspace.descriptorPointer =
-          (this.game.renderer.workspace.descriptorPointer & 255) | ((color & 255) << 8);
         const free = this.game.entities.findFreeAuxiliarySlotDescending(firstBank ? 4 : 6);
 
         if (!free.found) {

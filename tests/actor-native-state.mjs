@@ -1,20 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { originalImage } from './native-fixture.mjs';
+import { originalRendererScratch } from '../tools/verification/data-codecs/renderer-scratch.mjs';
 
-// Only action continuations, repeat/watch storage and the old motion encoding are retired here.
-// Position, speed, direction, health, allocation, scores, audio and drawing remain compared.
-// Typed action decisions are compared independently by actorDecisionSnapshot.
 const retired = JSON.parse(readFileSync('tests/fixtures/actor-retired-controls.json'));
 
 export function actorStateImage(game) {
   const bytes = originalImage(game).bytes.slice();
 
-  for (const { address, length, paths } of retired) {
-    if (paths.some((path) => path.endsWith('.motionPacked'))) {
-      bytes[address] &= 128;
-    } else {
-      bytes.fill(0, address, address + length);
-    }
+  for (const [address, mask] of byteMasks) {
+    bytes[address] &= mask;
   }
 
   return bytes;
@@ -36,7 +30,13 @@ for (const { address, length, paths } of retired) {
   }
 }
 
-/** Normalize only retired action storage. Video arrays never pass through this projection. */
+for (const { address, width } of originalRendererScratch) {
+  for (let offset = address; offset < address + width; offset++) {
+    byteMasks.set(offset, 0);
+  }
+}
+
+/** Only semantic RAM comparisons omit retired encodings. Original images and video stay intact. */
 export function actorComparisonByte(value, address) {
   return value & (byteMasks.get(address) ?? 255);
 }

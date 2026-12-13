@@ -1,0 +1,45 @@
+{
+  "component": "RenderingWorkspace",
+  "baseline": "0c00b069b1ce95b6f85f254cd55488b9b2c28f08",
+  "original_executable_sha256": "8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b",
+  "retired_fields": {
+    "descriptorPointer": "Only the retired word's other half was read. The background descriptor supplies firstRow and the column command supplies the overlay color.",
+    "motionCalculation": "Only the retired word's other half was read. Movement and facing use local distances. Column delays and overlay destinations use the linked slot and tile cursor directly.",
+    "spriteBank": "Only initialized. Sprite rendering uses decoded frame images.",
+    "assetColumns": "Final row cursor copied after the owner and offset writes.",
+    "assetRow": "Final zero after the ownership loop.",
+    "assetColumn": "Final zero after the ownership loop.",
+    "assetParameter": "Only initialized. Its original value is also the first opcode at 2A61."
+  },
+  "original_image": {
+    "bindings": "tools/verification/data-codecs/renderer-scratch.mjs",
+    "definition_reads": "2A5E–2A61 overlap the storage masks of archived variants 26–29. 7546–7547 and 7560–7561 overlap the pointers of archived instruments 67, 68, 80 and 81. 3075–3076 had no effect on decoded definitions in the byte-flip probe.",
+    "initializer": "The archived conflict-mask serializer also initializes 2A5E–2A60 from table indices 8–10. The active conflict lookup is guarded to indices 0–7.",
+    "comparison": "Frozen methods and image readers retain original scratch and half-word writes. Native semantic RAM comparisons omit these ten bytes. All other preexisting comparisons retain their previous masks."
+  },
+  "controller_replay": {
+    "graphics": ["cga", "ega"],
+    "scenarios_per_profile": ["ten level openings", "checkpoint death and restart", "bomb", "victory"],
+    "runs": 26,
+    "frames": 6420,
+    "intervals": 210,
+    "random_requests": 794,
+    "original_recapture": "node tests/replays/capture-original.mjs independently matched all 26 recorded tapes against the executable instruction oracle.",
+    "observations": "Each run checks the recorded random requests, original actor/session and pixel digests, and baseline presentation and sound digests. Each gameplay frame additionally contributes all six retained workspace fields, all owner cells, entity views, background columns and overlays, entities, and both player records.",
+    "captures": ["accepted baseline", "baseline with writes discarded and alternating A55A/5AA5 reads", "changed production with all seven own fields absent"],
+    "identical_bytes_per_capture": 57103,
+    "sha256_of_each_capture": "cbad4799a0d8024a5d52c06546cbf6cb8535484fc04a9636df0372f4f3c5360b"
+  },
+  "direct_unicorn_comparison": {
+    "2A61": "40 cases, ten asset variants with owners 0, 2, 4 and 255. Compared all 26 owners and offsets with distinct starting values in every cell.",
+    "1AEA": "50 cases, heights 0–24 at columns 0 and 39. Compared all 1,024 overlay bytes, the resulting cursor and the active slot's status.",
+    "2E18": "160 cases, player anchor 0 or 24, ten start positions around clamp and wrap boundaries and eight signed movement inputs. Compared final X, fraction and consumed displacement.",
+    "sha256_of_cases_and_matching_native_observations": "8747ac280d635929f4662ffd768e09430c718e55b4abbbb7be352e9c737ec69c"
+  },
+  "repeatable_checks": [
+    "tests/semantic-original.test.mjs covers original image aliases, ownership, motion, geometry, background and HUD routines. Its ownership check compares the native owner grid directly with the instruction oracle and retains the frozen scratch assertions.",
+    "tests/gameplay-replays.test.mjs runs the deterministic corpus in both graphics modes. tests/semantic-game.test.mjs and tests/semantic-lifecycle.test.mjs compare whole displayed frames separately from projected RAM.",
+    "tests/actor-game.test.mjs and tests/level-one-game.test.mjs cover live frames, projected state and timed sound across actor and level fixtures."
+  ],
+  "limits": "Specified controller inputs, random values and clocks, plus sampled routine inputs. Audio observations are timed requests. Browser pixels in these comparisons come from the game output buffer. No exhaustive input, browser presentation timing, DOS waveform or unsupported hardware claim."
+}
