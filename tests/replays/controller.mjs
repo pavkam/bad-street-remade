@@ -153,6 +153,12 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
         throw complete;
       }
 
+      if (frame === scenario.nearExit?.afterFrame) {
+        // Load a near-exit encounter with the remaining scheduled waves already dispatched.
+        // Existing opponents, background scrolling and the real completion conditions continue.
+        current.components.stage.encounter.finished = true;
+      }
+
       for (const [afterFrame, code, pressed] of scenario.inputs) {
         if (frame === afterFrame) {
           submit(current.keyboard, code, pressed);

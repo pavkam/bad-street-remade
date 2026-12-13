@@ -45,7 +45,59 @@ const landmarks = {
   },
 };
 
-function checkFrame(scenario, frame, { session, entities }, where) {
+function checkEnding(scenario, frame, { session, entities, stage, background }, where) {
+  const player = session.active;
+  const { arrival, successor, display } = scenario.ending;
+  // The successor opens one gameplay frame after the last countdown tick.
+  const remaining = arrival - frame - 1;
+
+  assert.equal(
+    player.variant,
+    frame < arrival ? scenario.level : successor,
+    `${where}: content variant`,
+  );
+
+  if (frame === scenario.nearExit?.afterFrame) {
+    assert.equal(stage.encounter.finished, false, where);
+    assert.equal(player.completionCountdown, 250, where);
+    assert.equal(background.worldColumn, scenario.nearExit.worldColumn, where);
+    assert.deepEqual(
+      entities.items
+        .filter((e) => e.role !== 255 && e.role !== 0)
+        .map(({ role, health }) => [role, health]),
+      scenario.nearExit.actors,
+      where,
+    );
+  }
+
+  if (remaining >= 0 && remaining <= 25) {
+    assert.equal(player.completionCountdown, remaining, `${where}: level-clear countdown`);
+    assert.equal(stage.encounter.finished, true, where);
+    assert.equal(stage.encounter.scrollGate, 'background-held', where);
+    assert.deepEqual(
+      entities.items.filter((e) => e.role !== 255).map((e) => e.role),
+      [0],
+      where,
+    );
+  }
+
+  if (frame === arrival) {
+    assert.equal(player.difficulty, 0, `${where}: successor opening checkpoint`);
+    assert.deepEqual(
+      [player.stageTens, player.stageOnes],
+      [48 + Math.floor(display / 10), 48 + (display % 10)],
+      `${where}: displayed stage`,
+    );
+  }
+}
+
+function checkFrame(scenario, frame, components, where) {
+  const { session, entities } = components;
+
+  if (scenario.ending) {
+    checkEnding(scenario, frame, components, where);
+  }
+
   const player = session.active;
   const mark = landmarks[scenario.id]?.[frame];
   const checkDrops = scenario.id === 'checkpoint-death' || scenario.id === 'bomb';
@@ -84,6 +136,15 @@ function checkFrame(scenario, frame, { session, entities }, where) {
     }
   }
 }
+
+test('a portable ending tape covers each of the ten content variants', () => {
+  const levels = scenarios
+    .filter((scenario) => scenario.ending)
+    .map((scenario) => scenario.level)
+    .sort((a, b) => a - b);
+
+  assert.deepEqual(levels, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
 
 for (const scenario of scenarios) {
   for (const graphics of ['cga', 'ega']) {
