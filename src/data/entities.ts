@@ -1,9 +1,7 @@
 /** Extracted from the verified original. Regenerate explicitly with npm run extract:data. */
 import { Impact } from '../game/actors/action.js';
-import { EntityKind } from '../game/entities/kinds.js';
 import type {
   AssetVariantDefinition,
-  EntityDescriptorDefinition,
   EntityRoleDefinition,
   FrameGeometryDefinition,
   InteractionDefinition,
@@ -121,30 +119,6 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 24,
   },
 ] as const satisfies readonly AssetVariantDefinition[];
-export const ENTITY_DESCRIPTORS = [
-  { role: EntityKind.Player, health: 10, timeoutTicks: 255, startingX: 230 },
-  { role: EntityKind.Mafioso, health: 3, timeoutTicks: 40, startingX: 190 },
-  { role: EntityKind.BasketBaller, health: 6, timeoutTicks: 255, startingX: 190 },
-  { role: EntityKind.MafiosoBlade, health: 3, timeoutTicks: 255, startingX: 0 },
-  { role: EntityKind.GorillaAttack, health: 3, timeoutTicks: 255, startingX: 0 },
-  { role: EntityKind.Granny, health: 4, timeoutTicks: 15, startingX: 190 },
-  { role: EntityKind.Gorilla, health: 5, timeoutTicks: 90, startingX: 180 },
-  { role: EntityKind.Bulldog, health: 5, timeoutTicks: 30, startingX: 200 },
-  { role: EntityKind.KarateGuy, health: 4, timeoutTicks: 80, startingX: 190 },
-  { role: EntityKind.GrannyPurse, health: 3, timeoutTicks: 255, startingX: 0 },
-  { role: EntityKind.KarateHands, health: 3, timeoutTicks: 255, startingX: 0 },
-  { role: EntityKind.Basketball, health: 3, timeoutTicks: 255, startingX: 0 },
-  { role: EntityKind.Mafioso, health: 4, timeoutTicks: 30, startingX: 200 },
-  { role: EntityKind.Granny, health: 3, timeoutTicks: 20, startingX: 200 },
-  { role: EntityKind.Fatty, health: 5, timeoutTicks: 255, startingX: 190 },
-  { role: EntityKind.SpeechBubble, health: 3, timeoutTicks: 3, startingX: 0 },
-  { role: EntityKind.Motorcyclist, health: 10, timeoutTicks: 255, startingX: 200 },
-  { role: EntityKind.InvisibleScalper, health: 3, timeoutTicks: 255, startingX: 200 },
-  { role: EntityKind.FlyingHeart, health: 3, timeoutTicks: 255, startingX: 0 },
-  { role: EntityKind.InvisibleProjectile, health: 3, timeoutTicks: 255, startingX: 0 },
-  { role: EntityKind.Scalper, health: 10, timeoutTicks: 8, startingX: 170 },
-  { role: EntityKind.Bomb, health: 3, timeoutTicks: 255, startingX: 0 },
-] as const satisfies readonly EntityDescriptorDefinition[];
 export const ENTITY_ROLES = [
   { assetVariant: 8, defaultAction: 7, firstFrame: 0 },
   { assetVariant: 4, defaultAction: 1, firstFrame: 33 },
