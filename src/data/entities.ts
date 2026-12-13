@@ -1736,6 +1736,26 @@ export const INTERACTIONS = [
   { height: 236, near: 12, far: 25, action: Impact.Linked },
   { height: 240, near: 30, far: 58, action: Impact.Knockdown },
 ] as const satisfies readonly InteractionDefinition[];
+/**
+ * Index into {@link INTERACTIONS}, named by the impact the hit delivers. Only the first
+ * fourteen entries have a distinct impact; the remaining entries serve other attackers.
+ */
+export const InteractionId = {
+  Knockdown: 0,
+  Linked: 1,
+  Airborne: 2,
+  Lift: 3,
+  Combination: 4,
+  Light: 5,
+  Stagger: 6,
+  Knockback: 7,
+  Forward: 8,
+  Upper: 9,
+  HeldStrike: 10,
+  Low: 11,
+  Guard: 12,
+  Transform: 13,
+} as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;
 /** Frame FF also participates in one dirty-rectangle pass before its new frame is installed. */
