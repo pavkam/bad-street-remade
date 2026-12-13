@@ -1781,6 +1781,8 @@ export const InteractionId = {
   ThrownObjectHit: 18,
   /** Collected by the player (the bonus heart, collectableApproach). */
   Pickup: 26,
+  /** Struck by the motorcyclist as he rides through (fallingRecovery); the hit is anchored at 40. */
+  RidingMotorcyclist: 28,
 } as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;

@@ -12,7 +12,7 @@ import { GRANNY_MOVES as granny } from '../dist/data/actor-animations/granny.js'
 import { GORILLA_MOVES as gorilla } from '../dist/data/actor-animations/gorilla.js';
 import { KARATE_GUY_MOVES as karateGuy } from '../dist/data/actor-animations/karate-guy.js';
 import { MAFIOSO_MOVES as mafioso } from '../dist/data/actor-animations/mafioso.js';
-import { ANIMATION_CONTENT as scalper } from '../dist/data/actor-animations/scalper.js';
+import { SCALPER_MOVES as scalper } from '../dist/data/actor-animations/scalper.js';
 import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
 import {
   BombImage,
@@ -124,7 +124,9 @@ test('linked attack and drop names agree with their spawning characters', () => 
   assert.equal(karateGuy.karateGuyFirstProjectile.blast.preset, SpawnPreset.KarateHands);
   assert.equal(mafioso.mafiosoFirstStrike.blade.preset, SpawnPreset.MafiosoBlade);
   assert.deepEqual(
-    scalper.scalperPlayerEncounter.spawns.map(({ preset }) => preset),
+    [scalper.scalperPlayerEncounter.bomb, scalper.scalperPlayerEncounter.heart].map(
+      ({ preset }) => preset,
+    ),
     [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],
   );
 });
