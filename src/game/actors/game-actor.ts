@@ -1,3 +1,4 @@
+import { additionForPoints } from '../session/score-value.js';
 import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import {
@@ -41,7 +42,6 @@ const RULES = {
   linkedIdle: 1,
   linkedGeometryNone: 128,
   lockNewActor: 2,
-  extraLifeBand: 100,
   soundSelectionMask: 127,
   soundSameSelection: 128,
 } as const;
@@ -81,13 +81,6 @@ function sceneCoordinate(value: number): number {
 
 function worldCoordinate(value: number): number {
   return ((value % RULES.worldWidth) + RULES.worldWidth) % RULES.worldWidth;
-}
-
-function decimalPair(value: number): number {
-  const decimal = 10;
-  const nibble = 16;
-
-  return Math.floor(value / decimal) * nibble + (value % decimal);
 }
 
 class BehaviorScript extends Script {
@@ -652,13 +645,7 @@ export abstract class GameActor extends Actor<string> {
   }
 
   award(points: number): void {
-    this.game.score.addPackedBcdScore(
-      {
-        low: decimalPair(points % RULES.extraLifeBand),
-        middle: decimalPair(Math.floor(points / RULES.extraLifeBand)),
-      },
-      () => this.services.redrawLives(),
-    );
+    this.game.score.award(additionForPoints(points), () => this.services.redrawLives());
   }
 
   hurt(damage: number): void {

@@ -15,9 +15,5 @@ export const bonusCases = [
 ];
 
 export function packedScore(points) {
-  return [...Buffer.from(String(points).padStart(6, '0'), 'hex')].reverse();
-}
-
-export function timeDigits(seconds) {
-  return String(seconds).padStart(3, '0').split('').map(Number);
+  return Number.parseInt(String(points).padStart(6, '0'), 16);
 }
