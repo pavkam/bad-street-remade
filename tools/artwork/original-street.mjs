@@ -62,7 +62,7 @@ function displayedPalette(bios) {
 
 // Read the actual display banks or the original rolling underlay row directory.
 // The two buffers have different strides and CGA display odd lines start at 2000h.
-function surface({ game, bios, readVideo }, underlay) {
+export function surface({ game, bios, readVideo }, underlay) {
   const firstY = underlay ? 32 : 0;
   const pixels = Buffer.alloc((200 - firstY) * 320);
   const ega = bios.mode === 13;

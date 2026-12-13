@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
-import { openArchive } from '../../tools/artwork/original-street.mjs';
+import { openArchive, surface } from '../../tools/artwork/original-street.mjs';
+import { StreetStrips, verifyStreetArtwork } from '../../tools/artwork/street-strips.mjs';
 import { originalPixels } from '../../tools/reference/observations/projection.mjs';
 import {
   cameraInput,
@@ -14,7 +15,12 @@ import {
 } from './camera-route.mjs';
 
 const { values } = parseArgs({
-  options: { archive: { type: 'string' }, record: { type: 'string' } },
+  options: {
+    archive: { type: 'string' },
+    record: { type: 'string' },
+    'bake-art': { type: 'boolean' },
+    'check-art': { type: 'boolean' },
+  },
 });
 
 assert.ok(values.archive, 'Supply --archive <prepared dos-verification-v1 checkout>');
@@ -36,8 +42,12 @@ execFileSync(
 const { entryState } = await import(pathToFileURL(join(root, 'tests/replays/scenarios.mjs')));
 const revision = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
 
+const streetArt = values['bake-art'] || values['check-art'] ? [] : undefined;
+
 function capture(level, checkpoint, graphics) {
-  const { game, bios, readVideo } = create(graphics);
+  const machine = create(graphics);
+  const { game, bios, readVideo } = machine;
+  let strips;
   const { state, memory } = game;
   const entry = entryState({ level, checkpoint });
   let menuSteps = checkpoint === 0 && level <= 3 ? level - 1 : 0;
@@ -85,6 +95,18 @@ function capture(level, checkpoint, graphics) {
     } else if (ip === 0x1da6) {
       assert.equal(state.stageVariant.value, level);
       assert.equal(memory.read8(ds, 0x7620), checkpoint);
+
+      if (origin === undefined && streetArt) {
+        strips = new StreetStrips(
+          level,
+          checkpoint,
+          graphics,
+          state.worldColumn.value,
+          surface(machine, true),
+        );
+        streetArt.push(strips);
+      }
+
       origin ??= state.worldColumn.value;
       layout ??= state.stageLayoutSelector.value;
       const input = cameraInput(frame + 1);
@@ -104,6 +126,11 @@ function capture(level, checkpoint, graphics) {
       show();
     } else if (ip === 0x1db1) {
       frame++;
+
+      if (strips) {
+        strips.advance(state.worldColumn.value, surface(machine, true));
+      }
+
       show();
       const gateByte = memory.read8(ds, 0x7588);
       const gate = gateByte === 0 ? 'open' : gateByte === 255 ? 'end' : 'paused';
@@ -220,4 +247,8 @@ if (values.record) {
   }
 
   console.log(`Matched ${routes.length} original camera routes.`);
+}
+
+if (streetArt) {
+  verifyStreetArtwork(streetArt, values['bake-art']);
 }
