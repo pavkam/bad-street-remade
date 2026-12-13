@@ -1,4 +1,6 @@
+import { barGlyph, hudInk, hudLayout } from '../../data/hud-layout.js';
 import type { ScreenLine } from '../../data/screen-text.js';
+import { MAX_PLAYER_LIVES } from '../game-rules.js';
 import { TileGrid } from './video-format.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
@@ -105,12 +107,16 @@ export function drawBcdScore(
 export function drawStaminaBarFrame(
   state: GameComponents,
   destination: number,
-  color: number,
   invalidate: InvalidateTiles,
 ): void {
-  for (let cell = 10; cell >= 0; cell--) {
-    writePrimaryTile(state, destination + cell, cell === 10 ? 12 : 11, invalidate);
-    state.renderer.overlayTiles[(destination & BYTE_MASK) + cell] = color & 255;
+  for (let cell: number = hudLayout.stamina.segments; cell >= 0; cell--) {
+    writePrimaryTile(
+      state,
+      destination + cell,
+      cell === hudLayout.stamina.segments ? barGlyph.staminaEnd : barGlyph.stamina,
+      invalidate,
+    );
+    state.renderer.overlayTiles[destination + cell] = hudInk.filled;
   }
 }
 
@@ -120,12 +126,17 @@ export function drawStaminaBarFill(
   stamina: number,
   invalidate: InvalidateTiles,
 ): void {
-  if ((stamina & BYTE_MASK) >= 11) {
+  if ((stamina & BYTE_MASK) > hudLayout.stamina.segments) {
     return;
   }
 
-  for (let cell = 0; cell < 10; cell++) {
-    writeOverlayTile(state, destination + cell, cell < stamina ? 13 : 10, invalidate);
+  for (let cell = 0; cell < hudLayout.stamina.segments; cell++) {
+    writeOverlayTile(
+      state,
+      destination + cell,
+      cell < stamina ? hudInk.filled : hudInk.depleted,
+      invalidate,
+    );
   }
 }
 
@@ -140,29 +151,22 @@ export function drawLivesBar(
   lives: number,
   invalidate: InvalidateTiles,
 ): DrawnLivesBar {
-  let cell = rightCell & BYTE_MASK;
-  let count = 0;
+  const { primaryTiles, overlayTiles } = state.renderer;
+  const hasLives = lives > 0;
+  // An empty bar has no end cap and clears one fewer cell on the left.
+  const leftCell = rightCell - MAX_PLAYER_LIVES - Number(hasLives);
 
-  if (lives !== 0) {
-    state.renderer.primaryTiles[cell] = 14;
-    state.renderer.overlayTiles[cell] = 13;
-    cell = (cell - 1) & BYTE_MASK;
-    do {
-      state.renderer.primaryTiles[cell] = 13;
-      state.renderer.overlayTiles[cell] = 13;
-      cell = (cell - 1) & BYTE_MASK;
-      count = (count + 1) & BYTE_MASK;
-    } while (count !== lives);
+  primaryTiles.fill(0, leftCell, rightCell + 1);
+
+  if (hasLives) {
+    primaryTiles.fill(barGlyph.life, rightCell - lives, rightCell);
+    primaryTiles[rightCell] = barGlyph.livesEnd;
+    overlayTiles.fill(hudInk.filled, rightCell - lives, rightCell + 1);
   }
 
-  do {
-    state.renderer.primaryTiles[cell] = 0;
-    cell = (cell - 1) & BYTE_MASK;
-    count = (count + 1) & BYTE_MASK;
-  } while (count !== 6);
+  for (const area of hudLayout.livesRedraw) {
+    invalidate(area);
+  }
 
-  invalidate({ left: 8, right: 32, top: 16, bottom: 24 });
-  invalidate({ left: 128, right: 148, top: 16, bottom: 24 });
-
-  return { lives, nextCell: cell };
+  return { lives, nextCell: leftCell - 1 };
 }
