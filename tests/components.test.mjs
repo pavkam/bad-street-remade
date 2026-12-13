@@ -8,7 +8,7 @@ test('components own independent entity, audio, background and high-score record
   const previous = second.entities.items[0].x;
 
   first.entities.items[0].x = 511;
-  first.audio.tracks[0].pitch = 1234;
+  first.audio.tracks[0].frequencyHz = 1234;
   first.background.columns[0].delay = 9;
   first.highScores.entries[0].name[0] = (second.highScores.entries[0].name[0] + 1) & 255;
 

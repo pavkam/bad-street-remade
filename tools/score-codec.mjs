@@ -1,25 +1,24 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-// Length includes the release step. One step uses the original immediate-release form.
-// The unused duration codes 9 and 13 have no authored notes.
-const durationCodes = new Map([
-  [3, 0],
-  [6, 1],
-  [9, 2],
-  [12, 3],
-  [18, 4],
-  [24, 5],
-  [36, 6],
-  [48, 7],
-  [72, 8],
-  [4, 10],
-  [8, 11],
-  [7, 12],
-  [1, 14],
-  [2, 15],
-]);
-const pitches = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+// Base-octave frequencies measured by the independent cue recordings.
+const baseHertz = {
+  C: 16.38364734761377,
+  'C#': 17.36177554747131,
+  D: 18.401036759819945,
+  'D#': 19.44029797216858,
+  E: 20.601825209499406,
+  F: 21.88561847181243,
+  'F#': 23.169411734125447,
+  G: 24.514338008929563,
+  'G#': 25.981530308715868,
+  A: 27.57098863348437,
+  'A#': 29.16044695825287,
+  B: 30.93330432049466,
+};
+const stepLengths = new Set([1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48, 72]);
+const frequencyStepHz = 0.061133012491096164;
+const sustainTicks = [1, 1, 1, 1, 2, 3, 3, 4, 5, 13, 27, 43, 54, 163, 255, 255];
 const identifier = /^[a-z][a-z0-9-]*$/;
 const scalarSettings = [
   'gate',
@@ -167,24 +166,24 @@ function note(token, previousOctave, fail) {
     fail(`invalid note or hold ${token}`);
   }
 
-  const pitch = match[1] ? pitches.indexOf(match[1]) + 1 : 0;
+  const spelling = match[1] ?? 'hold';
 
-  if (match[1] && !pitch) {
-    fail(`unknown pitch ${match[1]}`);
+  if (spelling !== 'hold' && !Object.hasOwn(baseHertz, spelling)) {
+    fail(`unknown pitch ${spelling}`);
   }
 
-  const duration = durationCodes.get(Number(match[4]));
+  const steps = Number(match[4]);
 
-  if (duration === undefined) {
+  if (!stepLengths.has(steps)) {
     fail(`unsupported duration ${match[4]} steps`);
   }
 
   return {
     kind: 'note',
-    note: pitch,
+    spelling,
     octave: Number(match[2] ?? match[3] ?? previousOctave),
-    duration,
-    articulation: match[5] ? 64 : 0,
+    steps,
+    legato: match[5] === '~',
   };
 }
 
@@ -350,11 +349,12 @@ export function parseCue(file, text, patches) {
   return {
     id,
     name: cueName,
+    phraseNames: [...phrases.keys()],
     definition: { tracks, patterns: [...phrases.values()].map((phrase) => phrase.events) },
   };
 }
 
-export async function compileScore(directory) {
+export async function readScore(directory) {
   const library = 'instruments.patches';
   const patches = parseInstruments(library, await readFile(join(directory, library), 'utf8'));
   const cues = [];
@@ -389,8 +389,95 @@ export async function compileScore(directory) {
     }
   }
 
+  return { cues: cues.sort((a, b) => a.id - b.id), patches: instruments };
+}
+
+function arrangePart(commands, names) {
+  const bars = [];
+  const entrances = new Map();
+  let position = 0;
+  let repeatsLeft = 0;
+
+  for (;;) {
+    const command = commands[position];
+
+    if (!entrances.has(position)) {
+      entrances.set(position, bars.length);
+    }
+
+    switch (command.kind) {
+      case 'playPattern':
+        bars.push(names[command.pattern]);
+        position++;
+        break;
+      case 'stop':
+        return { bars, loopFrom: null };
+      case 'jump':
+        return { bars, loopFrom: entrances.get(command.cursor) };
+      case 'repeat':
+        if (repeatsLeft === 0) {
+          repeatsLeft = command.count;
+          position = command.cursor;
+        } else {
+          repeatsLeft--;
+          position = repeatsLeft === 0 ? position + 1 : command.cursor;
+        }
+
+        break;
+      default:
+        throw new Error(`Invalid arrangement command ${command.kind}`);
+    }
+  }
+}
+
+function playbackEvent(event) {
+  if (event.kind === 'instrument') {
+    return event;
+  }
+
+  const { steps, legato } = event;
+
+  if (event.spelling === 'hold') {
+    return { kind: 'hold', steps, legato };
+  }
+
   return {
-    sequences: cues.sort((a, b) => a.id - b.id).map((cue) => cue.definition),
-    instruments: instruments.map((patch) => patch.settings),
+    kind: 'tone',
+    name: event.spelling,
+    frequencyHz: baseHertz[event.spelling] * 2 ** event.octave,
+    octave: event.octave,
+    steps,
+    legato,
+  };
+}
+
+function audiblePatch({ settings: patch }) {
+  return {
+    transpose: patch.octaveOffset >= 128 ? patch.octaveOffset - 256 : patch.octaveOffset,
+    gateOpen: patch.gate % 2 === 1,
+    sustainTicks: sustainTicks[patch.volume % 16],
+    glideHz: patch.glideEnabled ? patch.glideStep * frequencyStepHz : null,
+    vibrato: patch.vibratoEnabled
+      ? {
+          stepHz: patch.vibratoStep * frequencyStepHz,
+          halfCycleSteps: patch.vibratoPeriod,
+          stepped: patch.vibratoGated !== 0,
+        }
+      : null,
+  };
+}
+
+export async function compileScore(directory) {
+  const { cues, patches } = await readScore(directory);
+
+  return {
+    cues: cues.map(({ name, phraseNames, definition }) => ({
+      name,
+      phrases: Object.fromEntries(
+        definition.patterns.map((events, index) => [phraseNames[index], events.map(playbackEvent)]),
+      ),
+      parts: definition.tracks.map((commands) => arrangePart(commands, phraseNames)),
+    })),
+    instruments: patches.map(audiblePatch),
   };
 }

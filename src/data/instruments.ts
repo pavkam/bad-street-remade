@@ -1,4 +1,4 @@
 import compiled from './compiled-score.js';
-import type { InstrumentDefinition } from './types.js';
+import type { ScoreInstrument } from './music.js';
 
-export const INSTRUMENTS: readonly InstrumentDefinition[] = compiled.instruments;
+export const INSTRUMENTS: readonly ScoreInstrument[] = compiled.instruments;

@@ -1,3 +1,4 @@
+import type { ScoreInstrument } from './music.js';
 import type { SpawnPreset } from '../game/entities/spawn_presets.js';
 import { type ActorSpawn, actorSpawns } from './spawns.js';
 import { ASSET_VARIANTS, ENTITY_ROLES, FRAME_GEOMETRY, INTERACTIONS } from './entities.js';
@@ -6,7 +7,6 @@ import type {
   AssetVariantDefinition,
   EntityRoleDefinition,
   FrameGeometryDefinition,
-  InstrumentDefinition,
   InteractionDefinition,
 } from './types.js';
 
@@ -17,7 +17,7 @@ export interface GameDefinitions {
   readonly roles: readonly EntityRoleDefinition[];
   readonly frames: readonly FrameGeometryDefinition[];
   readonly interactions: readonly InteractionDefinition[];
-  readonly instruments: readonly InstrumentDefinition[];
+  readonly instruments: readonly ScoreInstrument[];
 }
 export const GAME_DEFINITIONS: GameDefinitions = {
   variants: ASSET_VARIANTS,

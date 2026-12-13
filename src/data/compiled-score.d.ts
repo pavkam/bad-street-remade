@@ -1,10 +1,8 @@
-import type { SoundSequenceDefinition } from './music.js';
-import type { InstrumentDefinition } from './types.js';
+import type { ScoreInstrument, SoundCue } from './music.js';
 
-/** Emitted by tools/build.mjs from assets/music for Node and the browser bundle. */
+/** The build emits the same playable score module for Node and the browser bundle. */
 declare const score: {
-  readonly sequences: readonly SoundSequenceDefinition[];
-  readonly instruments: readonly InstrumentDefinition[];
+  readonly cues: readonly SoundCue[];
+  readonly instruments: readonly ScoreInstrument[];
 };
-
 export default score;

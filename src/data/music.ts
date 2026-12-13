@@ -1,29 +1,40 @@
 import compiled from './compiled-score.js';
 
-/** Build-time score records shared by the sequencer and saved playback positions. */
-export type SoundCommand =
-  | { readonly kind: 'stop' }
-  | { readonly kind: 'playPattern'; readonly pattern: number }
-  | { readonly kind: 'jump'; readonly cursor: number }
-  | { readonly kind: 'repeat'; readonly cursor: number; readonly count: number };
-export type PatternEvent =
-  | { readonly kind: 'instrument'; readonly instrument: number }
-  | {
-      readonly kind: 'note';
-      readonly note: number;
-      readonly octave: number;
-      readonly duration: number;
-      readonly articulation: number;
-    };
-export interface SoundSequenceDefinition {
-  readonly tracks: readonly (readonly SoundCommand[])[];
-  readonly patterns: readonly (readonly PatternEvent[])[];
+export interface Vibrato {
+  readonly stepHz: number;
+  readonly halfCycleSteps: number;
+  readonly stepped: boolean;
 }
 
-export const SOUND_SEQUENCES: readonly SoundSequenceDefinition[] = compiled.sequences;
-export const NOTE_PATTERNS: readonly (readonly PatternEvent[])[] = SOUND_SEQUENCES.flatMap(
-  (cue) => cue.patterns,
-);
-export const SOUND_TRACKS: readonly (readonly SoundCommand[])[] = SOUND_SEQUENCES.flatMap(
-  (cue) => cue.tracks,
-);
+export interface ScoreInstrument {
+  readonly transpose: number;
+  readonly gateOpen: boolean;
+  readonly sustainTicks: number;
+  readonly glideHz: number | null;
+  readonly vibrato: Vibrato | null;
+}
+
+export type ScoreEvent =
+  | { readonly kind: 'instrument'; readonly instrument: number }
+  | { readonly kind: 'hold'; readonly steps: number; readonly legato: boolean }
+  | {
+      readonly kind: 'tone';
+      readonly name: string;
+      readonly frequencyHz: number;
+      readonly octave: number;
+      readonly steps: number;
+      readonly legato: boolean;
+    };
+
+export interface ScorePart {
+  readonly bars: readonly string[];
+  readonly loopFrom: number | null;
+}
+
+export interface SoundCue {
+  readonly name: string;
+  readonly phrases: Readonly<Record<string, readonly ScoreEvent[]>>;
+  readonly parts: readonly ScorePart[];
+}
+
+export const SOUND_CUES = compiled.cues;
