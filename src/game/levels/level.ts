@@ -32,6 +32,8 @@ export type EncounterScene = Pick<
   | 'triggerEnemyTimeouts'
   | 'pauseScrolling'
   | 'waitForEnemies'
+  | 'resumeScrolling'
+  | 'advanceCheckpoint'
   | 'resumeAtNextCheckpoint'
 >;
 
@@ -167,8 +169,13 @@ export abstract class Level extends Script<boolean> {
     this.encounter.scrollGate = 'encounter-paused';
   }
 
-  resumeAtNextCheckpoint(): void {
+  /** Release the scroll gate without earning the checkpoint yet; a spawn may sit between the two. */
+  resumeScrolling(): void {
     this.encounter.scrollGate = 'scrolling';
+  }
+
+  resumeAtNextCheckpoint(): void {
+    this.resumeScrolling();
     this.advanceCheckpoint();
   }
 
