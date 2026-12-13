@@ -23,7 +23,8 @@
     "build:test-data": "node tools/build-test-data.mjs",
     "test:level-one": "npm run build && npm run build:test-data && node --test tests/scripting.test.mjs tests/level-one.test.mjs tests/level-one-game.test.mjs",
     "test:levels": "npm run build && npm run build:test-data && node --test tests/scripting.test.mjs tests/level-one.test.mjs tests/level-one-game.test.mjs tests/levels.test.mjs tests/levels-game.test.mjs",
-    "test:actors": "npm run build && npm run build:test-data && node --test tests/actors.test.mjs tests/actor-game.test.mjs tests/actor-native.test.mjs tests/actor-engine.test.mjs tests/actor-transitions.test.mjs tests/actor-actions.test.mjs"
+    "test:actors": "npm run build && npm run build:test-data && node --test tests/actors.test.mjs tests/actor-game.test.mjs tests/actor-native.test.mjs tests/actor-engine.test.mjs tests/actor-transitions.test.mjs tests/actor-actions.test.mjs",
+    "test:e2e:browser": "npm run build && playwright test --config tests/browser-e2e/playwright.config.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -33,6 +34,7 @@
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-jsdoc": "63.3.3",
     "globals": "17.13.0",
+    "playwright": "1.66.0",
     "prettier": "3.9.10",
     "typescript": "5.9.3",
     "typescript-eslint": "8.71.2"
