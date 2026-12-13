@@ -468,6 +468,9 @@ def main():
         if path.stem not in globals_ or path.stem in PORTS['globals']:
             path.unlink()
     subprocess.run(["node", str(ROOT / "tools/semantic_catalogue.mjs")], cwd=ROOT, check=True)
+    subprocess.run(["node", "node_modules/prettier/bin/prettier.cjs", "--write",
+                    "docs/analysis/entity-bytecode.md", "docs/analysis/stage-bytecode.md"],
+                   cwd=ROOT, check=True)
     print(json.dumps(summary, indent=2))
 
 
