@@ -24,6 +24,8 @@ import { getLevelDefinition } from './levels/registry.js';
 import type { BackgroundLayoutId } from '../data/backgrounds.js';
 import type { SceneColor } from './rendering/scene/colors.js';
 
+/** The menu shows the stage to start on as a stored character: "1" (49) is the first stage. */
+const MENU_STAGE_CHARACTER_BASE = 49;
 const ATTRACT_EXIT_WAITS = 100;
 
 export interface GameEnvironment {
@@ -298,16 +300,7 @@ export class BadstrGame {
     state.session.stageEntryDepth = 0;
     state.session.active.completionCountdown = 250;
     state.session.alternate.completionCountdown = 250;
-    state.session.active.stageTens = 48;
-    state.session.alternate.stageTens = 48;
-    state.session.active.stageOnes = 48;
-    state.session.alternate.stageOnes = 48;
-    const level = state.session.menuStageCharacter;
-
-    state.session.active.variant = (level - 49) & 255;
-    state.session.alternate.variant = (level - 49) & 255;
-    state.session.active.stageOnes = (level - 1) & 255;
-    state.session.alternate.stageOnes = (level - 1) & 255;
+    state.session.selectStartingStage(state.session.menuStageCharacter - MENU_STAGE_CHARACTER_BASE);
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.hud.drawHighScoreLeader(this.invalidateTiles);
 
@@ -347,17 +340,14 @@ export class BadstrGame {
         }
 
         if (key === '1') {
-          let selected = state.session.menuStageCharacter - 48;
+          let selected = state.session.menuStageCharacter - MENU_STAGE_CHARACTER_BASE + 1;
 
           if (selected === state.session.furthestVariant) {
             selected = 0;
           }
 
-          state.session.active.variant = selected & 255;
-          state.session.alternate.variant = selected & 255;
-          state.session.active.stageOnes = (selected + 48) & 255;
-          state.session.alternate.stageOnes = (selected + 48) & 255;
-          state.session.menuStageCharacter = (selected + 49) & 255;
+          state.session.selectStartingStage(selected);
+          state.session.menuStageCharacter = selected + MENU_STAGE_CHARACTER_BASE;
           break;
         }
 
