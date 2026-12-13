@@ -153,9 +153,9 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
         throw complete;
       }
 
-      if (frame === scenario.nearExit?.afterFrame) {
-        // Load a near-exit encounter with the remaining scheduled waves already dispatched.
-        // Existing opponents, background scrolling and the real completion conditions continue.
+      if (frame === scenario.finishSpawnSchedule?.afterFrame) {
+        // Scripted transition: suppress all future waves after this frame.
+        // The controller continues to update the existing opponents, scroll gate and countdown.
         current.components.stage.encounter.finished = true;
       }
 

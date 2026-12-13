@@ -57,15 +57,15 @@ function checkEnding(scenario, frame, { session, entities, stage, background }, 
     `${where}: content variant`,
   );
 
-  if (frame === scenario.nearExit?.afterFrame) {
+  if (frame === scenario.finishSpawnSchedule?.afterFrame) {
     assert.equal(stage.encounter.finished, false, where);
     assert.equal(player.completionCountdown, 250, where);
-    assert.equal(background.worldColumn, scenario.nearExit.worldColumn, where);
+    assert.equal(background.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
       entities.items
         .filter((e) => e.role !== 255 && e.role !== 0)
         .map(({ role, health }) => [role, health]),
-      scenario.nearExit.actors,
+      scenario.finishSpawnSchedule.actors,
       where,
     );
   }
