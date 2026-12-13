@@ -23,16 +23,6 @@ interface ComponentDefaults {
     | 'facingSnapshot'
     | 'recovery'
   >;
-  background: Pick<
-    GameComponents['background'],
-    | 'backgroundStream'
-    | 'stageLayoutSelector'
-    | 'backgroundProcessingMode'
-    | 'columns'
-    | 'overlays'
-    | 'active'
-    | 'layout'
-  >;
   renderer: Pick<
     GameComponents['renderer'],
     | 'spriteActions'
@@ -51,7 +41,6 @@ interface ComponentDefaults {
     | 'rendererActiveRegions'
     | 'rendererDirtyRegions'
     | 'rendererControl'
-    | 'rendererModeFlags'
     | 'rendererPhaseAndFlags'
     | 'ownerCells'
     | 'entityViews'
@@ -60,7 +49,6 @@ interface ComponentDefaults {
     | 'rowAddresses'
     | 'palettes'
     | 'tileColorModes'
-    | 'sceneMode'
     | 'sceneParameter'
     | 'backgroundColor'
     | 'foregroundColorA'
@@ -77,7 +65,6 @@ interface ComponentDefaults {
     | 'paletteParameter'
     | 'regionCount'
     | 'tilePlane'
-    | 'tilePlanePage'
     | 'tileLine'
     | 'firstTileColumn'
     | 'lastTileColumn'
@@ -92,7 +79,6 @@ interface ComponentDefaults {
     | 'cacheMode'
     | 'leftByteOffset'
     | 'egaLeftByteOffset'
-    | 'savedMode'
     | 'savedPhase'
     | 'baseHeight'
     | 'firstBandHeight'
@@ -113,10 +99,8 @@ interface ComponentDefaults {
     | 'secondTransitionEnd'
     | 'colorRow'
     | 'tileRow'
-    | 'tilePixels'
     | 'destinationRow'
     | 'rectangleWords'
-    | 'tileBankEnd'
     | 'rectangleWidth'
     | 'paletteRow'
     | 'monoPalette'
@@ -438,104 +422,6 @@ export const COMPONENT_DEFAULTS = {
     facingSnapshot: Facing.Right,
     recovery: { x: 0, ticksRemaining: 0 },
   },
-  background: {
-    backgroundStream: 0,
-    stageLayoutSelector: 0,
-    backgroundProcessingMode: 1,
-    columns: [
-      {
-        status: 0,
-        delay: 0,
-        height: 0,
-        sourceCursor: 0,
-        destinationCell: 0,
-        hold: 0,
-        repeat: 0,
-        pending: 0,
-        source: null,
-      },
-      {
-        status: 0,
-        delay: 0,
-        height: 0,
-        sourceCursor: 0,
-        destinationCell: 0,
-        hold: 0,
-        repeat: 0,
-        pending: 0,
-        source: null,
-      },
-      {
-        status: 0,
-        delay: 0,
-        height: 0,
-        sourceCursor: 0,
-        destinationCell: 0,
-        hold: 0,
-        repeat: 0,
-        pending: 0,
-        source: null,
-      },
-      {
-        status: 0,
-        delay: 0,
-        height: 0,
-        sourceCursor: 0,
-        destinationCell: 0,
-        hold: 0,
-        repeat: 0,
-        pending: 0,
-        source: null,
-      },
-      {
-        status: 0,
-        delay: 0,
-        height: 0,
-        sourceCursor: 0,
-        destinationCell: 0,
-        hold: 0,
-        repeat: 0,
-        pending: 0,
-        source: null,
-      },
-      {
-        status: 0,
-        delay: 0,
-        height: 0,
-        sourceCursor: 0,
-        destinationCell: 0,
-        hold: 0,
-        repeat: 0,
-        pending: 0,
-        source: null,
-      },
-      {
-        status: 0,
-        delay: 0,
-        height: 0,
-        sourceCursor: 0,
-        destinationCell: 0,
-        hold: 0,
-        repeat: 0,
-        pending: 0,
-        source: null,
-      },
-    ],
-    overlays: [
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-      { status: 0, tileCursor: 0, heightIndex: 0, fill: 0 },
-    ],
-    active: 0,
-    layout: [],
-  },
   renderer: {
     spriteActions: [0, 0, 0, 0, 0, 0, 0, 0],
     pendingBounds: { left: 0, right: 160, top: 0, bottom: 200 },
@@ -553,7 +439,6 @@ export const COMPONENT_DEFAULTS = {
     rendererActiveRegions: 0,
     rendererDirtyRegions: 0,
     rendererControl: 0,
-    rendererModeFlags: 0,
     rendererPhaseAndFlags: 0,
     ownerCells: [
       { savedOffset: 0, savedOwner: 0, owner: 0, offset: 0, tile: 0 },
@@ -707,7 +592,6 @@ export const COMPONENT_DEFAULTS = {
       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 0, 0, 0, 0, 0,
     ],
-    sceneMode: 0,
     sceneParameter: 0,
     backgroundColor: 0,
     foregroundColorA: 0,
@@ -724,7 +608,6 @@ export const COMPONENT_DEFAULTS = {
     paletteParameter: 0,
     regionCount: 0,
     tilePlane: 0,
-    tilePlanePage: 0,
     tileLine: 0,
     firstTileColumn: 0,
     lastTileColumn: 0,
@@ -739,7 +622,6 @@ export const COMPONENT_DEFAULTS = {
     cacheMode: 0,
     leftByteOffset: 0,
     egaLeftByteOffset: 0,
-    savedMode: 255,
     savedPhase: 255,
     baseHeight: 0,
     firstBandHeight: 0,
@@ -760,10 +642,8 @@ export const COMPONENT_DEFAULTS = {
     secondTransitionEnd: 0,
     colorRow: 0,
     tileRow: 0,
-    tilePixels: 0,
     destinationRow: 0,
     rectangleWords: 0,
-    tileBankEnd: 0,
     rectangleWidth: 0,
     paletteRow: 0,
     monoPalette: 0,
@@ -862,7 +742,6 @@ export const COMPONENT_DEFAULTS = {
 } satisfies ComponentDefaults;
 export function initializeComponentDefaults(game: GameComponents): void {
   Object.assign(game.entities, structuredClone(COMPONENT_DEFAULTS.entities));
-  Object.assign(game.background, structuredClone(COMPONENT_DEFAULTS.background));
   Object.assign(game.renderer, structuredClone(COMPONENT_DEFAULTS.renderer));
   Object.assign(game.session, structuredClone(COMPONENT_DEFAULTS.session));
   Object.assign(game.input, structuredClone(COMPONENT_DEFAULTS.input));

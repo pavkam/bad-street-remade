@@ -126,51 +126,24 @@ export class CgaRenderer {
       } else {
         const firstCell = this.game.renderer.firstTileColumn;
         const paletteRow = palettes + (line & 1 ? 160 : 0);
-        const fourColor = Boolean(this.game.renderer.rendererFlags & 32);
 
         this.game.renderer.monoPalette = (line & 1 ? 4 : 0) & 65535;
-        const cells = fourColor
-          ? width || 65536
-          : ((this.game.renderer.lastTileColumn - firstCell) & BYTE_MASK) + 1;
 
-        for (let cell = 0; cell < cells; cell++) {
+        for (let cell = 0; cell < width; cell++) {
           const column = (firstCell + cell) & BYTE_MASK;
           const palette = paletteRow + cell * 4;
-          let packed: number;
-          let pixels: number;
-
-          if (fourColor) {
-            const tile =
-              ((column * 8) & 0xff00) | (((column * 8) & BYTE_MASK) | this.game.renderer.tileLine);
-
-            packed = this.game.renderer.readTilePattern(
-              this.game.renderer.tilePixels + tile,
-              this.game.renderer.patternBank,
-            );
-            pixels = this.expandFourColorTile(packed, palette);
-          } else {
-            const tile = requiredAt(
-              this.game.renderer.primaryTiles,
-              this.game.renderer.tileRow + column,
-            );
-
-            if (tile === 0) {
-              pixels = requiredAt(this.game.renderer.palettes, palette) * 257;
-            } else {
-              const source = (this.game.renderer.tilePixels + tile * 8) & WORD_MASK;
-
-              packed = this.game.renderer.readTilePattern(
-                source + this.game.renderer.tileLine,
-                this.game.renderer.patternBank,
-              );
-              pixels =
-                packed === 0
-                  ? requiredAt(this.game.renderer.palettes, palette) * 257
-                  : requiredAt(this.game.renderer.tileColorModes, column) !== 0
-                    ? this.expandFourColorTile(packed, palette)
-                    : this.expandTwoColorTile(packed, palette);
-            }
-          }
+          const glyph = requiredAt(
+            this.game.renderer.primaryTiles,
+            this.game.renderer.tileRow + column,
+          );
+          const mask =
+            glyph === 0 ? 0 : this.game.renderer.readGlyphRow(glyph, this.game.renderer.tileLine);
+          const pixels =
+            mask === 0
+              ? requiredAt(this.game.renderer.palettes, palette) * 257
+              : requiredAt(this.game.renderer.tileColorModes, column) !== 0
+                ? this.expandFourColorTile(mask, palette)
+                : this.expandTwoColorTile(mask, palette);
 
           write(buffers.work, destination + cell * 2, pixels);
           write(buffers.work, destination + cell * 2 + 1, pixels >>> 8);
@@ -210,43 +183,17 @@ export class CgaRenderer {
         const palette = palettes + cell * 4;
         const colorSource = colors + column;
 
-        if (this.game.renderer.rendererFlags & 32) {
-          const tileSource = this.game.renderer.tileRow - 40 + column;
-          const next = requiredAt(this.game.renderer.primaryTiles, tileSource + 40);
+        const nextColor = requiredAt(this.game.renderer.overlayTiles, colorSource + 40);
 
-          if (next !== requiredAt(this.game.renderer.primaryTiles, tileSource)) {
-            for (const [offset, color] of [
-              [1, next >>> 4],
-              [2, next & LOW_NIBBLE_MASK],
-            ] as const) {
-              this.game.renderer.palettes[palette + offset] = lookup(color) & 255;
-              this.game.renderer.palettes[palette + offset + 160] = lookup(color | 16) & 255;
-            }
-          }
+        if (nextColor !== requiredAt(this.game.renderer.overlayTiles, colorSource)) {
+          const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & nextColor;
 
-          const nextColor = requiredAt(this.game.renderer.overlayTiles, colorSource + 40);
+          this.game.renderer.tileColorModes[column] = special & 255;
+          const color = nextColor & (special ^ LOW_NIBBLE_MASK);
 
-          if (nextColor !== requiredAt(this.game.renderer.overlayTiles, colorSource)) {
-            this.game.renderer.palettes[palette + 3] = lookup(nextColor) & 255;
-            this.game.renderer.palettes[palette + 163] = lookup(nextColor | 16) & 255;
-          }
-        } else {
-          const nextColor = requiredAt(this.game.renderer.overlayTiles, colorSource + 40);
-
-          if (nextColor !== requiredAt(this.game.renderer.overlayTiles, colorSource)) {
-            const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & nextColor;
-
-            this.game.renderer.tileColorModes[column] = special & 255;
-            const color = nextColor & (special ^ LOW_NIBBLE_MASK);
-
-            this.game.renderer.palettes[palette + 3] = lookup(color) & 255;
-            this.game.renderer.palettes[palette + 163] = lookup(color | 16) & 255;
-          }
+          this.game.renderer.palettes[palette + 3] = lookup(color) & 255;
+          this.game.renderer.palettes[palette + 163] = lookup(color | 16) & 255;
         }
-      }
-
-      if (this.game.renderer.rendererFlags & 32) {
-        this.game.renderer.tilePixels = (this.game.renderer.tilePixels + 320) & 65535;
       }
     }
   }

@@ -179,34 +179,28 @@ test('a pending hit draws four samples on each scenery command, in shared combat
   });
 
   game.session.active.variant = 1;
-  game.background.resetBackgroundColumnSlots();
-  game.background.initializeBackgroundColumnStream();
+  game.background.enterStreet(0);
   game.renderer.rendererResponseCount = 3;
   game.randomInteger(17);
-  game.background.interpretBackgroundColumnStream();
+  game.background.updateStreetCues();
   game.randomInteger(5);
-  game.background.advanceSceneScrollAndTileCache();
+  game.background.advanceCamera();
   assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
   assert.deepEqual(
     [game.renderer.rendererResponsePhase, game.renderer.rendererCombinedPhase],
     [3, 3],
   );
   game.renderer.rendererResponseCount = 255;
-  game.background.interpretBackgroundColumnStream();
+  game.background.updateStreetCues();
   assert.equal(bounds.length, 22);
 });
 
-test('partial camera steps shift the grid once, including a pause at the last pixel', () => {
+test('partial camera steps preserve columns and actor positions through a pause at the last pixel', () => {
   const game = new GameComponents();
   const world = game.background;
 
-  world.resetBackgroundColumnSlots();
   game.camera.phasePixels = 7;
   game.renderer.rendererResponseCount = 255;
-
-  for (let i = 0; i < 40; i++) {
-    game.renderer.primaryTiles[160 + i] = i;
-  }
 
   for (const [slot, x, anchor] of [
     [0, 0, 0],
@@ -244,44 +238,43 @@ test('partial camera steps shift the grid once, including a pause at the last pi
   ]) {
     game.stage.encounter.scrollGate = gate;
     game.camera.stepPixels = step;
-    world.advanceSceneScrollAndTileCache();
+    world.advanceCamera();
     events.push([
       game.camera.worldColumn,
       game.camera.phasePixels,
-      game.renderer.primaryTiles[160],
       game.entities.items.slice(0, 4).map((actor) => [actor.x, actor.linkedAnchorX]),
     ]);
   }
 
   assert.deepEqual(
-    events.map((event) => event.slice(0, 3)),
+    events.map((event) => event.slice(0, 2)),
     [
-      [0, 6, 0],
-      [0, 4, 0],
-      [0, 0, 0],
-      [0, 0, 0],
-      [1, 7, 1],
-      [1, 6, 1],
-      [1, 5, 1],
-      [1, 4, 1],
-      [1, 3, 1],
-      [1, 2, 1],
-      [1, 1, 1],
-      [1, 0, 2],
-      [1, 0, 2],
-      [2, 6, 2],
-      [2, 3, 2],
-      [3, 3, 3],
-      [3, 3, 3],
+      [0, 6],
+      [0, 4],
+      [0, 0],
+      [0, 0],
+      [1, 7],
+      [1, 6],
+      [1, 5],
+      [1, 4],
+      [1, 3],
+      [1, 2],
+      [1, 1],
+      [1, 0],
+      [1, 0],
+      [2, 6],
+      [2, 3],
+      [3, 3],
+      [3, 3],
     ],
   );
-  assert.deepEqual(events[0][3], [
+  assert.deepEqual(events[0][2], [
     [511, 255],
     [255, 0],
     [510, 254],
     [17, 19],
   ]);
-  assert.deepEqual(events.at(-1)[3], [
+  assert.deepEqual(events.at(-1)[2], [
     [484, 228],
     [228, 229],
     [483, 227],

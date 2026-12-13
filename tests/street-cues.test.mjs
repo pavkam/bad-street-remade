@@ -23,9 +23,7 @@ for (let level = 1; level <= 10; level++) {
       });
 
       Object.assign(game.session.active, { variant: level, difficulty: checkpoint });
-      game.background.stageLayoutSelector = layout;
-      game.background.resetBackgroundColumnSlots();
-      const origin = game.background.initializeBackgroundColumnStream();
+      const origin = game.background.enterStreet(layout);
 
       game.camera.resetViewport();
       game.camera.beginPrefill(origin);
@@ -37,7 +35,7 @@ for (let level = 1; level <= 10; level++) {
         game.renderer.rendererResponseCount = 3;
         const column = game.camera.worldColumn;
 
-        game.background.interpretBackgroundColumnStream();
+        game.background.updateStreetCues();
         game.renderer.rendererResponseCount = 255;
         const end = game.stage.encounter.scrollGate === 'background-held';
 
@@ -52,7 +50,7 @@ for (let level = 1; level <= 10; level++) {
           game.camera.stepPixels = frame % 2 ? 8 : 0;
         }
 
-        game.background.advanceSceneScrollAndTileCache();
+        game.background.advanceCamera();
       }
 
       assert.equal(held, 3);
