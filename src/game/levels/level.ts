@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.js';
 import { SpawnPreset } from '../entities/spawn_presets.js';
@@ -108,7 +109,7 @@ export class Level extends Script<boolean> {
       if (
         !actor ||
         isUnusedEntityRole(actor.role) ||
-        actor.assetVariant === 9 ||
+        actor.assetVariant === ArtworkVariant.Prop ||
         slot === this.game.entities.playerEntitySlot
       ) {
         continue;
