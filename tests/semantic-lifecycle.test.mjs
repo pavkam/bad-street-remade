@@ -5,7 +5,7 @@ import { legacyState } from './legacy-state.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createSceneReference } from './scene-reference.mjs';
+import { assertReferenceFrame, createSceneReference } from './scene-reference.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 
 // The removed tile cache borrowed score-digit scratch for layout pointers and
@@ -52,9 +52,8 @@ function diff(actual, expected, start, end) {
   const result = [];
 
   for (let i = start; i < end; i++) {
-    const gameData = actual.length === 65536 && expected.length === 65536;
-    const left = gameData ? actorComparisonByte(actual[i], i) : actual[i];
-    const right = gameData ? actorComparisonByte(expected[i], i) : expected[i];
+    const left = actorComparisonByte(actual[i], i);
+    const right = actorComparisonByte(expected[i], i);
 
     if (left !== right && !RETIRED_SCRATCH.has(i)) {
       result.push([i.toString(16), actual[i], expected[i]]);
@@ -158,11 +157,7 @@ for (const graphics of ['cga', 'ega']) {
             [],
             `${scenario} frame ${frame} data`,
           );
-          assert.deepEqual(
-            diff(game.buffers.video, readVideo(), 0, readVideo().length),
-            [],
-            `${scenario} frame ${frame} video`,
-          );
+          assertReferenceFrame(game.buffers.video, readVideo(), `${scenario} frame ${frame} video`);
           frame++;
 
           if (frame === 220) {
@@ -351,9 +346,9 @@ for (const graphics of ['cga', 'ega']) {
               [],
               `last life ${insert} score table`,
             );
-            assert.deepEqual(
-              diff(game.buffers.video, readVideo(), 0, readVideo().length),
-              [],
+            assertReferenceFrame(
+              game.buffers.video,
+              readVideo(),
               `last life ${insert} returned video`,
             );
 
@@ -505,9 +500,9 @@ for (const graphics of ['cga', 'ega']) {
               [],
               `${scenario} demo returned data`,
             );
-            assert.deepEqual(
-              diff(game.buffers.video, readVideo(), 0, readVideo().length),
-              [],
+            assertReferenceFrame(
+              game.buffers.video,
+              readVideo(),
               `${scenario} demo returned video`,
             );
             complete = true;
