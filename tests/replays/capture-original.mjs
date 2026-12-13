@@ -34,8 +34,19 @@ const points = {
 const dataSegment = 0x1000;
 const checkpointAddress = 0x7620;
 const stageDigitsAddress = 0x1028;
-const keys = { Enter: [0x1c, 13], ArrowRight: [0x4d, 0], ArrowUp: [0x48, 0] };
+const keys = {
+  Enter: [0x1c, 13],
+  ArrowRight: [0x4d, 0],
+  ArrowUp: [0x48, 0],
+  ArrowDown: [0x50, 0],
+  ArrowLeft: [0x4b, 0],
+};
 const framesPerInterval = 32;
+// Terminal opcode of each original stage program used for a near-exit encounter.
+const finalSpawnInstructions = { 6: 0x1583, 8: 0x160e, 9: 0x1678 };
+const spawnContinuationAddress = 0x7593;
+const spawnScheduleFinishedAddress = 0x7597;
+const scrollGateAddress = 0x7588;
 
 assert.equal(createHash('sha256').update(assets.get('badstr.exe')).digest('hex'), ORIGINAL_SHA256);
 
@@ -142,7 +153,7 @@ function capture(scenario, graphics) {
       case points.render:
         rendered = true;
         break;
-      case points.afterStageFrame:
+      case points.afterStageFrame: {
         // Returning from a keyboard interrupt can revisit the same instruction.
         if (!rendered) {
           break;
@@ -150,7 +161,45 @@ function capture(scenario, graphics) {
 
         rendered = false;
         frame++;
-        state.update(JSON.stringify(sessionAndActors(game))).update('\n');
+        const fields = sessionAndActors(game);
+
+        if (scenario.ending) {
+          const { successor, arrival, display } = scenario.ending;
+          const remaining = arrival - frame - 1;
+          const where = `${scenario.id}/${graphics}, original frame ${frame}`;
+
+          assert.equal(
+            game.state.stageVariant.value,
+            frame < arrival ? scenario.level : successor,
+            where,
+          );
+
+          if (remaining >= 0 && remaining <= 25) {
+            assert.equal(game.state.stageCompletionCountdown.value, remaining, where);
+            assert.equal(game.memory.read8(dataSegment, spawnScheduleFinishedAddress), 255, where);
+            assert.equal(game.memory.read8(dataSegment, scrollGateAddress), 255, where);
+            assert.deepEqual(
+              fields
+                .slice(12)
+                .filter(Boolean)
+                .map((actor) => actor[0]),
+              [0],
+              where,
+            );
+          }
+
+          if (frame === arrival) {
+            const digits = [
+              game.memory.read8(dataSegment, stageDigitsAddress),
+              game.memory.read8(dataSegment, stageDigitsAddress + 1),
+            ];
+
+            assert.deepEqual(digits, [48 + Math.floor(display / 10), 48 + (display % 10)], where);
+            assert.equal(game.memory.read8(dataSegment, checkpointAddress), 0, where);
+          }
+        }
+
+        state.update(JSON.stringify(fields)).update('\n');
         pixels.update(readVideo());
 
         if (frame % framesPerInterval === 0 || frame === scenario.frames) {
@@ -161,6 +210,31 @@ function capture(scenario, graphics) {
 
         if (frame === scenario.frames) {
           throw complete;
+        }
+
+        if (frame === scenario.nearExit?.afterFrame) {
+          assert.equal(
+            game.state.worldColumn.value,
+            scenario.nearExit.worldColumn,
+            'original near-exit column',
+          );
+          assert.deepEqual(
+            fields
+              .slice(12)
+              .filter((actor) => actor && actor[0] !== 0)
+              .map(([role, health]) => [role, health]),
+            scenario.nearExit.actors,
+            'original occupants of the near-exit encounter',
+          );
+          const finish = finalSpawnInstructions[scenario.level];
+
+          assert.equal(
+            game.memory.read8(dataSegment, finish),
+            255,
+            'original end-of-waves instruction',
+          );
+          game.memory.write16(dataSegment, spawnContinuationAddress, finish);
+          game.memory.write8(dataSegment, spawnScheduleFinishedAddress, 255);
         }
 
         for (const [afterFrame, code, pressed] of scenario.inputs) {
@@ -175,6 +249,7 @@ function capture(scenario, graphics) {
         }
 
         break;
+      }
     }
   };
 

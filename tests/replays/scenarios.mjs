@@ -1,3 +1,5 @@
+import { endingRoutes } from './ending-routes.mjs';
+
 // Input edges are applied immediately after the numbered stage frame has been presented.
 const fight = [
   [1, 'ArrowRight', true],
@@ -37,6 +39,8 @@ export const scenarios = [
   },
   {
     id: 'victory',
+    start: 'menu',
+    ending: { successor: 3, arrival: 1067, display: 3 },
     name: 'full level, earned checkpoint and time bonus',
     level: 2,
     checkpoint: 0,
@@ -70,6 +74,7 @@ export const scenarios = [
       [945, 'Enter', false],
     ],
   },
+  ...endingRoutes,
 ];
 
 export function entryState({ level, checkpoint }) {
