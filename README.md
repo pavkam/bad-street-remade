@@ -52,6 +52,8 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 [Actor spawns](src/data/spawns.ts) declare starting health, scene position, facing and optional expiry for each named preset. The [pose sheets](src/data/actor-poses.ts) connect named animation poses to their editable bitmaps. The build checks that every sprite belongs to a pose, including the deliberately blank images.
 
+The [screen layouts](src/data/screen-text.ts) place words and live values by glyph column and row. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
+
 The [attract demo](src/data/attract-demo.ts) chooses weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
 
 The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised CGA and EGA paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles.

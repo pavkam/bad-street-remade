@@ -3,19 +3,18 @@ import {
   OPPONENT_DESTINATIONS,
   SCORE_DESTINATIONS,
 } from '../../data/hud-layout.js';
-import { TILE_TEXT } from '../../data/tile-text.js';
+import { screenText } from '../../data/screen-text.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
 import {
   drawBcdScore,
-  drawEncodedTileText,
   drawLivesBar,
   type DrawnLivesBar,
+  drawScreenText,
   drawStaminaBarFill,
   drawStaminaBarFrame,
-  fillTileTextSpan,
   type InvalidateTiles,
 } from '../rendering/tiles.js';
 
@@ -49,16 +48,14 @@ export class GameHud {
     const destination = requiredAt(HUD_PLAYER_DESTINATIONS, player);
 
     this.playerTurnCharacter = (player | 48) & 255;
-    const end = drawEncodedTileText(this.game, TILE_TEXT.playerTurn, destination, invalidate);
-
-    fillTileTextSpan(this.game, TILE_TEXT.playerTurn, end, 7);
+    drawScreenText(this.game, screenText.playerTurn, invalidate, destination, 7);
 
     if (this.game.session.playerCount === 2) {
-      drawEncodedTileText(
+      drawScreenText(
         this.game,
-        TILE_TEXT.blankPlayerTurn,
-        requiredAt(HUD_PLAYER_DESTINATIONS, player + 1),
+        screenText.blankPlayerTurn,
         invalidate,
+        requiredAt(HUD_PLAYER_DESTINATIONS, player + 1),
       );
     }
   }
@@ -140,7 +137,7 @@ export class GameHud {
   }
 
   clearOpponentStaminaPanel(invalidate: InvalidateTiles): void {
-    drawEncodedTileText(this.game, TILE_TEXT.blankPanel, 93, invalidate);
+    drawScreenText(this.game, screenText.blankPanel, invalidate, 93);
     this.opponentSlot = 255;
     this.previousOpponentSlot = 255;
     this.opponentPanelStatus = 255;
@@ -184,9 +181,7 @@ export class GameHud {
         return;
       }
 
-      const end = drawEncodedTileText(this.game, TILE_TEXT.opponentLabel, 93, invalidate);
-
-      fillTileTextSpan(this.game, TILE_TEXT.opponentLabel, end, 7);
+      drawScreenText(this.game, screenText.opponentLabel, invalidate, 0, 7);
       drawStaminaBarFrame(this.game, 99, 13, invalidate);
       this.opponentPanelStatus = 0;
     }
@@ -236,9 +231,7 @@ export class GameHud {
       }
     }
 
-    const end = drawEncodedTileText(this.game, TILE_TEXT.leader, 32, invalidate);
-
-    fillTileTextSpan(this.game, TILE_TEXT.leader, end, 7);
+    drawScreenText(this.game, screenText.leader, invalidate, 0, 7);
   }
 
   initializePlayerSessionState(invalidate: InvalidateTiles): void {
@@ -250,7 +243,7 @@ export class GameHud {
         this.game.session.activePlayerOrdinal = 2;
         this.drawActivePlayerLives(invalidate);
       } else {
-        drawEncodedTileText(this.game, TILE_TEXT.blankPanel, 110, invalidate);
+        drawScreenText(this.game, screenText.blankPanel, invalidate, 110);
       }
 
       this.game.session.activePlayerOrdinal = 1;
