@@ -4,7 +4,7 @@ All 23 selectors start with the shipped track cursors, instrument state and musi
 
 ## Reproduction
 
-The two recorders use separate code and inputs. Neither reads the other's output.
+The reference gate reproduces both original instruction transcripts during `npm run verify:reference`. The two recorders use separate code and inputs. Neither reads the other's output.
 
 - `original.tsv` and `phrasing.tsv` come from the **original x86 instructions** in the MZ load image. The Python reader checks all seven original SHA-256 digests against the Git manifest in `dos-verification-v1` (commit `30da342def0e045a49adff4ea7f76b03e1b8fe8d`). It relocates the image in memory, sets the two selector bytes, calls 64C1 twice and 8DD6 once per tick and records every speaker program or gate clear. It observes ports 43h, 42h and 61h and the selected voice at 8D6E. When recording half-steps it reads the track fields at the offsets in the archive's `analysis/component-layout.json`.
 - `requests.tsv` records the accepted browser controller's speaker boundary at `0ba1e9dc554120588faebdf1a04397740060665b`. Each tab-delimited token is one tick, counting from 1. `voice/pitch` is one tone request, `-` one silence, `.` no call, and commas preserve same-tick call order. Equal adjacent tokens are separate requests. The original uses `voice/divisor` in the corresponding column. The interrupted take is a frozen native interaction, independently of the isolated DOS recordings.
