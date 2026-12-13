@@ -76,27 +76,25 @@ test('the mixer requests frequencies, cycles pending voices and silences an empt
     silence: () => events.push(['silence']),
   };
 
-  game.audio.voices.forEach((voice) => {
-    voice.countdown = 0;
-  });
-  game.audio.synthVoices.forEach((voice) => {
-    voice.pitch = 0;
-  });
   assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
     voice: null,
     frequencyHz: null,
   });
-  const voice = game.audio.synthVoices[0];
+  const voice = game.audio.signals[0];
 
-  Object.assign(voice, { pitch: 7680, control: 1, volume: 15 });
+  Object.assign(voice, { frequencyHz: 469.50153593161855, triggered: true, sustainTicks: 255 });
   assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
     voice: 0,
     frequencyHz: 469.50153593161855,
   });
-  assert.equal(voice.control, 1, 'a pitch change must not consume the held trigger');
+  assert.equal(voice.triggered, true, 'a pitch change must not consume the held trigger');
   game.speaker.mixVirtualVoicesToSpeaker(speaker);
-  assert.equal(voice.control, 0, 'the stable pitch consumes its trigger on a later refresh');
-  Object.assign(game.audio.synthVoices[2], { pitch: 8576, control: 1, volume: 9 });
+  assert.equal(voice.triggered, false, 'the stable pitch consumes its trigger on a later refresh');
+  Object.assign(game.audio.signals[2], {
+    frequencyHz: 524.2767151236407,
+    triggered: true,
+    sustainTicks: 13,
+  });
   assert.deepEqual(game.speaker.mixVirtualVoicesToSpeaker(speaker), {
     voice: 2,
     frequencyHz: 524.2767151236407,
