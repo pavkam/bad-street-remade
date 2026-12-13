@@ -202,8 +202,6 @@ interface ComponentDefaults {
     | 'inputDeviceChoice'
     | 'activeLowControls'
     | 'cachedKey'
-    | 'demoInputCountdown'
-    | 'demoInputMask'
     | 'players'
     | 'directionConflicts'
     | 'pollingParameterA'
@@ -1181,8 +1179,6 @@ export const COMPONENT_DEFAULTS = {
     inputDeviceChoice: 0,
     activeLowControls: 0,
     cachedKey: undefined,
-    demoInputCountdown: 0,
-    demoInputMask: 0,
     players: [
       { fireHistory: 0, controls: 0 },
       { fireHistory: 0, controls: 0 },

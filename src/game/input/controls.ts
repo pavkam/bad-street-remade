@@ -1,3 +1,4 @@
+import { attractDemoChoices } from '../../data/attract-demo.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ControlButton } from '../game-rules.js';
 
@@ -21,14 +22,33 @@ export class GameInput {
   inputDeviceChoice = 0;
   activeLowControls = 0;
   cachedKey: string | undefined;
-  demoInputCountdown = 0;
-  demoInputMask = 0;
+  private demoPollsRemaining = 0;
+  private heldDemoButtons = 0;
   players: PlayerControls[] = Array.from({ length: 2 }, () => ({ fireHistory: 0, controls: 0 }));
 
   directionConflicts: number[] = Array.from({ length: 16 }, () => 0);
   pollingParameterA = 0;
   pollingParameterB = 0;
   constructor(readonly game: GameComponents) {}
+  resetDemoControls(): void {
+    this.demoPollsRemaining = 0;
+    this.heldDemoButtons = 0;
+  }
+
+  readDemoButtons(): number {
+    if (this.demoPollsRemaining === 0) {
+      const draw = this.game.randomInteger(attractDemoChoices.length);
+      const gesture = requiredAt(attractDemoChoices, draw);
+
+      this.heldDemoButtons = gesture.buttons;
+      this.demoPollsRemaining = gesture.polls;
+    }
+
+    this.demoPollsRemaining--;
+
+    return this.heldDemoButtons;
+  }
+
   /** The history byte shifts independently from the current positive control mask. */
   readActiveControls(source: ControlSource): ControlReading {
     const activeLow = source.readActiveLowControls(this.inputDeviceChoice) & BYTE_MASK;

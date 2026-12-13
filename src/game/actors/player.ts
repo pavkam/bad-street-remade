@@ -17,7 +17,6 @@ import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
 
 /** Owns its behavior methods and mutable action context. */
-const DEMO_INPUT_CHOICES = 16;
 const MOVESET_LEVEL = {
   intro: 0,
   one: 1,
@@ -271,22 +270,7 @@ export class PlayerActor extends CombatantActor {
     let buttons: number;
 
     if (this.game.session.mode.kind === 'attract') {
-      this.game.input.demoInputCountdown = (this.game.input.demoInputCountdown - 1) & BYTE_MASK;
-
-      if (this.game.input.demoInputCountdown & BYTE_HIGH_BIT) {
-        const choice = this.game.randomInteger(DEMO_INPUT_CHOICES);
-
-        this.game.input.demoInputCountdown = requiredAt(
-          this.game.definitions.demoInputs,
-          choice,
-        ).duration;
-        this.game.input.demoInputMask = requiredAt(
-          this.game.definitions.demoInputs,
-          choice,
-        ).controls;
-      }
-
-      buttons = this.game.input.demoInputMask;
+      buttons = this.game.input.readDemoButtons();
     } else {
       this.game.input.readActiveControls(controls);
       buttons = requiredAt(

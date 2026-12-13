@@ -41,10 +41,6 @@ export interface InteractionDefinition {
   readonly far: number;
   readonly action: Impact;
 }
-export interface DemoInput {
-  readonly controls: number;
-  readonly duration: number;
-}
 export interface InstrumentDefinition {
   readonly gate: number;
   readonly envelopeAttack: number;

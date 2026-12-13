@@ -146,8 +146,7 @@ export class GameComponents {
     this.entities.jumpMomentum = 0;
     this.input.inputDeviceChoice = 0;
     this.input.cachedKey = undefined;
-    this.input.demoInputCountdown = 0;
-    this.input.demoInputMask = 0;
+    this.input.resetDemoControls();
     requiredAt(this.input.players, 0).fireHistory = 0;
     requiredAt(this.input.players, 1).fireHistory = 0;
     requiredAt(this.input.players, 0).controls = 0;
