@@ -1,50 +1,11 @@
 import { expect, test } from 'playwright/test';
 import { readFileSync } from 'node:fs';
+import { openGame, readFrame } from './page.mjs';
+import { replaySelectedLevel } from './selected-levels.mjs';
 
 const baseline = JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url), 'utf8'));
 const walkMilliseconds = 900;
 const attackMilliseconds = 400;
-
-async function openGame(page, profile) {
-  // Seed only this browser context, before the shipped module or its audio code runs.
-  await page.addInitScript(() => {
-    let state = 0xbad5;
-
-    Math.random = () => {
-      state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
-
-      return state / 0x1_0000_0000;
-    };
-  });
-  await page.clock.install({ time: new Date('2000-01-01T12:00:00Z') });
-  await page.goto(process.env.BADSTR_URL);
-  await page.clock.pauseAt(new Date('2000-01-01T13:00:00Z'));
-  const play = page.getByRole('button', { name: 'Play' });
-  const graphics = page.getByRole('combobox', { name: 'Graphics mode' });
-  const canvas = page.locator('#game');
-
-  await expect(play).toBeEnabled();
-  await graphics.selectOption(profile);
-  await play.click();
-  await expect(canvas).toBeFocused();
-  await expect(play).toBeHidden();
-  await expect(graphics).toBeDisabled();
-
-  return canvas;
-}
-
-async function readFrame(canvas) {
-  return canvas.evaluate(async (element) => {
-    const { width, height } = element;
-    const pixels = element.getContext('2d').getImageData(0, 0, width, height).data;
-    const bytes = await crypto.subtle.digest('SHA-256', pixels);
-    const sha256 = Array.from(new Uint8Array(bytes), (byte) =>
-      byte.toString(16).padStart(2, '0'),
-    ).join('');
-
-    return { width, height, sha256 };
-  });
-}
 
 async function expectFrame(canvas, checkpoint, sha256, width = 320) {
   expect(await readFrame(canvas), checkpoint).toEqual({ width, height: 200, sha256 });
@@ -127,4 +88,62 @@ for (const profile of ['cga', 'ega']) {
       expect((await readFrame(canvas)).sha256).not.toBe(frames.attack);
     });
   });
+}
+
+const selections = JSON.parse(readFileSync(new URL('./selected-levels.json', import.meta.url)));
+const playerHead = {
+  2: { street: 134, walking: 95 },
+  3: { street: 139, walking: 161, attack: 185 },
+};
+
+async function colorAt(canvas, x, y) {
+  return canvas.evaluate(
+    (element, point) => {
+      const pixel = element.getContext('2d').getImageData(point.x, point.y, 1, 1).data;
+
+      return Array.from(pixel.slice(0, 3));
+    },
+    { x, y },
+  );
+}
+
+for (const level of [2, 3]) {
+  for (const profile of ['cga', 'ega']) {
+    const direction = level === 2 ? 'left' : 'right';
+
+    test(`${profile} selects stage ${level} in the menu, walks ${direction} and attacks`, async ({
+      page,
+    }) => {
+      const expected = selections.records[`${level}-${profile}`];
+
+      await replaySelectedLevel(page, profile, level, async (phase, canvas) => {
+        const where = `Stage ${level} ${profile} ${phase}`;
+
+        await expectFrame(canvas, where, expected[phase]);
+
+        if (phase === 'street') {
+          const color =
+            profile === 'cga' ? [0, 170, 170] : level === 2 ? [170, 170, 170] : [0, 170, 0];
+
+          expect(await colorAt(canvas, 4, 116), `${where} brick wall or park fence`).toEqual(color);
+        }
+
+        const x = playerHead[level][phase];
+
+        if (x !== undefined) {
+          const color =
+            profile === 'ega'
+              ? [255, 255, 85]
+              : level === 2 && phase === 'street'
+                ? [0, 170, 170]
+                : [170, 170, 170];
+
+          expect(await colorAt(canvas, x, 100), `${where} player head at (${x},100)`).toEqual(
+            color,
+          );
+        }
+      });
+      expect(await page.pageErrors()).toEqual([]);
+    });
+  }
 }

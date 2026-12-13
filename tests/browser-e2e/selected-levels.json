@@ -1,0 +1,41 @@
+{
+  "revision": "30da342def0e045a49adff4ea7f76b03e1b8fe8d",
+  "records": {
+    "2-cga": {
+      "menu": "687b83b9ec8c5b52035faf6af3b44bc993b1981be68329eb6513723a24862354",
+      "selectedMenu": "3ccdfdeabe78e95f590f72b7e7a26a0f69b13a83e1f5810c713cbd32c562ad0a",
+      "announcement": "2b145948e9cf259292cd34c30d36295e2c381a71690af6e9a65be239dd363c0a",
+      "street": "2cd503e12d17b0d3f061893f038c6a6b203a9a28307ccb26732f46d271a604b7",
+      "walking": "b5599fdccd5296236b9cc5febb24edbbdae90e23b3070a74234d74ac3530f080",
+      "attack": "8c49e2e5176e0b1f9e89ec6f5c56162eacb44e95a5efc1828eb3be12512472d1",
+      "released": "d8bd4595ed5935617278b5db0f3fd95138322b3002668c60b7b34b4db69ddb30"
+    },
+    "2-ega": {
+      "menu": "57ef2ecfec1f237f1281ce2333c0f289e1784bb4150c83fe8865898b6c410459",
+      "selectedMenu": "ca7bf072e1e01dcfdefca212d7f092338feb6f57e2545a48e0989842e929c74f",
+      "announcement": "4915d48848dfe075acd7d201a483010babd9858751bea967fd705d353fb07038",
+      "street": "1d8721c45592e99e1f54f5ce2514cd8de8300151eec53d4744529761ae35907c",
+      "walking": "be1357893b125efd2b6f70567990b6d1e648b5ac416170cb5ad8b8dbd1eb97e0",
+      "attack": "462e78ff9cab0f9d826add66aa31fa3dd64666c2f160df9555536695c3658377",
+      "released": "92e525796a37bb1e9cf9ff7d881e4177cfbefeaaf40c2f5f912d64416f3a6f21"
+    },
+    "3-cga": {
+      "menu": "687b83b9ec8c5b52035faf6af3b44bc993b1981be68329eb6513723a24862354",
+      "selectedMenu": "88b59f39abd4ccdb9a0654295fd794e0090b4cd1ac0da34b23f87d5712dde7cd",
+      "announcement": "7c4e42fc404baf5f4ad6dd2895a424c8246666855350b8e6e5c7f43774700d55",
+      "street": "3c2ed979de1bd516d0b69c1153c5fd4a941d6fc471f3b0d02f8fe80c5d7a850e",
+      "walking": "19a02d4812882adaec2c4534217ed7373d9aaabbb68eca0f4f3dea692d947ca6",
+      "attack": "dfa7ab44f5caac8e34d9c3b275710606a523b64c195934eef2a860b637c99472",
+      "released": "3484984a31aa372fa96241ed11d41f6d33b54f4f446542519e9e60daeaace67c"
+    },
+    "3-ega": {
+      "menu": "57ef2ecfec1f237f1281ce2333c0f289e1784bb4150c83fe8865898b6c410459",
+      "selectedMenu": "86899657f21e08a8fe03deb473287404778334da2dcb3d7e692dd320b02d98df",
+      "announcement": "fd2814289eafcbb96e673accebe7741d1870e25209a3c85dd1b253a593de5f1d",
+      "street": "c5b5784b3ba530f5c7c066946044cf0184b2b204e003d0b2419af1b917044d52",
+      "walking": "d89fab08bcb05ca1e4e795039f278e935b695f7b03b6d41ee0150139b2c203e1",
+      "attack": "26f5eda7d023076f39567f2db723149c247423c0f4848feb8ff10ce7cb0285c2",
+      "released": "e0e46d5ed702590190e29236fe8b862194853382d38d947545354af5b32f25ef"
+    }
+  }
+}

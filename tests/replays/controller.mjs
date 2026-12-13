@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 
+import { replayClock } from './clock.mjs';
 import { gameObservation, replayCanvas } from './visible.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
@@ -50,7 +51,7 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
 export async function replayInput(input, graphics, drawRandom, observe, inspectFrame) {
   const complete = Symbol('last replay frame');
   let frame = 0;
-  let tick = 0;
+  const clock = replayClock();
   let initialized = false;
   let menuIndex = 0;
   let presented = 0;
@@ -59,10 +60,10 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
   let pixels = eventDigest();
   let state = eventDigest();
   const location = () =>
-    `level ${input.level} ${graphics} ${input.name}, stage frame ${frame}, clock tick ${tick}`;
+    `level ${input.level} ${graphics} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
   let lastDisplay;
   const browser = replayCanvas((image) => {
-    presentations.write([tick, image.width, image.height]);
+    presentations.write([clock.readTick(), image.width, image.height]);
     presentations.bytes(image.data);
     lastDisplay = image;
   });
@@ -71,21 +72,16 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
     randomInteger(limit) {
       return drawRandom(frame, limit, location());
     },
-    clock: {
-      readTick: () => tick,
-      async waitForNextTick() {
-        return ++tick;
-      },
-    },
+    clock,
     speaker: {
       playTone(hz) {
-        audio.write([tick, 'tone', hz]);
+        audio.write([clock.readTick(), 'tone', hz]);
       },
       playNoise(ms) {
-        audio.write([tick, 'noise', ms]);
+        audio.write([clock.readTick(), 'noise', ms]);
       },
       silence() {
-        audio.write([tick, 'silence']);
+        audio.write([clock.readTick(), 'silence']);
       },
     },
     async waitMilliseconds() {},
@@ -123,7 +119,7 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
         observe(
           {
             frame,
-            tick,
+            tick: clock.readTick(),
             state: state.finish(),
             pixels: pixels.finish(),
             presentations: presentations.finish(),
