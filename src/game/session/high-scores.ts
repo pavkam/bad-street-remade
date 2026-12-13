@@ -197,10 +197,6 @@ export class HighScores {
       this.game.session.active.score[2],
     ] as const;
 
-    for (let byte = 0; byte < 3; byte++) {
-      this.game.renderer.workspace.savedScore[byte] = requiredAt(saved, byte) & 255;
-    }
-
     let highlight = 807;
 
     this.highlightCell = highlight & 65535;

@@ -610,11 +610,6 @@ export const COMPONENT_DEFAULTS = {
   renderer: {
     workspace: {
       temporaryValues: [0, 0, 0, 0],
-      tileIndex: 0,
-      sourceOrOverlay: 0,
-      tileCursor: 0,
-      cursorCopy: 0,
-      savedScore: [0, 0, 0],
     },
     spriteActions: [0, 0, 0, 0, 0, 0, 0, 0],
     pendingBounds: { left: 0, right: 160, top: 0, bottom: 200 },

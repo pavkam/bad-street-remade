@@ -1,5 +1,5 @@
 import { legacySpawnCommand } from './actor-intent-fixture.mjs';
-import { originalRendererDefaults } from '../tools/verification/data-codecs/renderer-scratch.mjs';
+import { createOriginalRendererScratch } from '../tools/verification/data-codecs/renderer-scratch.mjs';
 import * as originalWorkspace from '../.analysis/test-data-codecs/actors-workspace-reference.js';
 import { readFileSync } from 'node:fs';
 import { EntityActionScripts } from '../.analysis/test-data-codecs/actors-action-reference.js';
@@ -17,7 +17,7 @@ const defaults = JSON.parse(readFileSync('tools/verification/actors/actor-defaul
 
 /** Install the frozen actor implementation only in comparison/probe fixtures. */
 export function installReferenceActors(game) {
-  Object.assign(game.renderer.workspace, originalRendererDefaults);
+  Object.assign(game.renderer.workspace, createOriginalRendererScratch());
 
   for (const [name, reset] of Object.entries(originalWorkspace)) {
     game[name] = reset.bind(game);

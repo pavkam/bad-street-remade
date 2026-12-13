@@ -371,6 +371,11 @@ for (const graphics of ['cga', 'ega']) {
               `last life ${insert} returned game data`,
             );
             assert.deepEqual(
+              game.components.session.active.score,
+              Array.from(reference.memory.bytes.subarray(0x17859, 0x1785c)),
+              'the score saved by the original survives high-score table drawing and name entry',
+            );
+            assert.deepEqual(
               diff(
                 game.components.resources.original.bytes,
                 reference.memory.bytes.subarray(0x10000, 0x20000),

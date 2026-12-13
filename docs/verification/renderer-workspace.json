@@ -1,6 +1,7 @@
 {
   "component": "RenderingWorkspace",
   "baseline": "0c00b069b1ce95b6f85f254cd55488b9b2c28f08",
+  "first_checkpoint": "a6df5ac9be19be2a90fe5b48ba88c529bae57373",
   "original_executable_sha256": "8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b",
   "retired_fields": {
     "descriptorPointer": "Only the retired word's other half was read. The background descriptor supplies firstRow and the column command supplies the overlay color.",
@@ -41,5 +42,32 @@
     "tests/gameplay-replays.test.mjs runs the deterministic corpus in both graphics modes. tests/semantic-game.test.mjs and tests/semantic-lifecycle.test.mjs compare whole displayed frames separately from projected RAM.",
     "tests/actor-game.test.mjs and tests/level-one-game.test.mjs cover live frames, projected state and timed sound across actor and level fixtures."
   ],
+  "second_checkpoint": {
+    "additional_fields": {
+      "tileIndex": "A copied displacement. EntityMotion consumes its local value when updating integer and fractional X.",
+      "cursorCopy": "The entity pool returns active and matching counts directly. Geometry uses the local half-distance to choose the animation frame.",
+      "tileCursor": "Entity initialization uses its descriptor parameter, the pool compares its kind argument, and combatant distance decisions use the local threshold. Per-overlay tileCursor still supplies the drawing destination.",
+      "savedScore": "HighScores retains the three score digits in a local tuple while drawing the table temporarily changes the active score. Insertion, ordering and final restoration all read that tuple.",
+      "sourceOrOverlay": "The background descriptor carries the column kind. Asset action assignment visits up to four channel entries and updates the selected sprite banks. Sound selection compares actual sequence priorities. The copied countdown and preserved high byte never determine these decisions."
+    },
+    "alias_coverage": "The four words at 7540, 7544, 7548 and 754A also supply pointers for archived instruments 64–70. The saved score at 7859–785B occupies three original bytes between the last entity target slot and the high-score name cursor. Each of the eleven bytes has one codec binding. The per-game original-image sidecar preserves partial writes, reads and independent score arrays. Adjacent RNG, temporary, target and name-entry bytes keep their prior comparison masks. The production score/HUD redraw outcome continues to carry the actual life count and next drawing cell into the bonus calculation.",
+    "replay": {
+      "comparands": ["post-bonus baseline 0c00b06", "same baseline with poisoned mirrors", "first checkpoint a6df5ac", "production with all twelve mirrors absent"],
+      "profiles": ["cga", "ega"],
+      "runs": 26,
+      "frames": 6420,
+      "intervals": 210,
+      "random_requests": 794,
+      "observations": "The same original state/pixel and baseline audio/presentation expectations remain in force. Per-frame observations include retained temporaryValues, score digits, the high-score table, both players, time digits, sprite choices and actions, occupied asset count and available slot, selected and initialized sounds, owner cells, entity views, background columns and overlays, and every entity record.",
+      "sha256_of_each_57103_byte_capture": "a92783a26b5ea417e527d74b20a4d013a38d0b9dee80dfc6737f992e4abc693f"
+    },
+    "high_scores": "Three separate comparisons cover rejected 000000 and inserted 345678 and 999999 scores with name editing. They compared invalidations, both tile planes at each requested frame, waits, the complete table, restored packed score, cursor and returned outcomes. Discarding the nine original savedScore writes had no effect. Baseline, poisoned and changed observations share SHA-256 d4ab03d42bf8fdc007eeeb12ae2e934b550a5d522cc079bc058ff24b088683cf. The CGA/EGA final-life test also compares the restored native score to the original executable's saved three bytes.",
+    "unchanged_8086_vs_native": {
+      "2E18": "96 fixed-point player movement cases cover four rates, two durations, six starting positions and both directions; compare X, fraction and motion phase.",
+      "124D": "288 active/kind count cases cover all 32 slot masks, three player slots and three requested kinds; compare both original count bytes to the returned domain counts.",
+      "1297": "36 capacity cases cover zero to five occupied assets and all five possible free slots or no free slot. Compare the count at the original capacity check, the availability decision, and the returned slot when available.",
+      "sha256_of_cases_and_matching_native_observations": "7347a4d37b01d3e87f0c7f01f5ae1bdb86671bb4a3c19545d46d06d09ff111b6"
+    }
+  },
   "limits": "Specified controller inputs, random values and clocks, plus sampled routine inputs. Audio observations are timed requests. Browser pixels in these comparisons come from the game output buffer. No exhaustive input, browser presentation timing, DOS waveform or unsupported hardware claim."
 }
