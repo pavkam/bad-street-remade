@@ -1,0 +1,25 @@
+cue 9 spinning-hit
+
+phrase rising-impact
+  @impact-rise
+  C0/12
+
+phrase lower-fifth
+  @spinning-fifth
+  G4/12
+
+phrase high-impact
+  @impact-top
+  C6/12
+
+track rise
+  rising-impact
+  stop
+
+track high-impact
+  high-impact
+  stop
+
+track fifth
+  lower-fifth
+  stop

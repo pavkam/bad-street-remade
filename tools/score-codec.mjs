@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // Length includes the release step. One step uses the original immediate-release form.
-// The two equivalent unused duration encodings (9 and 13) have no authored notes.
+// The unused duration codes 9 and 13 have no authored notes.
 const durationCodes = new Map([
   [3, 0],
   [6, 1],
@@ -20,7 +20,6 @@ const durationCodes = new Map([
   [2, 15],
 ]);
 const pitches = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const voiceNames = ['low', 'middle', 'high'];
 const identifier = /^[a-z][a-z0-9-]*$/;
 const scalarSettings = [
   'gate',
@@ -46,6 +45,7 @@ function* lines(file, text) {
     if (line) {
       yield {
         words: line.split(/\s+/),
+        number: index + 1,
         fail(message) {
           throw new Error(`${file}:${index + 1}: ${message}`);
         },
@@ -76,7 +76,7 @@ export function parseInstruments(file, text) {
   let current;
   let assigned;
 
-  for (const { words, fail } of lines(file, text)) {
+  for (const { words, fail, number } of lines(file, text)) {
     if (words[0] === 'patch') {
       if (words.length !== 3) {
         fail('expected patch ID name');
@@ -103,7 +103,7 @@ export function parseInstruments(file, text) {
       });
       current = settings;
       assigned = new Set();
-      patches.set(key, { id, settings });
+      patches.set(key, { id, settings, line: number });
       continue;
     }
 
@@ -191,6 +191,8 @@ function note(token, previousOctave, fail) {
 export function parseCue(file, text, patches) {
   const phrases = new Map();
   const tracks = [];
+  const trackNames = new Set();
+  const timedPatterns = new Set();
   let id;
   let cueName;
   let block;
@@ -203,7 +205,7 @@ export function parseCue(file, text, patches) {
         fail('expected cue ID name');
       }
 
-      id = integer(arg, 1, 255, fail);
+      id = integer(arg, 1, 23, fail);
       cueName = name(words[2], fail);
       continue;
     }
@@ -220,7 +222,10 @@ export function parseCue(file, text, patches) {
       if (op === 'phrase') {
         name(arg, fail);
 
-        if (phrases.has(arg) || ['loop', 'repeat', 'stop'].includes(arg)) {
+        if (
+          phrases.has(arg) ||
+          ['cue', 'phrase', 'track', 'loop', 'repeat', 'stop'].includes(arg)
+        ) {
           fail(`duplicate or reserved phrase ${arg}`);
         }
 
@@ -228,12 +233,16 @@ export function parseCue(file, text, patches) {
           fail('declare phrases before tracks');
         }
 
-        block = { type: 'phrase', events: [], octave: 0 };
+        block = { type: 'phrase', index: phrases.size, events: [], octave: 0 };
         phrases.set(arg, { index: phrases.size, events: block.events });
       } else {
-        if (arg !== voiceNames[tracks.length]) {
-          fail(`expected track ${voiceNames[tracks.length] ?? '(no more tracks)'}`);
+        name(arg, fail);
+
+        if (trackNames.has(arg) || tracks.length >= 3) {
+          fail(`duplicate or excess track ${arg}`);
         }
+
+        trackNames.add(arg);
 
         block = { type: 'track', commands: [], labels: new Map(), ended: false };
         tracks.push(block.commands);
@@ -261,10 +270,15 @@ export function parseCue(file, text, patches) {
 
           block.octave = event.octave;
           block.events.push(event);
+          timedPatterns.add(block.index);
         }
       }
 
       continue;
+    }
+
+    if (block.commands.length >= 256) {
+      fail('track exceeds 256 command positions');
     }
 
     if (block.ended) {
@@ -300,13 +314,7 @@ export function parseCue(file, text, patches) {
 
       const body = block.commands.slice(cursor);
 
-      if (
-        !body.some(
-          (cmd) =>
-            cmd.kind === 'playPattern' &&
-            [...phrases.values()][cmd.pattern].events.some((e) => e.kind === 'note'),
-        )
-      ) {
+      if (!body.some((cmd) => cmd.kind === 'playPattern' && timedPatterns.has(cmd.pattern))) {
         fail(`empty or zero-duration ${op} ${label}`);
       }
 
@@ -354,10 +362,11 @@ export async function compileScore(directory) {
   const ids = new Set();
 
   for (const file of (await readdir(directory)).filter((path) => path.endsWith('.score')).sort()) {
-    const cue = parseCue(file, await readFile(join(directory, file), 'utf8'), patches);
+    const source = await readFile(join(directory, file), 'utf8');
+    const cue = parseCue(file, source, patches);
 
     if (names.has(cue.name) || ids.has(cue.id)) {
-      throw new Error(`${file}:1: duplicate cue name or ID`);
+      lines(file, source).next().value.fail('duplicate cue name or ID');
     }
 
     cues.push(cue);
@@ -365,8 +374,23 @@ export async function compileScore(directory) {
     ids.add(cue.id);
   }
 
+  // Game actions index cues by selector; startup playback resumes by stable phrase and track order.
+  for (let id = 1; id <= 23; id++) {
+    if (!ids.has(id)) {
+      throw new Error(`Missing game cue ${id} in ${directory}`);
+    }
+  }
+
+  const instruments = [...patches.values()].sort((a, b) => a.id - b.id);
+
+  for (const [index, patch] of instruments.entries()) {
+    if (patch.id !== index) {
+      throw new Error(`${library}:${patch.line}: missing instrument ID ${index}`);
+    }
+  }
+
   return {
-    cues: cues.sort((a, b) => a.id - b.id),
-    patches: [...patches.values()].sort((a, b) => a.id - b.id),
+    sequences: cues.sort((a, b) => a.id - b.id).map((cue) => cue.definition),
+    instruments: instruments.map((patch) => patch.settings),
   };
 }

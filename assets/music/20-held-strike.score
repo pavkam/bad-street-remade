@@ -1,0 +1,39 @@
+cue 20 held-strike
+
+phrase set-drone
+  @held-drone
+
+phrase repeated-fifth
+  G5/2
+
+phrase set-middle
+  @held-answer
+
+phrase falling-answer
+  G5/2 hold/3 F4/2 hold/2 F2/2 C5/2
+  hold/1
+
+phrase low-pickup
+  @held-glide
+  C0/1~
+
+phrase held-fifth
+  G3/48~
+
+track drone
+  set-drone
+  :cycle
+  repeated-fifth
+  loop cycle
+
+track answer
+  set-middle
+  :cycle
+  falling-answer
+  loop cycle
+
+track sustain
+  low-pickup
+  :cycle
+  held-fifth
+  loop cycle

@@ -1,0 +1,37 @@
+cue 23 knockdown
+
+phrase chromatic-fall
+  hold/1
+  @knockdown-vibrato
+  D#5/12 hold/4 D5/12 hold/4 C#5/12 hold/4
+  C5/24~ C5/8~ C5/8
+
+phrase octave-fall
+  hold@5/2
+  @knockdown-vibrato
+  C6/12 hold/4 B5/12 hold/4 A#5/12 hold/4
+
+phrase repeated-sixth
+  A5/4
+
+phrase upper-fall
+  @knockdown-vibrato
+  F#5/12 hold/4 F5/12 hold/4 E5/12 hold/4
+
+phrase repeated-third
+  D#5/8 D#5/8 D#5/8 D#5/8 D#5/8 hold/24
+
+track chromatic
+  chromatic-fall
+  stop
+
+track octave-fall
+  octave-fall
+  :refrain
+  repeated-sixth
+  repeat 8 refrain
+  stop
+
+track upper-fall
+  upper-fall repeated-third
+  stop

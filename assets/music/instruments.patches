@@ -1,3 +1,196 @@
+; IDs preserve the original instrument selections. Phrases use names.
+
+patch 0 low-octaves
+  gate=128 volume=9 transpose=-2
+  envelopePhase=128
+  modulation=255 masterVolume=31 noiseControl=164
+
+patch 1 wide-vibrato
+  gate=20 volume=9 vibrato=79/4
+  envelopePhase=128
+  modulation=128 masterVolume=31 noiseControl=112
+
+patch 2 rising-jump
+  gate=65 volume=9 transpose=-2 glide=5
+  envelopeDecay=3 envelopePhase=1 instrumentParameter4=3 instrumentParameter5=27 noise=9
+  modulation=240 masterVolume=31 noiseControl=98 envelopeReset=3 modulationParameterA=3 modulationParameterB=255
+
 patch 3 award-slide
   gate=20 volume=10 transpose=1 glide=3
-  envelopePhase=128 modulation=240 masterVolume=31 noiseControl=98
+  envelopePhase=128
+  modulation=240 masterVolume=31 noiseControl=98
+
+patch 4 low-jump
+  gate=20 volume=9 transpose=-3
+  envelopePhase=128
+  modulation=240 masterVolume=31 noiseControl=98
+
+patch 5 falling-slide
+  gate=128 volume=137 glide=21
+  envelopePhase=1 noise=5
+  modulation=255 masterVolume=95 noiseControl=109
+
+patch 6 octave-wrap
+  gate=128 volume=137 transpose=7 glide=21
+  envelopePhase=1 noise=9
+  modulation=128 masterVolume=31 noiseControl=73
+
+patch 7 rising-vibrato
+  gate=65 volume=9 transpose=-2 glide=3 vibrato=20/2
+  envelopeDecay=3 envelopePhase=1 instrumentParameter4=3 instrumentParameter5=27 noise=9
+  modulation=255 masterVolume=31 noiseControl=173 envelopeReset=3 modulationParameterA=3 modulationParameterB=255
+
+patch 8 low-strike
+  gate=64 volume=25 vibrato=9/4
+  envelopeDecay=3 envelopePhase=1 instrumentParameter4=1 instrumentParameter5=4 noise=4
+  modulation=143 masterVolume=31 noiseControl=112 envelopeReset=3 modulationParameterA=3
+
+patch 9 middle-strike
+  gate=128 volume=10
+  noise=8
+  modulation=255 masterVolume=31 noiseControl=102
+
+patch 10 high-strike
+  gate=20 volume=43 transpose=3 glide=1 vibrato=252/2
+  noise=9
+  modulation=128 masterVolume=31 noiseControl=73
+
+patch 11 tied-slide
+  gate=16 volume=7 transpose=2 glide=52 vibrato=255/2
+  envelopeDecay=5 envelopePhase=1 instrumentParameter4=3 instrumentParameter5=45 noise=2
+  modulation=240 masterVolume=95 noiseControl=109
+
+patch 12 held-drone
+  gate=128 volume=88 glide=115
+  envelopePhase=31
+  modulation=255 masterVolume=31 noiseControl=114
+
+patch 13 held-answer
+  gate=128 volume=18 transpose=-1
+  envelopePhase=31
+  modulation=240 masterVolume=31 noiseControl=104
+
+patch 14 held-glide
+  gate=64 volume=128 transpose=-1 glide=17
+  envelopeDecay=2 envelopePhase=31 instrumentParameter4=2 instrumentParameter5=31 noise=121
+  modulation=255 masterVolume=31 noiseControl=114
+
+patch 15 knockback-pulse
+  gate=20 volume=8 transpose=1 glide=3
+  envelopePhase=31
+  modulation=240 masterVolume=255 noiseControl=255
+
+patch 16 projectile-slide
+  gate=128 volume=138 glide=17 vibrato=off/252/4 gatedVibrato=on
+  envelopePhase=31
+  modulation=255 masterVolume=79 noiseControl=87
+
+patch 17 impact-rise
+  gate=20 volume=54 transpose=2 glide=3 vibrato=160/2
+  envelopePhase=95
+  modulation=240 masterVolume=31 noiseControl=102
+
+patch 18 impact-fifth
+  gate=128 volume=9
+  envelopePhase=31 noise=8
+  modulation=255 masterVolume=31 noiseControl=173
+
+patch 19 impact-top
+  gate=20 volume=40 transpose=2 glide=1 vibrato=252/2
+  envelopePhase=31 noise=9
+  modulation=240 masterVolume=31 noiseControl=102
+
+patch 20 spinning-fifth
+  gate=128 volume=8 transpose=-2
+  envelopePhase=31 noise=8
+  modulation=255 masterVolume=31 noiseControl=173
+
+patch 21 bark-low
+  gate=20 volume=54 transpose=2 glide=3 vibrato=160/2
+  envelopePhase=31
+  modulation=240 masterVolume=31 noiseControl=102
+
+patch 22 bark-middle
+  gate=20 volume=40 transpose=3 glide=1 vibrato=252/2
+  envelopePhase=31 noise=7
+  modulation=240 masterVolume=31 noiseControl=102
+
+patch 23 bark-high
+  gate=128 volume=74 transpose=-3
+  envelopePhase=95 noise=4
+  modulation=255 masterVolume=31 noiseControl=78
+
+patch 24 finale-attack
+  gate=64 volume=128 transpose=-1 glide=3 vibrato=40/4 gatedVibrato=on
+  envelopeDecay=2 envelopePhase=31 instrumentParameter4=3 instrumentParameter5=31 noise=121
+  modulation=255 masterVolume=31 noiseControl=104
+
+patch 25 projectile-rise
+  gate=16 volume=153 transpose=1 glide=12
+  envelopePhase=31
+  modulation=240 masterVolume=79 noiseControl=5
+
+patch 26 lift-pickup
+  gate=64 volume=165
+  envelopePhase=31 instrumentParameter4=2 instrumentParameter5=11 noise=52
+  modulation=255 masterVolume=47 noiseControl=66
+
+patch 27 lift-vibrato
+  gate=64 volume=153 transpose=-1 glide=3 vibrato=254/4 gatedVibrato=on
+  envelopeDecay=15 envelopePhase=255 instrumentParameter4=2 instrumentParameter5=7
+  modulation=255 masterVolume=47 noiseControl=64 envelopeReset=4 modulationParameterA=7 modulationParameterB=255
+
+patch 28 recovery-low
+  gate=64 volume=128 glide=6
+  envelopeDecay=1 envelopePhase=1 instrumentParameter4=4 instrumentParameter5=31 noise=121
+  modulation=240 masterVolume=31 noiseControl=57
+
+patch 29 recovery-tail
+  gate=64 volume=140 transpose=-1 glide=2
+  envelopeDecay=1 envelopePhase=1 instrumentParameter4=4 instrumentParameter5=31 noise=3
+  modulation=255 masterVolume=31 noiseControl=109
+
+patch 30 recovery-middle
+  gate=64 volume=128 transpose=-1 glide=7
+  envelopePhase=31 instrumentParameter4=7 instrumentParameter5=15 noise=121
+  modulation=255 masterVolume=31 noiseControl=57
+
+patch 31 recovery-high
+  gate=20 volume=140 transpose=-3 glide=off/40 vibrato=64/2 gatedVibrato=on
+  envelopeDecay=3 envelopePhase=31 instrumentParameter4=1 instrumentParameter5=32 noise=6
+  modulation=240 masterVolume=31 noiseControl=79
+
+patch 32 fuse-low
+  gate=128 volume=76 transpose=-3
+  envelopePhase=95 noise=4
+  modulation=255 masterVolume=31 noiseControl=84
+
+patch 33 fuse-pulse
+  gate=128 volume=12
+  noise=8
+  modulation=255 masterVolume=31 noiseControl=93
+
+patch 34 street-arpeggio
+  gate=64 volume=40
+  envelopeDecay=3 envelopePhase=31 noise=16
+  modulation=255 masterVolume=24 noiseControl=76
+
+patch 35 street-pulse
+  gate=64 volume=74 transpose=-1 vibrato=5/8
+  envelopeDecay=1 envelopePhase=128 instrumentParameter4=1
+  modulation=240 masterVolume=15 noiseControl=252
+
+patch 36 street-melody
+  gate=64 volume=122
+  envelopeDecay=3 envelopePhase=1 instrumentParameter4=2 instrumentParameter5=4
+  masterVolume=15
+
+patch 37 street-fanfare
+  gate=64 volume=26 glide=4 vibrato=30/4
+  envelopeDecay=9 envelopePhase=1 instrumentParameter4=2 instrumentParameter5=21 noise=3
+  masterVolume=15
+
+patch 38 knockdown-vibrato
+  gate=64 volume=154 transpose=-1 vibrato=48/3
+  envelopeDecay=15 envelopePhase=128 noise=122
+  modulation=240 masterVolume=31 noiseControl=76
