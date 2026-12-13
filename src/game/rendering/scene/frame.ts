@@ -114,8 +114,8 @@ export class SceneFrames {
       } else {
         const frame = requiredAt(this.game.entities.items, entity).renderedFrame;
         const origin = requiredAt(this.game.renderer.entityViews, entity).previousProjectedX;
-        const bearing = this.game.geometry.frameDefinition(frame).bearing;
-        const width = this.game.geometry.frameDefinition(frame).width;
+        const bearing = this.game.geometry.frameDefinition(frame).drawn.bearing;
+        const width = this.game.geometry.frameDefinition(frame).drawn.width;
         let left: number;
         let right: number;
 
@@ -142,13 +142,13 @@ export class SceneFrames {
         requiredAt(this.game.renderer.entityViews, entity).right = right & 255;
         const bottom =
           (requiredAt(this.game.renderer.entityViews, entity).previousY -
-            this.game.geometry.frameDefinition(frame).top -
+            this.game.geometry.frameDefinition(frame).drawn.bottomInset -
             requiredAt(this.game.renderer.entityViews, entity).originCorrection) &
           BYTE_MASK;
 
         requiredAt(this.game.renderer.entityViews, entity).bottom = bottom & 255;
         requiredAt(this.game.renderer.entityViews, entity).top =
-          (bottom - this.game.geometry.frameDefinition(frame).bottom) & 255;
+          (bottom - this.game.geometry.frameDefinition(frame).drawn.height) & 255;
       }
 
       requiredAt(this.game.renderer.entityViews, entity).dirtyLeft =

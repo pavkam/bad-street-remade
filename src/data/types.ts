@@ -15,17 +15,6 @@ export interface EntityRoleDefinition {
   readonly assetVariant: number;
   readonly defaultAction: number;
 }
-export interface FrameGeometryDefinition {
-  readonly anchor: number;
-  readonly collisionNear: number;
-  readonly collisionFar: number;
-  readonly collisionTop: number;
-  readonly collisionBottom: number;
-  readonly bearing: number;
-  readonly width: number;
-  readonly top: number;
-  readonly bottom: number;
-}
 export interface InteractionDefinition {
   readonly height: number;
   readonly near: number;
