@@ -1,0 +1,154 @@
+{
+  "status": "passed",
+  "executable_sha256": "8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b",
+  "unicorn_version": "2.1.4",
+  "total_cases": 111502,
+  "functions": {
+    "f_0000_0061": {
+      "cases": 3072,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "11000fd74a75f6fc727b0ae31e54269942ac8b4d8594b746e6a3b3e0909308e3"
+    },
+    "f_0000_0086": {
+      "cases": 1536,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "27a0d876bf6b013ecaf10ebb9e3db1b6e2452f6bd5e0ca2936ba4949fc03b636"
+    },
+    "f_0000_07aa": {
+      "cases": 160,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "4938ab690d4fb29ea42e7f0fc49ea52d5ce6b91cda66108eec95c3503c4dff54"
+    },
+    "f_0000_0818": {
+      "cases": 18,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "aac2521f94ad93360344ef30fded9425b6e0f46984dbabc0616967c6c54c6c07"
+    },
+    "f_0000_12cd": {
+      "cases": 800,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "ad6bc39e4aa9a43689ccbac5aa185a3493c32390410c0addf44af72b079f9acc"
+    },
+    "f_0000_2492": {
+      "cases": 40,
+      "scope": "actual cell-write and rectangle routines; rectangle flush dependency intercepted",
+      "digest_sha256": "a347b6de03c91ab30d1d03c19799f90cc708fb45919477ac9037191a91b0fcb5"
+    },
+    "f_0000_24c3": {
+      "cases": 40,
+      "scope": "actual cell-write and rectangle routines; rectangle flush dependency intercepted",
+      "digest_sha256": "a347b6de03c91ab30d1d03c19799f90cc708fb45919477ac9037191a91b0fcb5"
+    },
+    "f_0000_24de": {
+      "cases": 1000,
+      "scope": "rectangle flush dependency intercepted; entire 40x25 logical tile grid checked",
+      "digest_sha256": "238b06b1bd02d7933999e64913cdb2898aad282d1a4d32f4715e3ecf9ebb974d"
+    },
+    "f_0000_2704": {
+      "cases": 1536,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "f136eff65ca80c9bd9f8cc576f008de450fd630b1f0a3fd7a08aaeee5579c2d8"
+    },
+    "f_0000_272f": {
+      "cases": 308,
+      "scope": "lives redraw dependency intercepted; valid packed-BCD additions and score wrap tested",
+      "digest_sha256": "218c992031ad36e1dbb9271d86773331cc39baba4ba709b0a396be54fb572c4a"
+    },
+    "f_0000_2767": {
+      "cases": 12,
+      "scope": "score formatter plus actual tile-write routines; rectangle flush dependency intercepted",
+      "digest_sha256": "fa2b89bd950859bf120ec9e0986fb5afe254b7c1aaa363bb07c8ecb5009df0ea"
+    },
+    "f_0000_4172": {
+      "cases": 256,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "98b343fd5b3aa223282a3ce3c030dba8c9c05d1e52504ccd9ff62926ff8f1b03"
+    },
+    "f_0000_44c7": {
+      "cases": 25056,
+      "scope": "all 97 unprefixed frame selectors x256 parameter bytes; original decoder instructions, no substituted dependencies; selected commands 66/6D/74/78; stopped before next dispatch, no full entity script claimed",
+      "digest_sha256": "8635166cead74f92e653944c920040c55e680c3d58f5d9721723192f24b798de"
+    },
+    "f_0000_4c54": {
+      "cases": 160,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "f217c76baec8530fa692defdf15614b60071181514b201ecf037f44ff506b811"
+    },
+    "f_0000_4c6d": {
+      "cases": 24,
+      "scope": "literal two-byte script operand and actual fallthrough callback helper; callback body controlled",
+      "digest_sha256": "576096936faeaad91bc3171b57e01d9d72c9410a39bbb5fdde6fe8d715b3f779"
+    },
+    "f_0000_4c87": {
+      "cases": 24,
+      "scope": "actual indirect call/return; callback clobbers registers and flags under control",
+      "digest_sha256": "621cc2228f398d87ef43dedbd5302d0efd007c59376543943fcd024ff3f07e6a"
+    },
+    "f_0000_7f15": {
+      "cases": 648,
+      "scope": "BIOS tick response controlled; wait dependency intercepted; signed comparison and wrap boundaries included",
+      "digest_sha256": "ff3218864f637deba88ac47f903902bce980563cc1943b4208708aa85813fc0e"
+    },
+    "f_0000_845d": {
+      "cases": 5,
+      "scope": "actual resource tables and filename builder; DOS reader intercepted at tail entry",
+      "digest_sha256": "b9f48fa0557556a6539d9d3870abc03405b51437855061c7bd88e8036de1e4dd"
+    },
+    "f_0000_8c14": {
+      "cases": 200,
+      "scope": "measurement dependency 8C5A controlled; calibrated center/deadzone conversion tested",
+      "digest_sha256": "cd4a4a2a63e6a387741d7a9b5dba4748d582ea4d0b2c22bafab01da4d06248e0"
+    },
+    "f_0000_8c5a": {
+      "cases": 24,
+      "scope": "synthetic gameport discharge samples; no real joystick timing measured",
+      "digest_sha256": "d4e2fcef50526bba4f84df57444d5abb18852ac8ca9c33dd7b506f817cd0c117"
+    },
+    "f_0000_8c97": {
+      "cases": 7,
+      "scope": "gameport readiness controlled; measurement dependency 8C5A returns X=30,Y=80; observed Y threshold stores X/2",
+      "digest_sha256": "a186601979819f87d0aeb57d63e2455094dece98ce470939b0deb71ee0314460"
+    },
+    "f_0000_8e9c": {
+      "cases": 1792,
+      "scope": "port 61h read value controlled; all port writes compared",
+      "digest_sha256": "1103f4236690cabfcb1af59c9cd77645b5167012bd831c73c2b135c8a1bae635"
+    },
+    "f_0000_8eaf": {
+      "cases": 256,
+      "scope": "port 61h read value controlled; all port writes compared",
+      "digest_sha256": "c4474a0992bc256a0450b3761f975296046519584ac99f3590afd9c27333075f"
+    },
+    "f_0000_8f61": {
+      "cases": 8448,
+      "scope": "keyboard port input controlled; stopped before saved INT09 chain; model-FE path; all scan bytes in model-FE path; all incoming AL bytes in FD path; stopped before saved INT09 chain",
+      "digest_sha256": "d30e9b00adc25fc368b28eefd9eeca8e295fad2d4afcbeefc3672482bae84749"
+    },
+    "f_0000_8fec": {
+      "cases": 256,
+      "scope": "BDA tick byte advanced on controlled memory reads; measures logical waits, not wall-clock duration",
+      "digest_sha256": "c0c1c0d7287322517dde9aadcc9c892bae4d0fed9d9c2873a3433f0bba16dd22"
+    },
+    "f_0000_901a": {
+      "cases": 65536,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "f89d80d12d09a1187fa5082a205d9198a7089d88ad103e096cd74e09736361a8"
+    },
+    "f_0000_9032": {
+      "cases": 8,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "44ba0cfd3309166795bb3ca83db31efdc1c6601020beb0174d56324edb202a58"
+    },
+    "f_0000_9052": {
+      "cases": 24,
+      "scope": "DOS service results controlled; read error/short-read ignored, open/close error branch checked; key polling controlled",
+      "digest_sha256": "1a3ae21bc59c6a41ab49ad4efc0f796b93cb253ed73eb42807e129a32c54daab"
+    },
+    "f_0000_9226": {
+      "cases": 256,
+      "scope": "original instructions; no substituted game dependencies",
+      "digest_sha256": "acd464e0d6766cf41902b219741c7c3576cefa92ba7beb0ffb41d1045f8f2e48"
+    }
+  },
+  "limits": "Original routine instructions under controlled dependencies/hardware. No complete DOS game run, real device timing, or JavaScript equivalence is claimed."
+}

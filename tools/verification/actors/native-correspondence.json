@@ -1,0 +1,1301 @@
+{
+  "role": "Original action-record entry groups to actor-owned generator methods. Historical entry indices and frame records are offline evidence only; static correspondence is not exhaustive execution coverage.",
+  "programs": {
+    "bombFuse": {
+      "entry": 0,
+      "frames": [3, 4, 5, 10, 11, 12, 13],
+      "source": "src/game/actors/thrown-object.ts",
+      "source_sha256": "e6f0731f158773c91897da80d17d279352be30fb82ad220dce39a7b8b55bd979",
+      "original_module": "kind_09",
+      "method": "ThrownObjectActor.bombFuse",
+      "line": 39
+    },
+    "bonusBounce": {
+      "entry": 15,
+      "frames": [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+      "source": "src/game/actors/thrown-object.ts",
+      "source_sha256": "e6f0731f158773c91897da80d17d279352be30fb82ad220dce39a7b8b55bd979",
+      "original_module": "kind_09",
+      "method": "ThrownObjectActor.bonusBounce",
+      "line": 69
+    },
+    "collectableApproach": {
+      "entry": 32,
+      "frames": [35, 39, 42],
+      "source": "src/game/actors/thrown-object.ts",
+      "source_sha256": "e6f0731f158773c91897da80d17d279352be30fb82ad220dce39a7b8b55bd979",
+      "original_module": "kind_09",
+      "method": "ThrownObjectActor.collectableApproach",
+      "line": 95
+    },
+    "removeOffscreen": {
+      "entry": 47,
+      "frames": [],
+      "source": "src/game/actors/thrown-object.ts",
+      "source_sha256": "e6f0731f158773c91897da80d17d279352be30fb82ad220dce39a7b8b55bd979",
+      "original_module": "kind_09",
+      "method": "ThrownObjectActor.removeOffscreen",
+      "line": 148
+    },
+    "showNiceDogBubble": {
+      "entry": 52,
+      "frames": [54],
+      "source": "src/game/actors/speech-bubble.ts",
+      "source_sha256": "1caa78d3b5125c5e42d258630069ce6f61d1e2dba5ce43a11b421a9613a9fafd",
+      "original_module": "kind_13",
+      "method": "SpeechBubbleActor.showNiceDogBubble",
+      "line": 36
+    },
+    "showBruteBubble": {
+      "entry": 57,
+      "frames": [59],
+      "source": "src/game/actors/speech-bubble.ts",
+      "source_sha256": "1caa78d3b5125c5e42d258630069ce6f61d1e2dba5ce43a11b421a9613a9fafd",
+      "original_module": "kind_13",
+      "method": "SpeechBubbleActor.showBruteBubble",
+      "line": 47
+    },
+    "showExclamationBubble": {
+      "entry": 62,
+      "frames": [65],
+      "source": "src/game/actors/speech-bubble.ts",
+      "source_sha256": "1caa78d3b5125c5e42d258630069ce6f61d1e2dba5ce43a11b421a9613a9fafd",
+      "original_module": "kind_13",
+      "method": "SpeechBubbleActor.showExclamationBubble",
+      "line": 58
+    },
+    "fattyApproach": {
+      "entry": 67,
+      "frames": [],
+      "source": "src/game/actors/fatty.ts",
+      "source_sha256": "c2b59dc9b717f8b519a36a9173cb79e98ff7c7dfaa7f05307d80ffce428e6c7b",
+      "original_module": "kind_12",
+      "method": "FattyActor.fattyApproach",
+      "line": 36
+    },
+    "fattyStrike": {
+      "entry": 71,
+      "frames": [71, 73],
+      "source": "src/game/actors/fatty.ts",
+      "source_sha256": "c2b59dc9b717f8b519a36a9173cb79e98ff7c7dfaa7f05307d80ffce428e6c7b",
+      "original_module": "kind_12",
+      "method": "FattyActor.fattyStrike",
+      "line": 50
+    },
+    "fattyWalk": {
+      "entry": 82,
+      "frames": [82, 83, 84, 85],
+      "source": "src/game/actors/fatty.ts",
+      "source_sha256": "c2b59dc9b717f8b519a36a9173cb79e98ff7c7dfaa7f05307d80ffce428e6c7b",
+      "original_module": "kind_12",
+      "method": "FattyActor.fattyWalk",
+      "line": 73
+    },
+    "fattyRetreat": {
+      "entry": 87,
+      "frames": [],
+      "source": "src/game/actors/fatty.ts",
+      "source_sha256": "c2b59dc9b717f8b519a36a9173cb79e98ff7c7dfaa7f05307d80ffce428e6c7b",
+      "original_module": "kind_12",
+      "method": "FattyActor.fattyRetreat",
+      "line": 80
+    },
+    "heavyKnockdown": {
+      "entry": 93,
+      "frames": [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 417, 109],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "combat",
+      "method": "PlayerActor.heavyKnockdown",
+      "line": 322
+    },
+    "timeoutKnockback": {
+      "entry": 112,
+      "frames": [119, 122, 123, 125],
+      "source": "src/game/actors/bulldog.ts",
+      "source_sha256": "4a174db1bf86e2b623ba44072cb76de3c0c45b1cc5bd08458f2a3448beca51f8",
+      "original_module": "combat",
+      "method": "BulldogActor.timeoutKnockback",
+      "line": 39
+    },
+    "linkedKnockback": {
+      "entry": 115,
+      "frames": [119, 122, 123, 125],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.linkedKnockback",
+      "line": 66
+    },
+    "risingStrike": {
+      "entry": 127,
+      "frames": [127, 129, 132, 135, 138, 141, 144, 147, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.risingStrike",
+      "line": 450
+    },
+    "lowHitReaction": {
+      "entry": 150,
+      "frames": [153, 156, 344, 346, 349, 351],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.lowHitReaction",
+      "line": 90
+    },
+    "forwardThrow": {
+      "entry": 158,
+      "frames": [159, 168, 169, 163, 164],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.forwardThrow",
+      "line": 488
+    },
+    "sweep": {
+      "entry": 171,
+      "frames": [172, 175, 178, 179, 182, 183, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.sweep",
+      "line": 523
+    },
+    "upperHitReaction": {
+      "entry": 186,
+      "frames": [189, 344, 346, 349, 351],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.upperHitReaction",
+      "line": 113
+    },
+    "raisedStrike": {
+      "entry": 193,
+      "frames": [193, 195, 197, 199, 201, 206, 209, 210, 211, 212, 204, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.raisedStrike",
+      "line": 566
+    },
+    "heldLiftReaction": {
+      "entry": 223,
+      "frames": [227, 231, 233, 234, 236, 217, 218, 219, 220, 221, 239, 243, 246],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.heldLiftReaction",
+      "line": 135
+    },
+    "restoreLiftAsset": {
+      "entry": 245,
+      "frames": [246],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.restoreLiftAsset",
+      "line": 201
+    },
+    "finishLiftReaction": {
+      "entry": 246,
+      "frames": [246],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.finishLiftReaction",
+      "line": 207
+    },
+    "liftStrike": {
+      "entry": 248,
+      "frames": [249, 324, 252, 253, 257],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.liftStrike",
+      "line": 613
+    },
+    "heldComboReaction": {
+      "entry": 261,
+      "frames": [268, 270],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.heldComboReaction",
+      "line": 212
+    },
+    "finishComboReaction": {
+      "entry": 274,
+      "frames": [],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.finishComboReaction",
+      "line": 241
+    },
+    "turningStrike": {
+      "entry": 276,
+      "frames": [277, 279, 281, 283, 285, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.turningStrike",
+      "line": 652
+    },
+    "airborneHitReaction": {
+      "entry": 290,
+      "frames": [295, 296, 298, 300, 301, 302, 303, 304, 305, 308],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.airborneHitReaction",
+      "line": 246
+    },
+    "restoreAssetAndRefresh": {
+      "entry": 308,
+      "frames": [308],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "combat",
+      "method": "GameActor.restoreAssetAndRefresh",
+      "line": 847
+    },
+    "forwardStrike": {
+      "entry": 311,
+      "frames": [313, 315, 317, 320, 322, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.forwardStrike",
+      "line": 686
+    },
+    "linkedHitReaction": {
+      "entry": 329,
+      "frames": [333, 334, 336, 337, 344, 346, 349, 351],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.linkedHitReaction",
+      "line": 273
+    },
+    "groundAndRefresh": {
+      "entry": 351,
+      "frames": [351],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.groundAndRefresh",
+      "line": 303
+    },
+    "shortPunch": {
+      "entry": 353,
+      "frames": [354, 356, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.shortPunch",
+      "line": 1274
+    },
+    "alternatePunch": {
+      "entry": 358,
+      "frames": [359, 361, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.alternatePunch",
+      "line": 1301
+    },
+    "steppedHitReaction": {
+      "entry": 363,
+      "frames": [365, 367, 369, 371, 373],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.steppedHitReaction",
+      "line": 699
+    },
+    "threeFrameWalk": {
+      "entry": 375,
+      "frames": [375, 376, 377],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.threeFrameWalk",
+      "line": 308
+    },
+    "finishThreeFrameWalk": {
+      "entry": 377,
+      "frames": [377],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.finishThreeFrameWalk",
+      "line": 715
+    },
+    "spinningHitReaction": {
+      "entry": 379,
+      "frames": [383, 384, 386, 388, 389, 391, 393, 394, 396, 398, 399, 404, 408, 409],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "combat",
+      "method": "PlayerActor.spinningHitReaction",
+      "line": 368
+    },
+    "impactReaction": {
+      "entry": 401,
+      "frames": [404, 408, 409],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "combat",
+      "method": "PlayerActor.impactReaction",
+      "line": 408
+    },
+    "deathAnimation": {
+      "entry": 412,
+      "frames": [414, 415, 417],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "combat",
+      "method": "PlayerActor.deathAnimation",
+      "line": 430
+    },
+    "extendedStrike": {
+      "entry": 420,
+      "frames": [422, 424, 427, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.extendedStrike",
+      "line": 721
+    },
+    "forwardHitReaction": {
+      "entry": 429,
+      "frames": [432, 436, 438, 369, 371, 373],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.forwardHitReaction",
+      "line": 315
+    },
+    "heldGuard": {
+      "entry": 440,
+      "frames": [441, 443],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "player",
+      "method": "CombatantActor.heldGuard",
+      "line": 600
+    },
+    "combinationStrike": {
+      "entry": 446,
+      "frames": [447, 449, 450, 451, 452, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.combinationStrike",
+      "line": 751
+    },
+    "staggerReaction": {
+      "entry": 454,
+      "frames": [460, 462, 464, 466, 468],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "combat",
+      "method": "MafiosoActor.staggerReaction",
+      "line": 70
+    },
+    "refreshInput": {
+      "entry": 469,
+      "frames": [],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "combat",
+      "method": "MafiosoActor.refreshInput",
+      "line": 92
+    },
+    "stoppedHitReaction": {
+      "entry": 470,
+      "frames": [473, 477, 479, 481],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.stoppedHitReaction",
+      "line": 335
+    },
+    "jumpKick": {
+      "entry": 483,
+      "frames": [485, 486, 487, 488, 490, 492, 494, 496, 499, 500, 501, 502, 503, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.jumpKick",
+      "line": 774
+    },
+    "smallHitReaction": {
+      "entry": 505,
+      "frames": [344, 346, 349, 351],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.smallHitReaction",
+      "line": 351
+    },
+    "runningJump": {
+      "entry": 510,
+      "frames": [
+        520, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 577, 518, 550, 551, 552,
+        553, 554, 555, 556, 557, 558, 559, 561, 516, 538, 539, 540, 541, 542, 543, 544, 545, 547,
+        514, 528, 529, 530, 531, 532, 533, 535
+      ],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.runningJump",
+      "line": 811
+    },
+    "standingJump": {
+      "entry": 522,
+      "frames": [
+        563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 577, 549, 550, 551, 552,
+        553, 554, 555, 556, 557, 558, 559, 561, 537, 538, 539, 540, 541, 542, 543, 544, 545, 547,
+        527, 528, 529, 530, 531, 532, 533, 535
+      ],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.standingJump",
+      "line": 877
+    },
+    "shortStrike": {
+      "entry": 579,
+      "frames": [580, 582, 584],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.shortStrike",
+      "line": 1328
+    },
+    "idle": {
+      "entry": 587,
+      "frames": [587],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.idle",
+      "line": 944
+    },
+    "heldCrouch": {
+      "entry": 589,
+      "frames": [589],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.heldCrouch",
+      "line": 949
+    },
+    "walkWhileHeld": {
+      "entry": 592,
+      "frames": [593, 595, 597, 599, 601],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.walkWhileHeld",
+      "line": 963
+    },
+    "repeatedStrike": {
+      "entry": 603,
+      "frames": [604, 324, 606, 608, 611, 613, 615, 617, 620, 622, 625, 626],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.repeatedStrike",
+      "line": 1003
+    },
+    "heldStrikeReaction": {
+      "entry": 630,
+      "frames": [635, 637, 640, 645, 647, 650],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.heldStrikeReaction",
+      "line": 371
+    },
+    "finishHeldStrikeReaction": {
+      "entry": 653,
+      "frames": [344, 346, 349, 351],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.finishHeldStrikeReaction",
+      "line": 410
+    },
+    "refreshNearPlayer": {
+      "entry": 659,
+      "frames": [],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.refreshNearPlayer",
+      "line": 721
+    },
+    "heldLinkedStrike": {
+      "entry": 660,
+      "frames": [662, 664, 666, 206, 209, 210, 211, 212, 671, 672, 674, 676, 682, 324],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.heldLinkedStrike",
+      "line": 1063
+    },
+    "transformedHitReaction": {
+      "entry": 686,
+      "frames": [688, 690, 692, 696, 246, 217, 218, 219, 220, 221, 703, 706, 707, 708, 709, 720],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.transformedHitReaction",
+      "line": 431
+    },
+    "leaveTransformedHit": {
+      "entry": 712,
+      "frames": [713, 714, 715, 716],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "combat",
+      "method": "CombatantActor.leaveTransformedHit",
+      "line": 520
+    },
+    "restoreTransformedAsset": {
+      "entry": 718,
+      "frames": [720],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "combat",
+      "method": "GameActor.restoreTransformedAsset",
+      "line": 853
+    },
+    "gorillaApproach": {
+      "entry": 723,
+      "frames": [],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.gorillaApproach",
+      "line": 42
+    },
+    "gorillaNearAttack": {
+      "entry": 729,
+      "frames": [729],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.gorillaNearAttack",
+      "line": 57
+    },
+    "boundaryApproach": {
+      "entry": 735,
+      "frames": [755],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.boundaryApproach",
+      "line": 75
+    },
+    "boundaryTurn": {
+      "entry": 748,
+      "frames": [749],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.boundaryTurn",
+      "line": 124
+    },
+    "gorillaProjectileAttack": {
+      "entry": 759,
+      "frames": [762, 764, 765, 766, 769],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.gorillaProjectileAttack",
+      "line": 130
+    },
+    "swingGorillaArms": {
+      "entry": 771,
+      "frames": [773, 775, 776, 778],
+      "source": "src/game/actors/gorilla-attack.ts",
+      "source_sha256": "6a814c045e5864563e0d3ff2c64b201184c541452e4fc9a3bc85f82575480e51",
+      "original_module": "kind_05",
+      "method": "GorillaAttackActor.swingGorillaArms",
+      "line": 23
+    },
+    "gorillaJumpAttack": {
+      "entry": 780,
+      "frames": [
+        780, 783, 784, 785, 786, 787, 788, 789, 790, 792, 793, 794, 795, 796, 797, 798, 800, 804
+      ],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.gorillaJumpAttack",
+      "line": 160
+    },
+    "gorillaWalk": {
+      "entry": 806,
+      "frames": [806, 807, 808],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.gorillaWalk",
+      "line": 195
+    },
+    "gorillaLeap": {
+      "entry": 810,
+      "frames": [
+        810, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 824, 825, 826, 827, 829
+      ],
+      "source": "src/game/actors/gorilla.ts",
+      "source_sha256": "02140ea5002f66bf0f64b39ddf6463b0ebf73f6129f4d140c70f92c2dc329a4c",
+      "original_module": "kind_05",
+      "method": "GorillaActor.gorillaLeap",
+      "line": 201
+    },
+    "spinBanana": {
+      "entry": 834,
+      "frames": [842, 848],
+      "source": "src/game/actors/gorilla-attack.ts",
+      "source_sha256": "6a814c045e5864563e0d3ff2c64b201184c541452e4fc9a3bc85f82575480e51",
+      "original_module": "kind_08",
+      "method": "GorillaAttackActor.spinBanana",
+      "line": 38
+    },
+    "removeParticle": {
+      "entry": 850,
+      "frames": [],
+      "source": "src/game/actors/effect.ts",
+      "source_sha256": "453d491ef5ef2882ac2c0b13c5bdbe160857cc3c6339a55294b25e46e8538b65",
+      "original_module": "kind_08",
+      "method": "EffectActor.removeParticle",
+      "line": 10
+    },
+    "basketBallerPatrol": {
+      "entry": 851,
+      "frames": [862, 863, 865],
+      "source": "src/game/actors/basket-baller.ts",
+      "source_sha256": "36450ef410d74a10570c3f0dcfe4ed3c3791c8c14eb9e8e67e9fd72db3ae8181",
+      "original_module": "kind_02",
+      "method": "BasketBallerActor.basketBallerPatrol",
+      "line": 48
+    },
+    "basketBallerWalk": {
+      "entry": 870,
+      "frames": [870, 871, 872, 873],
+      "source": "src/game/actors/basket-baller.ts",
+      "source_sha256": "36450ef410d74a10570c3f0dcfe4ed3c3791c8c14eb9e8e67e9fd72db3ae8181",
+      "original_module": "kind_02",
+      "method": "BasketBallerActor.basketBallerWalk",
+      "line": 105
+    },
+    "basketBallerRetreat": {
+      "entry": 875,
+      "frames": [],
+      "source": "src/game/actors/basket-baller.ts",
+      "source_sha256": "36450ef410d74a10570c3f0dcfe4ed3c3791c8c14eb9e8e67e9fd72db3ae8181",
+      "original_module": "kind_02",
+      "method": "BasketBallerActor.basketBallerRetreat",
+      "line": 112
+    },
+    "throwBasketball": {
+      "entry": 881,
+      "frames": [887],
+      "source": "src/game/actors/basketball.ts",
+      "source_sha256": "b341dd400e21cb0f1818ec7bd91607fbb818b24df1be57b15d768909a82a96a1",
+      "original_module": "kind_11",
+      "method": "BasketballActor.throwBasketball",
+      "line": 18
+    },
+    "oneFramePause": {
+      "entry": 890,
+      "frames": [890],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "movement",
+      "method": "CombatantActor.oneFramePause",
+      "line": 726
+    },
+    "bulldogApproach": {
+      "entry": 892,
+      "frames": [],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "kind_06",
+      "method": "GameActor.bulldogApproach",
+      "line": 864
+    },
+    "bulldogNearAttack": {
+      "entry": 896,
+      "frames": [896],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "kind_06",
+      "method": "GameActor.bulldogNearAttack",
+      "line": 878
+    },
+    "bulldogStandingAttack": {
+      "entry": 903,
+      "frames": [903, 905, 906, 907, 909, 910, 911],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "kind_06",
+      "method": "GameActor.bulldogStandingAttack",
+      "line": 895
+    },
+    "bulldogSoundAttack": {
+      "entry": 914,
+      "frames": [915, 916],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "kind_06",
+      "method": "GameActor.bulldogSoundAttack",
+      "line": 908
+    },
+    "bulldogLeapAttack": {
+      "entry": 919,
+      "frames": [919, 921, 922, 923, 924, 925, 926, 927, 928, 930, 931],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "kind_06",
+      "method": "GameActor.bulldogLeapAttack",
+      "line": 922
+    },
+    "bulldogLinkedAttack": {
+      "entry": 933,
+      "frames": [934],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "kind_06",
+      "method": "GameActor.bulldogLinkedAttack",
+      "line": 945
+    },
+    "bulldogHop": {
+      "entry": 941,
+      "frames": [942, 943, 944, 945, 946, 947, 948],
+      "source": "src/game/actors/game-actor.ts",
+      "source_sha256": "2a0281d74d6e0372aadfdd646e3ce781e799202d189b12cdd84a7d441c51ef6a",
+      "original_module": "kind_06",
+      "method": "GameActor.bulldogHop",
+      "line": 965
+    },
+    "scalperPatrol": {
+      "entry": 950,
+      "frames": [956, 957],
+      "source": "src/game/actors/scalper-base.ts",
+      "source_sha256": "1f67ece26d818334baf67dcb0b1a733bedb9a46fdec66fdbc4f98c6c67a7ad1e",
+      "original_module": "kind_15",
+      "method": "ScalperBaseActor.scalperPatrol",
+      "line": 61
+    },
+    "scalperPlayerEncounter": {
+      "entry": 959,
+      "frames": [968, 973, 973, 956, 957],
+      "source": "src/game/actors/scalper-base.ts",
+      "source_sha256": "1f67ece26d818334baf67dcb0b1a733bedb9a46fdec66fdbc4f98c6c67a7ad1e",
+      "original_module": "kind_15",
+      "method": "ScalperBaseActor.scalperPlayerEncounter",
+      "line": 87
+    },
+    "scalperExit": {
+      "entry": 979,
+      "frames": [],
+      "source": "src/game/actors/scalper-base.ts",
+      "source_sha256": "1f67ece26d818334baf67dcb0b1a733bedb9a46fdec66fdbc4f98c6c67a7ad1e",
+      "original_module": "kind_15",
+      "method": "ScalperBaseActor.scalperExit",
+      "line": 123
+    },
+    "scalperWalk": {
+      "entry": 980,
+      "frames": [980, 981, 982],
+      "source": "src/game/actors/scalper-base.ts",
+      "source_sha256": "1f67ece26d818334baf67dcb0b1a733bedb9a46fdec66fdbc4f98c6c67a7ad1e",
+      "original_module": "kind_15",
+      "method": "ScalperBaseActor.scalperWalk",
+      "line": 127
+    },
+    "scalperRun": {
+      "entry": 984,
+      "frames": [984, 985, 986],
+      "source": "src/game/actors/scalper-base.ts",
+      "source_sha256": "1f67ece26d818334baf67dcb0b1a733bedb9a46fdec66fdbc4f98c6c67a7ad1e",
+      "original_module": "kind_15",
+      "method": "ScalperBaseActor.scalperRun",
+      "line": 133
+    },
+    "grannyPatrol": {
+      "entry": 988,
+      "frames": [],
+      "source": "src/game/actors/granny.ts",
+      "source_sha256": "d0e08b80d08ed7c5f16c768e380b3ca39acb4d2166770442ae7fe11ca686c4db",
+      "original_module": "kind_04",
+      "method": "GrannyActor.grannyPatrol",
+      "line": 28
+    },
+    "grannyRewardCheck": {
+      "entry": 1002,
+      "frames": [
+        1032, 1033, 1036, 1037, 1038, 1039, 1040, 1041, 1045, 1046, 1047, 1048, 1049, 1050, 1051,
+        1052, 1053, 1055, 1056, 1057, 1058, 1059, 1060, 1061, 1064, 1065, 1066, 1067, 1068, 1069,
+        1070
+      ],
+      "source": "src/game/actors/granny.ts",
+      "source_sha256": "d0e08b80d08ed7c5f16c768e380b3ca39acb4d2166770442ae7fe11ca686c4db",
+      "original_module": "kind_04",
+      "method": "GrannyActor.grannyRewardCheck",
+      "line": 66
+    },
+    "grannyWalk": {
+      "entry": 1007,
+      "frames": [1007, 1008],
+      "source": "src/game/actors/granny.ts",
+      "source_sha256": "d0e08b80d08ed7c5f16c768e380b3ca39acb4d2166770442ae7fe11ca686c4db",
+      "original_module": "kind_04",
+      "method": "GrannyActor.grannyWalk",
+      "line": 153
+    },
+    "grannyTurn": {
+      "entry": 1010,
+      "frames": [1010, 1011, 1014, 1015],
+      "source": "src/game/actors/granny.ts",
+      "source_sha256": "d0e08b80d08ed7c5f16c768e380b3ca39acb4d2166770442ae7fe11ca686c4db",
+      "original_module": "kind_04",
+      "method": "GrannyActor.grannyTurn",
+      "line": 158
+    },
+    "grannyProjectileAttack": {
+      "entry": 1018,
+      "frames": [1018, 1022],
+      "source": "src/game/actors/granny.ts",
+      "source_sha256": "d0e08b80d08ed7c5f16c768e380b3ca39acb4d2166770442ae7fe11ca686c4db",
+      "original_module": "kind_04",
+      "method": "GrannyActor.grannyProjectileAttack",
+      "line": 176
+    },
+    "travelingImpact": {
+      "entry": 1024,
+      "frames": [1026],
+      "source": "src/game/actors/thrown-object.ts",
+      "source_sha256": "e6f0731f158773c91897da80d17d279352be30fb82ad220dce39a7b8b55bd979",
+      "original_module": "kind_09",
+      "method": "ThrownObjectActor.travelingImpact",
+      "line": 152
+    },
+    "finishTravelingImpact": {
+      "entry": 1028,
+      "frames": [],
+      "source": "src/game/actors/thrown-object.ts",
+      "source_sha256": "e6f0731f158773c91897da80d17d279352be30fb82ad220dce39a7b8b55bd979",
+      "original_module": "kind_09",
+      "method": "ThrownObjectActor.finishTravelingImpact",
+      "line": 173
+    },
+    "karateGuyApproach": {
+      "entry": 1072,
+      "frames": [],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuyApproach",
+      "line": 45
+    },
+    "karateGuyNearAttack": {
+      "entry": 1075,
+      "frames": [1077, 1078, 1079, 1082, 1085, 1086],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuyNearAttack",
+      "line": 57
+    },
+    "karateGuyPatrol": {
+      "entry": 1090,
+      "frames": [],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuyPatrol",
+      "line": 88
+    },
+    "karateGuyLinkedAttack": {
+      "entry": 1096,
+      "frames": [1104, 1105, 1110, 1111],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuyLinkedAttack",
+      "line": 102
+    },
+    "karateGuyWalk": {
+      "entry": 1114,
+      "frames": [1115, 1116, 1119, 1121],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuyWalk",
+      "line": 123
+    },
+    "karateGuyFirstProjectile": {
+      "entry": 1124,
+      "frames": [1124, 1126, 1127],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuyFirstProjectile",
+      "line": 135
+    },
+    "karateGuySecondProjectile": {
+      "entry": 1129,
+      "frames": [1129, 1131, 1132],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuySecondProjectile",
+      "line": 154
+    },
+    "firstLinkedImpact": {
+      "entry": 1134,
+      "frames": [1136, 1138],
+      "source": "src/game/actors/karate-hands.ts",
+      "source_sha256": "a1c1ef9927e5e4a0f41d343651dc16cb1e311805d5b39f9621d39b4e27feda6f",
+      "original_module": "kind_10",
+      "method": "KarateHandsActor.firstLinkedImpact",
+      "line": 22
+    },
+    "finishLinkedImpact": {
+      "entry": 1140,
+      "frames": [],
+      "source": "src/game/actors/karate-hands.ts",
+      "source_sha256": "a1c1ef9927e5e4a0f41d343651dc16cb1e311805d5b39f9621d39b4e27feda6f",
+      "original_module": "kind_10",
+      "method": "KarateHandsActor.finishLinkedImpact",
+      "line": 35
+    },
+    "secondLinkedImpact": {
+      "entry": 1141,
+      "frames": [1143, 1145],
+      "source": "src/game/actors/karate-hands.ts",
+      "source_sha256": "a1c1ef9927e5e4a0f41d343651dc16cb1e311805d5b39f9621d39b4e27feda6f",
+      "original_module": "kind_10",
+      "method": "KarateHandsActor.secondLinkedImpact",
+      "line": 39
+    },
+    "karateGuyExit": {
+      "entry": 1148,
+      "frames": [],
+      "source": "src/game/actors/karate-guy.ts",
+      "source_sha256": "58fac17c6817356fb0869d3055af62a0428eaf12f1ae8420eca9cf01dd5e3a70",
+      "original_module": "kind_07",
+      "method": "KarateGuyActor.karateGuyExit",
+      "line": 173
+    },
+    "beginFixedRecovery": {
+      "entry": 1154,
+      "frames": [1177, 1179],
+      "source": "src/game/actors/effect.ts",
+      "source_sha256": "453d491ef5ef2882ac2c0b13c5bdbe160857cc3c6339a55294b25e46e8538b65",
+      "original_module": "recovery",
+      "method": "EffectActor.beginFixedRecovery",
+      "line": 14
+    },
+    "motorcyclistImpact": {
+      "entry": 1158,
+      "frames": [1161, 1162, 1163, 1164, 1165],
+      "source": "src/game/actors/motorcyclist.ts",
+      "source_sha256": "06363f5951ae25e3507b377c004da12ea1c0bbb6653ffbb7a438d83e4c281d31",
+      "original_module": "kind_14",
+      "method": "MotorcyclistActor.motorcyclistImpact",
+      "line": 27
+    },
+    "finishMotorcyclistImpact": {
+      "entry": 1167,
+      "frames": [1169],
+      "source": "src/game/actors/motorcyclist.ts",
+      "source_sha256": "06363f5951ae25e3507b377c004da12ea1c0bbb6653ffbb7a438d83e4c281d31",
+      "original_module": "kind_14",
+      "method": "MotorcyclistActor.finishMotorcyclistImpact",
+      "line": 45
+    },
+    "restartFacingRecovery": {
+      "entry": 1172,
+      "frames": [1173, 1177, 1179],
+      "source": "src/game/actors/effect.ts",
+      "source_sha256": "453d491ef5ef2882ac2c0b13c5bdbe160857cc3c6339a55294b25e46e8538b65",
+      "original_module": "recovery",
+      "method": "EffectActor.restartFacingRecovery",
+      "line": 39
+    },
+    "slidingKnockdown": {
+      "entry": 1182,
+      "frames": [1184, 1185, 1186, 1187, 1188, 417, 1191, 1192, 1193, 1194, 1195],
+      "source": "src/game/actors/player.ts",
+      "source_sha256": "6a7a5e3205467d3a52e66d3046b64228de0ad1363a459f9d99bd65bf54dd9d37",
+      "original_module": "player",
+      "method": "PlayerActor.slidingKnockdown",
+      "line": 1137
+    },
+    "mafiosoApproach": {
+      "entry": 1197,
+      "frames": [],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoApproach",
+      "line": 96
+    },
+    "mafiosoNearAttack": {
+      "entry": 1205,
+      "frames": [1205, 1207, 1209],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoNearAttack",
+      "line": 114
+    },
+    "mafiosoPatrol": {
+      "entry": 1211,
+      "frames": [1219, 1221],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoPatrol",
+      "line": 130
+    },
+    "mafiosoMarginApproach": {
+      "entry": 1225,
+      "frames": [1228],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoMarginApproach",
+      "line": 166
+    },
+    "mafiosoMarginAttack": {
+      "entry": 1233,
+      "frames": [1234, 1271, 1273, 1275],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoMarginAttack",
+      "line": 183
+    },
+    "mafiosoFastApproach": {
+      "entry": 1236,
+      "frames": [],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoFastApproach",
+      "line": 207
+    },
+    "mafiosoFastAttack": {
+      "entry": 1240,
+      "frames": [1240, 1244, 1247],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoFastAttack",
+      "line": 221
+    },
+    "mafiosoSlowApproach": {
+      "entry": 1249,
+      "frames": [],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoSlowApproach",
+      "line": 246
+    },
+    "mafiosoSlowAttack": {
+      "entry": 1253,
+      "frames": [1253, 1255, 1257],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoSlowAttack",
+      "line": 260
+    },
+    "mafiosoRepeatedApproach": {
+      "entry": 1267,
+      "frames": [],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoRepeatedApproach",
+      "line": 299
+    },
+    "mafiosoRepeatedAttack": {
+      "entry": 1271,
+      "frames": [1271, 1273, 1275],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoRepeatedAttack",
+      "line": 313
+    },
+    "mafiosoFirstStrike": {
+      "entry": 1289,
+      "frames": [1291, 1293, 1295, 1296, 1297],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoFirstStrike",
+      "line": 353
+    },
+    "mafiosoSecondStrike": {
+      "entry": 1300,
+      "frames": [1302, 1304, 1305],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoSecondStrike",
+      "line": 373
+    },
+    "mafiosoThirdStrike": {
+      "entry": 1308,
+      "frames": [1310, 1312, 1313],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoThirdStrike",
+      "line": 390
+    },
+    "mafiosoFourthStrike": {
+      "entry": 1316,
+      "frames": [1319, 1322, 1323, 1324, 1327, 1328, 1330, 1331],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoFourthStrike",
+      "line": 407
+    },
+    "doubleLinkedImpact": {
+      "entry": 1334,
+      "frames": [1337, 1338, 1340, 1341],
+      "source": "src/game/actors/mafioso-blade.ts",
+      "source_sha256": "7fc9941324a6af07de9db70e2cf0a7f5d19d1d9ffec290ea98ad3ad9f6001b8b",
+      "original_module": "kind_03",
+      "method": "MafiosoBladeActor.doubleLinkedImpact",
+      "line": 36
+    },
+    "upperLinkedImpact": {
+      "entry": 1343,
+      "frames": [1346, 1347],
+      "source": "src/game/actors/mafioso-blade.ts",
+      "source_sha256": "7fc9941324a6af07de9db70e2cf0a7f5d19d1d9ffec290ea98ad3ad9f6001b8b",
+      "original_module": "kind_03",
+      "method": "MafiosoBladeActor.upperLinkedImpact",
+      "line": 51
+    },
+    "lowerLinkedImpact": {
+      "entry": 1349,
+      "frames": [1352, 1353],
+      "source": "src/game/actors/mafioso-blade.ts",
+      "source_sha256": "7fc9941324a6af07de9db70e2cf0a7f5d19d1d9ffec290ea98ad3ad9f6001b8b",
+      "original_module": "kind_03",
+      "method": "MafiosoBladeActor.lowerLinkedImpact",
+      "line": 63
+    },
+    "crossingLinkedImpact": {
+      "entry": 1355,
+      "frames": [1358, 1360, 1364, 1366],
+      "source": "src/game/actors/mafioso-blade.ts",
+      "source_sha256": "7fc9941324a6af07de9db70e2cf0a7f5d19d1d9ffec290ea98ad3ad9f6001b8b",
+      "original_module": "kind_03",
+      "method": "MafiosoBladeActor.crossingLinkedImpact",
+      "line": 75
+    },
+    "finishCrossingImpact": {
+      "entry": 1367,
+      "frames": [],
+      "source": "src/game/actors/mafioso-blade.ts",
+      "source_sha256": "7fc9941324a6af07de9db70e2cf0a7f5d19d1d9ffec290ea98ad3ad9f6001b8b",
+      "original_module": "kind_03",
+      "method": "MafiosoBladeActor.finishCrossingImpact",
+      "line": 94
+    },
+    "mafiosoWalk": {
+      "entry": 1368,
+      "frames": [1368, 1369, 1370],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "kind_01",
+      "method": "CombatantActor.mafiosoWalk",
+      "line": 551
+    },
+    "mafiosoFastWalk": {
+      "entry": 1372,
+      "frames": [1372, 1369, 1370],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.mafiosoFastWalk",
+      "line": 434
+    },
+    "mafiosoExit": {
+      "entry": 1374,
+      "frames": [],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "kind_01",
+      "method": "CombatantActor.mafiosoExit",
+      "line": 557
+    },
+    "fourFrameExit": {
+      "entry": 1382,
+      "frames": [],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "movement",
+      "method": "CombatantActor.fourFrameExit",
+      "line": 575
+    },
+    "fourFrameWalk": {
+      "entry": 1389,
+      "frames": [1389, 1390, 1391, 1392],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "movement",
+      "method": "CombatantActor.fourFrameWalk",
+      "line": 593
+    },
+    "timedRemoval": {
+      "entry": 1394,
+      "frames": [1395],
+      "source": "src/game/actors/combatant.ts",
+      "source_sha256": "c569885a3958602f6b260e65eef37acc7ecc255b3e7a0acc997ade4135b8c8f8",
+      "original_module": "effects",
+      "method": "CombatantActor.timedRemoval",
+      "line": 535
+    },
+    "fallingRecovery": {
+      "entry": 1398,
+      "frames": [
+        1398, 1400, 1403, 1404, 1405, 1406, 1407, 1408, 1409, 1410, 1411, 1412, 1413, 1414, 1415
+      ],
+      "source": "src/game/actors/effect.ts",
+      "source_sha256": "453d491ef5ef2882ac2c0b13c5bdbe160857cc3c6339a55294b25e46e8538b65",
+      "original_module": "recovery",
+      "method": "EffectActor.fallingRecovery",
+      "line": 71
+    },
+    "briefInterruption": {
+      "entry": 1281,
+      "frames": [1284, 1285, 1286],
+      "source": "src/game/actors/mafioso.ts",
+      "source_sha256": "6811757da9b2af382496f7b76e2ed3d71304a56d4f669f5fa14d226171399750",
+      "original_module": "kind_01",
+      "method": "MafiosoActor.briefInterruption",
+      "line": 335
+    }
+  }
+}

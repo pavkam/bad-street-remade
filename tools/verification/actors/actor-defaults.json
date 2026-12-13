@@ -1,0 +1,166 @@
+{
+  "items": [
+    {
+      "scriptCursor": null,
+      "interruptedScript": null,
+      "returnScript": null,
+      "scriptFlags": 0,
+      "scriptLoopCounter": 0,
+      "callbackFlagA": 0,
+      "callbackFlagB": 0,
+      "commandActions": {
+        "commands": [],
+        "fallback": 0
+      },
+      "motionPacked": 0,
+      "baseCommand": 0,
+      "previousCommand": 0,
+      "aiCommand": 0,
+      "pendingCommand": 0,
+      "requestKind": 0,
+      "commandInterrupt": 0,
+      "interruptedCommand": 0,
+      "storedLinkedCommand": 0
+    },
+    {
+      "scriptCursor": null,
+      "interruptedScript": null,
+      "returnScript": null,
+      "scriptFlags": 0,
+      "scriptLoopCounter": 0,
+      "callbackFlagA": 0,
+      "callbackFlagB": 0,
+      "commandActions": {
+        "commands": [],
+        "fallback": 0
+      },
+      "motionPacked": 0,
+      "baseCommand": 0,
+      "previousCommand": 0,
+      "aiCommand": 0,
+      "pendingCommand": 0,
+      "requestKind": 0,
+      "commandInterrupt": 0,
+      "interruptedCommand": 0,
+      "storedLinkedCommand": 0
+    },
+    {
+      "scriptCursor": null,
+      "interruptedScript": null,
+      "returnScript": null,
+      "scriptFlags": 0,
+      "scriptLoopCounter": 0,
+      "callbackFlagA": 0,
+      "callbackFlagB": 0,
+      "commandActions": {
+        "commands": [],
+        "fallback": 0
+      },
+      "motionPacked": 0,
+      "baseCommand": 0,
+      "previousCommand": 0,
+      "aiCommand": 0,
+      "pendingCommand": 0,
+      "requestKind": 0,
+      "commandInterrupt": 0,
+      "interruptedCommand": 0,
+      "storedLinkedCommand": 0
+    },
+    {
+      "scriptCursor": null,
+      "interruptedScript": null,
+      "returnScript": null,
+      "scriptFlags": 0,
+      "scriptLoopCounter": 0,
+      "callbackFlagA": 0,
+      "callbackFlagB": 0,
+      "commandActions": {
+        "commands": [],
+        "fallback": 0
+      },
+      "motionPacked": 0,
+      "baseCommand": 0,
+      "previousCommand": 0,
+      "aiCommand": 0,
+      "pendingCommand": 0,
+      "requestKind": 0,
+      "commandInterrupt": 0,
+      "interruptedCommand": 0,
+      "storedLinkedCommand": 0
+    },
+    {
+      "scriptCursor": null,
+      "interruptedScript": null,
+      "returnScript": null,
+      "scriptFlags": 0,
+      "scriptLoopCounter": 0,
+      "callbackFlagA": 0,
+      "callbackFlagB": 0,
+      "commandActions": {
+        "commands": [],
+        "fallback": 0
+      },
+      "motionPacked": 0,
+      "baseCommand": 0,
+      "previousCommand": 0,
+      "aiCommand": 0,
+      "pendingCommand": 0,
+      "requestKind": 0,
+      "commandInterrupt": 0,
+      "interruptedCommand": 0,
+      "storedLinkedCommand": 0
+    }
+  ],
+  "globals": {
+    "scriptBase": null,
+    "verticalDelta": 0,
+    "callbackBanks": [
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      },
+      {
+        "token": null,
+        "replacement": null
+      }
+    ],
+    "callbackDecision": 0,
+    "stageActionLookup": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "callbackResult": 0,
+    "facingAdjustedCommand": 0,
+    "interactionDamage": 1,
+    "rewardThreshold": 200
+  }
+}

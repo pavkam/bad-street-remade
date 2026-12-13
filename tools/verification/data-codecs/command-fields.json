@@ -1,0 +1,133 @@
+{
+  "actions": {
+    "97": [
+      "selection"
+    ],
+    "98": [
+      "threshold",
+      "target:word"
+    ],
+    "99": [
+      "callback:word",
+      "replacement:word"
+    ],
+    "100": [],
+    "101": [
+      "scoreLow",
+      "scoreMiddle"
+    ],
+    "102": [
+      "damage"
+    ],
+    "103": [],
+    "104": [
+      "variant",
+      "target:word"
+    ],
+    "105": [],
+    "106": [
+      "target:word"
+    ],
+    "107": [],
+    "108": [
+      "callback:word",
+      "replacement:word"
+    ],
+    "109": [
+      "bank"
+    ],
+    "110": [
+      "target:word"
+    ],
+    "111": [
+      "callback:word",
+      "target:word"
+    ],
+    "112": [
+      "callback:word"
+    ],
+    "113": [],
+    "114": [
+      "target:word"
+    ],
+    "115": [
+      "command"
+    ],
+    "116": [
+      "mode"
+    ],
+    "117": [
+      "descriptor",
+      "variant",
+      "horizontal",
+      "vertical",
+      "target:word"
+    ],
+    "118": [
+      "descriptor",
+      "anchorDelta",
+      "target:word"
+    ],
+    "119": [
+      "target:word"
+    ],
+    "120": [
+      "delta"
+    ],
+    "121": [
+      "facing"
+    ],
+    "122": [
+      "count",
+      "target:word"
+    ],
+    "123": [
+      "count",
+      "target:word"
+    ],
+    "124": [
+      "target:word"
+    ],
+    "125": [],
+    "126": [
+      "target:word"
+    ],
+    "127": []
+  },
+  "stages": {
+    "243": [],
+    "244": [
+      "position"
+    ],
+    "245": [],
+    "246": [
+      "threshold",
+      "target:word"
+    ],
+    "247": [
+      "threshold"
+    ],
+    "248": [],
+    "249": [
+      "target:word"
+    ],
+    "250": [
+      "threshold",
+      "target:word"
+    ],
+    "251": [
+      "threshold"
+    ],
+    "252": [
+      "descriptor"
+    ],
+    "253": [
+      "descriptor",
+      "target:word"
+    ],
+    "254": [
+      "marker"
+    ],
+    "255": []
+  }
+}

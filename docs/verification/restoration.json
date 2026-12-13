@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "date": "2026-10-15",
+  "scope": "Restoration of the pre-rewrite implementation; no new gameplay refactor. Existing tests verify their documented scenarios, not all reported gameplay paths.",
+  "restored_from": ".analysis/native-composition/before",
+  "archived_rewrite": ".analysis/rollback-2026-10-15/rejected-rewrite",
+  "byte_identical_source_test_and_tool_files": {
+    "src": true,
+    "tests": true,
+    "tools": true
+  },
+  "generated_python_cache_excluded": true,
+  "configuration_hashes_match_previous_baseline": true,
+  "production_tests": 76,
+  "artwork_files_preserved": 476,
+  "source_unchanged_during_run": true,
+  "artwork_unchanged_during_run": true,
+  "quality": "TypeScript, ESLint, Prettier and catalogue/link checks passed via npm run verify.",
+  "browser_check": "Restored CGA startup/menu rendered with no browser errors; application left ready to play.",
+  "next_step": "One isolated component with baseline comparisons; see docs/incremental-refactoring.md."
+}
