@@ -7,6 +7,7 @@ export const cast = {
   rightFacingGranny: SpawnPreset.GrannyB,
   scalper: SpawnPreset.Scalper,
   gorilla: SpawnPreset.Gorilla,
+  fatty: SpawnPreset.Fatty,
   karateGuy: SpawnPreset.KarateGuy,
   bulldog: SpawnPreset.Bulldog,
 } as const;
