@@ -17,7 +17,7 @@ const defaults = JSON.parse(readFileSync('tools/verification/actors/actor-defaul
 
 /** Install the frozen actor implementation only in comparison/probe fixtures. */
 export function installReferenceActors(game) {
-  Object.assign(game.renderer.workspace, createOriginalRendererScratch());
+  game.renderer.workspace = createOriginalRendererScratch();
 
   for (const [name, reset] of Object.entries(originalWorkspace)) {
     game[name] = reset.bind(game);
