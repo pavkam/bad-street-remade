@@ -1,11 +1,21 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  closeSync,
+  cpSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// The evidence tag contains the seven originals, their hashes and the test-only x86 oracle.
-const evidence = 'dos-verification-v1';
+const tag = 'dos-verification-v1';
+const evidenceCommit = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const originalOnly = process.argv.includes('--original-only');
 
@@ -13,68 +23,112 @@ function run(command, args, cwd) {
   execFileSync(command, args, { cwd, stdio: 'inherit' });
 }
 
-try {
-  execFileSync('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${evidence}^{commit}`], {
-    cwd: root,
-    stdio: 'ignore',
-  });
-} catch {
-  throw new Error(
-    `The original comparison needs a Git checkout with the evidence tag. Run git fetch origin tag ${evidence} and retry.`,
+function copyCandidate(destination) {
+  // Include additions and local edits. Skip unstaged deletions and ignored build outputs.
+  const files = execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    {
+      cwd: root,
+      encoding: 'utf8',
+    },
   );
+
+  for (const file of files.split('\0').filter(Boolean)) {
+    const source = join(root, file);
+    const target = join(destination, file);
+    const stat = lstatSync(source, { throwIfNoEntry: false });
+
+    if (stat && !stat.isDirectory()) {
+      mkdirSync(dirname(target), { recursive: true });
+      cpSync(source, target, { verbatimSymlinks: true });
+    }
+  }
+}
+
+function checkOriginalFiles(checkout) {
+  const manifest = JSON.parse(readFileSync(join(checkout, 'decompiled/executable.json'), 'utf8'));
+
+  for (const { name, sha256 } of manifest.files) {
+    const bytes = readFileSync(join(checkout, 'game', name));
+
+    if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+      throw new Error(`Evidence checksum failed for ${name}`);
+    }
+  }
+}
+
+function captureOriginal(checkout, output) {
+  const file = openSync(output, 'wx');
+
+  try {
+    execFileSync(process.execPath, ['tests/replays/capture-original.mjs', '--capture'], {
+      cwd: checkout,
+      stdio: ['ignore', file, 'inherit'],
+    });
+  } finally {
+    closeSync(file);
+  }
+
+  return JSON.parse(readFileSync(output, 'utf8'));
+}
+
+let resolved;
+
+try {
+  resolved = execFileSync('git', ['rev-parse', '--verify', `refs/tags/${tag}^{commit}`], {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+} catch {
+  throw new Error(`Missing reference tag. Run git fetch origin tag ${tag} and retry.`);
+}
+
+if (resolved !== evidenceCommit) {
+  throw new Error(`Expected ${tag} at ${evidenceCommit}, found ${resolved}`);
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'badstr-reference-'));
-const checkout = join(temporary, 'game');
+const reference = join(temporary, 'reference');
+const candidate = join(temporary, 'candidate');
+const install = ['ci', '--no-audit', '--no-fund'];
 
 try {
   run(
     'git',
-    [
-      '-c',
-      'advice.detachedHead=false',
-      'clone',
-      '--quiet',
-      '--local',
-      '--branch',
-      evidence,
-      '--single-branch',
-      root,
-      checkout,
-    ],
+    ['clone', '--quiet', '--local', '--branch', tag, '--single-branch', root, reference],
     root,
   );
+  // Check the checkout itself as well: another Git process may have moved the tag during clone.
+  const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: reference, encoding: 'utf8' });
 
-  if (!originalOnly) {
-    // Compare the working tree, including local edits and deletions, with the archived oracle.
-    for (const path of [
-      'src',
-      'assets',
-      'index.html',
-      'tsconfig.json',
-      'tests/replays',
-      'tests/gameplay-replays.test.mjs',
-      'tests/fixtures/karate-followup.json',
-      'tests/karate-followup.test.mjs',
-    ]) {
-      rmSync(join(checkout, path), { recursive: true, force: true });
-      cpSync(join(root, path), join(checkout, path), { recursive: true });
-    }
-
-    // This recorder belongs to the evidence checkout. It executes the original game
-    // against the current scenarios and checks the committed observations.
-    run('git', ['restore', '--worktree', '--', 'tests/replays/capture-original.mjs'], checkout);
+  if (revision.trim() !== evidenceCommit) {
+    throw new Error(`Cloned reference at unexpected revision ${revision.trim()}`);
   }
 
-  run('npm', ['ci', '--no-audit', '--no-fund'], checkout);
+  checkOriginalFiles(reference);
 
   if (!originalOnly) {
-    run('npm', ['test'], checkout);
-    run('node', ['tests/replays/capture-original.mjs'], checkout);
-    run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], checkout);
+    copyCandidate(candidate);
+    run('npm', install, candidate);
+    run('npm', ['run', 'build'], candidate);
   }
 
-  run('npm', ['run', 'test:original'], checkout);
+  run('npm', install, reference);
+
+  if (!originalOnly) {
+    run('npm', ['test'], reference);
+    const captures = captureOriginal(reference, join(temporary, 'captures.json'));
+    const { verifyCandidate } = await import(
+      pathToFileURL(join(candidate, 'tools/reference/compare-candidate.mjs')).href
+    );
+
+    await verifyCandidate(reference, captures);
+    run('.analysis/venv/bin/python', ['tools/verification/actors/verify_karate.py'], reference);
+  }
+
+  run('npm', ['run', 'test:original'], reference);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }

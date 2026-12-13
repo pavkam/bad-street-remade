@@ -44,7 +44,7 @@ git fetch origin tag dos-verification-v1
 npm run verify:reference
 ```
 
-This command creates a temporary checkout, overlays the working game, runs the differential suite, reproduces the recorded x86 replay observations and checks the instruction oracle. The checkout is removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
+This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag. The candidate replays the reference inputs and compares its output to the captured DOS observations and the accepted timing recordings. Both copies are removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
 
 ## Runtime
 
