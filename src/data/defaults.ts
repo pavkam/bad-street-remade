@@ -52,7 +52,6 @@ interface ComponentDefaults {
   >;
   renderer: Pick<
     GameComponents['renderer'],
-    | 'workspace'
     | 'spriteActions'
     | 'pendingBounds'
     | 'flushBounds'
@@ -608,9 +607,6 @@ export const COMPONENT_DEFAULTS = {
     layout: [],
   },
   renderer: {
-    workspace: {
-      temporaryValues: [0, 0, 0, 0],
-    },
     spriteActions: [0, 0, 0, 0, 0, 0, 0, 0],
     pendingBounds: { left: 0, right: 160, top: 0, bottom: 200 },
     flushBounds: { left: 0, right: 0, top: 0, bottom: 0 },

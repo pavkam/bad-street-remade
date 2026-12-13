@@ -821,19 +821,15 @@ test('remaining callback comparisons and saturating state expose the original br
 
 test('the original image retains renderer scratch, partial words and definition-table aliases', () => {
   const native = new GameComponents();
-  const workspace = structuredClone(native.renderer.workspace);
   const image = originalImage(native);
 
-  for (const { field, address, width, initial } of originalRendererScratch) {
-    assert.equal(Object.hasOwn(native.renderer.workspace, field), false);
-
+  for (const { address, width, initial } of originalRendererScratch) {
     if (Array.isArray(initial)) {
+      const pattern = initial.map((_, index) => 0x98 - 0x22 * index);
+
       assert.deepEqual(Array.from(image.bytes.subarray(address, address + width)), initial);
-      image.importBytes(address, [0x98, 0x76, 0x54]);
-      assert.deepEqual(
-        Array.from(image.bytes.subarray(address, address + width)),
-        [0x98, 0x76, 0x54],
-      );
+      image.importBytes(address, pattern);
+      assert.deepEqual(Array.from(image.bytes.subarray(address, address + width)), pattern);
       const other = originalImage(new GameComponents());
 
       assert.deepEqual(Array.from(other.bytes.subarray(address, address + width)), initial);
@@ -853,7 +849,7 @@ test('the original image retains renderer scratch, partial words and definition-
     }
   }
 
-  assert.deepEqual({ ...native.renderer.workspace }, workspace);
+  assert.equal(Object.hasOwn(native.renderer, 'workspace'), false);
   const originalBytes = new OriginalAssetImage(original.subarray(512));
   const before = decodeOriginalDefinitions(originalBytes);
 
@@ -862,7 +858,7 @@ test('the original image retains renderer scratch, partial words and definition-
   }
 
   // The original instrument pointer table starts at an odd address and overlaps these words.
-  for (const address of [0x7540, 0x7544, 0x7546, 0x7548, 0x754a, 0x7560]) {
+  for (const address of [0x7540, 0x7544, 0x7546, 0x7548, 0x754a, 0x754c, 0x754e, 0x7560]) {
     originalBytes.writeWord(address, 0xffff);
   }
 
@@ -878,7 +874,7 @@ test('the original image retains renderer scratch, partial words and definition-
       : [],
   );
 
-  assert.deepEqual(changed, [64, 65, 66, 67, 68, 69, 70, 80, 81]);
+  assert.deepEqual(changed, [64, 65, 66, 67, 68, 69, 70, 71, 72, 80, 81]);
 });
 
 test('asset action channels and ownership loops use ordinary parameters with original data effects', async () => {

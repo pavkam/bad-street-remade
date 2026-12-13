@@ -8,6 +8,10 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
+const UNRANKED_SCORE_WAITS = 70;
+// The original decrements 90 immediately after name entry, before the first wait.
+const RANKED_SCORE_WAITS = 89;
+
 export interface HighScoreServices {
   invalidate: InvalidateTiles;
   renderFrame(): Promise<void>;
@@ -230,9 +234,6 @@ export class HighScores {
       }
 
       await this.collectHighScoreName(entry, services);
-      this.game.renderer.workspace.temporaryValues[0] = 90;
-    } else {
-      this.game.renderer.workspace.temporaryValues[0] = 70;
     }
 
     let returnToMenu = false;
@@ -244,13 +245,10 @@ export class HighScores {
         BYTE_HIGH_BIT,
       );
 
-    if (inserted && !alreadyPressed) {
-      this.game.renderer.workspace.temporaryValues[0] =
-        (requiredAt(this.game.renderer.workspace.temporaryValues, 0) - 1) & 255;
-    }
-
     if (!alreadyPressed) {
-      do {
+      const waits = inserted ? RANKED_SCORE_WAITS : UNRANKED_SCORE_WAITS;
+
+      for (let remaining = waits; remaining > 0; remaining--) {
         if ((await services.waitWithSceneUpdates(3)) || (await services.checkAttractExit())) {
           returnToMenu = true;
           break;
@@ -259,10 +257,7 @@ export class HighScores {
         if (this.game.session.mode.kind !== 'attract' && services.readFire()) {
           break;
         }
-
-        this.game.renderer.workspace.temporaryValues[0] =
-          (requiredAt(this.game.renderer.workspace.temporaryValues, 0) - 1) & 255;
-      } while (requiredAt(this.game.renderer.workspace.temporaryValues, 0) !== 0);
+      }
     }
 
     this.game.session.active.score[2] = saved[2] & 255;

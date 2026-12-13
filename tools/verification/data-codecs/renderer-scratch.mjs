@@ -11,6 +11,7 @@ export const originalRendererScratch = [
   { field: 'descriptorPointer', address: 0x7546, width: 2, initial: 0 },
   { field: 'tileCursor', address: 0x7548, width: 2, initial: 0 },
   { field: 'cursorCopy', address: 0x754a, width: 2, initial: 0 },
+  { field: 'temporaryValues', address: 0x754c, width: 4, initial: [0, 0, 0, 0] },
   { field: 'motionCalculation', address: 0x7560, width: 2, initial: 0 },
   { field: 'savedScore', address: 0x7859, width: 3, initial: [0, 0, 0] },
 ];
