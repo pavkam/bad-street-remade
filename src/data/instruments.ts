@@ -1,4 +1,6 @@
 /** Extracted from the verified original. Regenerate explicitly with npm run extract:data. */
+import compiled from './compiled-score.js';
+import { requiredAt } from '../game/encoding.js';
 import type { InstrumentDefinition } from './types.js';
 
 export const INSTRUMENTS = [
@@ -71,29 +73,7 @@ export const INSTRUMENTS = [
     modulationParameterA: 3,
     modulationParameterB: 255,
   },
-  {
-    gate: 20,
-    envelopeAttack: 0,
-    envelopeDecay: 0,
-    envelopePhase: 128,
-    instrumentParameter4: 0,
-    instrumentParameter5: 0,
-    volume: 10,
-    noise: 0,
-    glideEnabled: 255,
-    glideStep: 3,
-    octaveOffset: 1,
-    vibratoEnabled: 0,
-    vibratoGated: 0,
-    vibratoStep: 0,
-    vibratoPeriod: 0,
-    modulation: 240,
-    masterVolume: 31,
-    noiseControl: 98,
-    envelopeReset: 0,
-    modulationParameterA: 0,
-    modulationParameterB: 0,
-  },
+  requiredAt(compiled.patches, 0).settings,
   {
     gate: 20,
     envelopeAttack: 0,

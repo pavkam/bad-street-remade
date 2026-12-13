@@ -1,7 +1,8 @@
-import { rm } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { compileScore } from './score-codec.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -16,8 +17,22 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
+const scoreModule = fileURLToPath(new URL('../dist/data/compiled-score.js', import.meta.url));
+const score = await compileScore(fileURLToPath(new URL('../assets/music', import.meta.url)));
+
+await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
+await writeFile(scoreModule, `export default ${JSON.stringify(score)};\n`);
+
 await build({
   entryPoints: ['src/game.ts'],
+  plugins: [
+    {
+      name: 'authored-score',
+      setup(builder) {
+        builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({ path: scoreModule }));
+      },
+    },
+  ],
   bundle: true,
   loader: { '.bmp': 'dataurl' },
   format: 'esm',
