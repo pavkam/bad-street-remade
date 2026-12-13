@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { actorArtwork } from './actor-artwork.mjs';
+import { compileStreetPictures } from './panorama-artwork.mjs';
 import { compileScore } from './score-codec.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -25,14 +26,20 @@ const score = await compileScore(fileURLToPath(new URL('../assets/music', import
 
 await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
 await writeFile(scoreModule, `export default ${JSON.stringify(score)};\n`);
+const streetModule = fileURLToPath(new URL('../dist/data/compiled-street-art.js', import.meta.url));
+
+await writeFile(streetModule, `export default ${JSON.stringify(compileStreetPictures())};\n`);
 
 await build({
   entryPoints: ['src/game.ts'],
   plugins: [
     spriteArtwork,
     {
-      name: 'authored-score',
+      name: 'authored-content',
       setup(builder) {
+        builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
+          path: streetModule,
+        }));
         builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({ path: scoreModule }));
       },
     },
