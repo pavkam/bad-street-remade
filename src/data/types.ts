@@ -2,7 +2,6 @@ import type { Impact } from '../game/actors/action.js';
 
 /** Immutable definitions; mutable session records belong to components. */
 export interface AssetVariantDefinition {
-  readonly storageMask: number;
   readonly firstCell: number;
   readonly rows: number;
   readonly columns: number;

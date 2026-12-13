@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
 import { ENTITY_CAPACITY, Facing, FrameState } from '../../game-rules.js';
 
@@ -48,7 +49,10 @@ export class SceneFrames {
         }
       };
 
-      if (entity === 4 && requiredAt(this.game.entities.items, 4).assetVariant === 9) {
+      if (
+        entity === 4 &&
+        requiredAt(this.game.entities.items, 4).assetVariant === ArtworkVariant.Prop
+      ) {
         record(
           'previousProjectedX',
           ((this.game.renderer.firstBandX >>> 1) |

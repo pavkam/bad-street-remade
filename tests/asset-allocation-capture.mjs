@@ -29,7 +29,7 @@ function occupy(game, variants, role = EntityKind.Mafioso) {
 }
 
 function outcome(result) {
-  return `${result.available ? 'free' : 'denied'}:${result.variant}:${result.negativeBlock ? 'blocked' : 'open'}`;
+  return `${result.available ? 'free' : 'denied'}:${result.variant}:${(result.retryLater ?? result.negativeBlock) ? 'blocked' : 'open'}`;
 }
 
 function digest(parts) {

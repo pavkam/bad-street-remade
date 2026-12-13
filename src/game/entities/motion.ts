@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { ENTITY_CAPACITY, Facing, isUnusedEntityRole, MotionPhase } from '../game-rules.js';
 
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
@@ -121,7 +122,7 @@ export class EntityMotion {
 
       const mode = actor.boundaryMode;
 
-      if (!(mode & BYTE_HIGH_BIT) && mode >= 2 && actor.assetVariant !== 9) {
+      if (!(mode & BYTE_HIGH_BIT) && mode >= 2 && actor.assetVariant !== ArtworkVariant.Prop) {
         const near = wrapSceneX(
           actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
         );
@@ -196,7 +197,9 @@ export class EntityMotion {
 
       actor.heightSnapshot = height;
       actor.initialYOrYCopy =
-        (height - (actor.assetVariant === 8 && actor.animationFrame !== 0 ? 9 : 0)) & 255;
+        (height -
+          (actor.assetVariant === ArtworkVariant.Player && actor.animationFrame !== 0 ? 9 : 0)) &
+        255;
       actor.geometryFrame = actor.renderedFrame;
       const facing = actor.facing;
 

@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { TileGrid } from '../video-format.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
@@ -354,7 +355,7 @@ export class SceneRenderer {
 
       const frame = requiredAt(this.game.entities.items, entity).renderedFrame;
       const rowCount =
-        requiredAt(this.game.entities.items, entity).assetVariant === 9 &&
+        requiredAt(this.game.entities.items, entity).assetVariant === ArtworkVariant.Prop &&
         !(this.rendererControl & 1)
           ? 1
           : 2;
