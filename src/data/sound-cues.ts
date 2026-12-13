@@ -3,6 +3,8 @@
  * Actors request a cue by selector; the score player plays `SOUND_CUES[selector - 1]`.
  */
 export const SoundCueId = {
+  /** Selector 0 has priority 0, so a request for it never replaces the cue that is playing. */
+  Silence: 0,
   StreetTheme: 1,
   HeldStrikeFinale: 2,
   BulldogAttack: 3,

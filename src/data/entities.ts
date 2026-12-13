@@ -1773,6 +1773,14 @@ export const InteractionId = {
   Basketball: 22,
   /** Bitten by the leaping bulldog (bulldogLinkedAttack). */
   BulldogBite: 23,
+  /** The mafioso blade's horizontal (upper) cut. */
+  BladeUpperCut: 14,
+  /** The mafioso blade's diagonal (lower) cut. */
+  BladeLowerCut: 15,
+  /** Hit by a thrown object in flight (travelingImpact: the granny's purse, a heart or a bomb). */
+  ThrownObjectHit: 18,
+  /** Collected by the player (the bonus heart, collectableApproach). */
+  Pickup: 26,
 } as const;
 /** The original frame-255 anchor reads past the table into a code byte. Preserve its observed value explicitly. */
 export const UNINITIALIZED_FRAME_ANCHOR = 192;

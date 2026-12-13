@@ -13,7 +13,7 @@ import { GORILLA_MOVES as gorilla } from '../dist/data/actor-animations/gorilla.
 import { KARATE_GUY_MOVES as karateGuy } from '../dist/data/actor-animations/karate-guy.js';
 import { MAFIOSO_MOVES as mafioso } from '../dist/data/actor-animations/mafioso.js';
 import { ANIMATION_CONTENT as scalper } from '../dist/data/actor-animations/scalper.js';
-import { ANIMATION_CONTENT as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
+import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
 import {
   BombImage,
   GorillaAttackImage,
@@ -130,9 +130,9 @@ test('linked attack and drop names agree with their spawning characters', () => 
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {
-  assert.equal(bubbles.showExclamationBubble.frames[0].image, SpeechBubbleImage.Exclamation);
-  assert.equal(bubbles.showNiceDogBubble.frames[0].image, SpeechBubbleImage.NiceDog);
-  assert.equal(bubbles.showBruteBubble.frames[0].image, SpeechBubbleImage.Brute);
+  assert.equal(bubbles.showExclamationBubble.pop.image, SpeechBubbleImage.Exclamation);
+  assert.equal(bubbles.showNiceDogBubble.drift.image, SpeechBubbleImage.NiceDog);
+  assert.equal(bubbles.showBruteBubble.drift.image, SpeechBubbleImage.Brute);
   assert.deepEqual(
     BUNDLED_ARTWORK.sprites.slice(115, 118),
     [
