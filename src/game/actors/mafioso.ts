@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
@@ -61,24 +61,19 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *staggerReaction(): ActorSequence {
+    const move = COMBAT_MOVES.staggerReaction;
+
     this.react('always', () => !this.compareLinkedEntityCommand().matches, {
       name: 'refreshInput',
       create: () => this.refreshInput(),
     });
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
-    this.hurt(combatContent.staggerReaction.healthCosts[0]);
-    this.award(combatContent.staggerReaction.scoreAwards[0]);
-    this.alignLinkedAnchor(combatContent.staggerReaction.shifts[0]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[0]);
-    this.nudge(combatContent.staggerReaction.shifts[1]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[1]);
-    this.nudge(combatContent.staggerReaction.shifts[2]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[2]);
-    this.nudge(combatContent.staggerReaction.shifts[1]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[3]);
-    this.nudge(combatContent.staggerReaction.shifts[3]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[4]);
+    this.hurt(move.healthCost);
+    this.award(move.scoreAward);
+    this.alignLinkedAnchor(move.alignShift);
+    yield this.presentFrame(move.struck);
+    yield* this.playSteps(move.steps);
     yield this.refresh();
   }
 

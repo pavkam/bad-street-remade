@@ -108,7 +108,7 @@ interface SuspendedAction {
 
 /** Native action ownership: reactions select methods, and suspended generators retain local progress. */
 
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { ANIMATION_CONTENT as bulldogContent } from '../../data/actor-animations/bulldog.js';
 import { ACTOR_RULES } from './rule-values.js';
 
@@ -841,18 +841,22 @@ export abstract class GameActor extends Actor<string> {
   }
 
   protected *restoreAssetAndRefresh(): ActorSequence {
-    yield this.presentFrame(combatContent.restoreAssetAndRefresh.frames[0]);
-    this.replaceAsset(combatContent.restoreAssetAndRefresh.variants[0]);
+    const move = COMBAT_MOVES.restoreAssetAndRefresh;
+
+    yield this.presentFrame(move.landing);
+    this.replaceAsset(move.restoreVariant);
     yield this.refresh();
   }
 
   protected *restoreTransformedAsset(): ActorSequence {
+    const move = COMBAT_MOVES.restoreTransformedAsset;
+
     this.restoreEntityInterruptedAssetVariant();
 
-    if (!this.replaceAsset(combatContent.restoreTransformedAsset.variants[0])) {
+    if (!this.replaceAsset(move.restoreVariant)) {
       yield this.remove();
     } else {
-      yield this.presentFrame(combatContent.restoreTransformedAsset.frames[0]);
+      yield this.presentFrame(move.recover);
       yield this.refresh();
     }
   }

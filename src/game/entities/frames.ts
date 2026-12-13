@@ -1,13 +1,12 @@
-import { firstSpriteFrames } from '../../data/actor-poses.js';
+import {
+  ABSOLUTE_SELECTOR_OFFSET,
+  FIRST_ABSOLUTE_SELECTOR,
+  firstSpriteFrames,
+} from '../../data/actor-poses.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
-
-// Selectors below 90 are relative to an entity role. The rest encode an
-// absolute image number with the original action-data offset of 44.
-const FIRST_ABSOLUTE_SELECTOR = 90;
-const ABSOLUTE_FRAME_OFFSET = 44;
 
 /** EntityFrames owns this subsystem's values and operations. */
 export class EntityFrames {
@@ -22,7 +21,7 @@ export class EntityFrames {
       actor.renderedFrame =
         actor.frameSelector < FIRST_ABSOLUTE_SELECTOR
           ? requiredAt(firstSpriteFrames, actor.role) + actor.frameSelector
-          : actor.frameSelector - ABSOLUTE_FRAME_OFFSET;
+          : actor.frameSelector - ABSOLUTE_SELECTOR_OFFSET;
     }
   }
 

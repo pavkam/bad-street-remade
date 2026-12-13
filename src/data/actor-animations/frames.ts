@@ -26,3 +26,13 @@ export function aloft(
 ): ActorFrame {
   return { image, duration: 1, verticalStep, motion };
 }
+
+/** A pose held for `duration` updates while displaced vertically by `verticalStep`. */
+export function displaced(
+  image: number,
+  duration: number,
+  verticalStep: number,
+  motion: ActorMotion = 'preserve',
+): ActorFrame {
+  return { image, duration, verticalStep, motion };
+}
