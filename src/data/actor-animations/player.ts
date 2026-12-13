@@ -4,6 +4,7 @@ import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import { InteractionId } from '../entities.js';
 import { SoundCueId } from '../sound-cues.js';
+import type { ActorFrame } from '../../game/actors/actor.js';
 import type { ActorAnimationDefinition } from './types.js';
 
 const poses = actorPoses[EntityKind.Player].frames;
@@ -12,42 +13,39 @@ const poses = actorPoses[EntityKind.Player].frames;
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
 
+/** One rising-strike arc step: the jump pose displaced vertically by `verticalStep`. */
+function rising(verticalStep: number): ActorFrame {
+  return { image: poses.Rising, duration: 1, verticalStep, motion: 'preserve' };
+}
+
+/** A pose held in place for `duration` updates. */
+function pose(image: number, duration: number): ActorFrame {
+  return { image, duration, verticalStep: 0, motion: 'preserve' };
+}
+
+/** The ready stance on the ground; every move that returns control to the player ends here. */
+const READY_ON_GROUND: ActorFrame = {
+  image: poses.Ready,
+  duration: 1,
+  verticalStep: 'ground',
+  motion: 'stop',
+};
+
 /** Moves authored as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const PLAYER_MOVES = {
   /** Hop into the air along a fixed vertical arc, hitting low on every step, then land. */
   risingStrike: {
     windUp: { image: poses.Ready, duration: 2, verticalStep: 0, motion: 'stop' },
     arc: [
-      {
-        frame: { image: poses.Rising, duration: 1, verticalStep: -16, motion: 'preserve' },
-        shiftBefore: LAUNCH_SHIFT,
-      },
-      {
-        frame: { image: poses.Rising, duration: 1, verticalStep: -2, motion: 'preserve' },
-        shiftBefore: LAUNCH_SHIFT,
-      },
-      {
-        frame: { image: poses.Rising, duration: 1, verticalStep: -1, motion: 'preserve' },
-        shiftBefore: CLIMB_SHIFT,
-      },
-      {
-        frame: { image: poses.Rising, duration: 1, verticalStep: 0, motion: 'preserve' },
-        shiftBefore: CLIMB_SHIFT,
-      },
-      {
-        frame: { image: poses.Rising, duration: 1, verticalStep: 1, motion: 'preserve' },
-        shiftBefore: CLIMB_SHIFT,
-      },
-      {
-        frame: { image: poses.Rising, duration: 1, verticalStep: 2, motion: 'preserve' },
-        shiftBefore: CLIMB_SHIFT,
-      },
-      {
-        frame: { image: poses.Rising, duration: 1, verticalStep: 16, motion: 'preserve' },
-        shiftBefore: CLIMB_SHIFT,
-      },
+      { frame: rising(-16), shiftBefore: LAUNCH_SHIFT },
+      { frame: rising(-2), shiftBefore: LAUNCH_SHIFT },
+      { frame: rising(-1), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(0), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(1), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(2), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(16), shiftBefore: CLIMB_SHIFT },
     ],
-    landing: { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
+    landing: READY_ON_GROUND,
     hit: { definition: InteractionId.Low, anchor: 34 },
   },
   /** Reach out and grab; a miss whiffs, a catch holds and may draw the dog's compliment. */
@@ -82,114 +80,124 @@ export const PLAYER_MOVES = {
     hit: { definition: InteractionId.Upper, anchor: 44 },
     hitCue: SoundCueId.Knockback,
   },
+  /** Hit with a straight strike; against a fatty it knocks them flat, otherwise it lifts the target. */
+  raisedStrike: {
+    strike: pose(poses.StrikeExtended, 1),
+    hit: { definition: InteractionId.Lift, anchor: 50 },
+    follow: [
+      { frame: pose(poses.StrikeExtended, 2) },
+      { frame: pose(poses.StrikeRecoil, 2), shiftBefore: 4 },
+      { frame: pose(poses.LiftOverhead, 4), shiftBefore: 8 },
+      { frame: pose(poses.JumpRaised, 2), shiftBefore: 2 },
+    ],
+    /** A fatty is too heavy to lift: the player strains, takes damage and collapses. */
+    fattyStrain: pose(poses.Grounded, 4),
+    fattyHealthCost: 1,
+    fattyHurtCue: SoundCueId.Knockback,
+    fattyCollapse: [
+      pose(poses.Grounded, 4),
+      pose(poses.Grounded, 4),
+      pose(poses.Grounded, 4),
+      pose(poses.FallingSeated, 1),
+    ],
+    dropShift: 6,
+    drop: pose(poses.Squat, 1),
+    settle: READY_ON_GROUND,
+  },
+  liftStrike: {
+    lungeShift: 4,
+    strike: pose(poses.StrikeExtended, 1),
+    hit: { definition: InteractionId.Combination, anchor: 31 },
+    pullBackShift: -4,
+    missSettle: READY_ON_GROUND,
+    hitCue: SoundCueId.LiftStrike,
+    drive: pose(poses.StrikeExtended, 2),
+    kneeDrive: pose(poses.KneeDrive, 2),
+    finish: pose(poses.Ready, 1),
+  },
+  turningStrike: {
+    lungeShift: 4,
+    strike: pose(poses.StrikeExtended, 2),
+    hit: { definition: InteractionId.Airborne, anchor: 52 },
+    missShift: -4,
+    follow: [
+      { frame: pose(poses.StrikeExtended, 3) },
+      { frame: pose(poses.StrikeRecoil, 3), shiftBefore: -20 },
+      { frame: pose(poses.KneeRaised, 3), shiftBefore: 14 },
+      { frame: pose(poses.Ready, 3), shiftBefore: 12 },
+    ],
+    settle: READY_ON_GROUND,
+  },
+  forwardStrike: {
+    lungeShift: 4,
+    strike: pose(poses.StrikeExtended, 2),
+    hit: { definition: InteractionId.Linked, anchor: 52 },
+    pullBackShift: -4,
+    extension: pose(poses.StrikeExtended, 4),
+    recoilShift: -20,
+    recoil: pose(poses.StrikeRecoil, 3),
+    hitCue: SoundCueId.ForwardStrike,
+    bendShift: 20,
+    bend: pose(poses.BentForward, 3),
+    returnPose: pose(poses.StrikeRecoil, 3),
+    settle: READY_ON_GROUND,
+  },
+  extendedStrike: {
+    reachShift: -10,
+    reach: pose(poses.OverheadReach, 2),
+    punchShift: 10,
+    punch: pose(poses.AirPunch, 2),
+    hit: { definition: InteractionId.Forward, anchor: 44 },
+    hitCue: SoundCueId.LowHit,
+    followThrough: pose(poses.AirPunch, 2),
+    settle: READY_ON_GROUND,
+  },
+  shortPunch: {
+    strikeCue: SoundCueId.Punch,
+    strike: pose(poses.ShortPunch, 1),
+    hit: { definition: InteractionId.Knockdown, anchor: 44 },
+    followThrough: pose(poses.ShortPunch, 3),
+    settle: READY_ON_GROUND,
+  },
+  /** Recovered interior entry; retained for original-program correspondence. */
+  alternatePunch: {
+    strikeCue: SoundCueId.Punch,
+    strike: pose(poses.AlternatePunch, 1),
+    hit: { definition: InteractionId.Knockdown, anchor: 44 },
+    followThrough: pose(poses.AlternatePunch, 3),
+    settle: READY_ON_GROUND,
+  },
+  /** Recovered interior entry; retained for original-program correspondence. */
+  shortStrike: {
+    lungeShift: 4,
+    lunge: pose(poses.StrikeExtended, 2),
+    recoilShift: -20,
+    recoil: pose(poses.StrikeRecoil, 2),
+    recoverShift: 16,
+    recover: pose(poses.Ready, 1),
+  },
+  combinationStrike: {
+    strikeCue: SoundCueId.Punch,
+    strike: pose(poses.ShortPunch, 1),
+    hit: { definition: InteractionId.Stagger, anchor: 44 },
+    followThrough: [
+      pose(poses.ShortPunch, 2),
+      pose(poses.Ready, 2),
+      pose(poses.AlternatePunch, 3),
+      pose(poses.Ready, 1),
+    ],
+    settle: READY_ON_GROUND,
+  },
 } as const;
 
 /** Poses, timing and rule values for native actor routines. No control-flow records. */
 export const ANIMATION_CONTENT = {
-  raisedStrike: {
-    frames: [
-      { image: poses.StrikeExtended, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeExtended, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeRecoil, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.LiftOverhead, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: poses.JumpRaised, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Grounded, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Grounded, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Grounded, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Grounded, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: poses.FallingSeated, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Squat, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    sounds: [17],
-    healthCosts: [1],
-    shifts: [4, 8, 2, 6],
-    interactions: [{ definition: 3, anchor: 50 }],
-  },
-  liftStrike: {
-    frames: [
-      { image: poses.StrikeExtended, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-      { image: poses.StrikeExtended, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.KneeDrive, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    sounds: [14],
-    shifts: [4, -4],
-    interactions: [{ definition: 4, anchor: 31 }],
-  },
-  turningStrike: {
-    frames: [
-      { image: poses.StrikeExtended, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeExtended, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeRecoil, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.KneeRaised, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    shifts: [4, -4, -20, 14, 12],
-    interactions: [{ definition: 2, anchor: 52 }],
-  },
-  forwardStrike: {
-    frames: [
-      { image: poses.StrikeExtended, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeExtended, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeRecoil, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.BentForward, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeRecoil, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    sounds: [7],
-    shifts: [4, -4, -20, 20],
-    interactions: [{ definition: 1, anchor: 52 }],
-  },
-  shortPunch: {
-    frames: [
-      { image: poses.ShortPunch, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ShortPunch, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    sounds: [15],
-    interactions: [{ definition: 0, anchor: 44 }],
-  },
-  alternatePunch: {
-    frames: [
-      { image: poses.AlternatePunch, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.AlternatePunch, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    sounds: [15],
-    interactions: [{ definition: 0, anchor: 44 }],
-  },
-  extendedStrike: {
-    frames: [
-      { image: poses.OverheadReach, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.AirPunch, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.AirPunch, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    sounds: [8],
-    shifts: [-10, 10],
-    interactions: [{ definition: 8, anchor: 44 }],
-  },
   heldGuard: {
     frames: [
       { image: poses.GuardBent, duration: 2, verticalStep: 0, motion: 'preserve' },
       { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
     ],
     shifts: [-20, 20],
-  },
-  combinationStrike: {
-    frames: [
-      { image: poses.ShortPunch, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ShortPunch, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.AlternatePunch, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
-    ],
-    sounds: [15],
-    interactions: [{ definition: 6, anchor: 44 }],
   },
   jumpKick: {
     frames: [
@@ -308,14 +316,6 @@ export const ANIMATION_CONTENT = {
       { image: poses.WalkUpright, duration: 2, verticalStep: 0, motion: 'preserve' },
     ],
     sounds: [11, 12],
-  },
-  shortStrike: {
-    frames: [
-      { image: poses.StrikeExtended, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.StrikeRecoil, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    shifts: [4, -20, 16],
   },
   idle: {
     frames: [{ image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' }],
