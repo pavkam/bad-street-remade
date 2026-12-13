@@ -10,4 +10,6 @@ export const cast = {
   fatty: SpawnPreset.Fatty,
   karateGuy: SpawnPreset.KarateGuy,
   bulldog: SpawnPreset.Bulldog,
+  basketBaller: SpawnPreset.BasketBaller,
+  motorcyclist: SpawnPreset.Motorcyclist,
 } as const;
