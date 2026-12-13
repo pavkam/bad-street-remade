@@ -1,55 +1,55 @@
+import { InteractionId } from '../entities.js';
 import { BombImage } from '../sprite-frames.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { SoundCueId } from '../sound-cues.js';
+import { aloft, displaced, pose } from './frames.js';
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** A thrown object's own sheet has two drawings that its flight and bounce alternate between. */
+const ThrownImage = { First: 0, Second: 1 } as const;
+
+/** Rise and fall of a bounce, in vertical steps per update (negative is upward). */
+const BOUNCE_ARC = [-16, -9, -4, -2, -1, 0, 0, 1, 2, 4, 9, 16];
+
+/** Moves shared by every thrown object (bomb, flying heart, granny purse) as named poses. */
+export const THROWN_OBJECT_MOVES = {
   bombFuse: {
-    frames: [
-      { image: BombImage.FuseFirst, duration: 1, verticalStep: 21, motion: 'preserve' },
-      { image: BombImage.FuseFirst, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: BombImage.FuseSecond, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: BombImage.FuseFirst, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: BombImage.Explosion, duration: 1, verticalStep: 5, motion: 'preserve' },
-      { image: BombImage.FuseFirst, duration: 1, verticalStep: -5, motion: 'preserve' },
-      { image: BombImage.Explosion, duration: 2, verticalStep: 5, motion: 'preserve' },
+    drop: displaced(BombImage.FuseFirst, 1, 21),
+    /** The fuse sputters between two drawings while the bomb waits. */
+    sputter: [pose(BombImage.FuseFirst, 1, 'stop'), pose(BombImage.FuseSecond, 1)],
+    extraSputters: 25,
+    blastCue: SoundCueId.FuseImpact,
+    blast: [
+      pose(BombImage.FuseFirst, 1),
+      displaced(BombImage.Explosion, 1, 5),
+      displaced(BombImage.FuseFirst, 1, -5),
+      displaced(BombImage.Explosion, 2, 5),
     ],
-    sounds: [21],
-    repeatCounts: [25],
   },
   bonusBounce: {
-    frames: [
-      { image: 0, duration: 1, verticalStep: -16, motion: { speed: 9.0 } },
-      { image: 1, duration: 1, verticalStep: -9, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: -4, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: -2, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: -1, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: 1, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 2, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: 4, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 9, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: 16, motion: 'preserve' },
-    ],
-    scoreAwards: [500],
+    scoreAward: 500,
+    bounce: BOUNCE_ARC.map((step, index) =>
+      aloft(
+        index % 2 === 0 ? ThrownImage.First : ThrownImage.Second,
+        step,
+        index === 0 ? { speed: 9.0 } : 'preserve',
+      ),
+    ),
   },
   collectableApproach: {
-    frames: [
-      { image: 0, duration: 2, verticalStep: 1, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: -2, motion: { speed: 1.5 } },
-      { image: 1, duration: 1, verticalStep: -3, motion: 'preserve' },
-    ],
-    sounds: [4],
-    repeatCounts: [5, 6],
-    scoreAwards: [1000],
-    interactions: [{ definition: 26, anchor: null }],
+    hover: displaced(ThrownImage.First, 2, 1),
+    extraHovers: 5,
+    bobUp: displaced(ThrownImage.First, 1, -2, { speed: 1.5 }),
+    bobDown: aloft(ThrownImage.Second, -3),
+    extraBobs: 6,
+    pickup: { definition: InteractionId.Pickup, anchor: null },
+    scoreAward: 1000,
+    pickupCue: SoundCueId.ExtraLife,
   },
   travelingImpact: {
-    frames: [{ image: 0, duration: 1, verticalStep: 0, motion: { speed: 18.0 } }],
-    sounds: [0],
-    interactions: [{ definition: 18, anchor: null }],
+    flight: pose(ThrownImage.First, 1, { speed: 18.0 }),
+    hit: { definition: InteractionId.ThrownObjectHit, anchor: null },
+    hitCue: SoundCueId.Silence,
   },
   finishTravelingImpact: {
-    sounds: [0],
+    expireCue: SoundCueId.Silence,
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;
