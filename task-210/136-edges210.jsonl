@@ -1,0 +1,5 @@
+{"mutant":"clean","frames":"1..32","tick":209,"channels":[],"differentPixels":[],"changedImages":[],"shifted":[],"presentations":104}
+{"mutant":8000,"frames":"1..32","tick":209,"channels":[],"differentPixels":[],"changedImages":[],"shifted":[],"presentations":104}
+{"mutant":7999,"frames":"1..32","tick":209,"channels":["pixels","presentations"],"differentPixels":[[319,198]],"changedImages":[73],"shifted":[],"presentations":104}
+{"mutant":16191,"frames":"1..32","tick":209,"channels":["pixels","presentations"],"differentPixels":[[319,199]],"changedImages":[73],"shifted":[],"presentations":104}
+{"mutant":"late splash","frames":"1..32","tick":209,"channels":["presentations"],"differentPixels":[],"changedImages":[],"shifted":[{"index":0,"from":0,"to":54}],"presentations":104}

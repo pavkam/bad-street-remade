@@ -1,0 +1,2233 @@
+{
+  "revision": "f07670c52b613258c4b10040091b1cfbf012fc85",
+  "fields": {
+    "descriptorPointer": {
+      "offset": 30022,
+      "width": 2,
+      "original_bytes": "0000",
+      "source": [
+        [
+          "src/data/defaults.ts",
+          618,
+          "descriptorPointer: 0,"
+        ],
+        [
+          "src/game/components.ts",
+          241,
+          "this.renderer.workspace.descriptorPointer = 0;"
+        ],
+        [
+          "src/game/rendering/scene/renderer.ts",
+          65,
+          "descriptorPointer = 0;"
+        ],
+        [
+          "src/game/world/background.ts",
+          365,
+          "this.game.renderer.workspace.descriptorPointer ="
+        ],
+        [
+          "src/game/world/background.ts",
+          366,
+          "(this.game.renderer.workspace.descriptorPointer & 65280) | (descriptor.firstRow & 255);"
+        ],
+        [
+          "src/game/world/background.ts",
+          415,
+          "this.game.renderer.workspace.descriptorPointer ="
+        ],
+        [
+          "src/game/world/background.ts",
+          416,
+          "(this.game.renderer.workspace.descriptorPointer & 255) | (255 << 8);"
+        ],
+        [
+          "src/game/world/background.ts",
+          422,
+          "this.game.renderer.workspace.descriptorPointer ="
+        ],
+        [
+          "src/game/world/background.ts",
+          423,
+          "(this.game.renderer.workspace.descriptorPointer & 255) | ((color & 255) << 8);"
+        ]
+      ],
+      "original_globals": [
+        {
+          "id": "g_0000_7546",
+          "references": [
+            {
+              "at": "0000:002f",
+              "module_offset": 47,
+              "function": "f_0000_002b",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7546], al",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:004c",
+              "module_offset": 76,
+              "function": "f_0000_002b",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "cmp cl, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1ea6",
+              "module_offset": 7846,
+              "function": "f_0000_1e8a",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7546], al",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1efb",
+              "module_offset": 7931,
+              "function": "f_0000_1eac",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov cl, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2582",
+              "module_offset": 9602,
+              "function": "f_0000_2564",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov word ptr [0x7546], 0x197",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:25a8",
+              "module_offset": 9640,
+              "function": "f_0000_2564",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:25d2",
+              "module_offset": 9682,
+              "function": "f_0000_2564",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2600",
+              "module_offset": 9728,
+              "function": "f_0000_2564",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2605",
+              "module_offset": 9733,
+              "function": "f_0000_2564",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7546], al",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2829",
+              "module_offset": 10281,
+              "function": "f_0000_2819",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:28f5",
+              "module_offset": 10485,
+              "function": "f_0000_2819",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2904",
+              "module_offset": 10500,
+              "function": "f_0000_2819",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2912",
+              "module_offset": 10514,
+              "function": "f_0000_2819",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2b8a",
+              "module_offset": 11146,
+              "function": "f_0000_2b81",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov word ptr [0x7546], ax",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:336f",
+              "module_offset": 13167,
+              "function": "f_0000_33c0",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov bl, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:33ad",
+              "module_offset": 13229,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "inc byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:3479",
+              "module_offset": 13433,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7546], al",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:3598",
+              "module_offset": 13720,
+              "function": "f_0000_351d",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7546], al",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:35af",
+              "module_offset": 13743,
+              "function": "f_0000_351d",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov bl, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:35ca",
+              "module_offset": 13770,
+              "function": "f_0000_351d",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov bl, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:4998",
+              "module_offset": 18840,
+              "function": "f_0000_44c7",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7546], al",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:49bd",
+              "module_offset": 18877,
+              "function": "f_0000_44c7",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30022,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7546]",
+              "global": "g_0000_7546",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        },
+        {
+          "id": "g_0000_7547",
+          "references": [
+            {
+              "at": "0000:1dcb",
+              "module_offset": 7627,
+              "function": "f_0000_1dc6",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7547], al",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1de0",
+              "module_offset": 7648,
+              "function": "f_0000_1dc6",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7547], al",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1e3c",
+              "module_offset": 7740,
+              "function": "f_0000_1dc6",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7547], al",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1f21",
+              "module_offset": 7969,
+              "function": "f_0000_1eac",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7547]",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1f54",
+              "module_offset": 8020,
+              "function": "f_0000_1eac",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7547]",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:25ae",
+              "module_offset": 9646,
+              "function": "f_0000_2564",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7547]",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:25da",
+              "module_offset": 9690,
+              "function": "f_0000_2564",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7547]",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:260a",
+              "module_offset": 9738,
+              "function": "f_0000_2564",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30023,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "inc byte ptr [0x7547]",
+              "global": "g_0000_7547",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        }
+      ],
+      "overlapping_codec_fields": {
+        "0x7546": [
+          "renderer.workspace.descriptorPointer"
+        ],
+        "0x7547": [
+          "renderer.workspace.descriptorPointer"
+        ]
+      }
+    },
+    "motionCalculation": {
+      "offset": 30048,
+      "width": 2,
+      "original_bytes": "0000",
+      "source": [
+        [
+          "src/data/defaults.ts",
+          619,
+          "motionCalculation: 0,"
+        ],
+        [
+          "src/game/components.ts",
+          242,
+          "this.renderer.workspace.motionCalculation = 0;"
+        ],
+        [
+          "src/game/entities/motion.ts",
+          68,
+          "this.game.renderer.workspace.motionCalculation ="
+        ],
+        [
+          "src/game/entities/motion.ts",
+          69,
+          "(this.game.renderer.workspace.motionCalculation & 65280) | -distance;"
+        ],
+        [
+          "src/game/entities/motion.ts",
+          104,
+          "this.game.renderer.workspace.motionCalculation ="
+        ],
+        [
+          "src/game/entities/motion.ts",
+          105,
+          "(this.game.renderer.workspace.motionCalculation & 65280) | (position % HALF_WORLD_WIDTH);"
+        ],
+        [
+          "src/game/entities/motion.ts",
+          208,
+          "this.game.renderer.workspace.motionCalculation ="
+        ],
+        [
+          "src/game/entities/motion.ts",
+          209,
+          "(this.game.renderer.workspace.motionCalculation & 65280) | (correction & 255);"
+        ],
+        [
+          "src/game/rendering/scene/renderer.ts",
+          66,
+          "motionCalculation = 0;"
+        ],
+        [
+          "src/game/world/background.ts",
+          190,
+          "this.game.renderer.workspace.motionCalculation ="
+        ],
+        [
+          "src/game/world/background.ts",
+          191,
+          "(this.game.renderer.workspace.motionCalculation & 65280) | (linked & 255);"
+        ],
+        [
+          "src/game/world/background.ts",
+          220,
+          "this.game.renderer.workspace.motionCalculation = pointer & 65535;"
+        ]
+      ],
+      "original_globals": [
+        {
+          "id": "g_0000_7560",
+          "references": [
+            {
+              "at": "0000:1a89",
+              "module_offset": 6793,
+              "function": "f_0000_19c3",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7560], cl",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1a8d",
+              "module_offset": 6797,
+              "function": "f_0000_19c3",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "cmp bl, byte ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b01",
+              "module_offset": 6913,
+              "function": "f_0000_1aea",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7560], al",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b1f",
+              "module_offset": 6943,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b29",
+              "module_offset": 6953,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b33",
+              "module_offset": 6963,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b3d",
+              "module_offset": 6973,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b47",
+              "module_offset": 6983,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b55",
+              "module_offset": 6997,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b5f",
+              "module_offset": 7007,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b69",
+              "module_offset": 7017,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b73",
+              "module_offset": 7027,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b7d",
+              "module_offset": 7037,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b87",
+              "module_offset": 7047,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b91",
+              "module_offset": 7057,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b9f",
+              "module_offset": 7071,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1ba9",
+              "module_offset": 7081,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bb3",
+              "module_offset": 7091,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bbd",
+              "module_offset": 7101,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bc7",
+              "module_offset": 7111,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bd1",
+              "module_offset": 7121,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bdf",
+              "module_offset": 7135,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1be9",
+              "module_offset": 7145,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bf3",
+              "module_offset": 7155,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bfd",
+              "module_offset": 7165,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1c07",
+              "module_offset": 7175,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1c11",
+              "module_offset": 7185,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1c1b",
+              "module_offset": 7195,
+              "function": "f_0000_1aea",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov si, word ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2c0e",
+              "module_offset": 11278,
+              "function": "f_0000_2ba8",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7560], al",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2c1d",
+              "module_offset": 11293,
+              "function": "f_0000_2ba8",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "add al, byte ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2c3a",
+              "module_offset": 11322,
+              "function": "f_0000_2ba8",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "sub al, byte ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2dfe",
+              "module_offset": 11774,
+              "function": "f_0000_2e18",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7560], al",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2e0b",
+              "module_offset": 11787,
+              "function": "f_0000_2e18",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "sub al, byte ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2ed0",
+              "module_offset": 11984,
+              "function": "f_0000_2e18",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7560], al",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2edd",
+              "module_offset": 11997,
+              "function": "f_0000_2e18",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2f00",
+              "module_offset": 12032,
+              "function": "f_0000_2e18",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 30048,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x7560]",
+              "global": "g_0000_7560",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        },
+        {
+          "id": "g_0000_7561",
+          "references": [
+            {
+              "at": "0000:1b0e",
+              "module_offset": 6926,
+              "function": "f_0000_1aea",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30049,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x7561], al",
+              "global": "g_0000_7561",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b4f",
+              "module_offset": 6991,
+              "function": "f_0000_1aea",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30049,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "dec byte ptr [0x7561]",
+              "global": "g_0000_7561",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1b99",
+              "module_offset": 7065,
+              "function": "f_0000_1aea",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30049,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "dec byte ptr [0x7561]",
+              "global": "g_0000_7561",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:1bd9",
+              "module_offset": 7129,
+              "function": "f_0000_1aea",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 30049,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "dec byte ptr [0x7561]",
+              "global": "g_0000_7561",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        }
+      ],
+      "overlapping_codec_fields": {
+        "0x7560": [
+          "renderer.workspace.motionCalculation"
+        ],
+        "0x7561": [
+          "renderer.workspace.motionCalculation"
+        ]
+      }
+    },
+    "spriteBank": {
+      "offset": 12405,
+      "width": 2,
+      "original_bytes": "0000",
+      "source": [
+        [
+          "src/data/defaults.ts",
+          620,
+          "spriteBank: 0,"
+        ],
+        [
+          "src/game/rendering/scene/renderer.ts",
+          67,
+          "spriteBank = 0;"
+        ]
+      ],
+      "original_globals": [
+        {
+          "id": "g_0000_3075",
+          "references": [
+            {
+              "at": "0000:3230",
+              "module_offset": 12848,
+              "function": "f_0000_3213",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 12405,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "add al, byte ptr [0x3075]",
+              "global": "g_0000_3075",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:32a5",
+              "module_offset": 12965,
+              "function": "f_0000_3294",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 12405,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "add al, byte ptr [0x3075]",
+              "global": "g_0000_3075",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:33f2",
+              "module_offset": 13298,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 12405,
+              "base": null,
+              "index": null,
+              "width": 2,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov word ptr [0x3075], 0x5000",
+              "global": "g_0000_3075",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:3405",
+              "module_offset": 13317,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 12405,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x3075], al",
+              "global": "g_0000_3075",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        },
+        {
+          "id": "g_0000_3076",
+          "references": [
+            {
+              "at": "0000:3242",
+              "module_offset": 12866,
+              "function": "f_0000_3213",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 12406,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "adc al, byte ptr [0x3076]",
+              "global": "g_0000_3076",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:32bc",
+              "module_offset": 12988,
+              "function": "f_0000_3294",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 12406,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "adc al, byte ptr [0x3076]",
+              "global": "g_0000_3076",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:340e",
+              "module_offset": 13326,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 12406,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x3076], al",
+              "global": "g_0000_3076",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        }
+      ],
+      "overlapping_codec_fields": {
+        "0x3075": [
+          "renderer.workspace.spriteBank"
+        ],
+        "0x3076": [
+          "renderer.workspace.spriteBank"
+        ]
+      }
+    },
+    "assetColumns": {
+      "offset": 10846,
+      "width": 1,
+      "original_bytes": "00",
+      "source": [
+        [
+          "src/data/defaults.ts",
+          621,
+          "assetColumns: 0,"
+        ],
+        [
+          "src/game/entities/assets.ts",
+          87,
+          "this.game.renderer.workspace.assetColumns = first & 255;"
+        ],
+        [
+          "src/game/rendering/scene/renderer.ts",
+          68,
+          "assetColumns = 0;"
+        ]
+      ],
+      "original_globals": [
+        {
+          "id": "g_0000_2a5e",
+          "references": [
+            {
+              "at": "0000:2a69",
+              "module_offset": 10857,
+              "function": "f_0000_2a61",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10846,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x2a5e], cl",
+              "global": "g_0000_2a5e",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2aa2",
+              "module_offset": 10914,
+              "function": "f_0000_2a61",
+              "operand": 1,
+              "segment": "DS",
+              "displacement": 10846,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": false,
+              "indexed": false,
+              "assembly": "mov al, byte ptr [0x2a5e]",
+              "global": "g_0000_2a5e",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2aab",
+              "module_offset": 10923,
+              "function": "f_0000_2a61",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10846,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x2a5e], al",
+              "global": "g_0000_2a5e",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:33b1",
+              "module_offset": 13233,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10846,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "dec byte ptr [0x2a5e]",
+              "global": "g_0000_2a5e",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:346b",
+              "module_offset": 13419,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10846,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x2a5e], al",
+              "global": "g_0000_2a5e",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        }
+      ],
+      "overlapping_codec_fields": {
+        "0x2a5e": [
+          "renderer.workspace.assetColumns"
+        ]
+      }
+    },
+    "assetRow": {
+      "offset": 10847,
+      "width": 1,
+      "original_bytes": "00",
+      "source": [
+        [
+          "src/data/defaults.ts",
+          622,
+          "assetRow: 0,"
+        ],
+        [
+          "src/game/entities/assets.ts",
+          88,
+          "this.game.renderer.workspace.assetRow = 0;"
+        ],
+        [
+          "src/game/rendering/scene/renderer.ts",
+          69,
+          "assetRow = 0;"
+        ]
+      ],
+      "original_globals": [
+        {
+          "id": "g_0000_2a5f",
+          "references": [
+            {
+              "at": "0000:2a7c",
+              "module_offset": 10876,
+              "function": "f_0000_2a61",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10847,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x2a5f], al",
+              "global": "g_0000_2a5f",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2a98",
+              "module_offset": 10904,
+              "function": "f_0000_2a61",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10847,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "dec byte ptr [0x2a5f]",
+              "global": "g_0000_2a5f",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        }
+      ],
+      "overlapping_codec_fields": {
+        "0x2a5f": [
+          "renderer.workspace.assetRow"
+        ]
+      }
+    },
+    "assetColumn": {
+      "offset": 10848,
+      "width": 1,
+      "original_bytes": "00",
+      "source": [
+        [
+          "src/data/defaults.ts",
+          623,
+          "assetColumn: 0,"
+        ],
+        [
+          "src/game/entities/assets.ts",
+          89,
+          "this.game.renderer.workspace.assetColumn = 0;"
+        ],
+        [
+          "src/game/rendering/scene/renderer.ts",
+          70,
+          "assetColumn = 0;"
+        ]
+      ],
+      "original_globals": [
+        {
+          "id": "g_0000_2a60",
+          "references": [
+            {
+              "at": "0000:2a71",
+              "module_offset": 10865,
+              "function": "f_0000_2a61",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10848,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x2a60], al",
+              "global": "g_0000_2a60",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:2aae",
+              "module_offset": 10926,
+              "function": "f_0000_2a61",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10848,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "dec byte ptr [0x2a60]",
+              "global": "g_0000_2a60",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:3368",
+              "module_offset": 13160,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10848,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": false,
+              "write": true,
+              "indexed": false,
+              "assembly": "mov byte ptr [0x2a60], al",
+              "global": "g_0000_2a60",
+              "resolution": "assumed_module_DS"
+            },
+            {
+              "at": "0000:33a7",
+              "module_offset": 13223,
+              "function": "f_0000_33c0",
+              "operand": 0,
+              "segment": "DS",
+              "displacement": 10848,
+              "base": null,
+              "index": null,
+              "width": 1,
+              "read": true,
+              "write": true,
+              "indexed": false,
+              "assembly": "dec byte ptr [0x2a60]",
+              "global": "g_0000_2a60",
+              "resolution": "assumed_module_DS"
+            }
+          ]
+        }
+      ],
+      "overlapping_codec_fields": {
+        "0x2a60": [
+          "renderer.workspace.assetColumn"
+        ]
+      }
+    },
+    "assetParameter": {
+      "offset": 10849,
+      "width": 1,
+      "original_bytes": "8a",
+      "source": [
+        [
+          "src/data/defaults.ts",
+          624,
+          "assetParameter: 138,"
+        ],
+        [
+          "src/game/rendering/scene/renderer.ts",
+          71,
+          "assetParameter = 0;"
+        ]
+      ],
+      "original_globals": [],
+      "overlapping_codec_fields": {
+        "0x2a61": [
+          "renderer.workspace.assetParameter"
+        ]
+      }
+    }
+  },
+  "captures": [
+    {
+      "mode": "baseline",
+      "runs": 26,
+      "frames": 6420,
+      "intervals": 210,
+      "draws": 794,
+      "counts": {
+        "descriptorPointer": {
+          "reads": 0,
+          "writes": 0
+        },
+        "motionCalculation": {
+          "reads": 0,
+          "writes": 0
+        },
+        "spriteBank": {
+          "reads": 0,
+          "writes": 0
+        },
+        "assetColumns": {
+          "reads": 0,
+          "writes": 0
+        },
+        "assetRow": {
+          "reads": 0,
+          "writes": 0
+        },
+        "assetColumn": {
+          "reads": 0,
+          "writes": 0
+        },
+        "assetParameter": {
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "sha256": "cbad4799a0d8024a5d52c06546cbf6cb8535484fc04a9636df0372f4f3c5360b"
+    },
+    {
+      "mode": "poison",
+      "runs": 26,
+      "frames": 6420,
+      "intervals": 210,
+      "draws": 794,
+      "counts": {
+        "descriptorPointer": {
+          "reads": 15004,
+          "writes": 15030
+        },
+        "motionCalculation": {
+          "reads": 2764,
+          "writes": 5382
+        },
+        "spriteBank": {
+          "reads": 0,
+          "writes": 0
+        },
+        "assetColumns": {
+          "reads": 0,
+          "writes": 674
+        },
+        "assetRow": {
+          "reads": 0,
+          "writes": 674
+        },
+        "assetColumn": {
+          "reads": 0,
+          "writes": 674
+        },
+        "assetParameter": {
+          "reads": 0,
+          "writes": 0
+        }
+      },
+      "sha256": "cbad4799a0d8024a5d52c06546cbf6cb8535484fc04a9636df0372f4f3c5360b"
+    }
+  ],
+  "executable_sha256": "8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b",
+  "offline_alias_probe": {
+    "result": {
+      "3075": {
+        "original": 0,
+        "deltas": []
+      },
+      "3076": {
+        "original": 0,
+        "deltas": []
+      },
+      "7546": {
+        "original": 0,
+        "deltas": [
+          {
+            "table": "instruments",
+            "index": 67,
+            "fields": [
+              "gate",
+              "envelopeAttack",
+              "envelopeDecay",
+              "envelopePhase",
+              "instrumentParameter4",
+              "instrumentParameter5",
+              "volume",
+              "noise",
+              "glideEnabled",
+              "glideStep",
+              "octaveOffset",
+              "vibratoEnabled",
+              "vibratoGated",
+              "vibratoStep",
+              "vibratoPeriod",
+              "modulation",
+              "masterVolume",
+              "noiseControl",
+              "envelopeReset",
+              "modulationParameterA",
+              "modulationParameterB"
+            ]
+          }
+        ]
+      },
+      "7547": {
+        "original": 0,
+        "deltas": [
+          {
+            "table": "instruments",
+            "index": 68,
+            "fields": [
+              "gate",
+              "envelopePhase",
+              "instrumentParameter5",
+              "volume",
+              "octaveOffset",
+              "vibratoGated",
+              "vibratoStep",
+              "vibratoPeriod",
+              "modulation",
+              "masterVolume",
+              "noiseControl",
+              "envelopeReset"
+            ]
+          }
+        ]
+      },
+      "7560": {
+        "original": 0,
+        "deltas": [
+          {
+            "table": "instruments",
+            "index": 80,
+            "fields": [
+              "gate",
+              "envelopeAttack",
+              "envelopeDecay",
+              "envelopePhase",
+              "instrumentParameter4",
+              "instrumentParameter5",
+              "volume",
+              "noise",
+              "glideEnabled",
+              "glideStep",
+              "octaveOffset",
+              "vibratoEnabled",
+              "vibratoGated",
+              "vibratoStep",
+              "vibratoPeriod",
+              "modulation",
+              "masterVolume",
+              "noiseControl",
+              "envelopeReset",
+              "modulationParameterA",
+              "modulationParameterB"
+            ]
+          }
+        ]
+      },
+      "7561": {
+        "original": 0,
+        "deltas": [
+          {
+            "table": "instruments",
+            "index": 81,
+            "fields": [
+              "gate",
+              "envelopePhase",
+              "instrumentParameter5",
+              "volume",
+              "octaveOffset",
+              "vibratoGated",
+              "vibratoStep",
+              "vibratoPeriod",
+              "modulation",
+              "masterVolume",
+              "noiseControl",
+              "envelopeReset"
+            ]
+          }
+        ]
+      },
+      "2a5e": {
+        "original": 0,
+        "deltas": [
+          {
+            "table": "variants",
+            "index": 26,
+            "fields": [
+              "storageMask"
+            ]
+          }
+        ]
+      },
+      "2a5f": {
+        "original": 0,
+        "deltas": [
+          {
+            "table": "variants",
+            "index": 27,
+            "fields": [
+              "storageMask"
+            ]
+          }
+        ]
+      },
+      "2a60": {
+        "original": 0,
+        "deltas": [
+          {
+            "table": "variants",
+            "index": 28,
+            "fields": [
+              "storageMask"
+            ]
+          }
+        ]
+      },
+      "2a61": {
+        "original": 138,
+        "deltas": [
+          {
+            "table": "variants",
+            "index": 29,
+            "fields": [
+              "storageMask"
+            ]
+          }
+        ]
+      }
+    },
+    "writes": [
+      [
+        "2a5e",
+        0
+      ],
+      [
+        "2a5f",
+        0
+      ],
+      [
+        "2a60",
+        0
+      ]
+    ]
+  },
+  "accepted_main_before": {
+    "commit": "2aeb0b703666a170c38c3a2dae7d3dc58287eeb0",
+    "captures": [
+      {
+        "mode": "baseline",
+        "runs": 26,
+        "frames": 6420,
+        "intervals": 210,
+        "draws": 794,
+        "counts": {
+          "descriptorPointer": {
+            "reads": 0,
+            "writes": 0
+          },
+          "motionCalculation": {
+            "reads": 0,
+            "writes": 0
+          },
+          "spriteBank": {
+            "reads": 0,
+            "writes": 0
+          },
+          "assetColumns": {
+            "reads": 0,
+            "writes": 0
+          },
+          "assetRow": {
+            "reads": 0,
+            "writes": 0
+          },
+          "assetColumn": {
+            "reads": 0,
+            "writes": 0
+          },
+          "assetParameter": {
+            "reads": 0,
+            "writes": 0
+          }
+        },
+        "sha256": "cbad4799a0d8024a5d52c06546cbf6cb8535484fc04a9636df0372f4f3c5360b"
+      },
+      {
+        "mode": "poison",
+        "runs": 26,
+        "frames": 6420,
+        "intervals": 210,
+        "draws": 794,
+        "counts": {
+          "descriptorPointer": {
+            "reads": 15004,
+            "writes": 15030
+          },
+          "motionCalculation": {
+            "reads": 2764,
+            "writes": 5382
+          },
+          "spriteBank": {
+            "reads": 0,
+            "writes": 0
+          },
+          "assetColumns": {
+            "reads": 0,
+            "writes": 674
+          },
+          "assetRow": {
+            "reads": 0,
+            "writes": 674
+          },
+          "assetColumn": {
+            "reads": 0,
+            "writes": 674
+          },
+          "assetParameter": {
+            "reads": 0,
+            "writes": 0
+          }
+        },
+        "sha256": "cbad4799a0d8024a5d52c06546cbf6cb8535484fc04a9636df0372f4f3c5360b"
+      }
+    ]
+  },
+  "implemented_baseline": "0c00b069b1ce95b6f85f254cd55488b9b2c28f08",
+  "implementation": {
+    "component": "RenderingWorkspace",
+    "baseline": "0c00b069b1ce95b6f85f254cd55488b9b2c28f08",
+    "original_executable_sha256": "8ac5b2f6a82de59ea939eda9a86454f060236d2d2c74d13bd8439d830577611b",
+    "retired_fields": {
+      "descriptorPointer": "Only the retired word's other half was read. The background descriptor supplies firstRow and the column command supplies the overlay color.",
+      "motionCalculation": "Only the retired word's other half was read. Movement and facing use local distances. Column delays and overlay destinations use the linked slot and tile cursor directly.",
+      "spriteBank": "Only initialized. Sprite rendering uses decoded frame images.",
+      "assetColumns": "Final row cursor copied after the owner and offset writes.",
+      "assetRow": "Final zero after the ownership loop.",
+      "assetColumn": "Final zero after the ownership loop.",
+      "assetParameter": "Only initialized. Its original value is also the first opcode at 2A61."
+    },
+    "original_image": {
+      "bindings": "tools/verification/data-codecs/renderer-scratch.mjs",
+      "definition_reads": "2A5E\u20132A61 overlap the storage masks of archived variants 26\u201329. 7546\u20137547 and 7560\u20137561 overlap the pointers of archived instruments 67, 68, 80 and 81. 3075\u20133076 had no effect on decoded definitions in the byte-flip probe.",
+      "initializer": "The archived conflict-mask serializer also initializes 2A5E\u20132A60 from table indices 8\u201310. The active conflict lookup is guarded to indices 0\u20137.",
+      "comparison": "Frozen methods and image readers retain original scratch and half-word writes. Native semantic RAM comparisons omit these ten bytes. All other preexisting comparisons retain their previous masks."
+    },
+    "controller_replay": {
+      "graphics": [
+        "cga",
+        "ega"
+      ],
+      "scenarios_per_profile": [
+        "ten level openings",
+        "checkpoint death and restart",
+        "bomb",
+        "victory"
+      ],
+      "runs": 26,
+      "frames": 6420,
+      "intervals": 210,
+      "random_requests": 794,
+      "original_recapture": "node tests/replays/capture-original.mjs independently matched all 26 recorded tapes against the executable instruction oracle.",
+      "observations": "Each run checks the recorded random requests, original actor/session and pixel digests, and baseline presentation and sound digests. Each gameplay frame additionally contributes all six retained workspace fields, all owner cells, entity views, background columns and overlays, entities, and both player records.",
+      "captures": [
+        "accepted baseline",
+        "baseline with writes discarded and alternating A55A/5AA5 reads",
+        "changed production with all seven own fields absent"
+      ],
+      "identical_bytes_per_capture": 57103,
+      "sha256_of_each_capture": "cbad4799a0d8024a5d52c06546cbf6cb8535484fc04a9636df0372f4f3c5360b"
+    },
+    "direct_unicorn_comparison": {
+      "2A61": "40 cases, ten asset variants with owners 0, 2, 4 and 255. Compared all 26 owners and offsets with distinct starting values in every cell.",
+      "1AEA": "50 cases, heights 0\u201324 at columns 0 and 39. Compared all 1,024 overlay bytes, the resulting cursor and the active slot's status.",
+      "2E18": "160 cases, player anchor 0 or 24, ten start positions around clamp and wrap boundaries and eight signed movement inputs. Compared final X, fraction and consumed displacement.",
+      "sha256_of_cases_and_matching_native_observations": "8747ac280d635929f4662ffd768e09430c718e55b4abbbb7be352e9c737ec69c"
+    },
+    "repeatable_checks": [
+      "tests/semantic-original.test.mjs covers original image aliases, ownership, motion, geometry, background and HUD routines. Its ownership check compares the native owner grid directly with the instruction oracle and retains the frozen scratch assertions.",
+      "tests/gameplay-replays.test.mjs runs the deterministic corpus in both graphics modes. tests/semantic-game.test.mjs and tests/semantic-lifecycle.test.mjs compare whole displayed frames separately from projected RAM.",
+      "tests/actor-game.test.mjs and tests/level-one-game.test.mjs cover live frames, projected state and timed sound across actor and level fixtures."
+    ],
+    "limits": "Specified controller inputs, random values and clocks, plus sampled routine inputs. Audio observations are timed requests. Browser pixels in these comparisons come from the game output buffer. No exhaustive input, browser presentation timing, DOS waveform or unsupported hardware claim."
+  },
+  "implementation_revision": "a6df5ac9be19be2a90fe5b48ba88c529bae57373",
+  "worker_checks": {
+    "targeted_controller_actor_lifecycle_groups": 71,
+    "accepted_original_only_routine_groups": 5,
+    "actor_level_alias_and_native_ownership_groups": 6,
+    "direct_unicorn_cases": 250,
+    "verified_component_map_bindings": 7,
+    "quality": "passed"
+  }
+}

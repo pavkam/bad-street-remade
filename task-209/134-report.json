@@ -1,0 +1,228 @@
+{
+  "candidate_revision": "8d43c51badb8710f17e2bee1b249fe6ac6293fa4",
+  "evidence_revision": "30da342def0e045a49adff4ea7f76b03e1b8fe8d",
+  "tag_files_changed": [],
+  "capture_sha256": "12b7f8785c8a678b8a11df4e60677af06d4d69374b7e30b6cbb91624514321b0",
+  "captures": {
+    "routes": 23,
+    "route_profile_recordings": 46,
+    "intervals": 638,
+    "gameplay_frames": 19872,
+    "random_requests": 2278
+  },
+  "positive": {
+    "clean": {
+      "bridge_exit": 0,
+      "bridge_output": "Candidate matched all 46 tagged CGA/EGA recordings.",
+      "shipped_page": [
+        {
+          "root": "/private/tmp/badstr-work-209/witness-tree",
+          "variant": "clean",
+          "profile": "cga",
+          "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+          "canvas": {
+            "width": 640,
+            "height": 200,
+            "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+          },
+          "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        },
+        {
+          "root": "/private/tmp/badstr-work-209/witness-tree",
+          "variant": "clean",
+          "profile": "ega",
+          "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+          "canvas": {
+            "width": 640,
+            "height": 200,
+            "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+          },
+          "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        }
+      ]
+    },
+    "loader": {
+      "bridge_exit": 0,
+      "bridge_output": "Candidate matched all 46 tagged CGA/EGA recordings.",
+      "shipped_page": [
+        {
+          "root": "/private/tmp/badstr-work-209/witness-tree",
+          "variant": "loader",
+          "profile": "cga",
+          "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+          "canvas": {
+            "width": 640,
+            "height": 200,
+            "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+          },
+          "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        },
+        {
+          "root": "/private/tmp/badstr-work-209/witness-tree",
+          "variant": "loader",
+          "profile": "ega",
+          "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+          "canvas": {
+            "width": 640,
+            "height": 200,
+            "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+          },
+          "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        }
+      ]
+    }
+  },
+  "mutations": {
+    "frame": {
+      "first_interval": "opening-1/cga, stage frames 1 through 32",
+      "cause": "One bit XORed in byte 0 for exactly the first displayed stage frame, then restored. The public packed CGA byte changed from 170 to 171 at stage frame 1, clock tick 178; this changes pixel (3,0).",
+      "exit": 1,
+      "diagnostic": "AssertionError [ERR_ASSERTION]: opening-1/cga, level 1 cga opening fight, stage frame 32, clock tick 209, interval 1: gameplay pixels",
+      "source_observations": [
+        "first tone 526.1107054983736 Hz at gameplay frame 0",
+        "first displayed stage frame @ 178 mode 4 byte[0] 171",
+        "first draw 27 200 expected 27 200"
+      ],
+      "stderr": "frame.verify.stderr",
+      "patch": "frame.patch"
+    },
+    "random": {
+      "first_interval": "opening-1/cga, stage frames 1 through 32",
+      "cause": "Actor decision range 200 changed to 199 in game-actor.ts; the original requests exclusive bound 200 immediately after stage frame 27 and the candidate requests 199.",
+      "exit": 1,
+      "diagnostic": "AssertionError [ERR_ASSERTION]: opening-1/cga, level 1 cga opening fight, stage frame 27, clock tick 204: random request 1 frame and bound",
+      "source_observations": [
+        "first tone 526.1107054983736 Hz at gameplay frame 0",
+        "first displayed stage frame @ 178 mode 4 byte[0] 170",
+        "first draw 27 199 expected 27 200"
+      ],
+      "stderr": "random.verify.stderr",
+      "patch": "random.patch"
+    },
+    "sound": {
+      "first_interval": "opening-1/cga, stage frames 1 through 32",
+      "cause": "The first emitted speaker tone in speaker.ts was raised exactly 1 Hz, from 526.1107054983736 Hz to 527.1107054983736 Hz. Subsequent sound requests are unchanged by that edit.",
+      "exit": 1,
+      "diagnostic": "AssertionError [ERR_ASSERTION]: opening-1/cga, level 1 cga opening fight, stage frame 32, clock tick 209, interval 1: timed speaker requests",
+      "source_observations": [
+        "first tone 527.1107054983736 Hz at gameplay frame 0",
+        "first displayed stage frame @ 178 mode 4 byte[0] 170",
+        "first draw 27 200 expected 27 200"
+      ],
+      "stderr": "sound.verify.stderr",
+      "patch": "sound.patch"
+    },
+    "pixel": {
+      "first_interval": "opening-1/cga, stage frames 1 through 32",
+      "cause": "In the new candidate-only RLE splash resource, original pixel (0,0) flipped. Independent original-based Node decoding and the real shipped page both measured the new image on both profile selections.",
+      "exit": 1,
+      "diagnostic": "AssertionError [ERR_ASSERTION]: opening-1/cga, level 1 cga opening fight, stage frame 32, clock tick 209, interval 1: timed video presentations",
+      "source_observations": [
+        "first tone 526.1107054983736 Hz at gameplay frame 0",
+        "first displayed stage frame @ 178 mode 4 byte[0] 170",
+        "first draw 27 200 expected 27 200"
+      ],
+      "stderr": "pixel.verify.stderr",
+      "patch": "pixel.patch",
+      "shipped_page": [
+        {
+          "root": "/private/tmp/badstr-work-209/witness-tree",
+          "variant": "pixel",
+          "profile": "cga",
+          "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+          "canvas": {
+            "width": 640,
+            "height": 200,
+            "sha256": "5ba08f8c6ac4ec29549fa37b9db21f936be0d849597d3796114bdb337b2ef529"
+          },
+          "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        },
+        {
+          "root": "/private/tmp/badstr-work-209/witness-tree",
+          "variant": "pixel",
+          "profile": "ega",
+          "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+          "canvas": {
+            "width": 640,
+            "height": 200,
+            "sha256": "5ba08f8c6ac4ec29549fa37b9db21f936be0d849597d3796114bdb337b2ef529"
+          },
+          "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        }
+      ]
+    }
+  },
+  "original_build_with_candidate_asset": "\u2718 [ERROR] No loader is configured for \".bsw\" files: assets/graphics/witness-splash.bsw",
+  "tag_page": [
+    {
+      "root": "/private/tmp/badstr-work-209/witness-tree/.analysis/witness/tag",
+      "variant": "clean",
+      "profile": "cga",
+      "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+      "canvas": {
+        "width": 640,
+        "height": 200,
+        "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+      },
+      "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+    },
+    {
+      "root": "/private/tmp/badstr-work-209/witness-tree/.analysis/witness/tag",
+      "variant": "clean",
+      "profile": "ega",
+      "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+      "canvas": {
+        "width": 640,
+        "height": 200,
+        "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+      },
+      "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+    }
+  ],
+  "top_level_resource_control": {
+    "command": "npm run verify:reference",
+    "exit": 0,
+    "stdout": "full-loader.stdout",
+    "stderr": "full-loader.stderr",
+    "checks": [
+      "# pass 633",
+      "# fail 0",
+      "Candidate matched all 46 tagged CGA/EGA recordings.",
+      "Both original callbacks matched all 256 saved actions and both incoming carries.",
+      "Passed 40077 native instruction-effect comparisons",
+      "Passed 27 TypeScript contracts in 103,953 cases"
+    ],
+    "new_path_copied": "assets/graphics/witness-splash.bsw",
+    "bundle_contains_path": [
+      "dist/resources.js",
+      "dist/browser-bundle.js"
+    ],
+    "shipped_page_in_verifier_snapshot": [
+      {
+        "root": "/private/tmp/badstr-work-209/witness-tree/.analysis/witness/tmp/badstr-reference-2xSgoh/candidate",
+        "variant": "loader",
+        "profile": "cga",
+        "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+        "canvas": {
+          "width": 640,
+          "height": 200,
+          "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        },
+        "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+      },
+      {
+        "root": "/private/tmp/badstr-work-209/witness-tree/.analysis/witness/tmp/badstr-reference-2xSgoh/candidate",
+        "variant": "loader",
+        "profile": "ega",
+        "nodeRows": "2 x 8000 bytes against original + stated pixel change",
+        "canvas": {
+          "width": 640,
+          "height": 200,
+          "sha256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+        },
+        "originalCanvasSHA256": "798537802fd9022b0e7a74750563638da8f866209b55428ebf791cc0ea46b403"
+      }
+    ]
+  },
+  "restored_bridge": "All witness source edits removed, clean candidate rebuilt, 46 route/profile recordings passed again."
+}
