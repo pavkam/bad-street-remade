@@ -1,0 +1,226 @@
+import type {
+  ScoreEvent,
+  ScoreInstrument,
+  ScorePart,
+  SoundCue,
+  Vibrato,
+} from '../../data/music.js';
+import { sameRefreshOffset, sweepFrequency } from './frequency.js';
+
+function atOctave(frequencyHz: number, octave: number): number {
+  // Out-of-range transpositions in the octave sweeps collapse to zero. In-range
+  // sweeps fold at the measured upper edge and can become audible again.
+  return octave < 0 || octave >= 16 ? 0 : sweepFrequency(frequencyHz * 2 ** octave);
+}
+
+export interface VoiceSignal {
+  frequencyHz: number;
+  triggered: boolean;
+  sustainTicks: number;
+}
+
+export class PlayingPart {
+  private cue: SoundCue | null = null;
+  private part: ScorePart | null = null;
+  private bar = 0;
+  private nextEvent = 0;
+  remainingSteps = 0;
+  legato = false;
+  gateOpen = false;
+  note = 'hold';
+  octave = 0;
+  targetHz = 0;
+  frequencyHz = 0;
+  restartVibrato = false;
+  vibratoHz = 0;
+  vibratoSteps = 0;
+  vibratoRising = false;
+  previousVibratoTargetHz = 0;
+  constructor(private instrument: ScoreInstrument) {}
+
+  get active(): boolean {
+    return this.part !== null;
+  }
+
+  start(cue: SoundCue, part: ScorePart, bar = 0, nextEvent = 0): void {
+    this.cue = cue;
+    this.part = part;
+    this.bar = bar;
+    this.nextEvent = nextEvent;
+    this.remainingSteps = 0;
+  }
+
+  stop(): void {
+    this.part = null;
+    this.legato = false;
+    this.gateOpen = false;
+    // A leading hold in a replacement effect inherits the previous voice's
+    // frequency and vibrato phase. Its old transposition and slide end here.
+    this.instrument = { ...this.instrument, transpose: 0, glideHz: null };
+  }
+
+  private readEvent(): ScoreEvent | undefined {
+    const part = this.part;
+    const cue = this.cue;
+
+    if (!part || !cue) {
+      return;
+    }
+
+    for (;;) {
+      if (this.bar === part.bars.length) {
+        if (part.loopFrom === null) {
+          this.stop();
+
+          return;
+        }
+
+        this.bar = part.loopFrom;
+      }
+
+      const phrase = cue.phrases[part.bars[this.bar] ?? ''];
+
+      if (!phrase) {
+        throw new Error(`Missing phrase in ${cue.name} at bar ${String(this.bar)}`);
+      }
+
+      const event = phrase[this.nextEvent];
+
+      if (event) {
+        this.nextEvent++;
+
+        return event;
+      }
+
+      this.bar++;
+      this.nextEvent = 0;
+    }
+  }
+
+  private restartWave(vibrato: Vibrato): void {
+    this.vibratoSteps = Math.floor(vibrato.halfCycleSteps / 2);
+    this.vibratoRising = true;
+    this.restartVibrato = false;
+  }
+
+  private modulate(): void {
+    const { glideHz, vibrato } = this.instrument;
+
+    if (glideHz !== null) {
+      const rising = this.frequencyHz < this.targetHz;
+      const step = atOctave(glideHz, this.octave);
+      const changed = sweepFrequency(this.frequencyHz + (rising ? step : -step));
+
+      if (this.frequencyHz !== this.targetHz) {
+        this.frequencyHz = rising
+          ? Math.min(changed, this.targetHz)
+          : Math.max(changed, this.targetHz);
+      }
+
+      // A slide-only patch leaves the previous vibrato oscillator parked. A
+      // replacement patch can continue that phase even after several glides.
+      if (vibrato) {
+        this.vibratoHz = this.frequencyHz;
+
+        if (this.restartVibrato) {
+          this.restartWave(vibrato);
+        }
+      }
+    } else if (vibrato) {
+      // Two targets a complete refresh band apart share the old vibrato phase.
+      if (!sameRefreshOffset(this.previousVibratoTargetHz, this.targetHz)) {
+        this.previousVibratoTargetHz = this.targetHz;
+        this.vibratoHz = this.targetHz;
+        this.restartWave(vibrato);
+      }
+    } else {
+      this.frequencyHz = this.targetHz;
+    }
+
+    if (!vibrato) {
+      return;
+    }
+
+    this.vibratoSteps--;
+
+    if (this.vibratoSteps < 0) {
+      this.vibratoSteps = vibrato.halfCycleSteps - 1;
+      this.vibratoRising = !this.vibratoRising;
+    }
+
+    this.vibratoHz = sweepFrequency(
+      this.vibratoHz + (this.vibratoRising ? vibrato.stepHz : -vibrato.stepHz),
+    );
+
+    if (
+      !vibrato.stepped ||
+      this.vibratoSteps === 0 ||
+      this.vibratoSteps === Math.floor(vibrato.halfCycleSteps / 2)
+    ) {
+      this.frequencyHz = this.vibratoHz;
+    }
+  }
+
+  advance(
+    instruments: readonly ScoreInstrument[],
+    musicLead: PlayingPart,
+    signal: VoiceSignal,
+  ): void {
+    if (!this.active) {
+      return;
+    }
+
+    if (this.remainingSteps > 1) {
+      this.remainingSteps--;
+
+      if (this.remainingSteps === 1 && !this.legato) {
+        this.gateOpen = false;
+      }
+    } else {
+      let event = this.readEvent();
+
+      while (event?.kind === 'instrument') {
+        const patch = instruments[event.instrument];
+
+        if (!patch) {
+          throw new Error(`Missing score instrument ${String(event.instrument)}`);
+        }
+
+        this.instrument = patch;
+        this.gateOpen = patch.gateOpen;
+        event = this.readEvent();
+      }
+
+      if (!event) {
+        return;
+      }
+
+      if (event.kind === 'tone') {
+        this.note = event.name;
+        this.octave = event.octave + this.instrument.transpose;
+        this.targetHz =
+          this.octave < 0 || this.octave >= 16
+            ? 0
+            : sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose);
+        this.gateOpen = true;
+      } else {
+        this.note = 'hold';
+      }
+
+      if (!this.legato) {
+        this.frequencyHz = this.targetHz;
+        // Every untied onset rearms the music lead, including effect onsets
+        // while that lead is suspended. The next lead glide observes it.
+        musicLead.restartVibrato = true;
+      }
+
+      this.legato = event.legato;
+      this.remainingSteps = event.steps;
+    }
+
+    this.modulate();
+    signal.frequencyHz = this.frequencyHz;
+    signal.triggered = this.gateOpen;
+    signal.sustainTicks = this.instrument.sustainTicks;
+  }
+}
