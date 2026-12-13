@@ -4,6 +4,7 @@ import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.j
 
 import type { GameComponents } from '../components.js';
 import { NO_SCORE, type Score } from './score-value.js';
+import { countdownAfterLeavingStage, stagePhase, stepClearCountdown } from './stage-completion.js';
 import { nextStageNumber, progressAfterStage } from './stage-number.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
@@ -218,7 +219,7 @@ export class PlayerSession {
     } else {
       const countdown = this.active.completionCountdown;
 
-      if (countdown & BYTE_HIGH_BIT) {
+      if (stagePhase(countdown) === 'held') {
         if (
           this.game.stage.encounter.scrollGate === 'background-held' &&
           this.game.stage.encounter.finished &&
@@ -230,9 +231,11 @@ export class PlayerSession {
         return 'continue';
       }
 
-      this.active.completionCountdown = (countdown - 1) & BYTE_MASK;
+      const step = stepClearCountdown(countdown);
 
-      if (!(this.active.completionCountdown & BYTE_HIGH_BIT)) {
+      this.active.completionCountdown = step.countdown;
+
+      if (!step.finished) {
         return 'continue';
       }
 
@@ -245,7 +248,7 @@ export class PlayerSession {
 
     this.game.renderer.rendererResponseCount = 255;
     this.game.renderer.sceneCallbackFlag = (this.game.renderer.sceneCallbackFlag + 1) & BYTE_MASK;
-    this.active.completionCountdown = (this.active.completionCountdown + 1) & BYTE_MASK;
+    this.active.completionCountdown = countdownAfterLeavingStage(this.active.completionCountdown);
     services.markTimerTilesDirty();
 
     return 'restart-stage';

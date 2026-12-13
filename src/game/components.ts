@@ -1,4 +1,5 @@
 import { ActorRoster } from './actors/registry.js';
+import { STAGE_FINISHED_COUNTDOWN } from './session/stage-completion.js';
 import { NO_SCORE } from './session/score-value.js';
 import { ActionMode, Facing } from './game-rules.js';
 import { requiredAt } from './encoding.js';
@@ -159,7 +160,7 @@ export class GameComponents {
     this.session.savedPlayerCountBeforeDemo = 0;
     this.session.active.variant = 0;
     this.session.active.progress = 0;
-    this.session.active.completionCountdown = 0;
+    this.session.active.completionCountdown = STAGE_FINISHED_COUNTDOWN;
     this.session.active.lives = 0;
     this.session.alternate.lives = 0;
     this.session.alternate.progress = 0;
@@ -186,7 +187,7 @@ export class GameComponents {
     this.session.alternate.bonusCounter = 0;
     this.session.active.rewardCounter = 0;
     this.session.alternate.rewardCounter = 0;
-    this.session.alternate.completionCountdown = 0;
+    this.session.alternate.completionCountdown = STAGE_FINISHED_COUNTDOWN;
     this.session.alternate.variant = 0;
     this.session.alternate.stageNumber = 0;
     this.session.furthestVariant = 0;

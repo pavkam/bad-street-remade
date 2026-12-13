@@ -1,9 +1,10 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { NO_SCORE } from './session/score-value.js';
+import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
 import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
-import { BYTE_HIGH_BIT, requiredAt } from './encoding.js';
+import { requiredAt } from './encoding.js';
 
 import { ControlButton, SoundSequence } from './game-rules.js';
 import { GameComponents } from './components.js';
@@ -236,7 +237,7 @@ export class BadstrGame {
         state.hud.drawPlayerTurnLabel(this.invalidateTiles);
         state.scenes.prepareStageBackdrop(this.invalidateTiles);
 
-        if (!(state.session.active.completionCountdown & BYTE_HIGH_BIT)) {
+        if (stagePhase(state.session.active.completionCountdown) === 'clearing') {
           if (state.session.active.progress !== 0 && (await this.awardRemainingTimeBonus())) {
             break;
           }
@@ -279,7 +280,7 @@ export class BadstrGame {
           state.audio.soundSequence = SoundSequence.Music;
         }
 
-        state.session.active.completionCountdown = 250;
+        state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
         this.boundary('stage.enter');
         outcome = await this.runStageFrames();
       }
@@ -298,8 +299,8 @@ export class BadstrGame {
     state.session.active.progress = 0;
     state.session.alternate.progress = 0;
     state.session.stageEntryDepth = 0;
-    state.session.active.completionCountdown = 250;
-    state.session.alternate.completionCountdown = 250;
+    state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
+    state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.selectStartingStage(state.session.menuStageCharacter - MENU_STAGE_CHARACTER_BASE);
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.hud.drawHighScoreLeader(this.invalidateTiles);

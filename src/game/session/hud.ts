@@ -5,6 +5,7 @@ import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { NO_SCORE } from './score-value.js';
 import { clockDigits } from './stage-clock.js';
+import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
 /** Updates the panel waits before it looks for another opponent once it has none. */
 const OPPONENT_SEARCH_DELAY_UPDATES = 9;
@@ -285,7 +286,7 @@ export class GameHud {
       player.rewardCounter = 0;
       player.score = NO_SCORE;
       player.difficulty = 0;
-      player.completionCountdown = 0;
+      player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
     }
 
     if (this.game.session.mode.kind !== 'attract') {
