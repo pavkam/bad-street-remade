@@ -11,18 +11,14 @@ const CGA_FRAME_BYTES = 16384;
 const EGA_FRAME_BYTES = 64000;
 const EGA_VIDEO_MODE = 13;
 const FRAMES_PER_INTERVAL = 32;
-const keys = {
-  Digit1: [2, 49],
-  Digit4: [5, 52],
-  ArrowRight: [77, 0],
-  ArrowUp: [72, 0],
-  Enter: [28, 13],
-};
+const characters = { Digit1: '1', Digit4: '4', Enter: '\r' };
 
 function submit(keyboard, code, pressed) {
-  const [scan, ascii] = keys[code];
-
-  keyboard.submit({ scan: pressed ? scan : scan | 128, ascii: pressed ? ascii : 0 });
+  if (pressed) {
+    keyboard.press(code, characters[code]);
+  } else {
+    keyboard.release(code);
+  }
 }
 
 function actorsAndSession({ session, entities, background }) {
