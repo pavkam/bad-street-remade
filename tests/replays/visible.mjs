@@ -15,7 +15,7 @@ export function gameObservation({ session, entities, camera }) {
     clearFramesRemaining: active.completionCountdown < 128 ? active.completionCountdown : null,
     activePlayer: session.activePlayerOrdinal,
     scorePoints,
-    timeSeconds: session.timeDigits.reduce((total, digit) => total * 10 + digit, 0),
+    timeSeconds: session.stageSecondsRemaining,
     worldColumn: camera.worldColumn,
     actors: entities.items.flatMap((actor, slot) => {
       if (actor.role === 255) {

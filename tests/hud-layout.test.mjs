@@ -101,12 +101,12 @@ for (const graphics of ['cga', 'ega']) {
 
       hud.markTimerTileCellsDirty();
 
-      for (const digits of [
-        [1, 0, 0],
-        [0, 1, 0],
-        [0, 0, 9],
+      for (const [digits, seconds] of [
+        [[1, 0, 0], 100],
+        [[0, 1, 0], 10],
+        [[0, 0, 9], 9],
       ]) {
-        session.timeDigits = digits;
+        session.stageSecondsRemaining = seconds;
         hud.updateStageTimerTiles(invalidate);
         hud.blinkLowTimeWarning(invalidate);
         await sample(`clock ${digits.join('')}`);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bonusCases, packedScore, timeDigits } from './time-bonus-cases.mjs';
+import { bonusCases, packedScore } from './time-bonus-cases.mjs';
 import { runSession } from './level-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
@@ -171,7 +171,7 @@ for (const graphics of ['cga', 'ega']) {
             score: packedScore(bonus.score),
           });
           session.activePlayerOrdinal = bonus.player;
-          session.timeDigits.splice(0, 3, ...timeDigits(bonus.seconds));
+          session.stageSecondsRemaining = bonus.seconds;
         }
       });
     });

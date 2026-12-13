@@ -120,7 +120,7 @@ interface ComponentDefaults {
     | 'mode'
     | 'activePlayerOrdinal'
     | 'savedPlayerCountBeforeDemo'
-    | 'timeDigits'
+    | 'stageSecondsRemaining'
     | 'stageTimerTickCountdown'
     | 'furthestVariant'
     | 'stageEntryDepth'
@@ -685,7 +685,7 @@ export const COMPONENT_DEFAULTS = {
     mode: { kind: 'attract' },
     activePlayerOrdinal: 0,
     savedPlayerCountBeforeDemo: 0,
-    timeDigits: [0, 0, 0],
+    stageSecondsRemaining: 0,
     stageTimerTickCountdown: 0,
     furthestVariant: 0,
     stageEntryDepth: 0,
