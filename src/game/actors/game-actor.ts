@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
@@ -33,7 +34,6 @@ const RULES = {
   worldWidth: 512,
   randomRange: 200,
   assetFree: 255,
-  directSpriteVariant: 9,
   maximumBonus: 27,
   interactionBonus: 3,
   requestMarker: 128,
@@ -707,7 +707,7 @@ export abstract class GameActor extends Actor<string> {
       if (
         slot === this.slot ||
         isUnusedEntityRole(other.role) ||
-        other.assetVariant === RULES.directSpriteVariant
+        other.assetVariant === ArtworkVariant.Prop
       ) {
         continue;
       }
