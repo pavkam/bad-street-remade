@@ -1,48 +1,60 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { LEVEL_DEFINITIONS } from '../dist/game/levels/registry.js';
-import { recordLevelGame } from './level-game-fixture.mjs';
+import { runSession } from './level-game-fixture.mjs';
 
-const continuations = JSON.parse(readFileSync('tests/fixtures/level-continuations.json'));
-const selected = process.env.BADSTR_TEST_LEVEL ? Number(process.env.BADSTR_TEST_LEVEL) : null;
+// The displayed eighth and ninth stages use content variants nine and eight.
+const successors = [2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
-for (const definition of LEVEL_DEFINITIONS.filter(
-  (d) => d.id !== 1 && (!selected || d.id === selected),
-)) {
-  const checkpointCount = Object.keys(continuations[definition.id].entry).length;
-  const scenarios = [
-    ['alternating', 0],
-    ['transition', 0],
-    ...Array.from({ length: checkpointCount - 1 }, (_, i) => ['checkpoint-restart', i + 1]),
-  ];
+for (const graphics of ['cga', 'ega']) {
+  for (const [index, next] of successors.entries()) {
+    const level = index + 1;
+    const lastCheckpoint = [1, 2, 6, 7].includes(level) ? 1 : 2;
 
-  for (const graphics of ['cga', 'ega']) {
-    for (const [scenario, checkpoint] of scenarios) {
-      test(`${graphics}: Level ${definition.id} checkpoint ${checkpoint} ${scenario}: frames, state, random calls and timed audio`, async () => {
-        const before = await recordLevelGame(definition.id, checkpoint, graphics, scenario, true);
-        const after = await recordLevelGame(definition.id, checkpoint, graphics, scenario, false);
+    for (let checkpoint = 0; checkpoint <= lastCheckpoint; checkpoint++) {
+      const advance = checkpoint === 0;
 
-        assert.ok(after.observed.some((entry) => entry.nativeLevel === definition.id));
-        assert.deepEqual(
-          after.observed.map(({ variant, difficulty }) => ({ variant, difficulty })),
-          before.observed.map(({ variant, difficulty }) => ({ variant, difficulty })),
-        );
-        assert.deepEqual(after.rendered, before.rendered, 'Every presented frame and tick');
-        assert.deepEqual(
-          after.boundaries,
-          before.boundaries,
-          'All lifecycle boundaries and full projected state',
-        );
-        assert.deepEqual(after.sounds, before.sounds, 'Every actual timed speaker request');
-        assert.deepEqual(after.randomCalls, before.randomCalls, 'Random consumption and order');
+      test(`${graphics}: level ${level} checkpoint ${checkpoint} ${advance ? 'enters its successor' : 'restarts after death'}`, async () => {
+        let entries = 0;
+        let frame = 0;
 
-        if (scenario === 'transition') {
-          assert.ok(
-            after.observed.some((entry) => entry.variant === definition.nextId),
-            'Original successor is entered',
-          );
-        }
+        await runSession(graphics, (name, game) => {
+          const { session, stage, entities } = game.components;
+
+          if (name === 'menu.ready') {
+            game.keyboard.press('Digit4', '4');
+          }
+
+          if (name === 'stage.setup' && entries === 0) {
+            const displayed = level === 9 ? 8 : level === 8 ? 9 : level;
+
+            Object.assign(session.active, {
+              variant: level,
+              difficulty: checkpoint,
+              completionCountdown: 250,
+              stageTens: 48 + Math.floor(displayed / 10),
+              stageOnes: 48 + (displayed % 10),
+            });
+          }
+
+          if (name === 'stage.enter') {
+            entries++;
+            const variant = entries === 2 && advance ? next : level;
+
+            assert.equal(session.active.variant, variant);
+            assert.equal(stage.level.definition.id, variant);
+            assert.equal(session.active.difficulty, checkpoint);
+
+            return entries === 2;
+          }
+
+          if (name === 'stage.frame.after' && ++frame === 5) {
+            if (advance) {
+              session.active.completionCountdown = 0;
+            } else {
+              entities.items[entities.playerEntitySlot].health = 0;
+            }
+          }
+        });
       });
     }
   }

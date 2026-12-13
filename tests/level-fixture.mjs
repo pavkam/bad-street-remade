@@ -1,38 +1,15 @@
-import { legacySpawnCommand } from './actor-intent-fixture.mjs';
-import { actorStateImage } from './actor-native-state.mjs';
 import { GameComponents } from '../dist/game/components.js';
-import { STAGE_DIFFICULTY_STARTS } from '../.analysis/test-data-codecs/stage-programs.js';
-import { installReferenceStage } from './stage-reference.mjs';
 
-export function scheduleFixture(variant, checkpoint, reference, scenario) {
+export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents(undefined, () => 0);
-
-  if (reference) {
-    installReferenceStage(game);
-  }
-
-  const image = {
-    get bytes() {
-      return actorStateImage(game);
-    },
-  };
 
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();
   game.session.active.variant = variant;
   game.session.active.difficulty = checkpoint;
 
-  if (reference) {
-    game.stage.stageScriptCursor = STAGE_DIFFICULTY_STARTS[variant][checkpoint];
-    game.stage.pendingDescriptor = 0;
-    game.stage.finished = 0;
-    game.stage.blockingSpawn = 0;
-    game.stage.spawnPosition = 0;
-  } else {
-    game.session.initializeStageSpawnStream();
-  }
-
-  const trace = [];
+  game.session.initializeStageSpawnStream();
+  let stalled = false;
   let tick = 0;
   let allocations = 0;
   const capacity = game.entities.checkSpawnCapacityAndFindSlot.bind(game.entities);
@@ -46,7 +23,9 @@ export function scheduleFixture(variant, checkpoint, reference, scenario) {
         ? { available: false, occupiedAssets: available.occupiedAssets }
         : available;
 
-    trace.push({ kind: 'capacity', tick, ...result });
+    if (!result.available) {
+      stalled = true;
+    }
 
     return result;
   };
@@ -61,15 +40,6 @@ export function scheduleFixture(variant, checkpoint, reference, scenario) {
     } else {
       result = allocate(slot, preset, command);
     }
-
-    trace.push({
-      kind: 'allocation',
-      tick,
-      slot,
-      preset,
-      command: legacySpawnCommand(preset, command),
-      ...result,
-    });
 
     return result;
   };
@@ -90,8 +60,9 @@ export function scheduleFixture(variant, checkpoint, reference, scenario) {
 
   return {
     game,
-    image,
-    trace,
+    get stalled() {
+      return stalled;
+    },
     advance(frame) {
       tick = frame;
       game.background.worldColumn =

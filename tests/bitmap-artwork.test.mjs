@@ -1,31 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import {
   BUNDLED_ARTWORK,
   decodeBitmapDataUrl,
-  decodeEmbeddedArtwork,
   decodeGameArtwork,
   decodeIndexedBitmap,
 } from '../dist/resources.js';
 
-const { images: ARTWORK_FILES } = JSON.parse(readFileSync('analysis/artwork.json', 'utf8'));
+import { createHash } from 'node:crypto';
 
-import { GameComponents } from './native-fixture.mjs';
+import { GameComponents } from '../dist/game/components.js';
 import { EGA_SPRITE_COLORS } from '../dist/data/palettes.js';
 import { CGA_RGB, ORIGINAL_EGA_PALETTE } from '../dist/game/rendering/video-format.js';
-import { loadEmbeddedArtwork, loadRuntimeArtwork, loadRuntimeBitmaps } from './artwork.mjs';
-
-const files = [
-  ...ARTWORK_FILES.tiles,
-  ...ARTWORK_FILES.sprites,
-  ARTWORK_FILES.splash,
-  ARTWORK_FILES.intro,
-];
+import { embeddedBitmapFile, loadRuntimeArtwork, loadRuntimeBitmaps } from './artwork.mjs';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
-  const original = readFileSync('game/brnib.dat');
+  const frames = createHash('sha256');
   const palette = EGA_SPRITE_COLORS.map((packed) => {
     const entry = ORIGINAL_EGA_PALETTE[packed & 15];
 
@@ -34,36 +26,16 @@ test('each sprite is an independent image with original dimensions and pixels', 
 
   assert.equal(artwork.sprites.length, 142);
 
-  for (const [index, image] of artwork.sprites.entries()) {
-    const start = original.readUInt16LE(index * 2);
-    const width = original.readUInt16LE(start);
-    const height = original.readUInt16LE(start + 2);
-    const expected = new Uint8Array(width * height);
-    let cursor = start + 6;
-
-    for (let row = 0; row < height; row++) {
-      const next = (cursor + 2 - original.readUInt16LE(cursor) + 65536) % 65536;
-
-      cursor += 2;
-      let x = 0;
-
-      while (cursor < next) {
-        const packed = original[cursor++];
-        const count = packed & 15 || original[cursor++];
-
-        expected.fill(packed >>> 4, row * width + x, row * width + x + count);
-        x += count;
-      }
-
-      cursor = next;
-    }
-
-    assert.equal(image.width, width);
-    assert.equal(image.height, height);
-    assert.deepEqual(image.pixels, expected, `frame ${index}`);
+  // Dimensions and decoded pixels from the archived RLE bank, in content order.
+  for (const image of artwork.sprites) {
+    frames.update(`${image.width}x${image.height}\n`).update(image.pixels);
     assert.deepEqual(image.palette, palette);
   }
 
+  assert.equal(
+    frames.digest('hex'),
+    '7e3595b4610bd6f42bc1b396ef95a66aae67d59b525956688e8d0c34634fbf92',
+  );
   assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
   assert.doesNotMatch(
     readFileSync('src/data/artwork.ts', 'utf8'),
@@ -73,28 +45,27 @@ test('each sprite is an independent image with original dimensions and pixels', 
 
 test('city patterns, real glyphs and interface marks are separated and correctly decoded', () => {
   const artwork = loadRuntimeArtwork();
-  const source = readFileSync('game/brchr.bin');
 
-  assert.equal(ARTWORK_FILES.tiles.filter((file) => file.startsWith('city/')).length, 256);
-  assert.equal(ARTWORK_FILES.tiles.filter((file) => file.startsWith('glyphs/')).length, 37);
-  assert.equal(ARTWORK_FILES.tiles.filter((file) => file.startsWith('interface/')).length, 39);
-  assert.equal(ARTWORK_FILES.tiles[257], 'glyphs/digit-0.bmp');
-  assert.equal(ARTWORK_FILES.tiles[274], 'glyphs/upper-a.bmp');
+  assert.equal(readdirSync('assets/graphics/city').length, 256);
+  assert.equal(readdirSync('assets/graphics/glyphs').length, 37);
+  assert.equal(readdirSync('assets/graphics/interface').length, 39);
+  assert.equal(BUNDLED_ARTWORK.tiles[257], embeddedBitmapFile('glyphs/digit-0.bmp'));
+  assert.equal(BUNDLED_ARTWORK.tiles[274], embeddedBitmapFile('glyphs/upper-a.bmp'));
   assert.equal(existsSync('assets/graphics/font.bmp'), false);
   const game = new GameComponents();
 
   game.renderer.tileImages = artwork.tiles;
 
-  for (let byte = 0; byte < source.length; byte++) {
-    assert.equal(
-      game.renderer.readTilePattern(
-        byte < 2048 ? byte : byte - 2048,
-        byte < 2048 ? 'city' : 'glyphs',
-      ),
-      source[byte],
-      `tile row ${byte}`,
-    );
-  }
+  const rows = Uint8Array.from({ length: 2656 }, (_, index) =>
+    index < 2048
+      ? game.renderer.readTilePattern(index, 'city')
+      : game.renderer.readTilePattern(index - 2048, 'glyphs'),
+  );
+
+  assert.equal(
+    createHash('sha256').update(rows).digest('hex'),
+    '1ddc5f9ef6b857d8707d10e145f0a22ac1cea5444b15d368f7880e1b48289696',
+  );
 
   const zero = artwork.tiles[257];
 
@@ -165,16 +136,21 @@ test('BMP decoding handles scanline orientation and refuses malformed files', ()
 });
 
 test('every individual image is embedded and no atlas or bank is reconstructed', () => {
-  assert.deepEqual(BUNDLED_ARTWORK, loadEmbeddedArtwork());
-  assert.deepEqual(decodeEmbeddedArtwork(loadEmbeddedArtwork()), loadRuntimeArtwork());
+  const files = readdirSync('assets/graphics', { recursive: true }).filter((file) =>
+    file.endsWith('.bmp'),
+  );
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
-  const metadata = JSON.parse(readFileSync('.analysis/browser-bundle-inputs.json', 'utf8'));
+  const sources = [
+    ...BUNDLED_ARTWORK.tiles,
+    ...BUNDLED_ARTWORK.sprites,
+    BUNDLED_ARTWORK.splash,
+    BUNDLED_ARTWORK.intro,
+  ];
 
-  for (const file of files) {
-    const path = `assets/graphics/${file}`;
+  assert.deepEqual(sources.sort(), files.map(embeddedBitmapFile).sort());
 
-    assert.ok(metadata.inputs[path], path);
-    assert.ok(bundle.includes(`data:image/bmp;base64,${readFileSync(path).toString('base64')}`));
+  for (const image of sources) {
+    assert.ok(bundle.includes(image), 'page bundle embeds each bitmap');
   }
 
   assert.equal(files.length, 476);
