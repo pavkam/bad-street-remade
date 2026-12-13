@@ -8,7 +8,7 @@ npx playwright install chromium --only-shell
 npm run test:e2e:browser
 ```
 
-On a Linux host that also needs Chromium's system libraries, use `npx playwright install --with-deps chromium --only-shell` for the install step. The test command builds the production bundle, starts the project's HTTP server on an ephemeral loopback port and loads the shipped `index.html`. Playwright writes failure screenshots to `.analysis/browser-e2e/`.
+On a Linux host that also needs Chromium's system libraries, use `npx playwright install --with-deps chromium --only-shell` for the install step. The test command builds the production bundle, starts the project's HTTP server on an ephemeral loopback port and loads the shipped `index.html`. Playwright writes failure screenshots to `test-results/browser/`.
 
 ## Acceptance reference
 

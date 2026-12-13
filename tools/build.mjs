@@ -1,4 +1,4 @@
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -16,7 +16,7 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
-const bundle = await build({
+await build({
   entryPoints: ['src/game.ts'],
   bundle: true,
   loader: { '.bmp': 'dataurl' },
@@ -24,7 +24,6 @@ const bundle = await build({
   target: 'es2022',
   sourcemap: true,
   outfile: 'dist/browser-bundle.js',
-  metafile: true,
   logLevel: 'info',
   absWorkingDir: root,
 });
@@ -43,11 +42,3 @@ await build({
   logLevel: 'info',
   absWorkingDir: root,
 });
-
-await mkdir(new URL('../.analysis/', import.meta.url), { recursive: true });
-await writeFile(
-  new URL('../.analysis/browser-bundle-inputs.json', import.meta.url),
-  `${JSON.stringify(bundle.metafile, null, 2)}\n`,
-);
-
-// Bitmap imports are embedded in the bundle; there are no separately fetched artwork banks.

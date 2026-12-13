@@ -1,6 +1,6 @@
 # Bad Street Brawler
 
-A TypeScript reconstruction of the DOS game. All ten stage variants, the twenty actor kinds and both original graphics profiles run in the browser. The application bundles 476 individual BMPs. Canvas presents the frames, Web Audio plays the soundtrack and impact sounds, and the browser supplies the clock and randomness.
+A TypeScript reconstruction of the DOS game. All ten stage variants run in CGA and EGA with the original artwork, music, encounters and controls. Canvas presents the frames and Web Audio plays tones and impact sounds.
 
 ## Play
 
@@ -11,26 +11,43 @@ npm ci
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:8088), choose CGA or EGA and click **Play**. Move with the arrow keys. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound and F2 toggles music.
+Open [the local game](http://127.0.0.1:8088), choose a graphics mode and click **Play**. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
 
-## Check a change
-
-The verification suite also needs Python 3 with `venv` and `pip`. Its first run installs pinned dependencies and rebuilds an isolated instruction reference from the preserved executable.
+## Check gameplay
 
 ```sh
 npm run verify
-npm run test:original
-```
-
-`verify` checks types, lint, formatting, gameplay comparisons and the routine catalogue. `test:original` independently checks the test oracle against the original x86 instructions. Gameplay comparisons use controlled input, time and randomness. They check complete frames, lifecycle, actor state and timed sound requests for the scenarios they exercise. The supported platform and timing differences are recorded in the [browser profile](docs/platform-profiles.md).
-
-To drive the shipped page through a Stage 1 fight, exit and restart in Chromium, run the [browser replays](tests/browser-e2e/README.md).
-
-```sh
 npx playwright install chromium --only-shell
 npm run test:e2e:browser
 ```
 
-## Source and evidence
+`verify` checks types, lint, formatting, native behavior and gameplay replays. To run only the controller replays, use `npm run test:scenes`. The [Chromium suite](tests/browser-e2e/README.md) drives the shipped page through the menu, a fight worth 225 points, exit and restart. GitHub Actions runs both suites on pushes and pull requests.
 
-[BrowserGame](src/game.ts) owns the page and browser services. [BadstrGame](src/game/controller.ts) runs the session. [Level definitions](docs/levels.md) own encounters and progression, and [actor classes](docs/actors.md) own behavior. The seven original files in `game/` are offline verification inputs. The [research index](docs/README.md) maps the original routines to their implementations and explains how to reproduce the evidence.
+Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten content variants have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
+
+| Ending route            | Starting conditions                                                                                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variants 1, 2 and 3     | Play from the title and menu through the level and into its successor.                                                                                                      |
+| Variants 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and level transition.                                                                                         |
+| Variants 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
+
+The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. A separate [Level 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart. The tests check every displayed gameplay frame, live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](tests/replays/expected.json). Gameplay pixels, state and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline. Failures identify the route, graphics mode and frame or interval.
+
+To add coverage, record a tape with an explicit entry state. In the evidence checkout, use `node tests/replays/capture-original.mjs --capture <scenario-id>` to obtain independent CGA and EGA observations. Use the same tape and random draws on the accepted timing baseline for presentations and sound. Check the changed behavior in both modes before accepting new expected values.
+
+## Original comparison
+
+The [DOS verification snapshot](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1) preserves the seven immutable originals, recovered instructions, Ghidra export, original comparisons and extraction tools. The original files came from the [EC1841 BADSTR directory](https://github.com/pavkam/EC1841/tree/cd4d2f42074f247d6f8e3da1a5148f0faab960d9/C/Games/BADSTR). To check local source and artwork changes against that reference, use a Git checkout with Python 3, venv and pip installed.
+
+```sh
+git fetch origin tag dos-verification-v1
+npm run verify:reference
+```
+
+This command creates a temporary checkout, overlays the working game, runs the differential suite, reproduces the recorded x86 replay observations and checks the instruction oracle. The checkout is removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
+
+## Runtime
+
+[BrowserGame](src/game.ts) owns keyboard events, Canvas, timing and Web Audio. [BadstrGame](src/game/controller.ts) runs the game session. [Levels](src/game/levels) own progression and encounters. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) contains 476 individual BMPs.
+
+The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised CGA and EGA paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles.

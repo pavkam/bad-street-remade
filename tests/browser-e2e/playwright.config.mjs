@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   testDir: '.',
-  outputDir: '../../.analysis/browser-e2e',
+  outputDir: '../../test-results/browser',
   reporter: 'list',
   use: { browserName: 'chromium', headless: true, screenshot: 'only-on-failure' },
   webServer: {

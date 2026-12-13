@@ -1,23 +1,4 @@
 /node_modules/
 /dist/
-/.analysis/
-/analysis/
-/decompiled/
-/game/
+/test-results/
 /package-lock.json
-/tools/verification/reference-template/
-# Evidence and generated catalogues keep their reproducible representation.
-/docs/functions/
-/docs/globals/
-/docs/verification/
-/docs/functions.md
-/docs/globals.md
-/docs/semantics.md
-/docs/porting.md
-/docs/coverage.md
-/docs/call-graph.md
-/docs/code-writes.md
-/docs/hardware.md
-/docs/indirect-flow.md
-
-/tools/verification/data-codecs/
