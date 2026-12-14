@@ -6,7 +6,7 @@ import type { GameComponents } from '../../components.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { copyPixels, fillPixels } from '../pixels.js';
 import { WORK_ROWS, WorkRows } from '../work-rows.js';
-import { TileGrid, VideoMode } from '../video-format.js';
+import { TileGrid } from '../video-format.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 
@@ -49,9 +49,9 @@ function paintTwoColorTile(
 /** EgaRenderer owns this subsystem's values and operations. */
 export class EgaRenderer {
   constructor(readonly game: GameComponents) {}
-  /** Select mode 0Dh and start the work rows at their unscrolled positions. */
+  /** Select the EGA profile and start the work rows at their unscrolled positions. */
   initializeEgaVideoWorkBuffers(buffers: VideoBuffers): void {
-    this.game.renderer.videoMode = VideoMode.Ega;
+    this.game.renderer.profile = 'ega';
     buffers.work.fill(0);
     buffers.underlay.fill(0);
     buffers.video.fill(0);

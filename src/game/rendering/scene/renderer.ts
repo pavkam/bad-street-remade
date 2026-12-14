@@ -1,6 +1,6 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
-import { Picture, TileGrid } from '../video-format.js';
+import { type DisplayProfile, Picture, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
@@ -94,7 +94,7 @@ export class SceneRenderer {
   /** The whole playfield is pending until the first frame has been drawn. */
   pendingBounds = { left: 0, right: PLAYFIELD_COLUMNS, top: 0, bottom: PLAYFIELD_ROWS };
   flushBounds = { left: 0, right: 0, top: 0, bottom: 0 };
-  videoMode = 0;
+  profile: DisplayProfile | null = null;
   clipLeft = 0;
   clipRight = 0;
   clipTop = 0;
