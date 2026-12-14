@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
+import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { runSession } from './level-game-fixture.mjs';
 import {
   displayedDigitsOf,
@@ -278,7 +279,7 @@ function workspaceReset() {
   entities.currentEntitySlot = 2;
   Object.assign(timing, { waitCountdown: 3 });
   Object.assign(renderer, { rendererResponseCount: 9, sceneCallbackFlag: 8 });
-  game.resetSessionWorkspace();
+  resetSessionWorkspace(game);
 
   return {
     active: observePlayer(session.active, true),
