@@ -28,20 +28,18 @@ function jumpArc(
   return steps.map((step, index) => aloft(image, step, index === 0 ? launch : 'preserve'));
 }
 
-const FULL_TUCKED_ARC = [-16, -11, -8, -5, -2, -1, 0, 1, 2, 5, 8, 11, 16];
 const LOW_TUCKED_ARC = [-1, -15, -8, -2, -1, 0, 1, 2, 8, 15, 1];
 const HIGH_RAISED_ARC = [-24, -10, -6, -2, 0, 2, 6, 10, 24];
 const LOW_RAISED_ARC = [-16, -4, -1, 0, 1, 4, 16];
 
 /**
- * The four jump arcs, chosen by jump momentum, each ending on a standing landing pose. A running
+ * The three jump arcs chosen by jump momentum (a fourth, 13-step tucked arc hung on the carry of the original's momentum callback 0000:5609, which always returns carry clear after its CLC, so it was never played; see increaseJumpMomentum), each ending on a standing landing pose. A running
  * jump launches with horizontal speed; a standing jump keeps whatever speed it has.
  */
 function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArcs {
   const landing = pose(poses.WalkUpright, 2);
 
   return {
-    highTuck: { arc: jumpArc(poses.JumpTucked, FULL_TUCKED_ARC, tuckedLaunch), landing },
     lowTuck: { arc: jumpArc(poses.JumpTucked, LOW_TUCKED_ARC, tuckedLaunch), landing },
     highRaised: { arc: jumpArc(poses.JumpRaised, HIGH_RAISED_ARC, raisedLaunch), landing },
     lowRaised: { arc: jumpArc(poses.JumpRaised, LOW_RAISED_ARC, raisedLaunch), landing },
