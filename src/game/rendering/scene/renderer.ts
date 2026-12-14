@@ -32,6 +32,7 @@ const SPECIAL_TILE_COLORS = 16;
 const TILE_LAYER_CELLS = 1024;
 const EDGE_MASK_GLYPH = 255;
 const EDGE_MASK_CELL = 1016;
+const PLAYER_ORIGIN_CORRECTION = 6;
 
 /** SceneRenderer owns this subsystem's values and operations. */
 /** Composite AssetTileOwner state; original encodings are decoded at the format boundary. */
@@ -90,7 +91,8 @@ export class SceneRenderer {
     return mask;
   }
 
-  pendingBounds = { left: 0, right: 0, top: 0, bottom: 0 };
+  /** The whole playfield is pending until the first frame has been drawn. */
+  pendingBounds = { left: 0, right: PLAYFIELD_COLUMNS, top: 0, bottom: PLAYFIELD_ROWS };
   flushBounds = { left: 0, right: 0, top: 0, bottom: 0 };
   videoMode = 0;
   clipLeft = 0;
@@ -114,11 +116,12 @@ export class SceneRenderer {
     tile: 0,
   }));
 
-  entityViews: EntityRenderView[] = Array.from({ length: 5 }, () => ({
-    originCorrection: 0,
-    left: 0,
+  /** An empty view has its box inverted (left > right, top > bottom) so any real box widens it. */
+  entityViews: EntityRenderView[] = Array.from({ length: 5 }, (_, slot) => ({
+    originCorrection: slot === 0 ? PLAYER_ORIGIN_CORRECTION : 0,
+    left: BYTE_MASK,
     right: 0,
-    top: 0,
+    top: BYTE_MASK,
     bottom: 0,
     previousRole: 0,
     previousProjectedX: 0,
@@ -132,7 +135,8 @@ export class SceneRenderer {
     dirtyBottom: 0,
   }));
 
-  drawOrder: number[] = Array.from({ length: 5 }, () => 0);
+  /** The player's slot (4) draws first, then the slots in order. */
+  drawOrder: number[] = [4, 0, 1, 2, 3];
   regions: BackgroundRegion[] = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
@@ -156,7 +160,7 @@ export class SceneRenderer {
    * remembered in the cache), or restored from the cache of the last tile draw.
    */
   backgroundSource: BackgroundSource = 'tiles';
-  savedPhase = 0;
+  savedPhase = BYTE_MASK;
   baseHeight = 0;
   firstBandHeight = 0;
   secondBandHeight = 0;
@@ -246,7 +250,7 @@ export class SceneRenderer {
     if (this.backgroundSource === 'tiles') {
       const palettes = first * 4;
 
-      this.paletteRow = palettes & 65535;
+      this.paletteRow = palettes;
 
       for (let cell = 0; cell < width; cell++) {
         const color = requiredAt(this.game.renderer.overlayTiles, row + first + cell);
@@ -335,14 +339,14 @@ export class SceneRenderer {
 
       if (
         Math.max(0, requiredAt(this.entityViews, entity).left - 12) >= this.clipRight ||
-        ((requiredAt(this.entityViews, entity).right - 12) & BYTE_MASK) <= this.clipLeft
+        toByte(requiredAt(this.entityViews, entity).right - 12) <= this.clipLeft
       ) {
         continue;
       }
 
       if (
-        ((requiredAt(this.entityViews, entity).top - 50) & BYTE_MASK) >= this.clipBottom ||
-        ((requiredAt(this.entityViews, entity).bottom - 50) & BYTE_MASK) <= this.clipTop
+        toByte(requiredAt(this.entityViews, entity).top - 50) >= this.clipBottom ||
+        toByte(requiredAt(this.entityViews, entity).bottom - 50) <= this.clipTop
       ) {
         continue;
       }
@@ -392,7 +396,7 @@ export class SceneRenderer {
 
     this.setCurrentRectangle({
       left: requiredAt(this.entityViews, entity).dirtyLeft,
-      right: (requiredAt(this.entityViews, entity).dirtyRight + (top < 32 ? 8 : 0)) & BYTE_MASK,
+      right: toByte(requiredAt(this.entityViews, entity).dirtyRight + (top < 32 ? 8 : 0)),
       top,
       bottom: Math.min(requiredAt(this.entityViews, entity).dirtyBottom, this.copyBottom),
     });
@@ -455,7 +459,7 @@ export class SceneRenderer {
       const height = this.rendererControl & mask ? TALL_REGION_ROWS : REGION_ROWS;
 
       const y = requiredAt(this.regions, region).y;
-      const bottom = ((y + height) & BYTE_MASK) - SPRITE_MARGIN_ROWS;
+      const bottom = toByte(y + height) - SPRITE_MARGIN_ROWS;
 
       if (bottom < 0) {
         continue;
@@ -470,13 +474,13 @@ export class SceneRenderer {
       const x = requiredAt(this.regions, region).x | (this.rendererActiveRegions & mask ? 256 : 0);
       const left = (x >>> 1) - SPRITE_MARGIN_COLUMNS;
 
-      if (left >= 0 && (left & BYTE_MASK) >= PLAYFIELD_COLUMNS) {
+      if (left >= 0 && toByte(left) >= PLAYFIELD_COLUMNS) {
         continue;
       }
 
-      const right = ((left & BYTE_MASK) + width) & BYTE_MASK;
+      const right = toByte(toByte(left) + width);
 
-      this.clipLeft = Math.min(this.clipLeft, left & BYTE_MASK);
+      this.clipLeft = Math.min(this.clipLeft, toByte(left));
       this.clipRight = Math.max(
         this.clipRight,
         right > PLAYFIELD_COLUMNS ? PLAYFIELD_COLUMNS : right,

@@ -29,7 +29,6 @@ import { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
-import { initializeComponentDefaults } from '../data/defaults.js';
 import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 
 /** Components are composed once per game and own independently initialized domain records. */
@@ -67,7 +66,6 @@ export class GameComponents {
     readonly randomInteger: RandomInteger = sampleRandomInteger,
   ) {
     this.definitions = definitions;
-    initializeComponentDefaults(this);
   }
 
   /** Reset the domain values cleared when a new session begins. */

@@ -1,5 +1,5 @@
 import { EGA_SPRITE_COLORS } from '../../../data/palettes.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../../encoding.js';
+import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
@@ -51,7 +51,7 @@ export class EgaRenderer {
   constructor(readonly game: GameComponents) {}
   /** A162: select mode 0Dh and start the work rows at their unscrolled positions. */
   initializeEgaVideoWorkBuffers(buffers: VideoBuffers): void {
-    this.game.renderer.videoMode = VideoMode.Ega & 255;
+    this.game.renderer.videoMode = VideoMode.Ega;
     buffers.work.fill(0);
     buffers.underlay.fill(0);
     buffers.video.fill(0);
@@ -72,12 +72,12 @@ export class EgaRenderer {
         copyPixels(buffers.underlay, buffers.work, destination, destination, width);
       } else {
         const first = this.game.renderer.firstTileColumn;
-        const cells = ((this.game.renderer.lastTileColumn - first) & BYTE_MASK) + 1;
+        const cells = toByte(this.game.renderer.lastTileColumn - first) + 1;
         const palettes = this.game.renderer.paletteRow;
 
         for (let cell = 0; cell < cells; cell++) {
-          const column = (first + cell) & BYTE_MASK;
-          const palette = (palettes + cell * 4) & WORD_MASK;
+          const column = toByte(first + cell);
+          const palette = palettes + cell * 4;
           const target = destination + cell * TILE_WIDTH;
           const glyph = requiredAt(
             this.game.renderer.primaryTiles,
