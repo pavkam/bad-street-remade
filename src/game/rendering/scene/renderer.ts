@@ -32,6 +32,7 @@ const SPECIAL_TILE_COLORS = 16;
 const TILE_LAYER_CELLS = 1024;
 const EDGE_MASK_GLYPH = 255;
 const EDGE_MASK_CELL = 1016;
+const PLAYER_ORIGIN_CORRECTION = 6;
 
 /** SceneRenderer owns this subsystem's values and operations. */
 /** Composite AssetTileOwner state; original encodings are decoded at the format boundary. */
@@ -90,7 +91,8 @@ export class SceneRenderer {
     return mask;
   }
 
-  pendingBounds = { left: 0, right: 0, top: 0, bottom: 0 };
+  /** The whole playfield is pending until the first frame has been drawn. */
+  pendingBounds = { left: 0, right: PLAYFIELD_COLUMNS, top: 0, bottom: PLAYFIELD_ROWS };
   flushBounds = { left: 0, right: 0, top: 0, bottom: 0 };
   videoMode = 0;
   clipLeft = 0;
@@ -114,11 +116,12 @@ export class SceneRenderer {
     tile: 0,
   }));
 
-  entityViews: EntityRenderView[] = Array.from({ length: 5 }, () => ({
-    originCorrection: 0,
-    left: 0,
+  /** An empty view has its box inverted (left > right, top > bottom) so any real box widens it. */
+  entityViews: EntityRenderView[] = Array.from({ length: 5 }, (_, slot) => ({
+    originCorrection: slot === 0 ? PLAYER_ORIGIN_CORRECTION : 0,
+    left: BYTE_MASK,
     right: 0,
-    top: 0,
+    top: BYTE_MASK,
     bottom: 0,
     previousRole: 0,
     previousProjectedX: 0,
@@ -132,7 +135,8 @@ export class SceneRenderer {
     dirtyBottom: 0,
   }));
 
-  drawOrder: number[] = Array.from({ length: 5 }, () => 0);
+  /** The player's slot (4) draws first, then the slots in order. */
+  drawOrder: number[] = [4, 0, 1, 2, 3];
   regions: BackgroundRegion[] = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
@@ -156,7 +160,7 @@ export class SceneRenderer {
    * remembered in the cache), or restored from the cache of the last tile draw.
    */
   backgroundSource: BackgroundSource = 'tiles';
-  savedPhase = 0;
+  savedPhase = BYTE_MASK;
   baseHeight = 0;
   firstBandHeight = 0;
   secondBandHeight = 0;
