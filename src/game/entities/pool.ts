@@ -89,7 +89,7 @@ export interface Entity {
 export class EntityPool {
   boundaryMeasurement = 0;
   items: Entity[] = Array.from({ length: 5 }, () => ({
-    side: 0,
+    side: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
     timeoutTrigger: 0,

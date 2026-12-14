@@ -4,9 +4,12 @@
 const TO_BYTE = {
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
   direction: (heading) => (heading === -1 ? 255 : 0),
+  // The side an attacker struck from, as the heading it was moving in.
+  side: (heading) => (heading === -1 ? 255 : 0),
 };
 const FROM_BYTE = {
   direction: (byte) => (byte === 255 ? -1 : 1),
+  side: (byte) => (byte === 255 ? -1 : 1),
 };
 
 /** A copy of the record with every migrated field in its recorded byte form. */
