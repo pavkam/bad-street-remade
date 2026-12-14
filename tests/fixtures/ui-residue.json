@@ -1,0 +1,180 @@
+{
+  "audio": {
+    "priorities": [
+      0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160,
+      255
+    ],
+    "traces": {
+      "1": "464b5b26d3d6d478910e49ec862dc82bc8c1aa7060b131e30c6f1e860fa8d239",
+      "2": "9629613c29148f503b4ec3a9531325d3152cd90e9155ff0f5d8f5c1632e746e0",
+      "3": "a14703cbfb73dd0f4ec6af30a764d7d7489ab276fbbf9f136b0d61d9ac67ed37",
+      "4": "af7179385cd8a42a5082dfa71c6a09988a8c1f373d65580f53f47a5dea832ade",
+      "5": "ad14f579c8418debd4717df9a918c2a6b181dd7380d81042ec69e13cf0affc81",
+      "6": "daaacad69c764a8a259c0de78a06a36176170944a902d50ef736475fc9ef0cfc",
+      "7": "150ae4c24dd2c140ad6acb76ea0cc846c516e2c48eaace8b4513234922f26d18",
+      "8": "431a4204b9d5572158ac6f7493de4d8067ce4f3487b8e0bc1b9b3e73985c110a",
+      "9": "9ad343d2c6df1da11c295d131cdc3ac2f4f0976d63b695927fa127e765cfa5b3",
+      "10": "83dacb5d0fef707210b4decb247334f51e4399c6eba043f64d1778d4358dc23d",
+      "11": "0ebab01dbcbe33536f90bf07acaca77a999a131e55fc1c59cf21a11506325c9d",
+      "12": "56d642f986727c3dd10c640e38ec29416646aa18e446b47dd721c06209c9a860",
+      "13": "4ad5bc398eafa607e8c1e99887037038205c1433cfce51e1b9efc5b7464911d8",
+      "14": "aea194bff3df6f4ed612d9f0f264e7130f8a88e1b8bd79c87146de3c64a4109f",
+      "15": "7157cab82d3ee77ee6e2dc157866fb6810742745ecd653035ba8ff34a19dbd55",
+      "16": "8107c7bbf947bd0ba8edceb550fc304b6b51cc3fa42e41ff26548d3594e618fe",
+      "17": "0a0f7a2e1c58371c0db5592d7ccc09f2959fc955bc25f422443efb9b51a0c7fa",
+      "18": "bd16486bdcccab65310b6d2ce4f3d19285fc2e8efb5760cfff7fe8fcfe65155b",
+      "19": "27f9cc632d51f53079dfd3599d83e8aa21c3cc89435f6cb2a51fdbf0fa467694",
+      "20": "8b8ab75eccc68cc1446799aee32b3e2794d7341cffea2109350a18c702d57acc",
+      "21": "338de3f514434bd0eea3b015522018f1fa0281fdc1455e1e1c82c9bfb7542198",
+      "22": "726044afadfb165fbdf0782ffab0aa0d1096e5f1a62d6ffc62b4b0e5c12e4365",
+      "23": "342f5cdbdf59450e634698302772b611c09163acb315473a150d73ef2a045bcb"
+    }
+  },
+  "controls": {
+    "conflicts": [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255],
+    "readings": "bbd4473392cea9e3c977bcab26724a8cb6bb67e2db1db710610aabbd317ecb76"
+  },
+  "players": {
+    "lanes": [[59, 101, 143, 185], 236],
+    "limits": "4562a06a15f428a8e696fdf5700a7298c3ea1fb46df82653695e64698b140205",
+    "chain": [
+      [
+        {
+          "variant": 2
+        },
+        2,
+        50,
+        2
+      ],
+      [
+        {
+          "variant": 3
+        },
+        3,
+        51,
+        3
+      ],
+      [
+        {
+          "variant": 4
+        },
+        4,
+        52,
+        4
+      ],
+      [
+        {
+          "variant": 5
+        },
+        5,
+        53,
+        5
+      ],
+      [
+        {
+          "variant": 6
+        },
+        6,
+        54,
+        6
+      ],
+      [
+        {
+          "variant": 7
+        },
+        7,
+        55,
+        7
+      ],
+      [
+        {
+          "variant": 9
+        },
+        7,
+        56,
+        8
+      ],
+      [
+        {
+          "variant": 8
+        },
+        7,
+        57,
+        9
+      ],
+      [
+        {
+          "variant": 10
+        },
+        7,
+        58,
+        10
+      ],
+      [
+        {
+          "variant": 6
+        },
+        7,
+        49,
+        11
+      ],
+      [
+        {
+          "variant": 7
+        },
+        7,
+        50,
+        12
+      ],
+      [
+        {
+          "variant": 9
+        },
+        7,
+        51,
+        13
+      ],
+      [
+        {
+          "variant": 8
+        },
+        7,
+        52,
+        14
+      ],
+      [
+        {
+          "variant": 10
+        },
+        7,
+        53,
+        15
+      ]
+    ],
+    "spawnMemoryLength": 20,
+    "menuStageCharacter": 49
+  },
+  "highScores": "22e66d60a313a39dcc3cfc02534226a444e1de9a09b3ae97a2f44d9cf283be53",
+  "artwork": {
+    "title": {
+      "cga": [
+        320,
+        200,
+        [0, 43690, 11141290, 11184810],
+        "6cc57aa0eec1098056eb6743bd191d2c69cfac5fb9ab95008111376d911ed6b8"
+      ],
+      "ega": [
+        320,
+        200,
+        [
+          0, 16777215, 11141120, 43690, 11141290, 43520, 170, 16777045, 16733525, 11162880,
+          16733525, 5592405, 11184810, 5635925, 5592575, 5636095
+        ],
+        "5a058c3b5926c14caa3c60389bd046f58aa8390bf78ab87e98eaafb279332dbe"
+      ]
+    },
+    "glyphs": "1bb3cc10146e14f22ecc01dd82bd1e10c0753433bc520fbc24c4af2b1006afb0",
+    "sprites": "4c05d0a834f558a595e112ac92b819934a07a0d3874cdf0b1b7fa2c312a02760",
+    "splash": "00e274bedd4138722be617f4d595f6e62265348b8f34f44fc924a7f89ccbae76"
+  }
+}
