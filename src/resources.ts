@@ -7,8 +7,8 @@ import fontSheet from '../assets/graphics/font.bmp';
 import splash0 from '../assets/graphics/splash.bmp';
 import titleCga from '../assets/graphics/title-cga.bmp';
 import titleEga from '../assets/graphics/title-ega.bmp';
-import { CGA_RGB, ORIGINAL_EGA_PALETTE } from './game/rendering/video-format.js';
-import type { GraphicsProfile } from './game/rendering/video-buffers.js';
+import { CGA_RGB, EGA_RGB } from './game/rendering/video-format.js';
+import type { DisplayProfile } from './game/rendering/video-format.js';
 
 export const BUNDLED_ARTWORK = {
   font: fontSheet,
@@ -119,7 +119,7 @@ export interface GameArtwork {
   /** One 8 × 8 picture per font tile code. */
   glyphs: readonly IndexedBitmap[];
   splash: Uint8Array;
-  title: Readonly<Record<GraphicsProfile, IndexedBitmap>>;
+  title: Readonly<Record<DisplayProfile, IndexedBitmap>>;
   sprites: readonly IndexedBitmap[];
 }
 
@@ -127,13 +127,13 @@ export interface EmbeddedArtwork {
   readonly font: string;
   readonly sprites: readonly string[];
   readonly splash: string;
-  readonly title: Readonly<Record<GraphicsProfile, string>>;
+  readonly title: Readonly<Record<DisplayProfile, string>>;
 }
 export interface ArtworkBitmaps {
   readonly font: Uint8Array;
   readonly sprites: readonly Uint8Array[];
   readonly splash: Uint8Array;
-  readonly title: Readonly<Record<GraphicsProfile, Uint8Array>>;
+  readonly title: Readonly<Record<DisplayProfile, Uint8Array>>;
 }
 const TILE_SIZE = 8;
 
@@ -146,12 +146,7 @@ function splashPixels(bitmap: IndexedBitmap): Uint8Array {
   return Uint8Array.from(bitmap.pixels);
 }
 
-/** An original EGA palette register as the 4-bit RGBI index: colour bits 0-2, intensity from bit 4. */
-function rgbiOfEgaRegister(register: number): number {
-  return (register & 7) | ((register >>> 1) & 8);
-}
-
-function titlePicture(source: Uint8Array, profile: GraphicsProfile): IndexedBitmap {
+function titlePicture(source: Uint8Array, profile: DisplayProfile): IndexedBitmap {
   const picture = decodeIndexedBitmap(source);
 
   if (picture.width !== 320 || picture.height !== 200) {
@@ -159,9 +154,7 @@ function titlePicture(source: Uint8Array, profile: GraphicsProfile): IndexedBitm
   }
 
   const palette =
-    profile === 'cga'
-      ? [0, 3, 5, 7].map((index) => requiredAt(CGA_RGB, index))
-      : ORIGINAL_EGA_PALETTE.map((entry) => requiredAt(CGA_RGB, rgbiOfEgaRegister(entry)));
+    profile === 'cga' ? [0, 3, 5, 7].map((index) => requiredAt(CGA_RGB, index)) : [...EGA_RGB];
   const inks = picture.palette.map((rgb, index) => {
     if (palette[index] === rgb) {
       return index;
