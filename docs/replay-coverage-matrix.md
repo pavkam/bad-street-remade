@@ -45,9 +45,9 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 
 | Level | CGA | EGA |
 | --- | --- | --- |
-| 1 | **gap** | **gap** |
+| 1 | ending-1 (cp 1) | ending-1 (cp 1) |
 | 2 | victory (cp 1) | victory (cp 1) |
-| 3 | **gap** | **gap** |
+| 3 | ending-3 (cp 1), ending-3 (cp 2) | ending-3 (cp 1), ending-3 (cp 2) |
 | 4 | clear-4 (cp 1), clear-4 (cp 2) | clear-4 (cp 1), clear-4 (cp 2) |
 | 5 | clear-5 (cp 1), clear-5 (cp 2) | clear-5 (cp 1), clear-5 (cp 2) |
 | 6 | clear-6 (cp 1) | clear-6 (cp 1) |
