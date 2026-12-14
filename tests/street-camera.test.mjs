@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assignPlayerState } from './session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -72,7 +73,7 @@ for (const level of [1, 6]) {
         if (name === 'menu.ready') {
           game.keyboard.press('Digit4', '4');
         } else if (name === 'stage.setup') {
-          Object.assign(game.components.session.active, entryState(scenario));
+          assignPlayerState(game.components.session.active, entryState(scenario));
         } else if (name === 'frame.after' && game.components.camera.stepPixels === 8) {
           const sample = cameraSample(game.components);
 
