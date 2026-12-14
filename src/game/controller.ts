@@ -14,7 +14,6 @@ import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
-import type { BackgroundBands } from './rendering/scene/bands.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import {
   FIRST_MENU_STAGE_CHARACTER,
@@ -61,7 +60,6 @@ export class BadstrGame {
 
   readonly buffers: VideoBuffers;
   readonly keyboard: GameKeyboard;
-  readonly bands: BackgroundBands;
   readonly actions;
   readonly frameEnvironment: SceneFrameEnvironment;
   readonly highScores: HighScoreServices;
@@ -77,7 +75,6 @@ export class BadstrGame {
       levels: environment.levels,
     });
     this.keyboard = this.components.keyboard;
-    this.bands = this.components.bands;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
       redrawLives: () => this.components.hud.drawActivePlayerLives(this.invalidateTiles),
@@ -166,7 +163,6 @@ export class BadstrGame {
     await this.components.scene.renderEntitySceneAndPaceFrame(
       this.sprites,
       this.buffers,
-      this.bands,
       this.frameEnvironment,
     );
     this.serviceSoundTimer();
@@ -216,14 +212,12 @@ export class BadstrGame {
     const state = this.components;
 
     state.renderer.rendererFlags = 0;
-    state.renderer.rendererDirtyRegions = 0;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
     state.renderer.sceneCallbackFlag++;
     state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
     state.session.playerCount = 1;
-    state.bands.resetSceneRendererState();
-    this.bands.resetSceneContinuation();
+    state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);
     state.session.initializeEntityHeightLanes();
     state.renderer.rendererPhaseAndFlags = 16;
