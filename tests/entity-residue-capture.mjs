@@ -110,8 +110,17 @@ export function captureEntityResidue() {
     }
   }
 
+  // The only result of the channel assignment that gameplay reads: whether the variant's channels
+  // end in the short action bank. Pinned from the unmodified assignment, then kept when the
+  // assignment itself is removed.
+  const shortBanks = Array.from(
+    { length: 10 },
+    (_, variant) => newGame().assetActions.configureEntityAssetAndActions(variant, 135).shortBank,
+  );
+
   return {
     start,
+    shortBanks,
     channelCases: channels.length,
     channels: digest(channels),
     channelSample: channels.slice(0, 3),

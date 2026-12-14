@@ -257,6 +257,7 @@
       "ticksRemaining": 0
     }
   },
+  "shortBanks": [false, false, false, false, false, false, false, true, false, false],
   "channelCases": 308,
   "channels": "22d7ea6c13643bdd41b90cd220496856d74aec9fbdf0ac1d0f7160e4934af998",
   "channelSample": [
