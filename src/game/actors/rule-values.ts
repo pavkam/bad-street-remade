@@ -1,5 +1,3 @@
-/** An actor's direction byte is its horizontal step sign: 0 steps right, 255 (-1 as a byte) left. */
-export const ActorDirection = { Right: 0, Left: 255 } as const;
 export const RECOVERY_START_TICKS = 31;
 export const RECOVERY_RETRY_TICKS = 11;
 

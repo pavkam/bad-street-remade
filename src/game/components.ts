@@ -1,5 +1,5 @@
 import { ActorRoster } from './actors/registry.js';
-import { ActionMode, ENTITY_CAPACITY, Facing } from './game-rules.js';
+import { ActionMode, ActorDirection, ENTITY_CAPACITY, Facing } from './game-rules.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -73,7 +73,7 @@ export class GameComponents {
     for (const actor of this.entities.items.slice(0, ENTITY_CAPACITY)) {
       actor.role = 0;
       actor.health = 0;
-      actor.direction = 0;
+      actor.direction = ActorDirection.Right;
       actor.horizontalDelta = 0;
       actor.actionMode = ActionMode.Interruptible;
       actor.x = 0;

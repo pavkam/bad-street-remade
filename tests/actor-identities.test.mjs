@@ -22,6 +22,7 @@ import {
 } from '../dist/data/sprite-frames.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { embeddedBitmapFile, loadRuntimeArtwork } from './artwork.mjs';
+import { recordedEntity } from './recorded-entity.mjs';
 
 // These IDs are original content contracts; renaming must not shift an actor or preset.
 const identities = [
@@ -105,8 +106,9 @@ test('all spawn presets enter with their original position, facing, health and e
     game.entityAssets.resetEntityPool();
     game.session.initializeEntityHeightLanes();
     assert.ok(game.entityAssets.initializeEntityFromDescriptor(0, preset).initialized);
-    const { role, health, timeout, x, y, facing, geometryFacing, direction } =
-      game.entities.items[0];
+    const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
+      game.entities.items[0],
+    );
 
     assert.deepEqual(
       [role, health, timeout, x, y, facing, geometryFacing, direction],
