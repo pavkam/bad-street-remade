@@ -55,8 +55,24 @@ function fitness(f, start) {
     40 * col +
     score * 0.2 -
     (+process.env.ENW || 0) * en +
+    heartBonus(f) +
     rand() * 3
   );
+}
+// Stamina pick-ups: while hurt, being close to a flying heart (role 16) is worth HEARTW per unit.
+function heartBonus(f) {
+  const me = f[12];
+  const weight = +process.env.HEARTW || 0;
+  if (!weight || !me || me[1] >= 10) {
+    return 0;
+  }
+  let best = 0;
+  for (const a of f.slice(13)) {
+    if (a && a[0] === 16) {
+      best = Math.max(best, 256 - Math.abs(((a[2] - me[2] + 768) % 512) - 256));
+    }
+  }
+  return weight * (10 - me[1]) * best;
 }
 const sim = new Sim({ scenario: { level, checkpoint: 0 }, graphics: 'cga' });
 let f0 = sim.step([]);
