@@ -20,6 +20,13 @@ export class StageDirector {
 
   constructor(readonly game: GameComponents) {}
 
+  /** Drop the level and leave a dormant encounter that scrolls and has not finished. */
+  resetForNewSession(): void {
+    this.reset();
+    this.encounter.scrollGate = 'scrolling';
+    this.encounter.finished = false;
+  }
+
   get level(): Level | null {
     return this.activeLevel;
   }

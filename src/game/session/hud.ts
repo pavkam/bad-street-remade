@@ -42,6 +42,13 @@ export class GameHud {
   stageLabelTens = 0;
   stageLabelOnes = 0;
   constructor(readonly game: GameComponents) {}
+
+  resetForNewSession(): void {
+    this.opponentSlot = 0;
+    this.previousOpponentSlot = 0;
+    this.opponentPanel = 'framed';
+  }
+
   drawActivePlayerScore(invalidate: InvalidateTiles): void {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 

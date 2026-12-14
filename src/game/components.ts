@@ -1,6 +1,4 @@
 import { ActorRoster } from './actors/registry.js';
-import { STAGE_FINISHED_COUNTDOWN } from './session/stage-completion.js';
-import { NO_SCORE } from './session/score-value.js';
 import { ActionMode, ENTITY_CAPACITY, Facing } from './game-rules.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
@@ -95,56 +93,17 @@ export class GameComponents {
     this.entities.currentEntitySlot = 0;
     this.entities.playerEntitySlot = 0;
     this.entities.jumpMomentum = 0;
-    this.input.inputDeviceChoice = 0;
-    this.input.cachedKey = undefined;
-    this.input.resetDemoControls();
-
-    for (const player of this.input.players) {
-      player.fireHistory = 0;
-      player.controls = 0;
-    }
-
-    this.session.playerCount = 0;
-    this.session.activePlayerOrdinal = 0;
-    this.session.savedPlayerCountBeforeDemo = 0;
-    this.session.active.variant = 0;
-    this.session.active.progress = 0;
-    this.session.active.completionCountdown = STAGE_FINISHED_COUNTDOWN;
-    this.session.active.lives = 0;
-    this.session.alternate.lives = 0;
-    this.session.alternate.progress = 0;
-
-    this.session.active.score = NO_SCORE;
-    this.session.alternate.score = NO_SCORE;
-
-    this.session.stageSecondsRemaining = 0;
-
+    this.input.resetForNewSession();
+    this.session.resetForNewSession();
     this.camera.resetForNewSession();
     this.renderer.resetForNewSession();
-    this.stage.reset();
-    this.session.stageTimerTickCountdown = 0;
-
-    this.stage.encounter.scrollGate = 'scrolling';
-    this.stage.encounter.finished = false;
-    this.session.active.difficulty = 0;
-    this.session.alternate.difficulty = 0;
-    this.session.active.bonusCounter = 0;
-    this.session.alternate.bonusCounter = 0;
-    this.session.active.rewardCounter = 0;
-    this.session.alternate.rewardCounter = 0;
-    this.session.alternate.completionCountdown = STAGE_FINISHED_COUNTDOWN;
-    this.session.alternate.variant = 0;
-    this.session.alternate.stageNumber = 0;
-    this.session.furthestVariant = 0;
-    this.session.attractCountdown = 0;
-    this.hud.opponentSlot = 0;
-    this.hud.previousOpponentSlot = 0;
-    this.hud.opponentPanel = 'framed';
+    this.stage.resetForNewSession();
+    this.hud.resetForNewSession();
+    this.timing.resetForNewSession();
     this.entities.framesPending = 0;
     this.entities.requestedAssetVariant = 0;
     this.entities.interactionNear = 0;
     this.entities.interactionFar = 0;
-    this.timing.waitCountdown = 0;
     this.entities.boundaryMeasurement = 0;
   }
 }

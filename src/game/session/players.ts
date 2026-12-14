@@ -9,7 +9,12 @@ import {
 
 import type { GameComponents } from '../components.js';
 import { NO_SCORE, type Score } from './score-value.js';
-import { countdownAfterLeavingStage, stagePhase, stepClearCountdown } from './stage-completion.js';
+import {
+  countdownAfterLeavingStage,
+  STAGE_FINISHED_COUNTDOWN,
+  stagePhase,
+  stepClearCountdown,
+} from './stage-completion.js';
 import { nextStageNumber, progressAfterStage } from './stage-number.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
@@ -114,6 +119,31 @@ export class PlayerSession {
   menuPlayerMarker = 0;
   menuDeviceMarker = 0;
   constructor(readonly game: GameComponents) {}
+
+  /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
+  resetForNewSession(): void {
+    this.playerCount = 0;
+    this.activePlayerOrdinal = 0;
+    this.savedPlayerCountBeforeDemo = 0;
+    this.stageSecondsRemaining = 0;
+    this.stageTimerTickCountdown = 0;
+    this.furthestVariant = 0;
+    this.attractCountdown = 0;
+
+    for (const player of [this.active, this.alternate]) {
+      player.variant = 0;
+      player.progress = 0;
+      player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
+      player.lives = 0;
+      player.score = NO_SCORE;
+      player.difficulty = 0;
+      player.bonusCounter = 0;
+      player.rewardCounter = 0;
+    }
+
+    this.alternate.stageNumber = 0;
+  }
+
   switchPlayerState(): boolean {
     if (this.playerCount === 1 || this.alternate.lives === 0) {
       return false;

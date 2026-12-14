@@ -54,6 +54,11 @@ export class GameTiming {
   gameFrameCounter = 0;
   waitCountdown = 0;
   constructor(readonly game: GameComponents) {}
+
+  resetForNewSession(): void {
+    this.waitCountdown = 0;
+  }
+
   async paceGameFrame(clock: GameClock): Promise<FramePacing> {
     this.gameFrameCounter++;
     const tick = clock.readTick();

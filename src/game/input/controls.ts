@@ -54,6 +54,19 @@ export class GameInput {
   pollingParameterA = 0;
   pollingParameterB = 0;
   constructor(readonly game: GameComponents) {}
+
+  /** Drop the chosen device, any buffered key, the demo controls and each player's held buttons. */
+  resetForNewSession(): void {
+    this.inputDeviceChoice = 0;
+    this.cachedKey = undefined;
+    this.resetDemoControls();
+
+    for (const player of this.players) {
+      player.fireHistory = 0;
+      player.controls = 0;
+    }
+  }
+
   resetDemoControls(): void {
     this.demoPollsRemaining = 0;
     this.heldDemoButtons = 0;
