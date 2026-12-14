@@ -35,10 +35,6 @@ const UPDATES_PER_FRAME = 3;
 const SCENE_BACKGROUND_COLOR = 6;
 const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
-/** The edge mask is eight plane cells: the tiles of artwork cells 0 to 3, then cells 10 to 13. */
-const EDGE_MASK_CELLS = 8;
-const EDGE_MASK_SPLIT = 4;
-const EDGE_MASK_GAP = 6;
 const EVEN_ROW_MASK = 254;
 /** Background repaint order: later entities are painted first so earlier ones end up on top. */
 const BACKGROUND_REPAINT_ORDER = [3, 2, 1, 0, 4] as const;
@@ -257,11 +253,8 @@ export class SceneFrames {
     this.game.renderGeometry.deriveEntityAndBackgroundRenderGeometry();
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
-    for (let cell = 0; cell < EDGE_MASK_CELLS; cell++) {
-      renderer.primaryTiles[EDGE_MASK_CELL + cell] = requiredAt(
-        renderer.ownerCells,
-        cell < EDGE_MASK_SPLIT ? cell : cell + EDGE_MASK_GAP,
-      ).tile;
+    for (const [slot, record] of renderer.ownerCells.entries()) {
+      renderer.primaryTiles[EDGE_MASK_CELL + slot] = record.tile;
     }
   }
 

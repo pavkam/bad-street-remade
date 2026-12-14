@@ -291,9 +291,11 @@ export abstract class ActorWorld extends Actor<string> {
    */
   increaseJumpMomentum(): number {
     const total = this.game.entities.jumpMomentum + ACTOR_RULES.jumpMomentumStep;
+    // Saturating, so the stored momentum is already 0 to 255: its writers are this, the scheduler's
+    // decay (floored at 0) and the pool's reset to 0.
     const progress = Math.min(total, BYTE_MASK);
 
-    this.game.entities.jumpMomentum = toByte(progress);
+    this.game.entities.jumpMomentum = progress;
 
     return progress;
   }
@@ -317,7 +319,9 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   restoreEntityInterruptedAssetVariant(): void {
-    this.state.previousAssetVariant = toByte(this.state.retainedAssetVariant);
+    // Every writer of an artwork variant stores a byte (a variant constant, NO_ARTWORK_VARIANT
+    // or an allocation result), so the swap between the two records needs no wrap.
+    this.state.previousAssetVariant = this.state.retainedAssetVariant;
   }
 
   horizontalPlayerDistance(): number {
@@ -347,7 +351,7 @@ export abstract class ActorWorld extends Actor<string> {
   chooseRandomHeightPhase(): number {
     const index = this.game.randomInteger(VERTICAL_MOTION_STEPS.length);
 
-    this.game.entities.verticalPhase = toByte(index);
+    this.game.entities.verticalPhase = index;
 
     return index;
   }
