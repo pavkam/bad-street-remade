@@ -31,6 +31,19 @@ const landmarks = {
     425: { level: 4, checkpoint: 2, health: 10, lives: 4 },
     470: { drops: [BOMB] },
   },
+  // The complete Level 4 clear earns its checkpoints at the karate guard and the fatty, never loses
+  // a life, and passes the wave landmarks at world columns 150, 185 and 225.
+  'clear-4': {
+    367: { checkpoint: 0, lives: 5 },
+    368: { checkpoint: 1, lives: 5 },
+    415: { worldColumn: 150 },
+    485: { worldColumn: 185 },
+    849: { checkpoint: 1 },
+    850: { checkpoint: 2 },
+    877: { worldColumn: 225 },
+    1285: { level: 4, checkpoint: 2, lives: 5 },
+    1286: { level: 5, checkpoint: 0, lives: 5 },
+  },
   bomb: {
     46: { drops: [BOMB] },
     103: { health: 5 },
@@ -86,7 +99,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
 }
 
 function checkFrame(scenario, frame, components, where) {
-  const { session, entities } = components;
+  const { session, entities, camera } = components;
 
   if (scenario.ending) {
     checkEnding(scenario, frame, components, where);
@@ -119,6 +132,7 @@ function checkFrame(scenario, frame, components, where) {
       level: player.variant,
       checkpoint: player.difficulty,
       lives: player.lives,
+      worldColumn: camera.worldColumn,
       health: entities.items[entities.playerEntitySlot].health,
       // The marks below list the score as low, middle and high packed-decimal bytes.
       score: [player.score & 255, (player.score >> 8) & 255, (player.score >> 16) & 255],
@@ -134,11 +148,18 @@ function checkFrame(scenario, frame, components, where) {
 
 test('a portable ending tape covers each of the ten content variants', () => {
   const levels = scenarios
-    .filter((scenario) => scenario.ending)
+    .filter((scenario) => scenario.ending && scenario.start !== 'opening')
     .map((scenario) => scenario.level)
     .sort((a, b) => a - b);
 
   assert.deepEqual(levels, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
+test('complete opening-to-successor clears are listed separately', () => {
+  assert.deepEqual(
+    scenarios.filter((scenario) => scenario.start === 'opening').map(({ id }) => id),
+    ['clear-4'],
+  );
 });
 
 for (const scenario of scenarios) {

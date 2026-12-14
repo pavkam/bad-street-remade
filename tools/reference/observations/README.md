@@ -1,7 +1,7 @@
 # Reference observations, version 1
 
-[The recorded intervals](../../../tests/replays/observations.json) contains 638 SHA-256 intervals covering all 23 tagged tapes in CGA
-and EGA, or 19,872 gameplay frames. Each record is keyed by `tape-id/profile`. The last interval
+[The recorded intervals](../../../tests/replays/observations.json) contains 720 SHA-256 intervals: 638 cover all 23 tagged tapes in CGA
+and EGA (19,872 gameplay frames) and 82 cover the candidate-side tape `clear-4` (2,588 frames, see below). Each record is keyed by `tape-id/profile`. The last interval
 of a tape may be shorter than 32 frames.
 
 ## Reproduce
@@ -81,3 +81,27 @@ The focused tests change the CGA padding, the last pixel on each bank, an EGA pa
 actor position, a presentation tick and the order of same-tick sound requests.
 
 The [opening-screen check](opening.mjs) reads the original video memory at the two waits for keyboard input or timeout. It checks the 640 × 200 monochrome splash and the full 320 × 200 title in each profile against the same RGBA hashes used in Chromium.
+
+## Candidate-side tapes (opening clears)
+
+The tag knows only its own 23 tapes, so tapes added later live in the candidate
+([`tests/replays/opening-clears.mjs`](../../../tests/replays/opening-clears.mjs)) and are recorded on the
+same unmodified original by [`extra.mjs`](extra.mjs). The reader injects them without changing the
+tag: it repeats the tagged recorder's procedure (instruction addresses 0E84, 05B9, 0082, 7AE7 and 0658,
+the same key delivery and entry writes, the same state and raw-video interval digests) through the tag's
+scene reference, and supplies their first-entry fields to the tag's frozen native controller through
+[`native-entry.mjs`](native-entry.mjs). The native controller must reproduce the original's state and
+pixels exactly; its clock, presentations and speaker requests are new recordings, as for the karate
+follow-up. `random.json` and `observations.json` only gained keys; the 23 tagged records are untouched.
+
+**`clear-4`.** A complete Level 4 clear from the street's opening to the Level 5 transition: entry
+variant 3 complete and stage counter 3 (the writes of `opening-4`), then 642 controller edges. Level 5
+opens at stage frame 1286 in both profiles with all five lives, after earning the checkpoints at frames
+368 and 850 and clearing the waves through world columns 150, 185 and 225. The tape runs eight frames
+past arrival like the other ending tapes (1,294 frames, 41 intervals per profile, 103 accepted random
+requests, identical in CGA and EGA). The keys were found by a beam search that drove the original
+itself (not the candidate) through a state snapshot, so that the original's own random stream decided
+every encounter; see the commit that added the tape for the recorded search parameters.
+
+Capture it with the same command as above (`node tools/reference/observations/capture.mjs "$TAG_ROOT" clear-4`).
+The tagged tapes' limit of fewer than 2,500 presentations per replay is not reached (1,294 frames).

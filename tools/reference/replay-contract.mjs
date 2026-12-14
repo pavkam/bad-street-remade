@@ -101,7 +101,12 @@ function tapeInput(scenario, entryState) {
 
 // The runner verifies the checkout and may supply its revision as provenance. Only the
 // producer reads the checkout. The candidate consumes JSON in its own build.
-export async function exportReplayContract(referenceRoot, captures, evidenceRevision) {
+export async function exportReplayContract(
+  referenceRoot,
+  captures,
+  evidenceRevision,
+  extraTapes = [],
+) {
   assert.equal(captures.version, 1, 'Unsupported reference observations');
   const path = (file) => join(referenceRoot, 'tests', file);
   const { scenarios, entryState } = await import(pathToFileURL(path('replays/scenarios.mjs')).href);
@@ -131,6 +136,30 @@ export async function exportReplayContract(referenceRoot, captures, evidenceRevi
     }
 
     tapes.push({ input, randomRequests: frozen.random.length, observations });
+  }
+
+  // Candidate-side tapes were recorded on the original by observations/extra.mjs. Their input is
+  // the tape itself, because the tag knows nothing about them.
+  for (const input of extraTapes) {
+    const random = captures.random?.[input.id];
+    const observations = {};
+
+    assert.ok(random, `${input.id}: missing original random requests`);
+
+    for (const profile of profiles) {
+      const label = `${input.id}/${profile}`;
+      const record = captures.records[label];
+
+      labels.push(label);
+      assert.ok(record, `${label}: missing original capture`);
+      observations[profile] = { random, intervals: record.intervals };
+    }
+
+    tapes.push({
+      input: { ...input, finishSpawnSchedule: input.finishSpawnSchedule ?? null },
+      randomRequests: random.length,
+      observations,
+    });
   }
 
   assert.deepEqual(
