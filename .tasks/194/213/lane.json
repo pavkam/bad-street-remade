@@ -1,10 +1,11 @@
 {
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
-  "completed": 16,
-  "effective_status": "open",
+  "completed": 17,
+  "effective_status": "done",
   "pane_name": "Claude Code",
+  "satisfied": 1,
   "title": "Street artwork and scrolling",
   "total": 17,
-  "version": 2716
+  "version": 2727
 }
