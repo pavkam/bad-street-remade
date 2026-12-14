@@ -31,7 +31,7 @@ import { wrapRows } from './coordinates.js';
 import type { GameComponents } from '../components.js';
 import { EntityKind } from './kinds.js';
 
-export interface AssetAvailability {
+interface AssetAvailability {
   available: boolean;
   /** The variant that was granted, or the last one tried when none was free. */
   variant: number;
@@ -42,11 +42,13 @@ export interface AssetAvailability {
    */
   retryLater: boolean;
 }
-export interface SpawnResult {
+
+interface SpawnResult {
   initialized: boolean;
   accepted: boolean;
   entity: number;
 }
+
 /** EntityAssets owns this subsystem's values and operations. */
 export class EntityAssets {
   constructor(readonly game: GameComponents) {}

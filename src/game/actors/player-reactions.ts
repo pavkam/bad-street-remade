@@ -7,7 +7,7 @@ import { sameIdentity } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
-import { isDepleted, LinkedState } from './actor-world.js';
+import { LinkedState } from './actor-world.js';
 import { CombatantActor } from './combatant.js';
 
 /**
@@ -34,7 +34,7 @@ export abstract class PlayerReactions extends CombatantActor {
       yield this.presentFrame(frame);
     }
 
-    if (this.testEntityStaminaAtLeastOne().depleted) {
+    if (this.isStaminaDepleted()) {
       this.sound(move.knockdownCue);
 
       do {
@@ -144,7 +144,7 @@ export abstract class PlayerReactions extends CombatantActor {
 
     this.hurt(move.healthCost);
 
-    if (this.testEntityStaminaAtLeastOne().depleted) {
+    if (this.isStaminaDepleted()) {
       this.sound(move.knockdownCue);
 
       do {
@@ -163,15 +163,6 @@ export abstract class PlayerReactions extends CombatantActor {
     yield this.refresh();
   }
 
-  testEntityStaminaAtLeastOne(): {
-    stamina: number;
-    depleted: boolean;
-  } {
-    const stamina = this.state.health;
-
-    return { stamina, depleted: isDepleted(stamina) };
-  }
-
   selectInteractionDamage(): number {
     return hitDamage(this.state.interactionDescriptor);
   }
@@ -180,16 +171,14 @@ export abstract class PlayerReactions extends CombatantActor {
     return requiredAt(this.game.entities.items, this.state.targetSlot).role === EntityKind.Fatty;
   }
 
-  comparePlayerTargetWithBulldog(): {
-    role: number;
-    matches: boolean;
-  } {
-    const role = requiredAt(
-      this.game.entities.items,
-      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).targetSlot,
-    ).role;
-
-    return { role, matches: role === EntityKind.Bulldog };
+  /** Whether the player's current target is the bulldog. */
+  playerTargetIsBulldog(): boolean {
+    return (
+      requiredAt(
+        this.game.entities.items,
+        requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).targetSlot,
+      ).role === EntityKind.Bulldog
+    );
   }
 
   compareFacingAdjustedPlayerCommand(): boolean {
