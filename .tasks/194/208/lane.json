@@ -1,10 +1,10 @@
 {
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
-  "completed": 8,
+  "completed": 9,
   "effective_status": "open",
   "pane_name": "Claude Code",
   "title": "Replay evidence and compatibility",
   "total": 12,
-  "version": 2637
+  "version": 2673
 }
