@@ -1,0 +1,195 @@
+import { createHash } from 'node:crypto';
+import { GameComponents } from '../dist/game/components.js';
+import { scoreFromPoints } from '../dist/game/session/score-value.js';
+import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
+
+// Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
+// high-score entry flow and the decoded artwork palettes, so their numeric operands can be named
+// without changing an outcome.
+const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+
+function lcg(seed) {
+  let state = seed >>> 0;
+
+  return (limit) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+
+    return Math.floor((state / 2 ** 32) * limit);
+  };
+}
+
+function audio() {
+  const game = new GameComponents(undefined, () => 0);
+  const traces = {};
+
+  for (let cue = 1; cue <= 23; cue++) {
+    const fresh = new GameComponents(undefined, () => 0);
+    const rows = [];
+
+    fresh.audio.soundSequence = cue;
+
+    for (let step = 0; step < 160; step++) {
+      fresh.audio.advanceStep();
+      rows.push([
+        fresh.audio.soundSequence,
+        fresh.audio.initializedSoundSequence,
+        fresh.audio.signals.map(({ frequencyHz, triggered }) => [frequencyHz, triggered]),
+      ]);
+    }
+
+    traces[cue] = sha(rows);
+  }
+
+  return { priorities: [...game.audio.sequencePriorities], traces };
+}
+
+function controls() {
+  const game = new GameComponents(undefined, () => 0);
+  const random = lcg(393);
+  const rows = [];
+
+  for (let device = 0; device < 2; device++) {
+    game.input.inputDeviceChoice = device;
+
+    for (let read = 0; read < 600; read++) {
+      const raw = random(256);
+      const reading = game.input.readActiveControls({ readActiveLowControls: () => raw });
+
+      rows.push([
+        device,
+        raw,
+        reading,
+        game.input.players.map(({ fireHistory, controls: held }) => [fireHistory, held]),
+        game.input.isFireHeld(),
+        game.input.activeLowControls,
+      ]);
+    }
+  }
+
+  return { conflicts: [...game.input.directionConflicts], readings: sha(rows) };
+}
+
+function players() {
+  const game = new GameComponents(undefined, () => 0);
+
+  game.session.initializeEntityHeightLanes();
+  const lanes = [[...game.entities.laneBaselines], game.renderer.baseHeight];
+  const limits = [];
+
+  for (let variant = 1; variant <= 10; variant++) {
+    for (let difficulty = 0; difficulty < 8; difficulty++) {
+      game.session.active.variant = variant;
+      game.session.active.difficulty = difficulty;
+      game.session.initializeStageTimerDigits(
+        () => {},
+        () => {},
+      );
+      limits.push([variant, difficulty, game.session.stageSecondsRemaining]);
+    }
+  }
+
+  const chain = [];
+
+  game.session.furthestVariant = 0;
+  game.session.active.variant = 1;
+  game.session.active.stageNumber = 1;
+
+  for (let hop = 0; hop < 14; hop++) {
+    chain.push([
+      game.session.advanceStageState(),
+      game.session.furthestVariant,
+      game.session.active.progress,
+      game.session.active.stageNumber,
+    ]);
+  }
+
+  return {
+    lanes,
+    limits: sha(limits),
+    chain,
+    spawnMemoryLength: game.session.active.spawnMemory.length,
+    menuStageCharacter: game.session.menuStageCharacter,
+  };
+}
+
+async function highScores() {
+  const outcomes = [];
+  const scripts = {
+    typed: ['A', 'B', 'C'],
+    short: ['A', '\b', 'B', undefined, undefined],
+    empty: [],
+    over: ['A', 'B', 'C', 'D', 'E'],
+  };
+
+  for (const points of [1, 100, 5000, 99999]) {
+    for (const [name, keys] of Object.entries(scripts)) {
+      const game = new GameComponents(undefined, () => 0);
+      const queue = [...keys];
+      let polls = 0;
+      const services = {
+        invalidate() {},
+        async renderFrame() {},
+        async waitWithSceneUpdates() {
+          return false;
+        },
+        async checkAttractExit() {
+          return false;
+        },
+        pollKey: () => undefined,
+        readNameKey: () => (polls++ > 4000 ? undefined : queue.shift()),
+        readFire: () => false,
+        async yieldInput() {},
+      };
+
+      game.session.playerCount = 1;
+      game.session.active.score = scoreFromPoints(points);
+      const result = await game.highScores.insertHighScoreAndRequestName(services);
+
+      outcomes.push([
+        points,
+        name,
+        result,
+        game.highScores.entries.map(({ score, name: letters }) => [score, [...letters]]),
+        game.highScores.highlightCell,
+        game.highScores.highScoreEntryTimeout,
+        game.highScores.highScoreNameCursor,
+        game.input.cachedKey ?? null,
+      ]);
+    }
+  }
+
+  return sha(outcomes);
+}
+
+function artwork() {
+  const decoded = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+
+  return {
+    title: Object.fromEntries(
+      Object.entries(decoded.title).map(([profile, picture]) => [
+        profile,
+        [picture.width, picture.height, picture.palette, sha([...picture.pixels])],
+      ]),
+    ),
+    glyphs: sha(decoded.glyphs.map((glyph) => [glyph.palette, [...glyph.pixels]])),
+    sprites: sha(
+      decoded.sprites.map((sprite) => [
+        sprite.width,
+        sprite.height,
+        sprite.palette,
+        [...sprite.pixels],
+      ]),
+    ),
+    splash: sha([...decoded.splash]),
+  };
+}
+
+export async function captureUiResidue() {
+  return {
+    audio: audio(),
+    controls: controls(),
+    players: players(),
+    highScores: await highScores(),
+    artwork: artwork(),
+  };
+}

@@ -12,6 +12,17 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
+/** Characters in a high-score name, and the table's row stride in the original's name bytes. */
+const NAME_LENGTH = 3;
+const NAME_BYTES_PER_RANK = 6;
+/**
+ * The name-entry timer counts up through a 16-bit word from this value and ends the entry when it
+ * wraps to zero: 7,968 polls without a key. Any key restarts it.
+ */
+const NAME_ENTRY_TIMEOUT_START = 57568;
+/** The finished name's row is highlighted across this many tiles after its first one, in ink 7. */
+const HIGHLIGHT_LAST_TILE = 20;
+const HIGHLIGHT_INK = 7;
 const UNRANKED_SCORE_WAITS = 70;
 // The original decrements 90 immediately after name entry, before the first wait.
 const RANKED_SCORE_WAITS = 89;
@@ -35,11 +46,14 @@ export class HighScores {
   highScoreNameCursor = 0;
   nameTarget = { rank: 0, position: 0 };
   get highScoreNameByteOffset(): number {
-    return this.nameTarget.rank * 6 + this.nameTarget.position;
+    return this.nameTarget.rank * NAME_BYTES_PER_RANK + this.nameTarget.position;
   }
 
   set highScoreNameByteOffset(offset: number) {
-    this.nameTarget = { rank: Math.floor(offset / 6), position: offset % 6 };
+    this.nameTarget = {
+      rank: Math.floor(offset / NAME_BYTES_PER_RANK),
+      position: offset % NAME_BYTES_PER_RANK,
+    };
   }
 
   highScoreEntryTimeout = 0;
@@ -60,7 +74,7 @@ export class HighScores {
 
       drawBcdScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, invalidate);
 
-      for (let character = 0; character < 3; character++) {
+      for (let character = 0; character < NAME_LENGTH; character++) {
         writePrimaryTile(
           this.game,
           rowStart + highScoreTable.nameColumn + character,
@@ -79,7 +93,7 @@ export class HighScores {
 
     this.blinkCharacter = value;
 
-    if (this.highScoreNameCursor < 3) {
+    if (this.highScoreNameCursor < NAME_LENGTH) {
       requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] = value;
     }
 
@@ -91,7 +105,7 @@ export class HighScores {
     let entry = 0;
 
     this.highScoreNameCursor = 0;
-    this.highScoreEntryTimeout = 57568;
+    this.highScoreEntryTimeout = NAME_ENTRY_TIMEOUT_START;
     let finished = false;
 
     while (!finished) {
@@ -102,7 +116,7 @@ export class HighScores {
       } while (services.pollKey() !== undefined);
 
       for (;;) {
-        this.highScoreEntryTimeout = (this.highScoreEntryTimeout + 1) & 65535;
+        this.highScoreEntryTimeout = (this.highScoreEntryTimeout + 1) & WORD_MASK;
 
         if (this.highScoreEntryTimeout === 0) {
           this.game.input.cachedKey = 'timeout';
@@ -124,7 +138,7 @@ export class HighScores {
           continue;
         }
 
-        this.highScoreEntryTimeout = 57568;
+        this.highScoreEntryTimeout = NAME_ENTRY_TIMEOUT_START;
 
         if (key === '\b') {
           const count = this.highScoreNameCursor;
@@ -135,7 +149,7 @@ export class HighScores {
 
           this.highScoreNameCursor--;
 
-          if (count < 3) {
+          if (count < NAME_LENGTH) {
             name[entry] = 0;
           }
 
@@ -160,7 +174,7 @@ export class HighScores {
           continue;
         }
 
-        if (this.highScoreNameCursor >= 3) {
+        if (this.highScoreNameCursor >= NAME_LENGTH) {
           break;
         }
 
@@ -173,7 +187,7 @@ export class HighScores {
 
     const count = this.highScoreNameCursor;
 
-    if (count < 3) {
+    if (count < NAME_LENGTH) {
       requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] =
         count === 0 ? GlyphTile.questionMark : GlyphTile.blank;
     }
@@ -181,8 +195,8 @@ export class HighScores {
     this.drawHighScoreTable(services.invalidate);
     const highlight = this.highlightCell;
 
-    for (let tile = 20; tile >= 0; tile--) {
-      this.game.renderer.overlayTiles[highlight + tile] = 7;
+    for (let tile = HIGHLIGHT_LAST_TILE; tile >= 0; tile--) {
+      this.game.renderer.overlayTiles[highlight + tile] = HIGHLIGHT_INK;
     }
   }
 
@@ -197,7 +211,7 @@ export class HighScores {
       (highScoreTable.firstRow + highScoreTable.ranks) * TileGrid.Columns +
       highScoreTable.rankColumn;
 
-    this.highlightCell = highlight & 65535;
+    this.highlightCell = highlight & WORD_MASK;
     this.drawHighScoreTable(services.invalidate);
     // The new score starts in the spare entry below the table and moves up past lower scores.
     let rank: number = highScoreTable.ranks;
@@ -212,7 +226,7 @@ export class HighScores {
       this.entries[rank] = { score: previousEntry.score, name: [...previousEntry.name] };
       rank--;
       highlight = (highlight - TileGrid.Columns) & WORD_MASK;
-      this.highlightCell = highlight & 65535;
+      this.highlightCell = highlight;
     }
 
     const inserted = rank !== highScoreTable.ranks;
