@@ -45,11 +45,6 @@ export function scoreFromPoints(points: number): Score {
   return packed as Score;
 }
 
-/** Read a score back as whole points. */
-export function pointsOf(score: Score): number {
-  return scoreDigits(score).reduce((points, digit) => points * DECIMAL_BASE + digit, 0);
-}
-
 /** The six decimal digits of a score, most significant first, as the panel draws them. */
 export function scoreDigits(score: Score): number[] {
   return Array.from(
