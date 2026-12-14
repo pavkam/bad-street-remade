@@ -104,21 +104,21 @@ export class EgaRenderer {
         copyPixels(buffers.work, buffers.underlay, destination, destination, width);
       }
 
-      const next = (line + 1) & BYTE_MASK;
+      const next = line + 1;
 
       if (next >= this.game.renderer.clipBottom) {
         return;
       }
 
       line = next;
-      this.game.renderer.clipTop = next & 255;
-      this.game.renderer.tileLine = next & 7 & 255;
+      this.game.renderer.clipTop = next;
+      this.game.renderer.tileLine = next & 7;
 
       if (next & 7) {
         continue;
       }
 
-      this.game.renderer.tileRow = (this.game.renderer.tileRow + 40) & 65535;
+      this.game.renderer.tileRow += TileGrid.Columns;
 
       if (this.game.renderer.backgroundSource === 'cache') {
         continue;
@@ -128,20 +128,20 @@ export class EgaRenderer {
       const colors = this.game.renderer.colorRow;
       const palettes = this.game.renderer.paletteRow;
 
-      this.game.renderer.colorRow = (colors + 40) & 65535;
+      this.game.renderer.colorRow = colors + TileGrid.Columns;
 
-      for (let cell = 0; cell < (this.game.renderer.rectangleWidth || 65536); cell++) {
+      for (let cell = 0; cell < this.game.renderer.rectangleWidth; cell++) {
         const column = first + cell;
         const palette = palettes + cell * 4;
         const source = colors + column;
 
-        const color = requiredAt(this.game.renderer.overlayTiles, source + 40);
+        const color = requiredAt(this.game.renderer.overlayTiles, source + TileGrid.Columns);
 
         if (color !== requiredAt(this.game.renderer.overlayTiles, source)) {
           const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & color;
 
-          this.game.renderer.tileColorModes[column] = special & 255;
-          this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK) & 255;
+          this.game.renderer.tileColorModes[column] = special;
+          this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK);
         }
       }
     }

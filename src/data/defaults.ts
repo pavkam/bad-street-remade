@@ -67,7 +67,6 @@ interface ComponentDefaults {
     | 'derivedX'
     | 'derivedMasks'
     | 'spriteChoices'
-    | 'monoColors'
     | 'defaultForegroundColor'
   >;
 }
@@ -273,7 +272,6 @@ export const COMPONENT_DEFAULTS = {
     derivedX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     derivedMasks: [0, 0, 0, 0],
     spriteChoices: [0, 0, 0, 0, 0, 0, 0, 0],
-    monoColors: [0, 0, 0, 0, 0, 0, 0, 0],
     defaultForegroundColor: 0,
   },
 } satisfies ComponentDefaults;

@@ -1,5 +1,5 @@
 import { CGA_COLOR_LOOKUP } from '../../../data/palettes.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../../encoding.js';
+import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { TileGrid } from '../video-format.js';
@@ -65,28 +65,12 @@ export class CgaRenderer {
     const lookup = (color: number): number => requiredAt(paletteTable, color);
 
     if (!fromCache) {
-      const bytes = (width * 4) & WORD_MASK;
-
-      for (let index = 0; index < (bytes || 65536); index++) {
+      for (let index = 0; index < width * 4; index++) {
         const color = requiredAt(this.game.renderer.palettes, palettes + index);
 
-        this.game.renderer.palettes[palettes + index] = lookup(color) & 255;
-        this.game.renderer.palettes[palettes + index + ODD_LINE_PALETTE] = lookup(color | 16) & 255;
+        this.game.renderer.palettes[palettes + index] = lookup(color);
+        this.game.renderer.palettes[palettes + index + ODD_LINE_PALETTE] = lookup(color | 16);
       }
-    }
-
-    {
-      const color = requiredAt(this.game.renderer.monoColors, 0);
-
-      this.game.renderer.monoColors[0] = lookup(color) & 255;
-      this.game.renderer.monoColors[4] = lookup(color | 16) & 255;
-    }
-
-    {
-      const color = requiredAt(this.game.renderer.monoColors, 2);
-
-      this.game.renderer.monoColors[2] = lookup(color) & 255;
-      this.game.renderer.monoColors[6] = lookup(color | 16) & 255;
     }
 
     // The rectangle starts on an even pair of columns.
@@ -123,20 +107,20 @@ export class CgaRenderer {
         copyPixels(buffers.work, buffers.underlay, destination, destination, width * TILE_WIDTH);
       }
 
-      const nextLine = (line + 1) & BYTE_MASK;
+      const nextLine = line + 1;
 
       if (nextLine >= this.game.renderer.clipBottom) {
         return;
       }
 
-      this.game.renderer.clipTop = nextLine & 255;
-      this.game.renderer.tileLine = nextLine & 7 & 255;
+      this.game.renderer.clipTop = nextLine;
+      this.game.renderer.tileLine = nextLine & 7;
 
       if (nextLine & 7) {
         continue;
       }
 
-      this.game.renderer.tileRow = (this.game.renderer.tileRow + 40) & 65535;
+      this.game.renderer.tileRow += TileGrid.Columns;
 
       if (fromCache) {
         continue;
@@ -145,23 +129,26 @@ export class CgaRenderer {
       const firstCell = this.game.renderer.firstTileColumn;
       const colors = this.game.renderer.colorRow;
 
-      this.game.renderer.colorRow = (colors + 40) & 65535;
+      this.game.renderer.colorRow = colors + TileGrid.Columns;
 
-      for (let cell = 0; cell < (width || 65536); cell++) {
+      for (let cell = 0; cell < width; cell++) {
         const column = firstCell + cell;
         const palette = palettes + cell * 4;
         const colorSource = colors + column;
 
-        const nextColor = requiredAt(this.game.renderer.overlayTiles, colorSource + 40);
+        const nextColor = requiredAt(
+          this.game.renderer.overlayTiles,
+          colorSource + TileGrid.Columns,
+        );
 
         if (nextColor !== requiredAt(this.game.renderer.overlayTiles, colorSource)) {
           const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & nextColor;
 
-          this.game.renderer.tileColorModes[column] = special & 255;
+          this.game.renderer.tileColorModes[column] = special;
           const color = nextColor & (special ^ LOW_NIBBLE_MASK);
 
-          this.game.renderer.palettes[palette + 3] = lookup(color) & 255;
-          this.game.renderer.palettes[palette + 3 + ODD_LINE_PALETTE] = lookup(color | 16) & 255;
+          this.game.renderer.palettes[palette + 3] = lookup(color);
+          this.game.renderer.palettes[palette + 3 + ODD_LINE_PALETTE] = lookup(color | 16);
         }
       }
     }
