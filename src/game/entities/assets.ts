@@ -14,6 +14,7 @@ import {
 import { HEIGHT_LANE_OFFSETS } from '../../data/entity-rules.js';
 import {
   ActionMode,
+  ActorDirection,
   BoundaryMode,
   DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
@@ -197,7 +198,7 @@ export class EntityAssets {
 
     const actor = this.game.entities.slot(entity);
 
-    actor.direction = 0;
+    actor.direction = ActorDirection.Right;
     actor.actionMode = ActionMode.Interruptible;
     actor.timeoutTrigger = 0;
     actor.frameDuration = 0;
@@ -271,7 +272,8 @@ export class EntityAssets {
     actor.x = definition.entry.sceneX;
     actor.facing = definition.entry.facing;
     actor.geometryFacing = definition.entry.facing;
-    actor.direction = definition.entry.facing === Facing.Left ? 255 : 0;
+    actor.direction =
+      definition.entry.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
     const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
     let height = 236;
 

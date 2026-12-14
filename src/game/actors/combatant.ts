@@ -149,7 +149,7 @@ export abstract class CombatantActor extends GameActor {
   protected *heldLiftReaction(): ActorSequence {
     const move = COMBAT_MOVES.heldLiftReaction;
 
-    this.react('always', () => !this.compareLinkedEntityCommand().matches, {
+    this.react('always', () => !this.linkedCommandMatches(), {
       name: 'finishLiftReaction',
       create: () => this.finishLiftReaction(),
     });
@@ -159,7 +159,7 @@ export abstract class CombatantActor extends GameActor {
     yield this.presentFrame(move.grabbed);
 
     if (this.replaceAsset(move.heldVariant)) {
-      this.react('always', () => !this.compareLinkedEntityCommand().matches, {
+      this.react('always', () => !this.linkedCommandMatches(), {
         name: 'restoreLiftAsset',
         create: () => this.restoreLiftAsset(),
       });
@@ -230,7 +230,7 @@ export abstract class CombatantActor extends GameActor {
         yield this.presentFrame(move.pulled);
         this.nudge(move.pushShift);
         yield this.presentFrame(move.pushed);
-      } while (this.repeat(move.cycles) || this.entityStaminaIsNonpositive().nonpositive);
+      } while (this.repeat(move.cycles) || this.isStaminaDepleted());
     }
   }
 
@@ -243,7 +243,7 @@ export abstract class CombatantActor extends GameActor {
     const move = COMBAT_MOVES.airborneHitReaction;
 
     this.replaceAsset(move.airborneVariant);
-    this.react('always', () => !this.compareLinkedEntityCommand().matches, {
+    this.react('always', () => !this.linkedCommandMatches(), {
       name: 'restoreAssetAndRefresh',
       create: () => this.restoreAssetAndRefresh(),
     });
@@ -270,7 +270,7 @@ export abstract class CombatantActor extends GameActor {
   protected *linkedHitReaction(): ActorSequence {
     const move = COMBAT_MOVES.linkedHitReaction;
 
-    this.react('always', () => !this.compareLinkedEntityCommand().matches, {
+    this.react('always', () => !this.linkedCommandMatches(), {
       name: 'groundAndRefresh',
       create: () => this.groundAndRefresh(),
     });
@@ -290,14 +290,6 @@ export abstract class CombatantActor extends GameActor {
 
   protected *groundAndRefresh(): ActorSequence {
     yield this.presentFrame(COMBAT_MOVES.groundAndRefresh.grounded);
-    yield this.refresh();
-  }
-
-  protected *threeFrameWalk(): ActorSequence {
-    for (const frame of COMBAT_MOVES.threeFrameWalk.stride) {
-      yield this.presentFrame(frame);
-    }
-
     yield this.refresh();
   }
 
@@ -369,7 +361,7 @@ export abstract class CombatantActor extends GameActor {
         this.face('forward');
         this.nudge(move.swayShift);
         yield this.presentFrame(move.swayBack[2]);
-      } while (this.entityStaminaIsNonpositive().nonpositive);
+      } while (this.isStaminaDepleted());
     }
   }
 
@@ -443,7 +435,7 @@ export abstract class CombatantActor extends GameActor {
             for (const frame of move.curlSpin) {
               yield this.presentFrame(frame);
             }
-          } while (this.entityStaminaIsNonpositive().nonpositive);
+          } while (this.isStaminaDepleted());
         }
       }
 
@@ -492,25 +484,16 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *mafiosoExit(): ActorSequence {
-    cycle1: for (;;) {
-      this.state.actionMode = ActionMode.Interruptible;
-      this.face('left');
-      this.stopReaction('interruptible');
-      this.stopReaction('always');
-
-      if (this.clearBoundaryModeAndCheckExitBand()) {
-        yield this.remove();
-
-        return;
-      }
-
-      yield* this.mafiosoWalk();
-      continue cycle1;
-    }
+    yield* this.walkOffLeft(() => this.mafiosoWalk());
   }
 
   protected *fourFrameExit(): ActorSequence {
-    cycle1: for (;;) {
+    yield* this.walkOffLeft(() => this.fourFrameWalk());
+  }
+
+  /** Walks left, one stride at a time, until clear of the screen, then leaves the scene. */
+  private *walkOffLeft(stride: () => ActorSequence): ActorSequence {
+    for (;;) {
       this.state.actionMode = ActionMode.Interruptible;
       this.face('left');
       this.stopReaction('interruptible');
@@ -522,8 +505,7 @@ export abstract class CombatantActor extends GameActor {
         return;
       }
 
-      yield* this.fourFrameWalk();
-      continue cycle1;
+      yield* stride();
     }
   }
 
@@ -563,33 +545,20 @@ export abstract class CombatantActor extends GameActor {
     this.state.boundaryMode = BoundaryMode.EdgeBound;
   }
 
-  entityStaminaIsNonpositive(): {
-    stamina: number;
-    nonpositive: boolean;
-  } {
-    const stamina = this.state.health;
-
-    return { stamina, nonpositive: isDepleted(stamina) };
+  /** Whether the actor's stamina has run out (see isDepleted). */
+  isStaminaDepleted(): boolean {
+    return isDepleted(this.state.health);
   }
 
   currentRoleIsFatty(): boolean {
     return this.state.role === EntityKind.Fatty;
   }
 
-  restoreMusicAfterSequenceTwenty(): {
-    restored: boolean;
-    beforeTwenty: boolean;
-  } {
-    const old = this.game.audio.soundSequence;
-
-    if (old === ACTOR_RULES.impactResponseFrames) {
+  /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */
+  restoreMusicAfterSequenceTwenty(): void {
+    if (this.game.audio.soundSequence === ACTOR_RULES.impactResponseFrames) {
       this.game.audio.soundSequence = SoundSequence.Music;
     }
-
-    return {
-      restored: old === ACTOR_RULES.impactResponseFrames,
-      beforeTwenty: old < ACTOR_RULES.impactResponseFrames,
-    };
   }
 
   saveEntityInterruptedAssetVariant(): void {
@@ -622,33 +591,5 @@ export abstract class CombatantActor extends GameActor {
     }
 
     return pageX < ACTOR_RULES.leftEntryLimit;
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  protected *steppedHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.steppedHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    yield this.presentFrame(move.struck);
-    yield* this.playSteps(move.steps);
-    yield this.refresh();
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  protected *finishThreeFrameWalk(): ActorSequence {
-    yield this.presentFrame(COMBAT_MOVES.finishThreeFrameWalk.finish);
-    yield this.refresh();
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  protected *refreshNearPlayer(): ActorSequence {
-    yield this.refresh();
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  protected *oneFramePause(): ActorSequence {
-    yield this.presentFrame(MOVEMENT_MOVES.oneFramePause.pause);
-    yield this.refresh();
   }
 }

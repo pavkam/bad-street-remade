@@ -172,26 +172,6 @@ export const COMBAT_MOVES = {
   groundAndRefresh: {
     grounded: groundedPose(slot.stance, 1),
   },
-  /** Recovered interior entry; retained for original-program correspondence. */
-  steppedHitReaction: {
-    struck: groundedPose(slot.stance, 1),
-    steps: [
-      { frame: pose(slot.head, 1), shiftBefore: 4 },
-      { frame: pose(slot.reel, 1), shiftBefore: 20 },
-      { frame: pose(slot.reel, 1), shiftBefore: 10 },
-      { frame: pose(slot.reel, 1), shiftBefore: 5 },
-    ],
-  },
-  threeFrameWalk: {
-    stride: [
-      pose(slot.stance, 2, { speed: 3.0 }),
-      pose(slot.walkSecond, 2),
-      pose(slot.walkThird, 2),
-    ],
-  },
-  finishThreeFrameWalk: {
-    finish: pose(slot.walkThird, 2),
-  },
   /** Player only: the player is spun round by a blow, then falls. */
   spinningHitReaction: {
     hitCue: SoundCueId.SpinningHit,

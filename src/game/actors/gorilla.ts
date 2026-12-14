@@ -41,11 +41,10 @@ export class GorillaActor extends CombatantActor {
       this.state.actionMode = ActionMode.ForcedOnly;
       this.face('linked');
       yield* this.gorillaWalk();
-      this.react(
-        'interruptible',
-        () => this.comparePlayerHorizontalDistanceWithThirtyThree().near,
-        { name: 'gorillaNearAttack', create: () => this.gorillaNearAttack() },
-      );
+      this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
+        name: 'gorillaNearAttack',
+        create: () => this.gorillaNearAttack(),
+      });
     }
   }
 
@@ -89,7 +88,7 @@ export class GorillaActor extends CombatantActor {
         create: () => this.boundaryTurn(),
       });
 
-      while (!this.comparePlayerHorizontalDistanceWithFortyFive().near) {
+      while (!this.isPlayerWithinLeapRange()) {
         yield* this.gorillaWalk();
       }
 
@@ -158,7 +157,7 @@ export class GorillaActor extends CombatantActor {
 
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);
-      this.setRendererResponseToFive();
+      this.shortenRendererResponse();
       this.replaceAsset(move.restoreVariant);
     }
 
@@ -188,7 +187,7 @@ export class GorillaActor extends CombatantActor {
 
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);
-      this.setRendererResponseToFive();
+      this.shortenRendererResponse();
       this.replaceAsset(move.restoreVariant);
     }
 
@@ -203,35 +202,17 @@ export class GorillaActor extends CombatantActor {
     this.game.entities.linkedCommandBypass = 0;
   }
 
-  setRendererResponseToFive(): void {
+  shortenRendererResponse(): void {
     this.game.renderer.rendererResponseCount = ACTOR_RULES.shortRenderResponse;
   }
 
-  comparePlayerHorizontalDistanceWithFortyFive(): {
-    distance: number;
-    near: boolean;
-    equal: boolean;
-  } {
-    const distance = this.horizontalPlayerDistance();
-
-    return {
-      distance,
-      near: distance < ACTOR_RULES.nearPlayerDistance,
-      equal: distance === ACTOR_RULES.nearPlayerDistance,
-    };
+  /** Whether the player is within 33 pixels, close enough for the projectile attack. */
+  isPlayerWithinProjectileRange(): boolean {
+    return this.horizontalPlayerDistance() < ACTOR_RULES.mediumPlayerDistance;
   }
 
-  comparePlayerHorizontalDistanceWithThirtyThree(): {
-    distance: number;
-    near: boolean;
-    equal: boolean;
-  } {
-    const distance = this.horizontalPlayerDistance();
-
-    return {
-      distance,
-      near: distance < ACTOR_RULES.mediumPlayerDistance,
-      equal: distance === ACTOR_RULES.mediumPlayerDistance,
-    };
+  /** Whether the player is within 45 pixels, close enough to leap at. */
+  isPlayerWithinLeapRange(): boolean {
+    return this.horizontalPlayerDistance() < ACTOR_RULES.nearPlayerDistance;
   }
 }

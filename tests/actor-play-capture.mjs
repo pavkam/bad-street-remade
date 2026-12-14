@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { BadstrGame } from '../dist/game/controller.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
+import { recordedEntity } from './recorded-entity.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
 // alternating turns, deaths, respawns and continues, and a one-player stage with held attacks while
@@ -39,7 +40,9 @@ const FIELDS = [
 ];
 
 function entityRow(entity) {
-  return FIELDS.map((field) => entity[field]).join(',');
+  const recorded = recordedEntity(entity);
+
+  return FIELDS.map((field) => recorded[field]).join(',');
 }
 
 async function play(graphics, seed, onBoundary) {
