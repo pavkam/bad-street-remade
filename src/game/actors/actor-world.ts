@@ -53,7 +53,6 @@ export function isDepleted(health: number): boolean {
   return health === 0 || isNegativeByte(toByte(health));
 }
 
-export const NO_LINKED_ANCHOR = 128;
 /** A sound selection with this bit set is ignored while the same sound is already playing. */
 export const SOUND_NO_RESTART_FLAG = 128;
 
@@ -254,7 +253,7 @@ export abstract class ActorWorld extends Actor<string> {
     }
 
     linked.side = this.state.direction;
-    linked.linkedAnchorDelta = interaction.anchor ?? NO_LINKED_ANCHOR;
+    linked.linkedAnchorDelta = interaction.anchor;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.interactionDescriptor = interaction.definition;
@@ -268,7 +267,7 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   alignLinkedAnchor(frame: number): void {
-    if (this.state.linkedAnchorDelta === NO_LINKED_ANCHOR) {
+    if (this.state.linkedAnchorDelta === null) {
       return;
     }
 
