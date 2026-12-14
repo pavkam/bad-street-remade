@@ -1,0 +1,141 @@
+// Beam search for an input-only route through one level, run against the original. Usage:
+//   TAG_ROOT=<built tag checkout> node tools/reference/route-search/beam.mjs SEED WIDTH HOLD_FRAMES MAX_FRAMES
+// Each step holds one of 12 key combinations for HOLD_FRAMES frames. Nodes are ranked by lives,
+// stamina (weight HPW, default 25), world column and score; dying prunes the node. Writes beam-SEED.json (edges as
+// [frame, key, pressed]) on reaching the successor. Level 4 from its opening (the committed clear-4 tape): 'HPW=60 ... beam.mjs 3 8 4 2300'.
+import { Sim } from './sim.mjs';
+import { writeFileSync } from 'node:fs';
+const seed = +process.argv[2] || 1,
+  B = +process.argv[3] || 6,
+  K = +process.argv[4] || 4,
+  maxF = +process.argv[5] || 2300;
+function rng(s) {
+  s = s >>> 0;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 2 ** 32;
+  };
+}
+const rand = rng(seed * 104729 + 7);
+const dirs = [[], ['ArrowLeft'], ['ArrowRight']];
+const mods = [[], ['Enter'], ['ArrowUp', 'Enter']];
+const actions = [];
+for (const d of dirs) for (const m of mods) actions.push([...d, ...m]);
+actions.push(['ArrowUp', 'ArrowRight'], ['ArrowUp', 'ArrowLeft'], ['ArrowDown']);
+const bcd = (b) => (b >> 4) * 10 + (b & 15);
+function fitness(f, start) {
+  const lives = f[2],
+    pl = f[12];
+  const hp = pl ? pl[1] : 0;
+  const col = f[11];
+  const score = bcd(f[5]) + 100 * bcd(f[6]) + 10000 * bcd(f[7]);
+  if (f[0] === 5) return 1e9;
+  const en = f
+    .slice(13)
+    .filter((a) => a)
+    .reduce((s, a) => s + a[1], 0);
+  return (
+    3000 * lives +
+    (+process.env.HPW || 25) * hp +
+    40 * col +
+    score * 0.2 -
+    (+process.env.ENW || 0) * en +
+    rand() * 3
+  );
+}
+const sim = new Sim({ scenario: { level: 4, checkpoint: 0 }, graphics: 'cga' });
+let f0 = sim.step([]);
+const start = { lives: f0[2] };
+let beam = [{ snap: sim.snapshot(), held: new Set(), inputs: [], f: f0, fit: 0 }];
+const t0 = Date.now();
+let best = null;
+for (let step = 0; sim.frame < maxF; step++) {
+  const next = [];
+  for (const node of beam) {
+    for (const act of actions) {
+      sim.restore(node.snap);
+      const want = new Set(act);
+      let edges = [];
+      const held = new Set(node.held);
+      for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Enter']) {
+        const on = want.has(k),
+          was = held.has(k);
+        if (on && !was) {
+          edges.push([k, true]);
+          held.add(k);
+        }
+        if (!on && was) {
+          edges.push([k, false]);
+          held.delete(k);
+        }
+      }
+      const frame0 = sim.frame;
+      const rec = edges.map(([k, p]) => [frame0, k, p]);
+      let f;
+      let dead = false;
+      for (let i = 0; i < K; i++) {
+        f = sim.step(i === 0 ? edges : []);
+        if (f[2] < start.lives || (f[0] !== 4 && f[0] !== 5)) {
+          dead = true;
+          break;
+        }
+        if (f[0] === 5) break;
+      }
+      if (dead) continue;
+      next.push({
+        sim: null,
+        held,
+        inputs: node.inputs.concat(rec),
+        f,
+        fit: fitness(f),
+        frame: sim.frame,
+        snap: sim.snapshot(),
+      });
+      if (f[0] === 5) {
+        best = next.at(-1);
+        break;
+      }
+    }
+    if (best) break;
+  }
+  if (best) break;
+  if (!next.length) {
+    console.log('beam died at', sim.frame);
+    break;
+  }
+  next.sort((a, b) => b.fit - a.fit);
+  beam = next.slice(0, B);
+  if (step % 10 === 0) {
+    const n = beam[0];
+    console.log(
+      'frame',
+      n.frame,
+      'col',
+      n.f[11],
+      'hp',
+      n.f[12]?.[1],
+      'lives',
+      n.f[2],
+      'fit',
+      n.fit.toFixed(0),
+      't',
+      ((Date.now() - t0) / 1000).toFixed(0) + 's',
+    );
+  }
+  // keep sim.frame consistent for loop condition
+  sim.frame = beam[0].frame;
+}
+if (best) {
+  writeFileSync(
+    process.env.OUT || 'beam-' + seed + '.json',
+    JSON.stringify({ seed, B, K, frames: best.frame, inputs: best.inputs }),
+  );
+  console.log(
+    'WIN at frame',
+    best.frame,
+    'inputs',
+    best.inputs.length,
+    'secs',
+    (Date.now() - t0) / 1000,
+  );
+} else console.log('no win; best frame', beam[0]?.frame);

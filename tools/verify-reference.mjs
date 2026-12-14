@@ -109,6 +109,14 @@ try {
     }
 
     assert.deepEqual(Object.keys(captures.records).sort(), Object.keys(frozen.records).sort());
+    const frozenRandom = JSON.parse(
+      readFileSync(join(candidate, 'tests/replays/random.json'), 'utf8'),
+    );
+
+    for (const [id, draws] of Object.entries(captures.random)) {
+      assert.deepEqual(draws, frozenRandom[id], `${id}: independent random requests changed`);
+    }
+
     const { verifyCandidate } = await import(
       pathToFileURL(join(candidate, 'tools/reference/compare-candidate.mjs')).href
     );

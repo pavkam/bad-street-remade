@@ -5,6 +5,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
+import { openingClearTapes } from '../../../tests/replays/opening-clears.mjs';
 
 const tagCommit = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
 // The tagged native build, instruction generator, two recorders and their inputs.
@@ -32,7 +33,7 @@ const replayInputs = [
   'tsconfig.json',
 ];
 
-export async function captureObservations(referenceRoot, scenarioId) {
+export async function captureObservations(referenceRoot, scenarioId, extras = openingClearTapes) {
   const root = realpathSync(referenceRoot);
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 
@@ -52,7 +53,7 @@ export async function captureObservations(referenceRoot, scenarioId) {
   }
 
   const worker = new Worker(new URL('./reader.mjs', import.meta.url), {
-    workerData: { root, scenarioId },
+    workerData: { root, scenarioId, extras },
     argv: scenarioId ? ['--verify', scenarioId] : [],
     stdout: true,
   });
