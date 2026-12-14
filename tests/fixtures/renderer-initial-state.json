@@ -90,8 +90,6 @@
   "rendererCombinedPhase": 0,
   "sceneCallbackFlag": 0,
   "rendererFlags": 0,
-  "rendererActiveRegions": 0,
-  "rendererDirtyRegions": 0,
   "rendererControl": 0,
   "rendererPhaseAndFlags": 0,
   "ownerCells": [
@@ -366,40 +364,6 @@
     }
   ],
   "drawOrder": [4, 0, 1, 2, 3],
-  "regions": [
-    {
-      "x": 0,
-      "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
-    },
-    {
-      "x": 0,
-      "y": 0
-    }
-  ],
   "palettes": [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -419,9 +383,6 @@
   "backgroundColor": 0,
   "foregroundColorA": 0,
   "foregroundColorB": 0,
-  "configurationCountdown": 0,
-  "bandBottom": 0,
-  "wideRegions": 0,
   "paletteBackground": 0,
   "paletteForegroundA": 0,
   "paletteForegroundB": 0,
@@ -431,22 +392,12 @@
   "backgroundSource": "tiles",
   "savedPhase": 255,
   "baseHeight": 0,
-  "firstBandHeight": 0,
-  "secondBandHeight": 0,
-  "thirdBandHeight": 0,
   "bandX": 0,
   "firstBandX": 0,
   "firstBandY": 0,
   "framePulse": 0,
   "copyBottom": 0,
   "copyTop": 0,
-  "initialBandEnd": 0,
-  "firstBandEnd": 0,
-  "secondBandEnd": 0,
-  "thirdBandEnd": 0,
-  "restoredBandEnd": 0,
-  "firstTransitionEnd": 0,
-  "secondTransitionEnd": 0,
   "colorRow": 0,
   "tileRow": 0,
   "rectangleWidth": 0,
