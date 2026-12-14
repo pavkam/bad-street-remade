@@ -71,7 +71,6 @@ export class EgaRenderer {
       ((this.game.renderer.clipRight >>> 2) - left + (this.game.renderer.clipRight & 3 ? 1 : 0)) &
       WORD_MASK;
 
-    this.game.renderer.egaLeftByteOffset = left & 65535;
     this.game.renderer.rectangleWords = byteCount & 65535;
     this.game.renderer.destinationRow =
       (requiredAt(this.game.renderer.rowAddresses, this.game.renderer.clipTop) + left) & 65535;
@@ -173,7 +172,6 @@ export class EgaRenderer {
         left) &
       WORD_MASK;
 
-    this.game.renderer.egaLeftByteOffset = left & 65535;
     this.game.renderer.destinationRow = destination & 65535;
     this.game.renderer.rectangleWords = width & 65535;
     const rows = (this.game.renderer.clipBottom - this.game.renderer.clipTop) & BYTE_MASK || 65536;

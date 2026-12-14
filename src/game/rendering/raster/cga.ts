@@ -107,7 +107,6 @@ export class CgaRenderer {
 
     const left = (this.game.renderer.clipLeft >>> 1) & 254;
 
-    this.game.renderer.leftByteOffset = left & 65535;
     const right = (this.game.renderer.clipRight >>> 1) & 254;
 
     this.game.renderer.rectangleWords =
@@ -126,8 +125,6 @@ export class CgaRenderer {
       } else {
         const firstCell = this.game.renderer.firstTileColumn;
         const paletteRow = palettes + (line & 1 ? 160 : 0);
-
-        this.game.renderer.monoPalette = (line & 1 ? 4 : 0) & 65535;
 
         for (let cell = 0; cell < width; cell++) {
           const column = (firstCell + cell) & BYTE_MASK;
