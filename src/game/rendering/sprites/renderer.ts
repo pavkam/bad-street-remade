@@ -68,6 +68,9 @@ export class SpriteRenderer {
         x = end;
       }
 
+      // Rule work-surface-spill (tests/composition-rules.test.mjs): a doubled line on the last row of
+      // the clip also paints the line below it in the work layer, which is shown only when a later
+      // scroll copies the whole street (death-8-deep frames 722-723).
       paint(spans.reverse(), { bottomLine: LAST_SCREEN_LINE - line, rowCount: rowScale });
     }
   }

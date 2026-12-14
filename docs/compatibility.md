@@ -71,6 +71,21 @@ digests include the checkpoint byte, so these restate the original's values.
 - **Later tapes** (clears and deaths) use a native controller whose state and pixels must reproduce the original exactly; their clock, presentation and speaker digests are new recordings of the candidate, like the karate follow-up.
 - **Random draws** are supplied from the recorded tape; the production game uses `Math.random`. Exact DOS random sequences are not reproduced.
 
+### Evidence revisions
+
+**Presentation bound of the tag controller.** The tag's timing controller (`tests/replays/controller.mjs` at `dos-verification-v1`) stops a replay after 2,500
+presentations (`++presented < 2500`), a guard against a runaway loop. The deep death tapes present more
+frames than that (`death-9-deep` alone replays 2,335 street frames, plus the menu and stage-start
+presentations). Since commit `59d7671` the reader (`tools/reference/observations/reader.mjs`) registers a
+module load hook that, for that one file, replaces the literal `++presented < 2500` with
+`++presented < 4000` in the copy it loads. It asserts first that the literal is present, so a changed tag
+fails loudly instead of running unbounded. Nothing else changes: the tag checkout and its suite are
+untouched, no recorded value of the 23 tagged tapes is edited, and a tape that ends under 2,500
+presentations behaves exactly as before, because the bound only decides when a replay gives up. This is
+the evidence revision of every recording made after `59d7671`; recordings made before it never reached the
+bound. A tape that needs more than 4,000 presentations must raise the bound again and record that change
+the same way.
+
 ## Known gaps
 
 - **No input-only clear for Levels 8 and 9.** Their endings are covered only by the checkpoint-started tapes `ending-8` and `ending-9`, which mark the spawn schedule finished at a recorded frame. Searches (dozens of beam configurations over several hours, in two rounds) did not find a winning tape, so the board item stays open. Their opening, ending, death/continue and checkpoint-earned are covered, and the deep death tapes `death-8-deep` and `death-9-deep` replay the longest searched routes (frames 1,141 and 2,335 of the street, ending in a lost life at world column 174 and 236) on the original and the candidate, in CGA and EGA, with every 32-frame state and pixel digest equal. Level 9's tape reaches column 236, past the 233 columns of the art.

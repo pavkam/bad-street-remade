@@ -2387,7 +2387,7 @@
       ""
     ],
     "194": [
-      "ce894bde1fc49a6c3bb717b97d914f4acf020c5a748388788be9d7b0272781d5",
+      "4ec0967c7626afdc43a90a98ff69dbe181fa932499e4e9cd0f35d9b98af4404f",
       "project",
       194,
       null,
@@ -2459,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "9607faf4a5584a808ae2c613c97acd6afddb85d3e1e8d11f6a0a2e78db1eca94",
+      "5541866c28a119a12c676bcf4f529cf338444b868144faab885819ce8852a77b",
       "lane",
       194,
       213,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "a5c38cae95abbd3926efd8cd6c8d522f89865a592cea4df809029b39988bbceb",
+      "fd3b144a665b901f1046bf764121e7cc7b288bfd725cb2ae46ae82fdc231b183",
       "lane",
       194,
       220,
@@ -4131,7 +4131,7 @@
       ""
     ],
     "426": [
-      "69b8fc67da29b98af55704bb2967c652e35dd83b7257c19a70426768b4ffb46b",
+      "21b4782b8f00200491cab99a9e4eaed1584c97f60c687b4e727dc79de8306097",
       "task",
       194,
       213,
@@ -4148,6 +4148,54 @@
     ],
     "428": [
       "648dadfb1863e6ad41b1b65d758c8b6e128be2159879899050df74996d5aa6cf",
+      "comment",
+      194,
+      213,
+      426,
+      ""
+    ],
+    "429": [
+      "b0be52f04cd1f27c172915e88cfee67ee5fa1ce9c74255fd626ab039d83ff76e",
+      "task",
+      194,
+      220,
+      220,
+      "Author poses as named records instead of parallel image and geometry arrays"
+    ],
+    "430": [
+      "d51d1362f9e9152a78590e53cbdc45527ff898b7d1b787295d6d8328417980d0",
+      "task",
+      194,
+      213,
+      213,
+      "Simplify session, HUD, high scores, screen text, audio and resources"
+    ],
+    "431": [
+      "1e9f09fad92d1a0afc5c969f996e16cec1847476061dd0fa3fa65542d60a3907",
+      "comment",
+      194,
+      213,
+      430,
+      ""
+    ],
+    "432": [
+      "ecfded9078d6e52aa74b60728c83d1d9cf39463fa77e831bd52214191133df03",
+      "comment",
+      194,
+      220,
+      429,
+      ""
+    ],
+    "433": [
+      "56ad49019aca47f6683fa56bfbd33c53fa6a9cbca3b0b37fa817b2239c29e02b",
+      "comment",
+      194,
+      213,
+      430,
+      ""
+    ],
+    "434": [
+      "0de96117bf00ba213effbeda2c64a0f4993e68151dd35ed0d0f975c4179f7157",
       "comment",
       194,
       213,

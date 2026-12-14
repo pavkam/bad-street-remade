@@ -14,7 +14,6 @@ import { BackgroundWorld } from './world/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
-import { BackgroundBands } from './rendering/scene/bands.js';
 import { GameHud } from './session/hud.js';
 import { PlayerSession } from './session/players.js';
 import { PlayerScore } from './session/score.js';
@@ -48,7 +47,6 @@ export class GameComponents {
   readonly speaker = new SpeakerMixer(this);
   readonly keyboard = new GameKeyboard(this);
   readonly score = new PlayerScore(this);
-  readonly bands = new BackgroundBands(this);
   readonly scenes = new SceneSetup(this);
   readonly scene = new SceneFrames(this);
   readonly frames = new EntityFrames(this);

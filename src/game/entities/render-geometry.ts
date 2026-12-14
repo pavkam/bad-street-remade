@@ -192,10 +192,5 @@ export class RenderGeometry {
     renderer.paletteBackground = toByte(renderer.backgroundColor);
     renderer.paletteForegroundA = toByte(renderer.foregroundColorA);
     renderer.paletteForegroundB = toByte(renderer.foregroundColorB);
-    const pending = renderer.configurationCountdown;
-
-    if (pending !== 0) {
-      renderer.configurationCountdown = toByte(pending - 1);
-    }
   }
 }

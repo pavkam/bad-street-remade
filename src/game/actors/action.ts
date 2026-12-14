@@ -1,7 +1,15 @@
 import type { Facing } from '../game-rules.js';
 import type { ActorSequence } from './actor.js';
 
-/** These identify game events, never a position in an action table. */
+/**
+ * These identify game events, never a position in an action table.
+ *
+ * Decision (kept): the numbers are the original's event ids (ids 1 to 6, 8 and 9 are unused here). Every consumer matches by identity (`case Impact.Lift`, `hit(Impact.Light, ...)`);
+ * nothing orders, indexes or does arithmetic on them, so names would work as well. They stay numeric
+ * because both enums are exported from `src/index.ts` for authors of enemies, and a changed value
+ * would silently change which reaction a game-supplied hit table selects. New events take the next
+ * free number.
+ */
 export const Impact = {
   Knockdown: 7,
   Linked: 12,
@@ -19,6 +27,10 @@ export const Impact = {
   Transform: 24,
 } as const;
 export type Impact = (typeof Impact)[keyof typeof Impact];
+/**
+ * Signals actors send each other (not hits). Decision (kept) on the same terms as `Impact`: matched
+ * by identity only, numeric because they are part of the exported surface.
+ */
 export const ActorSignal = {
   Jump: 10,
   Blast: 11,
