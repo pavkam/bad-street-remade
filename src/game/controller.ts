@@ -10,6 +10,7 @@ import { BYTE_MASK, requiredAt } from './encoding.js';
 
 import { ControlButton, SoundSequence } from './game-rules.js';
 import type { LevelRegistry } from './levels/registry.js';
+import { resetSessionWorkspace } from './session-reset.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import {
@@ -222,7 +223,7 @@ export class BadstrGame {
     state.renderer.rendererFlags = 0;
     state.renderer.rendererDirtyRegions = 0;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
-    state.resetSessionWorkspace();
+    resetSessionWorkspace(state);
     state.renderer.sceneCallbackFlag++;
     state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
     state.session.playerCount = 1;
