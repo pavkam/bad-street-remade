@@ -6,7 +6,7 @@ import { WorkRows } from '../dist/game/rendering/work-rows.js';
 // give the same offsets and the same restart copies for every step of a long scroll.
 const layouts = {
   cga: { stride: 80, step: 2, limit: 0x3e80, restart: 0xa00, copyUnits: 78 },
-  ega: { stride: 40, step: 1, limit: 8000, restart: 0x500, copyUnits: 39 },
+  ega: { stride: 320, step: 8, limit: 64000, restart: 0x500 * 8, copyUnits: 39 * 8 },
 };
 
 for (const [name, layout] of Object.entries(layouts)) {

@@ -51,7 +51,7 @@ export function paintStreetRectangle(
   const pixelsPerByte = ega ? 1 : 4;
 
   for (let y = bounds.top; y < bounds.bottom; y++) {
-    const row = rows.offsetOf(y) * (ega ? 8 : 1);
+    const row = rows.offsetOf(y);
     const left = row + bounds.left / pixelsPerByte;
     const right = row + bounds.right / pixelsPerByte;
     const source = (y - PLAYFIELD_TOP) * picture.width + viewportLeft;

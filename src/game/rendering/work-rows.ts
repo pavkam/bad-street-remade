@@ -24,13 +24,13 @@ export const CGA_WORK_ROWS: WorkRowLayout = {
   restart: 0xa00,
   copyUnits: 78,
 };
-/** The EGA work buffer keeps eight pixels per unit in 40-unit lines. */
+/** The EGA work buffer keeps one pixel per entry: 320 to a line, and a step is eight pixels. */
 export const EGA_WORK_ROWS: WorkRowLayout = {
-  stride: 40,
-  step: 1,
-  limit: 8000,
-  restart: 0x500,
-  copyUnits: 39,
+  stride: 320,
+  step: 8,
+  limit: 64000,
+  restart: 0x500 * 8,
+  copyUnits: 39 * 8,
 };
 
 /** The first line that scrolls with the street; the rows above it hold the HUD. */
