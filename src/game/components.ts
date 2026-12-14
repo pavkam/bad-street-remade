@@ -1,7 +1,6 @@
 import { ActorRoster } from './actors/registry.js';
 import { STAGE_FINISHED_COUNTDOWN } from './session/stage-completion.js';
 import { NO_SCORE } from './session/score-value.js';
-import { ActionMode, ActorDirection, ENTITY_CAPACITY, Facing } from './game-rules.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -72,29 +71,7 @@ export class GameComponents {
   resetSessionWorkspace(): void {
     this.actors.clear();
 
-    for (const actor of this.entities.items.slice(0, ENTITY_CAPACITY)) {
-      actor.role = 0;
-      actor.health = 0;
-      actor.direction = ActorDirection.Right;
-      actor.horizontalDelta = 0;
-      actor.actionMode = ActionMode.Interruptible;
-      actor.x = 0;
-      actor.y = 0;
-      actor.facing = Facing.Right;
-      actor.initialYOrYCopy = 0;
-      actor.assetVariant = 0;
-      actor.animationFrame = 0;
-      actor.xFraction = 0;
-      actor.projectedX = 0;
-      actor.geometryFrame = 0;
-      actor.motionPhase = 0;
-      actor.movingLeft = false;
-      actor.motionRate = 0;
-    }
-
-    this.entities.currentEntitySlot = 0;
-    this.entities.playerEntitySlot = 0;
-    this.entities.jumpMomentum = 0;
+    this.entities.resetForNewSession();
     this.input.inputDeviceChoice = 0;
     this.input.cachedKey = undefined;
     this.input.resetDemoControls();
@@ -140,11 +117,6 @@ export class GameComponents {
     this.hud.opponentSlot = 0;
     this.hud.previousOpponentSlot = 0;
     this.hud.opponentPanel = 'framed';
-    this.entities.framesPending = 0;
-    this.entities.requestedAssetVariant = 0;
-    this.entities.interactionNear = 0;
-    this.entities.interactionFar = 0;
     this.timing.waitCountdown = 0;
-    this.entities.boundaryMeasurement = 0;
   }
 }

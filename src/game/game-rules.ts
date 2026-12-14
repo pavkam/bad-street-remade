@@ -1,6 +1,5 @@
 export const ENTITY_CAPACITY = 5;
 export const MAX_PLAYER_LIVES = 5;
-export const PLAYER_SAVE_BYTES = 20;
 export const ENTITY_TIMEOUT_PRESCALER = 16;
 export const DISABLED_ENTITY_TIMEOUT = 0xff;
 export const MAX_SHARED_ASSET_OWNERS = 2;
@@ -53,19 +52,3 @@ export enum ActionMode {
 }
 export const MotionPhase = { Continuous: 127, Inactive: 255 } as const;
 export const FrameState = { Uninitialized: 255 } as const;
-
-/** Decode numeric asset values into the states understood by game logic. */
-export function decodeFacing(value: number): Facing {
-  return value === 0 ? Facing.Right : Facing.Left;
-}
-
-export function decodeActionMode(value: number): ActionMode {
-  switch (value) {
-    case 0:
-      return ActionMode.Interruptible;
-    case 1:
-      return ActionMode.ForcedOnly;
-    default:
-      return ActionMode.Locked;
-  }
-}
