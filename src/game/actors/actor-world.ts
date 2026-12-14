@@ -284,6 +284,13 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.horizontalDelta = sceneCoordinate(this.state.horizontalDelta + correction);
   }
 
+  /**
+   * Original 0000:5609 (an action-script callback; its carry flag is the script's decision).
+   * It adds 0x41 to the momentum byte at 0x759f, saturating at 0xff, and every path reaches the
+   * single `CLC; RET` at 5615 (the only jump into 5612 is the `JNC` at 560e, and nothing jumps
+   * to 5615), so its decision is always "clear": the decision the tucked jump arc once hung on
+   * can never be taken.
+   */
   increaseJumpMomentum(): number {
     const total = this.game.entities.jumpMomentum + ACTOR_RULES.jumpMomentumStep;
     const progress = Math.min(total, BYTE_MASK);
@@ -329,6 +336,12 @@ export abstract class ActorWorld extends Actor<string> {
     );
   }
 
+  /**
+   * Original 0000:5a52 (script callback): copies whether the linked entity faces left. Its last
+   * flag-setting instruction is `OR AL,AL` at 5a5c, which clears carry, and the `MOV`s after it
+   * leave flags alone, so the decision it hands the script is always "clear" (the only jump into
+   * its tail is the `JZ` at 5a5e; nothing jumps to its `RET`).
+   */
   copyLinkedMovementFacing(): boolean {
     const linked = requiredAt(this.game.entities.items, this.state.linkedSlot);
 
@@ -337,6 +350,12 @@ export abstract class ActorWorld extends Actor<string> {
     return this.state.movingLeft;
   }
 
+  /**
+   * Original 0000:5a67 (script callback): stores a random 0 to 3 as the vertical phase. The random
+   * routine at 0061 can only return by falling through its `JNC 0061` at 0080, which means carry is
+   * set, and the stores after the call leave flags alone, so the decision it hands the script is
+   * always "set".
+   */
   chooseRandomHeightPhase(): number {
     const index = this.game.randomInteger(ACTOR_RULES.heightPhaseChoices);
 
