@@ -16,9 +16,6 @@ export const ASSET_COLUMN_OFFSETS = [0, 24, 48, 72] as const;
 export const FRAME_CELL_OFFSETS = [
   0, 1, 4, 7, 2, 5, 8, 3, 6, 9, 10, 14, 18, 22, 11, 15, 19, 23, 12, 16, 20, 24, 13, 17, 21, 25,
 ] as const;
-export const FRAME_BORDER_MASKS = [
-  1, 2, 4, 8, 16, 32, 64, 128, 7, 14, 28, 56, 112, 224, 6, 12, 24, 48, 96, 192, 0, 0, 0, 0, 0, 0,
-] as const;
 export const FACING_RELATIVE_OFFSETS = [33, 223] as const;
 export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
 export const VARIANT_TIMERS = [0, 27, 30, 30, 32, 32, 32, 32, 32, 32, 32] as const;
