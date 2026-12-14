@@ -34,8 +34,7 @@ const EDGE_MASK_GLYPH = 255;
 const EDGE_MASK_CELL = 1016;
 const PLAYER_ORIGIN_CORRECTION = 6;
 
-/** SceneRenderer owns this subsystem's values and operations. */
-/** Composite AssetTileOwner state; original encodings are decoded at the format boundary. */
+/** The tile and offset an actor's artwork owns in one cell of the background bands. */
 export interface AssetTileOwner {
   savedOffset: number;
   savedOwner: number;
@@ -43,7 +42,7 @@ export interface AssetTileOwner {
   offset: number;
   tile: number;
 }
-/** Composite EntityRenderView state; original encodings are decoded at the format boundary. */
+/** What was last drawn for an entity slot, and the box that must be repainted around it. */
 export interface EntityRenderView {
   originCorrection: number;
   left: number;
@@ -61,7 +60,7 @@ export interface EntityRenderView {
   dirtyTop: number;
   dirtyBottom: number;
 }
-/** Composite BackgroundRegion state; original encodings are decoded at the format boundary. */
+/** The top-left corner of one repaint region of the background. */
 export interface BackgroundRegion {
   x: number;
   y: number;
@@ -69,6 +68,7 @@ export interface BackgroundRegion {
 
 export type BackgroundSource = 'tiles' | 'cache';
 
+/** SceneRenderer owns the tile planes, repaint bookkeeping and the draw into the work layers. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
@@ -458,7 +458,7 @@ export class SceneRenderer {
     );
   }
 
-  /** 8967: expand the requested dirty region bits into their original bounding union. */
+  /** Expand the requested dirty region bits into their original bounding union. */
   collectDirtyRendererRegionBounds(requested: number): void {
     for (let region = 7; region >= 0; region--) {
       const mask = 1 << region;
