@@ -34,6 +34,9 @@ const BAND_FIRST_ORDER: readonly BandStep[] = [
   'second-transition',
 ];
 
+/** The scene flag bits sit above the three-bit phase of rendererPhaseAndFlags. */
+const PHASE_FLAGS_MASK = 0xf8;
+
 /** Rows above the first band, where the HUD lives, and the height of one band. */
 const BAND_HEIGHT = 42;
 const FIRST_BAND_LIMIT = 101;
@@ -191,7 +194,7 @@ export class BackgroundBands implements SceneContinuation {
   rebuildBackgroundBandConfiguration(): void {
     const state = this.game;
     const { renderer } = state;
-    const phase = renderer.rendererPhaseAndFlags & 248;
+    const phase = renderer.rendererPhaseAndFlags & PHASE_FLAGS_MASK;
 
     renderer.rendererPhaseAndFlags =
       isClear(renderer.rendererResponseCount) && (phase | renderer.rendererResponsePhase) !== 0
