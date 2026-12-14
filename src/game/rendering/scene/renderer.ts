@@ -184,8 +184,20 @@ export class SceneRenderer {
   paletteRow = 0;
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
   derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
-  defaultForegroundColor = 0;
   constructor(readonly game: GameComponents) {}
+
+  /** Clear what a new session must not inherit: the shake request, hit response and colours. */
+  resetForNewSession(): void {
+    this.rendererResponseCount = 0;
+    this.rendererResponsePhase = 0;
+    this.rendererCombinedPhase = 0;
+    this.sceneCallbackFlag = 0;
+    this.backgroundColor = 0;
+    this.foregroundColorA = 0;
+    this.foregroundColorB = 0;
+    this.configurationCountdown = 0;
+  }
+
   setCurrentRectangle(rectangle: TileRectangle): void {
     this.clipLeft = rectangle.left;
     this.clipRight = rectangle.right;

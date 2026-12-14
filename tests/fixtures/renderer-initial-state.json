@@ -452,6 +452,5 @@
   "rectangleWidth": 0,
   "paletteRow": 0,
   "derivedX": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  "derivedMasks": [0, 0, 0, 0],
-  "defaultForegroundColor": 0
+  "derivedMasks": [0, 0, 0, 0]
 }

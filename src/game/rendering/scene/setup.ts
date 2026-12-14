@@ -62,7 +62,7 @@ export class SceneSetup {
     this.resetViewportAndSceneTiles(invalidate);
     this.game.camera.resetViewport();
     this.game.stage.encounter.scrollGate = 'scrolling';
-    this.game.renderer.paletteForegroundA = this.game.renderer.defaultForegroundColor & 255;
+    this.game.renderer.paletteForegroundA = 0;
     this.game.renderer.paletteForegroundB = 0;
     this.game.renderer.backgroundColor = color & 255;
     this.invalidateFirstSceneTileRow();
