@@ -365,7 +365,7 @@ export class SceneRenderer {
         {
           x:
             requiredAt(this.entityViews, entity).right -
-            this.game.geometry.frameDefinition(frame).width,
+            this.game.geometry.frameDefinition(frame).drawn.width,
           y: requiredAt(this.entityViews, entity).top,
           mirrored: requiredAt(this.game.entities.items, entity).facing !== Facing.Right,
           rowCount,

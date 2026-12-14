@@ -31,8 +31,7 @@ for (const graphics of ['cga', 'ega']) {
               variant: level,
               difficulty: checkpoint,
               completionCountdown: 250,
-              stageTens: 48 + Math.floor(displayed / 10),
-              stageOnes: 48 + (displayed % 10),
+              stageNumber: displayed,
             });
           }
 

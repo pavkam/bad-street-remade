@@ -1,9 +1,10 @@
 import { GlyphTile, tileForStoredCharacter } from '../../data/font.js';
+import { initialHighScoreTable } from '../../data/high-score-table.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText } from '../../data/screen-text.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
+import { requiredAt, WORD_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
-import { compareScores, NO_SCORE, type Score, scoreFromPoints } from './score-value.js';
+import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 import {
   drawBcdScore,
   drawScreenText,
@@ -42,10 +43,7 @@ export class HighScores {
   }
 
   highScoreEntryTimeout = 0;
-  entries: HighScoreEntry[] = Array.from({ length: 11 }, () => ({
-    score: NO_SCORE,
-    name: [0, 0, 0],
-  }));
+  entries: HighScoreEntry[] = initialHighScoreTable();
 
   blinkCharacter = 0;
   highlightCell = 0;
@@ -79,10 +77,10 @@ export class HighScores {
     await services.renderFrame();
     const value = this.blinkCharacter ^ GlyphTile.underscore;
 
-    this.blinkCharacter = value & 255;
+    this.blinkCharacter = value;
 
     if (this.highScoreNameCursor < 3) {
-      requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] = value & 255;
+      requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] = value;
     }
 
     this.drawHighScoreTable(services.invalidate);
@@ -135,13 +133,13 @@ export class HighScores {
             continue;
           }
 
-          this.highScoreNameCursor = (this.highScoreNameCursor - 1) & 255;
+          this.highScoreNameCursor--;
 
           if (count < 3) {
             name[entry] = 0;
           }
 
-          entry = (entry - 1) & BYTE_MASK;
+          entry--;
           name[entry] = 0;
           break;
         }
@@ -155,9 +153,10 @@ export class HighScores {
           continue;
         }
 
-        const character = tileForStoredCharacter(key.charCodeAt(0)) & BYTE_MASK;
+        const character = tileForStoredCharacter(key.charCodeAt(0));
 
-        if (character & BYTE_HIGH_BIT || character === 0 || character > GlyphTile.capitalZ) {
+        // Characters below the font's first tile are negative here; the original read them as bytes with the high bit set.
+        if (character <= 0 || character > GlyphTile.capitalZ) {
           continue;
         }
 
@@ -165,9 +164,9 @@ export class HighScores {
           break;
         }
 
-        name[entry] = character & 255;
-        entry = (entry + 1) & BYTE_MASK;
-        this.highScoreNameCursor = (this.highScoreNameCursor + 1) & 255;
+        name[entry] = character;
+        entry++;
+        this.highScoreNameCursor++;
         break;
       }
     }
@@ -176,7 +175,7 @@ export class HighScores {
 
     if (count < 3) {
       requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] =
-        (count === 0 ? GlyphTile.questionMark : GlyphTile.blank) & 255;
+        count === 0 ? GlyphTile.questionMark : GlyphTile.blank;
     }
 
     this.drawHighScoreTable(services.invalidate);
@@ -230,13 +229,7 @@ export class HighScores {
     }
 
     let returnToMenu = false;
-    const alreadyPressed =
-      inserted &&
-      Boolean(
-        (requiredAt(this.game.input.players, 0).fireHistory |
-          requiredAt(this.game.input.players, 1).fireHistory) &
-        BYTE_HIGH_BIT,
-      );
+    const alreadyPressed = inserted && this.game.input.isFireHeld();
 
     if (!alreadyPressed) {
       const waits = inserted ? RANKED_SCORE_WAITS : UNRANKED_SCORE_WAITS;

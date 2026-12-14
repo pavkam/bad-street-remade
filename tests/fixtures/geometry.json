@@ -1,0 +1,76 @@
+{
+  "extents": {
+    "0": {
+      "horizontal": false,
+      "near": 68,
+      "far": 77,
+      "vertical": [175, 228, 54]
+    },
+    "13": {
+      "horizontal": false,
+      "near": 69,
+      "far": 76,
+      "vertical": [177, 228, 52]
+    },
+    "26": {
+      "horizontal": false,
+      "near": 77,
+      "far": 87,
+      "vertical": [177, 228, 52]
+    },
+    "127": {
+      "horizontal": false,
+      "near": 69,
+      "far": 81,
+      "vertical": [175, 232, 58]
+    },
+    "128": {
+      "horizontal": false,
+      "near": 68,
+      "far": 77,
+      "vertical": [175, 228, 54]
+    },
+    "129": {
+      "horizontal": false,
+      "near": 72,
+      "far": 78,
+      "vertical": [175, 228, 54]
+    },
+    "141": {
+      "horizontal": false,
+      "near": 69,
+      "far": 76,
+      "vertical": [177, 228, 52]
+    },
+    "255": {
+      "horizontal": false,
+      "near": 69,
+      "far": 81,
+      "vertical": [175, 232, 58]
+    }
+  },
+  "calls": {
+    "horizontalOverlap": 4000,
+    "verticalOverlap": 4000,
+    "nearAnchor": 4000,
+    "farAnchor": 4000,
+    "frameFromHeight": 4000,
+    "scrollLeft": 4000,
+    "advanceMotion": 4000,
+    "snapshotGeometry": 4000,
+    "projectPositions": 4000,
+    "renderGeometry": 4000
+  },
+  "chains": {
+    "horizontalOverlap": "612f7d8a933e0d457c7d84c71d84021bcae3592d8fde9b99130811ea50166b3d",
+    "verticalOverlap": "87474d1b2db6668dd501db1d877a8e2bbb349a2f544d81e79871b6f65306bf63",
+    "nearAnchor": "694346718a3098ac7a4f04226a6452b889ebfca3441b6d6861ff4aa0097ed5db",
+    "farAnchor": "6017d4f9241fd023e8755b159e34d220d5cdd69d4cc3ddcb16683b0a1e9923ad",
+    "frameFromHeight": "0d18efc13fe0ffc60ee5498c477284b447651b436e49bb89b660654ae08a7660",
+    "scrollLeft": "1f60aacadd9c9222d5790b2b04a0afef3506add4846a18f1d4cfe598818cdaed",
+    "advanceMotion": "898763f202df99fa458247db046774526bdd237bd01f157d026eb1fb5051f00a",
+    "snapshotGeometry": "df379d8b6db984a5b7e233c2dee79e8d9cadf9e1538bb650bd56de535584d0fd",
+    "projectPositions": "57bed55d15373cead06c6c9cd0e195c371debdb8406908c4d89bf987fa2579b2",
+    "renderGeometry": "6ff8c92868f92d5f18c2fa0de4e6de06209df7d02817fcd21914356b4b4af15f"
+  }
+}

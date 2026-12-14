@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assignPlayerState } from '../session-probe.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
@@ -54,7 +55,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
 
       if (name === 'stage.setup') {
-        Object.assign(current.components.session.active, entryState({ level, checkpoint }));
+        assignPlayerState(current.components.session.active, entryState({ level, checkpoint }));
       }
 
       if (name === 'frame.before' && !started) {

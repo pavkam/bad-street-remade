@@ -2499,7 +2499,7 @@
       "Remove the city tile stream from shipped content"
     ],
     "219": [
-      "95058cbc2c898231766279f644e95a137d0c384ceac46f4ac8350437d6d375a4",
+      "ca72e4bf5042d3f6489305d18d720c07f2e1845bbe84b80330f84a0cf6f52218",
       "task",
       194,
       213,
@@ -2507,7 +2507,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "241b5c5a39738f55c17015fb38e810e6a88de9ff39c1bdf0157458eea536d55f",
+      "7d28ccf8bf54c894237ea3e80d52d4d88feaf37285f49c0cbc32eb696c907ee6",
       "lane",
       194,
       220,
@@ -2531,7 +2531,7 @@
       "Express geometry, movement and combat in game units"
     ],
     "223": [
-      "946ee74b76a85fc36f842fd071dae4685e602dac1728db7b70de26d594faf10c",
+      "6f1507418a9b0b6f04f5a0bee644f61d72544df9a289a7173f5441e5d6e904b8",
       "task",
       194,
       220,
@@ -2563,7 +2563,7 @@
       "Author Granny, carriers and thrown objects"
     ],
     "227": [
-      "2ad7879342abc26e3c6c4c191fc54f0d0596168662f4bc76e01e95e0ee90c10c",
+      "609d60a8b037c04496e75f6aee84093fa439e281c5a84df691e87fc041763136",
       "lane",
       194,
       227,
@@ -2587,7 +2587,7 @@
       "Write the attract demo as a timed control scenario"
     ],
     "230": [
-      "20cac1c1361598708be050ee84aaf2eff683121d65c6f3d8c819cb05400334e2",
+      "c1bfeffbf622cf96b12549d980ef61dac2280c3da4c02e3f3730fdf1547f6e3a",
       "task",
       194,
       227,
@@ -3609,6 +3609,62 @@
       227,
       227,
       "Collapse the ten Level subclasses into one scenario-driven stage"
+    ],
+    "362": [
+      "a38d1882706771e7ab673bbaa158332cfd06b6191f213a84e2fc63652c403884",
+      "comment",
+      194,
+      220,
+      223,
+      ""
+    ],
+    "363": [
+      "29c1202d4f92299be31b1391db44293bedf32ae4143d0255b236ca02484c9fa0",
+      "comment",
+      194,
+      227,
+      230,
+      ""
+    ],
+    "364": [
+      "05d326d45355a38de8e8e48117d4279ac75114b3a3c7a9c6d961a7a5829e7e1a",
+      "comment",
+      194,
+      220,
+      357,
+      ""
+    ],
+    "365": [
+      "4db44e53cd197dd201dcd27cf9e21fcb00d8c86bbbf30449f106b9e7758b9814",
+      "comment",
+      194,
+      227,
+      230,
+      ""
+    ],
+    "366": [
+      "f3fadb8b0ce9ae6c9691586ce01871cc52cb47148d40f6b62eac543d722d1623",
+      "task",
+      194,
+      227,
+      227,
+      "Name the remaining session and controller residues"
+    ],
+    "367": [
+      "890da71f0956bac2e5ea7b617db9a65e5d5bac34a6fa53a2e8457b34d2a4c116",
+      "comment",
+      194,
+      220,
+      223,
+      ""
+    ],
+    "368": [
+      "cb4c86c8ff19acb03a8b701e6dbbec5e75e82857c36d07d8341831b671f4aa6a",
+      "comment",
+      194,
+      227,
+      366,
+      ""
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",
