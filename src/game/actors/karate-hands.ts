@@ -21,7 +21,7 @@ export class KarateHandsActor extends EffectActor {
     const move = KARATE_HANDS_MOVES.firstLinkedImpact;
 
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => !this.compareLinkedEntityCommand().matches, {
+    this.react('always', () => !this.linkedCommandMatches(), {
       name: 'finishLinkedImpact',
       create: () => this.finishLinkedImpact(),
     });
@@ -40,7 +40,7 @@ export class KarateHandsActor extends EffectActor {
     const move = KARATE_HANDS_MOVES.secondLinkedImpact;
 
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => !this.compareLinkedEntityCommand().matches, {
+    this.react('always', () => !this.linkedCommandMatches(), {
       name: 'finishLinkedImpact',
       create: () => this.finishLinkedImpact(),
     });
