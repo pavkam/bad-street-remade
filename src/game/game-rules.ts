@@ -4,6 +4,8 @@ export const PLAYER_SAVE_BYTES = 20;
 export const ENTITY_TIMEOUT_PRESCALER = 16;
 export const DISABLED_ENTITY_TIMEOUT = 0xff;
 export const MAX_SHARED_ASSET_OWNERS = 2;
+/** Distance from a lane's baseline to the ground line of an actor standing in it. */
+export const LANE_BAND_HEIGHT = 42;
 export const EntityRole = { Player: 0, Unused: 0xff } as const;
 export function isUnusedEntityRole(role: number): boolean {
   return (role & 0x80) !== 0;

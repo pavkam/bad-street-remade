@@ -3,6 +3,7 @@ import type { EntityRole } from '../game-rules.js';
 import { EntityKind } from './kinds.js';
 import {
   ActionMode,
+  ControlButton,
   DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
   ENTITY_TIMEOUT_PRESCALER,
@@ -10,9 +11,11 @@ import {
   isUnusedEntityRole,
   MAX_SHARED_ASSET_OWNERS,
 } from '../game-rules.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../encoding.js';
+import { BYTE_MASK, requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
+
+const INITIAL_REWARD_THRESHOLD = 200;
 
 export type SlotSearch =
   | {
@@ -134,7 +137,7 @@ export class EntityPool {
 
   currentEntitySlot = 0;
   playerEntitySlot = 0;
-  timeoutPrescaler = 0;
+  timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
   jumpMomentum = 0;
   linkedCommandBypass = 0;
   laneBaselines: number[] = Array.from({ length: 4 }, () => 0);
@@ -145,16 +148,23 @@ export class EntityPool {
   interactionFar = 0;
   playerAnchorCorrection = 0;
   verticalPhase = 0;
-  rewardThreshold = 0;
+  /** Granny's reward rolls must reach this value until a reward operand replaces it. */
+  rewardThreshold = INITIAL_REWARD_THRESHOLD;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
   constructor(readonly game: GameComponents) {}
+
+  /** The actor record of a slot, which must exist. */
+  slot(index: number): Entity {
+    return requiredAt(this.items, index);
+  }
+
   /** A negative role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      const status = requiredAt(this.items, slot).role;
+      const status = this.slot(slot).role;
 
-      if (status & BYTE_HIGH_BIT) {
+      if (isUnusedEntityRole(status)) {
         return { found: true, slot, status };
       }
     }
@@ -170,14 +180,14 @@ export class EntityPool {
       return;
     }
 
-    this.timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER & 255;
+    this.timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (isUnusedEntityRole(requiredAt(this.items, slot).role) || slot === this.playerEntitySlot) {
+      if (isUnusedEntityRole(this.slot(slot).role) || slot === this.playerEntitySlot) {
         continue;
       }
 
-      const timeout = requiredAt(this.items, slot).timeout;
+      const timeout = this.slot(slot).timeout;
 
       if (timeout === DISABLED_ENTITY_TIMEOUT) {
         continue;
@@ -185,10 +195,10 @@ export class EntityPool {
 
       const remaining = (timeout - 1) & BYTE_MASK;
 
-      requiredAt(this.items, slot).timeout = remaining & 255;
+      this.slot(slot).timeout = remaining;
 
       if (remaining === 0) {
-        requiredAt(this.items, slot).timeoutTrigger = 1;
+        this.slot(slot).timeoutTrigger = 1;
       }
     }
   }
@@ -197,10 +207,7 @@ export class EntityPool {
     let count = 0;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (
-        !isUnusedEntityRole(requiredAt(this.items, slot).role) &&
-        slot !== this.playerEntitySlot
-      ) {
+      if (!isUnusedEntityRole(this.slot(slot).role) && slot !== this.playerEntitySlot) {
         count++;
       }
     }
@@ -216,13 +223,13 @@ export class EntityPool {
     let matching = 0;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (isUnusedEntityRole(requiredAt(this.items, slot).role) || slot === this.playerEntitySlot) {
+      if (isUnusedEntityRole(this.slot(slot).role) || slot === this.playerEntitySlot) {
         continue;
       }
 
       active++;
 
-      if (requiredAt(this.items, slot).descriptorKind === (kind & BYTE_MASK)) {
+      if (this.slot(slot).descriptorKind === (kind & BYTE_MASK)) {
         matching++;
       }
     }
@@ -239,7 +246,7 @@ export class EntityPool {
     let occupiedAssets = 0;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (requiredAt(this.items, slot).assetVariant < SHARED_ARTWORK_VARIANT_COUNT) {
+      if (this.slot(slot).assetVariant < SHARED_ARTWORK_VARIANT_COUNT) {
         occupiedAssets++;
       }
     }
@@ -249,7 +256,7 @@ export class EntityPool {
     }
 
     for (let slot = 0; slot < ENTITY_CAPACITY; slot++) {
-      if (isUnusedEntityRole(requiredAt(this.items, slot).role)) {
+      if (isUnusedEntityRole(this.slot(slot).role)) {
         return { available: true, slot, occupiedAssets };
       }
     }
@@ -261,7 +268,10 @@ export class EntityPool {
     value: number;
     conflicting: boolean;
   } {
-    const value = requiredAt(this.game.input.directionConflicts, controls & LOW_NIBBLE_MASK);
+    const value = requiredAt(
+      this.game.input.directionConflicts,
+      controls & ControlButton.Direction,
+    );
 
     return { value, conflicting: value !== 0 };
   }
