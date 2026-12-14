@@ -2459,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "6918e48f5c80d338ca4aded755d5cc443f5545d536f865ef82ec533ce070da3e",
+      "aad29528ae8e3898760964d3a28a822370769bf687c7cb7772ddd5fbf623f667",
       "lane",
       194,
       213,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "adb9a2c06d7b4940746a778d3365f7149528e3010f2ddae40611175d119861df",
+      "d48419df29524fc7990648a0c7ed598ef086a50556b310242608760e424999a7",
       "lane",
       194,
       220,
@@ -3675,7 +3675,7 @@
       ""
     ],
     "369": [
-      "3924cdd91b1053b19b118dc1581626a661573cc5950257c5c3006d28442b0972",
+      "18f62f860a6103069400a1bfdb87b8de5bcbf391cd436fb8b414c8853cdcfb29",
       "task",
       194,
       213,
@@ -3723,7 +3723,7 @@
       ""
     ],
     "375": [
-      "a251e41ce672d21d90fa484d7187cdd2ae83e8f4dfc629ad03d9b503524677fc",
+      "5597ddc9dc802dd8461426b30ca83a3fcdd1a7638a7f7ac7461b8b958b629a93",
       "task",
       194,
       213,
@@ -3787,12 +3787,36 @@
       ""
     ],
     "383": [
-      "bec98e11c3941aafb602e7e3344e7798fee3a450b6e5ccdeb16db86f7f80bfe7",
+      "35aa504f80b18c10a815b56de1ddeb6c79494bc3fbfe5383c9286d4edf845321",
       "task",
       194,
       220,
       220,
       "Author hit definitions, roles and rule values beside the actors that use them"
+    ],
+    "384": [
+      "cc1783113418f00f23fa9628be81a1d8c3cc69d5307caff39d5c5f73ce2b4209",
+      "comment",
+      194,
+      213,
+      369,
+      ""
+    ],
+    "385": [
+      "c56e5961af7955b9f6c8adc5188ed1a0b80918d489ef50677d474631c77ce794",
+      "comment",
+      194,
+      220,
+      383,
+      ""
+    ],
+    "386": [
+      "53226af2d76eec9a036b7cbb8d4ef4596b0939d866c034bf23ca8328a41f462e",
+      "task",
+      194,
+      213,
+      213,
+      "Name the render geometry, owner cells and band tiles"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",
