@@ -32,8 +32,12 @@ export function stageNumberOf(player) {
 }
 
 // Recorded entry states hold the displayed ASCII digits, as the original kept them.
-export function assignPlayerState(player, { stageTens, stageOnes, ...rest }) {
+export function assignPlayerState(player, { stageTens, stageOnes, progress, ...rest }) {
   Object.assign(player, rest);
+
+  if (progress !== undefined) {
+    player.passedStageDigit = passedStageDigitOf(progress);
+  }
 
   if (stageTens !== undefined || stageOnes !== undefined) {
     player.stageNumber = (stageTens - 48) * 10 + (stageOnes - 48);
