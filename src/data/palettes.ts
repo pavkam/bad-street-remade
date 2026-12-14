@@ -1,5 +1,4 @@
 /** Named immutable rules used directly by their subsystem. */
-export const SPAN_EDGE_MASKS = [0, 128, 192, 224, 240, 248, 252, 254] as const;
 export const EGA_SPRITE_COLORS = [
   0, 102, 85, 0, 34, 68, 153, 204, 187, 238, 221, 255, 170, 136, 119, 17,
 ] as const;

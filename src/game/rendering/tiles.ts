@@ -15,7 +15,8 @@ export interface TileRectangle {
   bottom: number;
 }
 export type InvalidateTiles = (rectangle: TileRectangle) => void;
-export function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): void {
+
+function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): void {
   const top =
     ((Math.floor(index / TileGrid.Columns) & BYTE_MASK) * TileGrid.TileHeight) & BYTE_MASK;
   const left = ((index % TileGrid.Columns) * TileGrid.SceneTileWidth) & BYTE_MASK;
@@ -41,7 +42,7 @@ export function writePrimaryTile(
   return true;
 }
 
-export function writeOverlayTile(
+function writeOverlayTile(
   state: GameComponents,
   index: number,
   color: number,
