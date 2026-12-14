@@ -1,3 +1,4 @@
+import { recordedEntity, setRecorded } from './recorded-entity.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
@@ -35,7 +36,7 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
 
   for (const [slot, actor] of entities.items.entries()) {
     actor.role = slot === 3 ? 255 : 0;
-    actor.timeout = initial[slot];
+    setRecorded(actor, 'timeout', initial[slot]);
   }
 
   for (let tick = 0; tick < 15; tick++) {
@@ -43,12 +44,12 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   }
 
   assert.deepEqual(
-    entities.items.map((actor) => actor.timeout),
+    entities.items.map((actor) => recordedEntity(actor).timeout),
     initial,
   );
   entities.advanceEntityTimeouts();
   assert.deepEqual(
-    entities.items.map((actor) => actor.timeout),
+    entities.items.map((actor) => recordedEntity(actor).timeout),
     [0, 1, 255, 1, 1],
   );
   assert.deepEqual(
@@ -61,7 +62,7 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   }
 
   assert.deepEqual(
-    entities.items.map((actor) => actor.timeout),
+    entities.items.map((actor) => recordedEntity(actor).timeout),
     [255, 1, 255, 1, 0],
   );
   assert.deepEqual(

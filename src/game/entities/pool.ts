@@ -4,7 +4,6 @@ import {
   ActionMode,
   ActorDirection,
   ControlButton,
-  DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
   ENTITY_TIMEOUT_PRESCALER,
   Facing,
@@ -43,7 +42,8 @@ export interface Entity {
   side: number;
   /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
   role: number;
-  timeout: number;
+  /** Timer steps left before the actor times out; null for an actor without a timer. */
+  timeout: number | null;
   timeoutTrigger: number;
   health: number;
   direction: number;
@@ -207,7 +207,7 @@ export class EntityPool {
     return { found: false };
   }
 
-  /** Decrement inactive-opponent timeouts every sixteenth pass; FF is disabled. */
+  /** Decrement inactive-opponent timeouts every sixteenth pass; a null timer is disabled. */
   advanceEntityTimeouts(): void {
     this.timeoutPrescaler = (this.timeoutPrescaler - 1) & BYTE_MASK;
 
@@ -224,11 +224,13 @@ export class EntityPool {
 
       const timeout = this.slot(slot).timeout;
 
-      if (timeout === DISABLED_ENTITY_TIMEOUT) {
+      if (timeout === null) {
         continue;
       }
 
-      const remaining = (timeout - 1) & BYTE_MASK;
+      // A timer that has already run out counts down once more, wraps to the byte the original
+      // reserved for "no timer" (255), and from then on is disabled.
+      const remaining = timeout === 0 ? null : timeout - 1;
 
       this.slot(slot).timeout = remaining;
 

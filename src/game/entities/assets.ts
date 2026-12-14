@@ -16,7 +16,6 @@ import {
   ActionMode,
   ActorDirection,
   BoundaryMode,
-  DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
   EntityRole,
   Facing,
@@ -275,7 +274,7 @@ export class EntityAssets {
     }
 
     this.initializeEntityActionState(entity, behavior);
-    actor.timeout = definition.timeoutSteps ?? DISABLED_ENTITY_TIMEOUT;
+    actor.timeout = definition.timeoutSteps ?? null;
     actor.x = definition.entry.sceneX;
     actor.facing = definition.entry.facing;
     actor.geometryFacing = definition.entry.facing;

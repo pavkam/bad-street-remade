@@ -10,12 +10,15 @@ const TO_BYTE = {
   horizontalDelta: (step) => (step < 0 ? step + 256 : step),
   // The original marked "the hit set no anchor" with the byte 128.
   linkedAnchorDelta: (anchor) => (anchor === null ? 128 : anchor),
+  // The original marked "no timer" with the byte 255.
+  timeout: (steps) => (steps === null ? 255 : steps),
 };
 const FROM_BYTE = {
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),
   linkedAnchorDelta: (byte) => (byte === 128 ? null : byte),
+  timeout: (byte) => (byte === 255 ? null : byte),
 };
 
 /** A copy of the record with every migrated field in its recorded byte form. */
