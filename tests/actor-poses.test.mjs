@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import {
+  actorPoses,
+  firstSpriteImage,
+  spriteFiles,
+  UNINITIALIZED_POSE_GEOMETRY,
+} from '../dist/data/actor-poses.js';
+import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
+import { loadRuntimeArtwork } from './artwork.mjs';
+
+const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
+
+/** Test adapter: every pose of every sheet in global image order, whatever shape the sheets take. */
+export function flatPoses() {
+  const flat = [];
+  let global = 0;
+
+  for (const [kind, sheet] of Object.entries(actorPoses)) {
+    for (const [name, local] of Object.entries(sheet.frames)) {
+      const { anchor, hurt, drawn } = GAME_DEFINITIONS.frames[global];
+
+      flat.push({
+        kind: Number(kind),
+        name,
+        local,
+        image: spriteFiles[global],
+        anchor,
+        hurt,
+        drawn,
+      });
+      global++;
+    }
+  }
+
+  return flat;
+}
+
+function snapshot() {
+  return {
+    uninitialized: UNINITIALIZED_POSE_GEOMETRY,
+    poses: flatPoses().map((pose, global) => ({ global, ...pose })),
+  };
+}
+
+test('the pose tables are exactly the pinned ones', () => {
+  if (process.env.PIN_ACTOR_POSES) {
+    throw new Error('pinning is done by tools, not by this test');
+  }
+
+  assert.deepEqual(snapshot(), JSON.parse(readFileSync(pinFile, 'utf8')));
+});
+
+test('every pose is one record whose image, number and geometry agree across the tables', () => {
+  const flat = flatPoses();
+
+  assert.deepEqual(
+    spriteFiles,
+    flat.map((pose) => pose.image),
+  );
+  assert.deepEqual(
+    GAME_DEFINITIONS.frames,
+    flat.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
+  );
+
+  for (const kind of Object.keys(actorPoses)) {
+    assert.equal(
+      firstSpriteImage(Number(kind)),
+      flat.findIndex((pose) => pose.kind === Number(kind)),
+    );
+  }
+});
+
+/**
+ * The drawn extent is its picture's size in the original's units: the width is the bitmap's width
+ * in pixels and the height is twice its rows, except for the blank placeholders (a 1 x 1 bitmap
+ * that draws nothing) and these six whose verified height is not twice their bitmap's.
+ */
+const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
+  ['Banana', 18],
+  ['Winged', 14],
+  ['Heart', 10],
+  ['FuseFirst', 22],
+  ['FuseSecond', 22],
+  ['Explosion', 22],
+]);
+
+test('a pose draws its bitmap at the bitmap width and twice its rows, with the verified exceptions', () => {
+  const sprites = loadRuntimeArtwork().sprites;
+
+  for (const [global, pose] of flatPoses().entries()) {
+    const bitmap = sprites[global];
+    const where = `${pose.kind}.${pose.name}`;
+
+    if (bitmap.width === 1 && bitmap.height === 1 && pose.drawn.width === 0) {
+      assert.equal(pose.drawn.height, 0, where);
+      continue;
+    }
+
+    assert.equal(pose.drawn.width, bitmap.width, where);
+    assert.equal(
+      pose.drawn.height,
+      VERIFIED_HEIGHT_EXCEPTIONS.get(pose.name) ?? bitmap.height * 2,
+      where,
+    );
+  }
+});
