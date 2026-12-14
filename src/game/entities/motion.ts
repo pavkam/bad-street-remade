@@ -1,5 +1,11 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
-import { ENTITY_CAPACITY, Facing, isUnusedEntityRole, MotionPhase } from '../game-rules.js';
+import {
+  BoundaryMode,
+  ENTITY_CAPACITY,
+  Facing,
+  isUnusedEntityRole,
+  MotionPhase,
+} from '../game-rules.js';
 
 import { BYTE_HIGH_BIT } from '../encoding.js';
 import { SCENE_UNITS_PER_PIXEL, wrapPixels } from './coordinates.js';
@@ -20,10 +26,6 @@ const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
 const OFFSCREEN_REENTRY_FROM_LEFT = 434;
 
 /** Scene units per screen pixel; positions in pixels are half the scene coordinate. */
-/** Boundary modes from 2 up keep the actor between the playfield edges. */
-const FIRST_EDGE_BOUND_MODE = 2;
-/** In this mode an actor that reaches an edge stops instead of turning around. */
-const STOP_AT_EDGE_MODE = 3;
 /**
  * A pending horizontal step is a byte whose high half is negative. The original reads it as the
  * byte minus 255, not minus 256, so a step of 255 is zero and 128 is -127.
@@ -137,7 +139,7 @@ export class EntityMotion {
 
       if (
         !(mode & BYTE_HIGH_BIT) &&
-        mode >= FIRST_EDGE_BOUND_MODE &&
+        mode >= BoundaryMode.EdgeBound &&
         actor.assetVariant !== ArtworkVariant.Prop
       ) {
         const near = wrapSceneX(
@@ -158,7 +160,7 @@ export class EntityMotion {
         }
 
         if (outsideLeft || outsideRight) {
-          if (mode === STOP_AT_EDGE_MODE) {
+          if (mode === BoundaryMode.StopAtEdge) {
             this.stopEntityHorizontalMotion(entity);
           } else {
             this.triggerRendererBoundaryResponse();
@@ -191,11 +193,11 @@ export class EntityMotion {
       actor.x = right ? OFFSCREEN_REENTRY_FROM_RIGHT : OFFSCREEN_REENTRY_FROM_LEFT;
       this.setFacing(entity, right);
 
-      if (actor.boundaryMode === 0) {
+      if (actor.boundaryMode === BoundaryMode.None) {
         this.stopEntityHorizontalMotion(entity);
       }
 
-      if (right && actor.boundaryMode !== 0) {
+      if (right && actor.boundaryMode !== BoundaryMode.None) {
         actor.boundaryState = 1;
       }
     }
