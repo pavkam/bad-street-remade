@@ -1,4 +1,4 @@
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../../encoding.js';
+import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 
 import type { GameComponents } from '../../components.js';
 import type { SceneContinuation } from './frame.js';
@@ -202,31 +202,31 @@ export class BackgroundBands implements SceneContinuation {
     const height = renderer.baseHeight;
 
     // The band heights are rows in a byte and wrap when the base height is low.
-    renderer.thirdBandHeight = (height - BAND_HEIGHT) & BYTE_MASK;
-    renderer.secondBandHeight = (height - 2 * BAND_HEIGHT) & BYTE_MASK;
-    renderer.firstBandHeight = (height - 3 * BAND_HEIGHT) & BYTE_MASK;
+    renderer.thirdBandHeight = toByte(height - BAND_HEIGHT);
+    renderer.secondBandHeight = toByte(height - 2 * BAND_HEIGHT);
+    renderer.firstBandHeight = toByte(height - 3 * BAND_HEIGHT);
     this.firstTransitionBeforeSecond = renderer.firstBandHeight < FIRST_BAND_LIMIT;
     renderer.restoredBandEnd = RESTORED_BAND_END;
     renderer.initialBandEnd = INITIAL_BAND_END;
 
     if (this.firstTransitionBeforeSecond) {
-      renderer.firstBandEnd = (renderer.secondBandHeight - 1) & BYTE_MASK;
+      renderer.firstBandEnd = toByte(renderer.secondBandHeight - 1);
       renderer.firstTransitionEnd = FIRST_TRANSITION_END_IF_FIRST;
-      renderer.secondBandEnd = (renderer.thirdBandHeight - 1) & BYTE_MASK;
+      renderer.secondBandEnd = toByte(renderer.thirdBandHeight - 1);
       renderer.secondTransitionEnd = SECOND_TRANSITION_END_IF_FIRST;
       renderer.thirdBandEnd = LAST_BAND_END;
     } else {
       renderer.firstBandEnd = FIRST_TRANSITION_END_IF_FIRST;
-      renderer.secondBandEnd = (renderer.secondBandHeight - 1) & BYTE_MASK;
+      renderer.secondBandEnd = toByte(renderer.secondBandHeight - 1);
       renderer.firstTransitionEnd = SECOND_TRANSITION_END_IF_FIRST;
-      renderer.thirdBandEnd = (renderer.thirdBandHeight - 1) & BYTE_MASK;
+      renderer.thirdBandEnd = toByte(renderer.thirdBandHeight - 1);
       renderer.secondTransitionEnd = LAST_BAND_END;
     }
 
     for (let region = 1; region <= 3; region++) {
       const place = requiredAt(renderer.regions, region);
 
-      place.x = (renderer.bandX + (region - 1) * 24) & BYTE_MASK;
+      place.x = toByte(renderer.bandX + (region - 1) * 24);
       place.y = renderer.firstBandHeight;
     }
 

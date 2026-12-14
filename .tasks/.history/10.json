@@ -1953,5 +1953,1300 @@
     "pane_name": "Claude Code",
     "parent": 194,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T06:44:23.605Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "src/data/defaults.ts still holds COMPONENT_DEFAULTS for the renderer (274 lines) applied by initializeComponentDefaults; move each initial value to the class or module that owns it and delete defaults.ts. Name the remaining byte idioms in rendering/scene/renderer.ts (28), bands.ts (17), raster/ega.ts (12), raster/cga.ts (11), frame.ts (9). Pin first. Worker agent-levels."
+      ],
+      "id": [
+        null,
+        395
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        213
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Dissolve the renderer defaults and remaining raster idioms"
+      ]
+    },
+    "id": 2629,
+    "item": 395,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:44:23.623Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2630,
+    "item": 395,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:44:23.644Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        15,
+        16
+      ]
+    },
+    "id": 2631,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T06:50:36.156Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2632,
+    "item": 375,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:50:36.184Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2633,
+    "item": 375,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:50:36.211Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        13,
+        14
+      ]
+    },
+    "id": 2634,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T06:50:39.013Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2635,
+    "item": 244,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:50:39.038Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2636,
+    "item": 244,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:50:39.053Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        7,
+        8
+      ]
+    },
+    "id": 2637,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:50:39.089Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2638,
+    "item": 259,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:04:46.343Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-moves 6232a1d: ActorWorld base split from game-actor (955 to ~590 lines); player split into reactions, movement, attacks and actor (991 to ~285 lines); LEVEL_STRIKES table. Removed constant decisions are proven by tracing the original paths (5609 always clears carry, 5a52 always clears, 5a67 always sets). Pin actor-play.json captured from a23a9cd (two-player alternation, respawn, held attacks; CGA and EGA). heading-rule truth-table test added after a mutation showed the play fixture does not reach the rule."
+      ],
+      "id": [
+        null,
+        396
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        394
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2639,
+    "item": 396,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 394,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:07:07.972Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-assets 8c692ec: pin ui-residue.json recorded from unmodified code; controls conflict table derived from its rule; score-player priorities, voices and effect-track offset named; player lifecycle, high-score entry and resource decoding named. Merge conflicted with clear-5 on replay data; returned to the worker."
+      ],
+      "id": [
+        null,
+        397
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        393
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2640,
+    "item": 397,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 393,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:27.859Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "The scenario was authored in #358 (generator in src/scenarios/, schedules captured from unmodified code). The accepted full-route tape is now clear-5: an input-only opening-to-successor clear recorded on the original. The candidate matches it in CGA and EGA in gameplay-replays and in verify:reference (locked runs exited 0 on the merged heads). Done."
+      ],
+      "id": [
+        null,
+        398
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        259
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2641,
+    "item": 398,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 259,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:37.392Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2642,
+    "item": 259,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:37.407Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2643,
+    "item": 259,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:37.420Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        8,
+        9
+      ]
+    },
+    "id": 2644,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:45.768Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "The scenario was authored in #358 (generator in src/scenarios/, schedules captured from unmodified code). The accepted full-route tape is now clear-4: an input-only opening-to-successor clear recorded on the original. The candidate matches it in CGA and EGA in gameplay-replays and in verify:reference (locked runs exited 0 on the merged heads). Done."
+      ],
+      "id": [
+        null,
+        399
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        260
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2645,
+    "item": 399,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 260,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:55.061Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2646,
+    "item": 260,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:55.109Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2647,
+    "item": 260,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:20:55.130Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        9,
+        10
+      ]
+    },
+    "id": 2648,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:01.405Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "The scenario was authored in #358 (generator in src/scenarios/, schedules captured from unmodified code). The accepted full-route tape is now clear-7: an input-only opening-to-successor clear recorded on the original. The candidate matches it in CGA and EGA in gameplay-replays and in verify:reference (locked runs exited 0 on the merged heads). Done."
+      ],
+      "id": [
+        null,
+        400
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        262
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2649,
+    "item": 400,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 262,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:10.510Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2650,
+    "item": 262,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:10.528Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2651,
+    "item": 262,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:10.544Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        10,
+        11
+      ]
+    },
+    "id": 2652,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:17.035Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "The scenario was authored in #358 (generator in src/scenarios/, schedules captured from unmodified code). The accepted full-route tape is now clear-6: an input-only opening-to-successor clear recorded on the original. The candidate matches it in CGA and EGA in gameplay-replays and in verify:reference (locked runs exited 0 on the merged heads). Done."
+      ],
+      "id": [
+        null,
+        401
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        263
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2653,
+    "item": 401,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 263,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:26.329Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2654,
+    "item": 263,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:26.351Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2655,
+    "item": 263,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:26.385Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        11,
+        12
+      ]
+    },
+    "id": 2656,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:33.683Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "The scenario was authored in #358 (generator in src/scenarios/, schedules captured from unmodified code). The accepted full-route tape is now clear-10: an input-only opening-to-successor clear recorded on the original. The candidate matches it in CGA and EGA in gameplay-replays and in verify:reference (locked runs exited 0 on the merged heads). Done."
+      ],
+      "id": [
+        null,
+        402
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        264
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2657,
+    "item": 402,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 264,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:42.986Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2658,
+    "item": 264,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:43.004Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2659,
+    "item": 264,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:43.021Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        12,
+        13
+      ]
+    },
+    "id": 2660,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:46.924Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Scenario authored in #358 and checked against the tag schedules. Waiting for an input-only full-route tape: the route search has not found one after more than 2 h (see #243/#246)."
+      ],
+      "id": [
+        null,
+        403
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        258
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2661,
+    "item": 403,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 258,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T07:21:56.462Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Scenario authored in #358 and checked against the tag schedules. Waiting for an input-only full-route tape: the route search has not found one after more than 2 h (see #243/#246)."
+      ],
+      "id": [
+        null,
+        404
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        261
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2662,
+    "item": 404,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 261,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:22:04.622Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2663,
+    "item": 222,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:22:04.636Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2664,
+    "item": 222,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:22:09.792Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2665,
+    "item": 394,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:22:09.806Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2666,
+    "item": 394,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:22:09.824Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        12,
+        13
+      ]
+    },
+    "id": 2667,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T07:41:44.173Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2668,
+    "item": 395,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:41:44.193Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2669,
+    "item": 395,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T07:41:44.216Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        14,
+        15
+      ]
+    },
+    "id": 2670,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T09:06:36.245Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2671,
+    "item": 249,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:06:36.286Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2672,
+    "item": 249,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:06:36.320Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        8,
+        9
+      ]
+    },
+    "id": 2673,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T09:06:42.656Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2674,
+    "item": 393,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:06:42.676Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2675,
+    "item": 393,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:06:42.698Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        15,
+        16
+      ],
+      "effective_status": [
+        "open",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2676,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:06:42.714Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        3,
+        4
+      ]
+    },
+    "id": 2677,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
   }
 ]

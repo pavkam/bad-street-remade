@@ -1,10 +1,11 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Move Level 5 landmarks, named encounters, checkpoint entries and cue/art references to its authored scenario. Keep the generator’s immediate, suspended and resumed updates. Existing ending scope: Final checkpoint → 6, 150 s, street 4.\n\nAcceptance\nEarn/re-enter final section, waves through 94/150/172/220. Compare checkpoint-specific hold 223 vs continuous 233 and successor arrival 1212 on old ending. Compare every legal entry, blocked/available spawns and the accepted full-route tape in both modes.",
-  "effective_status": "unmet prerequisites",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
-  "status": "todo",
+  "effective_status": "done",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
   "title": "Author the Level 5 encounter scenario",
-  "version": 1961
+  "version": 2643
 }

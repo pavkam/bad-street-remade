@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Capture a deterministic playthrough from the Level 5 opening to its successor using only controller inputs after entry. Record the entry source and RNG bounds, and keep the existing shorter route. Existing ending scope: Final checkpoint → 6, 150 s, street 4.\n\nAcceptance\nVerify original pixel and state observations for both profiles and independent timed presentation and audio. Preserve the specific old-route witness. Earn/re-enter final section, waves through 94/150/172/220. Compare checkpoint-specific hold 223 vs continuous 233 and successor arrival 1212 on old ending.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Record a complete input-only Level 5 clear",
-  "version": 2533
+  "version": 2636
 }

@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "src/game/actors/player.ts (991 lines) and game-actor.ts (955 lines) still read like decompiled routines. Split them into cohesive behaviours (input interpretation, attacks and combos, reactions, life and respawn, linked follow-ups), remove the remaining byte idioms (game-actor 25, player 9, combatant 9), replace numeric state flags with discriminated states, and keep update order, facing at refresh, linked follow-ups and suspension unchanged. Pin first. Worker agent-moves.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Simplify the player and shared actor engine",
-  "version": 2624
+  "version": 2666
 }
