@@ -1,5 +1,5 @@
 import { actorPoses } from '../actor-poses.js';
-import { InteractionId } from '../entities.js';
+import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { GorillaAttackImage } from '../sprite-frames.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
