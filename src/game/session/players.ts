@@ -1,6 +1,11 @@
 import { getLevelDefinition } from '../levels/registry.js';
 import { requiredAt } from '../encoding.js';
-import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.js';
+import {
+  ENTITY_CAPACITY,
+  EntityRole,
+  isUnusedEntityRole,
+  LANE_BAND_HEIGHT,
+} from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
 import { NO_SCORE, type Score } from './score-value.js';
@@ -9,11 +14,24 @@ import { nextStageNumber, progressAfterStage } from './stage-number.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
-const DIFFICULTY_WRAP_MASK = 3;
+const DIFFICULTY_WRAP_MASK = DIFFICULTY_TIME_PENALTY_SECONDS.length - 1;
 /** Health is a signed byte in the original: 128 and up is below zero, where the drain stops. */
 const FIRST_NEGATIVE_HEALTH = 128;
 /** Rows between the baselines of neighbouring entity height lanes. */
-const LANE_SPACING = 42;
+const LANE_SPACING = LANE_BAND_HEIGHT;
+/** The row on which opponents stand: height lane baselines step up from it, and the scene starts at the player's row. */
+const STANDING_ROW = 227;
+const SCENE_BASE_HEIGHT = 236;
+const HEIGHT_LANE_COUNT = 4;
+
+/** Each player record keeps one spawn byte per spawnable actor kind. */
+export const SPAWN_MEMORY_SLOTS = 20;
+/** The menu shows the stage to start on as a stored character: "1" (49) is the first stage. */
+export const FIRST_MENU_STAGE_CHARACTER = 49;
+/** The menu only remembers streets before the Level 8 content as reached; later ones loop. */
+const FIRST_UNTRACKED_VARIANT = 8;
+/** Renderer response count meaning "no response pending" (a byte, counted down from here). */
+const RESPONSE_COUNT_IDLE = 255;
 const SECONDS_PER_TEN = 10;
 /** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
 const MINIMUM_PENALIZED_SECONDS = 30;
@@ -62,7 +80,7 @@ function createPlayerState(): PlayerState {
   return {
     lives: 0,
     score: NO_SCORE,
-    spawnMemory: Array.from({ length: 20 }, () => 0),
+    spawnMemory: Array.from({ length: SPAWN_MEMORY_SLOTS }, () => 0),
     variant: 0,
     progress: 0,
     completionCountdown: 0,
@@ -92,7 +110,7 @@ export class PlayerSession {
   stageTimerTickCountdown = 0;
   furthestVariant = 0;
   attractCountdown = 0;
-  menuStageCharacter = 49;
+  menuStageCharacter = FIRST_MENU_STAGE_CHARACTER;
   menuPlayerMarker = 0;
   menuDeviceMarker = 0;
   constructor(readonly game: GameComponents) {}
@@ -113,14 +131,14 @@ export class PlayerSession {
   }
 
   initializeEntityHeightLanes(): void {
-    let height = 227;
+    let height = STANDING_ROW;
 
-    for (let lane = 3; lane >= 0; lane--) {
+    for (let lane = HEIGHT_LANE_COUNT - 1; lane >= 0; lane--) {
       height -= LANE_SPACING;
       this.game.entities.laneBaselines[lane] = height;
     }
 
-    this.game.renderer.baseHeight = 236;
+    this.game.renderer.baseHeight = SCENE_BASE_HEIGHT;
   }
 
   advanceStageState(): { variant: number } {
@@ -130,7 +148,7 @@ export class PlayerSession {
 
     this.active.variant = variant;
 
-    if (variant < 8 && variant >= this.furthestVariant) {
+    if (variant < FIRST_UNTRACKED_VARIANT && variant >= this.furthestVariant) {
       this.furthestVariant = variant;
     }
 
@@ -247,7 +265,7 @@ export class PlayerSession {
       requiredAt(this.game.entities.items, entity).motionPhase = 0;
     }
 
-    this.game.renderer.rendererResponseCount = 255;
+    this.game.renderer.rendererResponseCount = RESPONSE_COUNT_IDLE;
     this.game.renderer.sceneCallbackFlag++;
     this.active.completionCountdown = countdownAfterLeavingStage(this.active.completionCountdown);
     services.markTimerTilesDirty();
