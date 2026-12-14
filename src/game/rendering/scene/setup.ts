@@ -1,10 +1,15 @@
 import { tileForStoredCharacter } from '../../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { screenText } from '../../../data/screen-text.js';
-import { BYTE_MASK, requiredAt } from '../../encoding.js';
+import { requiredAt } from '../../encoding.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 
 import type { GameComponents } from '../../components.js';
+import {
+  DIGIT_CHARACTER_BASE,
+  stageLabelCharacters,
+  stageNumberDigits,
+} from '../../session/stage-number.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 
 /** SceneSetup owns this subsystem's values and operations. */
@@ -95,11 +100,12 @@ export class SceneSetup {
     const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
       .stageOnes;
 
-    this.game.renderer.primaryTiles[destination] =
-      tileForStoredCharacter(this.game.session.active.stageOnes) & 255;
-    const tens = (this.game.session.active.stageTens - 48) & BYTE_MASK;
+    const { tens, ones } = stageNumberDigits(this.game.session.active.stageNumber);
 
-    this.game.renderer.primaryTiles[destination - 1] = (tens + Number(tens !== 0)) & 255;
+    this.game.renderer.primaryTiles[destination] = tileForStoredCharacter(
+      ones + DIGIT_CHARACTER_BASE,
+    );
+    this.game.renderer.primaryTiles[destination - 1] = tens + Number(tens !== 0);
     this.game.renderer.primaryTiles[other - 1] = 0;
     this.game.renderer.primaryTiles[other] = 0;
   }
@@ -110,10 +116,10 @@ export class SceneSetup {
     }
 
     this.updateStageNumberPanels();
-    this.game.hud.stageLabelOnes = this.game.session.active.stageOnes & 255;
-    const tens = this.game.session.active.stageTens;
+    const label = stageLabelCharacters(this.game.session.active.stageNumber);
 
-    this.game.hud.stageLabelTens = (tens - Number(tens < 49)) & 255;
+    this.game.hud.stageLabelOnes = label.ones;
+    this.game.hud.stageLabelTens = label.tens;
     drawScreenText(this.game, screenText.stageStart, invalidate);
 
     return true;

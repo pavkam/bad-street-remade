@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Give score/time/players domain values and explicit lifecycle outcomes. Remove HUD-cell feedback only after encoding its P1/P2 reward and redraw effects as named scoring rules. Keep initialization and high-score restoration at their owner.\n\nAcceptance\nCheck every bonus case including 49,999 with two lives, hidden HUD and life cap, alternating players, death, timer drain, high-score entry and return to menu. Match original transitions and timed output.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Own score, saves, timers and lifecycle as session rules",
-  "version": 2482
+  "version": 2499
 }

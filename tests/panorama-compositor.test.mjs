@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assignPlayerState } from './session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -16,7 +17,7 @@ function selectEntry(name, game, level, checkpoint) {
   if (name === 'menu.ready') {
     game.keyboard.press('Digit4', '4');
   } else if (name === 'stage.setup') {
-    Object.assign(game.components.session.active, entryState({ level, checkpoint }));
+    assignPlayerState(game.components.session.active, entryState({ level, checkpoint }));
   }
 }
 

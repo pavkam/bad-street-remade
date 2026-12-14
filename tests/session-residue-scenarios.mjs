@@ -1,0 +1,348 @@
+import { createHash } from 'node:crypto';
+import { GameComponents } from '../dist/game/components.js';
+import { runSession } from './level-game-fixture.mjs';
+import {
+  displayedDigitsOf,
+  menuStageOf,
+  opponentPanelOf,
+  setOpponentPanel,
+  setStageNumber,
+  stageNumberOf,
+} from './session-probe.mjs';
+
+const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const noRedraw = () => {};
+
+/** Outcomes of the stage number, menu, opponent panel, controls and reset residue. */
+export async function sessionResidueScenarios() {
+  return {
+    stageNumbers: stageNumbers(),
+    stageLabels: stageLabels(),
+    menuSelections: await menuSelections(),
+    opponentPanel: opponentPanel(),
+    controls: controls(),
+    demoGestures: demoGestures(),
+    workspaceReset: workspaceReset(),
+  };
+}
+
+function stageNumbers() {
+  const rows = [];
+
+  for (let number = 0; number < 100; number++) {
+    for (const variant of [0, 3, 7, 10]) {
+      const game = new GameComponents();
+      const { active } = game.session;
+
+      active.variant = variant;
+      setStageNumber(active, number);
+      const result = game.session.advanceStageState();
+
+      rows.push([
+        number,
+        variant,
+        result.variant,
+        stageNumberOf(active),
+        displayedDigitsOf(active),
+        active.progress,
+        game.session.furthestVariant,
+      ]);
+    }
+  }
+
+  return { rows: rows.length, digest: sha(rows) };
+}
+
+function stageLabels() {
+  const rows = [];
+
+  for (const ordinal of [0, 1, 2]) {
+    for (const mode of ['attract', 'players']) {
+      for (let number = 0; number < 100; number++) {
+        const game = new GameComponents();
+        const { session, scenes, renderer } = game;
+
+        session.mode = mode === 'attract' ? { kind: 'attract' } : { kind: 'players', count: 2 };
+        session.activePlayerOrdinal = ordinal;
+        setStageNumber(session.active, number);
+        const drawn = scenes.prepareStageStartMessage(noRedraw);
+
+        rows.push([ordinal, mode, number, drawn, sha([...renderer.primaryTiles])]);
+      }
+    }
+  }
+
+  return { rows: rows.length, digest: sha(rows) };
+}
+
+async function menuSelections() {
+  const scripts = [
+    ['4'],
+    ['1', '4'],
+    ['1', '1', '4'],
+    ['1', '1', '1', '4'],
+    ['1', '1', '1', '1', '1', '4'],
+    ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '4'],
+    ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '4'],
+    ['2', '4'],
+    ['2', '2', '4'],
+    ['3', '4'],
+    ['3', '3', '4'],
+    ['1', '2', '3', '4'],
+  ];
+  const rows = [];
+
+  for (const script of scripts) {
+    let step = 0;
+    let record;
+
+    await runSession('cga', (name, game) => {
+      const { session, input } = game.components;
+
+      if (name === 'menu.ready') {
+        const key = script[step++];
+
+        game.keyboard.press(`Digit${key}`, key);
+        game.keyboard.release(`Digit${key}`);
+      }
+
+      if (name === 'stage.enter') {
+        record = [
+          session.active.variant,
+          session.alternate.variant,
+          stageNumberOf(session.active),
+          stageNumberOf(session.alternate),
+          menuStageOf(session),
+          session.playerCount,
+          input.inputDeviceChoice,
+          session.furthestVariant,
+          session.menuPlayerMarker,
+          session.menuDeviceMarker,
+        ];
+
+        return true;
+      }
+
+      return false;
+    });
+    rows.push([script.join(''), record]);
+  }
+
+  return rows;
+}
+
+function opponentPanel() {
+  const rows = [];
+  const variants = [0, 9, 2, 0, 9];
+
+  for (const liveMask of [0, 1, 2, 5, 17, 31]) {
+    for (const slot of [255, 0, 1, 3, 4, 5]) {
+      for (const previous of [255, 0, 3]) {
+        for (const cleared of [false, true]) {
+          for (const countdown of [0, 3]) {
+            const game = new GameComponents();
+            const { hud, entities, renderer } = game;
+
+            for (let index = 0; index < 5; index++) {
+              const actor = entities.items[index];
+              const live = (liveMask >> index) & 1;
+
+              actor.role = live ? 3 : 255;
+              actor.assetVariant = variants[index];
+              actor.health = 6;
+            }
+
+            entities.playerEntitySlot = 0;
+            setOpponentPanel(hud, { slot, previous, cleared, countdown });
+            const invalidated = [];
+
+            hud.updateOpponentStaminaPanel((area) => invalidated.push(area));
+            rows.push([
+              liveMask,
+              slot,
+              previous,
+              cleared,
+              countdown,
+              opponentPanelOf(hud),
+              invalidated.length,
+              sha([...renderer.primaryTiles, ...renderer.overlayTiles]),
+            ]);
+          }
+        }
+      }
+    }
+  }
+
+  return { rows: rows.length, digest: sha(rows) };
+}
+
+function controls() {
+  const rows = [];
+
+  for (const device of [0, 1]) {
+    for (let activeLow = 0; activeLow < 256; activeLow++) {
+      const game = new GameComponents();
+      const input = game.input;
+      const source = { readActiveLowControls: (choice) => (choice === device ? activeLow : 0xff) };
+
+      input.inputDeviceChoice = device;
+      const trace = [];
+
+      for (let poll = 0; poll < 3; poll++) {
+        const reading = input.readActiveControls(source);
+
+        trace.push([
+          reading,
+          input.activeLowControls,
+          input.players.map((p) => [p.controls, p.fireHistory]),
+        ]);
+      }
+
+      rows.push([device, activeLow, trace, input.readFireHistory(source)]);
+    }
+  }
+
+  return { rows: rows.length, digest: sha(rows) };
+}
+
+function demoGestures() {
+  const rows = [];
+
+  for (const draw of [0, 3, 7, 15]) {
+    const game = new GameComponents(undefined, () => draw);
+    const input = game.input;
+    const held = [];
+
+    for (let poll = 0; poll < 40; poll++) {
+      held.push(input.readDemoButtons());
+    }
+
+    rows.push([draw, held]);
+  }
+
+  return rows;
+}
+
+function workspaceReset() {
+  const game = new GameComponents();
+  const { session, hud, input, entities, timing, renderer } = game;
+
+  for (const player of [session.active, session.alternate]) {
+    Object.assign(player, {
+      lives: 4,
+      variant: 6,
+      progress: 5,
+      difficulty: 2,
+      completionCountdown: 77,
+      bonusCounter: 3,
+      rewardCounter: 2,
+    });
+    setStageNumber(player, 37);
+    player.score = 0x12_3456;
+    player.spawnMemory.fill(9);
+  }
+
+  Object.assign(session, {
+    activePlayerOrdinal: 2,
+    savedPlayerCountBeforeDemo: 2,
+    stageSecondsRemaining: 88,
+    stageTimerTickCountdown: 9,
+    furthestVariant: 7,
+    attractCountdown: 44,
+  });
+  session.playerCount = 2;
+  Object.assign(hud, {
+    opponentSlot: 4,
+    previousOpponentSlot: 3,
+    opponentPanelStatus: 255,
+    warningCountdown: 3,
+  });
+  Object.assign(input, { inputDeviceChoice: 1, cachedKey: 'x' });
+  input.players.forEach((player) => Object.assign(player, { fireHistory: 200, controls: 31 }));
+  entities.items.forEach((actor, index) =>
+    Object.assign(actor, {
+      role: index,
+      health: 5 + index,
+      x: 70 + index,
+      y: 80,
+      facing: 1,
+      assetVariant: 3,
+      animationFrame: 6,
+      motionPhase: 4,
+      movingLeft: true,
+      motionRate: 2,
+      actionMode: 4,
+    }),
+  );
+  entities.playerEntitySlot = 3;
+  entities.currentEntitySlot = 2;
+  Object.assign(timing, { waitCountdown: 3 });
+  Object.assign(renderer, { rendererResponseCount: 9, sceneCallbackFlag: 8 });
+  game.resetSessionWorkspace();
+
+  return {
+    active: observePlayer(session.active, true),
+    // A reset leaves the alternate stage digits unset, and the menu rewrites them before display.
+    alternate: observePlayer(session.alternate, false),
+    session: [
+      session.activePlayerOrdinal,
+      session.savedPlayerCountBeforeDemo,
+      session.stageSecondsRemaining,
+      session.stageTimerTickCountdown,
+      session.furthestVariant,
+      session.attractCountdown,
+      session.playerCount,
+    ],
+    hud: opponentPanelOf(hud),
+    input: [
+      input.inputDeviceChoice,
+      input.cachedKey ?? null,
+      input.players.map((p) => [p.fireHistory, p.controls]),
+    ],
+    entities: entities.items.map(
+      ({
+        role,
+        health,
+        x,
+        y,
+        facing,
+        assetVariant,
+        animationFrame,
+        motionPhase,
+        movingLeft,
+        motionRate,
+        actionMode,
+      }) => [
+        role,
+        health,
+        x,
+        y,
+        facing,
+        assetVariant,
+        animationFrame,
+        motionPhase,
+        movingLeft,
+        motionRate,
+        actionMode,
+      ],
+    ),
+    slots: [entities.playerEntitySlot, entities.currentEntitySlot],
+    timing: timing.waitCountdown,
+    renderer: [renderer.rendererResponseCount, renderer.sceneCallbackFlag],
+  };
+}
+
+function observePlayer(player, showsStage) {
+  return [
+    player.lives,
+    player.variant,
+    player.progress,
+    player.difficulty,
+    player.completionCountdown,
+    player.bonusCounter,
+    player.rewardCounter,
+    player.score,
+    [...player.spawnMemory].join(''),
+    showsStage ? stageNumberOf(player) : null,
+  ];
+}

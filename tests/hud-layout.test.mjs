@@ -59,8 +59,7 @@ for (const graphics of ['cga', 'ega']) {
       for (const player of [1, 2]) {
         session.activePlayerOrdinal = player;
         session.active.score = player === 1 ? 0x01_2345 : 0x09;
-        session.active.stageTens = player === 1 ? 48 : 49;
-        session.active.stageOnes = player === 1 ? 55 : 48;
+        session.active.stageNumber = player === 1 ? 7 : 10;
         scenes.updateStageNumberPanels();
         hud.drawPlayerTurnLabel(invalidate);
         hud.drawActivePlayerScore(invalidate);

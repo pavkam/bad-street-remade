@@ -61,7 +61,7 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
     for (const [difficulty, penalty] of [0, 30, 40, 60].entries()) {
       const game = new GameComponents();
 
-      Object.assign(game.session.active, { variant, difficulty, stageTens: 48, stageOnes: 57 });
+      Object.assign(game.session.active, { variant, difficulty, stageNumber: 9 });
       const events = [];
 
       game.session.initializeStageTimerDigits(
@@ -72,10 +72,8 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
 
       assert.equal(game.session.stageSecondsRemaining, remaining);
       assert.deepEqual(events, ['dirty', 'draw']);
-      assert.deepEqual(game.session.advanceStageState(), {
-        variant: successors[variant],
-        displayedDigits: [49, 48],
-      });
+      assert.deepEqual(game.session.advanceStageState(), { variant: successors[variant] });
+      assert.equal(game.session.active.stageNumber, 10);
     }
   }
 });

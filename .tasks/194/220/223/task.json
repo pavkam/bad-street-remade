@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Trace where shared artwork ownership actually constrains spawning, repaint or animation. Express gameplay conflicts, alternative choices, actor links and release order by name. Drop storage-only coordinates after their last consumer.\n\nAcceptance\nExercise five active slots, the two-shared-owner limit, first-free vs descending selection, linked despawn/reuse, denied allocation and the exclusive bomb/heart frame.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Replace storage masks with spawn and ownership rules",
-  "version": 2487
+  "version": 2503
 }

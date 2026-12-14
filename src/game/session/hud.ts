@@ -2,10 +2,15 @@ import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { ASCII_TILE_OFFSET } from '../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { NO_SCORE } from './score-value.js';
 import { clockDigits } from './stage-clock.js';
+import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
+import { DIGIT_CHARACTER_BASE } from './stage-number.js';
+
+/** Updates the panel waits before it looks for another opponent once it has none. */
+const OPPONENT_SEARCH_DELAY_UPDATES = 9;
 
 /** The low-time warning flashes only once the tens and hundreds digits are both zero. */
 const SECONDS_BELOW_WARNING_LIMIT = 10;
@@ -23,13 +28,17 @@ import {
 
 /** GameHud owns this subsystem's values and operations. */
 export class GameHud {
-  leaderName: number[] = [0, 0, 0];
+  /** The leader's initials as stored characters; "TOP" until a score is on the table. */
+  leaderName: number[] = [84, 79, 80];
   warningCountdown = 0;
   opponentCountdown = 0;
-  opponentSlot = 0;
-  previousOpponentSlot = 0;
-  opponentPanelStatus = 0;
-  playerTurnCharacter = 0;
+  /** The actor the opponent panel follows; undefined while nobody is tracked. */
+  opponentSlot: number | undefined = 0;
+  /** The slot the panel last drew for, to notice when the tracked opponent changes. */
+  previousOpponentSlot: number | undefined = 0;
+  /** Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. */
+  opponentPanel: 'framed' | 'blank' = 'framed';
+  playerTurnCharacter = DIGIT_CHARACTER_BASE + 1;
   stageLabelTens = 0;
   stageLabelOnes = 0;
   constructor(readonly game: GameComponents) {}
@@ -49,7 +58,7 @@ export class GameHud {
     const player = this.game.session.activePlayerOrdinal;
     const panel = playerPanel(player);
 
-    this.playerTurnCharacter = (player | 48) & 255;
+    this.playerTurnCharacter = DIGIT_CHARACTER_BASE + player;
     drawScreenText(
       this.game,
       screenText.playerTurn,
@@ -76,13 +85,13 @@ export class GameHud {
       const value = requiredAt(places, digit);
       // Leading zeros stay blank; the ones place always shows.
       const increment = digit === hudLayout.timer.digits - 1 || hundreds !== 0 || value >= 1;
-      const tile = (value + Number(increment)) & BYTE_MASK;
+      const tile = value + Number(increment);
 
       if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
         continue;
       }
 
-      this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile & 255;
+      this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile;
       invalidate(hudLayout.timer.dirty);
     }
   }
@@ -144,17 +153,32 @@ export class GameHud {
 
   clearOpponentStaminaPanel(invalidate: InvalidateTiles): void {
     drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.opponentLabel);
-    this.opponentSlot = 255;
-    this.previousOpponentSlot = 255;
-    this.opponentPanelStatus = 255;
+    this.opponentSlot = undefined;
+    this.previousOpponentSlot = undefined;
+    this.opponentPanel = 'blank';
+  }
+
+  /** The tracked opponent's slot, or undefined when it names no live actor. */
+  private liveOpponentSlot(): number | undefined {
+    const slot = this.opponentSlot;
+
+    if (
+      slot === undefined ||
+      slot >= ENTITY_CAPACITY ||
+      isUnusedEntityRole(requiredAt(this.game.entities.items, slot).role)
+    ) {
+      return undefined;
+    }
+
+    return slot;
   }
 
   updateOpponentStaminaPanel(invalidate: InvalidateTiles): void {
-    if (this.opponentSlot & BYTE_HIGH_BIT) {
+    if (this.opponentSlot === undefined) {
       const countdown = this.opponentCountdown;
 
       if (countdown !== 0) {
-        this.opponentCountdown = (countdown - 1) & 255;
+        this.opponentCountdown = countdown - 1;
       } else {
         for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
           const variant = requiredAt(this.game.entities.items, entity).assetVariant;
@@ -168,23 +192,17 @@ export class GameHud {
             continue;
           }
 
-          this.opponentSlot = entity & 255;
-          this.opponentCountdown = 9;
+          this.opponentSlot = entity;
+          this.opponentCountdown = OPPONENT_SEARCH_DELAY_UPDATES;
           break;
         }
       }
     }
 
-    const entity = this.opponentSlot;
-    const previous = this.previousOpponentSlot;
+    if (this.opponentSlot !== this.previousOpponentSlot) {
+      this.previousOpponentSlot = this.opponentSlot;
 
-    if (entity !== previous) {
-      this.previousOpponentSlot = entity & 255;
-
-      if (
-        entity >= ENTITY_CAPACITY ||
-        isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role)
-      ) {
+      if (this.liveOpponentSlot() === undefined) {
         this.clearOpponentStaminaPanel(invalidate);
 
         return;
@@ -192,17 +210,16 @@ export class GameHud {
 
       drawScreenText(this.game, screenText.opponentLabel, invalidate, 0, hudInk.text);
       drawStaminaBarFrame(this.game, hudLayout.stamina.opponent, invalidate);
-      this.opponentPanelStatus = 0;
+      this.opponentPanel = 'framed';
     }
 
-    if (this.opponentPanelStatus & BYTE_HIGH_BIT) {
+    if (this.opponentPanel === 'blank') {
       return;
     }
 
-    if (
-      entity >= ENTITY_CAPACITY ||
-      isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role)
-    ) {
+    const entity = this.liveOpponentSlot();
+
+    if (entity === undefined) {
       this.clearOpponentStaminaPanel(invalidate);
 
       return;
@@ -217,7 +234,7 @@ export class GameHud {
   }
 
   drawHighScoreLeader(invalidate: InvalidateTiles): void {
-    if (this.game.session.playerCount >>> 1 !== 0) {
+    if (this.game.session.playerCount >= 2) {
       return;
     }
 
@@ -226,13 +243,10 @@ export class GameHud {
     drawBcdScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
 
     if (leader.score !== NO_SCORE) {
-      let carry = 0;
-
+      // Names hold font tiles (at most the capital Z), so the stored character never exceeds a byte.
       for (let character = 0; character < 3; character++) {
-        const value = requiredAt(leader.name, character) + ASCII_TILE_OFFSET + carry;
-
-        this.game.hud.leaderName[character] = value & 255;
-        carry = value > 255 ? 1 : 0;
+        this.game.hud.leaderName[character] =
+          requiredAt(leader.name, character) + ASCII_TILE_OFFSET;
       }
     }
 
@@ -272,7 +286,7 @@ export class GameHud {
       player.rewardCounter = 0;
       player.score = NO_SCORE;
       player.difficulty = 0;
-      player.completionCountdown = 0;
+      player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
     }
 
     if (this.game.session.mode.kind !== 'attract') {
