@@ -4,7 +4,8 @@
 // The goal is the first frame on which the content variant changes with no life lost. Each step
 // holds one of 12 key combinations for HOLD frames. Nodes are ranked by lives, stamina (weight
 // HPW, default 25), world column and score minus ENW times the opponents' health; losing a life
-// prunes the node. Writes beam-LEVEL-SEED.json (edges as [frame, key, pressed]).
+// prunes the node. Writes beam-LEVEL-SEED.json (edges as [frame, key, pressed]). When FAIL_OUT is set and
+// the whole beam is lost, the best node before that is written there instead (a deep death prefix).
 // Level 4 (the committed clear-4 tape): HPW=60 ... beam.mjs 4 3 8 4 2300.
 import { Sim } from './sim.mjs';
 import { writeFileSync } from 'node:fs';
@@ -136,6 +137,13 @@ for (let step = 0; sim.frame < maxF; step++) {
   if (best) break;
   if (!next.length) {
     console.log('beam died at', sim.frame);
+    if (process.env.FAIL_OUT) {
+      // The best node before every child lost a life: the prefix of a deep death tape (death.mjs PREFIX_TAPE).
+      writeFileSync(
+        process.env.FAIL_OUT,
+        JSON.stringify({ level, seed, B, K, frames: beam[0].frame, inputs: beam[0].inputs }),
+      );
+    }
     break;
   }
   next.sort((a, b) => b.fit - a.fit);
