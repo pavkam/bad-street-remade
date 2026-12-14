@@ -1,5 +1,4 @@
 import { MAX_PLAYER_LIVES, SoundSequence } from '../game-rules.js';
-import { BYTE_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
 import {
@@ -85,7 +84,7 @@ export class PlayerScore {
     const bonusLife = isInExtraLifeBand(active.score) && active.lives !== MAX_PLAYER_LIVES;
 
     if (bonusLife) {
-      active.lives = (active.lives + 1) & BYTE_MASK;
+      active.lives++;
       this.game.audio.soundSequence = SoundSequence.ExtraLife;
       redrawLives();
     }
