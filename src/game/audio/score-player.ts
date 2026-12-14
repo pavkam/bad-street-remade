@@ -5,6 +5,21 @@ import { PlayingPart, type VoiceSignal } from './part.js';
 import type { GameComponents } from '../components.js';
 import type { GameSpeaker } from './speaker.js';
 
+/** Music tracks come first, then the effect tracks; each group has one track per voice. */
+const VOICES = 3;
+const FIRST_EFFECT_TRACK = VOICES;
+/** Voices step from the highest so the lead voice, which the others follow, advances last. */
+const VOICE_STEP_ORDER = [2, 1, 0] as const;
+/** Audio ticks run this many sequencer steps. */
+const STEPS_PER_TICK = 2;
+/**
+ * Priority of each sound cue, indexed by sequence number (0 is silence, 1 the music). An actor's
+ * cue replaces the playing one only when its priority is higher, so the music always yields.
+ */
+const SEQUENCE_PRIORITIES = [
+  0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,
+] as const;
+
 const STEPS_PER_MUSIC_FADE = 8;
 const EFFECT_RELEASE_STEPS = 15;
 
@@ -142,12 +157,10 @@ export class ScorePlayer {
   soundEnabled = true;
   musicEnabled = true;
   speakerVoiceCursor = 0;
-  readonly sequencePriorities = [
-    0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,
-  ];
+  readonly sequencePriorities: readonly number[] = SEQUENCE_PRIORITIES;
 
   readonly tracks = openingParts(SCORE_INSTRUMENTS);
-  readonly signals: VoiceSignal[] = Array.from({ length: 3 }, () => ({
+  readonly signals: VoiceSignal[] = Array.from({ length: VOICES }, () => ({
     frequencyHz: 0,
     triggered: false,
   }));
@@ -201,7 +214,7 @@ export class ScorePlayer {
         const effect = requiredAt(SOUND_CUES, cue - 1);
 
         for (const [voice, part] of effect.parts.entries()) {
-          const track = requiredAt(this.tracks, 3 + voice);
+          const track = requiredAt(this.tracks, FIRST_EFFECT_TRACK + voice);
 
           track.stop();
           track.start(effect, part);
@@ -211,12 +224,12 @@ export class ScorePlayer {
       }
     }
 
-    const first = music ? 0 : 3;
+    const first = music ? 0 : FIRST_EFFECT_TRACK;
     const lead = requiredAt(this.tracks, 0);
     let hadActivePart = false;
     let stillPlaying = false;
 
-    for (const voice of [2, 1, 0] as const) {
+    for (const voice of VOICE_STEP_ORDER) {
       const part = requiredAt(this.tracks, first + voice);
 
       hadActivePart ||= part.active;
@@ -242,8 +255,10 @@ export class ScorePlayer {
       return;
     }
 
-    this.advanceStep();
-    this.advanceStep();
+    for (let step = 0; step < STEPS_PER_TICK; step++) {
+      this.advanceStep();
+    }
+
     this.game.speaker.renderTick(speaker);
   }
 }
