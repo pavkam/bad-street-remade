@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { rgb } from '../tools/artwork/street-one.mjs';
+import { composedPixels } from './street-composition.mjs';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
 import { runSession } from './level-game-fixture.mjs';
 import { entryState } from './replays/scenarios.mjs';
@@ -97,7 +98,7 @@ for (const level of [1, 6]) {
             const { picture, firstColumn } = renderer.street;
 
             assert.equal(firstColumn, checkpoint * 40);
-            const pixels = picture.pixels.slice();
+            const pixels = composedPixels(picture);
             const start = firstColumn * 8;
             const ink = pixels[start] === 3 ? 0 : 3;
 
@@ -109,7 +110,10 @@ for (const level of [1, 6]) {
 
             pixels.fill(5, behindActor, behindActor + 2);
             expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
-            renderer.street = { firstColumn, picture: { ...picture, pixels } };
+            renderer.street = {
+              firstColumn,
+              picture: { ...picture, pixelAt: (x, y) => pixels[y * picture.width + x] },
+            };
             const read = renderer.readGlyphRow.bind(renderer);
 
             renderer.readGlyphRow = (glyph, row) => {
