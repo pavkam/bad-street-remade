@@ -9,6 +9,7 @@ import {
   BoundaryMode,
   Facing,
   isUnusedEntityRole,
+  LinkedState,
   SoundSequence,
 } from '../game-rules.js';
 import { additionForPoints } from '../session/score-value.js';
@@ -32,17 +33,6 @@ export const RULES = {
   lockNewActor: 2,
 } as const;
 
-/** What a linked actor's state byte says about the attack that holds it. */
-export const LinkedState = {
-  /** The attacker has let go of its target; recovery treats it as ready. */
-  Released: 0,
-  /** Nothing in progress. */
-  Idle: 1,
-  /** An attack has begun and no target has been chosen. */
-  Active: 254,
-  /** The attack has chosen its target; the byte reads as negative. */
-  Selected: 255,
-} as const;
 /** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
 /** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
 const PAGE_COMPARISON_ORIGIN = 195;

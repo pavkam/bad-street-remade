@@ -1,4 +1,4 @@
-cue 23 knockdown
+cue knockdown
 
 phrase chromatic-fall
   hold/1

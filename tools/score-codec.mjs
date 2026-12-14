@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 // Base-octave frequencies measured by the independent cue recordings.
 const baseHertz = {
@@ -172,20 +172,23 @@ export function parseCue(file, text, patches) {
   const tracks = [];
   const trackNames = new Set();
   const timedPatterns = new Set();
-  let id;
   let cueName;
   let block;
 
   for (const { words, fail } of lines(file, text)) {
     const [op, arg] = words;
 
-    if (id === undefined) {
-      if (op !== 'cue' || words.length !== 3) {
-        fail('expected cue ID name');
+    if (cueName === undefined) {
+      if (op !== 'cue' || words.length !== 2) {
+        fail('expected cue name');
       }
 
-      id = integer(arg, 1, 23, fail);
-      cueName = name(words[2], fail);
+      cueName = name(arg, fail);
+
+      if (`${cueName}.score` !== basename(file)) {
+        fail('the cue name must be the file name');
+      }
+
       continue;
     }
 
@@ -327,7 +330,6 @@ export function parseCue(file, text, patches) {
   }
 
   return {
-    id,
     name: cueName,
     phraseNames: [...phrases.keys()],
     trackNames: [...trackNames],
@@ -335,31 +337,38 @@ export function parseCue(file, text, patches) {
   };
 }
 
-export async function readScore(directory) {
+/**
+ * Reads every cue of a score directory. `selectors` maps each cue name to the selector the game
+ * requests it by (the SoundCueId of the same name), so a file is known only by its cue. Cues in the
+ * `unreachable` subdirectory are ones no actor requests; they are read so the recordings of the
+ * original can still be compared, and flagged so the browser build leaves them out.
+ */
+export async function readScore(directory, selectors) {
   const library = 'instruments.patches';
   const patches = parseInstruments(library, await readFile(join(directory, library), 'utf8'));
   const cues = [];
-  const names = new Set();
-  const ids = new Set();
 
-  for (const file of (await readdir(directory)).filter((path) => path.endsWith('.score')).sort()) {
-    const source = await readFile(join(directory, file), 'utf8');
-    const cue = parseCue(file, source, patches);
+  for (const [folder, shipped] of [
+    [directory, true],
+    [join(directory, 'unreachable'), false],
+  ]) {
+    for (const file of (await readdir(folder)).filter((path) => path.endsWith('.score')).sort()) {
+      const source = await readFile(join(folder, file), 'utf8');
+      const cue = parseCue(file, source, patches);
+      const id = selectors[cue.name];
 
-    if (names.has(cue.name) || ids.has(cue.id)) {
-      lines(file, source).next().value.fail('duplicate cue name or ID');
+      if (id === undefined) {
+        lines(file, source).next().value.fail('no sound cue has this name');
+      }
+
+      cues.push({ ...cue, id, shipped });
     }
-
-    cues.push(cue);
-    names.add(cue.name);
-    ids.add(cue.id);
   }
 
-  // Game actions index cues by selector; startup playback resumes by stable phrase and track order.
-  for (let id = 1; id <= 23; id++) {
-    if (!ids.has(id)) {
-      throw new Error(`Missing game cue ${id} in ${directory}`);
-    }
+  const missing = Object.keys(selectors).filter((name) => !cues.some((cue) => cue.name === name));
+
+  if (missing.length > 0) {
+    throw new Error(`Missing game cues ${missing.join(', ')} in ${directory}`);
   }
 
   return { cues: cues.sort((a, b) => a.id - b.id), patches: Object.fromEntries(patches) };
@@ -424,21 +433,32 @@ function playbackEvent(event) {
   };
 }
 
-export async function compileScore(directory) {
-  const { cues, patches } = await readScore(directory);
+/** The playable score, with every cue keyed by its name; `shippedOnly` leaves out unreachable cues. */
+export async function compileScore(directory, selectors, { shippedOnly }) {
+  const { cues, patches } = await readScore(directory, selectors);
 
   return {
     frequencyStepHz,
-    cues: cues.map(({ name, phraseNames, trackNames, definition }) => ({
-      name,
-      phrases: Object.fromEntries(
-        definition.patterns.map((events, index) => [phraseNames[index], events.map(playbackEvent)]),
-      ),
-      parts: definition.tracks.map((commands, index) => ({
-        name: trackNames[index],
-        ...arrangePart(commands, phraseNames),
-      })),
-    })),
+    cues: Object.fromEntries(
+      cues
+        .filter(({ shipped }) => shipped || !shippedOnly)
+        .map(({ name, phraseNames, trackNames, definition }) => [
+          name,
+          {
+            name,
+            phrases: Object.fromEntries(
+              definition.patterns.map((events, index) => [
+                phraseNames[index],
+                events.map(playbackEvent),
+              ]),
+            ),
+            parts: definition.tracks.map((commands, index) => ({
+              name: trackNames[index],
+              ...arrangePart(commands, phraseNames),
+            })),
+          },
+        ]),
+    ),
     instruments: patches,
   };
 }

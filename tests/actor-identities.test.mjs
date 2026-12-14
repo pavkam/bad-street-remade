@@ -5,7 +5,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
 import { actorSpawns } from '../dist/data/spawns.js';
-import { actorPoses, firstSpriteFrames, spriteFiles } from '../dist/data/actor-poses.js';
+import { actorPoses, firstSpriteImage, spriteFiles } from '../dist/data/actor-poses.js';
 import { actorArtwork } from '../tools/actor-artwork.mjs';
 import { BASKET_BALLER_MOVES as basketBaller } from '../dist/data/actor-animations/basket-baller.js';
 import { GRANNY_MOVES as granny } from '../dist/data/actor-animations/granny.js';
@@ -193,7 +193,7 @@ test('all 142 named poses select their individual source image on the rendered f
   for (const [kind, name] of identities.entries()) {
     const sheet = actorPoses[kind];
 
-    assert.equal(firstSpriteFrames[kind], frame, name);
+    assert.equal(firstSpriteImage(kind), frame, name);
 
     for (const [pose, index] of Object.entries(sheet.frames)) {
       Object.assign(actor, { role: kind, frameSelector: index, framePhase: 0 });

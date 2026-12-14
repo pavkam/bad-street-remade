@@ -1,4 +1,4 @@
-import { SCORE_INSTRUMENTS, type ScoreInstruments, SOUND_CUES } from '../../data/music.js';
+import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from '../../data/music.js';
 import { SoundSequence } from '../game-rules.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal } from './part.js';
@@ -82,7 +82,7 @@ const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
 };
 
 function openingParts(instruments: ScoreInstruments): PlayingPart[] {
-  const music = requiredAt(SOUND_CUES, SoundSequence.Music - 1);
+  const music = soundCue(SoundSequence.Music);
 
   function voice(patch: string): PlayingPart {
     const instrument = instruments[patch];
@@ -211,7 +211,7 @@ export class ScorePlayer {
       if (this.initializedSoundSequence !== cue) {
         this.initializedSoundSequence = cue;
         this.quietVoices();
-        const effect = requiredAt(SOUND_CUES, cue - 1);
+        const effect = soundCue(cue);
 
         for (const [voice, part] of effect.parts.entries()) {
           const track = requiredAt(this.tracks, FIRST_EFFECT_TRACK + voice);

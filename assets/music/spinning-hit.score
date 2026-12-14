@@ -1,16 +1,16 @@
-cue 8 low-hit
+cue spinning-hit
 
 phrase rising-impact
   @impact-rise
-  C0/24
+  C0/12
 
-phrase sustained-fifth
-  @impact-fifth
-  G4/24
+phrase lower-fifth
+  @spinning-fifth
+  G4/12
 
 phrase high-impact
   @impact-top
-  C6/24
+  C6/12
 
 track rise
   rising-impact
@@ -21,5 +21,5 @@ track high-impact
   stop
 
 track fifth
-  sustained-fifth
+  lower-fifth
   stop

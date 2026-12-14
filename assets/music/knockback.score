@@ -1,4 +1,4 @@
-cue 17 knockback
+cue knockback
 
 phrase low-pulse
   @wide-vibrato

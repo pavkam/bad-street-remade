@@ -1,4 +1,4 @@
-cue 15 punch
+cue punch
 
 phrase descending-fifth
   @falling-slide

@@ -1,6 +1,6 @@
 # Editing the BADSTR score
 
-Each `.score` file owns one game cue. The cue's numeric selector is used by actors and the session. Give phrases and tracks local names. Instruments are shared across cues and declared in `instruments.patches`. The build compiles these files into the same JavaScript data module for the browser bundle and Node.
+Each `.score` file owns one game cue and is named after it: `extra-life.score` is `SoundCueId.ExtraLife` in `src/data/sound-cues.ts`, and its first line is `cue extra-life`. The selector actors and the session request it by comes from that name, so a file needs no number. Cues no actor requests live in `unreachable/` (see its README) and stay out of the browser bundle. Give phrases and tracks local names. Instruments are shared across cues and declared in `instruments.patches`. The build compiles these files into the same JavaScript data module for the browser bundle and Node.
 
 In the street theme, `C2/8 E2/8 G2/8` plays three notes, each eight sequencer steps long. The pitch is written before instrument transposition. Twelve steps take one third of a second on the accepted game clock. The mixer hears the result after every second step.
 
