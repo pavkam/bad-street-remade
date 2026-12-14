@@ -102,3 +102,23 @@ export const GRANNY_MOVES = {
     },
   },
 } as const;
+
+/**
+ * The roll the granny needs before she leaves the patrol, turns and throws her purse, by the
+ * player's bonus counter divided by four (the counter grows as the player hits grannies). The
+ * values are the original table's and are not monotonic; entries 19 to 21 are 0, so she always throws.
+ */
+const PURSE_THROW_THRESHOLDS = [
+  201, 150, 120, 100, 60, 10, 1, 111, 246, 92, 238, 92, 98, 198, 76, 93, 107, 117, 143, 0, 0, 0,
+  245, 92, 107,
+] as const;
+
+export function purseThrowThreshold(bonusStep: number): number {
+  const threshold = PURSE_THROW_THRESHOLDS[bonusStep];
+
+  if (threshold === undefined) {
+    throw new RangeError(`Missing data at index ${String(bonusStep)}`);
+  }
+
+  return threshold;
+}
