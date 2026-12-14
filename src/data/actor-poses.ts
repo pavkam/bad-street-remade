@@ -861,14 +861,45 @@ export const poseGeometry: readonly PoseGeometry[] = Object.values(actorPoses).f
   (sheet) => sheet.geometry,
 );
 
+/**
+ * The bitmaps of every sheet in global image order: sheets follow one another in ascending
+ * entity kind (the order object keys that are integers enumerate in, whatever order the sheets
+ * above are written in), and a sheet's poses follow in pose number. The position of a bitmap in
+ * this list is its global sprite image number, which is what the renderer is given.
+ */
 export const spriteFiles = Object.values(actorPoses).flatMap((sheet) => sheet.images);
-// The renderer uses a global image identity, while moves use a pose local to the actor.
-export const firstSpriteFrames: number[] = [];
-let nextFrame = 0;
 
-for (const sheet of Object.values(actorPoses)) {
-  firstSpriteFrames.push(nextFrame);
-  nextFrame += sheet.images.length;
+const firstSpriteImages: Readonly<Record<number, number>> = (() => {
+  const first: Record<number, number> = {};
+  let next = 0;
+
+  for (const [kind, sheet] of Object.entries(actorPoses)) {
+    first[Number(kind)] = next;
+    next += sheet.images.length;
+  }
+
+  return first;
+})();
+
+/** The global sprite image number of pose 0 of a kind's sheet. */
+export function firstSpriteImage(kind: number): number {
+  const first = firstSpriteImages[kind];
+
+  if (first === undefined) {
+    throw new RangeError(`No sprite sheet for kind ${String(kind)}`);
+  }
+
+  return first;
+}
+
+/** The global sprite image number of a kind's pose; moves use the pose number local to the sheet. */
+export function spriteImageNumber<Kind extends keyof typeof actorPoses>(
+  kind: Kind,
+  pose: keyof (typeof actorPoses)[Kind]['frames'],
+): number {
+  const local = (actorPoses[kind].frames as Record<string, number>)[pose as string];
+
+  return firstSpriteImage(kind) + (local ?? 0);
 }
 
 /** The selector that shows `pose` of any sheet on any actor (for poses outside the actor's own sheet). */
@@ -876,7 +907,5 @@ export function absoluteSelector<Kind extends keyof typeof actorPoses>(
   kind: Kind,
   pose: keyof (typeof actorPoses)[Kind]['frames'],
 ): number {
-  const local = (actorPoses[kind].frames as Record<string, number>)[pose as string];
-
-  return (firstSpriteFrames[kind] ?? 0) + (local ?? 0) + ABSOLUTE_SELECTOR_OFFSET;
+  return spriteImageNumber(kind, pose) + ABSOLUTE_SELECTOR_OFFSET;
 }
