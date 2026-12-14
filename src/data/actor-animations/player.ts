@@ -33,7 +33,7 @@ const HIGH_RAISED_ARC = [-24, -10, -6, -2, 0, 2, 6, 10, 24];
 const LOW_RAISED_ARC = [-16, -4, -1, 0, 1, 4, 16];
 
 /**
- * The three jump arcs chosen by jump momentum (a fourth, 13-step tucked arc existed in the translated routine behind a decision that was always false, so it was never played; it was removed), each ending on a standing landing pose. A running
+ * The three jump arcs chosen by jump momentum (a fourth, 13-step tucked arc hung on the carry of the original's momentum callback 0000:5609, which always returns carry clear after its CLC, so it was never played; see increaseJumpMomentum), each ending on a standing landing pose. A running
  * jump launches with horizontal speed; a standing jump keeps whatever speed it has.
  */
 function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArcs {

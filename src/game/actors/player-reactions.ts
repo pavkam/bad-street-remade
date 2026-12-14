@@ -17,7 +17,7 @@ import { CombatantActor } from './combatant.js';
  * left 1), so a heading to the right (0) disagrees with facing left. The original never compares
  * with 255 there: the heading byte is 0 or 255, so the left case is the first branch.
  */
-function headingOpposesFacing(direction: number, facing: Facing): boolean {
+export function headingOpposesFacing(direction: number, facing: Facing): boolean {
   return isNegativeByte(toByte(direction))
     ? facing === Facing.Right
     : direction !== (facing === Facing.Right ? 0 : 1);
