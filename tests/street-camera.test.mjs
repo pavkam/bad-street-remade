@@ -13,13 +13,14 @@ const { records } = JSON.parse(
   readFileSync(new URL('./replays/observations.json', import.meta.url)),
 );
 
-// Captured before the camera migration at 52a2bcb. Each digest covers the
+// Captured before the camera migration at 52a2bcb; the digests were re-recorded from the code before
+// the hit-phase fields were removed, with those two fields left out of each sample. Each digest covers the
 // chronological observations below. The independent DOS/Canvas replay fixture
 // still checks the complete displays, ticks, game state, speaker and random tape.
 const before = {
   1: {
-    prefill: '47913c0894975797c9606af755c698b0ce1169bf113370c831b8f0f91eca288e',
-    trace: 'a04f476a01b142a97e2e4103a31bba26922bae70224fff8605c4b4d1b99f0999',
+    prefill: '4ebe73f75c10a8014c80b469943e9dd922c007223b97c62e0a73aa560193d6b1',
+    trace: 'b160498015c45b29dacfee76a0e7d3df2774bc48f3b67518468adf9b80f05b93',
     gates: [
       [1, 40, 'scrolling'],
       [280, 81, 'encounter-paused'],
@@ -29,8 +30,8 @@ const before = {
     ],
   },
   6: {
-    prefill: '173045c9bb3e4220574088e1d57a44fffb1b1f45d4af2b21162464c57033a8ec',
-    trace: '54aef49b0672d1e220d665e28e54a2669a600423ddeae77152f3bd8cd0e77f1a',
+    prefill: 'a7d3d9d411f8a78b0eab1e130267c2c4696ea7aa65358d0543c330efb26fd133',
+    trace: 'c6197aec0d78e8802688f719774f37da84e6d57ec0177d9695d32809950d824d',
     gates: [
       [1, 80, 'scrolling'],
       [249, 116, 'background-held'],
@@ -49,8 +50,6 @@ function cameraSample(game) {
     camera.requestedPixelsPerUpdate,
     game.stage.encounter.scrollGate,
     game.session.active.difficulty,
-    game.renderer.rendererResponsePhase,
-    game.renderer.rendererCombinedPhase,
     game.entities.items.map((actor) =>
       actor.role === 255 ? null : [actor.role, actor.x, actor.linkedAnchorX],
     ),
@@ -187,10 +186,6 @@ test('a pending hit draws four samples on each scenery command, in shared combat
   game.randomInteger(5);
   game.background.advanceCamera();
   assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
-  assert.deepEqual(
-    [game.renderer.rendererResponsePhase, game.renderer.rendererCombinedPhase],
-    [3, 3],
-  );
   game.renderer.rendererResponseCount = 255;
   game.background.updateStreetCues();
   assert.equal(bounds.length, 22);

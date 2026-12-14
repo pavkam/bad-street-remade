@@ -85,8 +85,6 @@ export class SceneRenderer {
   clipTop = 0;
   clipBottom = 0;
   rendererResponseCount = 0;
-  rendererResponsePhase = 0;
-  rendererCombinedPhase = 0;
   sceneCallbackFlag = 0;
   rendererFlags = 0;
   rendererControl = 0;
@@ -163,8 +161,6 @@ export class SceneRenderer {
   /** Clear what a new session must not inherit: the shake request, hit response and colours. */
   resetForNewSession(): void {
     this.rendererResponseCount = 0;
-    this.rendererResponsePhase = 0;
-    this.rendererCombinedPhase = 0;
     this.sceneCallbackFlag = 0;
     this.backgroundColor = 0;
     this.foregroundColorA = 0;

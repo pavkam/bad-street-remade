@@ -83,7 +83,6 @@ export class Level extends Script<boolean> {
     this.definition = scenario.definition;
     this.encounter = {
       initialPlayerPending: true,
-
       unavailableSpawn: 'retry',
       scrollGate,
       finished: false,
