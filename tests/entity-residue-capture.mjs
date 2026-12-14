@@ -63,7 +63,8 @@ export function captureEntityResidue() {
 
     const free = pool.entities.findFreeEntitySlot();
 
-    // The search echoes the slot's role; the fixture holds the high-bit role the pool was filled with.
+    // The original search also returned the slot's role byte; the fixture digest includes the high-bit
+    // role the pool was filled with, so the adapter adds it back.
     rules.free.push(
       JSON.stringify(free.found ? { ...free, status: recordedRoles[free.slot] } : free),
     );

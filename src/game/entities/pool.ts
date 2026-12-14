@@ -20,7 +20,6 @@ export type SlotSearch =
   | {
       found: true;
       slot: number;
-      status: number;
     }
   | {
       found: false;
@@ -194,13 +193,11 @@ export class EntityPool {
     return requiredAt(this.items, index);
   }
 
-  /** A negative role marks a free slot. The original search includes slot zero. */
+  /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      const status = this.slot(slot).role;
-
-      if (isUnusedEntityRole(status)) {
-        return { found: true, slot, status };
+      if (isUnusedEntityRole(this.slot(slot).role)) {
+        return { found: true, slot };
       }
     }
 

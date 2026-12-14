@@ -23,7 +23,7 @@ test('actor allocation selects the highest free slot', () => {
 
   for (const slot of [0, 2, 4]) {
     game.entities.items[slot].role = 255;
-    assert.deepEqual(game.entities.findFreeEntitySlot(), { found: true, slot, status: 255 });
+    assert.deepEqual(game.entities.findFreeEntitySlot(), { found: true, slot });
   }
 });
 
