@@ -3248,5 +3248,353 @@
     "pane_name": "Claude Code",
     "parent": null,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T09:11:22.629Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "From docs/replay-coverage-matrix.md: record checkpoint-earned routes for Levels 1 and 3 and death/continue routes (lose a life mid-level, continue) for levels other than 4 and 6, on the original with the route-search tooling; additions-only observations and random; the matrix updates from the registry. Retry 8 and 9 input-only clears only if a new idea appears. Worker agent-assets."
+      ],
+      "id": [
+        null,
+        405
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        208
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Fill the coverage gaps with recordings from the original"
+      ]
+    },
+    "id": 2678,
+    "item": 405,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:11:22.641Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2679,
+    "item": 405,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:11:22.649Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        12,
+        13
+      ]
+    },
+    "id": 2680,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T09:13:51.579Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2681,
+    "item": 212,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:13:51.597Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2682,
+    "item": 212,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:13:51.613Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        9,
+        10
+      ]
+    },
+    "id": 2683,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T09:21:52.943Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-levels 9ff374a: session-isolation test (three interleaved games each present their solo pictures); SceneRenderer and StreetCamera own their session resets; dead raster masks removed; address comments replaced with descriptions. Budgets: browser bundle 1,099,347 B (195,173 gzip); 142 sprites 97,804 px; glyphs 3,008 px; titles 2 x 64,000 px; splash 128,000 px; street pictures 52 entries = 13,208,832 B decoded (whole opening cloned per checkpoint)."
+      ],
+      "id": [
+        null,
+        406
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        239
+      ],
+      "parent": [
+        null,
+        240
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2684,
+    "item": 406,
+    "kind": "comment",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 240,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T09:45:44.133Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Merged 81df127 and 365e93b: documented coordinate spaces (coordinates.ts), reach rules, BoundaryMode; signed direction, side, horizontalDelta and linkedAnchorDelta, with the original wraps as named rules; x/y stay unsigned because their wrap is observable; test adapter recorded-entity.mjs keeps the pins unchanged. Readability pass over the actor families; removed routines documented in docs/removed-actor-routines.md. Worker gates: verify 732, e2e 14, locked reference exit 0 on 365e93b."
+      ],
+      "id": [
+        null,
+        407
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        222
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2685,
+    "item": 407,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 222,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T09:45:48.559Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2686,
+    "item": 222,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:45:48.634Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2687,
+    "item": 222,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:45:48.683Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        13,
+        14
+      ],
+      "effective_status": [
+        "open",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2688,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T09:45:48.709Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        4,
+        5
+      ]
+    },
+    "id": 2689,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
   }
 ]

@@ -2387,7 +2387,7 @@
       ""
     ],
     "194": [
-      "1d24b69569eb8787c9cb5cf70974227f09a8a1c49a62c2e0640155c2382655a0",
+      "019b6c610bb5149e3b316ae7cc49d76c671040a3f575e4c0c9b1c0742091c8ce",
       "project",
       194,
       null,
@@ -2419,7 +2419,7 @@
       "Publish the reviewed migration plan and dependency graph"
     ],
     "208": [
-      "8f482845a1e3ceb90203064d60e571a3abfc806170b97fdc6cd4d277a18463b7",
+      "ff9556ac36b9b9e5aea9184deae3d4dbadc1ebce15fd90914bd9cf6fe8aa402f",
       "lane",
       194,
       208,
@@ -2451,7 +2451,7 @@
       "Capture scrolling, checkpoints and real browser transitions"
     ],
     "212": [
-      "d5013d30e3d229f6b8bdd85b328096297a4724f1a24aac6fd5f82ff1da91b41e",
+      "c4deecf74894d140ec37187c23c490c05cff61d3d62e07d24a38e019b191c010",
       "task",
       194,
       208,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "b7ea58b1e8cc30897f75bb43f636ba60a2b72959b0fb8e7194c73fd890621c6e",
+      "e4e0e7483dedc8e9d5eae2833d1e4640d137ec55829c93e87532da503e6dd685",
       "lane",
       194,
       220,
@@ -2531,7 +2531,7 @@
       "Define named actors, spawn variants and poses"
     ],
     "222": [
-      "2f406c7b6abfe6db9faaac74e5375f4fad3e23d216a9f9f54e9aae9292b1d848",
+      "e2031d537a9abaabdb3672eaebb4d225ee09ae2ab0e501ef6de054b43d153522",
       "task",
       194,
       220,
@@ -3960,6 +3960,30 @@
       194,
       227,
       261,
+      ""
+    ],
+    "405": [
+      "b9f75fb115276b2f4a11eece4673079798cac1c41d0891e86a0c8c627852cc48",
+      "task",
+      194,
+      208,
+      208,
+      "Fill the coverage gaps with recordings from the original"
+    ],
+    "406": [
+      "b7f8a3ad802d04a8399fe63126ee1eb096036e2df9031a8e7da793f72869830f",
+      "comment",
+      194,
+      239,
+      240,
+      ""
+    ],
+    "407": [
+      "9a8807d39736ff8aecab717d9af2919647bab5b7414011561c3716a3aa261183",
+      "comment",
+      194,
+      220,
+      222,
       ""
     ],
     "68": [
