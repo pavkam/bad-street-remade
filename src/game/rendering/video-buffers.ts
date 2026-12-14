@@ -8,12 +8,14 @@ export interface VideoBuffers {
   video: Uint8Array;
 }
 export function createVideoBuffers(kind: GraphicsProfile): VideoBuffers {
-  const size = kind === 'ega' ? CgaLayout.WorkspaceBytes * 8 : CgaLayout.WorkspaceBytes;
+  // The work layers hold one pixel per entry. The video layer is packed banks for CGA until the
+  // presenter takes pixels directly.
+  const videoSize = kind === 'ega' ? CgaLayout.WorkspaceBytes * 8 : CgaLayout.WorkspaceBytes;
 
   return {
     kind,
-    work: new Uint8Array(size),
-    underlay: new Uint8Array(size),
-    video: new Uint8Array(size),
+    work: new Uint8Array(CgaLayout.WorkspaceBytes),
+    underlay: new Uint8Array(CgaLayout.WorkspaceBytes),
+    video: new Uint8Array(videoSize),
   };
 }

@@ -62,8 +62,6 @@ interface ComponentDefaults {
     | 'secondTransitionEnd'
     | 'colorRow'
     | 'tileRow'
-    | 'destinationRow'
-    | 'rectangleWords'
     | 'rectangleWidth'
     | 'paletteRow'
     | 'derivedX'
@@ -270,8 +268,6 @@ export const COMPONENT_DEFAULTS = {
     secondTransitionEnd: 0,
     colorRow: 0,
     tileRow: 0,
-    destinationRow: 0,
-    rectangleWords: 0,
     rectangleWidth: 0,
     paletteRow: 0,
     derivedX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],

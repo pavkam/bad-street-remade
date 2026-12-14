@@ -1,5 +1,6 @@
 import type { StreetPicture } from '../../../data/street-pictures.js';
 import { requiredAt } from '../../encoding.js';
+import { copyPixels } from '../pixels.js';
 import type { WorkRows } from '../work-rows.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { ORIGINAL_EGA_PALETTE, TileGrid } from '../video-format.js';
@@ -47,33 +48,22 @@ export function paintStreetRectangle(
     bounds.right,
     Math.max(bounds.left, firstColumn * TileGrid.PixelTileWidth - viewportLeft),
   );
-  const ega = buffers.kind === 'ega';
-  const pixelsPerByte = ega ? 1 : 4;
+  const indices = buffers.kind === 'ega' ? egaIndices : cgaIndices;
 
   for (let y = bounds.top; y < bounds.bottom; y++) {
     const row = rows.offsetOf(y);
-    const left = row + bounds.left / pixelsPerByte;
-    const right = row + bounds.right / pixelsPerByte;
     const source = (y - PLAYFIELD_TOP) * picture.width + viewportLeft;
-    let target = row + start / pixelsPerByte;
 
-    if (ega) {
-      for (let x = start; x < bounds.right; x++) {
-        buffers.underlay[target++] = requiredAt(egaIndices, requiredAt(picture.pixels, source + x));
-      }
-    } else {
-      for (let x = start; x < bounds.right; x += 4) {
-        let packed = 0;
-
-        for (let pixel = 0; pixel < 4; pixel++) {
-          packed =
-            (packed << 2) | requiredAt(cgaIndices, requiredAt(picture.pixels, source + x + pixel));
-        }
-
-        buffers.underlay[target++] = packed;
-      }
+    for (let x = start; x < bounds.right; x++) {
+      buffers.underlay[row + x] = requiredAt(indices, requiredAt(picture.pixels, source + x));
     }
 
-    buffers.work.set(buffers.underlay.subarray(left, right), left);
+    copyPixels(
+      buffers.underlay,
+      buffers.work,
+      row + bounds.left,
+      row + bounds.left,
+      bounds.right - bounds.left,
+    );
   }
 }

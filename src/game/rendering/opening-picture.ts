@@ -5,10 +5,11 @@ import { CgaLayout } from './video-format.js';
 
 // The first menu redraw can uncover the title, so initialize both background copies.
 export function placeTitlePicture(picture: IndexedBitmap, buffers: VideoBuffers): void {
+  buffers.work.set(picture.pixels);
+  buffers.underlay.set(picture.pixels);
+
   if (buffers.kind === 'ega') {
     buffers.video.set(picture.pixels);
-    buffers.work.set(picture.pixels);
-    buffers.underlay.set(picture.pixels);
 
     return;
   }
@@ -26,8 +27,6 @@ export function placeTitlePicture(picture: IndexedBitmap, buffers: VideoBuffers)
         requiredAt(picture.pixels, start + 3);
     }
 
-    buffers.work.set(row, y * row.length);
-    buffers.underlay.set(row, y * row.length);
     buffers.video.set(row, Math.floor(y / 2) * row.length + (y % 2) * CgaLayout.OddBankOffset);
   }
 }
