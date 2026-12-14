@@ -80,7 +80,8 @@ export interface Entity {
   actionCounter: number;
   previousAssetVariant: number;
   interactionDescriptor: number;
-  linkedAnchorDelta: number;
+  /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
+  linkedAnchorDelta: number | null;
   linkedAnchorX: number;
   callbackParameter: number;
   retainedAssetVariant: number;
