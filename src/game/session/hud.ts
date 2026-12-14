@@ -276,10 +276,8 @@ export class GameHud {
       this.drawHighScoreLeader(invalidate);
     }
 
-    for (let byte = 19; byte >= 0; byte--) {
-      this.game.session.active.spawnMemory[byte] = 0;
-      this.game.session.alternate.spawnMemory[byte] = 0;
-    }
+    this.game.session.active.spawnMemory.fill(0);
+    this.game.session.alternate.spawnMemory.fill(0);
 
     for (const player of [this.game.session.active, this.game.session.alternate]) {
       player.bonusCounter = 0;

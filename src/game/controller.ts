@@ -18,7 +18,7 @@ import {
 } from './rendering/video-buffers.js';
 import type { BackgroundBands } from './rendering/scene/bands.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import type { LifecycleOutcome } from './session/players.js';
+import { FIRST_MENU_STAGE_CHARACTER, type LifecycleOutcome } from './session/players.js';
 import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -27,8 +27,6 @@ import { getLevelDefinition } from './levels/registry.js';
 import type { BackgroundLayoutId } from '../data/backgrounds.js';
 import type { SceneColor } from './rendering/scene/colors.js';
 
-/** The menu shows the stage to start on as a stored character: "1" (49) is the first stage. */
-const MENU_STAGE_CHARACTER_BASE = 49;
 /** The menu's player-count choice swaps one player for two by flipping both low bits. */
 const PLAYER_COUNT_TOGGLE = 3;
 /** Stored characters the menu text reads: a blank cell and the plural "S". */
@@ -303,7 +301,9 @@ export class BadstrGame {
     state.session.alternate.progress = 0;
     state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
-    state.session.selectStartingStage(state.session.menuStageCharacter - MENU_STAGE_CHARACTER_BASE);
+    state.session.selectStartingStage(
+      state.session.menuStageCharacter - FIRST_MENU_STAGE_CHARACTER,
+    );
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.hud.drawHighScoreLeader(this.invalidateTiles);
 
@@ -342,14 +342,14 @@ export class BadstrGame {
         }
 
         if (key === '1') {
-          let selected = state.session.menuStageCharacter - MENU_STAGE_CHARACTER_BASE + 1;
+          let selected = state.session.menuStageCharacter - FIRST_MENU_STAGE_CHARACTER + 1;
 
           if (selected === state.session.furthestVariant) {
             selected = 0;
           }
 
           state.session.selectStartingStage(selected);
-          state.session.menuStageCharacter = selected + MENU_STAGE_CHARACTER_BASE;
+          state.session.menuStageCharacter = selected + FIRST_MENU_STAGE_CHARACTER;
           break;
         }
 
