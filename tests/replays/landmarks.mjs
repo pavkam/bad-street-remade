@@ -1,0 +1,79 @@
+// Expected player and actor state at named stage frames of the recorded tapes. The replay test checks
+// them; the coverage matrix reads the checkpoint, life and health facts from the same table.
+// Actor identities are the original content IDs. Scores use low/middle/high packed BCD bytes.
+export const FLYING_HEART = 16;
+export const BOMB = 19;
+export const landmarks = {
+  'opening-1': {
+    39: {
+      actors: [
+        [0, 10],
+        [1, 2],
+      ],
+      score: [0x25, 2, 0],
+    },
+    98: { health: 9 },
+  },
+  'checkpoint-death': {
+    46: { drops: [FLYING_HEART] },
+    92: { drops: [], score: [0, 0x10, 0] },
+    373: { health: 0, lives: 5 },
+    425: { level: 4, checkpoint: 2, health: 10, lives: 4 },
+    470: { drops: [BOMB] },
+  },
+  // The complete Level 4 clear earns its checkpoints at the karate guard and the fatty, never loses
+  // a life, and passes the wave landmarks at world columns 150, 185 and 225.
+  'clear-4': {
+    367: { checkpoint: 0, lives: 5 },
+    368: { checkpoint: 1, lives: 5 },
+    415: { worldColumn: 150 },
+    485: { worldColumn: 185 },
+    849: { checkpoint: 1 },
+    850: { checkpoint: 2 },
+    877: { worldColumn: 225 },
+    1285: { level: 4, checkpoint: 2, lives: 5 },
+    1286: { level: 5, checkpoint: 0, lives: 5 },
+  },
+  // Complete Level 5 clear from the opening: checkpoint transitions and the successor, no life lost.
+  'clear-5': {
+    493: { level: 5, checkpoint: 0, lives: 5 },
+    494: { level: 5, checkpoint: 1, lives: 5 },
+    1547: { level: 5, checkpoint: 1, lives: 5 },
+    1548: { level: 5, checkpoint: 2, lives: 5 },
+    1709: { level: 5, lives: 5 },
+    1710: { level: 6, checkpoint: 0, lives: 5 },
+  },
+  // Complete Level 7 clear from the opening: checkpoint transitions and the successor, no life lost.
+  'clear-7': {
+    506: { level: 7, checkpoint: 0, lives: 5 },
+    507: { level: 7, checkpoint: 1, lives: 5 },
+    1153: { level: 7, lives: 5 },
+    1154: { level: 9, checkpoint: 0, lives: 5 },
+  },
+  // Complete Level 6 clear from the opening: checkpoint transitions and the successor, no life lost.
+  'clear-6': {
+    288: { level: 6, checkpoint: 0, lives: 5 },
+    289: { level: 6, checkpoint: 1, lives: 5 },
+    1028: { level: 6, lives: 5 },
+    1029: { level: 7, checkpoint: 0, lives: 5 },
+  },
+  // Complete Level 10 clear from the opening: checkpoint transitions and the successor, no life lost.
+  'clear-10': {
+    622: { level: 10, checkpoint: 0, lives: 5 },
+    623: { level: 10, checkpoint: 1, lives: 5 },
+    779: { level: 10, checkpoint: 1, lives: 5 },
+    780: { level: 10, checkpoint: 2, lives: 5 },
+    1164: { level: 10, lives: 5 },
+    1165: { level: 6, checkpoint: 0, lives: 5 },
+  },
+  bomb: {
+    46: { drops: [BOMB] },
+    103: { health: 5 },
+  },
+  victory: {
+    625: { level: 2, checkpoint: 0 },
+    626: { level: 2, checkpoint: 1, lives: 5 },
+    1066: { level: 2, score: [0x25, 0x13, 0], actors: [[0, 6]] },
+    1067: { level: 3, checkpoint: 0, lives: 5, health: 10, score: [0x95, 0x21, 0] },
+  },
+};
