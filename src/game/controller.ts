@@ -1,8 +1,9 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { NO_SCORE } from './session/score-value.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
-import { DIGIT_CHARACTER_BASE } from './session/stage-number.js';
+import { hudInk, hudLayout } from '../data/hud-layout.js';
 import { screenText } from '../data/screen-text.js';
+import { SoundCueId } from '../data/sound-cues.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import { BYTE_MASK, requiredAt } from './encoding.js';
@@ -15,11 +16,7 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import {
-  FIRST_MENU_STAGE_CHARACTER,
-  INITIAL_FURTHEST_VARIANT,
-  type LifecycleOutcome,
-} from './session/players.js';
+import { INITIAL_FURTHEST_VARIANT, type LifecycleOutcome } from './session/players.js';
 import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -29,10 +26,12 @@ import type { SceneColor } from './rendering/scene/colors.js';
 
 /** The menu's player-count choice swaps one player for two by flipping both low bits. */
 const PLAYER_COUNT_TOGGLE = 3;
-/** Stored characters the menu text reads: a blank cell and the plural "S". */
-const BLANK_CHARACTER = 47;
-const LETTER_S_CHARACTER = 83;
 const ATTRACT_EXIT_WAITS = 100;
+/** Scene updates the "STAGE n" message and the stage-complete banner stay up. */
+const STAGE_START_MESSAGE_UPDATES = 90;
+const STAGE_COMPLETE_BANNER_UPDATES = 150;
+/** Menu polls (three updates each) without a key before the attract demo starts. */
+const MENU_IDLE_ROUNDS_BEFORE_DEMO = 160;
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
@@ -248,7 +247,7 @@ export class BadstrGame {
 
         if (
           state.scenes.prepareStageStartMessage(this.invalidateTiles) &&
-          (await this.waitWithSceneUpdates(90))
+          (await this.waitWithSceneUpdates(STAGE_START_MESSAGE_UPDATES))
         ) {
           break;
         }
@@ -277,7 +276,7 @@ export class BadstrGame {
           break;
         }
 
-        if (state.audio.soundSequence === 23) {
+        if (state.audio.soundSequence === SoundCueId.Knockdown) {
           state.audio.soundSequence = SoundSequence.Music;
         }
 
@@ -301,22 +300,19 @@ export class BadstrGame {
     state.session.alternate.progress = 0;
     state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
-    state.session.selectStartingStage(
-      state.session.menuStageCharacter - FIRST_MENU_STAGE_CHARACTER,
-    );
+    state.session.selectStartingStage(state.session.menuStage);
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.hud.drawHighScoreLeader(this.invalidateTiles);
 
-    for (let cell = 39; cell >= 0; cell--) {
-      this.components.renderer.overlayTiles[200 + cell] = 1;
-      this.components.renderer.overlayTiles[240 + cell] = 1;
-    }
+    state.renderer.overlayTiles.fill(
+      hudInk.blank,
+      hudLayout.menuBlankInkRows.from,
+      hudLayout.menuBlankInkRows.to,
+    );
 
     for (;;) {
       state.session.attractCountdown = 0;
-      state.session.menuPlayerMarker = DIGIT_CHARACTER_BASE + state.session.playerCount;
-      state.session.menuDeviceMarker =
-        state.session.playerCount === 1 ? BLANK_CHARACTER : LETTER_S_CHARACTER;
+      state.session.menuPlayers = state.session.playerCount;
       drawScreenText(state, screenText.menu, this.invalidateTiles);
       drawScreenText(
         state,
@@ -342,14 +338,14 @@ export class BadstrGame {
         }
 
         if (key === '1') {
-          let selected = state.session.menuStageCharacter - FIRST_MENU_STAGE_CHARACTER + 1;
+          let selected = state.session.menuStage + 1;
 
           if (selected === state.session.furthestVariant) {
             selected = 0;
           }
 
           state.session.selectStartingStage(selected);
-          state.session.menuStageCharacter = selected + FIRST_MENU_STAGE_CHARACTER;
+          state.session.menuStage = selected;
           break;
         }
 
@@ -374,7 +370,7 @@ export class BadstrGame {
 
         state.session.attractCountdown++;
 
-        if (state.session.attractCountdown === 160) {
+        if (state.session.attractCountdown === MENU_IDLE_ROUNDS_BEFORE_DEMO) {
           state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
           state.session.playerCount = 0;
           state.session.active.variant = 0;
@@ -533,14 +529,16 @@ export class BadstrGame {
     drawScreenText(state, screenText.stageComplete, this.invalidateTiles);
 
     if (state.session.stageSecondsRemaining !== 0) {
-      for (let digit = 2; digit >= 0; digit--) {
-        this.components.renderer.primaryTiles[505 + digit] = requiredAt(
-          this.components.renderer.primaryTiles,
-          19 + digit,
+      const { primaryTiles } = state.renderer;
+
+      for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
+        primaryTiles[hudLayout.timeBonusDigits.at + digit] = requiredAt(
+          primaryTiles,
+          hudLayout.timer.at + digit,
         );
       }
 
-      this.invalidateTiles({ left: 100, right: 112, top: 96, bottom: 104 });
+      this.invalidateTiles(hudLayout.timeBonusDigits.dirty);
       drawScreenText(state, screenText.timeBonus, this.invalidateTiles);
     }
 
@@ -549,7 +547,7 @@ export class BadstrGame {
     );
     state.hud.drawActivePlayerScore(this.invalidateTiles);
 
-    if (await this.waitWithSceneUpdates(150)) {
+    if (await this.waitWithSceneUpdates(STAGE_COMPLETE_BANNER_UPDATES)) {
       return true;
     }
 

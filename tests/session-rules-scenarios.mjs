@@ -2,7 +2,15 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { EntityRole } from '../dist/game/game-rules.js';
-import { entryScoreOf, scoreOf, secondsOf, setScore, setSeconds } from './session-probe.mjs';
+import {
+  entryScoreOf,
+  leaderCharactersOf,
+  nameTilesOf,
+  scoreOf,
+  secondsOf,
+  setScore,
+  setSeconds,
+} from './session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const noRedraw = () => {};
@@ -284,7 +292,7 @@ async function highScoreInsertion() {
           waits,
           scoreOf(session.active),
           highScores.entries.map(entryScoreOf),
-          highScores.entries.map((entry) => entry.name.join(':')),
+          highScores.entries.map((entry) => nameTilesOf(entry.name).join(':')),
           sha([...renderer.primaryTiles]),
         ]);
       }
@@ -308,7 +316,13 @@ function hudScore() {
         setScore(session.active, score);
         hud.drawActivePlayerScore(noRedraw);
         hud.drawHighScoreLeader(noRedraw);
-        rows.push([ordinal, score, players, [...hud.leaderName], sha([...renderer.primaryTiles])]);
+        rows.push([
+          ordinal,
+          score,
+          players,
+          leaderCharactersOf(hud),
+          sha([...renderer.primaryTiles]),
+        ]);
       }
     }
   }

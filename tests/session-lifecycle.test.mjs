@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './time-bonus-cases.mjs';
+import { nameTilesOf } from './session-probe.mjs';
 import { runSession } from './level-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
@@ -89,7 +90,7 @@ for (const graphics of ['cga', 'ega']) {
           assert.equal(typed, insert ? keys.length : 0);
 
           if (insert) {
-            assert.deepEqual(highScores.entries[0].name, [18, 19, 21]);
+            assert.deepEqual(nameTilesOf(highScores.entries[0].name), [18, 19, 21]);
           } else {
             assert.deepEqual(highScores.entries, scoresBefore);
           }
