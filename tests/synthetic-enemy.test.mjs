@@ -8,7 +8,7 @@ import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 import { MAFIOSO_MOVES } from '../dist/data/actor-animations/mafioso.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
-import { Facing } from '../dist/game/game-rules.js';
+import { EntityRole, Facing } from '../dist/game/game-rules.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is
@@ -117,7 +117,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
   assert.ok(walked < startX, 'the brawler walked towards the player');
   assert.ok(struck.length > 0, "the brawler's hit reached the player");
   assert.ok(game.entities.items[0].health < 10, 'the hit cost the player health');
-  assert.equal(game.entities.items[1].role & 0x80, 0x80, 'the brawler left the scene');
+  assert.equal(game.entities.items[1].role, EntityRole.Unused, 'the brawler left the scene');
 });
 
 test('the brawler is drawn from the mafioso sprite set', () => {
