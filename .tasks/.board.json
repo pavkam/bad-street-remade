@@ -2026,6 +2026,10 @@
     {
       "dependent": 369,
       "prerequisite": 219
+    },
+    {
+      "dependent": 375,
+      "prerequisite": 369
     }
   ],
   "event_floor": 2444,
@@ -2415,7 +2419,7 @@
       "Publish the reviewed migration plan and dependency graph"
     ],
     "208": [
-      "4da7b74c204fb0b82b1f03b30b4a374760f7a34cef707ab6796f3a00b82cffc1",
+      "07ca4b791821571506e08606296febb5a5e3c024b180e61366d2c6a4875ab8f5",
       "lane",
       194,
       208,
@@ -2455,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "395ec569e738e34c09e50c3dcbc633ccc096f28445d09f2dc8d6e8f89940b0ab",
+      "aad29528ae8e3898760964d3a28a822370769bf687c7cb7772ddd5fbf623f667",
       "lane",
       194,
       213,
@@ -2503,7 +2507,7 @@
       "Remove the city tile stream from shipped content"
     ],
     "219": [
-      "ca72e4bf5042d3f6489305d18d720c07f2e1845bbe84b80330f84a0cf6f52218",
+      "fcc1446be0279d94fee461a5efc274bd83ce14e14f75d36d304718a3dbd41a36",
       "task",
       194,
       213,
@@ -2511,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "df6105371cac31bb7bb8bb7452d962a7f465429f238a8af5c7e8a1c2b549aa95",
+      "d48419df29524fc7990648a0c7ed598ef086a50556b310242608760e424999a7",
       "lane",
       194,
       220,
@@ -2543,7 +2547,7 @@
       "Replace storage masks with spawn and ownership rules"
     ],
     "224": [
-      "129fdedcd1c7731e83ef965845d54b83853e96cce8da352424bf8f26cc5b0064",
+      "043de18acedb860e29200ba2a92acdbc2a855bf2cee629ccc0509acb3506d129",
       "task",
       194,
       220,
@@ -2551,7 +2555,7 @@
       "Author player and shared combat moves as timed poses"
     ],
     "225": [
-      "90806f2474c7d174d6115ddb638fa9911a1f77fba494cd1c6aac196e06677185",
+      "210733693f492c96f6886c0bb16c902f395837a678cfa533f83dee8fbb6205cd",
       "task",
       194,
       220,
@@ -2559,7 +2563,7 @@
       "Author Mafioso and blade attacks"
     ],
     "226": [
-      "60e9422d52d73ef3afe027e0c2e49046b0fe6229f5b52cb3c5a86d63a137bf98",
+      "e79e33b2b7266270c4d8485aec72f1aee4889cd710e3a9bad186dd5eda8c1dd5",
       "task",
       194,
       220,
@@ -2687,7 +2691,7 @@
       "Publish the authoring guide and compatibility results"
     ],
     "243": [
-      "3a07b0ca1acc398c35206d7c83b4f0fbe570b0000ece56f53a550c334edc6edd",
+      "e9623426763a7da9cf78eaa3b056ed4744c1f5a9b9351f7d252ecfcfc8bd67a7",
       "task",
       194,
       208,
@@ -2695,7 +2699,7 @@
       "Record a complete input-only Level 8 clear"
     ],
     "244": [
-      "c5aa41e982087bb6c194e3d367f8a9e64c80b2a8391efc5a1be44a091b0d81bc",
+      "529b48df6cf0aab00aef0dc68ceb4f7b47ab32b107101a207facad8ccdd941fc",
       "task",
       194,
       208,
@@ -2703,7 +2707,7 @@
       "Record a complete input-only Level 5 clear"
     ],
     "245": [
-      "1aaa724db96655c031981aa7b4e972ca0238001ed8b8094684750fa00357cd46",
+      "845ab5a0e60ad79ce2eea908ef9ffd651458fda73018dcb61438d1760eef0df0",
       "task",
       194,
       208,
@@ -2711,7 +2715,7 @@
       "Record a complete input-only Level 4 clear"
     ],
     "246": [
-      "70a19580c977594b59ecbd7bd237250c4cfc8176158675fb9f2d5594e4860186",
+      "6d0c8cbbe9ac3ad75b6ecbbb35a627d04912f6e20affc019fb65fdf86226891f",
       "task",
       194,
       208,
@@ -2719,7 +2723,7 @@
       "Record a complete input-only Level 9 clear"
     ],
     "247": [
-      "a7be9e9b6f5002794b76bb154231de23d19c491e22e48a8476d36855afef5dac",
+      "a8e150b99233ba2e9ec4835c321b32fbd1fcdd1c2a2988f71414c9ac3466a0da",
       "task",
       194,
       208,
@@ -2727,7 +2731,7 @@
       "Record a complete input-only Level 7 clear"
     ],
     "248": [
-      "b31e770eaa7b9b389124f60a10392ce48af47c9afbfdb899410af5d78db07e61",
+      "1878b08a59ca669bcfdd332b5f7bea519b541af1095de26bf85f20cb04edbe33",
       "task",
       194,
       208,
@@ -2735,7 +2739,7 @@
       "Record a complete input-only Level 6 clear"
     ],
     "249": [
-      "4bed26f03b8bdcc555961e6eb64a1c09a5fca81bc431b82687e1b41f5abe1b5a",
+      "a5a596316693bdb6fe0f4f49d36bf0f7eb1ea2acc5e2cd950defb1f8a7fe9357",
       "task",
       194,
       208,
@@ -2775,7 +2779,7 @@
       "Bake the street for Levels 5 and 10"
     ],
     "254": [
-      "dc7bbe28e20de75ff4f4eb3e5c33e2faf66316d559d00614b29aadb3f0528e59",
+      "0fb43c6b3207dde672b2fca74a2a747e47f35189acd3b80ecec5846bd96370ad",
       "task",
       194,
       220,
@@ -2783,7 +2787,7 @@
       "Author Gorilla, attached attacks and Bulldog"
     ],
     "255": [
-      "3338fea9a6fa3632e30d6a779e0c1032f331afc1ec5c64a725107e47062b72ba",
+      "2e384e4e1f91e3979c097d32ad94954a8bb4cd07589aa7040fbd9fd049af6603",
       "task",
       194,
       220,
@@ -2791,7 +2795,7 @@
       "Author Karate Guy and linked hands"
     ],
     "256": [
-      "f81fbf67d9e658da054124580b256c96ab1186de31a1d64aa5694c6a42f6ecde",
+      "e05601f5bdf141708a5678fac7a64c02ceb2768efa8e331dd0e3a43c4f60325a",
       "task",
       194,
       220,
@@ -2799,7 +2803,7 @@
       "Author basketball, Fatty and motorcycle encounters"
     ],
     "257": [
-      "3510e9506fc0e60544ee9cbea2e815130011471a617ede16e20ccd71e59731f7",
+      "9c03d8c843875f5ffe3898f1d58f030d5cdb5ad31840acc45a5d4eee5dd127f0",
       "task",
       194,
       220,
@@ -2823,7 +2827,7 @@
       "Author the Level 5 encounter scenario"
     ],
     "260": [
-      "6b85fae302029b8e6af49b83739a2cf2243851d3533f3e6ad265fdf58b159a68",
+      "d2455f26bbbce91cd44527458f3613f6624ba6ab998afae4822e8a62316f549a",
       "task",
       194,
       227,
@@ -3575,7 +3579,7 @@
       "Name sprite bitmaps after their poses"
     ],
     "357": [
-      "5b49d7045b08ee35deff7839e4ccf5ce54fee5fe3223d7705bc689ed8a1db63e",
+      "e94a2e19d2d3bef0bf80024dc6299f8c1ba6bce9b85ada18f49bd2d813f66784",
       "task",
       194,
       220,
@@ -3671,7 +3675,7 @@
       ""
     ],
     "369": [
-      "11cbd1fe5d7f7689140b23c295e159371ff0dbf2c3fc27895a74a81661b2ccef",
+      "18f62f860a6103069400a1bfdb87b8de5bcbf391cd436fb8b414c8853cdcfb29",
       "task",
       194,
       213,
@@ -3709,6 +3713,110 @@
       213,
       219,
       ""
+    ],
+    "374": [
+      "a3bf008c64001974055b5df622adde3a6b155cc2c341653738ebdca2a6b209f4",
+      "comment",
+      194,
+      208,
+      245,
+      ""
+    ],
+    "375": [
+      "5597ddc9dc802dd8461426b30ca83a3fcdd1a7638a7f7ac7461b8b958b629a93",
+      "task",
+      194,
+      213,
+      213,
+      "Fix the Level 5 checkpoint-patch overrun found by the clear-5 tape"
+    ],
+    "376": [
+      "aff48636a6961dabd8700c287c84e1ad5775899de89d67ca67c1f67ca11a8e6b",
+      "comment",
+      194,
+      220,
+      224,
+      ""
+    ],
+    "377": [
+      "1cac82f4f1e97ba47d3eb4dfd19f16456a87a099c6e95ecb0bf0799402d3a52c",
+      "comment",
+      194,
+      220,
+      225,
+      ""
+    ],
+    "378": [
+      "2c6a431347611e6adc1e3c818041b43bcd257b5b7cdd8bf3cf6cfc9f1997cee0",
+      "comment",
+      194,
+      220,
+      226,
+      ""
+    ],
+    "379": [
+      "3ea6991251ab4c636255fff16723bbcde3cb11a54edab97f213efdcbfd4ecf4e",
+      "comment",
+      194,
+      220,
+      254,
+      ""
+    ],
+    "380": [
+      "f247a0b90a2959ad24307577a0750b73272ac38697623d6f9e9dceb1881bd3f5",
+      "comment",
+      194,
+      220,
+      255,
+      ""
+    ],
+    "381": [
+      "42b536b877399f32d803a857fd730355c0d96f86fac9384291aaab2b774984b9",
+      "comment",
+      194,
+      220,
+      256,
+      ""
+    ],
+    "382": [
+      "1a207dc6472da396581baad73b9e91e8805da3ef022cc9e581668f1bf4b0e91b",
+      "comment",
+      194,
+      220,
+      257,
+      ""
+    ],
+    "383": [
+      "35aa504f80b18c10a815b56de1ddeb6c79494bc3fbfe5383c9286d4edf845321",
+      "task",
+      194,
+      220,
+      220,
+      "Author hit definitions, roles and rule values beside the actors that use them"
+    ],
+    "384": [
+      "cc1783113418f00f23fa9628be81a1d8c3cc69d5307caff39d5c5f73ce2b4209",
+      "comment",
+      194,
+      213,
+      369,
+      ""
+    ],
+    "385": [
+      "c56e5961af7955b9f6c8adc5188ed1a0b80918d489ef50677d474631c77ce794",
+      "comment",
+      194,
+      220,
+      383,
+      ""
+    ],
+    "386": [
+      "53226af2d76eec9a036b7cbb8d4ef4596b0939d866c034bf23ca8328a41f462e",
+      "task",
+      194,
+      213,
+      213,
+      "Name the render geometry, owner cells and band tiles"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",

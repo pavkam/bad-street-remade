@@ -1,10 +1,11 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Port gorilla, gorilla-attack, bulldog to named poses, timed moves, cue and role references, landing one actor family per checkpoint. Preserve each distinct spawn, reaction and interruption.\n\nAcceptance\nArm versus banana, linked motion, dog leap/timeout, RNG draws for hit response and the exact restart. Compare full frames, actor state, time and sound in both graphics modes.",
-  "effective_status": "unmet prerequisites",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
-  "status": "todo",
+  "effective_status": "done",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
   "title": "Author Gorilla, attached attacks and Bulldog",
-  "version": 1956
+  "version": 2573
 }

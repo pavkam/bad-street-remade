@@ -121,28 +121,13 @@ export interface ArtworkBitmaps {
 }
 const TILE_SIZE = 8;
 
-function pixel(bitmap: IndexedBitmap, x: number, y: number): number {
-  return requiredAt(bitmap.pixels, y * bitmap.width + x);
-}
-
+/** The monochrome splash as 640 × 200 pixels that are 0 (black) or 1 (white). */
 function splashPixels(bitmap: IndexedBitmap): Uint8Array {
-  const result = new Uint8Array(16384);
-
-  for (let y = 0; y < bitmap.height; y++) {
-    for (let x = 0; x < bitmap.width; x++) {
-      const color = pixel(bitmap, x, y);
-
-      if (color > 1) {
-        throw new Error('Splash artwork must be monochrome');
-      }
-
-      const offset = Math.floor(y / 2) * 80 + (y % 2) * 8192 + Math.floor(x / 8);
-
-      result[offset] = requiredAt(result, offset) | (color << (7 - (x % 8)));
-    }
+  if (bitmap.pixels.some((color) => color > 1)) {
+    throw new Error('Splash artwork must be monochrome');
   }
 
-  return result;
+  return Uint8Array.from(bitmap.pixels);
 }
 
 function titlePicture(source: Uint8Array, profile: GraphicsProfile): IndexedBitmap {

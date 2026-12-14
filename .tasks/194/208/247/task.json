@@ -1,10 +1,13 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Capture a deterministic playthrough from the Level 7 opening to its successor using only controller inputs after entry. Record the entry source and RNG bounds, and keep the existing shorter route. Existing ending scope: Second checkpoint → 9 (display 8), 130 s, street 1.\n\nAcceptance\nVerify original pixel and state observations for both profiles and independent timed presentation and audio. Preserve the specific old-route witness. Gorilla reinforcements, carrier bomb/explosion at checkpoint and second wave through 144, old arrival 619.",
-  "effective_status": "todo",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
-  "status": "todo",
+  "effective_status": "in progress",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "status": "in progress",
   "title": "Record a complete input-only Level 7 clear",
-  "version": 2056
+  "version": 2537
 }

@@ -49,7 +49,7 @@ async function observe(graphics, scenario) {
     present(video, mode) {
       if (observing) {
         frames.update(JSON.stringify([tick - startTick, mode]));
-        frames.update(video.subarray(0, mode === 13 ? 64000 : 16384));
+        frames.update(mode === 13 ? video : packCgaBanks(video));
         assert.ok(++presented < 240, 'display returned within its frame budget');
       }
     },
@@ -129,6 +129,25 @@ async function observe(graphics, scenario) {
 }
 
 // Each display used one clock tick per frame on the reference tape (512ea48).
+// The frozen digests are of CGA display memory: two interleaved banks of four pixels a byte.
+function packCgaBanks(pixels) {
+  const memory = new Uint8Array(16384);
+
+  for (let y = 0; y < 200; y++) {
+    for (let byte = 0; byte < 80; byte++) {
+      const first = y * 320 + byte * 4;
+
+      memory[Math.floor(y / 2) * 80 + (y % 2) * 8192 + byte] =
+        (pixels[first] << 6) |
+        (pixels[first + 1] << 4) |
+        (pixels[first + 2] << 2) |
+        pixels[first + 3];
+    }
+  }
+
+  return memory;
+}
+
 // Pixel and speaker digests include the timestamp of every presentation or request.
 const expected = {
   'unranked score': {
