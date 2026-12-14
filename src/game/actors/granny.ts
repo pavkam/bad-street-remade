@@ -1,11 +1,9 @@
-import { GRANNY_MOVES } from '../../data/actor-animations/granny.js';
-import { REWARD_OPERANDS } from '../../data/entity-rules.js';
-import { requiredAt } from '../encoding.js';
+import { GRANNY_MOVES, purseThrowThreshold } from '../../data/actor-animations/granny.js';
+import { toByte } from '../encoding.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
-import { ACTOR_RULES } from './rule-values.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class GrannyActor extends CombatantActor {
@@ -153,9 +151,9 @@ export class GrannyActor extends CombatantActor {
     secondBitSet: boolean;
   } {
     const value = this.game.session.active.bonusCounter;
-    const operand = requiredAt(REWARD_OPERANDS, value >>> 2);
+    const operand = purseThrowThreshold(value >>> 2);
 
-    this.game.entities.rewardThreshold = operand & ACTOR_RULES.byteMask;
+    this.game.entities.rewardThreshold = toByte(operand);
 
     return { operand, secondBitSet: Boolean(value & 2) };
   }
@@ -169,7 +167,7 @@ export class GrannyActor extends CombatantActor {
     const previous = this.game.session.active.rewardCounter;
     const current = this.game.session.active.bonusCounter;
 
-    this.game.session.active.rewardCounter = current & ACTOR_RULES.byteMask;
+    this.game.session.active.rewardCounter = toByte(current);
 
     return { previous, current, increased: previous < current, equal: previous === current };
   }
@@ -181,7 +179,7 @@ export class GrannyActor extends CombatantActor {
     const previous = this.game.session.active.bonusCounter;
     const value = Math.max(0, previous - 2);
 
-    this.game.session.active.bonusCounter = value & ACTOR_RULES.byteMask;
+    this.game.session.active.bonusCounter = toByte(value);
 
     return { value, clamped: previous < 2 };
   }
