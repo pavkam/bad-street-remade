@@ -27,7 +27,7 @@ export type SlotSearch =
   | {
       found: false;
     };
-export type SpawnCapacity =
+type SpawnCapacity =
   | {
       available: true;
       slot: number;
@@ -37,6 +37,7 @@ export type SpawnCapacity =
       available: false;
       occupiedAssets: number;
     };
+
 /** EntityPool owns this subsystem's values and operations. */
 /** Composite Entity state; original encodings are decoded at the format boundary. */
 export interface Entity {
