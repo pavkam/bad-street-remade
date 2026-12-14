@@ -52,7 +52,7 @@ export class GrannyActor extends CombatantActor {
   protected *grannyRewardCheck(): ActorSequence {
     const move = GRANNY_MOVES.grannyRewardCheck;
 
-    if (this.recordBonusProgress().increased) {
+    if (this.recordBonusProgress()) {
       this.spawn(move.earnedBonusBubble);
 
       return;
@@ -146,41 +146,27 @@ export class GrannyActor extends CombatantActor {
     yield this.presentFrame(move.follow);
   }
 
-  selectRewardChance(): {
-    operand: number;
-    secondBitSet: boolean;
-  } {
-    const value = this.game.session.active.bonusCounter;
-    const operand = purseThrowThreshold(value >>> 2);
-
-    this.game.entities.rewardThreshold = toByte(operand);
-
-    return { operand, secondBitSet: Boolean(value & 2) };
+  /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
+  selectRewardChance(): void {
+    this.game.entities.rewardThreshold = toByte(
+      purseThrowThreshold(this.game.session.active.bonusCounter >>> 2),
+    );
   }
 
-  recordBonusProgress(): {
-    previous: number;
-    current: number;
-    increased: boolean;
-    equal: boolean;
-  } {
+  /** Remembers the bonus counter and says whether it grew since the last look. */
+  recordBonusProgress(): boolean {
     const previous = this.game.session.active.rewardCounter;
     const current = this.game.session.active.bonusCounter;
 
     this.game.session.active.rewardCounter = toByte(current);
 
-    return { previous, current, increased: previous < current, equal: previous === current };
+    return previous < current;
   }
 
-  spendBonusProgress(): {
-    value: number;
-    clamped: boolean;
-  } {
-    const previous = this.game.session.active.bonusCounter;
-    const value = Math.max(0, previous - 2);
-
-    this.game.session.active.bonusCounter = toByte(value);
-
-    return { value, clamped: previous < 2 };
+  /** Throwing the purse spends two counts of the bonus counter, down to zero. */
+  spendBonusProgress(): void {
+    this.game.session.active.bonusCounter = toByte(
+      Math.max(0, this.game.session.active.bonusCounter - 2),
+    );
   }
 }

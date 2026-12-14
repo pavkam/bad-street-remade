@@ -112,7 +112,7 @@ export abstract class ThrownObjectActor extends EffectActor {
         } while (!collected && this.repeat(move.extraBobs));
 
         if (!collected) {
-          if (this.compareEntityHeightWithSeventy().above) {
+          if (this.isPastPickupTurnHeight()) {
             continue;
           }
 
@@ -157,16 +157,9 @@ export abstract class ThrownObjectActor extends EffectActor {
     yield this.remove();
   }
 
-  compareEntityHeightWithSeventy(): {
-    above: boolean;
-    equal: boolean;
-  } {
-    const height = this.state.y;
-
-    return {
-      above: height > ACTOR_RULES.pickupTurnHeight,
-      equal: height === ACTOR_RULES.pickupTurnHeight,
-    };
+  /** Whether the actor is past row 70, the height at which a thrown pickup turns. */
+  isPastPickupTurnHeight(): boolean {
+    return this.state.y > ACTOR_RULES.pickupTurnHeight;
   }
 
   restorePlayerStaminaToTen(): void {
