@@ -1,5 +1,4 @@
 import { SHARED_ARTWORK_VARIANT_COUNT } from '../../data/artwork-rules.js';
-import type { EntityRole } from '../game-rules.js';
 import { EntityKind } from './kinds.js';
 import {
   ActionMode,
@@ -42,7 +41,8 @@ type SpawnCapacity =
 /** Composite Entity state; original encodings are decoded at the format boundary. */
 export interface Entity {
   side: number;
-  role: EntityKind | typeof EntityRole.Unused;
+  /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
+  role: number;
   timeout: number;
   timeoutTrigger: number;
   health: number;

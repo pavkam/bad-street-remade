@@ -1,4 +1,4 @@
-import { ActorRoster } from './actors/registry.js';
+import { ACTOR_CLASSES, type ActorClass, ActorRoster } from './actors/registry.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -61,6 +61,7 @@ export class GameComponents {
   constructor(
     definitions: GameDefinitions = GAME_DEFINITIONS,
     readonly randomInteger: RandomInteger = sampleRandomInteger,
+    readonly actorClasses: readonly ActorClass[] = ACTOR_CLASSES,
   ) {
     this.definitions = definitions;
   }

@@ -1,6 +1,5 @@
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { hitDamage } from '../../data/hits.js';
 import { requiredAt } from '../encoding.js';
 import { ActionMode, ActorDirection, Facing } from '../game-rules.js';
 import { sameIdentity } from './action.js';
@@ -164,7 +163,7 @@ export abstract class PlayerReactions extends CombatantActor {
   }
 
   selectInteractionDamage(): number {
-    return hitDamage(this.state.interactionDescriptor);
+    return requiredAt(this.game.definitions.interactions, this.state.interactionDescriptor).damage;
   }
 
   targetRoleIsFatty(): boolean {
