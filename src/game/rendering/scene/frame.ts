@@ -157,7 +157,8 @@ export class SceneFrames {
   private placeEntityView(view: EntityRenderView, actor: Entity): void {
     const frame = actor.renderedFrame;
     const origin = view.previousProjectedX;
-    const { bearing, width } = this.game.geometry.frameDefinition(frame);
+    const { drawn } = this.game.geometry.frameDefinition(frame);
+    const { bearing, width } = drawn;
     let left: number;
     let right: number;
 
@@ -176,12 +177,10 @@ export class SceneFrames {
 
     view.left = left;
     view.right = right;
-    const bottom =
-      (view.previousY - this.game.geometry.frameDefinition(frame).top - view.originCorrection) &
-      BYTE_MASK;
+    const bottom = (view.previousY - drawn.bottomInset - view.originCorrection) & BYTE_MASK;
 
     view.bottom = bottom;
-    view.top = (bottom - this.game.geometry.frameDefinition(frame).bottom) & BYTE_MASK;
+    view.top = (bottom - drawn.height) & BYTE_MASK;
   }
 
   /** Grow the repaint box by the sprite margins and clamp it to the playfield. */

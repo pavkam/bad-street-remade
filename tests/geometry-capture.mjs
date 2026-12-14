@@ -1,0 +1,196 @@
+import { createHash } from 'node:crypto';
+import { GameComponents } from '../dist/game/components.js';
+
+// Records the results of entity geometry, movement and render-geometry decisions over a fixed
+// pseudo-random sequence of entity states, so they can be restated in game units unchanged.
+const INTERACTIONS = 29;
+const FRAME_COUNT = 142;
+
+function lcg(seed) {
+  let state = seed >>> 0;
+
+  return (limit) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+
+    return Math.floor((state / 2 ** 32) * limit);
+  };
+}
+
+function pick(random, values) {
+  return values[random(values.length)];
+}
+
+function frame(random) {
+  return random(8) === 0 ? 255 : random(FRAME_COUNT);
+}
+
+function randomizeEntities(game, random) {
+  const entities = game.entities;
+
+  entities.framesPending = random(2);
+  entities.playerEntitySlot = random(5);
+  entities.playerAnchorCorrection = pick(random, [0, 24]);
+  entities.laneBaselines = [random(256), random(256), random(256), random(256)];
+
+  for (const actor of entities.items) {
+    actor.role = random(4) === 0 ? 255 : random(20);
+    actor.x = pick(random, [
+      0,
+      1,
+      23,
+      24,
+      255,
+      256,
+      291,
+      292,
+      335,
+      336,
+      364,
+      365,
+      389,
+      390,
+      431,
+      432,
+      511,
+      random(512),
+      random(512),
+    ]);
+    actor.xFraction = random(256);
+    actor.y = pick(random, [0, 41, 235, 236, random(256)]);
+    actor.projectedX = pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]);
+    actor.initialYOrYCopy = random(256);
+    actor.heightSnapshot = random(256);
+    actor.geometryFrame = frame(random);
+    actor.renderedFrame = frame(random);
+    actor.geometryFacing = random(2);
+    actor.facing = random(2);
+    actor.assetVariant = random(10);
+    actor.animationFrame = pick(random, [0, 3, 12, 36, random(40)]);
+    actor.motionPhase = pick(random, [0, 1, 5, 127, 128, 255, random(256)]);
+    actor.motionRate = random(3000);
+    actor.movingLeft = random(2) === 1;
+    actor.frameDuration = random(20);
+    actor.frameDurationCopy = random(2) ? actor.frameDuration : random(20);
+    actor.horizontalDelta = pick(random, [0, 0, 1, 127, 128, 200, 254, 255]);
+    actor.boundaryMode = pick(random, [0, 1, 2, 3, 128, 255]);
+    actor.boundaryState = pick(random, [0, 1, 255]);
+    actor.linkedAnchorX = random(256);
+    actor.actionMode = random(3);
+    actor.actionLockTicks = random(2);
+    actor.direction = random(2) ? 255 : 0;
+  }
+
+  for (const cell of game.renderer.ownerCells) {
+    cell.owner = random(3) === 0 ? 255 : random(5);
+    cell.offset = pick(random, [0, 24, 48, 72]);
+    cell.savedOwner = cell.owner;
+    cell.savedOffset = cell.offset;
+  }
+}
+
+function state(game) {
+  const { renderer, entities } = game;
+
+  return JSON.stringify([
+    entities.items,
+    entities.framesPending,
+    entities.interactionNear,
+    entities.interactionFar,
+    entities.playerAnchorCorrection,
+    entities.boundaryMeasurement,
+    renderer.derivedX,
+    renderer.derivedMasks,
+    renderer.ownerCells,
+    renderer.bandX,
+    renderer.firstBandX,
+    renderer.firstBandY,
+    renderer.baseHeight,
+    renderer.rendererResponseCount,
+    renderer.sceneCallbackFlag,
+  ]);
+}
+
+const ACTIONS = {
+  horizontalOverlap: (game, random) =>
+    game.geometry.overlapsEntityInteractionHorizontally(random(5), random(5), random(INTERACTIONS)),
+  verticalOverlap: (game, random) =>
+    game.geometry.overlapsEntityInteractionVertically(random(5), random(5), random(INTERACTIONS)),
+  nearAnchor: (game, random) => game.geometry.measureNearAnchor(random(5), frame(random)),
+  farAnchor: (game, random) => game.geometry.measureFarAnchor(random(5), frame(random)),
+  frameFromHeight: (game, random) => game.geometry.updateEntityFrameFromHeight(random(5)),
+  scrollLeft: (game, random) => game.motion.scrollActorsLeft(random(60)),
+  advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
+  snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),
+  projectPositions: (game) => game.motion.updateProjectedEntityPositions(),
+  renderGeometry: (game) => game.renderGeometry.deriveEntityAndBackgroundRenderGeometry(),
+};
+
+/** Hit extents of the frame an interaction would test, facing right with the actor at the origin. */
+function extents(game) {
+  const table = {};
+
+  for (const candidateFrame of [0, 13, 26, 127, 128, 129, 141, 255]) {
+    const actor = game.entities.items[0];
+    const candidate = game.entities.items[1];
+
+    actor.geometryFacing = 0;
+    actor.projectedX = 0;
+    actor.geometryFrame = 0;
+    candidate.geometryFacing = 0;
+    candidate.projectedX = 0;
+    candidate.geometryFrame = candidateFrame;
+    const horizontal = game.geometry.overlapsEntityInteractionHorizontally(0, 1, 0);
+
+    actor.initialYOrYCopy = 100;
+    candidate.initialYOrYCopy = 200;
+    const edges = [];
+
+    for (let height = 0; height < 256; height++) {
+      actor.initialYOrYCopy = height;
+
+      if (game.geometry.overlapsEntityInteractionVertically(0, 1, 0)) {
+        edges.push(height);
+      }
+    }
+
+    table[candidateFrame] = {
+      horizontal,
+      near: game.entities.interactionNear,
+      far: game.entities.interactionFar,
+      vertical: edges.length === 0 ? [] : [edges[0], edges[edges.length - 1], edges.length],
+    };
+  }
+
+  return table;
+}
+
+export function captureGeometry() {
+  const game = new GameComponents(undefined, () => 0);
+  const random = lcg(223);
+  const chains = Object.fromEntries(
+    Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),
+  );
+  const names = Object.keys(ACTIONS);
+  const calls = Object.fromEntries(names.map((name) => [name, 0]));
+
+  for (let round = 0; round < 40000; round++) {
+    randomizeEntities(game, random);
+    const name = names[round % names.length];
+    let result;
+
+    try {
+      result = ACTIONS[name](game, random);
+    } catch (error) {
+      result = String(error);
+    }
+
+    chains[name].update(JSON.stringify([result, state(game)]));
+    calls[name]++;
+  }
+
+  return {
+    extents: extents(game),
+    calls,
+    chains: Object.fromEntries(names.map((name) => [name, chains[name].digest('hex')])),
+  };
+}
