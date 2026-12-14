@@ -14,13 +14,31 @@ import type { TileRectangle } from '../tiles.js';
 const TILE_SIDE = 8;
 /** The first line of the street; the lines above it hold the HUD. */
 const STREET_FIRST_LINE = 32;
+/**
+ * A repaint that reaches into the HUD rows is widened by one tile (eight units) on its right, so
+ * the live edge-mask glyph on the last HUD tile row is redrawn with it.
+ */
+const HUD_REPAINT_EXTRA_UNITS = 8;
+
+/** An entity view keeps sprite columns and rows offset by these margins, as the original did. */
+export const SPRITE_MARGIN_COLUMNS = 12;
+export const SPRITE_MARGIN_ROWS = 50;
+/** Entity slots in the order their sprites are drawn: the player's slot (4) is on top. */
+export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 /** The playfield in the byte columns and rows of the original. */
 const PLAYFIELD_COLUMNS = 160;
 const PLAYFIELD_ROWS = 200;
-/** The prop's anchor row snaps to even rows; the first region's bit in the active-region mask. */
+/** A camera step reveals four byte columns at the right edge. */
+const REVEALED_COLUMNS = 4;
+/** The prop's anchor row snaps to even rows. */
 const REGION_Y_ALIGNMENT = 254;
-/** Flag bits of rendererFlags and rendererPhaseAndFlags. */
-const RENDERER_ENABLED = 16;
+
+/** A `rendererResponseCount` with its high bit set: no response is pending. */
+export const RESPONSE_IDLE = 255;
+/** The `rendererControl` that draws the prop with doubled lines, as at the start of a session and stage. */
+export const RENDER_CONTROL_DEFAULT = 255;
+/** When this bit of `rendererControl` is clear the prop is drawn with single instead of doubled lines. */
+const PROP_DOUBLED_LINES_BIT = 1;
 const TILE_LAYER_CELLS = 1024;
 const EDGE_MASK_GLYPH = 255;
 
@@ -84,9 +102,20 @@ export class SceneRenderer {
   clipRight = 0;
   clipTop = 0;
   clipBottom = 0;
+  /**
+   * The scene's response countdown: a value with the high bit set means idle; otherwise a hit or
+   * side response is pending (it counts down once per update, and a pending one also draws the
+   * frame shake).
+   */
   rendererResponseCount = 0;
+  /**
+   * A latch for the boundary response: zero allows the next one (and sets it to 10); the combatant
+   * clears and marks it, and the session advances it at each stage and menu boundary.
+   */
   sceneCallbackFlag = 0;
-  rendererFlags = 0;
+  /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
+  renderingEnabled = false;
+  /** Impact render control: its low bit selects doubled lines for the prop (255 sets it, 254 clears it). */
   rendererControl = 0;
   /** One record for each of EDGE_MASK_ARTWORK_CELLS, in that order. */
   ownerCells: AssetTileOwner[] = EDGE_MASK_ARTWORK_CELLS.map(() => ({
@@ -113,9 +142,6 @@ export class SceneRenderer {
     dirtyTop: 0,
     dirtyBottom: 0,
   }));
-
-  /** The player's slot (4) draws first, then the slots in order. */
-  drawOrder: number[] = [4, 0, 1, 2, 3];
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
   palettes: number[] = Array.from({ length: 320 }, () => 0);
@@ -158,6 +184,11 @@ export class SceneRenderer {
     return placed ? this.firstBandY & REGION_Y_ALIGNMENT : this.firstBandY;
   }
 
+  /** The session steps the boundary-response latch at each menu, stage and attract boundary. */
+  advanceSceneCallbackLatch(): void {
+    this.sceneCallbackFlag++;
+  }
+
   /** Clear what a new session must not inherit: the shake request, hit response and colours. */
   resetForNewSession(): void {
     this.rendererResponseCount = 0;
@@ -184,13 +215,13 @@ export class SceneRenderer {
 
     const street = this.street;
 
-    if (street && this.backgroundSource === 'tiles' && this.clipBottom > 32) {
+    if (street && this.backgroundSource === 'tiles' && this.clipBottom > STREET_FIRST_LINE) {
       const bottom = this.clipBottom;
-      const top = Math.max(32, this.clipTop);
+      const top = Math.max(STREET_FIRST_LINE, this.clipTop);
 
       // HUD and the live glyph-255 band finish on row 31.
-      if (this.clipTop < 32) {
-        this.clipBottom = 32;
+      if (this.clipTop < STREET_FIRST_LINE) {
+        this.clipBottom = STREET_FIRST_LINE;
         this.renderTileRectangle(buffers);
       }
 
@@ -234,7 +265,7 @@ export class SceneRenderer {
       this.paletteRow = palettes;
 
       for (let cell = 0; cell < width; cell++) {
-        const color = requiredAt(this.game.renderer.overlayTiles, row + first + cell);
+        const color = requiredAt(this.overlayTiles, row + first + cell);
 
         const at = (first + cell) * 4;
 
@@ -276,7 +307,7 @@ export class SceneRenderer {
   }
 
   renderAndFlushEnabledRectangle(buffers: VideoBuffers): void {
-    if (!(this.rendererFlags & RENDERER_ENABLED)) {
+    if (!this.renderingEnabled) {
       return;
     }
 
@@ -306,12 +337,7 @@ export class SceneRenderer {
   }
 
   flushAccumulatedSceneRectangle(buffers: VideoBuffers): void {
-    this.setCurrentRectangle({
-      left: this.game.renderer.flushBounds.left,
-      right: this.game.renderer.flushBounds.right,
-      top: this.game.renderer.flushBounds.top,
-      bottom: this.game.renderer.flushBounds.bottom,
-    });
+    this.setCurrentRectangle(this.flushBounds);
     this.flushNonemptyRectangleWithinScreenWidth(buffers);
   }
 
@@ -328,45 +354,41 @@ export class SceneRenderer {
     this.prepareAndRenderTileRectangle(buffers);
     this.clipTop = top;
 
-    for (let order = 4; order >= 0; order--) {
-      const entity = requiredAt(this.drawOrder, order);
+    for (const slot of SPRITE_DRAW_ORDER) {
+      const view = requiredAt(this.entityViews, slot);
+      const entity = requiredAt(this.game.entities.items, slot);
+
+      if (view.previousRole === EntityRole.Unused || view.frame === 255) {
+        continue;
+      }
 
       if (
-        requiredAt(this.entityViews, entity).previousRole === EntityRole.Unused ||
-        requiredAt(this.entityViews, entity).frame === 255
+        Math.max(0, view.left - SPRITE_MARGIN_COLUMNS) >= this.clipRight ||
+        toByte(view.right - SPRITE_MARGIN_COLUMNS) <= this.clipLeft
       ) {
         continue;
       }
 
       if (
-        Math.max(0, requiredAt(this.entityViews, entity).left - 12) >= this.clipRight ||
-        toByte(requiredAt(this.entityViews, entity).right - 12) <= this.clipLeft
+        toByte(view.top - SPRITE_MARGIN_ROWS) >= this.clipBottom ||
+        toByte(view.bottom - SPRITE_MARGIN_ROWS) <= this.clipTop
       ) {
         continue;
       }
 
-      if (
-        toByte(requiredAt(this.entityViews, entity).top - 50) >= this.clipBottom ||
-        toByte(requiredAt(this.entityViews, entity).bottom - 50) <= this.clipTop
-      ) {
-        continue;
-      }
-
-      const frame = requiredAt(this.game.entities.items, entity).renderedFrame;
+      const frame = entity.renderedFrame;
       const rowCount =
-        requiredAt(this.game.entities.items, entity).assetVariant === ArtworkVariant.Prop &&
-        !(this.rendererControl & 1)
+        entity.assetVariant === ArtworkVariant.Prop &&
+        !(this.rendererControl & PROP_DOUBLED_LINES_BIT)
           ? 1
           : 2;
 
       this.game.spriteRenderer.paintSprite(
         requiredAt(sprites, frame),
         {
-          x:
-            requiredAt(this.entityViews, entity).right -
-            this.game.geometry.frameDefinition(frame).drawn.width,
-          y: requiredAt(this.entityViews, entity).top,
-          mirrored: requiredAt(this.game.entities.items, entity).facing !== Facing.Right,
+          x: view.right - this.game.geometry.frameDefinition(frame).drawn.width,
+          y: view.top,
+          mirrored: entity.facing !== Facing.Right,
           rowCount,
         },
         (spans, layout) => {
@@ -381,8 +403,8 @@ export class SceneRenderer {
       );
     }
 
-    if (this.game.renderer.flushBounds.right !== 0) {
-      this.clipBottom = 32;
+    if (this.flushBounds.right !== 0) {
+      this.clipBottom = STREET_FIRST_LINE;
     }
 
     this.flushNonemptyRectangleWithinScreenWidth(buffers);
@@ -393,13 +415,14 @@ export class SceneRenderer {
     buffers: VideoBuffers,
     entity: number,
   ): void {
-    const top = Math.max(requiredAt(this.entityViews, entity).dirtyTop, this.copyTop);
+    const view = requiredAt(this.entityViews, entity);
+    const top = Math.max(view.dirtyTop, this.copyTop);
 
     this.setCurrentRectangle({
-      left: requiredAt(this.entityViews, entity).dirtyLeft,
-      right: toByte(requiredAt(this.entityViews, entity).dirtyRight + (top < 32 ? 8 : 0)),
+      left: view.dirtyLeft,
+      right: toByte(view.dirtyRight + (top < STREET_FIRST_LINE ? HUD_REPAINT_EXTRA_UNITS : 0)),
       top,
-      bottom: Math.min(requiredAt(this.entityViews, entity).dirtyBottom, this.copyBottom),
+      bottom: Math.min(view.dirtyBottom, this.copyBottom),
     });
     this.backgroundSource = 'cache';
     this.composeEntitySpritesInCurrentRectangle(sprites, buffers);
@@ -409,16 +432,15 @@ export class SceneRenderer {
   scrollVideoWorkBufferRows(buffers: VideoBuffers): void {
     scrollStreetLines(buffers);
 
-    this.game.renderer.flushBounds.left = 0;
-    this.game.renderer.pendingBounds.left = 156;
-    this.game.renderer.flushBounds.right = 160;
-    this.game.renderer.pendingBounds.right = 160;
-    this.game.renderer.flushBounds.top = 32;
-    this.game.renderer.flushBounds.bottom = 200;
-    this.game.renderer.pendingBounds.bottom = 200;
-    this.game.renderer.pendingBounds.top = toByte(
-      Math.min(32, this.game.renderer.pendingBounds.top),
-    );
+    // The whole street is shown again; the column the scroll revealed (the last four) is pending.
+    this.flushBounds.left = 0;
+    this.flushBounds.right = PLAYFIELD_COLUMNS;
+    this.flushBounds.top = STREET_FIRST_LINE;
+    this.flushBounds.bottom = PLAYFIELD_ROWS;
+    this.pendingBounds.left = PLAYFIELD_COLUMNS - REVEALED_COLUMNS;
+    this.pendingBounds.right = PLAYFIELD_COLUMNS;
+    this.pendingBounds.top = Math.min(STREET_FIRST_LINE, this.pendingBounds.top);
+    this.pendingBounds.bottom = PLAYFIELD_ROWS;
   }
 
   /**

@@ -16,6 +16,7 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
+import { RESPONSE_IDLE } from './rendering/scene/renderer.js';
 import { INITIAL_FURTHEST_VARIANT, type LifecycleOutcome } from './session/players.js';
 import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
@@ -213,8 +214,8 @@ export class BadstrGame {
     this.prepareSessionScreen();
 
     for (;;) {
-      state.renderer.rendererResponseCount = 255;
-      state.renderer.sceneCallbackFlag++;
+      state.renderer.rendererResponseCount = RESPONSE_IDLE;
+      state.renderer.advanceSceneCallbackLatch();
       state.hud.markTimerTileCellsDirty();
       state.audio.soundSequence = SoundSequence.Music;
       await this.runTitleMenuOrEnterDemo();
@@ -226,16 +227,16 @@ export class BadstrGame {
   private prepareSessionScreen(): void {
     const state = this.components;
 
-    state.renderer.rendererFlags = 0;
+    state.renderer.renderingEnabled = false;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
-    state.renderer.sceneCallbackFlag++;
+    state.renderer.advanceSceneCallbackLatch();
     state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);
     state.session.initializeEntityHeightLanes();
-    state.renderer.rendererFlags = 27;
+    state.renderer.renderingEnabled = true;
     state.hud.initializePlayerSessionState(this.invalidateTiles);
   }
 
