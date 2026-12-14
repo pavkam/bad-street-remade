@@ -58,7 +58,7 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 [Actor spawns](src/data/spawns.ts) declare starting health, scene position, facing and optional expiry for each named preset. The [pose sheets](src/data/actor-poses.ts) connect named animation poses to their editable bitmaps; each bitmap is named after its pose, as in `sprites/player/short-punch.bmp`. The build checks that every sprite belongs to a pose, including the deliberately blank images.
 
-Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an EGA version. Stages five apart share a street, so 1 and 6 use the same pair. Checkpoint images supply the sections that differ when play resumes. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
+Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an EGA version. Stages five apart share a street, so 1 and 6 use the same pair. Checkpoint images supply the sections that differ when play resumes. Both profiles draw into a 320 × 200 picture of palette indices, which the presenter maps to Canvas colours. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
 
 The [HUD layout](src/data/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [font](src/data/font.ts) names each tile code and maps characters to it. The [screen layouts](src/data/screen-text.ts) place words and live values by glyph column and row. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
 
