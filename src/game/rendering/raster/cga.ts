@@ -78,7 +78,7 @@ export class CgaRenderer {
       const destination = lineOffset(line) + left;
 
       if (fromCache) {
-        copyPixels(buffers.underlay, buffers.work, destination, destination, width * TILE_WIDTH);
+        this.game.renderer.restoreBackgroundLine(buffers, line, left, width * TILE_WIDTH);
       } else {
         const firstCell = this.game.renderer.firstTileColumn;
         const paletteRow = palettes + (line & 1 ? ODD_LINE_PALETTE : 0);

@@ -2,7 +2,7 @@ import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { type DisplayProfile, Picture, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
-import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
+import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { EntityRole, Facing } from '../../game-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
@@ -12,6 +12,8 @@ import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { TileRectangle } from '../tiles.js';
 
 const TILE_SIDE = 8;
+/** The first line of the street; the lines above it hold the HUD. */
+const STREET_FIRST_LINE = 32;
 /** The playfield in the byte columns and rows of the original, and the margins of sprite space. */
 const PLAYFIELD_COLUMNS = 160;
 const PLAYFIELD_ROWS = 200;
@@ -282,6 +284,26 @@ export class SceneRenderer {
     } else {
       this.game.cga.renderCgaRectangleIntoWorkBuffer(buffers);
     }
+  }
+
+  /** Restore `count` pixels of a line of the work layer from the background: the street where there is one. */
+  restoreBackgroundLine(buffers: VideoBuffers, line: number, left: number, count: number): void {
+    if (this.street && line >= STREET_FIRST_LINE) {
+      paintStreetLine(
+        this.street,
+        this.game.camera.viewportLeftPixels,
+        buffers,
+        line,
+        left,
+        left + count,
+      );
+
+      return;
+    }
+
+    const offset = lineOffset(line) + left;
+
+    copyPixels(buffers.underlay, buffers.work, offset, offset, count);
   }
 
   renderAndFlushEnabledRectangle(buffers: VideoBuffers): void {
