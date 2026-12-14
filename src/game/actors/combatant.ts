@@ -5,7 +5,6 @@ import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
 import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { toByte } from '../encoding.js';
 import { wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, BoundaryMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
@@ -354,12 +353,12 @@ export abstract class CombatantActor extends GameActor {
       do {
         this.face('backward');
         this.nudge(move.lungeShift);
-        yield this.presentFrame(move.swayBack[0]);
+        yield this.presentFrame(move.swayBackLean);
         this.nudge(move.swayShift);
-        yield this.presentFrame(move.swayBack[1]);
+        yield this.presentFrame(move.swayBackUpright);
         this.face('forward');
         this.nudge(move.swayShift);
-        yield this.presentFrame(move.swayBack[2]);
+        yield this.presentFrame(move.swayBackReturn);
       } while (this.isStaminaDepleted());
     }
   }
@@ -561,7 +560,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   saveEntityInterruptedAssetVariant(): void {
-    this.state.retainedAssetVariant = toByte(this.state.previousAssetVariant);
+    this.state.retainedAssetVariant = this.state.previousAssetVariant;
   }
 
   /**

@@ -107,3 +107,29 @@ Traced, not observed:
    (false) is the one added key.
 4. Frames: present-for-present SHA-1 comparison of all 84 recordings against the head before the
    change: no difference.
+
+## Owner records of artwork cells nothing reads
+
+Removed: 18 of the renderer's 26 `ownerCells` records (cells 4 to 9 and 14 to 25), the `offset` field
+of every record, and the writes to them in `EntityAssets.assignAssetVariantStorageOwner`,
+`resetEntityPool`, `SceneSetup.resetAuxiliaryPoolsAndStageLookup` and the per-cell loop of
+`RenderGeometry.deriveEntityAndBackgroundRenderGeometry`. The eight records that remain are
+`EDGE_MASK_ARTWORK_CELLS` (cells 0 to 3 and 10 to 13). Restore from the parent of the commit that
+adds this entry.
+
+Traced, not observed:
+
+1. Readers of `owner`, `savedOwner`, `tile` and `offset` (`git grep ownerCells` in `src`, `tests`,
+   `tools`): `offset` is read by nothing (the large-sprite loop that read `savedOffset` went with
+   #426). `savedOwner` is read for cell 0 only (`RenderGeometry`, the prop's anchor). `tile` is read
+   by `SceneFrames.updateScene` for cells 0 to 3 and 10 to 13 only, to fill the glyph 255 edge mask.
+   `owner` is read only to compute those two. Every other cell's fields feed only each other.
+2. Writers: `assignAssetVariantStorageOwner` (owner, from `artworkCells(variant)`), the two resets
+   (owner and savedOwner to 255) and the `changed` loop (savedOwner and tile). None depends on a read of
+   another cell, so skipping the unread cells changes no read value.
+3. Pins: `tests/fixtures/geometry.json` and `tests/fixtures/asset-allocation.json` were re-recorded
+   from the code before this change (snapshot e8f5582, the captures reduced to the eight surviving
+   records, still drawing the random numbers of all 26 so the stream is unchanged; extents and call
+   counts are identical to the previous recording) and the new code reproduces them exactly.
+   `renderer-initial-state.json` lost only the 18 records and the `offset` key (filtered, all zeros).
+   Never record these from the changed code.

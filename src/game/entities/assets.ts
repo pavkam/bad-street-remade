@@ -11,7 +11,12 @@ import {
   NO_OWNER,
   SHARED_ARTWORK_VARIANT_COUNT,
 } from '../../data/artwork-rules.js';
-import { HEIGHT_LANE_COUNT, SCENE_BASE_HEIGHT, STANDING_ROW } from '../../data/entity-rules.js';
+import {
+  HEIGHT_LANE_COUNT,
+  ownerRecordSlot,
+  SCENE_BASE_HEIGHT,
+  STANDING_ROW,
+} from '../../data/entity-rules.js';
 import {
   ActionMode,
   ActorDirection,
@@ -82,9 +87,12 @@ export class EntityAssets {
   }
 
   assignAssetVariantStorageOwner(inputVariant: number, owner: number): void {
-    for (const { cell, columnOffset } of artworkCells(inputVariant)) {
-      requiredAt(this.game.renderer.ownerCells, cell).owner = owner;
-      requiredAt(this.game.renderer.ownerCells, cell).offset = columnOffset;
+    for (const { cell } of artworkCells(inputVariant)) {
+      const slot = ownerRecordSlot(cell);
+
+      if (slot !== undefined) {
+        requiredAt(this.game.renderer.ownerCells, slot).owner = owner;
+      }
     }
   }
 
@@ -173,9 +181,9 @@ export class EntityAssets {
   resetEntityPool(): void {
     this.game.actors.clear();
 
-    for (let cell = 25; cell >= 0; cell--) {
-      requiredAt(this.game.renderer.ownerCells, cell).savedOwner = NO_OWNER;
-      requiredAt(this.game.renderer.ownerCells, cell).owner = NO_OWNER;
+    for (const record of this.game.renderer.ownerCells) {
+      record.savedOwner = NO_OWNER;
+      record.owner = NO_OWNER;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {

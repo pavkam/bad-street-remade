@@ -12,6 +12,7 @@ import { BYTE_HIGH_BIT } from '../encoding.js';
 import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels } from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
+import type { Entity } from './pool.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const SUBPIXEL_UNITS = 256;
@@ -83,30 +84,9 @@ export class EntityMotion {
       }
 
       const previousHalf = Math.floor(actor.x / HALF_WORLD_WIDTH);
-      const delta = actor.horizontalDelta;
-      const phase = actor.motionPhase;
+      const isPlayer = entity === this.game.entities.playerEntitySlot;
 
-      if (this.game.entities.framesPending !== 0 && delta !== 0) {
-        actor.horizontalDelta = 0;
-        actor.x = wrapSceneX(actor.x + pendingStepDistance(delta));
-      } else if (phase < 128) {
-        if (phase !== MotionPhase.Continuous) {
-          actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
-        }
-
-        const displacement =
-          actor.frameDurationCopy === actor.frameDuration
-            ? (actor.motionRate * actor.frameDurationCopy) % (SUBPIXEL_UNITS * HALF_WORLD_WIDTH)
-            : 0;
-
-        const distance = displacement / SUBPIXEL_UNITS;
-        const position = wrapSceneX(
-          actor.x + actor.xFraction / SUBPIXEL_UNITS + (actor.movingLeft ? -distance : distance),
-        );
-
-        actor.x = Math.floor(position);
-        actor.xFraction = (position - actor.x) * SUBPIXEL_UNITS;
-      } else if (entity === this.game.entities.playerEntitySlot) {
+      if (!this.advanceHorizontalPosition(actor, isPlayer)) {
         continue;
       }
 
@@ -115,84 +95,139 @@ export class EntityMotion {
         continue;
       }
 
-      if (entity === this.game.entities.playerEntitySlot) {
-        const anchor = this.game.entities.playerAnchorCorrection;
-        const position = wrapSceneX(actor.x + anchor);
+      if (isPlayer) {
+        this.keepPlayerInsideStreet(actor);
+      } else {
+        this.turnOpponentAtStreetEdge(entity, actor);
+        this.trackOpponentOffscreen(entity, actor);
+      }
+    }
+  }
 
-        if (position < PLAYER_LEFT_LIMIT || position > PLAYER_WRAP_LIMIT) {
-          actor.x = anchor === 0 ? PLAYER_LEFT_LIMIT : 0;
-        } else if (position > PLAYER_RIGHT_LIMIT) {
-          actor.x = anchor === 0 ? PLAYER_RIGHT_LIMIT : PLAYER_RIGHT_LIMIT - anchor;
-        }
+  /**
+   * Moves the actor by its pending step or by its fixed-point speed. Returns false when the
+   * player is mid-way through a locked motion phase, which also skips its boundary checks.
+   */
+  private advanceHorizontalPosition(actor: Entity, isPlayer: boolean): boolean {
+    const delta = actor.horizontalDelta;
+    const phase = actor.motionPhase;
 
-        continue;
+    if (this.game.entities.framesPending !== 0 && delta !== 0) {
+      actor.horizontalDelta = 0;
+      actor.x = wrapSceneX(actor.x + pendingStepDistance(delta));
+    } else if (phase < 128) {
+      if (phase !== MotionPhase.Continuous) {
+        actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
       }
 
-      const mode = actor.boundaryMode;
+      const displacement =
+        actor.frameDurationCopy === actor.frameDuration
+          ? (actor.motionRate * actor.frameDurationCopy) % (SUBPIXEL_UNITS * HALF_WORLD_WIDTH)
+          : 0;
+      const distance = displacement / SUBPIXEL_UNITS;
+      const position = wrapSceneX(
+        actor.x + actor.xFraction / SUBPIXEL_UNITS + (actor.movingLeft ? -distance : distance),
+      );
 
-      if (
-        !(mode & BYTE_HIGH_BIT) &&
-        mode >= BoundaryMode.EdgeBound &&
-        actor.assetVariant !== ArtworkVariant.Prop
-      ) {
-        const near = wrapSceneX(
-          actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
-        );
+      actor.x = Math.floor(position);
+      actor.xFraction = (position - actor.x) * SUBPIXEL_UNITS;
+    } else if (isPlayer) {
+      return false;
+    }
 
-        this.game.entities.boundaryMeasurement = near % HALF_WORLD_WIDTH;
-        const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
-        let outsideRight = false;
+    return true;
+  }
 
-        if (!outsideLeft) {
-          const far = wrapSceneX(
-            actor.x + this.game.geometry.measureFarAnchor(entity, actor.geometryFrame),
-          );
+  /** The player stays between the street's left limit and its right limit (or wraps back to the start). */
+  private keepPlayerInsideStreet(actor: Entity): void {
+    const anchor = this.game.entities.playerAnchorCorrection;
+    const position = wrapSceneX(actor.x + anchor);
 
-          this.game.entities.boundaryMeasurement = far % HALF_WORLD_WIDTH;
-          outsideRight = far >= OPPONENT_RIGHT_LIMIT;
-        }
+    if (position < PLAYER_LEFT_LIMIT || position > PLAYER_WRAP_LIMIT) {
+      actor.x = anchor === 0 ? PLAYER_LEFT_LIMIT : 0;
+    } else if (position > PLAYER_RIGHT_LIMIT) {
+      actor.x = anchor === 0 ? PLAYER_RIGHT_LIMIT : PLAYER_RIGHT_LIMIT - anchor;
+    }
+  }
 
-        if (outsideLeft || outsideRight) {
-          if (mode === BoundaryMode.StopAtEdge) {
-            this.stopEntityHorizontalMotion(entity);
-          } else {
-            this.triggerRendererBoundaryResponse();
-            this.setFacing(entity, outsideRight);
-          }
-        }
-      }
+  /** An edge-bound opponent whose picture crosses a street edge stops or turns around. */
+  private turnOpponentAtStreetEdge(entity: number, actor: Entity): void {
+    const mode = actor.boundaryMode;
 
-      if (actor.x < HALF_WORLD_WIDTH) {
-        actor.boundaryState = 0;
-        continue;
-      }
+    if (
+      mode & BYTE_HIGH_BIT ||
+      mode < BoundaryMode.EdgeBound ||
+      actor.assetVariant === ArtworkVariant.Prop
+    ) {
+      return;
+    }
 
-      if (actor.boundaryMode & BYTE_HIGH_BIT) {
-        continue;
-      }
+    const near = wrapSceneX(
+      actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
+    );
 
-      const boundary = actor.boundaryState;
-      const right = actor.x >= OFFSCREEN_TURN_THRESHOLD;
+    this.game.entities.boundaryMeasurement = near % HALF_WORLD_WIDTH;
+    const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
+    let outsideRight = false;
 
-      if (boundary === 0) {
-        actor.boundaryState = right ? 255 : 1;
-        continue;
-      }
+    if (!outsideLeft) {
+      const far = wrapSceneX(
+        actor.x + this.game.geometry.measureFarAnchor(entity, actor.geometryFrame),
+      );
 
-      if (right ? Boolean(boundary & BYTE_HIGH_BIT) : !(boundary & BYTE_HIGH_BIT)) {
-        continue;
-      }
+      this.game.entities.boundaryMeasurement = far % HALF_WORLD_WIDTH;
+      outsideRight = far >= OPPONENT_RIGHT_LIMIT;
+    }
 
-      actor.x = right ? OFFSCREEN_REENTRY_FROM_RIGHT : OFFSCREEN_REENTRY_FROM_LEFT;
-      this.setFacing(entity, right);
+    if (!outsideLeft && !outsideRight) {
+      return;
+    }
 
-      if (actor.boundaryMode === BoundaryMode.None) {
-        this.stopEntityHorizontalMotion(entity);
-      }
+    if (mode === BoundaryMode.StopAtEdge) {
+      this.stopEntityHorizontalMotion(entity);
+    } else {
+      this.triggerRendererBoundaryResponse();
+      this.setFacing(entity, outsideRight);
+    }
+  }
 
-      if (right && actor.boundaryMode !== BoundaryMode.None) {
-        actor.boundaryState = 1;
-      }
+  /**
+   * An opponent in the off-screen half remembers which side it left by (`boundaryState`: 1 left,
+   * 255 right) and re-enters from the opposite side once it has come back through the far edge.
+   */
+  private trackOpponentOffscreen(entity: number, actor: Entity): void {
+    if (actor.x < HALF_WORLD_WIDTH) {
+      actor.boundaryState = 0;
+
+      return;
+    }
+
+    if (actor.boundaryMode & BYTE_HIGH_BIT) {
+      return;
+    }
+
+    const boundary = actor.boundaryState;
+    const right = actor.x >= OFFSCREEN_TURN_THRESHOLD;
+
+    if (boundary === 0) {
+      actor.boundaryState = right ? 255 : 1;
+
+      return;
+    }
+
+    if (right ? Boolean(boundary & BYTE_HIGH_BIT) : !(boundary & BYTE_HIGH_BIT)) {
+      return;
+    }
+
+    actor.x = right ? OFFSCREEN_REENTRY_FROM_RIGHT : OFFSCREEN_REENTRY_FROM_LEFT;
+    this.setFacing(entity, right);
+
+    if (actor.boundaryMode === BoundaryMode.None) {
+      this.stopEntityHorizontalMotion(entity);
+    }
+
+    if (right && actor.boundaryMode !== BoundaryMode.None) {
+      actor.boundaryState = 1;
     }
   }
 
