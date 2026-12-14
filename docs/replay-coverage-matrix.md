@@ -20,7 +20,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 3 | opening-3, ending-3, death-3 | opening-3, ending-3, death-3 |
 | 4 | opening-4, clear-4, death-4-cp1 | opening-4, clear-4, death-4-cp1 |
 | 5 | opening-5, clear-5, death-5, death-5-cp1 | opening-5, clear-5, death-5, death-5-cp1 |
-| 6 | opening-6, clear-6 | opening-6, clear-6 |
+| 6 | opening-6, clear-6, death-6-cp1 | opening-6, clear-6, death-6-cp1 |
 | 7 | opening-7, clear-7, death-7 | opening-7, clear-7, death-7 |
 | 8 | opening-8, death-8 | opening-8, death-8 |
 | 9 | opening-9, death-9 | opening-9, death-9 |
@@ -50,7 +50,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 3 | ending-3 (cp 1), ending-3 (cp 2) | ending-3 (cp 1), ending-3 (cp 2) |
 | 4 | clear-4 (cp 1), clear-4 (cp 2), death-4-cp1 (cp 1) | clear-4 (cp 1), clear-4 (cp 2), death-4-cp1 (cp 1) |
 | 5 | clear-5 (cp 1), clear-5 (cp 2), death-5-cp1 (cp 1) | clear-5 (cp 1), clear-5 (cp 2), death-5-cp1 (cp 1) |
-| 6 | clear-6 (cp 1) | clear-6 (cp 1) |
+| 6 | clear-6 (cp 1), death-6-cp1 (cp 1) | clear-6 (cp 1), death-6-cp1 (cp 1) |
 | 7 | clear-7 (cp 1) | clear-7 (cp 1) |
 | 8 | **gap** | **gap** |
 | 9 | **gap** | **gap** |
@@ -65,7 +65,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 3 | death-3 | death-3 |
 | 4 | checkpoint-death, death-4-cp1 | checkpoint-death, death-4-cp1 |
 | 5 | death-5, death-5-cp1 | death-5, death-5-cp1 |
-| 6 | karate-followup | karate-followup |
+| 6 | death-6-cp1, karate-followup | death-6-cp1, karate-followup |
 | 7 | death-7 | death-7 |
 | 8 | death-8 | death-8 |
 | 9 | death-9 | death-9 |
@@ -142,4 +142,5 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | death-9 | 9 | opening, cp 0 | 297 | candidate-side route searched on the original | observed | observed |
 | death-4-cp1 | 4 | opening, cp 0 | 637 | candidate-side route searched on the original | observed | observed |
 | death-5-cp1 | 5 | opening, cp 0 | 675 | candidate-side route searched on the original | observed | observed |
+| death-6-cp1 | 6 | opening, cp 0 | 424 | candidate-side route searched on the original | observed | observed |
 | karate-followup | 6 | checkpoint, cp 1 | 879 | tag tape | observed | observed |
