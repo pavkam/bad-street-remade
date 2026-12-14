@@ -58,6 +58,15 @@ const landmarks = {
     1028: { level: 6, lives: 5 },
     1029: { level: 7, checkpoint: 0, lives: 5 },
   },
+  // Complete Level 10 clear from the opening: checkpoint transitions and the successor, no life lost.
+  'clear-10': {
+    622: { level: 10, checkpoint: 0, lives: 5 },
+    623: { level: 10, checkpoint: 1, lives: 5 },
+    779: { level: 10, checkpoint: 1, lives: 5 },
+    780: { level: 10, checkpoint: 2, lives: 5 },
+    1164: { level: 10, lives: 5 },
+    1165: { level: 6, checkpoint: 0, lives: 5 },
+  },
   bomb: {
     46: { drops: [BOMB] },
     103: { health: 5 },
@@ -172,7 +181,7 @@ test('a portable ending tape covers each of the ten content variants', () => {
 test('complete opening-to-successor clears are listed separately', () => {
   assert.deepEqual(
     scenarios.filter((scenario) => scenario.start === 'opening').map(({ id }) => id),
-    ['clear-4', 'clear-7', 'clear-6'],
+    ['clear-4', 'clear-7', 'clear-6', 'clear-10'],
   );
 });
 
