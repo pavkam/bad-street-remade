@@ -2,7 +2,7 @@ import type { StreetPicture } from '../../../data/street-pictures.js';
 import { requiredAt } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { CGA_RGB, EGA_RGB, TileGrid } from '../video-format.js';
+import { CGA_RGB, type DisplayProfile, EGA_RGB, TileGrid } from '../video-format.js';
 
 export interface StreetEntry {
   readonly picture: StreetPicture;
@@ -45,39 +45,77 @@ function paletteIndices(inks: readonly number[]): number[] {
 const cgaIndices = paletteIndices(CGA_INKS);
 const egaIndices = paletteIndices(EGA_INKS);
 
-/** Project integer source pixels into the same work rows that subsequent actor spans and shake copies consume. */
-export function paintStreetRectangle(
+/**
+ * The picture's display indices as a raster, so a screen line is a copy rather than a lookup per
+ * pixel. A picture is read when first drawn, which is when a replaced picture takes effect.
+ */
+const rasters = new WeakMap<StreetPicture, Map<DisplayProfile, Uint8Array>>();
+
+function streetRaster(picture: StreetPicture, profile: DisplayProfile): Uint8Array {
+  const known = rasters.get(picture) ?? new Map<DisplayProfile, Uint8Array>();
+  const cached = known.get(profile);
+
+  if (cached) {
+    return cached;
+  }
+
+  const indices = profile === 'ega' ? egaIndices : cgaIndices;
+  const raster = new Uint8Array(picture.width * picture.height);
+
+  for (let y = 0; y < picture.height; y++) {
+    for (let x = 0; x < picture.width; x++) {
+      raster[y * picture.width + x] = requiredAt(indices, picture.pixelAt(x, y));
+    }
+  }
+
+  known.set(profile, raster);
+  rasters.set(picture, known);
+
+  return raster;
+}
+
+/**
+ * Restore one street line from `left` to `right` (pixels) in the work layer: the background cache
+ * first, then the street's picture over the part of the line that has art. A line left of the art
+ * keeps the cache, which holds what the screen showed before the street (the stage card), scrolled
+ * with the street. The street itself is never cached: it is the picture at the camera's offset.
+ */
+export function paintStreetLine(
   { picture, firstColumn }: StreetEntry,
+  viewportLeft: number,
+  buffers: VideoBuffers,
+  line: number,
+  left: number,
+  right: number,
+): void {
+  const row = lineOffset(line);
+
+  copyPixels(buffers.underlay, buffers.work, row + left, row + left, right - left);
+
+  // Pixels before the entry's first column are not the street's yet.
+  let x = Math.min(right, Math.max(left, firstColumn * TileGrid.PixelTileWidth - viewportLeft));
+  const raster = streetRaster(picture, buffers.kind);
+  const source = (line - PLAYFIELD_TOP) * picture.width;
+
+  while (x < right) {
+    const worldX = viewportLeft + x;
+    const sourceX =
+      worldX >= picture.width ? worldX - SCENERY_LOOP_COLUMNS * COLUMN_PIXELS : worldX;
+    const run = Math.min(right - x, picture.width - sourceX);
+
+    buffers.work.set(raster.subarray(source + sourceX, source + sourceX + run), row + x);
+    x += run;
+  }
+}
+
+/** Project the street into the rectangle's lines of the work layer. */
+export function paintStreetRectangle(
+  street: StreetEntry,
   viewportLeft: number,
   buffers: VideoBuffers,
   bounds: PixelRectangle,
 ): void {
-  // The scrolling rows already hold the previous scene, including the stage
-  // card. Only the newly revealed part of the panorama has entered the viewport.
-  const start = Math.min(
-    bounds.right,
-    Math.max(bounds.left, firstColumn * TileGrid.PixelTileWidth - viewportLeft),
-  );
-  const indices = buffers.kind === 'ega' ? egaIndices : cgaIndices;
-
-  for (let y = bounds.top; y < bounds.bottom; y++) {
-    const row = lineOffset(y);
-    const line = y - PLAYFIELD_TOP;
-
-    for (let x = start; x < bounds.right; x++) {
-      const worldX = viewportLeft + x;
-      const sourceX =
-        worldX >= picture.width ? worldX - SCENERY_LOOP_COLUMNS * COLUMN_PIXELS : worldX;
-
-      buffers.underlay[row + x] = requiredAt(indices, picture.pixelAt(sourceX, line));
-    }
-
-    copyPixels(
-      buffers.underlay,
-      buffers.work,
-      row + bounds.left,
-      row + bounds.left,
-      bounds.right - bounds.left,
-    );
+  for (let line = bounds.top; line < bounds.bottom; line++) {
+    paintStreetLine(street, viewportLeft, buffers, line, bounds.left, bounds.right);
   }
 }
