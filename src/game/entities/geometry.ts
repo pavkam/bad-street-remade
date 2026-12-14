@@ -2,7 +2,8 @@ import type { Impact } from '../actors/action.js';
 import { ArtworkVariant, NO_LANE } from '../../data/artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../../data/actor-poses.js';
 import { ActionMode, Facing, isUnusedEntityRole, LANE_BAND_HEIGHT } from '../game-rules.js';
-import { BYTE_MASK, requiredAt, toByte } from '../encoding.js';
+import { requiredAt, toByte } from '../encoding.js';
+import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
 import type { SlotSearch } from './pool.js';
@@ -25,7 +26,6 @@ import type { SlotSearch } from './pool.js';
 
 /** Added to `projectedX` before interaction extents are compared. */
 const INTERACTION_X_MARGIN = 64;
-const SCENE_UNITS_PER_PIXEL = 2;
 const MAX_JUMP_HEIGHT_STEP = 41;
 /** Animation frames the height-driven frame advances for every two lines of height. */
 const HEIGHT_FRAMES_PER_STEP = 3;
@@ -40,7 +40,7 @@ const PLAYER_FLOOR_ANIMATION_FRAME = 12;
  * 255. Drawing and mirroring still use the full frame number.
  */
 function interactionIndex(number: number): number {
-  return ((number * SCENE_UNITS_PER_PIXEL) & BYTE_MASK) / SCENE_UNITS_PER_PIXEL;
+  return wrapPixels(toWorldUnits(number)) / SCENE_UNITS_PER_PIXEL;
 }
 
 interface HorizontalExtent {
@@ -62,15 +62,15 @@ function horizontalExtent(
   near: number,
   far: number,
 ): HorizontalExtent {
-  let origin = (projectedX + INTERACTION_X_MARGIN) & BYTE_MASK;
+  let origin = wrapPixels(projectedX + INTERACTION_X_MARGIN);
 
   if (mirrored) {
-    origin = (origin + anchor) & BYTE_MASK;
+    origin = wrapPixels(origin + anchor);
   }
 
   return mirrored
-    ? { low: (origin - far) & BYTE_MASK, high: (origin - near) & BYTE_MASK }
-    : { low: (origin + near) & BYTE_MASK, high: (origin + far) & BYTE_MASK };
+    ? { low: wrapPixels(origin - far), high: wrapPixels(origin - near) }
+    : { low: wrapPixels(origin + near), high: wrapPixels(origin + far) };
 }
 
 /** EntityGeometry owns this subsystem's values and operations. */
@@ -94,7 +94,7 @@ export class EntityGeometry {
 
   /** The same offset in scene units, wrapped to a byte as the original stores it. */
   mirrorShift(variant: number, frame: number): number {
-    return (this.mirrorOffsetPixels(variant, frame) * SCENE_UNITS_PER_PIXEL) & BYTE_MASK;
+    return wrapPixels(toWorldUnits(this.mirrorOffsetPixels(variant, frame)));
   }
 
   measureNearAnchor(entity: number, selector: number): number {
@@ -113,7 +113,7 @@ export class EntityGeometry {
       ? requiredAt(this.game.definitions.variants, actor.assetVariant).width
       : this.frameAnchor(selector);
 
-    return (width * SCENE_UNITS_PER_PIXEL) & BYTE_MASK;
+    return wrapPixels(toWorldUnits(width));
   }
 
   /**
@@ -159,17 +159,15 @@ export class EntityGeometry {
   ): boolean {
     const target = this.game.entities.slot(candidate);
     const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
-    const floorDistance = (hurt.floor * SCENE_UNITS_PER_PIXEL) & BYTE_MASK;
-    const ceilingDistance = (hurt.ceiling * SCENE_UNITS_PER_PIXEL) & BYTE_MASK;
+    const floorDistance = wrapRows(toWorldUnits(hurt.floor));
+    const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
     const ground = target.initialYOrYCopy;
-    const lowEdge = (ground - floorDistance) & BYTE_MASK;
-    const highEdge = (ground - ceilingDistance - (ground >= floorDistance ? 1 : 0)) & BYTE_MASK;
-    const reachHeight =
-      (((requiredAt(this.game.definitions.interactions, descriptor).height *
-        SCENE_UNITS_PER_PIXEL) &
-        BYTE_MASK) +
-        this.game.entities.slot(entity).initialYOrYCopy) &
-      BYTE_MASK;
+    const lowEdge = wrapRows(ground - floorDistance);
+    const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
+    const reachHeight = wrapRows(
+      wrapRows(toWorldUnits(requiredAt(this.game.definitions.interactions, descriptor).height)) +
+        this.game.entities.slot(entity).initialYOrYCopy,
+    );
 
     return reachHeight >= highEdge && reachHeight <= lowEdge;
   }
@@ -234,8 +232,9 @@ export class EntityGeometry {
 
     if (lane !== NO_LANE) {
       actor.framePhase = 0;
-      const baseline =
-        (requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT) & BYTE_MASK;
+      const baseline = wrapRows(
+        requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT,
+      );
       const y = actor.y;
 
       if (baseline >= y) {
