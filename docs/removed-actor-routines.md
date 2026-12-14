@@ -73,3 +73,37 @@ Traced, not observed:
 
 The street is no longer cached either: `paintStreetLine` lays the panorama window at the camera offset
 over the background cache, which keeps the HUD rows and the pre-street stage card.
+
+## Render geometry outputs and the scene phase byte (follow-up to the band removal)
+
+Removed after the band machinery: `RenderGeometry` outputs `derivedX[16]`, `derivedMasks[4]`,
+`bandX`, `baseHeight`, `ownerCells[].savedOffset` and the second lead cell's mask derivation (2BA8
+second half); `SceneRenderer.rendererPhaseAndFlags` and `savedPhase`;
+`RenderGeometry.prepareSceneRendererFlagsAndDerivedPositions` and
+`restoreSceneRendererConfiguration` (now `SceneFrames.updateScene` and `useStagePalette`);
+`session/players.ts` no longer sets `baseHeight`. Restore from the parent of the commit that adds
+this entry.
+
+Traced, not observed:
+
+1. `derivedX`, `bandX`, `baseHeight` and `savedOffset` had no reader once the band steps went
+   (`git grep` in `src`, `tests`, `tools`: writers only). `derivedMasks` had one: bit 0 of
+   `derivedMasks[0]`, read for the prop's anchor row and its previous x. Every branch that wrote
+   `derivedMasks[0]` ORs in `borderFallback`, whose bit 0 is "the first cell's owner is unlocked and
+   lies at x of 256 or more"; the large-sprite loop sets only bits 4 to 7. That bit is now
+   `SceneRenderer.firstBandPastPage`.
+2. `rendererPhaseAndFlags` was set to 16 at session start. The scene rewrote it as
+   `(flags & 0xF8) | phase` with phase at most 7 (the camera phase, or the hit phase of at most
+   3 + the 0 to 7 sub-column phase), and the response phase ORed in is at most 3, so bit 16 is never
+   changed and the low three bits are never read. The only reader tested bit 16 (tile colours with
+   bit 8 draw in two colours); that is `SPECIAL_TILE_COLOR_BIT`. The sub-column phase and hit phase
+   (`rendererResponsePhase`, `rendererCombinedPhase`, written by `StreetBackground.advanceCamera`)
+   now reach no pixel; they stay because `tests/street-camera.test.mjs` pins them, and the four
+   hit-offset draws per scenery command must keep consuming the shared random stream.
+3. Pins: `tests/fixtures/geometry.json` was re-recorded from the code before this change with the
+   reduced state (owner cells without `savedOffset`, `firstBandPastPage` for `derivedMasks[0] & 1`;
+   extents and call counts unchanged) and the new code reproduces it. `renderer-initial-state.json`
+   and `ui-residue.json` lost only the keys and value of the removed storage; `firstBandPastPage`
+   (false) is the one added key.
+4. Frames: present-for-present SHA-1 comparison of all 84 recordings against the head before the
+   change: no difference.

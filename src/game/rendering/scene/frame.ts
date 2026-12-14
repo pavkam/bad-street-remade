@@ -31,8 +31,10 @@ const SHAKE_ROWS = 4;
 const SCROLL_COLUMNS = 4;
 /** The scene advances three updates per paced frame. */
 const UPDATES_PER_FRAME = 3;
-/** The scene flag bits sit above the three-bit phase of the phase-and-flags byte. */
-const PHASE_FLAGS_MASK = 0xf8;
+/** Palette entries the scene starts each update with (background, then the two foregrounds). */
+const SCENE_BACKGROUND_COLOR = 6;
+const SCENE_FOREGROUND_A_COLOR = 1;
+const SCENE_FOREGROUND_B_COLOR = 0;
 /** The edge mask is eight plane cells: the tiles of artwork cells 0 to 3, then cells 10 to 13. */
 const EDGE_MASK_CELLS = 8;
 const EDGE_MASK_SPLIT = 4;
@@ -110,7 +112,7 @@ export class SceneFrames {
 
         record(
           'previousProjectedX',
-          ((renderer.firstBandX >>> 1) | ((requiredAt(renderer.derivedMasks, 0) & 1) << 7)) & 252,
+          ((renderer.firstBandX >>> 1) | ((renderer.firstBandPastPage ? 1 : 0) << 7)) & 252,
         );
         record('previousY', (anchorY + 42) % 256);
         record('frame', actor.renderedFrame);
@@ -243,19 +245,16 @@ export class SceneFrames {
   /**
    * One update of the scene: the camera advances, the entity render geometry is derived, and the
    * scene publishes the eight plane bytes the HUD's last tile row reads as its edge mask. The HUD
-   * is painted with the scene's own palette until the street band is reached.
+   * rows are painted with the scene's own palette; `useStagePalette` switches to the stage's.
    */
   private updateScene(): void {
     const { renderer } = this.game;
-    const phase = renderer.rendererPhaseAndFlags & PHASE_FLAGS_MASK;
 
-    renderer.rendererPhaseAndFlags =
-      isShakePending(renderer.rendererResponseCount) &&
-      (phase | renderer.rendererResponsePhase) !== 0
-        ? phase | renderer.rendererResponsePhase
-        : phase;
     this.game.background.advanceCamera();
-    this.game.renderGeometry.prepareSceneRendererFlagsAndDerivedPositions();
+    renderer.paletteBackground = SCENE_BACKGROUND_COLOR;
+    renderer.paletteForegroundA = SCENE_FOREGROUND_A_COLOR;
+    renderer.paletteForegroundB = SCENE_FOREGROUND_B_COLOR;
+    this.game.renderGeometry.deriveEntityAndBackgroundRenderGeometry();
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
     for (let cell = 0; cell < EDGE_MASK_CELLS; cell++) {
@@ -264,6 +263,14 @@ export class SceneFrames {
         cell < EDGE_MASK_SPLIT ? cell : cell + EDGE_MASK_GAP,
       ).tile;
     }
+  }
+
+  private useStagePalette(): void {
+    const { renderer } = this.game;
+
+    renderer.paletteBackground = toByte(renderer.backgroundColor);
+    renderer.paletteForegroundA = toByte(renderer.foregroundColorA);
+    renderer.paletteForegroundB = toByte(renderer.foregroundColorB);
   }
 
   async renderEntitySceneAndPaceFrame(
@@ -314,7 +321,7 @@ export class SceneFrames {
       }
 
       if (bottom === HUD_ROWS) {
-        this.game.renderGeometry.restoreSceneRendererConfiguration();
+        this.useStagePalette();
       }
 
       renderer.copyTop = bottom;
