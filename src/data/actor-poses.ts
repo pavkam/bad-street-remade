@@ -21,7 +21,12 @@ export interface PoseGeometry {
     readonly floor: number;
     readonly ceiling: number;
   };
-  /** The picture's extent, used to place it and to repaint what it covered. */
+  /**
+   * The picture's extent, used to place it and to repaint what it covered. The width is the
+   * bitmap's width and the height twice its rows (tests/actor-poses.test.mjs checks every pose
+   * against its bitmap and lists the blank and verified exceptions); the tables are built before
+   * any bitmap is decoded, so they state the numbers.
+   */
   readonly drawn: {
     /** Gap from the origin to the picture's near edge when facing right. */
     readonly bearing: number;
@@ -32,11 +37,16 @@ export interface PoseGeometry {
   };
 }
 
+/** One pose: the bitmap that draws it and where its picture and body are. */
+export interface Pose extends PoseGeometry {
+  /** The bitmap under `assets/graphics/sprites`, named after the pose. */
+  readonly image: string;
+}
+
 interface PoseSheet<Name extends string> {
+  readonly poses: Readonly<Record<Name, Pose>>;
+  /** Each pose's number local to the sheet: its position in `poses`, which is the order authored. */
   readonly frames: Readonly<Record<Name, number>>;
-  readonly images: readonly string[];
-  /** Geometry of each pose, in the same order as `images`. */
-  readonly geometry: readonly PoseGeometry[];
 }
 
 /**
@@ -78,12 +88,11 @@ function poseSheet<const Name extends string>(
     Name,
     number
   >;
+  const records = Object.fromEntries(
+    names.map((name) => [name, { image: `${folder}/${poseFileName(name)}`, ...poses[name] }]),
+  ) as Record<Name, Pose>;
 
-  return {
-    frames,
-    images: names.map((name) => `${folder}/${poseFileName(name)}`),
-    geometry: names.map((name) => poses[name]),
-  };
+  return { poses: records, frames };
 }
 
 /** Kebab-case file name of a PascalCase pose name. */
@@ -854,18 +863,18 @@ export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   drawn: { bearing: 24, width: 0, bottomInset: 38, height: 25 },
 };
 
-/** Geometry of every pose, indexed by the global image number the renderer uses. */
-export const poseGeometry: readonly PoseGeometry[] = Object.values(actorPoses).flatMap(
-  (sheet) => sheet.geometry,
+/**
+ * Every pose of every sheet in global image order: sheets follow one another in ascending entity
+ * kind (the order object keys that are integers enumerate in, whatever order the sheets above
+ * are written in), and a sheet's poses follow in pose number. The position of a pose in this list
+ * is its global sprite image number, which is what the renderer is given.
+ */
+export const spritePoses: readonly Pose[] = Object.values(actorPoses).flatMap((sheet) =>
+  Object.values<Pose>(sheet.poses),
 );
 
-/**
- * The bitmaps of every sheet in global image order: sheets follow one another in ascending
- * entity kind (the order object keys that are integers enumerate in, whatever order the sheets
- * above are written in), and a sheet's poses follow in pose number. The position of a bitmap in
- * this list is its global sprite image number, which is what the renderer is given.
- */
-export const spriteFiles = Object.values(actorPoses).flatMap((sheet) => sheet.images);
+/** The bitmaps in global image order. */
+export const spriteFiles: readonly string[] = spritePoses.map((pose) => pose.image);
 
 const firstSpriteImages: Readonly<Record<number, number>> = (() => {
   const first: Record<number, number> = {};
@@ -873,7 +882,7 @@ const firstSpriteImages: Readonly<Record<number, number>> = (() => {
 
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     first[Number(kind)] = next;
-    next += sheet.images.length;
+    next += Object.keys(sheet.poses).length;
   }
 
   return first;

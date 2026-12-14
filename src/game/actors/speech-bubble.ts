@@ -1,5 +1,4 @@
 import { SPEECH_BUBBLE_MOVES } from '../../data/actor-animations/speech-bubble.js';
-import { requiredAt } from '../encoding.js';
 import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -64,7 +63,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   placeEntityTwentyFourXUnitsAfterPlayer(): number {
-    const player = requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot);
+    const player = this.game.entities.player;
 
     this.state.x = player.x + ACTOR_RULES.playerEffectOffset;
 

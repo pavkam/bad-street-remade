@@ -163,8 +163,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   restorePlayerStaminaToTen(): void {
-    requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).health =
-      ACTOR_RULES.maximumHealth;
+    this.game.entities.player.health = ACTOR_RULES.maximumHealth;
   }
 
   setRendererControlToNegativeTwo(): void {
