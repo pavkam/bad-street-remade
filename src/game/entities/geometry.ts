@@ -1,8 +1,8 @@
 import type { Impact } from '../actors/action.js';
-import { ArtworkVariant } from '../../data/artwork-rules.js';
+import { ArtworkVariant, NO_LANE } from '../../data/artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../../data/actor-poses.js';
-import { ActionMode, Facing, isUnusedEntityRole } from '../game-rules.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { ActionMode, Facing, isUnusedEntityRole, LANE_BAND_HEIGHT } from '../game-rules.js';
+import { BYTE_MASK, requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
 import type { SlotSearch } from './pool.js';
@@ -26,8 +26,6 @@ import type { SlotSearch } from './pool.js';
 /** Added to `projectedX` before interaction extents are compared. */
 const INTERACTION_X_MARGIN = 64;
 const SCENE_UNITS_PER_PIXEL = 2;
-/** Height steps between a lane's baseline and the lowest point of a jump arc. */
-const LANE_BAND_HEIGHT = 42;
 const MAX_JUMP_HEIGHT_STEP = 41;
 /** Animation frames the height-driven frame advances for every two lines of height. */
 const HEIGHT_FRAMES_PER_STEP = 3;
@@ -100,7 +98,7 @@ export class EntityGeometry {
   }
 
   measureNearAnchor(entity: number, selector: number): number {
-    const actor = requiredAt(this.game.entities.items, entity);
+    const actor = this.game.entities.slot(entity);
 
     if (actor.geometryFacing === Facing.Right) {
       return 0;
@@ -110,7 +108,7 @@ export class EntityGeometry {
   }
 
   measureFarAnchor(entity: number, selector: number): number {
-    const actor = requiredAt(this.game.entities.items, entity);
+    const actor = this.game.entities.slot(entity);
     const width = actor.geometryFacing
       ? requiredAt(this.game.definitions.variants, actor.assetVariant).width
       : this.frameAnchor(selector);
@@ -127,8 +125,8 @@ export class EntityGeometry {
     candidate: number,
     descriptor: number,
   ): boolean {
-    const actor = requiredAt(this.game.entities.items, entity);
-    const target = requiredAt(this.game.entities.items, candidate);
+    const actor = this.game.entities.slot(entity);
+    const target = this.game.entities.slot(candidate);
     const reach = requiredAt(this.game.definitions.interactions, interactionIndex(descriptor));
     const reachExtent = horizontalExtent(
       actor.projectedX,
@@ -159,7 +157,7 @@ export class EntityGeometry {
     candidate: number,
     descriptor: number,
   ): boolean {
-    const target = requiredAt(this.game.entities.items, candidate);
+    const target = this.game.entities.slot(candidate);
     const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
     const floorDistance = (hurt.floor * SCENE_UNITS_PER_PIXEL) & BYTE_MASK;
     const ceilingDistance = (hurt.ceiling * SCENE_UNITS_PER_PIXEL) & BYTE_MASK;
@@ -170,14 +168,14 @@ export class EntityGeometry {
       (((requiredAt(this.game.definitions.interactions, descriptor).height *
         SCENE_UNITS_PER_PIXEL) &
         BYTE_MASK) +
-        requiredAt(this.game.entities.items, entity).initialYOrYCopy) &
+        this.game.entities.slot(entity).initialYOrYCopy) &
       BYTE_MASK;
 
     return reachHeight >= highEdge && reachHeight <= lowEdge;
   }
 
   candidateAcceptsInteractionAction(candidate: number, interactionAction: Impact): boolean {
-    if (requiredAt(this.game.entities.items, candidate).actionMode >= ActionMode.Locked) {
+    if (this.game.entities.slot(candidate).actionMode >= ActionMode.Locked) {
       return false;
     }
 
@@ -193,19 +191,19 @@ export class EntityGeometry {
     const player = this.game.entities.playerEntitySlot;
 
     if (entity !== player) {
-      if (requiredAt(this.game.entities.items, player).actionMode >= ActionMode.Locked) {
+      if (this.game.entities.slot(player).actionMode >= ActionMode.Locked) {
         return { found: false };
       }
 
       return this.overlapsEntityInteractionHorizontally(entity, player, descriptor) &&
         this.overlapsEntityInteractionVertically(entity, player, descriptor)
-        ? { found: true, slot: player, status: requiredAt(this.game.entities.items, player).role }
+        ? { found: true, slot: player, status: this.game.entities.slot(player).role }
         : { found: false };
     }
 
     for (let candidate = 4; candidate >= 0; candidate--) {
       if (
-        isUnusedEntityRole(requiredAt(this.game.entities.items, candidate).role) ||
+        isUnusedEntityRole(this.game.entities.slot(candidate).role) ||
         candidate === player ||
         !this.candidateAcceptsInteractionAction(candidate, interactionAction)
       ) {
@@ -219,7 +217,7 @@ export class EntityGeometry {
         return {
           found: true,
           slot: candidate,
-          status: requiredAt(this.game.entities.items, candidate).role,
+          status: this.game.entities.slot(candidate).role,
         };
       }
     }
@@ -229,12 +227,12 @@ export class EntityGeometry {
 
   /** 36BA: discrete body/frame offset follows the lane's original 42-unit interval. */
   updateEntityFrameFromHeight(entity: number): void {
-    const actor = requiredAt(this.game.entities.items, entity);
+    const actor = this.game.entities.slot(entity);
 
     const variant = actor.assetVariant;
     const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
 
-    if (!(lane & BYTE_HIGH_BIT)) {
+    if (lane !== NO_LANE) {
       actor.framePhase = 0;
       const baseline =
         (requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT) & BYTE_MASK;
@@ -251,7 +249,7 @@ export class EntityGeometry {
 
     // Variants without a lane use their own number in its place.
     actor.animationFrame =
-      ((lane & BYTE_HIGH_BIT ? variant : lane) === ArtworkVariant.Player && actor.y === FLOOR_LINE
+      ((lane === NO_LANE ? variant : lane) === ArtworkVariant.Player && actor.y === FLOOR_LINE
         ? PLAYER_FLOOR_ANIMATION_FRAME
         : 0) & 255;
   }
