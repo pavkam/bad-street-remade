@@ -5111,5 +5111,606 @@
     "pane_name": "Claude Code",
     "parent": 194,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T22:23:39.214Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-assets: pin fixture d2e07fd from unmodified code. Findings: ASSET_CONFLICT_MASKS equals the cell-footprint overlap of variants 0-7; storageMask is the one-hot bit for that mask; variant 8 (player) and 9 (thrown props) are singletons, so the bomb/heart exclusion is the variant-9 singleton. firstCell/rows/columns/cellStride feed ownerCells and render geometry, so they stay (named). Plan: src/data/artwork-rules.ts with named variants, alternates and overlap/retry rules; drop storageMask and the conflict/fallback tables."
+      ],
+      "id": [
+        null,
+        362
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        223
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2491,
+    "item": 362,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 223,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T22:23:41.702Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-levels: pin fixture 53edae7 (session-rules.json) from unmodified code. Approved: drop the session.active.score scratch use in drawHighScoreLeader/drawHighScoreTable (unobservable intermediate). Score stays packed decimal internally behind a Score value type with a named P2 lives-redraw bonus rule (0x6D decimal-adjust)."
+      ],
+      "id": [
+        null,
+        363
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        230
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2492,
+    "item": 363,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 230,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T22:25:56.551Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-moves: 76a0af7 pilot, 8b92afc strikes/punches, e574f52 jumps/held strikes/walk/slide. Every player method except the four shared combat reactions uses PLAYER_MOVES named parts with flattened control flow; verify exit 0 each (597 tests); audio catalog reader updated, tsv unchanged. Reference queued from a snapshot worktree. Approved: name role-relative reaction image slots by their role in the reaction, with a per-sheet test."
+      ],
+      "id": [
+        null,
+        364
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        357
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2493,
+    "item": 364,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 357,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T22:44:42.693Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Done on work/levels dc7cbbf; worker gates verify 684 pass, locked reference exit 0, e2e 14 pass. Score branded value type (packed decimal internally, byte-wise decimal adjust named), stageSecondsRemaining clock, LivesBarRedrawRule named, rank-based high-score insertion, scratch score writes removed. Left as bytes for a follow-up: ASCII stage digits, HUD opponent-slot 255 sentinels, completion countdown bit tricks."
+      ],
+      "id": [
+        null,
+        365
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        230
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2494,
+    "item": 365,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 230,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T22:45:08.968Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Follow-up to #230: ASCII stage digits (stageTens/stageOnes) as a stage number, HUD opponent-slot 255 sentinels as explicit empty slots, completion countdown bit tricks as named phases; byte/mask idioms in src/game/controller.ts, src/game/components.ts, src/game/input/controls.ts and the session/controller part of src/data/defaults.ts moved to their owners with domain types. Pin behaviour first; worker agent-levels."
+      ],
+      "id": [
+        null,
+        366
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        227
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Name the remaining session and controller residues"
+      ]
+    },
+    "id": 2495,
+    "item": 366,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T22:45:08.990Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2496,
+    "item": 366,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T22:45:09.006Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        14,
+        15
+      ]
+    },
+    "id": 2497,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T22:51:27.670Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2498,
+    "item": 230,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T22:51:27.702Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2499,
+    "item": 230,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T22:51:27.725Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        6,
+        7
+      ]
+    },
+    "id": 2500,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-13T23:20:14.974Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Done: d2e07fd pin fixture (asset-allocation.json from unmodified code), 357e0d5 refactor. Worker gates: verify 674 pass, e2e pass, locked reference exit 0. src/data/artwork-rules.ts names the variants, alternates and footprint-overlap conflict rule; storageMask, ASSET_CONFLICT_MASKS and ASSET_FALLBACK_VARIANTS removed; bomb/heart exclusion is the Prop singleton. Actor literals (directSpriteVariant 9, NO_ASSET_VARIANT 255, ENTITY_ROLES assetVariant) left for after agent-moves lands."
+      ],
+      "id": [
+        null,
+        367
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        223
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2501,
+    "item": 367,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 223,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-13T23:24:55.940Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2502,
+    "item": 223,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T23:24:55.956Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2503,
+    "item": 223,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-13T23:24:55.983Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        1,
+        2
+      ]
+    },
+    "id": 2504,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T00:18:20.848Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Done on work/levels bcb611b: pin e9610fd (session-residue.json), stage number type, opponent panel empty slots, stage-completion phases, byte/mask idioms removed from controller/components/controls/session, defaults moved to owners (defaults.ts now only entities+renderer). Worker gates: verify 692, locked reference exit 0, e2e 14."
+      ],
+      "id": [
+        null,
+        368
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        227
+      ],
+      "parent": [
+        null,
+        366
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2505,
+    "item": 368,
+    "kind": "comment",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 366,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T00:18:24.246Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2506,
+    "item": 219,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T00:22:59.613Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2507,
+    "item": 366,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T00:22:59.629Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2508,
+    "item": 366,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T00:22:59.654Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        7,
+        8
+      ]
+    },
+    "id": 2509,
+    "item": 227,
+    "kind": "lane",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
   }
 ]

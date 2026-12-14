@@ -1,10 +1,13 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Replace remaining row addresses, packed work/underlay buffers, dirty bits and band continuations with named draw layers or pixel operations one operation at a time. Keep distinct CGA palette/dither and EGA clipping/compositing rules. Preserve multi-present transitions, dynamic masks and exceptional partial updates wherever the player sees them.\n\nAcceptance\nCompare every affected presentation and screen/actor overlap in both profiles. Node and Canvas see equivalent visible pixels. Keep format packing only at an offline compatibility boundary after its final runtime consumer is gone.",
   "effective_status": "unmet prerequisites",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
-  "status": "todo",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "status": "in progress",
   "title": "Retire raster memory and redraw bookkeeping",
-  "version": 1804
+  "version": 2506
 }
