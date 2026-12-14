@@ -7,6 +7,7 @@ import {
   WORD_MASK,
 } from '../../encoding.js';
 import type { VideoBuffers } from '../video-buffers.js';
+import { CGA_WORK_ROWS, WorkRows } from '../work-rows.js';
 
 import type { GameComponents } from '../../components.js';
 
@@ -25,9 +26,7 @@ export class CgaRenderer {
     this.game.renderer.videoMode = 4;
     this.game.renderer.cacheMode = 0;
 
-    for (let line = 0; line < 200; line++) {
-      this.game.renderer.rowAddresses[line] = (line * 80) & 65535;
-    }
+    this.game.renderer.rows = new WorkRows(CGA_WORK_ROWS);
   }
 
   expandFourColorTile(packed: number, palette: number): number {
@@ -114,7 +113,7 @@ export class CgaRenderer {
 
     for (;;) {
       const line = this.game.renderer.clipTop;
-      const destination = (requiredAt(this.game.renderer.rowAddresses, line) + left) & WORD_MASK;
+      const destination = (this.game.renderer.rows.offsetOf(line) + left) & WORD_MASK;
 
       this.game.renderer.destinationRow = destination & 65535;
 
@@ -208,8 +207,7 @@ export class CgaRenderer {
 
     for (let row = 0; row < rows; row++) {
       const source =
-        requiredAt(
-          this.game.renderer.rowAddresses,
+        this.game.renderer.rows.offsetOf(
           ((this.game.renderer.clipTop * 2 + row * 2) & WORD_MASK) / 2,
         ) + left;
 

@@ -4,6 +4,7 @@ import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../../encodin
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
 import type { VideoBuffers } from '../video-buffers.js';
+import { EGA_WORK_ROWS, WorkRows } from '../work-rows.js';
 import { EgaLayout, VideoMode } from '../video-format.js';
 
 function paintByte(surface: Uint8Array, offset: number, color: number, mask = BYTE_MASK): void {
@@ -59,9 +60,7 @@ export class EgaRenderer {
     buffers.underlay.fill(0);
     buffers.video.fill(0);
 
-    for (let line = 0; line < EgaLayout.Height; line++) {
-      this.game.renderer.rowAddresses[line] = (line * EgaLayout.BytesPerLine) & 65535;
-    }
+    this.game.renderer.rows = new WorkRows(EGA_WORK_ROWS);
   }
 
   /** A201: expand tile data directly into the original EGA work/underlay rows. */
@@ -73,7 +72,7 @@ export class EgaRenderer {
 
     this.game.renderer.rectangleWords = byteCount & 65535;
     this.game.renderer.destinationRow =
-      (requiredAt(this.game.renderer.rowAddresses, this.game.renderer.clipTop) + left) & 65535;
+      (this.game.renderer.rows.offsetOf(this.game.renderer.clipTop) + left) & 65535;
 
     for (;;) {
       const mode = this.game.renderer.cacheMode;
@@ -124,8 +123,7 @@ export class EgaRenderer {
       }
 
       this.game.renderer.clipTop = next & 255;
-      this.game.renderer.destinationRow =
-        (requiredAt(this.game.renderer.rowAddresses, next) + left) & 65535;
+      this.game.renderer.destinationRow = (this.game.renderer.rows.offsetOf(next) + left) & 65535;
       this.game.renderer.tileLine = next & 7 & 255;
 
       if (next & 7) {
@@ -178,8 +176,7 @@ export class EgaRenderer {
 
     for (let row = 0; row < rows; row++) {
       const source =
-        requiredAt(
-          this.game.renderer.rowAddresses,
+        this.game.renderer.rows.offsetOf(
           ((this.game.renderer.clipTop * 2 + row * 2) & WORD_MASK) / 2,
         ) + left;
 
@@ -211,7 +208,7 @@ export class EgaRenderer {
 
       for (let row = 0; row < rows; row++) {
         const line = (row === 0 ? 199 : 200) - layout.bottomLine;
-        let destination = (requiredAt(this.game.renderer.rowAddresses, line) + first) & WORD_MASK;
+        let destination = (this.game.renderer.rows.offsetOf(line) + first) & WORD_MASK;
         let remaining = bytes;
 
         if (leftMask !== BYTE_MASK) {
@@ -234,30 +231,11 @@ export class EgaRenderer {
     }
   }
 
-  /** 816A: scroll by one EGA byte and compact the original 39-byte cached row. */
-  scrollEgaWorkBufferRowAddresses(buffers: VideoBuffers): void {
-    for (let line = 32; line < EgaLayout.Height; line++) {
-      let offset = (requiredAt(this.game.renderer.rowAddresses, line) + 1) & WORD_MASK;
-
-      if (offset > EgaLayout.VisibleBytes) {
-        copyEgaPixelBytes(
-          buffers.work,
-          buffers.work,
-          offset,
-          EgaLayout.ScrollRestart,
-          EgaLayout.ScrollCopyBytes,
-        );
-        copyEgaPixelBytes(
-          buffers.underlay,
-          buffers.underlay,
-          offset,
-          EgaLayout.ScrollRestart,
-          EgaLayout.ScrollCopyBytes,
-        );
-        offset = EgaLayout.ScrollRestart;
-      }
-
-      this.game.renderer.rowAddresses[line] = offset & 65535;
-    }
+  /** 816A: scroll by one EGA unit and compact the original 39-unit cached row. */
+  scrollEgaWorkBufferRows(buffers: VideoBuffers): void {
+    this.game.renderer.rows.scroll((from, to, units) => {
+      copyEgaPixelBytes(buffers.work, buffers.work, from, to, units);
+      copyEgaPixelBytes(buffers.underlay, buffers.underlay, from, to, units);
+    });
   }
 }

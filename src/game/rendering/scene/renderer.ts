@@ -1,10 +1,11 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { TileGrid } from '../video-format.js';
+import { CGA_WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../../encoding.js';
+import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
@@ -132,7 +133,8 @@ export class SceneRenderer {
   drawOrder: number[] = Array.from({ length: 5 }, () => 0);
   regions: BackgroundRegion[] = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
 
-  rowAddresses: number[] = Array.from({ length: 200 }, () => 0);
+  /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
+  rows = new WorkRows(CGA_WORK_ROWS);
   palettes: number[] = Array.from({ length: 320 }, () => 0);
   tileColorModes: number[] = Array.from({ length: 40 }, () => 0);
   backgroundColor = 0;
@@ -210,18 +212,12 @@ export class SceneRenderer {
       this.clipLeft = Math.floor(this.clipLeft / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
       this.clipRight =
         Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-      paintStreetRectangle(
-        street,
-        this.game.camera.viewportLeftPixels,
-        this.rowAddresses,
-        buffers,
-        {
-          left: this.clipLeft * 2,
-          right: this.clipRight * 2,
-          top,
-          bottom,
-        },
-      );
+      paintStreetRectangle(street, this.game.camera.viewportLeftPixels, this.rows, buffers, {
+        left: this.clipLeft * 2,
+        right: this.clipRight * 2,
+        top,
+        bottom,
+      });
 
       return;
     }
@@ -374,7 +370,7 @@ export class SceneRenderer {
             return;
           }
 
-          drawCgaSpans(this.rowAddresses, buffers.work, spans, layout);
+          drawCgaSpans(this.rows, buffers.work, spans, layout);
         },
       );
     }
@@ -423,24 +419,16 @@ export class SceneRenderer {
     }
   }
 
-  scrollVideoWorkBufferRowAddresses(buffers: VideoBuffers): void {
+  scrollVideoWorkBufferRows(buffers: VideoBuffers): void {
     if (buffers.kind === 'ega') {
-      this.game.ega.scrollEgaWorkBufferRowAddresses(buffers);
+      this.game.ega.scrollEgaWorkBufferRows(buffers);
     } else {
-      for (let line = 32; line < 200; line++) {
-        let offset = (requiredAt(this.rowAddresses, line) + 2) & WORD_MASK;
-
-        if (offset > 0x3e80) {
-          for (let byte = 0; byte < 78; byte++) {
-            buffers.work[0xa00 + byte] = requiredAt(buffers.work, offset + byte);
-            buffers.underlay[0xa00 + byte] = requiredAt(buffers.underlay, offset + byte);
-          }
-
-          offset = 0xa00;
+      this.rows.scroll((from, to, units) => {
+        for (let byte = 0; byte < units; byte++) {
+          buffers.work[to + byte] = requiredAt(buffers.work, from + byte);
+          buffers.underlay[to + byte] = requiredAt(buffers.underlay, from + byte);
         }
-
-        this.rowAddresses[line] = offset & 65535;
-      }
+      });
     }
 
     this.game.renderer.flushBounds.left = 0;

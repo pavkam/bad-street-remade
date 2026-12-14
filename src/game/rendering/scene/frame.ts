@@ -334,6 +334,6 @@ export class SceneFrames {
       view.previousProjectedX = (view.previousProjectedX - SCROLL_COLUMNS) & BYTE_MASK;
     }
 
-    renderer.scrollVideoWorkBufferRowAddresses(buffers);
+    renderer.scrollVideoWorkBufferRows(buffers);
   }
 }

@@ -1,17 +1,17 @@
 import { CGA_SPAN_PATTERNS, SPAN_EDGE_MASKS } from '../../../data/palettes.js';
+import type { WorkRows } from '../work-rows.js';
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../../encoding.js';
 
 export function drawCgaSpans(
-  rowOffsets: readonly number[],
+  rows: WorkRows,
   destination: Uint8Array,
   spans: readonly SpriteSpan[],
   layout: SpriteSpanLayout,
 ): void {
-  const firstRow = requiredAt(rowOffsets, 199 - layout.bottomLine);
-  const followingRow =
-    layout.rowCount > 1 ? requiredAt(rowOffsets, 200 - layout.bottomLine) : firstRow;
+  const firstRow = rows.offsetOf(199 - layout.bottomLine);
+  const followingRow = layout.rowCount > 1 ? rows.offsetOf(200 - layout.bottomLine) : firstRow;
 
   for (const span of spans) {
     const left = span.leftPixel & WORD_MASK;
