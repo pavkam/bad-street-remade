@@ -2667,7 +2667,7 @@
       "Connect the score scheduler to Web Audio and controls"
     ],
     "239": [
-      "83f0c16d8bbfc46c206f1179f231d14c6d72259a9f73dfe35d6ac1f5e0f89de8",
+      "1e7d4b875d179854db4a2370c9059b5796658e823b27cc40213ab323d4152fe3",
       "lane",
       194,
       239,
@@ -3985,6 +3985,22 @@
       220,
       222,
       ""
+    ],
+    "408": [
+      "a2a9043161dc5e54205b7c1834a8ce66a8ee36b34cb54cd3030f588fe01912da",
+      "comment",
+      194,
+      239,
+      240,
+      ""
+    ],
+    "409": [
+      "2269136fa38ce04907a56a57adf07ee3a962d857717ec847106b4d54ff0a4de6",
+      "task",
+      194,
+      239,
+      239,
+      "Prove a new level can be authored from scenario and art alone"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",
@@ -7192,6 +7208,11 @@
       "acknowledged": 0,
       "block_id": "block:01a2703d-51fc-7883-8744-ad238749d3f7",
       "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a270c2-d6de-7ea6-81c1-3e428ac1df3e",
+      "revision": 2
     }
   ],
   "watches": [
@@ -7302,6 +7323,18 @@
       "id": 27,
       "item": 194,
       "starts_after": 0
+    },
+    {
+      "block_id": "block:01a270c2-d6de-7ea6-81c1-3e428ac1df3e",
+      "id": 28,
+      "item": 124,
+      "starts_after": 2689
+    },
+    {
+      "block_id": "block:01a270c2-d6de-7ea6-81c1-3e428ac1df3e",
+      "id": 29,
+      "item": 194,
+      "starts_after": 2689
     }
   ]
 }
