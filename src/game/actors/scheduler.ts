@@ -1,5 +1,4 @@
 import type { GameComponents } from '../components.js';
-import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import type { ActorServices } from './actor.js';
@@ -25,7 +24,7 @@ export class ActorScheduler {
 
   advanceEntityActionFrames(services: ActorServices): void {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (isUnusedEntityRole(requiredAt(this.game.entities.items, slot).role)) {
+      if (isUnusedEntityRole(this.game.entities.slot(slot).role)) {
         continue;
       }
 

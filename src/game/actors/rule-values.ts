@@ -8,13 +8,19 @@ export const ACTOR_RULES = {
   heightStep: 32,
   maximumHealth: 10,
   shortRenderResponse: 5,
-  impactResponseFrames: 20,
+  /** Rows: an actor above this one is "below row twenty" (rows count down the screen). */
+  highRowLimit: 20,
+  /** What a vertical motion step restarts the actor's motion phase at. */
+  restartedMotionPhase: 20,
+  /** The renderer's response count after the player's side is set from an actor. */
+  sideResponseRendererCount: 20,
+  /** The sound sequence number an impact response plays; music resumes after it. */
+  impactSoundSequence: 20,
   jumpMomentumStep: 65,
   longJumpThreshold: 195,
   impactRenderControl: 254,
   nearPlayerDistance: 45,
   mediumPlayerDistance: 33,
-  heightPhaseChoices: 4,
   attackButton: 16,
   centerBandStart: 40,
   centerBandEnd: 121,

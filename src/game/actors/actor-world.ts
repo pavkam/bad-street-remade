@@ -1,5 +1,5 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
-import { FACING_RELATIVE_OFFSETS } from '../../data/entity-rules.js';
+import { LINKED_BEARING_DISTANCE, VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn_presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
@@ -130,13 +130,18 @@ export abstract class ActorWorld extends Actor<string> {
       this.state.direction =
         this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
     } else {
-      const linked = requiredAt(this.game.entities.items, this.state.linkedSlot);
+      const linked = this.game.entities.slot(this.state.linkedSlot);
       // Both positions are measured from this point of the page before they are compared, so the
       // comparison turns at the page's wrap point at x = 195 rather than at 0.
       const origin = PAGE_COMPARISON_ORIGIN;
       const targetX =
         mode === 'linked-bearing'
-          ? sceneCoordinate(linked.projectedX + requiredAt(FACING_RELATIVE_OFFSETS, linked.facing))
+          ? sceneCoordinate(
+              linked.projectedX +
+                (linked.facing === Facing.Right
+                  ? LINKED_BEARING_DISTANCE
+                  : -LINKED_BEARING_DISTANCE),
+            )
           : linked.projectedX;
 
       this.game.entities.interactionFar = sceneCoordinate(targetX - origin);
@@ -153,7 +158,7 @@ export abstract class ActorWorld extends Actor<string> {
 
   broadcast(signal: ActorSignal): void {
     for (let slot = this.game.entities.items.length - 1; slot >= 0; slot--) {
-      const other = requiredAt(this.game.entities.items, slot);
+      const other = this.game.entities.slot(slot);
 
       if (
         slot === this.slot ||
@@ -184,7 +189,7 @@ export abstract class ActorWorld extends Actor<string> {
       return false;
     }
 
-    const created = requiredAt(this.game.entities.items, free.slot);
+    const created = this.game.entities.slot(free.slot);
 
     created.actionMode = ActionMode.Locked;
     created.actionLockTicks = RULES.lockNewActor;
@@ -228,7 +233,7 @@ export abstract class ActorWorld extends Actor<string> {
       return false;
     }
 
-    const linked = requiredAt(this.game.entities.items, found.slot);
+    const linked = this.game.entities.slot(found.slot);
 
     if (found.slot !== this.game.entities.playerEntitySlot) {
       this.game.hud.opponentSlot = found.slot;
@@ -260,7 +265,7 @@ export abstract class ActorWorld extends Actor<string> {
       return;
     }
 
-    const linked = requiredAt(this.game.entities.items, this.state.linkedSlot);
+    const linked = this.game.entities.slot(this.state.linkedSlot);
     const ownX = sceneCoordinate(this.state.x);
     const correction =
       linked.geometryFacing === Facing.Right
@@ -296,11 +301,11 @@ export abstract class ActorWorld extends Actor<string> {
   setPlayerSideFromEntityProjectedX(): void {
     const player = this.game.entities.playerEntitySlot;
 
-    requiredAt(this.game.entities.items, player).side =
-      this.state.projectedX < requiredAt(this.game.entities.items, player).projectedX
+    this.game.entities.slot(player).side =
+      this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
-    this.game.renderer.rendererResponseCount = ACTOR_RULES.impactResponseFrames;
+    this.game.renderer.rendererResponseCount = ACTOR_RULES.sideResponseRendererCount;
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
@@ -316,10 +321,7 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   horizontalPlayerDistance(): number {
-    return Math.abs(
-      this.state.projectedX -
-        requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).projectedX,
-    );
+    return Math.abs(this.state.projectedX - this.game.entities.player.projectedX);
   }
 
   /**
@@ -329,7 +331,7 @@ export abstract class ActorWorld extends Actor<string> {
    * its tail is the `JZ` at 5a5e; nothing jumps to its `RET`).
    */
   copyLinkedMovementFacing(): boolean {
-    const linked = requiredAt(this.game.entities.items, this.state.linkedSlot);
+    const linked = this.game.entities.slot(this.state.linkedSlot);
 
     this.state.movingLeft = linked.facing === Facing.Left;
 
@@ -343,7 +345,7 @@ export abstract class ActorWorld extends Actor<string> {
    * always "set".
    */
   chooseRandomHeightPhase(): number {
-    const index = this.game.randomInteger(ACTOR_RULES.heightPhaseChoices);
+    const index = this.game.randomInteger(VERTICAL_MOTION_STEPS.length);
 
     this.game.entities.verticalPhase = toByte(index);
 
@@ -372,8 +374,6 @@ export abstract class ActorWorld extends Actor<string> {
 
   /** Whether the player faces right. */
   playerFacesRight(): boolean {
-    return (
-      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).facing < Facing.Left
-    );
+    return this.game.entities.player.facing < Facing.Left;
   }
 }
