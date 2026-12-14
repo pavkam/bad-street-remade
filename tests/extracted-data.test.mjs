@@ -61,10 +61,19 @@ test('the publisher splash and both title pictures match the frozen opening disp
     'title-ega.bmp',
   ]);
 
-  assert.equal(
-    hash(artwork.splash),
-    'bdaa8291d2500d6cce34f64e1aa1700cbda1be190af2cf008b21b33ac19e069c',
-  );
+  // The frozen hash is of the original display memory: two interleaved banks, eight pixels a byte.
+  const memory = new Uint8Array(16384);
+
+  assert.equal(artwork.splash.length, 640 * 200);
+
+  for (let y = 0; y < 200; y++) {
+    for (let x = 0; x < 640; x++) {
+      memory[Math.floor(y / 2) * 80 + (y % 2) * 8192 + (x >> 3)] |=
+        artwork.splash[y * 640 + x] << (7 - (x % 8));
+    }
+  }
+
+  assert.equal(hash(memory), 'bdaa8291d2500d6cce34f64e1aa1700cbda1be190af2cf008b21b33ac19e069c');
   assert.equal(
     hash(artwork.title.cga.pixels),
     '9bed78022ad9baecce8a017625231cec9210a426dd312bdbed16556ee21559c9',

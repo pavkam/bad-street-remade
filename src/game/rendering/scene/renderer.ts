@@ -1,6 +1,6 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
-import { TileGrid } from '../video-format.js';
+import { Picture, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
@@ -498,11 +498,31 @@ export class SceneRenderer {
     this.renderAndFlushEnabledRectangle(buffers);
   }
 
-  copyVideoRectangle(buffers: VideoBuffers, offset: number): void {
-    if (buffers.kind === 'ega') {
-      this.game.ega.copyEgaRectangleToVideo(buffers, offset);
-    } else {
-      this.game.cga.copyCgaRectangleToVideo(buffers, offset);
+  /**
+   * A486: copy the rectangle's work rows into the visible picture, optionally displaced down for
+   * a shake. The rectangle covers whole eight-pixel columns; rows displaced off the bottom of the
+   * picture are not shown.
+   */
+  copyVideoRectangle(buffers: VideoBuffers, verticalOffset: number): void {
+    const firstUnit = this.clipLeft >>> 2;
+    const left = firstUnit * TileGrid.PixelTileWidth;
+    const width =
+      ((this.clipRight >>> 2) - firstUnit + (this.clipRight & 3 ? 1 : 0)) * TileGrid.PixelTileWidth;
+
+    for (let line = this.clipTop; line < this.clipBottom; line++) {
+      const shown = line + verticalOffset;
+
+      if (shown >= Picture.Height) {
+        break;
+      }
+
+      copyPixels(
+        buffers.work,
+        buffers.video,
+        this.rows.offsetOf(line) + left,
+        shown * Picture.Width + left,
+        width,
+      );
     }
   }
 }

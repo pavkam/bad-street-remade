@@ -6,7 +6,7 @@ import type { GameComponents } from '../../components.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { copyPixels, fillPixels } from '../pixels.js';
 import { WORK_ROWS, WorkRows } from '../work-rows.js';
-import { EgaLayout, TileGrid, VideoMode } from '../video-format.js';
+import { TileGrid, VideoMode } from '../video-format.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 
@@ -144,28 +144,6 @@ export class EgaRenderer {
           this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK) & 255;
         }
       }
-    }
-  }
-
-  /** A486: copy work rows into their visible positions, optionally displaced for a shake. */
-  copyEgaRectangleToVideo(buffers: VideoBuffers, verticalOffset: number): void {
-    const left = (this.game.renderer.clipLeft >>> 2) * TILE_WIDTH;
-    const width =
-      (((this.game.renderer.clipRight >>> 2) -
-        (this.game.renderer.clipLeft >>> 2) +
-        (this.game.renderer.clipRight & 3 ? 1 : 0)) &
-        WORD_MASK) *
-      TILE_WIDTH;
-    const rows = (this.game.renderer.clipBottom - this.game.renderer.clipTop) & BYTE_MASK || 65536;
-
-    for (let row = 0; row < rows; row++) {
-      const source = this.game.renderer.rows.offsetOf(this.game.renderer.clipTop + row) + left;
-      const destination =
-        ((verticalOffset + this.game.renderer.clipTop) & BYTE_MASK) * EgaLayout.Width +
-        row * EgaLayout.Width +
-        left;
-
-      copyPixels(buffers.work, buffers.video, source, destination, width);
     }
   }
 
