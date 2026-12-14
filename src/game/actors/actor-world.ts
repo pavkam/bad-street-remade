@@ -13,7 +13,6 @@ import {
 } from '../game-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import {
-  type ActionIdentity,
   type ActorControl,
   type ActorSignal,
   createActorControl,
@@ -314,19 +313,12 @@ export abstract class ActorWorld extends Actor<string> {
     this.game.renderer.rendererResponseCount = ACTOR_RULES.impactResponseFrames;
   }
 
-  compareLinkedEntityCommand(): {
-    matches: boolean;
-    command: ActionIdentity | null;
-  } {
-    const command = this.control.linkedIdentity;
-
-    return {
-      command,
-      matches: sameIdentity(
-        command ?? { kind: 'input', buttons: 0 },
-        this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.identity,
-      ),
-    };
+  /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
+  linkedCommandMatches(): boolean {
+    return sameIdentity(
+      this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
+      this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.identity,
+    );
   }
 
   restoreEntityInterruptedAssetVariant(): void {

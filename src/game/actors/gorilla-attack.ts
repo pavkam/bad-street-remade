@@ -71,6 +71,6 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   compareLinkedCommandUnlessBypassed(): boolean {
-    return this.game.entities.linkedCommandBypass >= 1 || this.compareLinkedEntityCommand().matches;
+    return this.game.entities.linkedCommandBypass >= 1 || this.linkedCommandMatches();
   }
 }
