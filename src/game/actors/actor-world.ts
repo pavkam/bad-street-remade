@@ -14,6 +14,7 @@ import {
   type SpawnBehavior,
 } from './action.js';
 import { Actor } from './actor.js';
+import { sceneCoordinate, worldCoordinate } from '../entities/coordinates.js';
 import { ACTOR_RULES, ActorDirection } from './rule-values.js';
 
 export const RULES = {
@@ -66,14 +67,6 @@ export type ActorFacing =
   | 'attacker'
   | 'reverse'
   | 'left';
-
-export function sceneCoordinate(value: number): number {
-  return ((value % RULES.coordinatePeriod) + RULES.coordinatePeriod) % RULES.coordinatePeriod;
-}
-
-export function worldCoordinate(value: number): number {
-  return ((value % RULES.worldWidth) + RULES.worldWidth) % RULES.worldWidth;
-}
 
 /**
  * What an actor does to the world around it: sounds, score, damage, facing, spawning linked

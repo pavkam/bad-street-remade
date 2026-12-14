@@ -7,6 +7,7 @@ import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { VARIANT_TIMERS } from '../../data/entity-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
+import { wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -600,7 +601,7 @@ export abstract class CombatantActor extends GameActor {
     near: boolean;
     threshold: number;
   } {
-    const threshold = toByte(
+    const threshold = wrapPixels(
       requiredAt(VARIANT_TIMERS, this.game.session.active.variant) +
         ACTOR_RULES.variantDistanceMargin,
     );
@@ -613,7 +614,7 @@ export abstract class CombatantActor extends GameActor {
     below: boolean;
     equal: boolean;
   } {
-    const x = toByte(this.state.x);
+    const x = wrapPixels(this.state.x);
 
     if (this.state.x >= ACTOR_RULES.worldHalf) {
       return { below: ACTOR_RULES.wrapExitLimit < x, equal: x === ACTOR_RULES.wrapExitLimit };

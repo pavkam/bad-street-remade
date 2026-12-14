@@ -2,6 +2,7 @@ import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { ENTITY_CAPACITY, Facing, isUnusedEntityRole, MotionPhase } from '../game-rules.js';
 
 import { BYTE_HIGH_BIT } from '../encoding.js';
+import { SCENE_UNITS_PER_PIXEL, wrapPixels } from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
 
@@ -19,7 +20,6 @@ const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
 const OFFSCREEN_REENTRY_FROM_LEFT = 434;
 
 /** Scene units per screen pixel; positions in pixels are half the scene coordinate. */
-const SCENE_UNITS_PER_PIXEL = 2;
 /** Boundary modes from 2 up keep the actor between the playfield edges. */
 const FIRST_EDGE_BOUND_MODE = 2;
 /** In this mode an actor that reaches an edge stops instead of turning around. */
@@ -251,7 +251,7 @@ export class EntityMotion {
         x += this.game.geometry.mirrorOffsetPixels(actor.assetVariant, actor.geometryFrame);
       }
 
-      actor.projectedX = x & 255;
+      actor.projectedX = wrapPixels(x);
     }
   }
 }

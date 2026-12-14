@@ -24,6 +24,7 @@ import {
 } from '../game-rules.js';
 
 import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { wrapRows } from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
 import { EntityKind } from './kinds.js';
@@ -113,7 +114,7 @@ export class EntityAssets {
     actor.assetVariant = allocation.variant;
     const lane = requiredAt(this.game.definitions.variants, allocation.variant).spawnLane;
 
-    actor.y = (requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT) & BYTE_MASK;
+    actor.y = wrapRows(requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
     actor.framePhase = 0;
     actor.animationFrame = 0;
 
