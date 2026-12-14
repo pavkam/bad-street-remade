@@ -6,7 +6,7 @@ import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { VARIANT_TIMERS } from '../../data/entity-rules.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { isNegativeByte, requiredAt, toByte } from '../encoding.js';
 import { ActionMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -567,7 +567,7 @@ export abstract class CombatantActor extends GameActor {
   } {
     const stamina = this.state.health;
 
-    return { stamina, nonpositive: stamina === 0 || Boolean(stamina & BYTE_HIGH_BIT) };
+    return { stamina, nonpositive: stamina === 0 || isNegativeByte(toByte(stamina)) };
   }
 
   currentRoleIsFatty(): boolean {
@@ -591,7 +591,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   saveEntityInterruptedAssetVariant(): void {
-    this.state.retainedAssetVariant = this.state.previousAssetVariant & ACTOR_RULES.byteMask;
+    this.state.retainedAssetVariant = toByte(this.state.previousAssetVariant);
   }
 
   comparePlayerHorizontalDistanceWithStageMargin(): {
@@ -599,10 +599,10 @@ export abstract class CombatantActor extends GameActor {
     near: boolean;
     threshold: number;
   } {
-    const threshold =
-      (requiredAt(VARIANT_TIMERS, this.game.session.active.variant) +
-        ACTOR_RULES.variantDistanceMargin) &
-      BYTE_MASK;
+    const threshold = toByte(
+      requiredAt(VARIANT_TIMERS, this.game.session.active.variant) +
+        ACTOR_RULES.variantDistanceMargin,
+    );
     const distance = this.horizontalPlayerDistance();
 
     return { distance, near: distance < threshold, threshold };
@@ -612,7 +612,7 @@ export abstract class CombatantActor extends GameActor {
     below: boolean;
     equal: boolean;
   } {
-    const x = this.state.x & ACTOR_RULES.byteMask;
+    const x = toByte(this.state.x);
 
     if (this.state.x >= ACTOR_RULES.worldHalf) {
       return { below: ACTOR_RULES.wrapExitLimit < x, equal: x === ACTOR_RULES.wrapExitLimit };
