@@ -1,7 +1,7 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { ENTITY_CAPACITY, Facing, isUnusedEntityRole, MotionPhase } from '../game-rules.js';
 
-import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
+import { BYTE_HIGH_BIT } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
 
@@ -47,7 +47,7 @@ export class EntityMotion {
 
   scrollActorsLeft(distancePixels: number): void {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      const actor = requiredAt(this.game.entities.items, slot);
+      const actor = this.game.entities.slot(slot);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
@@ -61,7 +61,7 @@ export class EntityMotion {
   }
 
   stopEntityHorizontalMotion(entity: number): void {
-    const actor = requiredAt(this.game.entities.items, entity);
+    const actor = this.game.entities.slot(entity);
 
     actor.motionPhase = 0;
     actor.xFraction = 0;
@@ -69,7 +69,7 @@ export class EntityMotion {
   }
 
   setFacing(entity: number, mirrored: boolean): void {
-    const actor = requiredAt(this.game.entities.items, entity);
+    const actor = this.game.entities.slot(entity);
 
     actor.facing = mirrored ? Facing.Left : Facing.Right;
     actor.direction = mirrored ? 255 : 0;
@@ -79,7 +79,7 @@ export class EntityMotion {
   /** 2E18: the fixed-point movement and edge decisions retain their original order. */
   advanceEntityHorizontalMotionAndFacing(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = requiredAt(this.game.entities.items, entity);
+      const actor = this.game.entities.slot(entity);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
@@ -204,7 +204,7 @@ export class EntityMotion {
   /** 2BA8 first phase: snapshot geometry and correct the sprite origin when facing changes. */
   snapshotEntityGeometryAndFacing(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = requiredAt(this.game.entities.items, entity);
+      const actor = this.game.entities.slot(entity);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
@@ -232,15 +232,14 @@ export class EntityMotion {
     }
 
     this.game.entities.playerAnchorCorrection =
-      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).geometryFacing ===
-      Facing.Right
+      this.game.entities.slot(this.game.entities.playerEntitySlot).geometryFacing === Facing.Right
         ? 0
         : PLAYER_LEFT_LIMIT;
   }
 
   updateProjectedEntityPositions(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = requiredAt(this.game.entities.items, entity);
+      const actor = this.game.entities.slot(entity);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
