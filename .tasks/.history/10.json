@@ -5780,5 +5780,184 @@
     "pane_name": "Claude Code",
     "parent": null,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T18:17:26.068Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Correction: Level 9 plays street-04, whose art is 1888 px (236 columns) wide, so death-9-deep at column 236 reaches the END of its art, not past it. Only street 5 is known to scroll past its art (#375). The deep tapes still verify the late stretches of streets 8 and 9 against the original."
+      ],
+      "id": [
+        null,
+        425
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        415
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2766,
+    "item": 425,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 415,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T18:17:27.649Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "The renderer still composes the frame through original-style work and underlay layers, owner cells and band tiles (render-geometry.ts, bands.ts, video-buffers.ts). Redesign it as direct composition into the indexed 320x200 picture: panorama view at the camera offset, then occlusion-ordered actor sprites, then the HUD, keeping every pinned frame identical (present-frames, street-composition, all tapes, the locked reference). Also: record keep-or-change decisions for backgrounds.ts (layout ids 0-4, hit-group tables, address comment) and for the Impact/ActorSignal ids; fix the street-picture comment (the repeat rule applies to every street); document the reader.mjs presentation-bound load hook as an evidence revision in docs/compatibility.md and tools/reference/observations/README.md."
+      ],
+      "id": [
+        null,
+        426
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        213
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Compose the scene directly from panorama, actors and HUD"
+      ]
+    },
+    "id": 2767,
+    "item": 426,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T18:17:27.664Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2768,
+    "item": 426,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T18:17:27.675Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        18,
+        19
+      ]
+    },
+    "id": 2769,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T18:17:27.684Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        6,
+        5
+      ]
+    },
+    "id": 2770,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
   }
 ]
