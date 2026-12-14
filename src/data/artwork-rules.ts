@@ -1,9 +1,8 @@
-import { requiredAt } from '../game/encoding.js';
-import { ASSET_COLUMN_OFFSETS } from './entity-rules.js';
 import { ArtworkVariant } from './artwork-variant.js';
-import { ASSET_VARIANTS } from './entities.js';
+import { ASSET_VARIANTS, NO_LANE, TILE_COLUMN_UNITS } from './artwork-layout.js';
+import type { SpriteRegion } from './types.js';
 
-export { ArtworkVariant };
+export { ArtworkVariant, NO_LANE };
 
 /** Variants below this number share the tile-cell pool. */
 export const SHARED_ARTWORK_VARIANT_COUNT = 8;
@@ -11,8 +10,6 @@ export const SHARED_ARTWORK_VARIANT_COUNT = 8;
 export const NO_ARTWORK_VARIANT = 255;
 /** Artwork cells belonging to no actor hold this owner. */
 export const NO_OWNER = 255;
-/** Direct variants have no height lane; their pictures are placed from the actor's own height. */
-export const NO_LANE = 255;
 
 /** Variants are bytes and a free slot sets the high bit, so any value below 128 is a real variant. */
 export function holdsArtwork(variant: number): boolean {
@@ -38,48 +35,49 @@ export interface ArtworkCell {
   readonly columnOffset: number;
 }
 
-const BYTE_MASK = 255;
-
-/** A zero count in the data means 256, as in the original. */
-function footprintCount(count: number): number {
-  return count === 0 ? 256 : count;
-}
-
-/** Cells a variant occupies. */
+/** The tile cells a variant's rectangle covers, row by row, with each cell's column offset. */
 export function artworkCells(variant: number): ArtworkCell[] {
-  const footprint = ASSET_VARIANTS[variant];
+  const definition = ASSET_VARIANTS[variant];
 
-  if (!footprint) {
+  if (!definition) {
     throw new RangeError(`Missing data at index ${String(variant)}`);
   }
 
+  const { budget, row, column, rows, columns } = definition.region;
   const cells: ArtworkCell[] = [];
-  let first: number = footprint.firstCell;
 
-  for (let row = 0; row < footprintCount(footprint.rows); row++) {
-    let cell = first;
-
-    for (let column = 0; column < footprintCount(footprint.columns); column++) {
-      cells.push({ cell, columnOffset: requiredAt(ASSET_COLUMN_OFFSETS, column & BYTE_MASK) });
-      cell = (cell + 1) & BYTE_MASK;
+  for (let y = row; y < row + rows; y++) {
+    for (let x = column; x < column + columns; x++) {
+      cells.push({
+        cell: budget.firstCell + y * budget.tilesPerRow + x,
+        columnOffset: (x - column) * TILE_COLUMN_UNITS,
+      });
     }
-
-    first = (first + footprint.cellStride) & BYTE_MASK;
   }
 
   return cells;
 }
 
-const sharedCells = Array.from(
-  { length: SHARED_ARTWORK_VARIANT_COUNT },
-  (_, variant) => new Set(artworkCells(variant).map(({ cell }) => cell)),
-);
+function regionsIntersect(first: SpriteRegion, second: SpriteRegion): boolean {
+  return (
+    first.budget === second.budget &&
+    first.row < second.row + second.rows &&
+    second.row < first.row + first.rows &&
+    first.column < second.column + second.columns &&
+    second.column < first.column + first.columns
+  );
+}
 
-/** Whether two shared variants need any of the same tile cells, so cannot both be in use. */
-export function artworkCellsOverlap(first: number, second: number): boolean {
-  const cells = sharedCells[second];
+/** Whether two shared variants claim any of the same tiles, so cannot both be in use. */
+export function artworkRegionsOverlap(first: number, second: number): boolean {
+  const firstRegion = ASSET_VARIANTS[first]?.region;
+  const secondRegion = ASSET_VARIANTS[second]?.region;
 
-  return [...(sharedCells[first] ?? [])].some((cell) => cells?.has(cell));
+  return (
+    firstRegion !== undefined &&
+    secondRegion !== undefined &&
+    regionsIntersect(firstRegion, secondRegion)
+  );
 }
 
 /**
