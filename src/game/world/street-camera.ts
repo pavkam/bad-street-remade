@@ -1,4 +1,3 @@
-import { requiredAt } from '../encoding.js';
 import type { LevelScrollGate } from '../levels/level.js';
 import type { RandomInteger } from '../random.js';
 
@@ -10,6 +9,8 @@ const STOP_FOLLOWING_X = 188;
 const START_FAST_FOLLOW_X = 205;
 const STOP_FAST_FOLLOW_X = 203;
 const WRAPPED_PLAYER_X = 256;
+const HIT_OFFSET_DRAWS = 4;
+const HIT_OFFSET_DRAW_RANGE = 100;
 
 /** World columns include the 40-column entry prefill. Steps and phases are measured in displayed pixels. */
 export class StreetCamera {
@@ -17,8 +18,6 @@ export class StreetCamera {
   stepPixels: 0 | 1 | 2 | 3 | 4 | 8 = 0;
   phasePixels = 0;
   requestedPixelsPerUpdate: 0 | 1 | 2 = 0;
-  // Initial response samples 2, 5, 6, 1 select offsets modulo four.
-  private readonly hitOffsets = [2, 1, 2, 1];
 
   /** Passive scenery crops on whole columns. Partial steps still move the actors and their clipping phase. */
   get viewportLeftPixels(): number {
@@ -90,21 +89,15 @@ export class StreetCamera {
     return distancePixels;
   }
 
-  /** Every visited scenery command consumes four shared draws, even a wait or a full painter bank. */
-  sampleHitOffsets(draw: RandomInteger): void {
-    for (let slot = this.hitOffsets.length - 1; slot >= 0; slot--) {
-      this.hitOffsets[slot] = draw(100) % 4;
+  /**
+   * Every visited scenery command consumes four shared draws, even a wait or a full painter bank.
+   * The original turned them into a sub-column shake offset; that offset reached no displayed
+   * pixel (the street crops on whole columns, the shake is a row displacement), so only the draws
+   * remain, to keep the shared random sequence of combat in order.
+   */
+  consumeHitOffsetDraws(draw: RandomInteger): void {
+    for (let slot = HIT_OFFSET_DRAWS; slot > 0; slot--) {
+      draw(HIT_OFFSET_DRAW_RANGE);
     }
-  }
-
-  hitOffsetPixels(response: number): number {
-    return requiredAt(this.hitOffsets, response % this.hitOffsets.length);
-  }
-
-  phaseDuringHit(offsetPixels: number): number {
-    const combined = this.phasePixels + offsetPixels;
-
-    // The original backs up one pixel from the unshaken phase on overshoot.
-    return combined < COLUMN_PIXELS ? combined : this.phasePixels - 1;
   }
 }
