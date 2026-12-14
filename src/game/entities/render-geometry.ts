@@ -1,15 +1,56 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
-import { FRAME_BORDER_MASKS, FRAME_CELL_OFFSETS } from '../../data/entity-rules.js';
-import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
+import { FRAME_CELL_OFFSETS } from '../../data/entity-rules.js';
+import { BYTE_MASK, isNegativeByte, requiredAt, toByte } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
+
+/** The artwork pool's tile cells, as the renderer's owner records number them. */
+const ARTWORK_CELL_COUNT = 26;
+/** Cells 0 and 1 are the two lead sprites of the street band; cells 10 to 25 the large sprites. */
+const LEAD_CELL = 0;
+const SECOND_LEAD_CELL = 1;
+const LARGE_SPRITE_FIRST_CELL = 10;
+const LARGE_SPRITE_CELL_COUNT = 16;
+/** Large sprites are drawn in four regions of four cells each. */
+const CELLS_PER_REGION_SHIFT = 2;
+const CELLS_PER_REGION_MASK = 3;
+const REGION_COUNT = 4;
+/** One band of the street is as tall as a height lane. */
+const BAND_HEIGHT = 42;
+/** An actor's x position is a byte plus a page bit: bit 8 says it lies beyond the first 256. */
+const PAGE_SHIFT = 8;
+/** Neighbouring artwork columns are drawn this many pixels apart. */
+const COLUMN_WIDTH = 24;
+/** Where the second lead sprite's band starts when no actor owns that cell. */
+const DEFAULT_SECOND_BAND_X = 180;
+/** The scene's flag bits sit above the three-bit phase. */
+const PHASE_FLAGS_MASK = 0xf8;
+/** Palette entries the scene starts each update with (background, then the two foregrounds). */
+const SCENE_BACKGROUND_COLOR = 6;
+const SCENE_FOREGROUND_A_COLOR = 1;
+const SCENE_FOREGROUND_B_COLOR = 0;
+
+/**
+ * Region masks hold one bit per drawn column slot of the street band. A sprite that crosses the
+ * edge of its 256-wide page sets the bits of the slots it spills into. These are the original's
+ * three shapes: one slot, three neighbouring slots and two neighbouring slots, starting at `first`.
+ */
+const slot = (first: number): number => 1 << first;
+const threeSlots = (first: number): number => 7 << first;
+const twoSlots = (first: number): number => 3 << first;
+
+/** Whether a renderer owner byte names an actor (an unowned cell has its sign bit set). */
+function isOwned(owner: number): boolean {
+  return !isNegativeByte(owner);
+}
 
 /** RenderGeometry owns this subsystem's values and operations. */
 export class RenderGeometry {
   constructor(readonly game: GameComponents) {}
   /** 2BA8: owner grids, entity positions and visibility bits retain their original aliases. */
   deriveEntityAndBackgroundRenderGeometry(): void {
-    const changed = this.game.entities.framesPending !== 0;
+    const { renderer, entities } = this.game;
+    const changed = entities.framesPending !== 0;
 
     if (changed) {
       this.game.motion.snapshotEntityGeometryAndFacing();
@@ -19,75 +60,69 @@ export class RenderGeometry {
     let borderFallback = 0;
 
     if (changed) {
-      for (let cell = 25; cell >= 0; cell--) {
-        requiredAt(this.game.renderer.ownerCells, cell).savedOffset =
-          requiredAt(this.game.renderer.ownerCells, cell).offset & 255;
-        const owner = requiredAt(this.game.renderer.ownerCells, cell).owner;
+      for (let cell = ARTWORK_CELL_COUNT - 1; cell >= 0; cell--) {
+        const record = requiredAt(renderer.ownerCells, cell);
 
-        requiredAt(this.game.renderer.ownerCells, cell).savedOwner = owner & 255;
+        record.savedOffset = toByte(record.offset);
+        const owner = record.owner;
 
-        if (!(owner & BYTE_HIGH_BIT)) {
-          requiredAt(this.game.renderer.ownerCells, cell).tile =
-            (requiredAt(this.game.entities.items, owner).workspaceCell +
-              requiredAt(FRAME_CELL_OFFSETS, cell)) &
-            255;
+        record.savedOwner = toByte(owner);
+
+        if (isOwned(owner)) {
+          record.tile = toByte(
+            requiredAt(entities.items, owner).workspaceCell + requiredAt(FRAME_CELL_OFFSETS, cell),
+          );
         }
       }
 
-      this.game.entities.framesPending = 0;
+      entities.framesPending = 0;
       borderFallback = 0;
     }
 
-    const firstOwner = requiredAt(this.game.renderer.ownerCells, 0).savedOwner;
+    const firstOwner = requiredAt(renderer.ownerCells, LEAD_CELL).savedOwner;
 
-    if (
-      !(firstOwner & BYTE_HIGH_BIT) &&
-      requiredAt(this.game.entities.items, firstOwner).actionLockTicks === 0
-    ) {
-      this.game.renderer.firstBandY =
-        (requiredAt(this.game.entities.items, firstOwner).heightSnapshot - 42) & 255;
-      this.game.renderer.firstBandX = requiredAt(this.game.entities.items, firstOwner).x & 255;
-      borderFallback =
-        requiredAt(this.game.entities.items, firstOwner).x >>> 8 === 0
-          ? 0
-          : requiredAt(FRAME_BORDER_MASKS, 0);
+    if (isOwned(firstOwner) && requiredAt(entities.items, firstOwner).actionLockTicks === 0) {
+      renderer.firstBandY = toByte(
+        requiredAt(entities.items, firstOwner).heightSnapshot - BAND_HEIGHT,
+      );
+      renderer.firstBandX = toByte(requiredAt(entities.items, firstOwner).x);
+      borderFallback = requiredAt(entities.items, firstOwner).x >>> PAGE_SHIFT === 0 ? 0 : slot(0);
     } else {
-      this.game.renderer.firstBandX = borderFallback & 255;
+      renderer.firstBandX = toByte(borderFallback);
     }
 
-    this.game.renderer.derivedMasks[0] = borderFallback & 255;
-    const secondOwner = requiredAt(this.game.renderer.ownerCells, 1).savedOwner;
+    renderer.derivedMasks[0] = toByte(borderFallback);
+    const secondOwner = requiredAt(renderer.ownerCells, SECOND_LEAD_CELL).savedOwner;
     let finishSecond = false;
 
-    if (secondOwner & BYTE_HIGH_BIT) {
-      this.game.renderer.bandX = 180;
-      const mask = borderFallback | requiredAt(FRAME_BORDER_MASKS, 9);
+    if (isNegativeByte(secondOwner)) {
+      renderer.bandX = DEFAULT_SECOND_BAND_X;
+      const mask = borderFallback | threeSlots(1);
 
       if (mask !== 0) {
-        this.game.renderer.derivedMasks[0] = mask & 255;
+        renderer.derivedMasks[0] = toByte(mask);
         finishSecond = true;
       }
     }
 
     if (!finishSecond) {
-      this.game.renderer.baseHeight =
-        requiredAt(this.game.entities.items, secondOwner).heightSnapshot & 255;
-      const x = requiredAt(this.game.entities.items, secondOwner).x & 255;
+      renderer.baseHeight = toByte(requiredAt(entities.items, secondOwner).heightSnapshot);
+      const x = toByte(requiredAt(entities.items, secondOwner).x);
 
-      this.game.renderer.bandX = x & 255;
+      renderer.bandX = x;
       let nextMask = 0;
 
-      if (requiredAt(this.game.entities.items, secondOwner).x >>> 8 !== 0) {
-        nextMask = borderFallback | requiredAt(FRAME_BORDER_MASKS, 9);
+      if (requiredAt(entities.items, secondOwner).x >>> PAGE_SHIFT !== 0) {
+        nextMask = borderFallback | threeSlots(1);
       }
 
       if (nextMask !== 0) {
-        this.game.renderer.derivedMasks[0] = nextMask & 255;
+        renderer.derivedMasks[0] = toByte(nextMask);
       } else {
-        let firstEdge = x + 24;
+        let firstEdge = x + COLUMN_WIDTH;
 
-        if (firstEdge > 255) {
-          nextMask = borderFallback | requiredAt(FRAME_BORDER_MASKS, 15);
+        if (firstEdge > BYTE_MASK) {
+          nextMask = borderFallback | twoSlots(2);
 
           if (nextMask === 0) {
             firstEdge = 0;
@@ -95,44 +130,40 @@ export class RenderGeometry {
         }
 
         if (nextMask !== 0) {
-          this.game.renderer.derivedMasks[0] = nextMask & 255;
-        } else if (firstEdge + 24 > 255) {
-          this.game.renderer.derivedMasks[0] =
-            (borderFallback | requiredAt(FRAME_BORDER_MASKS, 3)) & 255;
+          renderer.derivedMasks[0] = toByte(nextMask);
+        } else if (firstEdge + COLUMN_WIDTH > BYTE_MASK) {
+          renderer.derivedMasks[0] = toByte(borderFallback | slot(3));
         }
       }
     }
 
-    for (let region = 1; region < 4; region++) {
-      this.game.renderer.derivedMasks[region] =
-        requiredAt(this.game.renderer.derivedMasks, 0) & 255;
+    for (let region = 1; region < REGION_COUNT; region++) {
+      renderer.derivedMasks[region] = toByte(requiredAt(renderer.derivedMasks, 0));
     }
 
-    for (let cell = 15; cell >= 0; cell--) {
-      const owner = requiredAt(this.game.renderer.ownerCells, 10 + cell).savedOwner;
+    for (let cell = LARGE_SPRITE_CELL_COUNT - 1; cell >= 0; cell--) {
+      const record = requiredAt(renderer.ownerCells, LARGE_SPRITE_FIRST_CELL + cell);
+      const owner = record.savedOwner;
 
       if (
-        owner & BYTE_HIGH_BIT ||
-        (requiredAt(this.game.entities.items, owner).assetVariant === ArtworkVariant.UpperBand &&
-          requiredAt(this.game.entities.items, owner).actionLockTicks !== 0)
+        !isOwned(owner) ||
+        (requiredAt(entities.items, owner).assetVariant === ArtworkVariant.UpperBand &&
+          requiredAt(entities.items, owner).actionLockTicks !== 0)
       ) {
-        this.game.renderer.derivedX[cell] = 0;
+        renderer.derivedX[cell] = 0;
         continue;
       }
 
-      const x =
-        (requiredAt(this.game.entities.items, owner).x & 255) +
-        requiredAt(this.game.renderer.ownerCells, 10 + cell).savedOffset;
+      const x = toByte(requiredAt(entities.items, owner).x) + record.savedOffset;
 
-      this.game.renderer.derivedX[cell] = x & 255;
-      const high = (requiredAt(this.game.entities.items, owner).x >>> 8) ^ (x > 255 ? 1 : 0);
+      renderer.derivedX[cell] = toByte(x);
+      const high = (requiredAt(entities.items, owner).x >>> PAGE_SHIFT) ^ (x > BYTE_MASK ? 1 : 0);
 
       if (high !== 0) {
-        const region = cell >>> 2;
-        const mask = requiredAt(FRAME_BORDER_MASKS, (cell & 3) + 4);
+        const region = cell >>> CELLS_PER_REGION_SHIFT;
+        const mask = slot(4 + (cell & CELLS_PER_REGION_MASK));
 
-        this.game.renderer.derivedMasks[region] =
-          (requiredAt(this.game.renderer.derivedMasks, region) | mask) & 255;
+        renderer.derivedMasks[region] = toByte(requiredAt(renderer.derivedMasks, region) | mask);
       }
     }
 
@@ -140,29 +171,31 @@ export class RenderGeometry {
   }
 
   prepareSceneRendererFlagsAndDerivedPositions(): void {
-    const response = this.game.renderer.rendererResponseCount;
+    const { renderer } = this.game;
+    const response = renderer.rendererResponseCount;
     const phase =
-      !(response & BYTE_HIGH_BIT) && this.game.renderer.rendererCombinedPhase !== 0
-        ? this.game.renderer.rendererCombinedPhase
+      !isNegativeByte(response) && renderer.rendererCombinedPhase !== 0
+        ? renderer.rendererCombinedPhase
         : this.game.camera.phasePixels;
 
-    this.game.renderer.savedPhase =
-      ((this.game.renderer.rendererPhaseAndFlags & 248) | phase) & 255;
-    this.game.renderer.paletteBackground = 6;
-    this.game.renderer.paletteForegroundA = 1;
-    this.game.renderer.paletteForegroundB = 0;
+    renderer.savedPhase = toByte((renderer.rendererPhaseAndFlags & PHASE_FLAGS_MASK) | phase);
+    renderer.paletteBackground = SCENE_BACKGROUND_COLOR;
+    renderer.paletteForegroundA = SCENE_FOREGROUND_A_COLOR;
+    renderer.paletteForegroundB = SCENE_FOREGROUND_B_COLOR;
     this.deriveEntityAndBackgroundRenderGeometry();
   }
 
   restoreSceneRendererConfiguration(): void {
-    this.game.renderer.rendererPhaseAndFlags = this.game.renderer.savedPhase & 255;
-    this.game.renderer.paletteBackground = this.game.renderer.backgroundColor & 255;
-    this.game.renderer.paletteForegroundA = this.game.renderer.foregroundColorA & 255;
-    this.game.renderer.paletteForegroundB = this.game.renderer.foregroundColorB & 255;
-    const pending = this.game.renderer.configurationCountdown;
+    const { renderer } = this.game;
+
+    renderer.rendererPhaseAndFlags = toByte(renderer.savedPhase);
+    renderer.paletteBackground = toByte(renderer.backgroundColor);
+    renderer.paletteForegroundA = toByte(renderer.foregroundColorA);
+    renderer.paletteForegroundB = toByte(renderer.foregroundColorB);
+    const pending = renderer.configurationCountdown;
 
     if (pending !== 0) {
-      this.game.renderer.configurationCountdown = (pending - 1) & 255;
+      renderer.configurationCountdown = toByte(pending - 1);
     }
   }
 }

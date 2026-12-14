@@ -13,7 +13,6 @@ export interface AssetVariantDefinition {
 }
 export interface EntityRoleDefinition {
   readonly assetVariant: number;
-  readonly defaultAction: number;
 }
 export interface InteractionDefinition {
   readonly height: number;

@@ -34,6 +34,9 @@ const BAND_FIRST_ORDER: readonly BandStep[] = [
   'second-transition',
 ];
 
+/** The scene flag bits sit above the three-bit phase of rendererPhaseAndFlags. */
+const PHASE_FLAGS_MASK = 0xf8;
+
 /** Rows above the first band, where the HUD lives, and the height of one band. */
 const BAND_HEIGHT = 42;
 const FIRST_BAND_LIMIT = 101;
@@ -154,10 +157,6 @@ export class BackgroundBands implements SceneContinuation {
 
     renderer.bandBottom = renderer.secondBandEnd;
 
-    for (let action = 4; action < 8; action++) {
-      renderer.spriteChoices[action] = requiredAt(renderer.spriteActions, action);
-    }
-
     this.setOverlayHeight(SECOND_BAND_REGION_Y);
     this.step = this.stepAfter('second-band');
   }
@@ -191,22 +190,12 @@ export class BackgroundBands implements SceneContinuation {
   rebuildBackgroundBandConfiguration(): void {
     const state = this.game;
     const { renderer } = state;
-    const phase = renderer.rendererPhaseAndFlags & 248;
+    const phase = renderer.rendererPhaseAndFlags & PHASE_FLAGS_MASK;
 
     renderer.rendererPhaseAndFlags =
       isClear(renderer.rendererResponseCount) && (phase | renderer.rendererResponsePhase) !== 0
         ? phase | renderer.rendererResponsePhase
         : phase;
-
-    if (isClear(requiredAt(renderer.ownerCells, 10).savedOwner)) {
-      renderer.spriteChoices[4] = requiredAt(renderer.spriteActions, 0);
-      renderer.spriteChoices[5] = requiredAt(renderer.spriteActions, 1);
-    }
-
-    if (isClear(requiredAt(renderer.ownerCells, 12).savedOwner)) {
-      renderer.spriteChoices[6] = requiredAt(renderer.spriteActions, 2);
-      renderer.spriteChoices[7] = requiredAt(renderer.spriteActions, 3);
-    }
 
     state.background.advanceCamera();
     state.renderGeometry.prepareSceneRendererFlagsAndDerivedPositions();
