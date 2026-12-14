@@ -1,51 +1,33 @@
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
-import { hitDamage } from '../../data/hits.js';
-import { BYTE_MASK, isNegativeByte, requiredAt, toByte } from '../encoding.js';
-import { ActionMode, ControlButton, Facing } from '../game-rules.js';
+import { requiredAt } from '../encoding.js';
+import { ControlButton, Facing } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
-import {
-  type ActionSelection,
-  ActorSignal,
-  Impact,
-  sameIdentity,
-  SpawnBehavior,
-} from './action.js';
-import type { ActorFrame, ActorSequence } from './actor.js';
-import { CombatantActor } from './combatant.js';
-import { ACTOR_RULES } from './rule-values.js';
-import { EntityKind } from '../entities/kinds.js';
+import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
+import type { ActorSequence } from './actor.js';
+import { PlayerAttacks } from './player-attacks.js';
+
+/** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
+type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
 
 /**
- * Whether the player's heading and facing disagree, which swaps the left and right controls of a
- * held attack command. Original 0000:5706: a negative direction byte (heading left) disagrees with
- * facing right; otherwise the direction byte is compared with the facing byte itself (right 0,
- * left 1; written out because the enum is not a plain number), so heading right (0) disagrees with facing left. A direction byte of 1 never occurs
- * (headings are 0 or 255), so the comparison with the facing byte is the whole rule.
+ * The player's strikes by stage level. Levels 1 to 5 introduce one family each and let the player
+ * sweep; levels 6 to 10 repeat the same families without the sweep. The intro stage has no strikes
+ * of its own (its attacks only recover or react). The rising kick is a jump kick family's.
  */
-function headingOpposesFacing(direction: number, facing: Facing): boolean {
-  return isNegativeByte(toByte(direction))
-    ? facing === Facing.Right
-    : direction !== (facing === Facing.Right ? 0 : 1);
-}
+const LEVEL_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
+  null,
+  { family: 'combination', sweep: true },
+  { family: 'repeated', sweep: true },
+  { family: 'rising', sweep: true },
+  { family: 'heldLinked', sweep: true },
+  { family: 'jumpKick', sweep: true },
+  { family: 'combination', sweep: false },
+  { family: 'repeated', sweep: false },
+  { family: 'rising', sweep: false },
+  { family: 'heldLinked', sweep: false },
+  { family: 'jumpKick', sweep: false },
+];
 
-/** Owns its behavior methods and mutable action context. */
-const MOVESET_LEVEL = {
-  intro: 0,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-} as const;
-
-export class PlayerActor extends CombatantActor {
+export class PlayerActor extends PlayerAttacks {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
@@ -131,86 +113,60 @@ export class PlayerActor extends CombatantActor {
     sweep: boolean;
     risingKick: boolean;
   } {
-    switch (this.stageVariant) {
-      case MOVESET_LEVEL.intro:
-        return {
-          primary: this.forwardHitReaction.bind(this),
-          secondary: this.restoreAssetAndRefresh.bind(this),
-          sweep: false,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.one:
-        return {
-          primary: this.combinationStrike.bind(this),
-          secondary: this.forwardStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.two:
-        return {
-          primary: this.repeatedStrike.bind(this),
-          secondary: this.liftStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.three:
-        return {
-          primary: this.risingStrike.bind(this),
-          secondary: this.turningStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.four:
-        return {
-          primary: this.heldLinkedStrike.bind(this),
-          secondary: this.extendedStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.five:
-        return {
-          primary: this.jumpKick.bind(this),
-          secondary: this.raisedStrike.bind(this),
-          sweep: true,
-          risingKick: true,
-        };
-      case MOVESET_LEVEL.six:
+    const level = LEVEL_STRIKES[this.stageVariant];
+
+    if (level === undefined) {
+      throw new Error('Player has no level moveset');
+    }
+
+    if (level === null) {
+      return {
+        primary: this.forwardHitReaction.bind(this),
+        secondary: this.restoreAssetAndRefresh.bind(this),
+        sweep: false,
+        risingKick: false,
+      };
+    }
+
+    const { family, sweep } = level;
+    const risingKick = family === 'jumpKick';
+
+    switch (family) {
+      case 'combination':
         return {
           primary: this.combinationStrike.bind(this),
           secondary: this.forwardStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.seven:
+      case 'repeated':
         return {
           primary: this.repeatedStrike.bind(this),
           secondary: this.liftStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.eight:
+      case 'rising':
         return {
           primary: this.risingStrike.bind(this),
           secondary: this.turningStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.nine:
+      case 'heldLinked':
         return {
           primary: this.heldLinkedStrike.bind(this),
           secondary: this.extendedStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.ten:
+      case 'jumpKick':
         return {
           primary: this.jumpKick.bind(this),
           secondary: this.raisedStrike.bind(this),
-          sweep: false,
-          risingKick: true,
+          sweep,
+          risingKick,
         };
-      default:
-        throw new Error('Player has no level moveset');
     }
   }
 
@@ -306,686 +262,5 @@ export class PlayerActor extends CombatantActor {
     }
 
     return this.inputSelection(buttons);
-  }
-
-  protected *heavyKnockdown(): ActorSequence {
-    const move = COMBAT_MOVES.heavyKnockdown;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker-direction');
-    this.hurt(move.healthCost);
-
-    for (const frame of move.fall) {
-      yield this.presentFrame(frame);
-    }
-
-    if (this.testEntityStaminaAtLeastOne().depleted) {
-      this.sound(move.knockdownCue);
-
-      do {
-        yield this.presentFrame(move.deathHold);
-      } while (this.repeat(move.deathHoldCycles));
-
-      yield this.remove();
-
-      return;
-    }
-
-    do {
-      yield this.presentFrame(move.lieDown);
-    } while (this.repeat(move.lieDownCycles));
-
-    yield this.refresh();
-  }
-
-  protected *spinningHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.spinningHitReaction;
-
-    this.restoreMusicAfterSequenceTwenty();
-    this.state.actionMode = ActionMode.Locked;
-    this.face('backward');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    yield this.presentFrame(move.opening);
-
-    for (const turn of move.turns) {
-      this.face('forward');
-      yield this.presentFrame(turn.front);
-      this.face('backward');
-
-      for (const frame of turn.back) {
-        yield this.presentFrame(frame);
-      }
-    }
-
-    yield this.presentFrame(move.falling);
-    this.sound(move.hitCue);
-    this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(move.fallen);
-
-    do {
-      yield this.presentFrame(move.getUp);
-    } while (this.commandUnchanged());
-
-    yield this.refresh();
-  }
-
-  protected *impactReaction(): ActorSequence {
-    const move = COMBAT_MOVES.impactReaction;
-
-    this.restoreMusicAfterSequenceTwenty();
-    this.state.actionMode = ActionMode.Locked;
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    this.sound(move.hitCue);
-    this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(move.fallen);
-
-    do {
-      yield this.presentFrame(move.getUp);
-    } while (this.commandUnchanged());
-
-    yield this.refresh();
-  }
-
-  protected *deathAnimation(): ActorSequence {
-    const move = COMBAT_MOVES.deathAnimation;
-
-    this.restoreMusicAfterSequenceTwenty();
-    this.state.actionMode = ActionMode.Locked;
-
-    for (const frame of move.fall) {
-      yield this.presentFrame(frame);
-    }
-
-    this.sound(move.knockdownCue);
-
-    do {
-      yield this.presentFrame(move.lieDown);
-    } while (this.repeat(move.lieDownCycles));
-
-    yield this.remove();
-  }
-
-  /** Holds the ready pose until the command changes, then hands control back to the player. */
-  protected *settle(pose: ActorFrame): ActorSequence {
-    do {
-      this.state.linkedState = 0;
-      yield this.presentFrame(pose);
-    } while (this.commandUnchanged());
-
-    yield this.refresh();
-  }
-
-  protected *risingStrike(): ActorSequence {
-    const move = PLAYER_MOVES.risingStrike;
-
-    yield this.presentFrame(move.windUp);
-    yield* this.playSteps(move.arc, move.hit);
-    yield* this.settle(move.landing);
-  }
-
-  protected *forwardThrow(): ActorSequence {
-    const move = PLAYER_MOVES.forwardThrow;
-
-    this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(move.grab);
-
-    if (!this.interact(move.hit)) {
-      for (const frame of move.whiff) {
-        yield this.presentFrame(frame);
-      }
-
-      yield this.refresh();
-
-      return;
-    }
-
-    if (this.comparePlayerTargetWithBulldog().matches) {
-      this.spawn(move.dogBubble);
-    }
-
-    yield this.presentFrame(move.holdExtend);
-
-    do {
-      yield this.presentFrame(move.holdReach);
-    } while (this.commandUnchanged());
-
-    this.state.linkedState = 0;
-    yield this.refresh();
-  }
-
-  protected *sweep(): ActorSequence {
-    const move = PLAYER_MOVES.sweep;
-
-    this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(move.guard);
-    this.state.actionMode = ActionMode.Locked;
-    this.nudge(move.crouchShift);
-    yield this.presentFrame(move.crouch);
-    this.nudge(move.returnShift);
-    this.state.actionMode = ActionMode.Interruptible;
-    yield this.presentFrame(move.turn);
-    yield this.presentFrame(move.kick);
-
-    if (this.interact(move.hit)) {
-      this.sound(move.hitCue);
-    }
-
-    yield this.presentFrame(move.kickHold);
-
-    do {
-      yield this.presentFrame(move.recover);
-    } while (this.commandUnchanged());
-
-    yield* this.settle(move.settle);
-  }
-
-  protected *raisedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.raisedStrike;
-
-    yield this.presentFrame(move.strike);
-
-    if (this.interact(move.hit)) {
-      yield* this.playSteps(move.follow);
-
-      if (this.targetRoleIsFatty()) {
-        yield this.presentFrame(move.fattyStrain);
-        this.hurt(move.fattyHealthCost);
-        this.sound(move.fattyHurtCue);
-
-        for (const frame of move.fattyCollapse) {
-          yield this.presentFrame(frame);
-        }
-
-        yield this.refresh();
-
-        return;
-      }
-
-      this.nudge(move.dropShift);
-      yield this.presentFrame(move.drop);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  protected *liftStrike(): ActorSequence {
-    const move = PLAYER_MOVES.liftStrike;
-
-    this.nudge(move.lungeShift);
-    yield this.presentFrame(move.strike);
-
-    if (!this.interact(move.hit)) {
-      this.nudge(move.pullBackShift);
-      yield* this.settle(move.missSettle);
-
-      return;
-    }
-
-    do {
-      this.sound(move.hitCue);
-      yield this.presentFrame(move.drive);
-      yield this.presentFrame(move.kneeDrive);
-    } while (this.commandUnchanged());
-
-    this.state.linkedState = 0;
-    this.nudge(move.pullBackShift);
-    yield this.presentFrame(move.finish);
-    yield this.refresh();
-  }
-
-  protected *turningStrike(): ActorSequence {
-    const move = PLAYER_MOVES.turningStrike;
-
-    this.nudge(move.lungeShift);
-    yield this.presentFrame(move.strike);
-
-    if (this.interact(move.hit)) {
-      yield* this.playSteps(move.follow);
-    } else {
-      this.nudge(move.missShift);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  protected *forwardStrike(): ActorSequence {
-    const move = PLAYER_MOVES.forwardStrike;
-
-    this.broadcast(ActorSignal.ThrowRelease);
-    this.nudge(move.lungeShift);
-    yield this.presentFrame(move.strike);
-
-    if (this.interact(move.hit)) {
-      yield this.presentFrame(move.extension);
-      this.nudge(move.recoilShift);
-      yield this.presentFrame(move.recoil);
-      this.sound(move.hitCue);
-      this.nudge(move.bendShift);
-      yield this.presentFrame(move.bend);
-      this.nudge(move.pullBackShift);
-      yield this.presentFrame(move.returnPose);
-    } else {
-      this.nudge(move.pullBackShift);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  protected *extendedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.extendedStrike;
-
-    this.nudge(move.reachShift);
-    this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(move.reach);
-    this.nudge(move.punchShift);
-    yield this.presentFrame(move.punch);
-
-    if (this.interact(move.hit)) {
-      this.sound(move.hitCue);
-      yield this.presentFrame(move.followThrough);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  protected *combinationStrike(): ActorSequence {
-    const move = PLAYER_MOVES.combinationStrike;
-
-    this.sound(move.strikeCue);
-    yield this.presentFrame(move.strike);
-    this.interact(move.hit);
-
-    for (const frame of move.followThrough) {
-      yield this.presentFrame(frame);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  protected *jumpKick(): ActorSequence {
-    const move = PLAYER_MOVES.jumpKick;
-
-    this.sound(move.takeoffCue);
-    this.broadcast(ActorSignal.ThrowRelease);
-
-    for (const frame of move.launch) {
-      yield this.presentFrame(frame);
-    }
-
-    // The player's vertical position is raised by a fixed height step while the kick can hit.
-    this.increaseEntityHeightByThirtyTwo();
-
-    for (const frame of move.kick) {
-      yield this.presentFrame(frame);
-      this.interact(move.hit);
-    }
-
-    this.decreaseEntityHeightByThirtyTwo();
-
-    for (const frame of move.descent) {
-      yield this.presentFrame(frame);
-    }
-
-    yield this.presentFrame(move.landing);
-    yield* this.settle(move.settle);
-  }
-
-  /** Picks the trajectory from the momentum built up, drawing the jump's progress first. */
-  protected selectJumpArc(jumps: JumpArcs): JumpArc {
-    if (
-      this.decideAfter(() => {
-        this.advanceJumpProgress();
-      }, false)
-    ) {
-      return jumps.highTuck;
-    }
-
-    if (this.compareJumpMomentumWithLongJumpThreshold().below) {
-      return jumps.lowTuck;
-    }
-
-    return this.compareJumpMomentumWithMaximum().below ? jumps.highRaised : jumps.lowRaised;
-  }
-
-  /** Flies the arc, sounds the landing just before the landing pose, then hands back control. */
-  protected *flyJump(jump: JumpArc, landingCue: number): ActorSequence {
-    for (const frame of jump.arc) {
-      yield this.presentFrame(frame);
-    }
-
-    this.sound(landingCue);
-    yield this.presentFrame(jump.landing);
-    yield this.refresh();
-  }
-
-  protected *runningJump(): ActorSequence {
-    const move = PLAYER_MOVES.runningJump;
-
-    this.sound(move.takeoffCue);
-    yield* this.flyJump(this.selectJumpArc(move.jumps), move.landingCue);
-  }
-
-  protected *standingJump(): ActorSequence {
-    const move = PLAYER_MOVES.standingJump;
-
-    this.sound(move.takeoffCue);
-    this.broadcast(ActorSignal.Jump);
-    yield* this.flyJump(this.selectJumpArc(move.jumps), move.landingCue);
-  }
-
-  protected *idle(): ActorSequence {
-    yield this.presentFrame(PLAYER_MOVES.idle.stance);
-    yield this.refresh();
-  }
-
-  protected *heldCrouch(): ActorSequence {
-    do {
-      yield this.presentFrame(PLAYER_MOVES.heldCrouch.crouch);
-    } while (this.commandUnchanged());
-
-    yield this.refresh();
-  }
-
-  protected *walkWhileHeld(): ActorSequence {
-    const move = PLAYER_MOVES.walkWhileHeld;
-
-    this.face('forward');
-    yield this.presentFrame(move.stand);
-
-    for (;;) {
-      for (const frame of move.stride) {
-        if (!this.commandUnchanged()) {
-          yield this.refresh();
-
-          return;
-        }
-
-        yield this.presentFrame(frame);
-      }
-    }
-  }
-
-  /** One swing of the repeated strike: wind up, swing forward, then recover facing back. */
-  protected *swing(
-    move: typeof PLAYER_MOVES.repeatedStrike,
-    round: typeof PLAYER_MOVES.repeatedStrike.firstSwing,
-  ): ActorSequence {
-    yield this.presentFrame(round.windUp);
-    this.nudge(move.swingShift);
-    yield this.presentFrame(round.swing);
-    this.face('backward');
-    this.nudge(move.swingBackShift);
-    yield this.presentFrame(round.recover);
-  }
-
-  protected *repeatedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.repeatedStrike;
-
-    this.face('forward');
-    yield this.presentFrame(move.strike);
-
-    if (!this.interact(move.hit)) {
-      yield* this.settle(move.missSettle);
-
-      return;
-    }
-
-    yield* this.swing(move, move.firstSwing);
-
-    for (;;) {
-      this.face('forward');
-      yield this.presentFrame(move.readyBetweenSwings);
-
-      if (!this.compareFacingAdjustedPlayerCommand()) {
-        break;
-      }
-
-      yield* this.swing(move, move.nextSwing);
-
-      if (!this.compareFacingAdjustedPlayerCommand()) {
-        break;
-      }
-
-      yield this.presentFrame(move.beforeNextSwing);
-    }
-
-    this.state.linkedState = 0;
-
-    for (const frame of move.finish) {
-      yield this.presentFrame(frame);
-    }
-
-    yield this.refresh();
-  }
-
-  protected *heldLinkedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.heldLinkedStrike;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.nudge(move.lungeShift);
-    yield this.presentFrame(move.strike);
-
-    if (this.interact(move.hit)) {
-      yield this.presentFrame(move.grab);
-      this.nudge(move.recoilShift);
-      yield this.presentFrame(move.recoil);
-      this.sound(move.liftCue);
-      this.nudge(move.liftShift);
-      this.state.actionMode = ActionMode.Interruptible;
-
-      if (this.targetRoleIsFatty()) {
-        yield this.presentFrame(move.fattyStrain);
-        this.hurt(move.fattyHealthCost);
-        this.sound(move.fattyHurtCue);
-
-        for (const frame of move.fattyCollapse) {
-          yield this.presentFrame(frame);
-        }
-
-        yield this.refresh();
-
-        return;
-      }
-
-      for (const frame of move.heave) {
-        yield this.presentFrame(frame);
-      }
-
-      for (;;) {
-        this.sound(move.liftCue);
-        yield this.presentFrame(move.hold);
-
-        if (!this.compareFacingAdjustedPlayerCommand()) {
-          break;
-        }
-
-        yield this.presentFrame(move.holdLifted);
-
-        if (!this.compareFacingAdjustedPlayerCommand()) {
-          break;
-        }
-      }
-
-      this.sound(move.throwCue);
-      this.state.linkedState = 0;
-      this.nudge(move.throwShift);
-      yield this.presentFrame(move.throwPose);
-      this.nudge(move.recoverShift);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  protected *slidingKnockdown(): ActorSequence {
-    const move = PLAYER_MOVES.slidingKnockdown;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-
-    for (const frame of move.slide) {
-      yield this.presentFrame(frame);
-    }
-
-    this.hurt(move.healthCost);
-
-    if (this.testEntityStaminaAtLeastOne().depleted) {
-      this.sound(move.knockdownCue);
-
-      do {
-        yield this.presentFrame(move.deathPose);
-      } while (this.repeat(move.deathHoldCycles));
-
-      yield this.remove();
-
-      return;
-    }
-
-    for (const frame of move.getUp) {
-      yield this.presentFrame(frame);
-    }
-
-    yield this.refresh();
-  }
-
-  increaseEntityHeightByThirtyTwo(): {
-    height: number;
-    withinRange: boolean;
-  } {
-    const total = this.state.y + ACTOR_RULES.heightStep;
-    const height = toByte(total);
-
-    this.state.y = height;
-
-    return { height, withinRange: total <= BYTE_MASK };
-  }
-
-  decreaseEntityHeightByThirtyTwo(): {
-    height: number;
-    belowRange: boolean;
-  } {
-    const oldHeight = this.state.y;
-    const height = toByte(oldHeight - ACTOR_RULES.heightStep);
-
-    this.state.y = height;
-
-    return { height, belowRange: oldHeight < ACTOR_RULES.heightStep };
-  }
-
-  testEntityStaminaAtLeastOne(): {
-    stamina: number;
-    depleted: boolean;
-  } {
-    const stamina = this.state.health;
-
-    return { stamina, depleted: stamina === 0 || isNegativeByte(toByte(stamina)) };
-  }
-
-  compareJumpMomentumWithLongJumpThreshold(): {
-    below: boolean;
-    equal: boolean;
-  } {
-    const value = this.game.entities.jumpMomentum;
-
-    return {
-      below: value < ACTOR_RULES.longJumpThreshold,
-      equal: value === ACTOR_RULES.longJumpThreshold,
-    };
-  }
-
-  compareJumpMomentumWithMaximum(): {
-    below: boolean;
-    saturated: boolean;
-  } {
-    const value = this.game.entities.jumpMomentum;
-
-    return { below: value < BYTE_MASK, saturated: value === BYTE_MASK };
-  }
-
-  targetRoleIsFatty(): boolean {
-    return requiredAt(this.game.entities.items, this.state.targetSlot).role === EntityKind.Fatty;
-  }
-
-  comparePlayerTargetWithBulldog(): {
-    role: number;
-    matches: boolean;
-  } {
-    const role = requiredAt(
-      this.game.entities.items,
-      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).targetSlot,
-    ).role;
-
-    return { role, matches: role === EntityKind.Bulldog };
-  }
-
-  selectInteractionDamage(): number {
-    return hitDamage(this.state.interactionDescriptor);
-  }
-
-  compareFacingAdjustedPlayerCommand(): boolean {
-    const identity = this.control.lastSelection?.identity;
-    const current = this.readSelection(this.services.controls).identity;
-
-    if (identity?.kind !== 'input') {
-      return sameIdentity(current, identity);
-    }
-
-    let expected = identity.buttons;
-
-    if (expected >= ACTOR_RULES.attackButton) {
-      const reversed = headingOpposesFacing(this.state.direction, this.state.facing);
-
-      if (reversed && expected & ACTOR_RULES.horizontalControls) {
-        expected ^= ACTOR_RULES.horizontalControls;
-      }
-    }
-
-    return current.kind === 'input' && current.buttons === expected;
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  protected *shortPunch(): ActorSequence {
-    const move = PLAYER_MOVES.shortPunch;
-
-    this.sound(move.strikeCue);
-    yield this.presentFrame(move.strike);
-
-    if (this.interact(move.hit)) {
-      yield this.presentFrame(move.followThrough);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  protected *alternatePunch(): ActorSequence {
-    const move = PLAYER_MOVES.alternatePunch;
-
-    this.sound(move.strikeCue);
-    yield this.presentFrame(move.strike);
-
-    if (this.interact(move.hit)) {
-      yield this.presentFrame(move.followThrough);
-    }
-
-    yield* this.settle(move.settle);
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  protected *shortStrike(): ActorSequence {
-    const move = PLAYER_MOVES.shortStrike;
-
-    this.nudge(move.lungeShift);
-    yield this.presentFrame(move.lunge);
-    this.nudge(move.recoilShift);
-    yield this.presentFrame(move.recoil);
-    this.nudge(move.recoverShift);
-
-    do {
-      yield this.presentFrame(move.recover);
-    } while (this.commandUnchanged());
-
-    yield this.refresh();
   }
 }

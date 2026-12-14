@@ -15,7 +15,6 @@ export interface JumpArc {
 
 /** The trajectories a jump can take, by the momentum it built up before takeoff. */
 export interface JumpArcs {
-  readonly highTuck: JumpArc;
   readonly lowTuck: JumpArc;
   readonly highRaised: JumpArc;
   readonly lowRaised: JumpArc;

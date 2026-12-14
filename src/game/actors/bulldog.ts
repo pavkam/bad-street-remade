@@ -109,14 +109,10 @@ export class BulldogActor extends CombatantActor {
     const move = BULLDOG_MOVES.bulldogLeapAttack;
 
     yield this.presentFrame(move.takeoff);
-    this.react(
-      'interruptible',
-      () =>
-        this.decideAfter(() => {
-          this.saveCurrentAction();
-        }, true),
-      { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
-    );
+    this.react('interruptible', () => this.saveCurrentAction(), {
+      name: 'bulldogLinkedAttack',
+      create: () => this.bulldogLinkedAttack(),
+    });
 
     for (const frame of move.flight) {
       yield this.presentFrame(frame);
@@ -131,14 +127,10 @@ export class BulldogActor extends CombatantActor {
     const move = BULLDOG_MOVES.bulldogLinkedAttack;
 
     if (!this.interact(move.hit)) {
-      this.react(
-        'interruptible',
-        () =>
-          this.decideAfter(() => {
-            this.saveCurrentAction();
-          }, true),
-        { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
-      );
+      this.react('interruptible', () => this.saveCurrentAction(), {
+        name: 'bulldogLinkedAttack',
+        create: () => this.bulldogLinkedAttack(),
+      });
       yield this.resume();
 
       return;

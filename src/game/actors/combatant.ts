@@ -6,12 +6,13 @@ import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { VARIANT_TIMERS } from '../../data/entity-rules.js';
-import { isNegativeByte, requiredAt, toByte } from '../encoding.js';
+import { requiredAt, toByte } from '../encoding.js';
 import { ActionMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
 import type { ActorInteraction } from './game-actor.js';
 import { GameActor } from './game-actor.js';
+import { isDepleted } from './actor-world.js';
 import { ACTOR_RULES } from './rule-values.js';
 
 /** Shared behavior for this actor family. */
@@ -567,7 +568,7 @@ export abstract class CombatantActor extends GameActor {
   } {
     const stamina = this.state.health;
 
-    return { stamina, nonpositive: stamina === 0 || isNegativeByte(toByte(stamina)) };
+    return { stamina, nonpositive: isDepleted(stamina) };
   }
 
   currentRoleIsFatty(): boolean {
