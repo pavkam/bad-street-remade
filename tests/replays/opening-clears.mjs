@@ -1,9 +1,9 @@
-import { openingClearRoutes } from './ending-routes.mjs';
+import { deathRoutes, openingClearRoutes } from './ending-routes.mjs';
 
 // Tapes that dos-verification-v1 does not contain. The reference tools record them on the original
 // (tools/reference/observations/extra.mjs) from these inputs: concrete menu keys and first-entry
 // fields, as the tag's own recorder would supply.
-export const openingClearTapes = openingClearRoutes.map(
+export const openingClearTapes = [...openingClearRoutes, ...deathRoutes].map(
   ({ id, name, level, checkpoint, frames, inputs, checkpointSeed }) => ({
     id,
     name,

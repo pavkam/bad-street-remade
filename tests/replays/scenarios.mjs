@@ -1,4 +1,4 @@
-import { endingRoutes, openingClearRoutes } from './ending-routes.mjs';
+import { deathRoutes, endingRoutes, openingClearRoutes } from './ending-routes.mjs';
 
 // Input edges are applied immediately after the numbered stage frame has been presented.
 const fight = [
@@ -76,6 +76,7 @@ export const scenarios = [
   },
   ...endingRoutes,
   ...openingClearRoutes,
+  ...deathRoutes,
 ];
 
 export function entryState(scenario) {
