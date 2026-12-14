@@ -1,5 +1,5 @@
 import spriteArtwork from 'badstr:actor-artwork';
-import { ARTWORK_COUNTS } from './data/artwork.js';
+import { spriteFiles } from './data/actor-poses.js';
 import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS } from './data/font.js';
 import { requiredAt } from './game/encoding.js';
 
@@ -211,7 +211,7 @@ function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
 
 /** Decode each authored picture independently. */
 export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
-  if (assets.sprites.length !== ARTWORK_COUNTS.sprites) {
+  if (assets.sprites.length !== spriteFiles.length) {
     throw new Error('Artwork is missing an image');
   }
 

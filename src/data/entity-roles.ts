@@ -1,7 +1,13 @@
 import { EntityKind } from '../game/entities/kinds.js';
 import { firstSpriteImage } from './actor-poses.js';
-import { ArtworkVariant } from './artwork-variant.js';
-import type { EntityRoleDefinition } from './types.js';
+import { ArtworkVariant } from './artwork-rules.js';
+
+/** What the artwork and action code know about a kind: its artwork and where its sprites start. */
+export interface EntityRoleDefinition {
+  readonly assetVariant: number;
+  /** The global sprite image a pose number 0 of this role's sprite sheet shows. */
+  readonly firstFrame: number;
+}
 
 /** How an entity kind is drawn. */
 interface EntityRole {
@@ -9,7 +15,7 @@ interface EntityRole {
   readonly artwork: number;
 }
 
-export const ENTITY_ROLES_BY_KIND: Readonly<Record<EntityKind, EntityRole>> = {
+const ENTITY_ROLES_BY_KIND: Readonly<Record<EntityKind, EntityRole>> = {
   [EntityKind.Player]: { artwork: ArtworkVariant.Player },
   [EntityKind.Mafioso]: { artwork: ArtworkVariant.LowerLeft },
   [EntityKind.BasketBaller]: { artwork: ArtworkVariant.TallLeft },
