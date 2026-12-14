@@ -6,7 +6,6 @@ import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
 import { EntityAssets } from './entities/assets.js';
-import { AssetActions } from './entities/asset-actions.js';
 import { ActorScheduler } from './actors/scheduler.js';
 import { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
@@ -51,7 +50,6 @@ export class GameComponents {
   readonly geometry = new EntityGeometry(this);
   readonly actors = new ActorRoster(this);
   readonly actionFrames = new ActorScheduler(this);
-  readonly assetActions = new AssetActions(this);
   readonly entityAssets = new EntityAssets(this);
   readonly entities = new EntityPool(this);
   readonly camera = new StreetCamera();

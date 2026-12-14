@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../data/artwork-rules.js';
+import { ArtworkVariant, hasShortActionBank } from '../../data/artwork-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
@@ -622,16 +622,20 @@ export abstract class GameActor extends Actor<string> {
     return true;
   }
 
+  /**
+   * Marks the impact render control and reports whether the actor's artwork has the short action
+   * bank. The original also assigned the effect's draw action to the sprite channels; the
+   * 320 x 200 indexed picture no longer reads those choices, so only the bank reaches gameplay.
+   */
   assignCurrentAssetEffect(): boolean {
-    return this.selectEntityAssetActionWithRendererFlag((variant, action) =>
-      this.game.assetActions.configureEntityAssetAndActions(variant, action),
-    );
+    this.game.renderer.rendererControl = ACTOR_RULES.impactRenderControl;
+
+    return hasShortActionBank(this.state.assetVariant);
   }
 
+  /** Whether the player faces right (the original also reassigned the actor's draw action). */
   assignCurrentAssetAction(): boolean {
-    return this.selectEntityAssetActionAndComparePlayerFacing((variant, action) => {
-      this.game.assetActions.configureEntityAssetAndActions(variant, action);
-    }).below;
+    return this.playerFacingBelowLeft().below;
   }
 
   sound(selection: number): void {
@@ -940,28 +944,12 @@ export abstract class GameActor extends Actor<string> {
     return x > ACTOR_RULES.despawnBandStart && x < ACTOR_RULES.despawnBandEnd;
   }
 
-  selectEntityAssetActionAndComparePlayerFacing(
-    assign: (variant: number, action: number) => void,
-  ): {
+  playerFacingBelowLeft(): {
     below: boolean;
     equal: boolean;
   } {
-    assign(this.state.assetVariant, ACTOR_RULES.assetActionOverride);
     const facing = requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).facing;
 
     return { below: facing < Facing.Left, equal: facing === Facing.Left };
-  }
-
-  selectEntityAssetActionWithRendererFlag(
-    assign: (
-      variant: number,
-      action: number,
-    ) => {
-      shortBank: boolean;
-    },
-  ): boolean {
-    this.game.renderer.rendererControl = ACTOR_RULES.impactRenderControl;
-
-    return assign(this.state.assetVariant, ACTOR_RULES.assetEffectOverride).shortBank;
   }
 }

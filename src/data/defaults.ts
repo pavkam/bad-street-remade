@@ -5,7 +5,6 @@ import { Facing } from '../game/game-rules.js';
 interface ComponentDefaults {
   renderer: Pick<
     GameComponents['renderer'],
-    | 'spriteActions'
     | 'pendingBounds'
     | 'flushBounds'
     | 'videoMode'
@@ -65,14 +64,12 @@ interface ComponentDefaults {
     | 'paletteRow'
     | 'derivedX'
     | 'derivedMasks'
-    | 'spriteChoices'
     | 'defaultForegroundColor'
   >;
 }
 
 export const COMPONENT_DEFAULTS = {
   renderer: {
-    spriteActions: [0, 0, 0, 0, 0, 0, 0, 0],
     pendingBounds: { left: 0, right: 160, top: 0, bottom: 200 },
     flushBounds: { left: 0, right: 0, top: 0, bottom: 0 },
     videoMode: 0,
@@ -269,7 +266,6 @@ export const COMPONENT_DEFAULTS = {
     paletteRow: 0,
     derivedX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     derivedMasks: [0, 0, 0, 0],
-    spriteChoices: [0, 0, 0, 0, 0, 0, 0, 0],
     defaultForegroundColor: 0,
   },
 } satisfies ComponentDefaults;
