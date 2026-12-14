@@ -1,6 +1,6 @@
 import { RECOVERY_MOVES } from '../../data/actor-animations/recovery.js';
 import { VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
-import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import { wrapRows } from '../entities/coordinates.js';
 import type { ActorSequence } from './actor.js';
 import { GameActor } from './game-actor.js';
@@ -78,30 +78,19 @@ export abstract class EffectActor extends GameActor {
     }
   }
 
-  compareEntityHeightWithTwenty(): {
-    below: boolean;
-    equal: boolean;
-  } {
-    const height = this.state.y;
-
-    return {
-      below: height < ACTOR_RULES.impactResponseFrames,
-      equal: height === ACTOR_RULES.impactResponseFrames,
-    };
+  /** Whether the actor is above row 20 (rows count down the screen, so smaller is higher). */
+  isBelowRowTwenty(): boolean {
+    return this.state.y < ACTOR_RULES.impactResponseFrames;
   }
 
-  applyRandomHeightOffsetAndResetMotionPhase(): {
-    height: number;
-    wrapped: boolean;
-  } {
+  /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
+  applyRandomHeightOffsetAndResetMotionPhase(): void {
     const actor = this.state;
 
-    const total = requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y;
-
-    actor.y = wrapRows(total);
+    actor.y = wrapRows(
+      requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y,
+    );
     actor.motionPhase = ACTOR_RULES.impactResponseFrames;
-
-    return { height: wrapRows(total), wrapped: total > BYTE_MASK };
   }
 
   beginRecovery(): void {

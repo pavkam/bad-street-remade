@@ -5,6 +5,7 @@ import type { SpawnPreset } from '../entities/spawn_presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
 import {
   ActionMode,
+  ActorDirection,
   BoundaryMode,
   Facing,
   isUnusedEntityRole,
@@ -12,7 +13,6 @@ import {
 } from '../game-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import {
-  type ActionIdentity,
   type ActorControl,
   type ActorSignal,
   createActorControl,
@@ -20,8 +20,8 @@ import {
   type SpawnBehavior,
 } from './action.js';
 import { Actor } from './actor.js';
-import { sceneCoordinate, worldCoordinate } from '../entities/coordinates.js';
-import { ACTOR_RULES, ActorDirection } from './rule-values.js';
+import { sceneCoordinate, worldCoordinate, wrapStep } from '../entities/coordinates.js';
+import { ACTOR_RULES } from './rule-values.js';
 
 export const RULES = {
   coordinatePeriod: 256,
@@ -52,7 +52,6 @@ export function isDepleted(health: number): boolean {
   return health === 0 || isNegativeByte(toByte(health));
 }
 
-export const NO_LINKED_ANCHOR = 128;
 /** A sound selection with this bit set is ignored while the same sound is already playing. */
 export const SOUND_NO_RESTART_FLAG = 128;
 
@@ -115,7 +114,7 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   nudge(delta: number): void {
-    this.state.horizontalDelta = sceneCoordinate(
+    this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
     this.state.framePhase = 0;
@@ -126,7 +125,7 @@ export abstract class ActorWorld extends Actor<string> {
       this.state.direction = this.state.side;
 
       if (mode === 'attacker') {
-        this.state.facing = isNegativeByte(this.state.side) ? Facing.Right : Facing.Left;
+        this.state.facing = this.state.side === ActorDirection.Left ? Facing.Right : Facing.Left;
       }
     } else if (mode === 'forward' || mode === 'backward') {
       const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
@@ -253,7 +252,7 @@ export abstract class ActorWorld extends Actor<string> {
     }
 
     linked.side = this.state.direction;
-    linked.linkedAnchorDelta = interaction.anchor ?? NO_LINKED_ANCHOR;
+    linked.linkedAnchorDelta = interaction.anchor;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.interactionDescriptor = interaction.definition;
@@ -267,7 +266,7 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   alignLinkedAnchor(frame: number): void {
-    if (this.state.linkedAnchorDelta === NO_LINKED_ANCHOR) {
+    if (this.state.linkedAnchorDelta === null) {
       return;
     }
 
@@ -285,7 +284,7 @@ export abstract class ActorWorld extends Actor<string> {
           this.game.geometry.measureFarAnchor(this.slot, frame) -
           ownX;
 
-    this.state.horizontalDelta = sceneCoordinate(this.state.horizontalDelta + correction);
+    this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
   }
 
   /**
@@ -314,19 +313,12 @@ export abstract class ActorWorld extends Actor<string> {
     this.game.renderer.rendererResponseCount = ACTOR_RULES.impactResponseFrames;
   }
 
-  compareLinkedEntityCommand(): {
-    matches: boolean;
-    command: ActionIdentity | null;
-  } {
-    const command = this.control.linkedIdentity;
-
-    return {
-      command,
-      matches: sameIdentity(
-        command ?? { kind: 'input', buttons: 0 },
-        this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.identity,
-      ),
-    };
+  /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
+  linkedCommandMatches(): boolean {
+    return sameIdentity(
+      this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
+      this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.identity,
+    );
   }
 
   restoreEntityInterruptedAssetVariant(): void {
@@ -387,12 +379,10 @@ export abstract class ActorWorld extends Actor<string> {
     return x > ACTOR_RULES.despawnBandStart && x < ACTOR_RULES.despawnBandEnd;
   }
 
-  playerFacingBelowLeft(): {
-    below: boolean;
-    equal: boolean;
-  } {
-    const facing = requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).facing;
-
-    return { below: facing < Facing.Left, equal: facing === Facing.Left };
+  /** Whether the player faces right. */
+  playerFacesRight(): boolean {
+    return (
+      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).facing < Facing.Left
+    );
   }
 }

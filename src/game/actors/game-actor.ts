@@ -1,6 +1,13 @@
 import { hasShortActionBank } from '../../data/artwork-rules.js';
 import { isNegativeByte, requiredAt } from '../encoding.js';
-import { ActionMode, BoundaryMode, ControlButton, Facing, MotionPhase } from '../game-rules.js';
+import {
+  ActionMode,
+  ActorDirection,
+  BoundaryMode,
+  ControlButton,
+  Facing,
+  MotionPhase,
+} from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
 import type { ActorBehavior } from './action.js';
@@ -46,7 +53,7 @@ interface SuspendedAction {
 /** Native action ownership: reactions select methods, and suspended generators retain local progress. */
 
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import { ACTOR_RULES, ActorDirection } from './rule-values.js';
+import { ACTOR_RULES } from './rule-values.js';
 
 export abstract class GameActor extends ActorWorld {
   private readonly reactions: Record<ReactionPhase, ActorReaction | null> = {
@@ -546,7 +553,7 @@ export abstract class GameActor extends ActorWorld {
 
   /** Whether the player faces right (the original also reassigned the actor's draw action). */
   assignCurrentAssetAction(): boolean {
-    return this.playerFacingBelowLeft().below;
+    return this.playerFacesRight();
   }
 
   protected *restoreAssetAndRefresh(): ActorSequence {
