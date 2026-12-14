@@ -3,6 +3,7 @@ import type { EntityRole } from '../game-rules.js';
 import { EntityKind } from './kinds.js';
 import {
   ActionMode,
+  ActorDirection,
   ControlButton,
   DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
@@ -79,7 +80,8 @@ export interface Entity {
   actionCounter: number;
   previousAssetVariant: number;
   interactionDescriptor: number;
-  linkedAnchorDelta: number;
+  /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
+  linkedAnchorDelta: number | null;
   linkedAnchorX: number;
   callbackParameter: number;
   retainedAssetVariant: number;
@@ -88,12 +90,12 @@ export interface Entity {
 export class EntityPool {
   boundaryMeasurement = 0;
   items: Entity[] = Array.from({ length: 5 }, () => ({
-    side: 0,
+    side: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
     timeoutTrigger: 0,
     health: 0,
-    direction: 0,
+    direction: ActorDirection.Right,
     horizontalDelta: 0,
     actionMode: ActionMode.Interruptible,
     x: 0,

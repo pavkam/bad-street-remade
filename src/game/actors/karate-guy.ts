@@ -161,7 +161,7 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   protected *karateGuyExit(): ActorSequence {
-    cycle1: for (;;) {
+    for (;;) {
       this.state.actionMode = ActionMode.Locked;
       this.face('left');
 
@@ -172,7 +172,6 @@ export class KarateGuyActor extends CombatantActor {
       }
 
       yield* this.karateGuyWalk();
-      continue cycle1;
     }
   }
 

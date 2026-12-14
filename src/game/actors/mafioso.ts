@@ -63,7 +63,7 @@ export class MafiosoActor extends CombatantActor {
   protected *staggerReaction(): ActorSequence {
     const move = COMBAT_MOVES.staggerReaction;
 
-    this.react('always', () => !this.compareLinkedEntityCommand().matches, {
+    this.react('always', () => !this.linkedCommandMatches(), {
       name: 'refreshInput',
       create: () => this.refreshInput(),
     });

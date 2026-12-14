@@ -1,7 +1,7 @@
 import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import type { Entity } from '../entities/pool.js';
-import { EntityRole, MotionPhase } from '../game-rules.js';
+import { ActorDirection, EntityRole, MotionPhase } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
@@ -119,7 +119,7 @@ export abstract class Actor<Animation extends string> {
       this.state.motionPhase = MotionPhase.Inactive;
     } else if (frame.motion !== 'preserve') {
       this.state.motionRate = frame.motion.speed * SUBPIXEL_UNITS;
-      this.state.movingLeft = this.state.direction !== 0;
+      this.state.movingLeft = this.state.direction === ActorDirection.Left;
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
