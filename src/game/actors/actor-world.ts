@@ -124,12 +124,10 @@ export abstract class ActorWorld extends Actor<string> {
 
   face(mode: ActorFacing): void {
     if (mode === 'attacker-direction' || mode === 'attacker') {
-      this.state.direction = isNegativeByte(this.state.side)
-        ? ActorDirection.Left
-        : ActorDirection.Right;
+      this.state.direction = this.state.side;
 
       if (mode === 'attacker') {
-        this.state.facing = isNegativeByte(this.state.side) ? Facing.Right : Facing.Left;
+        this.state.facing = this.state.side === ActorDirection.Left ? Facing.Right : Facing.Left;
       }
     } else if (mode === 'forward' || mode === 'backward') {
       const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
@@ -255,7 +253,7 @@ export abstract class ActorWorld extends Actor<string> {
       );
     }
 
-    linked.side = this.state.direction === ActorDirection.Left ? BYTE_MASK : 0;
+    linked.side = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor ?? NO_LINKED_ANCHOR;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
@@ -312,8 +310,8 @@ export abstract class ActorWorld extends Actor<string> {
 
     requiredAt(this.game.entities.items, player).side =
       this.state.projectedX < requiredAt(this.game.entities.items, player).projectedX
-        ? 0
-        : BYTE_MASK;
+        ? ActorDirection.Right
+        : ActorDirection.Left;
     this.game.renderer.rendererResponseCount = ACTOR_RULES.impactResponseFrames;
   }
 
