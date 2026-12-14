@@ -1,16 +1,17 @@
-import type { ActorAnimationDefinition } from './types.js';
+import { ReactionSlot } from '../actor-poses.js';
+import { pose } from './frames.js';
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Walks and pauses every combatant sheet draws from its first poses (see ReactionSlot). */
+export const MOVEMENT_MOVES = {
   oneFramePause: {
-    frames: [{ image: 0, duration: 1, verticalStep: 0, motion: 'preserve' }],
+    pause: pose(ReactionSlot.stance, 1),
   },
   fourFrameWalk: {
-    frames: [
-      { image: 0, duration: 2, verticalStep: 0, motion: { speed: 6.0 } },
-      { image: 1, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 2, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: 3, duration: 2, verticalStep: 0, motion: 'preserve' },
+    stride: [
+      pose(ReactionSlot.stance, 2, { speed: 6.0 }),
+      pose(ReactionSlot.walkSecond, 2),
+      pose(ReactionSlot.walkThird, 2),
+      pose(ReactionSlot.walkFourth, 2),
     ],
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

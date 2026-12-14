@@ -1,13 +1,14 @@
 import { actorPoses } from '../actor-poses.js';
+import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.Basketball].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** The thrown basketball as a named pose and hit. */
+export const BASKETBALL_MOVES = {
   throwBasketball: {
-    frames: [{ image: poses.Ball, duration: 1, verticalStep: 0, motion: { speed: 21.0 } }],
-    interactions: [{ definition: 22, anchor: null }],
+    flight: pose(poses.Ball, 1, { speed: 21.0 }),
+    hit: { definition: InteractionId.Basketball, anchor: null },
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

@@ -1,71 +1,64 @@
 import { actorPoses } from '../actor-poses.js';
+import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.KarateGuy].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Where the hand-blast spawns relative to the fighter, facing the way he faces. */
+function handBlast(behavior: SpawnBehavior): {
+  readonly preset: SpawnPreset;
+  readonly behavior: SpawnBehavior;
+  readonly xOffset: number;
+  readonly yOffset: number;
+  readonly inheritFacing: boolean;
+} {
+  return {
+    preset: SpawnPreset.KarateHands,
+    behavior,
+    xOffset: 48,
+    yOffset: -41,
+    inheritFacing: true,
+  };
+}
+
+/** Karate fighter moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
+export const KARATE_GUY_MOVES = {
   karateGuyNearAttack: {
-    frames: [
-      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Followup, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: poses.Standing, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Standing, duration: 4, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Standing, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
-    ],
-    randomThresholds: [190],
+    /** A roll at least this keeps rolling at the player instead of firing hand-blasts. */
+    rollInsteadThreshold: 190,
+    stanceUp: pose(poses.Followup, 2),
+    steady: pose(poses.Followup, 1, 'stop'),
+    ready: pose(poses.Standing, 2),
+    pauseBetweenVolleys: pose(poses.Standing, 4),
+    settle: pose(poses.Standing, 2),
+    finish: pose(poses.Followup, 2),
   },
   karateGuyLinkedAttack: {
-    frames: [
-      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'stop' },
-      { image: poses.Standing, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Followup, duration: 2, verticalStep: 0, motion: 'preserve' },
-    ],
+    stanceUp: pose(poses.Followup, 2),
+    steady: pose(poses.Followup, 2, 'stop'),
+    ready: pose(poses.Standing, 2),
+    finish: pose(poses.Followup, 2),
   },
   karateGuyWalk: {
-    frames: [
-      { image: poses.RollSide, duration: 2, verticalStep: 0, motion: { speed: 9.0 } },
-      { image: poses.RollTucked, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.RollSide, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.RollFront, duration: 2, verticalStep: 0, motion: 'preserve' },
-    ],
-    interactions: [{ definition: 19, anchor: null }],
+    rollSide: pose(poses.RollSide, 2, { speed: 9.0 }),
+    tuck: pose(poses.RollTucked, 2),
+    rollSideBack: pose(poses.RollSide, 2),
+    rollFront: pose(poses.RollFront, 2),
+    bump: { definition: InteractionId.KarateRoll, anchor: null },
   },
   karateGuyFirstProjectile: {
-    frames: [
-      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Block, duration: 2, verticalStep: 0, motion: 'preserve' },
-    ],
-    spawns: [
-      {
-        preset: SpawnPreset.KarateHands,
-        behavior: SpawnBehavior.Default,
-        xOffset: 48,
-        yOffset: -41,
-        inheritFacing: true,
-      },
-    ],
+    aim: pose(poses.Standing, 1),
+    release: pose(poses.Standing, 1),
+    followThrough: pose(poses.Block, 2),
+    blast: handBlast(SpawnBehavior.Default),
   },
   karateGuySecondProjectile: {
-    frames: [
-      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Standing, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Strike, duration: 2, verticalStep: 0, motion: 'preserve' },
-    ],
-    spawns: [
-      {
-        preset: SpawnPreset.KarateHands,
-        behavior: SpawnBehavior.SecondaryImpact,
-        xOffset: 48,
-        yOffset: -41,
-        inheritFacing: true,
-      },
-    ],
+    aim: pose(poses.Standing, 1),
+    release: pose(poses.Standing, 1),
+    followThrough: pose(poses.Strike, 2),
+    blast: handBlast(SpawnBehavior.SecondaryImpact),
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

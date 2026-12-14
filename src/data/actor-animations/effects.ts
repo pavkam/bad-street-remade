@@ -1,9 +1,10 @@
-import type { ActorAnimationDefinition } from './types.js';
+import { ReactionSlot } from '../actor-poses.js';
+import { pose } from './frames.js';
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Death removal shared by every combatant: lie on the ground for a while, then vanish. */
+export const EFFECT_MOVES = {
   timedRemoval: {
-    frames: [{ image: 5, duration: 4, verticalStep: 0, motion: 'preserve' }],
-    repeatCounts: [1],
+    lieStill: pose(ReactionSlot.grounded, 4),
+    extraRests: 1,
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

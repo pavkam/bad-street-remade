@@ -133,10 +133,21 @@ export async function catalog(root) {
   uses[4].push('extra life award');
 
   for (const family of actors) {
-    const { ANIMATION_CONTENT } = await module(`data/actor-animations/${family}.js`);
+    const { ANIMATION_CONTENT, ...exports } = await module(`data/actor-animations/${family}.js`);
 
-    for (const [action, animation] of Object.entries(ANIMATION_CONTENT)) {
-      for (const selection of new Set(animation.sounds)) {
+    // Moves authored as named parts (e.g. PLAYER_MOVES) name each cue request `<name>Cue`;
+    // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.
+    const named = Object.values(exports).flatMap((moves) => Object.entries(moves));
+
+    for (const [action, animation] of [...named, ...Object.entries(ANIMATION_CONTENT ?? {})]) {
+      const selections = [
+        ...(animation.sounds ?? []),
+        ...Object.entries(animation)
+          .filter(([key, value]) => key.endsWith('Cue') && typeof value === 'number')
+          .map(([, value]) => value),
+      ];
+
+      for (const selection of new Set(selections)) {
         uses[selection % 128].push(`${family}.${action}`);
       }
     }

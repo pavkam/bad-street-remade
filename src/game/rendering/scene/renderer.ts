@@ -1,7 +1,8 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
-import { TileGrid } from '../video-format.js';
-import { CGA_WORK_ROWS, WorkRows } from '../work-rows.js';
+import { Picture, TileGrid } from '../video-format.js';
+import { copyPixels } from '../pixels.js';
+import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
@@ -136,7 +137,7 @@ export class SceneRenderer {
   regions: BackgroundRegion[] = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
-  rows = new WorkRows(CGA_WORK_ROWS);
+  rows = new WorkRows(WORK_ROWS);
   palettes: number[] = Array.from({ length: 320 }, () => 0);
   tileColorModes: number[] = Array.from({ length: 40 }, () => 0);
   backgroundColor = 0;
@@ -144,7 +145,6 @@ export class SceneRenderer {
   foregroundColorB = 0;
   configurationCountdown = 0;
   bandBottom = 0;
-  renderParameter = 0;
   wideRegions = 0;
   paletteBackground = 0;
   paletteForegroundA = 0;
@@ -177,14 +177,11 @@ export class SceneRenderer {
   secondTransitionEnd = 0;
   colorRow = 0;
   tileRow = 0;
-  destinationRow = 0;
-  rectangleWords = 0;
   rectangleWidth = 0;
   paletteRow = 0;
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
   derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
   spriteChoices: number[] = Array.from({ length: 8 }, () => 0);
-  monoColors: number[] = Array.from({ length: 8 }, () => 0);
   defaultForegroundColor = 0;
   constructor(readonly game: GameComponents) {}
   setCurrentRectangle(rectangle: TileRectangle): void {
@@ -429,11 +426,9 @@ export class SceneRenderer {
     if (buffers.kind === 'ega') {
       this.game.ega.scrollEgaWorkBufferRows(buffers);
     } else {
-      this.rows.scroll((from, to, units) => {
-        for (let byte = 0; byte < units; byte++) {
-          buffers.work[to + byte] = requiredAt(buffers.work, from + byte);
-          buffers.underlay[to + byte] = requiredAt(buffers.underlay, from + byte);
-        }
+      this.rows.scroll((from, to, count) => {
+        copyPixels(buffers.work, buffers.work, from, to, count);
+        copyPixels(buffers.underlay, buffers.underlay, from, to, count);
       });
     }
 
@@ -501,11 +496,31 @@ export class SceneRenderer {
     this.renderAndFlushEnabledRectangle(buffers);
   }
 
-  copyVideoRectangle(buffers: VideoBuffers, offset: number): void {
-    if (buffers.kind === 'ega') {
-      this.game.ega.copyEgaRectangleToVideo(buffers, offset);
-    } else {
-      this.game.cga.copyCgaRectangleToVideo(buffers, offset);
+  /**
+   * A486: copy the rectangle's work rows into the visible picture, optionally displaced down for
+   * a shake. The rectangle covers whole eight-pixel columns; rows displaced off the bottom of the
+   * picture are not shown.
+   */
+  copyVideoRectangle(buffers: VideoBuffers, verticalOffset: number): void {
+    const firstUnit = this.clipLeft >>> 2;
+    const left = firstUnit * TileGrid.PixelTileWidth;
+    const width =
+      ((this.clipRight >>> 2) - firstUnit + (this.clipRight & 3 ? 1 : 0)) * TileGrid.PixelTileWidth;
+
+    for (let line = this.clipTop; line < this.clipBottom; line++) {
+      const shown = line + verticalOffset;
+
+      if (shown >= Picture.Height) {
+        break;
+      }
+
+      copyPixels(
+        buffers.work,
+        buffers.video,
+        this.rows.offsetOf(line) + left,
+        shown * Picture.Width + left,
+        width,
+      );
     }
   }
 }

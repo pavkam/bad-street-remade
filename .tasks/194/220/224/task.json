@@ -1,10 +1,11 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Pilot a typed move with named pose, ticks, motion and hit/effect events at the use site. Fold parallel arrays into that move. Keep input-dependent branching and suspended generators in methods. Migrate shared movement/combat/recovery in separate checkpoints.\n\nAcceptance\nFrame times, movement, buffered inputs, direction on refresh, damage and 32-mask follow-up decisions agree. Validate a blank/previous-image step and same-update resumption.",
-  "effective_status": "unmet prerequisites",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
-  "status": "todo",
+  "effective_status": "done",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
   "title": "Author player and shared combat moves as timed poses",
-  "version": 1612
+  "version": 2555
 }

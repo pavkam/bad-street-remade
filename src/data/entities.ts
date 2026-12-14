@@ -1,10 +1,5 @@
-/** Extracted from the verified original. Regenerate explicitly with npm run extract:data. */
-import { Impact } from '../game/actors/action.js';
-import type {
-  AssetVariantDefinition,
-  EntityRoleDefinition,
-  InteractionDefinition,
-} from './types.js';
+/** The artwork variants' tile-cell layouts, from the verified original. */
+import type { AssetVariantDefinition } from './types.js';
 
 export const ASSET_VARIANTS = [
   {
@@ -108,56 +103,3 @@ export const ASSET_VARIANTS = [
     linkedAnchorWidth: 24,
   },
 ] as const satisfies readonly AssetVariantDefinition[];
-export const ENTITY_ROLES = [
-  { assetVariant: 8, defaultAction: 7 },
-  { assetVariant: 4, defaultAction: 1 },
-  { assetVariant: 0, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 4, defaultAction: 2 },
-  { assetVariant: 4, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 8 },
-  { assetVariant: 4, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 2 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 6 },
-  { assetVariant: 2, defaultAction: 1 },
-  { assetVariant: 7, defaultAction: 1 },
-  { assetVariant: 4, defaultAction: 6 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 7 },
-] as const satisfies readonly EntityRoleDefinition[];
-export const INTERACTIONS = [
-  { height: 228, near: 24, far: 44, action: Impact.Knockdown },
-  { height: 225, near: 25, far: 45, action: Impact.Linked },
-  { height: 225, near: 25, far: 45, action: Impact.Airborne },
-  { height: 225, near: 25, far: 45, action: Impact.Lift },
-  { height: 225, near: 25, far: 45, action: Impact.Combination },
-  { height: 221, near: 15, far: 50, action: Impact.Light },
-  { height: 228, near: 24, far: 44, action: Impact.Stagger },
-  { height: 243, near: 15, far: 40, action: Impact.Knockback },
-  { height: 228, near: 23, far: 43, action: Impact.Forward },
-  { height: 232, near: 23, far: 43, action: Impact.Upper },
-  { height: 225, near: 25, far: 45, action: Impact.HeldStrike },
-  { height: 229, near: 16, far: 30, action: Impact.Low },
-  { height: 241, near: 13, far: 33, action: Impact.Guard },
-  { height: 225, near: 25, far: 45, action: Impact.Transform },
-  { height: 236, near: 246, far: 15, action: Impact.Combination },
-  { height: 240, near: 246, far: 15, action: Impact.Combination },
-  { height: 213, near: 15, far: 30, action: Impact.Combination },
-  { height: 240, near: 0, far: 12, action: Impact.Combination },
-  { height: 240, near: 5, far: 20, action: Impact.Combination },
-  { height: 241, near: 5, far: 20, action: Impact.Lift },
-  { height: 240, near: 0, far: 16, action: Impact.Combination },
-  { height: 240, near: 0, far: 16, action: Impact.Combination },
-  { height: 241, near: 0, far: 16, action: Impact.Combination },
-  { height: 243, near: 7, far: 20, action: Impact.Combination },
-  { height: 241, near: 0, far: 17, action: Impact.Combination },
-  { height: 241, near: 0, far: 16, action: Impact.Combination },
-  { height: 246, near: 0, far: 16, action: Impact.Airborne },
-  { height: 236, near: 12, far: 25, action: Impact.Linked },
-  { height: 240, near: 30, far: 58, action: Impact.Knockdown },
-] as const satisfies readonly InteractionDefinition[];

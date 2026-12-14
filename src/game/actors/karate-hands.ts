@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as karateHandsContent } from '../../data/actor-animations/karate-hands.js';
+import { KARATE_HANDS_MOVES } from '../../data/actor-animations/karate-hands.js';
 import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -18,15 +18,17 @@ export class KarateHandsActor extends EffectActor {
   }
 
   protected *firstLinkedImpact(): ActorSequence {
+    const move = KARATE_HANDS_MOVES.firstLinkedImpact;
+
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.compareLinkedEntityCommand().matches, {
       name: 'finishLinkedImpact',
       create: () => this.finishLinkedImpact(),
     });
-    yield this.presentFrame(karateHandsContent.firstLinkedImpact.frames[0]);
-    this.interact(karateHandsContent.firstLinkedImpact.interactions[0]);
-    yield this.presentFrame(karateHandsContent.firstLinkedImpact.frames[1]);
-    this.interact(karateHandsContent.firstLinkedImpact.interactions[0]);
+    yield this.presentFrame(move.reach);
+    this.interact(move.hit);
+    yield this.presentFrame(move.extended);
+    this.interact(move.hit);
     yield this.remove();
   }
 
@@ -35,19 +37,18 @@ export class KarateHandsActor extends EffectActor {
   }
 
   protected *secondLinkedImpact(): ActorSequence {
+    const move = KARATE_HANDS_MOVES.secondLinkedImpact;
+
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.compareLinkedEntityCommand().matches, {
       name: 'finishLinkedImpact',
       create: () => this.finishLinkedImpact(),
     });
-    yield this.presentFrame(karateHandsContent.secondLinkedImpact.frames[0]);
-    this.interact(karateHandsContent.secondLinkedImpact.interactions[0]);
-    yield this.presentFrame(karateHandsContent.secondLinkedImpact.frames[1]);
-
-    if (!this.interact(karateHandsContent.secondLinkedImpact.interactions[0])) {
-      yield this.remove();
-    } else {
-      yield this.remove();
-    }
+    yield this.presentFrame(move.reach);
+    this.interact(move.hit);
+    yield this.presentFrame(move.extended);
+    // The second blast's hit result no longer matters: the blast ends either way.
+    this.interact(move.hit);
+    yield this.remove();
   }
 }

@@ -1,25 +1,24 @@
 import { actorPoses } from '../actor-poses.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { SoundCueId } from '../sound-cues.js';
+import { pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.Motorcyclist].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Motorcyclist moves as named poses; he is flung away at a speed that falls every update. */
+export const MOTORCYCLIST_MOVES = {
   motorcyclistImpact: {
-    frames: [
-      { image: poses.ImpactRaised, duration: 1, verticalStep: 0, motion: { speed: 24.0 } },
-      { image: poses.ImpactRaised, duration: 1, verticalStep: 0, motion: { speed: 21.0 } },
-      { image: poses.ImpactRaised, duration: 1, verticalStep: 0, motion: { speed: 18.0 } },
-      { image: poses.ImpactRaised, duration: 1, verticalStep: 0, motion: { speed: 15.0 } },
-      { image: poses.ImpactRecoil, duration: 1, verticalStep: 0, motion: { speed: 12.0 } },
-    ],
-    sounds: [17],
+    impactCue: SoundCueId.Knockback,
+    flungFirst: pose(poses.ImpactRaised, 1, { speed: 24.0 }),
+    flungSecond: pose(poses.ImpactRaised, 1, { speed: 21.0 }),
+    flungThird: pose(poses.ImpactRaised, 1, { speed: 18.0 }),
+    flungFourth: pose(poses.ImpactRaised, 1, { speed: 15.0 }),
+    skidding: pose(poses.ImpactRecoil, 1, { speed: 12.0 }),
   },
   finishMotorcyclistImpact: {
-    frames: [{ image: poses.ImpactRecoil, duration: 4, verticalStep: 0, motion: 'stop' }],
-    sounds: [21],
-    healthCosts: [10],
-    scoreAwards: [500],
+    healthCost: 10,
+    finishCue: SoundCueId.FuseImpact,
+    crash: pose(poses.ImpactRecoil, 4, 'stop'),
+    scoreAward: 500,
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

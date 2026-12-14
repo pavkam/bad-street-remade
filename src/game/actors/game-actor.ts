@@ -1,6 +1,7 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules.js';
-import { requiredAt } from '../encoding.js';
+import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
 import {
   ActionMode,
   ControlButton,
@@ -32,19 +33,24 @@ const RULES = {
   coordinatePeriod: 256,
   worldWidth: 512,
   randomRange: 200,
-  assetFree: 255,
-  directSpriteVariant: 9,
   maximumBonus: 27,
   interactionBonus: 3,
-  requestMarker: 128,
-  linkedActive: 254,
-  linkedSelected: 255,
-  linkedIdle: 1,
-  linkedGeometryNone: 128,
   lockNewActor: 2,
-  soundSelectionMask: 127,
-  soundSameSelection: 128,
 } as const;
+
+/** What a linked actor's state byte says about the attack that holds it. */
+const LinkedState = {
+  /** Nothing in progress. */
+  Idle: 1,
+  /** An attack has begun and no target has been chosen. */
+  Active: 254,
+  /** The attack has chosen its target; the byte reads as negative. */
+  Selected: 255,
+} as const;
+/** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
+const NO_LINKED_ANCHOR = 128;
+/** A sound selection with this bit set is ignored while the same sound is already playing. */
+const SOUND_NO_RESTART_FLAG = 128;
 
 export type BehaviorFactory = () => ActorSequence;
 export type { ActorBehavior } from './action.js';
@@ -101,9 +107,8 @@ interface SuspendedAction {
 
 /** Native action ownership: reactions select methods, and suspended generators retain local progress. */
 
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
-import { ANIMATION_CONTENT as bulldogContent } from '../../data/actor-animations/bulldog.js';
-import { ACTOR_RULES } from './rule-values.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
+import { ACTOR_RULES, ActorDirection } from './rule-values.js';
 
 export abstract class GameActor extends Actor<string> {
   private readonly reactions: Record<ReactionPhase, ActorReaction | null> = {
@@ -286,7 +291,7 @@ export abstract class GameActor extends Actor<string> {
 
   linkedRecoveryReady(): boolean {
     const linked = requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState;
-    const ready = linked === RULES.linkedIdle || linked === RULES.linkedActive;
+    const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
     const reaction = this.reactions.always;
 
     if (ready && reaction) {
@@ -296,7 +301,7 @@ export abstract class GameActor extends Actor<string> {
       };
     }
 
-    return ready || linked < RULES.linkedActive;
+    return ready || linked < LinkedState.Active;
   }
 
   private *refreshSelection(): ActorSequence {
@@ -307,14 +312,14 @@ export abstract class GameActor extends Actor<string> {
     const linked = requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState;
     const reaction = this.reactions.always;
 
-    if (linked === RULES.linkedIdle && reaction) {
+    if (linked === LinkedState.Idle && reaction) {
       reaction.respond = {
         name: 'restoreTransformedAsset',
         create: () => this.restoreTransformed(),
       };
     }
 
-    return linked <= 0 || linked === RULES.linkedIdle;
+    return linked <= 0 || linked === LinkedState.Idle;
   }
 
   protected restoreTransformed(): ActorSequence {
@@ -409,7 +414,7 @@ export abstract class GameActor extends Actor<string> {
   }
 
   private requestLifecycleAction(): void {
-    if (this.state.health === 0 || this.state.health >= RULES.requestMarker) {
+    if (this.state.health === 0 || isNegativeByte(this.state.health)) {
       if (this.control.death === 'immediate' || this.control.death === 'guarded') {
         return;
       }
@@ -438,13 +443,14 @@ export abstract class GameActor extends Actor<string> {
   }
 
   private selectFacing(selection: ActionSelection): void {
-    this.state.direction = this.state.facing === Facing.Right ? 0 : RULES.assetFree;
+    this.state.direction =
+      this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
     this.control.lastSelection = selection;
   }
 
   private startSelection(selection: ActionSelection): boolean {
     if (
-      (this.state.health === 0 || this.state.health >= RULES.requestMarker) &&
+      (this.state.health === 0 || isNegativeByte(this.state.health)) &&
       this.state.actionMode < ActionMode.Locked &&
       this.control.death !== 'immediate' &&
       this.control.death !== 'guarded'
@@ -585,9 +591,7 @@ export abstract class GameActor extends Actor<string> {
   }
 
   linkedActionActive(): boolean {
-    return (
-      requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState >= RULES.requestMarker
-    );
+    return isNegativeByte(requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState);
   }
 
   randomAtLeast(threshold: number): boolean {
@@ -631,12 +635,12 @@ export abstract class GameActor extends Actor<string> {
   }
 
   sound(selection: number): void {
-    const selected = selection % RULES.soundSameSelection;
+    const selected = selection % SOUND_NO_RESTART_FLAG;
     const current = this.game.audio.soundSequence;
     const oldPriority = requiredAt(this.game.audio.sequencePriorities, current);
 
     if (
-      !(selection >= RULES.soundSameSelection && selected === current) &&
+      !(selection >= SOUND_NO_RESTART_FLAG && selected === current) &&
       requiredAt(this.game.audio.sequencePriorities, selected) > oldPriority
     ) {
       this.game.audio.soundSequence = selected;
@@ -661,7 +665,7 @@ export abstract class GameActor extends Actor<string> {
 
   nudge(delta: number): void {
     this.state.horizontalDelta = sceneCoordinate(
-      this.state.horizontalDelta + (this.state.direction === 0 ? delta : -delta),
+      this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
     this.state.framePhase = 0;
   }
@@ -671,17 +675,20 @@ export abstract class GameActor extends Actor<string> {
       this.state.direction = this.state.side;
 
       if (mode === 'attacker') {
-        this.state.facing = this.state.side >= RULES.requestMarker ? Facing.Right : Facing.Left;
+        this.state.facing = isNegativeByte(this.state.side) ? Facing.Right : Facing.Left;
       }
     } else if (mode === 'forward' || mode === 'backward') {
-      const forward = this.state.direction === 0 ? Facing.Right : Facing.Left;
+      const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
 
       this.state.facing =
         mode === 'forward' ? forward : forward === Facing.Right ? Facing.Left : Facing.Right;
     } else if (mode === 'left' || mode === 'reverse') {
       this.state.facing =
-        mode === 'left' || this.state.direction === 0 ? Facing.Left : Facing.Right;
-      this.state.direction = this.state.facing === Facing.Right ? 0 : RULES.assetFree;
+        mode === 'left' || this.state.direction === ActorDirection.Right
+          ? Facing.Left
+          : Facing.Right;
+      this.state.direction =
+        this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
     } else {
       const linked = requiredAt(this.game.entities.items, this.state.linkedSlot);
       const origin = 195;
@@ -695,7 +702,8 @@ export abstract class GameActor extends Actor<string> {
         sceneCoordinate(this.state.projectedX - origin) >= sceneCoordinate(targetX - origin)
           ? Facing.Left
           : Facing.Right;
-      this.state.direction = this.state.facing === Facing.Left ? RULES.assetFree : 0;
+      this.state.direction =
+        this.state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
     }
 
     this.state.framePhase = 0;
@@ -708,7 +716,7 @@ export abstract class GameActor extends Actor<string> {
       if (
         slot === this.slot ||
         isUnusedEntityRole(other.role) ||
-        other.assetVariant === RULES.directSpriteVariant
+        other.assetVariant === ArtworkVariant.Prop
       ) {
         continue;
       }
@@ -717,7 +725,7 @@ export abstract class GameActor extends Actor<string> {
       other.linkedSlot = this.slot;
     }
 
-    this.state.linkedState = RULES.linkedActive;
+    this.state.linkedState = LinkedState.Active;
   }
 
   spawn(spawn: LinkedSpawn): boolean {
@@ -755,7 +763,7 @@ export abstract class GameActor extends Actor<string> {
               spawn.xOffset -
               requiredAt(this.game.definitions.variants, created.assetVariant).linkedAnchorWidth,
           );
-    const signed = offset >= RULES.requestMarker ? offset - RULES.coordinatePeriod : offset;
+    const signed = signedByte(offset);
 
     created.x = worldCoordinate(this.state.x + signed);
     created.y = sceneCoordinate(this.state.y + spawn.yOffset);
@@ -792,12 +800,12 @@ export abstract class GameActor extends Actor<string> {
     }
 
     linked.side = this.state.direction;
-    linked.linkedAnchorDelta = interaction.anchor ?? RULES.linkedGeometryNone;
+    linked.linkedAnchorDelta = interaction.anchor ?? NO_LINKED_ANCHOR;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.interactionDescriptor = interaction.definition;
     linked.linkedSlot = this.slot;
-    this.state.linkedState = RULES.linkedSelected;
+    this.state.linkedState = LinkedState.Selected;
     this.state.targetSlot = found.slot;
     this.game.actors.create(found.slot).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
@@ -806,7 +814,7 @@ export abstract class GameActor extends Actor<string> {
   }
 
   alignLinkedAnchor(frame: number): void {
-    if (this.state.linkedAnchorDelta === RULES.linkedGeometryNone) {
+    if (this.state.linkedAnchorDelta === NO_LINKED_ANCHOR) {
       return;
     }
 
@@ -828,139 +836,31 @@ export abstract class GameActor extends Actor<string> {
   }
 
   protected *restoreAssetAndRefresh(): ActorSequence {
-    yield this.presentFrame(combatContent.restoreAssetAndRefresh.frames[0]);
-    this.replaceAsset(combatContent.restoreAssetAndRefresh.variants[0]);
+    const move = COMBAT_MOVES.restoreAssetAndRefresh;
+
+    yield this.presentFrame(move.landing);
+    this.replaceAsset(move.restoreVariant);
     yield this.refresh();
   }
 
   protected *restoreTransformedAsset(): ActorSequence {
+    const move = COMBAT_MOVES.restoreTransformedAsset;
+
     this.restoreEntityInterruptedAssetVariant();
 
-    if (!this.replaceAsset(combatContent.restoreTransformedAsset.variants[0])) {
+    if (!this.replaceAsset(move.restoreVariant)) {
       yield this.remove();
     } else {
-      yield this.presentFrame(combatContent.restoreTransformedAsset.frames[0]);
+      yield this.presentFrame(move.recover);
       yield this.refresh();
     }
-  }
-
-  protected *bulldogApproach(): ActorSequence {
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'bulldogNearAttack', create: () => this.bulldogNearAttack() },
-    );
-
-    cycle1: for (;;) {
-      yield* this.bulldogHop();
-      this.face('linked');
-      continue cycle1;
-    }
-  }
-
-  protected *bulldogNearAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogNearAttack.frames[0]);
-    yield* this.bulldogLeapAttack();
-    phase1: {
-      if (this.randomAtLeast(bulldogContent.bulldogNearAttack.randomThresholds[0])) {
-        break phase1;
-      } else {
-        yield* this.bulldogSoundAttack();
-        yield* this.bulldogStandingAttack();
-        yield* this.bulldogStandingAttack();
-        break phase1;
-      }
-    }
-
-    yield this.refresh();
-  }
-
-  protected *bulldogStandingAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[0]);
-    this.face('reverse');
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[3]);
-    this.face('reverse');
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[6]);
-    this.face('reverse');
-  }
-
-  protected *bulldogSoundAttack(): ActorSequence {
-    cycle1: for (;;) {
-      this.sound(bulldogContent.bulldogSoundAttack.sounds[0]);
-      yield this.presentFrame(bulldogContent.bulldogSoundAttack.frames[0]);
-      yield this.presentFrame(bulldogContent.bulldogSoundAttack.frames[1]);
-
-      if (this.repeat(bulldogContent.bulldogSoundAttack.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        return;
-      }
-    }
-  }
-
-  protected *bulldogLeapAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[0]);
-    this.react(
-      'interruptible',
-      () =>
-        this.decideAfter(() => {
-          this.saveCurrentAction();
-        }, true),
-      { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
-    );
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[3]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[6]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[7]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[8]);
-    this.stopReaction('interruptible');
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[9]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[10]);
-  }
-
-  protected *bulldogLinkedAttack(): ActorSequence {
-    if (!this.interact(bulldogContent.bulldogLinkedAttack.interactions[0])) {
-      this.react(
-        'interruptible',
-        () =>
-          this.decideAfter(() => {
-            this.saveCurrentAction();
-          }, true),
-        { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
-      );
-      yield this.resume();
-    } else {
-      yield this.presentFrame(bulldogContent.bulldogLinkedAttack.frames[0]);
-      this.face('reverse');
-      yield* this.bulldogHop();
-      yield* this.bulldogHop();
-      yield this.refresh();
-    }
-  }
-
-  protected *bulldogHop(): ActorSequence {
-    this.face('forward');
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[0]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[3]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[6]);
   }
 
   increaseJumpMomentum(): number {
     const total = this.game.entities.jumpMomentum + ACTOR_RULES.jumpMomentumStep;
-    const progress = total > ACTOR_RULES.byteMask ? ACTOR_RULES.byteMask : total;
+    const progress = Math.min(total, BYTE_MASK);
 
-    this.game.entities.jumpMomentum = progress & ACTOR_RULES.byteMask;
+    this.game.entities.jumpMomentum = toByte(progress);
 
     return progress;
   }
@@ -969,9 +869,9 @@ export abstract class GameActor extends Actor<string> {
     const player = this.game.entities.playerEntitySlot;
 
     requiredAt(this.game.entities.items, player).side =
-      (this.state.projectedX < requiredAt(this.game.entities.items, player).projectedX
-        ? 0
-        : ACTOR_RULES.byteMask) & ACTOR_RULES.byteMask;
+      this.state.projectedX < requiredAt(this.game.entities.items, player).projectedX
+        ? ActorDirection.Right
+        : ActorDirection.Left;
     this.game.renderer.rendererResponseCount = ACTOR_RULES.impactResponseFrames;
   }
 
@@ -991,7 +891,7 @@ export abstract class GameActor extends Actor<string> {
   }
 
   restoreEntityInterruptedAssetVariant(): void {
-    this.state.previousAssetVariant = this.state.retainedAssetVariant & ACTOR_RULES.byteMask;
+    this.state.previousAssetVariant = toByte(this.state.retainedAssetVariant);
   }
 
   horizontalPlayerDistance(): number {
@@ -1012,7 +912,7 @@ export abstract class GameActor extends Actor<string> {
   chooseRandomHeightPhase(): number {
     const index = this.game.randomInteger(ACTOR_RULES.heightPhaseChoices);
 
-    this.game.entities.verticalPhase = index & ACTOR_RULES.byteMask;
+    this.game.entities.verticalPhase = toByte(index);
 
     return index;
   }

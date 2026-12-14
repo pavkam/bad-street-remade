@@ -13,7 +13,6 @@ const draws = fixture('random')['opening-1'];
 const present = BrowserGame.prototype.present;
 
 for (const [change, different] of [
-  ['CGA bank padding', []],
   ['even scanline', ['pixels', 'presentations']],
   ['odd scanline', ['pixels', 'presentations']],
   ['actor position', ['state']],
@@ -42,18 +41,11 @@ for (const [change, different] of [
         }
       }
 
-      if (
-        stageFrame === 1 &&
-        ['CGA bank padding', 'even scanline', 'odd scanline'].includes(change)
-      ) {
+      if (stageFrame === 1 && ['even scanline', 'odd scanline'].includes(change)) {
         output = video.slice();
 
-        if (change === 'CGA bank padding') {
-          output.fill(0xff, 8000, 8192);
-          output.fill(0xff, 8192 + 8000, 16384);
-        } else {
-          output[change === 'even scanline' ? 0 : 8192] ^= 0xc0;
-        }
+        // The first pixel of the first or second line of the picture.
+        output[change === 'even scanline' ? 0 : 320] ^= 3;
       }
 
       present.call(this, output, mode);

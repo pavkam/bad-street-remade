@@ -1,5 +1,5 @@
-import { ANIMATION_CONTENT as gorillaContent } from '../../data/actor-animations/gorilla.js';
-import { ANIMATION_CONTENT as gorillaAttackContent } from '../../data/actor-animations/gorilla-attack.js';
+import { GORILLA_MOVES } from '../../data/actor-animations/gorilla.js';
+import { GORILLA_ATTACK_MOVES } from '../../data/actor-animations/gorilla-attack.js';
 import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -19,21 +19,25 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   protected *swingGorillaArms(): ActorSequence {
+    const move = GORILLA_MOVES.swingGorillaArms;
+
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.compareLinkedCommandUnlessBypassed(), {
       name: 'removeParticle',
       create: () => this.removeParticle(),
     });
-    yield this.presentFrame(gorillaContent.swingGorillaArms.frames[0]);
-    this.interact(gorillaContent.swingGorillaArms.interactions[0]);
-    yield this.presentFrame(gorillaContent.swingGorillaArms.frames[1]);
-    yield this.presentFrame(gorillaContent.swingGorillaArms.frames[2]);
-    this.interact(gorillaContent.swingGorillaArms.interactions[0]);
-    yield this.presentFrame(gorillaContent.swingGorillaArms.frames[3]);
+    yield this.presentFrame(move.reachFirst);
+    this.interact(move.hit);
+    yield this.presentFrame(move.holdFirst);
+    yield this.presentFrame(move.reachSecond);
+    this.interact(move.hit);
+    yield this.presentFrame(move.holdSecond);
     yield this.remove();
   }
 
   protected *spinBanana(): ActorSequence {
+    const move = GORILLA_ATTACK_MOVES.spinBanana;
+
     this.assignCurrentAssetEffect();
     this.chooseHeightPhase();
     this.copyLinkedMotion();
@@ -43,31 +47,19 @@ export class GorillaAttackActor extends EffectActor {
       create: () => this.removeParticle(),
     });
 
-    cycle1: for (;;) {
-      phase2: {
-        if (this.compareEntityHeightWithTwenty().below) {
-          break phase2;
-        } else {
+    for (;;) {
+      if (!this.compareEntityHeightWithTwenty().below) {
+        this.applyRandomHeightOffsetAndResetMotionPhase();
+        this.face('forward');
+        yield this.presentFrame(move.forwardSpin);
+
+        if (!this.interact(move.hit) && !this.compareEntityHeightWithTwenty().below) {
           this.applyRandomHeightOffsetAndResetMotionPhase();
-          this.face('forward');
-          yield this.presentFrame(gorillaAttackContent.spinBanana.frames[0]);
+          this.face('backward');
+          yield this.presentFrame(move.backwardSpin);
 
-          if (!this.interact(gorillaAttackContent.spinBanana.interactions[0])) {
-            if (this.compareEntityHeightWithTwenty().below) {
-              break phase2;
-            } else {
-              this.applyRandomHeightOffsetAndResetMotionPhase();
-              this.face('backward');
-              yield this.presentFrame(gorillaAttackContent.spinBanana.frames[1]);
-
-              if (!this.interact(gorillaAttackContent.spinBanana.interactions[0])) {
-                continue cycle1;
-              } else {
-                break phase2;
-              }
-            }
-          } else {
-            break phase2;
+          if (!this.interact(move.hit)) {
+            continue;
           }
         }
       }

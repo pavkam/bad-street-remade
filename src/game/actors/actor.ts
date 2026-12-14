@@ -1,10 +1,10 @@
+import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import type { Entity } from '../entities/pool.js';
 import { EntityRole, MotionPhase } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
-const NO_ASSET_VARIANT = 255;
 const HEIGHT_PERIOD = 256;
 const SUBPIXEL_UNITS = 256;
 const FLOOR_HEIGHT = 236;
@@ -93,7 +93,7 @@ export abstract class Actor<Animation extends string> {
 
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
-    this.state.assetVariant = NO_ASSET_VARIANT;
+    this.state.assetVariant = NO_ARTWORK_VARIANT;
     this.state.role = EntityRole.Unused;
     this.removed = true;
 
@@ -141,7 +141,7 @@ export abstract class Actor<Animation extends string> {
       const lane = variant.spawnLane;
 
       this.state.y =
-        lane >= NO_ASSET_VARIANT
+        lane >= NO_LANE
           ? FLOOR_HEIGHT
           : (this.game.entities.laneBaselines[lane] ?? 0) + LANE_HEIGHT;
     } else {

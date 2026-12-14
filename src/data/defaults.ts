@@ -33,7 +33,6 @@ interface ComponentDefaults {
     | 'foregroundColorB'
     | 'configurationCountdown'
     | 'bandBottom'
-    | 'renderParameter'
     | 'wideRegions'
     | 'paletteBackground'
     | 'paletteForegroundA'
@@ -62,14 +61,11 @@ interface ComponentDefaults {
     | 'secondTransitionEnd'
     | 'colorRow'
     | 'tileRow'
-    | 'destinationRow'
-    | 'rectangleWords'
     | 'rectangleWidth'
     | 'paletteRow'
     | 'derivedX'
     | 'derivedMasks'
     | 'spriteChoices'
-    | 'monoColors'
     | 'defaultForegroundColor'
   >;
 }
@@ -241,7 +237,6 @@ export const COMPONENT_DEFAULTS = {
     foregroundColorB: 0,
     configurationCountdown: 0,
     bandBottom: 0,
-    renderParameter: 0,
     wideRegions: 0,
     paletteBackground: 0,
     paletteForegroundA: 0,
@@ -270,14 +265,11 @@ export const COMPONENT_DEFAULTS = {
     secondTransitionEnd: 0,
     colorRow: 0,
     tileRow: 0,
-    destinationRow: 0,
-    rectangleWords: 0,
     rectangleWidth: 0,
     paletteRow: 0,
     derivedX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     derivedMasks: [0, 0, 0, 0],
     spriteChoices: [0, 0, 0, 0, 0, 0, 0, 0],
-    monoColors: [0, 0, 0, 0, 0, 0, 0, 0],
     defaultForegroundColor: 0,
   },
 } satisfies ComponentDefaults;
