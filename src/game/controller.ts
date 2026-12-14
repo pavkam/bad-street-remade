@@ -1,7 +1,6 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { NO_SCORE } from './session/score-value.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
-import { DIGIT_CHARACTER_BASE } from './session/stage-number.js';
 import { screenText } from '../data/screen-text.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
@@ -16,11 +15,7 @@ import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { BackgroundBands } from './rendering/scene/bands.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import {
-  FIRST_MENU_STAGE_CHARACTER,
-  INITIAL_FURTHEST_VARIANT,
-  type LifecycleOutcome,
-} from './session/players.js';
+import { INITIAL_FURTHEST_VARIANT, type LifecycleOutcome } from './session/players.js';
 import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -30,9 +25,6 @@ import type { SceneColor } from './rendering/scene/colors.js';
 
 /** The menu's player-count choice swaps one player for two by flipping both low bits. */
 const PLAYER_COUNT_TOGGLE = 3;
-/** Stored characters the menu text reads: a blank cell and the plural "S". */
-const BLANK_CHARACTER = 47;
-const LETTER_S_CHARACTER = 83;
 const ATTRACT_EXIT_WAITS = 100;
 
 export interface GameEnvironment {
@@ -307,9 +299,7 @@ export class BadstrGame {
     state.session.alternate.progress = 0;
     state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
-    state.session.selectStartingStage(
-      state.session.menuStageCharacter - FIRST_MENU_STAGE_CHARACTER,
-    );
+    state.session.selectStartingStage(state.session.menuStage);
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.hud.drawHighScoreLeader(this.invalidateTiles);
 
@@ -320,9 +310,7 @@ export class BadstrGame {
 
     for (;;) {
       state.session.attractCountdown = 0;
-      state.session.menuPlayerMarker = DIGIT_CHARACTER_BASE + state.session.playerCount;
-      state.session.menuDeviceMarker =
-        state.session.playerCount === 1 ? BLANK_CHARACTER : LETTER_S_CHARACTER;
+      state.session.menuPlayers = state.session.playerCount;
       drawScreenText(state, screenText.menu, this.invalidateTiles);
       drawScreenText(
         state,
@@ -348,14 +336,14 @@ export class BadstrGame {
         }
 
         if (key === '1') {
-          let selected = state.session.menuStageCharacter - FIRST_MENU_STAGE_CHARACTER + 1;
+          let selected = state.session.menuStage + 1;
 
           if (selected === state.session.furthestVariant) {
             selected = 0;
           }
 
           state.session.selectStartingStage(selected);
-          state.session.menuStageCharacter = selected + FIRST_MENU_STAGE_CHARACTER;
+          state.session.menuStage = selected;
           break;
         }
 

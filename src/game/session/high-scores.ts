@@ -1,4 +1,4 @@
-import { GlyphTile, tileForStoredCharacter } from '../../data/font.js';
+import { fontTiles, GlyphTile, isTypedNameCharacter } from '../../data/font.js';
 import { initialHighScoreTable } from '../../data/high-score-table.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText } from '../../data/screen-text.js';
@@ -12,9 +12,9 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
-/** Characters in a high-score name, and the table's row stride in the original's name bytes. */
+/** Characters in a high-score name. */
 const NAME_LENGTH = 3;
-const NAME_BYTES_PER_RANK = 6;
+const BLANK_NAME = ' '.repeat(NAME_LENGTH);
 /**
  * The name-entry timer counts up through a 16-bit word from this value and ends the entry when it
  * wraps to zero: 7,968 polls without a key. Any key restarts it.
@@ -37,29 +37,35 @@ export interface HighScoreServices {
   readFire(): boolean;
   yieldInput(): Promise<void>;
 }
-/** HighScores owns this subsystem's values and operations. */
+/** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
 export interface HighScoreEntry {
   score: Score;
-  name: [number, number, number];
+  name: string;
 }
+
+/** The cell a name is being typed into, and what its blinking cursor currently shows. */
+interface NameCursor {
+  rank: number;
+  position: number;
+  shown: 'underscore' | 'blank';
+}
+
+/** `name` with the character at `position` replaced. */
+function withCharacter(name: string, position: number, character: string): string {
+  return name.slice(0, position) + character + name.slice(position + 1);
+}
+
+/** HighScores owns this subsystem's values and operations. */
 export class HighScores {
   highScoreNameCursor = 0;
-  nameTarget = { rank: 0, position: 0 };
-  get highScoreNameByteOffset(): number {
-    return this.nameTarget.rank * NAME_BYTES_PER_RANK + this.nameTarget.position;
-  }
-
-  set highScoreNameByteOffset(offset: number) {
-    this.nameTarget = {
-      rank: Math.floor(offset / NAME_BYTES_PER_RANK),
-      position: offset % NAME_BYTES_PER_RANK,
-    };
-  }
+  /** The name cell being typed into; undefined unless a name is being entered. */
+  nameCursor: NameCursor | undefined;
 
   highScoreEntryTimeout = 0;
   entries: HighScoreEntry[] = initialHighScoreTable();
 
-  blinkCharacter = 0;
+  /** Whether the next blink shows the underscore; the phase carries over between cells. */
+  cursorBlinkedOn = false;
   highlightCell = 0;
   constructor(readonly game: GameComponents) {}
   drawHighScoreTable(invalidate: InvalidateTiles): void {
@@ -74,11 +80,19 @@ export class HighScores {
 
       drawBcdScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, invalidate);
 
-      for (let character = 0; character < NAME_LENGTH; character++) {
+      const nameTiles = fontTiles(entry.name);
+      const cursor = this.nameCursor;
+
+      if (cursor?.rank === rank && cursor.position < NAME_LENGTH) {
+        nameTiles[cursor.position] =
+          cursor.shown === 'underscore' ? GlyphTile.underscore : GlyphTile.blank;
+      }
+
+      for (const [character, tile] of nameTiles.entries()) {
         writePrimaryTile(
           this.game,
           rowStart + highScoreTable.nameColumn + character,
-          requiredAt(entry.name, character),
+          tile,
           invalidate,
         );
       }
@@ -89,27 +103,25 @@ export class HighScores {
 
   async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
     await services.renderFrame();
-    const value = this.blinkCharacter ^ GlyphTile.underscore;
+    this.cursorBlinkedOn = !this.cursorBlinkedOn;
 
-    this.blinkCharacter = value;
-
-    if (this.highScoreNameCursor < NAME_LENGTH) {
-      requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] = value;
+    if (this.nameCursor) {
+      this.nameCursor.shown = this.cursorBlinkedOn ? 'underscore' : 'blank';
     }
 
     this.drawHighScoreTable(services.invalidate);
   }
 
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<void> {
-    const name = requiredAt(this.entries, rank).name;
-    let entry = 0;
+    const entry = requiredAt(this.entries, rank);
+    let position = 0;
 
     this.highScoreNameCursor = 0;
     this.highScoreEntryTimeout = NAME_ENTRY_TIMEOUT_START;
     let finished = false;
 
     while (!finished) {
-      this.nameTarget = { rank, position: entry };
+      this.nameCursor = { rank, position, shown: 'blank' };
       this.drawHighScoreTable(services.invalidate);
       do {
         await this.blinkHighScoreNameEntry(services);
@@ -149,12 +161,8 @@ export class HighScores {
 
           this.highScoreNameCursor--;
 
-          if (count < NAME_LENGTH) {
-            name[entry] = 0;
-          }
-
-          entry--;
-          name[entry] = 0;
+          position--;
+          entry.name = withCharacter(entry.name, position, ' ');
           break;
         }
 
@@ -167,10 +175,8 @@ export class HighScores {
           continue;
         }
 
-        const character = tileForStoredCharacter(key.charCodeAt(0));
-
-        // Characters below the font's first tile are negative here; the original read them as bytes with the high bit set.
-        if (character <= 0 || character > GlyphTile.capitalZ) {
+        // Anything but '0' to 'Z' is ignored; lowercase is not folded to capitals.
+        if (!isTypedNameCharacter(key)) {
           continue;
         }
 
@@ -178,8 +184,8 @@ export class HighScores {
           break;
         }
 
-        name[entry] = character;
-        entry++;
+        entry.name = withCharacter(entry.name, position, key);
+        position++;
         this.highScoreNameCursor++;
         break;
       }
@@ -188,10 +194,10 @@ export class HighScores {
     const count = this.highScoreNameCursor;
 
     if (count < NAME_LENGTH) {
-      requiredAt(this.entries, this.nameTarget.rank).name[this.nameTarget.position] =
-        count === 0 ? GlyphTile.questionMark : GlyphTile.blank;
+      entry.name = withCharacter(entry.name, position, count === 0 ? '?' : ' ');
     }
 
+    this.nameCursor = undefined;
     this.drawHighScoreTable(services.invalidate);
     const highlight = this.highlightCell;
 
@@ -223,7 +229,7 @@ export class HighScores {
         break;
       }
 
-      this.entries[rank] = { score: previousEntry.score, name: [...previousEntry.name] };
+      this.entries[rank] = { score: previousEntry.score, name: previousEntry.name };
       rank--;
       highlight = (highlight - TileGrid.Columns) & WORD_MASK;
       this.highlightCell = highlight;
@@ -232,7 +238,7 @@ export class HighScores {
     const inserted = rank !== highScoreTable.ranks;
 
     if (inserted) {
-      this.entries[rank] = { score: playerScore, name: [0, 0, 0] };
+      this.entries[rank] = { score: playerScore, name: BLANK_NAME };
       this.drawHighScoreTable(services.invalidate);
 
       while (services.readFire()) {

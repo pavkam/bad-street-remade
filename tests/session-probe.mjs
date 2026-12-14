@@ -1,3 +1,5 @@
+import { fontTiles } from '../dist/data/font.js';
+
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
 export function scoreOf(player) {
@@ -55,8 +57,28 @@ export function opponentPanelOf(hud) {
   ];
 }
 
+// The menu's stored characters: ASCII "1" (49) is the first street, 48 + count the player digit,
+// and 47 (blank) or 83 ("S") the plural marker.
 export function menuStageOf(session) {
-  return session.menuStageCharacter;
+  return 49 + session.menuStage;
+}
+
+export function menuPlayerMarkerOf(session) {
+  return 48 + session.menuPlayers;
+}
+
+export function menuDeviceMarkerOf(session) {
+  return session.menuPlayers === 1 ? 47 : 83;
+}
+
+// High-score initials were font tile numbers; blanks are 0.
+export function nameTilesOf(name) {
+  return fontTiles(name);
+}
+
+// The leader's initials as stored characters (font tile + 47).
+export function leaderCharactersOf(hud) {
+  return fontTiles(hud.leaderName).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.

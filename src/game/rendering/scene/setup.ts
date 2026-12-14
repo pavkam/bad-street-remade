@@ -1,15 +1,11 @@
-import { tileForStoredCharacter } from '../../../data/font.js';
+import { digitTile } from '../../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { screenText } from '../../../data/screen-text.js';
 import { requiredAt } from '../../encoding.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 
 import type { GameComponents } from '../../components.js';
-import {
-  DIGIT_CHARACTER_BASE,
-  stageLabelCharacters,
-  stageNumberDigits,
-} from '../../session/stage-number.js';
+import { stageNumberDigits } from '../../session/stage-number.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 
 /** SceneSetup owns this subsystem's values and operations. */
@@ -100,9 +96,7 @@ export class SceneSetup {
 
     const { tens, ones } = stageNumberDigits(this.game.session.active.stageNumber);
 
-    this.game.renderer.primaryTiles[destination] = tileForStoredCharacter(
-      ones + DIGIT_CHARACTER_BASE,
-    );
+    this.game.renderer.primaryTiles[destination] = digitTile(ones);
     this.game.renderer.primaryTiles[destination - 1] = tens + Number(tens !== 0);
     this.game.renderer.primaryTiles[other - 1] = 0;
     this.game.renderer.primaryTiles[other] = 0;
@@ -114,10 +108,7 @@ export class SceneSetup {
     }
 
     this.updateStageNumberPanels();
-    const label = stageLabelCharacters(this.game.session.active.stageNumber);
-
-    this.game.hud.stageLabelOnes = label.ones;
-    this.game.hud.stageLabelTens = label.tens;
+    this.game.hud.labelledStageNumber = this.game.session.active.stageNumber;
     drawScreenText(this.game, screenText.stageStart, invalidate);
 
     return true;
