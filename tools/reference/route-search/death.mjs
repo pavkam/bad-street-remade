@@ -5,17 +5,20 @@
 // defend): each holds its keys for the whole run. The first policy on which the lives drop wins. The
 // route continues until the street restarts with the player's stamina refilled, then 30 frames more.
 // With PREFIX_AT the route first plays the committed clear-LEVEL tape up to that stage frame, then
-// releases every key and applies the policy, so the life is lost after a checkpoint and the street
+// releases every key and applies the policy (PREFIX_TAPE=<file> plays the edges and frame count of a beam.mjs FAIL_OUT file instead of a committed tape, for a death deep in a level that no input-only route clears), so the life is lost after a checkpoint and the street
 // restarts from it. Writes OUT (default death-LEVEL.json) with the edges as [frame, key, pressed],
 // the frame count, the frame the life was lost and the checkpoint the street restarted at.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { openingClearRoutes } from '../../../tests/replays/ending-routes.mjs';
 import { Sim } from './sim.mjs';
 
 const level = +process.argv[2];
 const maxFrames = +process.argv[3] || 2400;
 const out = process.argv[4] || `death-${level}.json`;
-const prefixAt = +process.env.PREFIX_AT || 0;
+const prefixTape = process.env.PREFIX_TAPE
+  ? JSON.parse(readFileSync(process.env.PREFIX_TAPE, 'utf8'))
+  : undefined;
+const prefixAt = prefixTape ? prefixTape.frames : +process.env.PREFIX_AT || 0;
 const FULL_STAMINA = 10;
 const TAIL_FRAMES = 30;
 const policies = [
@@ -28,9 +31,9 @@ const policies = [
 const prefixEdges = new Map();
 
 if (prefixAt) {
-  const clear = openingClearRoutes.find((route) => route.level === level);
+  const source = prefixTape ?? openingClearRoutes.find((route) => route.level === level);
 
-  for (const [frame, key, pressed] of clear.inputs) {
+  for (const [frame, key, pressed] of source.inputs) {
     if (frame <= prefixAt) {
       prefixEdges.set(frame, [...(prefixEdges.get(frame) ?? []), [key, pressed]]);
     }

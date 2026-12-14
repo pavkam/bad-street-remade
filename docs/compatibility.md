@@ -26,9 +26,9 @@ CGA and EGA are verified on exactly the paths below, each in both profiles. Both
 320 × 200 picture of palette indices (CGA 0 to 3, EGA 0 to 15) and the presenter maps indices to RGBA, so
 a claim is about the index picture and the explicit CGA dithering and EGA sprite-colour rules.
 
-- **Gameplay tapes**: all 40 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
-  observation for CGA and for EGA (80 recordings, 1,374 intervals of 32 frames, 42,806 gameplay frames in
-  total, 21,403 per profile). Pixels, state and random requests of each recording come from the original.
+- **Gameplay tapes**: all 42 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
+  observation for CGA and for EGA (84 recordings, 1,596 intervals of 32 frames, 49,882 gameplay frames in
+  total, 24,941 per profile). Pixels, state and random requests of each recording come from the original.
 - **Street camera**: 26 reachable level and checkpoint starts in both profiles
   ([calibration](../tests/replays/camera.md)).
 - **Title and splash**: both profiles.
@@ -55,8 +55,9 @@ only groups the classes.
 | Input-only clears from the opening            | `clear-4`, `clear-5`, `clear-6`, `clear-7`, `clear-10`                                                                     | Original, through [`extra.mjs`](../tools/reference/observations/extra.mjs); keys from a beam search that drove the original |
 | Lost life and continue from the opening       | `death-1`, `-2`, `-3`, `-5`, `-7`, `-8`, `-9`, `-10`                                                                       | Original, through `extra.mjs`; keys from [`death.mjs`](../tools/reference/route-search/death.mjs)                           |
 | Lost life after a checkpoint, restart from it | `death-4-cp1`, `death-5-cp1`, `death-6-cp1`, `death-10-cp2`                                                                | Original, through `extra.mjs`; clear prefix then released keys                                                              |
+| Deep death, Levels 8 and 9                    | `death-8-deep` (world column 174, checkpoints 1 and 2 earned), `death-9-deep` (column 236, checkpoints 1 and 2 earned)     | Original, through `extra.mjs`; best failed beam run, then `death.mjs` with `PREFIX_TAPE`                                    |
 
-23 tapes come from the tag, 17 were recorded later on the unmodified original by tooling in this repository
+23 tapes come from the tag, 19 were recorded later on the unmodified original by tooling in this repository
 ([observation format](../tools/reference/observations/README.md)). Existing records were never
 rewritten: the later tapes only added keys to `observations.json` and `random.json`.
 Checkpoint transitions that tag tapes already pass are asserted as landmarks in
@@ -72,8 +73,8 @@ digests include the checkpoint byte, so these restate the original's values.
 
 ## Known gaps
 
-- **No input-only clear for Levels 8 and 9.** Their endings are covered only by the checkpoint-started tapes `ending-8` and `ending-9`, which mark the spawn schedule finished at a recorded frame. Searches (dozens of beam configurations over several hours, in two rounds) did not find a winning tape, so the board item stays open. Their opening, ending and death/continue are covered; checkpoint-earned is not asserted for either.
-- **No death after a checkpoint for Levels 1, 2, 3, 7, 8 and 9.** Level 7 was tried: standing still after checkpoint 1 only ends the run after the stage clock drains stamina, 2,359 frames, so no cheap route exists.
+- **No input-only clear for Levels 8 and 9.** Their endings are covered only by the checkpoint-started tapes `ending-8` and `ending-9`, which mark the spawn schedule finished at a recorded frame. Searches (dozens of beam configurations over several hours, in two rounds) did not find a winning tape, so the board item stays open. Their opening, ending, death/continue and checkpoint-earned are covered, and the deep death tapes `death-8-deep` and `death-9-deep` replay the longest searched routes (frames 1,141 and 2,335 of the street, ending in a lost life at world column 174 and 236) on the original and the candidate, in CGA and EGA, with every 32-frame state and pixel digest equal. Level 9's tape reaches column 236, past the 233 columns of the art.
+- **No death after a checkpoint for Levels 1, 2, 3 and 7** (Levels 8 and 9 have one deep in the street, after checkpoint 2). Level 7 was tried: standing still after checkpoint 1 only ends the run after the stage clock drains stamina, 2,359 frames, so no cheap route exists.
 - **No checkpoint-entry tape for Levels 1 to 3.** Their checkpoints are covered only as earned during the menu clears.
 - **Level 5 checkpoint-2 street patch**: the `clear-5` search found that the candidate painted beyond the street picture at the checkpoint-2 patch. It was fixed (board #375: the street scenery repeats past the art) and `clear-5` now matches the original in both profiles.
 - Coverage is of the exercised routes. Other fights, drops and orders of events are covered only to the extent that these tapes and the 52 camera routes reach them.

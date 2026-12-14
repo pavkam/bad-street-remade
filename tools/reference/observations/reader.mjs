@@ -14,6 +14,7 @@ const tagged = (path) => pathToFileURL(join(root, path)).href;
 const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const originalRecorder = tagged('tests/replays/capture-original.mjs');
 const timingRecorder = tagged('tests/replays/controller.mjs');
+const presentationBound = '++presented < 2500';
 const tap = new URL('./tap.mjs', import.meta.url).href;
 const nativeEntry = new URL('./native-entry.mjs', import.meta.url).href;
 const { scenarios } = await import(tagged('tests/replays/scenarios.mjs'));
@@ -117,6 +118,22 @@ registerHooks({
       return { url: tap, shortCircuit: true };
     }
     return next(specifier, context);
+  },
+  load(url, context, next) {
+    const loaded = next(url, context);
+
+    if (url !== timingRecorder) {
+      return loaded;
+    }
+
+    // The tag's controller stops a replay after 2500 presentations, a guard against a runaway loop.
+    // Deep routes (a death in the last stretch of Level 9) present more frames than that. Only the
+    // bound is raised, in the copy this worker loads; the checkout and every recorded value are untouched.
+    const source = String(loaded.source);
+
+    assert.ok(source.includes(presentationBound), 'the tag controller presentation bound moved');
+
+    return { ...loaded, source: source.replace(presentationBound, '++presented < 4000') };
   },
 });
 if (taggedSelected.length) {

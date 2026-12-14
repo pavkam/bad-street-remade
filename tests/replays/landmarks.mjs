@@ -138,6 +138,26 @@ export const landmarks = {
     865: { level: 10, lives: 5 },
     866: { level: 10, checkpoint: 2, lives: 4 },
   },
+  // Input-only run to a lost life deep in the street (world column 174): checkpoint 1 at frame 346, checkpoint 2 at 651,
+  // then five lives before the fatal frame and four after; the street restarts at checkpoint 2.
+  'death-8-deep': {
+    345: { level: 8, checkpoint: 0, lives: 5 },
+    346: { level: 8, checkpoint: 1, lives: 5 },
+    650: { level: 8, checkpoint: 1, lives: 5 },
+    651: { level: 8, checkpoint: 2, lives: 5 },
+    1140: { level: 8, lives: 5 },
+    1141: { level: 8, checkpoint: 2, lives: 4 },
+  },
+  // Input-only run to a lost life in the final fight (world column 236, past the 233 columns of the art): checkpoint 1 at
+  // frame 810, checkpoint 2 at 1515, then five lives before the fatal frame and four after; the street restarts at checkpoint 2.
+  'death-9-deep': {
+    809: { level: 9, checkpoint: 0, lives: 5 },
+    810: { level: 9, checkpoint: 1, lives: 5 },
+    1514: { level: 9, checkpoint: 1, lives: 5 },
+    1515: { level: 9, checkpoint: 2, lives: 5 },
+    2334: { level: 9, lives: 5 },
+    2335: { level: 9, checkpoint: 2, lives: 4 },
+  },
   bomb: {
     46: { drops: [BOMB] },
     103: { health: 5 },
