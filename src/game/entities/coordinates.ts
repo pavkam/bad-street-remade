@@ -1,4 +1,4 @@
-import { BYTE_MASK } from '../encoding.js';
+import { BYTE_MASK, signedByte } from '../encoding.js';
 
 /*
  * The coordinate spaces of the playfield.
@@ -44,4 +44,23 @@ export function sceneCoordinate(value: number): number {
 /** A position reduced to the world, also for negative values. */
 export function worldCoordinate(value: number): number {
   return ((value % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
+}
+
+/**
+ * A pending horizontal step (`horizontalDelta`) in world units, held as a signed byte, -128 to 127.
+ * The original adds to one byte, so successive nudges and anchor corrections wrap at 256: a
+ * step of 127 plus 1 becomes -128. Motion then moves the actor by the step, except that a negative
+ * step moves one unit less far (see `pendingStepDistance`).
+ */
+export function wrapStep(value: number): number {
+  return signedByte(value & BYTE_MASK);
+}
+
+/**
+ * How far a pending step moves an actor. The original reads a step byte of 128 or more as the byte
+ * minus 255 rather than minus 256, so a signed step of -1 (byte 255) moves nothing and -128 (byte
+ * 128) moves -127.
+ */
+export function pendingStepDistance(step: number): number {
+  return step < 0 ? step + 1 : step;
 }
