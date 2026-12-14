@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
+import { edgeOwnerState, FULL_CELLS, ownerCell } from './owner-cells.mjs';
 import { recordedEntity, setRecorded } from './recorded-entity.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -81,10 +82,17 @@ function randomizeEntities(game, random) {
     setRecorded(actor, 'direction', random(2) ? 255 : 0);
   }
 
-  for (const cell of game.renderer.ownerCells) {
-    cell.owner = random(3) === 0 ? 255 : random(5);
-    cell.offset = pick(random, [0, 24, 48, 72]);
-    cell.savedOwner = cell.owner;
+  // Every one of the original 26 cells draws its values, so the random stream is unchanged.
+  for (let cell = 0; cell < FULL_CELLS; cell++) {
+    const owner = random(3) === 0 ? 255 : random(5);
+
+    pick(random, [0, 24, 48, 72]);
+    const record = ownerCell(game, cell);
+
+    if (record) {
+      record.owner = owner;
+      record.savedOwner = owner;
+    }
   }
 }
 
@@ -98,12 +106,7 @@ function state(game) {
     entities.interactionFar,
     entities.playerAnchorCorrection,
     entities.boundaryMeasurement,
-    renderer.ownerCells.map(({ owner, offset, savedOwner, tile }) => [
-      owner,
-      offset,
-      savedOwner,
-      tile,
-    ]),
+    edgeOwnerState(game),
     renderer.firstBandX,
     renderer.firstBandY,
     Number(renderer.firstBandPastPage),
