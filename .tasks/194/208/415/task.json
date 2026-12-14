@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "The failed searches reached Level 8 column 174 and the Level 9 final fight (died at frame 2333, near column 236). Regenerate those best runs (the search is deterministic), record them on the original as deep death tapes, and replay them on the candidate. This checks the late stretches of streets 8 and 9, including any columns past the art, where Level 5 crashed before. Worker agent-assets.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Record deep-route tapes for Levels 8 and 9 on the original",
-  "version": 2730
+  "version": 2759
 }
