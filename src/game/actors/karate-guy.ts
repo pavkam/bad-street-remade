@@ -1,8 +1,9 @@
-import { ANIMATION_CONTENT as karateGuyContent } from '../../data/actor-animations/karate-guy.js';
+import { KARATE_GUY_MOVES } from '../../data/actor-animations/karate-guy.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence } from './actor.js';
+import type { ActorFrame, ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
+import type { LinkedSpawn } from './game-actor.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class KarateGuyActor extends CombatantActor {
@@ -44,45 +45,38 @@ export class KarateGuyActor extends CombatantActor {
       create: () => this.karateGuyNearAttack(),
     });
 
-    cycle1: for (;;) {
+    for (;;) {
       yield* this.karateGuyWalk();
-      continue cycle1;
     }
   }
 
   protected *karateGuyNearAttack(): ActorSequence {
-    if (this.randomAtLeast(karateGuyContent.karateGuyNearAttack.randomThresholds[0])) {
-      cycle1: for (;;) {
-        this.face('linked');
-        yield* this.karateGuyWalk();
-        yield* this.karateGuyWalk();
-        yield* this.karateGuyWalk();
-        this.react('always', () => this.comparePlayerHorizontalDistanceWithStageMargin().near, {
-          name: 'karateGuyLinkedAttack',
-          create: () => this.karateGuyLinkedAttack(),
-        });
-        continue cycle1;
-      }
-    } else {
-      this.face('forward');
-      yield this.presentFrame(karateGuyContent.karateGuyNearAttack.frames[0]);
-      yield this.presentFrame(karateGuyContent.karateGuyNearAttack.frames[1]);
-      yield this.presentFrame(karateGuyContent.karateGuyNearAttack.frames[2]);
-      yield* this.karateGuyFirstProjectile();
-      yield* this.karateGuySecondProjectile();
-      yield this.presentFrame(karateGuyContent.karateGuyNearAttack.frames[3]);
-      yield* this.karateGuyFirstProjectile();
-      yield* this.karateGuySecondProjectile();
-      yield this.presentFrame(karateGuyContent.karateGuyNearAttack.frames[4]);
-      yield this.presentFrame(karateGuyContent.karateGuyNearAttack.frames[5]);
-      yield* this.karateGuyWalk();
-      yield* this.karateGuyWalk();
-      yield this.refresh();
+    const move = KARATE_GUY_MOVES.karateGuyNearAttack;
+
+    if (this.randomAtLeast(move.rollInsteadThreshold)) {
+      yield* this.karateGuyPatrol();
+
+      return;
     }
+
+    this.face('forward');
+    yield this.presentFrame(move.stanceUp);
+    yield this.presentFrame(move.steady);
+    yield this.presentFrame(move.ready);
+    yield* this.karateGuyFirstProjectile();
+    yield* this.karateGuySecondProjectile();
+    yield this.presentFrame(move.pauseBetweenVolleys);
+    yield* this.karateGuyFirstProjectile();
+    yield* this.karateGuySecondProjectile();
+    yield this.presentFrame(move.settle);
+    yield this.presentFrame(move.finish);
+    yield* this.karateGuyWalk();
+    yield* this.karateGuyWalk();
+    yield this.refresh();
   }
 
   protected *karateGuyPatrol(): ActorSequence {
-    cycle1: for (;;) {
+    for (;;) {
       this.face('linked');
       yield* this.karateGuyWalk();
       yield* this.karateGuyWalk();
@@ -91,21 +85,22 @@ export class KarateGuyActor extends CombatantActor {
         name: 'karateGuyLinkedAttack',
         create: () => this.karateGuyLinkedAttack(),
       });
-      continue cycle1;
     }
   }
 
   protected *karateGuyLinkedAttack(): ActorSequence {
+    const move = KARATE_GUY_MOVES.karateGuyLinkedAttack;
+
     if (this.linkedActorAllowsFollowup()) {
       this.face('forward');
-      yield this.presentFrame(karateGuyContent.karateGuyLinkedAttack.frames[0]);
-      yield this.presentFrame(karateGuyContent.karateGuyLinkedAttack.frames[1]);
+      yield this.presentFrame(move.stanceUp);
+      yield this.presentFrame(move.steady);
       yield* this.karateGuyFirstProjectile();
       yield* this.karateGuySecondProjectile();
       yield* this.karateGuyFirstProjectile();
       yield* this.karateGuySecondProjectile();
-      yield this.presentFrame(karateGuyContent.karateGuyLinkedAttack.frames[2]);
-      yield this.presentFrame(karateGuyContent.karateGuyLinkedAttack.frames[3]);
+      yield this.presentFrame(move.ready);
+      yield this.presentFrame(move.finish);
       this.face('reverse');
     }
 
@@ -117,53 +112,52 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   protected *karateGuyWalk(): ActorSequence {
+    const move = KARATE_GUY_MOVES.karateGuyWalk;
+
     this.face('forward');
-    yield this.presentFrame(karateGuyContent.karateGuyWalk.frames[0]);
-    yield this.presentFrame(karateGuyContent.karateGuyWalk.frames[1]);
-    this.interact(karateGuyContent.karateGuyWalk.interactions[0]);
+    yield this.presentFrame(move.rollSide);
+    yield this.presentFrame(move.tuck);
+    this.interact(move.bump);
     this.face('backward');
-    yield this.presentFrame(karateGuyContent.karateGuyWalk.frames[2]);
-    this.interact(karateGuyContent.karateGuyWalk.interactions[0]);
-    yield this.presentFrame(karateGuyContent.karateGuyWalk.frames[3]);
-    this.interact(karateGuyContent.karateGuyWalk.interactions[0]);
+    yield this.presentFrame(move.rollSideBack);
+    this.interact(move.bump);
+    yield this.presentFrame(move.rollFront);
+    this.interact(move.bump);
   }
 
   protected *karateGuyFirstProjectile(): ActorSequence {
-    yield this.presentFrame(karateGuyContent.karateGuyFirstProjectile.frames[0]);
+    const move = KARATE_GUY_MOVES.karateGuyFirstProjectile;
 
-    if (!this.spawn(karateGuyContent.karateGuyFirstProjectile.spawns[0])) {
-      this.react('always', () => this.comparePlayerHorizontalDistanceWithStageMargin().near, {
-        name: 'karateGuyNearAttack',
-        create: () => this.karateGuyNearAttack(),
-      });
-
-      cycle1: for (;;) {
-        yield* this.karateGuyWalk();
-        continue cycle1;
-      }
-    } else {
-      yield this.presentFrame(karateGuyContent.karateGuyFirstProjectile.frames[1]);
-      yield this.presentFrame(karateGuyContent.karateGuyFirstProjectile.frames[2]);
-    }
+    yield this.presentFrame(move.aim);
+    yield* this.fireBlast(move.blast, move.release, move.followThrough);
   }
 
   protected *karateGuySecondProjectile(): ActorSequence {
-    yield this.presentFrame(karateGuyContent.karateGuySecondProjectile.frames[0]);
+    const move = KARATE_GUY_MOVES.karateGuySecondProjectile;
 
-    if (!this.spawn(karateGuyContent.karateGuySecondProjectile.spawns[0])) {
+    yield this.presentFrame(move.aim);
+    yield* this.fireBlast(move.blast, move.release, move.followThrough);
+  }
+
+  /** A blast that cannot spawn leaves the fighter rolling at the player until a reaction takes over. */
+  private *fireBlast(
+    blast: LinkedSpawn,
+    release: ActorFrame,
+    followThrough: ActorFrame,
+  ): ActorSequence {
+    if (!this.spawn(blast)) {
       this.react('always', () => this.comparePlayerHorizontalDistanceWithStageMargin().near, {
         name: 'karateGuyNearAttack',
         create: () => this.karateGuyNearAttack(),
       });
 
-      cycle1: for (;;) {
+      for (;;) {
         yield* this.karateGuyWalk();
-        continue cycle1;
       }
-    } else {
-      yield this.presentFrame(karateGuyContent.karateGuySecondProjectile.frames[1]);
-      yield this.presentFrame(karateGuyContent.karateGuySecondProjectile.frames[2]);
     }
+
+    yield this.presentFrame(release);
+    yield this.presentFrame(followThrough);
   }
 
   protected *karateGuyExit(): ActorSequence {

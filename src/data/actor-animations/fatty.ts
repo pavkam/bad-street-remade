@@ -1,25 +1,24 @@
 import { actorPoses } from '../actor-poses.js';
+import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { groundedPose, pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.Fatty].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Fatty moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
+export const FATTY_MOVES = {
   fattyStrike: {
-    frames: [
-      { image: poses.StrikeReady, duration: 4, verticalStep: 0, motion: { speed: 6.0 } },
-      { image: poses.BellyStrike, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    repeatCounts: [1],
-    interactions: [{ definition: 27, anchor: null }],
+    charge: pose(poses.StrikeReady, 4, { speed: 6.0 }),
+    bump: pose(poses.BellyStrike, 1),
+    extraBumps: 1,
+    hit: { definition: InteractionId.FattyBelly, anchor: null },
   },
   fattyWalk: {
-    frames: [
-      { image: poses.WalkWide, duration: 2, verticalStep: 'ground', motion: { speed: 4.5 } },
-      { image: poses.WalkUpright, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.WalkForward, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.WalkBent, duration: 2, verticalStep: 0, motion: 'preserve' },
+    stride: [
+      groundedPose(poses.WalkWide, 2, { speed: 4.5 }),
+      pose(poses.WalkUpright, 2),
+      pose(poses.WalkForward, 2),
+      pose(poses.WalkBent, 2),
     ],
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

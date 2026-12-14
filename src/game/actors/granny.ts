@@ -1,11 +1,9 @@
-import { ANIMATION_CONTENT as grannyContent } from '../../data/actor-animations/granny.js';
-import { REWARD_OPERANDS } from '../../data/entity-rules.js';
-import { requiredAt } from '../encoding.js';
+import { GRANNY_MOVES, purseThrowThreshold } from '../../data/actor-animations/granny.js';
+import { toByte } from '../encoding.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
-import { ACTOR_RULES } from './rule-values.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class GrannyActor extends CombatantActor {
@@ -31,18 +29,13 @@ export class GrannyActor extends CombatantActor {
     this.face('linked-bearing');
     this.selectRewardChance();
 
-    cycle1: for (;;) {
+    do {
       yield* this.grannyRewardCheck();
 
       if (this.randomAtLeast(this.rewardThreshold)) {
-        phase2: {
-          if (this.compareEntityXWithWrapDependentLimit().below) {
-            break phase2;
-          } else {
-            yield* this.grannyTurn();
-            yield* this.grannyProjectileAttack();
-            break phase2;
-          }
+        if (!this.compareEntityXWithWrapDependentLimit().below) {
+          yield* this.grannyTurn();
+          yield* this.grannyProjectileAttack();
         }
 
         yield this.refresh();
@@ -51,140 +44,106 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.grannyWalk();
+    } while (this.repeat(GRANNY_MOVES.grannyPatrol.patrolLaps));
 
-      if (this.repeat(grannyContent.grannyPatrol.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *grannyRewardCheck(): ActorSequence {
+    const move = GRANNY_MOVES.grannyRewardCheck;
+
     if (this.recordBonusProgress().increased) {
-      this.spawn(grannyContent.grannyRewardCheck.spawns[0]);
-    } else {
-      phase1: {
-        if (this.randomAtLeast(grannyContent.grannyRewardCheck.randomThresholds[0])) {
-          if (this.randomAtLeast(grannyContent.grannyRewardCheck.randomThresholds[0])) {
-            break phase1;
-          } else {
-            this.face('linked');
-            yield this.presentFrame(grannyContent.grannyRewardCheck.frames[0]);
-            yield this.presentFrame(grannyContent.grannyRewardCheck.frames[1]);
-            phase2: {
-              if (this.compareEntityXWithWrapDependentLimit().below) {
-                break phase2;
-              } else {
-                this.spawn(grannyContent.grannyRewardCheck.spawns[1]);
-                break phase2;
-              }
-            }
+      this.spawn(move.earnedBonusBubble);
 
-            yield this.presentFrame(grannyContent.grannyRewardCheck.frames[2]);
-            yield this.presentFrame(grannyContent.grannyRewardCheck.frames[3]);
-            yield this.presentFrame(grannyContent.grannyRewardCheck.frames[4]);
-            yield this.presentFrame(grannyContent.grannyRewardCheck.frames[5]);
+      return;
+    }
 
-            cycle3: for (;;) {
-              yield this.presentFrame(grannyContent.grannyRewardCheck.frames[6]);
-              yield this.presentFrame(grannyContent.grannyRewardCheck.frames[7]);
+    // The show needs one roll to pass and the immediately following roll to fail.
+    if (!this.randomAtLeast(move.showOffThreshold) || this.randomAtLeast(move.showOffThreshold)) {
+      return;
+    }
 
-              if (this.repeat(grannyContent.grannyRewardCheck.repeatCounts[0])) {
-                continue cycle3;
-              } else {
-                this.state.actionMode = ActionMode.Locked;
-                phase4: {
-                  if (!this.replaceAsset(grannyContent.grannyRewardCheck.variants[0])) {
-                    break phase4;
-                  } else {
-                    yield this.presentFrame(grannyContent.grannyRewardCheck.frames[8]);
-                    yield this.presentFrame(grannyContent.grannyRewardCheck.frames[9]);
-                    yield this.presentFrame(grannyContent.grannyRewardCheck.frames[10]);
-                    yield this.presentFrame(grannyContent.grannyRewardCheck.frames[11]);
-                    yield this.presentFrame(grannyContent.grannyRewardCheck.frames[12]);
-                    yield this.presentFrame(grannyContent.grannyRewardCheck.frames[13]);
-                    yield this.presentFrame(grannyContent.grannyRewardCheck.frames[14]);
+    this.face('linked');
 
-                    cycle5: for (;;) {
-                      yield this.presentFrame(grannyContent.grannyRewardCheck.frames[15]);
-                      yield this.presentFrame(grannyContent.grannyRewardCheck.frames[16]);
+    for (const frame of move.shakeSlowly) {
+      yield this.presentFrame(frame);
+    }
 
-                      if (this.repeat(grannyContent.grannyRewardCheck.repeatCounts[1])) {
-                        continue cycle5;
-                      } else {
-                        yield this.presentFrame(grannyContent.grannyRewardCheck.frames[17]);
-                        yield this.presentFrame(grannyContent.grannyRewardCheck.frames[18]);
-                        yield this.presentFrame(grannyContent.grannyRewardCheck.frames[19]);
-                        yield this.presentFrame(grannyContent.grannyRewardCheck.frames[20]);
-                        yield this.presentFrame(grannyContent.grannyRewardCheck.frames[21]);
-                        yield this.presentFrame(grannyContent.grannyRewardCheck.frames[22]);
-                        yield this.presentFrame(grannyContent.grannyRewardCheck.frames[23]);
-                        this.replaceAsset(grannyContent.grannyRewardCheck.variants[1]);
-                        break phase4;
-                      }
-                    }
-                  }
-                }
+    if (!this.compareEntityXWithWrapDependentLimit().below) {
+      this.spawn(move.exclamationBubble);
+    }
 
-                this.state.actionMode = ActionMode.Interruptible;
-                yield this.presentFrame(grannyContent.grannyRewardCheck.frames[24]);
-                yield this.presentFrame(grannyContent.grannyRewardCheck.frames[25]);
-                yield this.presentFrame(grannyContent.grannyRewardCheck.frames[26]);
-                yield this.presentFrame(grannyContent.grannyRewardCheck.frames[27]);
-                yield this.presentFrame(grannyContent.grannyRewardCheck.frames[28]);
-                yield this.presentFrame(grannyContent.grannyRewardCheck.frames[29]);
-                yield this.presentFrame(grannyContent.grannyRewardCheck.frames[30]);
+    for (const frame of move.quickenShake) {
+      yield this.presentFrame(frame);
+    }
 
-                return;
-              }
-            }
-          }
-        } else {
-          break phase1;
-        }
+    do {
+      for (const frame of move.shakeFast) {
+        yield this.presentFrame(frame);
       }
+    } while (this.repeat(move.extraFastShakes));
+
+    this.state.actionMode = ActionMode.Locked;
+
+    if (this.replaceAsset(move.liftOffVariant)) {
+      for (const frame of move.lift) {
+        yield this.presentFrame(frame);
+      }
+
+      do {
+        for (const frame of move.hover) {
+          yield this.presentFrame(frame);
+        }
+      } while (this.repeat(move.extraHovers));
+
+      for (const frame of move.descent) {
+        yield this.presentFrame(frame);
+      }
+
+      this.replaceAsset(move.restoreVariant);
+    }
+
+    this.state.actionMode = ActionMode.Interruptible;
+    yield this.presentFrame(move.walkStep);
+
+    for (const frame of move.shakeDown) {
+      yield this.presentFrame(frame);
     }
   }
 
   protected *grannyWalk(): ActorSequence {
-    yield this.presentFrame(grannyContent.grannyWalk.frames[0]);
-    yield this.presentFrame(grannyContent.grannyWalk.frames[1]);
+    for (const frame of GRANNY_MOVES.grannyWalk.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 
   protected *grannyTurn(): ActorSequence {
-    yield this.presentFrame(grannyContent.grannyTurn.frames[0]);
-    yield this.presentFrame(grannyContent.grannyTurn.frames[1]);
+    const move = GRANNY_MOVES.grannyTurn;
 
-    cycle1: for (;;) {
-      this.sound(grannyContent.grannyTurn.sounds[0]);
+    yield this.presentFrame(move.windUp);
+    yield this.presentFrame(move.raise);
+
+    do {
+      this.sound(move.turnCue);
       this.face('linked');
-      yield this.presentFrame(grannyContent.grannyTurn.frames[2]);
-      yield this.presentFrame(grannyContent.grannyTurn.frames[3]);
 
-      if (this.repeat(grannyContent.grannyTurn.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        return;
+      for (const frame of move.turn) {
+        yield this.presentFrame(frame);
       }
-    }
+    } while (this.repeat(move.extraTurns));
   }
 
   protected *grannyProjectileAttack(): ActorSequence {
-    yield this.presentFrame(grannyContent.grannyProjectileAttack.frames[0]);
-    phase1: {
-      if (!this.spawn(grannyContent.grannyProjectileAttack.spawns[0])) {
-        break phase1;
-      } else {
-        this.sound(grannyContent.grannyProjectileAttack.sounds[0]);
-        this.spendBonusProgress();
-        break phase1;
-      }
+    const move = GRANNY_MOVES.grannyProjectileAttack;
+
+    yield this.presentFrame(move.aim);
+
+    if (this.spawn(move.purse)) {
+      this.sound(move.throwCue);
+      this.spendBonusProgress();
     }
 
-    yield this.presentFrame(grannyContent.grannyProjectileAttack.frames[1]);
+    yield this.presentFrame(move.follow);
   }
 
   selectRewardChance(): {
@@ -192,9 +151,9 @@ export class GrannyActor extends CombatantActor {
     secondBitSet: boolean;
   } {
     const value = this.game.session.active.bonusCounter;
-    const operand = requiredAt(REWARD_OPERANDS, value >>> 2);
+    const operand = purseThrowThreshold(value >>> 2);
 
-    this.game.entities.rewardThreshold = operand & ACTOR_RULES.byteMask;
+    this.game.entities.rewardThreshold = toByte(operand);
 
     return { operand, secondBitSet: Boolean(value & 2) };
   }
@@ -208,7 +167,7 @@ export class GrannyActor extends CombatantActor {
     const previous = this.game.session.active.rewardCounter;
     const current = this.game.session.active.bonusCounter;
 
-    this.game.session.active.rewardCounter = current & ACTOR_RULES.byteMask;
+    this.game.session.active.rewardCounter = toByte(current);
 
     return { previous, current, increased: previous < current, equal: previous === current };
   }
@@ -220,7 +179,7 @@ export class GrannyActor extends CombatantActor {
     const previous = this.game.session.active.bonusCounter;
     const value = Math.max(0, previous - 2);
 
-    this.game.session.active.bonusCounter = value & ACTOR_RULES.byteMask;
+    this.game.session.active.bonusCounter = toByte(value);
 
     return { value, clamped: previous < 2 };
   }

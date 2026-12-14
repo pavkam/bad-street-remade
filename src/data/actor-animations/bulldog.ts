@@ -1,62 +1,43 @@
 import { actorPoses } from '../actor-poses.js';
+import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { SoundCueId } from '../sound-cues.js';
+import { aloft, displaced, groundedPose, pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.Bulldog].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Bulldog moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
+export const BULLDOG_MOVES = {
   bulldogNearAttack: {
-    frames: [{ image: poses.SitUpright, duration: 1, verticalStep: 'ground', motion: 'preserve' }],
-    randomThresholds: [50],
+    crouch: groundedPose(poses.SitUpright, 1),
+    /** A roll at least this skips the barking and the two standing turns after the leap. */
+    skipBarkThreshold: 50,
   },
   bulldogStandingAttack: {
-    frames: [
-      { image: poses.CrouchTurn, duration: 2, verticalStep: 0, motion: 'stop' },
-      { image: poses.SitWide, duration: 2, verticalStep: 0, motion: { speed: 1.5 } },
-      { image: poses.SitUpright, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.FaceFront, duration: 2, verticalStep: 0, motion: 'stop' },
-      { image: poses.SitWide, duration: 2, verticalStep: 0, motion: { speed: 1.5 } },
-      { image: poses.SitUpright, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: poses.CrouchTurn, duration: 2, verticalStep: 0, motion: 'stop' },
-    ],
+    turn: pose(poses.CrouchTurn, 2, 'stop'),
+    scoot: [pose(poses.SitWide, 2, { speed: 1.5 }), pose(poses.SitUpright, 2)],
+    lookUp: pose(poses.FaceFront, 2, 'stop'),
   },
   bulldogSoundAttack: {
-    frames: [
-      { image: poses.SitUpright, duration: 3, verticalStep: 0, motion: 'stop' },
-      { image: poses.Bark, duration: 3, verticalStep: 0, motion: 'preserve' },
-    ],
-    sounds: [3],
-    repeatCounts: [3],
+    barkCue: SoundCueId.BulldogAttack,
+    sit: pose(poses.SitUpright, 3, 'stop'),
+    bark: pose(poses.Bark, 3),
+    extraBarks: 3,
   },
   bulldogLeapAttack: {
-    frames: [
-      { image: poses.Leap, duration: 1, verticalStep: -11, motion: { speed: 7.5 } },
-      { image: poses.Leap, duration: 1, verticalStep: -9, motion: 'preserve' },
-      { image: poses.Leap, duration: 1, verticalStep: -7, motion: 'preserve' },
-      { image: poses.Leap, duration: 1, verticalStep: -5, motion: 'preserve' },
-      { image: poses.Leap, duration: 1, verticalStep: -1, motion: 'preserve' },
-      { image: poses.Leap, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Leap, duration: 1, verticalStep: 1, motion: 'preserve' },
-      { image: poses.Leap, duration: 1, verticalStep: 5, motion: 'preserve' },
-      { image: poses.Leap, duration: 1, verticalStep: 7, motion: 'preserve' },
-      { image: poses.SitWide, duration: 1, verticalStep: 11, motion: 'preserve' },
-      { image: poses.SitWide, duration: 3, verticalStep: 9, motion: 'preserve' },
-    ],
+    takeoff: displaced(poses.Leap, 1, -11, { speed: 7.5 }),
+    /** Rises, hangs at the top (0), then falls. */
+    flight: [-9, -7, -5, -1, 0, 1, 5, 7].map((step) => aloft(poses.Leap, step)),
+    touchdown: aloft(poses.SitWide, 11),
+    settle: displaced(poses.SitWide, 3, 9),
   },
   bulldogLinkedAttack: {
-    frames: [{ image: poses.SitWide, duration: 1, verticalStep: 'ground', motion: 'preserve' }],
-    interactions: [{ definition: 23, anchor: null }],
+    bite: groundedPose(poses.SitWide, 1),
+    hit: { definition: InteractionId.BulldogBite, anchor: null },
   },
   bulldogHop: {
-    frames: [
-      { image: poses.SitWide, duration: 2, verticalStep: 0, motion: { speed: 4.5 } },
-      { image: poses.SitUpright, duration: 1, verticalStep: -2, motion: 'preserve' },
-      { image: poses.SitUpright, duration: 1, verticalStep: -1, motion: 'preserve' },
-      { image: poses.SitUpright, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.SitUpright, duration: 1, verticalStep: 1, motion: 'preserve' },
-      { image: poses.SitUpright, duration: 1, verticalStep: 2, motion: 'preserve' },
-      { image: poses.SitWide, duration: 2, verticalStep: 0, motion: 'preserve' },
-    ],
+    pushOff: displaced(poses.SitWide, 2, 0, { speed: 4.5 }),
+    arc: [-2, -1, 0, 1, 2].map((step) => aloft(poses.SitUpright, step)),
+    land: pose(poses.SitWide, 2),
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

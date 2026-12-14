@@ -148,7 +148,6 @@ export class RenderGeometry {
 
     this.game.renderer.savedPhase =
       ((this.game.renderer.rendererPhaseAndFlags & 248) | phase) & 255;
-    this.game.renderer.renderParameter = 0;
     this.game.renderer.paletteBackground = 6;
     this.game.renderer.paletteForegroundA = 1;
     this.game.renderer.paletteForegroundB = 0;

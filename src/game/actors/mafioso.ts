@@ -1,5 +1,5 @@
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
-import { ANIMATION_CONTENT as mafiosoContent } from '../../data/actor-animations/mafioso.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
+import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -61,24 +61,19 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *staggerReaction(): ActorSequence {
+    const move = COMBAT_MOVES.staggerReaction;
+
     this.react('always', () => !this.compareLinkedEntityCommand().matches, {
       name: 'refreshInput',
       create: () => this.refreshInput(),
     });
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
-    this.hurt(combatContent.staggerReaction.healthCosts[0]);
-    this.award(combatContent.staggerReaction.scoreAwards[0]);
-    this.alignLinkedAnchor(combatContent.staggerReaction.shifts[0]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[0]);
-    this.nudge(combatContent.staggerReaction.shifts[1]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[1]);
-    this.nudge(combatContent.staggerReaction.shifts[2]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[2]);
-    this.nudge(combatContent.staggerReaction.shifts[1]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[3]);
-    this.nudge(combatContent.staggerReaction.shifts[3]);
-    yield this.presentFrame(combatContent.staggerReaction.frames[4]);
+    this.hurt(move.healthCost);
+    this.award(move.scoreAward);
+    this.alignLinkedAnchor(move.alignShift);
+    yield this.presentFrame(move.struck);
+    yield* this.playSteps(move.steps);
     yield this.refresh();
   }
 
@@ -97,58 +92,48 @@ export class MafiosoActor extends CombatantActor {
       { name: 'mafiosoNearAttack', create: () => this.mafiosoNearAttack() },
     );
 
-    cycle1: for (;;) {
+    for (;;) {
       this.face('linked');
       yield* this.mafiosoWalk();
-      continue cycle1;
     }
   }
 
   protected *mafiosoNearAttack(): ActorSequence {
-    yield this.presentFrame(mafiosoContent.mafiosoNearAttack.frames[0]);
-    phase1: {
-      if (this.randomAtLeast(mafiosoContent.mafiosoNearAttack.randomThresholds[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(mafiosoContent.mafiosoNearAttack.frames[1]);
-        yield* this.mafiosoSecondStrike();
-        yield this.presentFrame(mafiosoContent.mafiosoNearAttack.frames[2]);
-        break phase1;
-      }
+    const move = MAFIOSO_MOVES.mafiosoNearAttack;
+
+    yield this.presentFrame(move.windUp);
+
+    if (!this.randomAtLeast(move.declineThreshold)) {
+      yield this.presentFrame(move.reach);
+      yield* this.mafiosoSecondStrike();
+      yield this.presentFrame(move.recover);
     }
 
     yield this.refresh();
   }
 
   protected *mafiosoPatrol(): ActorSequence {
+    const move = MAFIOSO_MOVES.mafiosoPatrol;
+
     this.face('linked');
 
-    cycle1: for (;;) {
+    for (;;) {
       yield* this.mafiosoWalk();
       yield* this.mafiosoWalk();
-      phase2: {
-        if (this.randomAtLeast(mafiosoContent.mafiosoPatrol.randomThresholds[0])) {
-          break phase2;
-        } else {
-          this.face('reverse');
-          break phase2;
-        }
+
+      if (!this.randomAtLeast(move.keepHeadingThreshold)) {
+        this.face('reverse');
       }
 
-      if (this.randomAtLeast(mafiosoContent.mafiosoPatrol.randomThresholds[1])) {
-        yield this.presentFrame(mafiosoContent.mafiosoPatrol.frames[0]);
+      if (this.randomAtLeast(move.attackThreshold)) {
+        yield this.presentFrame(move.windUp);
         yield* this.mafiosoFirstStrike();
-        yield this.presentFrame(mafiosoContent.mafiosoPatrol.frames[1]);
+        yield this.presentFrame(move.afterFirstStrike);
 
-        if (this.randomAtLeast(mafiosoContent.mafiosoPatrol.randomThresholds[2])) {
-          continue cycle1;
-        } else {
+        if (!this.randomAtLeast(move.skipSecondStrikeThreshold)) {
           yield* this.mafiosoSecondStrike();
-          continue cycle1;
         }
-      } else if (this.repeat(mafiosoContent.mafiosoPatrol.repeatCounts[0])) {
-        continue cycle1;
-      } else {
+      } else if (!this.repeat(move.patrolLaps)) {
         yield this.refresh();
 
         return;
@@ -162,39 +147,37 @@ export class MafiosoActor extends CombatantActor {
       create: () => this.mafiosoMarginAttack(),
     });
 
-    if (this.compareEntityXWithWrapDependentLimit().below) {
-      this.face('linked');
+    const nearLimit = this.compareEntityXWithWrapDependentLimit().below;
+
+    this.face('linked');
+
+    if (nearLimit) {
       yield* this.mafiosoFastWalk();
-      yield this.refresh();
     } else {
-      this.face('linked');
-      yield this.presentFrame(mafiosoContent.mafiosoMarginApproach.frames[0]);
-      yield this.refresh();
+      yield this.presentFrame(MAFIOSO_MOVES.mafiosoMarginApproach.hold);
     }
+
+    yield this.refresh();
   }
 
   protected *mafiosoMarginAttack(): ActorSequence {
+    const move = MAFIOSO_MOVES.mafiosoMarginAttack;
+
     this.face('linked');
-    yield this.presentFrame(mafiosoContent.mafiosoMarginAttack.frames[0]);
-    yield this.presentFrame(mafiosoContent.mafiosoMarginAttack.frames[1]);
+    yield this.presentFrame(move.raiseBlade);
+    yield this.presentFrame(move.closeIn);
     yield* this.mafiosoSecondStrike();
-    yield this.presentFrame(mafiosoContent.mafiosoMarginAttack.frames[2]);
+    yield this.presentFrame(move.afterSecondStrike);
     yield* this.mafiosoFirstStrike();
-    yield this.presentFrame(mafiosoContent.mafiosoMarginAttack.frames[3]);
+    yield this.presentFrame(move.afterFirstStrike);
     this.face('linked');
     yield* this.mafiosoThirdStrike();
 
-    cycle1: for (;;) {
+    do {
       yield* this.mafiosoFourthStrike();
+    } while (this.repeat(move.fourthStrikeRepeats));
 
-      if (this.repeat(mafiosoContent.mafiosoMarginAttack.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *mafiosoFastApproach(): ActorSequence {
@@ -204,36 +187,31 @@ export class MafiosoActor extends CombatantActor {
       { name: 'mafiosoFastAttack', create: () => this.mafiosoFastAttack() },
     );
 
-    cycle1: for (;;) {
+    for (;;) {
       this.face('linked');
       yield* this.mafiosoFastWalk();
-      continue cycle1;
     }
   }
 
   protected *mafiosoFastAttack(): ActorSequence {
-    yield this.presentFrame(mafiosoContent.mafiosoFastAttack.frames[0]);
+    const move = MAFIOSO_MOVES.mafiosoFastAttack;
+
+    yield this.presentFrame(move.windUp);
     yield* this.mafiosoSecondStrike();
     yield* this.mafiosoFirstStrike();
     this.face('reverse');
-    yield this.presentFrame(mafiosoContent.mafiosoFastAttack.frames[1]);
+    yield this.presentFrame(move.turnAround);
     yield* this.mafiosoThirdStrike();
     yield* this.mafiosoSecondStrike();
-    yield this.presentFrame(mafiosoContent.mafiosoFastAttack.frames[2]);
+    yield this.presentFrame(move.recover);
     this.face('linked');
     this.face('reverse');
 
-    cycle1: for (;;) {
+    do {
       yield* this.mafiosoFastWalk();
+    } while (this.repeat(move.retreatWalks));
 
-      if (this.repeat(mafiosoContent.mafiosoFastAttack.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *mafiosoSlowApproach(): ActorSequence {
@@ -243,50 +221,36 @@ export class MafiosoActor extends CombatantActor {
       { name: 'mafiosoSlowAttack', create: () => this.mafiosoSlowAttack() },
     );
 
-    cycle1: for (;;) {
+    for (;;) {
       yield* this.mafiosoFastWalk();
       this.face('linked');
-      continue cycle1;
     }
   }
 
   protected *mafiosoSlowAttack(): ActorSequence {
-    yield this.presentFrame(mafiosoContent.mafiosoSlowAttack.frames[0]);
-    yield* this.mafiosoSecondStrike();
-    yield this.presentFrame(mafiosoContent.mafiosoSlowAttack.frames[1]);
-    yield* this.mafiosoFirstStrike();
-    yield this.presentFrame(mafiosoContent.mafiosoSlowAttack.frames[2]);
-    yield* this.mafiosoSecondStrike();
-    phase1: {
-      if (this.randomAtLeast(mafiosoContent.mafiosoSlowAttack.randomThresholds[0])) {
-        break phase1;
-      } else {
-        cycle2: for (;;) {
-          yield* this.mafiosoFourthStrike();
+    const move = MAFIOSO_MOVES.mafiosoSlowAttack;
 
-          if (this.repeat(mafiosoContent.mafiosoSlowAttack.repeatCounts[0])) {
-            continue cycle2;
-          } else {
-            break phase1;
-          }
-        }
-      }
+    yield this.presentFrame(move.windUp);
+    yield* this.mafiosoSecondStrike();
+    yield this.presentFrame(move.afterSecondStrike);
+    yield* this.mafiosoFirstStrike();
+    yield this.presentFrame(move.afterFirstStrike);
+    yield* this.mafiosoSecondStrike();
+
+    if (!this.randomAtLeast(move.skipRepeatsThreshold)) {
+      do {
+        yield* this.mafiosoFourthStrike();
+      } while (this.repeat(move.fourthStrikeRepeats));
     }
 
     this.face('linked');
     this.face('reverse');
 
-    cycle3: for (;;) {
+    do {
       yield* this.mafiosoFastWalk();
+    } while (this.repeat(move.retreatWalks));
 
-      if (this.repeat(mafiosoContent.mafiosoSlowAttack.repeatCounts[1])) {
-        continue cycle3;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *mafiosoRepeatedApproach(): ActorSequence {
@@ -296,67 +260,60 @@ export class MafiosoActor extends CombatantActor {
       { name: 'mafiosoRepeatedAttack', create: () => this.mafiosoRepeatedAttack() },
     );
 
-    cycle1: for (;;) {
+    for (;;) {
       this.face('linked');
       yield* this.mafiosoFastWalk();
-      continue cycle1;
     }
   }
 
   protected *mafiosoRepeatedAttack(): ActorSequence {
-    yield this.presentFrame(mafiosoContent.mafiosoRepeatedAttack.frames[0]);
+    const move = MAFIOSO_MOVES.mafiosoRepeatedAttack;
+
+    yield this.presentFrame(move.windUp);
     yield* this.mafiosoSecondStrike();
-    yield this.presentFrame(mafiosoContent.mafiosoRepeatedAttack.frames[1]);
+    yield this.presentFrame(move.afterSecondStrike);
     yield* this.mafiosoFirstStrike();
-    yield this.presentFrame(mafiosoContent.mafiosoRepeatedAttack.frames[2]);
+    yield this.presentFrame(move.afterFirstStrike);
     this.face('linked');
     yield* this.mafiosoThirdStrike();
 
-    cycle1: for (;;) {
+    do {
       yield* this.mafiosoFourthStrike();
+    } while (this.repeat(move.fourthStrikeRepeats));
 
-      if (this.repeat(mafiosoContent.mafiosoRepeatedAttack.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *briefInterruption(): ActorSequence {
+    const move = MAFIOSO_MOVES.briefInterruption;
+
     this.state.actionMode = ActionMode.Locked;
-    phase1: {
-      if (this.randomAtLeast(mafiosoContent.briefInterruption.randomThresholds[0])) {
-        break phase1;
-      } else {
-        this.face('linked');
-        yield this.presentFrame(mafiosoContent.briefInterruption.frames[0]);
-        yield this.presentFrame(mafiosoContent.briefInterruption.frames[1]);
-        break phase1;
+
+    if (!this.randomAtLeast(move.skipFlinchThreshold)) {
+      this.face('linked');
+
+      for (const frame of move.flinch) {
+        yield this.presentFrame(frame);
       }
     }
 
-    yield this.presentFrame(mafiosoContent.briefInterruption.frames[2]);
+    yield this.presentFrame(move.recover);
     this.state.actionMode = ActionMode.Interruptible;
     yield this.resume();
   }
 
   protected *mafiosoFirstStrike(): ActorSequence {
-    this.sound(mafiosoContent.mafiosoFirstStrike.sounds[0]);
+    const move = MAFIOSO_MOVES.mafiosoFirstStrike;
+
+    this.sound(move.strikeCue);
     this.state.actionMode = ActionMode.ForcedOnly;
-    yield this.presentFrame(mafiosoContent.mafiosoFirstStrike.frames[0]);
-    this.interact(mafiosoContent.mafiosoFirstStrike.interactions[0]);
-    yield this.presentFrame(mafiosoContent.mafiosoFirstStrike.frames[1]);
-    phase1: {
-      if (!this.spawn(mafiosoContent.mafiosoFirstStrike.spawns[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(mafiosoContent.mafiosoFirstStrike.frames[2]);
-        yield this.presentFrame(mafiosoContent.mafiosoFirstStrike.frames[3]);
-        yield this.presentFrame(mafiosoContent.mafiosoFirstStrike.frames[4]);
-        break phase1;
+    yield this.presentFrame(move.windUp);
+    this.interact(move.hit);
+    yield this.presentFrame(move.swing);
+
+    if (this.spawn(move.blade)) {
+      for (const frame of move.followThrough) {
+        yield this.presentFrame(frame);
       }
     }
 
@@ -364,33 +321,24 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *mafiosoSecondStrike(): ActorSequence {
-    this.sound(mafiosoContent.mafiosoSecondStrike.sounds[0]);
-    this.state.actionMode = ActionMode.ForcedOnly;
-    yield this.presentFrame(mafiosoContent.mafiosoSecondStrike.frames[0]);
-    phase1: {
-      if (!this.spawn(mafiosoContent.mafiosoSecondStrike.spawns[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(mafiosoContent.mafiosoSecondStrike.frames[1]);
-        yield this.presentFrame(mafiosoContent.mafiosoSecondStrike.frames[2]);
-        break phase1;
-      }
-    }
-
-    this.state.actionMode = ActionMode.Interruptible;
+    yield* this.mafiosoThrust(MAFIOSO_MOVES.mafiosoSecondStrike);
   }
 
   protected *mafiosoThirdStrike(): ActorSequence {
-    this.sound(mafiosoContent.mafiosoThirdStrike.sounds[0]);
+    yield* this.mafiosoThrust(MAFIOSO_MOVES.mafiosoThirdStrike);
+  }
+
+  /** The second and third strikes differ only in the blade's impact and the closing pose. */
+  protected *mafiosoThrust(
+    move: typeof MAFIOSO_MOVES.mafiosoSecondStrike | typeof MAFIOSO_MOVES.mafiosoThirdStrike,
+  ): ActorSequence {
+    this.sound(move.strikeCue);
     this.state.actionMode = ActionMode.ForcedOnly;
-    yield this.presentFrame(mafiosoContent.mafiosoThirdStrike.frames[0]);
-    phase1: {
-      if (!this.spawn(mafiosoContent.mafiosoThirdStrike.spawns[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(mafiosoContent.mafiosoThirdStrike.frames[1]);
-        yield this.presentFrame(mafiosoContent.mafiosoThirdStrike.frames[2]);
-        break phase1;
+    yield this.presentFrame(move.thrust);
+
+    if (this.spawn(move.blade)) {
+      for (const frame of move.followThrough) {
+        yield this.presentFrame(frame);
       }
     }
 
@@ -398,26 +346,31 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *mafiosoFourthStrike(): ActorSequence {
-    this.sound(mafiosoContent.mafiosoFourthStrike.sounds[0]);
+    const move = MAFIOSO_MOVES.mafiosoFourthStrike;
+
+    this.sound(move.strikeCue);
     this.state.actionMode = ActionMode.ForcedOnly;
     this.face('linked');
-    yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[0]);
-    phase1: {
-      if (!this.spawn(mafiosoContent.mafiosoFourthStrike.spawns[0])) {
-        break phase1;
-      } else {
-        this.interact(mafiosoContent.mafiosoFourthStrike.interactions[0]);
-        yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[1]);
-        yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[2]);
-        yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[3]);
-        this.face('linked');
-        this.face('reverse');
-        yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[4]);
-        yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[5]);
-        this.interact(mafiosoContent.mafiosoFourthStrike.interactions[0]);
-        yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[6]);
-        yield this.presentFrame(mafiosoContent.mafiosoFourthStrike.frames[7]);
-        break phase1;
+    yield this.presentFrame(move.windUp);
+
+    if (this.spawn(move.blade)) {
+      this.interact(move.hit);
+
+      for (const frame of move.slashOut) {
+        yield this.presentFrame(frame);
+      }
+
+      this.face('linked');
+      this.face('reverse');
+
+      for (const frame of move.turnBack) {
+        yield this.presentFrame(frame);
+      }
+
+      this.interact(move.hit);
+
+      for (const frame of move.slashBack) {
+        yield this.presentFrame(frame);
       }
     }
 
@@ -425,8 +378,8 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *mafiosoFastWalk(): ActorSequence {
-    yield this.presentFrame(mafiosoContent.mafiosoFastWalk.frames[0]);
-    yield this.presentFrame(mafiosoContent.mafiosoFastWalk.frames[1]);
-    yield this.presentFrame(mafiosoContent.mafiosoFastWalk.frames[2]);
+    for (const frame of MAFIOSO_MOVES.mafiosoFastWalk.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 }
