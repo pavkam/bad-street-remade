@@ -73,7 +73,7 @@ The baseline has 23 controller tapes in each graphics profile. Only variants 1â€
 
 1. Finish the inventory and publish its prerequisites. The first implementation task establishes an independent comparison between the frozen original and a candidate build. The second captures representation-independent pixels and named outcomes.
 2. Once those checks run, parallel workers can take a panorama pilot, an actor-content pilot and a cue transcription. Each attaches its inputs, comparison results and commit to its task. For live browser changes, compare the same route on the page before and after the change.
-3. Integrate the smallest proven slice through its normal entry point, then migrate its siblings. Schedule edits to shared files such as `src/resources.ts`, `src/game/controller.ts` and `src/data/defaults.ts` in sequence. Rex task scopes reserve these files at claim time. Apply the actor family changes one checkpoint at a time.
+3. Integrate the smallest proven slice through its normal entry point, then migrate its siblings. Schedule edits to shared files such as `src/resources.ts` and `src/game/controller.ts` in sequence. Rex task scopes reserve these files at claim time. Apply the actor family changes one checkpoint at a time.
 4. Retire each old table, packing rule and renderer path when its final consumer moves and its replacement passes the differential checks. Finish with a clean build, contributor examples and a published coverage matrix.
 
 ### Rex work breakdown
