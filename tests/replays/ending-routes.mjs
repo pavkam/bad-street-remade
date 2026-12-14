@@ -675,6 +675,14 @@ const deathContinues = [
     frames: 203,
     keys: {},
   },
+  {
+    level: 9,
+    start: 'opening',
+    checkpoint: 0,
+    checkpointSeed: { variant: 7, stageTens: 48, stageOnes: 55 },
+    frames: 297,
+    keys: {},
+  },
 ];
 
 export const deathRoutes = deathContinues.map(({ keys, ...route }) => ({

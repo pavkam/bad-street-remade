@@ -23,7 +23,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 6 | opening-6, clear-6 | opening-6, clear-6 |
 | 7 | opening-7, clear-7, death-7 | opening-7, clear-7, death-7 |
 | 8 | opening-8, death-8 | opening-8, death-8 |
-| 9 | opening-9 | opening-9 |
+| 9 | opening-9, death-9 | opening-9, death-9 |
 | 10 | opening-10, clear-10, death-10 | opening-10, clear-10, death-10 |
 
 ## Checkpoint entry: the street entered from a saved checkpoint
@@ -68,7 +68,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 6 | karate-followup | karate-followup |
 | 7 | death-7 | death-7 |
 | 8 | death-8 | death-8 |
-| 9 | **gap** | **gap** |
+| 9 | death-9 | death-9 |
 | 10 | death-10 | death-10 |
 
 ## Ending: the street is cleared and its successor opens
@@ -139,4 +139,5 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | death-1 | 1 | opening, cp 0 | 445 | candidate-side route searched on the original | observed | observed |
 | death-3 | 3 | opening, cp 0 | 323 | candidate-side route searched on the original | observed | observed |
 | death-8 | 8 | opening, cp 0 | 203 | candidate-side route searched on the original | observed | observed |
+| death-9 | 9 | opening, cp 0 | 297 | candidate-side route searched on the original | observed | observed |
 | karate-followup | 6 | checkpoint, cp 1 | 879 | tag tape | observed | observed |
