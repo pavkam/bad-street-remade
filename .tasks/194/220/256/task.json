@@ -1,10 +1,11 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Port basket-baller, basketball, fatty, motorcyclist to named poses, timed moves, cue and role references, landing one actor family per checkpoint. Preserve each distinct spawn, reaction and interruption.\n\nAcceptance\nBall launch, Fatty-specific player response and the rider’s transition to a transparent frame. Compare full frames, actor state, time and sound in both graphics modes.",
-  "effective_status": "unmet prerequisites",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
-  "status": "todo",
+  "effective_status": "done",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
   "title": "Author basketball, Fatty and motorcycle encounters",
-  "version": 1958
+  "version": 2581
 }
