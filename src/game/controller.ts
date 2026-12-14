@@ -19,7 +19,11 @@ import {
 } from './rendering/video-buffers.js';
 import type { BackgroundBands } from './rendering/scene/bands.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import { FIRST_MENU_STAGE_CHARACTER, type LifecycleOutcome } from './session/players.js';
+import {
+  FIRST_MENU_STAGE_CHARACTER,
+  INITIAL_FURTHEST_VARIANT,
+  type LifecycleOutcome,
+} from './session/players.js';
 import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -220,7 +224,7 @@ export class BadstrGame {
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.resetSessionWorkspace();
     state.renderer.sceneCallbackFlag++;
-    state.session.furthestVariant = 3;
+    state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
     state.session.playerCount = 1;
     state.bands.resetSceneRendererState();
     this.bands.resetSceneContinuation();
