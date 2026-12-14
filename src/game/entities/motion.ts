@@ -1,5 +1,6 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import {
+  ActorDirection,
   BoundaryMode,
   ENTITY_CAPACITY,
   Facing,
@@ -74,7 +75,7 @@ export class EntityMotion {
     const actor = this.game.entities.slot(entity);
 
     actor.facing = mirrored ? Facing.Left : Facing.Right;
-    actor.direction = mirrored ? 255 : 0;
+    actor.direction = mirrored ? ActorDirection.Left : ActorDirection.Right;
     actor.movingLeft = mirrored;
   }
 

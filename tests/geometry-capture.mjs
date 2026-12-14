@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
+import { recordedEntity, setRecorded } from './recorded-entity.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
 // pseudo-random sequence of entity states, so they can be restated in game units unchanged.
@@ -77,7 +78,7 @@ function randomizeEntities(game, random) {
     actor.linkedAnchorX = random(256);
     actor.actionMode = random(3);
     actor.actionLockTicks = random(2);
-    actor.direction = random(2) ? 255 : 0;
+    setRecorded(actor, 'direction', random(2) ? 255 : 0);
   }
 
   for (const cell of game.renderer.ownerCells) {
@@ -92,7 +93,7 @@ function state(game) {
   const { renderer, entities } = game;
 
   return JSON.stringify([
-    entities.items,
+    entities.items.map(recordedEntity),
     entities.framesPending,
     entities.interactionNear,
     entities.interactionFar,

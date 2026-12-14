@@ -1,5 +1,5 @@
 import { THROWN_OBJECT_MOVES } from '../../data/actor-animations/thrown-object.js';
-import { requiredAt, toByte } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -179,8 +179,9 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   copyPlayerMotionDirection(): void {
-    this.state.direction = toByte(
-      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).direction,
-    );
+    this.state.direction = requiredAt(
+      this.game.entities.items,
+      this.game.entities.playerEntitySlot,
+    ).direction;
   }
 }
