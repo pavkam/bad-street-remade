@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { menuStageOf, nameTilesOf } from './session-probe.mjs';
 import { GameComponents } from '../dist/game/components.js';
 import { scoreFromPoints } from '../dist/game/session/score-value.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
@@ -108,7 +109,7 @@ function players() {
     limits: sha(limits),
     chain,
     spawnMemoryLength: game.session.active.spawnMemory.length,
-    menuStageCharacter: game.session.menuStageCharacter,
+    menuStageCharacter: menuStageOf(game.session),
   };
 }
 
@@ -149,7 +150,7 @@ async function highScores() {
         points,
         name,
         result,
-        game.highScores.entries.map(({ score, name: letters }) => [score, [...letters]]),
+        game.highScores.entries.map(({ score, name: letters }) => [score, nameTilesOf(letters)]),
         game.highScores.highlightCell,
         game.highScores.highScoreEntryTimeout,
         game.highScores.highScoreNameCursor,

@@ -30,8 +30,6 @@ const HEIGHT_LANE_COUNT = 4;
 
 /** Each player record keeps one spawn byte per spawnable actor kind. */
 export const SPAWN_MEMORY_SLOTS = 20;
-/** The menu shows the stage to start on as a stored character: "1" (49) is the first stage. */
-export const FIRST_MENU_STAGE_CHARACTER = 49;
 /** The menu only remembers streets before the Level 8 content as reached; later ones loop. */
 /**
  * The menu offers a street only up to the furthest one reached, and the original keeps that
@@ -122,9 +120,10 @@ export class PlayerSession {
   stageTimerTickCountdown = 0;
   furthestVariant = 0;
   attractCountdown = 0;
-  menuStageCharacter = FIRST_MENU_STAGE_CHARACTER;
-  menuPlayerMarker = 0;
-  menuDeviceMarker = 0;
+  /** The street the menu offers to start on, counted from zero. */
+  menuStage = 0;
+  /** The player count the menu last showed; "PLAYER" takes an S unless it is one. */
+  menuPlayers = 0;
   constructor(readonly game: GameComponents) {}
 
   /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
