@@ -3,6 +3,7 @@ import type { EntityRole } from '../game-rules.js';
 import { EntityKind } from './kinds.js';
 import {
   ActionMode,
+  ActorDirection,
   ControlButton,
   DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
@@ -93,7 +94,7 @@ export class EntityPool {
     timeout: 0,
     timeoutTrigger: 0,
     health: 0,
-    direction: 0,
+    direction: ActorDirection.Right,
     horizontalDelta: 0,
     actionMode: ActionMode.Interruptible,
     x: 0,

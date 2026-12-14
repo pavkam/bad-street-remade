@@ -1,8 +1,8 @@
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { hitDamage } from '../../data/hits.js';
-import { isNegativeByte, requiredAt, toByte } from '../encoding.js';
-import { ActionMode, Facing } from '../game-rules.js';
+import { requiredAt } from '../encoding.js';
+import { ActionMode, ActorDirection, Facing } from '../game-rules.js';
 import { sameIdentity } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { ACTOR_RULES } from './rule-values.js';
@@ -12,15 +12,13 @@ import { CombatantActor } from './combatant.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
- * held attack command. Original 0000:5706: a heading to the left (negative direction byte)
- * disagrees with facing right; any other heading is compared with the facing byte itself (right 0,
- * left 1), so a heading to the right (0) disagrees with facing left. The original never compares
- * with 255 there: the heading byte is 0 or 255, so the left case is the first branch.
+ * held attack command. Original 0000:5706: a heading to the left (direction byte 255, negative)
+ * disagrees with facing right; any other heading (0, right) is compared with the facing byte itself
+ * (right 0, left 1), so a heading to the right disagrees with facing left. The original never
+ * compares with 255 there: the heading byte is 0 or 255, so the left case is the first branch.
  */
 export function headingOpposesFacing(direction: number, facing: Facing): boolean {
-  return isNegativeByte(toByte(direction))
-    ? facing === Facing.Right
-    : direction !== (facing === Facing.Right ? 0 : 1);
+  return direction === ActorDirection.Left ? facing === Facing.Right : facing === Facing.Left;
 }
 
 /** Player reactions: being struck, falling, sliding and dying. */

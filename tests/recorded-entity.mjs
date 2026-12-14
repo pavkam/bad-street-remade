@@ -1,0 +1,26 @@
+// Test adapter: entity records hold signed game units, the fixtures were recorded from the original
+// byte form. These helpers convert a record, or one field, between the two so expectations never
+// change. Each migrated field adds its pair here.
+const TO_BYTE = {
+  // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
+  direction: (heading) => (heading === -1 ? 255 : 0),
+};
+const FROM_BYTE = {
+  direction: (byte) => (byte === 255 ? -1 : 1),
+};
+
+/** A copy of the record with every migrated field in its recorded byte form. */
+export function recordedEntity(entity) {
+  const copy = { ...entity };
+
+  for (const [field, convert] of Object.entries(TO_BYTE)) {
+    copy[field] = convert(entity[field]);
+  }
+
+  return copy;
+}
+
+/** Sets a migrated field on a record from its recorded byte form. */
+export function setRecorded(entity, field, byte) {
+  entity[field] = FROM_BYTE[field](byte);
+}

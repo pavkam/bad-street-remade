@@ -5,6 +5,7 @@ import type { SpawnPreset } from '../entities/spawn_presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
 import {
   ActionMode,
+  ActorDirection,
   BoundaryMode,
   Facing,
   isUnusedEntityRole,
@@ -21,7 +22,7 @@ import {
 } from './action.js';
 import { Actor } from './actor.js';
 import { sceneCoordinate, worldCoordinate } from '../entities/coordinates.js';
-import { ACTOR_RULES, ActorDirection } from './rule-values.js';
+import { ACTOR_RULES } from './rule-values.js';
 
 export const RULES = {
   coordinatePeriod: 256,
@@ -123,7 +124,9 @@ export abstract class ActorWorld extends Actor<string> {
 
   face(mode: ActorFacing): void {
     if (mode === 'attacker-direction' || mode === 'attacker') {
-      this.state.direction = this.state.side;
+      this.state.direction = isNegativeByte(this.state.side)
+        ? ActorDirection.Left
+        : ActorDirection.Right;
 
       if (mode === 'attacker') {
         this.state.facing = isNegativeByte(this.state.side) ? Facing.Right : Facing.Left;
@@ -252,7 +255,7 @@ export abstract class ActorWorld extends Actor<string> {
       );
     }
 
-    linked.side = this.state.direction;
+    linked.side = this.state.direction === ActorDirection.Left ? BYTE_MASK : 0;
     linked.linkedAnchorDelta = interaction.anchor ?? NO_LINKED_ANCHOR;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
@@ -309,8 +312,8 @@ export abstract class ActorWorld extends Actor<string> {
 
     requiredAt(this.game.entities.items, player).side =
       this.state.projectedX < requiredAt(this.game.entities.items, player).projectedX
-        ? ActorDirection.Right
-        : ActorDirection.Left;
+        ? 0
+        : BYTE_MASK;
     this.game.renderer.rendererResponseCount = ACTOR_RULES.impactResponseFrames;
   }
 
