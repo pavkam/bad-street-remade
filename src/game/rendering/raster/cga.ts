@@ -166,34 +166,4 @@ export class CgaRenderer {
       }
     }
   }
-
-  /** Copy work rows into the interleaved video banks, optionally displaced for a shake. */
-  copyCgaRectangleToVideo(buffers: VideoBuffers, verticalOffset: number): void {
-    const left = (this.game.renderer.clipLeft >>> 1) & 254;
-    const right = (this.game.renderer.clipRight >>> 1) & 254;
-    const words = (((right - left) & WORD_MASK) >>> 1) + (this.game.renderer.clipRight & 3 ? 1 : 0);
-    let destination =
-      (this.game.renderer.clipTop >>> 1) * 80 +
-      (this.game.renderer.clipTop & 1 ? 8192 : 0) +
-      left +
-      ((verticalOffset & BYTE_MASK) >>> 1) * 80;
-    const rows = (this.game.renderer.clipBottom - this.game.renderer.clipTop) & BYTE_MASK || 65536;
-
-    for (let row = 0; row < rows; row++) {
-      const source = this.game.renderer.rows.offsetOf(this.game.renderer.clipTop + row) + left * 4;
-
-      // Four work pixels pack into a video byte, leftmost in the top bits.
-      for (let byte = 0; byte < words * 2; byte++) {
-        const pixel = source + byte * 4;
-
-        buffers.video[(destination + byte) & WORD_MASK] =
-          (requiredAt(buffers.work, pixel) << 6) |
-          (requiredAt(buffers.work, pixel + 1) << 4) |
-          (requiredAt(buffers.work, pixel + 2) << 2) |
-          requiredAt(buffers.work, pixel + 3);
-      }
-
-      destination = destination & 8192 ? (destination ^ 8192) + 80 : destination | 8192;
-    }
-  }
 }

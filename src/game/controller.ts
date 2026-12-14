@@ -1,4 +1,5 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
+import { VideoMode } from './rendering/video-format.js';
 import { NO_SCORE } from './session/score-value.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
 import { DIGIT_CHARACTER_BASE } from './session/stage-number.js';
@@ -187,8 +188,7 @@ export class BadstrGame {
     const state = this.components;
 
     state.input.activeLowControls = ControlButton.All;
-    this.buffers.video.set(this.assets.splash);
-    this.environment.present(this.buffers.video, 6);
+    this.environment.present(this.assets.splash, VideoMode.Monochrome);
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
