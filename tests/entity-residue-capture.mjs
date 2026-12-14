@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
+import { hasShortActionBank } from '../dist/data/artwork-rules.js';
 import { GameComponents } from '../dist/game/components.js';
 
-// Records the entity pool's starting state, the sprite-channel assignment of every artwork
+// Records the entity pool's starting state, the short action bank of every artwork
 // variant, and the slot, timeout and counting rules over a fixed pseudo-random pool, so the
 // byte idioms around them can be retyped without changing an outcome.
 function lcg(seed) {
@@ -35,44 +36,6 @@ function newGame() {
 export function captureEntityResidue() {
   const game = newGame();
   const start = plain(game.entities);
-
-  // Sprite channels for every variant, from a role or from a direct action (high bit set).
-  const channels = [];
-  const requests = [
-    ...Array.from({ length: 20 }, (_, role) => role),
-    128,
-    129,
-    130,
-    135,
-    160,
-    200,
-    254,
-    255,
-  ];
-
-  for (const variant of [...Array.from({ length: 10 }, (_, index) => index), 255]) {
-    for (const request of requests) {
-      const fresh = newGame();
-
-      let result;
-
-      try {
-        result = fresh.assetActions.configureEntityAssetAndActions(variant, request);
-      } catch (error) {
-        result = String(error);
-      }
-
-      channels.push(
-        JSON.stringify([
-          variant,
-          request,
-          result,
-          fresh.renderer.spriteChoices,
-          fresh.renderer.spriteActions,
-        ]),
-      );
-    }
-  }
 
   // Pool rules over pseudo-random pools.
   const random = lcg(371);
@@ -110,11 +73,14 @@ export function captureEntityResidue() {
     }
   }
 
+  // Whether each artwork variant's sprite channels end in the short action bank, the one result of
+  // the original channel assignment that gameplay reads. Recorded from that assignment before it
+  // was removed.
+  const shortBanks = Array.from({ length: 10 }, (_, variant) => hasShortActionBank(variant));
+
   return {
     start,
-    channelCases: channels.length,
-    channels: digest(channels),
-    channelSample: channels.slice(0, 3),
+    shortBanks,
     rules: Object.fromEntries(Object.entries(rules).map(([name, parts]) => [name, digest(parts)])),
   };
 }

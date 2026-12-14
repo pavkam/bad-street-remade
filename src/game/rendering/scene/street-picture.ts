@@ -18,6 +18,15 @@ interface PixelRectangle {
 }
 
 const PLAYFIELD_TOP = 32;
+const COLUMN_PIXELS = TileGrid.PixelTileWidth;
+/**
+ * The camera can scroll one column past the artwork: Level 5 played from the opening earns its
+ * second checkpoint after the last drawn column, releases the scroll gate and shows column 233
+ * before the end hold applies. The original's EGA frame there (clear-5, stage frame 1560) shows
+ * the scenery repeating with a period of 230 columns: its new right-hand column equals artwork
+ * column 3. No other street is known to scroll past its art; such a read fails loudly.
+ */
+const SCENERY_LOOP_COLUMNS = 230;
 const CGA_INKS = [0, 3, 5, 7];
 const EGA_INKS = ORIGINAL_EGA_PALETTE.map((ink) => (ink & 7) | ((ink >>> 1) & 8));
 
@@ -55,7 +64,14 @@ export function paintStreetRectangle(
     const source = (y - PLAYFIELD_TOP) * picture.width + viewportLeft;
 
     for (let x = start; x < bounds.right; x++) {
-      buffers.underlay[row + x] = requiredAt(indices, requiredAt(picture.pixels, source + x));
+      const worldX = viewportLeft + x;
+      const sourceX =
+        worldX >= picture.width ? worldX - SCENERY_LOOP_COLUMNS * COLUMN_PIXELS : worldX;
+
+      buffers.underlay[row + x] = requiredAt(
+        indices,
+        requiredAt(picture.pixels, source - viewportLeft + sourceX),
+      );
     }
 
     copyPixels(

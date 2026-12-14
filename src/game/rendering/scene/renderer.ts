@@ -6,7 +6,7 @@ import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
+import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
@@ -90,7 +90,6 @@ export class SceneRenderer {
     return mask;
   }
 
-  spriteActions: number[] = Array.from({ length: 8 }, () => 0);
   pendingBounds = { left: 0, right: 0, top: 0, bottom: 0 };
   flushBounds = { left: 0, right: 0, top: 0, bottom: 0 };
   videoMode = 0;
@@ -181,7 +180,6 @@ export class SceneRenderer {
   paletteRow = 0;
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
   derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
-  spriteChoices: number[] = Array.from({ length: 8 }, () => 0);
   defaultForegroundColor = 0;
   constructor(readonly game: GameComponents) {}
   setCurrentRectangle(rectangle: TileRectangle): void {
@@ -439,7 +437,9 @@ export class SceneRenderer {
     this.game.renderer.flushBounds.top = 32;
     this.game.renderer.flushBounds.bottom = 200;
     this.game.renderer.pendingBounds.bottom = 200;
-    this.game.renderer.pendingBounds.top = Math.min(32, this.game.renderer.pendingBounds.top) & 255;
+    this.game.renderer.pendingBounds.top = toByte(
+      Math.min(32, this.game.renderer.pendingBounds.top),
+    );
   }
 
   /** 8967: expand the requested dirty region bits into their original bounding union. */

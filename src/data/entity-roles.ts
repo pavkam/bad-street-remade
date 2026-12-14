@@ -6,40 +6,34 @@ import type { EntityRoleDefinition } from './types.js';
 interface EntityRole {
   /** The artwork variant the kind's sprites occupy. */
   readonly artwork: number;
-  /**
-   * Number of the renderer drawing action the kind's sprite regions start with. Kinds that share a
-   * number are drawn alike; the renderer gives each number its meaning.
-   */
-  readonly drawAction: number;
 }
 
 export const ENTITY_ROLES_BY_KIND: Readonly<Record<EntityKind, EntityRole>> = {
-  [EntityKind.Player]: { artwork: ArtworkVariant.Player, drawAction: 7 },
-  [EntityKind.Mafioso]: { artwork: ArtworkVariant.LowerLeft, drawAction: 1 },
-  [EntityKind.BasketBaller]: { artwork: ArtworkVariant.TallLeft, drawAction: 9 },
-  [EntityKind.MafiosoBlade]: { artwork: ArtworkVariant.Prop, drawAction: 1 },
-  [EntityKind.Granny]: { artwork: ArtworkVariant.LowerLeft, drawAction: 2 },
-  [EntityKind.Gorilla]: { artwork: ArtworkVariant.LowerLeft, drawAction: 9 },
-  [EntityKind.Bulldog]: { artwork: ArtworkVariant.LowerLeft, drawAction: 8 },
-  [EntityKind.KarateGuy]: { artwork: ArtworkVariant.LowerLeft, drawAction: 1 },
-  [EntityKind.GorillaAttack]: { artwork: ArtworkVariant.Prop, drawAction: 9 },
-  [EntityKind.GrannyPurse]: { artwork: ArtworkVariant.Prop, drawAction: 2 },
-  [EntityKind.KarateHands]: { artwork: ArtworkVariant.Prop, drawAction: 1 },
-  [EntityKind.Basketball]: { artwork: ArtworkVariant.Prop, drawAction: 9 },
-  [EntityKind.Fatty]: { artwork: ArtworkVariant.LowerLeft, drawAction: 6 },
-  [EntityKind.SpeechBubble]: { artwork: ArtworkVariant.UpperBand, drawAction: 1 },
-  [EntityKind.Motorcyclist]: { artwork: ArtworkVariant.FullField, drawAction: 1 },
-  [EntityKind.InvisibleScalper]: { artwork: ArtworkVariant.LowerLeft, drawAction: 6 },
-  [EntityKind.FlyingHeart]: { artwork: ArtworkVariant.Prop, drawAction: 1 },
-  [EntityKind.InvisibleProjectile]: { artwork: ArtworkVariant.Prop, drawAction: 9 },
-  [EntityKind.Scalper]: { artwork: ArtworkVariant.LowerLeft, drawAction: 9 },
-  [EntityKind.Bomb]: { artwork: ArtworkVariant.Prop, drawAction: 7 },
+  [EntityKind.Player]: { artwork: ArtworkVariant.Player },
+  [EntityKind.Mafioso]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.BasketBaller]: { artwork: ArtworkVariant.TallLeft },
+  [EntityKind.MafiosoBlade]: { artwork: ArtworkVariant.Prop },
+  [EntityKind.Granny]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.Gorilla]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.Bulldog]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.KarateGuy]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.GorillaAttack]: { artwork: ArtworkVariant.Prop },
+  [EntityKind.GrannyPurse]: { artwork: ArtworkVariant.Prop },
+  [EntityKind.KarateHands]: { artwork: ArtworkVariant.Prop },
+  [EntityKind.Basketball]: { artwork: ArtworkVariant.Prop },
+  [EntityKind.Fatty]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.SpeechBubble]: { artwork: ArtworkVariant.UpperBand },
+  [EntityKind.Motorcyclist]: { artwork: ArtworkVariant.FullField },
+  [EntityKind.InvisibleScalper]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.FlyingHeart]: { artwork: ArtworkVariant.Prop },
+  [EntityKind.InvisibleProjectile]: { artwork: ArtworkVariant.Prop },
+  [EntityKind.Scalper]: { artwork: ArtworkVariant.LowerLeft },
+  [EntityKind.Bomb]: { artwork: ArtworkVariant.Prop },
 };
 
 /** The roles in kind order, as the artwork and action code index them. */
 export const ENTITY_ROLES: readonly EntityRoleDefinition[] = Object.values(EntityKind).map(
   (kind) => ({
     assetVariant: ENTITY_ROLES_BY_KIND[kind].artwork,
-    defaultAction: ENTITY_ROLES_BY_KIND[kind].drawAction,
   }),
 );
