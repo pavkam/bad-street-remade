@@ -6762,5 +6762,52 @@
     "pane_name": "Claude Code",
     "parent": 426,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T23:17:02.408Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "[agent-render] DONE world/* head 45dd83c6d23639648ab06f90387f92fc1c42fe05 (work/levels, not pushed; includes merge bf5b754 of modernization). Gates at that exact head: verify exit 0, test:e2e:browser exit 0 (14/14), locked verify:reference from snapshot worktree exit 0 (REFEXIT=0). Changes: removed rendererResponsePhase/rendererCombinedPhase (renderer + fixture keys), StreetCamera.hitOffsets/hitOffsetPixels/phaseDuringHit; the four draw(100) per visited scenery command remain as StreetCamera.consumeHitOffsetDraws (count/bounds pinned by the existing street-camera test, order by tapes + reference). street-camera digests re-recorded from the PRE-change code with the two fields dropped from each sample (identical in CGA/EGA; gates and draw counts unchanged). StageUpdate.yielded (always true, unread) removed. Writer trace appended to docs/removed-actor-routines.md. Review of world/background.ts, stage.ts, street-camera.ts and levels/level.ts/registry.ts/appearance.ts: no further DOS shape found (the camera's phasePixels/worldColumn/stepPixels are the live byte-step rules, hysteresis bands are verified by tests; Level is a clean script host). Cleanup: render-ref worktree removed next."
+      ],
+      "id": [
+        null,
+        436
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        426
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2796,
+    "item": 436,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 426,
+    "project": 194
   }
 ]
