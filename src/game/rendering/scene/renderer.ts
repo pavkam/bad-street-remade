@@ -183,7 +183,6 @@ export class SceneRenderer {
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
   derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
   spriteChoices: number[] = Array.from({ length: 8 }, () => 0);
-  monoColors: number[] = Array.from({ length: 8 }, () => 0);
   defaultForegroundColor = 0;
   constructor(readonly game: GameComponents) {}
   setCurrentRectangle(rectangle: TileRectangle): void {
