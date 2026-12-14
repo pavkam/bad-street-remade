@@ -40,7 +40,7 @@ export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
 /** Glyph cells per row of `font.bmp`. */
 export const FONT_SHEET_COLUMNS = 16;
 /** Tile codes of characters from `'0'` to `'Z'` are their ASCII code minus this offset. */
-export const ASCII_TILE_OFFSET = 47;
+const ASCII_TILE_OFFSET = 47;
 
 /** The tile that draws decimal digit `digit`; digits past nine continue into the original's aliased punctuation. */
 export function digitTile(digit: number): number {
