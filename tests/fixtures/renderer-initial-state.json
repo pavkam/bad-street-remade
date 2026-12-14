@@ -87,7 +87,6 @@
   "clipBottom": 0,
   "rendererResponseCount": 0,
   "sceneCallbackFlag": 0,
-  "rendererFlags": 0,
   "rendererControl": 0,
   "ownerCells": [
     {
@@ -218,7 +217,6 @@
       "dirtyBottom": 0
     }
   ],
-  "drawOrder": [4, 0, 1, 2, 3],
   "palettes": [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -254,5 +252,6 @@
   "tileRow": 0,
   "rectangleWidth": 0,
   "paletteRow": 0,
-  "firstBandPastPage": false
+  "firstBandPastPage": false,
+  "renderingEnabled": false
 }
