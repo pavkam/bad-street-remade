@@ -15,7 +15,7 @@ import {
   SpawnBehavior,
 } from './action.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
-import { ActorWorld, LinkedState, RULES } from './actor-world.js';
+import { ActorWorld, isDepleted, LinkedState, RULES } from './actor-world.js';
 
 export type { ActorFacing, ActorInteraction, LinkedSpawn } from './actor-world.js';
 
@@ -351,7 +351,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   private requestLifecycleAction(): void {
-    if (this.state.health === 0 || isNegativeByte(this.state.health)) {
+    if (isDepleted(this.state.health)) {
       if (this.control.death === 'immediate' || this.control.death === 'guarded') {
         return;
       }
@@ -387,7 +387,7 @@ export abstract class GameActor extends ActorWorld {
 
   private startSelection(selection: ActionSelection): boolean {
     if (
-      (this.state.health === 0 || isNegativeByte(this.state.health)) &&
+      isDepleted(this.state.health) &&
       this.state.actionMode < ActionMode.Locked &&
       this.control.death !== 'immediate' &&
       this.control.death !== 'guarded'
@@ -400,7 +400,7 @@ export abstract class GameActor extends ActorWorld {
     this.state.actionMode = ActionMode.Interruptible;
     this.state.motionRate = 0;
     this.state.movingLeft = false;
-    this.state.linkedState = 1;
+    this.state.linkedState = LinkedState.Idle;
     this.state.boundaryMode = 1;
     this.state.motionPhase = MotionPhase.Inactive;
     this.beginBehavior(selection.behavior);
@@ -520,11 +520,9 @@ export abstract class GameActor extends ActorWorld {
   }
 
   attackHeld(): boolean {
-    const attack = 16;
-
     const identity = this.readSelection(this.services.controls).identity;
 
-    return identity.kind === 'input' && Boolean(identity.buttons & attack);
+    return identity.kind === 'input' && Boolean(identity.buttons & ControlButton.Attack);
   }
 
   linkedActionActive(): boolean {

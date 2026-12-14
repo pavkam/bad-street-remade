@@ -7,14 +7,15 @@ import { sameIdentity } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
+import { isDepleted, LinkedState } from './actor-world.js';
 import { CombatantActor } from './combatant.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
- * held attack command. Original 0000:5706: a negative direction byte (heading left) disagrees with
- * facing right; otherwise the direction byte is compared with the facing byte itself (right 0,
- * left 1; written out because the enum is not a plain number), so heading right (0) disagrees with facing left. A direction byte of 1 never occurs
- * (headings are 0 or 255), so the comparison with the facing byte is the whole rule.
+ * held attack command. Original 0000:5706: a heading to the left (negative direction byte)
+ * disagrees with facing right; any other heading is compared with the facing byte itself (right 0,
+ * left 1), so a heading to the right (0) disagrees with facing left. The original never compares
+ * with 255 there: the heading byte is 0 or 255, so the left case is the first branch.
  */
 function headingOpposesFacing(direction: number, facing: Facing): boolean {
   return isNegativeByte(toByte(direction))
@@ -126,7 +127,7 @@ export abstract class PlayerReactions extends CombatantActor {
   /** Holds the ready pose until the command changes, then hands control back to the player. */
   protected *settle(pose: ActorFrame): ActorSequence {
     do {
-      this.state.linkedState = 0;
+      this.state.linkedState = LinkedState.Released;
       yield this.presentFrame(pose);
     } while (this.commandUnchanged());
 
@@ -170,7 +171,7 @@ export abstract class PlayerReactions extends CombatantActor {
   } {
     const stamina = this.state.health;
 
-    return { stamina, depleted: stamina === 0 || isNegativeByte(toByte(stamina)) };
+    return { stamina, depleted: isDepleted(stamina) };
   }
 
   selectInteractionDamage(): number {

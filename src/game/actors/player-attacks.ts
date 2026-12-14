@@ -2,6 +2,7 @@ import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { ActionMode } from '../game-rules.js';
 import { ActorSignal } from './action.js';
 import type { ActorSequence } from './actor.js';
+import { LinkedState } from './actor-world.js';
 import { PlayerMovement } from './player-movement.js';
 
 /** Player attacks: the strikes of every level and the measures they use on their target. */
@@ -40,7 +41,7 @@ export abstract class PlayerAttacks extends PlayerMovement {
       yield this.presentFrame(move.holdReach);
     } while (this.commandUnchanged());
 
-    this.state.linkedState = 0;
+    this.state.linkedState = LinkedState.Released;
     yield this.refresh();
   }
 
@@ -118,7 +119,7 @@ export abstract class PlayerAttacks extends PlayerMovement {
       yield this.presentFrame(move.kneeDrive);
     } while (this.commandUnchanged());
 
-    this.state.linkedState = 0;
+    this.state.linkedState = LinkedState.Released;
     this.nudge(move.pullBackShift);
     yield this.presentFrame(move.finish);
     yield this.refresh();
@@ -252,7 +253,7 @@ export abstract class PlayerAttacks extends PlayerMovement {
       yield this.presentFrame(move.beforeNextSwing);
     }
 
-    this.state.linkedState = 0;
+    this.state.linkedState = LinkedState.Released;
 
     for (const frame of move.finish) {
       yield this.presentFrame(frame);
@@ -310,7 +311,7 @@ export abstract class PlayerAttacks extends PlayerMovement {
       }
 
       this.sound(move.throwCue);
-      this.state.linkedState = 0;
+      this.state.linkedState = LinkedState.Released;
       this.nudge(move.throwShift);
       yield this.presentFrame(move.throwPose);
       this.nudge(move.recoverShift);
