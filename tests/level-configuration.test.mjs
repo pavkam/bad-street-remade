@@ -24,9 +24,17 @@ test('level lookup returns authored definitions and preserves startup metadata',
     id: 0,
     nextId: 1,
     timeLimitSeconds: 0,
+    enemyReach: 0,
+    fastMomentum: false,
     backgroundLayout: 0,
     colors: { primary: 4, secondary: 12, backdrop: 15 },
   });
+
+  // The reach was the original per-variant timer table and the fast momentum began at variant 6.
+  assert.deepEqual(
+    LEVEL_DEFINITIONS.map((definition) => [definition.enemyReach, definition.fastMomentum]),
+    [27, 30, 30, 32, 32, 32, 32, 32, 32, 32].map((reach, index) => [reach, index >= 5]),
+  );
 
   for (const variant of [-1, 11, 255, NaN]) {
     assert.throws(() => getLevelDefinition(variant), /Unknown level variant/);

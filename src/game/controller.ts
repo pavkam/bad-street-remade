@@ -9,6 +9,7 @@ import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import { BYTE_MASK, requiredAt } from './encoding.js';
 
 import { ControlButton, SoundSequence } from './game-rules.js';
+import type { LevelRegistry } from './levels/registry.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import {
@@ -23,7 +24,6 @@ import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
-import { getLevelDefinition } from './levels/registry.js';
 import type { BackgroundLayoutId } from '../data/backgrounds.js';
 import type { SceneColor } from './rendering/scene/colors.js';
 
@@ -35,6 +35,8 @@ const LETTER_S_CHARACTER = 83;
 const ATTRACT_EXIT_WAITS = 100;
 
 export interface GameEnvironment {
+  /** The streets to play; the original ten when absent. */
+  readonly levels?: LevelRegistry;
   randomInteger?: RandomInteger;
   graphics?: GraphicsProfile;
   clock: GameClock;
@@ -69,7 +71,11 @@ export class BadstrGame {
     readonly environment: GameEnvironment,
   ) {
     this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
-    this.components = new GameComponents(undefined, environment.randomInteger ?? randomInteger);
+    this.components = new GameComponents(
+      undefined,
+      environment.randomInteger ?? randomInteger,
+      environment.levels,
+    );
     this.keyboard = this.components.keyboard;
     this.bands = this.components.bands;
     this.actions = this.components.actionFrames.createEntityActionServices({
@@ -263,7 +269,7 @@ export class BadstrGame {
         state.entityAssets.resetEntityPool();
         state.scenes.resetStageAttackProgress();
         state.session.initializeStageSpawnStream();
-        const definition = getLevelDefinition(state.session.active.variant);
+        const definition = state.levels.definition(state.session.active.variant);
 
         state.renderer.foregroundColorA = definition.colors.primary;
         state.renderer.foregroundColorB = definition.colors.secondary;

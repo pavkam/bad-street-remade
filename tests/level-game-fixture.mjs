@@ -5,11 +5,12 @@ import { loadRuntimeArtwork } from './artwork.mjs';
 const artwork = loadRuntimeArtwork();
 
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
-export async function runSession(graphics, onBoundary) {
+export async function runSession(graphics, onBoundary, environment = {}) {
   const completed = Symbol('observed lifecycle boundary');
   let tick = 0;
   let presentations = 0;
   const game = new BadstrGame(artwork, {
+    ...environment,
     graphics,
     randomInteger: () => 0,
     clock: {

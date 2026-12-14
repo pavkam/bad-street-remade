@@ -1,4 +1,3 @@
-import { getLevelDefinition } from '../levels/registry.js';
 import { requiredAt } from '../encoding.js';
 import {
   ENTITY_CAPACITY,
@@ -34,6 +33,11 @@ export const SPAWN_MEMORY_SLOTS = 20;
 /** The menu shows the stage to start on as a stored character: "1" (49) is the first stage. */
 export const FIRST_MENU_STAGE_CHARACTER = 49;
 /** The menu only remembers streets before the Level 8 content as reached; later ones loop. */
+/**
+ * The menu offers a street only up to the furthest one reached, and the original keeps that
+ * record for the first eight variants; later streets never raise it. Streets added beyond the
+ * original ten fall in the untracked range.
+ */
 const FIRST_UNTRACKED_VARIANT = 8;
 /** Renderer response count meaning "no response pending" (a byte, counted down from here). */
 const RESPONSE_COUNT_IDLE = 255;
@@ -174,7 +178,7 @@ export class PlayerSession {
   advanceStageState(): { variant: number } {
     this.active.progress = progressAfterStage(this.active.stageNumber);
     this.active.stageNumber = nextStageNumber(this.active.stageNumber);
-    const variant = getLevelDefinition(this.active.variant).nextId;
+    const variant = this.game.levels.definition(this.active.variant).nextId;
 
     this.active.variant = variant;
 
@@ -225,7 +229,7 @@ export class PlayerSession {
   }
 
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {
-    const { timeLimitSeconds } = getLevelDefinition(this.active.variant);
+    const { timeLimitSeconds } = this.game.levels.definition(this.active.variant);
     // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
     const limit = Math.floor(timeLimitSeconds / SECONDS_PER_TEN) * SECONDS_PER_TEN;
     const penalty = requiredAt(
