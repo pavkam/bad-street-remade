@@ -65,6 +65,8 @@ export interface BackgroundRegion {
   y: number;
 }
 
+export type BackgroundSource = 'tiles' | 'cache';
+
 export class SceneRenderer {
   street: StreetEntry | undefined;
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
@@ -150,7 +152,11 @@ export class SceneRenderer {
   tileLine = 0;
   firstTileColumn = 0;
   lastTileColumn = 0;
-  cacheMode = 0;
+  /**
+   * Where the next rectangle gets its background: freshly drawn from the tile planes (and then
+   * remembered in the cache), or restored from the cache of the last tile draw.
+   */
+  backgroundSource: BackgroundSource = 'tiles';
   savedPhase = 0;
   baseHeight = 0;
   firstBandHeight = 0;
@@ -198,7 +204,7 @@ export class SceneRenderer {
 
     const street = this.street;
 
-    if (street && this.cacheMode === 0 && this.clipBottom > 32) {
+    if (street && this.backgroundSource === 'tiles' && this.clipBottom > 32) {
       const bottom = this.clipBottom;
       const top = Math.max(32, this.clipTop);
 
@@ -242,7 +248,7 @@ export class SceneRenderer {
     this.lastTileColumn = last;
     this.rectangleWidth = width;
 
-    if (!(this.cacheMode & 1)) {
+    if (this.backgroundSource === 'tiles') {
       const palettes = first * 4;
 
       this.paletteRow = palettes & 65535;
@@ -395,9 +401,9 @@ export class SceneRenderer {
       top,
       bottom: Math.min(requiredAt(this.entityViews, entity).dirtyBottom, this.copyBottom),
     });
-    this.cacheMode = 1;
+    this.backgroundSource = 'cache';
     this.composeEntitySpritesInCurrentRectangle(sprites, buffers);
-    this.cacheMode = 0;
+    this.backgroundSource = 'tiles';
   }
 
   alignRendererRegionsAndCollectDirtyBits(): void {

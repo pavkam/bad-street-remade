@@ -75,11 +75,10 @@ export class EgaRenderer {
       (this.game.renderer.rows.offsetOf(this.game.renderer.clipTop) + left) & 65535;
 
     for (;;) {
-      const mode = this.game.renderer.cacheMode;
       const destination = this.game.renderer.destinationRow;
       const width = this.game.renderer.rectangleWidth;
 
-      if (mode !== 0) {
+      if (this.game.renderer.backgroundSource === 'cache') {
         copyEgaPixelBytes(buffers.underlay, buffers.work, destination, destination, width);
       } else {
         const first = this.game.renderer.firstTileColumn;
@@ -132,7 +131,7 @@ export class EgaRenderer {
 
       this.game.renderer.tileRow = (this.game.renderer.tileRow + 40) & 65535;
 
-      if (this.game.renderer.cacheMode & 1) {
+      if (this.game.renderer.backgroundSource === 'cache') {
         continue;
       }
 

@@ -61,7 +61,7 @@ interface ComponentDefaults {
     | 'tileLine'
     | 'firstTileColumn'
     | 'lastTileColumn'
-    | 'cacheMode'
+    | 'backgroundSource'
     | 'savedPhase'
     | 'baseHeight'
     | 'firstBandHeight'
@@ -524,7 +524,7 @@ export const COMPONENT_DEFAULTS = {
     tileLine: 0,
     firstTileColumn: 0,
     lastTileColumn: 0,
-    cacheMode: 0,
+    backgroundSource: 'tiles',
     savedPhase: 255,
     baseHeight: 0,
     firstBandHeight: 0,
