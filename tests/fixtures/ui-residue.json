@@ -35,7 +35,7 @@
     "readings": "bbd4473392cea9e3c977bcab26724a8cb6bb67e2db1db710610aabbd317ecb76"
   },
   "players": {
-    "lanes": [[59, 101, 143, 185], 236],
+    "lanes": [[59, 101, 143, 185]],
     "limits": "4562a06a15f428a8e696fdf5700a7298c3ea1fb46df82653695e64698b140205",
     "chain": [
       [
