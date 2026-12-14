@@ -2,9 +2,12 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Tape clear-5 (branch wip/clear-5-render-crash, 0234726, recorded on the original) crashes the candidate at stage frame 1548 in CGA when the second checkpoint is earned at world column 233: paintStreetRectangle reads past the checkpoint-patch picture (RangeError Missing data at index 313152). The original continues normally. The modernization plan notes that from the final checkpoint street 5 reaches its gate at 223 but continuous play reaches 233, so the patch/panorama selection after a mid-play checkpoint is wrong. Fix the street picture selection to match the original, then land clear-5 with it.",
-  "effective_status": "unmet prerequisites",
+  "effective_status": "in progress",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "todo",
+  "status": "in progress",
   "title": "Fix the Level 5 checkpoint-patch overrun found by the clear-5 tape",
-  "version": 2552
+  "version": 2597
 }

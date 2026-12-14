@@ -1,5 +1,5 @@
 import { actorPoses } from '../actor-poses.js';
-import { InteractionId } from '../entities.js';
+import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { groundedPose, pose } from './frames.js';
 

@@ -1,0 +1,13 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "src/game/entities/render-geometry.ts (owner-cell/band/mask machinery: ownerCells, FRAME_CELL_OFFSETS, FRAME_BORDER_MASKS, band positions), the remaining byte idioms in entities/geometry.ts, rendering/scene/bands.ts and renderer.ts, and drawAction meanings: express as named draw layers and documented coordinate spaces now that the scene draws into one indexed picture. Pin first. Worker agent-moves.",
+  "effective_status": "in progress",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "status": "in progress",
+  "title": "Name the render geometry, owner cells and band tiles",
+  "version": 2601
+}

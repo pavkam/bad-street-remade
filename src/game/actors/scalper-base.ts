@@ -1,5 +1,5 @@
 import { SCALPER_MOVES } from '../../data/actor-animations/scalper.js';
-import { requiredAt } from '../encoding.js';
+import { requiredAt, toByte } from '../encoding.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -165,7 +165,7 @@ export abstract class ScalperBaseActor extends GameActor {
     const near = this.horizontalPlayerDistance() < ACTOR_RULES.closePlayerDistance;
 
     if (near) {
-      actor.linkedSlot = (actor.linkedSlot + 1) & ACTOR_RULES.byteMask;
+      actor.linkedSlot = toByte(actor.linkedSlot + 1);
     }
 
     return { advanced: near, accepted: near };
