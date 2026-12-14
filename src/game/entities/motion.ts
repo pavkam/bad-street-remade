@@ -1,7 +1,7 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { ENTITY_CAPACITY, Facing, isUnusedEntityRole, MotionPhase } from '../game-rules.js';
 
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
 
@@ -17,6 +17,19 @@ const OPPONENT_RIGHT_LIMIT = 336;
 const OFFSCREEN_TURN_THRESHOLD = 390;
 const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
 const OFFSCREEN_REENTRY_FROM_LEFT = 434;
+
+/** Scene units per screen pixel; positions in pixels are half the scene coordinate. */
+const SCENE_UNITS_PER_PIXEL = 2;
+/** Boundary modes from 2 up keep the actor between the playfield edges. */
+const FIRST_EDGE_BOUND_MODE = 2;
+/** In this mode an actor that reaches an edge stops instead of turning around. */
+const STOP_AT_EDGE_MODE = 3;
+/**
+ * A pending horizontal step is a byte whose high half is negative. The original reads it as the
+ * byte minus 255, not minus 256, so a step of 255 is zero and 128 is -127.
+ */
+const NEGATIVE_STEP_THRESHOLD = 128;
+const NEGATIVE_STEP_BIAS = 255;
 
 function wrapSceneX(position: number): number {
   return ((position % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
@@ -78,7 +91,7 @@ export class EntityMotion {
 
       if (this.game.entities.framesPending !== 0 && delta !== 0) {
         actor.horizontalDelta = 0;
-        const distance = delta >= 128 ? delta - 255 : delta;
+        const distance = delta >= NEGATIVE_STEP_THRESHOLD ? delta - NEGATIVE_STEP_BIAS : delta;
 
         actor.x = wrapSceneX(actor.x + distance);
       } else if (phase < 128) {
@@ -122,7 +135,11 @@ export class EntityMotion {
 
       const mode = actor.boundaryMode;
 
-      if (!(mode & BYTE_HIGH_BIT) && mode >= 2 && actor.assetVariant !== ArtworkVariant.Prop) {
+      if (
+        !(mode & BYTE_HIGH_BIT) &&
+        mode >= FIRST_EDGE_BOUND_MODE &&
+        actor.assetVariant !== ArtworkVariant.Prop
+      ) {
         const near = wrapSceneX(
           actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
         );
@@ -141,7 +158,7 @@ export class EntityMotion {
         }
 
         if (outsideLeft || outsideRight) {
-          if (mode === 3) {
+          if (mode === STOP_AT_EDGE_MODE) {
             this.stopEntityHorizontalMotion(entity);
           } else {
             this.triggerRendererBoundaryResponse();
@@ -208,11 +225,8 @@ export class EntityMotion {
       }
 
       actor.geometryFacing = facing;
-      const correction =
-        ((requiredAt(this.game.definitions.variants, actor.assetVariant).width -
-          this.game.geometry.frameAnchor(actor.geometryFrame)) *
-          2) &
-        BYTE_MASK;
+      // Turning around moves the origin to the other side of the picture.
+      const correction = this.game.geometry.mirrorShift(actor.assetVariant, actor.geometryFrame);
 
       actor.x = wrapSceneX(actor.x + (facing === Facing.Left ? -correction : correction));
     }
@@ -232,12 +246,10 @@ export class EntityMotion {
         continue;
       }
 
-      let x = Math.floor(actor.x / 2);
+      let x = Math.floor(actor.x / SCENE_UNITS_PER_PIXEL);
 
       if (actor.geometryFacing === Facing.Left) {
-        x +=
-          requiredAt(this.game.definitions.variants, actor.assetVariant).width -
-          this.game.geometry.frameAnchor(actor.geometryFrame);
+        x += this.game.geometry.mirrorOffsetPixels(actor.assetVariant, actor.geometryFrame);
       }
 
       actor.projectedX = x & 255;
