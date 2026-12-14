@@ -9,8 +9,7 @@ import type { GameClock } from './game/clock.js';
 import type { GameSpeaker } from './game/audio/speaker.js';
 import { fillImpactNoise } from './game/audio/impact-noise.js';
 import { decodeVideoFrame } from './game/rendering/display.js';
-import { VideoMode } from './game/rendering/video-format.js';
-import type { GraphicsProfile } from './game/rendering/video-buffers.js';
+import type { DisplayProfile, Presentation } from './game/rendering/video-format.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';
 import { MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/timing.js';
 
@@ -34,7 +33,7 @@ export interface BrowserGameElements {
 export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
   readonly clock = this;
   readonly speaker = this;
-  graphics: GraphicsProfile = 'cga';
+  graphics: DisplayProfile = 'cga';
   private readonly listeners = new AbortController();
   private readonly heldKeys = new Set<GameKey>();
   private readonly context: CanvasRenderingContext2D;
@@ -176,12 +175,12 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
     return this.waitMilliseconds(0);
   }
 
-  present(video: Uint8Array, mode: number): void {
-    if (mode !== VideoMode.Cga && mode !== VideoMode.Monochrome && mode !== VideoMode.Ega) {
+  present(video: Uint8Array, presentation: Presentation | null): void {
+    if (presentation === null) {
       return;
     }
 
-    const frame = decodeVideoFrame(video, mode, this.frame?.data);
+    const frame = decodeVideoFrame(video, presentation, this.frame?.data);
     const { canvas } = this.elements;
 
     if (canvas.width !== frame.width || canvas.height !== frame.height) {

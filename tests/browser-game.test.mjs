@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BrowserGame } from '../dist/game.js';
 import { BadstrGame } from '../dist/game/controller.js';
-import { VideoMode } from '../dist/game/rendering/video-format.js';
 import { BUNDLED_ARTWORK as embedded } from '../dist/resources.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
@@ -149,19 +148,19 @@ test('one browser owner loads artwork, reuses pixels and supports both display p
   const video = new Uint8Array(320 * 200);
 
   video.set([0, 1, 2, 3]);
-  h.browser.present(video, VideoMode.Cga);
+  h.browser.present(video, 'cga');
   const first = h.frames[0];
 
   assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 0, 170, 170, 255]);
   video[0] = 3;
-  h.browser.present(video, VideoMode.Cga);
+  h.browser.present(video, 'cga');
   assert.equal(h.frames[1], first);
   const ega = new Uint8Array(320 * 200).fill(1);
 
-  h.browser.present(ega, VideoMode.Ega);
+  h.browser.present(ega, 'ega');
   assert.equal(h.frames[2], first, 'same dimensions reuse the frame across profiles');
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
-  h.browser.present(new Uint8Array(640 * 200), VideoMode.Monochrome);
+  h.browser.present(new Uint8Array(640 * 200), 'splash');
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[3], first);
 });

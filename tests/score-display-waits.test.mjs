@@ -5,6 +5,8 @@ import { BadstrGame } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+// The recorded digests were taken with the original's BIOS video mode numbers.
+const BIOS_MODES = { cga: 4, splash: 6, ega: 13 };
 const cases = [
   { name: 'unranked score', waits: 70 },
   { name: 'name entered', ranked: true, waits: 89 },
@@ -48,8 +50,8 @@ async function observe(graphics, scenario) {
     },
     present(video, mode) {
       if (observing) {
-        frames.update(JSON.stringify([tick - startTick, mode]));
-        frames.update(mode === 13 ? video : packCgaBanks(video));
+        frames.update(JSON.stringify([tick - startTick, BIOS_MODES[mode]]));
+        frames.update(mode === 'ega' ? video : packCgaBanks(video));
         assert.ok(++presented < 240, 'display returned within its frame budget');
       }
     },

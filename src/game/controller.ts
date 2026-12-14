@@ -1,5 +1,4 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
-import { VideoMode } from './rendering/video-format.js';
 import { NO_SCORE } from './session/score-value.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
 import { DIGIT_CHARACTER_BASE } from './session/stage-number.js';
@@ -13,11 +12,8 @@ import type { LevelRegistry } from './levels/registry.js';
 import { resetSessionWorkspace } from './session-reset.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
-import {
-  createVideoBuffers,
-  type GraphicsProfile,
-  type VideoBuffers,
-} from './rendering/video-buffers.js';
+import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
+import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { BackgroundBands } from './rendering/scene/bands.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import {
@@ -43,10 +39,11 @@ export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
   readonly levels?: LevelRegistry;
   randomInteger?: RandomInteger;
-  graphics?: GraphicsProfile;
+  graphics?: DisplayProfile;
   clock: GameClock;
   speaker: GameSpeaker;
-  present(video: Uint8Array, mode: number): void;
+  /** Show a picture; `null` is the profile before a renderer has chosen one, which shows nothing. */
+  present(video: Uint8Array, presentation: Presentation | null): void;
   yieldInput(): Promise<void>;
   waitMilliseconds(milliseconds: number): Promise<void>;
   onBoundary?(name: string, game: BadstrGame): void;
@@ -87,7 +84,7 @@ export class BadstrGame {
     });
     this.frameEnvironment = {
       clock: environment.clock,
-      present: () => environment.present(this.buffers.video, this.components.renderer.videoMode),
+      present: () => environment.present(this.buffers.video, this.components.renderer.profile),
       playNoise: async () => {
         const duration = this.components.speaker.playNoiseBurst(environment.speaker);
 
@@ -173,7 +170,7 @@ export class BadstrGame {
       this.frameEnvironment,
     );
     this.serviceSoundTimer();
-    this.environment.present(this.buffers.video, this.components.renderer.videoMode);
+    this.environment.present(this.buffers.video, this.components.renderer.profile);
     this.boundary('frame.after');
   }
 
@@ -195,7 +192,7 @@ export class BadstrGame {
     const state = this.components;
 
     state.input.activeLowControls = ControlButton.All;
-    this.environment.present(this.assets.splash, VideoMode.Monochrome);
+    this.environment.present(this.assets.splash, 'splash');
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
@@ -208,7 +205,7 @@ export class BadstrGame {
 
     placeTitlePicture(this.assets.title[this.buffers.kind], this.buffers);
     state.audio.soundSequence = SoundSequence.Music;
-    this.environment.present(this.buffers.video, state.renderer.videoMode);
+    this.environment.present(this.buffers.video, state.renderer.profile);
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
     state.renderer.glyphs = this.assets.glyphs;
     state.audio.soundSequence = SoundSequence.Music;

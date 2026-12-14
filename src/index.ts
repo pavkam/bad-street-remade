@@ -4,8 +4,14 @@ export { GameKeyboard } from './game/input/keyboard.js';
 export type { GameKey } from './game/input/key-codes.js';
 export { type GameClock } from './game/clock.js';
 export { type GameSpeaker } from './game/audio/speaker.js';
-export { type GraphicsProfile, type VideoBuffers } from './game/rendering/video-buffers.js';
-export { decodeCgaFrame, decodeEgaFrame, decodeVideoFrame } from './game/rendering/display.js';
+export type { DisplayProfile, Presentation } from './game/rendering/video-format.js';
+export { type VideoBuffers } from './game/rendering/video-buffers.js';
+export {
+  decodeCgaFrame,
+  decodeEgaFrame,
+  decodeMonochromeFrame,
+  decodeVideoFrame,
+} from './game/rendering/display.js';
 export { BrowserGame } from './game.js';
 export { Script, type ScriptSequence, ScriptSignal } from './game/scripting.js';
 export { Level, type LevelDefinition, type LevelCheckpoint } from './game/levels/level.js';
