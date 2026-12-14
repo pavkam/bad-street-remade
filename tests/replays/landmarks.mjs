@@ -103,6 +103,41 @@ export const landmarks = {
     646: { level: 3, checkpoint: 1, lives: 5 },
     647: { level: 3, checkpoint: 2, lives: 5 },
   },
+  // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 0.
+  'death-3': {
+    291: { level: 3, lives: 5 },
+    292: { level: 3, checkpoint: 0, lives: 4 },
+  },
+  // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 0.
+  'death-8': {
+    171: { level: 8, lives: 5 },
+    172: { level: 8, checkpoint: 0, lives: 4 },
+  },
+  // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 0.
+  'death-9': {
+    265: { level: 9, lives: 5 },
+    266: { level: 9, checkpoint: 0, lives: 4 },
+  },
+  // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 1.
+  'death-4-cp1': {
+    605: { level: 4, lives: 5 },
+    606: { level: 4, checkpoint: 1, lives: 4 },
+  },
+  // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 1.
+  'death-5-cp1': {
+    643: { level: 5, lives: 5 },
+    644: { level: 5, checkpoint: 1, lives: 4 },
+  },
+  // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 1.
+  'death-6-cp1': {
+    392: { level: 6, lives: 5 },
+    393: { level: 6, checkpoint: 1, lives: 4 },
+  },
+  // Input-only run to a lost life: five lives before the fatal frame, four after; the street restarts at checkpoint 2.
+  'death-10-cp2': {
+    865: { level: 10, lives: 5 },
+    866: { level: 10, checkpoint: 2, lives: 4 },
+  },
   bomb: {
     46: { drops: [BOMB] },
     103: { health: 5 },
