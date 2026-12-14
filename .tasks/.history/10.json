@@ -5402,5 +5402,383 @@
     "pane_name": "Claude Code",
     "parent": null,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T16:50:03.601Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "b06597c: the ring is unobservable. With the restart disabled, the suite is identical except for the two ring unit tests, and a fixed layout that shifts 312 px per step matches every pin, clear, e2e test and the locked reference. Ring, WORK_ROWS and WORK_BUFFER_PIXELS removed. Drawing straight from the panorama is left as a possible follow-up redesign."
+      ],
+      "id": [
+        null,
+        422
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        417
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2752,
+    "item": 422,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 417,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T16:55:27.158Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2753,
+    "item": 417,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T16:55:27.170Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2754,
+    "item": 417,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T16:55:27.181Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        17,
+        18
+      ],
+      "effective_status": [
+        "open",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2755,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T16:55:27.189Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        4,
+        5
+      ]
+    },
+    "id": 2756,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T17:22:40.310Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "9c37fbd: death-8-deep (1172 frames, both checkpoints, restart at cp2) and death-9-deep (2366 frames, reaches world column 236, past the 233-column art) recorded on the original. The candidate matches both in CGA and EGA (state, pixels and random draws). Checkpoint-earned and death-after-checkpoint are now covered for Levels 8 and 9. Worker gates: verify 790, locked reference exit 0."
+      ],
+      "id": [
+        null,
+        423
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        415
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2757,
+    "item": 423,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 415,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T17:30:33.423Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2758,
+    "item": 415,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T17:30:33.431Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2759,
+    "item": 415,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T17:30:33.455Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        11,
+        12
+      ]
+    },
+    "id": 2760,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T17:49:55.112Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "d1e871f: LinkedState is a string state with named predicates (writers traced to 0/1/254/255); score files keyed by cue name, with the unused cues in assets/music/unreachable (provenance README) and kept out of the browser bundle; sprite image numbers keyed by kind; ABSOLUTE_SELECTOR_OFFSET derived. Worker gates: verify 768, e2e 14, locked reference exit 0."
+      ],
+      "id": [
+        null,
+        424
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        416
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2761,
+    "item": 424,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 416,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T17:52:35.733Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2762,
+    "item": 416,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T17:52:35.740Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2763,
+    "item": 416,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T17:52:35.745Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        15,
+        16
+      ],
+      "effective_status": [
+        "open",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2764,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T17:52:35.750Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        5,
+        6
+      ]
+    },
+    "id": 2765,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
   }
 ]
