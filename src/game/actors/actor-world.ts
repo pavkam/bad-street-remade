@@ -3,7 +3,13 @@ import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn_presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
-import { ActionMode, Facing, isUnusedEntityRole, SoundSequence } from '../game-rules.js';
+import {
+  ActionMode,
+  BoundaryMode,
+  Facing,
+  isUnusedEntityRole,
+  SoundSequence,
+} from '../game-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import {
   type ActionIdentity,
@@ -14,6 +20,7 @@ import {
   type SpawnBehavior,
 } from './action.js';
 import { Actor } from './actor.js';
+import { sceneCoordinate, worldCoordinate } from '../entities/coordinates.js';
 import { ACTOR_RULES, ActorDirection } from './rule-values.js';
 
 export const RULES = {
@@ -37,6 +44,9 @@ export const LinkedState = {
   Selected: 255,
 } as const;
 /** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
+/** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
+const PAGE_COMPARISON_ORIGIN = 195;
+
 /** An actor's health is a signed byte: zero and negative values both mean it has no stamina left. */
 export function isDepleted(health: number): boolean {
   return health === 0 || isNegativeByte(toByte(health));
@@ -66,14 +76,6 @@ export type ActorFacing =
   | 'attacker'
   | 'reverse'
   | 'left';
-
-export function sceneCoordinate(value: number): number {
-  return ((value % RULES.coordinatePeriod) + RULES.coordinatePeriod) % RULES.coordinatePeriod;
-}
-
-export function worldCoordinate(value: number): number {
-  return ((value % RULES.worldWidth) + RULES.worldWidth) % RULES.worldWidth;
-}
 
 /**
  * What an actor does to the world around it: sounds, score, damage, facing, spawning linked
@@ -140,7 +142,9 @@ export abstract class ActorWorld extends Actor<string> {
         this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
     } else {
       const linked = requiredAt(this.game.entities.items, this.state.linkedSlot);
-      const origin = 195;
+      // Both positions are measured from this point of the page before they are compared, so the
+      // comparison turns at the page's wrap point at x = 195 rather than at 0.
+      const origin = PAGE_COMPARISON_ORIGIN;
       const targetX =
         mode === 'linked-bearing'
           ? sceneCoordinate(linked.projectedX + requiredAt(FACING_RELATIVE_OFFSETS, linked.facing))
@@ -366,22 +370,18 @@ export abstract class ActorWorld extends Actor<string> {
 
   snapshotFacingAndSuppressBoundaryMode(): void {
     this.game.entities.facingSnapshot = this.state.facing;
-    this.state.boundaryMode = 0;
+    this.state.boundaryMode = BoundaryMode.None;
   }
 
-  comparePlayerHorizontalDistanceWithStageThreshold(): {
-    distance: number;
-    near: boolean;
-    threshold: number;
-  } {
-    const distance = this.horizontalPlayerDistance();
-    const threshold = requiredAt(VARIANT_TIMERS, this.game.session.active.variant);
-
-    return { distance, near: distance < threshold, threshold };
+  /** Whether the player is closer than the stage's reach, which is its timer value (VARIANT_TIMERS). */
+  isPlayerWithinStageReach(): boolean {
+    return (
+      this.horizontalPlayerDistance() < requiredAt(VARIANT_TIMERS, this.game.session.active.variant)
+    );
   }
 
   clearBoundaryModeAndCheckExitBand(): boolean {
-    this.state.boundaryMode = 0;
+    this.state.boundaryMode = BoundaryMode.None;
     const x = this.state.projectedX;
 
     return x > ACTOR_RULES.despawnBandStart && x < ACTOR_RULES.despawnBandEnd;

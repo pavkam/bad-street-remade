@@ -1,6 +1,6 @@
 import { hasShortActionBank } from '../../data/artwork-rules.js';
 import { isNegativeByte, requiredAt } from '../encoding.js';
-import { ActionMode, ControlButton, Facing, MotionPhase } from '../game-rules.js';
+import { ActionMode, BoundaryMode, ControlButton, Facing, MotionPhase } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
 import type { ActorBehavior } from './action.js';
@@ -401,7 +401,7 @@ export abstract class GameActor extends ActorWorld {
     this.state.motionRate = 0;
     this.state.movingLeft = false;
     this.state.linkedState = LinkedState.Idle;
-    this.state.boundaryMode = 1;
+    this.state.boundaryMode = BoundaryMode.Offscreen;
     this.state.motionPhase = MotionPhase.Inactive;
     this.beginBehavior(selection.behavior);
 

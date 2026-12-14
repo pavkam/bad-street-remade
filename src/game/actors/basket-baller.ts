@@ -45,11 +45,11 @@ export class BasketBallerActor extends CombatantActor {
     const move = BASKET_BALLER_MOVES.basketBallerPatrol;
 
     for (;;) {
-      if (this.compareEntityXWithWrapDependentLimit().below) {
+      if (this.passesEntryLimit()) {
         do {
           this.face('linked');
           yield* this.basketBallerWalk();
-        } while (this.compareEntityXWithWrapDependentLimit().below);
+        } while (this.passesEntryLimit());
 
         if (!this.randomAtLeast(move.dribbleAgainThreshold)) {
           this.face('linked');
@@ -58,7 +58,7 @@ export class BasketBallerActor extends CombatantActor {
         }
       }
 
-      if (this.compareEntityXWithWrapDependentLimit().below) {
+      if (this.passesEntryLimit()) {
         continue;
       }
 

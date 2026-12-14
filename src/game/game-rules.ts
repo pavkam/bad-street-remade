@@ -27,6 +27,20 @@ export enum Facing {
   Right = 0,
   Left = 1,
 }
+/**
+ * How an actor is kept inside the playfield (`boundaryMode`). Modes from EdgeBound up keep the
+ * actor between the playfield edges; modes below only track it off screen.
+ */
+export const BoundaryMode = {
+  /** Not kept between the edges; an actor coming back from off screen stops where it re-enters. */
+  None: 0,
+  /** Not kept between the edges; an actor coming back from off screen re-enters turned round. */
+  Offscreen: 1,
+  /** Kept between the playfield edges; at an edge it turns around and raises the scene response. */
+  EdgeBound: 2,
+  /** Kept between the playfield edges; at an edge it stops instead of turning. */
+  StopAtEdge: 3,
+} as const;
 export enum ActionMode {
   Interruptible = 0,
   ForcedOnly = 1,
