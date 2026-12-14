@@ -9344,6 +9344,110 @@
           "audio": "ewqzYV+zsBjYILAmUenNNW7KeWT1dMn0okI37CK3gLs="
         }
       ]
+    },
+    "death-10/cga": {
+      "intervals": [
+        {
+          "frame": 32,
+          "state": "ZIIYIOYIoauXRYsciwRhsvg9dClKbSYMCytQiFNa9C8=",
+          "pixels": "84nbgvofESyYMo/f55dsgqBgE9c0ctzyQHXDcGovfcE=",
+          "tick": 209,
+          "presentations": "4yO1kmuVlmZI2mNRn7D6v5S0D+gkGPOGn/EXBIof6HU=",
+          "audio": "QgVtItZ8Qkd6u4fP8lI6udixJNVR7CAhPUz4TKkFAdg="
+        },
+        {
+          "frame": 64,
+          "state": "05gxTLxCe8pXsxT3BTSWDIFgTJmH2gxAhNi4actiZ7Q=",
+          "pixels": "XJ2N8meHWFoOSJsI4dyycaMHNS0HNzCcB+0D4kQWTSM=",
+          "tick": 241,
+          "presentations": "NelxcuV8uyCFtNTfH2Ha9kFO9FnpNWUQhI38H5GtkX4=",
+          "audio": "i4J147fZeoPjiMAHQjRfCuZD4icD+ij7FiJkbtN2sGY="
+        },
+        {
+          "frame": 96,
+          "state": "C6lA7zTPnkwLvVONm+vZLtR9afNNod/dB85I6dD29aU=",
+          "pixels": "e6zmooeQaV9EsLVbgSlPeyIB2RKyDkSh3bNjxr8znx0=",
+          "tick": 273,
+          "presentations": "m3GWz36UyjTzoQc1H2QvzxSL+XQit3LX45TrA6kFQl4=",
+          "audio": "lzXHJ8h0oR97KlsjirH/MsB+OggZlyRd9Au0pWrrZP0="
+        },
+        {
+          "frame": 128,
+          "state": "8AR5X+1VepKdj8FYW10GxsRaqO/GcIpHFLLuI7u8xbg=",
+          "pixels": "9Sbjj3g5fMwCWEyFWHqRgTXBeV5av3lk7jSPbL2aym4=",
+          "tick": 305,
+          "presentations": "9Bfa92Ixc7NKdLyokUOiIFcjBvqBoVF7iCXPrer3+y4=",
+          "audio": "NSYR0uLs739nUikHH6LQLeOeI5gMn8i1eKNs5lyf8c0="
+        },
+        {
+          "frame": 160,
+          "state": "08TCuHxYUkUOr3EHcSzvZ68pQXWpaojF4uvU+EvzrC8=",
+          "pixels": "7pcYyvj0Q/7k2J6yvdfMYFJwT3kpZlUN6SgZt7B6OxQ=",
+          "tick": 407,
+          "presentations": "CNqtBEAeNS01FnsWKg7uOWIbEHY3dY4ktuJCJ0JLfbQ=",
+          "audio": "FflP6bNUDM0L25IM8ASwJ4JFrTp0OYql0wdA4W8+ciM="
+        },
+        {
+          "frame": 166,
+          "state": "+V/GQ/aYbgrWDN2YzrM0d8Q8rZh2yjPNvo65r59xBTk=",
+          "pixels": "ghGPQ5ByKm/wbWtdAAqQ7GY3YFxQ2o3qHnx6c3u4iCY=",
+          "tick": 413,
+          "presentations": "hGDeM3vovQ8gVb8JG67MhxeZ56ybkxvP4DPL30VQWOE=",
+          "audio": "9hk/fAO3ZCkG8MoZvIhKNZoGtopugEeRMBqEOkmQQEg="
+        }
+      ]
+    },
+    "death-10/ega": {
+      "intervals": [
+        {
+          "frame": 32,
+          "state": "ZIIYIOYIoauXRYsciwRhsvg9dClKbSYMCytQiFNa9C8=",
+          "pixels": "BJ4Gs71yaida0zInHFbkoFsBembDG2+WXAcH1g3ZcrQ=",
+          "tick": 209,
+          "presentations": "mG7158x8Ii+aBs3yEGLi9Pp8cRXpOQTl+avZrS/VgGY=",
+          "audio": "QgVtItZ8Qkd6u4fP8lI6udixJNVR7CAhPUz4TKkFAdg="
+        },
+        {
+          "frame": 64,
+          "state": "05gxTLxCe8pXsxT3BTSWDIFgTJmH2gxAhNi4actiZ7Q=",
+          "pixels": "90O6EUUMOJUp/Naj3hBK+4GyqP7ZgK9Ye1O9xDkRzXE=",
+          "tick": 241,
+          "presentations": "EynnFZlzkkd0edo6Wr7fKv12dijX7rlGGGWZaySUdP8=",
+          "audio": "i4J147fZeoPjiMAHQjRfCuZD4icD+ij7FiJkbtN2sGY="
+        },
+        {
+          "frame": 96,
+          "state": "C6lA7zTPnkwLvVONm+vZLtR9afNNod/dB85I6dD29aU=",
+          "pixels": "Ybb64oPe5uHr63OhBhaF45HXbmBHCs5lxyj4yVu/YRo=",
+          "tick": 273,
+          "presentations": "Ue34NexMpNP4iKJe7ORVedXxfYUQCcB0y0rkCu9XzjI=",
+          "audio": "lzXHJ8h0oR97KlsjirH/MsB+OggZlyRd9Au0pWrrZP0="
+        },
+        {
+          "frame": 128,
+          "state": "8AR5X+1VepKdj8FYW10GxsRaqO/GcIpHFLLuI7u8xbg=",
+          "pixels": "IPHQ+iT2TH9B2JEZg8HnPPuXRMYf7AJxPreHVeDdoko=",
+          "tick": 305,
+          "presentations": "x2DZYDl3MFPpTSl9LXstQobP3GCS7MVwxqePPqvfr5M=",
+          "audio": "NSYR0uLs739nUikHH6LQLeOeI5gMn8i1eKNs5lyf8c0="
+        },
+        {
+          "frame": 160,
+          "state": "08TCuHxYUkUOr3EHcSzvZ68pQXWpaojF4uvU+EvzrC8=",
+          "pixels": "ctkhWBSLxYPqsorRRXPb6Du7Z//YZ46w0zDiz6Myw6Q=",
+          "tick": 407,
+          "presentations": "1SYOS1jIIpeuyaMoJ9AEBT+YweDmRQtyeEhEF2aYMP0=",
+          "audio": "FflP6bNUDM0L25IM8ASwJ4JFrTp0OYql0wdA4W8+ciM="
+        },
+        {
+          "frame": 166,
+          "state": "+V/GQ/aYbgrWDN2YzrM0d8Q8rZh2yjPNvo65r59xBTk=",
+          "pixels": "IFNjXTyMf5t4yVI5knuB47t8ga22504WEl54C+QO8g0=",
+          "tick": 413,
+          "presentations": "My26TeaAXmnpcDK5Lk3xCt7wxw8fDtHj9RVGuyhaKpw=",
+          "audio": "9hk/fAO3ZCkG8MoZvIhKNZoGtopugEeRMBqEOkmQQEg="
+        }
+      ]
     }
   }
 }
