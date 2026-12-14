@@ -1,8 +1,7 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
-import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { type DisplayProfile, Picture, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
-import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
+import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { EntityRole, Facing } from '../../game-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
@@ -12,25 +11,21 @@ import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { TileRectangle } from '../tiles.js';
 
 const TILE_SIDE = 8;
-/** The playfield in the byte columns and rows of the original, and the margins of sprite space. */
+/** The first line of the street; the lines above it hold the HUD. */
+const STREET_FIRST_LINE = 32;
+/** The playfield in the byte columns and rows of the original. */
 const PLAYFIELD_COLUMNS = 160;
 const PLAYFIELD_ROWS = 200;
-const SPRITE_MARGIN_COLUMNS = 12;
-const SPRITE_MARGIN_ROWS = 50;
-/** Background regions are 12 columns wide (24 when widened) and 21 rows tall (42 when doubled). */
-const REGION_COLUMNS = 12;
-const WIDE_REGION_COLUMNS = 24;
-const REGION_ROWS = 21;
-const TALL_REGION_ROWS = 42;
-/** Regions snap to multiples of 8 columns and to even rows before they are compared. */
-const REGION_X_ALIGNMENT = 248;
+/** The prop's anchor row snaps to even rows; the first region's bit in the active-region mask. */
 const REGION_Y_ALIGNMENT = 254;
+const FIRST_REGION_MASK = 1;
 /** Flag bits of rendererFlags and rendererPhaseAndFlags. */
 const RENDERER_ENABLED = 16;
 const SPECIAL_TILE_COLORS = 16;
 const TILE_LAYER_CELLS = 1024;
 const EDGE_MASK_GLYPH = 255;
-const EDGE_MASK_CELL = 1016;
+
+export const EDGE_MASK_CELL = 1016;
 const PLAYER_ORIGIN_CORRECTION = 6;
 
 /** The tile and offset an actor's artwork owns in one cell of the background bands. */
@@ -59,12 +54,6 @@ export interface EntityRenderView {
   dirtyTop: number;
   dirtyBottom: number;
 }
-/** The top-left corner of one repaint region of the background. */
-export interface BackgroundRegion {
-  x: number;
-  y: number;
-}
-
 export type BackgroundSource = 'tiles' | 'cache';
 
 /** SceneRenderer owns the tile planes, repaint bookkeeping and the draw into the work layers. */
@@ -103,8 +92,6 @@ export class SceneRenderer {
   rendererCombinedPhase = 0;
   sceneCallbackFlag = 0;
   rendererFlags = 0;
-  rendererActiveRegions = 0;
-  rendererDirtyRegions = 0;
   rendererControl = 0;
   rendererPhaseAndFlags = 0;
   ownerCells: AssetTileOwner[] = Array.from({ length: 26 }, () => ({
@@ -136,7 +123,6 @@ export class SceneRenderer {
 
   /** The player's slot (4) draws first, then the slots in order. */
   drawOrder: number[] = [4, 0, 1, 2, 3];
-  regions: BackgroundRegion[] = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
   palettes: number[] = Array.from({ length: 320 }, () => 0);
@@ -144,9 +130,6 @@ export class SceneRenderer {
   backgroundColor = 0;
   foregroundColorA = 0;
   foregroundColorB = 0;
-  configurationCountdown = 0;
-  bandBottom = 0;
-  wideRegions = 0;
   paletteBackground = 0;
   paletteForegroundA = 0;
   paletteForegroundB = 0;
@@ -160,22 +143,12 @@ export class SceneRenderer {
   backgroundSource: BackgroundSource = 'tiles';
   savedPhase = BYTE_MASK;
   baseHeight = 0;
-  firstBandHeight = 0;
-  secondBandHeight = 0;
-  thirdBandHeight = 0;
   bandX = 0;
   firstBandX = 0;
   firstBandY = 0;
   framePulse = 0;
   copyBottom = 0;
   copyTop = 0;
-  initialBandEnd = 0;
-  firstBandEnd = 0;
-  secondBandEnd = 0;
-  thirdBandEnd = 0;
-  restoredBandEnd = 0;
-  firstTransitionEnd = 0;
-  secondTransitionEnd = 0;
   colorRow = 0;
   tileRow = 0;
   rectangleWidth = 0;
@@ -183,6 +156,18 @@ export class SceneRenderer {
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
   derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
   constructor(readonly game: GameComponents) {}
+
+  /**
+   * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandX and
+   * firstBandY); a placed or active anchor is aligned to an even row, as the original aligned its
+   * first repaint region.
+   */
+  propAnchorY(): number {
+    const placed =
+      this.firstBandX !== 0 || (requiredAt(this.derivedMasks, 0) & FIRST_REGION_MASK) !== 0;
+
+    return placed ? this.firstBandY & REGION_Y_ALIGNMENT : this.firstBandY;
+  }
 
   /** Clear what a new session must not inherit: the shake request, hit response and colours. */
   resetForNewSession(): void {
@@ -193,7 +178,6 @@ export class SceneRenderer {
     this.backgroundColor = 0;
     this.foregroundColorA = 0;
     this.foregroundColorB = 0;
-    this.configurationCountdown = 0;
   }
 
   setCurrentRectangle(rectangle: TileRectangle): void {
@@ -282,6 +266,26 @@ export class SceneRenderer {
     } else {
       this.game.cga.renderCgaRectangleIntoWorkBuffer(buffers);
     }
+  }
+
+  /** Restore `count` pixels of a line of the work layer from the background: the street where there is one. */
+  restoreBackgroundLine(buffers: VideoBuffers, line: number, left: number, count: number): void {
+    if (this.street && line >= STREET_FIRST_LINE) {
+      paintStreetLine(
+        this.street,
+        this.game.camera.viewportLeftPixels,
+        buffers,
+        line,
+        left,
+        left + count,
+      );
+
+      return;
+    }
+
+    const offset = lineOffset(line) + left;
+
+    copyPixels(buffers.underlay, buffers.work, offset, offset, count);
   }
 
   renderAndFlushEnabledRectangle(buffers: VideoBuffers): void {
@@ -415,25 +419,6 @@ export class SceneRenderer {
     this.backgroundSource = 'tiles';
   }
 
-  alignRendererRegionsAndCollectDirtyBits(): void {
-    this.rendererDirtyRegions = 0;
-
-    for (let region = 7; region >= 0; region--) {
-      const mask = region < 4 ? requiredAt(RENDER_REGION_MASKS, region) : 0;
-      const x = requiredAt(this.regions, region).x;
-
-      if (x === 0 && !(this.rendererActiveRegions & mask)) {
-        continue;
-      }
-
-      const place = requiredAt(this.regions, region);
-
-      place.x = x & REGION_X_ALIGNMENT;
-      place.y &= REGION_Y_ALIGNMENT;
-      this.rendererDirtyRegions |= mask;
-    }
-  }
-
   scrollVideoWorkBufferRows(buffers: VideoBuffers): void {
     scrollStreetLines(buffers);
 
@@ -447,60 +432,6 @@ export class SceneRenderer {
     this.game.renderer.pendingBounds.top = toByte(
       Math.min(32, this.game.renderer.pendingBounds.top),
     );
-  }
-
-  /** Expand the requested dirty region bits into their original bounding union. */
-  collectDirtyRendererRegionBounds(requested: number): void {
-    for (let region = 7; region >= 0; region--) {
-      const mask = 1 << region;
-
-      if (!(requested & this.rendererDirtyRegions & mask)) {
-        continue;
-      }
-
-      const width = this.wideRegions & mask ? WIDE_REGION_COLUMNS : REGION_COLUMNS;
-      const height = this.rendererControl & mask ? TALL_REGION_ROWS : REGION_ROWS;
-
-      const y = requiredAt(this.regions, region).y;
-      const bottom = toByte(y + height) - SPRITE_MARGIN_ROWS;
-
-      if (bottom < 0) {
-        continue;
-      }
-
-      const top = Math.max(0, y - SPRITE_MARGIN_ROWS);
-
-      if (top >= PLAYFIELD_ROWS) {
-        continue;
-      }
-
-      const x = requiredAt(this.regions, region).x | (this.rendererActiveRegions & mask ? 256 : 0);
-      const left = (x >>> 1) - SPRITE_MARGIN_COLUMNS;
-
-      if (left >= 0 && toByte(left) >= PLAYFIELD_COLUMNS) {
-        continue;
-      }
-
-      const right = toByte(toByte(left) + width);
-
-      this.clipLeft = Math.min(this.clipLeft, toByte(left));
-      this.clipRight = Math.max(
-        this.clipRight,
-        right > PLAYFIELD_COLUMNS ? PLAYFIELD_COLUMNS : right,
-      );
-      this.clipTop = Math.min(this.clipTop, top);
-      this.clipBottom = Math.max(this.clipBottom, Math.min(PLAYFIELD_ROWS, bottom));
-    }
-  }
-
-  initializeAndCollectRegionBounds(requested: number): void {
-    this.setCurrentRectangle({ left: 255, right: 0, top: 255, bottom: 0 });
-    this.collectDirtyRendererRegionBounds(requested);
-  }
-
-  renderUnionOfRegionBounds(buffers: VideoBuffers, requested: number): void {
-    this.initializeAndCollectRegionBounds(requested);
-    this.renderAndFlushEnabledRectangle(buffers);
   }
 
   /**

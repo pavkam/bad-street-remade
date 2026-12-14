@@ -82,6 +82,21 @@ actor position, a presentation tick and the order of same-tick sound requests.
 
 The [opening-screen check](opening.mjs) reads the original video memory at the two waits for keyboard input or timeout. It checks the 640 × 200 monochrome splash and the full 320 × 200 title in each profile against the same RGBA hashes used in Chromium.
 
+## Evidence revision: presentation bound of the tag controller
+
+The tag's timing controller (`tests/replays/controller.mjs` at `dos-verification-v1`) stops a replay after 2,500
+presentations (`++presented < 2500`), a guard against a runaway loop. The deep death tapes present more
+frames than that (`death-9-deep` alone replays 2,335 street frames, plus the menu and stage-start
+presentations). Since commit `59d7671` the reader (`tools/reference/observations/reader.mjs`) registers a
+module load hook that, for that one file, replaces the literal `++presented < 2500` with
+`++presented < 4000` in the copy it loads. It asserts first that the literal is present, so a changed tag
+fails loudly instead of running unbounded. Nothing else changes: the tag checkout and its suite are
+untouched, no recorded value of the 23 tagged tapes is edited, and a tape that ends under 2,500
+presentations behaves exactly as before, because the bound only decides when a replay gives up. This is
+the evidence revision of every recording made after `59d7671`; recordings made before it never reached the
+bound. A tape that needs more than 4,000 presentations must raise the bound again and record that change
+the same way.
+
 ## Candidate-side tapes (opening clears)
 
 The tag knows only its own 23 tapes, so tapes added later live in the candidate

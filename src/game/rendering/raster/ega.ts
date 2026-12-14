@@ -66,7 +66,7 @@ export class EgaRenderer {
       const width = this.game.renderer.rectangleWidth * TILE_WIDTH;
 
       if (this.game.renderer.backgroundSource === 'cache') {
-        copyPixels(buffers.underlay, buffers.work, destination, destination, width);
+        this.game.renderer.restoreBackgroundLine(buffers, line, left, width);
       } else {
         const first = this.game.renderer.firstTileColumn;
         const cells = toByte(this.game.renderer.lastTileColumn - first) + 1;

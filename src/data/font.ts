@@ -42,9 +42,30 @@ export const FONT_SHEET_COLUMNS = 16;
 /** Tile codes of characters from `'0'` to `'Z'` are their ASCII code minus this offset. */
 export const ASCII_TILE_OFFSET = 47;
 
-/** Tile for the original stored character code of a live text field (a digit, capital or marker). */
-export function tileForStoredCharacter(code: number): number {
-  return code - ASCII_TILE_OFFSET;
+/** The tile that draws decimal digit `digit`; digits past nine continue into the original's aliased punctuation. */
+export function digitTile(digit: number): number {
+  return GlyphTile.digitZero + digit;
+}
+
+/** Whether a typed character is one the high-score name entry accepts: `'0'` through `'Z'`. */
+export function isTypedNameCharacter(character: string): boolean {
+  return character.length === 1 && character >= '0' && character <= 'Z';
+}
+
+/**
+ * The tile that draws one character: a space is blank, and `'0'` through `'Z'` follow the ASCII
+ * aliasing described above (so `':'` is a stamina segment, as in the original).
+ */
+export function characterTile(character: string): number {
+  if (character === ' ') {
+    return GlyphTile.blank;
+  }
+
+  if (!isTypedNameCharacter(character)) {
+    throw new Error(`The screen font has no glyph for ${JSON.stringify(character)}`);
+  }
+
+  return character.charCodeAt(0) - ASCII_TILE_OFFSET;
 }
 
 const copyrightSign = [GlyphTile.copyrightLeft, GlyphTile.copyrightRight];
@@ -54,16 +75,10 @@ export function fontTiles(text: string): number[] {
   const tiles: number[] = [];
 
   for (const character of text) {
-    if (character === ' ') {
-      tiles.push(GlyphTile.blank);
-    } else if (character === '©') {
+    if (character === '©') {
       tiles.push(...copyrightSign);
-    } else if (character >= 'A' && character <= 'Z') {
-      tiles.push(GlyphTile.capitalA + character.charCodeAt(0) - 'A'.charCodeAt(0));
-    } else if (character >= '0' && character <= '9') {
-      tiles.push(tileForStoredCharacter(character.charCodeAt(0)));
     } else {
-      throw new Error(`The screen font has no glyph for ${JSON.stringify(character)}`);
+      tiles.push(characterTile(character));
     }
   }
 
