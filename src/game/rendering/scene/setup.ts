@@ -1,12 +1,35 @@
 import { digitTile } from '../../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { screenText } from '../../../data/screen-text.js';
-import { requiredAt } from '../../encoding.js';
+import { requiredAt, toByte } from '../../encoding.js';
+import { TileGrid } from '../video-format.js';
+import { RENDER_CONTROL_DEFAULT } from './renderer.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 
 import type { GameComponents } from '../../components.js';
 import { stageNumberDigits } from '../../session/stage-number.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
+
+/** The colour slot the HUD rows and an empty scene use as background. */
+const SCENE_BACKGROUND_COLOR = 6;
+/** The playfield in byte columns and rows. */
+const PLAYFIELD_COLUMNS = 160;
+const PLAYFIELD_ROWS = 200;
+/** The tile rows are 40 cells wide; the street's tiles start on the fifth row (cell 160). */
+const STREET_TILES_FIRST_CELL = 160;
+/**
+ * The last 24 cells of the plane are not tiles: the glyph-255 edge mask reads its eight bytes
+ * from them, so clearing the street stops short.
+ */
+const STREET_TILES_END_CELL = 1000;
+/** The fourth tile row (cells 120 to 159) is the HUD's last row, drawn with the edge-mask glyph. */
+const EDGE_MASK_ROW_FIRST_CELL = 120;
+const EDGE_MASK_GLYPH = 255;
+/** Overlay colour of the cells below the HUD's last row, and of the edge-mask row itself. */
+const STREET_TILE_COLOR = 7;
+const EDGE_MASK_ROW_COLOR = 6;
+/** The first overlay cell of the street proper (the HUD panel ends before it). */
+const STREET_OVERLAY_FIRST_CELL = 184;
 
 /** SceneSetup owns this subsystem's values and operations. */
 export class SceneSetup {
@@ -15,7 +38,7 @@ export class SceneSetup {
   resetSceneRendererState(): void {
     this.game.input.pollingParameterA = 0;
     this.game.input.pollingParameterB = 0;
-    this.game.renderer.rendererControl = 255;
+    this.game.renderer.rendererControl = RENDER_CONTROL_DEFAULT;
   }
 
   resetStageAttackProgress(): void {
@@ -37,24 +60,24 @@ export class SceneSetup {
   }
 
   invalidateFirstSceneTileRow(): void {
-    for (let cell = 39; cell >= 0; cell--) {
-      this.game.renderer.overlayTiles[120 + cell] = 6;
-      this.game.renderer.primaryTiles[120 + cell] = 255;
+    for (let cell = 0; cell < TileGrid.Columns; cell++) {
+      this.game.renderer.overlayTiles[EDGE_MASK_ROW_FIRST_CELL + cell] = EDGE_MASK_ROW_COLOR;
+      this.game.renderer.primaryTiles[EDGE_MASK_ROW_FIRST_CELL + cell] = EDGE_MASK_GLYPH;
     }
   }
 
   resetSceneTileOverlayAttributes(): void {
-    this.game.renderer.overlayTiles.fill(7, 184);
+    this.game.renderer.overlayTiles.fill(STREET_TILE_COLOR, STREET_OVERLAY_FIRST_CELL);
   }
 
   clearSceneTileViewport(invalidate: InvalidateTiles): void {
-    this.game.renderer.primaryTiles.fill(0, 160, 1000);
-    invalidate({ left: 0, right: 160, top: 0, bottom: 200 });
+    this.game.renderer.primaryTiles.fill(0, STREET_TILES_FIRST_CELL, STREET_TILES_END_CELL);
+    invalidate({ left: 0, right: PLAYFIELD_COLUMNS, top: 0, bottom: PLAYFIELD_ROWS });
   }
 
   resetViewportAndSceneTiles(invalidate: InvalidateTiles): void {
     this.game.camera.stepPixels = 0;
-    this.game.renderer.backgroundColor = 6;
+    this.game.renderer.backgroundColor = SCENE_BACKGROUND_COLOR;
     this.resetSceneTileOverlayAttributes();
     this.clearSceneTileViewport(invalidate);
   }
@@ -67,7 +90,7 @@ export class SceneSetup {
     this.game.stage.encounter.scrollGate = 'scrolling';
     this.game.renderer.paletteForegroundA = 0;
     this.game.renderer.paletteForegroundB = 0;
-    this.game.renderer.backgroundColor = color & 255;
+    this.game.renderer.backgroundColor = toByte(color);
     this.invalidateFirstSceneTileRow();
   }
 
@@ -86,12 +109,12 @@ export class SceneSetup {
   }
 
   initializeSceneResourceAndHudTemplate(invalidate: InvalidateTiles): void {
-    this.loadSceneResourceAndResetViewport(6, invalidate);
+    this.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR, invalidate);
     this.buildHudTileTemplate(invalidate);
   }
 
   prepareStageBackdrop(invalidate: InvalidateTiles): void {
-    this.loadSceneResourceAndResetViewport(6, invalidate);
+    this.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR, invalidate);
     this.game.camera.requestedPixelsPerUpdate = 0;
   }
 

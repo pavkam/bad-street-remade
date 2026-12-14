@@ -18,8 +18,7 @@ function paintFourColorTile(
   palette: number,
 ): void {
   for (let pair = 0; pair < TILE_WIDTH / 2; pair++) {
-    const color =
-      requiredAt(palettes, palette + ((packed >>> ((3 - pair) * 2)) & 3)) & LOW_NIBBLE_MASK;
+    const color = requiredAt(palettes, palette + ((packed >>> ((3 - pair) * 2)) & 3));
 
     destination[offset + pair * 2] = color;
     destination[offset + pair * 2 + 1] = color;
@@ -34,9 +33,9 @@ function paintTwoColorTile(
   packed: number,
   palette: number,
 ): void {
-  fillPixels(destination, offset, TILE_WIDTH, requiredAt(palettes, palette) & LOW_NIBBLE_MASK);
+  fillPixels(destination, offset, TILE_WIDTH, requiredAt(palettes, palette));
 
-  const foreground = requiredAt(palettes, palette + 3) & LOW_NIBBLE_MASK;
+  const foreground = requiredAt(palettes, palette + 3);
 
   for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
     if (packed & (0x80 >>> pixel)) {
@@ -89,7 +88,7 @@ export class EgaRenderer {
               buffers.work,
               target,
               TILE_WIDTH,
-              requiredAt(this.game.renderer.palettes, palette) & LOW_NIBBLE_MASK,
+              requiredAt(this.game.renderer.palettes, palette),
             );
           } else if (useFourColors) {
             paintFourColorTile(this.game.renderer.palettes, buffers.work, target, packed, palette);

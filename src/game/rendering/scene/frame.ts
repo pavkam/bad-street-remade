@@ -12,16 +12,19 @@ import type { Entity } from '../../entities/pool.js';
 
 import type { TileRectangle } from '../tiles.js';
 import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
-import { EDGE_MASK_CELL } from './renderer.js';
+import {
+  EDGE_MASK_CELL,
+  RESPONSE_IDLE,
+  SPRITE_DRAW_ORDER,
+  SPRITE_MARGIN_COLUMNS,
+  SPRITE_MARGIN_ROWS,
+} from './renderer.js';
 
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { type GameClock, waitTimerTickChanges } from '../../clock.js';
 
-/** Entity views keep sprite columns and rows with the original's offsets of 12 columns and 50 rows. */
-const SPRITE_MARGIN_COLUMNS = 12;
-const SPRITE_MARGIN_ROWS = 50;
 const PLAYFIELD_COLUMNS = 160;
 const PLAYFIELD_ROWS = 200;
 /** The rows above the street, drawn with the HUD, and the rows the frame shake displaces. */
@@ -36,12 +39,21 @@ const SCENE_BACKGROUND_COLOR = 6;
 const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
 const EVEN_ROW_MASK = 254;
-/** Background repaint order: later entities are painted first so earlier ones end up on top. */
-const BACKGROUND_REPAINT_ORDER = [3, 2, 1, 0, 4] as const;
 
 function isShakePending(responseCount: number): boolean {
   return (responseCount & BYTE_HIGH_BIT) === 0;
 }
+
+/** One band of the street (a height lane) separates the prop's anchor from its drawn row. */
+const PROP_BAND_OFFSET = 42;
+/** The prop's column keeps four-unit steps; its page bit (the world's second 256) is the top bit. */
+const COLUMN_MASK = 252;
+const PAGE_COLUMN_BIT = 128;
+/** An entity x of eight scene units is four byte columns of the playfield. */
+const SCENE_UNITS_PER_COLUMN = 8;
+const COLUMN_UNITS = 4;
+/** The value of a view's frame and box edges while nothing is drawn for it. */
+const NOT_DRAWN = 255;
 
 /** The last entity slot is the street prop, which is placed from a background region. */
 const PROP_SLOT = 4;
@@ -106,17 +118,18 @@ export class SceneFrames {
       if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
         const anchorY = renderer.propAnchorY();
 
-        record(
-          'previousProjectedX',
-          ((renderer.firstBandX >>> 1) | ((renderer.firstBandPastPage ? 1 : 0) << 7)) & 252,
-        );
-        record('previousY', (anchorY + 42) % 256);
+        // The prop stands where the first artwork cell's owner is: its x in four-unit columns, with
+        // the page bit as the top bit, and a row one band below the anchor.
+        const pageBit = renderer.firstBandPastPage ? PAGE_COLUMN_BIT : 0;
+
+        record('previousProjectedX', ((renderer.firstBandX >>> 1) | pageBit) & COLUMN_MASK);
+        record('previousY', toByte(anchorY + PROP_BAND_OFFSET));
         record('frame', actor.renderedFrame);
         view.previousRole =
           view.previousProjectedX === 0 || anchorY === 0 ? EntityRole.Unused : actor.role;
       } else {
         record('previousRole', actor.role);
-        record('previousProjectedX', Math.floor(actor.x / 8) * 4);
+        record('previousProjectedX', Math.floor(actor.x / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS);
         record('previousY', actor.y & EVEN_ROW_MASK);
         record('previousFacing', actor.facing);
         const oldFrame = view.frame;
@@ -142,9 +155,9 @@ export class SceneFrames {
 
       if (isUnusedEntityRole(view.previousRole)) {
         actor.renderedFrame = FrameState.Uninitialized;
-        view.frame = 255;
-        view.left = 255;
-        view.top = 255;
+        view.frame = NOT_DRAWN;
+        view.left = NOT_DRAWN;
+        view.top = NOT_DRAWN;
         view.right = 0;
         view.bottom = 0;
       } else {
@@ -293,7 +306,7 @@ export class SceneFrames {
     for (const bottom of [HUD_ROWS, PLAYFIELD_ROWS]) {
       renderer.copyBottom = bottom;
 
-      for (const slot of BACKGROUND_REPAINT_ORDER) {
+      for (const slot of SPRITE_DRAW_ORDER) {
         if (requiredAt(renderer.entityViews, slot).dirty !== 0) {
           renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, slot);
         }
@@ -325,7 +338,7 @@ export class SceneFrames {
 
     // A requested shake runs once; a set high bit (255) means none is requested.
     if (isShakePending(renderer.rendererResponseCount)) {
-      renderer.rendererResponseCount = 255;
+      renderer.rendererResponseCount = RESPONSE_IDLE;
       await this.shakeSceneAndPlayNoise(buffers, SHAKE_ROWS, environment);
     }
 
@@ -359,7 +372,7 @@ export class SceneFrames {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const view = requiredAt(renderer.entityViews, slot);
 
-      if (view.left === 255) {
+      if (view.left === NOT_DRAWN) {
         continue;
       }
 
