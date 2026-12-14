@@ -33,7 +33,7 @@ export class GrannyActor extends CombatantActor {
       yield* this.grannyRewardCheck();
 
       if (this.randomAtLeast(this.rewardThreshold)) {
-        if (!this.compareEntityXWithWrapDependentLimit().below) {
+        if (!this.passesEntryLimit()) {
           yield* this.grannyTurn();
           yield* this.grannyProjectileAttack();
         }
@@ -69,7 +69,7 @@ export class GrannyActor extends CombatantActor {
       yield this.presentFrame(frame);
     }
 
-    if (!this.compareEntityXWithWrapDependentLimit().below) {
+    if (!this.passesEntryLimit()) {
       this.spawn(move.exclamationBubble);
     }
 

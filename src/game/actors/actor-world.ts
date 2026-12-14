@@ -38,6 +38,9 @@ export const LinkedState = {
   Selected: 255,
 } as const;
 /** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
+/** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
+const PAGE_COMPARISON_ORIGIN = 195;
+
 /** An actor's health is a signed byte: zero and negative values both mean it has no stamina left. */
 export function isDepleted(health: number): boolean {
   return health === 0 || isNegativeByte(toByte(health));
@@ -133,7 +136,9 @@ export abstract class ActorWorld extends Actor<string> {
         this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
     } else {
       const linked = requiredAt(this.game.entities.items, this.state.linkedSlot);
-      const origin = 195;
+      // Both positions are measured from this point of the page before they are compared, so the
+      // comparison turns at the page's wrap point at x = 195 rather than at 0.
+      const origin = PAGE_COMPARISON_ORIGIN;
       const targetX =
         mode === 'linked-bearing'
           ? sceneCoordinate(linked.projectedX + requiredAt(FACING_RELATIVE_OFFSETS, linked.facing))
@@ -362,15 +367,11 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.boundaryMode = 0;
   }
 
-  comparePlayerHorizontalDistanceWithStageThreshold(): {
-    distance: number;
-    near: boolean;
-    threshold: number;
-  } {
-    const distance = this.horizontalPlayerDistance();
-    const threshold = requiredAt(VARIANT_TIMERS, this.game.session.active.variant);
-
-    return { distance, near: distance < threshold, threshold };
+  /** Whether the player is closer than the stage's reach, which is its timer value (VARIANT_TIMERS). */
+  isPlayerWithinStageReach(): boolean {
+    return (
+      this.horizontalPlayerDistance() < requiredAt(VARIANT_TIMERS, this.game.session.active.variant)
+    );
   }
 
   clearBoundaryModeAndCheckExitBand(): boolean {

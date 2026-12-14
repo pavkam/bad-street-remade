@@ -86,11 +86,10 @@ export class MafiosoActor extends CombatantActor {
     this.face('reverse');
     yield* this.mafiosoWalk();
     yield* this.mafiosoWalk();
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'mafiosoNearAttack', create: () => this.mafiosoNearAttack() },
-    );
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
+      name: 'mafiosoNearAttack',
+      create: () => this.mafiosoNearAttack(),
+    });
 
     for (;;) {
       this.face('linked');
@@ -142,12 +141,12 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *mafiosoMarginApproach(): ActorSequence {
-    this.react('interruptible', () => this.comparePlayerHorizontalDistanceWithStageMargin().near, {
+    this.react('interruptible', () => this.isPlayerWithinMarginalReach(), {
       name: 'mafiosoMarginAttack',
       create: () => this.mafiosoMarginAttack(),
     });
 
-    const nearLimit = this.compareEntityXWithWrapDependentLimit().below;
+    const nearLimit = this.passesEntryLimit();
 
     this.face('linked');
 
@@ -181,11 +180,10 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *mafiosoFastApproach(): ActorSequence {
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'mafiosoFastAttack', create: () => this.mafiosoFastAttack() },
-    );
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
+      name: 'mafiosoFastAttack',
+      create: () => this.mafiosoFastAttack(),
+    });
 
     for (;;) {
       this.face('linked');
@@ -215,11 +213,10 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *mafiosoSlowApproach(): ActorSequence {
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'mafiosoSlowAttack', create: () => this.mafiosoSlowAttack() },
-    );
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
+      name: 'mafiosoSlowAttack',
+      create: () => this.mafiosoSlowAttack(),
+    });
 
     for (;;) {
       yield* this.mafiosoFastWalk();
@@ -254,11 +251,10 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *mafiosoRepeatedApproach(): ActorSequence {
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'mafiosoRepeatedAttack', create: () => this.mafiosoRepeatedAttack() },
-    );
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
+      name: 'mafiosoRepeatedAttack',
+      create: () => this.mafiosoRepeatedAttack(),
+    });
 
     for (;;) {
       this.face('linked');
