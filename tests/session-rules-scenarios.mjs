@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
+import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { EntityRole } from '../dist/game/game-rules.js';
 import { entryScoreOf, scoreOf, secondsOf, setScore, setSeconds } from './session-probe.mjs';
 
@@ -354,7 +355,7 @@ function resetToMenu() {
   session.activePlayerOrdinal = 2;
   session.playerCount = 2;
   hud.warningCountdown = 4;
-  game.resetSessionWorkspace();
+  resetSessionWorkspace(game);
 
   return [
     scoreOf(session.active),
