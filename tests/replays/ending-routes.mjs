@@ -659,11 +659,21 @@ const deathContinues = [
       ArrowRight: [1],
     },
   },
+  {
+    level: 3,
+    start: 'opening',
+    checkpoint: 0,
+    checkpointSeed: {},
+    frames: 323,
+    keys: {},
+  },
 ];
 
 export const deathRoutes = deathContinues.map(({ keys, ...route }) => ({
   ...route,
-  id: `death-${route.level}`,
-  name: 'input-only run to a lost life, then the street restarts at its opening checkpoint',
+  id: route.id ?? `death-${route.level}`,
+  name:
+    route.name ??
+    'input-only run to a lost life, then the street restarts at its opening checkpoint',
   inputs: keyEdges(keys),
 }));

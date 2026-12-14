@@ -1,16 +1,21 @@
 // Finds a short input-only route on which the player loses a life in a level and the street restarts.
-// Usage: TAG_ROOT=<built tag checkout> node tools/reference/route-search/death.mjs LEVEL [MAXF] [OUT]
+// Usage: TAG_ROOT=<built tag checkout> [PREFIX_AT=<frame>] node tools/reference/route-search/death.mjs LEVEL [MAXF] [OUT]
 // LEVEL is the content variant, entered from its opening like beam.mjs. A few fixed policies are tried
 // on the original through a state snapshot (no search is needed: opponents reach a player who does not
 // defend): each holds its keys for the whole run. The first policy on which the lives drop wins. The
 // route continues until the street restarts with the player's stamina refilled, then 30 frames more.
-// Writes OUT (default death-LEVEL.json) with the edges as [frame, key, pressed] and the frame count.
+// With PREFIX_AT the route first plays the committed clear-LEVEL tape up to that stage frame, then
+// releases every key and applies the policy, so the life is lost after a checkpoint and the street
+// restarts from it. Writes OUT (default death-LEVEL.json) with the edges as [frame, key, pressed],
+// the frame count, the frame the life was lost and the checkpoint the street restarted at.
 import { writeFileSync } from 'node:fs';
+import { openingClearRoutes } from '../../../tests/replays/ending-routes.mjs';
 import { Sim } from './sim.mjs';
 
 const level = +process.argv[2];
 const maxFrames = +process.argv[3] || 2400;
 const out = process.argv[4] || `death-${level}.json`;
+const prefixAt = +process.env.PREFIX_AT || 0;
 const FULL_STAMINA = 10;
 const TAIL_FRAMES = 30;
 const policies = [
@@ -20,25 +25,51 @@ const policies = [
   { name: 'crouch', keys: ['ArrowDown'] },
   { name: 'walk right, hold attack', keys: ['ArrowRight', 'Enter'] },
 ];
+const prefixEdges = new Map();
+
+if (prefixAt) {
+  const clear = openingClearRoutes.find((route) => route.level === level);
+
+  for (const [frame, key, pressed] of clear.inputs) {
+    if (frame <= prefixAt) {
+      prefixEdges.set(frame, [...(prefixEdges.get(frame) ?? []), [key, pressed]]);
+    }
+  }
+}
 
 for (const policy of policies) {
   const sim = new Sim({ scenario: { level, checkpoint: 0 }, graphics: 'cga' });
   const first = sim.step([]);
   const startLives = first[2];
   const inputs = [];
-  let edges = policy.keys.map((key) => [key, true]);
+  const held = new Set();
   let lostAt;
   let restartedAt;
+  let restartCheckpoint;
   let frames;
 
   for (let frame = 1; frame <= maxFrames; frame++) {
+    let edges = prefixEdges.get(sim.frame) ?? [];
+
+    if (sim.frame === prefixAt + 1) {
+      edges = [...held].map((key) => [key, false]);
+    }
+
+    if (sim.frame === (prefixAt ? prefixAt + 1 : 1)) {
+      edges = [...edges, ...policy.keys.map((key) => [key, true])];
+    }
+
     for (const [key, pressed] of edges) {
       inputs.push([sim.frame, key, pressed]);
+
+      if (pressed) {
+        held.add(key);
+      } else {
+        held.delete(key);
+      }
     }
 
     const state = sim.step(edges);
-
-    edges = [];
 
     if (state[0] !== level) {
       break;
@@ -56,6 +87,7 @@ for (const policy of policies) {
       sim.frame > lostAt
     ) {
       restartedAt ??= sim.frame;
+      restartCheckpoint ??= state[1];
     }
 
     if (restartedAt !== undefined && sim.frame >= restartedAt + TAIL_FRAMES) {
@@ -69,7 +101,15 @@ for (const policy of policies) {
   if (frames !== undefined) {
     writeFileSync(
       out,
-      JSON.stringify({ level, policy: policy.name, lostAt, restartedAt, frames, inputs }),
+      JSON.stringify({
+        level,
+        policy: policy.name,
+        lostAt,
+        restartedAt,
+        restartCheckpoint,
+        frames,
+        inputs,
+      }),
     );
     break;
   }
