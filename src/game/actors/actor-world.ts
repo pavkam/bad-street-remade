@@ -21,7 +21,7 @@ import {
   type SpawnBehavior,
 } from './action.js';
 import { Actor } from './actor.js';
-import { sceneCoordinate, worldCoordinate } from '../entities/coordinates.js';
+import { sceneCoordinate, worldCoordinate, wrapStep } from '../entities/coordinates.js';
 import { ACTOR_RULES } from './rule-values.js';
 
 export const RULES = {
@@ -116,7 +116,7 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   nudge(delta: number): void {
-    this.state.horizontalDelta = sceneCoordinate(
+    this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
     this.state.framePhase = 0;
@@ -286,7 +286,7 @@ export abstract class ActorWorld extends Actor<string> {
           this.game.geometry.measureFarAnchor(this.slot, frame) -
           ownX;
 
-    this.state.horizontalDelta = sceneCoordinate(this.state.horizontalDelta + correction);
+    this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
   }
 
   /**

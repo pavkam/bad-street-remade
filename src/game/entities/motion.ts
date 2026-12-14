@@ -9,7 +9,7 @@ import {
 } from '../game-rules.js';
 
 import { BYTE_HIGH_BIT } from '../encoding.js';
-import { SCENE_UNITS_PER_PIXEL, wrapPixels } from './coordinates.js';
+import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels } from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
 
@@ -27,12 +27,6 @@ const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
 const OFFSCREEN_REENTRY_FROM_LEFT = 434;
 
 /** Scene units per screen pixel; positions in pixels are half the scene coordinate. */
-/**
- * A pending horizontal step is a byte whose high half is negative. The original reads it as the
- * byte minus 255, not minus 256, so a step of 255 is zero and 128 is -127.
- */
-const NEGATIVE_STEP_THRESHOLD = 128;
-const NEGATIVE_STEP_BIAS = 255;
 
 function wrapSceneX(position: number): number {
   return ((position % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
@@ -94,9 +88,7 @@ export class EntityMotion {
 
       if (this.game.entities.framesPending !== 0 && delta !== 0) {
         actor.horizontalDelta = 0;
-        const distance = delta >= NEGATIVE_STEP_THRESHOLD ? delta - NEGATIVE_STEP_BIAS : delta;
-
-        actor.x = wrapSceneX(actor.x + distance);
+        actor.x = wrapSceneX(actor.x + pendingStepDistance(delta));
       } else if (phase < 128) {
         if (phase !== MotionPhase.Continuous) {
           actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
