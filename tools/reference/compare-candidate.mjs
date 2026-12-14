@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { openingClearTapes } from '../../tests/replays/opening-clears.mjs';
 import { exportReplayContract, validateReplayContract } from './replay-contract.mjs';
 
 export async function compareCandidate(serializedContract) {
@@ -55,8 +56,13 @@ export async function compareCandidate(serializedContract) {
 }
 
 export async function verifyCandidate(referenceRoot, captures, evidenceRevision) {
-  const contract = await exportReplayContract(referenceRoot, captures, evidenceRevision);
+  const contract = await exportReplayContract(
+    referenceRoot,
+    captures,
+    evidenceRevision,
+    openingClearTapes,
+  );
   const recordings = await compareCandidate(contract);
 
-  console.log(`Candidate matched all ${recordings} tagged CGA/EGA recordings.`);
+  console.log(`Candidate matched all ${recordings} CGA/EGA recordings.`);
 }

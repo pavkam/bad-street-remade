@@ -6,27 +6,40 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parentPort, workerData } from 'node:worker_threads';
 import { digest, namedState, originalPixels, recordPresentation } from './projection.mjs';
-import { observe } from './tap.mjs';
+import { captureOriginalTape, loadOriginalAssets } from './extra.mjs';
+import { createSceneReference as tappedSceneReference, observe } from './tap.mjs';
 
-const { root, scenarioId } = workerData;
+const { root, scenarioId, extras = [] } = workerData;
 const tagged = (path) => pathToFileURL(join(root, path)).href;
 const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const originalRecorder = tagged('tests/replays/capture-original.mjs');
 const timingRecorder = tagged('tests/replays/controller.mjs');
 const tap = new URL('./tap.mjs', import.meta.url).href;
+const nativeEntry = new URL('./native-entry.mjs', import.meta.url).href;
 const { scenarios } = await import(tagged('tests/replays/scenarios.mjs'));
 const karate = json('tests/fixtures/karate-followup.json');
 const fixtures = { ...json('tests/replays/expected.json'), [karate.id]: karate };
+const randomTapes = {};
 const browserFrames = json('tests/browser-e2e/baseline.json');
 const { BrowserGame } = await import(tagged('dist/game.js'));
 const profiles = ['cga', 'ega'];
-const tapes = [...scenarios, karate];
+const tagTapes = [...scenarios, karate];
+// Candidate-side tapes (tests/replays/opening-clears.mjs) are recorded on the unmodified original by
+// extra.mjs, because the frozen tag only knows its own 23 tapes. They have no frozen baseline for
+// the clock, presentations or speaker, exactly like the karate follow-up: those are new recordings
+// from the frozen native controller.
+const baselineless = new Set([karate.id, ...extras.map((tape) => tape.id)]);
+const tapes = [...tagTapes, ...extras];
 const selected = tapes.filter((tape) => !scenarioId || tape.id === scenarioId);
+const taggedSelected = selected.filter((tape) => tagTapes.includes(tape));
+const extraSelected = selected.filter((tape) => extras.includes(tape));
 
-assert.equal(tapes.length, 23);
-assert.equal(new Set(tapes.map((tape) => tape.id)).size, 23);
+assert.equal(tagTapes.length, 23);
+assert.equal(new Set(tapes.map((tape) => tape.id)).size, tapes.length);
 assert.ok(selected.length, `unknown tape ${scenarioId}`);
-const routes = selected.flatMap((tape) => profiles.map((profile) => ({ tape, profile })));
+const routes = [...taggedSelected, ...extraSelected].flatMap((tape) =>
+  profiles.map((profile) => ({ tape, profile })),
+);
 const records = {};
 let originalCount = 0;
 
@@ -92,6 +105,11 @@ observe.original = (graphics) => {
 // This worker owns its module cache and terminates after a single recording.
 registerHooks({
   resolve(specifier, context, next) {
+    if (context.parentURL === timingRecorder && specifier === './scenarios.mjs') {
+      // Candidate-side tapes carry their own first-entry fields; every other tape keeps the tag's.
+      return { url: nativeEntry, shortCircuit: true };
+    }
+
     if (
       (context.parentURL === originalRecorder && specifier === '../scene-reference.mjs') ||
       (context.parentURL === timingRecorder && specifier === '../../dist/game/controller.js')
@@ -101,7 +119,42 @@ registerHooks({
     return next(specifier, context);
   },
 });
-await import(originalRecorder);
+if (taggedSelected.length) {
+  await import(originalRecorder);
+}
+
+assert.equal(originalCount, taggedSelected.length * profiles.length, 'incomplete original replay');
+
+// Record each candidate-side tape on the original through the tag's scene reference. The tap
+// forwards every rendered frame to the same observer as the tagged recorder.
+const originalAssets = extraSelected.length ? loadOriginalAssets(root) : undefined;
+
+for (const tape of extraSelected) {
+  const byProfile = Object.fromEntries(
+    profiles.map((profile) => [
+      profile,
+      captureOriginalTape(tappedSceneReference, originalAssets, tape, profile),
+    ]),
+  );
+
+  assert.deepEqual(
+    byProfile.cga.random,
+    byProfile.ega.random,
+    `${tape.id}: random requests differ`,
+  );
+  assert.equal(byProfile.cga.intervals.length, byProfile.ega.intervals.length, tape.id);
+  randomTapes[tape.id] = byProfile.cga.random;
+  fixtures[tape.id] = {
+    random: byProfile.cga.random,
+    intervals: byProfile.cga.intervals.map((interval, index) => ({
+      frame: interval.frame,
+      state: interval.state,
+      cga: { pixels: interval.pixels },
+      ega: { pixels: byProfile.ega.intervals[index].pixels },
+    })),
+  };
+}
+
 assert.equal(originalCount, routes.length, 'incomplete original replay');
 const { replay } = await import(timingRecorder);
 
@@ -168,7 +221,7 @@ for (const { tape, profile } of routes) {
       assert.equal(sample.state, historical.state, `${where} frozen game state`);
       assert.equal(sample.pixels, historical[profile].pixels, `${where} frozen raw pixels`);
       // The original Level 6 karate fixture covers RNG, raw pixels and state only.
-      if (tape.id !== karate.id) {
+      if (!baselineless.has(tape.id)) {
         assert.equal(sample.tick, historical.tick, `${where} frozen clock`);
         assert.equal(
           sample.presentations,
@@ -200,4 +253,4 @@ for (const { tape, profile } of routes) {
   await browser.dispose();
 }
 
-parentPort.postMessage({ version: 1, records });
+parentPort.postMessage({ version: 1, records, random: randomTapes });
