@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Follow-up to #230: ASCII stage digits (stageTens/stageOnes) as a stage number, HUD opponent-slot 255 sentinels as explicit empty slots, completion countdown bit tricks as named phases; byte/mask idioms in src/game/controller.ts, src/game/components.ts, src/game/input/controls.ts and the session/controller part of src/data/defaults.ts moved to their owners with domain types. Pin behaviour first; worker agent-levels.",
+  "effective_status": "done",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Name the remaining session and controller residues",
+  "version": 2508
+}
