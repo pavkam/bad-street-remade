@@ -1,19 +1,15 @@
 import { SpeechBubbleImage } from '../sprite-frames.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { displaced } from './frames.js';
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Each bubble rises a little every update (negative steps are upward) and is shown for a fixed time. */
+export const SPEECH_BUBBLE_MOVES = {
   showNiceDogBubble: {
-    frames: [
-      { image: SpeechBubbleImage.NiceDog, duration: 2, verticalStep: -1, motion: 'preserve' },
-    ],
+    drift: displaced(SpeechBubbleImage.NiceDog, 2, -1),
   },
   showBruteBubble: {
-    frames: [{ image: SpeechBubbleImage.Brute, duration: 1, verticalStep: -2, motion: 'stop' }],
+    drift: displaced(SpeechBubbleImage.Brute, 1, -2, 'stop'),
   },
   showExclamationBubble: {
-    frames: [
-      { image: SpeechBubbleImage.Exclamation, duration: 4, verticalStep: -2, motion: 'stop' },
-    ],
+    pop: displaced(SpeechBubbleImage.Exclamation, 4, -2, 'stop'),
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

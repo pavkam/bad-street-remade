@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as thrownObjectContent } from '../../data/actor-animations/thrown-object.js';
+import { THROWN_OBJECT_MOVES } from '../../data/actor-animations/thrown-object.js';
 import { requiredAt } from '../encoding.js';
 import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
@@ -35,62 +35,54 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *bombFuse(): ActorSequence {
+    const move = THROWN_OBJECT_MOVES.bombFuse;
+
     this.state.actionMode = ActionMode.Interruptible;
     this.setRendererControlToNegativeTwo();
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'removeOffscreen',
       create: () => this.removeOffscreen(),
     });
-    yield this.presentFrame(thrownObjectContent.bombFuse.frames[0]);
+    yield this.presentFrame(move.drop);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(thrownObjectContent.bombFuse.frames[1]);
-      yield this.presentFrame(thrownObjectContent.bombFuse.frames[2]);
-
-      if (this.repeat(thrownObjectContent.bombFuse.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        this.setPlayerSideFromEntityProjectedX();
-        this.sound(thrownObjectContent.bombFuse.sounds[0]);
-        this.broadcast(ActorSignal.Blast);
-        yield this.presentFrame(thrownObjectContent.bombFuse.frames[3]);
-        yield this.presentFrame(thrownObjectContent.bombFuse.frames[4]);
-        yield this.presentFrame(thrownObjectContent.bombFuse.frames[5]);
-        yield this.presentFrame(thrownObjectContent.bombFuse.frames[6]);
-        yield this.remove();
-
-        return;
+    do {
+      for (const frame of move.sputter) {
+        yield this.presentFrame(frame);
       }
+    } while (this.repeat(move.extraSputters));
+
+    this.setPlayerSideFromEntityProjectedX();
+    this.sound(move.blastCue);
+    this.broadcast(ActorSignal.Blast);
+
+    for (const frame of move.blast) {
+      yield this.presentFrame(frame);
     }
+
+    yield this.remove();
   }
 
   protected *bonusBounce(): ActorSequence {
+    const move = THROWN_OBJECT_MOVES.bonusBounce;
+
     this.state.actionMode = ActionMode.Locked;
     this.copyPlayerMotionDirection();
-    this.award(thrownObjectContent.bonusBounce.scoreAwards[0]);
+    this.award(move.scoreAward);
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'removeParticle',
       create: () => this.removeParticle(),
     });
 
-    cycle1: for (;;) {
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[0]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[1]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[2]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[3]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[4]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[5]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[6]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[7]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[8]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[9]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[10]);
-      yield this.presentFrame(thrownObjectContent.bonusBounce.frames[11]);
-      continue cycle1;
+    for (;;) {
+      for (const frame of move.bounce) {
+        yield this.presentFrame(frame);
+      }
     }
   }
 
   protected *collectableApproach(): ActorSequence {
+    const move = THROWN_OBJECT_MOVES.collectableApproach;
+
     this.setRendererControlToNegativeTwo();
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
@@ -98,45 +90,41 @@ export abstract class ThrownObjectActor extends EffectActor {
       create: () => this.removeOffscreen(),
     });
 
-    cycle1: for (;;) {
-      yield this.presentFrame(thrownObjectContent.collectableApproach.frames[0]);
-      phase2: {
-        if (!this.interact(thrownObjectContent.collectableApproach.interactions[0])) {
-          if (this.repeat(thrownObjectContent.collectableApproach.repeatCounts[0])) {
-            continue cycle1;
-          } else {
-            cycle3: for (;;) {
-              yield this.presentFrame(thrownObjectContent.collectableApproach.frames[1]);
+    for (;;) {
+      yield this.presentFrame(move.hover);
 
-              if (!this.interact(thrownObjectContent.collectableApproach.interactions[0])) {
-                yield this.presentFrame(thrownObjectContent.collectableApproach.frames[2]);
+      if (!this.interact(move.pickup)) {
+        if (this.repeat(move.extraHovers)) {
+          continue;
+        }
 
-                if (!this.interact(thrownObjectContent.collectableApproach.interactions[0])) {
-                  if (this.repeat(thrownObjectContent.collectableApproach.repeatCounts[1])) {
-                    continue cycle3;
-                  } else if (this.compareEntityHeightWithSeventy().above) {
-                    continue cycle1;
-                  } else {
-                    yield this.remove();
+        // The pickup bobs up and down until the player touches it or the bobbing runs out.
+        let collected: boolean;
 
-                    return;
-                  }
-                } else {
-                  break phase2;
-                }
-              } else {
-                break phase2;
-              }
-            }
+        do {
+          yield this.presentFrame(move.bobUp);
+          collected = this.interact(move.pickup);
+
+          if (!collected) {
+            yield this.presentFrame(move.bobDown);
+            collected = this.interact(move.pickup);
           }
-        } else {
-          break phase2;
+        } while (!collected && this.repeat(move.extraBobs));
+
+        if (!collected) {
+          if (this.compareEntityHeightWithSeventy().above) {
+            continue;
+          }
+
+          yield this.remove();
+
+          return;
         }
       }
 
       this.restorePlayerStaminaToTen();
-      this.award(thrownObjectContent.collectableApproach.scoreAwards[0]);
-      this.sound(thrownObjectContent.collectableApproach.sounds[0]);
+      this.award(move.scoreAward);
+      this.sound(move.pickupCue);
       yield this.remove();
 
       return;
@@ -148,28 +136,24 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *travelingImpact(): ActorSequence {
+    const move = THROWN_OBJECT_MOVES.travelingImpact;
+
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'finishTravelingImpact',
       create: () => this.finishTravelingImpact(),
     });
 
-    cycle1: for (;;) {
-      yield this.presentFrame(thrownObjectContent.travelingImpact.frames[0]);
+    do {
+      yield this.presentFrame(move.flight);
+    } while (!this.interact(move.hit));
 
-      if (!this.interact(thrownObjectContent.travelingImpact.interactions[0])) {
-        continue cycle1;
-      } else {
-        this.sound(thrownObjectContent.travelingImpact.sounds[0]);
-        yield this.remove();
-
-        return;
-      }
-    }
+    this.sound(move.hitCue);
+    yield this.remove();
   }
 
   protected *finishTravelingImpact(): ActorSequence {
-    this.sound(thrownObjectContent.finishTravelingImpact.sounds[0]);
+    this.sound(THROWN_OBJECT_MOVES.finishTravelingImpact.expireCue);
     yield this.remove();
   }
 

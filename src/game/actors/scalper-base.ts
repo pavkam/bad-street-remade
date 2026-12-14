@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as scalperContent } from '../../data/actor-animations/scalper.js';
+import { SCALPER_MOVES } from '../../data/actor-animations/scalper.js';
 import { requiredAt } from '../encoding.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
@@ -45,12 +45,12 @@ export abstract class ScalperBaseActor extends GameActor {
 
   protected *pauseAndPatrol(): ActorSequence {
     for (;;) {
-      yield this.presentFrame(scalperContent.scalperPatrol.frames[0]);
-      yield this.presentFrame(scalperContent.scalperPatrol.frames[1]);
+      yield this.presentFrame(SCALPER_MOVES.scalperPatrol.pause);
+      yield this.presentFrame(SCALPER_MOVES.scalperPatrol.lookAround);
 
       do {
         yield* this.scalperWalk();
-      } while (this.repeat(scalperContent.scalperPatrol.repeatCounts[0]));
+      } while (this.repeat(SCALPER_MOVES.scalperPatrol.extraWalks));
     }
   }
 
@@ -62,7 +62,7 @@ export abstract class ScalperBaseActor extends GameActor {
 
     do {
       yield* this.scalperWalk();
-    } while (this.repeat(scalperContent.scalperPatrol.repeatCounts[0]));
+    } while (this.repeat(SCALPER_MOVES.scalperPatrol.extraWalks));
 
     yield* this.pauseAndPatrol();
   }
@@ -81,13 +81,15 @@ export abstract class ScalperBaseActor extends GameActor {
   }
 
   protected *scalperPlayerEncounter(): ActorSequence {
+    const move = SCALPER_MOVES.scalperPlayerEncounter;
+
     if (!this.hasTimeoutEvent()) {
       if (!this.compareLinkSlotWithOneThenClearIt().below) {
         do {
           this.face('linked');
           this.face('reverse');
           yield* this.scalperRun();
-        } while (this.repeat(scalperContent.scalperPlayerEncounter.repeatCounts[0]));
+        } while (this.repeat(move.extraRuns));
 
         this.watchForPlayer();
         this.face('linked');
@@ -96,21 +98,18 @@ export abstract class ScalperBaseActor extends GameActor {
         return;
       }
 
-      yield this.presentFrame(scalperContent.scalperPlayerEncounter.frames[0]);
+      yield this.presentFrame(move.openCoat);
 
       // Preserve both attempts and the allocation gate: it makes the bomb/life drops exclusive.
-      if (
-        !this.randomAtLeast(scalperContent.scalperPlayerEncounter.randomThresholds[0]) &&
-        !this.spawn(scalperContent.scalperPlayerEncounter.spawns[0])
-      ) {
-        yield this.presentFrame(scalperContent.scalperPlayerEncounter.frames[1]);
+      if (!this.randomAtLeast(move.skipBombThreshold) && !this.spawn(move.bomb)) {
+        yield this.presentFrame(move.emptyHanded);
         yield* this.leaveScene();
 
         return;
       }
 
-      this.spawn(scalperContent.scalperPlayerEncounter.spawns[1]);
-      yield this.presentFrame(scalperContent.scalperPlayerEncounter.frames[2]);
+      this.spawn(move.heart);
+      yield this.presentFrame(move.offered);
     }
 
     yield* this.leaveScene();
@@ -121,15 +120,15 @@ export abstract class ScalperBaseActor extends GameActor {
   }
 
   protected *scalperWalk(): ActorSequence {
-    yield this.presentFrame(scalperContent.scalperWalk.frames[0]);
-    yield this.presentFrame(scalperContent.scalperWalk.frames[1]);
-    yield this.presentFrame(scalperContent.scalperWalk.frames[2]);
+    for (const frame of SCALPER_MOVES.scalperWalk.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 
   protected *scalperRun(): ActorSequence {
-    yield this.presentFrame(scalperContent.scalperRun.frames[0]);
-    yield this.presentFrame(scalperContent.scalperRun.frames[1]);
-    yield this.presentFrame(scalperContent.scalperRun.frames[2]);
+    for (const frame of SCALPER_MOVES.scalperRun.stride) {
+      yield this.presentFrame(frame);
+    }
   }
 
   compareLinkSlotWithOneThenClearIt(): {

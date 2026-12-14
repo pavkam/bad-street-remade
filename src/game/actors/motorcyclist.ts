@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as motorcyclistContent } from '../../data/actor-animations/motorcyclist.js';
+import { MOTORCYCLIST_MOVES } from '../../data/actor-animations/motorcyclist.js';
 import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -25,28 +25,31 @@ export class MotorcyclistActor extends EffectActor {
   }
 
   protected *motorcyclistImpact(): ActorSequence {
+    const move = MOTORCYCLIST_MOVES.motorcyclistImpact;
+
     this.state.actionMode = ActionMode.Locked;
-    this.sound(motorcyclistContent.motorcyclistImpact.sounds[0]);
+    this.sound(move.impactCue);
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'finishMotorcyclistImpact',
       create: () => this.finishMotorcyclistImpact(),
     });
-    yield this.presentFrame(motorcyclistContent.motorcyclistImpact.frames[0]);
-    yield this.presentFrame(motorcyclistContent.motorcyclistImpact.frames[1]);
-    yield this.presentFrame(motorcyclistContent.motorcyclistImpact.frames[2]);
-    yield this.presentFrame(motorcyclistContent.motorcyclistImpact.frames[3]);
+    yield this.presentFrame(move.flungFirst);
+    yield this.presentFrame(move.flungSecond);
+    yield this.presentFrame(move.flungThird);
+    yield this.presentFrame(move.flungFourth);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(motorcyclistContent.motorcyclistImpact.frames[4]);
-      continue cycle1;
+    for (;;) {
+      yield this.presentFrame(move.skidding);
     }
   }
 
   protected *finishMotorcyclistImpact(): ActorSequence {
-    this.hurt(motorcyclistContent.finishMotorcyclistImpact.healthCosts[0]);
-    this.sound(motorcyclistContent.finishMotorcyclistImpact.sounds[0]);
-    yield this.presentFrame(motorcyclistContent.finishMotorcyclistImpact.frames[0]);
-    this.award(motorcyclistContent.finishMotorcyclistImpact.scoreAwards[0]);
+    const move = MOTORCYCLIST_MOVES.finishMotorcyclistImpact;
+
+    this.hurt(move.healthCost);
+    this.sound(move.finishCue);
+    yield this.presentFrame(move.crash);
+    this.award(move.scoreAward);
     yield this.remove();
   }
 }
