@@ -6,7 +6,7 @@ import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
+import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
@@ -439,7 +439,9 @@ export class SceneRenderer {
     this.game.renderer.flushBounds.top = 32;
     this.game.renderer.flushBounds.bottom = 200;
     this.game.renderer.pendingBounds.bottom = 200;
-    this.game.renderer.pendingBounds.top = Math.min(32, this.game.renderer.pendingBounds.top) & 255;
+    this.game.renderer.pendingBounds.top = toByte(
+      Math.min(32, this.game.renderer.pendingBounds.top),
+    );
   }
 
   /** 8967: expand the requested dirty region bits into their original bounding union. */
