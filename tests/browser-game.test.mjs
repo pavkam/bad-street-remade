@@ -146,14 +146,14 @@ test('one browser owner loads artwork, reuses pixels and supports both display p
   h.browser.initialize();
   assert.equal(h.requests.length, 0);
   assert.equal(h.elements.start.disabled, false);
-  const video = new Uint8Array(16384);
+  const video = new Uint8Array(320 * 200);
 
-  video[0] = 0x1b;
+  video.set([0, 1, 2, 3]);
   h.browser.present(video, VideoMode.Cga);
   const first = h.frames[0];
 
   assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 0, 170, 170, 255]);
-  video[0] = 0xff;
+  video[0] = 3;
   h.browser.present(video, VideoMode.Cga);
   assert.equal(h.frames[1], first);
   const ega = new Uint8Array(320 * 200).fill(1);
@@ -161,7 +161,7 @@ test('one browser owner loads artwork, reuses pixels and supports both display p
   h.browser.present(ega, VideoMode.Ega);
   assert.equal(h.frames[2], first, 'same dimensions reuse the frame across profiles');
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
-  h.browser.present(video, VideoMode.Monochrome);
+  h.browser.present(new Uint8Array(640 * 200), VideoMode.Monochrome);
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[3], first);
 });
