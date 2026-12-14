@@ -8,15 +8,9 @@ import { PlayerReactions } from './player-reactions.js';
 
 /** Player locomotion: standing, crouching, walking and jumping. */
 export abstract class PlayerMovement extends PlayerReactions {
-  /** Picks the trajectory from the momentum built up, drawing the jump's progress first. */
+  /** Builds up the jump momentum, then picks the trajectory from it. */
   protected selectJumpArc(jumps: JumpArcs): JumpArc {
-    if (
-      this.decideAfter(() => {
-        this.advanceJumpProgress();
-      }, false)
-    ) {
-      return jumps.highTuck;
-    }
+    this.increaseJumpMomentum();
 
     if (this.compareJumpMomentumWithLongJumpThreshold().below) {
       return jumps.lowTuck;
