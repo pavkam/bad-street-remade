@@ -2419,7 +2419,7 @@
       "Publish the reviewed migration plan and dependency graph"
     ],
     "208": [
-      "07ca4b791821571506e08606296febb5a5e3c024b180e61366d2c6a4875ab8f5",
+      "c71af7d5f3287349be198b35cbdd1009076ab87489b45da8c50fdee1bde967b7",
       "lane",
       194,
       208,
@@ -2459,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "aad29528ae8e3898760964d3a28a822370769bf687c7cb7772ddd5fbf623f667",
+      "3b88ef5980fa66b6ebe2eb944bd803b41e5fcab76ae23fbf5b04a7e80b5986b8",
       "lane",
       194,
       213,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "d48419df29524fc7990648a0c7ed598ef086a50556b310242608760e424999a7",
+      "260b105c8f7d5bc6401d9c1889360395cd06ffb349ca29bdfd47c7112f789ca8",
       "lane",
       194,
       220,
@@ -2723,7 +2723,7 @@
       "Record a complete input-only Level 9 clear"
     ],
     "247": [
-      "a8e150b99233ba2e9ec4835c321b32fbd1fcdd1c2a2988f71414c9ac3466a0da",
+      "a7589d55dfdcccd74bbbb4f9ef46ecc8cfa40607065ec613efa4199144fda6bf",
       "task",
       194,
       208,
@@ -2731,7 +2731,7 @@
       "Record a complete input-only Level 7 clear"
     ],
     "248": [
-      "1878b08a59ca669bcfdd332b5f7bea519b541af1095de26bf85f20cb04edbe33",
+      "94e06cbf48854262651d942d0ce8f1345bc69add78a125a14b555407c5d40558",
       "task",
       194,
       208,
@@ -2843,7 +2843,7 @@
       "Author the Level 9 encounter scenario"
     ],
     "262": [
-      "36760c608f341ea0a8c739cec5e4b48cad30222c9febe22d52eda12a7735ab1b",
+      "82f64e1ef84953ada8666e9cb68bf44f537cadab76f5511e2e52772ae461e1a5",
       "task",
       194,
       227,
@@ -2851,7 +2851,7 @@
       "Author the Level 7 encounter scenario"
     ],
     "263": [
-      "4eec37dd97ed1eea46d132973b25b5786412e4b7a02f6f8b8678764f8bc8e31b",
+      "9a6b8c67a5f232bed4c54ec3bd991c1b9f2fc17e18bba1f287eddf7a01246b5b",
       "task",
       194,
       227,
@@ -3811,12 +3811,76 @@
       ""
     ],
     "386": [
-      "53226af2d76eec9a036b7cbb8d4ef4596b0939d866c034bf23ca8328a41f462e",
+      "8bcb94ad6c7c62276a775afbe9d9be7109e15b08cffd18610c8ef0c36391b3f4",
       "task",
       194,
       213,
       213,
       "Name the render geometry, owner cells and band tiles"
+    ],
+    "387": [
+      "fd2f12e7c2e2da757dde16eb637fbe378e1af3994e758ec698d7606eedce4318",
+      "comment",
+      194,
+      208,
+      248,
+      ""
+    ],
+    "388": [
+      "7f8abb16b93180112cdeb7591de2813db20d983626761159f9b48e806848286e",
+      "comment",
+      194,
+      208,
+      247,
+      ""
+    ],
+    "389": [
+      "5ef816d1741f0398b94161234f82cfa5a4907683305e40120d7a02be87b832db",
+      "comment",
+      194,
+      213,
+      386,
+      ""
+    ],
+    "390": [
+      "56afa89b10ccd6bae79dde62b74bb34959bb5a3c9aef45f503c0cb4fe9f870a2",
+      "comment",
+      194,
+      213,
+      375,
+      ""
+    ],
+    "391": [
+      "324feb459a7260b63ab0fbff7ae525b88ec2eca45c598996ce222f7cad2487aa",
+      "comment",
+      194,
+      208,
+      243,
+      ""
+    ],
+    "392": [
+      "d09a254aab4d197b7d27a2151af87c6b253377cd43938e81ffc47b541097f67e",
+      "comment",
+      194,
+      208,
+      246,
+      ""
+    ],
+    "393": [
+      "a5ba9a03fc2425b40f134a7271f41acc77d4bc5470c4ba2fd35fed7a927a6fa2",
+      "task",
+      194,
+      213,
+      213,
+      "Name the audio score player, HUD, high-score and input residue"
+    ],
+    "394": [
+      "672e5c49f830efa7e4954b0d7e05be18f96740a29be47b42c86f171c34731a27",
+      "task",
+      194,
+      220,
+      220,
+      "Simplify the player and shared actor engine"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",

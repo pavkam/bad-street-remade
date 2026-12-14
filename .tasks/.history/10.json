@@ -1240,5 +1240,718 @@
     "pane_name": "Claude Code",
     "parent": 194,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T04:53:50.629Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "clear-6 (f641801): variant 6 to 7, pure input including the karate guard, arrival stage frame 1029 in CGA and EGA, checkpoint 289, 109 draws. Worker gates: verify 704, locked reference exit 0 (re-recorded on the original and matched). Merged."
+      ],
+      "id": [
+        null,
+        387
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        248
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2606,
+    "item": 387,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 248,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T04:53:52.427Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "clear-7 (480199f): variant 7 to 9 (display 8), arrival stage frame 1154 in CGA and EGA, checkpoint 507, 242 draws. Worker gates: verify 704, locked reference exit 0. Merged."
+      ],
+      "id": [
+        null,
+        388
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        247
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2607,
+    "item": 388,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 247,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T04:54:35.363Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-moves interim f92d364: player headingOpposesFacing() confirmed as original (0000:5706 compares the direction byte with the facing byte, Left=1), kept with provenance. render-geometry owner cells, border masks and phase flags named; FRAME_BORDER_MASKS deleted. Approved: delete dead drawAction/ASSET_ACTION_CHANNELS/spriteChoices/spriteActions (unused since #369) and trim our own entity-residue pin by filtering, keeping shortBank results identical."
+      ],
+      "id": [
+        null,
+        389
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        386
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2608,
+    "item": 389,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 386,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:07.612Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2609,
+    "item": 248,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:07.710Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2610,
+    "item": 248,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:07.784Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        5,
+        6
+      ]
+    },
+    "id": 2611,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:07.823Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2612,
+    "item": 263,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:11.023Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2613,
+    "item": 247,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:11.045Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2614,
+    "item": 247,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:11.055Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        6,
+        7
+      ]
+    },
+    "id": 2615,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T04:58:11.081Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "todo"
+      ]
+    },
+    "id": 2616,
+    "item": 262,
+    "kind": "task",
+    "lane": 227,
+    "pane_name": "Claude Code",
+    "parent": 227,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T05:19:22.986Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Fixed (9529cf3): not picture selection; from the opening, Level 5 earns checkpoint 2 after the last drawn column, so the camera shows column 233 of 233-column art. Frames dumped from the original (EGA 1546-1600) show the scenery repeats with period 230; street-picture.ts reads 230 columns earlier past the art, with provenance; other streets still fail loudly on overrun. clear-5 matches the original in CGA and EGA. Worker gates: verify 722, e2e 14, locked reference exit 0 incl. clear-5."
+      ],
+      "id": [
+        null,
+        390
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        375
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2617,
+    "item": 390,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 375,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T05:47:21.630Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Level 8: 10 search configurations within 2 h; all die or stall at the first mafioso+bulldog pair (cols 81-87); best reached col 174. Retry later with heart rewards and dodge moves."
+      ],
+      "id": [
+        null,
+        391
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        243
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2618,
+    "item": 391,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 243,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T05:47:24.334Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Level 9: 13 configurations; three runs reached the final fight at col 236 but ran out of stamina; best died at frame 2333, near the 2500-presentation cap. Retry later with heart rewards and a raised cap on the candidate side."
+      ],
+      "id": [
+        null,
+        392
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        246
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2619,
+    "item": 392,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 246,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T05:47:26.274Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Byte idioms and parallel indices remaining in src/game/audio/score-player.ts, session/hud.ts, session/high-scores.ts, session/players.ts, input/controls.ts and src/resources.ts: express as named rules, typed results and domain parameters. Pin first. Worker agent-assets."
+      ],
+      "id": [
+        null,
+        393
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        213
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Name the audio score player, HUD, high-score and input residue"
+      ]
+    },
+    "id": 2620,
+    "item": 393,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T05:47:26.290Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2621,
+    "item": 393,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T05:47:26.303Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        14,
+        15
+      ]
+    },
+    "id": 2622,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T06:14:30.753Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "src/game/actors/player.ts (991 lines) and game-actor.ts (955 lines) still read like decompiled routines. Split them into cohesive behaviours (input interpretation, attacks and combos, reactions, life and respawn, linked follow-ups), remove the remaining byte idioms (game-actor 25, player 9, combatant 9), replace numeric state flags with discriminated states, and keep update order, facing at refresh, linked follow-ups and suspension unchanged. Pin first. Worker agent-moves."
+      ],
+      "id": [
+        null,
+        394
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Simplify the player and shared actor engine"
+      ]
+    },
+    "id": 2623,
+    "item": 394,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:14:30.831Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2624,
+    "item": 394,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:14:30.845Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        13,
+        14
+      ]
+    },
+    "id": 2625,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T06:14:33.711Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2626,
+    "item": 386,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:14:33.727Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2627,
+    "item": 386,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T06:14:33.743Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        12,
+        13
+      ]
+    },
+    "id": 2628,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
   }
 ]
