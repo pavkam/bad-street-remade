@@ -6715,5 +6715,52 @@
     "pane_name": "Claude Code",
     "parent": null,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T21:55:03.186Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "[agent-render] DONE follow-ups head 4a24c0d941a378b659bec3c1cc724a001e624755 (work/levels, not pushed; merged modernization first). Gates at that exact head: npm run verify exit 0 (802 tests), test:e2e:browser exit 0 (14/14), locked verify:reference from snapshot worktree exit 0 (REFEXIT=0). (1) palettes.ts: EGA_SPRITE_COLORS -> EGA_SPRITE_INKS (16 inks; every old byte had equal nibbles), CGA_SPAN_PATTERNS -> CGA_SPRITE_DITHER (16 palettes x 2 lines x 4 pixels), CGA_COLOR_LOOKUP -> CGA_TILE_DITHER (16 colours x even/odd line x 4 pixels). CGA tile renderer now keeps colours in its palette row and picks the dither line while painting (no in-place packing); cga-spans/ditherPixel packed helper gone. (2) render geometry: removed derivedX, derivedMasks, bandX, baseHeight, ownerCells.savedOffset and the second-lead derivation; derivedMasks[0] bit0 (only live reader) became renderer.firstBandPastPage. geometry.json: chains are digests, so I re-recorded from the PRE-change code (dist of the previous commit) with the reduced state (owner cells sans savedOffset, firstBandPastPage as old derivedMasks[0]&1); extents and call counts unchanged, new code reproduces all 10 chains. Filtered fixtures (no regeneration): renderer-initial-state.json lost derivedX/derivedMasks/bandX/baseHeight/savedPhase/rendererPhaseAndFlags/ownerCells[].savedOffset and gained firstBandPastPage=false; ui-residue.json lost the baseHeight element of lanes ([[59,101,143,185],236] -> [[...]]) with ui-residue-capture adjusted; session/players.ts lost its one baseHeight write and const (agent-session FYI). (3) scene phase byte: rendererPhaseAndFlags was set to 16 once and never cleared (phase bits <8, response phase <=3), so it is SPECIAL_TILE_COLOR_BIT=8 in video-format.ts; savedPhase/prepare/restore moved out of RenderGeometry into frame.ts updateScene/useStagePalette. Writer trace appended to docs/removed-actor-routines.md. 84 recordings present identical pictures vs previous head. Left, for whoever owns world/: rendererResponsePhase/rendererCombinedPhase (written by background.advanceCamera, now reach no pixel; pinned by street-camera.test digests; hit-offset draws must keep consuming RNG) and ownerCells tile cells outside the 8 edge-mask cells are dead writes (assets.ts is agent-actors')."
+      ],
+      "id": [
+        null,
+        435
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        426
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2795,
+    "item": 435,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 426,
+    "project": 194
   }
 ]

@@ -24,12 +24,12 @@ import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
 import type { BackgroundLayoutId } from '../data/backgrounds.js';
 import type { SceneColor } from './rendering/scene/colors.js';
 
-/** The menu's player-count choice swaps one player for two by flipping both low bits. */
-const PLAYER_COUNT_TOGGLE = 3;
 const ATTRACT_EXIT_WAITS = 100;
 /** Scene updates the "STAGE n" message and the stage-complete banner stay up. */
 const STAGE_START_MESSAGE_UPDATES = 90;
 const STAGE_COMPLETE_BANNER_UPDATES = 150;
+/** Scene updates between menu and stage polls. */
+const MENU_POLL_UPDATES = 3;
 /** Menu polls (three updates each) without a key before the attract demo starts. */
 const MENU_IDLE_ROUNDS_BEFORE_DEMO = 160;
 
@@ -210,6 +210,22 @@ export class BadstrGame {
   async runSessionLoop(): Promise<void> {
     const state = this.components;
 
+    this.prepareSessionScreen();
+
+    for (;;) {
+      state.renderer.rendererResponseCount = 255;
+      state.renderer.sceneCallbackFlag++;
+      state.hud.markTimerTileCellsDirty();
+      state.audio.soundSequence = SoundSequence.Music;
+      await this.runTitleMenuOrEnterDemo();
+      state.hud.initializePlayerSessionState(this.invalidateTiles);
+      await this.playStages();
+    }
+  }
+
+  private prepareSessionScreen(): void {
+    const state = this.components;
+
     state.renderer.rendererFlags = 0;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
@@ -221,69 +237,79 @@ export class BadstrGame {
     state.session.initializeEntityHeightLanes();
     state.renderer.rendererFlags = 27;
     state.hud.initializePlayerSessionState(this.invalidateTiles);
+  }
 
-    for (;;) {
-      state.renderer.rendererResponseCount = 255;
-      state.renderer.sceneCallbackFlag++;
-      state.hud.markTimerTileCellsDirty();
-      state.audio.soundSequence = SoundSequence.Music;
-      await this.runTitleMenuOrEnterDemo();
-      state.hud.initializePlayerSessionState(this.invalidateTiles);
-      let outcome: LifecycleOutcome = 'restart-stage';
+  /** Play stage after stage until the game returns to the menu. */
+  private async playStages(): Promise<void> {
+    let outcome: LifecycleOutcome = 'restart-stage';
 
-      while (outcome === 'restart-stage') {
-        this.boundary('stage.setup');
-        state.hud.drawPlayerTurnLabel(this.invalidateTiles);
-        state.scenes.prepareStageBackdrop(this.invalidateTiles);
-
-        if (stagePhase(state.session.active.completionCountdown) === 'clearing') {
-          if (state.session.active.progress !== 0 && (await this.awardRemainingTimeBonus())) {
-            break;
-          }
-
-          state.session.advanceStageState();
-        }
-
-        if (
-          state.scenes.prepareStageStartMessage(this.invalidateTiles) &&
-          (await this.waitWithSceneUpdates(STAGE_START_MESSAGE_UPDATES))
-        ) {
-          break;
-        }
-
-        if (state.session.mode.kind !== 'attract') {
-          state.session.initializeStageTimerDigits(
-            () => state.hud.markTimerTileCellsDirty(),
-            () => state.hud.updateStageTimerTiles(this.invalidateTiles),
-          );
-        }
-
-        state.entityAssets.resetEntityPool();
-        state.scenes.resetStageAttackProgress();
-        state.session.initializeStageSpawnStream();
-        const definition = state.levels.definition(state.session.active.variant);
-
-        state.renderer.foregroundColorA = definition.colors.primary;
-        state.renderer.foregroundColorB = definition.colors.secondary;
-
-        if (
-          await this.initializeAndPrefillStageScene(
-            definition.backgroundLayout,
-            definition.colors.backdrop,
-          )
-        ) {
-          break;
-        }
-
-        if (state.audio.soundSequence === SoundCueId.Knockdown) {
-          state.audio.soundSequence = SoundSequence.Music;
-        }
-
-        state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
-        this.boundary('stage.enter');
-        outcome = await this.runStageFrames();
+    while (outcome === 'restart-stage') {
+      if (!(await this.enterStage())) {
+        return;
       }
+
+      outcome = await this.runStageFrames();
     }
+  }
+
+  /** Show the stage's cards and prepare its scene; false when a key or the demo's end leaves for the menu. */
+  private async enterStage(): Promise<boolean> {
+    const state = this.components;
+
+    this.boundary('stage.setup');
+    state.hud.drawPlayerTurnLabel(this.invalidateTiles);
+    state.scenes.prepareStageBackdrop(this.invalidateTiles);
+
+    if (stagePhase(state.session.active.completionCountdown) === 'clearing') {
+      if (
+        state.session.active.passedStageDigit !== undefined &&
+        (await this.awardRemainingTimeBonus())
+      ) {
+        return false;
+      }
+
+      state.session.advanceStageState();
+    }
+
+    if (
+      state.scenes.prepareStageStartMessage(this.invalidateTiles) &&
+      (await this.waitWithSceneUpdates(STAGE_START_MESSAGE_UPDATES))
+    ) {
+      return false;
+    }
+
+    if (state.session.mode.kind !== 'attract') {
+      state.session.initializeStageTimerDigits(
+        () => state.hud.markTimerTileCellsDirty(),
+        () => state.hud.updateStageTimerTiles(this.invalidateTiles),
+      );
+    }
+
+    state.entityAssets.resetEntityPool();
+    state.scenes.resetStageAttackProgress();
+    state.session.initializeStageSpawnStream();
+    const definition = state.levels.definition(state.session.active.variant);
+
+    state.renderer.foregroundColorA = definition.colors.primary;
+    state.renderer.foregroundColorB = definition.colors.secondary;
+
+    if (
+      await this.initializeAndPrefillStageScene(
+        definition.backgroundLayout,
+        definition.colors.backdrop,
+      )
+    ) {
+      return false;
+    }
+
+    if (state.audio.soundSequence === SoundCueId.Knockdown) {
+      state.audio.soundSequence = SoundSequence.Music;
+    }
+
+    state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
+    this.boundary('stage.enter');
+
+    return true;
   }
 
   async runTitleMenuOrEnterDemo(): Promise<void> {
@@ -295,8 +321,8 @@ export class BadstrGame {
     }
 
     state.session.alternate.variant = 0;
-    state.session.active.progress = 0;
-    state.session.alternate.progress = 0;
+    state.session.active.passedStageDigit = undefined;
+    state.session.alternate.passedStageDigit = undefined;
     state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.selectStartingStage(state.session.menuStage);
@@ -310,16 +336,7 @@ export class BadstrGame {
     );
 
     for (;;) {
-      state.session.attractCountdown = 0;
-      state.session.menuPlayers = state.session.playerCount;
-      drawScreenText(state, screenText.menu, this.invalidateTiles);
-      drawScreenText(
-        state,
-        state.input.inputDeviceChoice === 0
-          ? screenText.keyboardControls
-          : screenText.joystickControls,
-        this.invalidateTiles,
-      );
+      this.drawMenu();
 
       while (this.pollKey() !== undefined) {
         // Drain buffered keys before accepting the next menu choice.
@@ -327,55 +344,84 @@ export class BadstrGame {
 
       this.boundary('menu.ready');
 
-      for (;;) {
-        state.timing.waitCountdown = 3;
-        const fire = this.readFire();
-        const key = fire ? undefined : this.pollKey();
+      if ((await this.waitForMenuChoice()) !== 'changed') {
+        return;
+      }
+    }
+  }
 
-        if (fire || key === '4') {
-          return;
+  private drawMenu(): void {
+    const state = this.components;
+
+    state.session.attractCountdown = 0;
+    state.session.menuPlayers = state.session.playerCount;
+    drawScreenText(state, screenText.menu, this.invalidateTiles);
+    drawScreenText(
+      state,
+      state.input.inputDeviceChoice === 0
+        ? screenText.keyboardControls
+        : screenText.joystickControls,
+      this.invalidateTiles,
+    );
+  }
+
+  /**
+   * Poll the menu until a choice is made: 'changed' after a setting was picked (the menu redraws),
+   * 'start' to play, or 'demo' after the idle time has passed.
+   */
+  private async waitForMenuChoice(): Promise<'changed' | 'start' | 'demo'> {
+    const state = this.components;
+
+    for (;;) {
+      state.timing.waitCountdown = MENU_POLL_UPDATES;
+      const fire = this.readFire();
+      const key = fire ? undefined : this.pollKey();
+
+      if (fire || key === '4') {
+        return 'start';
+      }
+
+      if (key === '1') {
+        let selected = state.session.menuStage + 1;
+
+        if (selected === state.session.furthestVariant) {
+          selected = 0;
         }
 
-        if (key === '1') {
-          let selected = state.session.menuStage + 1;
+        state.session.selectStartingStage(selected);
+        state.session.menuStage = selected;
 
-          if (selected === state.session.furthestVariant) {
-            selected = 0;
-          }
+        return 'changed';
+      }
 
-          state.session.selectStartingStage(selected);
-          state.session.menuStage = selected;
-          break;
+      if (key === '2') {
+        state.session.playerCount = state.session.playerCount === 1 ? 2 : 1;
+
+        if (state.input.inputDeviceChoice > 1) {
+          state.input.inputDeviceChoice = 1;
         }
 
-        if (key === '2') {
-          state.session.playerCount ^= PLAYER_COUNT_TOGGLE;
+        return 'changed';
+      }
 
-          if (state.input.inputDeviceChoice > 1) {
-            state.input.inputDeviceChoice = 1;
-          }
+      if (key === '3') {
+        state.input.inputDeviceChoice ^= 1;
 
-          break;
-        }
+        return 'changed';
+      }
 
-        if (key === '3') {
-          state.input.inputDeviceChoice ^= 1;
-          break;
-        }
+      do {
+        await this.renderFrame();
+      } while (state.timing.waitCountdown !== 0);
 
-        do {
-          await this.renderFrame();
-        } while (state.timing.waitCountdown !== 0);
+      state.session.attractCountdown++;
 
-        state.session.attractCountdown++;
+      if (state.session.attractCountdown === MENU_IDLE_ROUNDS_BEFORE_DEMO) {
+        state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
+        state.session.playerCount = 0;
+        state.session.active.variant = 0;
 
-        if (state.session.attractCountdown === MENU_IDLE_ROUNDS_BEFORE_DEMO) {
-          state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
-          state.session.playerCount = 0;
-          state.session.active.variant = 0;
-
-          return;
-        }
+        return 'demo';
       }
     }
   }
@@ -418,7 +464,7 @@ export class BadstrGame {
     const state = this.components;
 
     for (;;) {
-      state.timing.waitCountdown = 3;
+      state.timing.waitCountdown = MENU_POLL_UPDATES;
 
       if (state.session.mode.kind !== 'attract') {
         state.hud.drawActivePlayerScore(this.invalidateTiles);

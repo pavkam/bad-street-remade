@@ -23,9 +23,9 @@ export class SceneSetup {
   }
 
   resetAuxiliaryPoolsAndStageLookup(): void {
-    for (let cell = 25; cell >= 0; cell--) {
-      requiredAt(this.game.renderer.ownerCells, cell).savedOwner = 255;
-      requiredAt(this.game.renderer.ownerCells, cell).owner = 255;
+    for (const record of this.game.renderer.ownerCells) {
+      record.savedOwner = 255;
+      record.owner = 255;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {

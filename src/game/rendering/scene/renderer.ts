@@ -1,4 +1,5 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS } from '../../../data/entity-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
@@ -26,11 +27,10 @@ const EDGE_MASK_GLYPH = 255;
 export const EDGE_MASK_CELL = 1016;
 const PLAYER_ORIGIN_CORRECTION = 6;
 
-/** The tile and offset an actor's artwork owns in one cell of the background bands. */
+/** The owner of one artwork cell and the tile it shows. */
 export interface AssetTileOwner {
   savedOwner: number;
   owner: number;
-  offset: number;
   tile: number;
 }
 /** What was last drawn for an entity slot, and the box that must be repainted around it. */
@@ -88,10 +88,10 @@ export class SceneRenderer {
   sceneCallbackFlag = 0;
   rendererFlags = 0;
   rendererControl = 0;
-  ownerCells: AssetTileOwner[] = Array.from({ length: 26 }, () => ({
+  /** One record for each of EDGE_MASK_ARTWORK_CELLS, in that order. */
+  ownerCells: AssetTileOwner[] = EDGE_MASK_ARTWORK_CELLS.map(() => ({
     savedOwner: 0,
     owner: 0,
-    offset: 0,
     tile: 0,
   }));
 

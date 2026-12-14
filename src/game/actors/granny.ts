@@ -1,5 +1,4 @@
 import { GRANNY_MOVES, purseThrowThreshold } from '../../data/actor-animations/granny.js';
-import { toByte } from '../encoding.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -148,25 +147,27 @@ export class GrannyActor extends CombatantActor {
 
   /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
   selectRewardChance(): void {
-    this.game.entities.rewardThreshold = toByte(
-      purseThrowThreshold(this.game.session.active.bonusCounter >>> 2),
+    this.game.entities.rewardThreshold = purseThrowThreshold(
+      this.game.session.active.bonusCounter >>> 2,
     );
   }
 
-  /** Remembers the bonus counter and says whether it grew since the last look. */
+  /**
+   * The bonus counter is capped at RULES.maximumBonus (27) where it grows and floored at 0 where
+   * it is spent, so it and its remembered copy always fit a byte. Remembers it and says whether it
+   * grew since the last look.
+   */
   recordBonusProgress(): boolean {
     const previous = this.game.session.active.rewardCounter;
     const current = this.game.session.active.bonusCounter;
 
-    this.game.session.active.rewardCounter = toByte(current);
+    this.game.session.active.rewardCounter = current;
 
     return previous < current;
   }
 
   /** Throwing the purse spends two counts of the bonus counter, down to zero. */
   spendBonusProgress(): void {
-    this.game.session.active.bonusCounter = toByte(
-      Math.max(0, this.game.session.active.bonusCounter - 2),
-    );
+    this.game.session.active.bonusCounter = Math.max(0, this.game.session.active.bonusCounter - 2);
   }
 }
