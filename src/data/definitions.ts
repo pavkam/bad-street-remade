@@ -1,5 +1,4 @@
 import { SCORE_INSTRUMENTS, type ScoreInstruments } from './music.js';
-import type { SpawnPreset } from '../game/entities/spawn_presets.js';
 import { type ActorSpawn, actorSpawns } from './spawns.js';
 import { type PoseGeometry, poseGeometry } from './actor-poses.js';
 import { ASSET_VARIANTS } from './artwork-layout.js';
@@ -14,7 +13,8 @@ import type {
 /** Immutable source definitions are shared; per-game state is never stored here. */
 export interface GameDefinitions {
   readonly variants: readonly AssetVariantDefinition[];
-  readonly spawns: Readonly<Record<SpawnPreset, ActorSpawn>>;
+  /** Spawn presets by preset number; a game may register presets beside the built-in ones. */
+  readonly spawns: Readonly<Record<number, ActorSpawn>>;
   readonly roles: readonly EntityRoleDefinition[];
   readonly frames: readonly PoseGeometry[];
   readonly interactions: readonly InteractionDefinition[];

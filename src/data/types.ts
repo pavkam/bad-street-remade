@@ -27,10 +27,14 @@ export interface AssetVariantDefinition {
 }
 export interface EntityRoleDefinition {
   readonly assetVariant: number;
+  /** The global sprite image a pose number 0 of this role's sprite sheet shows. */
+  readonly firstFrame: number;
 }
 export interface InteractionDefinition {
   readonly height: number;
   readonly near: number;
   readonly far: number;
   readonly action: Impact;
+  /** Health the hit costs the player. */
+  readonly damage: number;
 }

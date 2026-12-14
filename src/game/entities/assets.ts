@@ -217,6 +217,11 @@ export class EntityAssets {
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
     const definition = this.game.definitions.spawns[preset];
+
+    if (definition === undefined) {
+      throw new RangeError(`Missing spawn preset ${String(preset)}`);
+    }
+
     const role = definition.role;
 
     const actor = this.game.entities.slot(entity);
