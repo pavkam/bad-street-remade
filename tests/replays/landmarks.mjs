@@ -91,6 +91,18 @@ export const landmarks = {
     134: { level: 10, checkpoint: 0, lives: 5 },
     135: { level: 10, checkpoint: 0, lives: 4 },
   },
+  // The menu-started clears of Levels 1 and 3 earn their checkpoints. The recorded state digests of the
+  // tag tapes ending-1 and ending-3 include the checkpoint byte, so these frames are the original's.
+  'ending-1': {
+    443: { level: 1, checkpoint: 0, lives: 5 },
+    444: { level: 1, checkpoint: 1, lives: 5 },
+  },
+  'ending-3': {
+    311: { level: 3, checkpoint: 0, lives: 5 },
+    312: { level: 3, checkpoint: 1, lives: 5 },
+    646: { level: 3, checkpoint: 1, lives: 5 },
+    647: { level: 3, checkpoint: 2, lives: 5 },
+  },
   bomb: {
     46: { drops: [BOMB] },
     103: { health: 5 },
