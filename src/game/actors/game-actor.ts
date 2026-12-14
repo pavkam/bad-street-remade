@@ -28,7 +28,8 @@ export type { ActorFacing, ActorInteraction, LinkedSpawn } from './actor-world.j
 
 export type BehaviorFactory = () => ActorSequence;
 export type { ActorBehavior } from './action.js';
-export type ReactionPhase = 'always' | 'interruptible';
+type ReactionPhase = 'always' | 'interruptible';
+
 interface ActorReaction {
   readonly test: () => boolean;
   respond: ActorBehavior;

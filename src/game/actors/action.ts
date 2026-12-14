@@ -46,9 +46,10 @@ export interface ActorBehavior {
   readonly name: string;
   readonly create: () => ActorSequence;
 }
-export interface ActorActionBehavior extends ActorBehavior {
+interface ActorActionBehavior extends ActorBehavior {
   readonly acceptsRequest: boolean;
 }
+
 export type ActionIdentity =
   | { readonly kind: 'input'; readonly buttons: number }
   | { readonly kind: 'intent'; readonly name: string };
