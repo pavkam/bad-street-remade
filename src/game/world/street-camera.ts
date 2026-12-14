@@ -25,6 +25,12 @@ export class StreetCamera {
     return (this.worldColumn - PREFILL_COLUMNS) * COLUMN_PIXELS;
   }
 
+  /** A new session starts at the left edge with no following request. */
+  resetForNewSession(): void {
+    this.resetViewport(0);
+    this.requestedPixelsPerUpdate = 0;
+  }
+
   resetViewport(phasePixels = COLUMN_PIXELS - 1): void {
     this.worldColumn = 0;
     this.stepPixels = 0;
