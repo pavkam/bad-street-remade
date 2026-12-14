@@ -1,6 +1,5 @@
 import { EntityKind } from '../game/entities/kinds.js';
-import { requiredAt } from '../game/encoding.js';
-import { firstSpriteFrames } from './actor-poses.js';
+import { firstSpriteImage } from './actor-poses.js';
 import { ArtworkVariant } from './artwork-variant.js';
 import type { EntityRoleDefinition } from './types.js';
 
@@ -37,6 +36,6 @@ export const ENTITY_ROLES_BY_KIND: Readonly<Record<EntityKind, EntityRole>> = {
 export const ENTITY_ROLES: readonly EntityRoleDefinition[] = Object.values(EntityKind).map(
   (kind) => ({
     assetVariant: ENTITY_ROLES_BY_KIND[kind].artwork,
-    firstFrame: requiredAt(firstSpriteFrames, kind),
+    firstFrame: firstSpriteImage(kind),
   }),
 );
