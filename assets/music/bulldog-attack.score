@@ -1,4 +1,4 @@
-cue 3 bulldog-attack
+cue bulldog-attack
 
 phrase low-bark
   @bark-low

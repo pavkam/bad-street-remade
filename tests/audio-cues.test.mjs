@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { SpeakerMixer } from '../dist/game/audio/speaker.js';
 import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/timing.js';
-import { SCORE_INSTRUMENTS, SOUND_CUES } from '../dist/data/music.js';
+import { SCORE_INSTRUMENTS, soundCue } from '../dist/data/music.js';
+import { SoundCueId } from '../dist/data/sound-cues.js';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
 import { captureOverlaps } from './audio-cues/overlaps.mjs';
 import { catalog, nativePatchesFromArchive } from './audio-cues/catalog.mjs';
@@ -113,7 +114,7 @@ test('score catalog retains all track assignments, phrase selections, instrument
 });
 
 test('a mistuned or mistimed note and a coalesced repeated frequency fail the independent interval', async (t) => {
-  const note = SOUND_CUES[3].phrases['upper-chime'][0];
+  const note = soundCue(SoundCueId.ExtraLife).phrases['upper-chime'][0];
   const { frequencyHz, steps } = note;
 
   try {

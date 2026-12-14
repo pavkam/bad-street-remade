@@ -1,4 +1,4 @@
-cue 4 extra-life
+cue extra-life
 
 phrase bell
   @award-slide

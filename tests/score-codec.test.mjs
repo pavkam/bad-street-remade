@@ -8,10 +8,7 @@ const library = parseInstruments(
   'patch award-slide\nglide=0.1833990374732885Hz transpose=1',
 );
 const file = 'extra-life.score';
-const example = readFileSync(
-  new URL('../assets/music/04-extra-life.score', import.meta.url),
-  'utf8',
-);
+const example = readFileSync(new URL('../assets/music/extra-life.score', import.meta.url), 'utf8');
 
 test('extra life resolves a shared patch phrase, pitched parts and the silent track', () => {
   const { definition } = parseCue(file, example, library);

@@ -21,11 +21,25 @@ if (result.status !== 0) {
 
 const { spriteFiles } = await import('../dist/data/actor-poses.js');
 const spriteArtwork = await actorArtwork(root, spriteFiles);
+const { SOUND_CUE_SELECTORS } = await import('../dist/data/sound-cues.js');
+const musicDirectory = fileURLToPath(new URL('../assets/music', import.meta.url));
+// Node tools and tests get every cue; the browser bundle only the ones an actor can request.
 const scoreModule = fileURLToPath(new URL('../dist/data/compiled-score.js', import.meta.url));
-const score = await compileScore(fileURLToPath(new URL('../assets/music', import.meta.url)));
+const shippedScoreModule = fileURLToPath(
+  new URL('../dist/data/compiled-score.shipped.js', import.meta.url),
+);
 
 await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
-await writeFile(scoreModule, `export default ${JSON.stringify(score)};\n`);
+
+for (const [module, shippedOnly] of [
+  [scoreModule, false],
+  [shippedScoreModule, true],
+]) {
+  const score = await compileScore(musicDirectory, SOUND_CUE_SELECTORS, { shippedOnly });
+
+  await writeFile(module, `export default ${JSON.stringify(score)};\n`);
+}
+
 const streetModule = fileURLToPath(new URL('../dist/data/compiled-street-art.js', import.meta.url));
 
 await writeFile(streetModule, `export default ${JSON.stringify(compileStreetPictures())};\n`);
@@ -40,7 +54,9 @@ await build({
         builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
           path: streetModule,
         }));
-        builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({ path: scoreModule }));
+        builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({
+          path: shippedScoreModule,
+        }));
       },
     },
   ],

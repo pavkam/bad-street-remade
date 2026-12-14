@@ -1,4 +1,4 @@
-cue 7 forward-strike
+cue forward-strike
 
 phrase low-pulse
   @low-strike

@@ -69,7 +69,10 @@ export function nativePatchesFromArchive(instruments) {
 // receives named pitches, hertz, gate lengths and arranged bars from the build.
 export async function originalScoreRecords(root) {
   const { readScore } = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
-  const { cues } = await readScore(resolve(root, 'assets/music'));
+  const { SOUND_CUE_SELECTORS } = await import(
+    pathToFileURL(resolve(root, 'dist/data/sound-cues.js'))
+  );
+  const { cues } = await readScore(resolve(root, 'assets/music'), SOUND_CUE_SELECTORS);
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const durationCode = new Map([
     [3, 0],
