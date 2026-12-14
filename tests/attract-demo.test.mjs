@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
 import { GameComponents } from '../dist/game/components.js';
+import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { PlayerActor } from '../dist/game/actors/player.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
 import { replayCanvas } from './replays/visible.mjs';
@@ -49,7 +50,7 @@ test('the attract player holds each original choice for its measured number of i
   }
 
   game.input.readDemoButtons();
-  game.resetSessionWorkspace();
+  resetSessionWorkspace(game);
   game.input.readDemoButtons();
   assert.equal(draws, choices.length + 2, 'a fresh session immediately draws its own move');
 });

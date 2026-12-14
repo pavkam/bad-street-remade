@@ -66,18 +66,4 @@ export class GameComponents {
   ) {
     this.definitions = definitions;
   }
-
-  /** Reset the domain values cleared when a new session begins. */
-  resetSessionWorkspace(): void {
-    this.actors.clear();
-
-    this.entities.resetForNewSession();
-    this.input.resetForNewSession();
-    this.session.resetForNewSession();
-    this.camera.resetForNewSession();
-    this.renderer.resetForNewSession();
-    this.stage.resetForNewSession();
-    this.hud.resetForNewSession();
-    this.timing.resetForNewSession();
-  }
 }
