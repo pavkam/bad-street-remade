@@ -1,0 +1,13 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "src/game/rendering/video-format.ts still carries BIOS mode numbers (VideoMode Cga 4, Monochrome 6, Ega 0x0d), EGA palette register bytes (0x3f, 0x04 and so on) and WorkPixels 0x10000. Express profiles as a DisplayProfile union and palettes as the colours they produce. Remove Monochrome if no path uses it. Pin present-frames first. Worker agent-levels.",
+  "effective_status": "in progress",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "status": "in progress",
+  "title": "Replace BIOS video modes and EGA palette register bytes with display profiles and colours",
+  "version": 2715
+}
