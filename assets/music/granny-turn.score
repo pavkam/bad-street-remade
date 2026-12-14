@@ -1,4 +1,4 @@
-cue 6 granny-turn
+cue granny-turn
 
 phrase octave-drop
   @octave-wrap

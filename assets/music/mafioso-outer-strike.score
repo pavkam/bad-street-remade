@@ -1,4 +1,4 @@
-cue 16 mafioso-outer-strike
+cue mafioso-outer-strike
 
 phrase octave-drop
   @octave-wrap

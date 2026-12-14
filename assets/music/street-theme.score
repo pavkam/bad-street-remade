@@ -1,4 +1,4 @@
-cue 1 street-theme
+cue street-theme
 
 phrase opening-arpeggio
   @street-arpeggio

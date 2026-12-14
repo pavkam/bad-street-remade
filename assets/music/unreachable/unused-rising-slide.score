@@ -1,4 +1,4 @@
-cue 5 unused-rising-slide
+cue unused-rising-slide
 
 phrase low-fall
   @low-octaves

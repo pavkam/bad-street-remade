@@ -1,4 +1,4 @@
-cue 19 unused-sustained-fifth
+cue unused-sustained-fifth
 
 phrase sustained-fifth
   @projectile-slide

@@ -1,4 +1,4 @@
-cue 14 lift-strike
+cue lift-strike
 
 phrase pickup
   @lift-pickup

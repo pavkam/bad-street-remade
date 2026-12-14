@@ -1,4 +1,4 @@
-cue 13 unused-octave-sweep
+cue unused-octave-sweep
 
 phrase octave-sweep
   @octave-wrap

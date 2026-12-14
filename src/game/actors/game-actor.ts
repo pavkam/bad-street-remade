@@ -1,11 +1,15 @@
 import { hasShortActionBank } from '../../data/artwork-rules.js';
-import { isNegativeByte, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import {
   ActionMode,
   ActorDirection,
   BoundaryMode,
+  canRecoverFromLinkedAttack,
   ControlButton,
   Facing,
+  isLinkedAttackInProgress,
+  isLinkedAttackOver,
+  LinkedState,
   MotionPhase,
 } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
@@ -22,7 +26,7 @@ import {
   SpawnBehavior,
 } from './action.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
-import { ActorWorld, isDepleted, LinkedState, RULES } from './actor-world.js';
+import { ActorWorld, isDepleted, RULES } from './actor-world.js';
 
 export type { ActorFacing, ActorInteraction, LinkedSpawn } from './actor-world.js';
 
@@ -246,7 +250,7 @@ export abstract class GameActor extends ActorWorld {
       };
     }
 
-    return ready || linked < LinkedState.Active;
+    return canRecoverFromLinkedAttack(linked);
   }
 
   private *refreshSelection(): ActorSequence {
@@ -264,7 +268,7 @@ export abstract class GameActor extends ActorWorld {
       };
     }
 
-    return linked <= 0 || linked === LinkedState.Idle;
+    return isLinkedAttackOver(linked);
   }
 
   protected restoreTransformed(): ActorSequence {
@@ -534,7 +538,9 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedActionActive(): boolean {
-    return isNegativeByte(requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState);
+    return isLinkedAttackInProgress(
+      requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState,
+    );
   }
 
   randomAtLeast(threshold: number): boolean {

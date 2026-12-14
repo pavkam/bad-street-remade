@@ -1,4 +1,4 @@
-cue 11 jump
+cue jump
 
 phrase low-slide
   @rising-jump
