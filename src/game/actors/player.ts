@@ -2,7 +2,7 @@ import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
 import { hitDamage } from '../../data/hits.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
+import { BYTE_MASK, isNegativeByte, requiredAt, toByte } from '../encoding.js';
 import { ActionMode, ControlButton, Facing } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import {
@@ -841,11 +841,11 @@ export class PlayerActor extends CombatantActor {
     withinRange: boolean;
   } {
     const total = this.state.y + ACTOR_RULES.heightStep;
-    const height = total & BYTE_MASK;
+    const height = toByte(total);
 
-    this.state.y = height & ACTOR_RULES.byteMask;
+    this.state.y = height;
 
-    return { height, withinRange: total <= ACTOR_RULES.byteMask };
+    return { height, withinRange: total <= BYTE_MASK };
   }
 
   decreaseEntityHeightByThirtyTwo(): {
@@ -853,9 +853,9 @@ export class PlayerActor extends CombatantActor {
     belowRange: boolean;
   } {
     const oldHeight = this.state.y;
-    const height = (oldHeight - ACTOR_RULES.heightStep) & BYTE_MASK;
+    const height = toByte(oldHeight - ACTOR_RULES.heightStep);
 
-    this.state.y = height & ACTOR_RULES.byteMask;
+    this.state.y = height;
 
     return { height, belowRange: oldHeight < ACTOR_RULES.heightStep };
   }
@@ -866,7 +866,7 @@ export class PlayerActor extends CombatantActor {
   } {
     const stamina = this.state.health;
 
-    return { stamina, depleted: stamina === 0 || Boolean(stamina & BYTE_HIGH_BIT) };
+    return { stamina, depleted: stamina === 0 || isNegativeByte(toByte(stamina)) };
   }
 
   compareJumpMomentumWithLongJumpThreshold(): {
@@ -887,7 +887,7 @@ export class PlayerActor extends CombatantActor {
   } {
     const value = this.game.entities.jumpMomentum;
 
-    return { below: value < ACTOR_RULES.byteMask, saturated: value === ACTOR_RULES.byteMask };
+    return { below: value < BYTE_MASK, saturated: value === BYTE_MASK };
   }
 
   targetRoleIsFatty(): boolean {
@@ -923,10 +923,9 @@ export class PlayerActor extends CombatantActor {
     if (expected >= ACTOR_RULES.attackButton) {
       const direction = this.state.direction;
       const facing = this.state.facing;
-      const reversed =
-        direction & BYTE_HIGH_BIT
-          ? facing === Facing.Right
-          : direction !== (facing === Facing.Right ? 0 : 1);
+      const reversed = isNegativeByte(toByte(direction))
+        ? facing === Facing.Right
+        : direction !== (facing === Facing.Right ? 0 : 1);
 
       if (reversed && expected & ACTOR_RULES.horizontalControls) {
         expected ^= ACTOR_RULES.horizontalControls;

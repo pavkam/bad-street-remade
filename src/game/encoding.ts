@@ -6,6 +6,21 @@
 export const BYTE_MASK = 0xff;
 /** The sign bit of a byte: free slots, "no lane" and negative scene steps set it. */
 export const BYTE_HIGH_BIT = 0x80;
+/** Wrap a value to a byte, as a register store does. */
+export function toByte(value: number): number {
+  return value & BYTE_MASK;
+}
+
+/** Whether a byte holds a negative number (its sign bit is set); `value` is 0 to 255. */
+export function isNegativeByte(value: number): boolean {
+  return value >= BYTE_HIGH_BIT;
+}
+
+/** A byte read as a signed number, -128 to 127. */
+export function signedByte(value: number): number {
+  return isNegativeByte(value) ? value - (BYTE_MASK + 1) : value;
+}
+
 export const WORD_MASK = 0xffff;
 /** Packed BCD digits and joystick words. */
 export const LOW_NIBBLE_MASK = 0x0f;
