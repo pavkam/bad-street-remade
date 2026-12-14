@@ -12,6 +12,8 @@ export const sixthStreet = {
   id: 6,
   nextId: 7,
   timeLimitSeconds: 120,
+  enemyReach: 32,
+  fastMomentum: true,
   backgroundLayout: 0,
   colors: DEFAULT_LEVEL_PALETTE,
 } as const satisfies LevelDefinition;

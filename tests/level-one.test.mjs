@@ -69,6 +69,8 @@ test('Level One scripts run code and retain original palette/layout values witho
     id: 1,
     nextId: 2,
     timeLimitSeconds: 160,
+    enemyReach: 27,
+    fastMomentum: false,
     backgroundLayout: 0,
     colors: { primary: 12, secondary: 15, backdrop: 11 },
   });

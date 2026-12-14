@@ -8,6 +8,8 @@ export const thirdStreet = {
   id: 3,
   nextId: 4,
   timeLimitSeconds: 150,
+  enemyReach: 30,
+  fastMomentum: false,
   backgroundLayout: 2,
   colors: GREEN_LEVEL_PALETTE,
 } as const satisfies LevelDefinition;

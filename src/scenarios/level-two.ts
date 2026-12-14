@@ -8,6 +8,8 @@ export const secondStreet = {
   id: 2,
   nextId: 3,
   timeLimitSeconds: 150,
+  enemyReach: 30,
+  fastMomentum: false,
   backgroundLayout: 1,
   colors: DEFAULT_LEVEL_PALETTE,
 } as const satisfies LevelDefinition;

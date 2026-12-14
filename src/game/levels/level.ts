@@ -19,6 +19,12 @@ export interface LevelDefinition {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
+  /** How close the player must be for an enemy of this street to act on it (the stage's timer value). */
+  readonly enemyReach: number;
+  /** Whether enemies of this street move at the faster momentum of the second half. */
+  readonly fastMomentum: boolean;
+  /** The street whose panorama this one draws, when it is not its own. */
+  readonly artVariant?: number;
   readonly backgroundLayout: BackgroundLayoutId;
   readonly colors: LevelPalette;
 }
