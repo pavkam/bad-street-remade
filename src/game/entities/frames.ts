@@ -27,8 +27,8 @@ export class EntityFrames {
 
   primeZeroEntityFramePhases(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      if (requiredAt(this.game.entities.items, entity).framePhase === 0) {
-        requiredAt(this.game.entities.items, entity).framePhase = 1;
+      if (this.game.entities.slot(entity).framePhase === 0) {
+        this.game.entities.slot(entity).framePhase = 1;
       }
     }
   }

@@ -1,12 +1,10 @@
-import { NO_ARTWORK_VARIANT } from '../../data/artwork-rules.js';
+import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import type { Entity } from '../entities/pool.js';
 import { EntityRole, MotionPhase } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
-/** An artwork variant's spawn lane of 255 means it has none, so the actor lands on the floor. */
-const NO_SPAWN_LANE = 255;
 const HEIGHT_PERIOD = 256;
 const SUBPIXEL_UNITS = 256;
 const FLOOR_HEIGHT = 236;
@@ -143,7 +141,7 @@ export abstract class Actor<Animation extends string> {
       const lane = variant.spawnLane;
 
       this.state.y =
-        lane >= NO_SPAWN_LANE
+        lane >= NO_LANE
           ? FLOOR_HEIGHT
           : (this.game.entities.laneBaselines[lane] ?? 0) + LANE_HEIGHT;
     } else {
