@@ -2419,7 +2419,7 @@
       "Publish the reviewed migration plan and dependency graph"
     ],
     "208": [
-      "c71af7d5f3287349be198b35cbdd1009076ab87489b45da8c50fdee1bde967b7",
+      "7ba0e595b89460a766c8793f8ae3402a38a6b62fdbe768204e8b58a25b588d8d",
       "lane",
       194,
       208,
@@ -2459,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "3b88ef5980fa66b6ebe2eb944bd803b41e5fcab76ae23fbf5b04a7e80b5986b8",
+      "b15ef4b4c8c865f0c014043771def1a1ffbbf43ef6e69ba202556eabd48d839d",
       "lane",
       194,
       213,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "260b105c8f7d5bc6401d9c1889360395cd06ffb349ca29bdfd47c7112f789ca8",
+      "b7ea58b1e8cc30897f75bb43f636ba60a2b72959b0fb8e7194c73fd890621c6e",
       "lane",
       194,
       220,
@@ -2531,7 +2531,7 @@
       "Define named actors, spawn variants and poses"
     ],
     "222": [
-      "309956631a712c4d09d466a4cae0e0c16a15cd2362b34f80fa8ea03e16b83f3d",
+      "2f406c7b6abfe6db9faaac74e5375f4fad3e23d216a9f9f54e9aae9292b1d848",
       "task",
       194,
       220,
@@ -2571,7 +2571,7 @@
       "Author Granny, carriers and thrown objects"
     ],
     "227": [
-      "609d60a8b037c04496e75f6aee84093fa439e281c5a84df691e87fc041763136",
+      "86161c8d9b15374a0c403d712254552fd2e5e9a3edf743cd7db553563199b0fb",
       "lane",
       194,
       227,
@@ -2699,7 +2699,7 @@
       "Record a complete input-only Level 8 clear"
     ],
     "244": [
-      "529b48df6cf0aab00aef0dc68ceb4f7b47ab32b107101a207facad8ccdd941fc",
+      "af9449d20764c59e30019e32fc79d91afb951c44cd0d2b2f3b1bba30ea8152c5",
       "task",
       194,
       208,
@@ -2819,7 +2819,7 @@
       "Author the Level 8 encounter scenario"
     ],
     "259": [
-      "70a7b082c70cda88812fd2e17b7b21e9130bb88b3afa049a9e53531b4a9c15ec",
+      "7f36802f21d53fd994df89c51f03d4c10ad2cee1386d952567511ceb899d45c2",
       "task",
       194,
       227,
@@ -2827,7 +2827,7 @@
       "Author the Level 5 encounter scenario"
     ],
     "260": [
-      "d2455f26bbbce91cd44527458f3613f6624ba6ab998afae4822e8a62316f549a",
+      "ca34c94516a02b093aba5d9189430fe26f02f91f7badbce4065016234c9fe3d6",
       "task",
       194,
       227,
@@ -2843,7 +2843,7 @@
       "Author the Level 9 encounter scenario"
     ],
     "262": [
-      "82f64e1ef84953ada8666e9cb68bf44f537cadab76f5511e2e52772ae461e1a5",
+      "ec06f5ce7f263dc095d73d32833db3381917ac6b59226e0e4e5edbcd9885689d",
       "task",
       194,
       227,
@@ -2851,7 +2851,7 @@
       "Author the Level 7 encounter scenario"
     ],
     "263": [
-      "9a6b8c67a5f232bed4c54ec3bd991c1b9f2fc17e18bba1f287eddf7a01246b5b",
+      "a6111d8904584d5fdac8798bf4e790116518545e1e84376a0b77f75e8e89dcb8",
       "task",
       194,
       227,
@@ -2859,7 +2859,7 @@
       "Author the Level 6 encounter scenario"
     ],
     "264": [
-      "2de4fe2f269d932d6818089d0679fe8496fbe0f1ae6a480a1888207d2bf6182a",
+      "aadc918ee523aa4f854a3a45dfdb51f294e31ae029833911233ae6af287ab9c3",
       "task",
       194,
       227,
@@ -3723,7 +3723,7 @@
       ""
     ],
     "375": [
-      "5597ddc9dc802dd8461426b30ca83a3fcdd1a7638a7f7ac7461b8b958b629a93",
+      "5695b4e39e4482a0028c743ef056b692cb1cc009e5fd01f4f6cb3e272f5edc7f",
       "task",
       194,
       213,
@@ -3875,12 +3875,92 @@
       "Name the audio score player, HUD, high-score and input residue"
     ],
     "394": [
-      "672e5c49f830efa7e4954b0d7e05be18f96740a29be47b42c86f171c34731a27",
+      "8661687549cf5a20134307d7315a456a337aeecc571c3ea0cb80ffee4ed4ae7f",
       "task",
       194,
       220,
       220,
       "Simplify the player and shared actor engine"
+    ],
+    "395": [
+      "76014c1dff59b87a70f0e1879cd2ccc2016a7440982c641c4c5ebb4d2576f91a",
+      "task",
+      194,
+      213,
+      213,
+      "Dissolve the renderer defaults and remaining raster idioms"
+    ],
+    "396": [
+      "d2f88d9cad83a4d6284f8b32dcc80343850d26ddbc1f649b753d143bb2ce0156",
+      "comment",
+      194,
+      220,
+      394,
+      ""
+    ],
+    "397": [
+      "1e500e12547be7ba44a747f8f3ea8415b8a9d1f4a8f00baa21334b3c7ea312ed",
+      "comment",
+      194,
+      213,
+      393,
+      ""
+    ],
+    "398": [
+      "a5d526911100a84381416492938d5bd3bbb0caaa705cd6fa650dd2f5826c9162",
+      "comment",
+      194,
+      227,
+      259,
+      ""
+    ],
+    "399": [
+      "c2a7a8968f07a0d2a758d6a780d127a0e6a4ed911b2ccf2b7c3459d26c411229",
+      "comment",
+      194,
+      227,
+      260,
+      ""
+    ],
+    "400": [
+      "73be587c902cd94d08dcefc235caa2971821e5e5ebca6871f9b12d638f9335ee",
+      "comment",
+      194,
+      227,
+      262,
+      ""
+    ],
+    "401": [
+      "47b46b65d9ea93a41b82783424a1eaaa7750c016002879a331c1967307705bff",
+      "comment",
+      194,
+      227,
+      263,
+      ""
+    ],
+    "402": [
+      "108a0fbd3cd2a695af1f815cd84f42c52ee5ab2c5124d62469ff46216a54165d",
+      "comment",
+      194,
+      227,
+      264,
+      ""
+    ],
+    "403": [
+      "ac70675ac2d04d121320e9c15192e8cc24509afe55f22accfb8316a675071e4a",
+      "comment",
+      194,
+      227,
+      258,
+      ""
+    ],
+    "404": [
+      "a52bbd6563c0b8b4f2d4dd953b198d1abc283092a4f1c8356413438860cbe07f",
+      "comment",
+      194,
+      227,
+      261,
+      ""
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",

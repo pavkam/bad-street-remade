@@ -1,10 +1,13 @@
 {
   "agent": "shell",
-  "block_id": "block:01a26f61-aa1b-7943-95d8-3ad2038030c9",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Place origins, facing-sensitive hit/hurt regions, lanes, signed offsets, reach, rewards and fractional motion beside the pose or move that uses them. Document coordinate spaces and proven wrap/rounding points.\n\nAcceptance\nTest both facings, wrap, edge contact, misses, linked anchors, jump/landing, damage and score. Pin the original hit extents of frame 128 to 0, 141 to 13 and pending 255 to 127 where applicable. Mirroring and dirty bounds still use the full index. Replays retain collision and frame timing.",
-  "effective_status": "todo",
-  "pane_name": "Coordinate BADSTR’s TypeScript port | bad-street-remade",
-  "status": "todo",
+  "effective_status": "in progress",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "status": "in progress",
   "title": "Express geometry, movement and combat in game units",
-  "version": 2132
+  "version": 2664
 }
