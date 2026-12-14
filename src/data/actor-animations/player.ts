@@ -4,7 +4,7 @@ import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import { InteractionId } from '../hits.js';
 import { SoundCueId } from '../sound-cues.js';
-import { aloft, pose } from './frames.js';
+import { aloft, groundedPose, pose } from './frames.js';
 import type { ActorFrame, ActorMotion } from '../../game/actors/actor.js';
 import type { JumpArcs } from './types.js';
 
@@ -47,18 +47,13 @@ function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArc
 }
 
 /** The ready stance on the ground; every move that returns control to the player ends here. */
-const READY_ON_GROUND: ActorFrame = {
-  image: poses.Ready,
-  duration: 1,
-  verticalStep: 'ground',
-  motion: 'stop',
-};
+const READY_ON_GROUND: ActorFrame = groundedPose(poses.Ready, 1, 'stop');
 
 /** Moves authored as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const PLAYER_MOVES = {
   /** Hop into the air along a fixed vertical arc, hitting low on every step, then land. */
   risingStrike: {
-    windUp: { image: poses.Ready, duration: 2, verticalStep: 0, motion: 'stop' },
+    windUp: pose(poses.Ready, 2, 'stop'),
     arc: [
       { frame: rising(-16), shiftBefore: LAUNCH_SHIFT },
       { frame: rising(-2), shiftBefore: LAUNCH_SHIFT },
@@ -73,14 +68,11 @@ export const PLAYER_MOVES = {
   },
   /** Reach out and grab; a miss whiffs, a catch holds and may draw the dog's compliment. */
   forwardThrow: {
-    grab: { image: poses.ThrowReach, duration: 1, verticalStep: 0, motion: 'preserve' },
+    grab: pose(poses.ThrowReach, 1),
     hit: { definition: InteractionId.Knockback, anchor: 44 },
-    whiff: [
-      { image: poses.ThrowExtend, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ThrowReach, duration: 3, verticalStep: 0, motion: 'preserve' },
-    ],
-    holdExtend: { image: poses.ThrowExtend, duration: 3, verticalStep: 0, motion: 'preserve' },
-    holdReach: { image: poses.ThrowReach, duration: 3, verticalStep: 0, motion: 'preserve' },
+    whiff: [pose(poses.ThrowExtend, 3), pose(poses.ThrowReach, 3)],
+    holdExtend: pose(poses.ThrowExtend, 3),
+    holdReach: pose(poses.ThrowReach, 3),
     dogBubble: {
       preset: SpawnPreset.SpeechBubble,
       behavior: SpawnBehavior.NiceDogBubble,
@@ -91,13 +83,13 @@ export const PLAYER_MOVES = {
   },
   /** Crouch back, slide forward into a low kick, then recover. */
   sweep: {
-    guard: { image: poses.SweepGuard, duration: 2, verticalStep: 0, motion: 'preserve' },
-    crouch: { image: poses.GuardBent, duration: 2, verticalStep: 0, motion: 'preserve' },
-    turn: { image: poses.SweepTurn, duration: 2, verticalStep: 0, motion: 'preserve' },
-    kick: { image: poses.SideKick, duration: 1, verticalStep: 0, motion: 'preserve' },
-    kickHold: { image: poses.SideKick, duration: 3, verticalStep: 0, motion: 'preserve' },
-    recover: { image: poses.Ready, duration: 1, verticalStep: 0, motion: 'preserve' },
-    settle: { image: poses.Ready, duration: 1, verticalStep: 'ground', motion: 'stop' },
+    guard: pose(poses.SweepGuard, 2),
+    crouch: pose(poses.GuardBent, 2),
+    turn: pose(poses.SweepTurn, 2),
+    kick: pose(poses.SideKick, 1),
+    kickHold: pose(poses.SideKick, 3),
+    recover: pose(poses.Ready, 1),
+    settle: groundedPose(poses.Ready, 1, 'stop'),
     crouchShift: -42,
     returnShift: 42,
     hit: { definition: InteractionId.Upper, anchor: 44 },
@@ -246,12 +238,12 @@ export const PLAYER_MOVES = {
     jumps: jumpArcs('preserve', 'preserve'),
   },
   idle: { stance: pose(poses.Ready, 1) },
-  heldCrouch: { crouch: { image: poses.Crouch, duration: 1, verticalStep: 0, motion: 'stop' } },
+  heldCrouch: { crouch: pose(poses.Crouch, 1, 'stop') },
   walkWhileHeld: {
     stand: pose(poses.Ready, 1),
     /** One walk cycle; the command is re-checked before each pose. */
     stride: [
-      { image: poses.WalkWide, duration: 3, verticalStep: 0, motion: { speed: 3.0 } },
+      pose(poses.WalkWide, 3, { speed: 3.0 }),
       pose(poses.WalkUpright, 3),
       pose(poses.WalkFrontFoot, 3),
       pose(poses.WalkBent, 3),
@@ -281,7 +273,7 @@ export const PLAYER_MOVES = {
   /** Grab, lift overhead and throw; against a fatty the lift fails and the player collapses. */
   heldLinkedStrike: {
     lungeShift: 4,
-    strike: { image: poses.StrikeExtended, duration: 1, verticalStep: 0, motion: 'stop' },
+    strike: pose(poses.StrikeExtended, 1, 'stop'),
     hit: { definition: InteractionId.Transform, anchor: 50 },
     grab: pose(poses.StrikeExtended, 2),
     recoilShift: -20,
@@ -309,11 +301,11 @@ export const PLAYER_MOVES = {
   /** The player is knocked down sliding to a stop; with no stamina left the fall is fatal. */
   slidingKnockdown: {
     slide: [
-      { image: poses.Grounded, duration: 1, verticalStep: 'ground', motion: { speed: 12.0 } },
-      { image: poses.Grounded, duration: 1, verticalStep: 0, motion: { speed: 9.0 } },
-      { image: poses.Grounded, duration: 1, verticalStep: 0, motion: { speed: 6.0 } },
-      { image: poses.Grounded, duration: 1, verticalStep: 0, motion: { speed: 3.0 } },
-      { image: poses.Grounded, duration: 1, verticalStep: 0, motion: 'stop' },
+      groundedPose(poses.Grounded, 1, { speed: 12.0 }),
+      pose(poses.Grounded, 1, { speed: 9.0 }),
+      pose(poses.Grounded, 1, { speed: 6.0 }),
+      pose(poses.Grounded, 1, { speed: 3.0 }),
+      pose(poses.Grounded, 1, 'stop'),
     ],
     healthCost: 5,
     knockdownCue: SoundCueId.Knockdown,
