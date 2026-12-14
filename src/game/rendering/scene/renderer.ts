@@ -34,8 +34,7 @@ const EDGE_MASK_GLYPH = 255;
 const EDGE_MASK_CELL = 1016;
 const PLAYER_ORIGIN_CORRECTION = 6;
 
-/** SceneRenderer owns this subsystem's values and operations. */
-/** Composite AssetTileOwner state; original encodings are decoded at the format boundary. */
+/** The tile and offset an actor's artwork owns in one cell of the background bands. */
 export interface AssetTileOwner {
   savedOffset: number;
   savedOwner: number;
@@ -43,7 +42,7 @@ export interface AssetTileOwner {
   offset: number;
   tile: number;
 }
-/** Composite EntityRenderView state; original encodings are decoded at the format boundary. */
+/** What was last drawn for an entity slot, and the box that must be repainted around it. */
 export interface EntityRenderView {
   originCorrection: number;
   left: number;
@@ -61,7 +60,7 @@ export interface EntityRenderView {
   dirtyTop: number;
   dirtyBottom: number;
 }
-/** Composite BackgroundRegion state; original encodings are decoded at the format boundary. */
+/** The top-left corner of one repaint region of the background. */
 export interface BackgroundRegion {
   x: number;
   y: number;
@@ -69,6 +68,7 @@ export interface BackgroundRegion {
 
 export type BackgroundSource = 'tiles' | 'cache';
 
+/** SceneRenderer owns the tile planes, repaint bookkeeping and the draw into the work layers. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
@@ -184,8 +184,20 @@ export class SceneRenderer {
   paletteRow = 0;
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
   derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
-  defaultForegroundColor = 0;
   constructor(readonly game: GameComponents) {}
+
+  /** Clear what a new session must not inherit: the shake request, hit response and colours. */
+  resetForNewSession(): void {
+    this.rendererResponseCount = 0;
+    this.rendererResponsePhase = 0;
+    this.rendererCombinedPhase = 0;
+    this.sceneCallbackFlag = 0;
+    this.backgroundColor = 0;
+    this.foregroundColorA = 0;
+    this.foregroundColorB = 0;
+    this.configurationCountdown = 0;
+  }
+
   setCurrentRectangle(rectangle: TileRectangle): void {
     this.clipLeft = rectangle.left;
     this.clipRight = rectangle.right;
@@ -446,7 +458,7 @@ export class SceneRenderer {
     );
   }
 
-  /** 8967: expand the requested dirty region bits into their original bounding union. */
+  /** Expand the requested dirty region bits into their original bounding union. */
   collectDirtyRendererRegionBounds(requested: number): void {
     for (let region = 7; region >= 0; region--) {
       const mask = 1 << region;

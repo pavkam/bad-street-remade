@@ -22,7 +22,7 @@ function seededDraws() {
  * Run the controller with a scripted keyboard and record the hash of every picture handed to the
  * shipped presenter. The hash is of the displayed RGBA, which is all the player sees.
  */
-async function capture(graphics, script) {
+export async function capture(graphics, script) {
   const stop = Symbol('scenario complete');
   const hashes = [];
   let tick = 0;
@@ -136,7 +136,7 @@ const startStage = (name, game) => {
 };
 
 // Scripts keep state (keys already pressed), so each run builds its own.
-const createScenarios = () => ({
+export const createScenarios = () => ({
   // The splash, title picture and first menu.
   title: (name, game, context) => {
     if (name === 'menu.ready') {

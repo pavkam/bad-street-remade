@@ -24,7 +24,6 @@ export function signedByte(value: number): number {
 export const WORD_MASK = 0xffff;
 /** Packed BCD digits and joystick words. */
 export const LOW_NIBBLE_MASK = 0x0f;
-export const HIGH_NIBBLE_MASK = 0xf0;
 
 /** Read an element that must exist, which `noUncheckedIndexedAccess` otherwise makes optional. */
 export function requiredAt<T>(values: ArrayLike<T>, index: number): T {

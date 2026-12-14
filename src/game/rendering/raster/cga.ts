@@ -54,7 +54,7 @@ export class CgaRenderer {
     }
   }
 
-  /** 9782: tile expansion, palette changes, and background caching. */
+  /** Tile expansion, palette changes, and background caching. */
   renderCgaRectangleIntoWorkBuffer(
     buffers: VideoBuffers,
     paletteTable: readonly number[] = CGA_COLOR_LOOKUP,
