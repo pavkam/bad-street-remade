@@ -24,8 +24,6 @@ import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
 import type { BackgroundLayoutId } from '../data/backgrounds.js';
 import type { SceneColor } from './rendering/scene/colors.js';
 
-/** The menu's player-count choice swaps one player for two by flipping both low bits. */
-const PLAYER_COUNT_TOGGLE = 3;
 const ATTRACT_EXIT_WAITS = 100;
 /** Scene updates the "STAGE n" message and the stage-complete banner stay up. */
 const STAGE_START_MESSAGE_UPDATES = 90;
@@ -238,7 +236,10 @@ export class BadstrGame {
         state.scenes.prepareStageBackdrop(this.invalidateTiles);
 
         if (stagePhase(state.session.active.completionCountdown) === 'clearing') {
-          if (state.session.active.progress !== 0 && (await this.awardRemainingTimeBonus())) {
+          if (
+            state.session.active.passedStageDigit !== undefined &&
+            (await this.awardRemainingTimeBonus())
+          ) {
             break;
           }
 
@@ -296,8 +297,8 @@ export class BadstrGame {
     }
 
     state.session.alternate.variant = 0;
-    state.session.active.progress = 0;
-    state.session.alternate.progress = 0;
+    state.session.active.passedStageDigit = undefined;
+    state.session.alternate.passedStageDigit = undefined;
     state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.selectStartingStage(state.session.menuStage);
@@ -350,7 +351,7 @@ export class BadstrGame {
         }
 
         if (key === '2') {
-          state.session.playerCount ^= PLAYER_COUNT_TOGGLE;
+          state.session.playerCount = state.session.playerCount === 1 ? 2 : 1;
 
           if (state.input.inputDeviceChoice > 1) {
             state.input.inputDeviceChoice = 1;
