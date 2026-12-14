@@ -12,25 +12,23 @@ import { loadRuntimeArtwork } from './artwork.mjs';
 
 const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
 
-/** Test adapter: every pose of every sheet in global image order, whatever shape the sheets take. */
+/** Test adapter: every pose of every sheet in global image order. */
 export function flatPoses() {
   const flat = [];
-  let global = 0;
 
   for (const [kind, sheet] of Object.entries(actorPoses)) {
-    for (const [name, local] of Object.entries(sheet.frames)) {
-      const { anchor, hurt, drawn } = GAME_DEFINITIONS.frames[global];
+    for (const [name, pose] of Object.entries(sheet.poses)) {
+      const { image, anchor, hurt, drawn } = pose;
 
       flat.push({
         kind: Number(kind),
         name,
-        local,
-        image: spriteFiles[global],
+        local: sheet.frames[name],
+        image,
         anchor,
         hurt,
         drawn,
       });
-      global++;
     }
   }
 
@@ -60,7 +58,7 @@ test('every pose is one record whose image, number and geometry agree across the
     flat.map((pose) => pose.image),
   );
   assert.deepEqual(
-    GAME_DEFINITIONS.frames,
+    GAME_DEFINITIONS.frames.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
     flat.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
   );
 
