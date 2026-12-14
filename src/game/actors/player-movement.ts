@@ -1,6 +1,7 @@
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
-import { BYTE_MASK, toByte } from '../encoding.js';
+import { BYTE_MASK } from '../encoding.js';
+import { PAGE_WIDTH, wrapRows } from '../entities/coordinates.js';
 import { ActorSignal } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { ACTOR_RULES } from './rule-values.js';
@@ -95,11 +96,11 @@ export abstract class PlayerMovement extends PlayerReactions {
     withinRange: boolean;
   } {
     const total = this.state.y + ACTOR_RULES.heightStep;
-    const height = toByte(total);
+    const height = wrapRows(total);
 
     this.state.y = height;
 
-    return { height, withinRange: total <= BYTE_MASK };
+    return { height, withinRange: total < PAGE_WIDTH };
   }
 
   decreaseEntityHeightByThirtyTwo(): {
@@ -107,7 +108,7 @@ export abstract class PlayerMovement extends PlayerReactions {
     belowRange: boolean;
   } {
     const oldHeight = this.state.y;
-    const height = toByte(oldHeight - ACTOR_RULES.heightStep);
+    const height = wrapRows(oldHeight - ACTOR_RULES.heightStep);
 
     this.state.y = height;
 

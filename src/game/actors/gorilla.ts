@@ -70,7 +70,7 @@ export class GorillaActor extends CombatantActor {
     this.face('linked');
     this.state.actionMode = ActionMode.ForcedOnly;
 
-    if (this.compareEntityXWithWrapDependentLimit().below) {
+    if (this.passesEntryLimit()) {
       yield* this.gorillaWalk();
       yield this.refresh();
 
@@ -84,7 +84,7 @@ export class GorillaActor extends CombatantActor {
         continue;
       }
 
-      this.react('interruptible', () => this.compareEntityXWithWrapDependentLimit().below, {
+      this.react('interruptible', () => this.passesEntryLimit(), {
         name: 'boundaryTurn',
         create: () => this.boundaryTurn(),
       });
@@ -97,7 +97,7 @@ export class GorillaActor extends CombatantActor {
 
       // Once he has leapt at the player he stalks them until a reaction takes over.
       for (;;) {
-        if (this.comparePlayerHorizontalDistanceWithStageMargin().near) {
+        if (this.isPlayerWithinMarginalReach()) {
           yield this.presentFrame(move.beforeProjectile);
           yield* this.gorillaProjectileAttack();
           this.face('reverse');

@@ -40,7 +40,7 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   protected *karateGuyApproach(): ActorSequence {
-    this.react('always', () => this.comparePlayerHorizontalDistanceWithStageMargin().near, {
+    this.react('always', () => this.isPlayerWithinMarginalReach(), {
       name: 'karateGuyNearAttack',
       create: () => this.karateGuyNearAttack(),
     });
@@ -81,7 +81,7 @@ export class KarateGuyActor extends CombatantActor {
       yield* this.karateGuyWalk();
       yield* this.karateGuyWalk();
       yield* this.karateGuyWalk();
-      this.react('always', () => this.comparePlayerHorizontalDistanceWithStageMargin().near, {
+      this.react('always', () => this.isPlayerWithinMarginalReach(), {
         name: 'karateGuyLinkedAttack',
         create: () => this.karateGuyLinkedAttack(),
       });
@@ -146,7 +146,7 @@ export class KarateGuyActor extends CombatantActor {
     followThrough: ActorFrame,
   ): ActorSequence {
     if (!this.spawn(blast)) {
-      this.react('always', () => this.comparePlayerHorizontalDistanceWithStageMargin().near, {
+      this.react('always', () => this.isPlayerWithinMarginalReach(), {
         name: 'karateGuyNearAttack',
         create: () => this.karateGuyNearAttack(),
       });

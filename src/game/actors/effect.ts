@@ -1,6 +1,7 @@
 import { RECOVERY_MOVES } from '../../data/actor-animations/recovery.js';
 import { VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
-import { BYTE_MASK, requiredAt, toByte } from '../encoding.js';
+import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { wrapRows } from '../entities/coordinates.js';
 import type { ActorSequence } from './actor.js';
 import { GameActor } from './game-actor.js';
 import { ACTOR_RULES, RECOVERY_RETRY_TICKS, RECOVERY_START_TICKS } from './rule-values.js';
@@ -97,10 +98,10 @@ export abstract class EffectActor extends GameActor {
 
     const total = requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y;
 
-    actor.y = toByte(total);
+    actor.y = wrapRows(total);
     actor.motionPhase = ACTOR_RULES.impactResponseFrames;
 
-    return { height: toByte(total), wrapped: total > BYTE_MASK };
+    return { height: wrapRows(total), wrapped: total > BYTE_MASK };
   }
 
   beginRecovery(): void {
