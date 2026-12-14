@@ -1,6 +1,5 @@
 /** Named immutable rules used directly by their subsystem. */
 export const HEIGHT_LANE_OFFSETS = [126, 84, 42, 0] as const;
-export const ASSET_COLUMN_OFFSETS = [0, 24, 48, 72] as const;
 export const FRAME_CELL_OFFSETS = [
   0, 1, 4, 7, 2, 5, 8, 3, 6, 9, 10, 14, 18, 22, 11, 15, 19, 23, 12, 16, 20, 24, 13, 17, 21, 25,
 ] as const;
