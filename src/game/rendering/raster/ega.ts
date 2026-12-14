@@ -5,7 +5,7 @@ import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { copyPixels, fillPixels } from '../pixels.js';
-import { TileGrid } from '../video-format.js';
+import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 
@@ -135,7 +135,7 @@ export class EgaRenderer {
         const color = requiredAt(this.game.renderer.overlayTiles, source + TileGrid.Columns);
 
         if (color !== requiredAt(this.game.renderer.overlayTiles, source)) {
-          const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & color;
+          const special = SPECIAL_TILE_COLOR_BIT & color;
 
           this.game.renderer.tileColorModes[column] = special;
           this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK);

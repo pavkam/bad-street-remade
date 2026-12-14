@@ -73,7 +73,7 @@ function players() {
   const game = new GameComponents(undefined, () => 0);
 
   game.session.initializeEntityHeightLanes();
-  const lanes = [[...game.entities.laneBaselines], game.renderer.baseHeight];
+  const lanes = [[...game.entities.laneBaselines]];
   const limits = [];
 
   for (let variant = 1; variant <= 10; variant++) {

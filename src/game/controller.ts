@@ -220,7 +220,6 @@ export class BadstrGame {
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);
     state.session.initializeEntityHeightLanes();
-    state.renderer.rendererPhaseAndFlags = 16;
     state.renderer.rendererFlags = 27;
     state.hud.initializePlayerSessionState(this.invalidateTiles);
 

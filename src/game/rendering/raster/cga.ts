@@ -2,7 +2,7 @@ import { CGA_TILE_DITHER } from '../../../data/palettes.js';
 import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { TileGrid } from '../video-format.js';
+import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
 import type { GameComponents } from '../../components.js';
 
@@ -127,7 +127,7 @@ export class CgaRenderer {
         );
 
         if (nextColor !== requiredAt(this.game.renderer.overlayTiles, colorSource)) {
-          const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & nextColor;
+          const special = SPECIAL_TILE_COLOR_BIT & nextColor;
 
           this.game.renderer.tileColorModes[column] = special;
           const color = nextColor & (special ^ LOW_NIBBLE_MASK);
