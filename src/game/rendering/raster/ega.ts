@@ -49,7 +49,7 @@ function paintTwoColorTile(
 /** EgaRenderer owns this subsystem's values and operations. */
 export class EgaRenderer {
   constructor(readonly game: GameComponents) {}
-  /** A162: select mode 0Dh and start the work rows at their unscrolled positions. */
+  /** Select mode 0Dh and start the work rows at their unscrolled positions. */
   initializeEgaVideoWorkBuffers(buffers: VideoBuffers): void {
     this.game.renderer.videoMode = VideoMode.Ega;
     buffers.work.fill(0);
@@ -59,7 +59,7 @@ export class EgaRenderer {
     this.game.renderer.rows = new WorkRows(WORK_ROWS);
   }
 
-  /** A201: expand tile data directly into the work rows and remember it in the background cache. */
+  /** Expand tile data directly into the work rows and remember it in the background cache. */
   renderEgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
     const left = (this.game.renderer.clipLeft >>> 2) * TILE_WIDTH;
     let line = this.game.renderer.clipTop;
@@ -147,7 +147,7 @@ export class EgaRenderer {
     }
   }
 
-  /** 9583: fill each clipped span with the original EGA colour for its palette index. */
+  /** Fill each clipped span with the original EGA colour for its palette index. */
   drawEgaSpans(surface: Uint8Array, spans: readonly SpriteSpan[], layout: SpriteSpanLayout): void {
     for (const span of spans) {
       const color = requiredAt(EGA_SPRITE_COLORS, span.paletteIndex & 63) & LOW_NIBBLE_MASK;
@@ -161,7 +161,7 @@ export class EgaRenderer {
     }
   }
 
-  /** 816A: scroll by one tile and compact the cached row that would run off the buffer. */
+  /** Scroll by one tile and compact the cached row that would run off the buffer. */
   scrollEgaWorkBufferRows(buffers: VideoBuffers): void {
     this.game.renderer.rows.scroll((from, to, units) => {
       copyPixels(buffers.work, buffers.work, from, to, units);

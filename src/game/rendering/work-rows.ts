@@ -30,7 +30,7 @@ export const WORK_ROWS: WorkRowLayout = {
 };
 
 /** The first line that scrolls with the street; the rows above it hold the HUD. */
-export const FIRST_STREET_LINE = 32;
+const FIRST_STREET_LINE = 32;
 const SCREEN_LINES = 200;
 
 /** Called when a line restarts, with the offset it reached and the offset it restarts at. */
