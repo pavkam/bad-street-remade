@@ -3,6 +3,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { EntityRole } from '../dist/game/game-rules.js';
 import {
+  boundaryResponseHeldOf,
   entryScoreOf,
   leaderCharactersOf,
   nameTilesOf,
@@ -261,7 +262,7 @@ function lifecycle() {
         session.activePlayerOrdinal,
         session.active.completionCountdown,
         session.active.difficulty,
-        renderer.sceneCallbackFlag,
+        boundaryResponseHeldOf(renderer),
         renderer.rendererResponseCount,
       ]);
     }

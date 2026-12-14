@@ -3,7 +3,9 @@ import { GameComponents } from '../dist/game/components.js';
 import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { runSession } from './level-game-fixture.mjs';
 import {
+  boundaryResponseHeldOf,
   displayedDigitsOf,
+  holdBoundaryResponse,
   menuDeviceMarkerOf,
   menuPlayerMarkerOf,
   menuStageOf,
@@ -282,7 +284,8 @@ function workspaceReset() {
   entities.playerEntitySlot = 3;
   entities.currentEntitySlot = 2;
   Object.assign(timing, { waitCountdown: 3 });
-  Object.assign(renderer, { rendererResponseCount: 9, sceneCallbackFlag: 8 });
+  Object.assign(renderer, { rendererResponseCount: 9 });
+  holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
 
   return {
@@ -333,7 +336,7 @@ function workspaceReset() {
     ),
     slots: [entities.playerEntitySlot, entities.currentEntitySlot],
     timing: timing.waitCountdown,
-    renderer: [renderer.rendererResponseCount, renderer.sceneCallbackFlag],
+    renderer: [renderer.rendererResponseCount, boundaryResponseHeldOf(renderer)],
   };
 }
 

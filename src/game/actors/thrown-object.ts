@@ -38,7 +38,7 @@ export abstract class ThrownObjectActor extends EffectActor {
     const move = THROWN_OBJECT_MOVES.bombFuse;
 
     this.state.actionMode = ActionMode.Interruptible;
-    this.setRendererControlToNegativeTwo();
+    this.game.renderer.drawPropWithSingleLines();
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'removeOffscreen',
       create: () => this.removeOffscreen(),
@@ -83,7 +83,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   protected *collectableApproach(): ActorSequence {
     const move = THROWN_OBJECT_MOVES.collectableApproach;
 
-    this.setRendererControlToNegativeTwo();
+    this.game.renderer.drawPropWithSingleLines();
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'removeOffscreen',
@@ -164,10 +164,6 @@ export abstract class ThrownObjectActor extends EffectActor {
 
   restorePlayerStaminaToTen(): void {
     this.game.entities.player.health = ACTOR_RULES.maximumHealth;
-  }
-
-  setRendererControlToNegativeTwo(): void {
-    this.game.renderer.rendererControl = ACTOR_RULES.impactRenderControl;
   }
 
   copyPlayerMotionDirection(): void {
