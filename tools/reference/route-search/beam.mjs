@@ -1,14 +1,18 @@
 // Beam search for an input-only route through one level, run against the original. Usage:
-//   TAG_ROOT=<built tag checkout> node tools/reference/route-search/beam.mjs SEED WIDTH HOLD_FRAMES MAX_FRAMES
-// Each step holds one of 12 key combinations for HOLD_FRAMES frames. Nodes are ranked by lives,
-// stamina (weight HPW, default 25), world column and score; dying prunes the node. Writes beam-SEED.json (edges as
-// [frame, key, pressed]) on reaching the successor. Level 4 from its opening (the committed clear-4 tape): 'HPW=60 ... beam.mjs 3 8 4 2300'.
+//   TAG_ROOT=<built tag checkout> node tools/reference/route-search/beam.mjs LEVEL SEED WIDTH HOLD MAXF
+// LEVEL is the content variant, entered from its opening (the first-entry writes of 'opening-N').
+// The goal is the first frame on which the content variant changes with no life lost. Each step
+// holds one of 12 key combinations for HOLD frames. Nodes are ranked by lives, stamina (weight
+// HPW, default 25), world column and score minus ENW times the opponents' health; losing a life
+// prunes the node. Writes beam-LEVEL-SEED.json (edges as [frame, key, pressed]).
+// Level 4 (the committed clear-4 tape): HPW=60 ... beam.mjs 4 3 8 4 2300.
 import { Sim } from './sim.mjs';
 import { writeFileSync } from 'node:fs';
-const seed = +process.argv[2] || 1,
-  B = +process.argv[3] || 6,
-  K = +process.argv[4] || 4,
-  maxF = +process.argv[5] || 2300;
+const level = +process.argv[2] || 4,
+  seed = +process.argv[3] || 1,
+  B = +process.argv[4] || 6,
+  K = +process.argv[5] || 4,
+  maxF = +process.argv[6] || 2300;
 function rng(s) {
   s = s >>> 0;
   return () => {
@@ -22,6 +26,17 @@ const mods = [[], ['Enter'], ['ArrowUp', 'Enter']];
 const actions = [];
 for (const d of dirs) for (const m of mods) actions.push([...d, ...m]);
 actions.push(['ArrowUp', 'ArrowRight'], ['ArrowUp', 'ArrowLeft'], ['ArrowDown']);
+if (process.env.FULL) {
+  // Every direction with every vertical key and attack: running jumps, jump kicks, low attacks.
+  actions.length = 0;
+  for (const d of dirs) {
+    for (const v of [[], ['ArrowUp'], ['ArrowDown']]) {
+      for (const e of [[], ['Enter']]) {
+        actions.push([...d, ...v, ...e]);
+      }
+    }
+  }
+}
 const bcd = (b) => (b >> 4) * 10 + (b & 15);
 function fitness(f, start) {
   const lives = f[2],
@@ -29,7 +44,7 @@ function fitness(f, start) {
   const hp = pl ? pl[1] : 0;
   const col = f[11];
   const score = bcd(f[5]) + 100 * bcd(f[6]) + 10000 * bcd(f[7]);
-  if (f[0] === 5) return 1e9;
+  if (f[0] !== level) return 1e9;
   const en = f
     .slice(13)
     .filter((a) => a)
@@ -43,7 +58,7 @@ function fitness(f, start) {
     rand() * 3
   );
 }
-const sim = new Sim({ scenario: { level: 4, checkpoint: 0 }, graphics: 'cga' });
+const sim = new Sim({ scenario: { level, checkpoint: 0 }, graphics: 'cga' });
 let f0 = sim.step([]);
 const start = { lives: f0[2] };
 let beam = [{ snap: sim.snapshot(), held: new Set(), inputs: [], f: f0, fit: 0 }];
@@ -75,11 +90,11 @@ for (let step = 0; sim.frame < maxF; step++) {
       let dead = false;
       for (let i = 0; i < K; i++) {
         f = sim.step(i === 0 ? edges : []);
-        if (f[2] < start.lives || (f[0] !== 4 && f[0] !== 5)) {
+        if (f[2] < start.lives) {
           dead = true;
           break;
         }
-        if (f[0] === 5) break;
+        if (f[0] !== level) break;
       }
       if (dead) continue;
       next.push({
@@ -91,7 +106,7 @@ for (let step = 0; sim.frame < maxF; step++) {
         frame: sim.frame,
         snap: sim.snapshot(),
       });
-      if (f[0] === 5) {
+      if (f[0] !== level) {
         best = next.at(-1);
         break;
       }
@@ -127,8 +142,8 @@ for (let step = 0; sim.frame < maxF; step++) {
 }
 if (best) {
   writeFileSync(
-    process.env.OUT || 'beam-' + seed + '.json',
-    JSON.stringify({ seed, B, K, frames: best.frame, inputs: best.inputs }),
+    process.env.OUT || `beam-${level}-${seed}.json`,
+    JSON.stringify({ level, seed, B, K, frames: best.frame, inputs: best.inputs }),
   );
   console.log(
     'WIN at frame',
