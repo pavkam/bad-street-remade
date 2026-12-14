@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { getStreetPicture } from '../dist/data/street-pictures.js';
+import { composedPixels } from './street-composition.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/street-one.mjs';
 
 for (const profile of ['cga', 'ega']) {
@@ -11,7 +12,7 @@ for (const profile of ['cga', 'ega']) {
 
       assert.equal(getStreetPicture(6, checkpoint, profile), picture);
       assert.deepEqual([picture.width, picture.height], [928, 168]);
-      assert.deepEqual(Buffer.from(picture.pixels), readStreet(profile, entry));
+      assert.deepEqual(Buffer.from(composedPixels(picture)), readStreet(profile, entry));
     });
   }
 }
@@ -50,7 +51,7 @@ for (const filename of readdirSync(directory).filter((file) => file.endsWith('.j
         const picture = getStreetPicture(layout.levels[0], checkpoint, profile);
 
         assert.deepEqual([picture.width, picture.height], [layout.size.width, layout.size.height]);
-        assert.ok(Buffer.from(picture.pixels).equals(expected));
+        assert.ok(Buffer.from(composedPixels(picture)).equals(expected));
         assert.equal(getStreetPicture(layout.levels[1], checkpoint, profile), picture);
 
         if (!entry.patch) {
