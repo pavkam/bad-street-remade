@@ -11,7 +11,7 @@ import {
   NO_OWNER,
   SHARED_ARTWORK_VARIANT_COUNT,
 } from '../../data/artwork-rules.js';
-import { HEIGHT_LANE_OFFSETS } from '../../data/entity-rules.js';
+import { HEIGHT_LANE_COUNT, SCENE_BASE_HEIGHT, STANDING_ROW } from '../../data/entity-rules.js';
 import {
   ActionMode,
   ActorDirection,
@@ -281,14 +281,11 @@ export class EntityAssets {
     actor.direction =
       definition.entry.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
     const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
-    let height = 236;
+    let height = SCENE_BASE_HEIGHT;
 
     if (lane !== NO_LANE) {
-      const offset = requiredAt(HEIGHT_LANE_OFFSETS, lane);
-
-      if (offset <= 227) {
-        height = 227 - offset;
-      }
+      // Lane 0 is the highest lane, the last one stands on the row itself.
+      height = STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
     }
 
     actor.y = height;

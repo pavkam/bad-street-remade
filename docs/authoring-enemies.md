@@ -15,7 +15,13 @@ so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
   mirrors the picture around the origin.
 - `hurt`: where the pose can be hit: `near` to `far` along the facing, `floor` to `ceiling` above the ground.
 - `drawn`: the picture's extent (`bearing`, `width`, `bottomInset`, `height`), used to place it and to
-  repaint what it covered.
+  repaint what it covered. The width is the bitmap's width and the height twice its rows; the data states
+  both because the pose tables are built before any bitmap is decoded, and
+  `tests/actor-poses.test.mjs` fails if a number disagrees with its bitmap (blank poses draw nothing, and
+  six verified heights differ, all listed there).
+
+`poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
+`actorPoses[kind].frames` is the pose's number local to its sheet.
 
 A sheet that takes part in the shared hit reactions must put its reaction poses at the `ReactionSlot`
 numbers: `stance` 0, `walkSecond` 1, `walkThird` 2, `recoil` 4, `grounded` 5, `reel` 6, `head` 8, `flinch` 9

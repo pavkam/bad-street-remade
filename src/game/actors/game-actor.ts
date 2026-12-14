@@ -1,5 +1,4 @@
 import { hasShortActionBank } from '../../data/artwork-rules.js';
-import { requiredAt } from '../encoding.js';
 import {
   ActionMode,
   ActorDirection,
@@ -239,7 +238,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedRecoveryReady(): boolean {
-    const linked = requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState;
+    const linked = this.game.entities.slot(this.state.linkedSlot).linkedState;
     const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
     const reaction = this.reactions.always;
 
@@ -258,7 +257,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedRecoveryIdle(): boolean {
-    const linked = requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState;
+    const linked = this.game.entities.slot(this.state.linkedSlot).linkedState;
     const reaction = this.reactions.always;
 
     if (linked === LinkedState.Idle && reaction) {
@@ -538,9 +537,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedActionActive(): boolean {
-    return isLinkedAttackInProgress(
-      requiredAt(this.game.entities.items, this.state.linkedSlot).linkedState,
-    );
+    return isLinkedAttackInProgress(this.game.entities.slot(this.state.linkedSlot).linkedState);
   }
 
   randomAtLeast(threshold: number): boolean {
