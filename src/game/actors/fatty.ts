@@ -32,11 +32,10 @@ export class FattyActor extends CombatantActor {
 
   protected *fattyApproach(): ActorSequence {
     this.face('linked');
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'fattyStrike', create: () => this.fattyStrike() },
-    );
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
+      name: 'fattyStrike',
+      create: () => this.fattyStrike(),
+    });
 
     for (;;) {
       yield* this.fattyWalk();

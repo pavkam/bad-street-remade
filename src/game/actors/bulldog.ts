@@ -47,11 +47,10 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *bulldogApproach(): ActorSequence {
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'bulldogNearAttack', create: () => this.bulldogNearAttack() },
-    );
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
+      name: 'bulldogNearAttack',
+      create: () => this.bulldogNearAttack(),
+    });
 
     for (;;) {
       yield* this.bulldogHop();

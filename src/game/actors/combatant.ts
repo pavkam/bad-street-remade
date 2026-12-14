@@ -596,31 +596,32 @@ export abstract class CombatantActor extends GameActor {
     this.state.retainedAssetVariant = toByte(this.state.previousAssetVariant);
   }
 
-  comparePlayerHorizontalDistanceWithStageMargin(): {
-    distance: number;
-    near: boolean;
-    threshold: number;
-  } {
+  /**
+   * Whether the player is closer than the stage's reach plus a margin of 8 pixels. The reach is the
+   * stage's timer value (VARIANT_TIMERS) and the sum is held in a byte.
+   */
+  isPlayerWithinMarginalReach(): boolean {
     const threshold = wrapPixels(
       requiredAt(VARIANT_TIMERS, this.game.session.active.variant) +
         ACTOR_RULES.variantDistanceMargin,
     );
-    const distance = this.horizontalPlayerDistance();
 
-    return { distance, near: distance < threshold, threshold };
+    return this.horizontalPlayerDistance() < threshold;
   }
 
-  compareEntityXWithWrapDependentLimit(): {
-    below: boolean;
-    equal: boolean;
-  } {
-    const x = wrapPixels(this.state.x);
+  /**
+   * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
+   * below 256) the actor must be left of x = 24; on the right page it must be more than 37 pixels
+   * past the page start. Both tests are in pixels of the page (x wrapped to a byte).
+   */
+  passesEntryLimit(): boolean {
+    const pageX = wrapPixels(this.state.x);
 
     if (this.state.x >= ACTOR_RULES.worldHalf) {
-      return { below: ACTOR_RULES.wrapExitLimit < x, equal: x === ACTOR_RULES.wrapExitLimit };
+      return ACTOR_RULES.wrapExitLimit < pageX;
     }
 
-    return { below: x < ACTOR_RULES.leftEntryLimit, equal: x === ACTOR_RULES.leftEntryLimit };
+    return pageX < ACTOR_RULES.leftEntryLimit;
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */
