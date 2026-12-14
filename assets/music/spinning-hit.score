@@ -1,4 +1,4 @@
-cue 9 spinning-hit
+cue spinning-hit
 
 phrase rising-impact
   @impact-rise

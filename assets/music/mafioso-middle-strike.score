@@ -1,4 +1,4 @@
-cue 10 mafioso-middle-strike
+cue mafioso-middle-strike
 
 phrase falling-fifth
   @falling-slide

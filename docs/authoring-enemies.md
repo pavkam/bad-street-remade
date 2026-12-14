@@ -203,7 +203,7 @@ game.frames.updateEntitySpriteFrames();
 ```
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
-health fell, the role became unused (`role & 0x80`), the drawn frame is `firstFrame + frameSelector`. Positions
+health fell, the role became `EntityRole.Unused`, the drawn frame is `firstFrame + frameSelector`. Positions
 and `projectedX` only advance when the geometry step runs, so leave it in the loop. Also assert that the
 shipped definitions and class list are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs

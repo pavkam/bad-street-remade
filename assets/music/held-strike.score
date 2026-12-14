@@ -1,4 +1,4 @@
-cue 20 held-strike
+cue held-strike
 
 phrase set-drone
   @held-drone

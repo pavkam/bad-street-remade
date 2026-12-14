@@ -1,4 +1,4 @@
-cue 8 low-hit
+cue low-hit
 
 phrase rising-impact
   @impact-rise
