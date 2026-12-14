@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from './owner-cells.mjs';
 import { recordedEntity, setRecorded } from './recorded-entity.mjs';
+import { boundaryResponseHeldOf } from './session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
 // pseudo-random sequence of entity states, so they can be restated in game units unchanged.
@@ -111,7 +112,7 @@ function state(game) {
     renderer.firstBandY,
     Number(renderer.firstBandPastPage),
     renderer.rendererResponseCount,
-    renderer.sceneCallbackFlag,
+    boundaryResponseHeldOf(renderer),
   ]);
 }
 

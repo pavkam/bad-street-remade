@@ -3,7 +3,6 @@ import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { screenText } from '../../../data/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
-import { RENDER_CONTROL_DEFAULT } from './renderer.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 
 import type { GameComponents } from '../../components.js';
@@ -34,11 +33,11 @@ const STREET_OVERLAY_FIRST_CELL = 184;
 /** SceneSetup owns this subsystem's values and operations. */
 export class SceneSetup {
   constructor(readonly game: GameComponents) {}
-  /** The renderer's state before the first scene: the polling parameters and the impact render control. */
+  /** The renderer's state before the first scene: the polling parameters and the prop's line count. */
   resetSceneRendererState(): void {
     this.game.input.pollingParameterA = 0;
     this.game.input.pollingParameterB = 0;
-    this.game.renderer.rendererControl = RENDER_CONTROL_DEFAULT;
+    this.game.renderer.drawPropWithDoubledLines();
   }
 
   resetStageAttackProgress(): void {
