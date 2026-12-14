@@ -86,8 +86,6 @@
   "clipTop": 0,
   "clipBottom": 0,
   "rendererResponseCount": 0,
-  "rendererResponsePhase": 0,
-  "rendererCombinedPhase": 0,
   "sceneCallbackFlag": 0,
   "rendererFlags": 0,
   "rendererControl": 0,

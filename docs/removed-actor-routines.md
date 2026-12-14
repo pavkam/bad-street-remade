@@ -107,3 +107,18 @@ Traced, not observed:
    (false) is the one added key.
 4. Frames: present-for-present SHA-1 comparison of all 84 recordings against the head before the
    change: no difference.
+
+## Hit-shake phase offsets (world/)
+
+Removed: `SceneRenderer.rendererResponsePhase` and `rendererCombinedPhase`,
+`StreetCamera.hitOffsets`, `hitOffsetPixels` and `phaseDuringHit`, and `StageUpdate.yielded`
+(always true, no reader). Restore from the parent of the commit that adds this entry.
+
+Traced: the two phase fields' only reader was the scene phase byte, removed above (low three bits,
+never read); no TypeScript writer or original callback selects the offset elsewhere. The shake
+itself is a row displacement (`SHAKE_ROWS`), not a column phase. The four draws of 100 per visited
+scenery command stay as `StreetCamera.consumeHitOffsetDraws`, because they are part of the shared
+random sequence: `tests/street-camera.test.mjs` pins their count and bounds, and the replay tapes
+and the reference gate pin the sequence. `tests/street-camera.test.mjs` digests were re-recorded
+from the code before this change with the two phase fields left out of each sample (gates and
+draw counts unchanged); `renderer-initial-state.json` lost the two keys.
