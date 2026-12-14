@@ -11,5 +11,4 @@ export const FRAME_CELL_OFFSETS = [
  */
 export const FACING_RELATIVE_OFFSETS = [33, -33] as const;
 export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
-export const VARIANT_TIMERS = [0, 27, 30, 30, 32, 32, 32, 32, 32, 32, 32] as const;
 export const VARIANT_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12] as const;

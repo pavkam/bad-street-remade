@@ -27,7 +27,7 @@ const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
  * Every playable street by original variant. IDs identify original content variants; the
  * displayed stage number advances independently, following each definition's `nextId`.
  */
-const LEVEL_SCENARIOS: readonly LevelScenario[] = [
+export const ORIGINAL_SCENARIOS: readonly LevelScenario[] = [
   { definition: firstStreet, entries: TWO_ENTRIES, play: playFirstStreet },
   { definition: secondStreet, entries: TWO_ENTRIES, play: playSecondStreet },
   { definition: thirdStreet, entries: ALL_ENTRIES, play: playThirdStreet },
@@ -40,13 +40,15 @@ const LEVEL_SCENARIOS: readonly LevelScenario[] = [
   { definition: tenthStreet, entries: ALL_ENTRIES, play: playTenthStreet },
 ];
 
-export const LEVEL_DEFINITIONS = LEVEL_SCENARIOS.map((scenario) => scenario.definition);
+export const LEVEL_DEFINITIONS = ORIGINAL_SCENARIOS.map((scenario) => scenario.definition);
 
 /** Variant zero precedes the first playable level; it has no encounter script. */
 const STARTUP_LEVEL_DEFINITION = {
   id: 0,
   nextId: 1,
   timeLimitSeconds: 0,
+  enemyReach: 0,
+  fastMomentum: false,
   backgroundLayout: 0,
   colors: {
     primary: SceneColor.Magenta,
@@ -55,34 +57,63 @@ const STARTUP_LEVEL_DEFINITION = {
   },
 } as const satisfies LevelDefinition;
 
-/** Return the authored definition itself, without a second configuration table. */
-export function getLevelDefinition(variant: number): LevelDefinition {
-  if (variant === STARTUP_LEVEL_DEFINITION.id) {
-    return STARTUP_LEVEL_DEFINITION;
+/**
+ * The streets a game can play and how they follow one another. Progression is the `nextId` of
+ * each definition, so a registry with one more scenario (and an earlier street pointing at it)
+ * has one more level.
+ */
+export class LevelRegistry {
+  constructor(private readonly scenarios: readonly LevelScenario[]) {}
+
+  get definitions(): readonly LevelDefinition[] {
+    return this.scenarios.map((scenario) => scenario.definition);
   }
 
-  const definition = LEVEL_DEFINITIONS.find((level) => level.id === variant);
+  /** Return the authored definition itself, without a second configuration table. */
+  definition(variant: number): LevelDefinition {
+    if (variant === STARTUP_LEVEL_DEFINITION.id) {
+      return STARTUP_LEVEL_DEFINITION;
+    }
 
-  if (!definition) {
-    throw new RangeError(`Unknown level variant ${String(variant)}`);
+    const found = this.definitions.find((level) => level.id === variant);
+
+    if (!found) {
+      throw new RangeError(`Unknown level variant ${String(variant)}`);
+    }
+
+    return found;
   }
 
-  return definition;
+  /** Build the level that plays `variant` from the restart point earned at `difficulty`. */
+  create(
+    game: GameComponents,
+    variant: number,
+    difficulty: number,
+    scrollGate: LevelScrollGate,
+  ): Level | null {
+    const checkpoint: LevelCheckpoint | undefined = LEVEL_CHECKPOINTS[difficulty];
+    const scenario = this.scenarios.find(({ definition }) => definition.id === variant);
+
+    if (!checkpoint || !scenario?.entries.includes(checkpoint)) {
+      return null;
+    }
+
+    return new Level(game, scenario, checkpoint, scrollGate);
+  }
 }
 
-/** Build the level that plays `variant` from the restart point earned at `difficulty`. */
+/** The ten streets of the original game. */
+export const ORIGINAL_LEVELS = new LevelRegistry(ORIGINAL_SCENARIOS);
+
+export function getLevelDefinition(variant: number): LevelDefinition {
+  return ORIGINAL_LEVELS.definition(variant);
+}
+
 export function createLevel(
   game: GameComponents,
   variant: number,
   difficulty: number,
   scrollGate: LevelScrollGate,
 ): Level | null {
-  const checkpoint: LevelCheckpoint | undefined = LEVEL_CHECKPOINTS[difficulty];
-  const scenario = LEVEL_SCENARIOS.find(({ definition }) => definition.id === variant);
-
-  if (!checkpoint || !scenario?.entries.includes(checkpoint)) {
-    return null;
-  }
-
-  return new Level(game, scenario, checkpoint, scrollGate);
+  return ORIGINAL_LEVELS.create(game, variant, difficulty, scrollGate);
 }
