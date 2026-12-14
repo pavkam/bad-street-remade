@@ -1,6 +1,12 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
-import { ENTITY_CAPACITY, Facing, FrameState, isUnusedEntityRole } from '../../game-rules.js';
+import {
+  ENTITY_CAPACITY,
+  EntityRole,
+  Facing,
+  FrameState,
+  isUnusedEntityRole,
+} from '../../game-rules.js';
 import type { EntityRenderView } from './renderer.js';
 import type { Entity } from '../../entities/pool.js';
 
@@ -97,7 +103,8 @@ export class SceneFrames {
         );
         record('previousY', (anchor.y + 42) % 256);
         record('frame', actor.renderedFrame);
-        view.previousRole = view.previousProjectedX === 0 || anchor.y === 0 ? 255 : actor.role;
+        view.previousRole =
+          view.previousProjectedX === 0 || anchor.y === 0 ? EntityRole.Unused : actor.role;
       } else {
         record('previousRole', actor.role);
         record('previousProjectedX', Math.floor(actor.x / 8) * 4);
