@@ -1,12 +1,11 @@
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { requiredAt } from '../encoding.js';
-import { ActionMode, ActorDirection, Facing } from '../game-rules.js';
+import { ActionMode, ActorDirection, Facing, LinkedState } from '../game-rules.js';
 import { sameIdentity } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
-import { LinkedState } from './actor-world.js';
 import { CombatantActor } from './combatant.js';
 
 /**

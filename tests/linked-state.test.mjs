@@ -6,18 +6,13 @@ import { GameComponents } from '../dist/game/components.js';
 // original used: "< 254" for recovery-ready, "<= 0 or 1" for recovery-idle and the sign bit for an
 // attack in progress. The writers store only these four states (released, idle, active, selected).
 const STATES = ['released', 'idle', 'active', 'selected'];
-const RECORDED_BYTE = { released: 0, idle: 1, active: 254, selected: 255 };
-
-function setLinkedState(entity, state) {
-  entity.linkedState = RECORDED_BYTE[state];
-}
 
 function ownerOf(state) {
   const game = new GameComponents();
   const owner = game.actors.create(2);
 
   game.entities.items[2].linkedSlot = 3;
-  setLinkedState(game.entities.items[3], state);
+  game.entities.items[3].linkedState = state;
 
   return owner;
 }
