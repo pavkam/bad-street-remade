@@ -2022,6 +2022,10 @@
     {
       "dependent": 356,
       "prerequisite": 355
+    },
+    {
+      "dependent": 369,
+      "prerequisite": 219
     }
   ],
   "event_floor": 2444,
@@ -2451,7 +2455,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "41e6fdc533bd543b2362b2d363c8048ba6f9096862ba827a625b2807dad6a381",
+      "395ec569e738e34c09e50c3dcbc633ccc096f28445d09f2dc8d6e8f89940b0ab",
       "lane",
       194,
       213,
@@ -2507,7 +2511,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "7d28ccf8bf54c894237ea3e80d52d4d88feaf37285f49c0cbc32eb696c907ee6",
+      "df6105371cac31bb7bb8bb7452d962a7f465429f238a8af5c7e8a1c2b549aa95",
       "lane",
       194,
       220,
@@ -2699,7 +2703,7 @@
       "Record a complete input-only Level 5 clear"
     ],
     "245": [
-      "d6e9ecfac0333404d8b1ca1cd6c49096f6b4e2109d2c8da2d66d2d4cd81874a3",
+      "1aaa724db96655c031981aa7b4e972ca0238001ed8b8094684750fa00357cd46",
       "task",
       194,
       208,
@@ -3664,6 +3668,46 @@
       194,
       227,
       366,
+      ""
+    ],
+    "369": [
+      "11cbd1fe5d7f7689140b23c295e159371ff0dbf2c3fc27895a74a81661b2ccef",
+      "task",
+      194,
+      213,
+      213,
+      "Draw into an indexed 320x200 picture and present it per profile"
+    ],
+    "370": [
+      "c3b4338ea453b3a204b2dc15b6435ad959c6965ff87f1d66c606b501e12f8066",
+      "comment",
+      194,
+      220,
+      222,
+      ""
+    ],
+    "371": [
+      "fbc0aac6b87632a77db3ef25984a70a9d2beee1ab6d4295815e276671800c25d",
+      "task",
+      194,
+      220,
+      220,
+      "Name the entity pool and asset-action residue"
+    ],
+    "372": [
+      "3e8e6cd79ffb5b4546647fe12d67c36bfe8b4185d50832e3c9b335d825fa5b5f",
+      "comment",
+      194,
+      220,
+      371,
+      ""
+    ],
+    "373": [
+      "04f376740832171cfc286dd0645519e33834884333250a41afd71da1e7072078",
+      "comment",
+      194,
+      213,
+      219,
       ""
     ],
     "68": [

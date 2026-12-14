@@ -1,5 +1,6 @@
 import type { StreetPicture } from '../../../data/street-pictures.js';
 import { requiredAt } from '../../encoding.js';
+import type { WorkRows } from '../work-rows.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { ORIGINAL_EGA_PALETTE, TileGrid } from '../video-format.js';
 
@@ -36,7 +37,7 @@ const egaIndices = paletteIndices(EGA_INKS);
 export function paintStreetRectangle(
   { picture, firstColumn }: StreetEntry,
   viewportLeft: number,
-  rowAddresses: readonly number[],
+  rows: WorkRows,
   buffers: VideoBuffers,
   bounds: PixelRectangle,
 ): void {
@@ -50,7 +51,7 @@ export function paintStreetRectangle(
   const pixelsPerByte = ega ? 1 : 4;
 
   for (let y = bounds.top; y < bounds.bottom; y++) {
-    const row = requiredAt(rowAddresses, y) * (ega ? 8 : 1);
+    const row = rows.offsetOf(y) * (ega ? 8 : 1);
     const left = row + bounds.left / pixelsPerByte;
     const right = row + bounds.right / pixelsPerByte;
     const source = (y - PLAYFIELD_TOP) * picture.width + viewportLeft;
