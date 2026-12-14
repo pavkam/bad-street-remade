@@ -65,7 +65,9 @@ const definitions = {
 };
 
 function scenario() {
-  const game = new GameComponents(definitions, () => 0, [...ACTOR_CLASSES, BrawlerActor]);
+  const game = new GameComponents(definitions, () => 0, {
+    actorClasses: [...ACTOR_CLASSES, BrawlerActor],
+  });
 
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;

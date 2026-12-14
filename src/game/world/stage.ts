@@ -1,6 +1,5 @@
 import type { GameComponents } from '../components.js';
 import type { Level, LevelEncounterState } from '../levels/level.js';
-import { createLevel } from '../levels/registry.js';
 
 export interface StageUpdate {
   readonly yielded: boolean;
@@ -44,7 +43,12 @@ export class StageDirector {
 
   initializeLevel(variant: number, difficulty: number): boolean {
     this.reset();
-    this.activeLevel = createLevel(this.game, variant, difficulty, this.encounter.scrollGate);
+    this.activeLevel = this.game.levels.create(
+      this.game,
+      variant,
+      difficulty,
+      this.encounter.scrollGate,
+    );
 
     return this.activeLevel !== null;
   }
