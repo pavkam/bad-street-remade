@@ -616,6 +616,14 @@ export const openingClearRoutes = openingClears.map(({ keys, ...route }) => ({
 // tools/reference/route-search/death.mjs on the original (tools/reference/observations/README.md).
 const deathContinues = [
   {
+    level: 5,
+    start: 'opening',
+    checkpoint: 0,
+    checkpointSeed: { variant: 4, stageTens: 48, stageOnes: 52 },
+    frames: 236,
+    keys: {},
+  },
+  {
     level: 2,
     start: 'opening',
     checkpoint: 0,
