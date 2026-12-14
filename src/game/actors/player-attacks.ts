@@ -1,8 +1,7 @@
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { ActionMode } from '../game-rules.js';
+import { ActionMode, LinkedState } from '../game-rules.js';
 import { ActorSignal } from './action.js';
 import type { ActorSequence } from './actor.js';
-import { LinkedState } from './actor-world.js';
 import { PlayerMovement } from './player-movement.js';
 
 /** Player attacks: the strikes of every level and the measures they use on their target. */

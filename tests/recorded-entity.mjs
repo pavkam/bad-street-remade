@@ -1,6 +1,8 @@
 // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
+const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
+const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
 const TO_BYTE = {
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
   direction: (heading) => (heading === -1 ? 255 : 0),
@@ -12,6 +14,8 @@ const TO_BYTE = {
   linkedAnchorDelta: (anchor) => (anchor === null ? 128 : anchor),
   // The original marked "no timer" with the byte 255.
   timeout: (steps) => (steps === null ? 255 : steps),
+  // The original compared the linked state's byte by order: 0, 1, 254, 255.
+  linkedState: (state) => LINKED_STATE_BYTES[state],
 };
 const FROM_BYTE = {
   direction: (byte) => (byte === 255 ? -1 : 1),
@@ -19,6 +23,7 @@ const FROM_BYTE = {
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),
   linkedAnchorDelta: (byte) => (byte === 128 ? null : byte),
   timeout: (byte) => (byte === 255 ? null : byte),
+  linkedState: (byte) => LINKED_STATE_NAMES[byte],
 };
 
 /** A copy of the record with every migrated field in its recorded byte form. */

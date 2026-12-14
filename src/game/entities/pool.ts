@@ -8,6 +8,7 @@ import {
   ENTITY_TIMEOUT_PRESCALER,
   Facing,
   isUnusedEntityRole,
+  LinkedState,
   MAX_SHARED_ASSET_OWNERS,
 } from '../game-rules.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
@@ -61,7 +62,7 @@ export interface Entity {
   geometryFacing: Facing;
   renderedFrame: number;
   linkedSlot: number;
-  linkedState: number;
+  linkedState: LinkedState;
   actionLockTicks: number;
   targetSlot: number;
   boundaryMode: number;
@@ -111,7 +112,7 @@ export class EntityPool {
     geometryFacing: Facing.Right,
     renderedFrame: 0,
     linkedSlot: 0,
-    linkedState: 0,
+    linkedState: LinkedState.Released,
     actionLockTicks: 0,
     targetSlot: 0,
     boundaryMode: 0,
