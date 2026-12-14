@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { BadstrGame } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
 import { replayCanvas } from './replays/visible.mjs';
+import { passedStageDigitOf } from './session-probe.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
 const PRESENT_BUDGET = 9000;
@@ -212,7 +213,10 @@ export const createScenarios = () => ({
     startStage(name, game);
 
     if (name === 'stage.frame.after' && context.frame === 5) {
-      Object.assign(game.components.session.active, { completionCountdown: 0, progress: 1 });
+      Object.assign(game.components.session.active, {
+        completionCountdown: 0,
+        passedStageDigit: passedStageDigitOf(1),
+      });
     }
 
     if (name === 'stage.enter' && context.stages === 2) {

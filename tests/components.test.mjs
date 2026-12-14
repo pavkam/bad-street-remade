@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
+import { passedStageDigitOf, progressOf } from './session-probe.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = new GameComponents();
@@ -26,8 +27,18 @@ test('player switching exchanges complete records and preserves the original pro
   session.playerCount = 2;
   assert.deepEqual(session.mode, { kind: 'players', count: 2 });
   session.activePlayerOrdinal = 1;
-  Object.assign(session.active, { lives: 4, progress: 7, variant: 2, difficulty: 3 });
-  Object.assign(session.alternate, { lives: 2, progress: 9, variant: 8, difficulty: 1 });
+  Object.assign(session.active, {
+    lives: 4,
+    passedStageDigit: passedStageDigitOf(7),
+    variant: 2,
+    difficulty: 3,
+  });
+  Object.assign(session.alternate, {
+    lives: 2,
+    passedStageDigit: passedStageDigitOf(9),
+    variant: 8,
+    difficulty: 1,
+  });
   const outgoing = session.active;
   const incoming = session.alternate;
 
@@ -37,8 +48,8 @@ test('player switching exchanges complete records and preserves the original pro
   assert.equal(session.activePlayerOrdinal, 2);
   assert.equal(session.active.variant, 8);
   assert.equal(session.alternate.variant, 2);
-  assert.equal(session.active.progress, 9);
-  assert.equal(session.alternate.progress, 9);
+  assert.equal(progressOf(session.active), 9);
+  assert.equal(progressOf(session.alternate), 9);
   session.playerCount = 0;
   assert.deepEqual(session.mode, { kind: 'attract' });
 });

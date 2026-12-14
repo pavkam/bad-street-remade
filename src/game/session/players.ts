@@ -15,7 +15,7 @@ import {
   stagePhase,
   stepClearCountdown,
 } from './stage-completion.js';
-import { nextStageNumber, progressAfterStage } from './stage-number.js';
+import { nextStageNumber, stageNumberDigits } from './stage-number.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
@@ -66,7 +66,12 @@ export interface PlayerState {
   score: Score;
   spawnMemory: number[];
   variant: number;
-  progress: number;
+  /**
+   * The ones digit of the stage number the player last passed; undefined until one is. Only
+   * whether it is set matters (a passed stage earns the time-bonus screen), but the digit is
+   * kept because the original's record of it is pinned.
+   */
+  passedStageDigit: number | undefined;
   completionCountdown: number;
   difficulty: number;
   bonusCounter: number;
@@ -90,7 +95,7 @@ function createPlayerState(): PlayerState {
     score: NO_SCORE,
     spawnMemory: Array.from({ length: SPAWN_MEMORY_SLOTS }, () => 0),
     variant: 0,
-    progress: 0,
+    passedStageDigit: undefined,
     completionCountdown: 0,
     difficulty: 0,
     bonusCounter: 0,
@@ -136,7 +141,7 @@ export class PlayerSession {
 
     for (const player of [this.active, this.alternate]) {
       player.variant = 0;
-      player.progress = 0;
+      player.passedStageDigit = undefined;
       player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
       player.lives = 0;
       player.score = NO_SCORE;
@@ -154,12 +159,12 @@ export class PlayerSession {
     }
 
     this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
-    const incomingProgress = this.alternate.progress;
+    const incomingPassedStage = this.alternate.passedStageDigit;
 
     [this.active, this.alternate] = [this.alternate, this.active];
-    // Original progress is copied to both player records; it is deliberately not a swap.
-    this.active.progress = incomingProgress;
-    this.alternate.progress = incomingProgress;
+    // The incoming player's passed stage is copied to both records; it is deliberately not a swap.
+    this.active.passedStageDigit = incomingPassedStage;
+    this.alternate.passedStageDigit = incomingPassedStage;
 
     return true;
   }
@@ -174,7 +179,7 @@ export class PlayerSession {
   }
 
   advanceStageState(): { variant: number } {
-    this.active.progress = progressAfterStage(this.active.stageNumber);
+    this.active.passedStageDigit = stageNumberDigits(this.active.stageNumber).ones;
     this.active.stageNumber = nextStageNumber(this.active.stageNumber);
     const variant = this.game.levels.definition(this.active.variant).nextId;
 

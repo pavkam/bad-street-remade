@@ -6,6 +6,8 @@ import {
   entryScoreOf,
   leaderCharactersOf,
   nameTilesOf,
+  passedStageDigitOf,
+  progressOf,
   scoreOf,
   secondsOf,
   setScore,
@@ -169,9 +171,18 @@ function playerAlternation() {
 
         session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
-        Object.assign(session.active, { lives: 4, progress: 6, variant: 3, difficulty: 1 });
+        Object.assign(session.active, {
+          lives: 4,
+          passedStageDigit: passedStageDigitOf(6),
+          variant: 3,
+          difficulty: 1,
+        });
         setScore(session.active, 0x1_234);
-        Object.assign(session.alternate, { lives: alternateLives, progress: 9, variant: 5 });
+        Object.assign(session.alternate, {
+          lives: alternateLives,
+          passedStageDigit: passedStageDigitOf(9),
+          variant: 5,
+        });
         setScore(session.alternate, 0x77_700);
         const switched = session.switchPlayerState();
 
@@ -182,11 +193,11 @@ function playerAlternation() {
           switched,
           session.activePlayerOrdinal,
           session.active.lives,
-          session.active.progress,
+          progressOf(session.active),
           session.active.variant,
           scoreOf(session.active),
           session.alternate.lives,
-          session.alternate.progress,
+          progressOf(session.alternate),
           session.alternate.variant,
           scoreOf(session.alternate),
         ]);
