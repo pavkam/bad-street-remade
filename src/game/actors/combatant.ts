@@ -8,7 +8,7 @@ import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { VARIANT_TIMERS } from '../../data/entity-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { wrapPixels } from '../entities/coordinates.js';
-import { ActionMode, Facing, SoundSequence } from '../game-rules.js';
+import { ActionMode, BoundaryMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
 import type { ActorInteraction } from './game-actor.js';
@@ -556,11 +556,11 @@ export abstract class CombatantActor extends GameActor {
   }
 
   useNormalBoundaryMode(): void {
-    this.state.boundaryMode = 1;
+    this.state.boundaryMode = BoundaryMode.Offscreen;
   }
 
   useReactiveBoundaryMode(): void {
-    this.state.boundaryMode = 2;
+    this.state.boundaryMode = BoundaryMode.EdgeBound;
   }
 
   entityStaminaIsNonpositive(): {

@@ -14,6 +14,7 @@ import {
 import { HEIGHT_LANE_OFFSETS } from '../../data/entity-rules.js';
 import {
   ActionMode,
+  BoundaryMode,
   DISABLED_ENTITY_TIMEOUT,
   ENTITY_CAPACITY,
   EntityRole,
@@ -253,7 +254,7 @@ export class EntityAssets {
     actor.workspaceCell = 0;
     actor.horizontalDelta = 0;
     actor.boundaryState = 0;
-    actor.boundaryMode = 1;
+    actor.boundaryMode = BoundaryMode.Offscreen;
     actor.actionLockTicks = 1;
     actor.framePhase = 1;
     actor.renderMode = 4;

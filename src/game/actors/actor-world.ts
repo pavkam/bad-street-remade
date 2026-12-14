@@ -3,7 +3,13 @@ import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn_presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
-import { ActionMode, Facing, isUnusedEntityRole, SoundSequence } from '../game-rules.js';
+import {
+  ActionMode,
+  BoundaryMode,
+  Facing,
+  isUnusedEntityRole,
+  SoundSequence,
+} from '../game-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import {
   type ActionIdentity,
@@ -364,7 +370,7 @@ export abstract class ActorWorld extends Actor<string> {
 
   snapshotFacingAndSuppressBoundaryMode(): void {
     this.game.entities.facingSnapshot = this.state.facing;
-    this.state.boundaryMode = 0;
+    this.state.boundaryMode = BoundaryMode.None;
   }
 
   /** Whether the player is closer than the stage's reach, which is its timer value (VARIANT_TIMERS). */
@@ -375,7 +381,7 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   clearBoundaryModeAndCheckExitBand(): boolean {
-    this.state.boundaryMode = 0;
+    this.state.boundaryMode = BoundaryMode.None;
     const x = this.state.projectedX;
 
     return x > ACTOR_RULES.despawnBandStart && x < ACTOR_RULES.despawnBandEnd;
