@@ -9,6 +9,26 @@ import { drawScreenText } from '../dist/game/rendering/tiles.js';
 // Recorded from the unmodified dos-verification-v1 TypeScript renderer. Include dirty
 // rectangles in order, full glyph and color planes, and live fields outside normal play.
 const reference = JSON.parse(readFileSync(new URL('./fixtures/screen-text.json', import.meta.url)));
+
+// The fixture was recorded when live text fields held stored character codes (tile + 47), including
+// codes no text can spell. The adapter swaps each live glyph for one reading that stored code;
+// tests/live-text.test.mjs pins how the domain values reach the same tiles.
+function withStoredCharacters(name, layout, marker) {
+  const storedCodes = { leader: [marker, 90, 47] };
+
+  return layout.map((line) => {
+    let live = 0;
+
+    return {
+      ...line,
+      glyphs: line.glyphs.map((glyph) =>
+        typeof glyph === 'function' ? storedGlyph(storedCodes[name]?.[live++] ?? marker) : glyph,
+      ),
+    };
+  });
+}
+
+const storedGlyph = (code) => () => code - 47;
 const hudOrigins = { blankPanel: 110, blankPlayerTurn: 32, playerTurn: 3 };
 const colored = new Set(['opponentLabel', 'leader', 'playerTurn']);
 
@@ -20,16 +40,9 @@ for (const [name, layout] of Object.entries(screenText)) {
     for (const [index, marker] of [32, 47, 48, 49, 53, 57, 65, 83, 90, 255].entries()) {
       state.renderer.primaryTiles.fill(index);
       state.renderer.overlayTiles.fill(42);
-      state.session.menuPlayerMarker = marker;
-      state.session.menuStageCharacter = marker;
-      state.session.menuDeviceMarker = marker;
-      state.hud.playerTurnCharacter = marker;
-      state.hud.stageLabelTens = marker;
-      state.hud.stageLabelOnes = marker;
-      state.hud.leaderName = [marker, 90, 47];
       drawScreenText(
         state,
-        layout,
+        withStoredCharacters(name, layout, marker),
         (rect) => digest.update(JSON.stringify(rect)),
         hudOrigins[name] ?? 0,
         colored.has(name) ? 7 : undefined,
