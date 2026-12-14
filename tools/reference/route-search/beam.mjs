@@ -26,6 +26,17 @@ const mods = [[], ['Enter'], ['ArrowUp', 'Enter']];
 const actions = [];
 for (const d of dirs) for (const m of mods) actions.push([...d, ...m]);
 actions.push(['ArrowUp', 'ArrowRight'], ['ArrowUp', 'ArrowLeft'], ['ArrowDown']);
+if (process.env.FULL) {
+  // Every direction with every vertical key and attack: running jumps, jump kicks, low attacks.
+  actions.length = 0;
+  for (const d of dirs) {
+    for (const v of [[], ['ArrowUp'], ['ArrowDown']]) {
+      for (const e of [[], ['Enter']]) {
+        actions.push([...d, ...v, ...e]);
+      }
+    }
+  }
+}
 const bcd = (b) => (b >> 4) * 10 + (b & 15);
 function fitness(f, start) {
   const lives = f[2],
