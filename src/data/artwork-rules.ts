@@ -9,6 +9,15 @@ export { ArtworkVariant };
 export const SHARED_ARTWORK_VARIANT_COUNT = 8;
 /** A free actor slot holds this value instead of a variant. */
 export const NO_ARTWORK_VARIANT = 255;
+/** Artwork cells belonging to no actor hold this owner. */
+export const NO_OWNER = 255;
+/** Direct variants have no height lane; their pictures are placed from the actor's own height. */
+export const NO_LANE = 255;
+
+/** Variants are bytes and a free slot sets the high bit, so any value below 128 is a real variant. */
+export function holdsArtwork(variant: number): boolean {
+  return variant < 128;
+}
 
 /**
  * When a shared variant is taken, its twin is tried instead. The twin of `TallLeft` is
