@@ -17,6 +17,22 @@ const SPRITE_MARGIN_COLUMNS = 12;
 const SPRITE_MARGIN_ROWS = 50;
 const PLAYFIELD_COLUMNS = 160;
 const PLAYFIELD_ROWS = 200;
+/** The rows above the street, drawn with the HUD, and the rows the frame shake displaces. */
+const HUD_ROWS = 32;
+const SHAKE_ROWS = 4;
+/** A camera step moves the scene by four byte columns. */
+const SCROLL_COLUMNS = 4;
+/** The scene advances three updates per paced frame. */
+const UPDATES_PER_FRAME = 3;
+const BAND_BOTTOM_OFFSET = 49;
+const EVEN_ROW_MASK = 254;
+/** Background repaint order: later entities are painted first so earlier ones end up on top. */
+const BACKGROUND_REPAINT_ORDER = [3, 2, 1, 0, 4] as const;
+
+function isShakePending(responseCount: number): boolean {
+  return (responseCount & BYTE_HIGH_BIT) === 0;
+}
+
 /** The last entity slot is the street prop, which is placed from a background region. */
 const PROP_SLOT = 4;
 
@@ -186,13 +202,15 @@ export class SceneFrames {
     rows: number,
     environment: SceneFrameEnvironment,
   ): Promise<void> {
-    this.game.renderer.setCurrentRectangle({
+    const { renderer } = this.game;
+
+    renderer.setCurrentRectangle({
       left: 0,
-      right: 160,
-      top: 32,
-      bottom: (200 - rows) & BYTE_MASK,
+      right: PLAYFIELD_COLUMNS,
+      top: HUD_ROWS,
+      bottom: (PLAYFIELD_ROWS - rows) & BYTE_MASK,
     });
-    this.game.renderer.flushCurrentRectangle(buffers, rows);
+    renderer.flushCurrentRectangle(buffers, rows);
     environment.present();
 
     if (this.game.audio.soundEnabled) {
@@ -201,9 +219,9 @@ export class SceneFrames {
       await waitTimerTickChanges(environment.clock, 1);
     }
 
-    this.game.renderer.clipTop = 32;
-    this.game.renderer.clipBottom = 200;
-    this.game.renderer.flushCurrentRectangle(buffers, 0);
+    renderer.clipTop = HUD_ROWS;
+    renderer.clipBottom = PLAYFIELD_ROWS;
+    renderer.flushCurrentRectangle(buffers, 0);
   }
 
   async renderEntitySceneAndPaceFrame(
@@ -212,113 +230,110 @@ export class SceneFrames {
     scene: SceneContinuation,
     environment: SceneFrameEnvironment,
   ): Promise<void> {
+    const { renderer } = this.game;
+    const pending = renderer.pendingBounds;
+
     scene.advance();
-    this.game.renderer.alignRendererRegionsAndCollectDirtyBits();
+    renderer.alignRendererRegionsAndCollectDirtyBits();
 
-    if (this.game.renderer.pendingBounds.top < 32 && this.game.renderer.pendingBounds.bottom < 33) {
-      this.game.renderer.setCurrentRectangle({
-        left: this.game.renderer.pendingBounds.left,
-        right: this.game.renderer.pendingBounds.right,
-        top: this.game.renderer.pendingBounds.top,
-        bottom: this.game.renderer.pendingBounds.bottom,
-      });
-      this.game.renderer.renderAndFlushEnabledRectangle(buffers);
-      this.resetDirtyRectangleToEmpty(this.game.renderer.pendingBounds);
+    // Changes that stay inside the HUD rows are drawn before the street is scrolled.
+    if (pending.top < HUD_ROWS && pending.bottom <= HUD_ROWS) {
+      renderer.setCurrentRectangle(pending);
+      renderer.renderAndFlushEnabledRectangle(buffers);
+      this.resetDirtyRectangleToEmpty(pending);
     }
 
-    this.resetDirtyRectangleToEmpty(this.game.renderer.flushBounds);
-    const column = this.game.camera.worldColumn % 256;
-    const previous = this.game.renderer.framePulse;
-
-    if (column !== previous) {
-      this.game.renderer.framePulse = column & 255;
-
-      if (column >= previous) {
-        for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-          if (requiredAt(this.game.renderer.entityViews, entity).left === 255) {
-            continue;
-          }
-
-          requiredAt(this.game.renderer.entityViews, entity).left =
-            Math.max(0, requiredAt(this.game.renderer.entityViews, entity).left - 4) & 255;
-          requiredAt(this.game.renderer.entityViews, entity).right =
-            (requiredAt(this.game.renderer.entityViews, entity).right - 4) & 255;
-          requiredAt(this.game.renderer.entityViews, entity).previousProjectedX =
-            (requiredAt(this.game.renderer.entityViews, entity).previousProjectedX - 4) & 255;
-        }
-
-        this.game.renderer.scrollVideoWorkBufferRowAddresses(buffers);
-      }
-    }
-
+    this.resetDirtyRectangleToEmpty(renderer.flushBounds);
+    this.followCameraScroll(buffers);
     this.collectChangedEntityRectangles();
-    this.game.renderer.copyTop = 0;
+    renderer.copyTop = 0;
 
+    // The playfield is drawn in bands: each pass clips every entity's repaint box to the band.
     for (;;) {
-      const bottom = (this.game.renderer.bandBottom - 49) & BYTE_MASK & 254;
+      const bottom = (renderer.bandBottom - BAND_BOTTOM_OFFSET) & BYTE_MASK & EVEN_ROW_MASK;
 
-      this.game.renderer.copyBottom = (bottom >= 200 ? 200 : bottom) & 255;
+      renderer.copyBottom = bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
 
-      if (requiredAt(this.game.renderer.entityViews, 3).dirty !== 0) {
-        this.game.renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, 3);
+      for (const slot of BACKGROUND_REPAINT_ORDER) {
+        if (requiredAt(renderer.entityViews, slot).dirty !== 0) {
+          renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, slot);
+        }
       }
 
-      if (requiredAt(this.game.renderer.entityViews, 2).dirty !== 0) {
-        this.game.renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, 2);
-      }
+      const top = Math.max(pending.top, renderer.copyTop);
+      const lower = Math.min(pending.bottom, renderer.copyBottom);
 
-      if (requiredAt(this.game.renderer.entityViews, 1).dirty !== 0) {
-        this.game.renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, 1);
-      }
-
-      if (requiredAt(this.game.renderer.entityViews, 0).dirty !== 0) {
-        this.game.renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, 0);
-      }
-
-      if (requiredAt(this.game.renderer.entityViews, 4).dirty !== 0) {
-        this.game.renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, 4);
-      }
-
-      const top = Math.max(this.game.renderer.pendingBounds.top, this.game.renderer.copyTop);
-      const lower = Math.min(
-        this.game.renderer.pendingBounds.bottom,
-        this.game.renderer.copyBottom,
-      );
-
-      this.game.renderer.setCurrentRectangle({
-        left: this.game.renderer.pendingBounds.left,
-        right: this.game.renderer.pendingBounds.right,
+      renderer.setCurrentRectangle({
+        left: pending.left,
+        right: pending.right,
         top,
         bottom: lower,
       });
 
       if (top <= lower) {
-        this.game.renderer.composeEntitySpritesInCurrentRectangle(sprites, buffers);
+        renderer.composeEntitySpritesInCurrentRectangle(sprites, buffers);
       }
 
-      while (this.game.renderer.bandBottom !== 255) {
+      while (renderer.bandBottom !== 255) {
         scene.advance();
-        this.game.renderer.alignRendererRegionsAndCollectDirtyBits();
+        renderer.alignRendererRegionsAndCollectDirtyBits();
       }
 
-      if (this.game.renderer.copyBottom === 200) {
+      if (renderer.copyBottom === PLAYFIELD_ROWS) {
         break;
       }
 
-      this.game.renderer.copyTop = this.game.renderer.copyBottom & 255;
+      renderer.copyTop = renderer.copyBottom;
     }
 
-    this.resetDirtyRectangleToEmpty(this.game.renderer.pendingBounds);
-    this.game.renderer.flushAccumulatedSceneRectangle(buffers);
+    this.resetDirtyRectangleToEmpty(pending);
+    renderer.flushAccumulatedSceneRectangle(buffers);
 
-    if (!(this.game.renderer.rendererResponseCount & BYTE_HIGH_BIT)) {
-      this.game.renderer.rendererResponseCount = 255;
-      await this.shakeSceneAndPlayNoise(buffers, 4, environment);
+    // A requested shake runs once; a set high bit (255) means none is requested.
+    if (isShakePending(renderer.rendererResponseCount)) {
+      renderer.rendererResponseCount = 255;
+      await this.shakeSceneAndPlayNoise(buffers, SHAKE_ROWS, environment);
     }
 
     await this.game.timing.paceGameFrame(environment.clock);
-    this.game.session.stageTimerTickCountdown =
-      Math.max(0, this.game.session.stageTimerTickCountdown - 3) & 255;
-    this.game.timing.waitCountdown = Math.max(0, this.game.timing.waitCountdown - 3) & 255;
+    this.game.session.stageTimerTickCountdown = Math.max(
+      0,
+      this.game.session.stageTimerTickCountdown - UPDATES_PER_FRAME,
+    );
+    this.game.timing.waitCountdown = Math.max(
+      0,
+      this.game.timing.waitCountdown - UPDATES_PER_FRAME,
+    );
+  }
+
+  /** When the camera has moved right, shift every cached view and the work buffer's rows with it. */
+  private followCameraScroll(buffers: VideoBuffers): void {
+    const { renderer } = this.game;
+    const column = this.game.camera.worldColumn % 256;
+    const previous = renderer.framePulse;
+
+    if (column === previous) {
+      return;
+    }
+
+    renderer.framePulse = column;
+
+    if (column < previous) {
+      return;
+    }
+
+    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
+      const view = requiredAt(renderer.entityViews, slot);
+
+      if (view.left === 255) {
+        continue;
+      }
+
+      view.left = Math.max(0, view.left - SCROLL_COLUMNS);
+      view.right = (view.right - SCROLL_COLUMNS) & BYTE_MASK;
+      view.previousProjectedX = (view.previousProjectedX - SCROLL_COLUMNS) & BYTE_MASK;
+    }
+
+    renderer.scrollVideoWorkBufferRowAddresses(buffers);
   }
 }
