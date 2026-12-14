@@ -1,7 +1,8 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { TileGrid } from '../video-format.js';
-import { CGA_WORK_ROWS, WorkRows } from '../work-rows.js';
+import { copyPixels } from '../pixels.js';
+import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
@@ -136,7 +137,7 @@ export class SceneRenderer {
   regions: BackgroundRegion[] = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
-  rows = new WorkRows(CGA_WORK_ROWS);
+  rows = new WorkRows(WORK_ROWS);
   palettes: number[] = Array.from({ length: 320 }, () => 0);
   tileColorModes: number[] = Array.from({ length: 40 }, () => 0);
   backgroundColor = 0;
@@ -177,8 +178,6 @@ export class SceneRenderer {
   secondTransitionEnd = 0;
   colorRow = 0;
   tileRow = 0;
-  destinationRow = 0;
-  rectangleWords = 0;
   rectangleWidth = 0;
   paletteRow = 0;
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
@@ -429,11 +428,9 @@ export class SceneRenderer {
     if (buffers.kind === 'ega') {
       this.game.ega.scrollEgaWorkBufferRows(buffers);
     } else {
-      this.rows.scroll((from, to, units) => {
-        for (let byte = 0; byte < units; byte++) {
-          buffers.work[to + byte] = requiredAt(buffers.work, from + byte);
-          buffers.underlay[to + byte] = requiredAt(buffers.underlay, from + byte);
-        }
+      this.rows.scroll((from, to, count) => {
+        copyPixels(buffers.work, buffers.work, from, to, count);
+        copyPixels(buffers.underlay, buffers.underlay, from, to, count);
       });
     }
 

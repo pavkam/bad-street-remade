@@ -4,25 +4,11 @@ import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, WORD_MASK } from '../../encodin
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { EGA_WORK_ROWS, WorkRows } from '../work-rows.js';
+import { copyPixels, fillPixels } from '../pixels.js';
+import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { EgaLayout, TileGrid, VideoMode } from '../video-format.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
-
-/** Copy a run of pixels; the ranges never overlap. */
-export function copyPixels(
-  source: Uint8Array,
-  destination: Uint8Array,
-  sourceOffset: number,
-  destinationOffset: number,
-  count: number,
-): void {
-  destination.set(source.subarray(sourceOffset, sourceOffset + count), destinationOffset);
-}
-
-function fillPixels(surface: Uint8Array, offset: number, count: number, color: number): void {
-  surface.fill(color & LOW_NIBBLE_MASK, offset, offset + count);
-}
 
 /** Four colours: each pair of pixels takes the colour its two-bit field selects. */
 function paintFourColorTile(
@@ -49,7 +35,7 @@ function paintTwoColorTile(
   packed: number,
   palette: number,
 ): void {
-  fillPixels(destination, offset, TILE_WIDTH, requiredAt(palettes, palette));
+  fillPixels(destination, offset, TILE_WIDTH, requiredAt(palettes, palette) & LOW_NIBBLE_MASK);
 
   const foreground = requiredAt(palettes, palette + 3) & LOW_NIBBLE_MASK;
 
@@ -70,7 +56,7 @@ export class EgaRenderer {
     buffers.underlay.fill(0);
     buffers.video.fill(0);
 
-    this.game.renderer.rows = new WorkRows(EGA_WORK_ROWS);
+    this.game.renderer.rows = new WorkRows(WORK_ROWS);
   }
 
   /** A201: expand tile data directly into the work rows and remember it in the background cache. */
@@ -106,7 +92,7 @@ export class EgaRenderer {
               buffers.work,
               target,
               TILE_WIDTH,
-              requiredAt(this.game.renderer.palettes, palette),
+              requiredAt(this.game.renderer.palettes, palette) & LOW_NIBBLE_MASK,
             );
           } else if (useFourColors) {
             paintFourColorTile(this.game.renderer.palettes, buffers.work, target, packed, palette);
@@ -185,14 +171,11 @@ export class EgaRenderer {
 
   /** 9583: fill each clipped span with the original EGA colour for its palette index. */
   drawEgaSpans(surface: Uint8Array, spans: readonly SpriteSpan[], layout: SpriteSpanLayout): void {
-    const count = layout.rowCount & WORD_MASK;
-    const rows = count > 0 && count < 0x8000 ? count : 1;
-
     for (const span of spans) {
-      const color = requiredAt(EGA_SPRITE_COLORS, span.paletteIndex & 63);
+      const color = requiredAt(EGA_SPRITE_COLORS, span.paletteIndex & 63) & LOW_NIBBLE_MASK;
       const length = span.rightPixel - span.leftPixel;
 
-      for (let row = 0; row < rows; row++) {
+      for (let row = 0; row < layout.rowCount; row++) {
         const line = (row === 0 ? 199 : 200) - layout.bottomLine;
 
         fillPixels(surface, this.game.renderer.rows.offsetOf(line) + span.leftPixel, length, color);

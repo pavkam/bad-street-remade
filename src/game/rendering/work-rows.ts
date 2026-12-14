@@ -4,33 +4,29 @@
  * bytes are copied there. Lines above the street never move.
  */
 export interface WorkRowLayout {
-  /** Buffer units per screen line before any scrolling. */
+  /** Pixels per screen line before any scrolling. */
   readonly stride: number;
-  /** Units every street line advances per scroll step. */
+  /** Pixels every street line advances per scroll step. */
   readonly step: number;
   /** A street line whose offset passes this restarts. */
   readonly limit: number;
   /** Where a restarted line begins. */
   readonly restart: number;
-  /** Units copied to the restart offset when a line restarts. */
+  /** Pixels copied to the restart offset when a line restarts. */
   readonly copyUnits: number;
 }
 
-/** CGA packs four pixels a byte in 80-byte lines; a street line restarts after 0x3e80. */
-export const CGA_WORK_ROWS: WorkRowLayout = {
-  stride: 80,
-  step: 2,
-  limit: 0x3e80,
-  restart: 0xa00,
-  copyUnits: 78,
-};
-/** The EGA work buffer keeps one pixel per entry: 320 to a line, and a step is eight pixels. */
-export const EGA_WORK_ROWS: WorkRowLayout = {
+/**
+ * Both profiles keep one pixel per entry. A line is 320 pixels, a scroll step is one tile (eight
+ * pixels) and a street line restarts after the 64000th pixel of the buffer. (The original packed
+ * CGA four pixels a byte and EGA eight to a unit; the same recurrence ran in those units.)
+ */
+export const WORK_ROWS: WorkRowLayout = {
   stride: 320,
   step: 8,
   limit: 64000,
-  restart: 0x500 * 8,
-  copyUnits: 39 * 8,
+  restart: 10240,
+  copyUnits: 312,
 };
 
 /** The first line that scrolls with the street; the rows above it hold the HUD. */
