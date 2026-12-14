@@ -55,7 +55,7 @@ export class BackgroundWorld {
       }
 
       for (let i = 0; i < groups; i++) {
-        this.game.camera.sampleHitOffsets(this.game.randomInteger);
+        this.game.camera.consumeHitOffsetDraws(this.game.randomInteger);
       }
     }
 
@@ -77,10 +77,6 @@ export class BackgroundWorld {
 
     if (!(response & BYTE_HIGH_BIT)) {
       this.game.renderer.rendererResponseCount = response === 0 ? 255 : response - 1;
-      const offset = this.game.camera.hitOffsetPixels(response);
-
-      this.game.renderer.rendererResponsePhase = offset;
-      this.game.renderer.rendererCombinedPhase = this.game.camera.phaseDuringHit(offset);
     }
   }
 }

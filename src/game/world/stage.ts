@@ -2,7 +2,6 @@ import type { GameComponents } from '../components.js';
 import type { Level, LevelEncounterState } from '../levels/level.js';
 
 export interface StageUpdate {
-  readonly yielded: boolean;
   readonly spawned: number;
 }
 
@@ -11,7 +10,6 @@ export class StageDirector {
   private activeLevel: Level | null = null;
   private dormantEncounter: LevelEncounterState = {
     initialPlayerPending: true,
-
     unavailableSpawn: 'retry',
     scrollGate: 'scrolling',
     finished: false,
@@ -60,6 +58,6 @@ export class StageDirector {
       throw new Error('No level has been initialized');
     }
 
-    return { yielded: true, ...this.activeLevel.advance() };
+    return this.activeLevel.advance();
   }
 }
