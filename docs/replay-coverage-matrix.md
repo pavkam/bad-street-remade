@@ -18,7 +18,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 1 | opening-1, ending-1, death-1 | opening-1, ending-1, death-1 |
 | 2 | opening-2, victory, death-2 | opening-2, victory, death-2 |
 | 3 | opening-3, ending-3, death-3 | opening-3, ending-3, death-3 |
-| 4 | opening-4, clear-4 | opening-4, clear-4 |
+| 4 | opening-4, clear-4, death-4-cp1 | opening-4, clear-4, death-4-cp1 |
 | 5 | opening-5, clear-5, death-5 | opening-5, clear-5, death-5 |
 | 6 | opening-6, clear-6 | opening-6, clear-6 |
 | 7 | opening-7, clear-7, death-7 | opening-7, clear-7, death-7 |
@@ -48,7 +48,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 1 | ending-1 (cp 1) | ending-1 (cp 1) |
 | 2 | victory (cp 1) | victory (cp 1) |
 | 3 | ending-3 (cp 1), ending-3 (cp 2) | ending-3 (cp 1), ending-3 (cp 2) |
-| 4 | clear-4 (cp 1), clear-4 (cp 2) | clear-4 (cp 1), clear-4 (cp 2) |
+| 4 | clear-4 (cp 1), clear-4 (cp 2), death-4-cp1 (cp 1) | clear-4 (cp 1), clear-4 (cp 2), death-4-cp1 (cp 1) |
 | 5 | clear-5 (cp 1), clear-5 (cp 2) | clear-5 (cp 1), clear-5 (cp 2) |
 | 6 | clear-6 (cp 1) | clear-6 (cp 1) |
 | 7 | clear-7 (cp 1) | clear-7 (cp 1) |
@@ -63,7 +63,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 1 | death-1 | death-1 |
 | 2 | death-2 | death-2 |
 | 3 | death-3 | death-3 |
-| 4 | checkpoint-death | checkpoint-death |
+| 4 | checkpoint-death, death-4-cp1 | checkpoint-death, death-4-cp1 |
 | 5 | death-5 | death-5 |
 | 6 | karate-followup | karate-followup |
 | 7 | death-7 | death-7 |
@@ -140,4 +140,5 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | death-3 | 3 | opening, cp 0 | 323 | candidate-side route searched on the original | observed | observed |
 | death-8 | 8 | opening, cp 0 | 203 | candidate-side route searched on the original | observed | observed |
 | death-9 | 9 | opening, cp 0 | 297 | candidate-side route searched on the original | observed | observed |
+| death-4-cp1 | 4 | opening, cp 0 | 637 | candidate-side route searched on the original | observed | observed |
 | karate-followup | 6 | checkpoint, cp 1 | 879 | tag tape | observed | observed |
