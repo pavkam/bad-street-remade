@@ -268,15 +268,11 @@ export class BackgroundBands implements SceneContinuation {
   resetSceneRendererState(): void {
     const { renderer } = this.game;
 
-    renderer.tilePlane &= 252;
     this.game.input.pollingParameterA = 0;
     this.game.input.pollingParameterB = 0;
     renderer.rendererActiveRegions = 0;
     renderer.wideRegions = 0;
-    renderer.regionParameter = 255;
-    renderer.paletteParameter = 0;
     renderer.rendererControl = 255;
     renderer.rendererDirtyRegions = 255;
-    renderer.regionCount = 10;
   }
 }

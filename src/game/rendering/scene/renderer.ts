@@ -11,6 +11,22 @@ import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { TileRectangle } from '../tiles.js';
 
 const TILE_SIDE = 8;
+/** The playfield in the byte columns and rows of the original, and the margins of sprite space. */
+const PLAYFIELD_COLUMNS = 160;
+const PLAYFIELD_ROWS = 200;
+const SPRITE_MARGIN_COLUMNS = 12;
+const SPRITE_MARGIN_ROWS = 50;
+/** Background regions are 12 columns wide (24 when widened) and 21 rows tall (42 when doubled). */
+const REGION_COLUMNS = 12;
+const WIDE_REGION_COLUMNS = 24;
+const REGION_ROWS = 21;
+const TALL_REGION_ROWS = 42;
+/** Regions snap to multiples of 8 columns and to even rows before they are compared. */
+const REGION_X_ALIGNMENT = 248;
+const REGION_Y_ALIGNMENT = 254;
+/** Flag bits of rendererFlags and rendererPhaseAndFlags. */
+const RENDERER_ENABLED = 16;
+const SPECIAL_TILE_COLORS = 16;
 const TILE_LAYER_CELLS = 1024;
 const EDGE_MASK_GLYPH = 255;
 const EDGE_MASK_CELL = 1016;
@@ -119,36 +135,20 @@ export class SceneRenderer {
   rowAddresses: number[] = Array.from({ length: 200 }, () => 0);
   palettes: number[] = Array.from({ length: 320 }, () => 0);
   tileColorModes: number[] = Array.from({ length: 40 }, () => 0);
-  sceneParameter = 0;
   backgroundColor = 0;
   foregroundColorA = 0;
   foregroundColorB = 0;
   configurationCountdown = 0;
   bandBottom = 0;
   renderParameter = 0;
-  regionParameter = 0;
   wideRegions = 0;
-  overlayParameter = 0;
   paletteBackground = 0;
   paletteForegroundA = 0;
   paletteForegroundB = 0;
-  paletteParameter = 0;
-  regionCount = 0;
-  tilePlane = 0;
   tileLine = 0;
   firstTileColumn = 0;
   lastTileColumn = 0;
-  regionWidth = 0;
-  regionHeight = 0;
-  requestedRegions = 0;
-  currentRegionMask = 0;
-  regionLeft = 0;
-  regionRight = 0;
-  regionTop = 0;
-  regionBottom = 0;
   cacheMode = 0;
-  leftByteOffset = 0;
-  egaLeftByteOffset = 0;
   savedPhase = 0;
   baseHeight = 0;
   firstBandHeight = 0;
@@ -173,14 +173,11 @@ export class SceneRenderer {
   rectangleWords = 0;
   rectangleWidth = 0;
   paletteRow = 0;
-  monoPalette = 0;
   derivedX: number[] = Array.from({ length: 16 }, () => 0);
   derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
   spriteChoices: number[] = Array.from({ length: 8 }, () => 0);
   monoColors: number[] = Array.from({ length: 8 }, () => 0);
   defaultForegroundColor = 0;
-  adapterParameterA = 0;
-  adapterParameterB = 0;
   constructor(readonly game: GameComponents) {}
   setCurrentRectangle(rectangle: TileRectangle): void {
     this.clipLeft = rectangle.left;
@@ -257,15 +254,15 @@ export class SceneRenderer {
       for (let cell = 0; cell < width; cell++) {
         const color = requiredAt(this.game.renderer.overlayTiles, row + first + cell);
 
-        this.game.renderer.palettes[first * 4 + cell * 4] = this.paletteBackground & 255;
+        const at = (first + cell) * 4;
 
-        this.game.renderer.palettes[1 + (first * 4 + cell * 4)] = this.paletteForegroundA & 255;
-        this.game.renderer.palettes[2 + (first * 4 + cell * 4)] = this.paletteForegroundB & 255;
-        const special = ((this.rendererPhaseAndFlags & 16) >>> 1) & color;
+        this.palettes[at] = this.paletteBackground;
+        this.palettes[at + 1] = this.paletteForegroundA;
+        this.palettes[at + 2] = this.paletteForegroundB;
+        const special = ((this.rendererPhaseAndFlags & SPECIAL_TILE_COLORS) >>> 1) & color;
 
-        this.tileColorModes[first + cell] = special & 255;
-        this.game.renderer.palettes[3 + (first * 4 + cell * 4)] =
-          (special ^ LOW_NIBBLE_MASK) & color & 255;
+        this.tileColorModes[first + cell] = special;
+        this.palettes[at + 3] = (special ^ LOW_NIBBLE_MASK) & color;
       }
     }
 
@@ -277,12 +274,12 @@ export class SceneRenderer {
   }
 
   renderAndFlushEnabledRectangle(buffers: VideoBuffers): void {
-    if (!(this.rendererFlags & 16)) {
+    if (!(this.rendererFlags & RENDERER_ENABLED)) {
       return;
     }
 
-    this.clipRight = Math.min(160, this.clipRight) & 255;
-    this.clipBottom = Math.min(200, this.clipBottom) & 255;
+    this.clipRight = Math.min(PLAYFIELD_COLUMNS, this.clipRight);
+    this.clipBottom = Math.min(PLAYFIELD_ROWS, this.clipBottom);
 
     if (this.clipLeft >= this.clipRight || this.clipTop >= this.clipBottom) {
       return;
@@ -291,7 +288,7 @@ export class SceneRenderer {
     const top = this.clipTop;
 
     this.prepareAndRenderTileRectangle(buffers);
-    this.clipTop = top & 255;
+    this.clipTop = top;
     this.copyVideoRectangle(buffers, 0);
   }
 
@@ -327,7 +324,7 @@ export class SceneRenderer {
     const top = this.clipTop;
 
     this.prepareAndRenderTileRectangle(buffers);
-    this.clipTop = top & 255;
+    this.clipTop = top;
 
     for (let order = 4; order >= 0; order--) {
       const entity = requiredAt(this.drawOrder, order);
@@ -418,9 +415,11 @@ export class SceneRenderer {
         continue;
       }
 
-      requiredAt(this.regions, region).x = x & 248 & 255;
-      requiredAt(this.regions, region).y = requiredAt(this.regions, region).y & 254 & 255;
-      this.rendererDirtyRegions = (this.rendererDirtyRegions | mask) & 255;
+      const place = requiredAt(this.regions, region);
+
+      place.x = x & REGION_X_ALIGNMENT;
+      place.y &= REGION_Y_ALIGNMENT;
+      this.rendererDirtyRegions |= mask;
     }
   }
 
@@ -456,8 +455,6 @@ export class SceneRenderer {
 
   /** 8967: expand the requested dirty region bits into their original bounding union. */
   collectDirtyRendererRegionBounds(requested: number): void {
-    this.requestedRegions = requested & 255;
-
     for (let region = 7; region >= 0; region--) {
       const mask = 1 << region;
 
@@ -465,42 +462,38 @@ export class SceneRenderer {
         continue;
       }
 
-      this.currentRegionMask = mask & 255;
-      const width = this.wideRegions & mask ? 24 : 12;
-      const height = this.rendererControl & mask ? 42 : 21;
+      const width = this.wideRegions & mask ? WIDE_REGION_COLUMNS : REGION_COLUMNS;
+      const height = this.rendererControl & mask ? TALL_REGION_ROWS : REGION_ROWS;
 
-      this.regionWidth = width & 255;
-      this.regionHeight = height & 255;
       const y = requiredAt(this.regions, region).y;
-      const bottom = ((y + height) & BYTE_MASK) - 50;
+      const bottom = ((y + height) & BYTE_MASK) - SPRITE_MARGIN_ROWS;
 
       if (bottom < 0) {
         continue;
       }
 
-      const top = Math.max(0, y - 50);
+      const top = Math.max(0, y - SPRITE_MARGIN_ROWS);
 
-      if (top >= 200) {
+      if (top >= PLAYFIELD_ROWS) {
         continue;
       }
 
-      this.regionTop = top & 255;
-      this.regionBottom = Math.min(200, bottom) & 255;
       const x = requiredAt(this.regions, region).x | (this.rendererActiveRegions & mask ? 256 : 0);
-      const left = (x >>> 1) - 12;
+      const left = (x >>> 1) - SPRITE_MARGIN_COLUMNS;
 
-      if (left >= 0 && (left & BYTE_MASK) >= 160) {
+      if (left >= 0 && (left & BYTE_MASK) >= PLAYFIELD_COLUMNS) {
         continue;
       }
 
       const right = ((left & BYTE_MASK) + width) & BYTE_MASK;
 
-      this.regionLeft = left & 255;
-      this.regionRight = (right >= 161 ? 160 : right) & 255;
-      this.clipLeft = Math.min(this.clipLeft, left & BYTE_MASK) & 255;
-      this.clipRight = Math.max(this.clipRight, this.regionRight) & 255;
-      this.clipTop = Math.min(this.clipTop, top) & 255;
-      this.clipBottom = Math.max(this.clipBottom, Math.min(200, bottom)) & 255;
+      this.clipLeft = Math.min(this.clipLeft, left & BYTE_MASK);
+      this.clipRight = Math.max(
+        this.clipRight,
+        right > PLAYFIELD_COLUMNS ? PLAYFIELD_COLUMNS : right,
+      );
+      this.clipTop = Math.min(this.clipTop, top);
+      this.clipBottom = Math.max(this.clipBottom, Math.min(PLAYFIELD_ROWS, bottom));
     }
   }
 
