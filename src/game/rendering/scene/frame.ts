@@ -12,6 +12,7 @@ import type { Entity } from '../../entities/pool.js';
 
 import type { TileRectangle } from '../tiles.js';
 import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
+import { EDGE_MASK_CELL } from './renderer.js';
 
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -30,7 +31,12 @@ const SHAKE_ROWS = 4;
 const SCROLL_COLUMNS = 4;
 /** The scene advances three updates per paced frame. */
 const UPDATES_PER_FRAME = 3;
-const BAND_BOTTOM_OFFSET = 49;
+/** The scene flag bits sit above the three-bit phase of the phase-and-flags byte. */
+const PHASE_FLAGS_MASK = 0xf8;
+/** The edge mask is eight plane cells: the tiles of artwork cells 0 to 3, then cells 10 to 13. */
+const EDGE_MASK_CELLS = 8;
+const EDGE_MASK_SPLIT = 4;
+const EDGE_MASK_GAP = 6;
 const EVEN_ROW_MASK = 254;
 /** Background repaint order: later entities are painted first so earlier ones end up on top. */
 const BACKGROUND_REPAINT_ORDER = [3, 2, 1, 0, 4] as const;
@@ -52,9 +58,6 @@ function dirtyBoxesTouch(first: EntityRenderView, second: EntityRenderView): boo
   );
 }
 
-export interface SceneContinuation {
-  advance(): void;
-}
 export interface SceneFrameEnvironment {
   clock: GameClock;
   playNoise(): Promise<void>;
@@ -76,7 +79,15 @@ export class SceneFrames {
     bounds.bottom = Math.max(bounds.bottom, clip.clipBottom);
   }
 
-  /** Bounds are ordinary cached geometry; matching entries do not cause a redraw. */
+  /**
+   * Bounds are ordinary cached geometry; matching entries do not cause a redraw. A changed view is
+   * repainted inside its old and new extents widened by the sprite margins. Rules the original
+   * shows through this (pinned in tests/composition-rules.test.mjs): repaint-box-miss (a wrapped
+   * sprite bottom is outside the box, clear-5 frames 1269, 1310, 1334), repaint-box-parity (a
+   * sprite crossing the box top restarts its doubled lines there, death-6-cp1 frame 375) and
+   * hud-rows-do-not-scroll (an unchanged sprite's part over the HUD rows keeps its place when the
+   * street scrolls, death-9-deep frame 916).
+   */
   collectChangedEntityRectangles(): void {
     const { entities, renderer } = this.game;
 
@@ -95,16 +106,16 @@ export class SceneFrames {
       };
 
       if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
-        const anchor = requiredAt(renderer.regions, 0);
+        const anchorY = renderer.propAnchorY();
 
         record(
           'previousProjectedX',
           ((renderer.firstBandX >>> 1) | ((requiredAt(renderer.derivedMasks, 0) & 1) << 7)) & 252,
         );
-        record('previousY', (anchor.y + 42) % 256);
+        record('previousY', (anchorY + 42) % 256);
         record('frame', actor.renderedFrame);
         view.previousRole =
-          view.previousProjectedX === 0 || anchor.y === 0 ? EntityRole.Unused : actor.role;
+          view.previousProjectedX === 0 || anchorY === 0 ? EntityRole.Unused : actor.role;
       } else {
         record('previousRole', actor.role);
         record('previousProjectedX', Math.floor(actor.x / 8) * 4);
@@ -229,17 +240,41 @@ export class SceneFrames {
     renderer.flushCurrentRectangle(buffers, 0);
   }
 
+  /**
+   * One update of the scene: the camera advances, the entity render geometry is derived, and the
+   * scene publishes the eight plane bytes the HUD's last tile row reads as its edge mask. The HUD
+   * is painted with the scene's own palette until the street band is reached.
+   */
+  private updateScene(): void {
+    const { renderer } = this.game;
+    const phase = renderer.rendererPhaseAndFlags & PHASE_FLAGS_MASK;
+
+    renderer.rendererPhaseAndFlags =
+      isShakePending(renderer.rendererResponseCount) &&
+      (phase | renderer.rendererResponsePhase) !== 0
+        ? phase | renderer.rendererResponsePhase
+        : phase;
+    this.game.background.advanceCamera();
+    this.game.renderGeometry.prepareSceneRendererFlagsAndDerivedPositions();
+
+    // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
+    for (let cell = 0; cell < EDGE_MASK_CELLS; cell++) {
+      renderer.primaryTiles[EDGE_MASK_CELL + cell] = requiredAt(
+        renderer.ownerCells,
+        cell < EDGE_MASK_SPLIT ? cell : cell + EDGE_MASK_GAP,
+      ).tile;
+    }
+  }
+
   async renderEntitySceneAndPaceFrame(
     sprites: readonly IndexedBitmap[],
     buffers: VideoBuffers,
-    scene: SceneContinuation,
     environment: SceneFrameEnvironment,
   ): Promise<void> {
     const { renderer } = this.game;
     const pending = renderer.pendingBounds;
 
-    scene.advance();
-    renderer.alignRendererRegionsAndCollectDirtyBits();
+    this.updateScene();
 
     // Changes that stay inside the HUD rows are drawn before the street is scrolled.
     if (pending.top < HUD_ROWS && pending.bottom <= HUD_ROWS) {
@@ -253,11 +288,10 @@ export class SceneFrames {
     this.collectChangedEntityRectangles();
     renderer.copyTop = 0;
 
-    // The playfield is drawn in bands: each pass clips every entity's repaint box to the band.
-    for (;;) {
-      const bottom = toByte(renderer.bandBottom - BAND_BOTTOM_OFFSET) & EVEN_ROW_MASK;
-
-      renderer.copyBottom = bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
+    // The frame is drawn in two bands, the HUD rows and then the street: each pass clips every
+    // entity's repaint box to its band. The street band uses the stage's own palette.
+    for (const bottom of [HUD_ROWS, PLAYFIELD_ROWS]) {
+      renderer.copyBottom = bottom;
 
       for (const slot of BACKGROUND_REPAINT_ORDER) {
         if (requiredAt(renderer.entityViews, slot).dirty !== 0) {
@@ -279,16 +313,11 @@ export class SceneFrames {
         renderer.composeEntitySpritesInCurrentRectangle(sprites, buffers);
       }
 
-      while (renderer.bandBottom !== 255) {
-        scene.advance();
-        renderer.alignRendererRegionsAndCollectDirtyBits();
+      if (bottom === HUD_ROWS) {
+        this.game.renderGeometry.restoreSceneRendererConfiguration();
       }
 
-      if (renderer.copyBottom === PLAYFIELD_ROWS) {
-        break;
-      }
-
-      renderer.copyTop = renderer.copyBottom;
+      renderer.copyTop = bottom;
     }
 
     this.resetDirtyRectangleToEmpty(pending);
