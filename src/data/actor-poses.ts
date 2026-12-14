@@ -900,7 +900,7 @@ export function firstSpriteImage(kind: number): number {
 }
 
 /** The global sprite image number of a kind's pose; moves use the pose number local to the sheet. */
-export function spriteImageNumber<Kind extends keyof typeof actorPoses>(
+function spriteImageNumber<Kind extends keyof typeof actorPoses>(
   kind: Kind,
   pose: keyof (typeof actorPoses)[Kind]['frames'],
 ): number {
