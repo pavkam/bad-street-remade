@@ -14,7 +14,11 @@ export class BackgroundWorld {
   enterStreet(layout: BackgroundLayoutId): number {
     const { variant, difficulty } = this.game.session.active;
     const profile = this.game.renderer.videoMode === VideoMode.Ega ? 'ega' : 'cga';
-    const picture = getStreetPicture(variant, difficulty, profile);
+    const picture = getStreetPicture(
+      this.game.levels.definition(variant).artVariant ?? variant,
+      difficulty,
+      profile,
+    );
     const entry = requiredAt(requiredAt(STREET_CUES, layout), difficulty);
 
     if (!picture) {

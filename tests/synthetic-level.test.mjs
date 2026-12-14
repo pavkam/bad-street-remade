@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SpawnBehavior } from '../dist/game/actors/action.js';
+import {
+  LEVEL_DEFINITIONS,
+  LevelRegistry,
+  ORIGINAL_SCENARIOS,
+} from '../dist/game/levels/registry.js';
+import { GameComponents } from '../dist/game/components.js';
+import { cast } from '../dist/scenarios/cast.js';
+import { sixthStreet } from '../dist/scenarios/level-six.js';
+import { tenthStreet } from '../dist/scenarios/level-ten.js';
+import { runSession } from './level-game-fixture.mjs';
+
+// A street authored from a definition and a scenario alone. It borrows the sixth street's
+// panorama and cast, follows the tenth street and hands on to the sixth.
+const syntheticStreet = {
+  id: 11,
+  nextId: 6,
+  timeLimitSeconds: 90,
+  enemyReach: 32,
+  fastMomentum: true,
+  artVariant: 6,
+  backgroundLayout: 0,
+  colors: sixthStreet.colors,
+};
+
+function* playSyntheticStreet(scene) {
+  yield scene.spawnPlayer('Enter the synthetic street');
+  yield scene.spawn(cast.leftFacingMafioso, 'Margin mafioso', SpawnBehavior.MarginApproach);
+  yield scene.spawn(cast.rightFacingMafioso, 'Rushing mafioso', SpawnBehavior.FastApproach);
+  yield scene.spawn(cast.leftFacingGranny, 'Granny');
+  scene.triggerEnemyTimeouts();
+}
+
+const levels = new LevelRegistry([
+  ...ORIGINAL_SCENARIOS.map((scenario) =>
+    scenario.definition === tenthStreet
+      ? { ...scenario, definition: { ...tenthStreet, nextId: 11 } }
+      : scenario,
+  ),
+  {
+    definition: syntheticStreet,
+    entries: ['opening', 'second-encounter'],
+    play: playSyntheticStreet,
+  },
+]);
+
+test('the original registry is unchanged by adding a street to another one', () => {
+  assert.equal(LEVEL_DEFINITIONS.length, 10);
+  assert.equal(levels.definitions.length, 11);
+  assert.equal(levels.definition(11), syntheticStreet);
+  assert.equal(levels.definition(10).nextId, 11);
+});
+
+for (const graphics of ['cga', 'ega']) {
+  for (const [checkpoint, advance] of [
+    [0, true],
+    [1, false],
+  ]) {
+    test(`${graphics}: synthetic level 11 checkpoint ${checkpoint} ${advance ? 'plays on to level 6' : 'restarts after death'}`, async () => {
+      let entries = 0;
+      let frame = 0;
+      let enemies = 0;
+
+      await runSession(
+        graphics,
+        (name, game) => {
+          const { session, stage, entities } = game.components;
+
+          if (name === 'menu.ready') {
+            game.keyboard.press('Digit4', '4');
+          }
+
+          if (name === 'stage.setup' && entries === 0) {
+            Object.assign(session.active, {
+              variant: 11,
+              difficulty: checkpoint,
+              completionCountdown: 250,
+              stageNumber: 10,
+            });
+          }
+
+          if (name === 'stage.enter') {
+            entries++;
+            const variant = entries === 2 && advance ? 6 : 11;
+
+            assert.equal(session.active.variant, variant);
+            assert.equal(stage.level.definition.id, variant);
+            assert.equal(session.active.difficulty, checkpoint);
+
+            return entries === 2;
+          }
+
+          if (name === 'stage.frame.after') {
+            frame++;
+            enemies = Math.max(enemies, entities.items.filter((actor) => actor.role > 1).length);
+
+            if (frame === 60) {
+              assert.ok(enemies > 0, 'the synthetic street spawned its cast');
+
+              if (advance) {
+                session.active.completionCountdown = 0;
+              } else {
+                entities.items[entities.playerEntitySlot].health = 0;
+              }
+            }
+          }
+        },
+        { levels },
+      );
+    });
+  }
+}
+
+test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
+  const game = new GameComponents(undefined, () => 0, levels);
+
+  game.session.active.variant = 10;
+  assert.deepEqual(game.session.advanceStageState(), { variant: 11 });
+  assert.deepEqual(game.session.advanceStageState(), { variant: 6 });
+});

@@ -1,5 +1,5 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
-import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules.js';
+import { FACING_RELATIVE_OFFSETS } from '../../data/entity-rules.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn_presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
@@ -365,10 +365,11 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.boundaryMode = BoundaryMode.None;
   }
 
-  /** Whether the player is closer than the stage's reach, which is its timer value (VARIANT_TIMERS). */
+  /** Whether the player is closer than the stage's reach, which is its timer value (`enemyReach`). */
   isPlayerWithinStageReach(): boolean {
     return (
-      this.horizontalPlayerDistance() < requiredAt(VARIANT_TIMERS, this.game.session.active.variant)
+      this.horizontalPlayerDistance() <
+      this.game.levels.definition(this.game.session.active.variant).enemyReach
     );
   }
 

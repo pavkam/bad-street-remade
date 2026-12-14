@@ -27,6 +27,7 @@ import { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
+import { type LevelRegistry, ORIGINAL_LEVELS } from './levels/registry.js';
 import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 
 /** Components are composed once per game and own independently initialized domain records. */
@@ -62,6 +63,7 @@ export class GameComponents {
   constructor(
     definitions: GameDefinitions = GAME_DEFINITIONS,
     readonly randomInteger: RandomInteger = sampleRandomInteger,
+    readonly levels: LevelRegistry = ORIGINAL_LEVELS,
   ) {
     this.definitions = definitions;
   }
