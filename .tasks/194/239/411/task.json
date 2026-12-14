@@ -1,0 +1,13 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Test-only synthetic enemy (reusing an existing sprite set) defined by poses, moves, hits and one behaviour class, spawned by a scenario, with no edits to the engine, renderer or pool. Remove whatever blocks it (closed unions, roles tables or switch-on-kind) while keeping all original behaviour identical. Update docs/modernization-inventory.md rows that name deleted files. Worker agent-moves.",
+  "effective_status": "in progress",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "status": "in progress",
+  "title": "Prove a new enemy can be authored from poses, moves and a behaviour class",
+  "version": 2699
+}

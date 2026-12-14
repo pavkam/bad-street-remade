@@ -2387,7 +2387,7 @@
       ""
     ],
     "194": [
-      "019b6c610bb5149e3b316ae7cc49d76c671040a3f575e4c0c9b1c0742091c8ce",
+      "511b24b67bcdd317ea8e79fc27b89af5a385391eed173906ff2721d28e0e16d5",
       "project",
       194,
       null,
@@ -2419,7 +2419,7 @@
       "Publish the reviewed migration plan and dependency graph"
     ],
     "208": [
-      "ff9556ac36b9b9e5aea9184deae3d4dbadc1ebce15fd90914bd9cf6fe8aa402f",
+      "dc4ea9517d35da0b2fcd946a954468c306bd80dfd5c65a6fbcb79ba09226da64",
       "lane",
       194,
       208,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "e4e0e7483dedc8e9d5eae2833d1e4640d137ec55829c93e87532da503e6dd685",
+      "30b41cdf2e2cf139af086debb6adbb15656c1200f51a7f61afb34762bfbe7714",
       "lane",
       194,
       220,
@@ -2667,7 +2667,7 @@
       "Connect the score scheduler to Web Audio and controls"
     ],
     "239": [
-      "1e7d4b875d179854db4a2370c9059b5796658e823b27cc40213ab323d4152fe3",
+      "5b8882ad26c84b49d6dd83f377e5b77b82b8926a57ea782f8213f1c9a163f29a",
       "lane",
       194,
       239,
@@ -2683,7 +2683,7 @@
       "Consolidate resources, reset ownership and remove residues"
     ],
     "241": [
-      "82bd857a482be2d8dc4f2b21d5e567f1c3dfdbced8334223f013e06ea8e62d25",
+      "7b45a57d61719743f1c38c313cd73dce8733a6f33bd2018f781aae1b448d5ca9",
       "task",
       194,
       239,
@@ -3963,7 +3963,7 @@
       ""
     ],
     "405": [
-      "b9f75fb115276b2f4a11eece4673079798cac1c41d0891e86a0c8c627852cc48",
+      "cc5daafdc2e71d15e6abeefcddb5166a6721483b8359f095b9138f9bd5bc3b18",
       "task",
       194,
       208,
@@ -3995,12 +3995,28 @@
       ""
     ],
     "409": [
-      "2269136fa38ce04907a56a57adf07ee3a962d857717ec847106b4d54ff0a4de6",
+      "9756f4236675c73f35a9099fe4ec84bc35cfe08fa237dfef53ab99dd5a01f004",
       "task",
       194,
       239,
       239,
       "Prove a new level can be authored from scenario and art alone"
+    ],
+    "410": [
+      "f574731da8c5056b197532868de2140927ad9a6f9b6964763f16a8b12b910247",
+      "task",
+      194,
+      220,
+      220,
+      "Express artwork variants as sprite-budget regions instead of tile cells"
+    ],
+    "411": [
+      "dddcacee95d58d413257b6fb2ba94c0b591d606842d55adecb9b11b16c985b86",
+      "task",
+      194,
+      239,
+      239,
+      "Prove a new enemy can be authored from poses, moves and a behaviour class"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",

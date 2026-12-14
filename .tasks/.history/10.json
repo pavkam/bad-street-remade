@@ -3748,5 +3748,395 @@
     "pane_name": "Claude Code",
     "parent": 194,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T11:47:06.718Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Replace the ASSET_VARIANTS tile-cell layout with named sprite-budget regions. Keep the observable footprint-overlap conflict and spawn retry rule. Pin conflict pairs, retry decisions and ownerCells first, then delete src/data/entities.ts. Worker agent-moves."
+      ],
+      "id": [
+        null,
+        410
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Express artwork variants as sprite-budget regions instead of tile cells"
+      ]
+    },
+    "id": 2694,
+    "item": 410,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T11:47:06.731Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2695,
+    "item": 410,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T11:47:06.747Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        14,
+        15
+      ]
+    },
+    "id": 2696,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T11:47:06.766Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        5,
+        4
+      ]
+    },
+    "id": 2697,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T11:57:47.558Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Test-only synthetic enemy (reusing an existing sprite set) defined by poses, moves, hits and one behaviour class, spawned by a scenario, with no edits to the engine, renderer or pool. Remove whatever blocks it (closed unions, roles tables or switch-on-kind) while keeping all original behaviour identical. Update docs/modernization-inventory.md rows that name deleted files. Worker agent-moves."
+      ],
+      "id": [
+        null,
+        411
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        239
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        239
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Prove a new enemy can be authored from poses, moves and a behaviour class"
+      ]
+    },
+    "id": 2698,
+    "item": 411,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T11:57:47.567Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2699,
+    "item": 411,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T11:57:47.574Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        3,
+        4
+      ]
+    },
+    "id": 2700,
+    "item": 239,
+    "kind": "lane",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T12:06:57.634Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "owner_agent": [
+        "",
+        "shell"
+      ],
+      "owner_block": [
+        "",
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        "",
+        "Claude Code"
+      ],
+      "status": [
+        "todo",
+        "in progress"
+      ]
+    },
+    "id": 2701,
+    "item": 241,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T12:10:57.120Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2702,
+    "item": 409,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T12:10:57.133Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2703,
+    "item": 409,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T12:10:57.148Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        0,
+        1
+      ]
+    },
+    "id": 2704,
+    "item": 239,
+    "kind": "lane",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T12:44:11.530Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2705,
+    "item": 405,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T12:44:11.562Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2706,
+    "item": 405,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T12:44:11.589Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        10,
+        11
+      ]
+    },
+    "id": 2707,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
   }
 ]

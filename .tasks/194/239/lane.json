@@ -1,9 +1,10 @@
 {
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "completed": 1,
   "effective_status": "open",
   "pane_name": "Claude Code",
   "title": "Integration and retirement",
-  "total": 3,
-  "version": 2693
+  "total": 4,
+  "version": 2704
 }
