@@ -1,8 +1,6 @@
 const STAGE_NUMBERS_SHOWN = 100;
 const DECIMAL_BASE = 10;
 
-export const DIGIT_CHARACTER_BASE = 48;
-
 export interface StageNumberDigits {
   tens: number;
   ones: number;
@@ -18,12 +16,4 @@ export function stageNumberDigits(stageNumber: number): StageNumberDigits {
 
 export function nextStageNumber(stageNumber: number): number {
   return (stageNumber + 1) % STAGE_NUMBERS_SHOWN;
-}
-
-/**
- * The original leaves the incremented ones character in the progress byte when a stage is
- * passed. Only "not zero" is read from it, but the exact byte travels between the two players.
- */
-export function progressAfterStage(previousStageNumber: number): number {
-  return DIGIT_CHARACTER_BASE + stageNumberDigits(previousStageNumber).ones + 1;
 }

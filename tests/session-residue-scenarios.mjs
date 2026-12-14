@@ -8,6 +8,8 @@ import {
   menuPlayerMarkerOf,
   menuStageOf,
   opponentPanelOf,
+  passedStageDigitOf,
+  progressOf,
   setOpponentPanel,
   setStageNumber,
   stageNumberOf,
@@ -47,7 +49,7 @@ function stageNumbers() {
         result.variant,
         stageNumberOf(active),
         displayedDigitsOf(active),
-        active.progress,
+        progressOf(active),
         game.session.furthestVariant,
       ]);
     }
@@ -234,7 +236,7 @@ function workspaceReset() {
     Object.assign(player, {
       lives: 4,
       variant: 6,
-      progress: 5,
+      passedStageDigit: passedStageDigitOf(5),
       difficulty: 2,
       completionCountdown: 77,
       bonusCounter: 3,
@@ -339,7 +341,7 @@ function observePlayer(player, showsStage) {
   return [
     player.lives,
     player.variant,
-    player.progress,
+    progressOf(player),
     player.difficulty,
     player.completionCountdown,
     player.bonusCounter,

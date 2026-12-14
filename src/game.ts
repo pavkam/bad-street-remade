@@ -6,18 +6,14 @@ import {
 } from './resources.js';
 import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
 import type { GameClock } from './game/clock.js';
-import type { GameSpeaker } from './game/audio/speaker.js';
-import { fillImpactNoise } from './game/audio/impact-noise.js';
+import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { decodeVideoFrame } from './game/rendering/display.js';
 import type { DisplayProfile, Presentation } from './game/rendering/video-format.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';
+import { typedCharacter } from './game/input/typed-character.js';
 import { MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/timing.js';
 
 const TICK_MILLISECONDS = MILLISECONDS_PER_SECOND / NOMINAL_TICKS_PER_SECOND;
-const AUDIO_VOLUME = 0.1;
-const AUDIO_HIGH_PASS_HERTZ = 80;
-const CONTROL_KEY_OFFSET = 64;
-const LETTER_CODE_INDEX = 3;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
 type BrowserPhase = 'loading' | 'ready' | 'running' | 'failed' | 'disposed';
@@ -30,9 +26,9 @@ export interface BrowserGameElements {
 }
 
 /** Owns the page, input, canvas, timers and audio for one browser game. */
-export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
+export class BrowserGame implements GameEnvironment, GameClock {
   readonly clock = this;
-  readonly speaker = this;
+  readonly speaker = new WebAudioSpeaker();
   graphics: DisplayProfile = 'cga';
   private readonly listeners = new AbortController();
   private readonly heldKeys = new Set<GameKey>();
@@ -43,12 +39,6 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
   private startedAt = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   private frame: ImageData | undefined;
-  private audio: AudioContext | undefined;
-  private oscillator: OscillatorNode | undefined;
-  private toneGain: GainNode | undefined;
-  private outputGain: GainNode | undefined;
-  private noise: AudioBufferSourceNode | undefined;
-  private toneActive = false;
   constructor(readonly elements: BrowserGameElements) {
     const context = elements.canvas.getContext('2d', { alpha: false });
 
@@ -109,7 +99,7 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
     this.elements.graphics.disabled = true;
 
     try {
-      await this.activateAudio();
+      await this.speaker.activate();
 
       if (this.listeners.signal.aborted) {
         return;
@@ -197,26 +187,19 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
   }
 
   private readonly keyDown = (event: KeyboardEvent): void => {
-    const { code, key } = event;
+    const { code } = event;
 
     if (!this.game || !isGameKey(code)) {
       return;
     }
 
     event.preventDefault();
-    let character: string | undefined;
-
-    if (event.ctrlKey && /^Key[A-Z]$/.test(code)) {
-      character = String.fromCharCode(code.charCodeAt(LETTER_CODE_INDEX) - CONTROL_KEY_OFFSET);
-    } else if (!event.altKey) {
-      if (key.length === 1) {
-        character = key;
-      } else if (code === 'Enter') {
-        character = '\r';
-      } else if (code === 'Backspace') {
-        character = '\b';
-      }
-    }
+    const character = typedCharacter({
+      code,
+      key: event.key,
+      ctrlKey: event.ctrlKey,
+      altKey: event.altKey,
+    });
 
     this.heldKeys.add(code);
     this.game.keyboard.press(code, character);
@@ -241,83 +224,6 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
     this.heldKeys.clear();
   };
 
-  private async activateAudio(): Promise<void> {
-    try {
-      const context = new AudioContext();
-
-      this.audio = context;
-      const oscillator = context.createOscillator();
-      const toneGain = context.createGain();
-      const outputGain = context.createGain();
-      const coupling = context.createBiquadFilter();
-
-      this.oscillator = oscillator;
-      this.toneGain = toneGain;
-      this.outputGain = outputGain;
-      oscillator.type = 'square';
-      toneGain.gain.value = 0;
-      outputGain.gain.value = AUDIO_VOLUME;
-      coupling.type = 'highpass';
-      coupling.frequency.value = AUDIO_HIGH_PASS_HERTZ;
-      oscillator.connect(toneGain).connect(outputGain);
-      outputGain.connect(coupling).connect(context.destination);
-      oscillator.start();
-      await context.resume();
-    } catch (error) {
-      console.warn('Browser audio activation unavailable', error);
-      await this.closeAudio();
-    }
-  }
-
-  playTone(frequencyHz: number): void {
-    if (this.audio && this.oscillator && this.toneGain) {
-      this.toneActive = true;
-      this.oscillator.frequency.setValueAtTime(frequencyHz, this.audio.currentTime);
-      this.toneGain.gain.setValueAtTime(this.noise ? 0 : 1, this.audio.currentTime);
-    }
-  }
-
-  silence(): void {
-    this.toneActive = false;
-
-    if (this.audio && this.toneGain) {
-      this.toneGain.gain.setValueAtTime(0, this.audio.currentTime);
-    }
-  }
-
-  playNoise(durationMilliseconds: number): void {
-    if (!this.audio || !this.outputGain || durationMilliseconds <= 0) {
-      return;
-    }
-
-    this.noise?.stop();
-    const count = Math.ceil(
-      (this.audio.sampleRate * durationMilliseconds) / MILLISECONDS_PER_SECOND,
-    );
-    const buffer = this.audio.createBuffer(1, count, this.audio.sampleRate);
-
-    fillImpactNoise(buffer.getChannelData(0));
-
-    const noise = this.audio.createBufferSource();
-
-    noise.buffer = buffer;
-    noise.connect(this.outputGain);
-    this.noise = noise;
-    // One speaker produces the impact. A simultaneously mixed tone makes it brighter.
-    this.toneGain?.gain.setValueAtTime(0, this.audio.currentTime);
-    noise.onended = () => {
-      if (this.noise === noise) {
-        this.noise = undefined;
-
-        if (this.audio && this.toneGain) {
-          this.toneGain.gain.setValueAtTime(this.toneActive ? 1 : 0, this.audio.currentTime);
-        }
-      }
-    };
-
-    noise.start();
-  }
-
   private async stopSession(): Promise<void> {
     this.releaseKeys();
     this.game?.stop();
@@ -328,27 +234,7 @@ export class BrowserGame implements GameEnvironment, GameClock, GameSpeaker {
       this.timer = undefined;
     }
 
-    await this.closeAudio();
-  }
-
-  private async closeAudio(): Promise<void> {
-    this.noise?.stop();
-    this.noise = undefined;
-    this.oscillator?.stop();
-    const audio = this.audio;
-
-    this.audio = undefined;
-    this.oscillator = undefined;
-    this.toneGain = undefined;
-    this.outputGain = undefined;
-    this.toneActive = false;
-
-    try {
-      await audio?.close();
-    } catch (error) {
-      // Cleanup must still restore the page when a browser has already closed audio.
-      console.warn('Browser audio cleanup unavailable', error);
-    }
+    await this.speaker.close();
   }
 
   private readonly onPageHide = (): void => {
