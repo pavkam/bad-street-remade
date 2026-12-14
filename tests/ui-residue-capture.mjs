@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { menuStageOf, nameTilesOf } from './session-probe.mjs';
+import { menuStageOf, nameTilesOf, progressOf } from './session-probe.mjs';
 import { GameComponents } from '../dist/game/components.js';
 import { scoreFromPoints } from '../dist/game/session/score-value.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
@@ -99,7 +99,7 @@ function players() {
     chain.push([
       game.session.advanceStageState(),
       game.session.furthestVariant,
-      game.session.active.progress,
+      progressOf(game.session.active),
       game.session.active.stageNumber,
     ]);
   }

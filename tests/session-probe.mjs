@@ -71,6 +71,16 @@ export function menuDeviceMarkerOf(session) {
   return session.menuPlayers === 1 ? 47 : 83;
 }
 
+// The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
+// else the ASCII digit after the passed stage's ones digit (49 + digit).
+export function progressOf(player) {
+  return player.passedStageDigit === undefined ? 0 : 49 + player.passedStageDigit;
+}
+
+export function passedStageDigitOf(progress) {
+  return progress === 0 ? undefined : progress - 49;
+}
+
 // High-score initials were font tile numbers; blanks are 0.
 export function nameTilesOf(name) {
   return fontTiles(name);
