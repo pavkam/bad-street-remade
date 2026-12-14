@@ -3,7 +3,7 @@ import { SpawnBehavior } from '../actors/action.js';
 import {
   ALTERNATE_ARTWORK,
   artworkCells,
-  artworkCellsOverlap,
+  artworkRegionsOverlap,
   ArtworkVariant,
   holdsArtwork,
   NO_ARTWORK_VARIANT,
@@ -71,7 +71,7 @@ export class EntityAssets {
           continue;
         }
 
-        if (artworkCellsOverlap(current, variant)) {
+        if (artworkRegionsOverlap(current, variant)) {
           return { available: false, variant, retryLater: variant === ArtworkVariant.TallLeft };
         }
       } else if (variant === current) {
@@ -132,7 +132,7 @@ export class EntityAssets {
   removeSpeechBubbleOverlapping(requested: number): void {
     if (
       requested >= SHARED_ARTWORK_VARIANT_COUNT ||
-      !artworkCellsOverlap(requested, ArtworkVariant.UpperBand)
+      !artworkRegionsOverlap(requested, ArtworkVariant.UpperBand)
     ) {
       return;
     }
