@@ -253,7 +253,9 @@ export const COMBAT_MOVES = {
     hit: groundedPose(slot.recoil, 3),
     sway: pose(slot.stance, 4),
     lean: pose(slot.recoil, 4),
-    swayBack: [pose(slot.recoil, 3), pose(slot.stance, 3), pose(slot.recoil, 3)],
+    swayBackLean: pose(slot.recoil, 3),
+    swayBackUpright: pose(slot.stance, 3),
+    swayBackReturn: pose(slot.recoil, 3),
   },
   finishHeldStrikeReaction: {
     healthCost: 3,

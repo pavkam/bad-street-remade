@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './time-bonus-cases.mjs';
-import { nameTilesOf } from './session-probe.mjs';
+import { nameTilesOf, passedStageDigitOf } from './session-probe.mjs';
 import { runSession } from './level-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
@@ -167,7 +167,7 @@ for (const graphics of ['cga', 'ega']) {
         if (frames === 5) {
           Object.assign(session.active, {
             completionCountdown: 0,
-            progress: 1,
+            passedStageDigit: passedStageDigitOf(1),
             lives: bonus.lives,
             score: packedScore(bonus.score),
           });

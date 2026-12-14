@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
+import { edgeOwnerState } from './owner-cells.mjs';
 
 // Records every observable result of the shared-artwork allocation rules through the public
 // entity API, so the rules can be restated by name without changing a decision.
@@ -60,7 +61,9 @@ function* configurations(length, values) {
 }
 
 function ownerSnapshot(game) {
-  return game.renderer.ownerCells.map((cell) => `${cell.owner}/${cell.offset}`).join(' ');
+  return edgeOwnerState(game)
+    .map(([owner]) => owner)
+    .join(' ');
 }
 
 function actorSnapshot(game, slot) {
