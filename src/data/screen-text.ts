@@ -1,6 +1,6 @@
 import type { GameComponents } from '../game/components.js';
-import { requiredAt } from '../game/encoding.js';
-import { fontTiles, GlyphTile, tileForStoredCharacter } from './font.js';
+import { stageNumberDigits } from '../game/session/stage-number.js';
+import { characterTile, digitTile, fontTiles, GlyphTile } from './font.js';
 
 type LiveGlyph = (game: GameComponents) => number;
 
@@ -18,16 +18,26 @@ function line(column: number, row: number, ...parts: (string | number | LiveGlyp
   return { column, row, glyphs };
 }
 
-const stageSelection: LiveGlyph = (game) => tileForStoredCharacter(game.session.menuStageCharacter);
-const playerCount: LiveGlyph = (game) => tileForStoredCharacter(game.session.menuPlayerMarker);
-const plural: LiveGlyph = (game) => tileForStoredCharacter(game.session.menuDeviceMarker);
-const activePlayer: LiveGlyph = (game) => tileForStoredCharacter(game.hud.playerTurnCharacter);
-const stageTens: LiveGlyph = (game) => tileForStoredCharacter(game.hud.stageLabelTens);
-const stageOnes: LiveGlyph = (game) => tileForStoredCharacter(game.hud.stageLabelOnes);
+/** The menu numbers streets from one; `menuStage` is the zero-based street. */
+const stageSelection: LiveGlyph = (game) => digitTile(game.session.menuStage + 1);
+const playerCount: LiveGlyph = (game) => digitTile(game.session.menuPlayers);
+/** "PLAYER" takes an S unless exactly one player is chosen. */
+const plural: LiveGlyph = (game) =>
+  game.session.menuPlayers === 1 ? GlyphTile.blank : characterTile('S');
+const activePlayer: LiveGlyph = (game) => digitTile(game.hud.turnPlayer);
+/** The stage label leaves a zero tens digit blank. */
+const stageTens: LiveGlyph = (game) => {
+  const { tens } = stageNumberDigits(game.hud.labelledStageNumber);
+
+  return tens === 0 ? GlyphTile.blank : digitTile(tens);
+};
+
+const stageOnes: LiveGlyph = (game) =>
+  digitTile(stageNumberDigits(game.hud.labelledStageNumber).ones);
 const initial =
   (index: number): LiveGlyph =>
   (game) =>
-    tileForStoredCharacter(requiredAt(game.hud.leaderName, index));
+    characterTile(game.hud.leaderName.charAt(index));
 
 // Positions are glyph columns and rows. Spaces erase cells even when the ink is blank.
 export const highScoreTable = {
