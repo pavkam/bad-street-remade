@@ -39,6 +39,9 @@ export const FIRST_MENU_STAGE_CHARACTER = 49;
  * original ten fall in the untracked range.
  */
 const FIRST_UNTRACKED_VARIANT = 8;
+
+/** A new game offers the first three streets in the menu before any has been reached. */
+export const INITIAL_FURTHEST_VARIANT = 3;
 /** Renderer response count meaning "no response pending" (a byte, counted down from here). */
 const RESPONSE_COUNT_IDLE = 255;
 const SECONDS_PER_TEN = 10;
