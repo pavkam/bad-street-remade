@@ -2387,7 +2387,7 @@
       ""
     ],
     "194": [
-      "83f96f650d11d5c30d96c39580417a7f9ab96970b51e794574d2b14175e09282",
+      "ce894bde1fc49a6c3bb717b97d914f4acf020c5a748388788be9d7b0272781d5",
       "project",
       194,
       null,
@@ -2459,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "36fe2109b35c3340421f856441ced18047784767b8ca53167b8f0da7b4358277",
+      "9607faf4a5584a808ae2c613c97acd6afddb85d3e1e8d11f6a0a2e78db1eca94",
       "lane",
       194,
       213,
@@ -4121,6 +4121,22 @@
       220,
       416,
       ""
+    ],
+    "425": [
+      "15f927c3a3ddad398a9e80b08fa81b6ab1b6cd4a7b6af2fccf7f249e0aac1d92",
+      "comment",
+      194,
+      208,
+      415,
+      ""
+    ],
+    "426": [
+      "69b8fc67da29b98af55704bb2967c652e35dd83b7257c19a70426768b4ffb46b",
+      "task",
+      194,
+      213,
+      213,
+      "Compose the scene directly from panorama, actors and HUD"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",
