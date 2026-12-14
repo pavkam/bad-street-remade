@@ -1,6 +1,8 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
-import { ENTITY_CAPACITY, Facing, FrameState } from '../../game-rules.js';
+import { ENTITY_CAPACITY, Facing, FrameState, isUnusedEntityRole } from '../../game-rules.js';
+import type { EntityRenderView } from './renderer.js';
+import type { Entity } from '../../entities/pool.js';
 
 import type { TileRectangle } from '../tiles.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../../encoding.js';
@@ -9,6 +11,24 @@ import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { type GameClock, waitTimerTickChanges } from '../../clock.js';
+
+/** Entity views keep sprite columns and rows with the original's offsets of 12 columns and 50 rows. */
+const SPRITE_MARGIN_COLUMNS = 12;
+const SPRITE_MARGIN_ROWS = 50;
+const PLAYFIELD_COLUMNS = 160;
+const PLAYFIELD_ROWS = 200;
+/** The last entity slot is the street prop, which is placed from a background region. */
+const PROP_SLOT = 4;
+
+/** Two repaint boxes overlap, or touch on the left or top edge, as the original compared them. */
+function dirtyBoxesTouch(first: EntityRenderView, second: EntityRenderView): boolean {
+  return !(
+    first.dirtyLeft >= second.dirtyRight ||
+    second.dirtyLeft > first.dirtyRight ||
+    first.dirtyTop >= second.dirtyBottom ||
+    second.dirtyTop > first.dirtyBottom
+  );
+}
 
 export interface SceneContinuation {
   advance(): void;
@@ -36,9 +56,12 @@ export class SceneFrames {
 
   /** Bounds are ordinary cached geometry; matching entries do not cause a redraw. */
   collectChangedEntityRectangles(): void {
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
+    const { entities, renderer } = this.game;
+
+    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
+      const view = requiredAt(renderer.entityViews, slot);
+      const actor = requiredAt(entities.items, slot);
       let changed = 0;
-      const view = requiredAt(this.game.renderer.entityViews, entity);
       const record = <Field extends keyof typeof view>(
         field: Field,
         value: (typeof view)[Field],
@@ -49,185 +72,113 @@ export class SceneFrames {
         }
       };
 
-      if (
-        entity === 4 &&
-        requiredAt(this.game.entities.items, 4).assetVariant === ArtworkVariant.Prop
-      ) {
+      if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
+        const anchor = requiredAt(renderer.regions, 0);
+
         record(
           'previousProjectedX',
-          ((this.game.renderer.firstBandX >>> 1) |
-            ((requiredAt(this.game.renderer.derivedMasks, 0) & 1) << 7)) &
-            252,
+          ((renderer.firstBandX >>> 1) | ((requiredAt(renderer.derivedMasks, 0) & 1) << 7)) & 252,
         );
-        record('previousY', (requiredAt(this.game.renderer.regions, 0).y + 42) % 256);
-        record('frame', requiredAt(this.game.entities.items, 4).renderedFrame);
-        requiredAt(this.game.renderer.entityViews, 4).previousRole =
-          (requiredAt(this.game.renderer.entityViews, 4).previousProjectedX === 0 ||
-          requiredAt(this.game.renderer.regions, 0).y === 0
-            ? 255
-            : requiredAt(this.game.entities.items, 4).role) & 255;
+        record('previousY', (anchor.y + 42) % 256);
+        record('frame', actor.renderedFrame);
+        view.previousRole = view.previousProjectedX === 0 || anchor.y === 0 ? 255 : actor.role;
       } else {
-        record('previousRole', requiredAt(this.game.entities.items, entity).role);
-        record(
-          'previousProjectedX',
-          Math.floor(requiredAt(this.game.entities.items, entity).x / 8) * 4,
-        );
-        record('previousY', requiredAt(this.game.entities.items, entity).y & 254);
-        record('previousFacing', requiredAt(this.game.entities.items, entity).facing);
-        const oldFrame = requiredAt(this.game.renderer.entityViews, entity).frame;
+        record('previousRole', actor.role);
+        record('previousProjectedX', Math.floor(actor.x / 8) * 4);
+        record('previousY', actor.y & 254);
+        record('previousFacing', actor.facing);
+        const oldFrame = view.frame;
 
-        record('frame', requiredAt(this.game.entities.items, entity).renderedFrame);
+        record('frame', actor.renderedFrame);
 
-        if (
-          entity === 0 &&
-          oldFrame !== requiredAt(this.game.entities.items, entity).renderedFrame
-        ) {
-          requiredAt(this.game.renderer.entityViews, 0).originCorrection =
-            (requiredAt(this.game.entities.items, 0).animationFrame === 12
-              ? 8
-              : requiredAt(this.game.entities.items, 0).animationFrame) & 255;
+        if (slot === 0 && oldFrame !== actor.renderedFrame) {
+          view.originCorrection = actor.animationFrame === 12 ? 8 : actor.animationFrame;
         }
       }
 
-      requiredAt(this.game.renderer.entityViews, entity).dirty = changed & 255;
+      view.dirty = changed;
 
       if (changed === 0) {
         continue;
       }
 
-      requiredAt(this.game.renderer.entityViews, entity).dirtyLeft =
-        requiredAt(this.game.renderer.entityViews, entity).left & 255;
-      requiredAt(this.game.renderer.entityViews, entity).dirtyRight =
-        requiredAt(this.game.renderer.entityViews, entity).right & 255;
-      requiredAt(this.game.renderer.entityViews, entity).dirtyTop =
-        requiredAt(this.game.renderer.entityViews, entity).top & 255;
-      requiredAt(this.game.renderer.entityViews, entity).dirtyBottom =
-        requiredAt(this.game.renderer.entityViews, entity).bottom & 255;
+      // The old extent is repainted, so the dirty box starts as the view's previous extent.
+      view.dirtyLeft = view.left;
+      view.dirtyRight = view.right;
+      view.dirtyTop = view.top;
+      view.dirtyBottom = view.bottom;
 
-      if (requiredAt(this.game.renderer.entityViews, entity).previousRole & BYTE_HIGH_BIT) {
-        requiredAt(this.game.entities.items, entity).renderedFrame = FrameState.Uninitialized;
-        requiredAt(this.game.renderer.entityViews, entity).frame = 255;
-        requiredAt(this.game.renderer.entityViews, entity).left = 255;
-        requiredAt(this.game.renderer.entityViews, entity).top = 255;
-        requiredAt(this.game.renderer.entityViews, entity).right = 0;
-        requiredAt(this.game.renderer.entityViews, entity).bottom = 0;
+      if (isUnusedEntityRole(view.previousRole)) {
+        actor.renderedFrame = FrameState.Uninitialized;
+        view.frame = 255;
+        view.left = 255;
+        view.top = 255;
+        view.right = 0;
+        view.bottom = 0;
       } else {
-        const frame = requiredAt(this.game.entities.items, entity).renderedFrame;
-        const origin = requiredAt(this.game.renderer.entityViews, entity).previousProjectedX;
-        const bearing = this.game.geometry.frameDefinition(frame).bearing;
-        const width = this.game.geometry.frameDefinition(frame).width;
-        let left: number;
-        let right: number;
-
-        if (requiredAt(this.game.entities.items, entity).facing === Facing.Right) {
-          left = (origin + bearing) & BYTE_MASK;
-          right = (left + width) & BYTE_MASK;
-        } else {
-          right =
-            (origin +
-              requiredAt(
-                VARIANT_FRAME_BOTTOMS,
-                requiredAt(this.game.entities.items, entity).assetVariant,
-              ) -
-              bearing) &
-            BYTE_MASK;
-          left = (right - width) & BYTE_MASK;
-        }
-
-        if (right < left) {
-          left = 0;
-        }
-
-        requiredAt(this.game.renderer.entityViews, entity).left = left & 255;
-        requiredAt(this.game.renderer.entityViews, entity).right = right & 255;
-        const bottom =
-          (requiredAt(this.game.renderer.entityViews, entity).previousY -
-            this.game.geometry.frameDefinition(frame).top -
-            requiredAt(this.game.renderer.entityViews, entity).originCorrection) &
-          BYTE_MASK;
-
-        requiredAt(this.game.renderer.entityViews, entity).bottom = bottom & 255;
-        requiredAt(this.game.renderer.entityViews, entity).top =
-          (bottom - this.game.geometry.frameDefinition(frame).bottom) & 255;
+        this.placeEntityView(view, actor);
       }
 
-      requiredAt(this.game.renderer.entityViews, entity).dirtyLeft =
-        Math.max(
-          0,
-          Math.min(
-            requiredAt(this.game.renderer.entityViews, entity).dirtyLeft,
-            requiredAt(this.game.renderer.entityViews, entity).left,
-          ) - 12,
-        ) & 255;
-      requiredAt(this.game.renderer.entityViews, entity).dirtyRight =
-        Math.min(
-          160,
-          Math.max(
-            0,
-            Math.max(
-              requiredAt(this.game.renderer.entityViews, entity).dirtyRight,
-              requiredAt(this.game.renderer.entityViews, entity).right,
-            ) - 12,
-          ),
-        ) & 255;
-      requiredAt(this.game.renderer.entityViews, entity).dirtyTop =
-        Math.max(
-          0,
-          Math.min(
-            requiredAt(this.game.renderer.entityViews, entity).dirtyTop,
-            requiredAt(this.game.renderer.entityViews, entity).top,
-          ) - 50,
-        ) & 255;
-      const bottom =
-        Math.max(
-          requiredAt(this.game.renderer.entityViews, entity).dirtyBottom,
-          requiredAt(this.game.renderer.entityViews, entity).bottom,
-        ) - 50;
+      this.widenDirtyBox(view);
 
-      requiredAt(this.game.renderer.entityViews, entity).dirtyBottom =
-        (bottom < 0 || bottom >= 200 ? 200 : bottom) & 255;
+      for (let other = slot + 1; other < ENTITY_CAPACITY; other++) {
+        const neighbour = requiredAt(renderer.entityViews, other);
 
-      for (let other = entity + 1; other < 5; other++) {
-        if (requiredAt(this.game.renderer.entityViews, other).dirty === 0) {
+        if (neighbour.dirty === 0 || !dirtyBoxesTouch(view, neighbour)) {
           continue;
         }
 
-        if (
-          requiredAt(this.game.renderer.entityViews, entity).dirtyLeft >=
-            requiredAt(this.game.renderer.entityViews, other).dirtyRight ||
-          requiredAt(this.game.renderer.entityViews, other).dirtyLeft >
-            requiredAt(this.game.renderer.entityViews, entity).dirtyRight ||
-          requiredAt(this.game.renderer.entityViews, entity).dirtyTop >=
-            requiredAt(this.game.renderer.entityViews, other).dirtyBottom ||
-          requiredAt(this.game.renderer.entityViews, other).dirtyTop >
-            requiredAt(this.game.renderer.entityViews, entity).dirtyBottom
-        ) {
-          continue;
-        }
-
-        requiredAt(this.game.renderer.entityViews, entity).dirtyLeft =
-          Math.min(
-            requiredAt(this.game.renderer.entityViews, entity).dirtyLeft,
-            requiredAt(this.game.renderer.entityViews, other).dirtyLeft,
-          ) & 255;
-        requiredAt(this.game.renderer.entityViews, entity).dirtyTop =
-          Math.min(
-            requiredAt(this.game.renderer.entityViews, entity).dirtyTop,
-            requiredAt(this.game.renderer.entityViews, other).dirtyTop,
-          ) & 255;
-        requiredAt(this.game.renderer.entityViews, entity).dirtyRight =
-          Math.max(
-            requiredAt(this.game.renderer.entityViews, entity).dirtyRight,
-            requiredAt(this.game.renderer.entityViews, other).dirtyRight,
-          ) & 255;
-        requiredAt(this.game.renderer.entityViews, entity).dirtyBottom =
-          Math.max(
-            requiredAt(this.game.renderer.entityViews, entity).dirtyBottom,
-            requiredAt(this.game.renderer.entityViews, other).dirtyBottom,
-          ) & 255;
-        requiredAt(this.game.renderer.entityViews, other).dirty = 0;
+        view.dirtyLeft = Math.min(view.dirtyLeft, neighbour.dirtyLeft);
+        view.dirtyTop = Math.min(view.dirtyTop, neighbour.dirtyTop);
+        view.dirtyRight = Math.max(view.dirtyRight, neighbour.dirtyRight);
+        view.dirtyBottom = Math.max(view.dirtyBottom, neighbour.dirtyBottom);
+        neighbour.dirty = 0;
       }
     }
+  }
+
+  /** Where the actor's current frame is drawn, in the byte columns and rows of the original. */
+  private placeEntityView(view: EntityRenderView, actor: Entity): void {
+    const frame = actor.renderedFrame;
+    const origin = view.previousProjectedX;
+    const { bearing, width } = this.game.geometry.frameDefinition(frame);
+    let left: number;
+    let right: number;
+
+    if (actor.facing === Facing.Right) {
+      left = (origin + bearing) & BYTE_MASK;
+      right = (left + width) & BYTE_MASK;
+    } else {
+      right =
+        (origin + requiredAt(VARIANT_FRAME_BOTTOMS, actor.assetVariant) - bearing) & BYTE_MASK;
+      left = (right - width) & BYTE_MASK;
+    }
+
+    if (right < left) {
+      left = 0;
+    }
+
+    view.left = left;
+    view.right = right;
+    const bottom =
+      (view.previousY - this.game.geometry.frameDefinition(frame).top - view.originCorrection) &
+      BYTE_MASK;
+
+    view.bottom = bottom;
+    view.top = (bottom - this.game.geometry.frameDefinition(frame).bottom) & BYTE_MASK;
+  }
+
+  /** Grow the repaint box by the sprite margins and clamp it to the playfield. */
+  private widenDirtyBox(view: EntityRenderView): void {
+    view.dirtyLeft = Math.max(0, Math.min(view.dirtyLeft, view.left) - SPRITE_MARGIN_COLUMNS);
+    view.dirtyRight = Math.min(
+      PLAYFIELD_COLUMNS,
+      Math.max(0, Math.max(view.dirtyRight, view.right) - SPRITE_MARGIN_COLUMNS),
+    );
+    view.dirtyTop = Math.max(0, Math.min(view.dirtyTop, view.top) - SPRITE_MARGIN_ROWS);
+    const bottom = Math.max(view.dirtyBottom, view.bottom) - SPRITE_MARGIN_ROWS;
+
+    view.dirtyBottom = bottom < 0 || bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
   }
 
   async shakeSceneAndPlayNoise(
