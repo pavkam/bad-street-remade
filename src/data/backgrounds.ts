@@ -1,3 +1,12 @@
+/**
+ * Decision (kept): the five layout ids stay plain numbers, the row of `STREET_CUES` for a street.
+ * Levels select one with `backgroundLayout` (`(level - 1) % 5` for the shipped ten, so levels five
+ * apart share a layout), and a registered street may borrow another's row. They are keys of authored
+ * data, not original stream offsets: the original's five layout streams (module offsets 20AD, 2110,
+ * 213B, 21C0 and 2223) are not read by the browser build, which paints each street from its panorama.
+ * Names would add a second spelling for the same five rows, so the numbers stay and the table below
+ * is ordered by them.
+ */
 export type BackgroundLayoutId = 0 | 1 | 2 | 3 | 4;
 
 export interface StreetCues {
@@ -8,8 +17,17 @@ export interface StreetCues {
 }
 
 // Every scenery check during a hit draws one group of four offsets. These are the
-// additional groups when a new column releases work, measured in the original
-// at 1FE7h for all 26 entries. A retry in the same column draws the base group.
+// additional groups when a new column releases work. A retry in the same column draws the base group.
+//
+// Decision (kept): the per-column tables stay as measured data, one table per street and one extra
+// for the last Level 5 checkpoint, keyed by world column. Their only observable effect is how many
+// random draws a scenery check consumes, which the replays pin through the sequence of random
+// bounds; the original draws them in the conditional response randomization at 1FE7h while it
+// interprets the layout stream, which is not reproduced, so the counts cannot be derived from
+// anything else. Provenance: measured on the original for all 26 reachable level and checkpoint
+// starts (tests/fixtures/street-hit-cues.json, reproduced by tools/artwork/verify-street-cues.mjs;
+// the routine is catalogued in docs/modernization-inventory.md). This is the one original address
+// left under src/, kept as that provenance pointer.
 
 const firstStreetHitGroups = {
   2: 2,
