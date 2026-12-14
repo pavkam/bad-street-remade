@@ -85,6 +85,17 @@ export function passedStageDigitOf(progress) {
   return progress === 0 ? undefined : progress - 49;
 }
 
+// The input device was a number: 0 keyboard, 1 joystick.
+const DEVICES = ['keyboard', 'joystick'];
+
+export function deviceNamed(index) {
+  return DEVICES[index];
+}
+
+export function deviceIndexOf(input) {
+  return DEVICES.indexOf(input.inputDevice);
+}
+
 // High-score initials were font tile numbers; blanks are 0.
 export function nameTilesOf(name) {
   return fontTiles(name);
