@@ -66,6 +66,11 @@ export const landmarks = {
     1164: { level: 10, lives: 5 },
     1165: { level: 6, checkpoint: 0, lives: 5 },
   },
+  // Input-only run to a lost life: five lives before the fatal frame, four after, same street and checkpoint.
+  'death-1': {
+    413: { level: 1, checkpoint: 0, lives: 5 },
+    414: { level: 1, checkpoint: 0, lives: 4 },
+  },
   bomb: {
     46: { drops: [BOMB] },
     103: { health: 5 },

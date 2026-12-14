@@ -15,7 +15,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 
 | Level | CGA | EGA |
 | --- | --- | --- |
-| 1 | opening-1, ending-1 | opening-1, ending-1 |
+| 1 | opening-1, ending-1, death-1 | opening-1, ending-1, death-1 |
 | 2 | opening-2, victory | opening-2, victory |
 | 3 | opening-3, ending-3 | opening-3, ending-3 |
 | 4 | opening-4, clear-4 | opening-4, clear-4 |
@@ -60,7 +60,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 
 | Level | CGA | EGA |
 | --- | --- | --- |
-| 1 | **gap** | **gap** |
+| 1 | death-1 | death-1 |
 | 2 | **gap** | **gap** |
 | 3 | **gap** | **gap** |
 | 4 | checkpoint-death | checkpoint-death |
@@ -132,4 +132,5 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | clear-7 | 7 | opening, cp 0 | 1162 | candidate-side route searched on the original | observed | observed |
 | clear-6 | 6 | opening, cp 0 | 1037 | candidate-side route searched on the original | observed | observed |
 | clear-10 | 10 | opening, cp 0 | 1173 | candidate-side route searched on the original | observed | observed |
+| death-1 | 1 | opening, cp 0 | 445 | candidate-side route searched on the original | observed | observed |
 | karate-followup | 6 | checkpoint, cp 1 | 879 | tag tape | observed | observed |
