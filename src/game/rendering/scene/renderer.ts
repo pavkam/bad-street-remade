@@ -1,5 +1,5 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
-import { type DisplayProfile, Picture, TileGrid } from '../video-format.js';
+import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { EntityRole, Facing } from '../../game-rules.js';
@@ -18,10 +18,8 @@ const PLAYFIELD_COLUMNS = 160;
 const PLAYFIELD_ROWS = 200;
 /** The prop's anchor row snaps to even rows; the first region's bit in the active-region mask. */
 const REGION_Y_ALIGNMENT = 254;
-const FIRST_REGION_MASK = 1;
 /** Flag bits of rendererFlags and rendererPhaseAndFlags. */
 const RENDERER_ENABLED = 16;
-const SPECIAL_TILE_COLORS = 16;
 const TILE_LAYER_CELLS = 1024;
 const EDGE_MASK_GLYPH = 255;
 
@@ -30,7 +28,6 @@ const PLAYER_ORIGIN_CORRECTION = 6;
 
 /** The tile and offset an actor's artwork owns in one cell of the background bands. */
 export interface AssetTileOwner {
-  savedOffset: number;
   savedOwner: number;
   owner: number;
   offset: number;
@@ -93,9 +90,7 @@ export class SceneRenderer {
   sceneCallbackFlag = 0;
   rendererFlags = 0;
   rendererControl = 0;
-  rendererPhaseAndFlags = 0;
   ownerCells: AssetTileOwner[] = Array.from({ length: 26 }, () => ({
-    savedOffset: 0,
     savedOwner: 0,
     owner: 0,
     offset: 0,
@@ -141,9 +136,8 @@ export class SceneRenderer {
    * remembered in the cache), or restored from the cache of the last tile draw.
    */
   backgroundSource: BackgroundSource = 'tiles';
-  savedPhase = BYTE_MASK;
-  baseHeight = 0;
-  bandX = 0;
+  /** Whether the first artwork cell's owner lies beyond the first 256 units of the world. */
+  firstBandPastPage = false;
   firstBandX = 0;
   firstBandY = 0;
   framePulse = 0;
@@ -153,8 +147,6 @@ export class SceneRenderer {
   tileRow = 0;
   rectangleWidth = 0;
   paletteRow = 0;
-  derivedX: number[] = Array.from({ length: 16 }, () => 0);
-  derivedMasks: number[] = Array.from({ length: 4 }, () => 0);
   constructor(readonly game: GameComponents) {}
 
   /**
@@ -163,8 +155,7 @@ export class SceneRenderer {
    * first repaint region.
    */
   propAnchorY(): number {
-    const placed =
-      this.firstBandX !== 0 || (requiredAt(this.derivedMasks, 0) & FIRST_REGION_MASK) !== 0;
+    const placed = this.firstBandX !== 0 || this.firstBandPastPage;
 
     return placed ? this.firstBandY & REGION_Y_ALIGNMENT : this.firstBandY;
   }
@@ -254,7 +245,7 @@ export class SceneRenderer {
         this.palettes[at] = this.paletteBackground;
         this.palettes[at + 1] = this.paletteForegroundA;
         this.palettes[at + 2] = this.paletteForegroundB;
-        const special = ((this.rendererPhaseAndFlags & SPECIAL_TILE_COLORS) >>> 1) & color;
+        const special = SPECIAL_TILE_COLOR_BIT & color;
 
         this.tileColorModes[first + cell] = special;
         this.palettes[at + 3] = (special ^ LOW_NIBBLE_MASK) & color;

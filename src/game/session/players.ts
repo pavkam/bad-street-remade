@@ -25,7 +25,6 @@ const FIRST_NEGATIVE_HEALTH = 128;
 const LANE_SPACING = LANE_BAND_HEIGHT;
 /** The row on which opponents stand: height lane baselines step up from it, and the scene starts at the player's row. */
 const STANDING_ROW = 227;
-const SCENE_BASE_HEIGHT = 236;
 const HEIGHT_LANE_COUNT = 4;
 
 /** Each player record keeps one spawn byte per spawnable actor kind. */
@@ -174,8 +173,6 @@ export class PlayerSession {
       height -= LANE_SPACING;
       this.game.entities.laneBaselines[lane] = height;
     }
-
-    this.game.renderer.baseHeight = SCENE_BASE_HEIGHT;
   }
 
   advanceStageState(): { variant: number } {
