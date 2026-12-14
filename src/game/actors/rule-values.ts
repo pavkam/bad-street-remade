@@ -24,8 +24,6 @@ export const ACTOR_RULES = {
   centerSideThreshold: 79,
   variantDistanceMargin: 8,
   wrapExitLimit: 37,
-  assetActionOverride: 129,
-  assetEffectOverride: 135,
   despawnBandStart: 169,
   despawnBandEnd: 221,
   playerEffectOffset: 24,
