@@ -4,7 +4,7 @@ import { type DisplayProfile, Picture, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
-import { Facing } from '../../game-rules.js';
+import { EntityRole, Facing } from '../../game-rules.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
@@ -343,7 +343,7 @@ export class SceneRenderer {
       const entity = requiredAt(this.drawOrder, order);
 
       if (
-        requiredAt(this.entityViews, entity).previousRole === 255 ||
+        requiredAt(this.entityViews, entity).previousRole === EntityRole.Unused ||
         requiredAt(this.entityViews, entity).frame === 255
       ) {
         continue;
