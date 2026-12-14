@@ -61,6 +61,10 @@ export const hudLayout = {
   },
   stamina: { player: cell(19, 1), opponent: cell(19, 2), segments: 10 },
   opponentLabel: cell(13, 2),
+  // The stage-complete screen copies the clock's three digits to this spot of the time bonus line.
+  timeBonusDigits: { at: cell(25, 12), dirty: glyphArea(25, 12, 3) },
+  // The menu leaves these two rows (the title's second half) in the blank ink.
+  menuBlankInkRows: { from: cell(0, 5), to: cell(0, 7) },
   singlePlayerBlank: cell(30, 2),
   // A lives change repaints these spans on both sides, including in single-player games.
   livesRedraw: [glyphArea(2, 2, 6), glyphArea(32, 2, 5)],
