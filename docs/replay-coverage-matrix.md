@@ -21,7 +21,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 4 | opening-4, clear-4 | opening-4, clear-4 |
 | 5 | opening-5, clear-5, death-5 | opening-5, clear-5, death-5 |
 | 6 | opening-6, clear-6 | opening-6, clear-6 |
-| 7 | opening-7, clear-7 | opening-7, clear-7 |
+| 7 | opening-7, clear-7, death-7 | opening-7, clear-7, death-7 |
 | 8 | opening-8 | opening-8 |
 | 9 | opening-9 | opening-9 |
 | 10 | opening-10, clear-10 | opening-10, clear-10 |
@@ -66,7 +66,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 4 | checkpoint-death | checkpoint-death |
 | 5 | death-5 | death-5 |
 | 6 | karate-followup | karate-followup |
-| 7 | **gap** | **gap** |
+| 7 | death-7 | death-7 |
 | 8 | **gap** | **gap** |
 | 9 | **gap** | **gap** |
 | 10 | **gap** | **gap** |
@@ -132,6 +132,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | clear-7 | 7 | opening, cp 0 | 1162 | candidate-side route searched on the original | observed | observed |
 | clear-6 | 6 | opening, cp 0 | 1037 | candidate-side route searched on the original | observed | observed |
 | clear-10 | 10 | opening, cp 0 | 1173 | candidate-side route searched on the original | observed | observed |
+| death-7 | 7 | opening, cp 0 | 241 | candidate-side route searched on the original | observed | observed |
 | death-5 | 5 | opening, cp 0 | 236 | candidate-side route searched on the original | observed | observed |
 | death-2 | 2 | opening, cp 0 | 539 | candidate-side route searched on the original | observed | observed |
 | death-1 | 1 | opening, cp 0 | 445 | candidate-side route searched on the original | observed | observed |
