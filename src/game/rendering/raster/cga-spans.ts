@@ -1,6 +1,6 @@
 import { CGA_SPAN_PATTERNS } from '../../../data/palettes.js';
 import { BYTE_MASK, requiredAt } from '../../encoding.js';
-import type { WorkRows } from '../work-rows.js';
+import { lineOffset } from '../video-buffers.js';
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 
 /** A CGA dither pattern is a byte of four pixels; column x takes field x mod 4, left first. */
@@ -13,13 +13,12 @@ export function ditherPixel(pattern: number, x: number): number {
  * takes the opposite pattern of the first, so neighbouring lines interleave.
  */
 export function drawCgaSpans(
-  rows: WorkRows,
   destination: Uint8Array,
   spans: readonly SpriteSpan[],
   layout: SpriteSpanLayout,
 ): void {
-  const firstRow = rows.offsetOf(199 - layout.bottomLine);
-  const followingRow = layout.rowCount > 1 ? rows.offsetOf(200 - layout.bottomLine) : firstRow;
+  const firstRow = lineOffset(199 - layout.bottomLine);
+  const followingRow = layout.rowCount > 1 ? lineOffset(200 - layout.bottomLine) : firstRow;
 
   for (const span of spans) {
     const patternIndex = ((span.paletteIndex << 1) | (layout.bottomLine & 1)) & BYTE_MASK;

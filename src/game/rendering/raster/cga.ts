@@ -1,9 +1,8 @@
 import { CGA_COLOR_LOOKUP } from '../../../data/palettes.js';
 import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
-import type { VideoBuffers } from '../video-buffers.js';
+import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { TileGrid } from '../video-format.js';
-import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { ditherPixel } from './cga-spans.js';
 
 import type { GameComponents } from '../../components.js';
@@ -18,8 +17,6 @@ export class CgaRenderer {
   initializeCgaVideoWorkBuffers(): void {
     this.game.renderer.profile = 'cga';
     this.game.renderer.backgroundSource = 'tiles';
-
-    this.game.renderer.rows = new WorkRows(WORK_ROWS);
   }
 
   /**
@@ -78,7 +75,7 @@ export class CgaRenderer {
 
     for (;;) {
       const line = this.game.renderer.clipTop;
-      const destination = this.game.renderer.rows.offsetOf(line) + left;
+      const destination = lineOffset(line) + left;
 
       if (fromCache) {
         copyPixels(buffers.underlay, buffers.work, destination, destination, width * TILE_WIDTH);
