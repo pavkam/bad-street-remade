@@ -2,7 +2,7 @@ import { actorPoses } from '../actor-poses.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
-import { InteractionId } from '../entities.js';
+import { InteractionId } from '../hits.js';
 import { SoundCueId } from '../sound-cues.js';
 import { aloft, pose } from './frames.js';
 import type { ActorFrame, ActorMotion } from '../../game/actors/actor.js';

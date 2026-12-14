@@ -20,13 +20,6 @@ export const FRAME_BORDER_MASKS = [
   1, 2, 4, 8, 16, 32, 64, 128, 7, 14, 28, 56, 112, 224, 6, 12, 24, 48, 96, 192, 0, 0, 0, 0, 0, 0,
 ] as const;
 export const FACING_RELATIVE_OFFSETS = [33, 223] as const;
-export const INTERACTION_DAMAGE_BY_DEFINITION = [
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 2, 2, 2, 2, 1, 4, 3, 3, 2, 0, 0, 0,
-] as const;
 export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
-export const REWARD_OPERANDS = [
-  201, 150, 120, 100, 60, 10, 1, 111, 246, 92, 238, 92, 98, 198, 76, 93, 107, 117, 143, 0, 0, 0,
-  245, 92, 107,
-] as const;
 export const VARIANT_TIMERS = [0, 27, 30, 30, 32, 32, 32, 32, 32, 32, 32] as const;
 export const VARIANT_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12] as const;

@@ -1,4 +1,4 @@
-import { InteractionId } from '../entities.js';
+import { InteractionId } from '../hits.js';
 import { GorillaAttackImage } from '../sprite-frames.js';
 import { pose } from './frames.js';
 

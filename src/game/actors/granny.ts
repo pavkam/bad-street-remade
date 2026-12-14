@@ -1,6 +1,4 @@
-import { GRANNY_MOVES } from '../../data/actor-animations/granny.js';
-import { REWARD_OPERANDS } from '../../data/entity-rules.js';
-import { requiredAt } from '../encoding.js';
+import { GRANNY_MOVES, purseThrowThreshold } from '../../data/actor-animations/granny.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -153,7 +151,7 @@ export class GrannyActor extends CombatantActor {
     secondBitSet: boolean;
   } {
     const value = this.game.session.active.bonusCounter;
-    const operand = requiredAt(REWARD_OPERANDS, value >>> 2);
+    const operand = purseThrowThreshold(value >>> 2);
 
     this.game.entities.rewardThreshold = operand & ACTOR_RULES.byteMask;
 

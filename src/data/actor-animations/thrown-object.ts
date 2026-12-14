@@ -1,4 +1,4 @@
-import { InteractionId } from '../entities.js';
+import { InteractionId } from '../hits.js';
 import { BombImage } from '../sprite-frames.js';
 import { SoundCueId } from '../sound-cues.js';
 import { aloft, displaced, pose } from './frames.js';

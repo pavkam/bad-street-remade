@@ -1,7 +1,7 @@
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
-import { INTERACTION_DAMAGE_BY_DEFINITION } from '../../data/entity-rules.js';
+import { hitDamage } from '../../data/hits.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ActionMode, ControlButton, Facing } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
@@ -907,9 +907,7 @@ export class PlayerActor extends CombatantActor {
   }
 
   selectInteractionDamage(): number {
-    const value = requiredAt(INTERACTION_DAMAGE_BY_DEFINITION, this.state.interactionDescriptor);
-
-    return value;
+    return hitDamage(this.state.interactionDescriptor);
   }
 
   compareFacingAdjustedPlayerCommand(): boolean {
