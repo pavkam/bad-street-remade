@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { hasShortActionBank } from '../dist/data/artwork-rules.js';
 import { GameComponents } from '../dist/game/components.js';
-import { recordedEntity } from './recorded-entity.mjs';
+import { recordedEntity, setRecorded } from './recorded-entity.mjs';
 
 // Records the entity pool's starting state, the short action bank of every artwork
 // variant, and the slot, timeout and counting rules over a fixed pseudo-random pool, so the
@@ -42,19 +42,32 @@ export function captureEntityResidue() {
   const random = lcg(371);
   const pool = newGame();
   const rules = { free: [], timeouts: [], counts: [], conflicts: [] };
+  const recordedRoles = [];
 
   for (let round = 0; round < 20000; round++) {
     pool.entities.timeoutPrescaler = [0, 1, 2, 16, random(256)][random(5)];
     pool.entities.playerEntitySlot = random(5);
 
+    recordedRoles.length = 0;
+
     for (const actor of pool.entities.items) {
-      actor.role = random(3) === 0 ? 255 : [128, 200, random(20)][random(3)];
-      actor.timeout = [0, 1, 2, 255, random(256)][random(5)];
+      // The original treated every role with the high bit as a free slot; only 255 is ever written.
+      const recorded = random(3) === 0 ? 255 : [128, 200, random(20)][random(3)];
+
+      recordedRoles.push(recorded);
+      actor.role = recorded >= 128 ? 255 : recorded;
+      setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
       actor.timeoutTrigger = random(2);
       actor.descriptorKind = random(22);
     }
 
-    rules.free.push(JSON.stringify(pool.entities.findFreeEntitySlot()));
+    const free = pool.entities.findFreeEntitySlot();
+
+    // The original search also returned the slot's role byte; the fixture digest includes the high-bit
+    // role the pool was filled with, so the adapter adds it back.
+    rules.free.push(
+      JSON.stringify(free.found ? { ...free, status: recordedRoles[free.slot] } : free),
+    );
     rules.counts.push(
       JSON.stringify([
         pool.entities.countActiveNonplayerEntities(),
@@ -65,7 +78,11 @@ export function captureEntityResidue() {
     rules.timeouts.push(
       JSON.stringify([
         pool.entities.timeoutPrescaler,
-        pool.entities.items.map(({ timeout, timeoutTrigger }) => [timeout, timeoutTrigger]),
+        pool.entities.items.map((actor) => {
+          const { timeout, timeoutTrigger } = recordedEntity(actor);
+
+          return [timeout, timeoutTrigger];
+        }),
       ]),
     );
 

@@ -195,7 +195,7 @@ export class EntityGeometry {
 
       return this.overlapsEntityInteractionHorizontally(entity, player, descriptor) &&
         this.overlapsEntityInteractionVertically(entity, player, descriptor)
-        ? { found: true, slot: player, status: this.game.entities.slot(player).role }
+        ? { found: true, slot: player }
         : { found: false };
     }
 
@@ -212,11 +212,7 @@ export class EntityGeometry {
         this.overlapsEntityInteractionHorizontally(entity, candidate, descriptor) &&
         this.overlapsEntityInteractionVertically(entity, candidate, descriptor)
       ) {
-        return {
-          found: true,
-          slot: candidate,
-          status: this.game.entities.slot(candidate).role,
-        };
+        return { found: true, slot: candidate };
       }
     }
 
