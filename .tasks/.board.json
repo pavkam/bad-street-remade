@@ -2387,7 +2387,7 @@
       ""
     ],
     "194": [
-      "c518bfb0a7d13629dfa46fa755c471d45c1a55b15a422d2036d62dea561f0052",
+      "1124e6e59a1fe60bf817c1d874aff73d3476ef2ed544b21c6f9ec1985354218d",
       "project",
       194,
       null,
@@ -2419,7 +2419,7 @@
       "Publish the reviewed migration plan and dependency graph"
     ],
     "208": [
-      "dc4ea9517d35da0b2fcd946a954468c306bd80dfd5c65a6fbcb79ba09226da64",
+      "5ad2832578a2cb3e6b01c3da3b908ab40cbb78c479a360bff2d6f351abb18b07",
       "lane",
       194,
       208,
@@ -2459,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "d3f9e984ab3acaecc1473d91c9916fd1d8a9c6e46bbfd5427b0d5723b656076f",
+      "5c84092ac007830c02e6c85ae4aa36a881b0008a74299aa1f6493b1601d91e92",
       "lane",
       194,
       213,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "683c35bdc9315aa46a389f2e0bda912d3dcb1b0d2fe4b9d827106c8f1ded1e1b",
+      "a6b8552188e9fb853d532f1c28595a388c81878275be0806e78a8c39c24eb02b",
       "lane",
       194,
       220,
@@ -2667,7 +2667,7 @@
       "Connect the score scheduler to Web Audio and controls"
     ],
     "239": [
-      "f176c859d9889b5c34d2920fe438245b1012cdb08590b9bdf5ee14ad528be75b",
+      "4746f2bc37209005c991418157f872f366d35cba7bd91149fa95b5fb3fbc448c",
       "lane",
       194,
       239,
@@ -2683,7 +2683,7 @@
       "Consolidate resources, reset ownership and remove residues"
     ],
     "241": [
-      "84c1c8c87f8fddfb0a84ae459ddabc2163d5bcf054099a6ddbae0abb7205d04d",
+      "e3b30301cc90247a4abf9952a7336e43ac35e759b68de5e9103ae7c9c4fe4626",
       "task",
       194,
       239,
@@ -2691,7 +2691,7 @@
       "Publish the authoring guide and compatibility results"
     ],
     "243": [
-      "e9623426763a7da9cf78eaa3b056ed4744c1f5a9b9351f7d252ecfcfc8bd67a7",
+      "7f66fbfd151d8c7e1ef031cba09198c551a2468afa72cae695c5240677cc8a8c",
       "task",
       194,
       208,
@@ -2715,7 +2715,7 @@
       "Record a complete input-only Level 4 clear"
     ],
     "246": [
-      "6d0c8cbbe9ac3ad75b6ecbbb35a627d04912f6e20affc019fb65fdf86226891f",
+      "afc6b59c98c6492d9d0f41a986b09472ae2c262f7b0c3da1b832ddf467257670",
       "task",
       194,
       208,
@@ -4041,6 +4041,62 @@
       213,
       213,
       "Replace BIOS video modes and EGA palette register bytes with display profiles and colours"
+    ],
+    "415": [
+      "6d19cd56b051f070ec5de8d7146dbecc85d599c841720eeecae0fffc60e65e9b",
+      "task",
+      194,
+      208,
+      208,
+      "Record deep-route tapes for Levels 8 and 9 on the original"
+    ],
+    "416": [
+      "5e15781a81b8815f704659a8d6c8097430c2f6074450fd570ffd9a820f63addf",
+      "task",
+      194,
+      220,
+      220,
+      "Make linked state a discriminated state and drop numeric cue and pose indices"
+    ],
+    "417": [
+      "d69818da476785707849636f524be7293bc3f5c4a46216e824d7e6ccafe0ee47",
+      "task",
+      194,
+      213,
+      213,
+      "Decide whether the work-row ring buffer is observable, then simplify scrolling"
+    ],
+    "418": [
+      "a8ba43e9b4213a370d3f355d3b277e6edbf216e1b35869d24d4ac40b2feeed34",
+      "comment",
+      194,
+      208,
+      243,
+      ""
+    ],
+    "419": [
+      "63fdc56857da57fefe07b5246f1504e7a8c932b8bc1514ec4672b7c15dd7c095",
+      "comment",
+      194,
+      208,
+      246,
+      ""
+    ],
+    "420": [
+      "43acb76d47dc3a9f73135934b9cd5b0c889b3d7fe566dfde0e24ea0a83a06d88",
+      "comment",
+      194,
+      220,
+      220,
+      ""
+    ],
+    "421": [
+      "5076e4c261c8ee6b3fd8e8139564e87a9df7867cb2aca65212a1c0a963b6edb3",
+      "comment",
+      194,
+      239,
+      241,
+      ""
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",
