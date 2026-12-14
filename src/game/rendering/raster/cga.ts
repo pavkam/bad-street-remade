@@ -1,5 +1,5 @@
 import { CGA_COLOR_LOOKUP } from '../../../data/palettes.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
+import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { TileGrid } from '../video-format.js';
@@ -74,7 +74,7 @@ export class CgaRenderer {
     }
 
     // The rectangle starts on an even pair of columns.
-    const left = ((this.game.renderer.clipLeft >>> 1) & 254) * 4;
+    const left = (this.game.renderer.clipLeft >>> 2) * TILE_WIDTH;
 
     for (;;) {
       const line = this.game.renderer.clipTop;
@@ -87,7 +87,7 @@ export class CgaRenderer {
         const paletteRow = palettes + (line & 1 ? ODD_LINE_PALETTE : 0);
 
         for (let cell = 0; cell < width; cell++) {
-          const column = (firstCell + cell) & BYTE_MASK;
+          const column = toByte(firstCell + cell);
           const glyph = requiredAt(
             this.game.renderer.primaryTiles,
             this.game.renderer.tileRow + column,
