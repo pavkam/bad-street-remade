@@ -77,7 +77,7 @@ await build({
   plugins: [spriteArtwork],
   bundle: true,
   loader: { '.bmp': 'dataurl' },
-  external: ['./data/artwork.js', './game/encoding.js'],
+  external: ['./data/actor-poses.js', './game/encoding.js'],
   format: 'esm',
   target: 'es2022',
   sourcemap: true,

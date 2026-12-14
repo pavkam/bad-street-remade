@@ -14,15 +14,14 @@ import { KARATE_GUY_MOVES as karateGuy } from '../dist/data/actor-animations/kar
 import { MAFIOSO_MOVES as mafioso } from '../dist/data/actor-animations/mafioso.js';
 import { SCALPER_MOVES as scalper } from '../dist/data/actor-animations/scalper.js';
 import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
-import {
-  BombImage,
-  GorillaAttackImage,
-  MafiosoBladeImage,
-  SpeechBubbleImage,
-} from '../dist/data/sprite-frames.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { embeddedBitmapFile, loadRuntimeArtwork } from './artwork.mjs';
 import { recordedEntity } from './recorded-entity.mjs';
+
+const SpeechBubbleImage = actorPoses[EntityKind.SpeechBubble].frames;
+const GorillaAttackImage = actorPoses[EntityKind.GorillaAttack].frames;
+const MafiosoBladeImage = actorPoses[EntityKind.MafiosoBlade].frames;
+const BombImage = actorPoses[EntityKind.Bomb].frames;
 
 // These IDs are original content contracts; renaming must not shift an actor or preset.
 const identities = [
