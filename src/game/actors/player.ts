@@ -5,20 +5,27 @@ import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './acti
 import type { ActorSequence } from './actor.js';
 import { PlayerAttacks } from './player-attacks.js';
 
-/** Owns its behavior methods and mutable action context. */
-const MOVESET_LEVEL = {
-  intro: 0,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  six: 6,
-  seven: 7,
-  eight: 8,
-  nine: 9,
-  ten: 10,
-} as const;
+/** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
+type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
+
+/**
+ * The player's strikes by stage level. Levels 1 to 5 introduce one family each and let the player
+ * sweep; levels 6 to 10 repeat the same families without the sweep. The intro stage has no strikes
+ * of its own (its attacks only recover or react). The rising kick is a jump kick family's.
+ */
+const LEVEL_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
+  null,
+  { family: 'combination', sweep: true },
+  { family: 'repeated', sweep: true },
+  { family: 'rising', sweep: true },
+  { family: 'heldLinked', sweep: true },
+  { family: 'jumpKick', sweep: true },
+  { family: 'combination', sweep: false },
+  { family: 'repeated', sweep: false },
+  { family: 'rising', sweep: false },
+  { family: 'heldLinked', sweep: false },
+  { family: 'jumpKick', sweep: false },
+];
 
 export class PlayerActor extends PlayerAttacks {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -106,86 +113,60 @@ export class PlayerActor extends PlayerAttacks {
     sweep: boolean;
     risingKick: boolean;
   } {
-    switch (this.stageVariant) {
-      case MOVESET_LEVEL.intro:
-        return {
-          primary: this.forwardHitReaction.bind(this),
-          secondary: this.restoreAssetAndRefresh.bind(this),
-          sweep: false,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.one:
-        return {
-          primary: this.combinationStrike.bind(this),
-          secondary: this.forwardStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.two:
-        return {
-          primary: this.repeatedStrike.bind(this),
-          secondary: this.liftStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.three:
-        return {
-          primary: this.risingStrike.bind(this),
-          secondary: this.turningStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.four:
-        return {
-          primary: this.heldLinkedStrike.bind(this),
-          secondary: this.extendedStrike.bind(this),
-          sweep: true,
-          risingKick: false,
-        };
-      case MOVESET_LEVEL.five:
-        return {
-          primary: this.jumpKick.bind(this),
-          secondary: this.raisedStrike.bind(this),
-          sweep: true,
-          risingKick: true,
-        };
-      case MOVESET_LEVEL.six:
+    const level = LEVEL_STRIKES[this.stageVariant];
+
+    if (level === undefined) {
+      throw new Error('Player has no level moveset');
+    }
+
+    if (level === null) {
+      return {
+        primary: this.forwardHitReaction.bind(this),
+        secondary: this.restoreAssetAndRefresh.bind(this),
+        sweep: false,
+        risingKick: false,
+      };
+    }
+
+    const { family, sweep } = level;
+    const risingKick = family === 'jumpKick';
+
+    switch (family) {
+      case 'combination':
         return {
           primary: this.combinationStrike.bind(this),
           secondary: this.forwardStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.seven:
+      case 'repeated':
         return {
           primary: this.repeatedStrike.bind(this),
           secondary: this.liftStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.eight:
+      case 'rising':
         return {
           primary: this.risingStrike.bind(this),
           secondary: this.turningStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.nine:
+      case 'heldLinked':
         return {
           primary: this.heldLinkedStrike.bind(this),
           secondary: this.extendedStrike.bind(this),
-          sweep: false,
-          risingKick: false,
+          sweep,
+          risingKick,
         };
-      case MOVESET_LEVEL.ten:
+      case 'jumpKick':
         return {
           primary: this.jumpKick.bind(this),
           secondary: this.raisedStrike.bind(this),
-          sweep: false,
-          risingKick: true,
+          sweep,
+          risingKick,
         };
-      default:
-        throw new Error('Player has no level moveset');
     }
   }
 
