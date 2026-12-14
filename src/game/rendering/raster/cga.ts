@@ -7,6 +7,7 @@ import {
   WORD_MASK,
 } from '../../encoding.js';
 import type { VideoBuffers } from '../video-buffers.js';
+import { CGA_WORK_ROWS, WorkRows } from '../work-rows.js';
 
 import type { GameComponents } from '../../components.js';
 
@@ -18,16 +19,27 @@ function write(buffer: Uint8Array, offset: number, value: number): void {
   buffer[offset & WORD_MASK] = value & BYTE_MASK;
 }
 
+/** The cache keeps the last drawn background of every row so a repaint can restore it. */
+function restoreFromCache(buffers: VideoBuffers, offset: number, count: number): void {
+  for (let byte = 0; byte < count; byte++) {
+    write(buffers.work, offset + byte, read(buffers.underlay, offset + byte));
+  }
+}
+
+function rememberInCache(buffers: VideoBuffers, offset: number, count: number): void {
+  for (let byte = 0; byte < count; byte++) {
+    write(buffers.underlay, offset + byte, read(buffers.work, offset + byte));
+  }
+}
+
 /** CgaRenderer owns this subsystem's values and operations. */
 export class CgaRenderer {
   constructor(readonly game: GameComponents) {}
   initializeCgaVideoWorkBuffers(): void {
     this.game.renderer.videoMode = 4;
-    this.game.renderer.cacheMode = 0;
+    this.game.renderer.backgroundSource = 'tiles';
 
-    for (let line = 0; line < 200; line++) {
-      this.game.renderer.rowAddresses[line] = (line * 80) & 65535;
-    }
+    this.game.renderer.rows = new WorkRows(CGA_WORK_ROWS);
   }
 
   expandFourColorTile(packed: number, palette: number): number {
@@ -77,10 +89,10 @@ export class CgaRenderer {
   ): void {
     const width = this.game.renderer.rectangleWidth;
     const palettes = this.game.renderer.paletteRow;
-    const mode = this.game.renderer.cacheMode;
+    const fromCache = this.game.renderer.backgroundSource === 'cache';
     const lookup = (color: number): number => requiredAt(paletteTable, color);
 
-    if (!(mode & 1)) {
+    if (!fromCache) {
       const bytes = (width * 4) & WORD_MASK;
 
       for (let index = 0; index < (bytes || 65536); index++) {
@@ -107,7 +119,6 @@ export class CgaRenderer {
 
     const left = (this.game.renderer.clipLeft >>> 1) & 254;
 
-    this.game.renderer.leftByteOffset = left & 65535;
     const right = (this.game.renderer.clipRight >>> 1) & 254;
 
     this.game.renderer.rectangleWords =
@@ -115,19 +126,15 @@ export class CgaRenderer {
 
     for (;;) {
       const line = this.game.renderer.clipTop;
-      const destination = (requiredAt(this.game.renderer.rowAddresses, line) + left) & WORD_MASK;
+      const destination = (this.game.renderer.rows.offsetOf(line) + left) & WORD_MASK;
 
       this.game.renderer.destinationRow = destination & 65535;
 
-      if (mode !== 0) {
-        for (let byte = 0; byte < width * 2; byte++) {
-          write(buffers.work, destination + byte, read(buffers.underlay, destination + byte));
-        }
+      if (fromCache) {
+        restoreFromCache(buffers, destination, width * 2);
       } else {
         const firstCell = this.game.renderer.firstTileColumn;
         const paletteRow = palettes + (line & 1 ? 160 : 0);
-
-        this.game.renderer.monoPalette = (line & 1 ? 4 : 0) & 65535;
 
         for (let cell = 0; cell < width; cell++) {
           const column = (firstCell + cell) & BYTE_MASK;
@@ -149,9 +156,7 @@ export class CgaRenderer {
           write(buffers.work, destination + cell * 2 + 1, pixels >>> 8);
         }
 
-        for (let byte = 0; byte < width * 2; byte++) {
-          write(buffers.underlay, destination + byte, read(buffers.work, destination + byte));
-        }
+        rememberInCache(buffers, destination, width * 2);
       }
 
       const nextLine = (line + 1) & BYTE_MASK;
@@ -169,7 +174,7 @@ export class CgaRenderer {
 
       this.game.renderer.tileRow = (this.game.renderer.tileRow + 40) & 65535;
 
-      if (mode & 1) {
+      if (fromCache) {
         continue;
       }
 
@@ -211,8 +216,7 @@ export class CgaRenderer {
 
     for (let row = 0; row < rows; row++) {
       const source =
-        requiredAt(
-          this.game.renderer.rowAddresses,
+        this.game.renderer.rows.offsetOf(
           ((this.game.renderer.clipTop * 2 + row * 2) & WORD_MASK) / 2,
         ) + left;
 

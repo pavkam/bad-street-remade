@@ -26,39 +26,22 @@ interface ComponentDefaults {
     | 'entityViews'
     | 'drawOrder'
     | 'regions'
-    | 'rowAddresses'
     | 'palettes'
     | 'tileColorModes'
-    | 'sceneParameter'
     | 'backgroundColor'
     | 'foregroundColorA'
     | 'foregroundColorB'
     | 'configurationCountdown'
     | 'bandBottom'
     | 'renderParameter'
-    | 'regionParameter'
     | 'wideRegions'
-    | 'overlayParameter'
     | 'paletteBackground'
     | 'paletteForegroundA'
     | 'paletteForegroundB'
-    | 'paletteParameter'
-    | 'regionCount'
-    | 'tilePlane'
     | 'tileLine'
     | 'firstTileColumn'
     | 'lastTileColumn'
-    | 'regionWidth'
-    | 'regionHeight'
-    | 'requestedRegions'
-    | 'currentRegionMask'
-    | 'regionLeft'
-    | 'regionRight'
-    | 'regionTop'
-    | 'regionBottom'
-    | 'cacheMode'
-    | 'leftByteOffset'
-    | 'egaLeftByteOffset'
+    | 'backgroundSource'
     | 'savedPhase'
     | 'baseHeight'
     | 'firstBandHeight'
@@ -83,14 +66,11 @@ interface ComponentDefaults {
     | 'rectangleWords'
     | 'rectangleWidth'
     | 'paletteRow'
-    | 'monoPalette'
     | 'derivedX'
     | 'derivedMasks'
     | 'spriteChoices'
     | 'monoColors'
     | 'defaultForegroundColor'
-    | 'adapterParameterA'
-    | 'adapterParameterB'
   >;
 }
 
@@ -239,15 +219,6 @@ export const COMPONENT_DEFAULTS = {
       { x: 0, y: 0 },
       { x: 0, y: 0 },
     ],
-    rowAddresses: [
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    ],
     palettes: [
       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -265,36 +236,20 @@ export const COMPONENT_DEFAULTS = {
       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 0, 0, 0, 0, 0,
     ],
-    sceneParameter: 0,
     backgroundColor: 0,
     foregroundColorA: 0,
     foregroundColorB: 0,
     configurationCountdown: 0,
     bandBottom: 0,
     renderParameter: 0,
-    regionParameter: 0,
     wideRegions: 0,
-    overlayParameter: 0,
     paletteBackground: 0,
     paletteForegroundA: 0,
     paletteForegroundB: 0,
-    paletteParameter: 0,
-    regionCount: 0,
-    tilePlane: 0,
     tileLine: 0,
     firstTileColumn: 0,
     lastTileColumn: 0,
-    regionWidth: 0,
-    regionHeight: 0,
-    requestedRegions: 0,
-    currentRegionMask: 0,
-    regionLeft: 0,
-    regionRight: 0,
-    regionTop: 0,
-    regionBottom: 0,
-    cacheMode: 0,
-    leftByteOffset: 0,
-    egaLeftByteOffset: 0,
+    backgroundSource: 'tiles',
     savedPhase: 255,
     baseHeight: 0,
     firstBandHeight: 0,
@@ -319,14 +274,11 @@ export const COMPONENT_DEFAULTS = {
     rectangleWords: 0,
     rectangleWidth: 0,
     paletteRow: 0,
-    monoPalette: 0,
     derivedX: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     derivedMasks: [0, 0, 0, 0],
     spriteChoices: [0, 0, 0, 0, 0, 0, 0, 0],
     monoColors: [0, 0, 0, 0, 0, 0, 0, 0],
     defaultForegroundColor: 0,
-    adapterParameterA: 0,
-    adapterParameterB: 0,
   },
 } satisfies ComponentDefaults;
 export function initializeComponentDefaults(game: GameComponents): void {
