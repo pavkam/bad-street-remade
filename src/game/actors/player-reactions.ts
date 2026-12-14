@@ -166,16 +166,14 @@ export abstract class PlayerReactions extends CombatantActor {
   }
 
   targetRoleIsFatty(): boolean {
-    return requiredAt(this.game.entities.items, this.state.targetSlot).role === EntityKind.Fatty;
+    return this.game.entities.slot(this.state.targetSlot).role === EntityKind.Fatty;
   }
 
   /** Whether the player's current target is the bulldog. */
   playerTargetIsBulldog(): boolean {
     return (
-      requiredAt(
-        this.game.entities.items,
-        requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).targetSlot,
-      ).role === EntityKind.Bulldog
+      requiredAt(this.game.entities.items, this.game.entities.player.targetSlot).role ===
+      EntityKind.Bulldog
     );
   }
 

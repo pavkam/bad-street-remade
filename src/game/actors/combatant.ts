@@ -555,7 +555,7 @@ export abstract class CombatantActor extends GameActor {
 
   /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */
   restoreMusicAfterSequenceTwenty(): void {
-    if (this.game.audio.soundSequence === ACTOR_RULES.impactResponseFrames) {
+    if (this.game.audio.soundSequence === ACTOR_RULES.impactSoundSequence) {
       this.game.audio.soundSequence = SoundSequence.Music;
     }
   }
