@@ -62,7 +62,7 @@ Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an 
 
 The [HUD layout](src/data/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [font](src/data/font.ts) names each tile code and maps characters to it. The [screen layouts](src/data/screen-text.ts) place words and live values by glyph column and row. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
 
-The [ten street scenarios](src/scenarios) name the cast, street landmarks and checkpoint fights. A stage can wait until a landmark passes, repeat a wave, pause for a fight, and resume from an earned checkpoint. The scripts run as ordinary TypeScript generators.
+The [ten street scenarios](src/scenarios) (see [Authoring a level](docs/authoring-levels.md) to add one) name the cast, street landmarks and checkpoint fights. A stage can wait until a landmark passes, repeat a wave, pause for a fight, and resume from an earned checkpoint. The scripts run as ordinary TypeScript generators.
 
 The [attract demo](src/data/attract-demo.ts) chooses weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
 
