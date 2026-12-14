@@ -31,7 +31,7 @@ export abstract class PlayerAttacks extends PlayerMovement {
       return;
     }
 
-    if (this.comparePlayerTargetWithBulldog().matches) {
+    if (this.playerTargetIsBulldog()) {
       this.spawn(move.dogBubble);
     }
 

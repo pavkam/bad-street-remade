@@ -1,7 +1,7 @@
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
 import { BYTE_MASK } from '../encoding.js';
-import { PAGE_WIDTH, wrapRows } from '../entities/coordinates.js';
+import { wrapRows } from '../entities/coordinates.js';
 import { ActorSignal } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { ACTOR_RULES } from './rule-values.js';
@@ -13,11 +13,11 @@ export abstract class PlayerMovement extends PlayerReactions {
   protected selectJumpArc(jumps: JumpArcs): JumpArc {
     this.increaseJumpMomentum();
 
-    if (this.compareJumpMomentumWithLongJumpThreshold().below) {
+    if (this.hasShortJumpMomentum()) {
       return jumps.lowTuck;
     }
 
-    return this.compareJumpMomentumWithMaximum().below ? jumps.highRaised : jumps.lowRaised;
+    return this.hasUnsaturatedJumpMomentum() ? jumps.highRaised : jumps.lowRaised;
   }
 
   /** Flies the arc, sounds the landing just before the landing pose, then hands back control. */
@@ -91,48 +91,23 @@ export abstract class PlayerMovement extends PlayerReactions {
     yield this.presentFrame(round.recover);
   }
 
-  increaseEntityHeightByThirtyTwo(): {
-    height: number;
-    withinRange: boolean;
-  } {
-    const total = this.state.y + ACTOR_RULES.heightStep;
-    const height = wrapRows(total);
-
-    this.state.y = height;
-
-    return { height, withinRange: total < PAGE_WIDTH };
+  /** Raises the actor one height step, wrapping within a page. */
+  increaseEntityHeightByThirtyTwo(): void {
+    this.state.y = wrapRows(this.state.y + ACTOR_RULES.heightStep);
   }
 
-  decreaseEntityHeightByThirtyTwo(): {
-    height: number;
-    belowRange: boolean;
-  } {
-    const oldHeight = this.state.y;
-    const height = wrapRows(oldHeight - ACTOR_RULES.heightStep);
-
-    this.state.y = height;
-
-    return { height, belowRange: oldHeight < ACTOR_RULES.heightStep };
+  /** Lowers the actor one height step, wrapping within a page. */
+  decreaseEntityHeightByThirtyTwo(): void {
+    this.state.y = wrapRows(this.state.y - ACTOR_RULES.heightStep);
   }
 
-  compareJumpMomentumWithLongJumpThreshold(): {
-    below: boolean;
-    equal: boolean;
-  } {
-    const value = this.game.entities.jumpMomentum;
-
-    return {
-      below: value < ACTOR_RULES.longJumpThreshold,
-      equal: value === ACTOR_RULES.longJumpThreshold,
-    };
+  /** Whether the jump has built up less momentum than a long jump needs. */
+  hasShortJumpMomentum(): boolean {
+    return this.game.entities.jumpMomentum < ACTOR_RULES.longJumpThreshold;
   }
 
-  compareJumpMomentumWithMaximum(): {
-    below: boolean;
-    saturated: boolean;
-  } {
-    const value = this.game.entities.jumpMomentum;
-
-    return { below: value < BYTE_MASK, saturated: value === BYTE_MASK };
+  /** Whether the jump momentum is still below its maximum (a byte). */
+  hasUnsaturatedJumpMomentum(): boolean {
+    return this.game.entities.jumpMomentum < BYTE_MASK;
   }
 }
