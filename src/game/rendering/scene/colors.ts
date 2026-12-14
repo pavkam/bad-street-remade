@@ -1,6 +1,6 @@
 /**
  * Named slots in the game's palette, rather than BIOS color numbers.
- * Names follow ORIGINAL_EGA_PALETTE; the CGA renderer maps the same slots to patterns.
+ * Names follow EGA_RGB; the CGA renderer maps the same slots to patterns.
  */
 export const SceneColor = {
   Magenta: 4,

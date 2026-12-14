@@ -1,7 +1,6 @@
 import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from '../../data/backgrounds.js';
 import { getStreetPicture } from '../../data/street-pictures.js';
 import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
-import { VideoMode } from '../rendering/video-format.js';
 import type { GameComponents } from '../components.js';
 
 export class BackgroundWorld {
@@ -13,7 +12,7 @@ export class BackgroundWorld {
 
   enterStreet(layout: BackgroundLayoutId): number {
     const { variant, difficulty } = this.game.session.active;
-    const profile = this.game.renderer.videoMode === VideoMode.Ega ? 'ega' : 'cga';
+    const profile = this.game.renderer.profile === 'ega' ? 'ega' : 'cga';
     const picture = getStreetPicture(
       this.game.levels.definition(variant).artVariant ?? variant,
       difficulty,

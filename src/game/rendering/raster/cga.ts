@@ -16,7 +16,7 @@ const ODD_LINE_PALETTE = 160;
 export class CgaRenderer {
   constructor(readonly game: GameComponents) {}
   initializeCgaVideoWorkBuffers(): void {
-    this.game.renderer.videoMode = 4;
+    this.game.renderer.profile = 'cga';
     this.game.renderer.backgroundSource = 'tiles';
 
     this.game.renderer.rows = new WorkRows(WORK_ROWS);

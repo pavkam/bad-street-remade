@@ -1,5 +1,5 @@
 import { requiredAt } from '../game/encoding.js';
-import type { GraphicsProfile } from '../game/rendering/video-buffers.js';
+import type { DisplayProfile } from '../game/rendering/video-format.js';
 import streetArt, { type CompiledStreet } from './compiled-street-art.js';
 
 /** A rectangle of a street picture that a checkpoint redraws. */
@@ -46,7 +46,7 @@ function streetPicture(
 
 async function readProfile(
   street: CompiledStreet,
-  profile: GraphicsProfile,
+  profile: DisplayProfile,
 ): Promise<readonly StreetPicture[]> {
   const { width, height } = street;
   const compressed = Uint8Array.from(atob(street.images[profile]), (byte) => byte.charCodeAt(0));
@@ -74,7 +74,7 @@ async function readProfile(
   return entries;
 }
 
-const pictures = new Map<number, Readonly<Record<GraphicsProfile, readonly StreetPicture[]>>>();
+const pictures = new Map<number, Readonly<Record<DisplayProfile, readonly StreetPicture[]>>>();
 
 await Promise.all(
   streetArt.map(async (street) => {
@@ -90,7 +90,7 @@ await Promise.all(
 export function getStreetPicture(
   level: number,
   checkpoint: number,
-  profile: GraphicsProfile,
+  profile: DisplayProfile,
 ): StreetPicture | undefined {
   return pictures.get(level)?.[profile][checkpoint];
 }

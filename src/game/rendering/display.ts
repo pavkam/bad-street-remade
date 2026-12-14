@@ -1,5 +1,5 @@
 import { requiredAt } from '../encoding.js';
-import { CGA_RGB, ORIGINAL_EGA_PALETTE, Picture, VideoMode } from './video-format.js';
+import { CGA_RGB, EGA_RGB, Picture, type Presentation } from './video-format.js';
 
 export interface DisplayFrame {
   readonly width: number;
@@ -10,10 +10,7 @@ const OPAQUE_ALPHA = 255;
 const CGA_PALETTE_BRIGHT = 16;
 const CGA_PALETTE_SELECTION = 1;
 const RGBA_COLORS = CGA_RGB.map((rgb) => [rgb >>> 16, (rgb >>> 8) & 255, rgb & 255, OPAQUE_ALPHA]);
-// The EGA palette stores six color bits; this game uses their RGBI subset.
-const EGA_COLORS = ORIGINAL_EGA_PALETTE.map((entry) =>
-  requiredAt(RGBA_COLORS, (entry & 7) | ((entry >>> 1) & 8)),
-);
+const EGA_COLORS = EGA_RGB.map((rgb) => [rgb >>> 16, (rgb >>> 8) & 255, rgb & 255, OPAQUE_ALPHA]);
 
 /** Map every palette index of a picture to its colour. */
 function paintPicture(
@@ -33,26 +30,29 @@ function paintPicture(
   return { width, height, pixels };
 }
 
+/** Show the publisher splash: twice as wide, each pixel black or white. */
+export function decodeMonochromeFrame(
+  indices: Uint8Array,
+  reuse?: Uint8ClampedArray<ArrayBuffer>,
+): DisplayFrame {
+  return paintPicture(
+    indices,
+    [requiredAt(RGBA_COLORS, 0), requiredAt(RGBA_COLORS, 15)],
+    Picture.MonochromeWidth,
+    reuse,
+  );
+}
+
 /**
  * Show a CGA picture: pixels are palette indices 0 to 3, the background colour then the three
- * colours of the selected palette. Monochrome pictures are twice as wide and black or white.
+ * colours of the selected palette.
  */
 export function decodeCgaFrame(
   indices: Uint8Array,
-  mode: number,
   palette = CGA_PALETTE_SELECTION,
   background = 0,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
-  if (mode === VideoMode.Monochrome) {
-    return paintPicture(
-      indices,
-      [requiredAt(RGBA_COLORS, 0), requiredAt(RGBA_COLORS, 15)],
-      Picture.MonochromeWidth,
-      reuse,
-    );
-  }
-
   const bright = palette & CGA_PALETTE_BRIGHT ? 8 : 0;
   const colors = (
     palette & CGA_PALETTE_SELECTION
@@ -73,10 +73,15 @@ export function decodeEgaFrame(
 
 export function decodeVideoFrame(
   indices: Uint8Array,
-  mode: number,
+  presentation: Presentation,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
-  return mode === VideoMode.Ega
-    ? decodeEgaFrame(indices, reuse)
-    : decodeCgaFrame(indices, mode, CGA_PALETTE_SELECTION, 0, reuse);
+  switch (presentation) {
+    case 'ega':
+      return decodeEgaFrame(indices, reuse);
+    case 'splash':
+      return decodeMonochromeFrame(indices, reuse);
+    case 'cga':
+      return decodeCgaFrame(indices, CGA_PALETTE_SELECTION, 0, reuse);
+  }
 }

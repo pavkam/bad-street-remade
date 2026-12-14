@@ -1,4 +1,4 @@
-import type { GraphicsProfile } from '../game/rendering/video-buffers.js';
+import type { DisplayProfile } from '../game/rendering/video-format.js';
 
 interface Patch {
   readonly x: number;
@@ -12,7 +12,7 @@ export interface CompiledStreet {
   readonly width: number;
   readonly height: number;
   readonly patches: readonly (Patch | null)[];
-  readonly images: Readonly<Record<GraphicsProfile, string>>;
+  readonly images: Readonly<Record<DisplayProfile, string>>;
 }
 
 declare const streetArt: readonly CompiledStreet[];

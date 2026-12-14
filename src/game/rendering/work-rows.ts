@@ -29,6 +29,12 @@ export const WORK_ROWS: WorkRowLayout = {
   copyUnits: 312,
 };
 
+/**
+ * Entries in a work layer: a street line may pass the limit by one scroll step before it
+ * restarts, and a whole line is read or written from that offset.
+ */
+export const WORK_BUFFER_PIXELS = WORK_ROWS.limit + WORK_ROWS.step + WORK_ROWS.stride;
+
 /** The first line that scrolls with the street; the rows above it hold the HUD. */
 const FIRST_STREET_LINE = 32;
 const SCREEN_LINES = 200;

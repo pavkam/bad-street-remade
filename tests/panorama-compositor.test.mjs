@@ -41,7 +41,7 @@ for (const level of [1, 6]) {
 
           if (name === 'frame.after' && renderer.street) {
             frames++;
-            rgba = decodeVideoFrame(current.buffers.video, renderer.videoMode, rgba).pixels;
+            rgba = decodeVideoFrame(current.buffers.video, renderer.profile, rgba).pixels;
 
             for (let i = 0; i < indices.length; i++) {
               const pixel = i * 4;
@@ -132,7 +132,7 @@ for (const level of [1, 6]) {
             frames++;
 
             if ([1, 20, 40].includes(frames)) {
-              const { pixels } = decodeVideoFrame(game.buffers.video, renderer.videoMode);
+              const { pixels } = decodeVideoFrame(game.buffers.video, renderer.profile);
               const x = 320 - frames * 8;
               const offset = (32 * 320 + x) * 4;
 

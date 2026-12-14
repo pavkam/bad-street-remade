@@ -3,7 +3,7 @@ import { requiredAt } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import type { WorkRows } from '../work-rows.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { ORIGINAL_EGA_PALETTE, TileGrid } from '../video-format.js';
+import { CGA_RGB, EGA_RGB, TileGrid } from '../video-format.js';
 
 export interface StreetEntry {
   readonly picture: StreetPicture;
@@ -28,7 +28,7 @@ const COLUMN_PIXELS = TileGrid.PixelTileWidth;
  */
 const SCENERY_LOOP_COLUMNS = 230;
 const CGA_INKS = [0, 3, 5, 7];
-const EGA_INKS = ORIGINAL_EGA_PALETTE.map((ink) => (ink & 7) | ((ink >>> 1) & 8));
+const EGA_INKS = EGA_RGB.map((rgb) => CGA_RGB.indexOf(rgb));
 
 function paletteIndices(inks: readonly number[]): number[] {
   const indices: number[] = [];
