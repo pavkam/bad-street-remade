@@ -8,10 +8,11 @@ const FAST_MOMENTUM_START_VARIANT = 6;
 const FAST_MOMENTUM_DECAY = 3;
 const NORMAL_MOMENTUM_DECAY = 2;
 
-export interface ActorActionEnvironment {
+interface ActorActionEnvironment {
   readonly controls: ControlSource;
   redrawLives(): void;
 }
+
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
 export class ActorScheduler {
   constructor(readonly game: GameComponents) {}

@@ -27,7 +27,7 @@ export type SlotSearch =
   | {
       found: false;
     };
-export type SpawnCapacity =
+type SpawnCapacity =
   | {
       available: true;
       slot: number;
@@ -37,6 +37,7 @@ export type SpawnCapacity =
       available: false;
       occupiedAssets: number;
     };
+
 /** EntityPool owns this subsystem's values and operations. */
 /** Composite Entity state; original encodings are decoded at the format boundary. */
 export interface Entity {
@@ -157,6 +158,38 @@ export class EntityPool {
   constructor(readonly game: GameComponents) {}
 
   /** The actor record of a slot, which must exist. */
+  /** Returns every actor slot and the pool's shared counters to their state before the first game. */
+  resetForNewSession(): void {
+    for (const actor of this.items.slice(0, ENTITY_CAPACITY)) {
+      actor.role = 0;
+      actor.health = 0;
+      actor.direction = ActorDirection.Right;
+      actor.horizontalDelta = 0;
+      actor.actionMode = ActionMode.Interruptible;
+      actor.x = 0;
+      actor.y = 0;
+      actor.facing = Facing.Right;
+      actor.initialYOrYCopy = 0;
+      actor.assetVariant = 0;
+      actor.animationFrame = 0;
+      actor.xFraction = 0;
+      actor.projectedX = 0;
+      actor.geometryFrame = 0;
+      actor.motionPhase = 0;
+      actor.movingLeft = false;
+      actor.motionRate = 0;
+    }
+
+    this.currentEntitySlot = 0;
+    this.playerEntitySlot = 0;
+    this.jumpMomentum = 0;
+    this.framesPending = 0;
+    this.requestedAssetVariant = 0;
+    this.interactionNear = 0;
+    this.interactionFar = 0;
+    this.boundaryMeasurement = 0;
+  }
+
   slot(index: number): Entity {
     return requiredAt(this.items, index);
   }
