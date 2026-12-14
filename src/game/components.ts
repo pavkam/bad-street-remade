@@ -29,7 +29,6 @@ import { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
-import { initializeComponentDefaults } from '../data/defaults.js';
 import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 
 /** Components are composed once per game and own independently initialized domain records. */
@@ -67,7 +66,6 @@ export class GameComponents {
     readonly randomInteger: RandomInteger = sampleRandomInteger,
   ) {
     this.definitions = definitions;
-    initializeComponentDefaults(this);
   }
 
   /** Reset the domain values cleared when a new session begins. */
@@ -121,12 +119,8 @@ export class GameComponents {
 
     this.session.stageSecondsRemaining = 0;
 
-    this.camera.resetViewport(0);
-    this.camera.requestedPixelsPerUpdate = 0;
-    this.renderer.rendererResponseCount = 0;
-    this.renderer.rendererResponsePhase = 0;
-    this.renderer.rendererCombinedPhase = 0;
-    this.renderer.sceneCallbackFlag = 0;
+    this.camera.resetForNewSession();
+    this.renderer.resetForNewSession();
     this.stage.reset();
     this.session.stageTimerTickCountdown = 0;
 
@@ -146,16 +140,11 @@ export class GameComponents {
     this.hud.opponentSlot = 0;
     this.hud.previousOpponentSlot = 0;
     this.hud.opponentPanel = 'framed';
-    this.renderer.backgroundColor = 0;
-    this.renderer.foregroundColorA = 0;
-    this.renderer.foregroundColorB = 0;
-    this.renderer.configurationCountdown = 0;
     this.entities.framesPending = 0;
     this.entities.requestedAssetVariant = 0;
     this.entities.interactionNear = 0;
     this.entities.interactionFar = 0;
     this.timing.waitCountdown = 0;
-    this.renderer.defaultForegroundColor = 0;
     this.entities.boundaryMeasurement = 0;
   }
 }

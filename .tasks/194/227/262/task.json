@@ -2,9 +2,10 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Move Level 7 landmarks, named encounters, checkpoint entries and cue/art references to its authored scenario. Keep the generator’s immediate, suspended and resumed updates. Existing ending scope: Second checkpoint → 9 (display 8), 130 s, street 1.\n\nAcceptance\nGorilla reinforcements, carrier bomb/explosion at checkpoint and second wave through 144, old arrival 619. Compare every legal entry, blocked/available spawns and the accepted full-route tape in both modes.",
-  "effective_status": "todo",
+  "effective_status": "done",
   "pane_name": "Claude Code",
-  "status": "todo",
+  "satisfied": 1,
+  "status": "done",
   "title": "Author the Level 7 encounter scenario",
-  "version": 2616
+  "version": 2651
 }

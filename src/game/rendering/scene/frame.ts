@@ -5,7 +5,7 @@ import type { EntityRenderView } from './renderer.js';
 import type { Entity } from '../../entities/pool.js';
 
 import type { TileRectangle } from '../tiles.js';
-import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../../encoding.js';
+import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -101,7 +101,7 @@ export class SceneFrames {
       } else {
         record('previousRole', actor.role);
         record('previousProjectedX', Math.floor(actor.x / 8) * 4);
-        record('previousY', actor.y & 254);
+        record('previousY', actor.y & EVEN_ROW_MASK);
         record('previousFacing', actor.facing);
         const oldFrame = view.frame;
 
@@ -163,12 +163,11 @@ export class SceneFrames {
     let right: number;
 
     if (actor.facing === Facing.Right) {
-      left = (origin + bearing) & BYTE_MASK;
-      right = (left + width) & BYTE_MASK;
+      left = toByte(origin + bearing);
+      right = toByte(left + width);
     } else {
-      right =
-        (origin + requiredAt(VARIANT_FRAME_BOTTOMS, actor.assetVariant) - bearing) & BYTE_MASK;
-      left = (right - width) & BYTE_MASK;
+      right = toByte(origin + requiredAt(VARIANT_FRAME_BOTTOMS, actor.assetVariant) - bearing);
+      left = toByte(right - width);
     }
 
     if (right < left) {
@@ -177,10 +176,10 @@ export class SceneFrames {
 
     view.left = left;
     view.right = right;
-    const bottom = (view.previousY - drawn.bottomInset - view.originCorrection) & BYTE_MASK;
+    const bottom = toByte(view.previousY - drawn.bottomInset - view.originCorrection);
 
     view.bottom = bottom;
-    view.top = (bottom - drawn.height) & BYTE_MASK;
+    view.top = toByte(bottom - drawn.height);
   }
 
   /** Grow the repaint box by the sprite margins and clamp it to the playfield. */
@@ -207,7 +206,7 @@ export class SceneFrames {
       left: 0,
       right: PLAYFIELD_COLUMNS,
       top: HUD_ROWS,
-      bottom: (PLAYFIELD_ROWS - rows) & BYTE_MASK,
+      bottom: toByte(PLAYFIELD_ROWS - rows),
     });
     renderer.flushCurrentRectangle(buffers, rows);
     environment.present();
@@ -249,7 +248,7 @@ export class SceneFrames {
 
     // The playfield is drawn in bands: each pass clips every entity's repaint box to the band.
     for (;;) {
-      const bottom = (renderer.bandBottom - BAND_BOTTOM_OFFSET) & BYTE_MASK & EVEN_ROW_MASK;
+      const bottom = toByte(renderer.bandBottom - BAND_BOTTOM_OFFSET) & EVEN_ROW_MASK;
 
       renderer.copyBottom = bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
 
@@ -329,8 +328,8 @@ export class SceneFrames {
       }
 
       view.left = Math.max(0, view.left - SCROLL_COLUMNS);
-      view.right = (view.right - SCROLL_COLUMNS) & BYTE_MASK;
-      view.previousProjectedX = (view.previousProjectedX - SCROLL_COLUMNS) & BYTE_MASK;
+      view.right = toByte(view.right - SCROLL_COLUMNS);
+      view.previousProjectedX = toByte(view.previousProjectedX - SCROLL_COLUMNS);
     }
 
     renderer.scrollVideoWorkBufferRows(buffers);

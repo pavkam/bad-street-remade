@@ -22,6 +22,18 @@ export interface PlayerControls {
 const NEWEST_FIRE_SAMPLE = 0x80;
 const OLDEST_FIRE_SAMPLE = 0x01;
 
+/** The original's conflict table holds this byte for a mask whose directions cancel. */
+const DIRECTIONS_OPPOSED = 255;
+
+/** Up with down, or left with right, held together. */
+function opposesDirection(mask: number): boolean {
+  const both = (pair: number): boolean => (mask & pair) === pair;
+
+  return (
+    both(ControlButton.Up | ControlButton.Down) || both(ControlButton.Left | ControlButton.Right)
+  );
+}
+
 function shiftFireHistory(history: number, fire: boolean): number {
   return (history >>> 1) | (fire ? NEWEST_FIRE_SAMPLE : 0);
 }
@@ -34,8 +46,11 @@ export class GameInput {
   private heldDemoButtons = 0;
   players: PlayerControls[] = Array.from({ length: 2 }, () => ({ fireHistory: 0, controls: 0 }));
 
-  /** Per control mask, 255 where opposite directions are held together, else 0. */
-  directionConflicts: number[] = [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255, 255];
+  /** Per direction mask, 255 where opposite directions are held together, else 0. */
+  directionConflicts: number[] = Array.from({ length: ControlButton.Direction + 1 }, (_, mask) =>
+    opposesDirection(mask) ? DIRECTIONS_OPPOSED : 0,
+  );
+
   pollingParameterA = 0;
   pollingParameterB = 0;
   constructor(readonly game: GameComponents) {}
