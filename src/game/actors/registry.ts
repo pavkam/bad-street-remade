@@ -82,7 +82,7 @@ export class ActorRoster {
       return current;
     }
 
-    const state = requiredAt(this.game.entities.items, slot);
+    const state = this.game.entities.slot(slot);
     const ActorClass = requiredAt(this.game.actorClasses, state.role);
     const actor = new ActorClass(this.game, slot, state);
 
@@ -93,7 +93,7 @@ export class ActorRoster {
 
   prepareActions(): void {
     for (let slot = this.game.entities.items.length - 1; slot >= 0; slot--) {
-      if (!isUnusedEntityRole(requiredAt(this.game.entities.items, slot).role)) {
+      if (!isUnusedEntityRole(this.game.entities.slot(slot).role)) {
         this.create(slot).prepareAction();
       }
     }

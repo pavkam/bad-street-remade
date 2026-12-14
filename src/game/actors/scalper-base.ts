@@ -1,5 +1,5 @@
 import { SCALPER_MOVES } from '../../data/actor-animations/scalper.js';
-import { requiredAt, toByte } from '../encoding.js';
+import { toByte } from '../encoding.js';
 import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -171,9 +171,7 @@ export abstract class ScalperBaseActor extends GameActor {
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
     this.state.linkedSlot = 0;
-    const leftOfCenter =
-      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).projectedX <
-      ACTOR_RULES.centerSideThreshold;
+    const leftOfCenter = this.game.entities.player.projectedX < ACTOR_RULES.centerSideThreshold;
 
     if (!leftOfCenter) {
       this.state.x = ACTOR_RULES.rightEntryPosition;

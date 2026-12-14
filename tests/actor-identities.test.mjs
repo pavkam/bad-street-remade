@@ -163,7 +163,9 @@ test('speech and attack image labels retain their original frame correspondence'
 test('player filenames are local and all blank lifecycle images remain present', () => {
   assert.deepEqual(
     BUNDLED_ARTWORK.sprites.slice(0, 33),
-    actorPoses[EntityKind.Player].images.map((image) => embeddedBitmapFile(`sprites/${image}`)),
+    Object.values(actorPoses[EntityKind.Player].poses).map(({ image }) =>
+      embeddedBitmapFile(`sprites/${image}`),
+    ),
   );
   assert.ok(readdirSync('assets/graphics/sprites').every((name) => !name.startsWith('role-')));
   const artwork = loadRuntimeArtwork();
@@ -203,7 +205,7 @@ test('all 142 named poses select their individual source image on the rendered f
       assert.equal(actor.renderedFrame, frame, where);
       assert.equal(
         BUNDLED_ARTWORK.sprites[frame],
-        embeddedBitmapFile(`sprites/${sheet.images[index]}`),
+        embeddedBitmapFile(`sprites/${sheet.poses[pose].image}`),
         where,
       );
       const { width, height, pixels } = images[frame];

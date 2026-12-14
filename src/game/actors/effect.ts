@@ -80,7 +80,7 @@ export abstract class EffectActor extends GameActor {
 
   /** Whether the actor is above row 20 (rows count down the screen, so smaller is higher). */
   isBelowRowTwenty(): boolean {
-    return this.state.y < ACTOR_RULES.impactResponseFrames;
+    return this.state.y < ACTOR_RULES.highRowLimit;
   }
 
   /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
@@ -90,7 +90,7 @@ export abstract class EffectActor extends GameActor {
     actor.y = wrapRows(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y,
     );
-    actor.motionPhase = ACTOR_RULES.impactResponseFrames;
+    actor.motionPhase = ACTOR_RULES.restartedMotionPhase;
   }
 
   beginRecovery(): void {

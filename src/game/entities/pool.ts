@@ -194,6 +194,11 @@ export class EntityPool {
     return requiredAt(this.items, index);
   }
 
+  /** The player's entity. */
+  get player(): Entity {
+    return this.slot(this.playerEntitySlot);
+  }
+
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
