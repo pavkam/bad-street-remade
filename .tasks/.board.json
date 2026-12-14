@@ -2387,7 +2387,7 @@
       ""
     ],
     "194": [
-      "511b24b67bcdd317ea8e79fc27b89af5a385391eed173906ff2721d28e0e16d5",
+      "404eb74fad99b97805434038633d59be5d78b1477a49000596d4fe59a969da3c",
       "project",
       194,
       null,
@@ -2459,7 +2459,7 @@
       "Integrate the full-route coverage matrix"
     ],
     "213": [
-      "86549a7c987db4733244f6b4fb64cfc07cf3e7ece0fc6b7a9d9116b99a39d72c",
+      "c69d59dd02304d20afa7c4e3c13efb3624142fa24078c7f629b852c45624cb09",
       "lane",
       194,
       213,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "30b41cdf2e2cf139af086debb6adbb15656c1200f51a7f61afb34762bfbe7714",
+      "683c35bdc9315aa46a389f2e0bda912d3dcb1b0d2fe4b9d827106c8f1ded1e1b",
       "lane",
       194,
       220,
@@ -2667,7 +2667,7 @@
       "Connect the score scheduler to Web Audio and controls"
     ],
     "239": [
-      "5b8882ad26c84b49d6dd83f377e5b77b82b8926a57ea782f8213f1c9a163f29a",
+      "f176c859d9889b5c34d2920fe438245b1012cdb08590b9bdf5ee14ad528be75b",
       "lane",
       194,
       239,
@@ -2675,7 +2675,7 @@
       "Integration and retirement"
     ],
     "240": [
-      "9f2a8007c41a2d7ef2a177cde8c8e9dd1a4424f953396bc708e8262ebf70095c",
+      "18b6ff6f4b57d8574490377eb191bd40cefc4bcb26278c74e35fb6a66dc21d75",
       "task",
       194,
       239,
@@ -2683,7 +2683,7 @@
       "Consolidate resources, reset ownership and remove residues"
     ],
     "241": [
-      "7b45a57d61719743f1c38c313cd73dce8733a6f33bd2018f781aae1b448d5ca9",
+      "84c1c8c87f8fddfb0a84ae459ddabc2163d5bcf054099a6ddbae0abb7205d04d",
       "task",
       194,
       239,
@@ -4003,7 +4003,7 @@
       "Prove a new level can be authored from scenario and art alone"
     ],
     "410": [
-      "f574731da8c5056b197532868de2140927ad9a6f9b6964763f16a8b12b910247",
+      "fe48529b47c6403d49b4011d0eac6a57199a0bb233de572ba73c10889ba7fa9c",
       "task",
       194,
       220,
@@ -4011,12 +4011,36 @@
       "Express artwork variants as sprite-budget regions instead of tile cells"
     ],
     "411": [
-      "dddcacee95d58d413257b6fb2ba94c0b591d606842d55adecb9b11b16c985b86",
+      "90a5136a55915f0d6b80017599d1cb83a0e86d3a394010b26cb0be6bc6138f80",
       "task",
       194,
       239,
       239,
       "Prove a new enemy can be authored from poses, moves and a behaviour class"
+    ],
+    "412": [
+      "75b687f516a8b9f0053504f919754e2aca42899367be559494a2af4f83ca28a2",
+      "comment",
+      194,
+      239,
+      240,
+      ""
+    ],
+    "413": [
+      "5e0bf8acb8491c0b812508677b3a23a4699046812af9ba865b8831dd9fbbcc2f",
+      "comment",
+      194,
+      239,
+      240,
+      ""
+    ],
+    "414": [
+      "1895d8c3849c39ad5213202f45136a54ac42e1320712ca5403bddd23922f5981",
+      "task",
+      194,
+      213,
+      213,
+      "Replace BIOS video modes and EGA palette register bytes with display profiles and colours"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",

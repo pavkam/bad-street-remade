@@ -151,17 +151,7 @@ export const INTERACTION_TABLE: readonly InteractionDefinition[] = Array.from(
       near: definition.near & BYTE_MASK,
       far: definition.far & BYTE_MASK,
       action: definition.impact,
+      damage: definition.damage,
     };
   },
 );
-
-/** Health a hit costs the player. */
-export function hitDamage(definition: number): number {
-  const hitDefinition = HITS[definition as InteractionId] as HitDefinition | undefined;
-
-  if (!hitDefinition) {
-    throw new RangeError(`Missing data at index ${String(definition)}`);
-  }
-
-  return hitDefinition.damage;
-}

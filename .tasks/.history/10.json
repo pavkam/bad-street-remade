@@ -4138,5 +4138,460 @@
     "pane_name": "Claude Code",
     "parent": 194,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:03.082Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Fresh clone of modernization 8726e77 (single branch, without the dos-verification-v1 tag or DOS files) passes npm ci, npm run build and npm run verify: 778/778 tests using only shipped inputs. GameComponents is a pure composition; session reset lives in session-reset.ts and delegates to each owner; shipped-inputs.test.mjs guards the import graph. Done."
+      ],
+      "id": [
+        null,
+        412
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        239
+      ],
+      "parent": [
+        null,
+        240
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2708,
+    "item": 412,
+    "kind": "comment",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 240,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:04.403Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "todo",
+        "done"
+      ]
+    },
+    "id": 2709,
+    "item": 240,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:04.415Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2710,
+    "item": 240,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:04.432Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "unmet prerequisites",
+        "in progress"
+      ]
+    },
+    "id": 2711,
+    "item": 241,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:04.451Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        1,
+        2
+      ]
+    },
+    "id": 2712,
+    "item": 239,
+    "kind": "lane",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:08.771Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Correction: the clone did contain the dos-verification-v1 tag object, because git clone fetches tags. The build and verify never used it: no evidence checkout was prepared, no DOS files are in the tree, and shipped-inputs.test confirms nothing reads them."
+      ],
+      "id": [
+        null,
+        413
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        239
+      ],
+      "parent": [
+        null,
+        240
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2713,
+    "item": 413,
+    "kind": "comment",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 240,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:32.282Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "src/game/rendering/video-format.ts still carries BIOS mode numbers (VideoMode Cga 4, Monochrome 6, Ega 0x0d), EGA palette register bytes (0x3f, 0x04 and so on) and WorkPixels 0x10000. Express profiles as a DisplayProfile union and palettes as the colours they produce. Remove Monochrome if no path uses it. Pin present-frames first. Worker agent-levels."
+      ],
+      "id": [
+        null,
+        414
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        213
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Replace BIOS video modes and EGA palette register bytes with display profiles and colours"
+      ]
+    },
+    "id": 2714,
+    "item": 414,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:32.296Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2715,
+    "item": 414,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:32.310Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        16,
+        17
+      ]
+    },
+    "id": 2716,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T13:47:32.322Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        4,
+        3
+      ]
+    },
+    "id": 2717,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T14:16:37.996Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2718,
+    "item": 410,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T14:16:38.240Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2719,
+    "item": 410,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T14:16:38.256Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        14,
+        15
+      ],
+      "effective_status": [
+        "open",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2720,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T14:16:38.277Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        3,
+        4
+      ]
+    },
+    "id": 2721,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T14:16:40.707Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2722,
+    "item": 411,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T14:16:40.735Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2723,
+    "item": 411,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T14:16:40.750Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        2,
+        3
+      ]
+    },
+    "id": 2724,
+    "item": 239,
+    "kind": "lane",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
   }
 ]
