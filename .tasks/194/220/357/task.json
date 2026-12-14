@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Actor generators index parallel arrays (frames[3], shifts[1], interactions[0], sounds[0], repeatCounts[0]) about 1000 times. Give each move named parts, named sound cues and named hit definitions while keeping yield order and timing. Pilot: player risingStrike, sweep, forwardThrow. Worker: agent-moves, branch work/moves.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Replace numeric move indexes with named steps, cues and hits",
-  "version": 2463
+  "version": 2588
 }
