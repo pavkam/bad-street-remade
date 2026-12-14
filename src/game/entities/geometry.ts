@@ -2,7 +2,7 @@ import type { Impact } from '../actors/action.js';
 import { ArtworkVariant, NO_LANE } from '../../data/artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../../data/actor-poses.js';
 import { ActionMode, Facing, isUnusedEntityRole, LANE_BAND_HEIGHT } from '../game-rules.js';
-import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { BYTE_MASK, requiredAt, toByte } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
 import type { SlotSearch } from './pool.js';
@@ -241,16 +241,17 @@ export class EntityGeometry {
       if (baseline >= y) {
         const halfDistance = Math.min(baseline - y, MAX_JUMP_HEIGHT_STEP) >>> 1;
 
-        actor.animationFrame = (halfDistance * HEIGHT_FRAMES_PER_STEP) & 255;
+        actor.animationFrame = toByte(halfDistance * HEIGHT_FRAMES_PER_STEP);
 
         return;
       }
     }
 
     // Variants without a lane use their own number in its place.
-    actor.animationFrame =
-      ((lane === NO_LANE ? variant : lane) === ArtworkVariant.Player && actor.y === FLOOR_LINE
+    actor.animationFrame = toByte(
+      (lane === NO_LANE ? variant : lane) === ArtworkVariant.Player && actor.y === FLOOR_LINE
         ? PLAYER_FLOOR_ANIMATION_FRAME
-        : 0) & 255;
+        : 0,
+    );
   }
 }

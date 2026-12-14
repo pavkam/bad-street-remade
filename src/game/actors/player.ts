@@ -17,6 +17,19 @@ import { CombatantActor } from './combatant.js';
 import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
 
+/**
+ * Whether the player's heading and facing disagree, which swaps the left and right controls of a
+ * held attack command. Original 0000:5706: a negative direction byte (heading left) disagrees with
+ * facing right; otherwise the direction byte is compared with the facing byte itself (right 0,
+ * left 1; written out because the enum is not a plain number), so heading right (0) disagrees with facing left. A direction byte of 1 never occurs
+ * (headings are 0 or 255), so the comparison with the facing byte is the whole rule.
+ */
+function headingOpposesFacing(direction: number, facing: Facing): boolean {
+  return isNegativeByte(toByte(direction))
+    ? facing === Facing.Right
+    : direction !== (facing === Facing.Right ? 0 : 1);
+}
+
 /** Owns its behavior methods and mutable action context. */
 const MOVESET_LEVEL = {
   intro: 0,
@@ -921,11 +934,7 @@ export class PlayerActor extends CombatantActor {
     let expected = identity.buttons;
 
     if (expected >= ACTOR_RULES.attackButton) {
-      const direction = this.state.direction;
-      const facing = this.state.facing;
-      const reversed = isNegativeByte(toByte(direction))
-        ? facing === Facing.Right
-        : direction !== (facing === Facing.Right ? 0 : 1);
+      const reversed = headingOpposesFacing(this.state.direction, this.state.facing);
 
       if (reversed && expected & ACTOR_RULES.horizontalControls) {
         expected ^= ACTOR_RULES.horizontalControls;

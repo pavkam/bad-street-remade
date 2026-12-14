@@ -110,7 +110,6 @@ export class EntityAssets {
     this.releaseEntityAssetStorage(entity);
     this.game.entities.requestedAssetVariant = allocation.variant;
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
-    this.game.assetActions.configureEntityAssetAndActions(allocation.variant, actor.role);
     actor.assetVariant = allocation.variant;
     const lane = requiredAt(this.game.definitions.variants, allocation.variant).spawnLane;
 
@@ -249,7 +248,6 @@ export class EntityAssets {
       this.game.renderer.rendererControl = 255;
     }
 
-    this.game.assetActions.configureEntityAssetAndActions(variant, role);
     actor.animationFrame = 0;
     actor.workspaceCell = 0;
     actor.horizontalDelta = 0;
