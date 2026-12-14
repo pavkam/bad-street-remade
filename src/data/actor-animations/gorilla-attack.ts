@@ -1,13 +1,12 @@
+import { InteractionId } from '../entities.js';
 import { GorillaAttackImage } from '../sprite-frames.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { pose } from './frames.js';
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** Gorilla attack effects as named poses. */
+export const GORILLA_ATTACK_MOVES = {
   spinBanana: {
-    frames: [
-      { image: GorillaAttackImage.Banana, duration: 1, verticalStep: 0, motion: { speed: 15.0 } },
-      { image: GorillaAttackImage.Banana, duration: 1, verticalStep: 0, motion: { speed: 15.0 } },
-    ],
-    interactions: [{ definition: 17, anchor: null }],
+    forwardSpin: pose(GorillaAttackImage.Banana, 1, { speed: 15.0 }),
+    backwardSpin: pose(GorillaAttackImage.Banana, 1, { speed: 15.0 }),
+    hit: { definition: InteractionId.GorillaBanana, anchor: null },
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

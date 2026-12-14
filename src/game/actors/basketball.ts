@@ -1,4 +1,4 @@
-import { ANIMATION_CONTENT as basketballContent } from '../../data/actor-animations/basketball.js';
+import { BASKETBALL_MOVES } from '../../data/actor-animations/basketball.js';
 import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -16,6 +16,8 @@ export class BasketballActor extends EffectActor {
   }
 
   protected *throwBasketball(): ActorSequence {
+    const move = BASKETBALL_MOVES.throwBasketball;
+
     this.chooseHeightPhase();
     this.copyLinkedMotion();
     this.state.actionMode = ActionMode.Locked;
@@ -24,23 +26,16 @@ export class BasketballActor extends EffectActor {
       create: () => this.removeParticle(),
     });
 
-    cycle1: for (;;) {
+    // The ball keeps flying until it drops below the floor line or hits something.
+    do {
       if (this.compareEntityHeightWithTwenty().below) {
-        yield this.remove();
-
-        return;
+        break;
       }
 
       this.applyRandomHeightOffsetAndResetMotionPhase();
-      yield this.presentFrame(basketballContent.throwBasketball.frames[0]);
+      yield this.presentFrame(move.flight);
+    } while (!this.interact(move.hit));
 
-      if (!this.interact(basketballContent.throwBasketball.interactions[0])) {
-        continue cycle1;
-      } else {
-        yield this.remove();
-
-        return;
-      }
-    }
+    yield this.remove();
   }
 }

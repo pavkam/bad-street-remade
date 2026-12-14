@@ -1,23 +1,20 @@
 import { actorPoses } from '../actor-poses.js';
+import { InteractionId } from '../entities.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.KarateHands].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** The karate fighter's hand-blasts as named poses and hits. */
+export const KARATE_HANDS_MOVES = {
   firstLinkedImpact: {
-    frames: [
-      { image: poses.Diagonal, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Diagonal, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    interactions: [{ definition: 20, anchor: null }],
+    reach: pose(poses.Diagonal, 1),
+    extended: pose(poses.Diagonal, 1),
+    hit: { definition: InteractionId.KarateDiagonalBlast, anchor: null },
   },
   secondLinkedImpact: {
-    frames: [
-      { image: poses.Horizontal, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Horizontal, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    interactions: [{ definition: 21, anchor: null }],
+    reach: pose(poses.Horizontal, 1),
+    extended: pose(poses.Horizontal, 1),
+    hit: { definition: InteractionId.KarateHorizontalBlast, anchor: null },
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

@@ -1,3 +1,4 @@
+import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { additionForPoints } from '../session/score-value.js';
 import { FACING_RELATIVE_OFFSETS, VARIANT_TIMERS } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
@@ -33,7 +34,6 @@ const RULES = {
   worldWidth: 512,
   randomRange: 200,
   assetFree: 255,
-  directSpriteVariant: 9,
   maximumBonus: 27,
   interactionBonus: 3,
   requestMarker: 128,
@@ -101,8 +101,7 @@ interface SuspendedAction {
 
 /** Native action ownership: reactions select methods, and suspended generators retain local progress. */
 
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
-import { ANIMATION_CONTENT as bulldogContent } from '../../data/actor-animations/bulldog.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { ACTOR_RULES } from './rule-values.js';
 
 export abstract class GameActor extends Actor<string> {
@@ -708,7 +707,7 @@ export abstract class GameActor extends Actor<string> {
       if (
         slot === this.slot ||
         isUnusedEntityRole(other.role) ||
-        other.assetVariant === RULES.directSpriteVariant
+        other.assetVariant === ArtworkVariant.Prop
       ) {
         continue;
       }
@@ -828,132 +827,24 @@ export abstract class GameActor extends Actor<string> {
   }
 
   protected *restoreAssetAndRefresh(): ActorSequence {
-    yield this.presentFrame(combatContent.restoreAssetAndRefresh.frames[0]);
-    this.replaceAsset(combatContent.restoreAssetAndRefresh.variants[0]);
+    const move = COMBAT_MOVES.restoreAssetAndRefresh;
+
+    yield this.presentFrame(move.landing);
+    this.replaceAsset(move.restoreVariant);
     yield this.refresh();
   }
 
   protected *restoreTransformedAsset(): ActorSequence {
+    const move = COMBAT_MOVES.restoreTransformedAsset;
+
     this.restoreEntityInterruptedAssetVariant();
 
-    if (!this.replaceAsset(combatContent.restoreTransformedAsset.variants[0])) {
+    if (!this.replaceAsset(move.restoreVariant)) {
       yield this.remove();
     } else {
-      yield this.presentFrame(combatContent.restoreTransformedAsset.frames[0]);
+      yield this.presentFrame(move.recover);
       yield this.refresh();
     }
-  }
-
-  protected *bulldogApproach(): ActorSequence {
-    this.react(
-      'interruptible',
-      () => this.comparePlayerHorizontalDistanceWithStageThreshold().near,
-      { name: 'bulldogNearAttack', create: () => this.bulldogNearAttack() },
-    );
-
-    cycle1: for (;;) {
-      yield* this.bulldogHop();
-      this.face('linked');
-      continue cycle1;
-    }
-  }
-
-  protected *bulldogNearAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogNearAttack.frames[0]);
-    yield* this.bulldogLeapAttack();
-    phase1: {
-      if (this.randomAtLeast(bulldogContent.bulldogNearAttack.randomThresholds[0])) {
-        break phase1;
-      } else {
-        yield* this.bulldogSoundAttack();
-        yield* this.bulldogStandingAttack();
-        yield* this.bulldogStandingAttack();
-        break phase1;
-      }
-    }
-
-    yield this.refresh();
-  }
-
-  protected *bulldogStandingAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[0]);
-    this.face('reverse');
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[3]);
-    this.face('reverse');
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogStandingAttack.frames[6]);
-    this.face('reverse');
-  }
-
-  protected *bulldogSoundAttack(): ActorSequence {
-    cycle1: for (;;) {
-      this.sound(bulldogContent.bulldogSoundAttack.sounds[0]);
-      yield this.presentFrame(bulldogContent.bulldogSoundAttack.frames[0]);
-      yield this.presentFrame(bulldogContent.bulldogSoundAttack.frames[1]);
-
-      if (this.repeat(bulldogContent.bulldogSoundAttack.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        return;
-      }
-    }
-  }
-
-  protected *bulldogLeapAttack(): ActorSequence {
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[0]);
-    this.react(
-      'interruptible',
-      () =>
-        this.decideAfter(() => {
-          this.saveCurrentAction();
-        }, true),
-      { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
-    );
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[3]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[6]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[7]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[8]);
-    this.stopReaction('interruptible');
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[9]);
-    yield this.presentFrame(bulldogContent.bulldogLeapAttack.frames[10]);
-  }
-
-  protected *bulldogLinkedAttack(): ActorSequence {
-    if (!this.interact(bulldogContent.bulldogLinkedAttack.interactions[0])) {
-      this.react(
-        'interruptible',
-        () =>
-          this.decideAfter(() => {
-            this.saveCurrentAction();
-          }, true),
-        { name: 'bulldogLinkedAttack', create: () => this.bulldogLinkedAttack() },
-      );
-      yield this.resume();
-    } else {
-      yield this.presentFrame(bulldogContent.bulldogLinkedAttack.frames[0]);
-      this.face('reverse');
-      yield* this.bulldogHop();
-      yield* this.bulldogHop();
-      yield this.refresh();
-    }
-  }
-
-  protected *bulldogHop(): ActorSequence {
-    this.face('forward');
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[0]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[1]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[2]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[3]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[4]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[5]);
-    yield this.presentFrame(bulldogContent.bulldogHop.frames[6]);
   }
 
   increaseJumpMomentum(): number {

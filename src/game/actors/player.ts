@@ -1,5 +1,6 @@
-import { ANIMATION_CONTENT as combatContent } from '../../data/actor-animations/combat.js';
-import { ANIMATION_CONTENT as playerContent } from '../../data/actor-animations/player.js';
+import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
+import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
+import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
 import { INTERACTION_DAMAGE_BY_DEFINITION } from '../../data/entity-rules.js';
 import { BYTE_HIGH_BIT, BYTE_MASK, requiredAt } from '../encoding.js';
 import { ActionMode, ControlButton, Facing } from '../game-rules.js';
@@ -11,7 +12,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import type { ActorSequence } from './actor.js';
+import type { ActorFrame, ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
 import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -295,852 +296,544 @@ export class PlayerActor extends CombatantActor {
   }
 
   protected *heavyKnockdown(): ActorSequence {
+    const move = COMBAT_MOVES.heavyKnockdown;
+
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker-direction');
-    this.hurt(combatContent.heavyKnockdown.healthCosts[0]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[0]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[1]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[2]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[3]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[4]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[5]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[6]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[7]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[8]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[9]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[10]);
-    yield this.presentFrame(combatContent.heavyKnockdown.frames[11]);
+    this.hurt(move.healthCost);
+
+    for (const frame of move.fall) {
+      yield this.presentFrame(frame);
+    }
 
     if (this.testEntityStaminaAtLeastOne().depleted) {
-      this.sound(combatContent.heavyKnockdown.sounds[0]);
+      this.sound(move.knockdownCue);
 
-      cycle1: for (;;) {
-        yield this.presentFrame(combatContent.heavyKnockdown.frames[12]);
+      do {
+        yield this.presentFrame(move.deathHold);
+      } while (this.repeat(move.deathHoldCycles));
 
-        if (this.repeat(combatContent.heavyKnockdown.repeatCounts[0])) {
-          continue cycle1;
-        } else {
-          yield this.remove();
+      yield this.remove();
 
-          return;
-        }
-      }
-    } else {
-      cycle2: for (;;) {
-        yield this.presentFrame(combatContent.heavyKnockdown.frames[13]);
-
-        if (this.repeat(combatContent.heavyKnockdown.repeatCounts[1])) {
-          continue cycle2;
-        } else {
-          yield this.refresh();
-
-          return;
-        }
-      }
+      return;
     }
+
+    do {
+      yield this.presentFrame(move.lieDown);
+    } while (this.repeat(move.lieDownCycles));
+
+    yield this.refresh();
   }
 
   protected *spinningHitReaction(): ActorSequence {
+    const move = COMBAT_MOVES.spinningHitReaction;
+
     this.restoreMusicAfterSequenceTwenty();
     this.state.actionMode = ActionMode.Locked;
     this.face('backward');
-    this.alignLinkedAnchor(combatContent.spinningHitReaction.shifts[0]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[0]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[1]);
-    this.face('forward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[2]);
-    this.face('backward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[3]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[4]);
-    this.face('forward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[5]);
-    this.face('backward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[6]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[7]);
-    this.face('forward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[8]);
-    this.face('backward');
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[9]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[10]);
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[11]);
-    this.sound(combatContent.spinningHitReaction.sounds[0]);
-    this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(combatContent.spinningHitReaction.frames[12]);
+    this.alignLinkedAnchor(move.alignShift);
+    yield this.presentFrame(move.struck);
+    yield this.presentFrame(move.opening);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(combatContent.spinningHitReaction.frames[13]);
+    for (const turn of move.turns) {
+      this.face('forward');
+      yield this.presentFrame(turn.front);
+      this.face('backward');
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
+      for (const frame of turn.back) {
+        yield this.presentFrame(frame);
       }
     }
+
+    yield this.presentFrame(move.falling);
+    this.sound(move.hitCue);
+    this.hurt(this.selectInteractionDamage());
+    yield this.presentFrame(move.fallen);
+
+    do {
+      yield this.presentFrame(move.getUp);
+    } while (this.commandUnchanged());
+
+    yield this.refresh();
   }
 
   protected *impactReaction(): ActorSequence {
+    const move = COMBAT_MOVES.impactReaction;
+
     this.restoreMusicAfterSequenceTwenty();
     this.state.actionMode = ActionMode.Locked;
-    this.alignLinkedAnchor(combatContent.impactReaction.shifts[0]);
-    yield this.presentFrame(combatContent.impactReaction.frames[0]);
-    this.sound(combatContent.impactReaction.sounds[0]);
+    this.alignLinkedAnchor(move.alignShift);
+    yield this.presentFrame(move.struck);
+    this.sound(move.hitCue);
     this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(combatContent.impactReaction.frames[1]);
+    yield this.presentFrame(move.fallen);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(combatContent.impactReaction.frames[2]);
+    do {
+      yield this.presentFrame(move.getUp);
+    } while (this.commandUnchanged());
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *deathAnimation(): ActorSequence {
+    const move = COMBAT_MOVES.deathAnimation;
+
     this.restoreMusicAfterSequenceTwenty();
     this.state.actionMode = ActionMode.Locked;
-    yield this.presentFrame(combatContent.deathAnimation.frames[0]);
-    yield this.presentFrame(combatContent.deathAnimation.frames[1]);
-    this.sound(combatContent.deathAnimation.sounds[0]);
 
-    cycle1: for (;;) {
-      yield this.presentFrame(combatContent.deathAnimation.frames[2]);
-
-      if (this.repeat(combatContent.deathAnimation.repeatCounts[0])) {
-        continue cycle1;
-      } else {
-        yield this.remove();
-
-        return;
-      }
+    for (const frame of move.fall) {
+      yield this.presentFrame(frame);
     }
+
+    this.sound(move.knockdownCue);
+
+    do {
+      yield this.presentFrame(move.lieDown);
+    } while (this.repeat(move.lieDownCycles));
+
+    yield this.remove();
+  }
+
+  /** Holds the ready pose until the command changes, then hands control back to the player. */
+  protected *settle(pose: ActorFrame): ActorSequence {
+    do {
+      this.state.linkedState = 0;
+      yield this.presentFrame(pose);
+    } while (this.commandUnchanged());
+
+    yield this.refresh();
   }
 
   protected *risingStrike(): ActorSequence {
-    yield this.presentFrame(playerContent.risingStrike.frames[0]);
-    this.nudge(playerContent.risingStrike.shifts[0]);
-    yield this.presentFrame(playerContent.risingStrike.frames[1]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[0]);
-    yield this.presentFrame(playerContent.risingStrike.frames[2]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[3]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[4]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[5]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[6]);
-    this.interact(playerContent.risingStrike.interactions[0]);
-    this.nudge(playerContent.risingStrike.shifts[1]);
-    yield this.presentFrame(playerContent.risingStrike.frames[7]);
-    this.interact(playerContent.risingStrike.interactions[0]);
+    const move = PLAYER_MOVES.risingStrike;
 
-    cycle1: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.risingStrike.frames[8]);
-
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.presentFrame(move.windUp);
+    yield* this.playSteps(move.arc, move.hit);
+    yield* this.settle(move.landing);
   }
 
   protected *forwardThrow(): ActorSequence {
+    const move = PLAYER_MOVES.forwardThrow;
+
     this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(playerContent.forwardThrow.frames[0]);
+    yield this.presentFrame(move.grab);
 
-    if (!this.interact(playerContent.forwardThrow.interactions[0])) {
-      yield this.presentFrame(playerContent.forwardThrow.frames[1]);
-      yield this.presentFrame(playerContent.forwardThrow.frames[2]);
+    if (!this.interact(move.hit)) {
+      for (const frame of move.whiff) {
+        yield this.presentFrame(frame);
+      }
+
       yield this.refresh();
-    } else {
-      phase1: {
-        if (!this.comparePlayerTargetWithBulldog().matches) {
-          break phase1;
-        } else {
-          this.spawn(playerContent.forwardThrow.spawns[0]);
-          break phase1;
-        }
-      }
 
-      yield this.presentFrame(playerContent.forwardThrow.frames[3]);
-
-      cycle2: for (;;) {
-        yield this.presentFrame(playerContent.forwardThrow.frames[4]);
-
-        if (this.commandUnchanged()) {
-          continue cycle2;
-        } else {
-          this.state.linkedState = 0;
-          yield this.refresh();
-
-          return;
-        }
-      }
+      return;
     }
+
+    if (this.comparePlayerTargetWithBulldog().matches) {
+      this.spawn(move.dogBubble);
+    }
+
+    yield this.presentFrame(move.holdExtend);
+
+    do {
+      yield this.presentFrame(move.holdReach);
+    } while (this.commandUnchanged());
+
+    this.state.linkedState = 0;
+    yield this.refresh();
   }
 
   protected *sweep(): ActorSequence {
+    const move = PLAYER_MOVES.sweep;
+
     this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(playerContent.sweep.frames[0]);
+    yield this.presentFrame(move.guard);
     this.state.actionMode = ActionMode.Locked;
-    this.nudge(playerContent.sweep.shifts[0]);
-    yield this.presentFrame(playerContent.sweep.frames[1]);
-    this.nudge(playerContent.sweep.shifts[1]);
+    this.nudge(move.crouchShift);
+    yield this.presentFrame(move.crouch);
+    this.nudge(move.returnShift);
     this.state.actionMode = ActionMode.Interruptible;
-    yield this.presentFrame(playerContent.sweep.frames[2]);
-    yield this.presentFrame(playerContent.sweep.frames[3]);
-    phase1: {
-      if (!this.interact(playerContent.sweep.interactions[0])) {
-        break phase1;
-      } else {
-        this.sound(playerContent.sweep.sounds[0]);
-        break phase1;
-      }
+    yield this.presentFrame(move.turn);
+    yield this.presentFrame(move.kick);
+
+    if (this.interact(move.hit)) {
+      this.sound(move.hitCue);
     }
 
-    yield this.presentFrame(playerContent.sweep.frames[4]);
+    yield this.presentFrame(move.kickHold);
 
-    cycle2: for (;;) {
-      yield this.presentFrame(playerContent.sweep.frames[5]);
+    do {
+      yield this.presentFrame(move.recover);
+    } while (this.commandUnchanged());
 
-      if (this.commandUnchanged()) {
-        continue cycle2;
-      } else {
-        cycle3: for (;;) {
-          this.state.linkedState = 0;
-          yield this.presentFrame(playerContent.sweep.frames[6]);
-
-          if (this.commandUnchanged()) {
-            continue cycle3;
-          } else {
-            yield this.refresh();
-
-            return;
-          }
-        }
-      }
-    }
+    yield* this.settle(move.settle);
   }
 
   protected *raisedStrike(): ActorSequence {
-    yield this.presentFrame(playerContent.raisedStrike.frames[0]);
-    phase1: {
-      if (!this.interact(playerContent.raisedStrike.interactions[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(playerContent.raisedStrike.frames[1]);
-        this.nudge(playerContent.raisedStrike.shifts[0]);
-        yield this.presentFrame(playerContent.raisedStrike.frames[2]);
-        this.nudge(playerContent.raisedStrike.shifts[1]);
-        yield this.presentFrame(playerContent.raisedStrike.frames[3]);
-        this.nudge(playerContent.raisedStrike.shifts[2]);
-        yield this.presentFrame(playerContent.raisedStrike.frames[4]);
+    const move = PLAYER_MOVES.raisedStrike;
 
-        if (this.targetRoleIsFatty()) {
-          yield this.presentFrame(playerContent.raisedStrike.frames[5]);
-          this.hurt(playerContent.raisedStrike.healthCosts[0]);
-          this.sound(playerContent.raisedStrike.sounds[0]);
-          yield this.presentFrame(playerContent.raisedStrike.frames[6]);
-          yield this.presentFrame(playerContent.raisedStrike.frames[7]);
-          yield this.presentFrame(playerContent.raisedStrike.frames[8]);
-          yield this.presentFrame(playerContent.raisedStrike.frames[9]);
-          yield this.refresh();
+    yield this.presentFrame(move.strike);
 
-          return;
+    if (this.interact(move.hit)) {
+      yield* this.playSteps(move.follow);
+
+      if (this.targetRoleIsFatty()) {
+        yield this.presentFrame(move.fattyStrain);
+        this.hurt(move.fattyHealthCost);
+        this.sound(move.fattyHurtCue);
+
+        for (const frame of move.fattyCollapse) {
+          yield this.presentFrame(frame);
         }
 
-        this.nudge(playerContent.raisedStrike.shifts[3]);
-        yield this.presentFrame(playerContent.raisedStrike.frames[10]);
-        break phase1;
-      }
-    }
-
-    cycle2: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.raisedStrike.frames[11]);
-
-      if (this.commandUnchanged()) {
-        continue cycle2;
-      } else {
         yield this.refresh();
 
         return;
       }
+
+      this.nudge(move.dropShift);
+      yield this.presentFrame(move.drop);
     }
+
+    yield* this.settle(move.settle);
   }
 
   protected *liftStrike(): ActorSequence {
-    this.nudge(playerContent.liftStrike.shifts[0]);
-    yield this.presentFrame(playerContent.liftStrike.frames[0]);
+    const move = PLAYER_MOVES.liftStrike;
 
-    if (!this.interact(playerContent.liftStrike.interactions[0])) {
-      this.nudge(playerContent.liftStrike.shifts[1]);
+    this.nudge(move.lungeShift);
+    yield this.presentFrame(move.strike);
 
-      cycle1: for (;;) {
-        this.state.linkedState = 0;
-        yield this.presentFrame(playerContent.liftStrike.frames[1]);
+    if (!this.interact(move.hit)) {
+      this.nudge(move.pullBackShift);
+      yield* this.settle(move.missSettle);
 
-        if (this.commandUnchanged()) {
-          continue cycle1;
-        } else {
-          yield this.refresh();
-
-          return;
-        }
-      }
-    } else {
-      cycle2: for (;;) {
-        this.sound(playerContent.liftStrike.sounds[0]);
-        yield this.presentFrame(playerContent.liftStrike.frames[2]);
-        yield this.presentFrame(playerContent.liftStrike.frames[3]);
-
-        if (this.commandUnchanged()) {
-          continue cycle2;
-        } else {
-          this.state.linkedState = 0;
-          this.nudge(playerContent.liftStrike.shifts[1]);
-          yield this.presentFrame(playerContent.liftStrike.frames[4]);
-          yield this.refresh();
-
-          return;
-        }
-      }
+      return;
     }
+
+    do {
+      this.sound(move.hitCue);
+      yield this.presentFrame(move.drive);
+      yield this.presentFrame(move.kneeDrive);
+    } while (this.commandUnchanged());
+
+    this.state.linkedState = 0;
+    this.nudge(move.pullBackShift);
+    yield this.presentFrame(move.finish);
+    yield this.refresh();
   }
 
   protected *turningStrike(): ActorSequence {
-    this.nudge(playerContent.turningStrike.shifts[0]);
-    yield this.presentFrame(playerContent.turningStrike.frames[0]);
-    phase1: {
-      if (!this.interact(playerContent.turningStrike.interactions[0])) {
-        this.state.linkedState = 0;
-        this.nudge(playerContent.turningStrike.shifts[1]);
-        break phase1;
-      } else {
-        yield this.presentFrame(playerContent.turningStrike.frames[1]);
-        this.nudge(playerContent.turningStrike.shifts[2]);
-        yield this.presentFrame(playerContent.turningStrike.frames[2]);
-        this.nudge(playerContent.turningStrike.shifts[3]);
-        yield this.presentFrame(playerContent.turningStrike.frames[3]);
-        this.nudge(playerContent.turningStrike.shifts[4]);
-        yield this.presentFrame(playerContent.turningStrike.frames[4]);
-        break phase1;
-      }
+    const move = PLAYER_MOVES.turningStrike;
+
+    this.nudge(move.lungeShift);
+    yield this.presentFrame(move.strike);
+
+    if (this.interact(move.hit)) {
+      yield* this.playSteps(move.follow);
+    } else {
+      this.nudge(move.missShift);
     }
 
-    cycle2: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.turningStrike.frames[5]);
-
-      if (this.commandUnchanged()) {
-        continue cycle2;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield* this.settle(move.settle);
   }
 
   protected *forwardStrike(): ActorSequence {
+    const move = PLAYER_MOVES.forwardStrike;
+
     this.broadcast(ActorSignal.ThrowRelease);
-    this.nudge(playerContent.forwardStrike.shifts[0]);
-    yield this.presentFrame(playerContent.forwardStrike.frames[0]);
-    phase1: {
-      if (!this.interact(playerContent.forwardStrike.interactions[0])) {
-        this.nudge(playerContent.forwardStrike.shifts[1]);
-        break phase1;
-      } else {
-        yield this.presentFrame(playerContent.forwardStrike.frames[1]);
-        this.nudge(playerContent.forwardStrike.shifts[2]);
-        yield this.presentFrame(playerContent.forwardStrike.frames[2]);
-        this.sound(playerContent.forwardStrike.sounds[0]);
-        this.nudge(playerContent.forwardStrike.shifts[3]);
-        yield this.presentFrame(playerContent.forwardStrike.frames[3]);
-        this.nudge(playerContent.forwardStrike.shifts[1]);
-        yield this.presentFrame(playerContent.forwardStrike.frames[4]);
-        break phase1;
-      }
+    this.nudge(move.lungeShift);
+    yield this.presentFrame(move.strike);
+
+    if (this.interact(move.hit)) {
+      yield this.presentFrame(move.extension);
+      this.nudge(move.recoilShift);
+      yield this.presentFrame(move.recoil);
+      this.sound(move.hitCue);
+      this.nudge(move.bendShift);
+      yield this.presentFrame(move.bend);
+      this.nudge(move.pullBackShift);
+      yield this.presentFrame(move.returnPose);
+    } else {
+      this.nudge(move.pullBackShift);
     }
 
-    cycle2: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.forwardStrike.frames[5]);
-
-      if (this.commandUnchanged()) {
-        continue cycle2;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield* this.settle(move.settle);
   }
 
   protected *extendedStrike(): ActorSequence {
-    this.nudge(playerContent.extendedStrike.shifts[0]);
+    const move = PLAYER_MOVES.extendedStrike;
+
+    this.nudge(move.reachShift);
     this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(playerContent.extendedStrike.frames[0]);
-    this.nudge(playerContent.extendedStrike.shifts[1]);
-    yield this.presentFrame(playerContent.extendedStrike.frames[1]);
-    phase1: {
-      if (!this.interact(playerContent.extendedStrike.interactions[0])) {
-        break phase1;
-      } else {
-        this.sound(playerContent.extendedStrike.sounds[0]);
-        yield this.presentFrame(playerContent.extendedStrike.frames[2]);
-        break phase1;
-      }
+    yield this.presentFrame(move.reach);
+    this.nudge(move.punchShift);
+    yield this.presentFrame(move.punch);
+
+    if (this.interact(move.hit)) {
+      this.sound(move.hitCue);
+      yield this.presentFrame(move.followThrough);
     }
 
-    cycle2: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.extendedStrike.frames[3]);
-
-      if (this.commandUnchanged()) {
-        continue cycle2;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield* this.settle(move.settle);
   }
 
   protected *combinationStrike(): ActorSequence {
-    this.sound(playerContent.combinationStrike.sounds[0]);
-    yield this.presentFrame(playerContent.combinationStrike.frames[0]);
-    this.interact(playerContent.combinationStrike.interactions[0]);
-    yield this.presentFrame(playerContent.combinationStrike.frames[1]);
-    yield this.presentFrame(playerContent.combinationStrike.frames[2]);
-    yield this.presentFrame(playerContent.combinationStrike.frames[3]);
-    yield this.presentFrame(playerContent.combinationStrike.frames[4]);
+    const move = PLAYER_MOVES.combinationStrike;
 
-    cycle1: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.combinationStrike.frames[5]);
+    this.sound(move.strikeCue);
+    yield this.presentFrame(move.strike);
+    this.interact(move.hit);
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
+    for (const frame of move.followThrough) {
+      yield this.presentFrame(frame);
     }
+
+    yield* this.settle(move.settle);
   }
 
   protected *jumpKick(): ActorSequence {
-    this.sound(playerContent.jumpKick.sounds[0]);
+    const move = PLAYER_MOVES.jumpKick;
+
+    this.sound(move.takeoffCue);
     this.broadcast(ActorSignal.ThrowRelease);
-    yield this.presentFrame(playerContent.jumpKick.frames[0]);
-    yield this.presentFrame(playerContent.jumpKick.frames[1]);
-    yield this.presentFrame(playerContent.jumpKick.frames[2]);
-    yield this.presentFrame(playerContent.jumpKick.frames[3]);
-    this.increaseEntityHeightByThirtyTwo();
-    yield this.presentFrame(playerContent.jumpKick.frames[4]);
-    this.interact(playerContent.jumpKick.interactions[0]);
-    yield this.presentFrame(playerContent.jumpKick.frames[5]);
-    this.interact(playerContent.jumpKick.interactions[0]);
-    yield this.presentFrame(playerContent.jumpKick.frames[6]);
-    this.interact(playerContent.jumpKick.interactions[0]);
-    yield this.presentFrame(playerContent.jumpKick.frames[7]);
-    this.interact(playerContent.jumpKick.interactions[0]);
-    this.decreaseEntityHeightByThirtyTwo();
-    yield this.presentFrame(playerContent.jumpKick.frames[8]);
-    yield this.presentFrame(playerContent.jumpKick.frames[9]);
-    yield this.presentFrame(playerContent.jumpKick.frames[10]);
-    yield this.presentFrame(playerContent.jumpKick.frames[11]);
-    yield this.presentFrame(playerContent.jumpKick.frames[12]);
 
-    cycle1: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.jumpKick.frames[13]);
-
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
+    for (const frame of move.launch) {
+      yield this.presentFrame(frame);
     }
+
+    // The player's vertical position is raised by a fixed height step while the kick can hit.
+    this.increaseEntityHeightByThirtyTwo();
+
+    for (const frame of move.kick) {
+      yield this.presentFrame(frame);
+      this.interact(move.hit);
+    }
+
+    this.decreaseEntityHeightByThirtyTwo();
+
+    for (const frame of move.descent) {
+      yield this.presentFrame(frame);
+    }
+
+    yield this.presentFrame(move.landing);
+    yield* this.settle(move.settle);
+  }
+
+  /** Picks the trajectory from the momentum built up, drawing the jump's progress first. */
+  protected selectJumpArc(jumps: JumpArcs): JumpArc {
+    if (
+      this.decideAfter(() => {
+        this.advanceJumpProgress();
+      }, false)
+    ) {
+      return jumps.highTuck;
+    }
+
+    if (this.compareJumpMomentumWithLongJumpThreshold().below) {
+      return jumps.lowTuck;
+    }
+
+    return this.compareJumpMomentumWithMaximum().below ? jumps.highRaised : jumps.lowRaised;
+  }
+
+  /** Flies the arc, sounds the landing just before the landing pose, then hands back control. */
+  protected *flyJump(jump: JumpArc, landingCue: number): ActorSequence {
+    for (const frame of jump.arc) {
+      yield this.presentFrame(frame);
+    }
+
+    this.sound(landingCue);
+    yield this.presentFrame(jump.landing);
+    yield this.refresh();
   }
 
   protected *runningJump(): ActorSequence {
-    this.sound(playerContent.runningJump.sounds[0]);
+    const move = PLAYER_MOVES.runningJump;
 
-    if (
-      this.decideAfter(() => {
-        this.advanceJumpProgress();
-      }, false)
-    ) {
-      yield this.presentFrame(playerContent.runningJump.frames[0]);
-      yield this.presentFrame(playerContent.runningJump.frames[1]);
-      yield this.presentFrame(playerContent.runningJump.frames[2]);
-      yield this.presentFrame(playerContent.runningJump.frames[3]);
-      yield this.presentFrame(playerContent.runningJump.frames[4]);
-      yield this.presentFrame(playerContent.runningJump.frames[5]);
-      yield this.presentFrame(playerContent.runningJump.frames[6]);
-      yield this.presentFrame(playerContent.runningJump.frames[7]);
-      yield this.presentFrame(playerContent.runningJump.frames[8]);
-      yield this.presentFrame(playerContent.runningJump.frames[9]);
-      yield this.presentFrame(playerContent.runningJump.frames[10]);
-      yield this.presentFrame(playerContent.runningJump.frames[11]);
-      yield this.presentFrame(playerContent.runningJump.frames[12]);
-      this.sound(playerContent.runningJump.sounds[1]);
-      yield this.presentFrame(playerContent.runningJump.frames[13]);
-      yield this.refresh();
-    } else if (this.compareJumpMomentumWithLongJumpThreshold().below) {
-      yield this.presentFrame(playerContent.runningJump.frames[14]);
-      yield this.presentFrame(playerContent.runningJump.frames[15]);
-      yield this.presentFrame(playerContent.runningJump.frames[16]);
-      yield this.presentFrame(playerContent.runningJump.frames[17]);
-      yield this.presentFrame(playerContent.runningJump.frames[18]);
-      yield this.presentFrame(playerContent.runningJump.frames[19]);
-      yield this.presentFrame(playerContent.runningJump.frames[20]);
-      yield this.presentFrame(playerContent.runningJump.frames[21]);
-      yield this.presentFrame(playerContent.runningJump.frames[22]);
-      yield this.presentFrame(playerContent.runningJump.frames[23]);
-      yield this.presentFrame(playerContent.runningJump.frames[24]);
-      this.sound(playerContent.runningJump.sounds[1]);
-      yield this.presentFrame(playerContent.runningJump.frames[25]);
-      yield this.refresh();
-    } else if (this.compareJumpMomentumWithMaximum().below) {
-      yield this.presentFrame(playerContent.runningJump.frames[26]);
-      yield this.presentFrame(playerContent.runningJump.frames[27]);
-      yield this.presentFrame(playerContent.runningJump.frames[28]);
-      yield this.presentFrame(playerContent.runningJump.frames[29]);
-      yield this.presentFrame(playerContent.runningJump.frames[30]);
-      yield this.presentFrame(playerContent.runningJump.frames[31]);
-      yield this.presentFrame(playerContent.runningJump.frames[32]);
-      yield this.presentFrame(playerContent.runningJump.frames[33]);
-      yield this.presentFrame(playerContent.runningJump.frames[34]);
-      this.sound(playerContent.runningJump.sounds[1]);
-      yield this.presentFrame(playerContent.runningJump.frames[35]);
-      yield this.refresh();
-    } else {
-      yield this.presentFrame(playerContent.runningJump.frames[36]);
-      yield this.presentFrame(playerContent.runningJump.frames[37]);
-      yield this.presentFrame(playerContent.runningJump.frames[38]);
-      yield this.presentFrame(playerContent.runningJump.frames[39]);
-      yield this.presentFrame(playerContent.runningJump.frames[40]);
-      yield this.presentFrame(playerContent.runningJump.frames[41]);
-      yield this.presentFrame(playerContent.runningJump.frames[42]);
-      this.sound(playerContent.runningJump.sounds[1]);
-      yield this.presentFrame(playerContent.runningJump.frames[43]);
-      yield this.refresh();
-    }
+    this.sound(move.takeoffCue);
+    yield* this.flyJump(this.selectJumpArc(move.jumps), move.landingCue);
   }
 
   protected *standingJump(): ActorSequence {
-    this.sound(playerContent.standingJump.sounds[0]);
-    this.broadcast(ActorSignal.Jump);
+    const move = PLAYER_MOVES.standingJump;
 
-    if (
-      this.decideAfter(() => {
-        this.advanceJumpProgress();
-      }, false)
-    ) {
-      yield this.presentFrame(playerContent.standingJump.frames[0]);
-      yield this.presentFrame(playerContent.standingJump.frames[1]);
-      yield this.presentFrame(playerContent.standingJump.frames[2]);
-      yield this.presentFrame(playerContent.standingJump.frames[3]);
-      yield this.presentFrame(playerContent.standingJump.frames[4]);
-      yield this.presentFrame(playerContent.standingJump.frames[5]);
-      yield this.presentFrame(playerContent.standingJump.frames[6]);
-      yield this.presentFrame(playerContent.standingJump.frames[7]);
-      yield this.presentFrame(playerContent.standingJump.frames[8]);
-      yield this.presentFrame(playerContent.standingJump.frames[9]);
-      yield this.presentFrame(playerContent.standingJump.frames[10]);
-      yield this.presentFrame(playerContent.standingJump.frames[11]);
-      yield this.presentFrame(playerContent.standingJump.frames[12]);
-      this.sound(playerContent.standingJump.sounds[1]);
-      yield this.presentFrame(playerContent.standingJump.frames[13]);
-      yield this.refresh();
-    } else if (this.compareJumpMomentumWithLongJumpThreshold().below) {
-      yield this.presentFrame(playerContent.standingJump.frames[14]);
-      yield this.presentFrame(playerContent.standingJump.frames[15]);
-      yield this.presentFrame(playerContent.standingJump.frames[16]);
-      yield this.presentFrame(playerContent.standingJump.frames[17]);
-      yield this.presentFrame(playerContent.standingJump.frames[18]);
-      yield this.presentFrame(playerContent.standingJump.frames[19]);
-      yield this.presentFrame(playerContent.standingJump.frames[20]);
-      yield this.presentFrame(playerContent.standingJump.frames[21]);
-      yield this.presentFrame(playerContent.standingJump.frames[22]);
-      yield this.presentFrame(playerContent.standingJump.frames[23]);
-      yield this.presentFrame(playerContent.standingJump.frames[24]);
-      this.sound(playerContent.standingJump.sounds[1]);
-      yield this.presentFrame(playerContent.standingJump.frames[25]);
-      yield this.refresh();
-    } else if (this.compareJumpMomentumWithMaximum().below) {
-      yield this.presentFrame(playerContent.standingJump.frames[26]);
-      yield this.presentFrame(playerContent.standingJump.frames[27]);
-      yield this.presentFrame(playerContent.standingJump.frames[28]);
-      yield this.presentFrame(playerContent.standingJump.frames[29]);
-      yield this.presentFrame(playerContent.standingJump.frames[30]);
-      yield this.presentFrame(playerContent.standingJump.frames[31]);
-      yield this.presentFrame(playerContent.standingJump.frames[32]);
-      yield this.presentFrame(playerContent.standingJump.frames[33]);
-      yield this.presentFrame(playerContent.standingJump.frames[34]);
-      this.sound(playerContent.standingJump.sounds[1]);
-      yield this.presentFrame(playerContent.standingJump.frames[35]);
-      yield this.refresh();
-    } else {
-      yield this.presentFrame(playerContent.standingJump.frames[36]);
-      yield this.presentFrame(playerContent.standingJump.frames[37]);
-      yield this.presentFrame(playerContent.standingJump.frames[38]);
-      yield this.presentFrame(playerContent.standingJump.frames[39]);
-      yield this.presentFrame(playerContent.standingJump.frames[40]);
-      yield this.presentFrame(playerContent.standingJump.frames[41]);
-      yield this.presentFrame(playerContent.standingJump.frames[42]);
-      this.sound(playerContent.standingJump.sounds[1]);
-      yield this.presentFrame(playerContent.standingJump.frames[43]);
-      yield this.refresh();
-    }
+    this.sound(move.takeoffCue);
+    this.broadcast(ActorSignal.Jump);
+    yield* this.flyJump(this.selectJumpArc(move.jumps), move.landingCue);
   }
 
   protected *idle(): ActorSequence {
-    yield this.presentFrame(playerContent.idle.frames[0]);
+    yield this.presentFrame(PLAYER_MOVES.idle.stance);
     yield this.refresh();
   }
 
   protected *heldCrouch(): ActorSequence {
-    cycle1: for (;;) {
-      yield this.presentFrame(playerContent.heldCrouch.frames[0]);
+    do {
+      yield this.presentFrame(PLAYER_MOVES.heldCrouch.crouch);
+    } while (this.commandUnchanged());
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield this.refresh();
   }
 
   protected *walkWhileHeld(): ActorSequence {
+    const move = PLAYER_MOVES.walkWhileHeld;
+
     this.face('forward');
-    yield this.presentFrame(playerContent.walkWhileHeld.frames[0]);
+    yield this.presentFrame(move.stand);
 
-    cycle1: for (;;) {
-      if (!this.commandUnchanged()) {
-        yield this.refresh();
+    for (;;) {
+      for (const frame of move.stride) {
+        if (!this.commandUnchanged()) {
+          yield this.refresh();
 
-        return;
+          return;
+        }
+
+        yield this.presentFrame(frame);
       }
-
-      yield this.presentFrame(playerContent.walkWhileHeld.frames[1]);
-
-      if (!this.commandUnchanged()) {
-        yield this.refresh();
-
-        return;
-      }
-
-      yield this.presentFrame(playerContent.walkWhileHeld.frames[2]);
-
-      if (!this.commandUnchanged()) {
-        yield this.refresh();
-
-        return;
-      }
-
-      yield this.presentFrame(playerContent.walkWhileHeld.frames[3]);
-
-      if (!this.commandUnchanged()) {
-        yield this.refresh();
-
-        return;
-      }
-
-      yield this.presentFrame(playerContent.walkWhileHeld.frames[4]);
-      continue cycle1;
     }
+  }
+
+  /** One swing of the repeated strike: wind up, swing forward, then recover facing back. */
+  protected *swing(
+    move: typeof PLAYER_MOVES.repeatedStrike,
+    round: typeof PLAYER_MOVES.repeatedStrike.firstSwing,
+  ): ActorSequence {
+    yield this.presentFrame(round.windUp);
+    this.nudge(move.swingShift);
+    yield this.presentFrame(round.swing);
+    this.face('backward');
+    this.nudge(move.swingBackShift);
+    yield this.presentFrame(round.recover);
   }
 
   protected *repeatedStrike(): ActorSequence {
+    const move = PLAYER_MOVES.repeatedStrike;
+
     this.face('forward');
-    yield this.presentFrame(playerContent.repeatedStrike.frames[0]);
+    yield this.presentFrame(move.strike);
 
-    if (!this.interact(playerContent.repeatedStrike.interactions[0])) {
-      this.state.linkedState = 0;
+    if (!this.interact(move.hit)) {
+      yield* this.settle(move.missSettle);
 
-      cycle1: for (;;) {
-        this.state.linkedState = 0;
-        yield this.presentFrame(playerContent.repeatedStrike.frames[1]);
-
-        if (this.commandUnchanged()) {
-          continue cycle1;
-        } else {
-          yield this.refresh();
-
-          return;
-        }
-      }
-    } else {
-      yield this.presentFrame(playerContent.repeatedStrike.frames[2]);
-      this.nudge(playerContent.repeatedStrike.shifts[0]);
-      yield this.presentFrame(playerContent.repeatedStrike.frames[3]);
-      this.face('backward');
-      this.nudge(playerContent.repeatedStrike.shifts[1]);
-      yield this.presentFrame(playerContent.repeatedStrike.frames[4]);
-
-      cycle2: for (;;) {
-        this.face('forward');
-        yield this.presentFrame(playerContent.repeatedStrike.frames[5]);
-        phase3: {
-          if (!this.compareFacingAdjustedPlayerCommand()) {
-            break phase3;
-          } else {
-            yield this.presentFrame(playerContent.repeatedStrike.frames[6]);
-            this.nudge(playerContent.repeatedStrike.shifts[0]);
-            yield this.presentFrame(playerContent.repeatedStrike.frames[7]);
-            this.face('backward');
-            this.nudge(playerContent.repeatedStrike.shifts[1]);
-            yield this.presentFrame(playerContent.repeatedStrike.frames[8]);
-
-            if (!this.compareFacingAdjustedPlayerCommand()) {
-              break phase3;
-            } else {
-              yield this.presentFrame(playerContent.repeatedStrike.frames[9]);
-              continue cycle2;
-            }
-          }
-        }
-
-        this.state.linkedState = 0;
-        yield this.presentFrame(playerContent.repeatedStrike.frames[10]);
-        yield this.presentFrame(playerContent.repeatedStrike.frames[11]);
-        yield this.refresh();
-
-        return;
-      }
+      return;
     }
-  }
 
-  protected *heldLinkedStrike(): ActorSequence {
-    this.state.actionMode = ActionMode.Locked;
-    this.nudge(playerContent.heldLinkedStrike.shifts[0]);
-    yield this.presentFrame(playerContent.heldLinkedStrike.frames[0]);
-    phase1: {
-      if (!this.interact(playerContent.heldLinkedStrike.interactions[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(playerContent.heldLinkedStrike.frames[1]);
-        this.nudge(playerContent.heldLinkedStrike.shifts[1]);
-        yield this.presentFrame(playerContent.heldLinkedStrike.frames[2]);
-        this.sound(playerContent.heldLinkedStrike.sounds[0]);
-        this.nudge(playerContent.heldLinkedStrike.shifts[2]);
-        this.state.actionMode = ActionMode.Interruptible;
+    yield* this.swing(move, move.firstSwing);
 
-        if (this.targetRoleIsFatty()) {
-          yield this.presentFrame(playerContent.heldLinkedStrike.frames[3]);
-          this.hurt(playerContent.heldLinkedStrike.healthCosts[0]);
-          this.sound(playerContent.heldLinkedStrike.sounds[1]);
-          yield this.presentFrame(playerContent.heldLinkedStrike.frames[4]);
-          yield this.presentFrame(playerContent.heldLinkedStrike.frames[5]);
-          yield this.presentFrame(playerContent.heldLinkedStrike.frames[6]);
-          yield this.presentFrame(playerContent.heldLinkedStrike.frames[7]);
-          yield this.refresh();
+    for (;;) {
+      this.face('forward');
+      yield this.presentFrame(move.readyBetweenSwings);
 
-          return;
-        }
-
-        yield this.presentFrame(playerContent.heldLinkedStrike.frames[8]);
-        yield this.presentFrame(playerContent.heldLinkedStrike.frames[9]);
-
-        cycle2: for (;;) {
-          this.sound(playerContent.heldLinkedStrike.sounds[0]);
-          yield this.presentFrame(playerContent.heldLinkedStrike.frames[10]);
-          phase3: {
-            if (!this.compareFacingAdjustedPlayerCommand()) {
-              break phase3;
-            } else {
-              yield this.presentFrame(playerContent.heldLinkedStrike.frames[11]);
-
-              if (!this.compareFacingAdjustedPlayerCommand()) {
-                break phase3;
-              } else {
-                continue cycle2;
-              }
-            }
-          }
-
-          this.sound(playerContent.heldLinkedStrike.sounds[2]);
-          this.state.linkedState = 0;
-          this.nudge(playerContent.heldLinkedStrike.shifts[3]);
-          yield this.presentFrame(playerContent.heldLinkedStrike.frames[12]);
-          this.nudge(playerContent.heldLinkedStrike.shifts[4]);
-          break phase1;
-        }
+      if (!this.compareFacingAdjustedPlayerCommand()) {
+        break;
       }
+
+      yield* this.swing(move, move.nextSwing);
+
+      if (!this.compareFacingAdjustedPlayerCommand()) {
+        break;
+      }
+
+      yield this.presentFrame(move.beforeNextSwing);
     }
 
     this.state.linkedState = 0;
 
-    cycle4: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.heldLinkedStrike.frames[13]);
+    for (const frame of move.finish) {
+      yield this.presentFrame(frame);
+    }
 
-      if (this.commandUnchanged()) {
-        continue cycle4;
-      } else {
+    yield this.refresh();
+  }
+
+  protected *heldLinkedStrike(): ActorSequence {
+    const move = PLAYER_MOVES.heldLinkedStrike;
+
+    this.state.actionMode = ActionMode.Locked;
+    this.nudge(move.lungeShift);
+    yield this.presentFrame(move.strike);
+
+    if (this.interact(move.hit)) {
+      yield this.presentFrame(move.grab);
+      this.nudge(move.recoilShift);
+      yield this.presentFrame(move.recoil);
+      this.sound(move.liftCue);
+      this.nudge(move.liftShift);
+      this.state.actionMode = ActionMode.Interruptible;
+
+      if (this.targetRoleIsFatty()) {
+        yield this.presentFrame(move.fattyStrain);
+        this.hurt(move.fattyHealthCost);
+        this.sound(move.fattyHurtCue);
+
+        for (const frame of move.fattyCollapse) {
+          yield this.presentFrame(frame);
+        }
+
         yield this.refresh();
 
         return;
       }
+
+      for (const frame of move.heave) {
+        yield this.presentFrame(frame);
+      }
+
+      for (;;) {
+        this.sound(move.liftCue);
+        yield this.presentFrame(move.hold);
+
+        if (!this.compareFacingAdjustedPlayerCommand()) {
+          break;
+        }
+
+        yield this.presentFrame(move.holdLifted);
+
+        if (!this.compareFacingAdjustedPlayerCommand()) {
+          break;
+        }
+      }
+
+      this.sound(move.throwCue);
+      this.state.linkedState = 0;
+      this.nudge(move.throwShift);
+      yield this.presentFrame(move.throwPose);
+      this.nudge(move.recoverShift);
     }
+
+    yield* this.settle(move.settle);
   }
 
   protected *slidingKnockdown(): ActorSequence {
+    const move = PLAYER_MOVES.slidingKnockdown;
+
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
-    yield this.presentFrame(playerContent.slidingKnockdown.frames[0]);
-    yield this.presentFrame(playerContent.slidingKnockdown.frames[1]);
-    yield this.presentFrame(playerContent.slidingKnockdown.frames[2]);
-    yield this.presentFrame(playerContent.slidingKnockdown.frames[3]);
-    yield this.presentFrame(playerContent.slidingKnockdown.frames[4]);
-    this.hurt(playerContent.slidingKnockdown.healthCosts[0]);
+
+    for (const frame of move.slide) {
+      yield this.presentFrame(frame);
+    }
+
+    this.hurt(move.healthCost);
 
     if (this.testEntityStaminaAtLeastOne().depleted) {
-      this.sound(playerContent.slidingKnockdown.sounds[0]);
+      this.sound(move.knockdownCue);
 
-      cycle1: for (;;) {
-        yield this.presentFrame(playerContent.slidingKnockdown.frames[5]);
+      do {
+        yield this.presentFrame(move.deathPose);
+      } while (this.repeat(move.deathHoldCycles));
 
-        if (this.repeat(playerContent.slidingKnockdown.repeatCounts[0])) {
-          continue cycle1;
-        } else {
-          yield this.remove();
+      yield this.remove();
 
-          return;
-        }
-      }
-    } else {
-      yield this.presentFrame(playerContent.slidingKnockdown.frames[6]);
-      yield this.presentFrame(playerContent.slidingKnockdown.frames[7]);
-      yield this.presentFrame(playerContent.slidingKnockdown.frames[8]);
-      yield this.presentFrame(playerContent.slidingKnockdown.frames[9]);
-      yield this.presentFrame(playerContent.slidingKnockdown.frames[10]);
-      yield this.refresh();
+      return;
     }
+
+    for (const frame of move.getUp) {
+      yield this.presentFrame(frame);
+    }
+
+    yield this.refresh();
   }
 
   increaseEntityHeightByThirtyTwo(): {
@@ -1247,76 +940,46 @@ export class PlayerActor extends CombatantActor {
 
   /** Recovered interior entry; retained for original-program correspondence. */
   protected *shortPunch(): ActorSequence {
-    this.sound(playerContent.shortPunch.sounds[0]);
-    yield this.presentFrame(playerContent.shortPunch.frames[0]);
-    phase1: {
-      if (!this.interact(playerContent.shortPunch.interactions[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(playerContent.shortPunch.frames[1]);
-        break phase1;
-      }
+    const move = PLAYER_MOVES.shortPunch;
+
+    this.sound(move.strikeCue);
+    yield this.presentFrame(move.strike);
+
+    if (this.interact(move.hit)) {
+      yield this.presentFrame(move.followThrough);
     }
 
-    cycle2: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.shortPunch.frames[2]);
-
-      if (this.commandUnchanged()) {
-        continue cycle2;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield* this.settle(move.settle);
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */
   protected *alternatePunch(): ActorSequence {
-    this.sound(playerContent.alternatePunch.sounds[0]);
-    yield this.presentFrame(playerContent.alternatePunch.frames[0]);
-    phase1: {
-      if (!this.interact(playerContent.alternatePunch.interactions[0])) {
-        break phase1;
-      } else {
-        yield this.presentFrame(playerContent.alternatePunch.frames[1]);
-        break phase1;
-      }
+    const move = PLAYER_MOVES.alternatePunch;
+
+    this.sound(move.strikeCue);
+    yield this.presentFrame(move.strike);
+
+    if (this.interact(move.hit)) {
+      yield this.presentFrame(move.followThrough);
     }
 
-    cycle2: for (;;) {
-      this.state.linkedState = 0;
-      yield this.presentFrame(playerContent.alternatePunch.frames[2]);
-
-      if (this.commandUnchanged()) {
-        continue cycle2;
-      } else {
-        yield this.refresh();
-
-        return;
-      }
-    }
+    yield* this.settle(move.settle);
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */
   protected *shortStrike(): ActorSequence {
-    this.nudge(playerContent.shortStrike.shifts[0]);
-    yield this.presentFrame(playerContent.shortStrike.frames[0]);
-    this.nudge(playerContent.shortStrike.shifts[1]);
-    yield this.presentFrame(playerContent.shortStrike.frames[1]);
-    this.nudge(playerContent.shortStrike.shifts[2]);
+    const move = PLAYER_MOVES.shortStrike;
 
-    cycle1: for (;;) {
-      yield this.presentFrame(playerContent.shortStrike.frames[2]);
+    this.nudge(move.lungeShift);
+    yield this.presentFrame(move.lunge);
+    this.nudge(move.recoilShift);
+    yield this.presentFrame(move.recoil);
+    this.nudge(move.recoverShift);
 
-      if (this.commandUnchanged()) {
-        continue cycle1;
-      } else {
-        yield this.refresh();
+    do {
+      yield this.presentFrame(move.recover);
+    } while (this.commandUnchanged());
 
-        return;
-      }
-    }
+    yield this.refresh();
   }
 }

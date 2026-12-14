@@ -1,40 +1,50 @@
-import type { ActorAnimationDefinition } from './types.js';
+import { actorPoses } from '../actor-poses.js';
+import { InteractionId } from '../entities.js';
+import { EntityKind } from '../../game/entities/kinds.js';
+import { SoundCueId } from '../sound-cues.js';
+import { aloft, displaced, pose } from './frames.js';
+import type { ActorMotion } from '../../game/actors/actor.js';
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** The recovery draws the motorcyclist: riding upright, crouched over the bars, or hidden. */
+const poses = actorPoses[EntityKind.Motorcyclist].frames;
+
+/** Vertical step and sideways speed of each update of the ride-through (the rider bounces along). */
+const BOUNCE: readonly (readonly [step: number, speed: ActorMotion])[] = [
+  [-8, { speed: 15.0 }],
+  [-6, { speed: 12.0 }],
+  [3, 'preserve'],
+  [-4, 'preserve'],
+  [3, 'preserve'],
+  [1, 'preserve'],
+  [-2, 'preserve'],
+  [3, 'preserve'],
+  [-3, 'preserve'],
+  [-2, 'preserve'],
+  [1, 'preserve'],
+  [5, 'preserve'],
+  [9, 'preserve'],
+];
+
+/** Motorcyclist recovery routines (the wait for the player to move, then the ride-through). */
+export const RECOVERY_MOVES = {
   beginFixedRecovery: {
-    frames: [
-      { image: 4, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    sounds: [22],
+    waiting: pose(poses.Hidden, 1, 'stop'),
+    appear: pose(poses.RideForward, 1),
+    recoveryCue: SoundCueId.Recovery,
   },
   restartFacingRecovery: {
-    frames: [
-      { image: 4, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 4, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: 0, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    sounds: [22],
+    waiting: pose(poses.Hidden, 1, 'stop'),
+    recoveryCue: SoundCueId.Recovery,
+    waitingAgain: pose(poses.Hidden, 1, 'stop'),
+    appear: pose(poses.RideForward, 1),
   },
   fallingRecovery: {
-    frames: [
-      { image: 0, duration: 1, verticalStep: 0, motion: { speed: 27.0 } },
-      { image: 1, duration: 1, verticalStep: 0, motion: { speed: 27.0 } },
-      { image: 1, duration: 1, verticalStep: -8, motion: { speed: 15.0 } },
-      { image: 0, duration: 1, verticalStep: -6, motion: { speed: 12.0 } },
-      { image: 1, duration: 1, verticalStep: 3, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: -4, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: 3, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 1, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: -2, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 3, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: -3, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: -2, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: 1, motion: 'preserve' },
-      { image: 0, duration: 1, verticalStep: 5, motion: 'preserve' },
-      { image: 1, duration: 1, verticalStep: 9, motion: 'preserve' },
-    ],
-    interactions: [{ definition: 28, anchor: 40 }],
+    rideIn: displaced(poses.RideForward, 1, 0, { speed: 27.0 }),
+    crouch: displaced(poses.RideCrouched, 1, 0, { speed: 27.0 }),
+    /** The two drawings alternate; the first update of the bounce is crouched. */
+    bounce: BOUNCE.map(([step, motion], index) =>
+      aloft(index % 2 === 0 ? poses.RideCrouched : poses.RideForward, step, motion),
+    ),
+    hit: { definition: InteractionId.RidingMotorcyclist, anchor: 40 },
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+} as const;

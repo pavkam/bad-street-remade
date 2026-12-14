@@ -1,5 +1,6 @@
 /** Extracted from the verified original. Regenerate explicitly with npm run extract:data. */
 import { Impact } from '../game/actors/action.js';
+import { ArtworkVariant } from './artwork-variant.js';
 import type {
   AssetVariantDefinition,
   EntityRoleDefinition,
@@ -109,26 +110,26 @@ export const ASSET_VARIANTS = [
   },
 ] as const satisfies readonly AssetVariantDefinition[];
 export const ENTITY_ROLES = [
-  { assetVariant: 8, defaultAction: 7 },
-  { assetVariant: 4, defaultAction: 1 },
-  { assetVariant: 0, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 4, defaultAction: 2 },
-  { assetVariant: 4, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 8 },
-  { assetVariant: 4, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 2 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 6 },
-  { assetVariant: 2, defaultAction: 1 },
-  { assetVariant: 7, defaultAction: 1 },
-  { assetVariant: 4, defaultAction: 6 },
-  { assetVariant: 9, defaultAction: 1 },
-  { assetVariant: 9, defaultAction: 9 },
-  { assetVariant: 4, defaultAction: 9 },
-  { assetVariant: 9, defaultAction: 7 },
+  { assetVariant: ArtworkVariant.Player, defaultAction: 7 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.TallLeft, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 2 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 8 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 2 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 6 },
+  { assetVariant: ArtworkVariant.UpperBand, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.FullField, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 6 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 1 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.LowerLeft, defaultAction: 9 },
+  { assetVariant: ArtworkVariant.Prop, defaultAction: 7 },
 ] as const satisfies readonly EntityRoleDefinition[];
 export const INTERACTIONS = [
   { height: 228, near: 24, far: 44, action: Impact.Knockdown },
@@ -161,3 +162,51 @@ export const INTERACTIONS = [
   { height: 236, near: 12, far: 25, action: Impact.Linked },
   { height: 240, near: 30, far: 58, action: Impact.Knockdown },
 ] as const satisfies readonly InteractionDefinition[];
+/**
+ * Index into {@link INTERACTIONS}, named by the impact the hit delivers. Entries 0–13 are the
+ * player's hits (one per impact); later entries belong to one attacker each and are named as traced.
+ */
+export const InteractionId = {
+  Knockdown: 0,
+  Linked: 1,
+  Airborne: 2,
+  Lift: 3,
+  Combination: 4,
+  Light: 5,
+  Stagger: 6,
+  Knockback: 7,
+  Forward: 8,
+  Upper: 9,
+  HeldStrike: 10,
+  Low: 11,
+  Guard: 12,
+  Transform: 13,
+  /** Hit by the mafioso's first and fourth strikes; no other attacker uses it. */
+  MafiosoOuterStrike: 16,
+  /** Hit by the thrown banana (the gorilla's attack effect, spinBanana). */
+  GorillaBanana: 17,
+  /** Hit by the gorilla's swinging arms (swingGorillaArms). */
+  GorillaArms: 24,
+  /** Bumped by the karate fighter's rolling walk (karateGuyWalk). */
+  KarateRoll: 19,
+  /** Struck by the karate fighter's first (diagonal) hand-blast. */
+  KarateDiagonalBlast: 20,
+  /** Struck by the karate fighter's second (horizontal) hand-blast. */
+  KarateHorizontalBlast: 21,
+  /** Struck by the fatty's belly bump (fattyStrike). */
+  FattyBelly: 27,
+  /** Hit by the thrown basketball (throwBasketball). */
+  Basketball: 22,
+  /** Bitten by the leaping bulldog (bulldogLinkedAttack). */
+  BulldogBite: 23,
+  /** The mafioso blade's horizontal (upper) cut. */
+  BladeUpperCut: 14,
+  /** The mafioso blade's diagonal (lower) cut. */
+  BladeLowerCut: 15,
+  /** Hit by a thrown object in flight (travelingImpact: the granny's purse, a heart or a bomb). */
+  ThrownObjectHit: 18,
+  /** Collected by the player (the bonus heart, collectableApproach). */
+  Pickup: 26,
+  /** Struck by the motorcyclist as he rides through (fallingRecovery); the hit is anchored at 40. */
+  RidingMotorcyclist: 28,
+} as const;

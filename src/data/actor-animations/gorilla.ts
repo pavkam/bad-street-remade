@@ -1,114 +1,96 @@
 import { actorPoses } from '../actor-poses.js';
+import { InteractionId } from '../entities.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { GorillaAttackImage } from '../sprite-frames.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
-import type { ActorAnimationDefinition } from './types.js';
+import { SoundCueId } from '../sound-cues.js';
+import { aloft, displaced, groundedPose, pose } from './frames.js';
+import { AssetVariantId } from './combat.js';
 
 const poses = actorPoses[EntityKind.Gorilla].frames;
 
-/** Poses, timing and rule values for native actor routines. No control-flow records. */
-export const ANIMATION_CONTENT = {
+/** The leap's flight is the same for the jump attack and the plain leap. */
+const LEAP_FLIGHT = {
+  crouch: groundedPose(poses.LeapExtended, 1),
+  tuck: pose(poses.LeapTucked, 1),
+  /** Rises fast, then slows to the top of the arc. */
+  ascent: [-19, -10, -6, -3, -2, 0].map((step) => aloft(poses.LeapTucked, step)),
+  descent: [
+    pose(poses.Landing, 1),
+    aloft(poses.Landing, 2),
+    aloft(poses.Landing, 3),
+    aloft(poses.Landing, 6),
+    aloft(poses.Landing, 10),
+    groundedPose(poses.Landing, 1),
+    pose(poses.WalkTall, 1),
+  ],
+  touchdown: pose(poses.WalkTall, 1),
+  landingCue: SoundCueId.Landing,
+  leapVariant: AssetVariantId.Narrow,
+  restoreVariant: 'previous',
+} as const;
+
+/** Gorilla moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
+export const GORILLA_MOVES = {
   gorillaNearAttack: {
-    frames: [{ image: poses.KnuckleStand, duration: 2, verticalStep: 0, motion: 'preserve' }],
-    repeatCounts: [1],
+    windUp: pose(poses.KnuckleStand, 2),
+    retreatWalks: 1,
   },
   boundaryApproach: {
-    frames: [{ image: poses.KnuckleStand, duration: 1, verticalStep: 0, motion: 'preserve' }],
-    randomThresholds: [100],
+    beforeProjectile: pose(poses.KnuckleStand, 1),
+    /** A roll at least this makes him jump-attack again instead of advancing on the player. */
+    jumpAgainThreshold: 100,
   },
   boundaryTurn: {
-    frames: [{ image: poses.KnuckleStand, duration: 1, verticalStep: 'ground', motion: 'stop' }],
+    turned: groundedPose(poses.KnuckleStand, 1, 'stop'),
   },
   gorillaProjectileAttack: {
-    frames: [
-      { image: poses.KnuckleStand, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: poses.KnuckleStand, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ArmDrawn, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.ArmExtended, duration: 3, verticalStep: 0, motion: 'preserve' },
-      { image: poses.KnuckleStand, duration: 1, verticalStep: 0, motion: 'preserve' },
+    windUp: pose(poses.KnuckleStand, 1, 'stop'),
+    throwSequence: [
+      pose(poses.KnuckleStand, 1),
+      pose(poses.ArmDrawn, 3),
+      pose(poses.ArmExtended, 3),
     ],
-    repeatCounts: [1],
-    spawns: [
-      {
-        preset: SpawnPreset.GorillaAttack,
-        behavior: SpawnBehavior.LinkedAttack,
-        xOffset: 48,
-        yOffset: -41,
-        inheritFacing: true,
-      },
-    ],
-  },
-  swingGorillaArms: {
-    frames: [
-      { image: GorillaAttackImage.ArmFirst, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: GorillaAttackImage.ArmFirst, duration: 2, verticalStep: 0, motion: 'preserve' },
-      { image: GorillaAttackImage.ArmSecond, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: GorillaAttackImage.ArmSecond, duration: 2, verticalStep: 0, motion: 'preserve' },
-    ],
-    interactions: [{ definition: 24, anchor: null }],
+    extraThrows: 1,
+    recover: pose(poses.KnuckleStand, 1),
+    attack: {
+      preset: SpawnPreset.GorillaAttack,
+      behavior: SpawnBehavior.LinkedAttack,
+      xOffset: 48,
+      yOffset: -41,
+      inheritFacing: true,
+    },
   },
   gorillaJumpAttack: {
-    frames: [
-      { image: poses.KnuckleStand, duration: 1, verticalStep: 0, motion: 'stop' },
-      { image: poses.LeapExtended, duration: 1, verticalStep: 'ground', motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -19, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -10, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -6, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -3, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -2, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 2, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 3, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 6, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 10, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 'ground', motion: 'preserve' },
-      { image: poses.WalkTall, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.WalkTall, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.KnuckleStand, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    sounds: [12],
-    spawns: [
-      {
-        preset: SpawnPreset.GorillaAttack,
-        behavior: SpawnBehavior.Default,
-        xOffset: 24,
-        yOffset: -49,
-        inheritFacing: true,
-      },
-    ],
-    variants: [0, 'previous'],
+    ...LEAP_FLIGHT,
+    windUp: pose(poses.KnuckleStand, 1, 'stop'),
+    /** A shockwave particle is thrown out as he comes down. */
+    shockwave: {
+      preset: SpawnPreset.GorillaAttack,
+      behavior: SpawnBehavior.Default,
+      xOffset: 24,
+      yOffset: -49,
+      inheritFacing: true,
+    },
+    recover: pose(poses.KnuckleStand, 1),
   },
   gorillaWalk: {
-    frames: [
-      { image: poses.WalkBent, duration: 3, verticalStep: -2, motion: { speed: 3.0 } },
-      { image: poses.KnuckleStand, duration: 3, verticalStep: 'ground', motion: 'preserve' },
-      { image: poses.WalkTall, duration: 3, verticalStep: 0, motion: 'preserve' },
+    stride: [
+      displaced(poses.WalkBent, 3, -2, { speed: 3.0 }),
+      groundedPose(poses.KnuckleStand, 3),
+      pose(poses.WalkTall, 3),
     ],
   },
   gorillaLeap: {
-    frames: [
-      { image: poses.KnuckleStand, duration: 1, verticalStep: 0, motion: { speed: 7.5 } },
-      { image: poses.LeapExtended, duration: 1, verticalStep: 'ground', motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -19, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -10, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -6, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -3, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: -2, motion: 'preserve' },
-      { image: poses.LeapTucked, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 2, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 3, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 6, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 10, motion: 'preserve' },
-      { image: poses.Landing, duration: 1, verticalStep: 'ground', motion: 'preserve' },
-      { image: poses.WalkTall, duration: 1, verticalStep: 0, motion: 'preserve' },
-      { image: poses.WalkTall, duration: 1, verticalStep: 0, motion: 'preserve' },
-    ],
-    sounds: [12],
-    variants: [0, 'previous'],
+    ...LEAP_FLIGHT,
+    windUp: pose(poses.KnuckleStand, 1, { speed: 7.5 }),
   },
-} as const satisfies Readonly<Record<string, ActorAnimationDefinition>>;
+  swingGorillaArms: {
+    reachFirst: pose(GorillaAttackImage.ArmFirst, 1, 'stop'),
+    holdFirst: pose(GorillaAttackImage.ArmFirst, 2),
+    reachSecond: pose(GorillaAttackImage.ArmSecond, 1),
+    holdSecond: pose(GorillaAttackImage.ArmSecond, 2),
+    hit: { definition: InteractionId.GorillaArms, anchor: null },
+  },
+} as const;
