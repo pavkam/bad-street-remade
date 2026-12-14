@@ -61,17 +61,14 @@ export function paintStreetRectangle(
 
   for (let y = bounds.top; y < bounds.bottom; y++) {
     const row = rows.offsetOf(y);
-    const source = (y - PLAYFIELD_TOP) * picture.width + viewportLeft;
+    const line = y - PLAYFIELD_TOP;
 
     for (let x = start; x < bounds.right; x++) {
       const worldX = viewportLeft + x;
       const sourceX =
         worldX >= picture.width ? worldX - SCENERY_LOOP_COLUMNS * COLUMN_PIXELS : worldX;
 
-      buffers.underlay[row + x] = requiredAt(
-        indices,
-        requiredAt(picture.pixels, source - viewportLeft + sourceX),
-      );
+      buffers.underlay[row + x] = requiredAt(indices, picture.pixelAt(sourceX, line));
     }
 
     copyPixels(
