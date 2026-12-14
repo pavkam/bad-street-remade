@@ -1,4 +1,4 @@
-import { ActorRoster } from './actors/registry.js';
+import { ACTOR_CLASSES, type ActorClass, ActorRoster } from './actors/registry.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -29,9 +29,19 @@ import { SpriteRenderer } from './rendering/sprites/renderer.js';
 import { type LevelRegistry, ORIGINAL_LEVELS } from './levels/registry.js';
 import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 
+/** What a game is built from besides its definitions: its streets and its actor classes. */
+export interface GameComponentsOptions {
+  /** The playable streets; the original ten by default. */
+  readonly levels?: LevelRegistry | undefined;
+  /** The actor class of every entity kind, indexed by kind; the built-in actors by default. */
+  readonly actorClasses?: readonly ActorClass[];
+}
+
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
   readonly definitions: GameDefinitions;
+  readonly levels: LevelRegistry;
+  readonly actorClasses: readonly ActorClass[];
   readonly spriteRenderer = new SpriteRenderer(this);
   readonly ega = new EgaRenderer(this);
   readonly cga = new CgaRenderer(this);
@@ -62,8 +72,10 @@ export class GameComponents {
   constructor(
     definitions: GameDefinitions = GAME_DEFINITIONS,
     readonly randomInteger: RandomInteger = sampleRandomInteger,
-    readonly levels: LevelRegistry = ORIGINAL_LEVELS,
+    options: GameComponentsOptions = {},
   ) {
     this.definitions = definitions;
+    this.levels = options.levels ?? ORIGINAL_LEVELS;
+    this.actorClasses = options.actorClasses ?? ACTOR_CLASSES;
   }
 }

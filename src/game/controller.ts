@@ -76,11 +76,9 @@ export class BadstrGame {
     readonly environment: GameEnvironment,
   ) {
     this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
-    this.components = new GameComponents(
-      undefined,
-      environment.randomInteger ?? randomInteger,
-      environment.levels,
-    );
+    this.components = new GameComponents(undefined, environment.randomInteger ?? randomInteger, {
+      levels: environment.levels,
+    });
     this.keyboard = this.components.keyboard;
     this.bands = this.components.bands;
     this.actions = this.components.actionFrames.createEntityActionServices({

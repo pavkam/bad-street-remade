@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { hitDamage } from '../dist/data/hits.js';
 import { purseThrowThreshold } from '../dist/data/actor-animations/granny.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw
@@ -73,7 +72,7 @@ test('entity roles keep their artwork variant', () => {
 
 test('hit damage matches the original table', () => {
   assert.deepEqual(
-    DAMAGE.map((_, definition) => hitDamage(definition)),
+    GAME_DEFINITIONS.interactions.map(({ damage }) => damage),
     DAMAGE,
   );
 });

@@ -114,7 +114,7 @@ for (const graphics of ['cga', 'ega']) {
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
-  const game = new GameComponents(undefined, () => 0, levels);
+  const game = new GameComponents(undefined, () => 0, { levels });
 
   game.session.active.variant = 10;
   assert.deepEqual(game.session.advanceStageState(), { variant: 11 });
