@@ -24,7 +24,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 7 | opening-7, clear-7, death-7 | opening-7, clear-7, death-7 |
 | 8 | opening-8, death-8 | opening-8, death-8 |
 | 9 | opening-9, death-9 | opening-9, death-9 |
-| 10 | opening-10, clear-10, death-10 | opening-10, clear-10, death-10 |
+| 10 | opening-10, clear-10, death-10, death-10-cp2 | opening-10, clear-10, death-10, death-10-cp2 |
 
 ## Checkpoint entry: the street entered from a saved checkpoint
 
@@ -54,7 +54,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 7 | clear-7 (cp 1) | clear-7 (cp 1) |
 | 8 | **gap** | **gap** |
 | 9 | **gap** | **gap** |
-| 10 | clear-10 (cp 1), clear-10 (cp 2) | clear-10 (cp 1), clear-10 (cp 2) |
+| 10 | clear-10 (cp 1), clear-10 (cp 2), death-10-cp2 (cp 2) | clear-10 (cp 1), clear-10 (cp 2), death-10-cp2 (cp 2) |
 
 ## Death and continue: a life is lost and the street restarts from its checkpoint
 
@@ -69,7 +69,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 7 | death-7 | death-7 |
 | 8 | death-8 | death-8 |
 | 9 | death-9 | death-9 |
-| 10 | death-10 | death-10 |
+| 10 | death-10, death-10-cp2 | death-10, death-10-cp2 |
 
 ## Ending: the street is cleared and its successor opens
 
@@ -143,4 +143,5 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | death-4-cp1 | 4 | opening, cp 0 | 637 | candidate-side route searched on the original | observed | observed |
 | death-5-cp1 | 5 | opening, cp 0 | 675 | candidate-side route searched on the original | observed | observed |
 | death-6-cp1 | 6 | opening, cp 0 | 424 | candidate-side route searched on the original | observed | observed |
+| death-10-cp2 | 10 | opening, cp 0 | 897 | candidate-side route searched on the original | observed | observed |
 | karate-followup | 6 | checkpoint, cp 1 | 879 | tag tape | observed | observed |
