@@ -48,12 +48,12 @@ export class GorillaAttackActor extends EffectActor {
     });
 
     for (;;) {
-      if (!this.compareEntityHeightWithTwenty().below) {
+      if (!this.isBelowRowTwenty()) {
         this.applyRandomHeightOffsetAndResetMotionPhase();
         this.face('forward');
         yield this.presentFrame(move.forwardSpin);
 
-        if (!this.interact(move.hit) && !this.compareEntityHeightWithTwenty().below) {
+        if (!this.interact(move.hit) && !this.isBelowRowTwenty()) {
           this.applyRandomHeightOffsetAndResetMotionPhase();
           this.face('backward');
           yield this.presentFrame(move.backwardSpin);

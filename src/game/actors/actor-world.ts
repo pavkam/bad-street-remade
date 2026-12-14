@@ -379,12 +379,10 @@ export abstract class ActorWorld extends Actor<string> {
     return x > ACTOR_RULES.despawnBandStart && x < ACTOR_RULES.despawnBandEnd;
   }
 
-  playerFacingBelowLeft(): {
-    below: boolean;
-    equal: boolean;
-  } {
-    const facing = requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).facing;
-
-    return { below: facing < Facing.Left, equal: facing === Facing.Left };
+  /** Whether the player faces right. */
+  playerFacesRight(): boolean {
+    return (
+      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).facing < Facing.Left
+    );
   }
 }

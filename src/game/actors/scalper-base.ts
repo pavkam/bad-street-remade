@@ -37,7 +37,7 @@ export abstract class ScalperBaseActor extends GameActor {
   }
 
   protected watchForPlayer(): void {
-    this.react('always', () => this.advanceLinkForNearPlayerOutsideCenterBand().accepted, {
+    this.react('always', () => this.playerEncounterTriggered(), {
       name: 'scalper-player-encounter',
       create: () => this.scalperPlayerEncounter(),
     });
@@ -84,7 +84,7 @@ export abstract class ScalperBaseActor extends GameActor {
     const move = SCALPER_MOVES.scalperPlayerEncounter;
 
     if (!this.hasTimeoutEvent()) {
-      if (!this.compareLinkSlotWithOneThenClearIt().below) {
+      if (this.clearLinkCount()) {
         do {
           this.face('linked');
           this.face('reverse');
@@ -131,44 +131,42 @@ export abstract class ScalperBaseActor extends GameActor {
     }
   }
 
-  compareLinkSlotWithOneThenClearIt(): {
-    below: boolean;
-    linkedToOne: boolean;
-  } {
-    const previous = this.state.linkedSlot;
+  /** Clears the link count and says whether it had counted at least one near-player encounter. */
+  clearLinkCount(): boolean {
+    const hadEncounter = this.state.linkedSlot >= 1;
 
     this.state.linkedSlot = 0;
 
-    return { below: previous < 1, linkedToOne: previous === 1 };
+    return hadEncounter;
   }
 
   hasTimeoutEvent(): boolean {
     return this.state.timeoutTrigger !== 0;
   }
 
-  advanceLinkForNearPlayerOutsideCenterBand(): {
-    advanced: boolean;
-    accepted: boolean;
-  } {
+  /**
+   * Whether the scalper's encounter reaction should fire. It fires at once while a timeout event is
+   * pending or the scalper stands in the center band; otherwise only when the player is close, and
+   * then it also counts the encounter in the link count.
+   */
+  playerEncounterTriggered(): boolean {
     if (this.hasTimeoutEvent()) {
-      return { advanced: false, accepted: true };
+      return true;
     }
 
-    const actor = this.state;
-
-    const x = actor.projectedX;
+    const x = this.state.projectedX;
 
     if (x >= ACTOR_RULES.centerBandStart && x < ACTOR_RULES.centerBandEnd) {
-      return { advanced: false, accepted: true };
+      return true;
     }
 
     const near = this.horizontalPlayerDistance() < ACTOR_RULES.closePlayerDistance;
 
     if (near) {
-      actor.linkedSlot = toByte(actor.linkedSlot + 1);
+      this.state.linkedSlot = toByte(this.state.linkedSlot + 1);
     }
 
-    return { advanced: near, accepted: near };
+    return near;
   }
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {

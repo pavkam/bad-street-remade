@@ -553,7 +553,7 @@ export abstract class GameActor extends ActorWorld {
 
   /** Whether the player faces right (the original also reassigned the actor's draw action). */
   assignCurrentAssetAction(): boolean {
-    return this.playerFacingBelowLeft().below;
+    return this.playerFacesRight();
   }
 
   protected *restoreAssetAndRefresh(): ActorSequence {
