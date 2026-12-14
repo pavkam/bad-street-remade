@@ -1,8 +1,7 @@
 import type { StreetPicture } from '../../../data/street-pictures.js';
 import { requiredAt } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
-import type { WorkRows } from '../work-rows.js';
-import type { VideoBuffers } from '../video-buffers.js';
+import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { CGA_RGB, EGA_RGB, TileGrid } from '../video-format.js';
 
 export interface StreetEntry {
@@ -47,7 +46,6 @@ const egaIndices = paletteIndices(EGA_INKS);
 export function paintStreetRectangle(
   { picture, firstColumn }: StreetEntry,
   viewportLeft: number,
-  rows: WorkRows,
   buffers: VideoBuffers,
   bounds: PixelRectangle,
 ): void {
@@ -60,7 +58,7 @@ export function paintStreetRectangle(
   const indices = buffers.kind === 'ega' ? egaIndices : cgaIndices;
 
   for (let y = bounds.top; y < bounds.bottom; y++) {
-    const row = rows.offsetOf(y);
+    const row = lineOffset(y);
     const line = y - PLAYFIELD_TOP;
 
     for (let x = start; x < bounds.right; x++) {

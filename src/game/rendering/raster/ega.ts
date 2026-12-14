@@ -3,9 +3,8 @@ import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
-import type { VideoBuffers } from '../video-buffers.js';
+import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { copyPixels, fillPixels } from '../pixels.js';
-import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { TileGrid } from '../video-format.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
@@ -55,8 +54,6 @@ export class EgaRenderer {
     buffers.work.fill(0);
     buffers.underlay.fill(0);
     buffers.video.fill(0);
-
-    this.game.renderer.rows = new WorkRows(WORK_ROWS);
   }
 
   /** Expand tile data directly into the work rows and remember it in the background cache. */
@@ -65,7 +62,7 @@ export class EgaRenderer {
     let line = this.game.renderer.clipTop;
 
     for (;;) {
-      const destination = this.game.renderer.rows.offsetOf(line) + left;
+      const destination = lineOffset(line) + left;
       const width = this.game.renderer.rectangleWidth * TILE_WIDTH;
 
       if (this.game.renderer.backgroundSource === 'cache') {
@@ -156,16 +153,8 @@ export class EgaRenderer {
       for (let row = 0; row < layout.rowCount; row++) {
         const line = (row === 0 ? 199 : 200) - layout.bottomLine;
 
-        fillPixels(surface, this.game.renderer.rows.offsetOf(line) + span.leftPixel, length, color);
+        fillPixels(surface, lineOffset(line) + span.leftPixel, length, color);
       }
     }
-  }
-
-  /** Scroll by one tile and compact the cached row that would run off the buffer. */
-  scrollEgaWorkBufferRows(buffers: VideoBuffers): void {
-    this.game.renderer.rows.scroll((from, to, units) => {
-      copyPixels(buffers.work, buffers.work, from, to, units);
-      copyPixels(buffers.underlay, buffers.underlay, from, to, units);
-    });
   }
 }
