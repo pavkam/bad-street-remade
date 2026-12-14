@@ -8,7 +8,8 @@ interface EntryPosition {
 }
 
 export interface ActorSpawn {
-  readonly role: EntityKind;
+  /** The entity kind (an EntityKind, or a kind registered beside the built-in ones). */
+  readonly role: number;
   readonly health: number;
   readonly entry: EntryPosition;
   /** One timeout step elapses every sixteen entity updates. Omit it for actors without a timer. */

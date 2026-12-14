@@ -1,8 +1,12 @@
 import type { GameComponents } from '../components.js';
 import { requiredAt } from '../encoding.js';
+import type { Entity } from '../entities/pool.js';
 import { isUnusedEntityRole } from '../game-rules.js';
 import type { ActorServices, ActorUpdate } from './actor.js';
 import type { GameActor } from './game-actor.js';
+
+/** What the roster constructs for an entity: a native class per kind. */
+export type ActorClass = new (game: GameComponents, slot: number, state: Entity) => GameActor;
 import { MafiosoActor } from './mafioso.js';
 import { BasketBallerActor } from './basket-baller.js';
 import { MafiosoBladeActor } from './mafioso-blade.js';
@@ -24,7 +28,8 @@ import { ScalperActor } from './scalper.js';
 import { BombActor } from './bomb.js';
 import { PlayerActor } from './player.js';
 
-const constructors = [
+/** The actor class of every entity kind, indexed by kind. */
+export const ACTOR_CLASSES: readonly ActorClass[] = [
   PlayerActor,
   MafiosoActor,
   BasketBallerActor,
@@ -45,7 +50,7 @@ const constructors = [
   InvisibleProjectileActor,
   ScalperActor,
   BombActor,
-] as const;
+];
 
 /** Assembles one native class per actor identity and owns each live instance. */
 export class ActorRoster {
@@ -78,7 +83,7 @@ export class ActorRoster {
     }
 
     const state = requiredAt(this.game.entities.items, slot);
-    const ActorClass = requiredAt(constructors, state.role);
+    const ActorClass = requiredAt(this.game.actorClasses, state.role);
     const actor = new ActorClass(this.game, slot, state);
 
     this.instances.set(slot, actor);
