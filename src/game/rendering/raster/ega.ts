@@ -1,4 +1,4 @@
-import { EGA_SPRITE_COLORS } from '../../../data/palettes.js';
+import { EGA_SPRITE_INKS } from '../../../data/palettes.js';
 import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
@@ -147,7 +147,7 @@ export class EgaRenderer {
   /** Fill each clipped span with the original EGA colour for its palette index. */
   drawEgaSpans(surface: Uint8Array, spans: readonly SpriteSpan[], layout: SpriteSpanLayout): void {
     for (const span of spans) {
-      const color = requiredAt(EGA_SPRITE_COLORS, span.paletteIndex & 63) & LOW_NIBBLE_MASK;
+      const color = requiredAt(EGA_SPRITE_INKS, span.paletteIndex & 63);
       const length = span.rightPixel - span.leftPixel;
 
       for (let row = 0; row < layout.rowCount; row++) {

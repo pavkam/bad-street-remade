@@ -1,15 +1,12 @@
-import { CGA_COLOR_LOOKUP } from '../../../data/palettes.js';
+import { CGA_TILE_DITHER } from '../../../data/palettes.js';
 import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { TileGrid } from '../video-format.js';
-import { ditherPixel } from './cga-spans.js';
 
 import type { GameComponents } from '../../components.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
-/** Each colour in a tile's palette has a second dither pattern for the odd lines. */
-const ODD_LINE_PALETTE = 160;
 
 /** CgaRenderer owns this subsystem's values and operations. */
 export class CgaRenderer {
@@ -31,44 +28,35 @@ export class CgaRenderer {
     mask: number,
     palette: number,
     fourColors: boolean,
+    oddLine: boolean,
   ): void {
     const { palettes } = this.game.renderer;
     const background = requiredAt(palettes, palette);
     const foreground = requiredAt(palettes, palette + 3);
 
     for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
-      let pattern = background;
+      let color = background;
 
       if (mask !== 0) {
         if (fourColors) {
-          pattern = requiredAt(palettes, palette + ((mask >>> (6 - (pixel >> 1) * 2)) & 3));
+          color = requiredAt(palettes, palette + ((mask >>> (6 - (pixel >> 1) * 2)) & 3));
         } else if (mask & (0x80 >>> pixel)) {
-          pattern = foreground;
+          color = foreground;
         }
       }
 
-      destination[offset + pixel] = ditherPixel(pattern, pixel);
+      destination[offset + pixel] = requiredAt(
+        requiredAt(requiredAt(CGA_TILE_DITHER, color), oddLine ? 1 : 0),
+        pixel & 3,
+      );
     }
   }
 
   /** Tile expansion, palette changes, and background caching. */
-  renderCgaRectangleIntoWorkBuffer(
-    buffers: VideoBuffers,
-    paletteTable: readonly number[] = CGA_COLOR_LOOKUP,
-  ): void {
+  renderCgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
     const width = this.game.renderer.rectangleWidth;
     const palettes = this.game.renderer.paletteRow;
     const fromCache = this.game.renderer.backgroundSource === 'cache';
-    const lookup = (color: number): number => requiredAt(paletteTable, color);
-
-    if (!fromCache) {
-      for (let index = 0; index < width * 4; index++) {
-        const color = requiredAt(this.game.renderer.palettes, palettes + index);
-
-        this.game.renderer.palettes[palettes + index] = lookup(color);
-        this.game.renderer.palettes[palettes + index + ODD_LINE_PALETTE] = lookup(color | 16);
-      }
-    }
 
     // The rectangle starts on an even pair of columns.
     const left = (this.game.renderer.clipLeft >>> 2) * TILE_WIDTH;
@@ -81,7 +69,6 @@ export class CgaRenderer {
         this.game.renderer.restoreBackgroundLine(buffers, line, left, width * TILE_WIDTH);
       } else {
         const firstCell = this.game.renderer.firstTileColumn;
-        const paletteRow = palettes + (line & 1 ? ODD_LINE_PALETTE : 0);
 
         for (let cell = 0; cell < width; cell++) {
           const column = toByte(firstCell + cell);
@@ -96,8 +83,9 @@ export class CgaRenderer {
             buffers.work,
             destination + cell * TILE_WIDTH,
             mask,
-            paletteRow + cell * 4,
+            palettes + cell * 4,
             requiredAt(this.game.renderer.tileColorModes, column) !== 0,
+            (line & 1) !== 0,
           );
         }
 
@@ -144,8 +132,7 @@ export class CgaRenderer {
           this.game.renderer.tileColorModes[column] = special;
           const color = nextColor & (special ^ LOW_NIBBLE_MASK);
 
-          this.game.renderer.palettes[palette + 3] = lookup(color);
-          this.game.renderer.palettes[palette + 3 + ODD_LINE_PALETTE] = lookup(color | 16);
+          this.game.renderer.palettes[palette + 3] = color;
         }
       }
     }
