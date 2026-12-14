@@ -145,7 +145,6 @@ export class SceneRenderer {
   foregroundColorB = 0;
   configurationCountdown = 0;
   bandBottom = 0;
-  renderParameter = 0;
   wideRegions = 0;
   paletteBackground = 0;
   paletteForegroundA = 0;

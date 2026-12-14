@@ -211,7 +211,6 @@ export class BadstrGame {
   async runSessionLoop(): Promise<void> {
     const state = this.components;
 
-    state.renderer.renderParameter = 0;
     state.renderer.rendererFlags = 0;
     state.renderer.rendererDirtyRegions = 0;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);

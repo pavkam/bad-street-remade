@@ -1,5 +1,3 @@
-export const CgaMode = { FourColor: 4, Monochrome: 6 } as const;
-export type CgaMode = (typeof CgaMode)[keyof typeof CgaMode];
 /** Both profiles draw into a 320 × 200 picture with one palette index per pixel. */
 export const Picture = {
   Width: 320,

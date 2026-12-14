@@ -33,7 +33,6 @@ interface ComponentDefaults {
     | 'foregroundColorB'
     | 'configurationCountdown'
     | 'bandBottom'
-    | 'renderParameter'
     | 'wideRegions'
     | 'paletteBackground'
     | 'paletteForegroundA'
@@ -238,7 +237,6 @@ export const COMPONENT_DEFAULTS = {
     foregroundColorB: 0,
     configurationCountdown: 0,
     bandBottom: 0,
-    renderParameter: 0,
     wideRegions: 0,
     paletteBackground: 0,
     paletteForegroundA: 0,
