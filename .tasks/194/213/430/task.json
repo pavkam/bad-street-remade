@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Store the initial high-score names as text, not font codes; express screen-text and HUD layout as text and positions; simplify session/players.ts, hud.ts, high-scores.ts, controller.ts, audio/score-player.ts and resources.ts where DOS-era structure remains (stored-character codes, packed values, numeric operands). Worker agent-session.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Simplify session, HUD, high scores, screen text, audio and resources",
-  "version": 2778
+  "version": 2792
 }
