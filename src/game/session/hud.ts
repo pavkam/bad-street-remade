@@ -1,5 +1,4 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
-import { ASCII_TILE_OFFSET } from '../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
 import { requiredAt } from '../encoding.js';
@@ -7,7 +6,6 @@ import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { NO_SCORE } from './score-value.js';
 import { clockDigits } from './stage-clock.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
-import { DIGIT_CHARACTER_BASE } from './stage-number.js';
 
 /** Updates the panel waits before it looks for another opponent once it has none. */
 const OPPONENT_SEARCH_DELAY_UPDATES = 9;
@@ -28,8 +26,8 @@ import {
 
 /** GameHud owns this subsystem's values and operations. */
 export class GameHud {
-  /** The leader's initials as stored characters; "TOP" until a score is on the table. */
-  leaderName: number[] = [84, 79, 80];
+  /** The leader's initials; "TOP" until a score is on the table. */
+  leaderName = 'TOP';
   warningCountdown = 0;
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
@@ -38,9 +36,10 @@ export class GameHud {
   previousOpponentSlot: number | undefined = 0;
   /** Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. */
   opponentPanel: 'framed' | 'blank' = 'framed';
-  playerTurnCharacter = DIGIT_CHARACTER_BASE + 1;
-  stageLabelTens = 0;
-  stageLabelOnes = 0;
+  /** The player the "nUP  S" label names. */
+  turnPlayer = 1;
+  /** The stage number the "STAGE nn" label shows. */
+  labelledStageNumber = 0;
   constructor(readonly game: GameComponents) {}
 
   resetForNewSession(): void {
@@ -65,7 +64,7 @@ export class GameHud {
     const player = this.game.session.activePlayerOrdinal;
     const panel = playerPanel(player);
 
-    this.playerTurnCharacter = DIGIT_CHARACTER_BASE + player;
+    this.turnPlayer = player;
     drawScreenText(
       this.game,
       screenText.playerTurn,
@@ -250,11 +249,7 @@ export class GameHud {
     drawBcdScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
 
     if (leader.score !== NO_SCORE) {
-      // Names hold font tiles (at most the capital Z), so the stored character never exceeds a byte.
-      for (let character = 0; character < 3; character++) {
-        this.game.hud.leaderName[character] =
-          requiredAt(leader.name, character) + ASCII_TILE_OFFSET;
-      }
+      this.leaderName = leader.name;
     }
 
     drawScreenText(this.game, screenText.leader, invalidate, 0, hudInk.text);

@@ -136,6 +136,12 @@ export interface ArtworkBitmaps {
   readonly title: Readonly<Record<DisplayProfile, Uint8Array>>;
 }
 const TILE_SIZE = 8;
+/** The authored picture sizes the decoder checks. */
+const TITLE_PICTURE = { width: 320, height: 200 } as const;
+const SPLASH_PICTURE = { width: 640, height: 200 } as const;
+const SPRITE_PALETTE_COLORS = 16;
+/** The four CGA colours the title picture's palette may use, as indices into the 16-colour table. */
+const CGA_TITLE_COLORS = [0, 3, 5, 7] as const;
 
 /** The monochrome splash as 640 × 200 pixels that are 0 (black) or 1 (white). */
 function splashPixels(bitmap: IndexedBitmap): Uint8Array {
@@ -149,12 +155,12 @@ function splashPixels(bitmap: IndexedBitmap): Uint8Array {
 function titlePicture(source: Uint8Array, profile: DisplayProfile): IndexedBitmap {
   const picture = decodeIndexedBitmap(source);
 
-  if (picture.width !== 320 || picture.height !== 200) {
+  if (picture.width !== TITLE_PICTURE.width || picture.height !== TITLE_PICTURE.height) {
     throw new Error('The title picture must be 320 × 200');
   }
 
   const palette =
-    profile === 'cga' ? [0, 3, 5, 7].map((index) => requiredAt(CGA_RGB, index)) : [...EGA_RGB];
+    profile === 'cga' ? CGA_TITLE_COLORS.map((index) => requiredAt(CGA_RGB, index)) : [...EGA_RGB];
   const inks = picture.palette.map((rgb, index) => {
     if (palette[index] === rgb) {
       return index;
@@ -213,7 +219,7 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
   const sprites = assets.sprites.map((bytes) => {
     const bitmap = decodeIndexedBitmap(bytes);
 
-    if (bitmap.palette.length !== 16) {
+    if (bitmap.palette.length !== SPRITE_PALETTE_COLORS) {
       throw new Error('Sprite palette differs');
     }
 
@@ -221,7 +227,7 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
   });
   const splash = decodeIndexedBitmap(assets.splash);
 
-  if (splash.width !== 640 || splash.height !== 200) {
+  if (splash.width !== SPLASH_PICTURE.width || splash.height !== SPLASH_PICTURE.height) {
     throw new Error('The publisher splash must be 640 × 200');
   }
 

@@ -1,4 +1,5 @@
 import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from '../../data/music.js';
+import { SoundCueId } from '../../data/sound-cues.js';
 import { SoundSequence } from '../game-rules.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal } from './part.js';
@@ -13,12 +14,44 @@ const VOICE_STEP_ORDER = [2, 1, 0] as const;
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
 /**
- * Priority of each sound cue, indexed by sequence number (0 is silence, 1 the music). An actor's
- * cue replaces the playing one only when its priority is higher, so the music always yields.
+ * Priority of each sound cue. An actor's cue replaces the playing one only when its priority is
+ * higher, so the music always yields.
  */
-const SEQUENCE_PRIORITIES = [
-  0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,
-] as const;
+const CUE_PRIORITIES: Readonly<Record<keyof typeof SoundCueId, number>> = {
+  Silence: 0,
+  StreetTheme: 0,
+  HeldStrikeFinale: 255,
+  BulldogAttack: 127,
+  ExtraLife: 126,
+  UnusedRisingSlide: 100,
+  GrannyTurn: 1,
+  ForwardStrike: 0,
+  LowHit: 129,
+  SpinningHit: 129,
+  MafiosoMiddleStrike: 4,
+  Jump: 90,
+  Landing: 1,
+  UnusedOctaveSweep: 120,
+  LiftStrike: 3,
+  Punch: 0,
+  MafiosoOuterStrike: 4,
+  Knockback: 0,
+  GrannyProjectile: 126,
+  UnusedSustainedFifth: 0,
+  HeldStrike: 130,
+  FuseImpact: 160,
+  Recovery: 160,
+  Knockdown: 255,
+};
+/** The priorities by selector, for the actors that compare the cue they request with the playing one. */
+const SEQUENCE_PRIORITIES: readonly number[] = Object.entries(SoundCueId).reduce<number[]>(
+  (priorities, [name, selector]) => {
+    priorities[selector] = CUE_PRIORITIES[name as keyof typeof SoundCueId];
+
+    return priorities;
+  },
+  [],
+);
 
 const STEPS_PER_MUSIC_FADE = 8;
 const EFFECT_RELEASE_STEPS = 15;

@@ -10,13 +10,13 @@ test('components own independent entity, audio, camera and high-score records', 
   first.entities.items[0].x = 511;
   first.audio.tracks[0].frequencyHz = 1234;
   first.camera.worldColumn = 9;
-  first.highScores.entries[0].name[0] = (second.highScores.entries[0].name[0] + 1) & 255;
+  first.highScores.entries[0].name = 'ZZZ';
 
   assert.equal(second.entities.items[0].x, previous);
   assert.notEqual(first.entities.items[0], second.entities.items[0]);
   assert.notEqual(first.audio.tracks[0], second.audio.tracks[0]);
   assert.equal(second.camera.worldColumn, 0);
-  assert.notEqual(first.highScores.entries[0].name[0], second.highScores.entries[0].name[0]);
+  assert.notEqual(first.highScores.entries[0].name, second.highScores.entries[0].name);
 });
 
 test('player switching exchanges complete records and preserves the original progress-copy quirk', () => {

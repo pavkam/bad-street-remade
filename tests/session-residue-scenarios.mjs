@@ -4,6 +4,8 @@ import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { runSession } from './level-game-fixture.mjs';
 import {
   displayedDigitsOf,
+  menuDeviceMarkerOf,
+  menuPlayerMarkerOf,
   menuStageOf,
   opponentPanelOf,
   setOpponentPanel,
@@ -117,8 +119,8 @@ async function menuSelections() {
           session.playerCount,
           input.inputDeviceChoice,
           session.furthestVariant,
-          session.menuPlayerMarker,
-          session.menuDeviceMarker,
+          menuPlayerMarkerOf(session),
+          menuDeviceMarkerOf(session),
         ];
 
         return true;
