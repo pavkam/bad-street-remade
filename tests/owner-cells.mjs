@@ -1,27 +1,16 @@
-// The renderer's owner records that something still reads: the tiles of the first four artwork
-// cells and of cells 10 to 13 (the glyph 255 edge mask), with the owner and saved owner that feed
-// them. Before the dead ones were removed the renderer held all 26 cells; both shapes work here.
+// The renderer's owner records, which are the ones something reads: the tiles of artwork cells 0
+// to 3 and 10 to 13 (the glyph 255 edge mask) with the owner and saved owner that feed them.
+// The fixtures were recorded when the renderer still held all 26 cells; the 18 others were read by
+// nothing, so only these appear in them.
 export const EDGE_CELLS = [0, 1, 2, 3, 10, 11, 12, 13];
-const FULL_CELL_COUNT = 26;
+export const FULL_CELLS = 26;
 
-/** The record of a cell, or undefined for a cell nothing reads. */
+/** The record of an artwork cell, or undefined for a cell nothing reads. */
 export function ownerCell(game, cell) {
-  const cells = game.renderer.ownerCells;
-
-  if (cells.length === FULL_CELL_COUNT) {
-    return cells[cell];
-  }
-
-  return cells[EDGE_CELLS.indexOf(cell)];
+  return game.renderer.ownerCells[EDGE_CELLS.indexOf(cell)];
 }
 
-/** [owner, savedOwner, tile] of every surviving cell. */
+/** [owner, savedOwner, tile] of every record. */
 export function edgeOwnerState(game) {
-  return EDGE_CELLS.map((cell) => {
-    const { owner, savedOwner, tile } = ownerCell(game, cell);
-
-    return [owner, savedOwner, tile];
-  });
+  return game.renderer.ownerCells.map(({ owner, savedOwner, tile }) => [owner, savedOwner, tile]);
 }
-
-export const FULL_CELLS = FULL_CELL_COUNT;
