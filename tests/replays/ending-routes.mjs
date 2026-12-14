@@ -610,3 +610,26 @@ export const openingClearRoutes = openingClears.map(({ keys, ...route }) => ({
   frames: route.ending.arrival + 8,
   inputs: keyEdges(keys),
 }));
+
+// Input-only runs from a street's opening on which the player loses a life and the street restarts
+// from its opening checkpoint. Each route holds one fixed policy found by
+// tools/reference/route-search/death.mjs on the original (tools/reference/observations/README.md).
+const deathContinues = [
+  {
+    level: 1,
+    start: 'opening',
+    checkpoint: 0,
+    checkpointSeed: {},
+    frames: 445,
+    keys: {
+      ArrowRight: [1],
+    },
+  },
+];
+
+export const deathRoutes = deathContinues.map(({ keys, ...route }) => ({
+  ...route,
+  id: `death-${route.level}`,
+  name: 'input-only run to a lost life, then the street restarts at its opening checkpoint',
+  inputs: keyEdges(keys),
+}));

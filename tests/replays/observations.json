@@ -8560,6 +8560,238 @@
           "audio": "ACZBH6Csds4S5LCaI0zKhhOf2EJaL1Nyom5jqne6k/A="
         }
       ]
+    },
+    "death-1/cga": {
+      "intervals": [
+        {
+          "frame": 32,
+          "state": "2wjyEXHFhNWfT3N69OzBfHOBAsuYZv5iNofFdbaTlHU=",
+          "pixels": "LkLEL3q9MfSf0EPwpv3J6ChIHooW46ZzqyeaRWh7duk=",
+          "tick": 209,
+          "presentations": "vF0QFLFNpo2vAEPrz+BHwMXM7VS9ougvDJ8qfD8SfX8=",
+          "audio": "QgVtItZ8Qkd6u4fP8lI6udixJNVR7CAhPUz4TKkFAdg="
+        },
+        {
+          "frame": 64,
+          "state": "JlxemgFqxhXPrVQTnFSIprtqhKbPW0ZENUm0b6Q65GQ=",
+          "pixels": "9tOJI4XegEVHDIqlThWgOjOl9qOeKO0AcYfLaA/my2c=",
+          "tick": 241,
+          "presentations": "+7bq2/yRWfHtNgUxItNTFOPaJD6Rf0nKAgP86TLAYzM=",
+          "audio": "UzpkcGPv88/hO1TAP4fVvJQp1Qj/ZbdMdi4T6Wizdv0="
+        },
+        {
+          "frame": 96,
+          "state": "hW1SyL+XkctjUy4LB2iNbqt776K+RtA9fzgnRb57GWQ=",
+          "pixels": "+8Q3pVr9x2rWp28YTgSTIO3S6ff4m7bf9ThEJFPlBwQ=",
+          "tick": 273,
+          "presentations": "bhppjPd2mtRGmImqxJaq+s6GZeegHdkragPHN2w7mjY=",
+          "audio": "a23//wb6AWlDi0w3nTLJYppxxoWoQQ7haRf0nUm5Sq8="
+        },
+        {
+          "frame": 128,
+          "state": "8C20STsZrGkhnp6prA5dWiCB5qaAhwIOh5oC9f/GvDQ=",
+          "pixels": "8YP2VUMOXJ+QiCPN+gh8kIJLrFSxsEYT7SVXfvF75gM=",
+          "tick": 305,
+          "presentations": "rA3Lar/BUCJXJBMG+vjsI8xUiahJktzZA41rZNpQrdU=",
+          "audio": "EOlb3eHrnatYDkDMcGKINywITEUi2fi2FURI4K/kNPU="
+        },
+        {
+          "frame": 160,
+          "state": "0m5tOM05iJzn3VwRv6Ao1WwInvm9iYuDDngo+lG5IUE=",
+          "pixels": "Alpi1LKQI4flc/TZGw+kZ3BRhE7Syuuazkb1iMYx+Ec=",
+          "tick": 337,
+          "presentations": "eSZHkccNbdq2g8CFGV2fhpeQFAsjv0d9ObGcsxEIbwk=",
+          "audio": "P0aMzIcAKAeMzYQKSRLnCpiWfnbNFmu+UrUkhAQNupE="
+        },
+        {
+          "frame": 192,
+          "state": "YQ1VckzYXiC9gsVrCV+FD27dQH1l7wErxLP5vgTkTGA=",
+          "pixels": "u0XkUIDNNFp2KsvXSRWyid8M04SUKNL1XIzHWr5LBaY=",
+          "tick": 369,
+          "presentations": "fXmk7BZRXXwgFX4784UlIBjSDUBlz9EdaT4VmTtgQxA=",
+          "audio": "W4nvCbVv+MDEo+EP9mJjNsJ691bvWMzv+4Zuchqwqhk="
+        },
+        {
+          "frame": 224,
+          "state": "9pKFHyo6iuh3e0d7XDcWYCU2YiiEIXbGuTpCUywWIAo=",
+          "pixels": "f6enT5fAA/WtG7rXW1QLJMnCcYaO854Kc8GFZkpzR4s=",
+          "tick": 401,
+          "presentations": "ikJuqgKUvDpb395Js6xBKNdaP8JEuD0MjNKWCUWa+c4=",
+          "audio": "/yRhZ8ePq6fduXTmR3ReSIuOIVRiPD2l4IFdGlcxtKg="
+        },
+        {
+          "frame": 256,
+          "state": "odVfqoNsqMnQKFw/0lbcKIuz+jR4u4SbtpcG7tAYlr8=",
+          "pixels": "tN1hM5F82TJkEbIDWFTVYr2HCGuL/tDaZzQmndBXfn8=",
+          "tick": 433,
+          "presentations": "ZZT3tbjYPVAlPFsYSxI9woEp/TYOvWGOoMiAPBIIAZY=",
+          "audio": "2g4y3K/hnqwG87clJZj8Z7Yg9fAqEUwdJUn2UBED3k0="
+        },
+        {
+          "frame": 288,
+          "state": "/u5F1gwA5xchhhxEA9nsg3T6bqXyfW77D2Vr6Df/B8k=",
+          "pixels": "K9v47j+Zjcs3iak+J8kCe6XZukFGgLrP4bcMbSj0BVs=",
+          "tick": 465,
+          "presentations": "JNtM64ZI/IvDMwRyPBly8B9jwF/vhQZSkbMQj5fSdqU=",
+          "audio": "gtH4M7Eo6dNyDV2rBnH+dNCDq2TZlMmf6vMzIEwcDMI="
+        },
+        {
+          "frame": 320,
+          "state": "UH8p9Vsqyn22HxXe8ptn78VpsdG8rlKJkMvw0p8irxk=",
+          "pixels": "5WqugDCpsYz+NUgnEJYo6mwSDU4DjOYPUfv0A3DifA8=",
+          "tick": 497,
+          "presentations": "nerXjv+WUM7bkwuYNGlEv8jI2+csL1TXqsJkglwdLHM=",
+          "audio": "jNsp5sd3Cxd4DEp98hX8TsqSDK7QvnN9l3tRzgpzFos="
+        },
+        {
+          "frame": 352,
+          "state": "ro36VwSa8JveKkc9ps42p9ZGbOP9iB86j+zn/IoViAc=",
+          "pixels": "0rL6o+dLBzlXZvea48o2HJZOQd1pp642UQPoaSpqJrA=",
+          "tick": 529,
+          "presentations": "6lc7g55PG+8NKcaOOmzgGVflbDCAZd2p3RJWsYhdvAk=",
+          "audio": "UrdqMwEDVkluH1i+3JMerVWlmH6is7NDY080l1jBrKs="
+        },
+        {
+          "frame": 384,
+          "state": "PUKbndmcbhu8KVQkE2PFSp4kCXmeAMScFKxhXYVQEos=",
+          "pixels": "gncKcoCOK6oy/+6z0e0zQRU1mXlH9LBaavABoGcktII=",
+          "tick": 561,
+          "presentations": "R56PfcZ0385sfpFGxK1CEjJpYtfIH+m30VIOfESDicg=",
+          "audio": "fOrdZZtpYk5ZMBgSdbchb8DcvRGgL1pYWJ9Y+3MDn14="
+        },
+        {
+          "frame": 416,
+          "state": "ffXDheIF3ULnhDwtUZufvxAT8xsTBrcKj7lebFH3g+c=",
+          "pixels": "o16NMyc3mmJnXfmN6+DYF8LJUmUc4HHH7B8s1wE6phQ=",
+          "tick": 663,
+          "presentations": "m1mPxH0sEaNhHRQycE39VpKjJgdSCQCb0z32nRgUbvo=",
+          "audio": "NZXRUIYuqwwXBpd777B+hVwtEbKpPtpmj6nViS36yck="
+        },
+        {
+          "frame": 445,
+          "state": "JpETMAt+ju1gE5RjoxWSXBCJjVn18ogaf6cvmwxilPA=",
+          "pixels": "ds8Lc/GpiPIdd88qL6pmmwT2sI5Z/3B7u051rIc/4zU=",
+          "tick": 692,
+          "presentations": "NQgPT90zNe8ok8fv6Hj668oKoxyJXpFAQp5fTDrFXwA=",
+          "audio": "ZtiuF2eQNh374MEQIrHfOBba4TusOMP+BqRWoOJf404="
+        }
+      ]
+    },
+    "death-1/ega": {
+      "intervals": [
+        {
+          "frame": 32,
+          "state": "2wjyEXHFhNWfT3N69OzBfHOBAsuYZv5iNofFdbaTlHU=",
+          "pixels": "CrgyandRzIk36D4rRY+YzvR0aGZVp4ycgsZYyoKmmBY=",
+          "tick": 209,
+          "presentations": "4c0kk+nBJPa6mcUriFzuK3+ODQcTEh1j2eItJyE/r+g=",
+          "audio": "QgVtItZ8Qkd6u4fP8lI6udixJNVR7CAhPUz4TKkFAdg="
+        },
+        {
+          "frame": 64,
+          "state": "JlxemgFqxhXPrVQTnFSIprtqhKbPW0ZENUm0b6Q65GQ=",
+          "pixels": "AIJp3DgncuQ66rg6w4K3RMv6K5YpLNopH59kOHTUaIE=",
+          "tick": 241,
+          "presentations": "ojFLvAyE55+mWjyLzs4VvsLaZUR4G9BuQLhgj4p9NYA=",
+          "audio": "UzpkcGPv88/hO1TAP4fVvJQp1Qj/ZbdMdi4T6Wizdv0="
+        },
+        {
+          "frame": 96,
+          "state": "hW1SyL+XkctjUy4LB2iNbqt776K+RtA9fzgnRb57GWQ=",
+          "pixels": "W3+0tYsC4c5JujrQdBzveOzO7XvIQlnXO0vr9i2Gf84=",
+          "tick": 273,
+          "presentations": "N09Ve+ZXoDJ2t2utyu48Rk7BeQIiOuyvogcMvV8A1Nc=",
+          "audio": "a23//wb6AWlDi0w3nTLJYppxxoWoQQ7haRf0nUm5Sq8="
+        },
+        {
+          "frame": 128,
+          "state": "8C20STsZrGkhnp6prA5dWiCB5qaAhwIOh5oC9f/GvDQ=",
+          "pixels": "lRQPRye+fL3wfZQF5QlBQ8laeXeXEKvq62t1UTnx944=",
+          "tick": 305,
+          "presentations": "UCRRn+jECyogGg3s1Z/23gxOoNBVYgQgTEn69i3whOw=",
+          "audio": "EOlb3eHrnatYDkDMcGKINywITEUi2fi2FURI4K/kNPU="
+        },
+        {
+          "frame": 160,
+          "state": "0m5tOM05iJzn3VwRv6Ao1WwInvm9iYuDDngo+lG5IUE=",
+          "pixels": "jjgUFih9J1ufwoqdLEDDguddDMY7YF2xBtczZDcEspY=",
+          "tick": 337,
+          "presentations": "K+ENQ1IBRDi9t4t8hGSLh0QE7z0rMflOkS6XZ+Rylt8=",
+          "audio": "P0aMzIcAKAeMzYQKSRLnCpiWfnbNFmu+UrUkhAQNupE="
+        },
+        {
+          "frame": 192,
+          "state": "YQ1VckzYXiC9gsVrCV+FD27dQH1l7wErxLP5vgTkTGA=",
+          "pixels": "YEx1JP0kvBwO9/eNS9Vo9Wy7taj+DUibTNr9iTHlZ5A=",
+          "tick": 369,
+          "presentations": "bKixApb1eNBw0rUQKsw25l6e+cUvuJmnXGuDFlsWdBE=",
+          "audio": "W4nvCbVv+MDEo+EP9mJjNsJ691bvWMzv+4Zuchqwqhk="
+        },
+        {
+          "frame": 224,
+          "state": "9pKFHyo6iuh3e0d7XDcWYCU2YiiEIXbGuTpCUywWIAo=",
+          "pixels": "4a53l1fudvx0+00TIXR2KQTNbyA4OVy4qxPHC4xKsLo=",
+          "tick": 401,
+          "presentations": "V7XNRD8mibU2kGh5CkUrtOSkUmLl17jESRn6Ks4WzEQ=",
+          "audio": "/yRhZ8ePq6fduXTmR3ReSIuOIVRiPD2l4IFdGlcxtKg="
+        },
+        {
+          "frame": 256,
+          "state": "odVfqoNsqMnQKFw/0lbcKIuz+jR4u4SbtpcG7tAYlr8=",
+          "pixels": "UFlxHaJOyrJPzT7Mz0qxgxoEdAVEgESQtKgLr4oDtLo=",
+          "tick": 433,
+          "presentations": "1CWOBAXCMuUBG0VSFJ+Uue38En7GMeucJdr0DWLNZpk=",
+          "audio": "2g4y3K/hnqwG87clJZj8Z7Yg9fAqEUwdJUn2UBED3k0="
+        },
+        {
+          "frame": 288,
+          "state": "/u5F1gwA5xchhhxEA9nsg3T6bqXyfW77D2Vr6Df/B8k=",
+          "pixels": "PQiQVxRaZR1N/T4zXaJg/kSRyXMXcG13dQJj8bqqic0=",
+          "tick": 465,
+          "presentations": "EvX/wR7w1rialpEbQddQjT8H4DQTQx92/MtgAzhX5mM=",
+          "audio": "gtH4M7Eo6dNyDV2rBnH+dNCDq2TZlMmf6vMzIEwcDMI="
+        },
+        {
+          "frame": 320,
+          "state": "UH8p9Vsqyn22HxXe8ptn78VpsdG8rlKJkMvw0p8irxk=",
+          "pixels": "f3BUQCay/F0vHgtJTla89CeDFFWmQrO7zi4mr1xVQ/s=",
+          "tick": 497,
+          "presentations": "w/cAMQ7kkENR8COLUEBQvXztQlZ0e0utqTIGhf21CPk=",
+          "audio": "jNsp5sd3Cxd4DEp98hX8TsqSDK7QvnN9l3tRzgpzFos="
+        },
+        {
+          "frame": 352,
+          "state": "ro36VwSa8JveKkc9ps42p9ZGbOP9iB86j+zn/IoViAc=",
+          "pixels": "ARd7+FhCiYV+ByLIVxdfZu/5I640fZVsCb4nT4fKxbY=",
+          "tick": 529,
+          "presentations": "Mxls8Jm/IVxa34SxfPNL0oDojjIzQJVXrqmjd0Igx2k=",
+          "audio": "UrdqMwEDVkluH1i+3JMerVWlmH6is7NDY080l1jBrKs="
+        },
+        {
+          "frame": 384,
+          "state": "PUKbndmcbhu8KVQkE2PFSp4kCXmeAMScFKxhXYVQEos=",
+          "pixels": "qQHgZIDFVKs78APccJa0YAYkmKaV/rELEaDz6Z49wjs=",
+          "tick": 561,
+          "presentations": "FYtKhi0OgQwgEIf4wVXg+G40CPHsD1iK1ArJrIIbncE=",
+          "audio": "fOrdZZtpYk5ZMBgSdbchb8DcvRGgL1pYWJ9Y+3MDn14="
+        },
+        {
+          "frame": 416,
+          "state": "ffXDheIF3ULnhDwtUZufvxAT8xsTBrcKj7lebFH3g+c=",
+          "pixels": "XElsnS7dyqmgmmBcosy7DVQekDUw/0DtHSo6OcyVm4c=",
+          "tick": 663,
+          "presentations": "C4Ui/tH2V8WV/GHQPfS2avw89Ah04z2mrRdiVU1ExyA=",
+          "audio": "NZXRUIYuqwwXBpd777B+hVwtEbKpPtpmj6nViS36yck="
+        },
+        {
+          "frame": 445,
+          "state": "JpETMAt+ju1gE5RjoxWSXBCJjVn18ogaf6cvmwxilPA=",
+          "pixels": "oibL7M4upLEc2s8ZkScYd4ZQT08cp/AQ1Nap1HEgSgw=",
+          "tick": 692,
+          "presentations": "61RJphrCM3UuEGma9+wJBx6iPKwoDtskH9LqAgmkSpo=",
+          "audio": "ZtiuF2eQNh374MEQIrHfOBba4TusOMP+BqRWoOJf404="
+        }
+      ]
     }
   }
 }
