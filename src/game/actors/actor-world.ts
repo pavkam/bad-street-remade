@@ -27,6 +27,8 @@ export const RULES = {
 
 /** What a linked actor's state byte says about the attack that holds it. */
 export const LinkedState = {
+  /** The attacker has let go of its target; recovery treats it as ready. */
+  Released: 0,
   /** Nothing in progress. */
   Idle: 1,
   /** An attack has begun and no target has been chosen. */
@@ -35,6 +37,11 @@ export const LinkedState = {
   Selected: 255,
 } as const;
 /** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
+/** An actor's health is a signed byte: zero and negative values both mean it has no stamina left. */
+export function isDepleted(health: number): boolean {
+  return health === 0 || isNegativeByte(toByte(health));
+}
+
 export const NO_LINKED_ANCHOR = 128;
 /** A sound selection with this bit set is ignored while the same sound is already playing. */
 export const SOUND_NO_RESTART_FLAG = 128;
