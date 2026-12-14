@@ -66,8 +66,6 @@ export const ReactionSlot = {
 
 /** Frame selectors from here up name a drawing on any sheet instead of one relative to the actor. */
 export const FIRST_ABSOLUTE_SELECTOR = 90;
-/** An absolute selector is the drawing's global image number plus this offset. */
-export const ABSOLUTE_SELECTOR_OFFSET = 44;
 
 // Each pose name is also its bitmap: `player/short-punch.bmp` holds the player's ShortPunch.
 // Order within a sheet preserves the verified local pose identities, so never sort it.
@@ -901,6 +899,15 @@ export function spriteImageNumber<Kind extends keyof typeof actorPoses>(
 
   return firstSpriteImage(kind) + (local ?? 0);
 }
+
+/**
+ * An absolute selector is the drawing's global image number plus this offset. The absolute range
+ * starts at the first mafioso curl (`CurledForward`, the first drawing any actor borrows from
+ * another sheet), so that drawing's selector is `FIRST_ABSOLUTE_SELECTOR`; this is 44 with the
+ * sheets as they are.
+ */
+export const ABSOLUTE_SELECTOR_OFFSET =
+  FIRST_ABSOLUTE_SELECTOR - spriteImageNumber(EntityKind.Mafioso, 'CurledForward');
 
 /** The selector that shows `pose` of any sheet on any actor (for poses outside the actor's own sheet). */
 export function absoluteSelector<Kind extends keyof typeof actorPoses>(
