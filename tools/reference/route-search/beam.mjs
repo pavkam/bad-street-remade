@@ -98,6 +98,10 @@ for (let step = 0; sim.frame < maxF; step++) {
       }
       if (dead) continue;
       next.push({
+        enemies: f
+          .slice(13)
+          .filter((a) => a)
+          .reduce((s, a) => s + a[1], 0),
         sim: null,
         held,
         inputs: node.inputs.concat(rec),
@@ -120,6 +124,13 @@ for (let step = 0; sim.frame < maxF; step++) {
   }
   next.sort((a, b) => b.fit - a.fit);
   beam = next.slice(0, B);
+  if (process.env.DIV) {
+    // Keep half the beam by fitness and half by progress against the opponents (least health left),
+    // so a fight that costs stamina before it pays off is not pruned in favour of waiting.
+    const keep = Math.ceil(B / 2);
+    const rest = next.slice(keep).sort((a, b) => a.enemies - b.enemies || b.f[12][1] - a.f[12][1]);
+    beam = [...next.slice(0, keep), ...rest.slice(0, B - keep)];
+  }
   if (step % 10 === 0) {
     const n = beam[0];
     console.log(
@@ -131,6 +142,8 @@ for (let step = 0; sim.frame < maxF; step++) {
       n.f[12]?.[1],
       'lives',
       n.f[2],
+      'actors',
+      JSON.stringify(n.f.slice(12).map((a) => a && [a[0], a[1], a[2], a[3], a[4]])),
       'fit',
       n.fit.toFixed(0),
       't',
