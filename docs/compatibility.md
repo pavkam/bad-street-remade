@@ -1,0 +1,115 @@
+# Compatibility results
+
+This page states what is verified against the DOS original, by which check, and how to reproduce it.
+It claims only the paths listed here. "Original" means the DOS executable and data files recorded in the
+Git tag `dos-verification-v1` (commit `30da342def0e045a49adff4ea7f76b03e1b8fe8d`); the tag is never
+modified. "Candidate" means this checkout's TypeScript game. Verified at the head that added this page;
+the gates below passed there (`npm run verify`, `npm run test:e2e:browser` and the locked reference run).
+
+## Summary
+
+| Area                           | What is compared                                                                    | Against                                  | Command                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| Gameplay tapes                 | Every gameplay frame: pixels, session and actor state, random requests              | Original, per tape in CGA and EGA        | `npm run verify:reference`, `npm run test:scenes`       |
+| Timing, presentations, speaker | Frozen-clock presentations and speaker requests                                     | Accepted TypeScript baseline (see below) | same                                                    |
+| Street camera                  | 52 routes, 8,204 frames, hit shake and street ends                                  | Original                                 | `npm run verify:reference`                              |
+| Street hit cues and end gates  | 52 traces                                                                           | Original                                 | `npm run verify:reference`                              |
+| Music and effects              | All 23 cues and every recorded phrasing step                                        | Original instruction playback            | `npm run verify:reference`, `tests/audio-cues.test.mjs` |
+| Title and splash               | Pixels in both profiles                                                             | Chromium recordings of the shipped page  | `npm run verify:reference`                              |
+| Instruction effects            | 40,077 native instruction-effect comparisons (7 faulting-operand cases)             | Original x86 instructions                | `npm run test:original`                                 |
+| Reference contract             | 103,953 original-instruction cases through 27 TypeScript contracts                  | Original x86 instructions                | `npm run test:original`                                 |
+| Shipped page                   | 14 Chromium tests: fight, exit and restart, skyline walk, stages 2 and 3, Web Audio | Recorded browser baseline                | `npm run test:e2e:browser`                              |
+
+## Graphics profiles
+
+CGA and EGA are verified on exactly the paths below, each in both profiles. Both profiles draw one
+320 × 200 picture of palette indices (CGA 0 to 3, EGA 0 to 15) and the presenter maps indices to RGBA, so
+a claim is about the index picture and the explicit CGA dithering and EGA sprite-colour rules.
+
+- **Gameplay tapes**: all 40 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
+  observation for CGA and for EGA (80 recordings, 1,374 intervals of 32 frames, 42,806 gameplay frames in
+  total, 21,403 per profile). Pixels, state and random requests of each recording come from the original.
+- **Street camera**: 26 reachable level and checkpoint starts in both profiles
+  ([calibration](../tests/replays/camera.md)).
+- **Title and splash**: both profiles.
+- **Artwork**: the five street panoramas and checkpoint patches are checked against DOS in every scroll
+  phase ([artwork guide](../tools/artwork/README.md)).
+
+Tandy video is not claimed.
+
+## Tapes
+
+The full table (level × CGA/EGA × opening, checkpoint entry, checkpoint earned, death and continue,
+ending, input-only clear, plus one row per tape with provenance) is the generated
+[replay coverage matrix](replay-coverage-matrix.md). `tests/coverage-matrix.test.mjs` fails when the
+matrix differs from the registry or a tape is registered without a row, so it is the authority; this page
+only groups the classes.
+
+| Class                                         | Tapes                                                                                                                      | Recorded by                                                                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Opening fights, 150 frames each               | `opening-1` to `opening-10`                                                                                                | Tag recorder on the original                                                                                                |
+| Checkpoint death and restart, bomb drop       | `checkpoint-death` (Level 4), `bomb` (Level 7)                                                                             | Tag recorder                                                                                                                |
+| Menu-started clears                           | `victory` (Level 2), `ending-1`, `ending-3`                                                                                | Tag recorder                                                                                                                |
+| Checkpoint-started clears                     | `ending-4` to `ending-10` (Levels 6, 8 and 9 mark the spawn schedule finished at a recorded frame in both implementations) | Tag recorder                                                                                                                |
+| Level 6 karate follow-up and restart          | `karate-followup`                                                                                                          | Tag recorder                                                                                                                |
+| Input-only clears from the opening            | `clear-4`, `clear-5`, `clear-6`, `clear-7`, `clear-10`                                                                     | Original, through [`extra.mjs`](../tools/reference/observations/extra.mjs); keys from a beam search that drove the original |
+| Lost life and continue from the opening       | `death-1`, `-2`, `-3`, `-5`, `-7`, `-8`, `-9`, `-10`                                                                       | Original, through `extra.mjs`; keys from [`death.mjs`](../tools/reference/route-search/death.mjs)                           |
+| Lost life after a checkpoint, restart from it | `death-4-cp1`, `death-5-cp1`, `death-6-cp1`, `death-10-cp2`                                                                | Original, through `extra.mjs`; clear prefix then released keys                                                              |
+
+23 tapes come from the tag, 17 were recorded later on the unmodified original by tooling in this repository
+([observation format](../tools/reference/observations/README.md)). Existing records were never
+rewritten: the later tapes only added keys to `observations.json` and `random.json`.
+Checkpoint transitions that tag tapes already pass are asserted as landmarks in
+[landmarks.mjs](../tests/replays/landmarks.mjs) (Levels 1 and 3 menu clears); the tapes' recorded state
+digests include the checkpoint byte, so these restate the original's values.
+
+### What each recording proves
+
+- **Pixels, state, random requests**: from the original for every tape. The candidate must match each 32-frame interval digest, the sequence of random bounds and the accepted draw values.
+- **Clock, presentations, speaker requests**: from the accepted TypeScript baseline (the restored browser controller), not from the original, because the DOS speaker and video timing are analog. They catch regressions of the accepted browser timing; they do not prove DOS timing. Audio content against the original is the separate cue check (all 23 cues).
+- **Later tapes** (clears and deaths) use a native controller whose state and pixels must reproduce the original exactly; their clock, presentation and speaker digests are new recordings of the candidate, like the karate follow-up.
+- **Random draws** are supplied from the recorded tape; the production game uses `Math.random`. Exact DOS random sequences are not reproduced.
+
+## Known gaps
+
+- **No input-only clear for Levels 8 and 9.** Their endings are covered only by the checkpoint-started tapes `ending-8` and `ending-9`, which mark the spawn schedule finished at a recorded frame. Searches (dozens of beam configurations over several hours, in two rounds) did not find a winning tape, so the board item stays open. Their opening, ending and death/continue are covered; checkpoint-earned is not asserted for either.
+- **No death after a checkpoint for Levels 1, 2, 3, 7, 8 and 9.** Level 7 was tried: standing still after checkpoint 1 only ends the run after the stage clock drains stamina, 2,359 frames, so no cheap route exists.
+- **No checkpoint-entry tape for Levels 1 to 3.** Their checkpoints are covered only as earned during the menu clears.
+- **Level 5 checkpoint-2 street patch**: the `clear-5` search found that the candidate painted beyond the street picture at the checkpoint-2 patch. It was fixed (board #375: the street scenery repeats past the art) and `clear-5` now matches the original in both profiles.
+- Coverage is of the exercised routes. Other fights, drops and orders of events are covered only to the extent that these tapes and the 52 camera routes reach them.
+
+## Outside the browser profile
+
+Not claimed and not tested: exact DOS random number sequences, counter overflow, analog speaker
+waveforms, Tandy video, joystick input and DOS services (files, interrupts, memory). Keyboard input,
+Canvas, Web Audio frequency, noise and silence requests, `Math.random` and the monotonic clock replace
+them. Audio is compared as requests (frequency, duration, order, timing on the controlled clock), not as
+a waveform.
+
+## Reproduce
+
+Use Node.js 22.18 or later in the 22.x series and run `npm ci` first.
+
+| What                                                        | Command                                                                                                                                                                                                                                                                | Needs                                                                      |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Types, lint, format, unit tests and every controller replay | `npm run verify`                                                                                                                                                                                                                                                       | Nothing else                                                               |
+| Only the controller replays                                 | `npm run test:scenes`                                                                                                                                                                                                                                                  | Built `dist` (the command builds)                                          |
+| Coverage matrix drift                                       | `node tests/replays/coverage-matrix.mjs --write` regenerates it; the test fails on drift                                                                                                                                                                               | —                                                                          |
+| Whole original comparison                                   | `git fetch origin tag dos-verification-v1` then `npm run verify:reference`                                                                                                                                                                                             | Git, Python 3 with venv and pip, network for the tag's locked dependencies |
+| Instruction oracle only                                     | `npm run test:original`                                                                                                                                                                                                                                                | the same                                                                   |
+| Shipped page in Chromium                                    | `npx playwright install chromium --only-shell` then `npm run test:e2e:browser`                                                                                                                                                                                         | Playwright 1.66.0 Chromium headless shell                                  |
+| Re-capture the original's tapes                             | see [observation format](../tools/reference/observations/README.md): build a disposable clone of the tag (`npm ci`, `npm run build:reference`, `npm run build`), then `node tools/reference/observations/capture.mjs "$TAG_ROOT"` and compare with `observations.json` | Disposable clone of the tag                                                |
+| Audio cue fixtures                                          | commands in [tests/audio-cues/README.md](../tests/audio-cues/README.md)                                                                                                                                                                                                | Evidence checkout and the frozen browser build                             |
+| Search for new tapes                                        | [`beam.mjs`](../tools/reference/route-search/beam.mjs) (clears), [`death.mjs`](../tools/reference/route-search/death.mjs) (lost life), with `TAG_ROOT` set to the built tag clone                                                                                      | Disposable clone of the tag                                                |
+
+`npm run verify:reference` builds two temporary copies with their own lockfiles (the working tree
+including local edits, and the tag), runs the archived suite and the x86 recorder, compares the candidate
+against every recording and removes both copies. It takes about 40–60 minutes, longer when the machine is busy. When several agents share a
+machine, run it under one lock so two references do not compete for the CPU, for example
+`/usr/bin/lockf -t 7200 /tmp/badstr-reference.lock npm run verify:reference`; the lock is a convention of
+shared machines, not part of the project. GitHub Actions runs `npm run verify`,
+`npm run test:e2e:browser` and `npm run verify:reference` (`.github/workflows/verify.yml`).
+
+New expectation data is recorded from the original, never regenerated from the candidate: add the tape to
+the registry, record it with `capture.mjs` in a disposable tag clone, merge the new keys, and confirm that
+no existing record changed.
