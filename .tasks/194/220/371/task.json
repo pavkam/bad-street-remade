@@ -1,0 +1,14 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Byte/mask idioms left in src/game/entities/assets.ts, pool.ts, asset-actions.ts, spawn presets, src/game/encoding.ts helpers (BYTE_MASK, requiredAt, BYTE_HIGH_BIT) and the entities section of src/data/defaults.ts: give slots, owners, links and counters domain types, move defaults into their owners, retire encoding helpers once unused. Worker agent-assets.",
+  "effective_status": "done",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Name the entity pool and asset-action residue",
+  "version": 2525
+}

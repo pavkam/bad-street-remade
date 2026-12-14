@@ -58,7 +58,6 @@ export class SceneSetup {
 
   loadSceneResourceAndResetViewport(color: number, invalidate: InvalidateTiles): void {
     this.game.renderer.street = undefined;
-    this.game.renderer.sceneParameter = color & 255;
     this.resetAuxiliaryPoolsAndStageLookup();
     this.resetViewportAndSceneTiles(invalidate);
     this.game.camera.resetViewport();
@@ -66,7 +65,6 @@ export class SceneSetup {
     this.game.renderer.paletteForegroundA = this.game.renderer.defaultForegroundColor & 255;
     this.game.renderer.paletteForegroundB = 0;
     this.game.renderer.backgroundColor = color & 255;
-    this.game.renderer.overlayParameter = color & 255;
     this.invalidateFirstSceneTileRow();
   }
 
