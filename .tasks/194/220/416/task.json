@@ -1,0 +1,13 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "game-actor.ts compares LinkedState by order (linked < Active, linked <= 0). Express it as explicit states, with the ordinal cases traced to their writers. Load music by cue name instead of numeric file prefixes (keep or delete the unused cues, with provenance). Check pose-to-sprite-frame coupling for positional indices. Worker agent-moves.",
+  "effective_status": "in progress",
+  "owner_agent": "shell",
+  "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "owner_pane_name": "Claude Code",
+  "pane_name": "Claude Code",
+  "status": "in progress",
+  "title": "Make linked state a discriminated state and drop numeric cue and pose indices",
+  "version": 2733
+}

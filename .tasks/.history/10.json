@@ -4681,5 +4681,726 @@
     "pane_name": "Claude Code",
     "parent": null,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:27.943Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "The failed searches reached Level 8 column 174 and the Level 9 final fight (died at frame 2333, near column 236). Regenerate those best runs (the search is deterministic), record them on the original as deep death tapes, and replay them on the candidate. This checks the late stretches of streets 8 and 9, including any columns past the art, where Level 5 crashed before. Worker agent-assets."
+      ],
+      "id": [
+        null,
+        415
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        208
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Record deep-route tapes for Levels 8 and 9 on the original"
+      ]
+    },
+    "id": 2729,
+    "item": 415,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:28.142Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2730,
+    "item": 415,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:28.169Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        13,
+        14
+      ]
+    },
+    "id": 2731,
+    "item": 208,
+    "kind": "lane",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:54.790Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "game-actor.ts compares LinkedState by order (linked < Active, linked <= 0). Express it as explicit states, with the ordinal cases traced to their writers. Load music by cue name instead of numeric file prefixes (keep or delete the unused cues, with provenance). Check pose-to-sprite-frame coupling for positional indices. Worker agent-moves."
+      ],
+      "id": [
+        null,
+        416
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Make linked state a discriminated state and drop numeric cue and pose indices"
+      ]
+    },
+    "id": 2732,
+    "item": 416,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:54.802Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2733,
+    "item": 416,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:54.817Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        15,
+        16
+      ]
+    },
+    "id": 2734,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:54.838Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        5,
+        4
+      ]
+    },
+    "id": 2735,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:59.428Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "work-rows.ts keeps the original video-memory recurrence: street lines advance 8 px per step and restart at pixel 64000, copying 312 of 320 pixels. Determine whether play can observe it (for example a 312-pixel copy artefact at restart). If not, draw the street straight from the panorama at the camera offset and delete the ring. If it is observable, keep it as a named rule with a frame showing the artefact. Pins: present-frames, street-composition, replays. Worker agent-levels."
+      ],
+      "id": [
+        null,
+        417
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "owner_agent": [
+        null,
+        "shell"
+      ],
+      "owner_block": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "owner_pane_name": [
+        null,
+        "Claude Code"
+      ],
+      "parent": [
+        null,
+        213
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "in progress"
+      ],
+      "title": [
+        null,
+        "Decide whether the work-row ring buffer is observable, then simplify scrolling"
+      ]
+    },
+    "id": 2736,
+    "item": 417,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:59.442Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "in progress"
+      ]
+    },
+    "id": 2737,
+    "item": 417,
+    "kind": "task",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 213,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:59.487Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        17,
+        18
+      ]
+    },
+    "id": 2738,
+    "item": 213,
+    "kind": "lane",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:35:59.550Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        4,
+        3
+      ]
+    },
+    "id": 2739,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:16.882Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "blocked"
+      ]
+    },
+    "id": 2740,
+    "item": 243,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:16.895Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "blocked"
+      ]
+    },
+    "id": 2741,
+    "item": 243,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:18.547Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Blocked: about 4 h of beam search across two rounds (plain, FULL and DIV beams, widths 6-24, holds 2-4, stamina and opponent-health weights, heart rewards) found no input-only clear. Starting from a checkpoint state cannot be stitched to the opening because the random stream and actor state differ there. Needs a new hypothesis (dodge technique for the Level 8 mafioso+bulldog pair at cols 81-87; stamina management for the Level 9 final fight) or a route played by a person. Deep-route coverage is tracked separately."
+      ],
+      "id": [
+        null,
+        418
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        243
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2742,
+    "item": 418,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 243,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:20.548Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "blocked"
+      ]
+    },
+    "id": 2743,
+    "item": 246,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:20.561Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "blocked"
+      ]
+    },
+    "id": 2744,
+    "item": 246,
+    "kind": "task",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 208,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:21.944Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Blocked: about 4 h of beam search across two rounds (plain, FULL and DIV beams, widths 6-24, holds 2-4, stamina and opponent-health weights, heart rewards) found no input-only clear. Starting from a checkpoint state cannot be stitched to the opening because the random stream and actor state differ there. Needs a new hypothesis (dodge technique for the Level 8 mafioso+bulldog pair at cols 81-87; stamina management for the Level 9 final fight) or a route played by a person. Deep-route coverage is tracked separately."
+      ],
+      "id": [
+        null,
+        419
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        246
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2745,
+    "item": 419,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 246,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:23.430Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "f549b07 merged: isUnusedEntityRole is role === EntityRole.Unused (writers traced: only 255, kinds below 128, or 0); Entity.timeout is number|null; SlotSearch.status removed. Worker gates: verify 765, e2e 14, locked reference exit 0."
+      ],
+      "id": [
+        null,
+        420
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2746,
+    "item": 420,
+    "kind": "comment",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:24.853Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Delivered: docs/authoring-levels.md, docs/authoring-enemies.md, docs/compatibility.md, docs/replay-coverage-matrix.md (generated, with a drift test), and AGENTS.md/README updated (789d5ff). Grep at cef7d4e finds no removed identifiers in the docs. Done."
+      ],
+      "id": [
+        null,
+        421
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        239
+      ],
+      "parent": [
+        null,
+        241
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2747,
+    "item": 421,
+    "kind": "comment",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 241,
+    "project": 194
+  },
+  {
+    "action": "updated",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:26.503Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "status": [
+        "in progress",
+        "done"
+      ]
+    },
+    "id": 2748,
+    "item": 241,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:26.575Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "in progress",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2749,
+    "item": 241,
+    "kind": "task",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 239,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:26.593Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        3,
+        4
+      ],
+      "effective_status": [
+        "open",
+        "done"
+      ],
+      "satisfied": [
+        0,
+        1
+      ]
+    },
+    "id": 2750,
+    "item": 239,
+    "kind": "lane",
+    "lane": 239,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-14T15:36:26.609Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        3,
+        4
+      ]
+    },
+    "id": 2751,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
   }
 ]

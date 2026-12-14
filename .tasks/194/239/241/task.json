@@ -2,12 +2,13 @@
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "description": "Document how to edit a street, a named encounter, a move and a score. Update contributor guidance and CI to run native, browser and historical comparisons through their supported interfaces. Record accepted evidence revisions and route coverage.\n\nAcceptance\nClean checkout installs, renders and verifies both modes. Publish exact path coverage, remaining limits, payload/frame measurements and per-component checkpoints. Demonstrate a representative broken change fails each comparison.",
-  "effective_status": "in progress",
+  "effective_status": "done",
   "owner_agent": "shell",
   "owner_block": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
   "owner_pane_name": "Claude Code",
   "pane_name": "Claude Code",
-  "status": "in progress",
+  "satisfied": 1,
+  "status": "done",
   "title": "Publish the authoring guide and compatibility results",
-  "version": 2711
+  "version": 2749
 }
