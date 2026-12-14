@@ -15,6 +15,13 @@ import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 /** SceneSetup owns this subsystem's values and operations. */
 export class SceneSetup {
   constructor(readonly game: GameComponents) {}
+  /** The renderer's state before the first scene: the polling parameters and the impact render control. */
+  resetSceneRendererState(): void {
+    this.game.input.pollingParameterA = 0;
+    this.game.input.pollingParameterB = 0;
+    this.game.renderer.rendererControl = 255;
+  }
+
   resetStageAttackProgress(): void {
     this.game.entities.jumpMomentum = 0;
   }
