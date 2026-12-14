@@ -5,8 +5,7 @@ import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
 import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { VARIANT_TIMERS } from '../../data/entity-rules.js';
-import { requiredAt, toByte } from '../encoding.js';
+import { toByte } from '../encoding.js';
 import { wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, BoundaryMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
@@ -567,11 +566,11 @@ export abstract class CombatantActor extends GameActor {
 
   /**
    * Whether the player is closer than the stage's reach plus a margin of 8 pixels. The reach is the
-   * stage's timer value (VARIANT_TIMERS) and the sum is held in a byte.
+   * stage's timer value (`enemyReach`) and the sum is held in a byte.
    */
   isPlayerWithinMarginalReach(): boolean {
     const threshold = wrapPixels(
-      requiredAt(VARIANT_TIMERS, this.game.session.active.variant) +
+      this.game.levels.definition(this.game.session.active.variant).enemyReach +
         ACTOR_RULES.variantDistanceMargin,
     );
 
