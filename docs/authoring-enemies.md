@@ -1,0 +1,242 @@
+# Authoring an enemy
+
+An enemy is data (sprite poses, moves, hits, a spawn preset) plus one behaviour class. Nothing in the
+engine, renderer or entity pool changes. [`tests/synthetic-enemy.test.mjs`](../tests/synthetic-enemy.test.mjs)
+is the worked example: a "brawler" that reuses the mafioso's sprites, walks at the player, strikes
+once with a new hit and leaves. Every snippet below is from the real code or from that test.
+
+## 1. Poses
+
+A sprite sheet is `poseSheet(folder, poses)` in `src/data/actor-poses.ts`. Each pose name is also its
+bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
+so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
+
+- `anchor`: pixels from the picture's left edge to the actor's origin when facing right. Facing left
+  mirrors the picture around the origin.
+- `hurt`: where the pose can be hit: `near` to `far` along the facing, `floor` to `ceiling` above the ground.
+- `drawn`: the picture's extent (`bearing`, `width`, `bottomInset`, `height`), used to place it and to
+  repaint what it covered.
+
+A sheet that takes part in the shared hit reactions must put its reaction poses at the `ReactionSlot`
+numbers: `stance` 0, `walkSecond` 1, `walkThird` 2, `recoil` 4, `grounded` 5, `reel` 6, `head` 8, `flinch` 9
+(`tests/reaction-slots.test.mjs` lists them per sheet). A sheet that does not use the shared reactions
+is free of this. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
+the mafioso's role: `roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }]`.
+
+A role (`EntityRoleDefinition`) is `{ assetVariant, firstFrame }`: the artwork variant that decides the
+sprite budget region and lanes (`src/data/artwork-layout.ts`), and the global image number of pose 0.
+A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
+`assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
+screen with it. That part belongs to the asset pipeline.
+
+## 2. Moves
+
+A move is a named list of timed poses. `pose(image, duration, motion)` holds a pose for `duration`
+updates; `groundedPose` also drops the actor to ground level; `aloft` and `displaced` move it
+vertically. `motion` defaults to `'preserve'` (keep the current speed); `'stop'` halts the actor, and `{ speed }` sets it. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
+`src/data/actor-animations/mafioso.ts`:
+
+```ts
+export const MAFIOSO_MOVES = {
+  mafiosoWalk: {
+    stride: [
+      groundedPose(poses.WalkWide, 2, { speed: 3.75 }),
+      pose(poses.WalkUpright, 2),
+      pose(poses.WalkStep, 2),
+    ],
+  },
+  ...
+```
+
+A step with a nudge is a `MoveStep { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
+facing just before the pose shows (positive is forward). A move that throws something names it as a
+`LinkedSpawn` (`preset`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
+goes in the move too, as a cue (`SoundCueId`, `src/data/sound-cues.ts`), so the order of sound requests
+is part of the authored move. Thresholds that the actor rolls against live in the move
+(`declineThreshold: 110`), next to the poses they govern, and the behaviour method reads them.
+
+Moves hold data. Decisions stay in the behaviour class.
+
+## 3. Hits
+
+A hit is what an attack reaches and does. The registered form is `InteractionDefinition`
+(`src/data/types.ts`):
+
+```ts
+{ height: -20 & 255, near: 12, far: 25, action: Impact.Combination, damage: 1 }
+```
+
+- Units are game units measured from the attacker, along the way it faces, from the anchor of its
+  current drawing. `near` and `far` are the horizontal reach (positive is ahead; a negative `near`
+  starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
+  height grows downward, so above the ground is negative**.
+- The game stores them as bytes, so a registered definition writes a negative value as a byte
+  (`-20 & 255`). The built-in `HITS` table in `src/data/hits.ts` is written signed and converted by
+  `INTERACTION_TABLE`; a new enemy pushes the byte form onto `definitions.interactions`.
+- The hit's id is its index in `definitions.interactions`. It is also what the struck actor remembers as
+  the hit that struck it. The test takes the next free id: `GAME_DEFINITIONS.interactions.length`.
+- `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
+  `damage` is the health it costs the player. Both must be set; a hit without damage is a
+  missing-data error when the player reacts to it.
+- The vertical reach must overlap the target's `hurt` box. The first version of the test used a
+  mafioso-height strike that never connected; check the numbers against the pose you strike from.
+
+## 4. Reaction slots
+
+An actor holds at most two reactions, one per phase, installed with
+`react(phase, test, { name, create })`:
+
+```ts
+this.react('interruptible', () => this.horizontalPlayerDistance() < 22, {
+  name: 'strike',
+  create: () => this.strike(),
+});
+```
+
+- `'always'`: tested every update, even inside another action.
+- `'interruptible'`: tested only between actions, so a strike in progress finishes first.
+
+The test runs when the actor's action is prepared; when it holds, the action named by `create` replaces
+the current one. `stopReaction(phase)` clears a slot. A new reaction in a phase replaces the old one.
+
+## 5. A behaviour class
+
+Extend `CombatantActor` (`src/game/actors/combatant.ts`) for anything that walks, strikes, is hit
+and falls. It supplies the shared hit reactions (`impactResponse`), signal and death handling, health,
+scoring and the linked-anchor helpers. You supply `initialBehavior(mode)`, and override
+`impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs. From the test:
+
+```js
+class BrawlerActor extends CombatantActor {
+  initialBehavior() {
+    return this.select(this.approach.bind(this), 'spawn:default');
+  }
+
+  *approach() {
+    this.face('linked');
+    this.react('interruptible', () => this.horizontalPlayerDistance() < 22, {
+      name: 'strike',
+      create: () => this.strike(),
+    });
+    for (;;) {
+      for (const frame of MAFIOSO_MOVES.mafiosoWalk.stride) {
+        yield this.presentFrame(frame);
+      }
+    }
+  }
+
+  *strike() {
+    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[1]);
+    this.interact({ definition: BRAWLER_HIT });
+    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[2]);
+    yield this.remove();
+  }
+}
+```
+
+A behaviour is a generator. Effects (`presentFrame`, `interact`, `hurt`, `award`, `face`,
+`alignLinkedAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
+shows a pose for its duration, `refresh()` hands control back to action selection, `remove()` frees the
+slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
+`allowsLinkedFollowup` and `facingOnRefresh` (see section 9). Per-spawn variants come from
+`SpawnBehavior` (`MafiosoActor.initialBehavior` switches on it).
+
+Move decisions that depend on the player or on chance go through `this` helpers
+(`horizontalPlayerDistance()`, `randomAtLeast(threshold)`). Never call `Math.random` in an actor; the game
+injects its random source and the replays rely on the order of draws.
+
+## 6. Registering
+
+A game is built from three things, all injectable. Nothing global is edited:
+
+```js
+const definitions = {
+  ...GAME_DEFINITIONS,
+  roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }],
+  spawns: {
+    ...GAME_DEFINITIONS.spawns,
+    [BRAWLER_PRESET]: {
+      role: BRAWLER_KIND,
+      health: 2,
+      entry: { sceneX: 380, facing: Facing.Left },
+    },
+  },
+  interactions: [...GAME_DEFINITIONS.interactions, BRAWLER_HIT_DEFINITION],
+};
+new GameComponents(definitions, random, { actorClasses: [...ACTOR_CLASSES, BrawlerActor] });
+```
+
+- **Kind.** `Entity.role`, `ActorSpawn.role` and `definitions.roles` are indexed by kind number. The next
+  free kind is the length of `roles`, and `actorClasses` must hold the class at the same index (the
+  roster reads `actorClasses[role]`).
+- **Preset.** `definitions.spawns` is keyed by preset number; `ActorSpawn` has the kind, starting
+  health, entry position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors
+  with a timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.
+- **Constructor.** `GameComponents(definitions?, randomInteger?, { levels?, actorClasses? })`. The defaults
+  are the shipped game, so existing callers are unaffected.
+
+## 7. Spawning from a scenario
+
+Streets are authored as stage generators in `src/scenarios/` and registered through `LevelRegistry`
+(see `tests/synthetic-level.test.mjs`). A scenario asks for a preset, and the pool initializes the
+entity from `definitions.spawns`, which in turn builds the actor from `actorClasses`. A test can skip the
+street and initialize the slot directly:
+
+```js
+game.entityAssets.initializeEntityFromDescriptor(1, BRAWLER_PRESET);
+```
+
+The player is slot 0. Spawning respects the artwork conflict rules, so a preset whose variant would
+overlap one already on screen is retried later, as for built-in enemies.
+
+## 8. Testing
+
+Follow `tests/synthetic-enemy.test.mjs`: build the game with injected random (`() => 0`) and a fixed
+control source, place the player and the enemy, then drive the real update order for N ticks:
+
+```js
+game.actors.prepareActions();
+game.actionFrames.advanceEntityActionFrames(services);
+game.entities.framesPending = 1;
+game.renderGeometry.deriveEntityAndBackgroundRenderGeometry();
+game.frames.updateEntitySpriteFrames();
+```
+
+Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
+health fell, the role became unused (`role & 0x80`), the drawn frame is `firstFrame + frameSelector`. Positions
+and `projectedX` only advance when the geometry step runs, so leave it in the loop. Also assert that the
+shipped definitions and class list are unchanged. For anything that reaches the picture or sound, run
+`npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs
+`npm run verify:reference` as well.
+
+## 9. Rules an author must not break
+
+These come from the original and are covered by replays and the reference. They hold for every enemy.
+
+- **Update order.** Actors advance in descending slot order, every update, over the same entity record
+  that movement, geometry and drawing use. Do not cache another actor's fields across a yield; read them
+  when needed. Do not reorder or batch the loop.
+- **Facing at refresh.** What an action does when it ends (`refresh()`) depends on which way the actor faces
+  at that moment. A selection that must come back turned a fixed way says so with
+  `facingOnRefresh: Facing.Left` (see `MafiosoActor.initialBehavior`), and `face(...)` is the only way to
+  change facing in a behaviour. Never write `state.facing` or `direction` directly.
+- **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
+  to it through `linkedSlot`, and its next selection waits for the linked state to be idle
+  (`linkedRecoveryReady`, `linkedRecoveryIdle`). A selection that must not accept a follow-up while it
+  runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
+  only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the
+  original's one-byte wrap.
+- **Suspension.** A reaction that interrupts an action may save it (`saveCurrentAction`), and the saved
+  generator resumes later with its local variables and its pose count intact. So keep progress in
+  generator locals or in fields the action owns, never in a field that a different action can overwrite,
+  and do not yield between a state change and the effect that depends on it. A generator must yield a
+  scheduling signal (`presentFrame`, `refresh`, `remove`); same-update continuation, next-update pause
+  and cancellation have different timing, so use the matching call, not a bare `yield`.
+- **Mutually exclusive drops and ownership.** The pool has a fixed number of slots, and artwork regions
+  are claimed per variant. Release through `remove()`; do not free storage by hand.
+- **Randomness and sound order.** Draw random numbers and request cues in the order the original does, and
+  only through the injected source and the cue ids in the moves. The replays compare the order and timing
+  of sound requests, and a different draw order changes what happens many frames later.
+- **Units.** `x` and `y` are unsigned positions in wrapping spaces (x 0..511, y 0..255) and the wrap is
+  observable. `direction`, `side`, `horizontalDelta` and `linkedAnchorDelta` are signed; use
+  `ActorDirection.Right/Left` and `nudge`, not byte arithmetic.
