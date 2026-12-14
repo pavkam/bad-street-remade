@@ -1,7 +1,9 @@
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { NO_SCORE } from './session/score-value.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
+import { hudInk, hudLayout } from '../data/hud-layout.js';
 import { screenText } from '../data/screen-text.js';
+import { SoundCueId } from '../data/sound-cues.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import { BYTE_MASK, requiredAt } from './encoding.js';
@@ -26,6 +28,11 @@ import type { SceneColor } from './rendering/scene/colors.js';
 /** The menu's player-count choice swaps one player for two by flipping both low bits. */
 const PLAYER_COUNT_TOGGLE = 3;
 const ATTRACT_EXIT_WAITS = 100;
+/** Scene updates the "STAGE n" message and the stage-complete banner stay up. */
+const STAGE_START_MESSAGE_UPDATES = 90;
+const STAGE_COMPLETE_BANNER_UPDATES = 150;
+/** Menu polls (three updates each) without a key before the attract demo starts. */
+const MENU_IDLE_ROUNDS_BEFORE_DEMO = 160;
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
@@ -246,7 +253,7 @@ export class BadstrGame {
 
         if (
           state.scenes.prepareStageStartMessage(this.invalidateTiles) &&
-          (await this.waitWithSceneUpdates(90))
+          (await this.waitWithSceneUpdates(STAGE_START_MESSAGE_UPDATES))
         ) {
           break;
         }
@@ -275,7 +282,7 @@ export class BadstrGame {
           break;
         }
 
-        if (state.audio.soundSequence === 23) {
+        if (state.audio.soundSequence === SoundCueId.Knockdown) {
           state.audio.soundSequence = SoundSequence.Music;
         }
 
@@ -303,10 +310,11 @@ export class BadstrGame {
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     state.hud.drawHighScoreLeader(this.invalidateTiles);
 
-    for (let cell = 39; cell >= 0; cell--) {
-      this.components.renderer.overlayTiles[200 + cell] = 1;
-      this.components.renderer.overlayTiles[240 + cell] = 1;
-    }
+    state.renderer.overlayTiles.fill(
+      hudInk.blank,
+      hudLayout.menuBlankInkRows.from,
+      hudLayout.menuBlankInkRows.to,
+    );
 
     for (;;) {
       state.session.attractCountdown = 0;
@@ -368,7 +376,7 @@ export class BadstrGame {
 
         state.session.attractCountdown++;
 
-        if (state.session.attractCountdown === 160) {
+        if (state.session.attractCountdown === MENU_IDLE_ROUNDS_BEFORE_DEMO) {
           state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
           state.session.playerCount = 0;
           state.session.active.variant = 0;
@@ -527,14 +535,16 @@ export class BadstrGame {
     drawScreenText(state, screenText.stageComplete, this.invalidateTiles);
 
     if (state.session.stageSecondsRemaining !== 0) {
-      for (let digit = 2; digit >= 0; digit--) {
-        this.components.renderer.primaryTiles[505 + digit] = requiredAt(
-          this.components.renderer.primaryTiles,
-          19 + digit,
+      const { primaryTiles } = state.renderer;
+
+      for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
+        primaryTiles[hudLayout.timeBonusDigits.at + digit] = requiredAt(
+          primaryTiles,
+          hudLayout.timer.at + digit,
         );
       }
 
-      this.invalidateTiles({ left: 100, right: 112, top: 96, bottom: 104 });
+      this.invalidateTiles(hudLayout.timeBonusDigits.dirty);
       drawScreenText(state, screenText.timeBonus, this.invalidateTiles);
     }
 
@@ -543,7 +553,7 @@ export class BadstrGame {
     );
     state.hud.drawActivePlayerScore(this.invalidateTiles);
 
-    if (await this.waitWithSceneUpdates(150)) {
+    if (await this.waitWithSceneUpdates(STAGE_COMPLETE_BANNER_UPDATES)) {
       return true;
     }
 
