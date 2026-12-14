@@ -1,11 +1,11 @@
-import { EGA_SPRITE_COLORS } from '../../../data/palettes.js';
+import { EGA_SPRITE_INKS } from '../../../data/palettes.js';
 import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { copyPixels, fillPixels } from '../pixels.js';
-import { TileGrid } from '../video-format.js';
+import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 
@@ -135,7 +135,7 @@ export class EgaRenderer {
         const color = requiredAt(this.game.renderer.overlayTiles, source + TileGrid.Columns);
 
         if (color !== requiredAt(this.game.renderer.overlayTiles, source)) {
-          const special = ((this.game.renderer.rendererPhaseAndFlags & 16) >>> 1) & color;
+          const special = SPECIAL_TILE_COLOR_BIT & color;
 
           this.game.renderer.tileColorModes[column] = special;
           this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK);
@@ -147,7 +147,7 @@ export class EgaRenderer {
   /** Fill each clipped span with the original EGA colour for its palette index. */
   drawEgaSpans(surface: Uint8Array, spans: readonly SpriteSpan[], layout: SpriteSpanLayout): void {
     for (const span of spans) {
-      const color = requiredAt(EGA_SPRITE_COLORS, span.paletteIndex & 63) & LOW_NIBBLE_MASK;
+      const color = requiredAt(EGA_SPRITE_INKS, span.paletteIndex & 63);
       const length = span.rightPixel - span.leftPixel;
 
       for (let row = 0; row < layout.rowCount; row++) {

@@ -27,6 +27,13 @@ export const EGA_RGB = [
   0xaa5500, 0xff5555, 0x555555, 0xaaaaaa, 0x55ff55, 0x5555ff, 0x55ffff,
 ] as const;
 
+/**
+ * A tile colour with this bit set (colours 8 to 15) is drawn in two colours from its glyph's bit
+ * mask; the original derived the rule from bit 16 of its renderer flags byte, which the session
+ * sets once and nothing clears (the scene's phase offsets are at most 3).
+ */
+export const SPECIAL_TILE_COLOR_BIT = 8;
+
 export const TileGrid = {
   Columns: 40,
   Rows: 25,

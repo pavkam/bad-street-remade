@@ -1,4 +1,4 @@
-import { HEIGHT_LANE_COUNT, SCENE_BASE_HEIGHT, STANDING_ROW } from '../../data/entity-rules.js';
+import { HEIGHT_LANE_COUNT, STANDING_ROW } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import {
   ENTITY_CAPACITY,
@@ -171,8 +171,6 @@ export class PlayerSession {
       height -= LANE_SPACING;
       this.game.entities.laneBaselines[lane] = height;
     }
-
-    this.game.renderer.baseHeight = SCENE_BASE_HEIGHT;
   }
 
   advanceStageState(): { variant: number } {

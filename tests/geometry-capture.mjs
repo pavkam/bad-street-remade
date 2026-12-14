@@ -85,7 +85,6 @@ function randomizeEntities(game, random) {
     cell.owner = random(3) === 0 ? 255 : random(5);
     cell.offset = pick(random, [0, 24, 48, 72]);
     cell.savedOwner = cell.owner;
-    cell.savedOffset = cell.offset;
   }
 }
 
@@ -99,13 +98,15 @@ function state(game) {
     entities.interactionFar,
     entities.playerAnchorCorrection,
     entities.boundaryMeasurement,
-    renderer.derivedX,
-    renderer.derivedMasks,
-    renderer.ownerCells,
-    renderer.bandX,
+    renderer.ownerCells.map(({ owner, offset, savedOwner, tile }) => [
+      owner,
+      offset,
+      savedOwner,
+      tile,
+    ]),
     renderer.firstBandX,
     renderer.firstBandY,
-    renderer.baseHeight,
+    Number(renderer.firstBandPastPage),
     renderer.rendererResponseCount,
     renderer.sceneCallbackFlag,
   ]);
