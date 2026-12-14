@@ -18,8 +18,8 @@ export class BasketballActor extends EffectActor {
   protected *throwBasketball(): ActorSequence {
     const move = BASKETBALL_MOVES.throwBasketball;
 
-    this.chooseHeightPhase();
-    this.copyLinkedMotion();
+    this.chooseRandomHeightPhase();
+    this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'removeParticle',

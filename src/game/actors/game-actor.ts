@@ -533,30 +533,6 @@ export abstract class GameActor extends ActorWorld {
     return this.game.randomInteger(RULES.randomRange) >= threshold;
   }
 
-  decideAfter(perform: () => void, decision: boolean): boolean {
-    perform();
-
-    return decision;
-  }
-
-  advanceJumpProgress(): boolean {
-    this.increaseJumpMomentum();
-
-    return false;
-  }
-
-  copyLinkedMotion(): boolean {
-    this.copyLinkedMovementFacing();
-
-    return false;
-  }
-
-  chooseHeightPhase(): boolean {
-    this.chooseRandomHeightPhase();
-
-    return true;
-  }
-
   /**
    * Marks the impact render control and reports whether the actor's artwork has the short action
    * bank. The original also assigned the effect's draw action to the sprite channels; the

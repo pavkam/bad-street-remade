@@ -39,8 +39,8 @@ export class GorillaAttackActor extends EffectActor {
     const move = GORILLA_ATTACK_MOVES.spinBanana;
 
     this.assignCurrentAssetEffect();
-    this.chooseHeightPhase();
-    this.copyLinkedMotion();
+    this.chooseRandomHeightPhase();
+    this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       name: 'removeParticle',
