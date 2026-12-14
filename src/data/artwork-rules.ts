@@ -81,3 +81,12 @@ export function artworkCellsOverlap(first: number, second: number): boolean {
 
   return [...(sharedCells[first] ?? [])].some((cell) => cells?.has(cell));
 }
+
+/**
+ * Whether an artwork variant's sprite channels end in the short action bank (channels below 8).
+ * In the original channel table only the full-field variant lists channels 4 to 7; the others
+ * end at a terminator or reach channels 8 to 15. The entity residue fixture pins variants 0 to 9.
+ */
+export function hasShortActionBank(variant: number): boolean {
+  return variant === ArtworkVariant.FullField;
+}

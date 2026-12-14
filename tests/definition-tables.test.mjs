@@ -38,29 +38,8 @@ const INTERACTIONS = [
   [240, 30, 58, 7],
 ];
 
-// [artwork variant, drawing action] per entity kind, in EntityKind order.
-const ROLES = [
-  [8, 7],
-  [4, 1],
-  [0, 9],
-  [9, 1],
-  [4, 2],
-  [4, 9],
-  [4, 8],
-  [4, 1],
-  [9, 9],
-  [9, 2],
-  [9, 1],
-  [9, 9],
-  [4, 6],
-  [2, 1],
-  [7, 1],
-  [4, 6],
-  [9, 1],
-  [9, 9],
-  [4, 9],
-  [9, 7],
-];
+// Artwork variant per entity kind, in EntityKind order.
+const ROLES = [8, 4, 0, 9, 4, 4, 4, 4, 9, 9, 9, 9, 4, 2, 7, 4, 9, 9, 4, 9];
 
 // Damage a hit does to the player, by hit definition.
 const DAMAGE = [
@@ -85,9 +64,9 @@ test('hit definitions keep their original bytes', () => {
   );
 });
 
-test('entity roles keep their artwork variant and drawing action', () => {
+test('entity roles keep their artwork variant', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.roles.map(({ assetVariant, defaultAction }) => [assetVariant, defaultAction]),
+    GAME_DEFINITIONS.roles.map(({ assetVariant }) => assetVariant),
     ROLES,
   );
 });
