@@ -2,10 +2,9 @@ import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { RENDER_REGION_MASKS } from '../../../data/drawing-rules.js';
 import { type DisplayProfile, Picture, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
-import { WORK_ROWS, WorkRows } from '../work-rows.js';
 import { paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { EntityRole, Facing } from '../../game-rules.js';
-import type { VideoBuffers } from '../video-buffers.js';
+import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -140,7 +139,6 @@ export class SceneRenderer {
   regions: BackgroundRegion[] = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
-  rows = new WorkRows(WORK_ROWS);
   palettes: number[] = Array.from({ length: 320 }, () => 0);
   tileColorModes: number[] = Array.from({ length: 40 }, () => 0);
   backgroundColor = 0;
@@ -229,7 +227,7 @@ export class SceneRenderer {
       this.clipLeft = Math.floor(this.clipLeft / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
       this.clipRight =
         Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-      paintStreetRectangle(street, this.game.camera.viewportLeftPixels, this.rows, buffers, {
+      paintStreetRectangle(street, this.game.camera.viewportLeftPixels, buffers, {
         left: this.clipLeft * 2,
         right: this.clipRight * 2,
         top,
@@ -387,7 +385,7 @@ export class SceneRenderer {
             return;
           }
 
-          drawCgaSpans(this.rows, buffers.work, spans, layout);
+          drawCgaSpans(buffers.work, spans, layout);
         },
       );
     }
@@ -437,14 +435,7 @@ export class SceneRenderer {
   }
 
   scrollVideoWorkBufferRows(buffers: VideoBuffers): void {
-    if (buffers.kind === 'ega') {
-      this.game.ega.scrollEgaWorkBufferRows(buffers);
-    } else {
-      this.rows.scroll((from, to, count) => {
-        copyPixels(buffers.work, buffers.work, from, to, count);
-        copyPixels(buffers.underlay, buffers.underlay, from, to, count);
-      });
-    }
+    scrollStreetLines(buffers);
 
     this.game.renderer.flushBounds.left = 0;
     this.game.renderer.pendingBounds.left = 156;
@@ -533,7 +524,7 @@ export class SceneRenderer {
       copyPixels(
         buffers.work,
         buffers.video,
-        this.rows.offsetOf(line) + left,
+        lineOffset(line) + left,
         shown * Picture.Width + left,
         width,
       );
