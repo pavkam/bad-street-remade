@@ -24,6 +24,22 @@ export interface IndexedBitmap {
   readonly palette: readonly number[];
 }
 
+/** "BM" read as a little-endian 16-bit value. */
+const BITMAP_MAGIC = 0x4d42;
+const RGB_MASK = 0xffffff;
+/** Byte offsets of the fields read from a Windows bitmap file and its 40-byte info header. */
+const BMP = {
+  fileSize: 2,
+  pixelOffset: 10,
+  headerSize: 14,
+  width: 18,
+  height: 22,
+  planes: 26,
+  bitsPerPixel: 28,
+  compression: 30,
+  colorCount: 46,
+} as const;
+const MAX_PALETTE_COLORS = 256;
 const FILE_HEADER_BYTES = 14;
 const INFO_HEADER_BYTES = 40;
 const PALETTE_ENTRY_BYTES = 4;
@@ -36,26 +52,26 @@ export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
   }
 
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const pixelOffset = view.getUint32(10, true);
-  const headerSize = view.getUint32(14, true);
-  const width = view.getInt32(18, true);
-  const signedHeight = view.getInt32(22, true);
+  const pixelOffset = view.getUint32(BMP.pixelOffset, true);
+  const headerSize = view.getUint32(BMP.headerSize, true);
+  const width = view.getInt32(BMP.width, true);
+  const signedHeight = view.getInt32(BMP.height, true);
   const height = Math.abs(signedHeight);
-  const colorCount = view.getUint32(46, true);
+  const colorCount = view.getUint32(BMP.colorCount, true);
   const stride = Math.ceil(width / PALETTE_ENTRY_BYTES) * PALETTE_ENTRY_BYTES;
   const paletteEnd = FILE_HEADER_BYTES + headerSize + colorCount * PALETTE_ENTRY_BYTES;
 
   if (
-    view.getUint16(0, true) !== 0x4d42 ||
-    view.getUint32(2, true) !== bytes.length ||
+    view.getUint16(0, true) !== BITMAP_MAGIC ||
+    view.getUint32(BMP.fileSize, true) !== bytes.length ||
     headerSize !== INFO_HEADER_BYTES ||
-    view.getUint16(26, true) !== 1 ||
-    view.getUint16(28, true) !== BITS_PER_PIXEL ||
-    view.getUint32(30, true) !== 0 ||
+    view.getUint16(BMP.planes, true) !== 1 ||
+    view.getUint16(BMP.bitsPerPixel, true) !== BITS_PER_PIXEL ||
+    view.getUint32(BMP.compression, true) !== 0 ||
     width <= 0 ||
     height === 0 ||
     colorCount === 0 ||
-    colorCount > 256 ||
+    colorCount > MAX_PALETTE_COLORS ||
     pixelOffset < paletteEnd ||
     pixelOffset > bytes.length ||
     stride * height > bytes.length - pixelOffset
@@ -66,7 +82,7 @@ export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
   const palette = Array.from(
     { length: colorCount },
     (_, index) =>
-      view.getUint32(FILE_HEADER_BYTES + headerSize + index * PALETTE_ENTRY_BYTES, true) & 0xffffff,
+      view.getUint32(FILE_HEADER_BYTES + headerSize + index * PALETTE_ENTRY_BYTES, true) & RGB_MASK,
   );
   const pixels = new Uint8Array(width * height);
 
@@ -130,6 +146,11 @@ function splashPixels(bitmap: IndexedBitmap): Uint8Array {
   return Uint8Array.from(bitmap.pixels);
 }
 
+/** An original EGA palette register as the 4-bit RGBI index: colour bits 0-2, intensity from bit 4. */
+function rgbiOfEgaRegister(register: number): number {
+  return (register & 7) | ((register >>> 1) & 8);
+}
+
 function titlePicture(source: Uint8Array, profile: GraphicsProfile): IndexedBitmap {
   const picture = decodeIndexedBitmap(source);
 
@@ -140,7 +161,7 @@ function titlePicture(source: Uint8Array, profile: GraphicsProfile): IndexedBitm
   const palette =
     profile === 'cga'
       ? [0, 3, 5, 7].map((index) => requiredAt(CGA_RGB, index))
-      : ORIGINAL_EGA_PALETTE.map((entry) => requiredAt(CGA_RGB, (entry & 7) | ((entry >>> 1) & 8)));
+      : ORIGINAL_EGA_PALETTE.map((entry) => requiredAt(CGA_RGB, rgbiOfEgaRegister(entry)));
   const inks = picture.palette.map((rgb, index) => {
     if (palette[index] === rgb) {
       return index;
