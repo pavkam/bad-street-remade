@@ -60,8 +60,9 @@ What an enemy decides by chance, and how many laps it patrols, is written in its
 ## 1. Poses
 
 A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
-bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
-so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
+bitmap (`WalkWide` is `mafioso/walk-wide.bmp`). A sheet states no order and nothing counts poses: a pose is
+its name. (The numbers the DOS recordings hold for poses are a table of the tests,
+`tests/adapters/recorded/pose-order.mjs`.) Each pose carries three pieces of geometry (`PoseGeometry`):
 
 All of it is in world units, whatever resolution the pictures are drawn at.
 

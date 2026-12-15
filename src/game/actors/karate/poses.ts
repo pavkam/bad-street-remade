@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
-/** The KarateGuy's poses, in the order its sprite sheet holds them (never sort it). */
+/** The KarateGuy's poses. */
 export const sheet = poseSheet(
   'karate-guy',
   {
@@ -31,7 +31,7 @@ export const sheet = poseSheet(
   },
 );
 
-/** The KarateHands's poses, in the order its sprite sheet holds them (never sort it). */
+/** The KarateHands's poses. */
 export const handsSheet = poseSheet('karate-hands', {
   Diagonal: {
     anchor: 24,
