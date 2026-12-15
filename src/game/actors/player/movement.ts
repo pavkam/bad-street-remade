@@ -8,6 +8,8 @@ import type { PlayerActor } from './actor.js';
 
 /** Rows the player rises while a jump kick can hit. */
 const JUMP_KICK_RISE = 32;
+/** What each jump-momentum increase adds (the total saturates at a byte). */
+const JUMP_MOMENTUM_STEP = 65;
 /** Jump momentum from which a jump counts as long. */
 const LONG_JUMP_THRESHOLD = 195;
 
@@ -17,7 +19,13 @@ export class PlayerMovementMoves {
 
   /** Builds up the jump momentum, then picks the trajectory from it. */
   selectJumpArc(jumps: JumpArcs): JumpArc {
-    this.player.increaseJumpMomentum();
+    // Adds one step of jump momentum, saturating at the maximum (the original's momentum callback).
+    // Whatever it returns, the script's decision after it is always "clear", so the tucked jump arc
+    // that once hung on that decision can never be taken. The stored momentum is already 0 to 255:
+    // its writers are this, the scheduler's decay (floored at 0) and the pool's reset to 0.
+    const entities = this.player.game.entities;
+
+    entities.jumpMomentum = Math.min(entities.jumpMomentum + JUMP_MOMENTUM_STEP, BYTE_MASK);
 
     if (this.hasShortJumpMomentum()) {
       return jumps.lowTuck;

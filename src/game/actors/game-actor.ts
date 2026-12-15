@@ -293,12 +293,8 @@ export abstract class GameActor extends ActorWorld {
   }
 
   initializeBehavior(mode: SpawnBehavior): void {
-    this.setDefaultSelection(this.initialBehavior(mode));
-    // Fixed recovery resumes with the neutral selection until an interruption replaces it.
-    this.control.resumeSelection = this.initialBehavior(SpawnBehavior.Default);
-  }
+    const selection = this.initialBehavior(mode);
 
-  setDefaultSelection(selection: ActionSelection): void {
     this.control.defaultSelection = selection;
     this.control.lastSelection = selection;
     this.control.desiredSelection = selection;
@@ -306,6 +302,8 @@ export abstract class GameActor extends ActorWorld {
     this.control.immediate = false;
     this.control.death = 'none';
     this.beginBehavior(selection.behavior);
+    // Fixed recovery resumes with the neutral selection until an interruption replaces it.
+    this.control.resumeSelection = this.initialBehavior(SpawnBehavior.Default);
   }
 
   readSelection(_controls: ControlSource): ActionSelection {
