@@ -81,7 +81,7 @@ for (const graphics of ['cga', 'ega']) {
 
       const player = entities.items[entities.playerEntitySlot];
       const opponentSlot = entities.items.findIndex(
-        (actor) => actor.role !== 255 && actor !== player,
+        (actor) => actor.role !== undefined && actor !== player,
       );
 
       assert.ok(opponentSlot >= 0);

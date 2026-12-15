@@ -23,7 +23,7 @@ test('actor allocation selects the highest free slot', () => {
   }
 
   for (const slot of [0, 2, 4]) {
-    game.entities.items[slot].role = 255;
+    game.entities.items[slot].role = undefined;
     assert.deepEqual(game.entities.findFreeEntitySlot(), { found: true, slot });
   }
 });
@@ -36,7 +36,7 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   const initial = [1, 1, 255, 1, 2];
 
   for (const [slot, actor] of entities.items.entries()) {
-    actor.role = slot === 3 ? 255 : 0;
+    actor.role = slot === 3 ? undefined : 0;
     setRecorded(actor, 'timeout', initial[slot]);
   }
 

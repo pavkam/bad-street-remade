@@ -29,7 +29,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
       entities.items
-        .filter((e) => e.role !== 255 && e.role !== 0)
+        .filter((e) => e.role !== undefined && e.role !== 0)
         .map(({ role, health }) => [role, health]),
       scenario.finishSpawnSchedule.actors,
       where,
@@ -41,7 +41,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
     assert.equal(stage.encounter.finished, true, where);
     assert.equal(stage.encounter.scrollGate, 'background-held', where);
     assert.deepEqual(
-      entities.items.filter((e) => e.role !== 255).map((e) => e.role),
+      entities.items.filter((e) => e.role !== undefined).map((e) => e.role),
       [0],
       where,
     );
@@ -73,7 +73,7 @@ function checkFrame(scenario, frame, components, where) {
     return;
   }
 
-  const actors = entities.items.filter((actor) => actor.role !== 255);
+  const actors = entities.items.filter((actor) => actor.role !== undefined);
   const drops = actors
     .filter((actor) => actor.role === FLYING_HEART || actor.role === BOMB)
     .map((actor) => actor.role);

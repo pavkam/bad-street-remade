@@ -31,12 +31,12 @@ for (const graphics of ['cga', 'ega']) {
             actor = state.actors.get(player);
           } else {
             for (const [slot, entity] of state.entities.items.entries()) {
-              if (slot === player || entity.role >= 128) {
+              if (slot === player || entity.role === undefined) {
                 continue;
               }
 
               state.entityAssets.releaseEntityAssetStorage(slot);
-              entity.role = 255;
+              entity.role = undefined;
               entity.artwork = undefined;
               state.actors.release(slot);
             }

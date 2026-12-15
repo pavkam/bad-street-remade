@@ -15,7 +15,7 @@ import { Screen } from '../screen.js';
 import { toPixels } from '../../world/projection.js';
 import { EDGE_MASK } from './edge-mask.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
-import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
+import { ENTITY_CAPACITY } from '../../entities/entity-slots.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
 import {
@@ -176,7 +176,7 @@ export class SceneFrames {
       // The old extent is repainted, so the dirty box starts as the view's previous extent.
       Object.assign(view.dirtyBox, view.box);
 
-      if (isUnusedEntityRole(view.previousRole)) {
+      if (view.previousRole === undefined) {
         actor.shownPose = undefined;
         view.pose = undefined;
         Object.assign(view.box, EMPTY_BOX);
@@ -208,8 +208,7 @@ export class SceneFrames {
         pose: actor.shownPose,
       });
 
-      view.previousRole =
-        view.previousProjectedX === 0 || anchorY === 0 ? EntityRole.Unused : actor.role;
+      view.previousRole = view.previousProjectedX === 0 || anchorY === 0 ? undefined : actor.role;
 
       return changed;
     }

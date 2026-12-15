@@ -3,7 +3,7 @@ import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
+import { ENTITY_CAPACITY } from '../entities/entity-slots.js';
 import { isNoScore, NO_SCORE } from './score-value.js';
 import { GameParameters } from '../parameters.js';
 import { PlayerOrdinal } from './player-ordinal.js';
@@ -151,7 +151,7 @@ export class GameHud {
     if (
       slot === undefined ||
       slot >= ENTITY_CAPACITY ||
-      isUnusedEntityRole(this.game.entities.slot(slot).role)
+      this.game.entities.slot(slot).role === undefined
     ) {
       return undefined;
     }

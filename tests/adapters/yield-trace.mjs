@@ -252,7 +252,7 @@ export function traceBehavior({
       state.facing,
       state.direction,
       JSON.stringify(recordedIdentity(actor.control.lastSelection?.identity)),
-      state.role,
+      state.role ?? 255,
       player.health,
       draws,
       log.splice(0),
