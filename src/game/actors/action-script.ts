@@ -26,6 +26,14 @@ export type SetAside = SuspendedAction | ActorBehavior;
  * The action an actor is running: its behavior as a script, the frames it has presented, the action
  * set aside to resume (a running one, or just the behavior to start again) and the count of passes
  * its counted stretches share. It knows nothing of the entity or of what an action does.
+ *
+ * Three places run user code that can write back into the script while it is being changed, and the
+ * order of the calls here is the original's because of them:
+ * - `tick` runs the behavior, which calls verbs that start (`begin`, which cancels the script that is
+ *   executing), resume, set aside or count passes;
+ * - cancelling (`stop`, `start`, `restore`, `dispose`) runs the behavior's finally blocks, which can
+ *   read the actor (so what the actor sets before a cancel, like the last selection on resume, comes first);
+ * - a reaction's test (see Reactions) can install, remove or change reactions while it is asked.
  */
 export class ActionScript {
   framesPresented = 0;
