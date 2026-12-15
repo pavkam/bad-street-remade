@@ -360,6 +360,58 @@ export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDe
   return roles;
 }
 
+/** The names a family wants numbers for: its kinds, spawn presets and hits. */
+export interface FamilyNames<
+  Kind extends string = string,
+  Preset extends string = string,
+  Hit extends string = string,
+> {
+  readonly kinds?: readonly Kind[];
+  readonly presets?: readonly Preset[];
+  readonly hits?: readonly Hit[];
+}
+
+/** The numbers `claimIds` hands out, by name. */
+export interface FamilyIds<
+  Kind extends string = string,
+  Preset extends string = string,
+  Hit extends string = string,
+> {
+  readonly kinds: Readonly<Record<Kind, number>>;
+  readonly presets: Readonly<Record<Preset, number>>;
+  readonly hits: Readonly<Record<Hit, number>>;
+}
+
+/**
+ * Numbers a new family's kinds, presets and hits, in the order named, after those of `families`: a
+ * family writes `ids.kinds.spark` in its moves and tables and never counts. `families` is every
+ * family the game will have before this one, so claim in registration order; `checkFamilies` still
+ * refuses a number two families both took.
+ */
+export function claimIds<
+  Kind extends string = never,
+  Preset extends string = never,
+  Hit extends string = never,
+>(
+  families: readonly ActorFamily[],
+  names: FamilyNames<Kind, Preset, Hit>,
+): FamilyIds<Kind, Preset, Hit> {
+  const numbered = <Name extends string>(
+    list: readonly Name[] | undefined,
+    first: number,
+  ): Record<Name, number> =>
+    Object.fromEntries((list ?? []).map((name, index) => [name, first + index])) as Record<
+      Name,
+      number
+    >;
+
+  return {
+    kinds: numbered(names.kinds, nextKind(families)),
+    presets: numbered(names.presets, nextPreset(families)),
+    hits: numbered(names.hits, nextHit(families)),
+  };
+}
+
 /** The next entity kind a family can claim: the kinds are numbered without a gap. */
 export function nextKind(families: readonly ActorFamily[]): number {
   return rolesOf(families).length;
