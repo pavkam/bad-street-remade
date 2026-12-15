@@ -5,6 +5,7 @@ import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
 import { type Entity, FLOOR_ROW, heldArtwork, linkedOf } from '../entities/pool.js';
+import { type ReactionPhase, Reactions } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
 import {
   ActorDirection,
@@ -109,14 +110,6 @@ export type ActorFacing =
 
 export type { ActorBehavior } from './action.js';
 export type BehaviorFactory = () => ActorSequence;
-type ReactionPhase = 'always' | 'interruptible';
-
-interface ActorReaction {
-  readonly test: () => boolean;
-  respond: ActorBehavior;
-  /** Keep the action it interrupts, to resume it later (setAsideAction), before replacing it. */
-  readonly setAside: boolean;
-}
 
 class BehaviorScript extends Script {
   constructor(private readonly create: BehaviorFactory) {
@@ -146,10 +139,7 @@ export abstract class Actor {
   framesPresented = 0;
   removed = false;
   lastFrame: ActorFrame | null = null;
-  protected readonly reactions: Record<ReactionPhase, ActorReaction | null> = {
-    always: null,
-    interruptible: null,
-  };
+  protected readonly reactions = new Reactions();
 
   private behaviorValue: ActorBehavior | null = null;
   private replacement: ActorBehavior | null = null;
@@ -445,7 +435,7 @@ export abstract class Actor {
     respond: ActorBehavior,
     { setAside = false }: { readonly setAside?: boolean } = {},
   ): void {
-    this.reactions[phase] = { test, respond, setAside };
+    this.reactions.install(phase, test, respond, setAside);
   }
 
   /** The reaction that runs `exit` once the actor is in the band at the edge of the screen. */
@@ -454,7 +444,7 @@ export abstract class Actor {
   }
 
   stopReaction(phase: ReactionPhase): void {
-    this.reactions[phase] = null;
+    this.reactions.remove(phase);
   }
 
   /**
@@ -617,7 +607,7 @@ export abstract class Actor {
 
   beginBehavior(behavior: ActorBehavior): void {
     this.repetition = null;
-    this.reactions.always = null;
+    this.reactions.remove('always');
     this.replaceBehavior(behavior);
   }
 
@@ -655,26 +645,25 @@ export abstract class Actor {
   beforeFrame(services: ActorServices): void {
     this.servicesValue = services;
     this.replacement = null;
-    const always = this.reactions.always;
+    const always = this.reactions.fire('always');
 
-    if (always?.test()) {
+    if (always) {
       if (always.setAside) {
         this.setAsideAction();
       }
 
       this.replacement = always.respond;
-      this.reactions.always = null;
     }
 
-    const interruptible = this.reactions.interruptible;
+    const interruptible =
+      this.state.actionMode < ActionMode.Locked ? this.reactions.fire('interruptible') : null;
 
-    if (this.state.actionMode < ActionMode.Locked && interruptible?.test()) {
+    if (interruptible) {
       if (interruptible.setAside) {
         this.setAsideAction();
       }
 
       this.replacement = interruptible.respond;
-      this.reactions.interruptible = null;
     }
 
     if (this.replacement) {
@@ -709,8 +698,7 @@ export abstract class Actor {
     }
 
     this.suspended = null;
-    this.reactions.always = null;
-    this.reactions.interruptible = null;
+    this.reactions.removeAll();
   }
 
   get defaultSelection(): ActionSelection {
