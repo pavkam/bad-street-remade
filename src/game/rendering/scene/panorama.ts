@@ -54,26 +54,6 @@ export class Panorama {
     private readonly patch?: PicturePatch,
   ) {}
 
-  /** The visible RGBI palette index at a pixel, x from the left and y from the top of the art. */
-  pixelAt(x: number, y: number): number {
-    const { patch } = this;
-    const inPatch =
-      patch !== undefined &&
-      x >= patch.x &&
-      x < patch.x + patch.width &&
-      y >= patch.y &&
-      y < patch.y + patch.height;
-    const ink = inPatch
-      ? patch.pixels[(y - patch.y) * patch.width + x - patch.x]
-      : this.opening[y * this.width + x];
-
-    if (ink === undefined) {
-      throw new RangeError(`Pixel (${String(x)}, ${String(y)}) is outside the panorama`);
-    }
-
-    return ink;
-  }
-
   /**
    * Where a world pixel column reads the art: the camera can scroll past the end, and the scenery
    * then repeats `SCENERY_LOOP_COLUMNS` columns earlier (see that rule).

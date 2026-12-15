@@ -5,7 +5,7 @@ import test from 'node:test';
 import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
-import { actorSpawns } from '../dist/game/actors/families.js';
+import { actorSpawns } from './adapters/shipped.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 

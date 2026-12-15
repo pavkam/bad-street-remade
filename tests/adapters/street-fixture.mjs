@@ -75,7 +75,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
         removeOpponents();
       }
 
-      return game.stage.advanceEncounters();
+      game.stage.advanceEncounters();
     },
   };
 }
@@ -85,10 +85,14 @@ export function scheduleDigest(level, entry, path) {
   const { game, advance } = scheduleFixture(level, entry, path);
   const digest = createHash('sha256');
   let count = 0;
+  // The entities the encounter brought into the pool during the update it is advanced in.
+  let spawned = 0;
   const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
 
   game.entityAssets.initializeEntityFromDescriptor = (...args) => {
     const result = allocate(...args);
+
+    spawned += Number(result.initialized);
 
     digest.update(
       JSON.stringify([
@@ -103,7 +107,8 @@ export function scheduleDigest(level, entry, path) {
   };
 
   for (; count < 960 && !game.stage.encounter.finished; count++) {
-    const result = advance(count);
+    spawned = 0;
+    advance(count);
     const encounter = game.stage.encounter;
     const actors = game.entities.items.map(({ role, health, timeoutTrigger, x, y }) => [
       roleByte(role),
@@ -117,7 +122,7 @@ export function scheduleDigest(level, entry, path) {
       JSON.stringify([
         count,
         game.camera.worldColumn,
-        result.spawned,
+        spawned,
         game.session.active.checkpoint,
         encounter.scrollGate,
         encounter.initialPlayerPending,

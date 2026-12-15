@@ -6,14 +6,8 @@ import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { ProjectileActor } from '../dist/game/actors/props/projectile-actor.js';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
-import {
-  ACTOR_CLASSES,
-  actorSpawns,
-  checkFamilies,
-  FAMILIES,
-  rolesOf,
-  sheetsOf,
-} from '../dist/game/actors/families.js';
+import { checkFamilies, FAMILIES, rolesOf, sheetsOf } from '../dist/game/actors/families.js';
+import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';

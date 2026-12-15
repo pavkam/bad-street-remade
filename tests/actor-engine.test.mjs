@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorSpawns } from '../dist/game/actors/families.js';
+import { actorSpawns } from './adapters/shipped.mjs';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { framesPresented } from './adapters/engine-views.mjs';
 
 for (const graphics of ['cga', 'ega']) {
   for (const [preset, descriptor] of Object.entries(actorSpawns)) {
@@ -56,7 +57,7 @@ for (const graphics of ['cga', 'ega']) {
 
         assert.ok(frame < 60, 'requested actor never presented a frame');
 
-        return actor && actor.framesPresented > 0;
+        return actor && framesPresented(actor) > 0;
       });
     });
   }

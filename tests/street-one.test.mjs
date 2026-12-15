@@ -7,7 +7,9 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { firstStreet } from '../dist/scenarios/street-one.js';
 import { RECORDED_KINDS, RECORDED_PRESETS } from './adapters/recorded/kind-numbers.mjs';
-import { actorSpawns, FAMILIES } from '../dist/game/actors/families.js';
+import { FAMILIES } from '../dist/game/actors/families.js';
+import { actorSpawns } from './adapters/shipped.mjs';
+import { activeEncounter } from './adapters/engine-views.mjs';
 
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {
   assert.deepEqual(Object.values(EntityKind).sort(), [...RECORDED_KINDS].sort());
@@ -27,7 +29,7 @@ test('stage identities and reachable checkpoints select the authored street scen
     game.session.active.streetId = variant;
     game.session.active.checkpoint = 0;
     game.stage.startActiveStreet();
-    assert.equal(game.stage.activeEncounter.definition === firstStreet, variant === 1);
+    assert.equal(activeEncounter(game.stage).definition === firstStreet, variant === 1);
   }
 
   const game = new GameComponents();
@@ -35,18 +37,18 @@ test('stage identities and reachable checkpoints select the authored street scen
   game.session.active.streetId = 1;
   game.session.active.checkpoint = 1;
   game.stage.startActiveStreet();
-  assert.equal(game.stage.activeEncounter.entryCheckpoint, 'second-encounter');
-  assert.equal(game.stage.activeEncounter.definition, firstStreet);
+  assert.equal(activeEncounter(game.stage).entryCheckpoint, 'second-encounter');
+  assert.equal(activeEncounter(game.stage).definition, firstStreet);
   game.session.active.checkpoint = 2;
   assert.throws(() => game.stage.startActiveStreet(), /Unsupported stage/);
-  assert.equal(game.stage.activeEncounter, null);
+  assert.equal(activeEncounter(game.stage), null);
 
   const custom = new GameComponents(undefined, { families: [...FAMILIES] });
 
   custom.session.active.streetId = 1;
   custom.stage.startActiveStreet();
   assert.ok(
-    custom.stage.activeEncounter.definition === firstStreet,
+    activeEncounter(custom.stage).definition === firstStreet,
     'Cloned shared definitions still select the authored schedule without a stage table',
   );
 });

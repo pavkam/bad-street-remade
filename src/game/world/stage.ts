@@ -3,10 +3,6 @@ import type { Encounter, EncounterContext, EncounterState } from '../streets/enc
 import type { StreetRegistry } from '../streets/registry.js';
 import type { PlayerSession } from '../session/players.js';
 
-export interface StageUpdate {
-  readonly spawned: number;
-}
-
 /** What the stage director needs of the game: the entity timeouts, the streets and what an encounter reads. */
 export interface StageDirectorContext {
   readonly entities: Pick<EntityPool, 'advanceEntityTimeouts'>;
@@ -32,11 +28,6 @@ export class StageDirector {
     this.reset();
     this.encounter.scrollGate = 'scrolling';
     this.encounter.finished = false;
-  }
-
-  /** The script playing the current street, or none between streets. */
-  get activeEncounter(): Encounter | null {
-    return this.running;
   }
 
   get encounter(): EncounterState {
@@ -78,13 +69,13 @@ export class StageDirector {
     return this.running !== null;
   }
 
-  advanceEncounters(): StageUpdate {
+  advanceEncounters(): void {
     this.game.entities.advanceEntityTimeouts();
 
     if (!this.running) {
       throw new Error('No encounter has been started');
     }
 
-    return this.running.advance();
+    this.running.advance();
   }
 }
