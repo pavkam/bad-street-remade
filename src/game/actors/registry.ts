@@ -19,7 +19,7 @@ import { KarateHandsActor } from './karate/hands-actor.js';
 import { BasketballActor } from './basket-baller/ball-actor.js';
 import { FattyActor } from './fatty/actor.js';
 import { SpeechBubbleActor } from './speech-bubble.js';
-import { MotorcyclistActor } from './motorcyclist.js';
+import { MotorcyclistActor } from './motorcyclist/actor.js';
 import { InvisibleScalperActor, ScalperActor } from './scalper-base.js';
 import {
   BombActor,

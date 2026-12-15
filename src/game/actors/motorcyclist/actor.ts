@@ -1,7 +1,7 @@
-import { MOTORCYCLIST_MOVES } from '../../data/actor-animations/motorcyclist.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence } from './actor.js';
-import { EffectActor } from './effect.js';
+import { MOTORCYCLIST_MOVES } from './moves.js';
+import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class MotorcyclistActor extends EffectActor {
