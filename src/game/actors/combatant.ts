@@ -15,8 +15,8 @@ import {
 } from './combat/knockback.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { ShiftedFrame } from './shared/types.js';
-import { wrapPixels, wrapStep } from '../entities/coordinates.js';
-import { PAGE_WIDTH, sceneCoordinate, worldCoordinate } from '../world/projection.js';
+import { wrapStep } from '../entities/coordinates.js';
+import { PAGE_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 import {
   type ActionSelection,
   canRecoverFromLinkedAttack,
@@ -148,7 +148,7 @@ export abstract class CombatantActor extends Actor {
    * past the page start. Both tests are in world units of the page (x wrapped to a byte).
    */
   passesEntryLimit(): boolean {
-    const pageX = wrapPixels(this.state.x);
+    const pageX = wrapPage(this.state.x);
 
     if (this.state.x >= PAGE_WIDTH) {
       return SECOND_PAGE_ENTRY_LIMIT < pageX;
@@ -164,7 +164,7 @@ export abstract class CombatantActor extends Actor {
     }
 
     const linked = this.state.linked;
-    const ownX = sceneCoordinate(this.state.x);
+    const ownX = wrapPage(this.state.x);
     const correction =
       linked.geometryFacing === Facing.Right
         ? this.state.linkedAnchorX +

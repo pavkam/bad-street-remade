@@ -1,7 +1,7 @@
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { requiredAt } from '../encoding.js';
-import { wrapRows } from '../entities/coordinates.js';
+import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 
@@ -89,7 +89,7 @@ export abstract class EffectActor extends Actor {
   applyRandomHeightOffsetAndResetMotionPhase(): void {
     const actor = this.state;
 
-    actor.y = wrapRows(
+    actor.y = wrapPage(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y,
     );
     actor.motionPhase = RESTARTED_MOTION_PHASE;

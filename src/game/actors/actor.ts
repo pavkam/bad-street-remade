@@ -34,7 +34,7 @@ import {
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
-import { sceneCoordinate, worldCoordinate } from '../world/projection.js';
+import { worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 
@@ -345,13 +345,11 @@ export abstract class Actor {
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
-        : sceneCoordinate(
-            heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width,
-          );
+        : wrapPage(heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width);
     const signed = signedByte(offset);
 
     created.x = worldCoordinate(this.state.x + signed);
-    created.y = sceneCoordinate(this.state.y + spawn.yOffset);
+    created.y = wrapPage(this.state.y + spawn.yOffset);
     this.game.actors.create(free.slot).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
@@ -379,7 +377,7 @@ export abstract class Actor {
 
     linked.attackerHeading = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor ?? null;
-    linked.linkedAnchorX = sceneCoordinate(this.state.x);
+    linked.linkedAnchorX = wrapPage(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
     this.game.entities.linkTo(linked, this.state);

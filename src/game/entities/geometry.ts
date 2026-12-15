@@ -3,8 +3,7 @@ import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js'
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing, FramePhase } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
-import { wrapPixels, wrapRows } from './coordinates.js';
-import { worldCoordinate } from '../world/projection.js';
+import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
@@ -93,7 +92,7 @@ export class EntityGeometry {
 
   /** The same offset wrapped to a byte of world units, as the original stores it. */
   mirrorShift(variant: AssetVariantDefinition, pose: Pose | undefined): number {
-    return wrapPixels(this.mirrorOffset(variant, pose));
+    return wrapPage(this.mirrorOffset(variant, pose));
   }
 
   measureNearAnchor(entity: number, pose: Pose | undefined): number {
@@ -110,7 +109,7 @@ export class EntityGeometry {
     const actor = this.entities.slot(entity);
     const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
 
-    return wrapPixels(width);
+    return wrapPage(width);
   }
 
   /** Where `candidate` can be hit along x, in world units wrapped to the world. */
@@ -159,14 +158,14 @@ export class EntityGeometry {
   ): boolean {
     const target = this.entities.slot(candidate);
     const hurt = this.frameDefinition(target.geometryPose).hurt;
-    const floorDistance = wrapRows(hurt.floor);
-    const ceilingDistance = wrapRows(hurt.ceiling);
+    const floorDistance = wrapPage(hurt.floor);
+    const ceilingDistance = wrapPage(hurt.ceiling);
     const ground = target.groundRow;
-    const lowEdge = wrapRows(ground - floorDistance);
-    const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
+    const lowEdge = wrapPage(ground - floorDistance);
+    const highEdge = wrapPage(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const attackerGround = this.entities.slot(entity).groundRow;
-    const reachTop = wrapRows(reach.height + attackerGround);
-    const reachBottom = wrapRows(reach.heightBottom + attackerGround);
+    const reachTop = wrapPage(reach.height + attackerGround);
+    const reachBottom = wrapPage(reach.heightBottom + attackerGround);
 
     // A strike at one height has its top and bottom meet, which is the original's single test.
     if (reachTop <= reachBottom) {

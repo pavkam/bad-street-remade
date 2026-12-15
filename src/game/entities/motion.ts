@@ -7,8 +7,8 @@ import {
   MotionPhase,
 } from './motion-rules.js';
 
-import { fromSubpixels, pendingStepDistance, toSubpixels, wrapRows } from './coordinates.js';
-import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
+import { fromSubpixels, pendingStepDistance, toSubpixels } from './coordinates.js';
+import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { EntityGeometry } from './geometry.js';
 import { type Entity, type EntityPool, heldArtwork } from './pool.js';
@@ -201,7 +201,7 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.heightSnapshot = height;
-      actor.groundRow = wrapRows(
+      actor.groundRow = wrapPage(
         height -
           (actor.artwork === ArtworkVariant.Player && actor.animationFrame !== 0
             ? PLAYER_MOVING_GROUND_OFFSET
