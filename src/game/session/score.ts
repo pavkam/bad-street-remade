@@ -1,5 +1,4 @@
 import { GameParameters } from '../parameters.js';
-import { SoundCueId } from '../audio/sound-cues.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';
 import type { DrawnLivesBar } from '../ui/hud-view.js';
@@ -45,7 +44,7 @@ export interface ScoreResult {
 /** What scoring reads of the game: the players, and the sound sequence it requests. */
 export interface PlayerScoreContext {
   readonly session: Pick<PlayerSession, 'active'>;
-  readonly audio: Pick<ScorePlayer, 'soundSequence'>;
+  readonly audio: Pick<ScorePlayer, 'playExtraLife'>;
 }
 
 /** Adds points to the active player, awards the time bonus and grants extra lives. */
@@ -97,7 +96,7 @@ export class PlayerScore {
 
     if (bonusLife) {
       active.lives++;
-      this.game.audio.soundSequence = SoundCueId.ExtraLife;
+      this.game.audio.playExtraLife();
       redrawLives();
     }
 

@@ -1,3 +1,4 @@
+import { startCue } from '../adapters/audio-cue.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -28,12 +29,11 @@ export async function captureOverlaps(root) {
       const actor = new PlayerActor(game.components, 0, game.components.entities.items[0]);
 
       game.soundTimerActive = true;
-      audio.soundSequence = 1;
+      startCue(audio, 1);
 
       for (tick = 1; tick <= 210; tick++) {
         if (tick === 7 || tick === 61 || tick === 13 || tick === 65) {
-          audio.soundSequence = tick === 7 || tick === 61 ? lead : next;
-          audio.initializedSoundSequence = 0;
+          startCue(audio, tick === 7 || tick === 61 ? lead : next, 0);
         }
 
         if (tick === 17 || tick === 69) {
@@ -41,7 +41,7 @@ export async function captureOverlaps(root) {
         }
 
         if (tick === 19 || tick === 90) {
-          audio.soundSequence = 1;
+          startCue(audio, 1);
         }
 
         if (tick === 100 || tick === 109) {

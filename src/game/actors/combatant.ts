@@ -1,4 +1,5 @@
 import { heldGuard, standardExit, timedRemoval } from './combat/locomotion.js';
+import { SoundCueId } from '../audio/sound-cues.js';
 import { restoreTransformedAsset, transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
 import { heldStrikeReaction } from './combat/held-strike.js';
@@ -28,11 +29,10 @@ import {
 import { heldArtwork } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
-import { SoundSequence } from '../audio/sound-cues.js';
 import { Actor, type ActorInteraction, type ActorSequence, isDepleted } from './actor.js';
 
 /** The sound sequence number an impact response plays; music resumes after it. */
-const IMPACT_SOUND_SEQUENCE = 20;
+const IMPACT_SOUND_SEQUENCE = SoundCueId.HeldStrike;
 /** Pixels added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN = 8;
 /** On the second page the actor has cleared its side once it is more than this many pixels in. */
@@ -126,8 +126,8 @@ export abstract class CombatantActor extends Actor {
 
   /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */
   restoreMusicAfterImpactSound(): void {
-    if (this.game.audio.soundSequence === IMPACT_SOUND_SEQUENCE) {
-      this.game.audio.soundSequence = SoundSequence.Music;
+    if (this.game.audio.playing === IMPACT_SOUND_SEQUENCE) {
+      this.game.audio.playMusic();
     }
   }
 

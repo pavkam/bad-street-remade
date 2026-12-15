@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { fillImpactNoise, NOISE_BURST_MILLISECONDS } from '../dist/game/audio/impact-noise.js';
 import { GameComponents } from '../dist/game/components.js';
+import { startCue } from './adapters/audio-cue.mjs';
 
 test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
   let randomIndex = 0;
@@ -63,8 +64,7 @@ for (const [index, expected] of expectedTraces.entries()) {
   test(`sound sequence ${index + 1} keeps its voice, tone and silence for 64 ticks`, () => {
     const game = new GameComponents();
 
-    game.audio.soundSequence = index + 1;
-    game.audio.initializedSoundSequence = 0;
+    startCue(game.audio, index + 1, 0);
     const hash = createHash('sha256');
 
     for (let tick = 0; tick < 64; tick++) {
