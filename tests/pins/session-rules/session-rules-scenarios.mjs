@@ -258,6 +258,7 @@ function lifecycle() {
         pollKey: () => script.key,
         redrawLives: () => calls.push('lives'),
         markTimerTilesDirty: () => calls.push('timer'),
+        streetHeldAtEnd: () => stage.heldAtEnd,
         enterHighScore: async () => {
           calls.push('high-score');
 

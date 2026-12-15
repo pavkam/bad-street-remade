@@ -1,6 +1,7 @@
 import type { EntityPool } from '../entities/pool.js';
 import type { Encounter, EncounterContext, EncounterState } from '../streets/encounter.js';
 import type { StreetRegistry } from '../streets/registry.js';
+import type { PlayerSession } from '../session/players.js';
 
 export interface StageUpdate {
   readonly spawned: number;
@@ -11,6 +12,7 @@ export interface StageDirectorContext {
   readonly entities: Pick<EntityPool, 'advanceEntityTimeouts'>;
   readonly streets: Pick<StreetRegistry, 'create'>;
   readonly encounters: EncounterContext;
+  readonly session: Pick<PlayerSession, 'active'>;
 }
 
 /** Assembles the current street's encounter and exposes its encounter state to the rest of the engine. */
@@ -46,6 +48,22 @@ export class StageDirector {
     this.dormantEncounter = { ...this.encounter };
     this.running?.cancel();
     this.running = null;
+  }
+
+  /** Whether the street has sent its last wave and holds the scroll at its end. */
+  get heldAtEnd(): boolean {
+    return this.encounter.scrollGate === 'background-held' && this.encounter.finished;
+  }
+
+  /** Starts the street and checkpoint the active player is on. */
+  startActiveStreet(): void {
+    const { streetId, checkpoint } = this.game.session.active;
+
+    if (!this.startEncounter(streetId, checkpoint)) {
+      throw new RangeError(
+        `Unsupported stage ${String(streetId)} checkpoint ${String(checkpoint)}`,
+      );
+    }
   }
 
   startEncounter(streetId: number, checkpoint: number): boolean {

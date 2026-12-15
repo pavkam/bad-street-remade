@@ -145,7 +145,6 @@ export class GameComponents {
     // The session's own parts: each takes only what it uses, built in dependency order. The tables
     // and the HUD read each other's labels, so each is handed the other through a getter that
     // resolves once both exist.
-    const stage = (): StageDirector => this.stage;
 
     this.audio = new ScorePlayer();
     this.speaker = this.audio.speaker;
@@ -155,11 +154,19 @@ export class GameComponents {
       purse: this.purse,
       entities: this.entities,
       streets: this.streets,
-      // The stage director needs the session too (for the encounters it starts); built later.
-      get stage(): StageDirector {
-        return stage();
-      },
       renderer: this.renderer,
+    });
+    this.stage = new StageDirector({
+      entities: this.entities,
+      streets: this.streets,
+      session: this.session,
+      encounters: {
+        camera: this.camera,
+        entities: this.entities,
+        entityAssets: this.entityAssets,
+        session: this.session,
+        spawns: this.spawns,
+      },
     });
     this.scenes = new SceneSetup({
       camera: this.camera,
@@ -167,9 +174,7 @@ export class GameComponents {
       labels: this.labels,
       renderer: this.renderer,
       session: this.session,
-      get stage(): StageDirector {
-        return stage();
-      },
+      stage: this.stage,
     });
     this.score = new PlayerScore({ session: this.session, audio: this.audio });
     this.highScores = new HighScores({
@@ -193,17 +198,6 @@ export class GameComponents {
       entityAssets: this.entityAssets,
       session: this.session,
       streets: this.streets,
-    });
-    this.stage = new StageDirector({
-      entities: this.entities,
-      streets: this.streets,
-      encounters: {
-        camera: this.camera,
-        entities: this.entities,
-        entityAssets: this.entityAssets,
-        session: this.session,
-        spawns: this.spawns,
-      },
     });
     this.background = new BackgroundWorld({
       camera: this.camera,
