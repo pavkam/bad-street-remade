@@ -89,16 +89,16 @@ await Promise.all(
     const [cga, ega] = await Promise.all([readProfile(street, 'cga'), readProfile(street, 'ega')]);
     const entries = { cga, ega };
 
-    for (const level of street.levels) {
-      pictures.set(level, entries);
+    for (const streetId of street.streetIds) {
+      pictures.set(streetId, entries);
     }
   }),
 );
 
 export function getStreetPicture(
-  level: number,
+  streetId: number,
   checkpoint: number,
   profile: DisplayProfile,
 ): StreetPicture | undefined {
-  return pictures.get(level)?.[profile][checkpoint];
+  return pictures.get(streetId)?.[profile][checkpoint];
 }

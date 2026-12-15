@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { firstStreet } from '../dist/scenarios/level-one.js';
+import { firstStreet } from '../dist/scenarios/street-one.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 
@@ -32,35 +32,35 @@ test('stage identities and reachable checkpoints select the authored street scen
   for (let variant = 1; variant <= 10; variant++) {
     const game = new GameComponents();
 
-    game.session.active.variant = variant;
+    game.session.active.streetId = variant;
     game.session.active.difficulty = 0;
     game.session.initializeStageSpawnStream();
-    assert.equal(game.stage.level.definition === firstStreet, variant === 1);
+    assert.equal(game.stage.activeEncounter.definition === firstStreet, variant === 1);
   }
 
   const game = new GameComponents();
 
-  game.session.active.variant = 1;
+  game.session.active.streetId = 1;
   game.session.active.difficulty = 1;
   game.session.initializeStageSpawnStream();
-  assert.equal(game.stage.level.entryCheckpoint, 'second-encounter');
-  assert.equal(game.stage.level.definition, firstStreet);
+  assert.equal(game.stage.activeEncounter.entryCheckpoint, 'second-encounter');
+  assert.equal(game.stage.activeEncounter.definition, firstStreet);
   game.session.active.difficulty = 2;
   assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
-  assert.equal(game.stage.level, null);
+  assert.equal(game.stage.activeEncounter, null);
 
   const custom = new GameComponents({ ...GAME_DEFINITIONS });
 
-  custom.session.active.variant = 1;
+  custom.session.active.streetId = 1;
   custom.session.initializeStageSpawnStream();
   assert.ok(
-    custom.stage.level.definition === firstStreet,
+    custom.stage.activeEncounter.definition === firstStreet,
     'Cloned shared definitions still select the authored schedule without a stage table',
   );
 });
 
 test('Level One scripts run code and retain original palette/layout values without importing the schedule graph', () => {
-  const source = readFileSync('src/scenarios/level-one.ts', 'utf8');
+  const source = readFileSync('src/scenarios/street-one.ts', 'utf8');
 
   assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
   assert.match(source, /yield scene\.spawnPlayer/);

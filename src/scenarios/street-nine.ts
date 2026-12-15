@@ -1,8 +1,9 @@
 import { cast } from './cast.js';
 import { SpawnBehavior } from '../game/actors/action.js';
-import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
-import type { LevelDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 /** Variant 9 is visited before variant 8 and hands over to it, as the original stage order does. */
@@ -15,19 +16,19 @@ export const ninthStreet = {
   enemyReach: 32,
   fastMomentum: true,
   backgroundLayout: 3,
-  colors: DEFAULT_LEVEL_PALETTE,
-} as const satisfies LevelDefinition;
+  colors: DEFAULT_STREET_PALETTE,
+} as const satisfies StreetDefinition;
 
 export type NinthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  karateAndGranny: { name: 'Karate guy and granny', afterWorldColumn: 55 },
-  patrollingKarateGuy: { name: 'Patrolling karate guy', afterWorldColumn: 65 },
-  karateAndMafioso: { name: 'Karate guy and mafioso', afterWorldColumn: 80 },
-  gorillaFight: { name: 'Gorilla fight', afterWorldColumn: 101 },
-  scalperAndMafioso: { name: 'Scalper and mafioso', afterWorldColumn: 175 },
-  fattyFight: { name: 'Fatty fight', afterWorldColumn: 194 },
-  closingKarateGuy: { name: 'Closing karate guy', afterWorldColumn: 234 },
+  karateAndGranny: { name: 'Karate guy and granny', at: percent(23.31) },
+  patrollingKarateGuy: { name: 'Patrolling karate guy', at: percent(27.54) },
+  karateAndMafioso: { name: 'Karate guy and mafioso', at: percent(33.9) },
+  gorillaFight: { name: 'Gorilla fight', at: percent(42.8) },
+  scalperAndMafioso: { name: 'Scalper and mafioso', at: percent(74.15) },
+  fattyFight: { name: 'Fatty fight', at: percent(82.2) },
+  closingKarateGuy: { name: 'Closing karate guy', at: percent(99.15) },
 } as const satisfies Record<string, StreetLandmark>;
 
 export function* playNinthStreet(

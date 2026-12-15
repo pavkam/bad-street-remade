@@ -72,7 +72,7 @@ function scenario() {
 
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
-  game.session.active.variant = 1;
+  game.session.active.streetId = 1;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();

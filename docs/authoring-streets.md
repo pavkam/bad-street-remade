@@ -1,0 +1,168 @@
+# Authoring a street
+
+Older commits, tapes and fixtures call a street a "level" or a "variant" (and its encounter host `Level`); the code says `streetId`, `StreetDefinition` and `Encounter`.
+
+A street is three things: a **definition** (identity, successor, time limit, palette), a **scenario** (a TypeScript generator that spawns the cast and gates scrolling) and **art** (a panorama, with optional checkpoint patches). The engine needs no changes to play a street built from those three. [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) is the worked example: a street 11 that reuses street 6's panorama and cast, follows street 10 and loops back to street 6.
+
+## 1. The definition
+
+```ts
+// src/game/streets/definition.ts
+export interface StreetDefinition {
+  readonly id: number;
+  readonly nextId: number;
+  readonly timeLimitSeconds: number;
+  /** How close the player must be for an enemy of this street to act on it (the stage's timer value). */
+  readonly enemyReach: number;
+  /** Whether enemies of this street move at the faster momentum of the second half. */
+  readonly fastMomentum: boolean;
+  /** The street whose panorama this one draws, when it is not its own. */
+  readonly artVariant?: number;
+  readonly backgroundLayout: BackgroundLayoutId;
+  readonly colors: StreetPalette;
+}
+```
+
+The synthetic street's definition:
+
+```js
+const syntheticStreet = {
+  id: 11,
+  nextId: 6,
+  timeLimitSeconds: 90,
+  enemyReach: 32,
+  fastMomentum: true,
+  artVariant: 6,
+  backgroundLayout: 0,
+  colors: sixthStreet.colors,
+};
+```
+
+- **id** identifies the content; it is also what the menu's starting-stage choice selects.
+- **nextId** is the whole of progression. Street 10 has `nextId: 6`, which is the loop; the order 7 → 9 → 8 → 10 is data too. The displayed stage number only counts streets played (it wraps at 100), so the eighth street shown is variant 9. [tests/stage-display.test.mjs](../tests/stage-display.test.mjs) pins both sequences.
+- **timeLimitSeconds** starts the countdown shown in the HUD when the street is entered. The original values are 160 for street 1 and 120 for street 6, for example; see each `src/scenarios/level-*.ts`.
+- **enemyReach** and **fastMomentum** are the original per-variant rules: the original streets use 27, 30, 30 and then 32 for reach, and fast momentum from street 6 on (pinned in [tests/street-configuration.test.mjs](../tests/street-configuration.test.mjs)).
+- **colors** is a `StreetPalette` of three scene colors (`primary` and `secondary` foreground slots and the `backdrop`), in [src/game/streets/appearance.ts](../src/game/streets/appearance.ts). `DEFAULT_STREET_PALETTE` serves eight streets; `GREEN_STREET_PALETTE` changes only the primary slot. These are scene color indices; each graphics profile maps them to its own colors, so one definition serves CGA and EGA.
+- **backgroundLayout** selects the street's row of `STREET_CUES` in [src/data/backgrounds.ts](../src/data/backgrounds.ts): per checkpoint, the first and end columns of the camera and the random "hit" draws that scenery causes. Layouts 0 to 4 exist (`(id - 1) % 5` for the originals). A new layout means a new row there, and its draws must match what the art implies, so prefer an existing layout of the same length.
+
+## 2. The scenario
+
+A scenario is a generator that receives the Scene API and yields scheduling signals:
+
+```ts
+export function* playSixthStreet(
+  scene: EncounterScene,
+  entry: SixthStreetEntry,
+): ScriptSequence<boolean> {
+  yield scene.spawnPlayer('Enter the sixth street');
+
+  if (entry === 'opening') {
+    yield scene.spawn(cast.leftFacingMafioso, 'Margin mafioso', SpawnBehavior.MarginApproach);
+    yield scene.waitPast(landmarks.grannyAndSlowMafiosi);
+    scene.triggerEnemyTimeouts();
+    do {
+      yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+    } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
+    scene.advanceCheckpoint();
+  }
+  // ... the checkpoint half runs from either entry
+}
+```
+
+| Scene call                                                         | Meaning                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yield spawnPlayer(label)`                                         | Allocates the player. Always first; it consumes the update.                                                                                                                                                                                                                                                                                                            |
+| `yield spawn(preset, label, behavior?)`                            | Spawns one actor. `cast` in [src/scenarios/cast.ts](../src/scenarios/cast.ts) names the presets; `SpawnBehavior` is its approach pattern. When the actor pool is full the spawn retries on the next update (`retry`), unless a wave is repeating, in which case it is skipped.                                                                                         |
+| `yield waitPast(landmark)`                                         | Waits until the camera has passed `landmark.at`, a position along the street written as a percentage of its length: `{ name, at: percent(20.83) }`. The column is `round(length * percent / 100)`, where the length is the street's end-gate column (`streetLengthColumns`), so two decimals reach every original column; world columns include the 40-column prefill. |
+| `do { ... } while (yield repeatThrough(landmark))`                 | A wave that repeats until the camera passes the landmark.                                                                                                                                                                                                                                                                                                              |
+| `do { ... } while (yield repeatWhileEnemiesRemain(preset, label))` | A wave that repeats while an actor of that preset is alive.                                                                                                                                                                                                                                                                                                            |
+| `yield waitForEnemies(preset, label)`                              | Waits until none of that preset is alive.                                                                                                                                                                                                                                                                                                                              |
+| `pauseScrolling()` / `resumeScrolling()`                           | Hold the camera for a fight and release it. A fight is: pause, spawn the guard, wait for it, resume.                                                                                                                                                                                                                                                                   |
+| `advanceCheckpoint()`                                              | Earns the next restart point (the player's `difficulty`). `resumeAtNextCheckpoint()` releases scrolling and earns it in one call.                                                                                                                                                                                                                                      |
+| `triggerEnemyTimeouts(preset?)`                                    | Makes lingering enemies (all, or one preset) leave; the player and props are exempt.                                                                                                                                                                                                                                                                                   |
+
+The `entry` argument is the checkpoint the street was entered from. An entry later than the opening skips the earlier encounters: write the street as one sequence and guard the opening half with `if (entry === 'opening')`, as street 6 does. The scenario is the street's whole encounter; a street finishes when the generator returns. Effects happen in methods and only scheduling signals are yielded, so same-update continuations and next-update pauses follow the engine's order; do not add your own waiting.
+
+Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a street with fights that pause scrolling and an end-of-street scalper.
+
+## 3. Art
+
+The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `street-NN.json` and one PNG per graphics profile. Excerpt of `street-05.json`:
+
+```json
+{
+  "streetIds": [5, 10],
+  "origin": { "x": 0, "y": 32 },
+  "size": { "width": 1864, "height": 168 },
+  "columnWidth": 8,
+  "endColumn": 233,
+  "images": { "cga": "street-05-cga.png", "ega": "street-05-ega.png" },
+  "entries": {
+    "opening": { "firstColumn": 0, "playableColumn": 40 },
+    "checkpoint": { "firstColumn": 54, "playableColumn": 94 },
+    "checkpoint2": {
+      "firstColumn": 132,
+      "playableColumn": 172,
+      "endColumn": 223,
+      "patch": {
+        "x": 1056,
+        "y": 0,
+        "width": 728,
+        "height": 112,
+        "images": { "cga": "street-05-checkpoint2-cga.png", "ega": "street-05-checkpoint2-ega.png" }
+      }
+    }
+  }
+}
+```
+
+- **`streetIds`** lists the streets that share this art (streets 5 and 10 here). A street id may appear in one manifest only (`tools/panorama-artwork.mjs` fails on duplicates). A test-only street can borrow art with `artVariant` instead.
+- **Images** are opaque, lossless RGB PNGs of the displayed pixels, 168 rows tall (display rows 32 to 199), one for CGA and one for EGA. Each is matched to the exact palette of its profile; CGA art contains only the four displayed CGA colors as the original dithers them, EGA art the sixteen RGBI colors. The build converts them to palette indices (CGA 0 to 3, EGA 0 to 15), gzips the lot into the bundle and the game draws those indices; nothing else is stored.
+- **Entries** are the street's restart points in order (`opening`, then the checkpoints). `firstColumn` is the world column of the first visible column at entry and `playableColumn` the column where play begins after the 40-column prefill. They must agree with the layout's `STREET_CUES` row.
+- **Patches** redraw part of the opening for a later checkpoint (a 728 × 112 rectangle at x = 1056 here). The runtime does not copy the panorama per checkpoint: every entry shares the opening and carries only its rectangle (`src/data/street-pictures.ts`, pinned by `tests/street-composition.test.mjs`). Entries without a patch are the opening itself.
+- **The 230-column repeat.** Street 5's camera can scroll one column beyond its 233 columns of art. The original repeats the scenery with a period of 230 columns there, so `street-picture.ts` reads `worldX - 230 * 8` past the right edge (`SCENERY_LOOP_COLUMNS`). A new street that scrolls past its art needs the period measured on the original, otherwise the read fails loudly.
+
+`tools/artwork/README.md` explains how the original streets were measured and baked, and how to compare art against the original with the reference tooling. For a new street there is no original; check the art by playing it in both profiles.
+
+## 4. Registering the street
+
+Streets are a `StreetRegistry` ([src/game/streets/registry.ts](../src/game/streets/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario lists the checkpoints it supports:
+
+```ts
+const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
+export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [
+  { definition: firstStreet, entries: TWO_ENTRIES, play: playFirstStreet },
+  // ...
+  { definition: tenthStreet, entries: ALL_ENTRIES, play: playTenthStreet },
+];
+```
+
+To add a street to the game: write a new file in `src/scenarios/` (named like the others, for example `street-eleven`) exporting the definition and `play` generator, append it to `ORIGINAL_SCENARIOS` (rename the list if it stops being the original ten), point the street that should lead to it at its id (`nextId`) and, for a loop, point it back. The street is then reachable by progression and from the stage-select menu. The menu only offers streets up to the furthest one reached, and the game remembers that record for variants below 8 only (`FIRST_UNTRACKED_VARIANT` in `src/game/session/players.ts`, an original rule), so a street numbered 8 or more is never added to the menu's range.
+
+A registry can also be built in a test and given to a game without changing the original ten:
+
+```js
+const streets = new StreetRegistry([
+  ...ORIGINAL_SCENARIOS.map((scenario) =>
+    scenario.definition === tenthStreet
+      ? { ...scenario, definition: { ...tenthStreet, nextId: 11 } }
+      : scenario,
+  ),
+  {
+    definition: syntheticStreet,
+    entries: ['opening', 'second-encounter'],
+    play: playSyntheticStreet,
+  },
+]);
+
+await runSession(graphics, onBoundary, { streets });
+```
+
+`GameComponents` takes the registry as its third argument and `BadstrGame` takes it as `GameEnvironment.streets`.
+
+## 5. Testing it
+
+1. **Play it through the real controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, checks the street and checkpoint at `stage.enter`, lets 60 frames run and asserts the cast spawned, then either completes the street (the next street is entered) or kills the player (the same street restarts). Copy it and change the definition, cast and expectations. Run it in both profiles.
+2. **Walk progression.** `advanceStageState()` on a game built with your registry returns each next variant; assert the loop closes.
+3. **Record a tape for the street.** Full-route coverage uses recorded input tapes: [tests/replays/ending-routes.mjs](../tests/replays/ending-routes.mjs) lists them (route id, level, checkpoint, frame count and key presses) and [tests/replays/scenarios.mjs](../tests/replays/scenarios.mjs) turns them into replays checked frame by frame against fixed observations. For a street that exists only in this game there is no DOS original to compare with: record the tape from the candidate, review the frames, and check in the observations as a new regression fixture. Never edit the observations of the original streets to make a test pass. See README's "Check gameplay" for how tapes and observations are produced.
+4. **Run the gates.** `npm run verify` and `npm run test:e2e:browser`; `npm run verify:reference` compares only the original ten streets and must stay green when a street is added.

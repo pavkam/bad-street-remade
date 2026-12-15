@@ -22,12 +22,12 @@ export class TitleMenu {
       state.session.playerCount = state.session.savedPlayerCountBeforeDemo;
     }
 
-    state.session.alternate.variant = 0;
+    state.session.alternate.streetId = 0;
     state.session.active.passedStageDigit = undefined;
     state.session.alternate.passedStageDigit = undefined;
     state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
     state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
-    state.session.selectStartingStage(state.session.menuStage);
+    state.session.selectStartingStage(state.session.menuStreet);
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
     state.hud.drawHighScoreLeader(this.game.invalidateTiles);
 
@@ -73,14 +73,14 @@ export class TitleMenu {
 
     switch (key) {
       case '1': {
-        let selected = state.session.menuStage + 1;
+        let selected = state.session.menuStreet + 1;
 
-        if (selected === state.session.furthestVariant) {
+        if (selected === state.session.furthestStreetId) {
           selected = 0;
         }
 
         state.session.selectStartingStage(selected);
-        state.session.menuStage = selected;
+        state.session.menuStreet = selected;
 
         return true;
       }
@@ -129,7 +129,7 @@ export class TitleMenu {
       if (state.session.attractCountdown === MENU_IDLE_ROUNDS_BEFORE_DEMO) {
         state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
         state.session.playerCount = 0;
-        state.session.active.variant = 0;
+        state.session.active.streetId = 0;
 
         return 'demo';
       }
