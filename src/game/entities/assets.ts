@@ -9,7 +9,7 @@ import {
   ownerRecordSlot,
   placeVariant,
 } from './artwork-rules.js';
-import { ActorDirection, BoundaryMode, FramePhase, headingOf } from './motion-rules.js';
+import { ActorDirection, BoundaryMode, headingOf } from './motion-rules.js';
 import { ENTITY_CAPACITY } from './entity-slots.js';
 
 import { requiredAt, requiredNamed } from '../encoding.js';
@@ -99,7 +99,7 @@ export class EntityAssets {
     }
 
     actor.y = this.entities.groundRowOf(allocation.variant);
-    actor.framePhase = FramePhase.Pending;
+    actor.poseChanged = true;
     actor.animationFrame = 0;
 
     return true;
@@ -164,7 +164,7 @@ export class EntityAssets {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = this.entities.slot(entity);
 
-      actor.motionPhase = undefined;
+      actor.motionUpdatesLeft = undefined;
       actor.role = undefined;
       actor.artwork = undefined;
       actor.xFraction = 0;
@@ -185,7 +185,7 @@ export class EntityAssets {
     actor.frameDuration = 0;
     actor.frameStarted = false;
     actor.selectedPose = undefined;
-    actor.framePhase = undefined;
+    actor.poseChanged = false;
     const created = this.actors.create(entity);
 
     // A new actor starts linked to the player.
@@ -248,11 +248,11 @@ export class EntityAssets {
   private resetMotionAndFrames(actor: Entity, variant: AssetVariantDefinition): void {
     actor.animationFrame = 0;
     actor.horizontalDelta = 0;
-    actor.boundaryState = 'unset';
+    actor.offscreenSide = undefined;
     actor.boundaryMode = BoundaryMode.Offscreen;
-    actor.framePhase = FramePhase.Resolved;
+    actor.poseChanged = false;
     actor.selectedPose = undefined;
-    actor.motionPhase = undefined;
+    actor.motionUpdatesLeft = undefined;
     actor.target = undefined;
     actor.actionLockTicks =
       variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;

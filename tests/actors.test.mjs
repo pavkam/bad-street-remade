@@ -5,7 +5,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { resetSessionWorkspace } from '../dist/game/session/reset.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { MotionPhase } from '../dist/game/entities/motion-rules.js';
+import { MotionUpdates } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
@@ -21,7 +21,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   );
 
   assert.equal(result.initialized, true);
-  game.entities.items[1].motionPhase = MotionPhase.Continuous;
+  game.entities.items[1].motionUpdatesLeft = MotionUpdates.Continuous;
   const releases = [];
   const services = game.actionFrames.createEntityActionServices({
     controls: sourceOf(0),

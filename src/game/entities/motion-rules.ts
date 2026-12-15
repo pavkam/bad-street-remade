@@ -47,13 +47,5 @@ export function oppositeFacing(facing: Facing): Facing {
  * one lower than one of those, so no value from 128 to 254 occurs (the trace is in
  * docs/removed-actor-routines.md).
  */
-export const MotionPhase = { Continuous: 'continuous' } as const;
-export type MotionPhase = number | typeof MotionPhase.Continuous | undefined;
-
-/**
- * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up
- * once at the next update; `Resolved`: that lookup is done and the frame is kept. An entity that has
- * presented no pose yet has no phase (undefined).
- */
-export const FramePhase = { Pending: 0, Resolved: 1 } as const;
-export type FramePhase = (typeof FramePhase)[keyof typeof FramePhase];
+export const MotionUpdates = { Continuous: 'continuous' } as const;
+export type MotionUpdates = number | typeof MotionUpdates.Continuous | undefined;

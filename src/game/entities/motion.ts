@@ -1,5 +1,5 @@
 import { ArtworkVariant } from './artwork-rules.js';
-import { ActorDirection, BoundaryMode, Facing, headingOf, MotionPhase } from './motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
 import type { HitResponse } from '../rendering/scene/hit-response.js';
 import { fromSubpixels, pendingStepDistance, toSubpixels } from './coordinates.js';
@@ -43,7 +43,7 @@ export class EntityMotion {
   stopEntityHorizontalMotion(entity: number): void {
     const actor = this.entities.slot(entity);
 
-    actor.motionPhase = 0;
+    actor.motionUpdatesLeft = 0;
     actor.xFraction = 0;
     actor.motionRate = 0;
   }
@@ -86,14 +86,14 @@ export class EntityMotion {
    */
   private advanceHorizontalPosition(actor: Entity, isPlayer: boolean): boolean {
     const delta = actor.horizontalDelta;
-    const phase = actor.motionPhase;
+    const updatesLeft = actor.motionUpdatesLeft;
 
     if (this.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
-    } else if (phase !== undefined) {
-      if (phase !== MotionPhase.Continuous) {
-        actor.motionPhase = phase === 0 ? undefined : phase - 1;
+    } else if (updatesLeft !== undefined) {
+      if (updatesLeft !== MotionUpdates.Continuous) {
+        actor.motionUpdatesLeft = updatesLeft === 0 ? undefined : updatesLeft - 1;
       }
 
       const displacement = actor.frameStarted
@@ -159,12 +159,13 @@ export class EntityMotion {
   }
 
   /**
-   * An opponent in the off-screen half remembers which side it left by (`boundaryState`) and
-   * re-enters from the opposite side once it has come back through the far edge.
+   * An opponent in the off-screen half remembers which side it left by (`offscreenSide`) and
+   * re-enters from the opposite side once it has come back through the far edge. The side is kept
+   * apart from the boundary mode: it survives a change of mode while the actor stays off screen.
    */
   private trackOpponentOffscreen(entity: number, actor: Entity): void {
     if (actor.x < HALF_WORLD_WIDTH) {
-      actor.boundaryState = 'unset';
+      actor.offscreenSide = undefined;
 
       return;
     }
@@ -172,13 +173,13 @@ export class EntityMotion {
     const right = actor.x >= OFFSCREEN_SPLIT_X;
     const side = right ? 'right' : 'left';
 
-    if (actor.boundaryState === 'unset') {
-      actor.boundaryState = side;
+    if (actor.offscreenSide === undefined) {
+      actor.offscreenSide = side;
 
       return;
     }
 
-    if (actor.boundaryState === side) {
+    if (actor.offscreenSide === side) {
       return;
     }
 
@@ -190,7 +191,7 @@ export class EntityMotion {
     }
 
     if (right && actor.boundaryMode !== BoundaryMode.None) {
-      actor.boundaryState = 'left';
+      actor.offscreenSide = 'left';
     }
   }
 

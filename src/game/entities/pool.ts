@@ -1,13 +1,7 @@
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
-import {
-  ActorDirection,
-  type BoundaryMode,
-  Facing,
-  FramePhase,
-  type MotionPhase,
-} from './motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
@@ -132,8 +126,10 @@ export interface Entity {
   target: Entity | undefined;
   /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
   boundaryMode: BoundaryMode;
-  boundaryState: BoundarySide;
-  motionPhase: MotionPhase;
+  /** The side of the street the actor left through while off screen; undefined while it is on screen. */
+  offscreenSide: OffscreenSide | undefined;
+  /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
+  motionUpdatesLeft: MotionUpdates;
   /**
    * The heading of the horizontal motion in progress: the direction when the last speed frame was
    * presented, right at every selection, turned by a street-edge turn. A launched actor copies it
@@ -142,8 +138,12 @@ export interface Entity {
   motionHeading: ActorDirection;
   motionRate: number;
   selectedPose: Pose | undefined;
-  /** Undefined until the entity presents its first pose. */
-  framePhase: FramePhase | undefined;
+  /**
+   * The selected pose changed since the shown one was taken: the next update shows the selected pose
+   * once, and then the change is settled. Anything that changes the picture (a new pose, a new facing,
+   * a height-lane artwork) sets it.
+   */
+  poseChanged: boolean;
   /** Updates left of the shown frame. */
   frameDuration: number;
   /**
@@ -170,8 +170,8 @@ export interface Entity {
    */
   heightSnapshot: number;
 }
-/** The side of the street an opponent left through while off screen ('unset' while it is on screen). */
-export type BoundarySide = 'unset' | 'left' | 'right';
+/** A side of the street. */
+export type OffscreenSide = 'left' | 'right';
 
 /** The actor an entity is linked to; every record has one from the pool's construction on. */
 export function linkedOf(entity: Entity): Entity {
@@ -222,13 +222,13 @@ export class EntityPool {
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
-    boundaryMode: 0,
-    boundaryState: 'unset',
-    motionPhase: 0,
+    boundaryMode: BoundaryMode.None,
+    offscreenSide: undefined,
+    motionUpdatesLeft: 0,
     motionHeading: ActorDirection.Right,
     motionRate: 0,
     selectedPose: INITIAL_POSE,
-    framePhase: FramePhase.Pending,
+    poseChanged: true,
     frameDuration: 0,
     frameStarted: false,
     previousArtwork: ArtworkVariant.TallLeft,
@@ -279,7 +279,7 @@ export class EntityPool {
       actor.xFraction = 0;
       actor.projectedX = 0;
       actor.committedPose = INITIAL_POSE;
-      actor.motionPhase = 0;
+      actor.motionUpdatesLeft = 0;
       actor.motionHeading = ActorDirection.Right;
       actor.motionRate = 0;
     }

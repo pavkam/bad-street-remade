@@ -7,7 +7,7 @@ import { BoundaryMode, headingOf } from '../entities/motion-rules.js';
 
 /** The row of the top of the play area: a flying piece that has risen above it is out of play (rows count down the screen). */
 const CEILING_ROW = 20;
-/** Updates a flying piece keeps moving on its own after each vertical step (see `MotionPhase`). */
+/** Updates a flying piece keeps moving on its own after each vertical step (see `MotionUpdates`). */
 const MOTION_UPDATES_AFTER_STEP = 20;
 /** Steps the recovery waits before the actor appears, one counted off per pass of its waiting frame. */
 const RECOVERY_WAIT_STEPS = 31;
@@ -94,7 +94,7 @@ export abstract class EffectActor extends Actor {
     actor.y = wrapPage(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y,
     );
-    actor.motionPhase = MOTION_UPDATES_AFTER_STEP;
+    actor.motionUpdatesLeft = MOTION_UPDATES_AFTER_STEP;
   }
 
   beginRecovery(): void {

@@ -204,7 +204,9 @@ async function load(directory) {
     startCast: stage.startCast,
     startStreet: stage.startStreet,
     GameComponents: components.GameComponents,
-    MotionPhase: motion.MotionPhase,
+    // A build from before the rename calls the countdown a phase.
+    MotionUpdates: motion.MotionUpdates ?? motion.MotionPhase,
+    motionField: motion.MotionUpdates ? 'motionUpdatesLeft' : 'motionPhase',
     heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,
     freeRecordedSlot: recorded?.freeRecordedSlot,
@@ -480,7 +482,7 @@ function spawnScenarios(oldBuild) {
                 return [thrown(error)];
               }
 
-              game.entities.items[1].motionPhase = build.MotionPhase.Continuous;
+              game.entities.items[1][build.motionField] = build.MotionUpdates.Continuous;
               const services = game.actionFrames.createEntityActionServices({
                 controls: { readHeldButtons: () => build.heldButtons(hold) },
                 redrawLives() {},
