@@ -3,7 +3,7 @@ import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork
 import { heldArtwork, VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn-presets.js';
-import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
+import { isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
 import {
   ActionMode,
   type ActorControl,
@@ -21,8 +21,6 @@ import { Actor } from './actor.js';
 import { wrapStep } from '../entities/coordinates.js';
 import { sceneCoordinate, toWorldUnits, worldCoordinate } from '../world/projection.js';
 
-/** What each jump-momentum increase adds (the total saturates at a byte). */
-const JUMP_MOMENTUM_STEP = 65;
 /** The renderer's response count after the player's attacker heading is set from an actor. */
 const SIDE_RESPONSE_RENDERER_COUNT = 20;
 /** Pixels of the screen an actor must be strictly between to count as in its exit band. */
@@ -295,22 +293,6 @@ export abstract class ActorWorld extends Actor {
           ownX;
 
     this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
-  }
-
-  /**
-   * Adds one step of jump momentum, saturating at the maximum (the original's momentum callback).
-   * Whatever it returns, the script's decision after it is always "clear", so the tucked jump arc
-   * that once hung on that decision can never be taken.
-   */
-  increaseJumpMomentum(): number {
-    const total = this.game.entities.jumpMomentum + JUMP_MOMENTUM_STEP;
-    // Saturating, so the stored momentum is already 0 to 255: its writers are this, the scheduler's
-    // decay (floored at 0) and the pool's reset to 0.
-    const progress = Math.min(total, BYTE_MASK);
-
-    this.game.entities.jumpMomentum = progress;
-
-    return progress;
   }
 
   setPlayerAttackerHeading(): void {
