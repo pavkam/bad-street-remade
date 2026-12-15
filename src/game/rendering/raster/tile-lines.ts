@@ -26,7 +26,10 @@ function tileColor(
 ): number {
   if (mask !== 0) {
     if (fourColors) {
-      return requiredAt(palettes, palette + ((mask >>> (6 - (pixel >> 1) * 2)) & 3));
+      // A four-colour tile packs four two-bit pixels in a byte, each shown across two screen pixels.
+      const shift = 6 - (pixel >> 1) * 2;
+
+      return requiredAt(palettes, palette + ((mask >>> shift) & 3));
     }
 
     if (mask & (0x80 >>> pixel)) {
@@ -51,7 +54,7 @@ export function renderTileRectangleLines(
   const width = renderer.rectangleWidth;
   const fromCache = renderer.backgroundSource === 'cache';
   // The rectangle starts on an even pair of columns.
-  const left = (renderer.clipLeft >>> 2) * TILE_WIDTH;
+  const left = Math.floor(renderer.clipLeft / TileGrid.SceneTileWidth) * TILE_WIDTH;
 
   for (;;) {
     const line = renderer.clipTop;

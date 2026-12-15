@@ -9,7 +9,7 @@ import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 import type { GameComponents } from '../../components.js';
 import { stageNumberDigits } from '../../session/stage-number.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
-import { EDGE_MASK_GLYPH } from './renderer.js';
+import { EDGE_MASK_GLYPH } from './view.js';
 
 /** The colour slot the HUD rows and an empty scene use as background. */
 const SCENE_BACKGROUND_COLOR = 6;
@@ -45,7 +45,7 @@ export class SceneSetup {
     this.game.entities.jumpMomentum = 0;
   }
 
-  resetAuxiliaryPoolsAndStageLookup(): void {
+  clearActorAndArtworkOwners(): void {
     for (const record of this.game.renderer.ownerCells) {
       record.savedOwner = NO_OWNER;
       record.owner = NO_OWNER;
@@ -86,7 +86,7 @@ export class SceneSetup {
 
   loadSceneResourceAndResetViewport(color: number, invalidate: InvalidateTiles): void {
     this.game.renderer.street = undefined;
-    this.resetAuxiliaryPoolsAndStageLookup();
+    this.clearActorAndArtworkOwners();
     this.resetViewportAndSceneTiles(invalidate);
     this.game.camera.resetViewport();
     this.game.stage.encounter.scrollGate = 'scrolling';

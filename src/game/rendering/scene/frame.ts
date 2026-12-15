@@ -7,7 +7,7 @@ import {
   FrameState,
   isUnusedEntityRole,
 } from '../../game-rules.js';
-import type { EntityRenderView } from './renderer.js';
+import type { EntityRenderView } from './view.js';
 import type { Entity } from '../../entities/pool.js';
 
 import type { TileRectangle } from '../tiles.js';
@@ -19,7 +19,7 @@ import {
   SPRITE_DRAW_ORDER,
   SPRITE_MARGIN_COLUMNS,
   SPRITE_MARGIN_ROWS,
-} from './renderer.js';
+} from './view.js';
 
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -303,7 +303,7 @@ export class SceneFrames {
     renderer.paletteBackground = SCENE_BACKGROUND_COLOR;
     renderer.paletteForegroundA = SCENE_FOREGROUND_A_COLOR;
     renderer.paletteForegroundB = SCENE_FOREGROUND_B_COLOR;
-    this.game.renderGeometry.deriveEntityAndBackgroundRenderGeometry();
+    this.game.renderGeometry.prepareEntitiesForRendering();
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
     for (const [slot, record] of renderer.ownerCells.entries()) {
@@ -332,7 +332,7 @@ export class SceneFrames {
     // Changes that stay inside the HUD rows are drawn before the street is scrolled.
     if (pending.top < HUD_ROWS && pending.bottom <= HUD_ROWS) {
       renderer.setCurrentRectangle(pending);
-      renderer.renderAndFlushEnabledRectangle(buffers);
+      renderer.repaintRectangle(buffers);
       this.resetDirtyRectangleToEmpty(pending);
     }
 
