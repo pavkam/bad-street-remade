@@ -133,7 +133,7 @@ export interface Entity {
   previousArtwork: AssetVariantDefinition | undefined;
   /** The hit that last struck this actor; undefined until one has. */
   struckBy: InteractionDefinition | undefined;
-  /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
+  /** Where the struck actor's anchor shifts to, in world units from the attacker's own anchor; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
   /** previousArtwork as saved across a transformation (saveAssetVariant, restoreAssetVariant). */
