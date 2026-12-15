@@ -1,5 +1,5 @@
 import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
-import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from './sound-cues.js';
+import { CUE_PRIORITIES_BY_SELECTOR, SoundCueId } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
 import { type GameSpeaker, SpeakerMixer } from './speaker.js';
@@ -90,7 +90,7 @@ function openingParts(instruments: ScoreInstruments): PlayingPart[] {
 
 /** The music's own parts, each started at its authored entrance into the final refrain. */
 function titleParts(instruments: ScoreInstruments): PlayingPart[] {
-  const music = soundCue(SoundSequence.Music);
+  const music = soundCue(SoundCueId.StreetTheme);
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
   // The shipped title resumes partway through the final refrain. Locate
@@ -156,8 +156,10 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
 }
 
 export class ScorePlayer {
-  soundSequence = 0;
-  initializedSoundSequence = 0;
+  /** The cue being played (the street theme between effects); silence until the title starts it. */
+  soundSequence: number = SoundCueId.Silence;
+  /** The cue whose voices have been started; silence forces the next step to start `soundSequence` afresh. */
+  initializedSoundSequence: number = SoundCueId.Silence;
   soundEnabled = true;
   musicEnabled = true;
   /** Renders the voices as the speaker hears them; it reads this player's signals and switches. */
@@ -190,11 +192,11 @@ export class ScorePlayer {
   advanceStep(): void {
     const cue = this.soundSequence;
 
-    if (cue === SoundSequence.None) {
+    if (cue === SoundCueId.Silence) {
       return;
     }
 
-    const music = cue === SoundSequence.Music;
+    const music = cue === SoundCueId.StreetTheme;
 
     if (music) {
       if (this.initializedSoundSequence !== cue) {
@@ -251,7 +253,7 @@ export class ScorePlayer {
     // Return to music once, when the last effect part ends. A second extra
     // life awarded during that return selects the already-ended cue directly.
     if (!music && hadActivePart && !stillPlaying) {
-      this.soundSequence = SoundSequence.Music;
+      this.soundSequence = SoundCueId.StreetTheme;
     }
   }
 
@@ -260,7 +262,7 @@ export class ScorePlayer {
       return;
     }
 
-    if (this.soundSequence === SoundSequence.Music && !this.musicEnabled) {
+    if (this.soundSequence === SoundCueId.StreetTheme && !this.musicEnabled) {
       speaker.silence();
 
       return;

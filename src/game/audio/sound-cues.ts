@@ -95,4 +95,13 @@ export const CUE_PRIORITIES_BY_SELECTOR: readonly number[] = Object.values(SOUND
   return priorities;
 }, []);
 
-export const SoundSequence = { None: 0, Music: 1, ExtraLife: 4 } as const;
+/**
+ * The cues the score player and the session name directly, under their old names. Only the actors still use
+ * these; they are the same selectors as `SoundCueId.Silence`, `StreetTheme` and `ExtraLife`, and go when the
+ * actors name `SoundCueId` themselves.
+ */
+export const SoundSequence = {
+  None: SoundCueId.Silence,
+  Music: SoundCueId.StreetTheme,
+  ExtraLife: SoundCueId.ExtraLife,
+} as const;
