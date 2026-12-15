@@ -35,7 +35,7 @@ const forwardAttack = tap(buttons('right', 'attack'), 2);
 const backAttack = tap(buttons('left', 'attack'), 3);
 
 /**
- * The gestures in the order of the original's table. The order matters: a draw picks by position
+ * The gestures in a fixed order. The order matters: a draw picks by position
  * (see `DRAWS`), and the enemies share the random source, so a reorder changes the demo's moves.
  */
 const GESTURES = [

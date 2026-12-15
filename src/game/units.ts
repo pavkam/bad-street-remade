@@ -8,8 +8,8 @@ import { GameParameters } from './parameters.js';
  *  - speed: world units per update.
  * Art measurements inside pose sheets stay in the bitmap's own pixels.
  *
- * The four names of time, with their ratios (measured on the original and on the candidate that
- * matches its recordings; tag `dos-verification-v1`):
+ * Time has four names, with these ratios (measured on the recordings of the original; tag
+ * `dos-verification-v1`). A frame is the step an actor takes; an update is a third of it:
  *  - tick: one beat of the game's clock, 1/18 of a second (18.2 a second on the machine's timer).
  *    The browser clock keeps the nominal 18 (`NOMINAL_TICKS_PER_SECOND`).
  *  - frame: one paced pass of the loop, one tick long at most. Every actor takes one step (one
@@ -17,13 +17,13 @@ import { GameParameters } from './parameters.js';
  *    18 frames.
  *  - update: the unit the game's counters (waits, banners, an enemy's timeout) are written in, a
  *    third of a frame (`UPDATES_PER_FRAME`): a counter is lowered by three each frame and stops at
- *    zero. The values are the original's (`startMessageUpdates: 90` is 30 frames).
+ *    zero. `startMessageUpdates: 90` is 30 frames.
  *  - stage second: the stage clock lowers a counter of `UPDATES_PER_SECOND` (50) updates; 50 is
  *    16 frames of three and two over, so the clock changes every 17 frames, not 16.67: a stage
  *    second is 17 frames, 0.944 of a real second. A 150 second stage lasts 2,550 frames.
  *    `seconds()` writes an authored time in these updates, which is why the two seconds differ.
- * (The original's one "update" is therefore not an actor step; that is a frame. Nothing here
- * changes a value: it names what the values already are.)
+ * An update is not an actor step; that is a frame. Nothing here changes a value: it names what the
+ * values already are.
  */
 
 /** The game's clock runs at 18 ticks a second; every wait and cue duration is counted in them. */

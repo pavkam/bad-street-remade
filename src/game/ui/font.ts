@@ -6,10 +6,10 @@
  * code: the stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and
  * have no cell, and a tile code only meets the sheet through that list.
  *
- * Tile codes follow the original character set: for the codes the game can type or compute, a
- * tile code is the ASCII code minus `ASCII_TILE_OFFSET`, so `'0'` is tile 1 and `'Z'` is tile 43.
- * The punctuation between `'9'` and `'A'` was replaced by interface pictures, which is why typing
- * `':'` into a high-score name shows a stamina-bar segment. The aliasing is original behaviour.
+ * The game's characters are `'0'` to `'Z'`: the tile of a character is its ASCII code minus
+ * `ASCII_TILE_OFFSET`, so `'0'` is tile 1 and `'Z'` is tile 43. The seven punctuation marks between
+ * `'9'` and `'A'` draw interface pictures instead (stamina-bar pieces and the `?`), so typing `':'`
+ * into a high-score name shows a stamina-bar segment: those characters print as bars.
  */
 export const GlyphTile = {
   blank: 0,
@@ -91,7 +91,7 @@ export const FONT_SHEET_COLUMNS = 16;
 /** Tile codes of characters from `'0'` to `'Z'` are their ASCII code minus this offset. */
 const ASCII_TILE_OFFSET = 47;
 
-/** The tile that draws decimal digit `digit`; digits past nine continue into the original's aliased punctuation. */
+/** The tile that draws decimal digit `digit`; digits past nine continue into the bar pieces that stand where punctuation would be. */
 export function digitTile(digit: number): number {
   return GlyphTile.digitZero + digit;
 }
@@ -100,17 +100,16 @@ export function digitTile(digit: number): number {
  * Whether a typed character is one the high-score name entry accepts: every code from `'0'` through
  * `'Z'`, so also the seven punctuation codes `:` `;` `<` `=` `>` `?` `@` between `'9'` and `'A'`,
  * which draw the tiles those codes alias (the bar pieces and the `?` glyph, see `characterTile`).
- * Provenance: the original's name entry subtracts 47 from the key and takes it when the result is
- * from 1 to 43 (routine 0000:261f, `HighScores.collectHighScoreName` at `dos-verification-v1`), with
- * no test for letters or digits alone.
+ * Provenance: the original takes a key when its code minus 47 is from 1 to 43 (routine 0000:261f,
+ * `HighScores.collectHighScoreName` at `dos-verification-v1`), with no test for letters or digits alone.
  */
 export function isTypedNameCharacter(character: string): boolean {
   return character.length === 1 && character >= '0' && character <= 'Z';
 }
 
 /**
- * The tile that draws one character: a space is blank, and `'0'` through `'Z'` follow the ASCII
- * aliasing described above (so `':'` is a stamina segment, as in the original).
+ * The tile that draws one character: a space is blank, and `'0'` through `'Z'` follow the
+ * character set described above (so `':'` is a stamina segment).
  */
 export function characterTile(character: string): number {
   if (character === ' ') {
