@@ -20,15 +20,16 @@ export interface TileRectangle {
 export type InvalidateTiles = (rectangle: TileRectangle) => void;
 
 function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): void {
-  const top =
-    ((Math.floor(index / TileGrid.Columns) & BYTE_MASK) * TileGrid.TileHeight) & BYTE_MASK;
-  const left = ((index % TileGrid.Columns) * TileGrid.SceneTileWidth) & BYTE_MASK;
+  // The cell is on the tile plane (fewer than 1,024 cells, 40 to a row), so the rectangle lies within
+  // the 160 byte columns and 208 rows of the picture and needs no wrap at 256.
+  const top = Math.floor(index / TileGrid.Columns) * TileGrid.TileHeight;
+  const left = (index % TileGrid.Columns) * TileGrid.SceneTileWidth;
 
   invalidate({
     left,
-    right: (left + TileGrid.SceneTileWidth) & BYTE_MASK,
+    right: left + TileGrid.SceneTileWidth,
     top,
-    bottom: (top + TileGrid.TileHeight) & BYTE_MASK,
+    bottom: top + TileGrid.TileHeight,
   });
 }
 

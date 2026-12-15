@@ -12,7 +12,9 @@ import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 const INITIAL_REWARD_THRESHOLD = 200;
 /** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
 const HEIGHT_LANE_COUNT = 4;
-const LANE_BAND_HEIGHT = 42;
+
+/** Rows between two height lanes. */
+export const LANE_BAND_HEIGHT = 42;
 /** The row on which an actor of the lowest height lane starts; higher lanes start above it. */
 const STANDING_ROW = 227;
 
