@@ -1,7 +1,7 @@
 import { moves } from './moves.js';
 import type { JumpArc, JumpArcs } from '../shared/types.js';
 import { GameParameters } from '../../parameters.js';
-import { wrapRows } from '../../entities/coordinates.js';
+import { wrapPage } from '../../world/projection.js';
 import { ActorSignal } from '../action.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
 import type { ActorSequence } from '../actor.js';
@@ -102,12 +102,12 @@ export class PlayerMovementMoves {
 
   /** Raises the player for the jump kick's hit window, wrapping within a page. */
   riseForKick(): void {
-    this.player.state.y = wrapRows(this.player.state.y + GameParameters.jump.kickRise);
+    this.player.state.y = wrapPage(this.player.state.y + GameParameters.jump.kickRise);
   }
 
   /** Brings the player back down after the jump kick's hit window. */
   descendFromKick(): void {
-    this.player.state.y = wrapRows(this.player.state.y - GameParameters.jump.kickRise);
+    this.player.state.y = wrapPage(this.player.state.y - GameParameters.jump.kickRise);
   }
 
   /** Whether the jump has built up less momentum than a long jump needs. */

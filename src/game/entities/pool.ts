@@ -4,7 +4,7 @@ import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, type BoundaryMode, Facing } from './motion-rules.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
-import { wrapRows } from './coordinates.js';
+import { wrapPage } from '../world/projection.js';
 import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
@@ -224,7 +224,7 @@ export class EntityPool {
 
   /** The ground line of an actor standing in `lane`: a band below the lane's baseline. */
   laneGroundRow(lane: number): number {
-    return wrapRows(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
+    return wrapPage(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
   }
 
   /** The row an actor of `lane` starts on (lane 0 is the highest; the last stands on the row itself). */
