@@ -1,4 +1,4 @@
-import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
+import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
@@ -78,7 +78,7 @@ export function renderTileRectangleLines(
       renderer.restoreBackgroundLine(buffers, line, left, width * TILE_WIDTH);
     } else {
       for (let cell = 0; cell < width; cell++) {
-        const column = toByte(renderer.cursor.firstTileColumn + cell);
+        const column = renderer.cursor.firstTileColumn + cell;
         const glyph = requiredAt(renderer.primaryTiles, renderer.cursor.tileRow + column);
         const mask = glyph === 0 ? 0 : renderer.readGlyphRow(glyph, renderer.cursor.tileLine);
         const fourColors = requiredAt(renderer.tileColorModes, column) !== 0;
