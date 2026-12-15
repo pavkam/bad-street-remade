@@ -153,6 +153,9 @@ export class EntityMotion {
   private turnOpponentAtStreetEdge(entity: number, actor: Entity): void {
     const mode = actor.boundaryMode;
 
+    // The high bit is never set by the game (every writer sets a named BoundaryMode); the geometry
+    // pin draws modes 128 and 255, so the checks stay until that pin may change.
+
     if (
       mode & BYTE_HIGH_BIT ||
       mode < BoundaryMode.EdgeBound ||
