@@ -6,7 +6,6 @@ import {
   actorPoses,
   FIRST_ABSOLUTE_SELECTOR,
   ReactionSlot,
-  spriteFiles,
   spritePoses,
   UNINITIALIZED_POSE_GEOMETRY,
 } from '../dist/data/actor-poses.js';

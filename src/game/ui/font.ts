@@ -1,9 +1,10 @@
 /**
  * The screen font. The scene's tile plane stores one byte per 8 × 8 cell, and each byte selects a
- * glyph from `assets/graphics/font.bmp`. That sheet holds the drawn glyphs (letters, digits, the
- * copyright sign and the small marks), in tile-code order, `FONT_SHEET_COLUMNS` cells to a row; the
- * stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and their sheet
- * cells are blank.
+ * glyph. `assets/graphics/font.bmp` holds the drawn glyphs (digits, the question mark and the
+ * times sign, capitals, the copyright sign and the score label's end) packed one after another in
+ * `FONT_SHEET_TILES` order, `FONT_SHEET_COLUMNS` cells to a row. The sheet is not indexed by tile
+ * code: the stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and
+ * have no cell, and a tile code only meets the sheet through that list.
  *
  * Tile codes follow the original character set: for the codes the game can type or compute, a
  * tile code is the ASCII code minus `ASCII_TILE_OFFSET`, so `'0'` is tile 1 and `'Z'` is tile 43.
@@ -75,8 +76,16 @@ export const RULE_GLYPH_ROWS: ReadonlyMap<number, readonly number[]> = new Map([
   [GlyphTile.underscore, rowsFrom(UNDERSCORE_ROW, [UNDERSCORE_MASK])],
 ]);
 
-/** Number of glyphs on the sheet, which is also the first tile code the font does not define. */
+/** Number of tile codes the font defines, which is also the first tile code it does not. */
 export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
+/**
+ * The tile codes that `font.bmp` draws, in sheet order: every defined code but blank and the ones
+ * drawn by rule. The sheet's cell n holds the glyph of `FONT_SHEET_TILES[n]`.
+ */
+export const FONT_SHEET_TILES: readonly number[] = Array.from(
+  { length: FONT_GLYPH_COUNT },
+  (_, tile) => tile,
+).filter((tile) => tile !== GlyphTile.blank && !RULE_GLYPH_ROWS.has(tile));
 /** Glyph cells per row of `font.bmp`. */
 export const FONT_SHEET_COLUMNS = 16;
 /** Tile codes of characters from `'0'` to `'Z'` are their ASCII code minus this offset. */

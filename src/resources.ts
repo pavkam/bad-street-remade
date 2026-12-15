@@ -1,6 +1,11 @@
 import spriteArtwork from 'badstr:actor-artwork';
 import { spriteFiles } from './data/actor-poses.js';
-import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS, RULE_GLYPH_ROWS } from './game/ui/font.js';
+import {
+  FONT_GLYPH_COUNT,
+  FONT_SHEET_COLUMNS,
+  FONT_SHEET_TILES,
+  RULE_GLYPH_ROWS,
+} from './game/ui/font.js';
 import { requiredAt } from './game/encoding.js';
 
 import fontSheet from '../assets/graphics/font.bmp';
@@ -182,9 +187,12 @@ function titlePicture(source: Uint8Array, profile: DisplayProfile): IndexedBitma
   return { ...picture, palette, pixels: picture.pixels.map((pixel) => requiredAt(inks, pixel)) };
 }
 
-/** Cut the font sheet into one picture per tile code, left to right and top to bottom. */
+/**
+ * Cut the font sheet into one picture per tile code: each drawn glyph from its cell of the sheet
+ * (see `FONT_SHEET_TILES`), the rule-drawn ones from their rows, and blank as an empty cell.
+ */
 function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
-  const rows = Math.ceil(FONT_GLYPH_COUNT / FONT_SHEET_COLUMNS);
+  const rows = Math.ceil(FONT_SHEET_TILES.length / FONT_SHEET_COLUMNS);
 
   if (
     sheet.width !== FONT_SHEET_COLUMNS * TILE_SIZE ||
@@ -195,11 +203,12 @@ function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
   }
 
   return Array.from({ length: FONT_GLYPH_COUNT }, (_, tile) => {
-    const left = (tile % FONT_SHEET_COLUMNS) * TILE_SIZE;
-    const top = Math.floor(tile / FONT_SHEET_COLUMNS) * TILE_SIZE;
+    const cell = FONT_SHEET_TILES.indexOf(tile);
+    const left = (cell % FONT_SHEET_COLUMNS) * TILE_SIZE;
+    const top = Math.floor(cell / FONT_SHEET_COLUMNS) * TILE_SIZE;
     const pixels = new Uint8Array(TILE_SIZE * TILE_SIZE);
 
-    for (let y = 0; y < TILE_SIZE; y++) {
+    for (let y = 0; cell >= 0 && y < TILE_SIZE; y++) {
       pixels.set(
         sheet.pixels.subarray(
           (top + y) * sheet.width + left,
