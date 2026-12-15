@@ -99,11 +99,32 @@ export class SceneRenderer {
   clipTop = 0;
   clipBottom = 0;
   /**
-   * The scene's response countdown: a value with the high bit set means idle; otherwise a hit or
-   * side response is pending (it counts down once per update, and a pending one also draws the
-   * frame shake).
+   * Updates left of a requested hit response, which shakes the frame once and, while it lasts, lets
+   * the street's hit draws be sampled; undefined when none is requested. A new
+   * renderer starts with one requested, as the original's counter started at zero.
    */
-  rendererResponseCount = 0;
+  responseUpdates: number | undefined = 0;
+
+  /** Whether a hit response is requested. */
+  get responsePending(): boolean {
+    return this.responseUpdates !== undefined;
+  }
+
+  requestResponse(updates: number): void {
+    this.responseUpdates = updates;
+  }
+
+  clearResponse(): void {
+    this.responseUpdates = undefined;
+  }
+
+  /** One update passes: a response with no updates left ends. */
+  advanceResponse(): void {
+    if (this.responseUpdates !== undefined) {
+      this.responseUpdates = this.responseUpdates === 0 ? undefined : this.responseUpdates - 1;
+    }
+  }
+
   /**
    * Whether a boundary response is held: while one is, a sprite crossing the scene boundary does
    * not start another frame shake. A hit reaction releases it when its skid begins and holds it
@@ -201,7 +222,7 @@ export class SceneRenderer {
   /** A sprite crossed the scene boundary: shake the frame, unless a response is already held. */
   requestBoundaryResponse(): void {
     if (!this.boundaryResponseHeld) {
-      this.rendererResponseCount = BOUNDARY_RESPONSE_SHAKE_COUNT;
+      this.requestResponse(BOUNDARY_RESPONSE_SHAKE_COUNT);
       this.boundaryResponseHeld = true;
     }
   }
@@ -216,7 +237,7 @@ export class SceneRenderer {
 
   /** Clear what a new session must not inherit: the shake request, hit response and colours. */
   resetForNewSession(): void {
-    this.rendererResponseCount = 0;
+    this.requestResponse(0);
     this.boundaryResponseHeld = false;
     this.backgroundColor = 0;
     this.foregroundColorA = 0;
