@@ -223,3 +223,47 @@ bytes themselves (`tests/pins/session-residue/session-residue-scenarios.mjs`,
 `tests/pins/ui-residue/ui-residue-capture.mjs`), so `session-residue.json` and `ui-residue.json` are
 unchanged. Removed in the commit "Name the scene colour, the waits and the player ordinals; drop the unread
 spawn record".
+
+## boundaryMode's high bit and frameDurationCopy
+
+Planned removal (the source change is the commit after the one that narrows the geometry pin):
+the `boundaryMode & 128` checks in `motion.ts` (`turnOpponentAtStreetEdge`, `trackOpponentOffscreen`),
+and `Entity.frameDurationCopy`, which becomes the flag `Entity.frameStarted` ("this is the frame's first
+update"). Both fields were never recorded from the DOS original: `geometry.json` is a hash chain
+computed from TypeScript (`geometry-capture.mjs`) and `entity-residue.json` holds the pool's initial
+values.
+
+Original trace (`decompiled/catalogue.json` and `program.json` at `dos-verification-v1`; field offsets
+from `analysis/component-layout.json`; five bytes each, one per entity slot):
+
+- `boundaryMode` is the byte array at 0x7831 (the layout calls it `callbackMode`). Every write is an
+  immediate: `f_2819` (0x28c2, asset reset) stores 1; `f_474a` (0x478c) stores 1; `f_58a0` (0x58a2)
+  stores 1 and `f_58a7` (0x58a9) stores 2; `f_5f8b` (0x5f94) and `f_6245` (0x6247) store 0. No other
+  instruction addresses 0x7831 to 0x7835. The nearest string instructions with a data destination
+  (`f_0526`, the start-up clear of 0x7540 to 0x7630; `f_2005`/`f_201e`, 0xd4a1 and 0xd4c7; the video
+  and buffer routines from 0x3213 on, whose DI comes from constants or buffer pointers) never reach it.
+  The only reads are the six comparisons in `f_2e18` (the TypeScript `motion.ts` checks). So the
+  stored values are 0, 1 and 2 and the byte never has bit 7 set.
+- TypeScript writers of `boundaryMode` (`git grep` in `src`): the pool's initial 0, `assets.ts` (Offscreen),
+  `action-cycle.ts` (Offscreen), `combatant.ts` (Offscreen, EdgeBound) and `actor-world.ts` twice
+  (None). Nothing writes `StopAtEdge` (3) either; that branch stays until it is removed on its own.
+- `frameDuration` is the byte array at 0x7769 and `frameDurationCopy` the one at 0x3fa0. Copy writers:
+  only `f_44c7` (0x4571), directly after the 0x456d store of the same register into the duration.
+  Duration writers: `f_44c7` (0x456d, the same value as the copy), `f_4024` (0x4095) and `f_41b5`
+  (0x41e6), both storing 0, and the decrement in `f_3fa5` (0x3fbf, only when the byte is not 0). The only
+  read of the copy is `f_2e18` (0x2e56, 0x2e5a): the displacement of the frame is added up while copy
+  equals duration. The TypeScript writers are `actor.ts` (both, to `frame.duration`), `action-cycle.ts`
+  (`frameDuration = 0` when a request interrupts; the decrement guarded by `> 0`) and `assets.ts`
+  (`frameDuration = 0`), plus the pool's initial 0 and 0.
+- So the duration only ever counts down from the copy (never returns to it), or is set to the copy again
+  with a new frame, or is zeroed. The two are equal exactly from the moment a frame is presented until
+  its first countdown; a zeroed duration with a non-zero copy is unequal, and 0 with 0 (a slot never
+  used, or a frame of length 0) is equal. The displacement is `motionRate * copy` when they are
+  equal and 0 otherwise, so for a duration of 0 both give 0: "equal" only matters for a duration
+  above 0, where it is precisely "not yet counted down".
+
+Pins: `geometry.json` is re-recorded from the code before the change (pre-change snapshot `1a0c7ed`) by a
+capture that draws only what the writers can store (mode 0, 1 or 2; a copy equal to the duration, or
+the duration plus one, and equal when the duration is 0); the pin commit is "Narrow the geometry
+pin's boundary modes and frame durations to what the writers store". The code after the change
+reproduces it exactly. Never record it from the changed code.
