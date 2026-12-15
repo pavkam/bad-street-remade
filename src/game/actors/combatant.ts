@@ -9,7 +9,7 @@ import { wrapPixels } from '../entities/coordinates.js';
 import { PAGE_WIDTH } from '../world/projection.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
-import { SoundSequence } from '../../data/sound-cues.js';
+import { SoundSequence } from '../audio/sound-cues.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { type ActorInteraction, GameActor } from './game-actor.js';
 import { isDepleted } from './actor-world.js';
