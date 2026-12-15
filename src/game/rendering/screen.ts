@@ -3,8 +3,8 @@
  * indices, and presenters scale that picture to whatever they have (see viewport.ts).
  * Positions on it come from the regions below, never from literals at the point of use.
  *
- * Scene code counts horizontally in columns of `pixelsPerColumn` pixels (the original's byte
- * columns) and vertically in picture lines. World positions are another space again; they reach the
+ * Scene code counts horizontally in columns of `pixelsPerColumn` pixels (the unit the DOS
+ * game's video memory is addressed in) and vertically in picture lines. World positions are another space again; they reach the
  * picture only through `world/projection.ts`.
  */
 
@@ -56,7 +56,7 @@ export const Screen = {
   /** The last picture line. */
   lastLine: HEIGHT - 1,
   /**
-   * How much wider than tall a DOS pixel appears on its 4:3 display (320 × 200 shown at 4:3), so
+   * How much taller than wide a pixel of the DOS display appears (320 × 200 shown at 4:3), so
    * integer scaling stretches the picture's height by this factor relative to its width.
    */
   pixelAspect: 1.2,
