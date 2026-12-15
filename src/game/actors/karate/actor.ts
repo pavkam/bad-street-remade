@@ -1,4 +1,5 @@
 import { moves } from './moves.js';
+import { linkedOf } from '../../entities/pool.js';
 import { tuning } from './tuning.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -175,8 +176,8 @@ export class KarateGuyActor extends CombatantActor {
   /** Use the target’s last selected action, even while a new request is pending. */
   linkedActorAllowsFollowup(): boolean {
     return (
-      this.game.actors.get(this.state.linked.slot)?.control.lastSelection?.allowsLinkedFollowup ??
-      true
+      this.game.actors.get(linkedOf(this.state).slot)?.control.lastSelection
+        ?.allowsLinkedFollowup ?? true
     );
   }
 }
