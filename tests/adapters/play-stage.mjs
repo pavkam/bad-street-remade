@@ -56,7 +56,7 @@ class PlayedStage {
       this.game.actionFrames.advanceEntityActionFrames(this.services);
       this.game.entities.framesPending = 1;
       this.game.renderPreparation.prepareEntitiesForRendering();
-      this.game.frames.updateEntitySpriteFrames();
+      this.game.frames.showSelectedPoses();
       this.updates++;
     }
   }

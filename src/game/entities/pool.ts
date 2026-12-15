@@ -143,9 +143,11 @@ export interface Entity {
   motionRate: number;
   selectedPose: Pose | undefined;
   /**
-   * The selected pose changed since the shown one was taken: the next update shows the selected pose
-   * once, and then the change is settled. Anything that changes the picture (a new pose, a new facing,
-   * a height-lane artwork) sets it.
+   * The selected pose changed since the shown one was taken. An update runs the actions, then shows
+   * the selected pose of every changed actor and clears the marks (`EntityFrames.showSelectedPoses`),
+   * then chooses the next actions: a pose an action chose shows in that same update, a mark set later
+   * (when the next actions are prepared, or from the height frame) waits for the following one.
+   * A new pose, a new facing and a height-lane artwork set it.
    */
   poseChanged: boolean;
   /** Updates left of the shown frame. */
