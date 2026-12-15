@@ -1,3 +1,4 @@
+import { completionOfByte } from '../adapters/stage-completion.mjs';
 import { deathRoutes, endingRoutes, openingClearRoutes } from './ending-routes.mjs';
 
 // Input edges are applied immediately after the numbered stage frame has been presented.
@@ -112,6 +113,6 @@ export function entryState(scenario) {
     stageTens: 48 + Math.floor(display / 10),
     stageOnes,
     progress: stageOnes,
-    completionCountdown: 250,
+    completion: completionOfByte(250),
   };
 }

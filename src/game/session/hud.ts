@@ -7,7 +7,7 @@ import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js
 import { isNoScore, NO_SCORE } from './score-value.js';
 import { GameParameters } from '../parameters.js';
 import { PlayerOrdinal } from './player-ordinal.js';
-import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
+import { STAGE_CLEARED } from './stage-completion.js';
 
 import type { PlayerSession } from './players.js';
 import type { EntityPool } from '../entities/pool.js';
@@ -251,7 +251,7 @@ export class GameHud {
     for (const player of [this.game.session.active, this.game.session.alternate]) {
       player.score = NO_SCORE;
       player.checkpoint = 0;
-      player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
+      player.completion = STAGE_CLEARED;
     }
 
     if (this.game.session.mode.kind !== 'attract') {

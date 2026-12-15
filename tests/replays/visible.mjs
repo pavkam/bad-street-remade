@@ -1,3 +1,4 @@
+import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { BrowserGame } from '../../dist/game.js';
@@ -13,7 +14,8 @@ export function gameObservation({ session, entities, camera }) {
     level: active.streetId,
     checkpoint: active.checkpoint,
     lives: active.lives,
-    clearFramesRemaining: active.completionCountdown < 128 ? active.completionCountdown : null,
+    clearFramesRemaining:
+      byteOfCompletion(active.completion) < 128 ? byteOfCompletion(active.completion) : null,
     activePlayer: session.activePlayerOrdinal,
     scorePoints,
     timeSeconds: session.stageSecondsRemaining,

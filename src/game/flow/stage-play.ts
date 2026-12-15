@@ -6,7 +6,7 @@ import type { GameComponents } from '../components.js';
 import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
 import { requiredAt } from '../encoding.js';
-import { STAGE_HELD_COUNTDOWN, stagePhase } from '../session/stage-completion.js';
+import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId, SoundSequence } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK_CELL, EDGE_MASK_GLYPH } from '../rendering/scene/view.js';
@@ -102,7 +102,7 @@ export class StagePlay {
       state.audio.soundSequence = SoundSequence.Music;
     }
 
-    state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
+    state.session.active.completion = STAGE_HELD;
     this.game.boundary('stage.enter');
 
     return true;
@@ -112,7 +112,7 @@ export class StagePlay {
   private async leaveClearedStage(): Promise<boolean> {
     const state = this.game.components;
 
-    if (stagePhase(state.session.active.completionCountdown) !== 'clearing') {
+    if (state.session.active.completion.kind !== 'clearing') {
       return false;
     }
 

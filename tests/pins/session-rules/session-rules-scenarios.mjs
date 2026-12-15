@@ -1,5 +1,6 @@
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
+import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { EntityRole } from '../../../dist/game/entities/entity-slots.js';
@@ -241,7 +242,8 @@ function lifecycle() {
       session.activePlayerOrdinal = 1;
       session.active.lives = script.lives;
       session.alternate.lives = script.alternateLives;
-      session.active.completionCountdown = script.countdown;
+      const recorded = trackCompletion(session, script.countdown);
+
       session.active.checkpoint = 2;
       entities.items[entities.playerEntitySlot].role = script.playing ? EntityRole.Player : 255;
       stage.encounter.scrollGate = script.gate;
@@ -262,7 +264,7 @@ function lifecycle() {
         session.active.lives,
         session.alternate.lives,
         session.activePlayerOrdinal,
-        session.active.completionCountdown,
+        recorded.byte(),
         session.active.checkpoint,
         boundaryResponseHeldOf(renderer),
         renderer.rendererResponseCount,

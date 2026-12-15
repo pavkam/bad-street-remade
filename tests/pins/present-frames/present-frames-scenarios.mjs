@@ -1,3 +1,4 @@
+import { completionOfByte } from '../../adapters/stage-completion.mjs';
 // Serves present-frames.json: the frames presented and the sounds requested per scenario.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -181,7 +182,7 @@ export const createScenarios = () => ({
       Object.assign(game.components.session.active, {
         streetId: 5,
         stageNumber: 5,
-        completionCountdown: 250,
+        completion: completionOfByte(250),
       });
     }
 
@@ -215,7 +216,7 @@ export const createScenarios = () => ({
 
     if (name === 'stage.frame.after' && context.frame === 5) {
       Object.assign(game.components.session.active, {
-        completionCountdown: 0,
+        completion: completionOfByte(0),
         passedStageDigit: passedStageDigitOf(1),
       });
     }
