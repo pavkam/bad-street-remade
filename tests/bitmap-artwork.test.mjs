@@ -21,7 +21,7 @@ import {
   loadRuntimeArtwork,
   loadRuntimeBitmaps,
 } from './adapters/artwork.mjs';
-import { spriteFiles } from '../dist/data/actor-poses.js';
+import { spriteFiles } from '../dist/game/actors/sheets.js';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
@@ -46,7 +46,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   );
   assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
 
-  for (const file of ['src/data/actor-poses.ts', 'src/data/artwork-rules.ts']) {
+  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/artwork-rules.ts']) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,

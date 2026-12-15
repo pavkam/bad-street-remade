@@ -1,4 +1,8 @@
-import { cast } from './cast.js';
+import { fatty } from '../game/actors/fatty/spawn.js';
+import { gorilla } from '../game/actors/gorilla/spawn.js';
+import { granny } from '../game/actors/granny/spawn.js';
+import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { scalper } from '../game/actors/scalper/spawn.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -35,35 +39,44 @@ export function* playSeventhStreet(
   yield scene.spawnPlayer('Enter the seventh street');
 
   if (entry === 'opening') {
-    yield scene.spawn(cast.leftFacingGranny, 'Opening granny');
-    yield scene.spawn(cast.rightFacingGranny, 'Second opening granny');
+    yield scene.spawn(granny, 'Opening granny', { from: 'right' });
+    yield scene.spawn(granny, 'Second opening granny', { from: 'left' });
     yield scene.waitPast(landmarks.openingMafiosoWave);
     scene.triggerEnemyTimeouts();
     do {
-      yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+      yield scene.spawn(mafioso, 'Slow mafioso wave', {
+        from: 'right',
+        behavior: SpawnBehavior.SlowApproach,
+      });
     } while (yield scene.repeatThrough(landmarks.gorillaFight));
 
     scene.pauseScrolling();
-    yield scene.spawn(cast.gorilla, 'Checkpoint gorilla', SpawnBehavior.Patrol);
+    yield scene.spawn(gorilla, 'Checkpoint gorilla', { behavior: SpawnBehavior.Patrol });
     // Mafiosi keep arriving for as long as the gorilla is alive.
     do {
-      yield scene.spawn(cast.leftFacingMafioso, 'Margin mafioso', SpawnBehavior.MarginApproach);
-    } while (yield scene.repeatWhileEnemiesRemain(cast.gorilla, 'Gorilla reinforcements'));
+      yield scene.spawn(mafioso, 'Margin mafioso', {
+        from: 'right',
+        behavior: SpawnBehavior.MarginApproach,
+      });
+    } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
 
     scene.triggerEnemyTimeouts();
     scene.resumeAtNextCheckpoint();
   }
 
-  yield scene.spawn(cast.scalper, 'Checkpoint scalper');
-  yield scene.spawn(cast.leftFacingGranny, 'Checkpoint granny');
+  yield scene.spawn(scalper, 'Checkpoint scalper');
+  yield scene.spawn(granny, 'Checkpoint granny', { from: 'right' });
   yield scene.waitPast(landmarks.secondMafiosoWave);
   scene.triggerEnemyTimeouts();
   do {
-    yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+    yield scene.spawn(mafioso, 'Slow mafioso wave', {
+      from: 'right',
+      behavior: SpawnBehavior.SlowApproach,
+    });
   } while (yield scene.repeatThrough(landmarks.closingGorilla));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.gorilla, 'Closing gorilla', SpawnBehavior.Patrol);
-  yield scene.spawn(cast.fatty, 'Closing fatty');
-  yield scene.spawn(cast.rightFacingGranny, 'Closing granny');
+  yield scene.spawn(gorilla, 'Closing gorilla', { behavior: SpawnBehavior.Patrol });
+  yield scene.spawn(fatty, 'Closing fatty');
+  yield scene.spawn(granny, 'Closing granny', { from: 'left' });
 }

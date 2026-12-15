@@ -7,7 +7,7 @@ import { MotionPhase } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 
 function fixture(behavior = SpawnBehavior.Default) {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();
@@ -97,7 +97,7 @@ test('shared recovery starts a native sequence and session reset disposes it', (
 
   assert.equal(result.kind, 'actor');
   assert.equal(actor.running, true);
-  assert.equal(actor.animation, 'begin-fixed-recovery');
+  assert.equal(native.control.lastSelection.identity.name, 'recovery');
   resetSessionWorkspace(game);
   assert.equal(game.actors.get(1), undefined);
 });

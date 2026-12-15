@@ -4,7 +4,8 @@ import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
 import { GameComponents } from '../dist/game/components.js';
-import { cast } from '../dist/scenarios/cast.js';
+import { granny } from '../dist/game/actors/granny/spawn.js';
+import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
@@ -24,9 +25,15 @@ const syntheticStreet = {
 
 function* playSyntheticStreet(scene) {
   yield scene.spawnPlayer('Enter the synthetic street');
-  yield scene.spawn(cast.leftFacingMafioso, 'Margin mafioso', SpawnBehavior.MarginApproach);
-  yield scene.spawn(cast.rightFacingMafioso, 'Rushing mafioso', SpawnBehavior.FastApproach);
-  yield scene.spawn(cast.leftFacingGranny, 'Granny');
+  yield scene.spawn(mafioso, 'Margin mafioso', {
+    from: 'right',
+    behavior: SpawnBehavior.MarginApproach,
+  });
+  yield scene.spawn(mafioso, 'Rushing mafioso', {
+    from: 'left',
+    behavior: SpawnBehavior.FastApproach,
+  });
+  yield scene.spawn(granny, 'Granny', { from: 'right' });
   scene.triggerEnemyTimeouts();
 }
 
@@ -111,7 +118,7 @@ for (const graphics of ['cga', 'ega']) {
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
-  const game = new GameComponents(undefined, () => 0, { streets });
+  const game = new GameComponents(() => 0, { streets });
 
   game.session.active.streetId = 10;
   assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });

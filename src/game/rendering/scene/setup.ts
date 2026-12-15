@@ -1,7 +1,7 @@
 import { Screen } from '../screen.js';
 import { numberTiles } from '../../ui/font.js';
 import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
-import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
+import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../entities/artwork-rules.js';
 import { screenText } from '../../ui/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
