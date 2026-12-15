@@ -169,21 +169,6 @@ export const moves = {
     followThrough: step(poses.AirPunch, { hold: 2 }),
     settle: READY_ON_GROUND,
   },
-  shortPunch: {
-    strikeCue: SoundCueId.Punch,
-    strike: step(poses.ShortPunch),
-    hit: { definition: InteractionId.Knockdown, anchor: 44 },
-    followThrough: step(poses.ShortPunch, { hold: 3 }),
-    settle: READY_ON_GROUND,
-  },
-  /** Recovered interior entry; retained for original-program correspondence. */
-  alternatePunch: {
-    strikeCue: SoundCueId.Punch,
-    strike: step(poses.AlternatePunch),
-    hit: { definition: InteractionId.Knockdown, anchor: 44 },
-    followThrough: step(poses.AlternatePunch, { hold: 3 }),
-    settle: READY_ON_GROUND,
-  },
   /** Recovered interior entry; retained for original-program correspondence. */
   shortStrike: {
     lungeShift: 4,
