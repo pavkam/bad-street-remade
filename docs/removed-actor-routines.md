@@ -275,3 +275,25 @@ mode byte at 0x7831 store the immediates 0, 1 and 2 only (see the section above)
 callback or table entry selects 3; the TypeScript writers likewise set None, Offscreen or EdgeBound
 (`git grep boundaryMode` in `src`). The geometry pin has drawn only 0, 1 and 2 since `c143fde`, so
 `geometry.json` passes untouched. `stopEntityHorizontalMotion` keeps its other caller.
+
+## Stamina drain upper bound (`FIRST_NEGATIVE_HEALTH`, session)
+
+Removed from `src/game/session/players.ts` in the commit that adds this entry: the constant `FIRST_NEGATIVE_HEALTH = 128`
+and the test `player.health < FIRST_NEGATIVE_HEALTH` in `tickStageTimeOrDrainStamina`. The original held health as a signed
+byte, where 128 and up is below zero, and stopped the clock drain there. The drain now runs while `player.health > 0`.
+
+Writers traced, not observed. Every write to the player's health at 1796537 (`git grep -n "health *=\|health--\|health -"
+src`):
+
+1. `entities/assets.ts` (spawn): `definition.health`; every spawn definition in `src/game/actors/*/spawn.ts` holds 3 to 10.
+2. `actors/actor-world.ts` `hurt`: `Math.max(0, health - damage)`, so never below zero.
+3. `actors/props/thrown-object-actor.ts`: the heart sets `MAXIMUM_PLAYER_HEALTH` (10).
+4. `session/players.ts`: this drain, `health--` only while `health > 0`.
+5. `entities/pool.ts` reset: 0.
+
+No writer stores 128 or more or a negative value, so `health < 128` is true whenever `health > 0`. Measured on the 144
+tape replays (an instrumented copy, #649): 0 wraps in 230 sampled health reads. Limit: a street that spawned an actor
+with 128 or more health would need the byte rule back (`entry.ts` takes any number); none exists. The same dead
+byte rule remains in `isDepleted` (`actors/actor-world.ts`), which is outside this commit's scope (see #653).
+
+Restore with `git show <parent of the commit adding this entry>:src/game/session/players.ts`.
