@@ -1,5 +1,5 @@
 import type { BackgroundLayoutId } from '../../data/backgrounds.js';
-import type { StreetRegistry } from '../levels/registry.js';
+import type { StreetRegistry } from '../streets/registry.js';
 import type { BadstrGame } from '../controller.js';
 import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';

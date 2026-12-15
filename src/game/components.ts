@@ -25,7 +25,7 @@ import { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
-import type { StreetRegistry } from './levels/registry.js';
+import type { StreetRegistry } from './streets/registry.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 

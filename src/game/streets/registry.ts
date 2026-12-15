@@ -6,7 +6,7 @@ import {
   type StreetDefinition,
   type StreetScenario,
 } from './definition.js';
-import { Encounter } from './level.js';
+import { Encounter } from './encounter.js';
 import { SceneColor } from '../rendering/scene/colors.js';
 
 /** Variant zero precedes the first playable level; it has no encounter script. */

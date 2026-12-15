@@ -1,15 +1,15 @@
-import { StreetRegistry } from '../game/levels/registry.js';
-import { STREET_CHECKPOINTS, type StreetScenario } from '../game/levels/definition.js';
-import { firstStreet, playFirstStreet } from './level-one.js';
-import { playSecondStreet, secondStreet } from './level-two.js';
-import { playThirdStreet, thirdStreet } from './level-three.js';
-import { fourthStreet, playFourthStreet } from './level-four.js';
-import { fifthStreet, playFifthStreet } from './level-five.js';
-import { playSixthStreet, sixthStreet } from './level-six.js';
-import { playSeventhStreet, seventhStreet } from './level-seven.js';
-import { eighthStreet, playEighthStreet } from './level-eight.js';
-import { ninthStreet, playNinthStreet } from './level-nine.js';
-import { playTenthStreet, tenthStreet } from './level-ten.js';
+import { StreetRegistry } from '../game/streets/registry.js';
+import { STREET_CHECKPOINTS, type StreetScenario } from '../game/streets/definition.js';
+import { firstStreet, playFirstStreet } from './street-one.js';
+import { playSecondStreet, secondStreet } from './street-two.js';
+import { playThirdStreet, thirdStreet } from './street-three.js';
+import { fourthStreet, playFourthStreet } from './street-four.js';
+import { fifthStreet, playFifthStreet } from './street-five.js';
+import { playSixthStreet, sixthStreet } from './street-six.js';
+import { playSeventhStreet, seventhStreet } from './street-seven.js';
+import { eighthStreet, playEighthStreet } from './street-eight.js';
+import { ninthStreet, playNinthStreet } from './street-nine.js';
+import { playTenthStreet, tenthStreet } from './street-ten.js';
 
 const ALL_ENTRIES = STREET_CHECKPOINTS;
 /** Streets 1, 2, 6 and 7 end at their second encounter; the original has no third restart point. */

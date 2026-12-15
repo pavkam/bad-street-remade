@@ -1,8 +1,8 @@
 import { SpawnBehavior } from '../game/actors/action.js';
 import { cast } from './cast.js';
-import { DEFAULT_STREET_PALETTE } from '../game/levels/appearance.js';
-import type { StreetDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 export const firstStreet = {

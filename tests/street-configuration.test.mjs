@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
-import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/levels/appearance.js';
+import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/streets/appearance.js';
 import { SceneColor } from '../dist/game/rendering/scene/colors.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';

@@ -1,5 +1,5 @@
 import type { GameComponents } from '../components.js';
-import type { Encounter, EncounterState } from '../levels/level.js';
+import type { Encounter, EncounterState } from '../streets/encounter.js';
 
 export interface StageUpdate {
   readonly spawned: number;

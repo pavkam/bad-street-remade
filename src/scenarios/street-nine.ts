@@ -1,8 +1,8 @@
 import { cast } from './cast.js';
 import { SpawnBehavior } from '../game/actors/action.js';
-import { DEFAULT_STREET_PALETTE } from '../game/levels/appearance.js';
-import type { StreetDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 /** Variant 9 is visited before variant 8 and hands over to it, as the original stage order does. */

@@ -1,7 +1,7 @@
 import type { BackgroundLayoutId } from '../../data/backgrounds.js';
 import type { ScriptSequence } from '../scripting.js';
 import type { StreetPalette } from './appearance.js';
-import type { EncounterScene } from './level.js';
+import type { EncounterScene } from './encounter.js';
 
 /** The restart points of a street, in the order the player earns them. */
 export const STREET_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
