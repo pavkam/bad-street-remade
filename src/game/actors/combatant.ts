@@ -77,8 +77,6 @@ export abstract class CombatantActor extends Actor {
         return this.select(() => heldGuard(this), 'impact:Guard');
       case Impact.Transform:
         return this.select(() => transformedHitReaction(this), 'impact:Transform');
-      default:
-        return super.impactResponse(impact);
     }
   }
 

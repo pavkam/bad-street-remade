@@ -22,14 +22,14 @@ export const Impact = {
   Guard: 'guard',
   Transform: 'transform',
 } as const;
-export type Impact = string;
+export type Impact = (typeof Impact)[keyof typeof Impact];
 /** Signals actors send each other (not hits), matched by identity. */
 export const ActorSignal = {
   Jump: 'jump',
   Blast: 'blast',
   ThrowRelease: 'throw-release',
 } as const;
-export type ActorSignal = string;
+export type ActorSignal = (typeof ActorSignal)[keyof typeof ActorSignal];
 export enum SpawnBehavior {
   Default = 'default',
   Patrol = 'patrol',

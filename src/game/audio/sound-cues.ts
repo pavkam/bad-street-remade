@@ -55,7 +55,7 @@ export const SoundCueId = {
   Recovery: 'recovery',
   Knockdown: 'knockdown',
 } as const;
-export type SoundCueId = string;
+export type SoundCueId = (typeof SoundCueId)[keyof typeof SoundCueId];
 
 /** The priority rung of each cue, for actors comparing a request with the playing cue. */
 export const CUE_PRIORITIES: Readonly<Record<SoundCueId, number>> = {
