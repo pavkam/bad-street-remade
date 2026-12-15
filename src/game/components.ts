@@ -33,7 +33,7 @@ import { HighScores } from './session/high-scores.js';
 import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
-import { SpeakerMixer } from './audio/speaker.js';
+import type { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
@@ -57,9 +57,9 @@ export class GameComponents {
   readonly spriteRenderer = new SpriteRenderer(this);
   readonly ega = new EgaRenderer(this);
   readonly cga = new CgaRenderer(this);
-  readonly speaker: SpeakerMixer = new SpeakerMixer(this);
-  readonly keyboard = new GameKeyboard(this);
-  readonly score: PlayerScore = new PlayerScore(this);
+  readonly speaker: SpeakerMixer;
+  readonly keyboard: GameKeyboard;
+  readonly score: PlayerScore;
   readonly scenes: SceneSetup = new SceneSetup(this);
   readonly scene = new SceneFrames(this);
   readonly frames: EntityFrames;
@@ -75,13 +75,13 @@ export class GameComponents {
   readonly camera = new StreetCamera();
   readonly background = new BackgroundWorld(this);
   readonly renderer: SceneRenderer = new SceneRenderer(this);
-  readonly session: PlayerSession = new PlayerSession(this);
-  readonly audio: ScorePlayer = new ScorePlayer(this);
-  readonly input: GameInput = new GameInput(this);
-  readonly hud: GameHud = new GameHud(this);
+  readonly session: PlayerSession;
+  readonly audio: ScorePlayer;
+  readonly input: GameInput;
+  readonly hud: GameHud;
   readonly stage: StageDirector = new StageDirector(this);
   readonly timing = new GameTiming(this);
-  readonly highScores: HighScores = new HighScores(this);
+  readonly highScores: HighScores;
   constructor(
     readonly randomInteger: RandomInteger = sampleRandomInteger,
     options: GameComponentsOptions = {},
@@ -112,6 +112,40 @@ export class GameComponents {
       this.spawns,
       this.renderer,
     );
+    // The session's own parts: each takes only what it uses, built in dependency order. The tables
+    // and the HUD read each other's labels, so each is handed the other through a getter that
+    // resolves once both exist.
+    const hud = (): GameHud => this.hud;
+
+    this.audio = new ScorePlayer();
+    this.speaker = this.audio.speaker;
+    this.input = new GameInput({ randomInteger: this.randomInteger });
+    this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
+    this.session = new PlayerSession({
+      entities: this.entities,
+      streets: this.streets,
+      stage: this.stage,
+      renderer: this.renderer,
+    });
+    this.score = new PlayerScore({ session: this.session, audio: this.audio });
+    this.highScores = new HighScores({
+      session: this.session,
+      input: this.input,
+      scenes: this.scenes,
+      renderer: this.renderer,
+      get hud(): GameHud {
+        return hud();
+      },
+    });
+    this.hud = new GameHud({
+      session: this.session,
+      entities: this.entities,
+      renderer: this.renderer,
+      highScores: this.highScores,
+      get hud(): GameHud {
+        return hud();
+      },
+    });
     this.actorContext = {
       interactions,
       variants: ASSET_VARIANTS,
