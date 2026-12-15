@@ -122,3 +122,14 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 
   assert.deepEqual(actual, CONFLICTS);
 });
+
+// The original's per-variant "frame bottom" table, which the mirrored drawing reads. Its ten values
+// are the variants' pixel widths, so the drawing reads the width (src/game/rendering/scene/frame.ts).
+const ORIGINAL_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12];
+
+test("the original frame-bottom table is the variants' widths", () => {
+  assert.deepEqual(
+    ASSET_VARIANTS.map(({ width }) => width),
+    ORIGINAL_FRAME_BOTTOMS,
+  );
+});
