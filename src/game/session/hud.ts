@@ -1,3 +1,4 @@
+import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { numberTiles } from '../ui/font.js';
@@ -37,6 +38,8 @@ export type GameHudContext = TileContext &
     >;
     readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot'>;
     readonly highScores: Pick<HighScores, 'entries'>;
+    /** A game starts every player's purse counters from nothing. */
+    readonly purse: Pick<PurseBonus, 'reset'>;
   };
 
 /** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
@@ -279,9 +282,9 @@ export class GameHud {
       this.drawStartingPanels(invalidate);
     }
 
+    this.game.purse.reset();
+
     for (const player of [this.game.session.active, this.game.session.alternate]) {
-      player.bonusCounter = 0;
-      player.rewardCounter = 0;
       player.score = NO_SCORE;
       player.checkpoint = 0;
       player.completionCountdown = STAGE_FINISHED_COUNTDOWN;

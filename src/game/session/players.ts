@@ -1,3 +1,4 @@
+import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
@@ -57,8 +58,6 @@ export interface PlayerState {
   completionCountdown: number;
   /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
   checkpoint: number;
-  bonusCounter: number;
-  rewardCounter: number;
   /** Stages passed so far, shown on the panel as two digits. */
   stageNumber: number;
 }
@@ -80,8 +79,6 @@ function createPlayerState(): PlayerState {
     passedStageDigit: undefined,
     completionCountdown: 0,
     checkpoint: 0,
-    bonusCounter: 0,
-    rewardCounter: 0,
     stageNumber: 0,
   };
 }
@@ -92,6 +89,8 @@ export interface PlayerSessionContext {
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
   readonly renderer: Pick<SceneRenderer, 'rendererResponseCount' | 'holdBoundaryResponse'>;
+  /** The grannies' purse counters start every session from nothing. */
+  readonly purse: Pick<PurseBonus, 'reset'>;
 }
 
 export class PlayerSession {
@@ -136,11 +135,10 @@ export class PlayerSession {
       player.lives = 0;
       player.score = NO_SCORE;
       player.checkpoint = 0;
-      player.bonusCounter = 0;
-      player.rewardCounter = 0;
     }
 
     this.alternate.stageNumber = 0;
+    this.game.purse.reset();
   }
 
   switchPlayerState(): boolean {

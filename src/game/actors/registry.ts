@@ -1,6 +1,5 @@
-import type { GameComponents } from '../components.js';
 import type { ActorContext } from './context.js';
-import type { Entity } from '../entities/pool.js';
+import type { Entity, EntityPool } from '../entities/pool.js';
 import { isUnusedEntityRole } from '../entities/entity-slots.js';
 import type { ActorServices, ActorUpdate } from './actor.js';
 import type { GameActor } from './game-actor.js';
@@ -12,10 +11,20 @@ export type ActorClass = new (game: ActorContext, slot: number, state: Entity) =
 export type ActorClasses = Readonly<Record<number, ActorClass>>;
 
 /** Builds the actor for each occupied entity slot from its kind's class and owns each live instance. */
+/**
+ * What the roster reads of the game: the entity pool and the classes it builds actors from, and the
+ * context it hands them. The context holds the roster itself, so it is read when an actor is made.
+ */
+export interface ActorRosterContext {
+  readonly entities: Pick<EntityPool, 'items' | 'slot'>;
+  readonly actorClasses: ActorClasses;
+  readonly actorContext: ActorContext;
+}
+
 export class ActorRoster {
   private readonly instances = new Map<number, GameActor>();
 
-  constructor(private readonly game: GameComponents) {}
+  constructor(private readonly game: ActorRosterContext) {}
 
   get(slot: number): GameActor | undefined {
     return this.instances.get(slot);

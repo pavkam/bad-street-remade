@@ -243,6 +243,11 @@ function workspaceReset() {
   const game = new GameComponents();
   const { session, hud, input, entities, timing, renderer } = game;
 
+  // The purse counters are the grannies' state now, kept apart from the player records.
+  for (const ordinal of [1, 2]) {
+    Object.assign(game.purse.of(ordinal), { progress: 3, lastSeen: 2 });
+  }
+
   for (const player of [session.active, session.alternate]) {
     Object.assign(player, {
       lives: 4,
@@ -250,8 +255,6 @@ function workspaceReset() {
       passedStageDigit: passedStageDigitOf(5),
       checkpoint: 2,
       completionCountdown: 77,
-      bonusCounter: 3,
-      rewardCounter: 2,
     });
     setStageNumber(player, 37);
     setScore(player, 0x12_3456);
@@ -296,6 +299,7 @@ function workspaceReset() {
   Object.assign(renderer, { rendererResponseCount: 9 });
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
+  purseOwner = game;
 
   return {
     active: observePlayer(session.active, true),
@@ -355,6 +359,19 @@ function workspaceReset() {
 const ORIGINAL_SPAWN_BYTES = 20;
 const spawnMemories = new WeakMap();
 
+// The counters the original keeps in each player's record: the active record is the one whose
+// turn it is (before a game starts, the first player's), the alternate the other.
+let purseOwner;
+
+function purseCountsOf(player) {
+  const { session, purse } = purseOwner;
+  const turn = session.activePlayerOrdinal === 2 ? 2 : 1;
+  const ordinal = player === session.active ? turn : 3 - turn;
+  const { progress, lastSeen } = purse.of(ordinal);
+
+  return [progress, lastSeen];
+}
+
 function observePlayer(player, showsStage) {
   return [
     player.lives,
@@ -362,8 +379,7 @@ function observePlayer(player, showsStage) {
     progressOf(player),
     player.checkpoint,
     player.completionCountdown,
-    player.bonusCounter,
-    player.rewardCounter,
+    ...purseCountsOf(player),
     scoreOf(player),
     spawnMemories.get(player) ?? '0'.repeat(ORIGINAL_SPAWN_BYTES),
     showsStage ? stageNumberOf(player) : null,
