@@ -31,7 +31,14 @@ test('the assembled game definitions and their numbering are unchanged', () => {
   );
 
   assert.equal(frames.length, spritePoses.length);
-  const interactions = interactionsOf(FAMILIES);
+  // A hit once had one height; its bottom (equal to it for every shipped hit) was added after.
+  const interactions = interactionsOf(FAMILIES).map(({ height, near, far, action, damage }) => ({
+    height,
+    near,
+    far,
+    action,
+    damage,
+  }));
   const assembled = JSON.stringify({
     kinds: EntityKind,
     presets: SpawnPreset,

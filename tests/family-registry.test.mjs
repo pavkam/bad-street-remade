@@ -31,7 +31,7 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
     kinds: { [kind]: kindEntry },
     spawns: { [nextPreset(FAMILIES)]: spawn(kind) },
     hits: {
-      [nextHit(FAMILIES)]: { impact: Impact.Combination, height: -20, near: 0, far: 20, damage: 1 },
+      [nextHit(FAMILIES)]: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
     },
   };
 
@@ -83,7 +83,7 @@ test('a kind, a preset or a hit claimed by two families is rejected', () => {
         ...FAMILIES,
         {
           ...own,
-          hits: { 0: { impact: Impact.Combination, height: 0, near: 0, far: 1, damage: 1 } },
+          hits: { 0: { impact: Impact.Combination, height: 0, near: 0, far: 2, damage: 1 } },
         },
       ]),
     /Hit 0 is registered by two families/,

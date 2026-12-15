@@ -17,12 +17,14 @@ export const BoundaryMode = {
   /** Kept between the playfield edges; at an edge it stops instead of turning. */
   StopAtEdge: 3,
 } as const;
+export type BoundaryMode = (typeof BoundaryMode)[keyof typeof BoundaryMode];
 
 /**
  * An actor's heading as a signed horizontal step: +1 steps right, -1 steps left. The original
  * kept it as a byte, 0 for right and 255 for left, and a fresh actor's 0 is a heading to the right.
  */
 export const ActorDirection = { Right: 1, Left: -1 } as const;
+export type ActorDirection = (typeof ActorDirection)[keyof typeof ActorDirection];
 
 export const MotionPhase = { Continuous: 127, Inactive: 255 } as const;
 
