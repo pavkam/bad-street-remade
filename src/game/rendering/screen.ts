@@ -1,19 +1,19 @@
 /**
  * The logical picture: every frame of both profiles is drawn into one 320 × 200 grid of palette
- * indices, and presenters scale that picture to whatever they have (see presentation/viewport.ts).
+ * indices, and presenters scale that picture to whatever they have (see viewport.ts).
  * Positions on it come from the regions below, never from literals at the point of use.
  *
  * Scene code counts horizontally in columns of `pixelsPerColumn` pixels (the original's byte
  * columns) and vertically in picture lines. World positions are another space again; they reach the
- * picture only through `entities/coordinates.ts` (`sceneCoordinate`).
+ * picture only through `world/projection.ts`.
  */
 
 /** A rectangle in scene columns and picture lines; `right` and `bottom` are exclusive. */
 export interface Region {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
 }
 
 /** The part of `region` from line `top` down. */
@@ -45,6 +45,7 @@ export const Screen = {
   height: HEIGHT,
   /** Pixels in the picture. */
   pixels: WIDTH * HEIGHT,
+  /** Picture pixels across one scene column. (World units per column are in world/projection.ts.) */
   pixelsPerColumn: PIXELS_PER_COLUMN,
   /** Scene columns across the picture. */
   columns: bounds.right,

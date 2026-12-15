@@ -11,7 +11,7 @@ import { Screen } from '../rendering/screen.js';
  * them: a sprite reaches the picture only through `spriteOrigin` and the column scale below.
  */
 
-/** One scene column (an actor's "pixel") is two world units. */
+/** World units across one scene column (an actor's "pixel"); picture pixels per column are `Screen.pixelsPerColumn`. */
 export const SCENE_UNITS_PER_PIXEL = 2;
 /** The world wraps after this many units. */
 export const WORLD_WIDTH = 512;
