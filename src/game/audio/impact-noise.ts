@@ -1,11 +1,11 @@
-/** Measured duration of the native impact request. */
+/** How long the impact sound lasts, measured from the original. */
 export const NOISE_BURST_MILLISECONDS = 80;
 /** The original impact uses 75 irregular pulses, rather than broadband white noise. */
 export const IMPACT_PULSE_COUNT = 75;
 const MIN_PULSE_MILLISECONDS = 0.05;
 const MAX_PULSE_MILLISECONDS = 1.85;
 
-/** Fill a native audio buffer with the impact's sustained, irregular pulse texture. */
+/** Fill a Web Audio buffer with the impact's sustained, irregular pulse texture. */
 export function fillImpactNoise(samples: Float32Array): void {
   const durations = Array.from(
     { length: IMPACT_PULSE_COUNT },
