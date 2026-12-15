@@ -5,7 +5,7 @@ import { recordedInteractionFar, recordedInteractionNear } from './recorded-inte
 import { pixelsFromProjected } from './projected.mjs';
 import { recordedFrame, recordedSelectorOf } from './recorded-poses.mjs';
 import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
-import { FAMILIES, interactionsOf } from '../../dist/game/actors/families.js';
+import { FAMILIES, interactionsOf } from '../../../dist/game/actors/families.js';
 
 const ORIGINAL_HITS = interactionsOf(FAMILIES);
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };

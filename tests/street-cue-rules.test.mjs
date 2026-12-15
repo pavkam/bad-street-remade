@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { STREET_CUES } from './adapters/dos-street-cues.mjs';
+import { STREET_CUES } from './adapters/recorded/dos-street-cues.mjs';
 import {
   BRICK_ROWHOUSES,
   BRICK_SHOPFRONTS,

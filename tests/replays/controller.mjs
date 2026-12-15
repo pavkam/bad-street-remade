@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { withSceneryDraws } from '../adapters/dos-scenery-draws.mjs';
+import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 
 import { replayClock } from './clock.mjs';
 import { assertTapeInput } from './tape-input.mjs';
 import { gameObservation, replayCanvas } from './visible.mjs';
 
-const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+const artwork = BUNDLED_ARTWORK;
 const FRAMES_PER_INTERVAL = 32;
 const characters = { Digit1: '1', Digit4: '4', Enter: '\r' };
 

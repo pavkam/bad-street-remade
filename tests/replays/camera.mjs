@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
 import { replayCanvas } from './visible.mjs';
 import { recordedStreet } from '../adapters/recorded-streets.mjs';
-import { withSceneryDraws } from '../adapters/dos-scenery-draws.mjs';
+import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 
-const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+const artwork = BUNDLED_ARTWORK;
 
 export async function verifyCameraRoute(expected, inputAt = cameraInput) {
   const { level, checkpoint, graphics } = expected;

@@ -6,7 +6,7 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
 import { actorPoses, spriteFiles } from '../dist/game/actors/sheets.js';
-import { actorArtwork } from '../tools/actor-artwork.mjs';
+import { shippedArtwork } from '../tools/shipped-artwork.mjs';
 import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { moves as granny } from '../dist/game/actors/granny/moves.js';
 import { moves as gorilla } from '../dist/game/actors/gorilla/moves.js';
@@ -15,10 +15,10 @@ import { moves as mafioso } from '../dist/game/actors/mafioso/moves.js';
 import { moves as scalper } from '../dist/game/actors/scalper/moves.js';
 import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { recordedEntity } from './adapters/recorded-entity.mjs';
-import { recordedFrame } from './adapters/recorded-poses.mjs';
-import { localNumber, numberOfPose } from './adapters/pose-numbers.mjs';
+import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
+import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
+import { localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
 const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
 const localOf = (kind, name) => localNumber(kind, name);
@@ -140,7 +140,7 @@ test('speech and attack image labels retain their original frame correspondence'
       'sprites/speech-bubble/exclamation.bmp',
       'sprites/speech-bubble/nice-dog.bmp',
       'sprites/speech-bubble/brute.bmp',
-    ].map(embeddedBitmapFile),
+    ].map(bitmapFile),
   );
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(101, 104),
@@ -148,18 +148,18 @@ test('speech and attack image labels retain their original frame correspondence'
       'sprites/gorilla-attack/arm-first.bmp',
       'sprites/gorilla-attack/arm-second.bmp',
       'sprites/gorilla-attack/banana.bmp',
-    ].map(embeddedBitmapFile),
+    ].map(bitmapFile),
   );
   assert.equal(localOf(EntityKind.GorillaAttack, 'Banana'), 2);
   assert.equal(localOf(EntityKind.MafiosoBlade, 'Diagonal'), 1);
   assert.equal(localOf(EntityKind.Bomb, 'Explosion'), 2);
-  assert.equal(
+  assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites)[107],
-    embeddedBitmapFile('sprites/basketball/ball.bmp'),
+    bitmapFile('sprites/basketball/ball.bmp'),
   );
-  assert.equal(
+  assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites)[141],
-    embeddedBitmapFile('sprites/bomb/explosion.bmp'),
+    bitmapFile('sprites/bomb/explosion.bmp'),
   );
 });
 
@@ -167,7 +167,7 @@ test('player filenames are local and all blank lifecycle images remain present',
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(0, 33),
     Object.values(actorPoses[EntityKind.Player].poses).map(({ image }) =>
-      embeddedBitmapFile(`sprites/${image}`),
+      bitmapFile(`sprites/${image}`),
     ),
   );
   assert.ok(readdirSync('assets/graphics/sprites').every((name) => !name.startsWith('role-')));
@@ -181,8 +181,8 @@ test('player filenames are local and all blank lifecycle images remain present',
     assert.deepEqual([...image.pixels], [0], `frame ${frame} blank`);
   }
 
-  assert.equal(inPoseOrder(BUNDLED_ARTWORK.sprites)[122], embeddedBitmapFile('sprites/blank.bmp'));
-  assert.equal(inPoseOrder(BUNDLED_ARTWORK.sprites)[134], embeddedBitmapFile('sprites/blank.bmp'));
+  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[122], bitmapFile('sprites/blank.bmp'));
+  assert.deepEqual(inPoseOrder(BUNDLED_ARTWORK.sprites)[134], bitmapFile('sprites/blank.bmp'));
 });
 
 test('all 142 named poses select their individual source image on the rendered frame', () => {
@@ -204,9 +204,9 @@ test('all 142 named poses select their individual source image on the rendered f
 
       assert.equal(actor.shownPose, sheet.poses[pose], where);
       assert.equal(recordedFrame(actor.shownPose), frame, where);
-      assert.equal(
+      assert.deepEqual(
         inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
-        embeddedBitmapFile(`sprites/${sheet.poses[pose].image}`),
+        bitmapFile(`sprites/${sheet.poses[pose].image}`),
         where,
       );
       const { width, height, pixels } = images[frame];
@@ -224,10 +224,10 @@ test('all 142 named poses select their individual source image on the rendered f
 });
 
 test('the artwork build accepts a shared picture and rejects missing and dangling pose images', async () => {
-  await actorArtwork('.', spriteFiles);
-  await assert.rejects(actorArtwork('.', spriteFiles.slice(1)), /Every sprite/);
+  await shippedArtwork('.', spriteFiles);
+  await assert.rejects(shippedArtwork('.', spriteFiles.slice(1)), /No pose names this picture/);
   const unknown = [...spriteFiles];
 
   unknown[0] = 'player/missing-pose.bmp';
-  await assert.rejects(actorArtwork('.', unknown), /Every sprite/);
+  await assert.rejects(shippedArtwork('.', unknown), /No pose names this picture/);
 });

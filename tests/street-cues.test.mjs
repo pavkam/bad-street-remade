@@ -5,7 +5,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { recordedStreet } from './adapters/recorded-streets.mjs';
-import { withSceneryDraws } from './adapters/dos-scenery-draws.mjs';
+import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
 const original = JSON.parse(
   readFileSync(new URL('./fixtures/street-hit-cues.json', import.meta.url)),

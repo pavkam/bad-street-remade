@@ -3,7 +3,7 @@
 // call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
 // implements them is reorganised; a script is named by the order it was first seen in.
 import { Script } from '../../dist/game/scripting.js';
-import { recordedEntity } from './recorded-entity.mjs';
+import { recordedEntity } from './recorded/recorded-entity.mjs';
 
 /** The names the pin recorded for actor methods that have since been renamed. */
 const RECORDED_NAMES = {
