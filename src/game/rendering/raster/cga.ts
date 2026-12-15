@@ -12,7 +12,7 @@ function cgaTilePixel(color: number, line: number, pixel: number): number {
   return requiredAt(line & 1 ? odd : even, pixel & 3);
 }
 
-/** CgaRenderer owns this subsystem's values and operations. */
+/** The CGA profile's picture setup and tile walk: tile colours are drawn as their dither patterns. */
 export class CgaRenderer {
   constructor(readonly game: GameComponents) {}
   initializeCgaVideoWorkBuffers(): void {
