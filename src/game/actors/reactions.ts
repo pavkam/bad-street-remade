@@ -10,13 +10,20 @@ export interface FiredReaction {
   readonly setAside: boolean;
 }
 
-interface Reaction extends FiredReaction {
+interface Reaction {
   readonly test: () => boolean;
+  respond: ActorBehavior;
+  readonly setAside: boolean;
 }
 
 /**
  * The reactions an actor has installed: one per phase. Before each update a reaction whose test holds
- * fires once and is removed; a test only asks.
+ * fires once and is removed.
+ *
+ * A test is usually a plain question, but linkedRecoveryReady and linkedRecoveryIdle also change what
+ * the waiting reaction will do (respondWith), as the original does: they set the response in place
+ * while they run, whatever they answer, so a later update can fire with the response set earlier. fire
+ * therefore reads the response after the test.
  */
 export class Reactions {
   private readonly installed: Record<ReactionPhase, Reaction | null> = {
@@ -42,16 +49,16 @@ export class Reactions {
     this.installed.interruptible = null;
   }
 
-  /** Changes what the waiting reaction of a phase does; there is nothing to change when it has none. */
+  /** Changes, in place, what the waiting reaction of a phase does; with none waiting nothing changes. */
   respondWith(phase: ReactionPhase, respond: ActorBehavior): void {
     const reaction = this.installed[phase];
 
     if (reaction) {
-      this.installed[phase] = { ...reaction, respond };
+      reaction.respond = respond;
     }
   }
 
-  /** Asks the phase's reaction; when its test holds it is removed and returned. */
+  /** Asks the phase's reaction; when its test holds it is removed and returned, with its response as the test left it. */
   fire(phase: ReactionPhase): FiredReaction | null {
     const reaction = this.installed[phase];
 
