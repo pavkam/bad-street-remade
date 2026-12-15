@@ -274,7 +274,7 @@ slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The o
 `SpawnBehavior` (`MafiosoActor.initialBehavior` switches on it).
 
 Move decisions that depend on the player or on chance go through `this` helpers
-(`horizontalPlayerDistance()`, in world units, and `randomAtLeast(threshold)`). Never call `Math.random` in an actor; the game
+(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in the enemy's `tuning.ts`). Never call `Math.random` in an actor; the game
 injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
@@ -333,7 +333,8 @@ _Decide and react_
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
-- `randomAtLeast(threshold)`: the injected random draw against a threshold (never `Math.random`).
+- `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
+- `randomAtLeast(threshold)`: the same draw against a threshold of its range, for odds that are not whole percents (the granny's reward threshold).
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
 - `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
 - A move that repeats a count of times is an ordinary `for` loop in the generator; its counter is a local, so it survives a suspension and a resume. (`sharedCountLeft(passes)` is the original's one shared counter, kept for the shipped moves; see below. Do not use it.)
