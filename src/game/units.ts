@@ -35,7 +35,10 @@ export const UPDATES_PER_FRAME = 3;
 /** Game updates in one second of play. */
 export const UPDATES_PER_SECOND = GameParameters.stage.updatesPerClockSecond;
 
-/** How far from a whole number of updates a time in seconds may be and still count as that number (floating-point noise only). */
+/**
+ * How far from a whole number of updates a time in seconds may be and still count as that number
+ * (floating-point noise only).
+ */
 const SECONDS_ROUNDING_TOLERANCE = 1e-6;
 
 /**
