@@ -7,6 +7,8 @@
 //    on its own while the random stream stays continuous from the opening;
 //  - COLCAP=n caps the progress reward at world column n (stop the beam rushing past a fight);
 //  - scalper/heart rewards: HEARTPRES (a flying heart is on screen), BOMBPEN (a bomb is), SCALPW.
+//  ALLOWLOSS=1 accepts a life lost inside the prefix (the respawn restarts the clock at full stamina).
+//  STOPCP=n ends the search (a win) at the first node whose checkpoint is n: searches one fight on its own.
 //  PROGRESS_OUT=<file> keeps the best node's inputs up to date; LOGEVERY=n sets the log interval.
 // Level 8 (the committed clear-8 tape), three segments: HPW=60 ENW=40 DIV=1 FULL=1 beam 8 1 12 2 to the
 // final karate trio; then PREFIX at frame 440 with HPW=100 ENW=40 COLCAP=141 HEARTPRES=3000 BOMBPEN=300
@@ -131,8 +133,12 @@ if (process.env.PREFIX) {
     }
     f = sim.step(e);
     if (f[2] < start.lives) {
-      console.log('prefix died at', sim.frame);
-      process.exit(1);
+      if (!process.env.ALLOWLOSS) {
+        console.log('prefix died at', sim.frame);
+        process.exit(1);
+      }
+      // ALLOWLOSS: a life lost inside the prefix restarts the stage (fresh clock, full stamina); search on from it.
+      start.lives = f[2];
     }
   }
   beam = [
@@ -200,7 +206,7 @@ for (let step = 0; sim.frame < maxF; step++) {
         .filter((a) => a)
         .reduce((s, a) => s + a[1], 0);
       cand.push({ node, act, enemies, f: r.f, fit: fitness(r.f), frame: node.frame + K });
-      if (r.f[0] !== level) {
+      if (r.f[0] !== level || (+process.env.STOPCP && r.f[1] >= +process.env.STOPCP)) {
         best = cand.at(-1);
         break;
       }
