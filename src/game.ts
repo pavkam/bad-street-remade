@@ -8,6 +8,7 @@ import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js
 import { type GameClock, MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/clock.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { decodeVideoFrame } from './game/rendering/display.js';
+import { fitViewport, type ScaleMode } from './game/rendering/viewport.js';
 import type { DisplayProfile, Presentation } from './game/rendering/video-format.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';
 import { typedCharacter } from './game/input/typed-character.js';
@@ -38,6 +39,8 @@ export class BrowserGame implements GameEnvironment, GameClock {
   private startedAt = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   private frame: ImageData | undefined;
+  /** How the picture is scaled into the page: whole device pixels, centred and letterboxed. */
+  scaleMode: ScaleMode = 'integer';
   constructor(readonly elements: BrowserGameElements) {
     const context = elements.canvas.getContext('2d', { alpha: false });
 
@@ -53,6 +56,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
     elements.canvas.addEventListener('keyup', this.keyUp, options);
     window.addEventListener('blur', this.releaseKeys, options);
     window.addEventListener('pagehide', this.onPageHide, options);
+    this.watchViewport(options);
   }
 
   static fromDocument(): BrowserGame {
@@ -184,6 +188,51 @@ export class BrowserGame implements GameEnvironment, GameClock {
     this.context.imageSmoothingEnabled = false;
     this.context.putImageData(this.frame, 0, 0);
   }
+
+  /** Scale the canvas to the room its page gives it now and whenever that room or the display's pixel density changes. */
+  private watchViewport(options: { signal: AbortSignal }): void {
+    const stage = this.elements.canvas.parentElement;
+
+    window.addEventListener('resize', this.fitCanvas, options);
+
+    if (stage && typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(this.fitCanvas);
+
+      observer.observe(stage);
+      options.signal.addEventListener('abort', () => observer.disconnect());
+    }
+
+    this.fitCanvas();
+  }
+
+  /** Show the picture at the largest scale that fits the page's stage (the canvas's parent). */
+  private readonly fitCanvas = (): void => {
+    const { canvas } = this.elements;
+    const stage = canvas.parentElement;
+
+    if (!stage) {
+      return;
+    }
+
+    const ratio = window.devicePixelRatio || 1;
+    const { width, height } = fitViewport(
+      { width: stage.clientWidth, height: stage.clientHeight },
+      ratio,
+      this.scaleMode,
+    );
+
+    canvas.style.width = `${String(width)}px`;
+    canvas.style.height = `${String(height)}px`;
+    // A change of display density moves this listener to the new ratio's query.
+    this.densityQuery?.removeEventListener('change', this.fitCanvas);
+    this.densityQuery =
+      typeof matchMedia === 'function'
+        ? matchMedia(`(resolution: ${String(ratio)}dppx)`)
+        : undefined;
+    this.densityQuery?.addEventListener('change', this.fitCanvas);
+  };
+
+  private densityQuery: MediaQueryList | undefined;
 
   private readonly keyDown = (event: KeyboardEvent): void => {
     const { code } = event;

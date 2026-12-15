@@ -1,3 +1,4 @@
+import { Screen } from '../screen.js';
 import type { StreetPicture } from '../../../data/street-pictures.js';
 import { requiredAt } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
@@ -16,7 +17,6 @@ interface PixelRectangle {
   bottom: number;
 }
 
-const PLAYFIELD_TOP = 32;
 const COLUMN_PIXELS = TileGrid.PixelTileWidth;
 /**
  * The camera can scroll one column past the artwork: Level 5 played from the opening earns its
@@ -95,7 +95,7 @@ export function paintStreetLine(
   // Pixels before the entry's first column are not the street's yet.
   let x = Math.min(right, Math.max(left, firstColumn * TileGrid.PixelTileWidth - viewportLeft));
   const raster = streetRaster(picture, buffers.kind);
-  const source = (line - PLAYFIELD_TOP) * picture.width;
+  const source = (line - Screen.street.top) * picture.width;
 
   while (x < right) {
     const worldX = viewportLeft + x;
