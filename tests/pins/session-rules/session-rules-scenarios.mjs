@@ -4,6 +4,7 @@ import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { EntityRole } from '../../../dist/game/entities/entity-slots.js';
 import {
+  additionOf,
   boundaryResponseHeldOf,
   entryScoreOf,
   leaderCharactersOf,
@@ -91,7 +92,7 @@ function awardMatrix() {
         setScore(game.session.active, start);
         const low = (((points % 100) / 10) | 0) * 16 + (points % 10);
         const middle = ((Math.floor(points / 100) / 10) | 0) * 16 + (Math.floor(points / 100) % 10);
-        const result = game.score.award({ low, middle }, () => redraws++);
+        const result = game.score.award(additionOf({ low, middle }), () => redraws++);
 
         rows.push([
           points,

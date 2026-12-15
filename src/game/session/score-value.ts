@@ -1,129 +1,167 @@
-import { BYTE_MASK, LOW_NIBBLE_MASK } from '../encoding.js';
-
 declare const scoreBrand: unique symbol;
 
 /**
- * A player's score. The original keeps six packed decimal digits, and its arithmetic is a
- * byte-wise decimal adjust, so a score is stored that way and only this module reads it.
+ * A player's score: six decimal places, most significant first, each held as a number 0 to 15.
  *
- * Every sweep of the verified rules (time bonus for both players and the hidden panel, lives 0-5,
- * scores around 49,999 and 99,999) ends on valid decimal digits, but the adjust is applied to an
- * operand that is not always a decimal byte, so valid digits are not guaranteed by construction.
- * Keeping the packed form preserves those results exactly instead of assuming them.
+ * The original keeps the score as three packed decimal bytes and adds with a byte-wise decimal
+ * adjust (`addWithDecimalAdjust`). The adjust is applied to operands that are not always decimal
+ * (the time bonus adds a lives-bar tile index to the thousands and hundreds places), so a place
+ * can end on a value from 10 to 15. That is observable: the panel draws the tile of whatever value
+ * the place holds, and later additions continue from it. Places hold the original's values rather
+ * than the decimal digits a plain integer would normalise them to.
  */
-export type Score = number & { readonly [scoreBrand]: never };
+export type Score = readonly number[] & { readonly [scoreBrand]: never };
 
-/** One decimal-adjusted addition: the two low bytes of the addend, as packed decimal. */
-export interface ScoreAddition {
-  low: number;
-  middle: number;
-}
-
+/** What a place can hold: the original stored a place in a nibble. */
+const PLACE_BASE = 16;
 const DECIMAL_BASE = 10;
-const BYTE_BITS = 8;
-const NIBBLE_BITS = 4;
-const SCORE_DIGIT_COUNT = 6;
-const PACKED_PAIR_BASE = 16;
-const DECIMAL_DIGIT_MAX = 9;
-const LOW_DIGIT_ADJUST = 0x06;
-const HIGH_DIGIT_ADJUST = 0x60;
-const LARGEST_PACKED_BYTE = 0x99;
-const BYTES_BELOW_HIGH = 2;
+/** A place above this is carried out by the decimal adjust. */
+const LARGEST_DECIMAL_PLACE = 9;
+/** The decimal adjust of a place that passed nine: the six values from ten to fifteen. */
+const DECIMAL_ADJUST = 6;
+const SCORE_PLACES = 6;
+/** The places in the original's byte-wise addition: ones and tens, hundreds and thousands, ... */
+const PLACES_PER_ADJUSTED_PAIR = 2;
 
-export const NO_SCORE = 0 as Score;
+const asScore = (places: number[]): Score => places as unknown as Score;
+
+export const NO_SCORE: Score = asScore(Array.from({ length: SCORE_PLACES }, () => 0));
 
 /** Convert whole points (0 to 999,999) to a score. */
 export function scoreFromPoints(points: number): Score {
-  let packed = 0;
-
-  for (let place = 0; place < SCORE_DIGIT_COUNT; place++) {
-    const digit = Math.floor(points / DECIMAL_BASE ** place) % DECIMAL_BASE;
-
-    packed += digit * PACKED_PAIR_BASE ** place;
-  }
-
-  return packed as Score;
+  return asScore(
+    Array.from(
+      { length: SCORE_PLACES },
+      (_, index) => Math.floor(points / DECIMAL_BASE ** (SCORE_PLACES - 1 - index)) % DECIMAL_BASE,
+    ),
+  );
 }
 
-/** The six decimal digits of a score, most significant first, as the panel draws them. */
-export function scoreDigits(score: Score): number[] {
-  return Array.from(
-    { length: SCORE_DIGIT_COUNT },
-    (_, place) => (score >>> ((SCORE_DIGIT_COUNT - 1 - place) * NIBBLE_BITS)) & LOW_NIBBLE_MASK,
-  );
+/** Whether no points have been scored. */
+export function isNoScore(score: Score): boolean {
+  return score.every((place) => place === 0);
 }
 
 /** Order two scores as the high-score table does: negative when `first` is lower. */
 export function compareScores(first: Score, second: Score): number {
-  return first - second;
+  for (const [index, place] of first.entries()) {
+    const difference = place - (second[index] ?? 0);
+
+    if (difference !== 0) {
+      return difference;
+    }
+  }
+
+  return 0;
 }
+
+/** What one award adds: a value for each place, in the same order as a score. */
+export type ScoreAddition = Score;
 
 /** The addend for an award of whole points below 10,000. */
 export function additionForPoints(points: number): ScoreAddition {
-  return {
-    low: packedPair(points % 100),
-    middle: packedPair(Math.floor(points / 100)),
-  };
+  return scoreFromPoints(points % DECIMAL_BASE ** (SCORE_PLACES - 2));
+}
+
+function additionAt(placeFromOnes: number, value: number): ScoreAddition {
+  return asScore(
+    Array.from({ length: SCORE_PLACES }, (_, index) =>
+      index === SCORE_PLACES - 1 - placeFromOnes ? value : 0,
+    ),
+  );
 }
 
 /** The addend for one decimal digit in the ones place. */
 export function additionForOnes(digit: number): ScoreAddition {
-  return { low: digit, middle: 0 };
+  return additionAt(0, digit);
 }
 
 /**
- * The addend for one decimal digit in the tens place. `middleOperand` is added to the middle
- * byte as it stands, without being read as decimal digits.
+ * The addend for one decimal digit in the tens place. `barCell` is the lives-bar tile index the
+ * time bonus feeds into the thousands and hundreds places as it stands, without reading it as
+ * decimal digits (a cell of 0x6d adds 7,300 after the adjust; see `addWithDecimalAdjust`).
  */
-export function additionForTens(digit: number, middleOperand: number): ScoreAddition {
-  return { low: digit * PACKED_PAIR_BASE, middle: middleOperand };
+export function additionForTens(digit: number, barCell: number): ScoreAddition {
+  const addition = [...additionAt(1, digit)];
+
+  addition[SCORE_PLACES - 3] = barCell % PLACE_BASE;
+  addition[SCORE_PLACES - 4] = Math.floor(barCell / PLACE_BASE);
+
+  return asScore(addition);
 }
 
-/** The addend for one decimal digit in the hundreds place, which lands in the middle byte. */
+/** The addend for one decimal digit in the hundreds place. */
 export function additionForHundreds(digit: number): ScoreAddition {
-  return { low: 0, middle: digit };
-}
-
-function packedPair(value: number): number {
-  return Math.floor(value / DECIMAL_BASE) * PACKED_PAIR_BASE + (value % DECIMAL_BASE);
-}
-
-function addDecimalByte(
-  inputLeft: number,
-  inputRight: number,
-  incoming: boolean,
-): { digit: number; carry: boolean } {
-  const left = inputLeft & BYTE_MASK;
-  const right = inputRight & BYTE_MASK;
-  const ones = (left & LOW_NIBBLE_MASK) + (right & LOW_NIBBLE_MASK) + Number(incoming);
-  const sum = left + right + Number(incoming);
-  const carry = sum > LARGEST_PACKED_BYTE;
-  // Apply each packed-decimal correction once, even for operands that are not decimal bytes.
-  const adjusted =
-    sum + (ones > DECIMAL_DIGIT_MAX ? LOW_DIGIT_ADJUST : 0) + (carry ? HIGH_DIGIT_ADJUST : 0);
-
-  return { digit: adjusted & BYTE_MASK, carry };
+  return additionAt(2, digit);
 }
 
 /**
- * Add with byte-wise decimal adjust, carrying through the low, middle and high bytes. The
- * addend's middle byte is not required to be decimal; the time-bonus rule depends on that.
+ * Add two places at once, as the original's decimal-adjusted byte does (provenance: the score
+ * additions of the executable's award routine and its time-bonus loop; tests/adapters/bcd-score.mjs
+ * keeps the byte-wise form and the exhaustive comparison is tests/score-places.test.mjs).
+ *
+ * - The lower place is adjusted by six when its sum passes nine, and the overflow (the sum past
+ *   fifteen) carries into the upper place.
+ * - The pair carries out when its unadjusted two-place value passes 99, comparing the pair as a
+ *   whole: the upper places' sum is counted in sixteens, so a lower place that passed fifteen
+ *   (possible when an operand holds a value above nine) can tip it over.
+ * - A carrying pair adds six to its upper place.
  */
-export function addToScore(score: Score, addition: ScoreAddition): Score {
-  const low = addDecimalByte(addition.low, score, false);
-  const middle = addDecimalByte(addition.middle, score >>> BYTE_BITS, low.carry);
-  const high = addDecimalByte(0, score >>> (BYTE_BITS * BYTES_BELOW_HIGH), middle.carry);
+function addPair(
+  lower: number,
+  upper: number,
+  addendLower: number,
+  addendUpper: number,
+  carryIn: boolean,
+): { lower: number; upper: number; carry: boolean } {
+  const lowerSum = lower + addendLower + Number(carryIn);
+  const upperSum = upper + addendUpper;
+  const carry =
+    (upperSum - LARGEST_DECIMAL_PLACE) * PLACE_BASE + (lowerSum - LARGEST_DECIMAL_PLACE) > 0;
+  const adjustedLower = lowerSum + (lowerSum > LARGEST_DECIMAL_PLACE ? DECIMAL_ADJUST : 0);
 
-  return ((high.digit << (BYTE_BITS * BYTES_BELOW_HIGH)) |
-    (middle.digit << BYTE_BITS) |
-    low.digit) as Score;
+  return {
+    lower: adjustedLower % PLACE_BASE,
+    upper:
+      (upperSum + Math.floor(adjustedLower / PLACE_BASE) + (carry ? DECIMAL_ADJUST : 0)) %
+      PLACE_BASE,
+    carry,
+  };
 }
 
-const EXTRA_LIFE_HIGH_BYTES = [0x05, 0x10] as const;
+/**
+ * Add with the original's place-wise decimal adjust, carrying from the ones and tens up through
+ * the hundreds and thousands to the ten-thousands and hundred-thousands. The addend's places are
+ * not required to be decimal; the time-bonus rule depends on that.
+ */
+export function addWithDecimalAdjust(score: Score, addition: ScoreAddition): Score {
+  const places = [...score];
+  let carry = false;
+
+  for (let pair = 0; pair < SCORE_PLACES / PLACES_PER_ADJUSTED_PAIR; pair++) {
+    const lowerIndex = SCORE_PLACES - 1 - pair * PLACES_PER_ADJUSTED_PAIR;
+    const upperIndex = lowerIndex - 1;
+    const result = addPair(
+      places[lowerIndex] ?? 0,
+      places[upperIndex] ?? 0,
+      addition[lowerIndex] ?? 0,
+      addition[upperIndex] ?? 0,
+      carry,
+    );
+
+    places[lowerIndex] = result.lower;
+    places[upperIndex] = result.upper;
+    carry = result.carry;
+  }
+
+  return asScore(places);
+}
 
 /** Whether the score is in the fifty-thousands or from one hundred thousand up, where lives are awarded. */
 export function isInExtraLifeBand(score: Score): boolean {
-  const high = (score >>> (BYTE_BITS * BYTES_BELOW_HIGH)) & BYTE_MASK;
+  const [hundredThousands, tenThousands] = score;
 
-  return EXTRA_LIFE_HIGH_BYTES.some((band) => band === high);
+  return (
+    (hundredThousands === 0 && tenThousands === 5) || (hundredThousands === 1 && tenThousands === 0)
+  );
 }

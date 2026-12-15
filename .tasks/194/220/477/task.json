@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Audit assets/ (graphics, music) and the build pipeline (tools/build.mjs, sprite-sizes, compiled-street-art): every file has a meaningful name, nothing stays bank- or memory-shaped, and no glyph or sprite sheet carries DOS layout assumptions. Rename or restructure with byte-identical rendering pins; also delete unused assets after a full reference trace. Owner agent-render.",
+  "effective_status": "todo",
+  "pane_name": "Claude Code",
+  "status": "todo",
+  "title": "Assets audit: meaningful names, no DOS-era packing",
+  "version": 2907
+}

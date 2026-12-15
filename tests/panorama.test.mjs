@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Panorama } from '../dist/game/rendering/scene/panorama.js';
+
+// The panorama answers pixelAt (the opening, with a checkpoint patch over it), the display raster
+// of each profile, and the scroll-past-the-art rule.
+const opening = Uint8Array.from([0, 3, 5, 7, 3, 5, 7, 0]);
+const patch = { x: 1, y: 1, width: 2, height: 1, pixels: Uint8Array.from([0, 0]) };
+
+test('a patch replaces its rectangle of the opening and nothing else', () => {
+  const plain = new Panorama(4, 2, opening);
+  const patched = new Panorama(4, 2, opening, patch);
+
+  assert.deepEqual(
+    [0, 1, 2, 3].map((x) => [plain.pixelAt(x, 1), patched.pixelAt(x, 1)]),
+    [
+      [3, 3],
+      [5, 0],
+      [7, 0],
+      [0, 0],
+    ],
+  );
+  assert.equal(patched.pixelAt(1, 0), plain.pixelAt(1, 0));
+});
+
+test('the raster maps inks to the profile palette and applies the patch', () => {
+  const cga = new Panorama(4, 2, opening, patch).raster('cga');
+
+  assert.deepEqual([...cga], [0, 1, 2, 3, 1, 0, 0, 0]);
+  assert.equal(new Panorama(4, 2, opening, patch).raster('cga').length, 8);
+});
+
+test('reading outside the art is an error, and a stray ink cannot be drawn', () => {
+  assert.throws(() => new Panorama(4, 2, opening).pixelAt(4, 1), RangeError);
+  assert.throws(() => new Panorama(2, 1, Uint8Array.from([0, 1])).raster('cga'), /not in the cga/);
+});
+
+test('a column past the art reads the scenery 230 columns earlier', () => {
+  const wide = new Panorama(240 * 8, 1, new Uint8Array(240 * 8));
+
+  assert.equal(wide.sourceX(100), 100);
+  assert.equal(wide.sourceX(240 * 8), 10 * 8);
+});
