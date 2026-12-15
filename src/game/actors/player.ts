@@ -3,7 +3,10 @@ import { ControlButton, Facing } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
-import { PlayerAttacks } from './player-attacks.js';
+import { PlayerAttackMoves } from './player-attacks.js';
+import { PlayerMovementMoves } from './player-movement.js';
+import { PlayerReactionMoves } from './player-reactions.js';
+import { CombatantActor } from './combatant.js';
 
 /** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
 type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
@@ -27,7 +30,11 @@ const LEVEL_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[
   { family: 'jumpKick', sweep: false },
 ];
 
-export class PlayerActor extends PlayerAttacks {
+export class PlayerActor extends CombatantActor {
+  readonly attacksMoves = new PlayerAttackMoves(this);
+  readonly movementMoves = new PlayerMovementMoves(this);
+  readonly reactionsMoves = new PlayerReactionMoves(this);
+
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
@@ -40,25 +47,41 @@ export class PlayerActor extends PlayerAttacks {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Knockdown:
-        return this.select(this.slidingKnockdown.bind(this), 'impact:Knockdown', {
-          facingOnRefresh: Facing.Left,
-        });
+        return this.select(
+          this.reactionsMoves.slidingKnockdown.bind(this.reactionsMoves),
+          'impact:Knockdown',
+          {
+            facingOnRefresh: Facing.Left,
+          },
+        );
       case Impact.Linked:
-        return this.select(this.heavyKnockdown.bind(this), 'impact:Linked', {
-          facingOnRefresh: Facing.Left,
-        });
+        return this.select(
+          this.reactionsMoves.heavyKnockdown.bind(this.reactionsMoves),
+          'impact:Linked',
+          {
+            facingOnRefresh: Facing.Left,
+          },
+        );
       case Impact.Airborne:
         return this.unsupportedResponse('impact:Airborne', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Lift:
-        return this.select(this.spinningHitReaction.bind(this), 'impact:Lift', {
-          facingOnRefresh: Facing.Left,
-        });
+        return this.select(
+          this.reactionsMoves.spinningHitReaction.bind(this.reactionsMoves),
+          'impact:Lift',
+          {
+            facingOnRefresh: Facing.Left,
+          },
+        );
       case Impact.Combination:
-        return this.select(this.impactReaction.bind(this), 'impact:Combination', {
-          facingOnRefresh: Facing.Left,
-        });
+        return this.select(
+          this.reactionsMoves.impactReaction.bind(this.reactionsMoves),
+          'impact:Combination',
+          {
+            facingOnRefresh: Facing.Left,
+          },
+        );
       case Impact.Light:
         return this.inputSelection(ControlButton.Attack);
       case Impact.Stagger:
@@ -85,24 +108,28 @@ export class PlayerActor extends PlayerAttacks {
   override signalResponse(signal: ActorSignal): ActionSelection {
     switch (signal) {
       case ActorSignal.Jump:
-        return this.select(this.heldCrouch.bind(this), 'signal:Jump', {
+        return this.select(this.movementMoves.heldCrouch.bind(this.movementMoves), 'signal:Jump', {
           facingOnRefresh: Facing.Right,
         });
       case ActorSignal.Blast:
-        return this.select(this.heavyKnockdown.bind(this), 'signal:Blast', {
-          facingOnRefresh: Facing.Right,
-        });
+        return this.select(
+          this.reactionsMoves.heavyKnockdown.bind(this.reactionsMoves),
+          'signal:Blast',
+          {
+            facingOnRefresh: Facing.Right,
+          },
+        );
       case ActorSignal.ThrowRelease:
         return this.unsupportedResponse('signal:ThrowRelease');
     }
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.deathAnimation.bind(this), 'death');
+    return this.select(this.reactionsMoves.deathAnimation.bind(this.reactionsMoves), 'death');
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.slidingKnockdown.bind(this), 'timeout', {
+    return this.select(this.reactionsMoves.slidingKnockdown.bind(this.reactionsMoves), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
@@ -134,36 +161,36 @@ export class PlayerActor extends PlayerAttacks {
     switch (family) {
       case 'combination':
         return {
-          primary: this.combinationStrike.bind(this),
-          secondary: this.forwardStrike.bind(this),
+          primary: this.attacksMoves.combinationStrike.bind(this.attacksMoves),
+          secondary: this.attacksMoves.forwardStrike.bind(this.attacksMoves),
           sweep,
           risingKick,
         };
       case 'repeated':
         return {
-          primary: this.repeatedStrike.bind(this),
-          secondary: this.liftStrike.bind(this),
+          primary: this.attacksMoves.repeatedStrike.bind(this.attacksMoves),
+          secondary: this.attacksMoves.liftStrike.bind(this.attacksMoves),
           sweep,
           risingKick,
         };
       case 'rising':
         return {
-          primary: this.risingStrike.bind(this),
-          secondary: this.turningStrike.bind(this),
+          primary: this.attacksMoves.risingStrike.bind(this.attacksMoves),
+          secondary: this.attacksMoves.turningStrike.bind(this.attacksMoves),
           sweep,
           risingKick,
         };
       case 'heldLinked':
         return {
-          primary: this.heldLinkedStrike.bind(this),
-          secondary: this.extendedStrike.bind(this),
+          primary: this.attacksMoves.heldLinkedStrike.bind(this.attacksMoves),
+          secondary: this.attacksMoves.extendedStrike.bind(this.attacksMoves),
           sweep,
           risingKick,
         };
       case 'jumpKick':
         return {
-          primary: this.jumpKick.bind(this),
-          secondary: this.raisedStrike.bind(this),
+          primary: this.attacksMoves.jumpKick.bind(this.attacksMoves),
+          secondary: this.attacksMoves.raisedStrike.bind(this.attacksMoves),
           sweep,
           risingKick,
         };
@@ -189,23 +216,31 @@ export class PlayerActor extends PlayerAttacks {
       }
 
       if (down) {
-        return move(this.forwardThrow.bind(this));
+        return move(this.attacksMoves.forwardThrow.bind(this.attacksMoves));
       }
 
       if (up) {
         if (left) {
-          return move(this.idle.bind(this));
+          return move(this.movementMoves.idle.bind(this.movementMoves));
         }
 
         if (right) {
-          return move(moveset.risingKick ? this.jumpKick.bind(this) : this.idle.bind(this));
+          return move(
+            moveset.risingKick
+              ? this.attacksMoves.jumpKick.bind(this.attacksMoves)
+              : this.movementMoves.idle.bind(this.movementMoves),
+          );
         }
 
         return move(moveset.primary);
       }
 
       if (left) {
-        return move(moveset.sweep ? this.sweep.bind(this) : this.idle.bind(this));
+        return move(
+          moveset.sweep
+            ? this.attacksMoves.sweep.bind(this.attacksMoves)
+            : this.movementMoves.idle.bind(this.movementMoves),
+        );
       }
 
       if (right) {
@@ -214,29 +249,41 @@ export class PlayerActor extends PlayerAttacks {
           : move(moveset.secondary);
       }
 
-      return move(this.idle.bind(this));
+      return move(this.movementMoves.idle.bind(this.movementMoves));
     }
 
     if (left && right) {
-      return move(this.heavyKnockdown.bind(this));
+      return move(this.reactionsMoves.heavyKnockdown.bind(this.reactionsMoves));
     }
 
     if (up && down) {
-      return move(left ? this.slidingKnockdown.bind(this) : this.deathAnimation.bind(this));
+      return move(
+        left
+          ? this.reactionsMoves.slidingKnockdown.bind(this.reactionsMoves)
+          : this.reactionsMoves.deathAnimation.bind(this.reactionsMoves),
+      );
     }
 
     if (down) {
-      return move(this.heldCrouch.bind(this));
+      return move(this.movementMoves.heldCrouch.bind(this.movementMoves));
     }
 
     if (up) {
-      return move(left || right ? this.runningJump.bind(this) : this.standingJump.bind(this));
+      return move(
+        left || right
+          ? this.movementMoves.runningJump.bind(this.movementMoves)
+          : this.movementMoves.standingJump.bind(this.movementMoves),
+      );
     }
 
-    return move(left || right ? this.walkWhileHeld.bind(this) : this.idle.bind(this));
+    return move(
+      left || right
+        ? this.movementMoves.walkWhileHeld.bind(this.movementMoves)
+        : this.movementMoves.idle.bind(this.movementMoves),
+    );
   }
 
-  protected override readSelection(controls: ControlSource): ActionSelection {
+  override readSelection(controls: ControlSource): ActionSelection {
     let buttons: number;
 
     if (this.game.session.mode.kind === 'attract') {

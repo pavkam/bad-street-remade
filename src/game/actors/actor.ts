@@ -42,7 +42,7 @@ export abstract class Actor<Animation extends string> {
   lastFrame: ActorFrame | null = null;
 
   constructor(
-    protected readonly game: GameComponents,
+    readonly game: GameComponents,
     readonly slot: number,
     readonly state: Entity,
   ) {}
@@ -72,7 +72,7 @@ export abstract class Actor<Animation extends string> {
     this.animationValue = null;
   }
 
-  protected get services(): ActorServices {
+  get services(): ActorServices {
     if (!this.servicesValue) {
       throw new Error('Actor is outside a simulation update');
     }

@@ -5,7 +5,7 @@ import { ActionMode, ActorDirection, ControlButton, Facing, LinkedState } from '
 import { sameIdentity } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { EntityKind } from '../entities/kinds.js';
-import { CombatantActor } from './combatant.js';
+import type { PlayerActor } from './player.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
@@ -19,166 +19,171 @@ export function headingOpposesFacing(direction: number, facing: Facing): boolean
 }
 
 /** Player reactions: being struck, falling, sliding and dying. */
-export abstract class PlayerReactions extends CombatantActor {
-  protected *heavyKnockdown(): ActorSequence {
+export class PlayerReactionMoves {
+  constructor(private readonly player: PlayerActor) {}
+
+  *heavyKnockdown(): ActorSequence {
     const move = COMBAT_MOVES.heavyKnockdown;
 
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker-direction');
-    this.hurt(move.healthCost);
+    this.player.state.actionMode = ActionMode.Locked;
+    this.player.face('attacker-direction');
+    this.player.hurt(move.healthCost);
 
     for (const frame of move.fall) {
-      yield this.presentFrame(frame);
+      yield this.player.presentFrame(frame);
     }
 
-    if (this.isStaminaDepleted()) {
-      this.sound(move.knockdownCue);
+    if (this.player.isStaminaDepleted()) {
+      this.player.sound(move.knockdownCue);
 
       do {
-        yield this.presentFrame(move.deathHold);
-      } while (this.repeat(move.deathHoldCycles));
+        yield this.player.presentFrame(move.deathHold);
+      } while (this.player.repeat(move.deathHoldCycles));
 
-      yield this.remove();
+      yield this.player.remove();
 
       return;
     }
 
     do {
-      yield this.presentFrame(move.lieDown);
-    } while (this.repeat(move.lieDownCycles));
+      yield this.player.presentFrame(move.lieDown);
+    } while (this.player.repeat(move.lieDownCycles));
 
-    yield this.refresh();
+    yield this.player.refresh();
   }
 
-  protected *spinningHitReaction(): ActorSequence {
+  *spinningHitReaction(): ActorSequence {
     const move = COMBAT_MOVES.spinningHitReaction;
 
-    this.restoreMusicAfterImpactSound();
-    this.state.actionMode = ActionMode.Locked;
-    this.face('backward');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    yield this.presentFrame(move.opening);
+    this.player.restoreMusicAfterImpactSound();
+    this.player.state.actionMode = ActionMode.Locked;
+    this.player.face('backward');
+    this.player.alignLinkedAnchor(move.alignShift);
+    yield this.player.presentFrame(move.struck);
+    yield this.player.presentFrame(move.opening);
 
     for (const turn of move.turns) {
-      this.face('forward');
-      yield this.presentFrame(turn.front);
-      this.face('backward');
+      this.player.face('forward');
+      yield this.player.presentFrame(turn.front);
+      this.player.face('backward');
 
       for (const frame of turn.back) {
-        yield this.presentFrame(frame);
+        yield this.player.presentFrame(frame);
       }
     }
 
-    yield this.presentFrame(move.falling);
-    this.sound(move.hitCue);
-    this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(move.fallen);
+    yield this.player.presentFrame(move.falling);
+    this.player.sound(move.hitCue);
+    this.player.hurt(this.selectInteractionDamage());
+    yield this.player.presentFrame(move.fallen);
 
     do {
-      yield this.presentFrame(move.getUp);
-    } while (this.commandUnchanged());
+      yield this.player.presentFrame(move.getUp);
+    } while (this.player.commandUnchanged());
 
-    yield this.refresh();
+    yield this.player.refresh();
   }
 
-  protected *impactReaction(): ActorSequence {
+  *impactReaction(): ActorSequence {
     const move = COMBAT_MOVES.impactReaction;
 
-    this.restoreMusicAfterImpactSound();
-    this.state.actionMode = ActionMode.Locked;
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    this.sound(move.hitCue);
-    this.hurt(this.selectInteractionDamage());
-    yield this.presentFrame(move.fallen);
+    this.player.restoreMusicAfterImpactSound();
+    this.player.state.actionMode = ActionMode.Locked;
+    this.player.alignLinkedAnchor(move.alignShift);
+    yield this.player.presentFrame(move.struck);
+    this.player.sound(move.hitCue);
+    this.player.hurt(this.selectInteractionDamage());
+    yield this.player.presentFrame(move.fallen);
 
     do {
-      yield this.presentFrame(move.getUp);
-    } while (this.commandUnchanged());
+      yield this.player.presentFrame(move.getUp);
+    } while (this.player.commandUnchanged());
 
-    yield this.refresh();
+    yield this.player.refresh();
   }
 
-  protected *deathAnimation(): ActorSequence {
+  *deathAnimation(): ActorSequence {
     const move = COMBAT_MOVES.deathAnimation;
 
-    this.restoreMusicAfterImpactSound();
-    this.state.actionMode = ActionMode.Locked;
+    this.player.restoreMusicAfterImpactSound();
+    this.player.state.actionMode = ActionMode.Locked;
 
     for (const frame of move.fall) {
-      yield this.presentFrame(frame);
+      yield this.player.presentFrame(frame);
     }
 
-    this.sound(move.knockdownCue);
+    this.player.sound(move.knockdownCue);
 
     do {
-      yield this.presentFrame(move.lieDown);
-    } while (this.repeat(move.lieDownCycles));
+      yield this.player.presentFrame(move.lieDown);
+    } while (this.player.repeat(move.lieDownCycles));
 
-    yield this.remove();
+    yield this.player.remove();
   }
 
   /** Holds the ready pose until the command changes, then hands control back to the player. */
-  protected *settle(pose: ActorFrame): ActorSequence {
+  *settle(pose: ActorFrame): ActorSequence {
     do {
-      this.state.linkedState = LinkedState.Released;
-      yield this.presentFrame(pose);
-    } while (this.commandUnchanged());
+      this.player.state.linkedState = LinkedState.Released;
+      yield this.player.presentFrame(pose);
+    } while (this.player.commandUnchanged());
 
-    yield this.refresh();
+    yield this.player.refresh();
   }
 
-  protected *slidingKnockdown(): ActorSequence {
+  *slidingKnockdown(): ActorSequence {
     const move = PLAYER_MOVES.slidingKnockdown;
 
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
+    this.player.state.actionMode = ActionMode.Locked;
+    this.player.face('attacker');
 
     for (const frame of move.slide) {
-      yield this.presentFrame(frame);
+      yield this.player.presentFrame(frame);
     }
 
-    this.hurt(move.healthCost);
+    this.player.hurt(move.healthCost);
 
-    if (this.isStaminaDepleted()) {
-      this.sound(move.knockdownCue);
+    if (this.player.isStaminaDepleted()) {
+      this.player.sound(move.knockdownCue);
 
       do {
-        yield this.presentFrame(move.deathPose);
-      } while (this.repeat(move.deathHoldCycles));
+        yield this.player.presentFrame(move.deathPose);
+      } while (this.player.repeat(move.deathHoldCycles));
 
-      yield this.remove();
+      yield this.player.remove();
 
       return;
     }
 
     for (const frame of move.getUp) {
-      yield this.presentFrame(frame);
+      yield this.player.presentFrame(frame);
     }
 
-    yield this.refresh();
+    yield this.player.refresh();
   }
 
   selectInteractionDamage(): number {
-    return requiredAt(this.game.definitions.interactions, this.state.interactionDescriptor).damage;
+    return requiredAt(
+      this.player.game.definitions.interactions,
+      this.player.state.interactionDescriptor,
+    ).damage;
   }
 
   targetRoleIsFatty(): boolean {
-    return this.game.entities.slot(this.state.targetSlot).role === EntityKind.Fatty;
+    return this.player.game.entities.slot(this.player.state.targetSlot).role === EntityKind.Fatty;
   }
 
   /** Whether the player's current target is the bulldog. */
   playerTargetIsBulldog(): boolean {
     return (
-      requiredAt(this.game.entities.items, this.game.entities.player.targetSlot).role ===
-      EntityKind.Bulldog
+      requiredAt(this.player.game.entities.items, this.player.game.entities.player.targetSlot)
+        .role === EntityKind.Bulldog
     );
   }
 
   compareFacingAdjustedPlayerCommand(): boolean {
-    const identity = this.control.lastSelection?.identity;
-    const current = this.readSelection(this.services.controls).identity;
+    const identity = this.player.control.lastSelection?.identity;
+    const current = this.player.readSelection(this.player.services.controls).identity;
 
     if (identity?.kind !== 'input') {
       return sameIdentity(current, identity);
@@ -187,7 +192,7 @@ export abstract class PlayerReactions extends CombatantActor {
     let expected = identity.buttons;
 
     if (expected >= ControlButton.Attack) {
-      const reversed = headingOpposesFacing(this.state.direction, this.state.facing);
+      const reversed = headingOpposesFacing(this.player.state.direction, this.player.state.facing);
 
       if (reversed && expected & ControlButton.Horizontal) {
         expected ^= ControlButton.Horizontal;

@@ -70,7 +70,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  protected *playSteps(steps: readonly MoveStep[], hit?: ActorInteraction): ActorSequence {
+  *playSteps(steps: readonly MoveStep[], hit?: ActorInteraction): ActorSequence {
     for (const step of steps) {
       if (step.shiftBefore !== undefined) {
         this.nudge(step.shiftBefore);
