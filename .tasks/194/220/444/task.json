@@ -1,0 +1,11 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Alex 2026-12-15: spawn/wait triggers authored as percent of street length instead of world columns. DONE by agent-session (9d298b5, merged 1dd1d6b): 70 landmarks as percent(x), pinned to original columns.",
+  "effective_status": "done",
+  "pane_name": "Claude Code",
+  "satisfied": 1,
+  "status": "done",
+  "title": "Encounter triggers as a percentage of the street",
+  "version": 2843
+}

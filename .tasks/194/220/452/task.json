@@ -1,0 +1,13 @@
+{
+  "agent": "agent-session",
+  "block_id": "block:01a27612-d02a-7dc7-9580-eddac6e48e9f",
+  "description": "Alex 2026-12-15: digit splitting is a remnant; draw numbers as text formatted at drawing time; stage-counter wrap is a rule of the stage counter. Owner agent-session.",
+  "effective_status": "in progress",
+  "owner_agent": "agent-session",
+  "owner_block": "block:01a27612-d02a-7dc7-9580-eddac6e48e9f",
+  "owner_pane_name": "agent-session",
+  "pane_name": "agent-session",
+  "status": "in progress",
+  "title": "Remove session/digits.ts",
+  "version": 2868
+}
