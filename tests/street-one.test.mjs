@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { firstStreet } from '../dist/scenarios/level-one.js';
+import { firstStreet } from '../dist/scenarios/street-one.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 
@@ -60,7 +60,7 @@ test('stage identities and reachable checkpoints select the authored street scen
 });
 
 test('Level One scripts run code and retain original palette/layout values without importing the schedule graph', () => {
-  const source = readFileSync('src/scenarios/level-one.ts', 'utf8');
+  const source = readFileSync('src/scenarios/street-one.ts', 'utf8');
 
   assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
   assert.match(source, /yield scene\.spawnPlayer/);

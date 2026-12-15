@@ -13,7 +13,7 @@ test('street one places its first playable crop and its final edge in display co
   assert.deepEqual(street.viewport, { width: 320, height: 168 });
   assert.equal(street.size.width, street.endColumn * street.columnWidth);
   assert.equal(street.size.height, street.viewport.height);
-  assert.deepEqual(street.levels, [1, 6]);
+  assert.deepEqual(street.streetIds, [1, 6]);
 });
 
 for (const profile of ['cga', 'ega']) {
@@ -38,7 +38,7 @@ for (const profile of ['cga', 'ega']) {
 
       const result = digest.digest('hex');
 
-      for (const level of street.levels) {
+      for (const level of street.streetIds) {
         assert.equal(result, recorded[`${profile}-${level}-${checkpoint}`].playableUnderlay);
       }
     }

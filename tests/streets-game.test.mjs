@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
 // The displayed eighth and ninth stages use content variants nine and eight.
 const successors = [2, 3, 4, 5, 6, 7, 9, 10, 8, 6];

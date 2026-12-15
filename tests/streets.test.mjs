@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
-import { scheduleFixture } from './adapters/level-fixture.mjs';
+import { scheduleFixture } from './adapters/street-fixture.mjs';
 
 const selected = process.env.BADSTR_TEST_STREET ? Number(process.env.BADSTR_TEST_STREET) : null;
 const names = [
@@ -36,7 +36,7 @@ for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === 
       assert.equal(game.stage.activeEncounter.entryCheckpoint, entry);
     }
 
-    const source = readFileSync(`src/scenarios/level-${names[definition.id]}.ts`, 'utf8');
+    const source = readFileSync(`src/scenarios/street-${names[definition.id]}.ts`, 'utf8');
 
     assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
     assert.match(source, /yield (?:this|scene)\.spawnPlayer/);

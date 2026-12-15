@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
-import { StreetRegistry } from '../dist/game/levels/registry.js';
+import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
 import { GameComponents } from '../dist/game/components.js';
 import { cast } from '../dist/scenarios/cast.js';
-import { sixthStreet } from '../dist/scenarios/level-six.js';
-import { tenthStreet } from '../dist/scenarios/level-ten.js';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { sixthStreet } from '../dist/scenarios/street-six.js';
+import { tenthStreet } from '../dist/scenarios/street-ten.js';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
 // A street authored from a definition and a scenario alone. It borrows the sixth street's
 // panorama and cast, follows the tenth street and hands on to the sixth.

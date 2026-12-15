@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
-import { runSession } from '../../adapters/level-game-fixture.mjs';
+import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
   boundaryResponseHeldOf,

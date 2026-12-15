@@ -48,14 +48,14 @@ for (const filename of readdirSync(directory).filter((file) => file.endsWith('.j
           }
         }
 
-        const picture = getStreetPicture(layout.levels[0], checkpoint, profile);
+        const picture = getStreetPicture(layout.streetIds[0], checkpoint, profile);
 
         assert.deepEqual([picture.width, picture.height], [layout.size.width, layout.size.height]);
         assert.ok(Buffer.from(composedPixels(picture)).equals(expected));
-        assert.equal(getStreetPicture(layout.levels[1], checkpoint, profile), picture);
+        assert.equal(getStreetPicture(layout.streetIds[1], checkpoint, profile), picture);
 
         if (!entry.patch) {
-          assert.equal(getStreetPicture(layout.levels[0], 0, profile), picture);
+          assert.equal(getStreetPicture(layout.streetIds[0], 0, profile), picture);
         }
       }
     });
