@@ -1,48 +1,14 @@
 import { EGA_SPRITE_INKS } from '../../../data/palettes.js';
-import { LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
+import { requiredAt } from '../../encoding.js';
 
 import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { copyPixels, fillPixels } from '../pixels.js';
-import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
+import { fillPixels } from '../pixels.js';
+import { renderTileRectangleLines, type TilePixel } from './tile-lines.js';
 
-const TILE_WIDTH = TileGrid.PixelTileWidth;
-
-/** Four colours: each pair of pixels takes the colour its two-bit field selects. */
-function paintFourColorTile(
-  palettes: readonly number[],
-  destination: Uint8Array,
-  offset: number,
-  packed: number,
-  palette: number,
-): void {
-  for (let pair = 0; pair < TILE_WIDTH / 2; pair++) {
-    const color = requiredAt(palettes, palette + ((packed >>> ((3 - pair) * 2)) & 3));
-
-    destination[offset + pair * 2] = color;
-    destination[offset + pair * 2 + 1] = color;
-  }
-}
-
-/** Two colours: the background everywhere, the foreground where the glyph row has a set bit. */
-function paintTwoColorTile(
-  palettes: readonly number[],
-  destination: Uint8Array,
-  offset: number,
-  packed: number,
-  palette: number,
-): void {
-  fillPixels(destination, offset, TILE_WIDTH, requiredAt(palettes, palette));
-
-  const foreground = requiredAt(palettes, palette + 3);
-
-  for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
-    if (packed & (0x80 >>> pixel)) {
-      destination[offset + pixel] = foreground;
-    }
-  }
-}
+/** An EGA tile colour is its own ink. */
+const egaTilePixel: TilePixel = (color) => color;
 
 /** EgaRenderer owns this subsystem's values and operations. */
 export class EgaRenderer {
@@ -57,90 +23,7 @@ export class EgaRenderer {
 
   /** Expand tile data directly into the work rows and remember it in the background cache. */
   renderEgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
-    const left = (this.game.renderer.clipLeft >>> 2) * TILE_WIDTH;
-    let line = this.game.renderer.clipTop;
-
-    for (;;) {
-      const destination = lineOffset(line) + left;
-      const width = this.game.renderer.rectangleWidth * TILE_WIDTH;
-
-      if (this.game.renderer.backgroundSource === 'cache') {
-        this.game.renderer.restoreBackgroundLine(buffers, line, left, width);
-      } else {
-        const first = this.game.renderer.firstTileColumn;
-        const cells = toByte(this.game.renderer.lastTileColumn - first) + 1;
-        const palettes = this.game.renderer.paletteRow;
-
-        for (let cell = 0; cell < cells; cell++) {
-          const column = toByte(first + cell);
-          const palette = palettes + cell * 4;
-          const target = destination + cell * TILE_WIDTH;
-          const glyph = requiredAt(
-            this.game.renderer.primaryTiles,
-            this.game.renderer.tileRow + column,
-          );
-          const packed =
-            glyph === 0 ? 0 : this.game.renderer.readGlyphRow(glyph, this.game.renderer.tileLine);
-          const useFourColors = requiredAt(this.game.renderer.tileColorModes, column) !== 0;
-
-          if (packed === 0) {
-            fillPixels(
-              buffers.work,
-              target,
-              TILE_WIDTH,
-              requiredAt(this.game.renderer.palettes, palette),
-            );
-          } else if (useFourColors) {
-            paintFourColorTile(this.game.renderer.palettes, buffers.work, target, packed, palette);
-          } else {
-            paintTwoColorTile(this.game.renderer.palettes, buffers.work, target, packed, palette);
-          }
-        }
-
-        copyPixels(buffers.work, buffers.underlay, destination, destination, width);
-      }
-
-      const next = line + 1;
-
-      if (next >= this.game.renderer.clipBottom) {
-        return;
-      }
-
-      line = next;
-      this.game.renderer.clipTop = next;
-      this.game.renderer.tileLine = next & 7;
-
-      if (next & 7) {
-        continue;
-      }
-
-      this.game.renderer.tileRow += TileGrid.Columns;
-
-      if (this.game.renderer.backgroundSource === 'cache') {
-        continue;
-      }
-
-      const first = this.game.renderer.firstTileColumn;
-      const colors = this.game.renderer.colorRow;
-      const palettes = this.game.renderer.paletteRow;
-
-      this.game.renderer.colorRow = colors + TileGrid.Columns;
-
-      for (let cell = 0; cell < this.game.renderer.rectangleWidth; cell++) {
-        const column = first + cell;
-        const palette = palettes + cell * 4;
-        const source = colors + column;
-
-        const color = requiredAt(this.game.renderer.overlayTiles, source + TileGrid.Columns);
-
-        if (color !== requiredAt(this.game.renderer.overlayTiles, source)) {
-          const special = SPECIAL_TILE_COLOR_BIT & color;
-
-          this.game.renderer.tileColorModes[column] = special;
-          this.game.renderer.palettes[palette + 3] = color & (special ^ LOW_NIBBLE_MASK);
-        }
-      }
-    }
+    renderTileRectangleLines(this.game, buffers, egaTilePixel);
   }
 
   /** Fill each clipped span with the original EGA colour for its palette index. */
