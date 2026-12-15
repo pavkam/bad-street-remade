@@ -3,6 +3,7 @@ import { deviceNamed, menuStageOf, nameTilesOf, progressOf } from './session-pro
 import { GameComponents } from '../dist/game/components.js';
 import { scoreFromPoints } from '../dist/game/session/score-value.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
+import { inPoseOrder } from './artwork.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
 // high-score entry flow and the decoded artwork palettes, so their numeric operands can be named
@@ -174,7 +175,7 @@ function artwork() {
     ),
     glyphs: sha(decoded.glyphs.map((glyph) => [glyph.palette, [...glyph.pixels]])),
     sprites: sha(
-      decoded.sprites.map((sprite) => [
+      inPoseOrder(decoded.sprites).map((sprite) => [
         sprite.width,
         sprite.height,
         sprite.palette,
