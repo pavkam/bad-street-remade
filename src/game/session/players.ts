@@ -303,7 +303,7 @@ export class PlayerSession {
     }
 
     this.game.renderer.rendererResponseCount = RESPONSE_COUNT_IDLE;
-    this.game.renderer.sceneCallbackFlag++;
+    this.game.renderer.holdBoundaryResponse();
     this.active.completionCountdown = countdownAfterLeavingStage(this.active.completionCountdown);
     services.markTimerTilesDirty();
 

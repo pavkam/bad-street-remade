@@ -3,6 +3,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { edgeOwnerState } from './owner-cells.mjs';
+import { propDoubledLinesOf } from './session-probe.mjs';
 
 // Records every observable result of the shared-artwork allocation rules through the public
 // entity API, so the rules can be restated by name without changing a decision.
@@ -168,7 +169,7 @@ export function captureAssetAllocation() {
           result.accepted,
           result.entity,
           actorSnapshot(fresh, 2),
-          fresh.renderer.rendererControl,
+          propDoubledLinesOf(fresh.renderer),
           ownerSnapshot(fresh),
         ].join('|'),
       );

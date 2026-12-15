@@ -86,8 +86,6 @@
   "clipTop": 0,
   "clipBottom": 0,
   "rendererResponseCount": 0,
-  "sceneCallbackFlag": 0,
-  "rendererControl": 0,
   "ownerCells": [
     {
       "savedOwner": 0,
@@ -253,5 +251,7 @@
   "rectangleWidth": 0,
   "paletteRow": 0,
   "firstBandPastPage": false,
-  "renderingEnabled": false
+  "renderingEnabled": false,
+  "boundaryResponseHeld": false,
+  "propDoubledLines": false
 }
