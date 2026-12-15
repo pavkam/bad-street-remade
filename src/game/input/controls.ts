@@ -37,12 +37,12 @@ function shiftFireHistory(history: number, fire: boolean): number {
   return (history >>> 1) | (fire ? NEWEST_FIRE_SAMPLE : 0);
 }
 
-/** Reads the controls each update, and keeps each player's fire history and the demo's held buttons. */
 /** What the controls need of the game: the random source of the attract demo's gestures. */
 export interface GameInputContext {
   readonly randomInteger: RandomInteger;
 }
 
+/** Reads the controls each update, and keeps each player's fire history and the demo's held buttons. */
 export class GameInput {
   inputDevice: InputDevice = 'keyboard';
   /** The buttons the last read found held; the keyboard updates it as keys go down and up. */
