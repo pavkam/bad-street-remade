@@ -105,7 +105,7 @@ const parameters = {
   },
 
   highScores: {
-    /** Name entry ends on its own after this many polls without a key (the title waits the same way before the demo). */
+    /** Name entry ends on its own after this many polls without a key. */
     nameEntryIdlePolls: 7968,
     /** The table stays up this long after a score that made it into the table. */
     rankedScoreWaits: 89,
@@ -128,8 +128,8 @@ const parameters = {
 
   attractDemo: {
     /**
-     * The demo ends after this many polls: it carries on from the menu's idle count, which stopped at
-     * `menu.idlePollsBeforeDemo`.
+     * The demo ends after this many polls: it carries on from the menu's idle count, which stopped
+     * at `menu.idlePollsBeforeDemo`.
      */
     durationPolls: 160,
     /**
