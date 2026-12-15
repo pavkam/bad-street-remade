@@ -218,21 +218,17 @@ export class GameComponents {
     this.background = new BackgroundWorld({
       camera: this.camera,
       motion: this.motion,
-      randomInteger: this.randomInteger,
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
       streets: this.streets,
     });
     this.scene = new SceneFrames({
-      audio: this.audio,
       background: this.background,
       camera: this.camera,
       entities: this.entities,
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
-      session: this.session,
-      timing: this.timing,
     });
     this.actorContext = {
       roles,

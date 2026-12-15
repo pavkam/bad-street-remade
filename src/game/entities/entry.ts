@@ -2,6 +2,7 @@ import { GameParameters } from '../parameters.js';
 import type { EntityKind } from './kinds.js';
 import { Facing } from './motion-rules.js';
 import { seconds } from '../units.js';
+import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from '../world/playfield.js';
 
 /**
  * Where an actor first stands, in world units along the street, and which way it faces. Authors
@@ -39,20 +40,10 @@ export function timeoutSteps(timeoutSeconds: number): number {
   return steps;
 }
 
-/**
- * Scene x (two units per pixel) of the street's off-screen band. EntityMotion treats an opponent
- * as outside the street once its near edge is below 24 or at 432 and above, or its far edge at 336
- * and above, and as having left by the right or the left side at x of 390 and above (see
- * OPPONENT_RIGHT_LIMIT, OPPONENT_LEFT_LIMIT and OFFSCREEN_TURN_THRESHOLD there). Both entry
- * points lie in that band, one either side of the 390 turning point.
- */
-const RIGHT_EDGE_X = 380;
-const LEFT_EDGE_X = 400;
-
 /** Just past the street's right edge: the opponent walks in facing left. */
-export const ENTER_FROM_RIGHT: EntryPosition = { x: RIGHT_EDGE_X, facing: Facing.Left };
+export const ENTER_FROM_RIGHT: EntryPosition = { x: ENTER_FROM_RIGHT_X, facing: Facing.Left };
 /** Just past the street's left edge: the opponent walks in facing right. */
-export const ENTER_FROM_LEFT: EntryPosition = { x: LEFT_EDGE_X, facing: Facing.Right };
+export const ENTER_FROM_LEFT: EntryPosition = { x: ENTER_FROM_LEFT_X, facing: Facing.Right };
 /** Linked actors start at zero before their owner positions them. */
 export const ENTER_AT_OWNER: EntryPosition = { x: 0, facing: Facing.Right };
 /** An actor that walks in facing left from somewhere inside the right edge band. */

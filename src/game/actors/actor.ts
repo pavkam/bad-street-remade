@@ -1,5 +1,5 @@
 import { requiredAt, requiredNamed, signedByte } from '../encoding.js';
-import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from '../entities/artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
@@ -36,7 +36,8 @@ import {
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
-import { sceneCoordinate, worldCoordinate } from '../world/projection.js';
+import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
+import { worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 
@@ -66,12 +67,6 @@ export interface ActorUpdate {
   readonly removed: boolean;
 }
 
-/** The renderer's response count after the player's attacker heading is set from an actor. */
-const SIDE_RESPONSE_RENDERER_COUNT = 20;
-/** Projected x, in world units, that an actor must be strictly between to count as in its exit band. */
-const EXIT_BAND_START = 338;
-const EXIT_BAND_END = 442;
-
 /** The range of the random draw behind every "at least this threshold" decision. */
 export const RANDOM_RANGE = 200;
 /** Updates a newly linked actor stays locked before it acts. */
@@ -83,8 +78,6 @@ const NEW_ACTOR_LOCK_TICKS = 2;
  * page of pixels, which is -33 there).
  */
 const LINKED_BEARING_DISTANCE = 66;
-/** Linked bearings are compared in a world whose wrap point sits at this x (see `face`). */
-const COMPARISON_ORIGIN = 390;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
@@ -232,7 +225,7 @@ export abstract class Actor {
 
       const lane = variant.spawnLane;
 
-      this.state.y = lane >= NO_LANE ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
+      this.state.y = lane === undefined ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
     } else {
       this.state.y =
         (((this.state.y + frame.verticalStep) % HEIGHT_PERIOD) + HEIGHT_PERIOD) % HEIGHT_PERIOD;
@@ -290,11 +283,9 @@ export abstract class Actor {
         break;
       case 'linked':
       case 'linked-bearing': {
-        // Faces the linked actor, or the point a fixed distance ahead of it (its bearing). Both
-        // positions are measured from this point of the world before they are compared, so the
-        // comparison turns at the world's wrap point at x = 390 rather than at 0.
+        // Faces the linked actor, or the point a fixed distance ahead of it (its bearing): it faces
+        // left unless it is left of that place on the ring (`isLeftOf`).
         const linked = linkedOf(state);
-        const origin = COMPARISON_ORIGIN;
         const targetX =
           mode === 'linked-bearing'
             ? worldCoordinate(
@@ -305,10 +296,7 @@ export abstract class Actor {
               )
             : linked.projectedX;
 
-        state.facing =
-          worldCoordinate(state.projectedX - origin) >= worldCoordinate(targetX - origin)
-            ? Facing.Left
-            : Facing.Right;
+        state.facing = isLeftOf(state.projectedX, targetX) ? Facing.Right : Facing.Left;
         state.direction = headingOf(state.facing);
         break;
       }
@@ -347,13 +335,11 @@ export abstract class Actor {
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
-        : sceneCoordinate(
-            heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width,
-          );
+        : wrapPage(heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width);
     const signed = signedByte(offset);
 
     created.x = worldCoordinate(this.state.x + signed);
-    created.y = sceneCoordinate(this.state.y + spawn.yOffset);
+    created.y = wrapPage(this.state.y + spawn.yOffset);
     this.game.actors.create(free.slot).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
@@ -381,7 +367,7 @@ export abstract class Actor {
 
     linked.blowDirection = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor ?? null;
-    linked.linkedAnchorX = sceneCoordinate(this.state.x);
+    linked.linkedAnchorX = wrapPage(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
     this.game.entities.linkTo(linked, this.state);
@@ -525,6 +511,12 @@ export abstract class Actor {
     return Math.abs(this.state.projectedX - this.game.entities.player.projectedX);
   }
 
+  /**
+   * Which side the player is struck from. This compares the two projected positions plainly, not
+   * with `isLeftOf` as `face` does: the two decisions differ only when the actors lie on
+   * either side of the split (`OFFSCREEN_SPLIT_X`), that is when one of them stands in the off-screen
+   * stretch. Whether any play strikes from there is not established, so both stay as they are.
+   */
   setPlayerAttackerHeading(): void {
     const player = this.game.entities.playerEntitySlot;
 
@@ -532,7 +524,6 @@ export abstract class Actor {
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
-    this.game.renderer.requestResponse(SIDE_RESPONSE_RENDERER_COUNT);
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
@@ -590,7 +581,7 @@ export abstract class Actor {
     this.state.boundaryMode = BoundaryMode.None;
     const x = this.state.projectedX;
 
-    return x > EXIT_BAND_START && x < EXIT_BAND_END;
+    return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
   }
 
   /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */

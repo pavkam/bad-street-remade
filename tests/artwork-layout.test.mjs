@@ -91,8 +91,8 @@ test('each artwork variant keeps its sprite size, lanes and linked-anchor width'
     // linked anchor was that width in scene units: what the variant's width is now.
     ASSET_VARIANTS.map(({ width, heightLane, spawnLane }) => ({
       width: width / 2,
-      heightLane,
-      spawnLane,
+      heightLane: heightLane ?? 255,
+      spawnLane: spawnLane ?? 255,
       linkedAnchorWidth: width,
     })),
     VARIANTS,

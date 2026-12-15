@@ -118,3 +118,25 @@ export function presetOfNumber(number) {
 
   return preset;
 }
+
+/** The value with every `preset` it holds as the number the recordings gave that preset. */
+export function recordedPresets(value) {
+  if (Array.isArray(value)) {
+    return value.map(recordedPresets);
+  }
+
+  if (
+    value === null ||
+    typeof value !== 'object' ||
+    Object.getPrototypeOf(value) !== Object.prototype
+  ) {
+    return value;
+  }
+
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [
+      key,
+      key === 'preset' && typeof inner === 'string' ? presetNumber(inner) : recordedPresets(inner),
+    ]),
+  );
+}

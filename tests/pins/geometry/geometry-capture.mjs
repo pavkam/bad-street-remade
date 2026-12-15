@@ -1,4 +1,5 @@
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
+import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
 import {
   recordedInteractionFar,
@@ -144,8 +145,9 @@ function randomizeEntities(game, random) {
     const record = ownerCell(game, cell);
 
     if (record) {
-      record.owner = owner;
-      record.savedOwner = owner;
+      // 255 was the original's "no owner" byte.
+      record.owner = owner === 255 ? undefined : owner;
+      record.savedOwner = record.owner;
     }
   }
 }
@@ -240,6 +242,8 @@ function extents(game) {
 
 export function captureGeometry() {
   const game = new GameComponents(() => 0);
+
+  trackHitResponse(game);
   const random = lcg(223);
   const chains = Object.fromEntries(
     Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),

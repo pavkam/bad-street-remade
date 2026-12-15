@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { compileStreetPictures } from './panorama-artwork.mjs';
-import { compileScore } from './score-codec.mjs';
+import { compileScore, cueSelectors } from './score-codec.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
@@ -39,19 +39,20 @@ async function writeModule(path, value) {
 
 /** Node tools and tests get every cue; the browser bundle only the ones an actor can request. */
 async function generateScore() {
-  const { SOUND_CUE_SELECTORS } = await import('../dist/game/audio/sound-cues.js');
+  const { SoundCueId } = await import('../dist/game/audio/sound-cues.js');
   const musicDirectory = inRoot('assets/music');
   const unreachableDirectory = inRoot('tests/audio-cues/unreachable-cues');
+  const selectors = await cueSelectors(SoundCueId, unreachableDirectory);
 
   await writeModule(
     GENERATED.score,
-    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, unreachableDirectory, {
+    await compileScore(musicDirectory, selectors, unreachableDirectory, {
       shippedOnly: false,
     }),
   );
   await writeModule(
     GENERATED.shippedScore,
-    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, unreachableDirectory, {
+    await compileScore(musicDirectory, selectors, unreachableDirectory, {
       shippedOnly: true,
     }),
   );

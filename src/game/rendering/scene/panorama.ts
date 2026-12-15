@@ -162,26 +162,33 @@ async function readProfile(
   );
 }
 
-const panoramas = new Map<number, Readonly<Record<DisplayProfile, readonly Panorama[]>>>();
+const panoramas = new Map<string, Readonly<Record<DisplayProfile, readonly Panorama[]>>>();
+const columnsOf = new Map<string, { endColumn: number; firstColumns: readonly number[] }>();
 
 await Promise.all(
   streetArt.map(async (street) => {
     const [cga, ega] = await Promise.all([readProfile(street, 'cga'), readProfile(street, 'ega')]);
     const entries = { cga, ega };
 
-    for (const streetId of street.streetIds) {
-      panoramas.set(streetId, entries);
-    }
+    panoramas.set(street.name, entries);
+    columnsOf.set(street.name, { endColumn: street.endColumn, firstColumns: street.firstColumns });
   }),
 );
 
-/** The panorama of a street at a checkpoint, shared by every street that uses the same art. */
+/** The panorama named `name` at a checkpoint, shared by every street that draws it. */
 export function getPanorama(
-  streetId: number,
+  name: string,
   checkpoint: number,
   profile: DisplayProfile,
 ): Panorama | undefined {
-  return panoramas.get(streetId)?.[profile][checkpoint];
+  return panoramas.get(name)?.[profile][checkpoint];
+}
+
+/** The columns the artwork's manifest states for a picture: where its end gate holds and where each checkpoint opens. */
+export function panoramaColumns(
+  name: string,
+): { readonly endColumn: number; readonly firstColumns: readonly number[] } | undefined {
+  return columnsOf.get(name);
 }
 
 /** A panorama and the first world column of the checkpoint that shows it. */

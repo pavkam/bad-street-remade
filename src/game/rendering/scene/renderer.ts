@@ -7,6 +7,7 @@
  * repaint each update.
  */
 import { Screen } from '../screen.js';
+import { HitResponse } from './hit-response.js';
 import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
@@ -46,8 +47,8 @@ export const HUD_REPAINT_EXTRA_UNITS = Screen.tileSize;
 /** A camera step reveals four byte columns at the right edge. */
 const REVEALED_COLUMNS = 4;
 
-/** The frames a boundary response holds off the next one for, once it has started the frame shake. */
-const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
+/** The entries of one tile's palette (`TileGrid.PaletteEntries` of them), in order. */
+const PaletteSlot = { Background: 0, ForegroundA: 1, ForegroundB: 2, GlyphBit: 3 } as const;
 
 const PLAYER_ORIGIN_CORRECTION = 6;
 
@@ -57,7 +58,7 @@ const PLAYER_ORIGIN_CORRECTION = 6;
  * renderers and the sprite painter are built after it (they hold it), so they arrive as getters.
  */
 export interface SceneRendererParts {
-  readonly camera: Pick<StreetCamera, 'viewportLeftPixels'>;
+  readonly camera: Pick<StreetCamera, 'viewportLeftUnits'>;
   readonly ega: Pick<EgaRenderer, 'renderEgaRectangleIntoWorkBuffer' | 'drawEgaSpans'>;
   readonly cga: Pick<CgaRenderer, 'renderCgaRectangleIntoWorkBuffer'>;
   readonly entities: Pick<EntityPool, 'items'>;
@@ -95,39 +96,9 @@ export class SceneRenderer {
   clipRight = 0;
   clipTop = 0;
   clipBottom = 0;
-  /**
-   * Updates left of a requested hit response, which shakes the frame once and, while it lasts, lets
-   * the street's hit draws be sampled; undefined when none is requested. A new
-   * renderer starts with one requested, as the original's counter started at zero.
-   */
-  responseUpdates: number | undefined = 0;
+  /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
+  readonly response = new HitResponse();
 
-  /** Whether a hit response is requested. */
-  get responsePending(): boolean {
-    return this.responseUpdates !== undefined;
-  }
-
-  requestResponse(updates: number): void {
-    this.responseUpdates = updates;
-  }
-
-  clearResponse(): void {
-    this.responseUpdates = undefined;
-  }
-
-  /** One update passes: a response with no updates left ends. */
-  advanceResponse(): void {
-    if (this.responseUpdates !== undefined) {
-      this.responseUpdates = this.responseUpdates === 0 ? undefined : this.responseUpdates - 1;
-    }
-  }
-
-  /**
-   * Whether a boundary response is held: while one is, a sprite crossing the scene boundary does
-   * not start another frame shake. A hit reaction releases it when its skid begins and holds it
-   * again before the skid stops; the session holds it at each stage and menu boundary.
-   */
-  boundaryResponseHeld = false;
   /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
   renderingEnabled = false;
   /**
@@ -209,22 +180,6 @@ export class SceneRenderer {
     return placed ? this.firstBandY & EVEN_ROW_MASK : this.firstBandY;
   }
 
-  holdBoundaryResponse(): void {
-    this.boundaryResponseHeld = true;
-  }
-
-  releaseBoundaryResponse(): void {
-    this.boundaryResponseHeld = false;
-  }
-
-  /** A sprite crossed the scene boundary: shake the frame, unless a response is already held. */
-  requestBoundaryResponse(): void {
-    if (!this.boundaryResponseHeld) {
-      this.requestResponse(BOUNDARY_RESPONSE_SHAKE_COUNT);
-      this.boundaryResponseHeld = true;
-    }
-  }
-
   drawPropWithDoubledLines(): void {
     this.propDoubledLines = true;
   }
@@ -235,8 +190,7 @@ export class SceneRenderer {
 
   /** Clear what a new session must not inherit: the shake request, hit response and colours. */
   resetForNewSession(): void {
-    this.requestResponse(0);
-    this.boundaryResponseHeld = false;
+    this.response.reset();
     this.backgroundColor = 0;
     this.foregroundColorA = 0;
     this.foregroundColorB = 0;
@@ -273,7 +227,7 @@ export class SceneRenderer {
       this.clipLeft = Math.floor(this.clipLeft / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
       this.clipRight =
         Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-      paintStreetRectangle(street, this.parts.camera.viewportLeftPixels, buffers, {
+      paintStreetRectangle(street, this.parts.camera.viewportLeftUnits, buffers, {
         left: this.clipLeft * Screen.pixelsPerColumn,
         right: this.clipRight * Screen.pixelsPerColumn,
         top,
@@ -312,13 +266,13 @@ export class SceneRenderer {
 
         const at = (first + cell) * TileGrid.PaletteEntries;
 
-        this.palettes[at] = this.paletteBackground;
-        this.palettes[at + 1] = this.paletteForegroundA;
-        this.palettes[at + 2] = this.paletteForegroundB;
         const special = SPECIAL_TILE_COLOR_BIT & color;
 
+        this.palettes[at + PaletteSlot.Background] = this.paletteBackground;
+        this.palettes[at + PaletteSlot.ForegroundA] = this.paletteForegroundA;
+        this.palettes[at + PaletteSlot.ForegroundB] = this.paletteForegroundB;
+        this.palettes[at + PaletteSlot.GlyphBit] = (special ^ LOW_NIBBLE_MASK) & color;
         this.tileColorModes[first + cell] = special;
-        this.palettes[at + 3] = (special ^ LOW_NIBBLE_MASK) & color;
       }
     }
 
@@ -334,7 +288,7 @@ export class SceneRenderer {
     if (this.street && line >= Screen.street.top) {
       paintStreetLine(
         this.street,
-        this.parts.camera.viewportLeftPixels,
+        this.parts.camera.viewportLeftUnits,
         buffers,
         line,
         left,

@@ -5,6 +5,7 @@ import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
+import { GameBoundary } from './boundary.js';
 
 import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
@@ -13,12 +14,17 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import { INITIAL_FURTHEST_STREET } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
-import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
+import {
+  type GameClock,
+  UPDATES_PER_FRAME,
+  updatesLeftAfterFrame,
+  waitNominalSecondsOrKey,
+  waitTimerTickChanges,
+} from './clock.js';
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
@@ -33,11 +39,13 @@ export interface GameEnvironment {
   present(video: Uint8Array, presentation: Presentation | null): void;
   yieldInput(): Promise<void>;
   waitMilliseconds(milliseconds: number): Promise<void>;
-  onBoundary?(name: string, game: BadstrGame): void;
+  /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
+  onBoundary?(boundary: GameBoundary, game: BadstrGame): void;
 }
+/** Thrown to leave the game: the exit key was pressed, or the host stopped it. */
 export class GameExit extends Error {
-  constructor(readonly exitCode: number) {
-    super('Original game exited');
+  constructor() {
+    super('The game was exited');
   }
 }
 export class BadstrGame {
@@ -71,13 +79,7 @@ export class BadstrGame {
       redrawLives: () => this.components.hud.drawActivePlayerLives(this.invalidateTiles),
     });
     this.frameEnvironment = {
-      clock: environment.clock,
       present: () => environment.present(this.buffers.video, this.components.renderer.profile),
-      playNoise: async () => {
-        const duration = this.components.speaker.playNoiseBurst(environment.speaker);
-
-        await environment.waitMilliseconds(duration);
-      },
     };
     this.highScores = {
       invalidate: this.invalidateTiles,
@@ -86,7 +88,7 @@ export class BadstrGame {
       checkAttractExit: () => this.handleAttractDemoExit(),
       pollKey: () => this.pollKey(),
       readNameKey: () => {
-        this.boundary('high-score.key');
+        this.boundary(GameBoundary.HighScoreKey);
 
         return this.pollKey();
       },
@@ -101,8 +103,8 @@ export class BadstrGame {
     this.components.scene.includeCurrentRectangleInBounds(this.components.renderer.pendingBounds);
   };
 
-  boundary(name: string): void {
-    this.environment.onBoundary?.(name, this);
+  boundary(boundary: GameBoundary): void {
+    this.environment.onBoundary?.(boundary, this);
   }
 
   /** Each logical timer tick advances two sequence steps and one speaker mix. */
@@ -124,10 +126,10 @@ export class BadstrGame {
 
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const result = this.keyboard.pollKeysAndHotkeys(this.environment.speaker);
+    const result = this.keyboard.pollKeys(this.environment.speaker);
 
     if (this.stopped || result.exited) {
-      throw new GameExit(result.exited ? result.exitCode : 0);
+      throw new GameExit();
     }
 
     this.components.input.cachedKey = result.key;
@@ -136,7 +138,7 @@ export class BadstrGame {
   }
 
   readFire(): boolean {
-    return this.components.input.readFireHistory(this.keyboard).pressed;
+    return this.components.input.pollFire(this.keyboard);
   }
 
   stop(): void {
@@ -146,30 +148,58 @@ export class BadstrGame {
 
   async renderFrame(): Promise<void> {
     if (this.stopped) {
-      throw new GameExit(0);
+      throw new GameExit();
     }
 
     this.serviceSoundTimer();
-    this.boundary('frame.before');
-    await this.components.scene.renderEntitySceneAndPaceFrame(
-      this.sprites,
-      this.buffers,
-      this.frameEnvironment,
-    );
+    this.boundary(GameBoundary.FrameBefore);
+    this.components.scene.renderEntityScene(this.sprites, this.buffers);
+
+    // A requested shake runs once, with its noise burst (or, with the sound off, one tick).
+    if (this.components.renderer.response.takeShake()) {
+      this.components.scene.beginShake(this.buffers, this.frameEnvironment);
+
+      if (this.components.audio.soundEnabled) {
+        const duration = this.components.speaker.playNoiseBurst(this.environment.speaker);
+
+        await this.environment.waitMilliseconds(duration);
+      } else {
+        await waitTimerTickChanges(this.environment.clock, 1);
+      }
+
+      this.components.scene.endShake(this.buffers);
+    }
+
+    // The frame is paced, then the updates it stood for pass on the stage clock.
+    await this.components.timing.paceGameFrame(this.environment.clock);
+    this.components.session.advanceStageClock(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
     this.environment.present(this.buffers.video, this.components.renderer.profile);
-    this.boundary('frame.after');
+    this.boundary(GameBoundary.FrameAfter);
   }
 
+  /** Draw frames until the updates are covered (at least one frame, even for none). */
+  async renderFramesFor(updates: number): Promise<void> {
+    let remaining = updates;
+
+    do {
+      await this.renderFrame();
+      remaining = updatesLeftAfterFrame(remaining);
+    } while (remaining !== 0);
+  }
+
+  /** Draw frames for the updates, polling for the key that skips the wait; whether it was pressed. */
   async waitWithSceneUpdates(delay: number): Promise<boolean> {
-    this.components.timing.waitCountdown = delay;
+    let remaining = delay;
+
     do {
       if (this.pollKey() === '1') {
         return true;
       }
 
       await this.renderFrame();
-    } while (this.components.timing.waitCountdown !== 0);
+      remaining = updatesLeftAfterFrame(remaining);
+    } while (remaining !== 0);
 
     return false;
   }
@@ -211,8 +241,8 @@ export class BadstrGame {
     this.prepareSessionScreen();
 
     for (;;) {
-      state.renderer.clearResponse();
-      state.renderer.holdBoundaryResponse();
+      state.renderer.response.clear();
+      state.renderer.response.holdStreetEdge();
       state.hud.markTimerTileCellsDirty();
       state.audio.playMusic();
       await this.menu.run();
@@ -227,8 +257,8 @@ export class BadstrGame {
     state.renderer.renderingEnabled = false;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
-    state.renderer.holdBoundaryResponse();
-    state.session.furthestStreetId = INITIAL_FURTHEST_STREET;
+    state.renderer.response.holdStreetEdge();
+    state.session.offerOpeningStreets();
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);

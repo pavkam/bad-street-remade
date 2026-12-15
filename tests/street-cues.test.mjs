@@ -1,29 +1,35 @@
 import assert from 'node:assert/strict';
+import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
+import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
 const original = JSON.parse(
   readFileSync(new URL('./fixtures/street-hit-cues.json', import.meta.url)),
 );
 
 for (let level = 1; level <= 10; level++) {
-  const layout = ORIGINAL_STREETS.definition(level).backgroundLayout;
+  const { scenery } = ORIGINAL_STREETS.definition(level);
+  const layout = recordedStreet(ORIGINAL_STREETS.definition(level)).backgroundLayout;
 
   for (const [checkpoint, expected] of original[layout].entries()) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
       let draws = 0;
-      const game = new GameComponents((bound) => {
-        assert.equal(bound, 100);
-        draws++;
+      const game = withSceneryDraws(
+        new GameComponents((bound) => {
+          assert.equal(bound, 100);
+          draws++;
 
-        return draws % bound;
-      });
+          return draws % bound;
+        }),
+      );
 
       Object.assign(game.session.active, { streetId: level, checkpoint });
-      const origin = game.background.enterStreet(layout);
+      const origin = game.background.enterStreet(scenery);
 
       game.camera.resetViewport();
       game.camera.beginPrefill(origin);
@@ -32,11 +38,11 @@ for (let level = 1; level <= 10; level++) {
 
       for (let frame = 0; held < 3 && frame < 550; frame++) {
         draws = 0;
-        game.renderer.requestResponse(3);
+        hitResponseOf(game.renderer).request(3);
         const column = game.camera.worldColumn;
 
-        game.background.updateStreetCues();
-        game.renderer.clearResponse();
+        game.background.holdAtStreetEnd();
+        game.renderer.response.clear();
         const end = game.stage.encounter.scrollGate === 'background-held';
 
         assert.equal(draws % 4, 0);
@@ -47,7 +53,7 @@ for (let level = 1; level <= 10; level++) {
         }
 
         if (frame >= 40) {
-          game.camera.stepPixels = frame % 2 ? 8 : 0;
+          game.camera.stepUnits = frame % 2 ? 8 : 0;
         }
 
         game.background.advanceCamera();

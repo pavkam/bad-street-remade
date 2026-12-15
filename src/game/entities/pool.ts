@@ -1,4 +1,4 @@
-import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import {
@@ -10,7 +10,7 @@ import {
 } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
-import { wrapRows } from './coordinates.js';
+import { wrapPage } from '../world/projection.js';
 import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
@@ -256,12 +256,12 @@ export class EntityPool {
 
   /** The ground line of an actor standing in `lane`: a band below the lane's baseline. */
   laneGroundRow(lane: number): number {
-    return wrapRows(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
+    return wrapPage(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
   }
 
   /** The row an actor of `lane` starts on (lane 0 is the highest; the last stands on the row itself). */
-  spawnRow(lane: number): number {
-    return lane === NO_LANE
+  spawnRow(lane: number | undefined): number {
+    return lane === undefined
       ? FLOOR_ROW
       : STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
   }

@@ -14,6 +14,7 @@ import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
 // docs/authoring-streets.md, registered through the game's options only and played by the game.
@@ -77,8 +78,7 @@ const chargerStreet = {
   timeLimitSeconds: 60,
   enemyReach: 60,
   fastMomentum: true,
-  artVariant: 6,
-  backgroundLayout: 0,
+  scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
 

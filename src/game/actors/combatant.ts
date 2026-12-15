@@ -15,8 +15,8 @@ import {
 } from './combat/knockback.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { ShiftedFrame } from './shared/types.js';
-import { wrapPixels, wrapStep } from '../entities/coordinates.js';
-import { PAGE_WIDTH, sceneCoordinate, worldCoordinate } from '../world/projection.js';
+import { wrapStep } from '../entities/coordinates.js';
+import { PAGE_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 import {
   type ActionSelection,
   canRecoverFromLinkedAttack,
@@ -29,16 +29,13 @@ import {
 import { heldArtwork, linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
+import { FIRST_PAGE_ENTRY_LIMIT_X, SECOND_PAGE_ENTRY_LIMIT_UNITS } from '../world/playfield.js';
 import { Actor, type ActorInteraction, type ActorSequence, isDepleted } from './actor.js';
 
 /** The sound sequence number an impact response plays; music resumes after it. */
 const IMPACT_SOUND_SEQUENCE = SoundCueId.HeldStrike;
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN = 16;
-/** On the second page the actor has cleared its side once it is more than this many world units in. */
-const SECOND_PAGE_ENTRY_LIMIT = 37;
-/** On the first page the actor has cleared its side once it is left of this x (world units). */
-const FIRST_PAGE_ENTRY_LIMIT = 24;
 
 /** Shared behavior for this actor family. */
 export abstract class CombatantActor extends Actor {
@@ -144,17 +141,17 @@ export abstract class CombatantActor extends Actor {
 
   /**
    * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
-   * below 256) the actor must be left of x = 24; on the right page it must be more than 37 units
-   * past the page start. Both tests are in world units of the page (x wrapped to a byte).
+   * below 256) the actor must be left of the street's left edge; on the right page it must be more
+   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the page (x wrapped to a byte).
    */
   passesEntryLimit(): boolean {
-    const pageX = wrapPixels(this.state.x);
+    const pageX = wrapPage(this.state.x);
 
     if (this.state.x >= PAGE_WIDTH) {
-      return SECOND_PAGE_ENTRY_LIMIT < pageX;
+      return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
     }
 
-    return pageX < FIRST_PAGE_ENTRY_LIMIT;
+    return pageX < FIRST_PAGE_ENTRY_LIMIT_X;
   }
 
   /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */
@@ -164,7 +161,7 @@ export abstract class CombatantActor extends Actor {
     }
 
     const linked = linkedOf(this.state);
-    const ownX = sceneCoordinate(this.state.x);
+    const ownX = wrapPage(this.state.x);
     const correction =
       linked.committedFacing === Facing.Right
         ? this.state.linkedAnchorX +

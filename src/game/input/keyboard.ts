@@ -1,8 +1,8 @@
 import { ControlButton } from './control-button.js';
-import { BYTE_MASK } from '../encoding.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { GameInput } from './controls.js';
 import type { GameKey } from './key-codes.js';
+import { isMenuKey } from '../ui/menu-options.js';
 
 const KEY_BUFFER_CAPACITY = 15;
 const LAST_MENU_CHARACTER = 255;
@@ -31,8 +31,8 @@ const SUPPRESS_MENU_NUMBERS: ReadonlySet<GameKey> = new Set([
   'ArrowDown',
 ]);
 
-export type KeyPollResult =
-  { exited: true; exitCode: number } | { exited: false; key: string | undefined };
+/** A poll either finds the exit key (Ctrl+X) or the last key pressed since the previous poll. */
+export type KeyPollResult = { exited: true } | { exited: false; key: string | undefined };
 
 /** What the keyboard needs of the game: the held buttons and the sound switches. */
 export interface GameKeyboardContext {
@@ -75,13 +75,13 @@ export class GameKeyboard {
     return this.game.input.heldButtons;
   }
 
-  pollKeysAndHotkeys(speaker: { silence(): void }): KeyPollResult {
+  pollKeys(speaker: { silence(): void }): KeyPollResult {
     let key: string | undefined;
     let next: string | undefined;
 
     while ((next = this.queued.shift()) !== undefined) {
       if (next === EXIT_CHARACTER) {
-        return { exited: true, exitCode: BYTE_MASK };
+        return { exited: true };
       }
 
       if (next === 'F1') {
@@ -97,7 +97,7 @@ export class GameKeyboard {
 
     if (
       key &&
-      /^[1-4]$/.test(key) &&
+      isMenuKey(key) &&
       this.lastChange?.pressed &&
       SUPPRESS_MENU_NUMBERS.has(this.lastChange.key)
     ) {

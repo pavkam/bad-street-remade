@@ -22,8 +22,10 @@ export type GameHudContext = TileContext &
       | 'mode'
       | 'active'
       | 'alternate'
+      | 'players'
       | 'activePlayerOrdinal'
       | 'playerCount'
+      | 'isTwoPlayerGame'
       | 'stageSecondsRemaining'
     >;
     readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'enemies'>;
@@ -86,7 +88,7 @@ export class GameHud {
       hudInk.text,
     );
 
-    if (this.game.session.playerCount === 2) {
+    if (this.game.session.isTwoPlayerGame) {
       drawScreenText(
         this.game,
         screenText.blankPlayerTurn,
@@ -219,7 +221,7 @@ export class GameHud {
   }
 
   drawHighScoreLeader(invalidate: InvalidateTiles): void {
-    if (this.game.session.playerCount >= 2) {
+    if (this.game.session.isTwoPlayerGame) {
       return;
     }
 
@@ -241,7 +243,7 @@ export class GameHud {
 
     this.game.purse.reset();
 
-    for (const player of [this.game.session.active, this.game.session.alternate]) {
+    for (const player of this.game.session.players) {
       player.score = NO_SCORE;
       player.checkpoint = 0;
       player.completion = STAGE_CLEARED;

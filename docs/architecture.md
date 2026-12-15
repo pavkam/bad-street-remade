@@ -2,7 +2,7 @@
 
 This is a guided walk for a new contributor. It follows one frame of play from the clock to the pixels, then says where each kind of content lives. The vocabulary is:
 
-- A **street** is an authored place: its definition, panorama, background layout and encounter script.
+- A **street** is an authored place: its definition (with the scenery it draws), panorama and encounter script.
 - A **stage** is a street being played: the session's active run through it.
 - An **encounter** is the script of a street: the generator that spawns enemies, waits for the player and opens checkpoints.
 
@@ -55,13 +55,19 @@ flowchart TD
 
 Frames outside play (the title, the high-score entry, the attract demo, the stage cards) use the same loop through [`waitWithSceneUpdates`](../src/game/controller.ts) and the other flows in [`src/game/flow`](../src/game/flow).
 
+## The playfield
+
+Positions run along x in world units on a ring of 512 that wraps (two pages of 256); the street is on the first page and the rest of the ring is off-screen, where opponents leave and re-enter. [`world/playfield.ts`](../src/game/world/playfield.ts) names every landmark once, with the picture; `isLeftOf` there is the one "left of" on a ring, cut open at the split between the two off-screen sides.
+
+The picture, with every landmark numbered, is the header of that file.
+
 ## Where content lives
 
 | Kind of content                             | Where                                                                                                                                                                                                                                                        | What to touch to add one                                                                                                                               |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A street's encounter (who spawns, when)     | [`src/scenarios`](../src/scenarios), one file per street                                                                                                                                                                                                     | A generator over the encounter scene; [Authoring a level](authoring-streets.md)                                                                        |
 | The list of playable streets                | [`original-streets.ts`](../src/scenarios/original-streets.ts)                                                                                                                                                                                                | Add the street; progression is each definition's `nextId`                                                                                              |
-| A street's picture and background layout    | [`street-cues.ts`](../src/game/world/street-cues.ts), [`panorama.ts`](../src/game/rendering/scene/panorama.ts), [`assets/graphics/panoramas`](../assets/graphics/panoramas)                                                                                  | Panorama files plus a layout id                                                                                                                        |
+| A street's picture and background           | [`scenery.ts`](../src/game/streets/scenery.ts), [`panorama.ts`](../src/game/rendering/scene/panorama.ts), [`assets/graphics/panoramas`](../assets/graphics/panoramas)                                                                                        | Panorama files plus a `scenery`                                                                                                                        |
 | Time limits, palette, momentum, checkpoints | the street's definition in its scenario file                                                                                                                                                                                                                 | Fields of the definition                                                                                                                               |
 | An enemy's poses and frames                 | `src/game/actors/<family>/poses.ts` (built with [`pose-sheet.ts`](../src/game/actors/shared/pose-sheet.ts), assembled in [`sheets.ts`](../src/game/actors/sheets.ts)), bitmaps in [`assets/graphics/sprites`](../assets/graphics/sprites)                    | A pose sheet (`poseSheet(...)`) and its BMP files; [Authoring an enemy](authoring-enemies.md)                                                          |
 | An enemy's moves                            | `src/game/actors/<family>/moves.ts`; moves several families share are in [`src/game/actors/shared`](../src/game/actors/shared)                                                                                                                               | A move table in the family's `moves.ts`, read by its actor                                                                                             |

@@ -10,12 +10,12 @@ export function* skidAway(
 ): ActorSequence {
   actor.state.actionMode = ActionMode.Locked;
   actor.useReactiveBoundaryMode();
-  actor.game.renderer.releaseBoundaryResponse();
+  actor.game.renderer.response.releaseStreetEdge();
   actor.nudge(skid.launch.shiftBefore);
   yield actor.presentFrame(skid.launch.frame);
   actor.nudge(skid.glide.shiftBefore);
   yield actor.presentFrame(skid.glide.frame);
-  actor.game.renderer.holdBoundaryResponse();
+  actor.game.renderer.response.holdStreetEdge();
   actor.nudge(skid.stop.shiftBefore);
   yield actor.presentFrame(skid.stop.frame);
   actor.useNormalBoundaryMode();

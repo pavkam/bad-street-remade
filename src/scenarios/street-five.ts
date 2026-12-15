@@ -1,4 +1,5 @@
 import { basketBaller } from '../game/actors/basket-baller/spawn.js';
+import { POSTER_WALLS } from './sceneries.js';
 import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { fatty } from '../game/actors/fatty/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
@@ -28,7 +29,7 @@ export const fifthStreet = {
   // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: false,
-  backgroundLayout: 4,
+  scenery: POSTER_WALLS,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 

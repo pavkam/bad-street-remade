@@ -94,8 +94,8 @@ const SPAWN_INPUTS = [
   [0, 20],
   [16, 100],
 ];
-// What a free slot's role is: the byte 255 in the builds that numbered kinds, undefined after.
-const isFree = (role) => role === 0xff || role === undefined;
+/** The role byte of a free slot in the original; a build that holds a free slot another way says so in its adapter. */
+const UNUSED_ROLE = 0xff;
 const SPAWN_UPDATES = 160;
 
 /** A small deterministic random source: `random(limit)` is an integer below `limit`. */
@@ -118,6 +118,14 @@ let unitFactors = new Map();
  * representation compares as what it was. A build without one is compared as it is.
  */
 let recordedForm = (entity) => entity;
+
+/** How the build being run words an error in the form the recordings hold (its adapter's `recordedError`). */
+let recordedError = (message) => message;
+
+/** An error a build threw, as one line of a scenario's record. */
+function thrown(error) {
+  return `THROW ${recordedError(error.message).slice(0, 80)}`;
+}
 
 /** Every field of an entity record, and the picture of a pose, as one line. */
 function rowOf(entity) {
@@ -168,7 +176,45 @@ async function load(directory) {
     GameComponents: components.GameComponents,
     MotionPhase: motion.MotionPhase,
     recordedEntity: recorded?.recordedEntity,
+    freeRecordedSlot: recorded?.freeRecordedSlot,
+    recordedError: recorded?.recordedError,
   };
+}
+
+/** Whether the build itself counts the slot as in use: it asks its own pool, not a constant of the tool. */
+function slotInUse(stage, slot) {
+  // A build from before the pool could say it holds a free slot as the original's role byte.
+  if (typeof stage.game.entities.inUse !== 'function') {
+    return stage.entities[slot].role !== UNUSED_ROLE;
+  }
+
+  for (const occupied of stage.game.entities.inUse()) {
+    if (occupied.slot === slot) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Free a slot the way the original does, in the build's own representation: a build whose adapter
+ * has `freeRecordedSlot` frees it its own way; one without holds the original's role byte as it is. The
+ * run stops when the build still counts the slot as in use afterwards, so the comparison cannot
+ * silently go on with an intervention that did not happen.
+ */
+function freeSlot(build, stage, slot) {
+  const entity = stage.entities[slot];
+
+  if (build.freeRecordedSlot) {
+    build.freeRecordedSlot(entity);
+  } else {
+    entity.role = UNUSED_ROLE;
+  }
+
+  if (slotInUse(stage, slot)) {
+    throw new Error(`Freeing slot ${String(slot)} did not free it in this build`);
+  }
 }
 
 /** Seven things that happen to the entities of a run at random updates. */
@@ -188,7 +234,7 @@ function interventionsFor(build, seed, cast) {
         const entity = stage.entities[slot];
         const actor = stage.game.actors.get(slot);
 
-        if (!entity || isFree(entity.role)) {
+        if (!entity || !slotInUse(stage, slot)) {
           return;
         }
 
@@ -197,7 +243,7 @@ function interventionsFor(build, seed, cast) {
         } else if (kind === 1) {
           entity.timeoutTrigger = 1;
         } else if (kind === 2) {
-          entity.role = typeof build.presets.Player === 'string' ? undefined : 0xff;
+          freeSlot(build, stage, slot);
         } else if (kind === 3) {
           stage.entities[0].health = 0;
         } else if (kind === 5 || kind === 6) {
@@ -243,7 +289,7 @@ function play(stage, seed, updates, interventions, keepRows) {
     try {
       stage.update();
     } catch (error) {
-      records.push(`THROW ${error.message.slice(0, 80)}`);
+      records.push(thrown(error));
       break;
     }
 
@@ -388,7 +434,7 @@ function spawnScenarios(oldBuild) {
                   return ['not initialized'];
                 }
               } catch (error) {
-                return [`THROW ${error.message.slice(0, 80)}`];
+                return [thrown(error)];
               }
 
               game.entities.items[1].motionPhase = build.MotionPhase.Continuous;
@@ -406,7 +452,7 @@ function spawnScenarios(oldBuild) {
                 try {
                   game.actionFrames.advanceEntityActionFrames(services);
                 } catch (error) {
-                  records.push(`THROW ${error.message.slice(0, 80)}`);
+                  records.push(thrown(error));
                   break;
                 }
 
@@ -503,6 +549,7 @@ const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDire
 function runOn(build, scenario, keepRows) {
   unitFactors = build === newBuild ? newUnits : new Map();
   recordedForm = build.recordedEntity ?? ((entity) => entity);
+  recordedError = build.recordedError ?? ((message) => message);
 
   return scenario.run(build, keepRows);
 }

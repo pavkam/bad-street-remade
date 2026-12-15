@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
+import { EntityKind } from '../dist/game/entities/kinds.js';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { GameComponents } from '../dist/game/components.js';
@@ -48,9 +50,13 @@ function overlapsAsRecorded(attacker, target, reach) {
 test('the hit test in world units agrees with the original byte arithmetic', () => {
   const game = new GameComponents(() => 0);
   const [attacker, target] = game.entities.items;
-  const player = actorPoses[0].poses;
-  const attackerPoses = [actorPoses[1].poses.WalkWide, player.Ready, player.StrikeRecoil];
-  const allBodies = Object.values(actorPoses).flatMap((sheet) => Object.values(sheet.poses));
+  const player = actorPoses[EntityKind.Player].poses;
+  const attackerPoses = [
+    actorPoses[EntityKind.Mafioso].poses.WalkWide,
+    player.Ready,
+    player.StrikeRecoil,
+  ];
+  const allBodies = RECORDED_SPRITE_POSES;
   const bodies = allBodies.filter((_, index) => index % 3 === 0);
   const positions = [
     ...[0, 1, 2, 62, 63, 64, 65, 66, 126, 127, 128, 190, 191, 192, 193, 194, 253, 254, 255],

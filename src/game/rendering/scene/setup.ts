@@ -1,7 +1,6 @@
 import { Screen } from '../screen.js';
 import { numberTiles } from '../../ui/font.js';
 import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
-import { NO_OWNER } from '../../entities/artwork-rules.js';
 import { screenText } from '../../ui/screen-text.js';
 import { requiredAt } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
@@ -30,7 +29,7 @@ const STREET_OVERLAY_FIRST_CELL = 184;
 
 /** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
 export interface SceneSetupContext {
-  readonly camera: Pick<StreetCamera, 'stepPixels' | 'resetViewport' | 'requestedPixelsPerUpdate'>;
+  readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'jumpMomentum'>;
   readonly hud: Pick<GameHud, 'labelledStageNumber' | 'turnPlayer' | 'leaderName'>;
   readonly renderer: SceneRenderer;
@@ -55,8 +54,8 @@ export class SceneSetup {
 
   clearActorAndArtworkOwners(): void {
     for (const record of this.game.renderer.ownerCells) {
-      record.savedOwner = NO_OWNER;
-      record.owner = NO_OWNER;
+      record.savedOwner = undefined;
+      record.owner = undefined;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
@@ -86,7 +85,7 @@ export class SceneSetup {
   }
 
   resetViewportAndSceneTiles(invalidate: InvalidateTiles): void {
-    this.game.camera.stepPixels = 0;
+    this.game.camera.stepUnits = 0;
     this.game.renderer.backgroundColor = SCENE_BACKGROUND_COLOR;
     this.resetSceneTileOverlayAttributes();
     this.clearSceneTileViewport(invalidate);
@@ -125,7 +124,7 @@ export class SceneSetup {
 
   prepareStageBackdrop(invalidate: InvalidateTiles): void {
     this.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR, invalidate);
-    this.game.camera.requestedPixelsPerUpdate = 0;
+    this.game.camera.requestedUnitsPerUpdate = 0;
   }
 
   updateStageNumberPanels(): void {
