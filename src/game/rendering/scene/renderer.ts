@@ -45,9 +45,10 @@ export const HUD_REPAINT_EXTRA_UNITS = Screen.tileSize;
 /** A camera step reveals four byte columns at the right edge. */
 const REVEALED_COLUMNS = 4;
 
-/** The frames a boundary response holds off the next one for, once it has started the frame shake. */
 /** The entries of one tile's palette (`TileGrid.PaletteEntries` of them), in order. */
 const PaletteSlot = { Background: 0, ForegroundA: 1, ForegroundB: 2, GlyphBit: 3 } as const;
+
+/** The frames a boundary response holds off the next one for, once it has started the frame shake. */
 const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
 
 const PLAYER_ORIGIN_CORRECTION = 6;

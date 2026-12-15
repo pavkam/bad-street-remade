@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
 import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/streets/appearance.js';
-import { SceneColor } from '../dist/game/rendering/scene/colors.js';
+import { Ink } from '../dist/game/rendering/raster/sprite-colours.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 
@@ -48,11 +48,11 @@ test('level lookup returns authored definitions and preserves startup metadata',
 
 test('named scene colors match the actual game palette rather than standard BIOS slots', () => {
   const colors = [
-    [SceneColor.Magenta, 0xaa00aa],
-    [SceneColor.Green, 0x00aa00],
-    [SceneColor.DarkGray, 0x555555],
-    [SceneColor.LightGray, 0xaaaaaa],
-    [SceneColor.BrightCyan, 0x55ffff],
+    [Ink.magenta, 0xaa00aa],
+    [Ink.green, 0x00aa00],
+    [Ink.darkGrey, 0x555555],
+    [Ink.lightGrey, 0xaaaaaa],
+    [Ink.lightCyan, 0x55ffff],
   ];
 
   for (const [slot, rgb] of colors) {

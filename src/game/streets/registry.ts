@@ -7,7 +7,7 @@ import {
   type StreetScenario,
 } from './definition.js';
 import { Encounter } from './encounter.js';
-import { SceneColor } from '../rendering/scene/colors.js';
+import { Ink } from '../rendering/raster/sprite-colours.js';
 
 /** Variant zero precedes the first playable level; it has no encounter script. */
 const STARTUP_STREET_DEFINITION = {
@@ -18,9 +18,9 @@ const STARTUP_STREET_DEFINITION = {
   fastMomentum: false,
   backgroundLayout: 0,
   colors: {
-    primary: SceneColor.Magenta,
-    secondary: SceneColor.LightGray,
-    backdrop: SceneColor.BrightCyan,
+    primary: Ink.magenta,
+    secondary: Ink.lightGrey,
+    backdrop: Ink.lightCyan,
   },
 } as const satisfies StreetDefinition;
 
