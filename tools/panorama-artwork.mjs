@@ -4,8 +4,18 @@ import { gzipSync } from 'node:zlib';
 import { readImage } from './artwork/street-one.mjs';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
+const PROFILES = ['cga', 'ega'];
 
-// Each source PNG is stored once. Entries with identical artwork share an image.
+/** One picture's palette indices, row by row, as compressed base64 text. */
+function packPixels(pixels) {
+  return gzipSync(pixels, { level: 9 }).toString('base64');
+}
+
+/**
+ * Compiles each street's authored pictures into the module the game loads: the opening panorama
+ * and the rectangle every checkpoint redraws over it, each as palette indices for both display
+ * profiles. A street that serves several levels is stored once, under all of its levels.
+ */
 export function compileStreetPictures() {
   const claimed = new Set();
 
@@ -15,14 +25,14 @@ export function compileStreetPictures() {
     .map((filename) => {
       const street = JSON.parse(readFileSync(new URL(filename, directory)));
       const { width, height } = street.size;
-      const entries = Object.values(street.entries);
 
       for (const level of street.levels) {
         assert.ok(!claimed.has(level), `Duplicate street for level ${level}`);
         claimed.add(level);
       }
 
-      const patches = entries.map(({ patch }) => {
+      // The entries are the street's checkpoints in order; one without a patch redraws nothing.
+      const checkpoints = Object.values(street.entries).map(({ patch }) => {
         if (!patch) {
           return null;
         }
@@ -35,22 +45,31 @@ export function compileStreetPictures() {
           `Invalid patch bounds in ${filename}`,
         );
 
-        return { x: patch.x, y: patch.y, width: patch.width, height: patch.height };
+        return {
+          x: patch.x,
+          y: patch.y,
+          width: patch.width,
+          height: patch.height,
+          pixels: Object.fromEntries(
+            PROFILES.map((profile) => [
+              profile,
+              packPixels(readImage(patch.images[profile], patch)),
+            ]),
+          ),
+        };
       });
-      const images = {};
 
-      for (const profile of ['cga', 'ega']) {
-        const pieces = [readImage(street.images[profile], street.size)];
-
-        for (const { patch } of entries) {
-          if (patch) {
-            pieces.push(readImage(patch.images[profile], patch));
-          }
-        }
-
-        images[profile] = gzipSync(Buffer.concat(pieces), { level: 9 }).toString('base64');
-      }
-
-      return { levels: street.levels, width, height, patches, images };
+      return {
+        levels: street.levels,
+        width,
+        height,
+        opening: Object.fromEntries(
+          PROFILES.map((profile) => [
+            profile,
+            packPixels(readImage(street.images[profile], street.size)),
+          ]),
+        ),
+        checkpoints,
+      };
     });
 }
