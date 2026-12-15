@@ -16,12 +16,12 @@ import {
   menuPlayerMarkerOf,
   menuStageOf,
   opponentPanelOf,
-  passedStageDigitOf,
   pollControls,
   progressOf,
   responseCountOf,
   scoreOf,
   setOpponentPanel,
+  setProgress,
   setScore,
   setStageNumber,
   stageNumberOf,
@@ -255,10 +255,10 @@ function workspaceReset() {
     Object.assign(player, {
       lives: 4,
       streetId: 6,
-      passedStageDigit: passedStageDigitOf(5),
       checkpoint: 2,
       completion: completionOfByte(77),
     });
+    setProgress(player, 5);
     setStageNumber(player, 37);
     setScore(player, 0x12_3456);
     spawnMemories.set(player, '9'.repeat(ORIGINAL_SPAWN_BYTES));

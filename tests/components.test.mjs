@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
-import { passedStageDigitOf, progressOf } from './adapters/session-probe.mjs';
+import { progressOf, setProgress } from './adapters/session-probe.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = new GameComponents();
@@ -29,16 +29,16 @@ test('player switching exchanges complete records and preserves the original pro
   session.activePlayerOrdinal = 1;
   Object.assign(session.active, {
     lives: 4,
-    passedStageDigit: passedStageDigitOf(7),
     streetId: 2,
     checkpoint: 3,
   });
+  setProgress(session.active, 7);
   Object.assign(session.alternate, {
     lives: 2,
-    passedStageDigit: passedStageDigitOf(9),
     streetId: 8,
     checkpoint: 1,
   });
+  setProgress(session.alternate, 9);
   const outgoing = session.active;
   const incoming = session.alternate;
 

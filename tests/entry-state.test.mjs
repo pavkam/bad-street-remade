@@ -46,7 +46,7 @@ test('every tagged entry reaches the player in full', () => {
     }
 
     if (entry.progress !== undefined) {
-      assert.notEqual(player.passedStageDigit, undefined, id);
+      assert.equal(player.hasPassedStage, true, id);
     }
 
     if (entry.completionCountdown !== undefined) {

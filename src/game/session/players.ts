@@ -19,14 +19,13 @@ import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
 /**
- * The menu offers a street only up to the furthest one reached, and the original keeps that
- * record for the first eight streets; later streets never raise it. Streets added beyond the
- * original ten fall in the untracked range.
+ * The streets the menu remembers: it offers streets only up to the furthest one reached. A new
+ * game offers the first three before any has been reached, and only the first eight streets are
+ * recorded, so a street added beyond the original ten never extends the menu. Provenance:
+ * `furthestVariant` in `src/game/controller.ts` (set to 3) and `src/game/session/players.ts` (raised
+ * below 8) at the tag `dos-verification-v1`.
  */
-const FIRST_UNTRACKED_STREET = 8;
-
-/** A new game offers the first three streets in the menu before any has been reached. */
-export const INITIAL_FURTHEST_STREET = 3;
+const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 /** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
 const LEAVE_STAGE_KEY = '1';
 /** The stage counter shows two digits, so it wraps back to zero after 99. */
@@ -49,11 +48,11 @@ export interface PlayerState {
   /** The street being played (its `StreetDefinition.id`; 0 before the first). */
   streetId: number;
   /**
-   * The ones digit of the stage number the player last passed; undefined until one is. Only
-   * whether it is set matters (a passed stage earns the time-bonus screen), but the digit is
-   * kept because the original's record of it is pinned.
+   * Whether the player has passed a stage (a passed stage earns the time-bonus screen). The
+   * original kept the ones digit of the stage passed here; nothing read the digit, so the tests
+   * rebuild it (`tests/adapters/session-probe.mjs`).
    */
-  passedStageDigit: number | undefined;
+  hasPassedStage: boolean;
   /** How the street being played ends: held, its clear delay counting down, or finished. */
   completion: StageCompletion;
   /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
@@ -76,7 +75,7 @@ function createPlayerState(): PlayerState {
     lives: 0,
     score: NO_SCORE,
     streetId: 0,
-    passedStageDigit: undefined,
+    hasPassedStage: false,
     completion: STAGE_CLEARED,
     checkpoint: 0,
     stageNumber: 0,
@@ -156,7 +155,7 @@ export class PlayerSession {
 
     for (const player of this.players) {
       player.streetId = 0;
-      player.passedStageDigit = undefined;
+      player.hasPassedStage = false;
       player.completion = STAGE_CLEARED;
       player.lives = 0;
       player.score = NO_SCORE;
@@ -173,12 +172,12 @@ export class PlayerSession {
     }
 
     this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
-    const incomingPassedStage = this.alternate.passedStageDigit;
+    const incomingPassedStage = this.alternate.hasPassedStage;
 
     this.turn = this.turn === 0 ? 1 : 0;
     // The incoming player's passed stage is copied to both records; it is deliberately not a swap.
-    this.active.passedStageDigit = incomingPassedStage;
-    this.alternate.passedStageDigit = incomingPassedStage;
+    this.active.hasPassedStage = incomingPassedStage;
+    this.alternate.hasPassedStage = incomingPassedStage;
 
     return true;
   }
@@ -188,18 +187,26 @@ export class PlayerSession {
   }
 
   advanceStageState(): { streetId: number } {
-    // The progress digit is the ones place of the stage number just completed.
-    this.active.passedStageDigit = this.active.stageNumber % DECIMAL_BASE;
+    this.active.hasPassedStage = true;
     this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
     const streetId = this.game.streets.definition(this.active.streetId).nextId;
 
     this.active.streetId = streetId;
 
-    if (streetId < FIRST_UNTRACKED_STREET && streetId >= this.furthestStreetId) {
-      this.furthestStreetId = streetId;
-    }
+    this.rememberStreet(streetId);
 
     return { streetId };
+  }
+
+  /** A new game offers the first streets in the menu before any has been reached. */
+  offerOpeningStreets(): void {
+    this.furthestStreetId = REMEMBERED_STREETS.offeredAtStart;
+  }
+
+  private rememberStreet(streetId: number): void {
+    if (streetId < REMEMBERED_STREETS.trackedBelow && streetId >= this.furthestStreetId) {
+      this.furthestStreetId = streetId;
+    }
   }
 
   /** Start the next game at `streetId`, which also seeds the displayed stage count. */

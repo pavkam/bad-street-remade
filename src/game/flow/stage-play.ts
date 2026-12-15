@@ -112,10 +112,7 @@ export class StagePlay {
       return false;
     }
 
-    if (
-      state.session.active.passedStageDigit !== undefined &&
-      (await this.awardRemainingTimeBonus())
-    ) {
+    if (state.session.active.hasPassedStage && (await this.awardRemainingTimeBonus())) {
       return true;
     }
 
