@@ -107,21 +107,24 @@ export const moves = {
 } as const;
 
 /**
- * The roll the granny needs before she leaves the patrol, turns and throws her purse, by the
- * player's bonus counter divided by four (the counter grows as the player hits grannies). The
- * values are the original table's and are not monotonic; entries 19 to 21 are 0, so she always throws.
+ * The chance, in percent, that a granny leaves the patrol, turns and throws her purse each time
+ * she looks, by the player's bonus counter divided by four (the counter grows as the player hits
+ * grannies). The chance is not monotonic: step 0 is never, step 6 is nearly always, and steps 19 to
+ * 21 are always. Chances come in half percents because the draw has 200 values (see
+ * `Actor.chance`). Provenance: the original's table of thresholds, each one 200 minus twice the
+ * chance here (those of 200 and more, which can never be reached, are 0 here).
  */
-const PURSE_THROW_THRESHOLDS = [
-  201, 150, 120, 100, 60, 10, 1, 111, 246, 92, 238, 92, 98, 198, 76, 93, 107, 117, 143, 0, 0, 0,
-  245, 92, 107,
+const PURSE_THROW_CHANCE_PERCENT = [
+  0, 25, 40, 50, 70, 95, 99.5, 44.5, 0, 54, 0, 54, 51, 1, 62, 53.5, 46.5, 41.5, 28.5, 100, 100, 100,
+  0, 54, 46.5,
 ] as const;
 
-export function purseThrowThreshold(bonusStep: number): number {
-  const threshold = PURSE_THROW_THRESHOLDS[bonusStep];
+export function purseThrowChancePercent(bonusStep: number): number {
+  const percent = PURSE_THROW_CHANCE_PERCENT[bonusStep];
 
-  if (threshold === undefined) {
+  if (percent === undefined) {
     throw new RangeError(`Missing data at index ${String(bonusStep)}`);
   }
 
-  return threshold;
+  return percent;
 }

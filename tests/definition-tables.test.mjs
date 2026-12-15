@@ -3,8 +3,10 @@ import { RECORDED_INTERACTIONS } from './adapters/recorded/hit-numbers.mjs';
 import { RECORDED_KINDS } from './adapters/recorded/kind-numbers.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
+import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { FAMILIES, rolesOf } from '../dist/game/actors/families.js';
-import { purseThrowThreshold } from '../dist/game/actors/granny/moves.js';
+import { purseThrowChancePercent } from '../dist/game/actors/granny/moves.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw
 // bytes the game reads: [height, near, far, impact], a signed byte stored as 0..255 (so 246 is -10).
@@ -83,9 +85,23 @@ test('hit damage matches the original table', () => {
   );
 });
 
-test('granny reward thresholds match the original table', () => {
-  assert.deepEqual(
-    REWARD_THRESHOLDS.map((_, index) => purseThrowThreshold(index)),
-    REWARD_THRESHOLDS,
-  );
+// The original's table said "throw when the draw (0 to 199) reaches this"; the game says it as a chance.
+// For every step and every one of the 200 draws the two agree, and each decision asks for one draw.
+test('granny reward chances decide every draw as the original table does', () => {
+  REWARD_THRESHOLDS.forEach((threshold, step) => {
+    const percent = purseThrowChancePercent(step);
+
+    for (let draw = 0; draw < 200; draw++) {
+      const requests = [];
+      const { game } = actorFixture(SpawnPreset.GrannyFromRight, (count) => {
+        requests.push(count);
+
+        return draw;
+      });
+      const actor = game.actors.create(1);
+
+      assert.equal(actor.chance(percent), draw >= threshold, `step ${step}, draw ${draw}`);
+      assert.deepEqual(requests, [200]);
+    }
+  });
 });
