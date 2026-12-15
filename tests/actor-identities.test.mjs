@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { actorSpawns } from '../dist/game/actors/families.js';
+import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/shipped-artwork.mjs';
 import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';

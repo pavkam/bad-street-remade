@@ -128,20 +128,12 @@ export abstract class Actor {
     readonly state: Entity,
   ) {}
 
-  get running(): boolean {
-    return this.script.running;
-  }
-
   get removed(): boolean {
     return this.script.removed;
   }
 
   set removed(removed: boolean) {
     this.script.removed = removed;
-  }
-
-  get framesPresented(): number {
-    return this.script.framesPresented;
   }
 
   // ---- The hooks a family writes ---------------------------------------------------------------

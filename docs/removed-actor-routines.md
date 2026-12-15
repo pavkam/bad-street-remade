@@ -281,7 +281,7 @@ callback or table entry selects 3; the TypeScript writers likewise set None, Off
 Removed in the base-class work (#597 step 1); both were methods of `game-actor.ts` that nothing calls.
 Trace: `repeatWhileHeld` repeated a behavior while the player's command was unchanged, `attackHeld`
 asked whether the attack button was in the command. No TypeScript caller (`git grep -nE "repeatWhileHeld|attackHeld" 1796537 -- src tests docs` finds only the two definitions), no behavior
-generator, move table or `ACTOR_CLASSES` entry names them, and no original callback selects them (the
+generator, move table or actor class of a family names them, and no original callback selects them (the
 original's repeat routines that the shipped behaviors use are `repeat` and `commandUnchanged`, which stay).
 Their only other reader was `ControlButton`, imported for `attackHeld`. The lifecycle pin
 (`tests/fixtures/actor-lifecycle.json`) is unchanged.
