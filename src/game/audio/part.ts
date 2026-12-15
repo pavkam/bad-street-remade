@@ -65,7 +65,16 @@ export class PlayingPart {
 
   /** Carry on from a saved performance; whatever the state leaves out keeps its value. */
   resume(state: VoiceState): this {
-    Object.assign(this, state);
+    this.note = state.note ?? this.note;
+    this.octave = state.octave ?? this.octave;
+    this.targetHz = state.targetHz ?? this.targetHz;
+    this.frequencyHz = state.frequencyHz ?? this.frequencyHz;
+    this.remainingSteps = state.remainingSteps ?? this.remainingSteps;
+    this.restartVibrato = state.restartVibrato ?? this.restartVibrato;
+    this.vibratoHz = state.vibratoHz ?? this.vibratoHz;
+    this.vibratoSteps = state.vibratoSteps ?? this.vibratoSteps;
+    this.vibratoRising = state.vibratoRising ?? this.vibratoRising;
+    this.previousVibratoTargetHz = state.previousVibratoTargetHz ?? this.previousVibratoTargetHz;
 
     return this;
   }
