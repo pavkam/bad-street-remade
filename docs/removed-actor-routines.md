@@ -347,13 +347,13 @@ Restore with `git show <parent of the commit adding this entry>:src/game/ui/hud-
 ## Spawn-preset byte mask (`EntityPool.countActiveEntitiesAndPresetMatches`)
 
 Removed from `src/game/entities/pool.ts` in the commit that adds this entry: `spawnPreset === (preset & BYTE_MASK)` is
-`spawnPreset === preset`, and both the argument and the `spawnPreset` field are typed `SpawnPreset` (they were `number`).
+`spawnPreset === preset`. Both stay `number`: a game may register presets beyond the shipped `SpawnPreset` enum.
 
-Writers traced, not observed. `spawnPreset` is written in `entities/assets.ts` (the spawn: a `SpawnPreset`) and by the
-pool's initial value and reset (`SpawnPreset.Player`, 0). The argument comes from `streets/encounter.ts` (`presetOf`),
-which returns a `SpawnPreset`; no other caller exists (`git grep countActiveEntitiesAndPresetMatches src`). The enum runs
+Writers traced, not observed. `spawnPreset` is written in `entities/assets.ts` (the spawn: a registered preset number) and by the
+pool's initial value and reset (0, the player's). The argument comes from `streets/encounter.ts` (`presetOf`),
+which looks the preset number up in the spawn registry (a game may register presets beyond the shipped enum); no other caller exists (`git grep countActiveEntitiesAndPresetMatches src`). The enum runs
 from 0 to 21, so the mask never changed a value. Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 28
-sampled calls. `tsc` now rejects a plain number where a preset is expected.
+sampled calls.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts`.
 
