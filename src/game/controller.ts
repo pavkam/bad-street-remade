@@ -27,6 +27,14 @@ import {
   waitTimerTickChanges,
 } from './clock.js';
 
+/**
+ * The game's loop. `BadstrGame` runs the title, the menu, the stages and the demo on a `GameEnvironment`
+ * (clock, speaker, picture, waits) that the host provides: `BrowserGame` in src/game.ts in the page, a
+ * scripted one in tests. The flow classes in ./flow/ play one part each (menu, stage, demo); the state they
+ * share is in `GameComponents`. Each flow class takes `BadstrGame` as a `Pick` of the members it uses (its
+ * `...Context` type), so what it needs of the game is listed at the top of its file; the list is a
+ * statement of need, not a second interface to implement.
+ */
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
   readonly streets?: StreetRegistry;
