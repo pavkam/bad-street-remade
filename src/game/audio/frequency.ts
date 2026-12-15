@@ -1,4 +1,4 @@
-import { FREQUENCY_STEP_HZ } from '../../data/music.js';
+import { FREQUENCY_STEP_HZ } from './music.js';
 
 export const REFRESH_BAND_HZ = 15.650051197720618;
 export const AUDIBLE_FLOOR_HZ = 46.95015359316186;

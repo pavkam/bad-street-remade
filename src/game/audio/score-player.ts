@@ -1,5 +1,5 @@
-import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from '../../data/music.js';
-import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from '../../data/sound-cues.js';
+import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
+import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal } from './part.js';
 import type { GameComponents } from '../components.js';

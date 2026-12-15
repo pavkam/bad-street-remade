@@ -1,6 +1,6 @@
 import { actorPoses } from '../actor-poses.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import { SoundCueId } from '../sound-cues.js';
+import { SoundCueId } from '../../game/audio/sound-cues.js';
 import { pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.Motorcyclist].frames;

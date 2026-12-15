@@ -1,4 +1,4 @@
-import { SCORE_INSTRUMENTS, type ScoreInstruments } from './music.js';
+import { SCORE_INSTRUMENTS, type ScoreInstruments } from '../game/audio/music.js';
 import { type ActorSpawn, actorSpawns } from './spawns.js';
 import { type Pose, spritePoses } from './actor-poses.js';
 import { ASSET_VARIANTS, type AssetVariantDefinition } from './artwork-rules.js';
