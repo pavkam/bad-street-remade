@@ -1,4 +1,5 @@
 import { BYTE_MASK, LOW_NIBBLE_MASK } from '../encoding.js';
+import { DECIMAL_BASE } from './digits.js';
 
 declare const scoreBrand: unique symbol;
 
@@ -22,7 +23,6 @@ export interface ScoreAddition {
 const BYTE_BITS = 8;
 const NIBBLE_BITS = 4;
 const SCORE_DIGIT_COUNT = 6;
-const DECIMAL_BASE = 10;
 const PACKED_PAIR_BASE = 16;
 const DECIMAL_DIGIT_MAX = 9;
 const LOW_DIGIT_ADJUST = 0x06;

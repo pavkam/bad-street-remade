@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { LEVEL_DEFINITIONS } from '../dist/game/levels/registry.js';
+import { LEVEL_DEFINITIONS } from '../dist/scenarios/original-streets.js';
 import { scheduleFixture } from './adapters/level-fixture.mjs';
 
 const selected = process.env.BADSTR_TEST_LEVEL ? Number(process.env.BADSTR_TEST_LEVEL) : null;

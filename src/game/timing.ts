@@ -1,4 +1,0 @@
-export const MILLISECONDS_PER_SECOND = 1000;
-export const NOMINAL_TICKS_PER_SECOND = 18;
-export const MAX_CONTIGUOUS_TICK_GAP = 9;
-export const FRAME_BACKLOG_RESET = 18;

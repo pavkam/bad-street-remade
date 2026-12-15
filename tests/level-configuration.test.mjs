@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { getLevelDefinition, LEVEL_DEFINITIONS } from '../dist/game/levels/registry.js';
+import { LEVEL_DEFINITIONS, ORIGINAL_LEVELS } from '../dist/scenarios/original-streets.js';
 import { DEFAULT_LEVEL_PALETTE, GREEN_LEVEL_PALETTE } from '../dist/game/levels/appearance.js';
 import { SceneColor } from '../dist/game/rendering/scene/colors.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
@@ -13,7 +13,7 @@ test('level lookup returns authored definitions and preserves startup metadata',
   assert.equal('stages' in game.definitions, false);
 
   for (const definition of LEVEL_DEFINITIONS) {
-    assert.equal(getLevelDefinition(definition.id), definition);
+    assert.equal(ORIGINAL_LEVELS.definition(definition.id), definition);
     assert.equal(
       definition.colors,
       [3, 8].includes(definition.id) ? GREEN_LEVEL_PALETTE : DEFAULT_LEVEL_PALETTE,
@@ -21,7 +21,7 @@ test('level lookup returns authored definitions and preserves startup metadata',
     assert.equal(definition.backgroundLayout, (definition.id - 1) % 5);
   }
 
-  assert.deepEqual(getLevelDefinition(0), {
+  assert.deepEqual(ORIGINAL_LEVELS.definition(0), {
     id: 0,
     nextId: 1,
     timeLimitSeconds: 0,
@@ -38,7 +38,7 @@ test('level lookup returns authored definitions and preserves startup metadata',
   );
 
   for (const variant of [-1, 11, 255, NaN]) {
-    assert.throws(() => getLevelDefinition(variant), /Unknown level variant/);
+    assert.throws(() => ORIGINAL_LEVELS.definition(variant), /Unknown level variant/);
   }
 });
 
@@ -65,7 +65,7 @@ const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
 test('level timers apply each checkpoint penalty and progression rolls the display to 10', () => {
   for (const [variant, seconds] of timeLimits.entries()) {
-    assert.equal(getLevelDefinition(variant).timeLimitSeconds, seconds);
+    assert.equal(ORIGINAL_LEVELS.definition(variant).timeLimitSeconds, seconds);
 
     for (const [difficulty, penalty] of [0, 30, 40, 60].entries()) {
       const game = new GameComponents();

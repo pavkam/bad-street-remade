@@ -1,6 +1,7 @@
-const DECIMAL_BASE = 10;
+export const DECIMAL_BASE = 10;
 const SECONDS_PER_HUNDRED = 100;
-const SECONDS_PER_TEN = 10;
+
+export const SECONDS_PER_TEN = 10;
 const STAGE_NUMBERS_SHOWN = 100;
 
 export interface ClockDigits {

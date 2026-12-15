@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { SpeakerMixer } from '../dist/game/audio/speaker.js';
 import { GameComponents } from '../dist/game/components.js';
-import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/timing.js';
+import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/clock.js';
 import { SCORE_INSTRUMENTS, soundCue } from '../dist/data/music.js';
 import { SoundCueId } from '../dist/data/sound-cues.js';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';

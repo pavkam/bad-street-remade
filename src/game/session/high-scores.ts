@@ -55,7 +55,7 @@ function withCharacter(name: string, position: number, character: string): strin
   return name.slice(0, position) + character + name.slice(position + 1);
 }
 
-/** HighScores owns this subsystem's values and operations. */
+/** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {
   highScoreNameCursor = 0;
   /** The name cell being typed into; undefined unless a name is being entered. */
