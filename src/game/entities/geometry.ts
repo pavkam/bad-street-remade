@@ -30,9 +30,10 @@ import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool
  * opponents enter, and not at 0.
  */
 const INTERACTION_X_MARGIN = 128;
-const MAX_JUMP_HEIGHT_STEP = 41;
-/** Animation frames the height-driven frame advances for every two lines of height. */
-const HEIGHT_FRAMES_PER_STEP = 3;
+/**
+ * What the game keeps of the original's height frame: the player's, which is this value while the
+ * player stands on the floor line and 0 anywhere else. Nothing reads another actor's.
+ */
 const PLAYER_FLOOR_ANIMATION_FRAME = 12;
 
 export interface HorizontalExtent {
@@ -218,24 +219,19 @@ export class EntityGeometry {
     return { found: false };
   }
 
-  /** Discrete body/frame offset follows the lane's original 42-unit interval. */
+  /**
+   * The player's height frame: whether the player stands on the floor line. The original also kept a
+   * height-driven frame for every other actor (three frames for each two rows it hung above its
+   * ground row, at most 60), but only the player's is read (see docs/removed-actor-routines.md), so
+   * the others' are computed on the test side. An actor that hangs above the street line still has
+   * its picture marked as changed, as the original's update marked it.
+   */
   updateEntityFrameFromHeight(entity: number): void {
     const actor = this.entities.slot(entity);
-
     const variant = heldArtwork(actor);
 
     if (variant.hangsAbove !== undefined) {
       actor.poseChanged = true;
-      const baseline = this.entities.groundRowOf(variant);
-      const y = actor.y;
-
-      if (baseline >= y) {
-        const halfDistance = Math.min(baseline - y, MAX_JUMP_HEIGHT_STEP) >>> 1;
-
-        actor.animationFrame = halfDistance * HEIGHT_FRAMES_PER_STEP;
-
-        return;
-      }
     }
 
     // Only the player's variant stands on the floor row in the floor frame. (The original compared

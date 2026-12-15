@@ -12,6 +12,7 @@ import {
   presetOfNumber,
   RECORDED_KINDS,
 } from './kind-numbers.mjs';
+import { recordedHeightFrame } from './recorded-height.mjs';
 import { selectorOfCue } from './cue-numbers.mjs';
 import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 
@@ -153,6 +154,11 @@ export function recordedEntity(entity) {
 
     if (key === 'frameStarted') {
       copy.frameDurationCopy = recordedFrameDurationCopy(entity);
+      continue;
+    }
+
+    if (key === 'animationFrame') {
+      copy.animationFrame = recordedHeightFrame(entity);
       continue;
     }
 
