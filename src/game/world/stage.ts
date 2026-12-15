@@ -15,7 +15,6 @@ export interface StageDirectorContext {
 export class StageDirector {
   private running: Encounter | null = null;
   private dormantEncounter: EncounterState = {
-    initialPlayerPending: true,
     unavailableSpawn: 'retry',
     scrollGate: 'scrolling',
     finished: false,
