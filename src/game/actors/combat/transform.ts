@@ -27,7 +27,7 @@ export function* struggleFree(actor: CombatantActor, frames: readonly ActorFrame
 }
 
 /** The victim spins in the fight cloud, hurt and scoring on each round, until a reaction ends the move. */
-function* curlSpin(
+function* spinInFightCloud(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
@@ -36,12 +36,12 @@ function* curlSpin(
     actor.award(move.scoreAward);
 
     do {
-      yield* actor.presentFrames(move.curlSpin);
+      yield* actor.presentFrames(move.spinInFightCloud);
     } while (actor.isStaminaDepleted());
   }
 }
 
-/** A fatty is too heavy to curl: it lands, or breaks free of the attacker, and the hit is over. */
+/** A fatty is too heavy to take into the fight cloud: it lands, or breaks free of the attacker, and the hit is over. */
 function* fattyThrown(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
@@ -58,23 +58,23 @@ function* fattyThrown(
   yield* struggleFree(actor, move.fattyStruggle);
 }
 
-/** The curled variant is free: the actor curls up, hands recovery to the idle check and spins. */
-function* curlUp(
+/** The fight cloud variant is free: the actor goes into the cloud, hands recovery to the idle check and spins. */
+function* enterFightCloud(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
   // The fight cloud is shifted along when the player faces left.
   if (actor.game.entities.player.facing === Facing.Left) {
-    actor.nudge(move.curlShift);
+    actor.nudge(move.fightCloudShift);
   }
 
   actor.react('always', () => actor.linkedRecoveryIdle(), {
     create: () => leaveTransformedHit(actor),
   });
   actor.nudge(move.launchShift);
-  yield actor.presentFrame(move.curlUp);
+  yield actor.presentFrame(move.enterFightCloud);
 
-  yield* curlSpin(actor, move);
+  yield* spinInFightCloud(actor, move);
 }
 
 export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
@@ -100,8 +100,8 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
       return;
     }
 
-    if (actor.replaceAsset(move.curledVariant)) {
-      yield* curlUp(actor, move);
+    if (actor.replaceAsset(move.fightCloudVariant)) {
+      yield* enterFightCloud(actor, move);
     }
 
     yield* restoreTransformedAsset(actor);
