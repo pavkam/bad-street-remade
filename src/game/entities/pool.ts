@@ -65,9 +65,13 @@ export interface Entity {
   blowDirection: ActorDirection;
   /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
   role: EntityKind | undefined;
-  /** Timer steps left before the actor times out; null for an actor without a timer. */
-  timeout: number | null;
-  timeoutTrigger: number;
+  /**
+   * Countdown steps left before the actor times out; undefined for an actor without a timer. A timer
+   * that reaches 0 sets `timedOut` and is disabled one countdown step later.
+   */
+  timeoutStepsLeft: number | undefined;
+  /** The actor has timed out (its timer ran down, or its encounter ended): it leaves when it can. */
+  timedOut: boolean;
   health: number;
   /**
    * The actor's heading: +1 right, -1 left. It follows `facing` when an action is selected, but a
@@ -197,8 +201,8 @@ export class EntityPool {
     slot,
     blowDirection: ActorDirection.Right,
     role: EntityKind.Player,
-    timeout: 0,
-    timeoutTrigger: 0,
+    timeoutStepsLeft: 0,
+    timedOut: false,
     health: 0,
     direction: ActorDirection.Right,
     horizontalDelta: 0,
@@ -364,20 +368,19 @@ export class EntityPool {
     this.timeoutPrescaler = GameParameters.entities.timeoutStepUpdates;
 
     for (const { entity } of this.enemies()) {
-      const timeout = entity.timeout;
+      const stepsLeft = entity.timeoutStepsLeft;
 
-      if (timeout === null) {
+      if (stepsLeft === undefined) {
         continue;
       }
 
-      // A timer that has already run out counts down once more, wraps to the byte the original
-      // reserved for "no timer" (255), and from then on is disabled.
-      const remaining = timeout === 0 ? null : timeout - 1;
+      // A timer that has already run out counts down once more and from then on is disabled.
+      const remaining = stepsLeft === 0 ? undefined : stepsLeft - 1;
 
-      entity.timeout = remaining;
+      entity.timeoutStepsLeft = remaining;
 
       if (remaining === 0) {
-        entity.timeoutTrigger = 1;
+        entity.timedOut = true;
       }
     }
   }
