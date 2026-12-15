@@ -9,11 +9,9 @@ import { SoundCueId, SoundSequence } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK_CELL, EDGE_MASK_GLYPH } from '../rendering/scene/view.js';
 import { hudLayout } from '../ui/hud-layout.js';
+import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
 
-/** Scene updates the "STAGE n" message and the stage-complete banner stay up. */
-const STAGE_START_MESSAGE_UPDATES = 90;
-const STAGE_COMPLETE_BANNER_UPDATES = 150;
 /** Scene updates between stage polls. */
 const STAGE_STEP_UPDATES = 3;
 
@@ -48,7 +46,7 @@ export class StagePlay {
 
     if (
       state.scenes.prepareStageStartMessage(this.game.invalidateTiles) &&
-      (await this.game.waitWithSceneUpdates(STAGE_START_MESSAGE_UPDATES))
+      (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates))
     ) {
       return false;
     }
@@ -264,7 +262,7 @@ export class StagePlay {
     );
     state.hud.drawActivePlayerScore(this.game.invalidateTiles);
 
-    if (await this.game.waitWithSceneUpdates(STAGE_COMPLETE_BANNER_UPDATES)) {
+    if (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) {
       return true;
     }
 

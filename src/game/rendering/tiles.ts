@@ -1,7 +1,7 @@
 import { GlyphTile } from '../ui/font.js';
 import { hudInk, hudLayout } from '../ui/hud-layout.js';
 import type { ScreenLine } from '../ui/screen-text.js';
-import { MAX_PLAYER_LIVES } from '../session/players.js';
+import { GameParameters } from '../parameters.js';
 import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
@@ -152,7 +152,7 @@ export function drawLivesBar(
   const { primaryTiles, overlayTiles } = state.renderer;
   const hasLives = lives > 0;
   // An empty bar has no end cap and clears one fewer cell on the left.
-  const leftCell = rightCell - MAX_PLAYER_LIVES - Number(hasLives);
+  const leftCell = rightCell - GameParameters.player.maxLives - Number(hasLives);
 
   primaryTiles.fill(0, leftCell, rightCell + 1);
 

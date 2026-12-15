@@ -5,13 +5,8 @@ import { screenText } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { NO_SCORE } from './score-value.js';
+import { GameParameters } from '../parameters.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
-
-/** Updates the panel waits before it looks for another opponent once it has none. */
-const OPPONENT_SEARCH_DELAY_UPDATES = 9;
-
-/** The low-time warning flashes only once the tens and hundreds digits are both zero. */
-const SECONDS_BELOW_WARNING_LIMIT = 10;
 
 import type { GameComponents } from '../components.js';
 import {
@@ -112,7 +107,7 @@ export class GameHud {
   blinkLowTimeWarning(invalidate: InvalidateTiles): void {
     if (
       this.game.session.mode.kind === 'attract' ||
-      this.game.session.stageSecondsRemaining >= SECONDS_BELOW_WARNING_LIMIT
+      this.game.session.stageSecondsRemaining >= GameParameters.hud.lowTimeSeconds
     ) {
       return;
     }
@@ -123,7 +118,7 @@ export class GameHud {
       return;
     }
 
-    this.warningCountdown = hudLayout.timer.updatesBetweenFlashes - 1;
+    this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
     const color = requiredAt(this.game.renderer.overlayTiles, hudLayout.timer.at) ^ hudInk.text;
 
     this.game.renderer.overlayTiles.fill(
@@ -199,7 +194,7 @@ export class GameHud {
       }
 
       this.opponentSlot = entity;
-      this.opponentCountdown = OPPONENT_SEARCH_DELAY_UPDATES;
+      this.opponentCountdown = GameParameters.hud.opponentSearchDelayUpdates;
       break;
     }
   }
@@ -282,8 +277,8 @@ export class GameHud {
 
   /** Give both players five lives and draw the lives, timer, stamina frame and high-score leader. */
   private drawStartingPanels(invalidate: InvalidateTiles): void {
-    this.game.session.active.lives = 5;
-    this.game.session.alternate.lives = 5;
+    this.game.session.active.lives = GameParameters.player.startingLives;
+    this.game.session.alternate.lives = GameParameters.player.startingLives;
 
     if (this.game.session.playerCount !== 1) {
       this.game.session.activePlayerOrdinal = 2;
