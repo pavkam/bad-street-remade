@@ -34,9 +34,9 @@ export class GameInput {
   private demoPollsRemaining = 0;
   private heldDemoButtons = ButtonSet.none;
   /**
-   * The buttons the last poll found held. Both players see the same buttons: the original saved one
-   * mask twice and shifted one fire sample into both players' histories, and nothing wrote either
-   * copy alone (the player actor takes the active player's, which is this one).
+   * The buttons the last poll found held. Both players see the same buttons: one set is read per
+   * poll, and nothing gives either player a set of their own (the player actor takes the active
+   * player's, which is this one).
    */
   controls = ButtonSet.none;
 
