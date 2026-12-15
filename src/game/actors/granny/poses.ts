@@ -50,8 +50,7 @@ const purseSheet = poseSheet(
   'granny-purse',
   {
     Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },
-    // The purse's second and third drawings are the diagonal and the horizontal blast: it bursts
-    // into the same pictures the karate guy's hands throw.
+    // The original reached these two pictures by the karate hands' pose numbers (verified by the pins).
     BlastDiagonal: {
       anchor: 24,
       hurt: UNTOUCHABLE,

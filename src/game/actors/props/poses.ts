@@ -9,7 +9,7 @@ export const speechBubbleSheet = poseSheet(
     Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
     NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
     Brute: { anchor: 48, hurt: UNTOUCHABLE },
-    // The bubble hides the rider by showing the crouched rider's picture where it appears.
+    // The original reached this picture by the motorcyclist's pose number (verified by the pins).
     RiderCrouched: {
       anchor: 96,
       hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
@@ -54,7 +54,7 @@ const invisibleProjectileSheet = poseSheet(
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
       picture: NO_PICTURE,
     },
-    // The second and blast drawings are the scalper's walking pictures.
+    // The original reached these two pictures by the scalper's pose numbers (verified by the pins).
     ScalperUpright: {
       anchor: 48,
       hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
