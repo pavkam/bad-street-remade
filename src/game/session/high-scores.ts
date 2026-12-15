@@ -90,7 +90,7 @@ function withCharacter(name: string, position: number, character: string): strin
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
     readonly session: Pick<PlayerSession, 'mode' | 'active'>;
-    readonly input: Pick<GameInput, 'cachedKey' | 'isFireHeld'>;
+    readonly input: Pick<GameInput, 'cachedKey' | 'controls'>;
     readonly scenes: Pick<SceneSetup, 'loadSceneResourceAndResetViewport'>;
   };
 
@@ -315,7 +315,7 @@ export class HighScores {
 
   /** Leave the table up until a key, fire or the end of the wait; true when the demo should exit. */
   private async showTable(inserted: boolean, services: HighScoreServices): Promise<boolean> {
-    if (inserted && this.game.input.isFireHeld()) {
+    if (inserted && this.game.input.controls.attack) {
       return false;
     }
 

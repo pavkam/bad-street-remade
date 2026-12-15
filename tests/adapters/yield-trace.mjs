@@ -1,3 +1,8 @@
+import {
+  buttonsAsBytes,
+  recordedIdentity as buttonsRecordedIdentity,
+  sourceOf,
+} from './buttons.mjs';
 import { recordedInteractionFar } from './recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
@@ -177,7 +182,7 @@ export function traceBehavior({
   setup?.(game);
 
   const services = game.actionFrames.createEntityActionServices({
-    controls: { readHeldButtons: () => 0 },
+    controls: sourceOf(0),
     redrawLives() {},
   });
   const actor = game.actors.get(slot);
@@ -220,8 +225,11 @@ export function traceBehavior({
 
         log.push([
           recordedName,
-          JSON.stringify(recordedVariants(recordedPoses(recordedArguments(name, args), kind))),
-          JSON.stringify(recordedVariants(recordedPoses(recorded, kind))) ?? 'undefined',
+          JSON.stringify(
+            recordedVariants(recordedPoses(recordedArguments(name, buttonsAsBytes(args)), kind)),
+          ),
+          JSON.stringify(recordedVariants(recordedPoses(buttonsAsBytes(recorded), kind))) ??
+            'undefined',
         ]);
 
         return result;
@@ -275,7 +283,9 @@ export function traceBehavior({
  * its label is the one name; the recorded value is the old one.
  */
 function recordedIdentity(identity) {
-  return identity?.name === 'spawn:Collectable' ? { ...identity, name: 'spawn:default' } : identity;
+  return identity?.name === 'spawn:Collectable'
+    ? { ...identity, name: 'spawn:default' }
+    : buttonsRecordedIdentity(identity);
 }
 
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
