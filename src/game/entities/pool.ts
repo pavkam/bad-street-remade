@@ -158,8 +158,8 @@ export interface Entity {
   /** Where the struck actor's anchor shifts to, in world units from the attacker's own anchor; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
-  /** previousArtwork as saved across a transformation (saveAssetVariant, restoreAssetVariant). */
-  savedArtwork: AssetVariantDefinition | undefined;
+  /** The artwork the actor had before a transformation, which it returns to when the transformation ends. */
+  untransformedArtwork: AssetVariantDefinition | undefined;
   /**
    * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
    * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
@@ -231,7 +231,7 @@ export class EntityPool {
     struckBy: undefined,
     linkedAnchorDelta: 0,
     linkedAnchorX: 0,
-    savedArtwork: ArtworkVariant.TallLeft,
+    untransformedArtwork: ArtworkVariant.TallLeft,
     heightSnapshot: 0,
   }));
 

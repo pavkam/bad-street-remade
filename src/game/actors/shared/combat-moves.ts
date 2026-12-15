@@ -304,7 +304,7 @@ export const COMBAT_MOVES = {
     ],
   },
   restoreTransformedAsset: {
-    restoreVariant: PREVIOUS_VARIANT,
+    restoreVariant: 'untransformed',
     recover: step('stance', { ground: true, stop: true }),
   },
 } as const;

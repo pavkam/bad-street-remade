@@ -33,6 +33,16 @@ function compare(oldBuild, newBuild, ...more) {
   );
 }
 
+/** Makes the actor go back to the previous artwork instead of the one before the transformation. */
+function restoringThePreviousArtwork(directory) {
+  const file = join(directory, 'dist/game/actors/shared/combat-moves.js');
+  const source = readFileSync(file, 'utf8');
+  const pattern = /(restoreTransformedAsset: \{\s*restoreVariant: )'untransformed'/;
+
+  assert.match(source, pattern, 'the restore of a transformation moved: update this test');
+  writeFileSync(file, source.replace(pattern, "$1'previous'"));
+}
+
 /** Comment out the line of the transform moves that matches `pattern`. */
 function withoutLine(directory, pattern) {
   const file = join(directory, TRANSFORM);
@@ -59,14 +69,11 @@ test('compare-builds finds no difference between two copies of one build', () =>
   }
 });
 
-for (const [name, pattern] of [
-  [
-    'the actor does not give back the artwork of a transformation',
-    /restoreAssetVariant\(\)|previousArtwork = actor\.state\.savedArtwork/,
-  ],
+for (const [name, mutate] of [
+  ['the actor does not give back the artwork of a transformation', restoringThePreviousArtwork],
   [
     'the actor does not keep the artwork it had before a transformation',
-    /saveAssetVariant\(\)|savedArtwork = actor\.state\.previousArtwork/,
+    (directory) => withoutLine(directory, /untransformedArtwork = actor\.state\.previousArtwork/),
   ],
 ]) {
   test(`compare-builds turns red when ${name}`, () => {
@@ -75,7 +82,7 @@ for (const [name, pattern] of [
     try {
       copyOfBuild(join(directory, 'old'));
       copyOfBuild(join(directory, 'new'));
-      withoutLine(join(directory, 'new'), pattern);
+      mutate(join(directory, 'new'));
       const result = compare(join(directory, 'old'), join(directory, 'new'));
 
       assert.equal(result.status, 1, result.stdout + result.stderr);

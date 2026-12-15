@@ -160,6 +160,10 @@ function recordedPoseSelectors(value, ownerKind) {
           inner,
         ],
     )
+    // The way back to the artwork before a transformation was recorded as the previous one.
+    .map(([key, inner]) =>
+      key === 'restoreVariant' && inner === 'untransformed' ? [key, 'previous'] : [key, inner],
+    )
     .map(([key, inner]) =>
       key === 'alignPose'
         ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]
