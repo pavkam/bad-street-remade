@@ -1,3 +1,4 @@
+import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves props-play.json: the bomb, the heart and the granny's purse as the game plays them, update by
 // update: the scalper's real drop, the player's real forward throw (down and attack) and the granny's real
 // throw, each with the positions, pose, sounds, score and health it shows. Recorded on 948b6ea, before
@@ -34,7 +35,7 @@ function row(stage) {
     thing,
     `P@${String(player.x)},${String(player.y)} ${poseName(player)} h${String(player.health)}`,
     stage.game.session.active.score.join(''),
-    stage.game.audio.playing,
+    selectorOfCue(stage.game.audio.playing),
   ].join(' | ');
 }
 

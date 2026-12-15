@@ -29,8 +29,6 @@ export const InteractionId = {
   HeldStrike: 'held-strike',
   /** The player's hit that delivers a Low impact. */
   Low: 'low',
-  /** The player's hit that delivers a Guard impact. */
-  Guard: 'guard',
   /** The player's hit that delivers a Transform impact. */
   Transform: 'transform',
   /** The mafioso blade's horizontal (upper) cut. */

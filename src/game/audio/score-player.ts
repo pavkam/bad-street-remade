@@ -1,6 +1,6 @@
 import { FREQUENCY_STEP_HZ, SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
-import { CUE_PRIORITIES_BY_SELECTOR, SoundCueId } from './sound-cues.js';
-import { requiredAt } from '../encoding.js';
+import { CUE_PRIORITIES, SoundCueId } from './sound-cues.js';
+import { requiredAt, requiredNamed } from '../encoding.js';
 import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
 import { type GameSpeaker, SpeakerMixer } from './speaker.js';
 
@@ -163,15 +163,15 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
   ];
 }
 
-function priorityOf(cue: number): number {
-  return requiredAt(CUE_PRIORITIES_BY_SELECTOR, cue);
+function priorityOf(cue: SoundCueId): number {
+  return requiredNamed(CUE_PRIORITIES, cue);
 }
 
 export class ScorePlayer {
   /** The cue being played (the street theme between effects); silence until the title starts it. */
-  private current: number = SoundCueId.Silence;
+  private current: SoundCueId = SoundCueId.Silence;
   /** The cue whose voices have been started; silence forces the next step to start `current` afresh. */
-  private started: number = SoundCueId.Silence;
+  private started: SoundCueId = SoundCueId.Silence;
   soundEnabled = true;
   musicEnabled = true;
   /** Renders the voices as the speaker hears them; it reads this player's signals and switches. */
@@ -194,7 +194,7 @@ export class ScorePlayer {
   private fadeSteps = 0;
 
   /** The cue that is playing: the street theme between effects, silence before the title starts it. */
-  get playing(): number {
+  get playing(): SoundCueId {
     return this.current;
   }
 

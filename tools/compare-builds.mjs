@@ -113,6 +113,17 @@ function lcg(seed) {
 let unitFactors = new Map();
 
 /**
+ * The members of an enum object in their written order, by name: the value is a number in a build
+ * from before impacts and signals had names, a name since, and the same member sits at the same place
+ * in both. (A numeric enum's reverse entries, keyed by number, are left out.)
+ */
+function valuesByName(members) {
+  return Object.entries(members)
+    .filter(([key]) => Number.isNaN(Number(key)))
+    .map(([, value]) => value);
+}
+
+/**
  * How the build being run presents an entity record in the form the recordings hold: the adapter the
  * build brings (tests/adapters/recorded/recorded-entity.mjs; tests/adapters/recorded-entity.mjs before the folder), so a field that was renamed or changed its
  * representation compares as what it was. A build without one is compared as it is.
@@ -121,6 +132,9 @@ let recordedForm = (entity) => entity;
 
 /** How the build being run words an error in the form the recordings hold (its adapter's `recordedError`). */
 let recordedError = (message) => message;
+
+/** How the build being run numbers the cue that is playing, as the recordings do (its adapter's `recordedCue`). */
+let recordedCue = (cue) => cue;
 
 /** An error a build threw, as one line of a scenario's record. */
 function thrown(error) {
@@ -183,8 +197,8 @@ async function load(directory) {
 
   return {
     presets: spawnPresets.SpawnPreset,
-    impacts: Object.values(action.Impact).filter((value) => typeof value === 'number'),
-    signals: Object.values(action.ActorSignal).filter((value) => typeof value === 'number'),
+    impacts: valuesByName(action.Impact),
+    signals: valuesByName(action.ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     streets: streets.ORIGINAL_STREETS,
     startCast: stage.startCast,
@@ -195,6 +209,7 @@ async function load(directory) {
     recordedEntity: recorded?.recordedEntity,
     freeRecordedSlot: recorded?.freeRecordedSlot,
     recordedError: recorded?.recordedError,
+    recordedCue: recorded?.recordedCue,
   };
 }
 
@@ -312,7 +327,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
 
     const rows = stage.entities.map(rowOf);
     const shared = [
-      stage.game.audio.playing ?? stage.game.audio.soundSequence,
+      recordedCue(stage.game.audio.playing ?? stage.game.audio.soundSequence),
       stage.game.entities.jumpMomentum,
       stage.game.entities.recovery?.ticksRemaining,
     ].join('#');
@@ -594,6 +609,7 @@ function runOn(build, scenario, keepRows) {
   unitFactors = build === newBuild ? newUnits : new Map();
   recordedForm = build.recordedEntity ?? ((entity) => entity);
   recordedError = build.recordedError ?? ((message) => message);
+  recordedCue = build.recordedCue ?? ((cue) => cue);
 
   return scenario.run(build, keepRows);
 }

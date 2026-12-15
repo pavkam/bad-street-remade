@@ -1,3 +1,4 @@
+import { selectorOfCue } from './recorded/cue-numbers.mjs';
 import {
   buttonsAsBytes,
   recordedIdentity as buttonsRecordedIdentity,
@@ -305,6 +306,10 @@ function recordedArguments(name, args) {
   if (name === 'sharedCountLeft') {
     // The pins recorded the stored count; the call now states the passes a reader sees (two more).
     return args.map((passes) => passes - 2);
+  }
+
+  if (name === 'sound') {
+    return args.map(selectorOfCue);
   }
 
   return name === 'alignLinkedAnchor'
