@@ -12,12 +12,12 @@
  * sprites of one rectangle.
  */
 import { Screen } from '../screen.js';
+import { EDGE_MASK } from './edge-mask.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
 import {
-  EDGE_MASK_CELL,
   EMPTY_BOX,
   type EntityRenderView,
   RESPONSE_IDLE,
@@ -342,7 +342,7 @@ export class SceneFrames {
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
     for (const [slot, record] of renderer.ownerCells.entries()) {
-      renderer.primaryTiles[EDGE_MASK_CELL + slot] = record.tile;
+      renderer.primaryTiles[EDGE_MASK.firstCell + slot] = record.tile;
     }
   }
 
