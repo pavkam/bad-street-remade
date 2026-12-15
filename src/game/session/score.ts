@@ -10,7 +10,7 @@ import {
   type Score,
   type ScoreAddition,
 } from './score-value.js';
-import { clockDigits } from './stage-clock.js';
+import { clockDigits } from './digits.js';
 
 const TIME_BONUS_ROUNDS = 10;
 
@@ -39,7 +39,7 @@ export interface ScoreResult {
   score: Score;
 }
 
-/** PlayerScore owns this subsystem's values and operations. */
+/** Adds points to the active player, awards the time bonus and grants extra lives. */
 export class PlayerScore {
   constructor(readonly game: GameComponents) {}
   /**

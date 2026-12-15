@@ -1,3 +1,4 @@
+import { RESPONSE_IDLE } from '../rendering/scene/view.js';
 import { HEIGHT_LANE_COUNT, STANDING_ROW } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import {
@@ -15,7 +16,7 @@ import {
   stagePhase,
   stepClearCountdown,
 } from './stage-completion.js';
-import { nextStageNumber, stageNumberDigits } from './stage-number.js';
+import { nextStageNumber, SECONDS_PER_TEN, stageNumberDigits } from './digits.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
@@ -38,9 +39,6 @@ const FIRST_UNTRACKED_VARIANT = 8;
 
 /** A new game offers the first three streets in the menu before any has been reached. */
 export const INITIAL_FURTHEST_VARIANT = 3;
-/** Renderer response count meaning "no response pending" (a byte, counted down from here). */
-const RESPONSE_COUNT_IDLE = 255;
-const SECONDS_PER_TEN = 10;
 /** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
 const MINIMUM_PENALIZED_SECONDS = 30;
 const TICKS_PER_CLOCK_SECOND = 50;
@@ -60,7 +58,7 @@ export interface LifecycleServices {
   markTimerTilesDirty(): void;
   enterHighScore(): Promise<void>;
 }
-/** PlayerSession owns this subsystem's values and operations. */
+/** Both players' state, the stage counter and the turn, death and stage-completion rules. */
 export interface PlayerState {
   lives: number;
   score: Score;
@@ -257,57 +255,73 @@ export class PlayerSession {
         return 'end-demo';
       }
 
-      this.active.lives--;
-      const exhausted = this.active.lives === 0;
-
-      services.redrawLives();
-
-      if (exhausted) {
-        services.markTimerTilesDirty();
-        await services.enterHighScore();
-      }
-
-      this.switchPlayerState();
-
-      if (this.active.lives === 0) {
+      if ((await this.loseLife(services)) === 'game-over') {
         return 'attract';
       }
-    } else {
-      const countdown = this.active.completionCountdown;
-
-      if (stagePhase(countdown) === 'held') {
-        if (
-          this.game.stage.encounter.scrollGate === 'background-held' &&
-          this.game.stage.encounter.finished &&
-          this.countNonplayers() === 0
-        ) {
-          this.active.completionCountdown = STAGE_CLEAR_DELAY_UPDATES;
-        }
-
-        return 'continue';
-      }
-
-      const step = stepClearCountdown(countdown);
-
-      this.active.completionCountdown = step.countdown;
-
-      if (!step.finished) {
-        return 'continue';
-      }
-
-      this.active.difficulty = 0;
+    } else if (!this.stageCleared()) {
+      return 'continue';
     }
 
+    this.leaveStage(services);
+
+    return 'restart-stage';
+  }
+
+  /** The player died: take a life (the high-score table follows the last one) and hand over the turn. */
+  private async loseLife(services: LifecycleServices): Promise<'game-over' | 'next-turn'> {
+    this.active.lives--;
+    const exhausted = this.active.lives === 0;
+
+    services.redrawLives();
+
+    if (exhausted) {
+      services.markTimerTilesDirty();
+      await services.enterHighScore();
+    }
+
+    this.switchPlayerState();
+
+    return this.active.lives === 0 ? 'game-over' : 'next-turn';
+  }
+
+  /** While the stage is held, start the clear delay once the street is empty; then count it down. */
+  private stageCleared(): boolean {
+    const countdown = this.active.completionCountdown;
+
+    if (stagePhase(countdown) === 'held') {
+      if (
+        this.game.stage.encounter.scrollGate === 'background-held' &&
+        this.game.stage.encounter.finished &&
+        this.countNonplayers() === 0
+      ) {
+        this.active.completionCountdown = STAGE_CLEAR_DELAY_UPDATES;
+      }
+
+      return false;
+    }
+
+    const step = stepClearCountdown(countdown);
+
+    this.active.completionCountdown = step.countdown;
+
+    if (!step.finished) {
+      return false;
+    }
+
+    this.active.difficulty = 0;
+
+    return true;
+  }
+
+  private leaveStage(services: LifecycleServices): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       requiredAt(this.game.entities.items, entity).motionPhase = 0;
     }
 
-    this.game.renderer.rendererResponseCount = RESPONSE_COUNT_IDLE;
+    this.game.renderer.rendererResponseCount = RESPONSE_IDLE;
     this.game.renderer.holdBoundaryResponse();
     this.active.completionCountdown = countdownAfterLeavingStage(this.active.completionCountdown);
     services.markTimerTilesDirty();
-
-    return 'restart-stage';
   }
 
   countNonplayers(): number {

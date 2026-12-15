@@ -4,7 +4,7 @@ import { screenText } from '../../data/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { NO_SCORE } from './score-value.js';
-import { clockDigits } from './stage-clock.js';
+import { clockDigits } from './digits.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
 /** Updates the panel waits before it looks for another opponent once it has none. */
@@ -24,7 +24,7 @@ import {
   type InvalidateTiles,
 } from '../rendering/tiles.js';
 
-/** GameHud owns this subsystem's values and operations. */
+/** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
 export class GameHud {
   /** The leader's initials; "TOP" until a score is on the table. */
   leaderName = 'TOP';
@@ -179,30 +179,37 @@ export class GameHud {
     return slot;
   }
 
+  /** Every few updates, pick the highest-numbered live fighter (not a prop or band) as the opponent. */
+  private searchForOpponent(): void {
+    const countdown = this.opponentCountdown;
+
+    if (countdown !== 0) {
+      this.opponentCountdown = countdown - 1;
+
+      return;
+    }
+
+    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
+      const variant = requiredAt(this.game.entities.items, entity).assetVariant;
+
+      if (
+        isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role) ||
+        entity === this.game.entities.playerEntitySlot ||
+        variant === ArtworkVariant.Prop ||
+        variant === ArtworkVariant.UpperBand
+      ) {
+        continue;
+      }
+
+      this.opponentSlot = entity;
+      this.opponentCountdown = OPPONENT_SEARCH_DELAY_UPDATES;
+      break;
+    }
+  }
+
   updateOpponentStaminaPanel(invalidate: InvalidateTiles): void {
     if (this.opponentSlot === undefined) {
-      const countdown = this.opponentCountdown;
-
-      if (countdown !== 0) {
-        this.opponentCountdown = countdown - 1;
-      } else {
-        for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-          const variant = requiredAt(this.game.entities.items, entity).assetVariant;
-
-          if (
-            isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role) ||
-            entity === this.game.entities.playerEntitySlot ||
-            variant === ArtworkVariant.Prop ||
-            variant === ArtworkVariant.UpperBand
-          ) {
-            continue;
-          }
-
-          this.opponentSlot = entity;
-          this.opponentCountdown = OPPONENT_SEARCH_DELAY_UPDATES;
-          break;
-        }
-      }
+      this.searchForOpponent();
     }
 
     if (this.opponentSlot !== this.previousOpponentSlot) {
@@ -257,25 +264,7 @@ export class GameHud {
 
   initializePlayerSessionState(invalidate: InvalidateTiles): void {
     if (this.game.session.mode.kind !== 'attract') {
-      this.game.session.active.lives = 5;
-      this.game.session.alternate.lives = 5;
-
-      if (this.game.session.playerCount !== 1) {
-        this.game.session.activePlayerOrdinal = 2;
-        this.drawActivePlayerLives(invalidate);
-      } else {
-        drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.singlePlayerBlank);
-      }
-
-      this.game.session.activePlayerOrdinal = 1;
-      this.drawActivePlayerLives(invalidate);
-
-      this.game.session.stageSecondsRemaining = 0;
-
-      this.updateStageTimerTiles(invalidate);
-      drawStaminaBarFrame(this.game, hudLayout.stamina.player, invalidate);
-      this.clearOpponentStaminaPanel(invalidate);
-      this.drawHighScoreLeader(invalidate);
+      this.drawStartingPanels(invalidate);
     }
 
     this.game.session.active.spawnMemory.fill(0);
@@ -290,21 +279,43 @@ export class GameHud {
     }
 
     if (this.game.session.mode.kind !== 'attract') {
-      if (this.game.session.playerCount !== 1) {
-        drawBcdScore(
-          this.game,
-          hudLayout.playerTwo.score,
-          this.game.session.alternate.score,
-          invalidate,
-        );
-      }
+      this.drawStartingScores(invalidate);
+    }
+  }
 
+  /** Give both players five lives and draw the lives, timer, stamina frame and high-score leader. */
+  private drawStartingPanels(invalidate: InvalidateTiles): void {
+    this.game.session.active.lives = 5;
+    this.game.session.alternate.lives = 5;
+
+    if (this.game.session.playerCount !== 1) {
+      this.game.session.activePlayerOrdinal = 2;
+      this.drawActivePlayerLives(invalidate);
+    } else {
+      drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.singlePlayerBlank);
+    }
+
+    this.game.session.activePlayerOrdinal = 1;
+    this.drawActivePlayerLives(invalidate);
+
+    this.game.session.stageSecondsRemaining = 0;
+
+    this.updateStageTimerTiles(invalidate);
+    drawStaminaBarFrame(this.game, hudLayout.stamina.player, invalidate);
+    this.clearOpponentStaminaPanel(invalidate);
+    this.drawHighScoreLeader(invalidate);
+  }
+
+  private drawStartingScores(invalidate: InvalidateTiles): void {
+    if (this.game.session.playerCount !== 1) {
       drawBcdScore(
         this.game,
-        hudLayout.playerOne.score,
-        this.game.session.active.score,
+        hudLayout.playerTwo.score,
+        this.game.session.alternate.score,
         invalidate,
       );
     }
+
+    drawBcdScore(this.game, hudLayout.playerOne.score, this.game.session.active.score, invalidate);
   }
 }

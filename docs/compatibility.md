@@ -102,6 +102,15 @@ Canvas, Web Audio frequency, noise and silence requests, `Math.random` and the m
 them. Audio is compared as requests (frequency, duration, order, timing on the controlled clock), not as
 a waveform.
 
+## Pinned fixtures and representation changes
+
+The JSON fixtures in `tests/fixtures/` were recorded before the runtime dropped DOS-era storage (stored
+character codes, packed score bytes, signed-byte fields, one-number states). They are never edited or
+regenerated. A test adapter reads the current domain value and rebuilds the stored form, so the digest
+compares the same bytes: shared adapters are in `tests/adapters/` and each fixture's capture module in
+`tests/pins/<fixture>/` (see [tests/README.md](../tests/README.md)). A fixture that fails after a change
+means behaviour changed, not that the fixture is stale.
+
 ## Reproduce
 
 Use Node.js 22.18 or later in the 22.x series and run `npm ci` first.

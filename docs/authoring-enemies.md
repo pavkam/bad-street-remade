@@ -7,7 +7,7 @@ once with a new hit and leaves. Every snippet below is from the real code or fro
 
 ## 1. Poses
 
-A sprite sheet is `poseSheet(folder, poses)` in `src/data/actor-poses.ts`. Each pose name is also its
+A sprite sheet is `poseSheet(folder, poses)` (defined in `src/data/poses/sheet.ts`), authored in the family file under `src/data/poses/` and assembled into `actorPoses` by `src/data/actor-poses.ts`. Each pose name is also its
 bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
 so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 

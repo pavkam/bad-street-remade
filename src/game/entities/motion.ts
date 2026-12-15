@@ -42,7 +42,7 @@ function wrapSceneX(position: number): number {
   return ((position % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
 }
 
-/** EntityMotion owns this subsystem's values and operations. */
+/** Moves every entity each update and keeps it inside the street. */
 export class EntityMotion {
   constructor(readonly game: GameComponents) {}
   scrollActorsLeft(distancePixels: number): void {

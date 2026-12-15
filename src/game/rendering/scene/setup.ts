@@ -7,7 +7,7 @@ import { TileGrid } from '../video-format.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 
 import type { GameComponents } from '../../components.js';
-import { stageNumberDigits } from '../../session/stage-number.js';
+import { stageNumberDigits } from '../../session/digits.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 import { EDGE_MASK_GLYPH } from './view.js';
 

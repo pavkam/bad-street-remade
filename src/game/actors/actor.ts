@@ -32,7 +32,7 @@ export interface ActorUpdate {
   readonly removed: boolean;
 }
 
-/** One actor owns one existing state record; the slot list keeps a reference during migration. */
+/** One actor drives one entity record (its slot in the pool) with a running script. */
 export abstract class Actor<Animation extends string> {
   protected sequence: Script | undefined;
   protected servicesValue: ActorServices | undefined;

@@ -39,7 +39,7 @@ const linkedOrigin = faceRightAt(0);
 
 export const actorSpawns = {
   [SpawnPreset.Player]: { role: EntityKind.Player, health: 10, entry: faceRightAt(PLAYER_START_X) },
-  [SpawnPreset.MafiosoA]: {
+  [SpawnPreset.MafiosoFromRight]: {
     role: EntityKind.Mafioso,
     health: 3,
     entry: faceLeftAt(RIGHT_EDGE_ENTRY_X),
@@ -50,9 +50,13 @@ export const actorSpawns = {
     health: 6,
     entry: faceLeftAt(RIGHT_EDGE_ENTRY_X),
   },
-  [SpawnPreset.MafiosoBlade]: { role: EntityKind.MafiosoBlade, health: 3, entry: linkedOrigin },
+  [SpawnPreset.MafiosoBlade]: {
+    role: EntityKind.MafiosoBlade,
+    health: 3,
+    entry: linkedOrigin,
+  },
   [SpawnPreset.GorillaAttack]: { role: EntityKind.GorillaAttack, health: 3, entry: linkedOrigin },
-  [SpawnPreset.GrannyA]: {
+  [SpawnPreset.GrannyFromRight]: {
     role: EntityKind.Granny,
     health: 4,
     entry: faceLeftAt(RIGHT_EDGE_ENTRY_X),
@@ -79,13 +83,13 @@ export const actorSpawns = {
   [SpawnPreset.GrannyPurse]: { role: EntityKind.GrannyPurse, health: 3, entry: linkedOrigin },
   [SpawnPreset.KarateHands]: { role: EntityKind.KarateHands, health: 3, entry: linkedOrigin },
   [SpawnPreset.Basketball]: { role: EntityKind.Basketball, health: 3, entry: linkedOrigin },
-  [SpawnPreset.MafiosoB]: {
+  [SpawnPreset.MafiosoFromLeft]: {
     role: EntityKind.Mafioso,
     health: 4,
     entry: faceRightAt(LEFT_EDGE_ENTRY_X),
     timeoutSteps: 30,
   },
-  [SpawnPreset.GrannyB]: {
+  [SpawnPreset.GrannyFromLeft]: {
     role: EntityKind.Granny,
     health: 3,
     entry: faceRightAt(LEFT_EDGE_ENTRY_X),
