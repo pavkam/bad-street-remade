@@ -268,11 +268,6 @@ export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
   );
 }
 
-/**
- * Rejects a set of families that cannot be told apart at run time, with a message naming what
- * clashes: a kind, a spawn preset or a hit claimed twice, a spawn object registered under two
- * presets (a scenario finds its preset by that object).
- */
 /** The poses the standard exit and walk show, which a sheet declares as reaction roles. */
 const STANDARD_WALK_ROLES = ['stance', 'walkSecond', 'walkThird'] as const;
 
@@ -300,6 +295,11 @@ function checkStandardExit(
   }
 }
 
+/**
+ * Rejects a set of families that cannot be told apart at run time, with a message naming what
+ * clashes: a kind, a spawn preset or a hit claimed twice, a spawn object registered under two
+ * presets (a scenario finds its preset by that object).
+ */
 export function checkFamilies(families: readonly ActorFamily[]): void {
   const sheets = sheetsOf(families);
   const kinds = new Set<EntityKind>();
@@ -322,16 +322,15 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
     }
 
     for (const [preset, spawn] of Object.entries(spawns)) {
-      const key = preset;
       const other = presetOfSpawn.get(spawn);
 
       if (presets.has(preset)) {
-        throw new RangeError(`Spawn preset ${key} is registered by two families`);
+        throw new RangeError(`Spawn preset ${preset} is registered by two families`);
       }
 
       if (other !== undefined) {
         throw new RangeError(
-          `One spawn object is registered as presets ${other} and ${key}; give each preset its own, as a scenario finds the preset by the object`,
+          `One spawn object is registered as presets ${other} and ${preset}; give each preset its own, as a scenario finds the preset by the object`,
         );
       }
 

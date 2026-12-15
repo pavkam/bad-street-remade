@@ -1,10 +1,10 @@
 import { EntityKind } from '../entities/kinds.js';
-import { actorPoses, type ActorSheets } from './sheets.js';
-import type { Pose, PoseRef, PoseSheet, ReactionRole } from './shared/pose-sheet.js';
+import { type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
+import type { Pose, PoseRef, ReactionRole } from './shared/pose-sheet.js';
 
 /** One pose of a sheet, by kind and name. */
 function pose(kind: EntityKind, name: string): Pose {
-  const found = (actorPoses as Record<EntityKind, PoseSheet<string>>)[kind]?.poses[name as never];
+  const found = SHIPPED_SHEETS.poses[kind]?.poses[name];
 
   if (found === undefined) {
     throw new RangeError(`Kind ${kind} has no pose ${name}`);
@@ -21,7 +21,7 @@ function pose(kind: EntityKind, name: string): Pose {
  * verified original behaviour (the lifecycle and yield pins record them), stated once here by the
  * names of the poses they reached.
  */
-const SHOWN_BY_NUMBER: Readonly<
+const BORROWED_POSES: Readonly<
   Partial<Record<EntityKind, Readonly<Partial<Record<ReactionRole, Pose>>>>>
 > = {
   [EntityKind.Mafioso]: {
@@ -89,7 +89,7 @@ const CURLED = new Set<Pose>([
  */
 export function poseOf(ref: PoseRef, kind: EntityKind, sheets: ActorSheets): Pose {
   if (typeof ref === 'string') {
-    const found = SHOWN_BY_NUMBER[kind]?.[ref] ?? sheets.poses[kind]?.reactions[ref];
+    const found = BORROWED_POSES[kind]?.[ref] ?? sheets.poses[kind]?.reactions[ref];
 
     if (found === undefined) {
       throw new RangeError(`Kind ${kind} has no ${ref} pose`);

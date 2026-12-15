@@ -27,7 +27,6 @@ export const WORD_MASK = 0xffff;
 /** Packed BCD digits and joystick words. */
 export const LOW_NIBBLE_MASK = 0x0f;
 
-/** Read an element that must exist, which `noUncheckedIndexedAccess` otherwise makes optional. */
 /** The value a table holds under a name; a name the table lacks is a bug in what registered it. */
 export function requiredNamed<T>(values: Readonly<Record<string, T>>, name: string): T {
   const value = values[name];
@@ -39,6 +38,7 @@ export function requiredNamed<T>(values: Readonly<Record<string, T>>, name: stri
   return value;
 }
 
+/** Read an element that must exist, which `noUncheckedIndexedAccess` otherwise makes optional. */
 export function requiredAt<T>(values: ArrayLike<T>, index: number): T {
   const value = values[index];
 
