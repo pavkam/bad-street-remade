@@ -1,6 +1,6 @@
 import spriteArtwork from 'badstr:actor-artwork';
 import { spriteFiles } from './data/actor-poses.js';
-import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS } from './data/font.js';
+import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS, RULE_GLYPH_ROWS } from './data/font.js';
 import { requiredAt } from './game/encoding.js';
 
 import fontSheet from '../assets/graphics/font.bmp';
@@ -204,6 +204,16 @@ function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
         ),
         y * TILE_SIZE,
       );
+    }
+
+    const ruleRows = RULE_GLYPH_ROWS.get(tile);
+
+    if (ruleRows) {
+      for (let y = 0; y < TILE_SIZE; y++) {
+        for (let x = 0; x < TILE_SIZE; x++) {
+          pixels[y * TILE_SIZE + x] = (requiredAt(ruleRows, y) >>> (TILE_SIZE - 1 - x)) & 1;
+        }
+      }
     }
 
     return { width: TILE_SIZE, height: TILE_SIZE, pixels, palette: sheet.palette };

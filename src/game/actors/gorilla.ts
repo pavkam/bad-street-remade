@@ -128,9 +128,7 @@ export class GorillaActor extends CombatantActor {
     yield this.presentFrame(move.windUp);
 
     while (this.spawn(move.attack)) {
-      for (const frame of move.throwSequence) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.throwSequence);
 
       if (!this.repeat(move.extraThrows)) {
         break;
@@ -151,15 +149,11 @@ export class GorillaActor extends CombatantActor {
       yield this.presentFrame(move.crouch);
       yield this.presentFrame(move.tuck);
 
-      for (const frame of move.ascent) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.ascent);
 
       this.spawn(move.shockwave);
 
-      for (const frame of move.descent) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.descent);
 
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);
@@ -172,9 +166,7 @@ export class GorillaActor extends CombatantActor {
   }
 
   protected *gorillaWalk(): ActorSequence {
-    for (const frame of GORILLA_MOVES.gorillaWalk.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(GORILLA_MOVES.gorillaWalk.stride);
   }
 
   protected *gorillaLeap(): ActorSequence {
@@ -187,9 +179,7 @@ export class GorillaActor extends CombatantActor {
       yield this.presentFrame(move.crouch);
       yield this.presentFrame(move.tuck);
 
-      for (const frame of [...move.ascent, ...move.descent]) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames([...move.ascent, ...move.descent]);
 
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);

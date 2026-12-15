@@ -288,9 +288,7 @@ export class MafiosoActor extends CombatantActor {
     if (!this.randomAtLeast(move.skipFlinchThreshold)) {
       this.face('linked');
 
-      for (const frame of move.flinch) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.flinch);
     }
 
     yield this.presentFrame(move.recover);
@@ -308,9 +306,7 @@ export class MafiosoActor extends CombatantActor {
     yield this.presentFrame(move.swing);
 
     if (this.spawn(move.blade)) {
-      for (const frame of move.followThrough) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.followThrough);
     }
 
     this.state.actionMode = ActionMode.Interruptible;
@@ -333,9 +329,7 @@ export class MafiosoActor extends CombatantActor {
     yield this.presentFrame(move.thrust);
 
     if (this.spawn(move.blade)) {
-      for (const frame of move.followThrough) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.followThrough);
     }
 
     this.state.actionMode = ActionMode.Interruptible;
@@ -352,30 +346,22 @@ export class MafiosoActor extends CombatantActor {
     if (this.spawn(move.blade)) {
       this.interact(move.hit);
 
-      for (const frame of move.slashOut) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.slashOut);
 
       this.face('linked');
       this.face('reverse');
 
-      for (const frame of move.turnBack) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.turnBack);
 
       this.interact(move.hit);
 
-      for (const frame of move.slashBack) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.slashBack);
     }
 
     this.state.actionMode = ActionMode.Interruptible;
   }
 
   protected *mafiosoFastWalk(): ActorSequence {
-    for (const frame of MAFIOSO_MOVES.mafiosoFastWalk.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(MAFIOSO_MOVES.mafiosoFastWalk.stride);
   }
 }

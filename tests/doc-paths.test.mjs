@@ -9,6 +9,7 @@ import test from 'node:test';
 const docs = [
   'README.md',
   'AGENTS.md',
+  'docs/architecture.md',
   'docs/authoring-levels.md',
   'docs/authoring-enemies.md',
   'docs/compatibility.md',

@@ -30,9 +30,7 @@ export class PlayerReactionMoves {
     this.player.face('attacker-direction');
     this.player.hurt(move.healthCost);
 
-    for (const frame of move.fall) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.fall);
 
     if (this.player.isStaminaDepleted()) {
       this.player.sound(move.knockdownCue);
@@ -68,9 +66,7 @@ export class PlayerReactionMoves {
       yield this.player.presentFrame(turn.front);
       this.player.face('backward');
 
-      for (const frame of turn.back) {
-        yield this.player.presentFrame(frame);
-      }
+      yield* this.player.presentFrames(turn.back);
     }
 
     yield this.player.presentFrame(move.falling);
@@ -109,9 +105,7 @@ export class PlayerReactionMoves {
     this.player.restoreMusicAfterImpactSound();
     this.player.state.actionMode = ActionMode.Locked;
 
-    for (const frame of move.fall) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.fall);
 
     this.player.sound(move.knockdownCue);
 
@@ -138,9 +132,7 @@ export class PlayerReactionMoves {
     this.player.state.actionMode = ActionMode.Locked;
     this.player.face('attacker');
 
-    for (const frame of move.slide) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.slide);
 
     this.player.hurt(move.healthCost);
 
@@ -156,9 +148,7 @@ export class PlayerReactionMoves {
       return;
     }
 
-    for (const frame of move.getUp) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.getUp);
 
     yield this.player.refresh();
   }

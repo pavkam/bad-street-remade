@@ -62,9 +62,7 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *fattyWalk(): ActorSequence {
-    for (const frame of FATTY_MOVES.fattyWalk.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(FATTY_MOVES.fattyWalk.stride);
   }
 
   protected *fattyRetreat(): ActorSequence {

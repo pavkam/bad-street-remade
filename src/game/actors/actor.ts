@@ -1,5 +1,6 @@
 import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
+import { toSubpixels } from '../entities/coordinates.js';
 import type { Entity } from '../entities/pool.js';
 import { ActorDirection, FramePhase, MotionPhase } from '../entities/motion-rules.js';
 import { EntityRole } from '../entities/entity-slots.js';
@@ -7,7 +8,6 @@ import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
 const HEIGHT_PERIOD = 256;
-const SUBPIXEL_UNITS = 256;
 const FLOOR_HEIGHT = 236;
 const LANE_HEIGHT = 42;
 
@@ -33,7 +33,7 @@ export interface ActorUpdate {
   readonly removed: boolean;
 }
 
-/** One actor owns one existing state record; the slot list keeps a reference during migration. */
+/** One actor drives one entity record (its slot in the pool) with a running script. */
 export abstract class Actor<Animation extends string> {
   protected sequence: Script | undefined;
   protected servicesValue: ActorServices | undefined;
@@ -119,7 +119,7 @@ export abstract class Actor<Animation extends string> {
     if (frame.motion === 'stop') {
       this.state.motionPhase = MotionPhase.Inactive;
     } else if (frame.motion !== 'preserve') {
-      this.state.motionRate = frame.motion.speed * SUBPIXEL_UNITS;
+      this.state.motionRate = toSubpixels(frame.motion.speed);
       this.state.movingLeft = this.state.direction === ActorDirection.Left;
       this.state.motionPhase = MotionPhase.Continuous;
     }
@@ -154,5 +154,12 @@ export abstract class Actor<Animation extends string> {
     this.framesPresented++;
 
     return ScriptSignal.Pause;
+  }
+
+  /** Presents each frame in turn, pausing after every one. */
+  *presentFrames(frames: readonly ActorFrame[]): ActorSequence {
+    for (const frame of frames) {
+      yield this.presentFrame(frame);
+    }
   }
 }
