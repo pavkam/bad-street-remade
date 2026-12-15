@@ -6,12 +6,23 @@ import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
+import {
+  arriveAt,
+  fromLeft,
+  fromRight,
+  marginFromRight,
+  patrolling,
+  playFrom,
+  rushFromLeft,
+  rushFromRight,
+  slowFromRight,
+  type Stretch,
+} from './street-beats.js';
 
 export const fourthStreet = {
   id: 4,
@@ -46,99 +57,81 @@ const landmarks = {
   finalFatty: { name: 'Final fatty', at: percent(97.46) },
 } as const satisfies Record<string, StreetLandmark>;
 
+const opening: Stretch = function* (scene) {
+  yield scene.spawn(mafioso, 'Opening rush', rushFromLeft);
+  yield scene.spawn(gorilla, 'Opening gorilla');
+  yield* arriveAt(scene, landmarks.grannyAndGorilla);
+  yield scene.spawn(granny, 'Granny', fromRight);
+  yield scene.spawn(gorilla, 'Gorilla with granny');
+  yield* arriveAt(scene, landmarks.gorillaAmbush);
+  yield scene.spawn(gorilla, 'Gorilla ambush');
+  yield scene.waitPast(landmarks.bulldogAmbush);
+  yield scene.spawn(bulldog, 'Bulldog ambush');
+  yield* arriveAt(scene, landmarks.secondGrannyAndGorilla);
+  yield scene.spawn(granny, 'Second granny', fromRight);
+  yield scene.spawn(gorilla, 'Gorilla with second granny');
+  yield* arriveAt(scene, landmarks.lastGorillaBeforeKarate);
+  yield scene.spawn(gorilla, 'Last gorilla before the karate guy');
+  yield* arriveAt(scene, landmarks.karateFight);
+  yield* fightCheckpointGuard(scene, karateGuy, {
+    guard: 'Karate checkpoint guard',
+    cleared: 'Clear the karate guy',
+  });
+  // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
+  scene.resumeScrolling();
+  yield scene.spawn(scalper, 'Checkpoint scalper', patrolling);
+  scene.advanceCheckpoint();
+};
+
+const secondEncounter: Stretch = function* (scene) {
+  yield scene.spawn(granny, 'Checkpoint granny', fromLeft);
+  do {
+    yield scene.spawn(gorilla, 'Gorilla wave');
+  } while (yield scene.repeatThrough(landmarks.bulldogAndGranny));
+
+  scene.triggerEnemyTimeouts();
+  yield scene.spawn(bulldog, 'Bulldog');
+  yield scene.spawn(granny, 'Granny with bulldog', fromLeft);
+  yield* arriveAt(scene, landmarks.marginMafioso);
+  yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+  do {
+    yield scene.spawn(mafioso, 'Mafioso wave', rushFromRight);
+  } while (yield scene.repeatThrough(landmarks.bulldogAndSlowMafioso));
+
+  scene.triggerEnemyTimeouts();
+  yield scene.spawn(bulldog, 'Bulldog with slow mafioso');
+  yield scene.spawn(mafioso, 'Slow mafioso', slowFromRight);
+  yield* arriveAt(scene, landmarks.fattyFight);
+  scene.pauseScrolling();
+  yield scene.spawn(gorilla, 'Gorilla beside the fatty');
+  yield scene.spawn(fatty, 'Fatty checkpoint guard');
+  yield scene.waitForEnemies(fatty, 'Clear the fatty');
+  scene.resumeAtNextCheckpoint();
+};
+
+const finalEncounter: Stretch = function* (scene) {
+  yield scene.spawn(scalper, 'Final scalper');
+  yield scene.spawn(mafioso, 'Final rush', rushFromRight);
+  yield scene.waitPast(landmarks.finalGranny);
+  yield scene.spawn(granny, 'Final granny', fromRight);
+  yield scene.waitPast(landmarks.slowMafiosoWave);
+  do {
+    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+  } while (yield scene.repeatThrough(landmarks.finalMarginMafioso));
+
+  yield scene.spawn(mafioso, 'Final margin mafioso', marginFromRight);
+  yield scene.waitPast(landmarks.finalFatty);
+  yield scene.spawn(fatty, 'Final fatty');
+};
+
 export function* playFourthStreet(
   scene: EncounterScene,
   entry: FourthStreetEntry,
 ): ScriptSequence<boolean> {
   yield scene.spawnPlayer('Enter the fourth street');
-
-  if (entry === 'opening') {
-    yield scene.spawn(mafioso, 'Opening rush', {
-      from: 'left',
-      behavior: SpawnBehavior.FastApproach,
-    });
-    yield scene.spawn(gorilla, 'Opening gorilla');
-    yield scene.waitPast(landmarks.grannyAndGorilla);
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(granny, 'Granny', { from: 'right' });
-    yield scene.spawn(gorilla, 'Gorilla with granny');
-    yield scene.waitPast(landmarks.gorillaAmbush);
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(gorilla, 'Gorilla ambush');
-    yield scene.waitPast(landmarks.bulldogAmbush);
-    yield scene.spawn(bulldog, 'Bulldog ambush');
-    yield scene.waitPast(landmarks.secondGrannyAndGorilla);
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(granny, 'Second granny', { from: 'right' });
-    yield scene.spawn(gorilla, 'Gorilla with second granny');
-    yield scene.waitPast(landmarks.lastGorillaBeforeKarate);
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(gorilla, 'Last gorilla before the karate guy');
-    yield scene.waitPast(landmarks.karateFight);
-    scene.triggerEnemyTimeouts();
-    yield* fightCheckpointGuard(scene, karateGuy, {
-      guard: 'Karate checkpoint guard',
-      cleared: 'Clear the karate guy',
-    });
-    // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
-    scene.resumeScrolling();
-    yield scene.spawn(scalper, 'Checkpoint scalper', { behavior: SpawnBehavior.Patrol });
-    scene.advanceCheckpoint();
-  }
-
-  if (entry !== 'final-encounter') {
-    yield scene.spawn(granny, 'Checkpoint granny', { from: 'left' });
-    do {
-      yield scene.spawn(gorilla, 'Gorilla wave');
-    } while (yield scene.repeatThrough(landmarks.bulldogAndGranny));
-
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(bulldog, 'Bulldog');
-    yield scene.spawn(granny, 'Granny with bulldog', { from: 'left' });
-    yield scene.waitPast(landmarks.marginMafioso);
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(mafioso, 'Margin mafioso', {
-      from: 'right',
-      behavior: SpawnBehavior.MarginApproach,
-    });
-    do {
-      yield scene.spawn(mafioso, 'Mafioso wave', {
-        from: 'right',
-        behavior: SpawnBehavior.FastApproach,
-      });
-    } while (yield scene.repeatThrough(landmarks.bulldogAndSlowMafioso));
-
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(bulldog, 'Bulldog with slow mafioso');
-    yield scene.spawn(mafioso, 'Slow mafioso', {
-      from: 'right',
-      behavior: SpawnBehavior.SlowApproach,
-    });
-    yield scene.waitPast(landmarks.fattyFight);
-    scene.triggerEnemyTimeouts();
-    scene.pauseScrolling();
-    yield scene.spawn(gorilla, 'Gorilla beside the fatty');
-    yield scene.spawn(fatty, 'Fatty checkpoint guard');
-    yield scene.waitForEnemies(fatty, 'Clear the fatty');
-    scene.resumeAtNextCheckpoint();
-  }
-
-  yield scene.spawn(scalper, 'Final scalper');
-  yield scene.spawn(mafioso, 'Final rush', { from: 'right', behavior: SpawnBehavior.FastApproach });
-  yield scene.waitPast(landmarks.finalGranny);
-  yield scene.spawn(granny, 'Final granny', { from: 'right' });
-  yield scene.waitPast(landmarks.slowMafiosoWave);
-  do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', {
-      from: 'right',
-      behavior: SpawnBehavior.SlowApproach,
-    });
-  } while (yield scene.repeatThrough(landmarks.finalMarginMafioso));
-
-  yield scene.spawn(mafioso, 'Final margin mafioso', {
-    from: 'right',
-    behavior: SpawnBehavior.MarginApproach,
+  yield* playFrom(scene, entry, {
+    opening,
+    'second-encounter': secondEncounter,
+    'final-encounter': finalEncounter,
   });
-  yield scene.waitPast(landmarks.finalFatty);
-  yield scene.spawn(fatty, 'Final fatty');
 }

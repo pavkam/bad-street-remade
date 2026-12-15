@@ -80,33 +80,38 @@ const syntheticStreet = {
 
 ## 2. The scenario
 
-A scenario is a generator that receives the Scene API and yields scheduling signals:
+A scenario is a generator that receives the Scene API and yields scheduling signals. A street is its **stretches** in order: one per restart point it offers (`opening`, `second-encounter`, `final-encounter`), each a generator from that checkpoint to the next. The play function enters the player and hands the stretches to `playFrom`, which begins at the checkpoint the player restarts from and runs every later one. [src/scenarios/street-three.ts](../src/scenarios/street-three.ts) is the example (the first stretch and the play function):
 
 ```ts
-export function* playSixthStreet(
-  scene: EncounterScene,
-  entry: SixthStreetEntry,
-): ScriptSequence<boolean> {
-  yield scene.spawnPlayer('Enter the sixth street');
+const opening: Stretch = function* (scene) {
+  yield scene.spawn(mafioso, 'First rushing mafioso', rushFromRight);
+  yield scene.spawn(mafioso, 'Second rushing mafioso', rushFromLeft);
+  yield* arriveAt(scene, landmarks.scalperPair);
+  yield scene.spawn(scalper, 'Scalper');
+  yield scene.spawn(mafioso, 'Scalper escort', rushFromRight);
+  yield* arriveAt(scene, landmarks.grannyPatrol);
+  yield scene.spawn(mafioso, 'Patrol', patrolFromRight);
+  // ... to the checkpoint fight, which ends with scene.resumeAtNextCheckpoint()
+};
 
-  if (entry === 'opening') {
-    yield scene.spawn(mafioso, 'Margin mafioso', {
-      from: 'right',
-      behavior: SpawnBehavior.MarginApproach,
-    });
-    yield scene.waitPast(landmarks.grannyAndSlowMafiosi);
-    scene.triggerEnemyTimeouts();
-    do {
-      yield scene.spawn(mafioso, 'Slow mafioso wave', {
-        from: 'right',
-        behavior: SpawnBehavior.SlowApproach,
-      });
-    } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
-    scene.advanceCheckpoint();
-  }
-  // ... the checkpoint half runs from either entry
+export function* playThirdStreet(
+  scene: EncounterScene,
+  entry: ThirdStreetEntry,
+): ScriptSequence<boolean> {
+  yield scene.spawnPlayer('Enter the third street');
+  yield* playFrom(scene, entry, {
+    opening,
+    'second-encounter': secondEncounter,
+    'final-encounter': finalEncounter,
+  });
 }
 ```
+
+The vocabulary shared by every street is in [src/scenarios/street-beats.ts](../src/scenarios/street-beats.ts):
+
+- `playFrom(scene, entry, stretches)`. The stretches record is typed by the street's entry union, so a street that offers a checkpoint must give it a stretch; a start without one throws. A street with two restart points (streets 1, 2, 6 and 7) has a two-member union and a two-stretch record.
+- `arriveAt(scene, landmark, leaving?)`: wait until the camera passes the landmark, then let what is left of the previous wave leave (all enemies, or only `leaving`) in the same update. It replaces `yield waitPast(landmark); triggerEnemyTimeouts(leaving)`.
+- The entrances: `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft` (fast approach), `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight`, and `patrolling` for a family with no side. Each is the `{ from?, behavior? }` argument of `spawn`.
 
 | Scene call                                                         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -116,11 +121,11 @@ export function* playSixthStreet(
 | `do { ... } while (yield repeatThrough(landmark))`                 | A wave that repeats until the camera passes the landmark.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `do { ... } while (yield repeatWhileEnemiesRemain(preset, label))` | A wave that repeats while an actor of that preset is alive.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `yield waitForEnemies(preset, label)`                              | Waits until none of that preset is alive.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `pauseScrolling()` / `resumeScrolling()`                           | Hold the camera for a fight and release it. A fight is: pause, spawn the guard, wait for it, resume.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `pauseScrolling()` / `resumeScrolling()`                           | Hold the camera for a fight and release it. A fight is: pause, spawn the guard, wait for it, resume (`fightCheckpointGuard`).                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `advanceCheckpoint()`                                              | Earns the next restart point (the player's `checkpoint`). `resumeAtNextCheckpoint()` releases scrolling and earns it in one call.                                                                                                                                                                                                                                                                                                                                                                                               |
 | `triggerEnemyTimeouts(preset?)`                                    | Makes lingering enemies (all, or one preset) leave; the player and props are exempt.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
-The `entry` argument is the checkpoint the street was entered from. An entry later than the opening skips the earlier encounters: write the street as one sequence and guard the opening half with `if (entry === 'opening')`, as street 6 does. The scenario is the street's whole encounter; a street finishes when the generator returns. Effects happen in methods and only scheduling signals are yielded, so same-update continuations and next-update pauses follow the engine's order; do not add your own waiting.
+The `entry` argument is the checkpoint the street was entered from; `playFrom` skips the earlier stretches. The scenario is the street's whole encounter; a street finishes when the generator returns. Effects happen in methods and only scheduling signals are yielded, so same-update continuations and next-update pauses follow the engine's order; do not add your own waiting.
 
 Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a street with fights that pause scrolling and an end-of-street scalper.
 

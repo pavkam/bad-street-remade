@@ -4,18 +4,23 @@ import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import { arriveAt, playFrom, type Stretch } from './street-beats.js';
-import { SpawnBehavior } from '../game/actors/action.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
-
-// How the street's enemies come in.
-const rushFromRight = { from: 'right', behavior: SpawnBehavior.FastApproach } as const;
-const rushFromLeft = { from: 'left', behavior: SpawnBehavior.FastApproach } as const;
-const patrolFromRight = { from: 'right', behavior: SpawnBehavior.Patrol } as const;
+import {
+  arriveAt,
+  fromLeft,
+  fromRight,
+  patrolFromRight,
+  playFrom,
+  rushFromLeft,
+  rushFromRight,
+  slowFromLeft,
+  slowFromRight,
+  type Stretch,
+} from './street-beats.js';
 
 export const thirdStreet = {
   id: 3,
@@ -53,15 +58,15 @@ const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso, 'Scalper escort', rushFromRight);
   yield* arriveAt(scene, landmarks.grannyPatrol);
   yield scene.spawn(mafioso, 'Patrol', patrolFromRight);
-  yield scene.spawn(granny, 'Granny with patrol', { from: 'right' });
+  yield scene.spawn(granny, 'Granny with patrol', fromRight);
   yield* arriveAt(scene, landmarks.returningGranny);
-  yield scene.spawn(granny, 'Returning granny', { from: 'left' });
-  yield scene.spawn(mafioso, 'Granny escort', { from: 'right' });
+  yield scene.spawn(granny, 'Returning granny', fromLeft);
+  yield scene.spawn(mafioso, 'Granny escort', fromRight);
   yield* arriveAt(scene, landmarks.checkpointGuards);
   scene.pauseScrolling();
   yield scene.spawn(mafioso, 'First checkpoint guard', rushFromRight);
   yield scene.spawn(mafioso, 'Second checkpoint guard', rushFromLeft);
-  yield scene.waitForEnemies(mafioso, 'Clear the left facing mafioso', { from: 'right' });
+  yield scene.waitForEnemies(mafioso, 'Clear the left facing mafioso', fromRight);
   scene.resumeAtNextCheckpoint();
 };
 
@@ -73,12 +78,9 @@ const secondEncounter: Stretch = function* (scene) {
   yield scene.spawn(mafioso, 'Patrol', patrolFromRight);
   yield scene.spawn(bulldog, 'Patrol bulldog');
   yield* arriveAt(scene, landmarks.rushingMafioso, bulldog);
-  yield scene.spawn(mafioso, 'Rushing mafioso', {
-    from: 'right',
-    behavior: SpawnBehavior.SlowApproach,
-  });
+  yield scene.spawn(mafioso, 'Rushing mafioso', slowFromRight);
   yield* arriveAt(scene, landmarks.grannyPair);
-  yield scene.spawn(granny, 'Granny', { from: 'right' });
+  yield scene.spawn(granny, 'Granny', fromRight);
   yield scene.spawn(mafioso, 'Granny escort', patrolFromRight);
   yield* arriveAt(scene, landmarks.scalperAndBulldog);
   yield scene.spawn(scalper, 'Scalper');
@@ -94,18 +96,15 @@ const secondEncounter: Stretch = function* (scene) {
 /** From the second checkpoint to the end gate. */
 const finalEncounter: Stretch = function* (scene) {
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(mafioso, 'First mafioso', { from: 'right' });
-  yield scene.spawn(mafioso, 'Slow approach', {
-    from: 'left',
-    behavior: SpawnBehavior.SlowApproach,
-  });
-  yield scene.spawn(granny, 'Granny', { from: 'left' });
+  yield scene.spawn(mafioso, 'First mafioso', fromRight);
+  yield scene.spawn(mafioso, 'Slow approach', slowFromLeft);
+  yield scene.spawn(granny, 'Granny', fromLeft);
   do {
     yield scene.spawn(mafioso, 'Mafioso wave', rushFromRight);
   } while (yield scene.repeatThrough(landmarks.finalKarateGuy));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(granny, 'Returning granny', { from: 'left' });
+  yield scene.spawn(granny, 'Returning granny', fromLeft);
   yield scene.spawn(karateGuy, 'Final karate guy');
 };
 
