@@ -138,7 +138,7 @@ export class BadstrGame {
   }
 
   readFire(): boolean {
-    return this.components.input.readFireHistory(this.keyboard).pressed;
+    return this.components.input.pollFire(this.keyboard);
   }
 
   stop(): void {

@@ -1,5 +1,6 @@
 import { drawAttractGesture } from './attract-demo.js';
 import { ControlButton } from './control-button.js';
+import { FireHistory } from './fire-history.js';
 
 import type { RandomInteger } from '../random.js';
 
@@ -18,11 +19,9 @@ export interface ControlSource {
 }
 /** One player's held buttons (a `ControlButton` mask) and the last eight fire samples. */
 export interface PlayerControls {
-  fireHistory: number;
+  readonly fireHistory: FireHistory;
   controls: number;
 }
-/** Each player keeps the last eight fire samples in a byte: the newest enters at the top bit. */
-const NEWEST_FIRE_SAMPLE = 0x80;
 
 /** Whether up and down, or left and right, are held together; the player then keeps its last move. */
 export function opposingDirectionsHeld(mask: number): boolean {
@@ -31,11 +30,6 @@ export function opposingDirectionsHeld(mask: number): boolean {
   return (
     both(ControlButton.Up | ControlButton.Down) || both(ControlButton.Left | ControlButton.Right)
   );
-}
-
-/** Kept as a shift register: the history byte is observable (a held button's rhythm), so the arithmetic is the rule. */
-function shiftFireHistory(history: number, fire: boolean): number {
-  return (history >>> 1) | (fire ? NEWEST_FIRE_SAMPLE : 0);
 }
 
 /** What the controls need of the game: the random source of the attract demo's gestures. */
@@ -51,7 +45,10 @@ export class GameInput {
   cachedKey: string | undefined;
   private demoPollsRemaining = 0;
   private heldDemoButtons = 0;
-  players: PlayerControls[] = Array.from({ length: 2 }, () => ({ fireHistory: 0, controls: 0 }));
+  players: PlayerControls[] = Array.from({ length: 2 }, () => ({
+    fireHistory: new FireHistory(),
+    controls: 0,
+  }));
 
   constructor(private readonly game: GameInputContext) {}
 
@@ -62,7 +59,7 @@ export class GameInput {
     this.resetDemoControls();
 
     for (const player of this.players) {
-      player.fireHistory = 0;
+      player.fireHistory.clear();
       player.controls = 0;
     }
   }
@@ -96,27 +93,19 @@ export class GameInput {
 
     for (const player of this.players) {
       player.controls = mask;
-      player.fireHistory = shiftFireHistory(player.fireHistory, fire);
+      player.fireHistory.record(fire);
     }
   }
 
-  readFireHistory(source: ControlSource): {
-    history: number;
-    pressed: boolean;
-  } {
+  /** Polls the device and says whether fire is down. */
+  pollFire(source: ControlSource): boolean {
     this.readActiveControls(source);
-    const history = this.combinedFireHistory();
 
-    return { history, pressed: (history & NEWEST_FIRE_SAMPLE) !== 0 };
+    return this.isFireHeld();
   }
 
-  /** Whether the newest fire sample of either player is down, without polling again. */
+  /** Whether the newest fire sample of either player is down, without polling again: a button held by either counts. */
   isFireHeld(): boolean {
-    return (this.combinedFireHistory() & NEWEST_FIRE_SAMPLE) !== 0;
-  }
-
-  /** Both players' fire samples together: a button held by either counts. */
-  private combinedFireHistory(): number {
-    return this.players.reduce((history, player) => history | player.fireHistory, 0);
+    return this.players.some((player) => player.fireHistory.isDown);
   }
 }

@@ -154,10 +154,32 @@ export function setProgress(player, progress) {
   passedDigits.set(player, progress - 49);
 }
 
+// The original kept each player's last eight fire samples in a byte, the newest at the top bit; the
+// game keeps them as a FireHistory and the pins record the byte.
+export function fireByteOf(player) {
+  return player.fireHistory.recent.reduce((byte, down, age) => byte | (down ? 0x80 >> age : 0), 0);
+}
+
+export function setFireByte(player, byte) {
+  player.fireHistory.clear();
+
+  for (let age = 0; age < 8; age++) {
+    player.fireHistory.record(((byte >> age) & 1) !== 0);
+  }
+}
+
+// Polling used to return both players' history bytes together (a button held by either counts).
+export function readFireHistoryOf(input, source) {
+  input.readActiveControls(source);
+  const history = input.players.reduce((bytes, player) => bytes | fireByteOf(player), 0);
+
+  return { history, pressed: (history & 0x80) !== 0 };
+}
+
 // readActiveControls used to return the mask with whether Attack is down and the fire sample
 // being shifted out of player one's history; the captures still record that triple.
 export function pollControls(input, source) {
-  const previousFireBit = (input.players[0].fireHistory & 1) !== 0;
+  const previousFireBit = (fireByteOf(input.players[0]) & 1) !== 0;
 
   input.readActiveControls(source);
   const mask = input.players[0].controls;
