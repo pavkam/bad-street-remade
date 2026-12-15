@@ -32,6 +32,35 @@ test('a new renderer starts with the recorded values', () => {
   // A view's repaint flag was a count of changed fields; it is now whether any changed.
   for (const view of recorded.entityViews) {
     view.dirty = view.dirty !== 0;
+
+    // The sprite box and the repaint box were four fields each; each is now one rectangle.
+    view.box = { left: view.left, right: view.right, top: view.top, bottom: view.bottom };
+    view.dirtyBox = {
+      left: view.dirtyLeft,
+      right: view.dirtyRight,
+      top: view.dirtyTop,
+      bottom: view.dirtyBottom,
+    };
+
+    for (const key of ['left', 'right', 'top', 'bottom']) {
+      delete view[key];
+      delete view[`dirty${key[0].toUpperCase()}${key.slice(1)}`];
+    }
+  }
+
+  // The tile walk's six position fields are grouped in one cursor.
+  recorded.cursor = {};
+
+  for (const key of [
+    'tileLine',
+    'tileRow',
+    'colorRow',
+    'firstTileColumn',
+    'rectangleWidth',
+    'paletteRow',
+  ]) {
+    recorded.cursor[key] = recorded[key];
+    delete recorded[key];
   }
 
   assert.deepEqual(initial(), recorded);
