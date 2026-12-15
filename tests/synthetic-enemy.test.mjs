@@ -25,7 +25,7 @@ const BRAWLER_KIND = Object.keys(EntityKind).length;
 const BRAWLER_PRESET = Object.keys(SpawnPreset).length / 2;
 const BRAWLER_HIT = interactionsOf(FAMILIES).length;
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
-const poses = sheet.frames;
+const poses = sheet.poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
 
@@ -63,6 +63,7 @@ const BRAWLER = {
       actor: BrawlerActor,
       artwork: MAFIOSO.artwork,
       firstFrame: MAFIOSO.firstFrame,
+      sheet: EntityKind.Mafioso,
     },
   },
   spawns: {

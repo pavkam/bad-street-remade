@@ -2,7 +2,7 @@ import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
 import { attackSheet } from './poses.js';
 
-const poses = attackSheet.frames;
+const poses = attackSheet.poses;
 
 /** Gorilla attack effects as named poses. */
 export const moves = {

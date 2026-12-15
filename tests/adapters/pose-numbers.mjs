@@ -24,6 +24,19 @@ const ABSOLUTE_OFFSET =
 /** How many poses there are in the global order. */
 export const POSE_COUNT = IN_ORDER.length;
 
+/** The `{ kind, name }` of a pose object, found on the sheets by identity. */
+export function identityOfPose(pose) {
+  for (const [kind, sheet] of Object.entries(actorPoses)) {
+    const name = Object.keys(sheet.poses).find((key) => sheet.poses[key] === pose);
+
+    if (name !== undefined) {
+      return { kind: Number(kind), name };
+    }
+  }
+
+  throw new RangeError('The pose is not on any sheet');
+}
+
 /** The global image number of a pose. */
 export function numberOfPose({ kind, name }) {
   const number = NUMBERS.get(`${String(kind)}/${name}`);

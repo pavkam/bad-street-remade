@@ -66,14 +66,13 @@ so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
   six verified heights differ, all listed there).
 
 `poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
-`actorPoses[kind].frames` is the pose's number local to its sheet.
+A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
 
 A sheet that takes part in the shared hit reactions declares which of its poses plays each
 `ReactionRole` (`stance`, `walkSecond`, `walkThird`, `walkFourth`, `recoil`, `grounded`, `reel`, `head`,
 `flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseSelector`
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
-sheet pose by its number (`frames.WalkWide`), a role (`'recoil'`) or a pose borrowed from another sheet
-(`{ borrowed: { sheet, pose } }`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses, reaction poses and first frame.
+pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the curled drawings are the mafioso's). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses, reaction poses and first frame.
 
 A role (`EntityRoleDefinition`) is `{ artwork, sheet, firstFrame }`: the artwork variant that decides the
 sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the global image number of pose 0.
@@ -85,7 +84,7 @@ screen with it. That part belongs to the asset pipeline.
 
 Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates. Pose anchors, hurt boxes and drawn sizes describe the bitmap and stay in its pixels.
 
-A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. In the examples `poses` is the sheet's pose numbers (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.frames`), and `step` comes from `src/game/actors/shared/frames.ts`. From
+A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. From
 `src/game/actors/mafioso/moves.ts`:
 
 ```ts
@@ -164,7 +163,7 @@ scoring and the linked-anchor helpers. You supply `initialBehavior(mode)`, and o
 `impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs. The shared walks, exits, removal and hit reactions are plain functions in `src/game/actors/combat/` that take the actor, so a subclass cannot override them: to change one, select your own behaviour in the response (the walk and exit are `standardWalk(this)` and `standardExit(this)`). From the test:
 
 ```js
-const poses = sheet.frames;
+const poses = sheet.poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
 

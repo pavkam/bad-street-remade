@@ -6,7 +6,7 @@ import { motionOptions, step } from './frames.js';
 import type { ActorMotion } from '../actor.js';
 
 /** The recovery draws the motorcyclist: riding upright, crouched over the bars, or hidden. */
-const poses = actorPoses[EntityKind.Motorcyclist].frames;
+const poses = actorPoses[EntityKind.Motorcyclist].poses;
 
 /** Vertical step and sideways speed of each update of the ride-through (the rider bounces along). */
 const BOUNCE: readonly (readonly [step: number, speed: ActorMotion])[] = [

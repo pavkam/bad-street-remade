@@ -1,5 +1,5 @@
 import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
-import { absoluteSelector } from '../../dist/game/actors/pose-selector.js';
+import { identityOfPose, selectorOfPose } from './pose-numbers.mjs';
 import { formerImage } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as
@@ -18,16 +18,25 @@ export const RECORDED_REACTION_SLOTS = {
   flinch: 9,
 };
 
-function recordedSelector(pose) {
-  if (typeof pose === 'number') {
-    return pose;
-  }
+// The two drawings thrown objects alternate between were poses 0 and 1 of their own sheets.
+const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1 };
 
+// The guard played the player's pose numbers 22 and 4 on every enemy's sheet.
+const RECORDED_GUARD_SLOTS = { guardDuck: 22, guardReady: 4 };
+
+function recordedSelector(pose, ownerKind) {
   if (typeof pose === 'string') {
-    return RECORDED_REACTION_SLOTS[pose];
+    return (
+      RECORDED_REACTION_SLOTS[pose] ?? RECORDED_THROWN_SLOTS[pose] ?? RECORDED_GUARD_SLOTS[pose]
+    );
   }
 
-  return absoluteSelector(pose.borrowed.sheet, pose.borrowed.pose);
+  const identity = identityOfPose(pose);
+  const owners = Array.isArray(ownerKind) ? ownerKind : [ownerKind];
+  // A pose of any owner's sheet was recorded by its number in the sheet.
+  const shownBy = owners.find((kind) => kind === identity.kind) ?? owners[0];
+
+  return selectorOfPose(shownBy, identity);
 }
 
 /**
@@ -46,8 +55,12 @@ export function recordedSheet(sheet) {
   };
 }
 
-/** The value with every step's `pose` replaced by the recorded `image` number, in place. */
-export function recordedSelectors(value) {
+/**
+ * The value with every step's `pose` replaced by the recorded `image` number: the pose's number in
+ * its sheet when an actor of `ownerKind` (or any of them, if a list) shows it, else its absolute
+ * selector.
+ */
+export function recordedSelectors(value, ownerKind) {
   const variant = ASSET_VARIANTS.indexOf(value);
 
   if (variant >= 0) {
@@ -55,7 +68,7 @@ export function recordedSelectors(value) {
   }
 
   if (Array.isArray(value)) {
-    return value.map(recordedSelectors);
+    return value.map((item) => recordedSelectors(item, ownerKind));
   }
 
   if (value === null || typeof value !== 'object') {
@@ -64,8 +77,8 @@ export function recordedSelectors(value) {
 
   const entries = Object.entries(value).map(([key, inner]) =>
     key === 'pose' && 'duration' in value
-      ? ['image', recordedSelector(inner)]
-      : [key, recordedSelectors(inner)],
+      ? ['image', recordedSelector(inner, ownerKind)]
+      : [key, recordedSelectors(inner, ownerKind)],
   );
 
   return Object.fromEntries(entries);

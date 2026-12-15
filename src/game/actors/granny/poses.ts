@@ -45,9 +45,13 @@ export const sheet = poseSheet(
 );
 
 /** The GrannyPurse's poses, in the order its sprite sheet holds them (never sort it). */
-export const purseSheet = poseSheet('granny-purse', {
-  Purse: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 }, bottomInset: 16 },
-});
+export const purseSheet = poseSheet(
+  'granny-purse',
+  {
+    Purse: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 }, bottomInset: 16 },
+  },
+  { thrownFirst: 'Purse' },
+);
 
 export const poses = {
   [EntityKind.Granny]: sheet,

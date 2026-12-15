@@ -3,10 +3,10 @@ import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from '../shared/frames.js';
 import { bombSheet } from './poses.js';
 
-const bombPoses = bombSheet.frames;
+const bombPoses = bombSheet.poses;
 
 /** A thrown object's own sheet has two drawings that its flight and bounce alternate between. */
-const ThrownImage = { First: 0, Second: 1 } as const;
+const ThrownImage = { First: 'thrownFirst', Second: 'thrownSecond' } as const;
 
 /** Rise and fall of a bounce, in vertical steps per update (negative is upward). */
 const BOUNCE_ARC = [-16, -9, -4, -2, -1, 0, 0, 1, 2, 4, 9, 16];

@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto';
 import { recordedVariants, variantNumber } from './recorded-variants.mjs';
+import { FIRST_ABSOLUTE_SELECTOR, identityOfPose, selectorOfPose } from './pose-numbers.mjs';
+import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+
+const RECORDED_SLOTS = { thrownFirst: 0, thrownSecond: 1, guardDuck: 22, guardReady: 4 };
 
 const MAX_YIELDS = 400;
 
@@ -23,6 +28,48 @@ const CYCLE_STEPS = new Set(['refreshAction', 'selectFacing', 'startSelection'])
  * `scripted` replaces an actor method's results with a fixed list (then falls back to the real one).
  * `occupy` spawns those presets into the other slots first, to make artwork variants unavailable.
  */
+/**
+ * A step's pose in the form the digests were recorded in: an own-sheet pose by its number in the
+ * sheet, a pose of another sheet as `{ borrowed: { sheet, pose } }`, a role by its name, except
+ * that the mafioso's stride, which every walking family shares, named poses 0, 1 and 2 then.
+ */
+function recordedPoses(value, kind) {
+  if (Array.isArray(value)) {
+    return value.map((item) => recordedPoses(item, kind));
+  }
+
+  // Only steps carry poses; anything else (an actor, an artwork variant) is left as it is.
+  if (value === null || typeof value !== 'object' || !('pose' in value && 'duration' in value)) {
+    return value;
+  }
+
+  const stride = mafiosoMoves.walk.stride.indexOf(value);
+
+  if (stride >= 0) {
+    return { ...value, pose: stride };
+  }
+
+  const { pose } = value;
+
+  if (typeof pose === 'string') {
+    return { ...value, pose: RECORDED_SLOTS[pose] ?? pose };
+  }
+
+  const identity = identityOfPose(pose);
+
+  return {
+    ...value,
+    pose:
+      identity.kind === kind &&
+      !(
+        kind === EntityKind.Mafioso &&
+        selectorOfPose(EntityKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR
+      )
+        ? selectorOfPose(kind, identity)
+        : { borrowed: { sheet: identity.kind, pose: identity.name } },
+  };
+}
+
 export function traceBehavior({
   preset,
   method,
@@ -81,6 +128,7 @@ export function traceBehavior({
         }
 
         const queue = queues[name];
+        const kind = actor.game.roles[actor.state.role].sheet;
         const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
 
         // The distance was recorded in pixels; it is now in world units, two to a pixel.
@@ -88,8 +136,8 @@ export function traceBehavior({
 
         log.push([
           name,
-          JSON.stringify(recordedVariants(args)),
-          JSON.stringify(recordedVariants(recorded)) ?? 'undefined',
+          JSON.stringify(recordedVariants(recordedPoses(args, kind))),
+          JSON.stringify(recordedVariants(recordedPoses(recorded, kind))) ?? 'undefined',
         ]);
 
         return result;

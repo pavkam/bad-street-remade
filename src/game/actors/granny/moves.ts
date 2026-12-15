@@ -6,7 +6,7 @@ import { motionOptions, step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** The purse swings between drawn and raised; `duration` sets how fast. */
 function purseSwing(duration: number): readonly ActorFrame[] {
