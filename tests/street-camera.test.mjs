@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 
@@ -49,7 +49,7 @@ function cameraSample(game) {
     camera.stepPixels,
     camera.requestedPixelsPerUpdate,
     game.stage.encounter.scrollGate,
-    game.session.active.difficulty,
+    game.session.active.checkpoint,
     game.entities.items.map((actor) =>
       actor.role === 255 ? null : [actor.role, actor.x, actor.linkedAnchorX],
     ),
@@ -172,13 +172,13 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
-  const game = new GameComponents(undefined, (limit) => {
+  const game = new GameComponents((limit) => {
     bounds.push(limit);
 
     return (bounds.length * 7 + 9) % limit;
   });
 
-  game.session.active.variant = 1;
+  game.session.active.streetId = 1;
   game.background.enterStreet(0);
   game.renderer.rendererResponseCount = 3;
   game.randomInteger(17);

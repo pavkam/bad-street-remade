@@ -4,16 +4,16 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { actorSpawns } from '../dist/data/spawns.js';
-import { actorPoses, firstSpriteImage, spriteFiles } from '../dist/data/actor-poses.js';
+import { actorSpawns } from '../dist/game/actors/families.js';
+import { actorPoses, firstSpriteImage, spriteFiles } from '../dist/game/actors/sheets.js';
 import { actorArtwork } from '../tools/actor-artwork.mjs';
-import { BASKET_BALLER_MOVES as basketBaller } from '../dist/data/actor-animations/basket-baller.js';
-import { GRANNY_MOVES as granny } from '../dist/data/actor-animations/granny.js';
-import { GORILLA_MOVES as gorilla } from '../dist/data/actor-animations/gorilla.js';
-import { KARATE_GUY_MOVES as karateGuy } from '../dist/data/actor-animations/karate-guy.js';
-import { MAFIOSO_MOVES as mafioso } from '../dist/data/actor-animations/mafioso.js';
-import { SCALPER_MOVES as scalper } from '../dist/data/actor-animations/scalper.js';
-import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
+import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
+import { moves as granny } from '../dist/game/actors/granny/moves.js';
+import { moves as gorilla } from '../dist/game/actors/gorilla/moves.js';
+import { moves as karateGuy } from '../dist/game/actors/karate/moves.js';
+import { moves as mafioso } from '../dist/game/actors/mafioso/moves.js';
+import { moves as scalper } from '../dist/game/actors/scalper/moves.js';
+import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded-entity.mjs';
@@ -118,24 +118,22 @@ test('all spawn presets enter with their original position, facing, health and e
 });
 
 test('linked attack and drop names agree with their spawning characters', () => {
-  assert.equal(basketBaller.basketBallerPatrol.ball.preset, SpawnPreset.Basketball);
-  assert.equal(granny.grannyProjectileAttack.purse.preset, SpawnPreset.GrannyPurse);
-  assert.equal(gorilla.gorillaProjectileAttack.attack.preset, SpawnPreset.GorillaAttack);
-  assert.equal(gorilla.gorillaJumpAttack.shockwave.preset, SpawnPreset.GorillaAttack);
-  assert.equal(karateGuy.karateGuyFirstProjectile.blast.preset, SpawnPreset.KarateHands);
-  assert.equal(mafioso.mafiosoFirstStrike.blade.preset, SpawnPreset.MafiosoBlade);
+  assert.equal(basketBaller.patrol.ball.preset, SpawnPreset.Basketball);
+  assert.equal(granny.projectileAttack.purse.preset, SpawnPreset.GrannyPurse);
+  assert.equal(gorilla.projectileAttack.attack.preset, SpawnPreset.GorillaAttack);
+  assert.equal(gorilla.jumpAttack.shockwave.preset, SpawnPreset.GorillaAttack);
+  assert.equal(karateGuy.firstProjectile.blast.preset, SpawnPreset.KarateHands);
+  assert.equal(mafioso.firstStrike.blade.preset, SpawnPreset.MafiosoBlade);
   assert.deepEqual(
-    [scalper.scalperPlayerEncounter.bomb, scalper.scalperPlayerEncounter.heart].map(
-      ({ preset }) => preset,
-    ),
+    [scalper.playerEncounter.bomb, scalper.playerEncounter.heart].map(({ preset }) => preset),
     [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],
   );
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {
-  assert.equal(bubbles.showExclamationBubble.pop.image, SpeechBubbleImage.Exclamation);
-  assert.equal(bubbles.showNiceDogBubble.drift.image, SpeechBubbleImage.NiceDog);
-  assert.equal(bubbles.showBruteBubble.drift.image, SpeechBubbleImage.Brute);
+  assert.equal(bubbles.showExclamationBubble.pop.pose, SpeechBubbleImage.Exclamation);
+  assert.equal(bubbles.showNiceDogBubble.drift.pose, SpeechBubbleImage.NiceDog);
+  assert.equal(bubbles.showBruteBubble.drift.pose, SpeechBubbleImage.Brute);
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
     [
@@ -183,14 +181,8 @@ test('player filenames are local and all blank lifecycle images remain present',
     assert.deepEqual([...image.pixels], [0], `frame ${frame} blank`);
   }
 
-  assert.equal(
-    inPoseOrder(BUNDLED_ARTWORK.sprites)[122],
-    embeddedBitmapFile('sprites/motorcyclist/hidden.bmp'),
-  );
-  assert.equal(
-    inPoseOrder(BUNDLED_ARTWORK.sprites)[134],
-    embeddedBitmapFile('sprites/invisible-projectile/blank.bmp'),
-  );
+  assert.equal(inPoseOrder(BUNDLED_ARTWORK.sprites)[122], embeddedBitmapFile('sprites/blank.bmp'));
+  assert.equal(inPoseOrder(BUNDLED_ARTWORK.sprites)[134], embeddedBitmapFile('sprites/blank.bmp'));
 });
 
 test('all 142 named poses select their individual source image on the rendered frame', () => {
@@ -230,11 +222,8 @@ test('all 142 named poses select their individual source image on the rendered f
   assert.deepEqual(blanks, [72, 91, 95, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 134]);
 });
 
-test('the artwork build rejects duplicate, missing and dangling pose images', async () => {
-  const duplicate = [...spriteFiles];
-
-  duplicate[1] = duplicate[0];
-  await assert.rejects(actorArtwork('.', duplicate), /Two poses/);
+test('the artwork build accepts a shared picture and rejects missing and dangling pose images', async () => {
+  await actorArtwork('.', spriteFiles);
   await assert.rejects(actorArtwork('.', spriteFiles.slice(1)), /Every sprite/);
   const unknown = [...spriteFiles];
 

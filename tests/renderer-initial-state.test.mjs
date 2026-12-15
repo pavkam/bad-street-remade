@@ -8,8 +8,8 @@ import { GameComponents } from '../dist/game/components.js';
 const initial = () => {
   const fields = { ...new GameComponents().renderer };
 
-  // Owners and the per-profile scroll rows are not starting values.
-  for (const name of ['game', 'rows', 'street']) {
+  // Owners, the collaborators it draws through and the per-profile scroll rows are not starting values.
+  for (const name of ['parts', 'rows', 'street']) {
     delete fields[name];
   }
 

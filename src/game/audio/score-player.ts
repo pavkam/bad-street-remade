@@ -1,9 +1,8 @@
-import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from '../../data/music.js';
-import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from '../../data/sound-cues.js';
+import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
+import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
-import { PlayingPart, type VoiceSignal } from './part.js';
-import type { GameComponents } from '../components.js';
-import type { GameSpeaker } from './speaker.js';
+import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
+import { type GameSpeaker, SpeakerMixer } from './speaker.js';
 
 /** Music tracks come first, then the effect tracks; each group has one track per voice. */
 const VOICES = 3;
@@ -22,7 +21,7 @@ interface TitleEntrance {
   readonly phrase: string;
   readonly visit: number;
   readonly nextEvent: number;
-  readonly state: Partial<PlayingPart>;
+  readonly state: VoiceState;
 }
 
 // The saved title performance includes each voice's release and vibrato phase.
@@ -116,7 +115,7 @@ function titleParts(instruments: ScoreInstruments): PlayingPart[] {
 
     player.start(music, part, bar, start.nextEvent);
 
-    return Object.assign(player, start.state);
+    return player.resume(start.state);
   });
 
   return parts;
@@ -127,7 +126,7 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
   return [
-    Object.assign(voice('knockdown-vibrato'), {
+    voice('knockdown-vibrato').resume({
       note: 'C',
       octave: 4,
       targetHz: 262.1383575618203,
@@ -136,7 +135,7 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
       vibratoSteps: 2,
       previousVibratoTargetHz: 11.737538398290464,
     }),
-    Object.assign(voice('knockdown-vibrato'), {
+    voice('knockdown-vibrato').resume({
       note: 'A',
       octave: 4,
       targetHz: 441.1358181357499,
@@ -146,7 +145,7 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
       vibratoRising: true,
       previousVibratoTargetHz: 2.934384599572616,
     }),
-    Object.assign(voice('knockdown-vibrato'), {
+    voice('knockdown-vibrato').resume({
       octave: 4,
       targetHz: 311.0447675546973,
       frequencyHz: 305.17599835555205,
@@ -161,6 +160,8 @@ export class ScorePlayer {
   initializedSoundSequence = 0;
   soundEnabled = true;
   musicEnabled = true;
+  /** Renders the voices as the speaker hears them; it reads this player's signals and switches. */
+  readonly speaker: SpeakerMixer = new SpeakerMixer(this);
   speakerVoiceCursor = 0;
   readonly sequencePriorities: readonly number[] = CUE_PRIORITIES_BY_SELECTOR;
 
@@ -172,7 +173,6 @@ export class ScorePlayer {
 
   private resumeDelay = EFFECT_RELEASE_STEPS;
   private fadeSteps = 0;
-  constructor(readonly game: GameComponents) {}
 
   private quietVoices(): void {
     for (const signal of this.signals) {
@@ -238,7 +238,7 @@ export class ScorePlayer {
       const part = requiredAt(this.tracks, first + voice);
 
       hadActivePart ||= part.active;
-      part.advance(this.game.definitions.instruments, lead, requiredAt(this.signals, voice));
+      part.advance(SCORE_INSTRUMENTS, lead, requiredAt(this.signals, voice));
       stillPlaying ||= part.active;
     }
 
@@ -264,6 +264,6 @@ export class ScorePlayer {
       this.advanceStep();
     }
 
-    this.game.speaker.renderTick(speaker);
+    this.speaker.renderTick(speaker);
   }
 }

@@ -1,13 +1,19 @@
 import spriteArtwork from 'badstr:actor-artwork';
-import { spriteFiles } from './data/actor-poses.js';
-import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS, RULE_GLYPH_ROWS } from './data/font.js';
+import { spriteFiles } from './game/actors/sheets.js';
+import {
+  FONT_GLYPH_COUNT,
+  FONT_SHEET_COLUMNS,
+  FONT_SHEET_TILES,
+  RULE_GLYPH_ROWS,
+} from './game/ui/font.js';
 import { requiredAt } from './game/encoding.js';
 
 import fontSheet from '../assets/graphics/font.bmp';
 import splash0 from '../assets/graphics/splash.bmp';
 import titleCga from '../assets/graphics/title-cga.bmp';
 import titleEga from '../assets/graphics/title-ega.bmp';
-import { CGA_RGB, type DisplayProfile, EGA_RGB } from './game/rendering/video-format.js';
+import { Screen } from './game/rendering/screen.js';
+import { CGA_RGB, type DisplayProfile, EGA_RGB, Picture } from './game/rendering/video-format.js';
 
 export const BUNDLED_ARTWORK = {
   font: fontSheet,
@@ -28,6 +34,7 @@ const BITMAP_MAGIC = 0x4d42;
 const RGB_MASK = 0xffffff;
 /** Byte offsets of the fields read from a Windows bitmap file and its 40-byte info header. */
 const BMP = {
+  signature: 0,
   fileSize: 2,
   pixelOffset: 10,
   headerSize: 14,
@@ -43,6 +50,9 @@ const FILE_HEADER_BYTES = 14;
 const INFO_HEADER_BYTES = 40;
 const PALETTE_ENTRY_BYTES = 4;
 const BITS_PER_PIXEL = 8;
+/** An indexed bitmap holds one colour plane, uncompressed. */
+const COLOR_PLANES = 1;
+const NO_COMPRESSION = 0;
 
 /** Read our uncompressed indexed BMP assets without color conversion losing palette indices. */
 export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
@@ -61,12 +71,12 @@ export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
   const paletteEnd = FILE_HEADER_BYTES + headerSize + colorCount * PALETTE_ENTRY_BYTES;
 
   if (
-    view.getUint16(0, true) !== BITMAP_MAGIC ||
+    view.getUint16(BMP.signature, true) !== BITMAP_MAGIC ||
     view.getUint32(BMP.fileSize, true) !== bytes.length ||
     headerSize !== INFO_HEADER_BYTES ||
-    view.getUint16(BMP.planes, true) !== 1 ||
+    view.getUint16(BMP.planes, true) !== COLOR_PLANES ||
     view.getUint16(BMP.bitsPerPixel, true) !== BITS_PER_PIXEL ||
-    view.getUint32(BMP.compression, true) !== 0 ||
+    view.getUint32(BMP.compression, true) !== NO_COMPRESSION ||
     width <= 0 ||
     height === 0 ||
     colorCount === 0 ||
@@ -104,13 +114,14 @@ export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
 
 /** Bundler imports are data URLs, so startup needs no separate image fetch. */
 export function decodeBitmapDataUrl(url: string): Uint8Array<ArrayBuffer> {
-  const match = /^data:image\/(?:bmp|x-ms-bmp);base64,([A-Za-z0-9+/=]+)$/.exec(url);
+  const match = /^data:image\/(?:bmp|x-ms-bmp);base64,(?<base64>[A-Za-z0-9+/=]+)$/.exec(url)?.groups
+    ?.base64;
 
-  if (!match) {
+  if (match === undefined) {
     throw new Error('Expected an embedded BMP asset');
   }
 
-  return Uint8Array.from(atob(requiredAt(match, 1)), (character) => character.charCodeAt(0));
+  return Uint8Array.from(atob(match), (character) => character.charCodeAt(0));
 }
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */
@@ -136,15 +147,15 @@ export interface ArtworkBitmaps {
   readonly splash: Uint8Array;
   readonly title: Readonly<Record<DisplayProfile, Uint8Array>>;
 }
-const TILE_SIZE = 8;
+const TILE_SIZE = Screen.tileSize;
 /** The authored picture sizes the decoder checks. */
-const TITLE_PICTURE = { width: 320, height: 200 } as const;
-const SPLASH_PICTURE = { width: 640, height: 200 } as const;
+const TITLE_PICTURE = { width: Picture.Width, height: Picture.Height } as const;
+const SPLASH_PICTURE = { width: Picture.MonochromeWidth, height: Picture.Height } as const;
 const SPRITE_PALETTE_COLORS = 16;
 /** The four CGA colours the title picture's palette may use, as indices into the 16-colour table. */
 const CGA_TITLE_COLORS = [0, 3, 5, 7] as const;
 
-/** The monochrome splash as 640 × 200 pixels that are 0 (black) or 1 (white). */
+/** The monochrome splash as double-width pixels that are 0 (black) or 1 (white). */
 function splashPixels(bitmap: IndexedBitmap): Uint8Array {
   if (bitmap.pixels.some((color) => color > 1)) {
     throw new Error('Splash artwork must be monochrome');
@@ -157,7 +168,9 @@ function titlePicture(source: Uint8Array, profile: DisplayProfile): IndexedBitma
   const picture = decodeIndexedBitmap(source);
 
   if (picture.width !== TITLE_PICTURE.width || picture.height !== TITLE_PICTURE.height) {
-    throw new Error('The title picture must be 320 × 200');
+    throw new Error(
+      `The title picture must be ${String(TITLE_PICTURE.width)} × ${String(TITLE_PICTURE.height)}`,
+    );
   }
 
   const palette =
@@ -179,9 +192,12 @@ function titlePicture(source: Uint8Array, profile: DisplayProfile): IndexedBitma
   return { ...picture, palette, pixels: picture.pixels.map((pixel) => requiredAt(inks, pixel)) };
 }
 
-/** Cut the font sheet into one picture per tile code, left to right and top to bottom. */
+/**
+ * Cut the font sheet into one picture per tile code: each drawn glyph from its cell of the sheet
+ * (see `FONT_SHEET_TILES`), the rule-drawn ones from their rows, and blank as an empty cell.
+ */
 function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
-  const rows = Math.ceil(FONT_GLYPH_COUNT / FONT_SHEET_COLUMNS);
+  const rows = Math.ceil(FONT_SHEET_TILES.length / FONT_SHEET_COLUMNS);
 
   if (
     sheet.width !== FONT_SHEET_COLUMNS * TILE_SIZE ||
@@ -192,11 +208,12 @@ function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
   }
 
   return Array.from({ length: FONT_GLYPH_COUNT }, (_, tile) => {
-    const left = (tile % FONT_SHEET_COLUMNS) * TILE_SIZE;
-    const top = Math.floor(tile / FONT_SHEET_COLUMNS) * TILE_SIZE;
+    const cell = FONT_SHEET_TILES.indexOf(tile);
+    const left = (cell % FONT_SHEET_COLUMNS) * TILE_SIZE;
+    const top = Math.floor(cell / FONT_SHEET_COLUMNS) * TILE_SIZE;
     const pixels = new Uint8Array(TILE_SIZE * TILE_SIZE);
 
-    for (let y = 0; y < TILE_SIZE; y++) {
+    for (let y = 0; cell >= 0 && y < TILE_SIZE; y++) {
       pixels.set(
         sheet.pixels.subarray(
           (top + y) * sheet.width + left,
@@ -261,7 +278,7 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
 
   const glyphs = fontGlyphs(decodeIndexedBitmap(assets.font));
   const sprites = new Map(
-    spriteFiles.map((name) => {
+    [...new Set(spriteFiles)].map((name) => {
       const bitmap = decodeIndexedBitmap(spriteBytes(assets, name));
 
       if (bitmap.palette.length !== SPRITE_PALETTE_COLORS) {
@@ -274,7 +291,9 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
   const splash = decodeIndexedBitmap(assets.splash);
 
   if (splash.width !== SPLASH_PICTURE.width || splash.height !== SPLASH_PICTURE.height) {
-    throw new Error('The publisher splash must be 640 × 200');
+    throw new Error(
+      `The publisher splash must be ${String(SPLASH_PICTURE.width)} × ${String(SPLASH_PICTURE.height)}`,
+    );
   }
 
   return {

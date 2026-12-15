@@ -1,0 +1,137 @@
+import { createHash } from 'node:crypto';
+import { recordedVariants, variantNumber } from './recorded-variants.mjs';
+import { GameComponents } from '../../dist/game/components.js';
+import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+
+const MAX_YIELDS = 400;
+
+/**
+ * The steps of the per-update action cycle that a behavior reaches through refresh() were once
+ * methods of the actor and are now functions in actors/action-cycle.ts. They are not part of what a
+ * behavior does, so a call to one is not recorded, whichever form it takes; what they write
+ * (the facing, the direction and the last selection) is in each recorded step instead. The digests
+ * are recorded with this rule on the code that still had the methods.
+ */
+const CYCLE_STEPS = new Set(['refreshAction', 'selectFacing', 'startSelection']);
+
+/**
+ * Runs one behavior generator of an actor by hand and records everything that makes its timing and
+ * effects: each yielded signal with the entity's record after it, and every call the generator makes
+ * to the actor's own methods (name, arguments, result), in order. Sub-generators are transparent
+ * (yield* delegation shows only as the yields), so a split into named sub-generators keeps the trace.
+ *
+ * `scripted` replaces an actor method's results with a fixed list (then falls back to the real one).
+ * `occupy` spawns those presets into the other slots first, to make artwork variants unavailable.
+ */
+export function traceBehavior({
+  preset,
+  method,
+  slot = 1,
+  via,
+  script,
+  scripted = {},
+  occupy = [],
+  random,
+  setup,
+}) {
+  let draws = 0;
+  const game = new GameComponents(random ?? ((limit) => (++draws * 37) % limit));
+
+  game.session.mode = { kind: 'players', count: 1 };
+  game.session.activePlayerOrdinal = 1;
+  game.session.active.streetId = 1;
+  game.scenes.resetStageAttackProgress();
+  game.entityAssets.resetEntityPool();
+  game.session.initializeEntityHeightLanes();
+  game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
+  game.entityAssets.initializeEntityFromDescriptor(1, preset);
+  occupy.forEach((other, index) => {
+    game.entityAssets.initializeEntityFromDescriptor(index + 2, other);
+  });
+  game.entities.items[0].x = 100;
+  game.entities.items[1].x = 150;
+  setup?.(game);
+
+  const services = game.actionFrames.createEntityActionServices({
+    controls: { readHeldButtons: () => 0 },
+    redrawLives() {},
+  });
+  const actor = game.actors.get(slot);
+
+  actor.servicesValue = services;
+  const log = [];
+  const queues = Object.fromEntries(Object.entries(scripted).map(([k, v]) => [k, [...v]]));
+  const proxy = new Proxy(actor, {
+    get(target, name, receiver) {
+      const value = Reflect.get(target, name, receiver);
+
+      if (typeof value !== 'function' || typeof name !== 'string') {
+        return value;
+      }
+
+      const isGenerator = value.constructor.name === 'GeneratorFunction';
+
+      return (...args) => {
+        if (isGenerator) {
+          return value.apply(receiver, args);
+        }
+
+        if (CYCLE_STEPS.has(name)) {
+          return value.apply(receiver, args);
+        }
+
+        const queue = queues[name];
+        const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
+
+        log.push([
+          name,
+          JSON.stringify(recordedVariants(args)),
+          JSON.stringify(recordedVariants(result)) ?? 'undefined',
+        ]);
+
+        return result;
+      };
+    },
+  });
+  const helper = via ? actor[via] : actor;
+
+  if (via) {
+    helper.player = proxy;
+  }
+
+  const generator = script ? script(proxy) : helper[method].call(via ? helper : proxy);
+  const steps = [];
+
+  for (let count = 0; count < MAX_YIELDS; count++) {
+    const { value, done } = generator.next();
+    const state = game.entities.items[slot];
+    const player = game.entities.items[0];
+
+    steps.push([
+      value,
+      state.frameSelector,
+      state.frameDuration,
+      state.actionMode,
+      state.y,
+      variantNumber(state.artwork),
+      state.health,
+      state.facing,
+      state.direction,
+      JSON.stringify(actor.control.lastSelection?.identity),
+      state.role,
+      player.health,
+      draws,
+      log.splice(0),
+    ]);
+
+    if (done) {
+      break;
+    }
+  }
+
+  return steps;
+}
+
+export function traceDigest(steps) {
+  return createHash('sha256').update(JSON.stringify(steps)).digest('hex');
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { screenText } from '../dist/data/screen-text.js';
+import { screenText } from '../dist/game/ui/screen-text.js';
 import { GameComponents } from '../dist/game/components.js';
 
 // The live parts of the screen text read domain values (a stage number, a player count, initials).
@@ -17,7 +17,7 @@ test('menu text shows the street, the player count and the plural S', () => {
     for (const players of [0, 1, 2]) {
       const state = new GameComponents();
 
-      state.session.menuStage = stage;
+      state.session.menuStreet = stage;
       state.session.menuPlayers = players;
       assert.deepEqual(liveTiles(screenText.menu, state), [
         49 + stage - 47,

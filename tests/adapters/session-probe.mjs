@@ -1,15 +1,21 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
-import { fontTiles } from '../../dist/data/font.js';
+import { fontTiles } from '../../dist/game/ui/font.js';
 import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
+import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
 export function scoreOf(player) {
-  return player.score;
+  return packedFromPlaces(player.score);
 }
 
 export function setScore(player, score) {
-  player.score = score;
+  player.score = placesOfPacked(score);
+}
+
+/** The addend for two packed decimal bytes, as the places an award adds. */
+export function additionOf({ low, middle }) {
+  return placesOfPacked((middle << 8) | low);
 }
 
 export function secondsOf(session) {
@@ -21,7 +27,7 @@ export function setSeconds(session, seconds) {
 }
 
 export function entryScoreOf(entry) {
-  return entry.score;
+  return packedFromPlaces(entry.score);
 }
 
 // A stage number counts the stages passed; the panel shows it as two decimal digits.
@@ -34,8 +40,21 @@ export function stageNumberOf(player) {
 }
 
 // Recorded entry states hold the displayed ASCII digits, as the original kept them.
-export function assignPlayerState(player, { stageTens, stageOnes, progress, ...rest }) {
+// Recorded entry states and fixtures name the street `variant` (and `level`); the player calls it streetId.
+export function assignPlayerState(
+  player,
+  { stageTens, stageOnes, progress, variant, difficulty, ...rest },
+) {
   Object.assign(player, rest);
+
+  // The original calls the restart point of the street its difficulty.
+  if (difficulty !== undefined) {
+    player.checkpoint = difficulty;
+  }
+
+  if (variant !== undefined) {
+    player.streetId = variant;
+  }
 
   if (progress !== undefined) {
     player.passedStageDigit = passedStageDigitOf(progress);
@@ -66,7 +85,7 @@ export function opponentPanelOf(hud) {
 // The menu's stored characters: ASCII "1" (49) is the first street, 48 + count the player digit,
 // and 47 (blank) or 83 ("S") the plural marker.
 export function menuStageOf(session) {
-  return 49 + session.menuStage;
+  return 49 + session.menuStreet;
 }
 
 export function menuPlayerMarkerOf(session) {

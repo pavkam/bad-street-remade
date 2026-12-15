@@ -1,0 +1,324 @@
+import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import type { ActorSpawn } from '../entities/entry.js';
+import { EntityKind } from '../entities/kinds.js';
+import { SpawnPreset } from '../entities/spawn-presets.js';
+import { firstSpriteImage } from './sheets.js';
+import {
+  type HitDefinition,
+  type InteractionDefinition,
+  InteractionId,
+  interactionTable,
+  UNREFERENCED_HIT,
+} from './interactions.js';
+import type { ActorClass, ActorClasses } from './registry.js';
+import { PlayerActor } from './player/actor.js';
+import { spawn as playerSpawn } from './player/spawn.js';
+import { hits as playerHits } from './player/hits.js';
+import { MafiosoActor } from './mafioso/actor.js';
+import { MafiosoBladeActor } from './mafioso/blade-actor.js';
+import {
+  blade as mafiosoBlade,
+  fromLeft as mafiosoFromLeft,
+  fromRight as mafiosoFromRight,
+} from './mafioso/spawn.js';
+import { hits as mafiosoHits } from './mafioso/hits.js';
+import { BasketBallerActor } from './basket-baller/actor.js';
+import { BasketballActor } from './basket-baller/ball-actor.js';
+import { ball as basketBallerBall, spawn as basketBallerSpawn } from './basket-baller/spawn.js';
+import { hits as basketBallerHits } from './basket-baller/hits.js';
+import { GrannyActor } from './granny/actor.js';
+import {
+  BombActor,
+  FlyingHeartActor,
+  GrannyPurseActor,
+  InvisibleProjectileActor,
+} from './props/thrown-object-actor.js';
+import {
+  fromLeft as grannyFromLeft,
+  fromRight as grannyFromRight,
+  purse as grannyPurse,
+} from './granny/spawn.js';
+import { GorillaActor } from './gorilla/actor.js';
+import { GorillaAttackActor } from './gorilla/attack-actor.js';
+import { attack as gorillaAttack, spawn as gorillaSpawn } from './gorilla/spawn.js';
+import { hits as gorillaHits } from './gorilla/hits.js';
+import { BulldogActor } from './bulldog/actor.js';
+import { spawn as bulldogSpawn } from './bulldog/spawn.js';
+import { hits as bulldogHits } from './bulldog/hits.js';
+import { KarateGuyActor } from './karate/actor.js';
+import { KarateHandsActor } from './karate/hands-actor.js';
+import { hands as karateHands, spawn as karateSpawn } from './karate/spawn.js';
+import { hits as karateHits } from './karate/hits.js';
+import { FattyActor } from './fatty/actor.js';
+import { spawn as fattySpawn } from './fatty/spawn.js';
+import { hits as fattyHits } from './fatty/hits.js';
+import { MotorcyclistActor } from './motorcyclist/actor.js';
+import { spawn as motorcyclistSpawn } from './motorcyclist/spawn.js';
+import { hits as motorcyclistHits } from './motorcyclist/hits.js';
+import { InvisibleScalperActor, ScalperActor } from './scalper/actor.js';
+import { invisible as scalperInvisible, spawn as scalperSpawn } from './scalper/spawn.js';
+import { SpeechBubbleActor } from './props/speech-bubble-actor.js';
+import {
+  bomb as propsBomb,
+  flyingHeart as propsFlyingHeart,
+  invisibleProjectile as propsInvisibleProjectile,
+  speechBubble as propsSpeechBubble,
+} from './props/spawn.js';
+import { hits as propsHits } from './props/hits.js';
+
+/** One kind of actor: the class that plays it and the artwork variant its pictures occupy. */
+export interface ActorKind {
+  readonly actor: ActorClass;
+  readonly artwork: AssetVariantDefinition;
+  /**
+   * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
+   * mafioso's pictures names `EntityKind.Mafioso` and gets its poses, reaction poses and first frame.
+   */
+  readonly sheet?: number;
+  /** The global sprite image pose 0 of this kind's sheet shows, when it is not the sheet's own. */
+  readonly firstFrame?: number;
+}
+
+/**
+ * What one family of actors brings to the game: its kinds (by entity kind), the presets it spawns
+ * (by preset number) and its hits (by interaction id). A game or test adds an enemy by passing a
+ * family beside the built-in ones (`GameComponentsOptions.families`).
+ */
+export interface ActorFamily {
+  readonly kinds: Readonly<Record<number, ActorKind>>;
+  readonly spawns: Readonly<Record<number, ActorSpawn>>;
+  readonly hits?: Readonly<Record<number, HitDefinition>>;
+}
+
+function family(declaration: ActorFamily): ActorFamily {
+  return declaration;
+}
+
+const player = family({
+  kinds: {
+    [EntityKind.Player]: { actor: PlayerActor, artwork: ArtworkVariant.Player },
+  },
+  spawns: {
+    [SpawnPreset.Player]: playerSpawn,
+  },
+  hits: playerHits,
+});
+
+const mafioso = family({
+  kinds: {
+    [EntityKind.Mafioso]: { actor: MafiosoActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.MafiosoBlade]: { actor: MafiosoBladeActor, artwork: ArtworkVariant.Prop },
+  },
+  spawns: {
+    [SpawnPreset.MafiosoFromRight]: mafiosoFromRight,
+    [SpawnPreset.MafiosoFromLeft]: mafiosoFromLeft,
+    [SpawnPreset.MafiosoBlade]: mafiosoBlade,
+  },
+  hits: mafiosoHits,
+});
+
+const basketBaller = family({
+  kinds: {
+    [EntityKind.BasketBaller]: { actor: BasketBallerActor, artwork: ArtworkVariant.TallLeft },
+    [EntityKind.Basketball]: { actor: BasketballActor, artwork: ArtworkVariant.Prop },
+  },
+  spawns: {
+    [SpawnPreset.BasketBaller]: basketBallerSpawn,
+    [SpawnPreset.Basketball]: basketBallerBall,
+  },
+  hits: basketBallerHits,
+});
+
+const granny = family({
+  kinds: {
+    [EntityKind.Granny]: { actor: GrannyActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.GrannyPurse]: { actor: GrannyPurseActor, artwork: ArtworkVariant.Prop },
+  },
+  spawns: {
+    [SpawnPreset.GrannyFromRight]: grannyFromRight,
+    [SpawnPreset.GrannyFromLeft]: grannyFromLeft,
+    [SpawnPreset.GrannyPurse]: grannyPurse,
+  },
+});
+
+const gorilla = family({
+  kinds: {
+    [EntityKind.Gorilla]: { actor: GorillaActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.GorillaAttack]: { actor: GorillaAttackActor, artwork: ArtworkVariant.Prop },
+  },
+  spawns: {
+    [SpawnPreset.Gorilla]: gorillaSpawn,
+    [SpawnPreset.GorillaAttack]: gorillaAttack,
+  },
+  hits: gorillaHits,
+});
+
+const bulldog = family({
+  kinds: {
+    [EntityKind.Bulldog]: { actor: BulldogActor, artwork: ArtworkVariant.LowerLeft },
+  },
+  spawns: {
+    [SpawnPreset.Bulldog]: bulldogSpawn,
+  },
+  hits: bulldogHits,
+});
+
+const karate = family({
+  kinds: {
+    [EntityKind.KarateGuy]: { actor: KarateGuyActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.KarateHands]: { actor: KarateHandsActor, artwork: ArtworkVariant.Prop },
+  },
+  spawns: {
+    [SpawnPreset.KarateGuy]: karateSpawn,
+    [SpawnPreset.KarateHands]: karateHands,
+  },
+  hits: karateHits,
+});
+
+const fatty = family({
+  kinds: {
+    [EntityKind.Fatty]: { actor: FattyActor, artwork: ArtworkVariant.LowerLeft },
+  },
+  spawns: {
+    [SpawnPreset.Fatty]: fattySpawn,
+  },
+  hits: fattyHits,
+});
+
+const motorcyclist = family({
+  kinds: {
+    [EntityKind.Motorcyclist]: { actor: MotorcyclistActor, artwork: ArtworkVariant.FullField },
+  },
+  spawns: {
+    [SpawnPreset.Motorcyclist]: motorcyclistSpawn,
+  },
+  hits: motorcyclistHits,
+});
+
+const scalper = family({
+  kinds: {
+    [EntityKind.Scalper]: { actor: ScalperActor, artwork: ArtworkVariant.LowerLeft },
+    [EntityKind.InvisibleScalper]: {
+      actor: InvisibleScalperActor,
+      artwork: ArtworkVariant.LowerLeft,
+    },
+  },
+  spawns: {
+    [SpawnPreset.Scalper]: scalperSpawn,
+    [SpawnPreset.InvisibleScalper]: scalperInvisible,
+  },
+});
+
+const props = family({
+  kinds: {
+    [EntityKind.SpeechBubble]: { actor: SpeechBubbleActor, artwork: ArtworkVariant.UpperBand },
+    [EntityKind.FlyingHeart]: { actor: FlyingHeartActor, artwork: ArtworkVariant.Prop },
+    [EntityKind.InvisibleProjectile]: {
+      actor: InvisibleProjectileActor,
+      artwork: ArtworkVariant.Prop,
+    },
+    [EntityKind.Bomb]: { actor: BombActor, artwork: ArtworkVariant.Prop },
+  },
+  spawns: {
+    [SpawnPreset.SpeechBubble]: propsSpeechBubble,
+    [SpawnPreset.FlyingHeart]: propsFlyingHeart,
+    [SpawnPreset.InvisibleProjectile]: propsInvisibleProjectile,
+    [SpawnPreset.Bomb]: propsBomb,
+  },
+  hits: propsHits,
+});
+
+/** The families the original game has, in the order of their kinds. */
+export const FAMILIES: readonly ActorFamily[] = [
+  player,
+  mafioso,
+  basketBaller,
+  granny,
+  gorilla,
+  bulldog,
+  karate,
+  fatty,
+  motorcyclist,
+  scalper,
+  props,
+];
+
+/** What the artwork and action code know about a kind: its artwork and where its sprites start. */
+export interface EntityRoleDefinition {
+  readonly artwork: AssetVariantDefinition;
+  /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
+  readonly sheet: number;
+  /** The global sprite image a pose number 0 of this role's sprite sheet shows. */
+  readonly firstFrame: number;
+}
+
+/** The actor class of every entity kind of `families`, by kind. */
+export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
+  return Object.fromEntries(
+    families.flatMap(({ kinds }) =>
+      Object.entries(kinds).map(([kind, { actor }]) => [kind, actor] as const),
+    ),
+  );
+}
+
+/** The roles of `families` in kind order (the kinds must be numbered without a gap). */
+export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDefinition[] {
+  const roles: EntityRoleDefinition[] = [];
+
+  for (const { kinds } of families) {
+    for (const [kind, { artwork, firstFrame, sheet }] of Object.entries(kinds)) {
+      const poses = sheet ?? Number(kind);
+
+      roles[Number(kind)] = {
+        artwork,
+        sheet: poses,
+        firstFrame: firstFrame ?? firstSpriteImage(poses),
+      };
+    }
+  }
+
+  return roles;
+}
+
+/** The next entity kind a family can claim: the kinds are numbered without a gap. */
+export function nextKind(families: readonly ActorFamily[]): number {
+  return rolesOf(families).length;
+}
+
+/** The next spawn preset number a family can claim. */
+export function nextPreset(families: readonly ActorFamily[]): number {
+  return Math.max(-1, ...Object.keys(spawnsOf(families)).map(Number)) + 1;
+}
+
+/** The next interaction id a family's hit can claim. */
+export function nextHit(families: readonly ActorFamily[]): number {
+  return interactionsOf(families).length;
+}
+
+/** Every spawn preset of `families`, by preset number. */
+export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<number, ActorSpawn>> {
+  return families.reduce<Record<number, ActorSpawn>>(
+    (all, { spawns }) => Object.assign(all, spawns),
+    {},
+  );
+}
+
+/**
+ * Every hit of `families` as the geometry code reads it, by interaction id. The hit no move
+ * requests (`UNREFERENCED_HIT`) fills its place, which the recorded fixtures index past.
+ */
+export function interactionsOf(families: readonly ActorFamily[]): readonly InteractionDefinition[] {
+  return interactionTable({
+    [InteractionId.Unreferenced]: UNREFERENCED_HIT,
+    ...families.reduce<Record<number, HitDefinition>>(
+      (all, { hits }) => Object.assign(all, hits),
+      {},
+    ),
+  });
+}
+
+/** The built-in actor of every entity kind. */
+export const ACTOR_CLASSES: ActorClasses = actorClassesOf(FAMILIES);
+
+/** The built-in spawn presets, by preset number. */
+export const actorSpawns: Readonly<Record<number, ActorSpawn>> = spawnsOf(FAMILIES);

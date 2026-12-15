@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { openArchive, sweep } from './original-street.mjs';
-import { crop, project, readStreet, street, writeImage } from './street-one.mjs';
+import { crop, project, readStreet, street, writeImage } from './png-image.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -183,7 +183,7 @@ for (const profile of ['cga', 'ega']) {
   if (values.bake) {
     bake(profile);
   }
-  for (const level of street.levels) {
+  for (const level of street.streetIds) {
     const openingLogical = new Map();
     for (const [checkpoint, entry] of entries.entries()) {
       const name = `${profile}-${level}-${checkpoint}`;

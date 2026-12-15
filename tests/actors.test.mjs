@@ -1,3 +1,4 @@
+import { beginAction } from '../dist/game/actors/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
@@ -7,7 +8,7 @@ import { MotionPhase } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 
 function fixture(behavior = SpawnBehavior.Default) {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();
@@ -68,7 +69,7 @@ test('native actor instances are discarded when a slot is reused or the pool is 
   assert.equal(first.state, game.entities.items[1]);
   game.entityAssets.releaseEntityAssetStorage(1);
   game.entities.items[1].role = 255;
-  game.entities.items[1].assetVariant = 255;
+  game.entities.items[1].artwork = undefined;
   game.entityAssets.initializeEntityFromDescriptor(
     1,
     SpawnPreset.SpeechBubble,
@@ -90,14 +91,15 @@ test('shared recovery starts a native sequence and session reset disposes it', (
 
   assert.ok(actor.running);
   const native = game.actors.get(1);
-  const result = native.beginAction(
+  const result = beginAction(
+    native,
     native.select(native.beginFixedRecovery.bind(native), 'recovery'),
     services,
   );
 
   assert.equal(result.kind, 'actor');
   assert.equal(actor.running, true);
-  assert.equal(actor.animation, 'begin-fixed-recovery');
+  assert.equal(native.control.lastSelection.identity.name, 'recovery');
   resetSessionWorkspace(game);
   assert.equal(game.actors.get(1), undefined);
 });

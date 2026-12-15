@@ -1,9 +1,12 @@
+import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
-import { HEIGHT_LANE_COUNT, LANE_BAND_HEIGHT, STANDING_ROW } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 
-import type { GameComponents } from '../components.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { StreetRegistry } from '../streets/registry.js';
+import type { StageDirector } from '../world/stage.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import { NO_SCORE, type Score } from './score-value.js';
 import {
   countdownAfterLeavingStage,
@@ -11,42 +14,27 @@ import {
   stagePhase,
   stepClearCountdown,
 } from './stage-completion.js';
-import { nextStageNumber, SECONDS_PER_TEN, stageNumberDigits } from './digits.js';
+import { GameParameters } from '../parameters.js';
+import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
+import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
-/** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
-const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
-const DIFFICULTY_WRAP_MASK = DIFFICULTY_TIME_PENALTY_SECONDS.length - 1;
+/** The checkpoint penalties wrap after the last one (three checkpoints, four entries). */
+const CHECKPOINT_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.length - 1;
 /** Health is a signed byte in the original: 128 and up is below zero, where the drain stops. */
 const FIRST_NEGATIVE_HEALTH = 128;
-/** Rows between the baselines of neighbouring entity height lanes. */
-const LANE_SPACING = LANE_BAND_HEIGHT;
-/** The row on which opponents stand: height lane baselines step up from it, and the scene starts at the player's row. */
-
-/** Each player record keeps one spawn byte per spawnable actor kind. */
-export const SPAWN_MEMORY_SLOTS = 20;
-/** The menu only remembers streets before the Level 8 content as reached; later ones loop. */
 /**
  * The menu offers a street only up to the furthest one reached, and the original keeps that
- * record for the first eight variants; later streets never raise it. Streets added beyond the
+ * record for the first eight streets; later streets never raise it. Streets added beyond the
  * original ten fall in the untracked range.
  */
-const FIRST_UNTRACKED_VARIANT = 8;
+const FIRST_UNTRACKED_STREET = 8;
 
 /** A new game offers the first three streets in the menu before any has been reached. */
-export const INITIAL_FURTHEST_VARIANT = 3;
-/** A player starts with, and can hold, at most this many lives. */
-export const MAX_PLAYER_LIVES = 5;
-/** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
-const MINIMUM_PENALIZED_SECONDS = 30;
-const TICKS_PER_CLOCK_SECOND = 50;
-/** Updates the finished stage keeps running after its last opponent is gone, before the next one starts. */
-const STAGE_CLEAR_DELAY_UPDATES = 25;
-const PLAYER_ORDINAL_SWAP = 3;
-
-/** Player one and player two trade places; ordinal 1 becomes 2 and 2 becomes 1. */
-function otherPlayerOrdinal(ordinal: number): number {
-  return ordinal ^ PLAYER_ORDINAL_SWAP;
-}
+export const INITIAL_FURTHEST_STREET = 3;
+/** The decimal base of the stage counter's digits. */
+const DECIMAL_BASE = 10;
+/** A street's time limit counts down from a whole number of tens of seconds. */
+const TIME_LIMIT_STEP_SECONDS = 10;
 
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 export interface LifecycleServices {
@@ -59,8 +47,8 @@ export interface LifecycleServices {
 export interface PlayerState {
   lives: number;
   score: Score;
-  spawnMemory: number[];
-  variant: number;
+  /** The street being played (its `StreetDefinition.id`; 0 before the first). */
+  streetId: number;
   /**
    * The ones digit of the stage number the player last passed; undefined until one is. Only
    * whether it is set matters (a passed stage earns the time-bonus screen), but the digit is
@@ -68,9 +56,8 @@ export interface PlayerState {
    */
   passedStageDigit: number | undefined;
   completionCountdown: number;
-  difficulty: number;
-  bonusCounter: number;
-  rewardCounter: number;
+  /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
+  checkpoint: number;
   /** Stages passed so far, shown on the panel as two digits. */
   stageNumber: number;
 }
@@ -88,15 +75,22 @@ function createPlayerState(): PlayerState {
   return {
     lives: 0,
     score: NO_SCORE,
-    spawnMemory: Array.from({ length: SPAWN_MEMORY_SLOTS }, () => 0),
-    variant: 0,
+    streetId: 0,
     passedStageDigit: undefined,
     completionCountdown: 0,
-    difficulty: 0,
-    bonusCounter: 0,
-    rewardCounter: 0,
+    checkpoint: 0,
     stageNumber: 0,
   };
+}
+
+/** What the players need of the game: the entity pool, streets, stage director and renderer responses. */
+export interface PlayerSessionContext {
+  readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot' | 'resetHeightLanes'>;
+  readonly streets: Pick<StreetRegistry, 'definition'>;
+  readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
+  readonly renderer: Pick<SceneRenderer, 'rendererResponseCount' | 'holdBoundaryResponse'>;
+  /** The grannies' purse counters start every session from nothing. */
+  readonly purse: Pick<PurseBonus, 'reset'>;
 }
 
 export class PlayerSession {
@@ -111,41 +105,40 @@ export class PlayerSession {
     this.mode = count === 0 ? { kind: 'attract' } : { kind: 'players', count };
   }
 
-  activePlayerOrdinal = 0;
+  activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
   savedPlayerCountBeforeDemo = 0;
   /** Whole seconds left on the stage clock; the panel shows them as three decimal digits. */
   stageSecondsRemaining = 0;
   stageTimerTickCountdown = 0;
-  furthestVariant = 0;
+  furthestStreetId = 0;
   attractCountdown = 0;
   /** The street the menu offers to start on, counted from zero. */
-  menuStage = 0;
+  menuStreet = 0;
   /** The player count the menu last showed; "PLAYER" takes an S unless it is one. */
   menuPlayers = 0;
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: PlayerSessionContext) {}
 
   /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
   resetForNewSession(): void {
     this.playerCount = 0;
-    this.activePlayerOrdinal = 0;
+    this.activePlayerOrdinal = PlayerOrdinal.None;
     this.savedPlayerCountBeforeDemo = 0;
     this.stageSecondsRemaining = 0;
     this.stageTimerTickCountdown = 0;
-    this.furthestVariant = 0;
+    this.furthestStreetId = 0;
     this.attractCountdown = 0;
 
     for (const player of [this.active, this.alternate]) {
-      player.variant = 0;
+      player.streetId = 0;
       player.passedStageDigit = undefined;
       player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
       player.lives = 0;
       player.score = NO_SCORE;
-      player.difficulty = 0;
-      player.bonusCounter = 0;
-      player.rewardCounter = 0;
+      player.checkpoint = 0;
     }
 
     this.alternate.stageNumber = 0;
+    this.game.purse.reset();
   }
 
   switchPlayerState(): boolean {
@@ -165,40 +158,37 @@ export class PlayerSession {
   }
 
   initializeEntityHeightLanes(): void {
-    let height = STANDING_ROW;
-
-    for (let lane = HEIGHT_LANE_COUNT - 1; lane >= 0; lane--) {
-      height -= LANE_SPACING;
-      this.game.entities.laneBaselines[lane] = height;
-    }
+    this.game.entities.resetHeightLanes();
   }
 
-  advanceStageState(): { variant: number } {
-    this.active.passedStageDigit = stageNumberDigits(this.active.stageNumber).ones;
-    this.active.stageNumber = nextStageNumber(this.active.stageNumber);
-    const variant = this.game.levels.definition(this.active.variant).nextId;
+  advanceStageState(): { streetId: number } {
+    // The progress digit is the ones place of the stage number just completed.
+    this.active.passedStageDigit = this.active.stageNumber % DECIMAL_BASE;
+    // The counter shows two digits, so it wraps back to zero after 99.
+    this.active.stageNumber = (this.active.stageNumber + 1) % 10 ** STAGE_NUMBER_CELLS;
+    const streetId = this.game.streets.definition(this.active.streetId).nextId;
 
-    this.active.variant = variant;
+    this.active.streetId = streetId;
 
-    if (variant < FIRST_UNTRACKED_VARIANT && variant >= this.furthestVariant) {
-      this.furthestVariant = variant;
+    if (streetId < FIRST_UNTRACKED_STREET && streetId >= this.furthestStreetId) {
+      this.furthestStreetId = streetId;
     }
 
-    return { variant };
+    return { streetId };
   }
 
-  /** Start the next game at `stage`, a content variant that also seeds the displayed stage count. */
-  selectStartingStage(stage: number): void {
+  /** Start the next game at `streetId`, which also seeds the displayed stage count. */
+  selectStartingStage(streetId: number): void {
     for (const player of [this.active, this.alternate]) {
-      player.variant = stage;
-      player.stageNumber = stage;
+      player.streetId = streetId;
+      player.stageNumber = streetId;
     }
   }
 
   initializeStageSpawnStream(): void {
-    if (!this.game.stage.initializeLevel(this.active.variant, this.active.difficulty)) {
+    if (!this.game.stage.startEncounter(this.active.streetId, this.active.checkpoint)) {
       throw new RangeError(
-        `Unsupported stage ${String(this.active.variant)} checkpoint ${String(this.active.difficulty)}`,
+        `Unsupported stage ${String(this.active.streetId)} checkpoint ${String(this.active.checkpoint)}`,
       );
     }
   }
@@ -209,7 +199,7 @@ export class PlayerSession {
     }
 
     if (this.stageTimerTickCountdown === 0) {
-      this.stageTimerTickCountdown = TICKS_PER_CLOCK_SECOND;
+      this.stageTimerTickCountdown = GameParameters.stage.updatesPerClockSecond;
 
       if (this.stageSecondsRemaining !== 0) {
         this.stageSecondsRemaining--;
@@ -227,15 +217,16 @@ export class PlayerSession {
   }
 
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {
-    const { timeLimitSeconds } = this.game.levels.definition(this.active.variant);
+    const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
     // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
-    const limit = Math.floor(timeLimitSeconds / SECONDS_PER_TEN) * SECONDS_PER_TEN;
+    const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
     const penalty = requiredAt(
-      DIFFICULTY_TIME_PENALTY_SECONDS,
-      this.active.difficulty & DIFFICULTY_WRAP_MASK,
+      GameParameters.stage.checkpointTimePenaltySeconds,
+      this.active.checkpoint & CHECKPOINT_WRAP_MASK,
     );
 
-    this.stageSecondsRemaining = limit >= penalty ? limit - penalty : MINIMUM_PENALIZED_SECONDS;
+    this.stageSecondsRemaining =
+      limit >= penalty ? limit - penalty : GameParameters.stage.minimumPenalizedSeconds;
     markDirty();
     drawDigits();
   }
@@ -291,7 +282,7 @@ export class PlayerSession {
         this.game.stage.encounter.finished &&
         this.countNonplayers() === 0
       ) {
-        this.active.completionCountdown = STAGE_CLEAR_DELAY_UPDATES;
+        this.active.completionCountdown = GameParameters.stage.clearDelayUpdates;
       }
 
       return false;
@@ -305,7 +296,7 @@ export class PlayerSession {
       return false;
     }
 
-    this.active.difficulty = 0;
+    this.active.checkpoint = 0;
 
     return true;
   }

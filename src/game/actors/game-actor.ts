@@ -1,4 +1,4 @@
-import { hasShortActionBank } from '../../data/artwork-rules.js';
+import { hasShortActionBank } from '../entities/artwork-rules.js';
 import {
   type ActionIdentity,
   ActionMode,
@@ -15,18 +15,14 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import {
-  ActorDirection,
-  BoundaryMode,
-  Facing,
-  FramePhase,
-  MotionPhase,
-} from '../entities/motion-rules.js';
+import { Facing } from '../entities/motion-rules.js';
+import { refreshAction } from './action-cycle.js';
+import { restoreTransformedAsset } from './combat/transform.js';
 import { ControlButton } from '../input/control-button.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
-import { ActorWorld, isDepleted, RULES } from './actor-world.js';
+import { ActorWorld, RANDOM_RANGE } from './actor-world.js';
 
 export type { ActorFacing, ActorInteraction, LinkedSpawn } from './actor-world.js';
 
@@ -50,14 +46,13 @@ class BehaviorScript extends Script {
 }
 interface SuspendedAction {
   readonly sequence: Script;
-  readonly name: string | null;
   readonly frames: number;
   readonly lastFrame: ActorWorld['lastFrame'];
 }
 
 /** Action ownership: reactions select methods, and suspended generators retain local progress. */
 
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from './shared/combat-moves.js';
 
 export abstract class GameActor extends ActorWorld {
   private readonly reactions: Record<ReactionPhase, ActorReaction | null> = {
@@ -79,17 +74,19 @@ export abstract class GameActor extends ActorWorld {
     return this.unsupportedResponse(`signal:${String(signal)}`);
   }
 
-  protected deathResponse(): ActionSelection {
+  /** The action an actor takes when its stamina is gone. */
+  deathResponse(): ActionSelection {
     return this.unsupportedResponse('death');
   }
 
-  protected timeoutResponse(): ActionSelection {
+  /** The action an actor takes when the stage's timer runs out on it. */
+  timeoutResponse(): ActionSelection {
     return this.unsupportedResponse('timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
 
-  protected get defaultSelection(): ActionSelection {
+  get defaultSelection(): ActionSelection {
     const selection = this.control.defaultSelection;
 
     if (!selection) {
@@ -139,7 +136,7 @@ export abstract class GameActor extends ActorWorld {
     }
 
     this.behaviorValue = behavior;
-    this.start(behavior.name);
+    this.start();
   }
 
   beforeFrame(services: ActorServices): void {
@@ -166,7 +163,7 @@ export abstract class GameActor extends ActorWorld {
 
   protected override transition(kind: 'refresh' | 'resume', services: ActorServices): ActorUpdate {
     if (kind === 'refresh') {
-      const result = this.refreshAction(services);
+      const result = refreshAction(this, services);
 
       return { kind: 'actor', removed: result.removed };
     }
@@ -183,7 +180,6 @@ export abstract class GameActor extends ActorWorld {
     if ('sequence' in suspended) {
       this.stop();
       this.sequence = suspended.sequence;
-      this.animationValue = suspended.name;
       this.framesPresented = suspended.frames;
       this.lastFrame = suspended.lastFrame;
     } else {
@@ -207,7 +203,6 @@ export abstract class GameActor extends ActorWorld {
     } else if (this.sequence) {
       this.suspended = {
         sequence: this.sequence,
-        name: this.animation,
         frames: this.framesPresented,
         lastFrame: this.lastFrame,
       };
@@ -217,7 +212,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   saveFixedAction(create: BehaviorFactory): void {
-    this.suspended = { name: 'fallingRecovery', create };
+    this.suspended = { create };
   }
 
   saveWhenFacingChanges(): boolean {
@@ -238,13 +233,12 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedRecoveryReady(): boolean {
-    const linked = this.game.entities.slot(this.state.linkedSlot).linkedState;
+    const linked = this.state.linked.linkedState;
     const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
     const reaction = this.reactions.always;
 
     if (ready && reaction) {
       reaction.respond = {
-        name: 'refreshInput',
         create: () => this.refreshSelection(),
       };
     }
@@ -257,29 +251,24 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedRecoveryIdle(): boolean {
-    const linked = this.game.entities.slot(this.state.linkedSlot).linkedState;
+    const linked = this.state.linked.linkedState;
     const reaction = this.reactions.always;
 
     if (linked === LinkedState.Idle && reaction) {
       reaction.respond = {
-        name: 'restoreTransformedAsset',
-        create: () => this.restoreTransformed(),
+        create: () => restoreTransformedAsset(this),
       };
     }
 
     return isLinkedAttackOver(linked);
   }
 
-  protected restoreTransformed(): ActorSequence {
-    return this.restoreTransformedAsset();
-  }
-
-  get stageVariant(): number {
-    return this.game.session.active.variant;
+  get streetId(): number {
+    return this.game.session.active.streetId;
   }
 
   select(
-    routine: BehaviorFactory,
+    behavior: BehaviorFactory,
     identity: string | ActionIdentity,
     policy: ActionPolicy = {},
   ): ActionSelection {
@@ -288,10 +277,7 @@ export abstract class GameActor extends ActorWorld {
       allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
-        name: routine.name
-          .replace(/^bound /, '')
-          .replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
-        create: routine,
+        create: behavior,
         acceptsRequest: policy.acceptsRequest ?? true,
       },
     };
@@ -333,162 +319,6 @@ export abstract class GameActor extends ActorWorld {
 
   requestImpact(impact: Impact): void {
     this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
-  }
-
-  prepareAction(): void {
-    this.state.actionLockTicks = Math.max(0, this.state.actionLockTicks - 1);
-    const request = this.control.pending;
-
-    this.control.requestPolicy = request?.policy ?? 'none';
-    const mode = this.state.actionMode;
-
-    if (
-      request &&
-      ((request.policy === 'interrupt' && mode === ActionMode.Interruptible) ||
-        (request.policy === 'forced' && mode < ActionMode.Locked))
-    ) {
-      if (request.selection.behavior.acceptsRequest) {
-        this.control.desiredSelection = request.selection;
-        this.control.immediate = true;
-        this.state.frameDuration = 0;
-      }
-
-      return;
-    }
-
-    this.control.pending = null;
-    this.control.desiredSelection = this.defaultSelection;
-    this.control.immediate = false;
-  }
-
-  private requestLifecycleAction(): void {
-    if (isDepleted(this.state.health)) {
-      if (this.control.death === 'immediate' || this.control.death === 'guarded') {
-        return;
-      }
-
-      const immediate = this.state.actionMode < ActionMode.Locked;
-
-      this.control.desiredSelection = this.deathResponse();
-      this.control.immediate = immediate;
-      this.control.death = immediate ? 'immediate' : 'queued';
-
-      if (immediate) {
-        return;
-      }
-    }
-
-    if (!this.state.timeoutTrigger || this.control.immediate) {
-      return;
-    }
-
-    const immediate =
-      sameIdentity(this.control.lastSelection?.identity, this.defaultSelection.identity) &&
-      this.state.actionMode === ActionMode.Interruptible;
-
-    this.control.desiredSelection = this.timeoutResponse();
-    this.control.immediate = immediate;
-  }
-
-  private selectFacing(selection: ActionSelection): void {
-    this.state.direction =
-      this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
-    this.control.lastSelection = selection;
-  }
-
-  private startSelection(selection: ActionSelection): boolean {
-    if (
-      isDepleted(this.state.health) &&
-      this.state.actionMode < ActionMode.Locked &&
-      this.control.death !== 'immediate' &&
-      this.control.death !== 'guarded'
-    ) {
-      this.control.death = 'guarded';
-
-      return false;
-    }
-
-    this.state.actionMode = ActionMode.Interruptible;
-    this.state.motionRate = 0;
-    this.state.movingLeft = false;
-    this.state.linkedState = LinkedState.Idle;
-    this.state.boundaryMode = BoundaryMode.Offscreen;
-    this.state.motionPhase = MotionPhase.Inactive;
-    this.beginBehavior(selection.behavior);
-
-    return true;
-  }
-
-  beginAction(selection: ActionSelection, services: ActorServices): ActorUpdate {
-    this.control.desiredSelection = selection;
-    this.control.immediate = false;
-    this.control.lastSelection = selection;
-
-    if (this.control.requestPolicy === 'interrupt') {
-      this.saveCurrentAction();
-      this.control.resumeSelection = selection;
-    }
-
-    this.selectFacing(selection);
-
-    if (!this.startSelection(selection)) {
-      return this.beginAction(this.deathResponse(), services);
-    }
-
-    return this.advance(services);
-  }
-
-  private refreshAction(services: ActorServices): ActorUpdate {
-    const selection = this.readSelection(services.controls);
-    const input = selection.identity;
-
-    this.control.lastSelection = selection;
-    const facing =
-      input.kind === 'input' &&
-      input.buttons < ControlButton.Attack &&
-      input.buttons & ControlButton.Horizontal
-        ? input.buttons & ControlButton.Left
-          ? Facing.Left
-          : Facing.Right
-        : selection.facingOnRefresh;
-
-    if (facing !== undefined && facing !== this.state.facing) {
-      this.state.facing = facing;
-      this.state.framePhase = FramePhase.Pending;
-    }
-
-    this.selectFacing(selection);
-
-    if (!this.startSelection(selection)) {
-      return this.beginAction(this.deathResponse(), services);
-    }
-
-    return this.advance(services);
-  }
-
-  advanceAnimation(services: ActorServices): void {
-    if (this.state.actionLockTicks >= 2) {
-      return;
-    }
-
-    if (this.state.frameDuration > 0 && --this.state.frameDuration > 0) {
-      return;
-    }
-
-    this.game.entities.currentEntitySlot = this.slot;
-    this.requestLifecycleAction();
-    let result: ActorUpdate;
-
-    if (this.control.immediate) {
-      result = this.beginAction(this.control.desiredSelection ?? this.defaultSelection, services);
-    } else {
-      this.beforeFrame(services);
-      result = this.advance(services);
-    }
-
-    if (!result.removed) {
-      this.game.geometry.updateEntityFrameFromHeight(this.slot);
-    }
   }
 
   repeat(count: number): boolean {
@@ -537,11 +367,11 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedActionActive(): boolean {
-    return isLinkedAttackInProgress(this.game.entities.slot(this.state.linkedSlot).linkedState);
+    return isLinkedAttackInProgress(this.state.linked.linkedState);
   }
 
   randomAtLeast(threshold: number): boolean {
-    return this.game.randomInteger(RULES.randomRange) >= threshold;
+    return this.game.randomInteger(RANDOM_RANGE) >= threshold;
   }
 
   /**
@@ -552,7 +382,7 @@ export abstract class GameActor extends ActorWorld {
   assignCurrentAssetEffect(): boolean {
     this.game.renderer.drawPropWithSingleLines();
 
-    return hasShortActionBank(this.state.assetVariant);
+    return hasShortActionBank(this.state.artwork);
   }
 
   /** Whether the player faces right (the original also reassigned the actor's draw action). */
@@ -560,24 +390,12 @@ export abstract class GameActor extends ActorWorld {
     return this.playerFacesRight();
   }
 
-  protected *restoreAssetAndRefresh(): ActorSequence {
+  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
+  *restoreAssetAndRefresh(): ActorSequence {
     const move = COMBAT_MOVES.restoreAssetAndRefresh;
 
     yield this.presentFrame(move.landing);
     this.replaceAsset(move.restoreVariant);
     yield this.refresh();
-  }
-
-  protected *restoreTransformedAsset(): ActorSequence {
-    const move = COMBAT_MOVES.restoreTransformedAsset;
-
-    this.restoreAssetVariant();
-
-    if (!this.replaceAsset(move.restoreVariant)) {
-      yield this.remove();
-    } else {
-      yield this.presentFrame(move.recover);
-      yield this.refresh();
-    }
   }
 }

@@ -5,15 +5,15 @@ import { GameComponents } from '../dist/game/components.js';
 // The displayed stage number counts the streets played; the street itself follows each
 // definition's nextId, so the displayed number is not the street's id once the order leaves 1 to 7.
 test('the displayed stage number counts streets while the street id follows progression', () => {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
   const walked = [];
 
   game.session.selectStartingStage(0);
 
   for (let step = 0; step < 14; step++) {
-    const { variant } = game.session.advanceStageState();
+    const { streetId } = game.session.advanceStageState();
 
-    walked.push([variant, game.session.active.stageNumber]);
+    walked.push([streetId, game.session.active.stageNumber]);
   }
 
   assert.deepEqual(

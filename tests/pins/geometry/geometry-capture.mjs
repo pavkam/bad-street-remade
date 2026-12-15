@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import { recordedEntity, setRecorded } from '../../adapters/recorded-entity.mjs';
+import { variantAt } from '../../adapters/recorded-variants.mjs';
 import { boundaryResponseHeldOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -68,7 +69,7 @@ function randomizeEntities(game, random) {
     actor.renderedFrame = frame(random);
     actor.geometryFacing = random(2);
     actor.facing = random(2);
-    actor.assetVariant = random(10);
+    actor.artwork = variantAt(random(10));
     actor.animationFrame = pick(random, [0, 3, 12, 36, random(40)]);
     actor.motionPhase = pick(random, [0, 1, 5, 127, 128, 255, random(256)]);
     actor.motionRate = random(3000);
@@ -118,9 +119,17 @@ function state(game) {
 
 const ACTIONS = {
   horizontalOverlap: (game, random) =>
-    game.geometry.overlapsEntityInteractionHorizontally(random(5), random(5), random(INTERACTIONS)),
+    game.geometry.overlapsEntityInteractionHorizontally(
+      random(5),
+      random(5),
+      game.actorContext.interactions[random(INTERACTIONS)],
+    ),
   verticalOverlap: (game, random) =>
-    game.geometry.overlapsEntityInteractionVertically(random(5), random(5), random(INTERACTIONS)),
+    game.geometry.overlapsEntityInteractionVertically(
+      random(5),
+      random(5),
+      game.actorContext.interactions[random(INTERACTIONS)],
+    ),
   nearAnchor: (game, random) => game.geometry.measureNearAnchor(random(5), frame(random)),
   farAnchor: (game, random) => game.geometry.measureFarAnchor(random(5), frame(random)),
   frameFromHeight: (game, random) => game.geometry.updateEntityFrameFromHeight(random(5)),
@@ -145,7 +154,11 @@ function extents(game) {
     candidate.geometryFacing = 0;
     candidate.projectedX = 0;
     candidate.geometryFrame = candidateFrame;
-    const horizontal = game.geometry.overlapsEntityInteractionHorizontally(0, 1, 0);
+    const horizontal = game.geometry.overlapsEntityInteractionHorizontally(
+      0,
+      1,
+      game.actorContext.interactions[0],
+    );
 
     actor.groundRow = 100;
     candidate.groundRow = 200;
@@ -154,7 +167,9 @@ function extents(game) {
     for (let height = 0; height < 256; height++) {
       actor.groundRow = height;
 
-      if (game.geometry.overlapsEntityInteractionVertically(0, 1, 0)) {
+      if (
+        game.geometry.overlapsEntityInteractionVertically(0, 1, game.actorContext.interactions[0])
+      ) {
         edges.push(height);
       }
     }
@@ -171,7 +186,7 @@ function extents(game) {
 }
 
 export function captureGeometry() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
   const random = lcg(223);
   const chains = Object.fromEntries(
     Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),

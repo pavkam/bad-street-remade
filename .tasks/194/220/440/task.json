@@ -1,0 +1,13 @@
+{
+  "agent": "agent-render",
+  "block_id": "block:01a275c6-5a80-70fa-9b62-02e5ec7ca788",
+  "description": "Alex 2026-12-15: code that relies on coordinates and a fixed resolution must be redone. The logical picture stays 320x200 for pixel faithfulness. No literal screen coordinates: named layout regions instead. World space stays separate from screen space with one projection. The presenter scales to any window or devicePixelRatio. Owners: render (Screen and Layout types, presenter, scene and raster), actors (world units), session (HUD, text and menus).",
+  "effective_status": "in progress",
+  "owner_agent": "agent-render",
+  "owner_block": "block:01a275c6-5a80-70fa-9b62-02e5ec7ca788",
+  "owner_pane_name": "agent-render",
+  "pane_name": "agent-render",
+  "status": "in progress",
+  "title": "Remove fixed-resolution and literal-coordinate code",
+  "version": 2850
+}

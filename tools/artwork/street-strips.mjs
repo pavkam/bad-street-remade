@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { crop, readImage, writeImage } from './street-one.mjs';
+import { crop, readImage, writeImage } from './png-image.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 const width = 320;
@@ -152,7 +152,7 @@ export function verifyStreetArtwork(runs, bake = false) {
       }
     }
     const manifest = {
-      levels: [level, level + 5],
+      streetIds: [level, level + 5],
       origin: { x: 0, y: 32 },
       size,
       viewport: { width, height },

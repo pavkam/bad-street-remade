@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { BadstrGame } from '../../../dist/game/controller.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../../dist/resources.js';
 import { replayCanvas } from '../../replays/visible.mjs';
-import { passedStageDigitOf } from '../../adapters/session-probe.mjs';
+import { passedStageDigitOf, setScore } from '../../adapters/session-probe.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
 const PRESENT_BUDGET = 9000;
@@ -179,7 +179,7 @@ export const createScenarios = () => ({
 
     if (name === 'stage.setup' && context.stages === 0) {
       Object.assign(game.components.session.active, {
-        variant: 5,
+        streetId: 5,
         stageNumber: 5,
         completionCountdown: 250,
       });
@@ -236,7 +236,7 @@ export const createScenarios = () => ({
         const { components } = game;
 
         components.session.active.lives = 1;
-        components.session.active.score = 0x12_3456;
+        setScore(components.session.active, 0x12_3456);
         components.entities.items[components.entities.playerEntitySlot].health = 0;
       }
 

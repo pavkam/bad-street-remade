@@ -1,4 +1,9 @@
-import type { GameComponents } from '../components.js';
+import { advanceAnimation } from './action-cycle.js';
+import type { EntityAssets } from '../entities/assets.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { PlayerSession } from '../session/players.js';
+import type { StreetRegistry } from '../streets/registry.js';
+import type { ActorRoster } from './registry.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import type { ActorServices } from './actor.js';
@@ -12,8 +17,17 @@ interface ActorActionEnvironment {
 }
 
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
+/** What the scheduler needs of the game: the actors and their pool and assets, the player and the streets. */
+export interface ActorSchedulerContext {
+  readonly actors: Pick<ActorRoster, 'create'>;
+  readonly entities: Pick<EntityPool, 'slot' | 'jumpMomentum'>;
+  readonly entityAssets: Pick<EntityAssets, 'releaseEntityAssetStorage'>;
+  readonly session: Pick<PlayerSession, 'active'>;
+  readonly streets: Pick<StreetRegistry, 'definition'>;
+}
+
 export class ActorScheduler {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: ActorSchedulerContext) {}
   createEntityActionServices(environment: ActorActionEnvironment): ActorServices {
     return {
       controls: environment.controls,
@@ -28,10 +42,10 @@ export class ActorScheduler {
         continue;
       }
 
-      this.game.actors.create(slot).advanceAnimation(services);
+      advanceAnimation(this.game.actors.create(slot), services);
     }
 
-    const decay = this.game.levels.definition(this.game.session.active.variant).fastMomentum
+    const decay = this.game.streets.definition(this.game.session.active.streetId).fastMomentum
       ? FAST_MOMENTUM_DECAY
       : NORMAL_MOMENTUM_DECAY;
 

@@ -1,3 +1,4 @@
+import type { ActorFamily } from './actors/families.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
@@ -5,8 +6,9 @@ import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 
-import { SoundSequence } from '../data/sound-cues.js';
-import type { LevelRegistry } from './levels/registry.js';
+import { SoundSequence } from './audio/sound-cues.js';
+import { spritePoses } from './actors/sheets.js';
+import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
@@ -14,15 +16,18 @@ import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import { RESPONSE_IDLE } from './rendering/scene/view.js';
-import { INITIAL_FURTHEST_VARIANT } from './session/players.js';
+import { INITIAL_FURTHEST_STREET } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
+import { GameParameters } from './parameters.js';
 import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
-  readonly levels?: LevelRegistry;
+  readonly streets?: StreetRegistry;
+  /** The families of actors to play; the original's when absent. */
+  readonly families?: readonly ActorFamily[] | undefined;
   randomInteger?: RandomInteger;
   graphics?: DisplayProfile;
   clock: GameClock;
@@ -44,10 +49,7 @@ export class BadstrGame {
 
   /** The sprite pictures by pose number, resolved from their names the first time they are drawn. */
   get sprites(): readonly IndexedBitmap[] {
-    this.spriteImages ??= spriteImagesInPoseOrder(
-      this.assets.sprites,
-      this.components.definitions.frames,
-    );
+    this.spriteImages ??= spriteImagesInPoseOrder(this.assets.sprites, spritePoses);
 
     return this.spriteImages;
   }
@@ -68,8 +70,9 @@ export class BadstrGame {
     readonly environment: GameEnvironment,
   ) {
     this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
-    this.components = new GameComponents(undefined, environment.randomInteger ?? randomInteger, {
-      levels: environment.levels,
+    this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
+      streets: environment.streets,
+      families: environment.families,
     });
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
@@ -186,7 +189,11 @@ export class BadstrGame {
 
     state.input.heldButtons = 0;
     this.environment.present(this.assets.splash, 'splash');
-    await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
+    await waitNominalSecondsOrKey(
+      this.environment.clock,
+      GameParameters.startup.splashSeconds,
+      () => this.pollKey(),
+    );
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
 
@@ -199,7 +206,9 @@ export class BadstrGame {
     placeTitlePicture(this.assets.title[this.buffers.kind], this.buffers);
     state.audio.soundSequence = SoundSequence.Music;
     this.environment.present(this.buffers.video, state.renderer.profile);
-    await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
+    await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
+      this.pollKey(),
+    );
     state.renderer.glyphs = this.assets.glyphs;
     state.audio.soundSequence = SoundSequence.Music;
     await this.runSessionLoop();
@@ -228,7 +237,7 @@ export class BadstrGame {
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
     state.renderer.holdBoundaryResponse();
-    state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
+    state.session.furthestStreetId = INITIAL_FURTHEST_STREET;
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);

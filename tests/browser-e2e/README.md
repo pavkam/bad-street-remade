@@ -18,7 +18,7 @@ Each case starts in a fresh browser context. Playwright seeds `Math.random` befo
 
 ## Menu-selected stages 2 and 3
 
-The additional recordings in [selected-levels.json](selected-levels.json) came from the shipped page and browser bundle built in a clean `dos-verification-v1` checkout at `30da342def0e045a49adff4ea7f76b03e1b8fe8d`. Both the capture and CI drive [the same keyboard route](selected-levels.mjs) in Playwright 1.66.0's Chromium headless shell. The [controller replay clock](../replays/clock.mjs) supplies integer ticks. Chromium advances to absolute deadlines at 18 Hz.
+The additional recordings in [selected-streets.json](selected-streets.json) came from the shipped page and browser bundle built in a clean `dos-verification-v1` checkout at `30da342def0e045a49adff4ea7f76b03e1b8fe8d`. Both the capture and CI drive [the same keyboard route](selected-streets.mjs) in Playwright 1.66.0's Chromium headless shell. The [controller replay clock](../replays/clock.mjs) supplies integer ticks. Chromium advances to absolute deadlines at 18 Hz.
 
 Starting from Play, the menu appears at tick 117. Press 1 once for stage 2 or twice for stage 3, allowing 6 ticks per selection. Press 4, sample the announcement 9 ticks later and the first street after another 99 ticks. Hold Left on stage 2 or Right on stage 3 for 16 ticks, add Enter for 7 ticks, then release both controls and advance 9 ticks. Every sample includes the full 320 × 200 Canvas. The street sample also checks the brick wall or park fence at (4,116). Player head pixels on row 100 mark the walk from x=134 to 95 on stage 2 and x=139 to 161 on stage 3, followed by the stage 3 attack at x=185.
 

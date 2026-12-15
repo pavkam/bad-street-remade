@@ -1,25 +1,59 @@
-import type { BackgroundLayoutId } from '../../data/backgrounds.js';
-import type { LevelRegistry } from '../levels/registry.js';
+import type { BackgroundLayoutId } from '../world/street-cues.js';
+import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
+import type { StreetRegistry } from '../streets/registry.js';
 import type { BadstrGame } from '../controller.js';
+import type { GameComponents } from '../components.js';
 import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from '../session/stage-completion.js';
-import { SoundCueId, SoundSequence } from '../../data/sound-cues.js';
+import { SoundCueId, SoundSequence } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK_CELL, EDGE_MASK_GLYPH } from '../rendering/scene/view.js';
-import { hudLayout } from '../../data/hud-layout.js';
-import { screenText } from '../../data/screen-text.js';
+import { GameParameters } from '../parameters.js';
+import { screenText } from '../ui/screen-text.js';
 
-/** Scene updates the "STAGE n" message and the stage-complete banner stay up. */
-const STAGE_START_MESSAGE_UPDATES = 90;
-const STAGE_COMPLETE_BANNER_UPDATES = 150;
 /** Scene updates between stage polls. */
 const STAGE_STEP_UPDATES = 3;
 
+/** What a stage needs of the game: its drawing, waits and the stage components. */
+export type StagePlayContext = Pick<
+  BadstrGame,
+  | 'actions'
+  | 'boundary'
+  | 'invalidateTiles'
+  | 'waitWithSceneUpdates'
+  | 'handleAttractDemoExit'
+  | 'renderFrame'
+  | 'pollKey'
+  | 'highScores'
+  | 'finishAttractDemo'
+> & {
+  readonly components: Pick<
+    GameComponents,
+    | 'session'
+    | 'hud'
+    | 'scenes'
+    | 'renderer'
+    | 'entities'
+    | 'camera'
+    | 'frames'
+    | 'stage'
+    | 'background'
+    | 'audio'
+    | 'actionFrames'
+    | 'timing'
+    | 'streets'
+    | 'score'
+    | 'highScores'
+    | 'entityAssets'
+    | 'actors'
+  >;
+};
+
 /** Playing the stages: each stage's cards, scene set-up, frame loop and time-bonus screen. */
 export class StagePlay {
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: StagePlayContext) {}
 
   /** Play stage after stage until the game returns to the menu. */
   async playStages(): Promise<void> {
@@ -48,7 +82,7 @@ export class StagePlay {
 
     if (
       state.scenes.prepareStageStartMessage(this.game.invalidateTiles) &&
-      (await this.game.waitWithSceneUpdates(STAGE_START_MESSAGE_UPDATES))
+      (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates))
     ) {
       return false;
     }
@@ -95,7 +129,7 @@ export class StagePlay {
   }
 
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
-  private resetStageState(): ReturnType<LevelRegistry['definition']> {
+  private resetStageState(): ReturnType<StreetRegistry['definition']> {
     const state = this.game.components;
 
     if (state.session.mode.kind !== 'attract') {
@@ -108,7 +142,7 @@ export class StagePlay {
     state.entityAssets.resetEntityPool();
     state.scenes.resetStageAttackProgress();
     state.session.initializeStageSpawnStream();
-    const definition = state.levels.definition(state.session.active.variant);
+    const definition = state.streets.definition(state.session.active.streetId);
 
     state.renderer.foregroundColorA = definition.colors.primary;
     state.renderer.foregroundColorB = definition.colors.secondary;
@@ -124,7 +158,10 @@ export class StagePlay {
 
     state.stage.encounter.scrollGate = 'background-held';
     state.camera.stepPixels = 0;
-    state.scenes.loadSceneResourceAndResetViewport(6, this.game.invalidateTiles);
+    state.scenes.loadSceneResourceAndResetViewport(
+      SCENE_BACKGROUND_COLOR,
+      this.game.invalidateTiles,
+    );
     const entryColumn = state.background.enterStreet(layout);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
@@ -246,16 +283,7 @@ export class StagePlay {
     drawScreenText(state, screenText.stageComplete, this.game.invalidateTiles);
 
     if (state.session.stageSecondsRemaining !== 0) {
-      const { primaryTiles } = state.renderer;
-
-      for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-        primaryTiles[hudLayout.timeBonusDigits.at + digit] = requiredAt(
-          primaryTiles,
-          hudLayout.timer.at + digit,
-        );
-      }
-
-      this.game.invalidateTiles(hudLayout.timeBonusDigits.dirty);
+      state.hud.view.copyClockToTimeBonus(this.game.invalidateTiles);
       drawScreenText(state, screenText.timeBonus, this.game.invalidateTiles);
     }
 
@@ -264,11 +292,14 @@ export class StagePlay {
     );
     state.hud.drawActivePlayerScore(this.game.invalidateTiles);
 
-    if (await this.game.waitWithSceneUpdates(STAGE_COMPLETE_BANNER_UPDATES)) {
+    if (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) {
       return true;
     }
 
-    state.scenes.loadSceneResourceAndResetViewport(6, this.game.invalidateTiles);
+    state.scenes.loadSceneResourceAndResetViewport(
+      SCENE_BACKGROUND_COLOR,
+      this.game.invalidateTiles,
+    );
 
     return false;
   }

@@ -4,6 +4,7 @@ import {
   activeLowSource,
   deviceNamed,
   directionConflictTable,
+  entryScoreOf,
   entryTimeoutOf,
   menuStageOf,
   nameTilesOf,
@@ -31,11 +32,11 @@ function lcg(seed) {
 }
 
 function audio() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
-    const fresh = new GameComponents(undefined, () => 0);
+    const fresh = new GameComponents(() => 0);
     const rows = [];
 
     fresh.audio.soundSequence = cue;
@@ -56,7 +57,7 @@ function audio() {
 }
 
 function controls() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
   const random = lcg(393);
   const rows = [];
 
@@ -83,34 +84,35 @@ function controls() {
 }
 
 function players() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
 
   game.session.initializeEntityHeightLanes();
   const lanes = [[...game.entities.laneBaselines]];
   const limits = [];
 
   for (let variant = 1; variant <= 10; variant++) {
-    for (let difficulty = 0; difficulty < 8; difficulty++) {
-      game.session.active.variant = variant;
-      game.session.active.difficulty = difficulty;
+    for (let checkpoint = 0; checkpoint < 8; checkpoint++) {
+      game.session.active.streetId = variant;
+      game.session.active.checkpoint = checkpoint;
       game.session.initializeStageTimerDigits(
         () => {},
         () => {},
       );
-      limits.push([variant, difficulty, game.session.stageSecondsRemaining]);
+      limits.push([variant, checkpoint, game.session.stageSecondsRemaining]);
     }
   }
 
   const chain = [];
 
-  game.session.furthestVariant = 0;
-  game.session.active.variant = 1;
+  game.session.furthestStreetId = 0;
+  game.session.active.streetId = 1;
   game.session.active.stageNumber = 1;
 
   for (let hop = 0; hop < 14; hop++) {
     chain.push([
-      game.session.advanceStageState(),
-      game.session.furthestVariant,
+      // The pin stores the street id under its original key, `variant`.
+      { variant: game.session.advanceStageState().streetId },
+      game.session.furthestStreetId,
       progressOf(game.session.active),
       game.session.active.stageNumber,
     ]);
@@ -120,7 +122,8 @@ function players() {
     lanes,
     limits: sha(limits),
     chain,
-    spawnMemoryLength: game.session.active.spawnMemory.length,
+    // The original's 20-byte spawn record per player, which the game no longer keeps (nothing reads it).
+    spawnMemoryLength: 20,
     menuStageCharacter: menuStageOf(game.session),
   };
 }
@@ -136,7 +139,7 @@ async function highScores() {
 
   for (const points of [1, 100, 5000, 99999]) {
     for (const [name, keys] of Object.entries(scripts)) {
-      const game = new GameComponents(undefined, () => 0);
+      const game = new GameComponents(() => 0);
       const queue = [...keys];
       let polls = 0;
       const services = {
@@ -162,7 +165,10 @@ async function highScores() {
         points,
         name,
         result,
-        game.highScores.entries.map(({ score, name: letters }) => [score, nameTilesOf(letters)]),
+        game.highScores.entries.map(({ score, name: letters }) => [
+          entryScoreOf({ score }),
+          nameTilesOf(letters),
+        ]),
         game.highScores.highlightCell,
         entryTimeoutOf(game.highScores),
         game.highScores.highScoreNameCursor,

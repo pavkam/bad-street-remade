@@ -1,5 +1,5 @@
-import type { SpawnPreset } from '../game/entities/spawn-presets.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import type { EnemyCast } from '../game/entities/entry.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 /**
@@ -9,7 +9,7 @@ import type { ScriptSequence } from '../game/scripting.js';
  */
 export function* fightCheckpointGuard(
   scene: EncounterScene,
-  guard: SpawnPreset,
+  guard: EnemyCast,
   labels: { guard: string; cleared: string },
 ): ScriptSequence<boolean> {
   scene.pauseScrolling();

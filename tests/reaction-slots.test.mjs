@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { actorPoses } from '../dist/game/actors/sheets.js';
 import {
   absoluteSelector,
-  actorPoses,
   FIRST_ABSOLUTE_SELECTOR,
-  ReactionSlot,
-} from '../dist/data/actor-poses.js';
+  poseSelector,
+} from '../dist/game/actors/pose-selector.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
@@ -83,18 +83,39 @@ const reactionPoses = {
   },
 };
 
-test('each reacting sheet draws its named pose at every reaction slot it has', () => {
-  for (const [kind, expected] of Object.entries(reactionPoses)) {
-    const frames = actorPoses[kind].frames;
+// The slot numbers the shared reactions used before sheets declared their roles; the numbers an
+// entity keeps (and every recorded game holds) are unchanged.
+const RECORDED_SLOTS = {
+  stance: 0,
+  walkSecond: 1,
+  walkThird: 2,
+  walkFourth: 3,
+  recoil: 4,
+  grounded: 5,
+  reel: 6,
+  head: 8,
+  flinch: 9,
+};
 
-    for (const [slotName, poseName] of Object.entries(expected)) {
-      assert.equal(
-        frames[poseName],
-        ReactionSlot[slotName],
-        `${kind}: ${poseName} must sit at the ${slotName} slot`,
-      );
+test('each reacting sheet declares the named pose for every reaction role it has', () => {
+  for (const [kind, expected] of Object.entries(reactionPoses)) {
+    const { frames, reactionFrames } = actorPoses[kind];
+
+    assert.deepEqual(
+      Object.keys(reactionFrames).sort(),
+      Object.keys(expected).sort(),
+      `${kind}: the roles the sheet declares`,
+    );
+
+    for (const [role, poseName] of Object.entries(expected)) {
+      assert.equal(reactionFrames[role], frames[poseName], `${kind}: ${role} is ${poseName}`);
+      assert.equal(poseSelector(role, Number(kind)), RECORDED_SLOTS[role], `${kind}: ${role}`);
     }
   }
+});
+
+test('a sheet without a reaction role refuses it', () => {
+  assert.throws(() => poseSelector('walkFourth', EntityKind.Mafioso), /no walkFourth pose/);
 });
 
 test('the curled poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {

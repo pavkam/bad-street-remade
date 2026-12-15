@@ -1,23 +1,13 @@
-import type { SpawnPreset } from './spawn-presets.js';
+import type { ActorSpawn } from './entry.js';
 import { ActionMode, SpawnBehavior } from '../actors/action.js';
 import {
-  ALTERNATE_ARTWORK,
   artworkCells,
   artworkRegionsOverlap,
   ArtworkVariant,
-  holdsArtwork,
-  NO_ARTWORK_VARIANT,
-  NO_LANE,
+  type AssetVariantDefinition,
   NO_OWNER,
-  SHARED_ARTWORK_VARIANT_COUNT,
-} from '../../data/artwork-rules.js';
-import {
-  HEIGHT_LANE_COUNT,
-  LANE_BAND_HEIGHT,
   ownerRecordSlot,
-  SCENE_BASE_HEIGHT,
-  STANDING_ROW,
-} from '../../data/entity-rules.js';
+} from './artwork-rules.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -28,16 +18,18 @@ import {
 } from './motion-rules.js';
 import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
 
-import { BYTE_MASK, requiredAt } from '../encoding.js';
-import { wrapRows } from './coordinates.js';
+import { requiredAt } from '../encoding.js';
 
-import type { GameComponents } from '../components.js';
+import type { EntityRoleDefinition } from '../actors/families.js';
+import type { ActorRoster } from '../actors/registry.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { Entity, EntityPool } from './pool.js';
 import { EntityKind } from './kinds.js';
 
 interface AssetAvailability {
   available: boolean;
   /** The variant that was granted, or the last one tried when none was free. */
-  variant: number;
+  variant: AssetVariantDefinition;
   /**
    * A denied spawn is dropped from the encounter's schedule unless this is set, in which case
    * the spawn is reported as not accepted and the level may retry it. It is set when the last
@@ -54,21 +46,26 @@ interface SpawnResult {
 
 /** Hands out the sprite artwork variants, spawns actors into free slots and releases them. */
 export class EntityAssets {
-  constructor(readonly game: GameComponents) {}
+  constructor(
+    private readonly entities: EntityPool,
+    private readonly actors: ActorRoster,
+    private readonly roles: readonly EntityRoleDefinition[],
+    private readonly spawns: Readonly<Record<number, ActorSpawn>>,
+    private readonly renderer: Pick<SceneRenderer, 'ownerCells' | 'drawPropWithDoubledLines'>,
+  ) {}
+
   /**
    * Scan the slots from the last to the first for an actor whose artwork blocks `inputVariant`.
    * A shared variant is blocked by any actor holding shared artwork that overlaps its cells,
    * including its own variant. A direct variant (the player's or a prop's) is blocked only by
    * another actor holding that same variant.
    */
-  findEntityUsingAssetVariantOrGroup(inputVariant: number): AssetAvailability {
-    const variant = inputVariant & BYTE_MASK;
-
+  findEntityUsingAssetVariantOrGroup(variant: AssetVariantDefinition): AssetAvailability {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const current = this.game.entities.slot(entity).assetVariant;
+      const current = this.entities.slot(entity).artwork;
 
-      if (variant < SHARED_ARTWORK_VARIANT_COUNT) {
-        if (current >= SHARED_ARTWORK_VARIANT_COUNT) {
+      if (variant.shared) {
+        if (current?.shared !== true) {
           continue;
         }
 
@@ -83,33 +80,43 @@ export class EntityAssets {
     return { available: true, variant, retryLater: false };
   }
 
-  assignAssetVariantStorageOwner(inputVariant: number, owner: number): void {
-    for (const { cell } of artworkCells(inputVariant)) {
+  assignAssetVariantStorageOwner(variant: AssetVariantDefinition, owner: number): void {
+    for (const { cell } of artworkCells(variant)) {
       const slot = ownerRecordSlot(cell);
 
       if (slot !== undefined) {
-        requiredAt(this.game.renderer.ownerCells, slot).owner = owner;
+        requiredAt(this.renderer.ownerCells, slot).owner = owner;
       }
     }
   }
 
   releaseEntityAssetStorage(entity: number): void {
-    const variant = this.game.entities.slot(entity).assetVariant;
+    const variant = this.entities.slot(entity).artwork;
+
+    if (variant === undefined) {
+      throw new RangeError('The slot holds no artwork');
+    }
 
     this.assignAssetVariantStorageOwner(variant, NO_OWNER);
   }
 
   /** Retain the current artwork allocation before acquiring and configuring its replacement. */
-  replaceEntityAssetVariant(entity: number, requested: number): boolean {
-    const actor = this.game.entities.slot(entity);
+  replaceEntityAssetVariant(
+    entity: number,
+    requested: AssetVariantDefinition | undefined,
+  ): boolean {
+    if (requested === undefined) {
+      throw new RangeError('No artwork was requested');
+    }
 
-    const previous = actor.assetVariant;
+    const actor = this.entities.slot(entity);
+    const previous = actor.artwork;
 
-    actor.previousAssetVariant = previous;
-    actor.assetVariant = NO_ARTWORK_VARIANT;
+    actor.previousArtwork = previous;
+    actor.artwork = undefined;
     const allocation = this.selectAvailableAssetVariant(requested);
 
-    actor.assetVariant = previous;
+    actor.artwork = previous;
 
     if (!allocation.available) {
       return false;
@@ -117,10 +124,10 @@ export class EntityAssets {
 
     this.releaseEntityAssetStorage(entity);
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
-    actor.assetVariant = allocation.variant;
-    const lane = requiredAt(this.game.definitions.variants, allocation.variant).spawnLane;
+    actor.artwork = allocation.variant;
+    const lane = allocation.variant.spawnLane;
 
-    actor.y = wrapRows(requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
+    actor.y = this.entities.laneGroundRow(lane);
     actor.framePhase = FramePhase.Pending;
     actor.animationFrame = 0;
 
@@ -131,16 +138,13 @@ export class EntityAssets {
    * A speech bubble gives way to any shared artwork that needs its cells. Only the last such
    * slot is cleared, and it is cleared before anyone knows whether the request will succeed.
    */
-  removeSpeechBubbleOverlapping(requested: number): void {
-    if (
-      requested >= SHARED_ARTWORK_VARIANT_COUNT ||
-      !artworkRegionsOverlap(requested, ArtworkVariant.UpperBand)
-    ) {
+  removeSpeechBubbleOverlapping(requested: AssetVariantDefinition): void {
+    if (!requested.shared || !artworkRegionsOverlap(requested, ArtworkVariant.UpperBand)) {
       return;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.game.entities.slot(entity);
+      const actor = this.entities.slot(entity);
 
       if (actor.role !== EntityKind.SpeechBubble) {
         continue;
@@ -148,15 +152,12 @@ export class EntityAssets {
 
       this.releaseEntityAssetStorage(entity);
       actor.role = EntityRole.Unused;
-      actor.assetVariant = NO_ARTWORK_VARIANT;
+      actor.artwork = undefined;
       break;
     }
   }
 
-  selectAvailableAssetVariant(inputRequested: number): AssetAvailability {
-    let requested = inputRequested;
-
-    requested &= BYTE_MASK;
+  selectAvailableAssetVariant(requested: AssetVariantDefinition): AssetAvailability {
     this.removeSpeechBubbleOverlapping(requested);
     const first = this.findEntityUsingAssetVariantOrGroup(requested);
 
@@ -164,7 +165,7 @@ export class EntityAssets {
       return first;
     }
 
-    const alternate = ALTERNATE_ARTWORK[requested];
+    const alternate = requested.twin;
 
     if (alternate === undefined) {
       return { available: false, variant: requested, retryLater: true };
@@ -174,30 +175,30 @@ export class EntityAssets {
   }
 
   resetEntityPool(): void {
-    this.game.actors.clear();
+    this.actors.clear();
 
-    for (const record of this.game.renderer.ownerCells) {
+    for (const record of this.renderer.ownerCells) {
       record.savedOwner = NO_OWNER;
       record.owner = NO_OWNER;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.game.entities.slot(entity);
+      const actor = this.entities.slot(entity);
 
       actor.motionPhase = MotionPhase.Inactive;
       actor.role = EntityRole.Unused;
-      actor.assetVariant = NO_ARTWORK_VARIANT;
+      actor.artwork = undefined;
       actor.xFraction = 0;
       actor.x = 0;
     }
 
-    this.game.entities.playerEntitySlot = 0;
+    this.entities.playerEntitySlot = 0;
   }
 
   initializeEntityActionState(entity: number, behavior: SpawnBehavior): void {
-    this.game.actors.release(entity);
+    this.actors.release(entity);
 
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     actor.direction = ActorDirection.Right;
     actor.actionMode = ActionMode.Interruptible;
@@ -205,17 +206,17 @@ export class EntityAssets {
     actor.frameDuration = 0;
     actor.frameSelector = FrameState.Uninitialized;
     actor.framePhase = FramePhase.Unused;
-    const created = this.game.actors.create(entity);
+    const created = this.actors.create(entity);
 
     created.initializeBehavior(behavior);
   }
 
   initializeEntityFromDescriptor(
     entity: number,
-    preset: SpawnPreset,
+    preset: number,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
-    const definition = this.game.definitions.spawns[preset];
+    const definition = this.spawns[preset];
 
     if (definition === undefined) {
       throw new RangeError(`Missing spawn preset ${String(preset)}`);
@@ -223,17 +224,15 @@ export class EntityAssets {
 
     const role = definition.role;
 
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     actor.health = definition.health;
 
-    if (holdsArtwork(actor.assetVariant)) {
+    if (actor.artwork !== undefined) {
       return { initialized: false, accepted: true, entity };
     }
 
-    const allocation = this.selectAvailableAssetVariant(
-      requiredAt(this.game.definitions.roles, role).assetVariant,
-    );
+    const allocation = this.selectAvailableAssetVariant(requiredAt(this.roles, role).artwork);
 
     if (!allocation.available) {
       return { initialized: false, accepted: !allocation.retryLater, entity };
@@ -246,49 +245,53 @@ export class EntityAssets {
     actor.role = role;
 
     if (role === EntityKind.Player) {
-      this.game.entities.playerEntitySlot = entity;
+      this.entities.playerEntitySlot = entity;
     }
 
-    actor.linkedSlot = this.game.entities.playerEntitySlot;
-    actor.assetVariant = variant;
-    actor.previousAssetVariant = variant;
+    this.entities.linkTo(actor, this.entities.slot(this.entities.playerEntitySlot));
+    actor.artwork = variant;
+    actor.previousArtwork = variant;
 
     if (variant === ArtworkVariant.Prop) {
-      this.game.renderer.drawPropWithDoubledLines();
+      this.renderer.drawPropWithDoubledLines();
     }
 
+    this.resetMotionAndFrames(actor, variant);
+    this.initializeEntityActionState(entity, behavior);
+    this.placeAtEntry(actor, definition, variant);
+
+    return { initialized: true, accepted: true, entity };
+  }
+
+  /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */
+  private resetMotionAndFrames(actor: Entity, variant: AssetVariantDefinition): void {
     actor.animationFrame = 0;
     actor.horizontalDelta = 0;
     actor.boundaryState = 'unset';
     actor.boundaryMode = BoundaryMode.Offscreen;
-    actor.actionLockTicks = 1;
     actor.framePhase = FramePhase.Resolved;
     actor.frameSelector = FrameState.Uninitialized;
     actor.motionPhase = MotionPhase.Inactive;
-    actor.targetSlot = 255;
+    actor.target = undefined;
+    actor.actionLockTicks =
+      variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;
+  }
 
-    if (variant !== ArtworkVariant.Prop && variant !== ArtworkVariant.UpperBand) {
-      actor.actionLockTicks = 0;
-    }
+  /** Puts the actor at its entry point, facing the way it walks in, on the row of its lane. */
+  private placeAtEntry(
+    actor: Entity,
+    definition: ActorSpawn,
+    variant: AssetVariantDefinition,
+  ): void {
+    const { sceneX, facing } = definition.entry;
+    const row = this.entities.spawnRow(variant.heightLane);
 
-    this.initializeEntityActionState(entity, behavior);
     actor.timeout = definition.timeoutSteps ?? null;
-    actor.x = definition.entry.sceneX;
-    actor.facing = definition.entry.facing;
-    actor.geometryFacing = definition.entry.facing;
-    actor.direction =
-      definition.entry.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
-    const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
-    let height = SCENE_BASE_HEIGHT;
-
-    if (lane !== NO_LANE) {
-      // Lane 0 is the highest lane, the last one stands on the row itself.
-      height = STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
-    }
-
-    actor.y = height;
-    actor.groundRow = height;
-
-    return { initialized: true, accepted: true, entity };
+    actor.x = sceneX;
+    actor.facing = facing;
+    actor.geometryFacing = facing;
+    actor.direction = facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+    actor.y = row;
+    actor.groundRow = row;
   }
 }

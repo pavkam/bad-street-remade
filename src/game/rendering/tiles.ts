@@ -1,12 +1,15 @@
-import { GlyphTile } from '../../data/font.js';
-import { hudInk, hudLayout } from '../../data/hud-layout.js';
-import type { ScreenLine } from '../../data/screen-text.js';
-import { MAX_PLAYER_LIVES } from '../session/players.js';
+import { GlyphTile } from '../ui/font.js';
+import type { ScreenLine, ScreenTextContext } from '../ui/screen-text.js';
 import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
-import type { GameComponents } from '../components.js';
-import { type Score, scoreDigits } from '../session/score-value.js';
+import type { SceneRenderer } from './scene/renderer.js';
+import type { Score } from '../session/score-value.js';
+
+/** What drawing tiles needs of the game: the two tile layers. */
+export interface TileContext {
+  readonly renderer: Pick<SceneRenderer, 'primaryTiles' | 'overlayTiles'>;
+}
 
 export interface TileRectangle {
   left: number;
@@ -21,11 +24,16 @@ function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): vo
     ((Math.floor(index / TileGrid.Columns) & BYTE_MASK) * TileGrid.TileHeight) & BYTE_MASK;
   const left = ((index % TileGrid.Columns) * TileGrid.SceneTileWidth) & BYTE_MASK;
 
-  invalidate({ left, right: (left + 4) & BYTE_MASK, top, bottom: (top + 8) & BYTE_MASK });
+  invalidate({
+    left,
+    right: (left + TileGrid.SceneTileWidth) & BYTE_MASK,
+    top,
+    bottom: (top + TileGrid.TileHeight) & BYTE_MASK,
+  });
 }
 
 export function writePrimaryTile(
-  state: GameComponents,
+  state: TileContext,
   index: number,
   tile: number,
   invalidate: InvalidateTiles,
@@ -42,8 +50,8 @@ export function writePrimaryTile(
   return true;
 }
 
-function writeOverlayTile(
-  state: GameComponents,
+export function writeOverlayTile(
+  state: TileContext,
   index: number,
   color: number,
   invalidate: InvalidateTiles,
@@ -61,7 +69,7 @@ function writeOverlayTile(
 }
 
 export function drawScreenText(
-  state: GameComponents,
+  state: TileContext & ScreenTextContext,
   lines: readonly ScreenLine[],
   invalidate: InvalidateTiles,
   origin = 0,
@@ -82,89 +90,21 @@ export function drawScreenText(
   }
 }
 
-export function drawBcdScore(
-  state: GameComponents,
+export function drawScore(
+  state: TileContext,
   destination: number,
   score: Score,
   invalidate: InvalidateTiles,
 ): void {
-  const digits = scoreDigits(score);
   let significant = false;
 
-  for (const [cursor, digit] of digits.entries()) {
+  for (const [cursor, digit] of score.entries()) {
     significant ||= digit !== 0;
     writePrimaryTile(
       state,
       destination + cursor,
-      significant || cursor === digits.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
+      significant || cursor === score.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
       invalidate,
     );
   }
-}
-
-export function drawStaminaBarFrame(
-  state: GameComponents,
-  destination: number,
-  invalidate: InvalidateTiles,
-): void {
-  for (let cell: number = hudLayout.stamina.segments; cell >= 0; cell--) {
-    writePrimaryTile(
-      state,
-      destination + cell,
-      cell === hudLayout.stamina.segments ? GlyphTile.staminaEnd : GlyphTile.staminaSegment,
-      invalidate,
-    );
-    state.renderer.overlayTiles[destination + cell] = hudInk.filled;
-  }
-}
-
-export function drawStaminaBarFill(
-  state: GameComponents,
-  destination: number,
-  stamina: number,
-  invalidate: InvalidateTiles,
-): void {
-  if ((stamina & BYTE_MASK) > hudLayout.stamina.segments) {
-    return;
-  }
-
-  for (let cell = 0; cell < hudLayout.stamina.segments; cell++) {
-    writeOverlayTile(
-      state,
-      destination + cell,
-      cell < stamina ? hudInk.filled : hudInk.depleted,
-      invalidate,
-    );
-  }
-}
-
-export interface DrawnLivesBar {
-  lives: number;
-  nextCell: number;
-}
-
-export function drawLivesBar(
-  state: GameComponents,
-  rightCell: number,
-  lives: number,
-  invalidate: InvalidateTiles,
-): DrawnLivesBar {
-  const { primaryTiles, overlayTiles } = state.renderer;
-  const hasLives = lives > 0;
-  // An empty bar has no end cap and clears one fewer cell on the left.
-  const leftCell = rightCell - MAX_PLAYER_LIVES - Number(hasLives);
-
-  primaryTiles.fill(0, leftCell, rightCell + 1);
-
-  if (hasLives) {
-    primaryTiles.fill(GlyphTile.lifeSegment, rightCell - lives, rightCell);
-    primaryTiles[rightCell] = GlyphTile.livesEnd;
-    overlayTiles.fill(hudInk.filled, rightCell - lives, rightCell + 1);
-  }
-
-  for (const area of hudLayout.livesRedraw) {
-    invalidate(area);
-  }
-
-  return { lives, nextCell: leftCell - 1 };
 }

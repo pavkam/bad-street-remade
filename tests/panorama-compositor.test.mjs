@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
+import { Panorama } from '../dist/game/rendering/scene/panorama.js';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { rgb } from '../tools/artwork/street-one.mjs';
+import { rgb } from '../tools/artwork/png-image.mjs';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { runSession } from './adapters/street-game-fixture.mjs';
 import { entryState } from './replays/scenarios.mjs';
 
 const originals = JSON.parse(
@@ -95,10 +96,10 @@ for (const level of [1, 6]) {
           selectEntry(boundary, game, level, checkpoint);
 
           if (boundary === 'frame.before' && renderer.street && frames === 0) {
-            const { picture, firstColumn } = renderer.street;
+            const { panorama, firstColumn } = renderer.street;
 
             assert.equal(firstColumn, checkpoint * 40);
-            const pixels = composedPixels(picture);
+            const pixels = composedPixels(panorama);
             const start = firstColumn * 8;
             const ink = pixels[start] === 3 ? 0 : 3;
 
@@ -106,13 +107,13 @@ for (const level of [1, 6]) {
             // The original low/high sprite-ink runs at playable entry identify
             // (135, 94) as covered and its right neighbor as exposed, even when
             // the covered sprite and the checkpoint background are both black.
-            const behindActor = (94 - 32) * picture.width + start + 135;
+            const behindActor = (94 - 32) * panorama.width + start + 135;
 
             pixels.fill(5, behindActor, behindActor + 2);
             expected = ink === 3 ? [0, 170, 170, 255] : [0, 0, 0, 255];
             renderer.street = {
               firstColumn,
-              picture: { ...picture, pixelAt: (x, y) => pixels[y * picture.width + x] },
+              panorama: new Panorama(panorama.width, panorama.height, pixels),
             };
             const read = renderer.readGlyphRow.bind(renderer);
 

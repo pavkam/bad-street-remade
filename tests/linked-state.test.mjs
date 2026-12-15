@@ -11,7 +11,7 @@ function ownerOf(state) {
   const game = new GameComponents();
   const owner = game.actors.create(2);
 
-  game.entities.items[2].linkedSlot = 3;
+  game.entities.items[2].linked = game.entities.items[3];
   game.entities.items[3].linkedState = state;
 
   return owner;

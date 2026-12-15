@@ -1,20 +1,22 @@
-import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
-import type { GameComponents } from '../components.js';
+import { requiredAt } from '../encoding.js';
+import { NO_LANE } from '../entities/artwork-rules.js';
+import type { ActorContext } from './context.js';
+import { poseSelector } from './pose-selector.js';
+import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels } from '../entities/coordinates.js';
-import type { Entity } from '../entities/pool.js';
+import { type Entity, FLOOR_ROW } from '../entities/pool.js';
 import { ActorDirection, FramePhase, MotionPhase } from '../entities/motion-rules.js';
 import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
 const HEIGHT_PERIOD = 256;
-const FLOOR_HEIGHT = 236;
-const LANE_HEIGHT = 42;
 
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 
 export interface ActorFrame {
-  readonly image: number;
+  /** Which pose the frame shows; the entity keeps its selector (see poseSelector). */
+  readonly pose: PoseRef;
   readonly duration: number;
   readonly verticalStep: number | 'ground';
   readonly motion: ActorMotion;
@@ -34,43 +36,36 @@ export interface ActorUpdate {
 }
 
 /** One actor drives one entity record (its slot in the pool) with a running script. */
-export abstract class Actor<Animation extends string> {
+export abstract class Actor {
   protected sequence: Script | undefined;
   protected servicesValue: ActorServices | undefined;
-  protected animationValue: Animation | null = null;
   framesPresented = 0;
   removed = false;
   lastFrame: ActorFrame | null = null;
 
   constructor(
-    readonly game: GameComponents,
+    readonly game: ActorContext,
     readonly slot: number,
     readonly state: Entity,
   ) {}
 
-  protected abstract createAnimation(animation: Animation): Script;
-
-  get animation(): Animation | null {
-    return this.animationValue;
-  }
+  protected abstract createAnimation(): Script;
 
   get running(): boolean {
     return this.sequence !== undefined;
   }
 
-  start(animation: Animation): void {
+  start(): void {
     this.stop();
-    this.animationValue = animation;
     this.framesPresented = 0;
     this.removed = false;
     this.lastFrame = null;
-    this.sequence = this.createAnimation(animation);
+    this.sequence = this.createAnimation();
   }
 
   stop(): void {
     this.sequence?.cancel();
     this.sequence = undefined;
-    this.animationValue = null;
   }
 
   get services(): ActorServices {
@@ -94,7 +89,7 @@ export abstract class Actor<Animation extends string> {
 
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
-    this.state.assetVariant = NO_ARTWORK_VARIANT;
+    this.state.artwork = undefined;
     this.state.role = EntityRole.Unused;
     this.removed = true;
 
@@ -124,8 +119,10 @@ export abstract class Actor<Animation extends string> {
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
-    if (this.state.frameSelector !== frame.image) {
-      this.state.frameSelector = frame.image;
+    const selector = poseSelector(frame.pose, requiredAt(this.game.roles, this.state.role).sheet);
+
+    if (this.state.frameSelector !== selector) {
+      this.state.frameSelector = selector;
       this.state.framePhase = FramePhase.Pending;
     }
 
@@ -133,18 +130,15 @@ export abstract class Actor<Animation extends string> {
     this.state.frameDurationCopy = frame.duration;
 
     if (frame.verticalStep === 'ground') {
-      const variant = this.game.definitions.variants[this.state.assetVariant];
+      const variant = this.state.artwork;
 
-      if (!variant) {
+      if (variant === undefined) {
         throw new Error('Actor has no artwork variant');
       }
 
       const lane = variant.spawnLane;
 
-      this.state.y =
-        lane >= NO_LANE
-          ? FLOOR_HEIGHT
-          : (this.game.entities.laneBaselines[lane] ?? 0) + LANE_HEIGHT;
+      this.state.y = lane >= NO_LANE ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
     } else {
       this.state.y =
         (((this.state.y + frame.verticalStep) % HEIGHT_PERIOD) + HEIGHT_PERIOD) % HEIGHT_PERIOD;

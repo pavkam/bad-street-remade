@@ -5,17 +5,19 @@ import { build } from 'esbuild';
 import { actorArtwork } from './actor-artwork.mjs';
 import { compileStreetPictures } from './panorama-artwork.mjs';
 import { compileScore } from './score-codec.mjs';
+import { spriteSizes } from './sprite-sizes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 // The browser bundle and the Node tools load the same content, generated here from the authored
 // files under assets/: bitmaps are embedded as data URLs, the score and the street pictures as
-// modules in dist/data.
+// modules in dist/data (street pictures) and dist/game/audio (score).
 const GENERATED = {
-  score: inRoot('dist/data/compiled-score.js'),
-  shippedScore: inRoot('dist/data/compiled-score.shipped.js'),
-  streetPictures: inRoot('dist/data/compiled-street-art.js'),
+  score: inRoot('dist/game/audio/compiled-score.js'),
+  shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
+  streetPictures: inRoot('dist/game/rendering/scene/compiled-street-art.js'),
+  spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
 };
 
 /** Compiles the sources to dist/ so the generators can load the content definitions from there. */
@@ -37,16 +39,21 @@ async function writeModule(path, value) {
 
 /** Node tools and tests get every cue; the browser bundle only the ones an actor can request. */
 async function generateScore() {
-  const { SOUND_CUE_SELECTORS } = await import('../dist/data/sound-cues.js');
+  const { SOUND_CUE_SELECTORS } = await import('../dist/game/audio/sound-cues.js');
   const musicDirectory = inRoot('assets/music');
+  const unreachableDirectory = inRoot('tests/audio-cues/unreachable-cues');
 
   await writeModule(
     GENERATED.score,
-    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, { shippedOnly: false }),
+    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, unreachableDirectory, {
+      shippedOnly: false,
+    }),
   );
   await writeModule(
     GENERATED.shippedScore,
-    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, { shippedOnly: true }),
+    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, unreachableDirectory, {
+      shippedOnly: true,
+    }),
   );
 }
 
@@ -63,10 +70,15 @@ const bundleOptions = {
 await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
 
-const { spriteFiles } = await import('../dist/data/actor-poses.js');
+await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
+// The pose sheets read their pictures' sizes while they load, so these come first.
+await mkdir(new URL('../dist/game/actors/shared', import.meta.url), { recursive: true });
+await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
+
+const { spriteFiles } = await import('../dist/game/actors/sheets.js');
 const spriteArtwork = await actorArtwork(root, spriteFiles);
 
-await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
+await mkdir(new URL('../dist/game/audio', import.meta.url), { recursive: true });
 await generateScore();
 await writeModule(GENERATED.streetPictures, compileStreetPictures());
 
@@ -81,6 +93,9 @@ await build({
       setup(builder) {
         builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
           path: GENERATED.streetPictures,
+        }));
+        builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
+          path: GENERATED.spriteSizes,
         }));
         builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({
           path: GENERATED.shippedScore,
@@ -97,6 +112,6 @@ await build({
   ...bundleOptions,
   entryPoints: ['src/resources.ts'],
   plugins: [spriteArtwork],
-  external: ['./data/actor-poses.js', './game/encoding.js'],
+  external: ['./game/actors/sheets.js', './game/encoding.js'],
   outfile: 'dist/resources.js',
 });

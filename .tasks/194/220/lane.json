@@ -1,11 +1,10 @@
 {
   "agent": "shell",
   "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
-  "completed": 17,
-  "effective_status": "done",
+  "completed": 18,
+  "effective_status": "open",
   "pane_name": "Claude Code",
-  "satisfied": 1,
   "title": "Actor definitions and interactions",
-  "total": 17,
-  "version": 2785
+  "total": 34,
+  "version": 2908
 }

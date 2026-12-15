@@ -47,7 +47,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   assert.ok(inputs.includes('src/game/controller.ts'));
   assert.ok(inputs.includes('src/game.ts'));
   assert.ok(inputs.includes('src/resources.ts'));
-  assert.ok(inputs.includes('src/data/street-pictures.ts'));
+  assert.ok(inputs.includes('src/game/rendering/scene/panorama.ts'));
   assert.ok(inputs.some((source) => source.endsWith('/compiled-street-art.js')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
   assert.match(readFileSync('index.html', 'utf8'), /BrowserGame\.fromDocument\(\)\.initialize\(\)/);
@@ -64,7 +64,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     'nine',
     'ten',
   ]) {
-    assert.ok(inputs.includes(`src/scenarios/level-${name}.ts`));
+    assert.ok(inputs.includes(`src/scenarios/street-${name}.ts`));
   }
 
   const stages = readFileSync('src/game/world/stage.ts', 'utf8');
@@ -74,7 +74,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
   assert.ok(inputs.includes('src/game/scripting.ts'));
-  assert.ok(inputs.includes('src/game/actors/player.ts'));
+  assert.ok(inputs.includes('src/game/actors/player/actor.ts'));
 
   for (const name of [
     'mafioso',
@@ -91,7 +91,17 @@ test('production functions and browser dependencies contain no CPU execution sca
     'speech-bubble',
     'motorcyclist',
   ]) {
-    assert.ok(inputs.includes(`src/game/actors/${name}.ts`));
+    const squash = (text) => text.replace(/[^a-z]/g, '');
+
+    assert.ok(
+      inputs.some(
+        (file) =>
+          file.startsWith('src/game/actors/') &&
+          (squash(file).includes(squash(name)) ||
+            file.startsWith(`src/game/actors/${name.split('-')[0]}/`)),
+      ),
+      name,
+    );
   }
 
   for (const file of files('src/game').filter((file) => file.endsWith('.ts'))) {
@@ -114,7 +124,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     /ScriptResponse|ScriptDecision|currentStep/,
   );
   assert.doesNotMatch(
-    readFileSync('src/game/levels/level.ts', 'utf8'),
+    readFileSync('src/game/streets/encounter.ts', 'utf8'),
     /LevelStep|private perform|export function spawn/,
   );
 
@@ -126,7 +136,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     );
   }
 
-  const actor = readFileSync('src/game/actors/speech-bubble.ts', 'utf8');
+  const actor = readFileSync('src/game/actors/props/speech-bubble-actor.ts', 'utf8');
 
   assert.doesNotMatch(
     actor,

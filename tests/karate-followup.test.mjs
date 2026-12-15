@@ -58,9 +58,9 @@ for (const profile of ['cga', 'ega']) {
         }
 
         if (frame === tape.frames) {
-          const { variant, difficulty, lives } = session.active;
+          const { streetId, checkpoint, lives } = session.active;
 
-          assert.deepEqual([variant, difficulty, lives], [6, 1, 4], where);
+          assert.deepEqual([streetId, checkpoint, lives], [6, 1, 4], where);
         }
       },
     );

@@ -1,23 +1,24 @@
-import { digitTile } from '../../../data/font.js';
-import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
-import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
-import { screenText } from '../../../data/screen-text.js';
+import { Screen } from '../screen.js';
+import { numberTiles } from '../../ui/font.js';
+import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
+import { NO_OWNER } from '../../entities/artwork-rules.js';
+import { screenText } from '../../ui/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../entities/entity-slots.js';
 
-import type { GameComponents } from '../../components.js';
-import { stageNumberDigits } from '../../session/digits.js';
+import type { StreetCamera } from '../../world/street-camera.js';
+import type { StageDirector } from '../../world/stage.js';
+import type { EntityPool } from '../../entities/pool.js';
+import type { GameHud } from '../../session/hud.js';
+import type { PlayerSession } from '../../session/players.js';
+import type { SceneRenderer } from './renderer.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 import { EDGE_MASK_GLYPH } from './view.js';
 
-/** The colour slot the HUD rows and an empty scene use as background. */
-const SCENE_BACKGROUND_COLOR = 6;
+/** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
+export const SCENE_BACKGROUND_COLOR = 6;
 /** The playfield in byte columns and rows. */
-const PLAYFIELD_COLUMNS = 160;
-const PLAYFIELD_ROWS = 200;
-/** The tile rows are 40 cells wide; the street's tiles start on the fifth row (cell 160). */
-const STREET_TILES_FIRST_CELL = 160;
 /**
  * The last 24 cells of the plane are not tiles: the glyph-255 edge mask reads its eight bytes
  * from them, so clearing the street stops short.
@@ -31,9 +32,22 @@ const EDGE_MASK_ROW_COLOR = 6;
 /** The first overlay cell of the street proper (the HUD panel ends before it). */
 const STREET_OVERLAY_FIRST_CELL = 184;
 
+/** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
+export interface SceneSetupContext {
+  readonly camera: Pick<StreetCamera, 'stepPixels' | 'resetViewport' | 'requestedPixelsPerUpdate'>;
+  readonly entities: Pick<EntityPool, 'items' | 'jumpMomentum'>;
+  readonly hud: Pick<GameHud, 'labelledStageNumber' | 'turnPlayer' | 'leaderName'>;
+  readonly renderer: SceneRenderer;
+  readonly session: Pick<
+    PlayerSession,
+    'active' | 'mode' | 'activePlayerOrdinal' | 'menuStreet' | 'menuPlayers'
+  >;
+  readonly stage: Pick<StageDirector, 'encounter'>;
+}
+
 /** Builds the scene's starting picture: clears owners and tiles, lays out the HUD template and the stage backdrop, and writes the stage number panels and start message. */
 export class SceneSetup {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: SceneSetupContext) {}
   /** The renderer's state before the first scene: the polling parameters and the prop's line count. */
   resetSceneRendererState(): void {
     this.game.renderer.drawPropWithDoubledLines();
@@ -53,7 +67,7 @@ export class SceneSetup {
       const actor = requiredAt(this.game.entities.items, entity);
 
       actor.role = EntityRole.Unused;
-      actor.assetVariant = NO_ARTWORK_VARIANT;
+      actor.artwork = undefined;
     }
 
     this.resetStageAttackProgress();
@@ -71,8 +85,8 @@ export class SceneSetup {
   }
 
   clearSceneTileViewport(invalidate: InvalidateTiles): void {
-    this.game.renderer.primaryTiles.fill(0, STREET_TILES_FIRST_CELL, STREET_TILES_END_CELL);
-    invalidate({ left: 0, right: PLAYFIELD_COLUMNS, top: 0, bottom: PLAYFIELD_ROWS });
+    this.game.renderer.primaryTiles.fill(0, Screen.streetFirstTile, STREET_TILES_END_CELL);
+    invalidate({ ...Screen.bounds });
   }
 
   resetViewportAndSceneTiles(invalidate: InvalidateTiles): void {
@@ -124,10 +138,10 @@ export class SceneSetup {
     const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
       .stageOnes;
 
-    const { tens, ones } = stageNumberDigits(this.game.session.active.stageNumber);
+    const [tens, ones] = numberTiles(this.game.session.active.stageNumber, STAGE_NUMBER_CELLS);
 
-    this.game.renderer.primaryTiles[destination] = digitTile(ones);
-    this.game.renderer.primaryTiles[destination - 1] = tens + Number(tens !== 0);
+    this.game.renderer.primaryTiles[destination] = ones ?? 0;
+    this.game.renderer.primaryTiles[destination - 1] = tens ?? 0;
     this.game.renderer.primaryTiles[other - 1] = 0;
     this.game.renderer.primaryTiles[other] = 0;
   }

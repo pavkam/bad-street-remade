@@ -65,8 +65,8 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       if (name === 'frame.before' && !started && camera.stepPixels === 8) {
         assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
         assert.equal(background.stageLayoutSelector, expected.layout, `${label} layout`);
-        assert.equal(current.components.session.active.variant, level);
-        assert.equal(current.components.session.active.difficulty, checkpoint);
+        assert.equal(current.components.session.active.streetId, level);
+        assert.equal(current.components.session.active.checkpoint, checkpoint);
         started = true;
       }
 

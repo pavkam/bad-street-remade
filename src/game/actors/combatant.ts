@@ -1,15 +1,25 @@
+import { heldGuard, standardExit, timedRemoval } from './combat/locomotion.js';
+import { transformedHitReaction } from './combat/transform.js';
+import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
+import { heldStrikeReaction } from './combat/held-strike.js';
+import {
+  airborneHitReaction,
+  forwardHitReaction,
+  linkedHitReaction,
+  linkedKnockback,
+  lowHitReaction,
+  smallHitReaction,
+  stoppedHitReaction,
+  upperHitReaction,
+} from './combat/knockback.js';
 import { EntityKind } from '../entities/kinds.js';
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import type { MoveStep } from '../../data/actor-animations/types.js';
-import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
-import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
-import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
-import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
-import { ActionMode, type ActionSelection, Impact } from './action.js';
+import type { MoveStep } from './shared/types.js';
+import { wrapPixels } from '../entities/coordinates.js';
+import { PAGE_WIDTH } from '../world/projection.js';
+import { type ActionSelection, Impact } from './action.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
-import { SoundSequence } from '../../data/sound-cues.js';
-import type { ActorFrame, ActorSequence } from './actor.js';
+import { SoundSequence } from '../audio/sound-cues.js';
+import type { ActorSequence } from './actor.js';
 import { type ActorInteraction, GameActor } from './game-actor.js';
 import { isDepleted } from './actor-world.js';
 
@@ -29,44 +39,49 @@ export abstract class CombatantActor extends GameActor {
       case Impact.Knockdown:
         return this.timeoutResponse();
       case Impact.Linked:
-        return this.select(this.linkedHitReaction.bind(this), 'impact:Linked', {
+        return this.select(() => linkedHitReaction(this), 'impact:Linked', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Airborne:
-        return this.select(this.airborneHitReaction.bind(this), 'impact:Airborne', {
+        return this.select(() => airborneHitReaction(this), 'impact:Airborne', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Lift:
-        return this.select(this.heldLiftReaction.bind(this), 'impact:Lift', {
+        return this.select(() => heldLiftReaction(this), 'impact:Lift', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Combination:
-        return this.select(this.heldComboReaction.bind(this), 'impact:Combination', {
+        return this.select(() => heldComboReaction(this), 'impact:Combination', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Light:
-        return this.select(this.smallHitReaction.bind(this), 'impact:Light');
+        return this.select(() => smallHitReaction(this), 'impact:Light');
       case Impact.Stagger:
-        return this.select(this.stoppedHitReaction.bind(this), 'impact:Stagger');
+        return this.select(() => stoppedHitReaction(this), 'impact:Stagger');
       case Impact.Knockback:
-        return this.select(this.linkedKnockback.bind(this), 'impact:Knockback');
+        return this.select(() => linkedKnockback(this), 'impact:Knockback');
       case Impact.Forward:
-        return this.select(this.forwardHitReaction.bind(this), 'impact:Forward');
+        return this.select(() => forwardHitReaction(this), 'impact:Forward');
       case Impact.Upper:
-        return this.select(this.upperHitReaction.bind(this), 'impact:Upper');
+        return this.select(() => upperHitReaction(this), 'impact:Upper');
       case Impact.HeldStrike:
-        return this.select(this.heldStrikeReaction.bind(this), 'impact:HeldStrike');
+        return this.select(() => heldStrikeReaction(this), 'impact:HeldStrike');
       case Impact.Low:
-        return this.select(this.lowHitReaction.bind(this), 'impact:Low');
+        return this.select(() => lowHitReaction(this), 'impact:Low');
       case Impact.Guard:
-        return this.select(this.heldGuard.bind(this), 'impact:Guard');
+        return this.select(() => heldGuard(this), 'impact:Guard');
       case Impact.Transform:
-        return this.select(this.transformedHitReaction.bind(this), 'impact:Transform');
+        return this.select(() => transformedHitReaction(this), 'impact:Transform');
     }
   }
 
-  protected override deathResponse(): ActionSelection {
-    return this.select(this.timedRemoval.bind(this), 'death');
+  /** What an enemy does when the street's timer runs out on it: walks off to the left and leaves. */
+  override timeoutResponse(): ActionSelection {
+    return this.select(() => standardExit(this), 'timeout', { facingOnRefresh: Facing.Left });
+  }
+
+  override deathResponse(): ActionSelection {
+    return this.select(() => timedRemoval(this), 'death');
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
@@ -82,448 +97,6 @@ export abstract class CombatantActor extends GameActor {
         this.interact(hit);
       }
     }
-  }
-
-  /** The shove along the ground that ends most hit reactions, ending on the recovery pose. */
-  protected *skidAway(skid: typeof COMBAT_MOVES.lowHitReaction.skid): ActorSequence {
-    this.state.actionMode = ActionMode.Locked;
-    this.useReactiveBoundaryMode();
-    this.game.renderer.releaseBoundaryResponse();
-    this.nudge(skid.launch.shiftBefore);
-    yield this.presentFrame(skid.launch.frame);
-    this.nudge(skid.glide.shiftBefore);
-    yield this.presentFrame(skid.glide.frame);
-    this.game.renderer.holdBoundaryResponse();
-    this.nudge(skid.stop.shiftBefore);
-    yield this.presentFrame(skid.stop.frame);
-    this.useNormalBoundaryMode();
-    yield this.presentFrame(skid.recover);
-  }
-
-  /** Flies back, lands, slides while the attacker keeps hold, then gets up and hands back control. */
-  protected *knockedBack(
-    move: typeof COMBAT_MOVES.linkedKnockback | typeof COMBAT_MOVES.timeoutKnockback,
-  ): ActorSequence {
-    this.nudge(move.backShift);
-    this.alignLinkedAnchor(move.awayShift);
-    yield this.presentFrame(move.knockedBack);
-    this.sound(move.hitCue);
-    this.nudge(move.awayShift);
-    yield this.presentFrame(move.landing);
-
-    do {
-      yield this.presentFrame(move.slide);
-    } while (this.linkedActionActive());
-
-    yield this.presentFrame(move.getUp);
-    yield this.refresh();
-  }
-
-  protected *linkedKnockback(): ActorSequence {
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    yield* this.knockedBack(COMBAT_MOVES.linkedKnockback);
-  }
-
-  protected *lowHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.lowHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.sound(move.hitCue);
-    yield this.presentFrame(move.struck);
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield this.presentFrame(move.flinch);
-    yield* this.skidAway(move.skid);
-    yield this.refresh();
-  }
-
-  protected *upperHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.upperHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield* this.skidAway(move.skid);
-    yield this.refresh();
-  }
-
-  protected *heldLiftReaction(): ActorSequence {
-    const move = COMBAT_MOVES.heldLiftReaction;
-
-    this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'finishLiftReaction',
-      create: () => this.finishLiftReaction(),
-    });
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.grabbed);
-
-    if (this.replaceAsset(move.heldVariant)) {
-      this.react('always', () => !this.linkedCommandMatches(), {
-        name: 'restoreLiftAsset',
-        create: () => this.restoreLiftAsset(),
-      });
-      yield* this.playSteps(move.lift);
-
-      if (this.currentRoleIsFatty()) {
-        this.restoreMusicAfterImpactSound();
-
-        if (this.replaceAsset(move.restoreVariant)) {
-          yield* this.struggleFree(move.fattyStruggle);
-
-          return;
-        }
-      } else {
-        this.nudge(move.slamShift);
-        yield this.presentFrame(move.slamDrop);
-        this.stopReaction('always');
-        this.hurt(move.healthCost);
-        this.award(move.scoreAward);
-
-        do {
-          yield this.presentFrame(move.slam);
-        } while (this.repeat(move.slamCycles));
-
-        this.replaceAsset(move.restoreVariant);
-      }
-    }
-
-    yield this.presentFrame(move.released);
-    yield this.refresh();
-  }
-
-  protected *restoreLiftAsset(): ActorSequence {
-    const move = COMBAT_MOVES.restoreLiftAsset;
-
-    this.replaceAsset(move.restoreVariant);
-    yield this.presentFrame(move.released);
-    yield this.refresh();
-  }
-
-  protected *finishLiftReaction(): ActorSequence {
-    yield this.presentFrame(COMBAT_MOVES.finishLiftReaction.released);
-    yield this.refresh();
-  }
-
-  protected *heldComboReaction(): ActorSequence {
-    const move = COMBAT_MOVES.heldComboReaction;
-
-    for (;;) {
-      this.react('always', () => this.linkedRecoveryReady(), {
-        name: 'finishComboReaction',
-        create: () => this.finishComboReaction(),
-      });
-      this.state.actionMode = ActionMode.Locked;
-      this.face('attacker');
-      this.hurt(move.healthCost);
-      this.award(move.scoreAward);
-
-      do {
-        this.nudge(move.pullShift);
-        this.alignLinkedAnchor(move.alignShift);
-        yield this.presentFrame(move.pulled);
-        this.nudge(move.pushShift);
-        yield this.presentFrame(move.pushed);
-      } while (this.repeat(move.cycles) || this.isStaminaDepleted());
-    }
-  }
-
-  protected *finishComboReaction(): ActorSequence {
-    this.state.actionMode = ActionMode.Interruptible;
-    yield this.refresh();
-  }
-
-  protected *airborneHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.airborneHitReaction;
-
-    this.replaceAsset(move.airborneVariant);
-    this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'restoreAssetAndRefresh',
-      create: () => this.restoreAssetAndRefresh(),
-    });
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.crouch);
-    yield this.presentFrame(move.liftOff);
-    this.nudge(move.knockbackShift);
-    yield this.presentFrame(move.apex);
-    this.sound(move.hitCue);
-
-    yield* this.presentFrames(move.tumble);
-
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield this.presentFrame(move.landing);
-    this.replaceAsset(move.restoreVariant);
-    yield this.refresh();
-  }
-
-  protected *linkedHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.linkedHitReaction;
-
-    this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'groundAndRefresh',
-      create: () => this.groundAndRefresh(),
-    });
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    yield this.presentFrame(move.flinch);
-    this.nudge(move.knockbackShift);
-    yield this.presentFrame(move.drop);
-    yield this.presentFrame(move.reeling);
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield* this.skidAway(move.skid);
-    yield this.refresh();
-  }
-
-  protected *groundAndRefresh(): ActorSequence {
-    yield this.presentFrame(COMBAT_MOVES.groundAndRefresh.grounded);
-    yield this.refresh();
-  }
-
-  protected *forwardHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.forwardHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield* this.playSteps(move.steps);
-    yield this.refresh();
-  }
-
-  protected *stoppedHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.stoppedHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.struck);
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield* this.playSteps(move.steps);
-    yield this.refresh();
-  }
-
-  protected *smallHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.smallHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield* this.skidAway(move.skid);
-    yield this.refresh();
-  }
-
-  protected *heldStrikeReaction(): ActorSequence {
-    const move = COMBAT_MOVES.heldStrikeReaction;
-
-    this.react('always', () => this.linkedRecoveryReady(), {
-      name: 'finishHeldStrikeReaction',
-      create: () => this.finishHeldStrikeReaction(),
-    });
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    this.nudge(move.pullShift);
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.hit);
-    this.nudge(move.swayShift);
-    yield this.presentFrame(move.sway);
-    this.face('forward');
-    this.nudge(move.swayShift);
-    yield this.presentFrame(move.lean);
-
-    for (;;) {
-      this.hurt(move.healthCost);
-      this.award(move.scoreAward);
-
-      do {
-        this.face('backward');
-        this.nudge(move.lungeShift);
-        yield this.presentFrame(move.swayBackLean);
-        this.nudge(move.swayShift);
-        yield this.presentFrame(move.swayBackUpright);
-        this.face('forward');
-        this.nudge(move.swayShift);
-        yield this.presentFrame(move.swayBackReturn);
-      } while (this.isStaminaDepleted());
-    }
-  }
-
-  protected *finishHeldStrikeReaction(): ActorSequence {
-    const move = COMBAT_MOVES.finishHeldStrikeReaction;
-
-    this.face('linked');
-    this.face('reverse');
-    this.face('backward');
-    this.hurt(move.healthCost);
-    this.award(move.scoreAward);
-    yield* this.skidAway(move.skid);
-    yield this.refresh();
-  }
-
-  /** The fatty breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
-  private *struggleFree(frames: readonly ActorFrame[]): ActorSequence {
-    this.setPlayerAttackerHeading();
-
-    yield* this.presentFrames(frames);
-
-    yield this.refresh();
-  }
-
-  /** The curled victim spins, hurt and scoring on each round, until a reaction ends the move. */
-  private *curlSpin(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
-    for (;;) {
-      this.hurt(move.healthCost);
-      this.award(move.scoreAward);
-
-      do {
-        yield* this.presentFrames(move.curlSpin);
-      } while (this.isStaminaDepleted());
-    }
-  }
-
-  protected *transformedHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.transformedHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    yield this.presentFrame(move.flinch);
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.crouch);
-    this.nudge(move.riseShift);
-    yield this.presentFrame(move.rise);
-
-    if (this.replaceAsset(move.transformVariant)) {
-      this.saveAssetVariant();
-      this.nudge(move.launchShift);
-      yield this.presentFrame(move.launch);
-
-      if (this.currentRoleIsFatty()) {
-        this.restoreMusicAfterImpactSound();
-
-        if (!this.replaceAsset(move.restoreVariant)) {
-          yield this.presentFrame(move.landing);
-          yield this.refresh();
-
-          return;
-        }
-
-        yield* this.struggleFree(move.fattyStruggle);
-
-        return;
-      }
-
-      if (this.replaceAsset(move.curledVariant)) {
-        if (!this.assignCurrentAssetAction()) {
-          this.nudge(move.curlShift);
-        }
-
-        this.react('always', () => this.linkedRecoveryIdle(), {
-          name: 'leaveTransformedHit',
-          create: () => this.leaveTransformedHit(),
-        });
-        this.nudge(move.launchShift);
-        yield this.presentFrame(move.curlUp);
-
-        yield* this.curlSpin(move);
-      }
-
-      this.restoreAssetVariant();
-
-      if (!this.replaceAsset(move.restoreVariant)) {
-        yield this.remove();
-
-        return;
-      }
-    }
-
-    yield this.presentFrame(move.recover);
-    yield this.refresh();
-  }
-
-  protected *leaveTransformedHit(): ActorSequence {
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'restoreTransformedAsset',
-      create: () => this.restoreTransformedAsset(),
-    });
-
-    for (;;) {
-      yield* this.presentFrames(COMBAT_MOVES.leaveTransformedHit.spin);
-    }
-  }
-
-  protected *timedRemoval(): ActorSequence {
-    const move = EFFECT_MOVES.timedRemoval;
-
-    this.state.actionMode = ActionMode.Locked;
-
-    do {
-      yield this.presentFrame(move.lieStill);
-    } while (this.repeat(move.extraRests));
-
-    yield this.remove();
-  }
-
-  protected *mafiosoWalk(): ActorSequence {
-    yield* this.presentFrames(MAFIOSO_MOVES.mafiosoWalk.stride);
-  }
-
-  protected *mafiosoExit(): ActorSequence {
-    yield* this.walkOffLeft(() => this.mafiosoWalk());
-  }
-
-  protected *fourFrameExit(): ActorSequence {
-    yield* this.walkOffLeft(() => this.fourFrameWalk());
-  }
-
-  /** Walks left, one stride at a time, until clear of the screen, then leaves the scene. */
-  private *walkOffLeft(stride: () => ActorSequence): ActorSequence {
-    for (;;) {
-      this.state.actionMode = ActionMode.Interruptible;
-      this.face('left');
-      this.stopReaction('interruptible');
-      this.stopReaction('always');
-
-      if (this.clearBoundaryModeAndCheckExitBand()) {
-        yield this.remove();
-
-        return;
-      }
-
-      yield* stride();
-    }
-  }
-
-  protected *fourFrameWalk(): ActorSequence {
-    yield* this.presentFrames(MOVEMENT_MOVES.fourFrameWalk.stride);
-  }
-
-  protected *heldGuard(): ActorSequence {
-    const move = PLAYER_MOVES.heldGuard;
-
-    this.nudge(move.duck.shiftBefore);
-    yield this.presentFrame(move.duck.frame);
-    this.nudge(move.ready.shiftBefore);
-
-    do {
-      yield this.presentFrame(move.ready.frame);
-    } while (this.commandUnchanged());
-
-    yield this.refresh();
   }
 
   useNormalBoundaryMode(): void {
@@ -556,7 +129,7 @@ export abstract class CombatantActor extends GameActor {
    */
   isPlayerWithinMarginalReach(): boolean {
     const threshold = wrapPixels(
-      this.game.levels.definition(this.game.session.active.variant).enemyReach + REACH_MARGIN,
+      this.game.streets.definition(this.game.session.active.streetId).enemyReach + REACH_MARGIN,
     );
 
     return this.horizontalPlayerDistance() < threshold;

@@ -1,0 +1,13 @@
+{
+  "agent": "agent-render",
+  "block_id": "block:01a275c6-5a80-70fa-9b62-02e5ec7ca788",
+  "description": "Alex 2026-12-15: plain integer score; the one observable BCD effect (non-decimal tens award, P2 0x6d) as one named rule, proven exhaustively against the old code and the 55,004/57,304 fixtures. Owner agent-session.",
+  "effective_status": "in progress",
+  "owner_agent": "agent-render",
+  "owner_block": "block:01a275c6-5a80-70fa-9b62-02e5ec7ca788",
+  "owner_pane_name": "agent-render",
+  "pane_name": "agent-render",
+  "status": "in progress",
+  "title": "Replace packed-BCD score-value.ts with integer points",
+  "version": 2854
+}

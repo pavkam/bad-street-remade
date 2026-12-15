@@ -3,11 +3,19 @@ import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
-import type { GameComponents } from '../../components.js';
+import type { SceneRenderer } from '../scene/renderer.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 const PALETTE_ENTRIES = TileGrid.PaletteEntries;
 const FOREGROUND_ENTRY = 3;
+/** A four-colour tile byte holds four two-bit pixels, high pair first. */
+const BITS_PER_FOUR_COLOR_PIXEL = 2;
+const FOUR_COLOR_PIXEL_MASK = 3;
+const FIRST_FOUR_COLOR_SHIFT = 6;
+/** A two-colour tile byte holds one bit per pixel, the leftmost in the high bit. */
+const FIRST_PIXEL_BIT = 0x80;
+/** A tile line number within its tile. */
+const TILE_LINE_MASK = TileGrid.TileHeight - 1;
 
 /** The picture value of a tile colour at a pixel of a screen line; each profile has its own rule. */
 export type TilePixel = (color: number, line: number, pixel: number) => number;
@@ -27,12 +35,12 @@ function tileColor(
   if (mask !== 0) {
     if (fourColors) {
       // A four-colour tile packs four two-bit pixels in a byte, each shown across two screen pixels.
-      const shift = 6 - (pixel >> 1) * 2;
+      const shift = FIRST_FOUR_COLOR_SHIFT - (pixel >> 1) * BITS_PER_FOUR_COLOR_PIXEL;
 
-      return requiredAt(palettes, palette + ((mask >>> shift) & 3));
+      return requiredAt(palettes, palette + ((mask >>> shift) & FOUR_COLOR_PIXEL_MASK));
     }
 
-    if (mask & (0x80 >>> pixel)) {
+    if (mask & (FIRST_PIXEL_BIT >>> pixel)) {
       return requiredAt(palettes, palette + FOREGROUND_ENTRY);
     }
   }
@@ -46,11 +54,10 @@ function tileColor(
  * profiles share this walk: only the picture value of a tile colour (`tilePixel`) differs.
  */
 export function renderTileRectangleLines(
-  game: GameComponents,
+  renderer: SceneRenderer,
   buffers: VideoBuffers,
   tilePixel: TilePixel,
 ): void {
-  const { renderer } = game;
   const width = renderer.cursor.rectangleWidth;
   const fromCache = renderer.backgroundSource === 'cache';
   // The rectangle starts on an even pair of columns.
@@ -90,16 +97,16 @@ export function renderTileRectangleLines(
     }
 
     renderer.clipTop = nextLine;
-    renderer.cursor.tileLine = nextLine & 7;
+    renderer.cursor.tileLine = nextLine & TILE_LINE_MASK;
 
-    if (nextLine & 7) {
+    if (nextLine & TILE_LINE_MASK) {
       continue;
     }
 
     renderer.cursor.tileRow += TileGrid.Columns;
 
     if (!fromCache) {
-      refreshForegroundsOfNextTileRow(game, width);
+      refreshForegroundsOfNextTileRow(renderer, width);
     }
   }
 }
@@ -109,8 +116,7 @@ export function renderTileRectangleLines(
  * foreground: colours with the special bit draw in four colours and keep the rest of the nibble
  * out of the foreground.
  */
-function refreshForegroundsOfNextTileRow(game: GameComponents, width: number): void {
-  const { renderer } = game;
+function refreshForegroundsOfNextTileRow(renderer: SceneRenderer, width: number): void {
   const colors = renderer.cursor.colorRow;
 
   renderer.cursor.colorRow = colors + TileGrid.Columns;

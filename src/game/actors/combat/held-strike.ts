@@ -1,0 +1,51 @@
+import { ActionMode } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import type { CombatantActor } from '../combatant.js';
+import { COMBAT_MOVES } from '../shared/combat-moves.js';
+import { skidAway } from './knockback.js';
+
+export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
+  const move = COMBAT_MOVES.heldStrikeReaction;
+
+  actor.react('always', () => actor.linkedRecoveryReady(), {
+    create: () => finishHeldStrikeReaction(actor),
+  });
+  actor.state.actionMode = ActionMode.Locked;
+  actor.face('attacker');
+  actor.nudge(move.pullShift);
+  actor.alignLinkedAnchor(move.alignShift);
+  yield actor.presentFrame(move.hit);
+  actor.nudge(move.swayShift);
+  yield actor.presentFrame(move.sway);
+  actor.face('forward');
+  actor.nudge(move.swayShift);
+  yield actor.presentFrame(move.lean);
+
+  for (;;) {
+    actor.hurt(move.healthCost);
+    actor.award(move.scoreAward);
+
+    do {
+      actor.face('backward');
+      actor.nudge(move.lungeShift);
+      yield actor.presentFrame(move.swayBackLean);
+      actor.nudge(move.swayShift);
+      yield actor.presentFrame(move.swayBackUpright);
+      actor.face('forward');
+      actor.nudge(move.swayShift);
+      yield actor.presentFrame(move.swayBackReturn);
+    } while (actor.isStaminaDepleted());
+  }
+}
+
+export function* finishHeldStrikeReaction(actor: CombatantActor): ActorSequence {
+  const move = COMBAT_MOVES.finishHeldStrikeReaction;
+
+  actor.face('linked');
+  actor.face('reverse');
+  actor.face('backward');
+  actor.hurt(move.healthCost);
+  actor.award(move.scoreAward);
+  yield* skidAway(actor, move.skid);
+  yield actor.refresh();
+}

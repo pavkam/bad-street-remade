@@ -1,36 +1,53 @@
-import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from '../../data/backgrounds.js';
-import { getStreetPicture } from '../../data/street-pictures.js';
+import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from './street-cues.js';
+import { getPanorama } from '../rendering/scene/panorama.js';
 import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
-import type { GameComponents } from '../components.js';
+import type { StreetCamera } from './street-camera.js';
+import type { EntityMotion } from '../entities/motion.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { PlayerSession } from '../session/players.js';
+import type { StreetRegistry } from '../streets/registry.js';
+import type { StageDirector } from './stage.js';
+import type { RandomInteger } from '../random.js';
+
+/** What the background reads of the game: the camera, the scrolling actors, the renderer's response counters and the stage. */
+export interface BackgroundWorldContext {
+  readonly camera: Pick<StreetCamera, 'advance' | 'consumeHitOffsetDraws' | 'worldColumn'>;
+  readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
+  readonly randomInteger: RandomInteger;
+  readonly renderer: Pick<SceneRenderer, 'profile' | 'rendererResponseCount' | 'street'>;
+  readonly session: Pick<PlayerSession, 'active'>;
+  readonly stage: Pick<StageDirector, 'encounter'>;
+  readonly streets: Pick<StreetRegistry, 'definition'>;
+}
 
 export class BackgroundWorld {
   stageLayoutSelector: BackgroundLayoutId = 0;
   private entry: StreetCues | undefined;
   private lastCheckedColumn: number | undefined;
 
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: BackgroundWorldContext) {}
 
   enterStreet(layout: BackgroundLayoutId): number {
-    const { variant, difficulty } = this.game.session.active;
+    const { streetId, checkpoint } = this.game.session.active;
     const profile = this.game.renderer.profile === 'ega' ? 'ega' : 'cga';
-    const picture = getStreetPicture(
-      this.game.levels.definition(variant).artVariant ?? variant,
-      difficulty,
+    const panorama = getPanorama(
+      this.game.streets.definition(streetId).artVariant ?? streetId,
+      checkpoint,
       profile,
     );
-    const entry = requiredAt(requiredAt(STREET_CUES, layout), difficulty);
+    const entry = requiredAt(requiredAt(STREET_CUES, layout), checkpoint);
 
-    if (!picture) {
+    if (!panorama) {
       throw new RangeError(
-        `Missing street picture for level ${String(variant)} checkpoint ${String(difficulty)}`,
+        `Missing panorama for street ${String(streetId)} checkpoint ${String(checkpoint)}`,
       );
     }
 
     this.stageLayoutSelector = layout;
     this.entry = entry;
     this.lastCheckedColumn = undefined;
-    this.game.renderer.street = { picture, firstColumn: entry.firstColumn };
+    this.game.renderer.street = { panorama, firstColumn: entry.firstColumn };
 
     return entry.firstColumn;
   }

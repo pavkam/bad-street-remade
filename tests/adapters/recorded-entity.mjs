@@ -1,11 +1,18 @@
 // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
+import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
+import { FAMILIES, interactionsOf } from '../../dist/game/actors/families.js';
+
+const ORIGINAL_HITS = interactionsOf(FAMILIES);
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
 const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
 const BOUNDARY_SIDE_BYTES = { unset: 0, left: 1, right: 255 };
 const BOUNDARY_SIDE_NAMES = { 0: 'unset', 1: 'left', 255: 'right' };
 const TO_BYTE = {
+  assetVariant: variantNumber,
+  previousAssetVariant: variantNumber,
+  retainedAssetVariant: variantNumber,
   // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
   boundaryState: (side) => BOUNDARY_SIDE_BYTES[side],
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
@@ -20,8 +27,20 @@ const TO_BYTE = {
   timeout: (steps) => (steps === null ? 255 : steps),
   // The original compared the linked state's byte by order: 0, 1, 254, 255.
   linkedState: (state) => LINKED_STATE_BYTES[state],
+  // The hit that struck the actor was recorded as its index in the hit table, 0 before any. The
+  // round trip is not the identity for 0: FROM_BYTE gives the first hit, not 'none', so a record
+  // restored from a fixture reads as struck by hit 0 (nothing reads it before a strike sets it).
+  // The table is the built-in FAMILIES' in their order; a game with other families is not mapped.
+  interactionDescriptor: (hit) => (hit === undefined ? 0 : ORIGINAL_HITS.indexOf(hit)),
+  // The target was recorded as its slot number, 255 for none.
+  targetSlot: (target) => (target === undefined ? 255 : target.slot),
+  // The link was recorded as a slot number (a scalper's count shared the byte; see linkTo).
+  linkedSlot: (linked) => linked.slot,
 };
 const FROM_BYTE = {
+  assetVariant: variantOf,
+  previousAssetVariant: variantOf,
+  retainedAssetVariant: variantOf,
   boundaryState: (byte) => BOUNDARY_SIDE_NAMES[byte],
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
@@ -29,11 +48,16 @@ const FROM_BYTE = {
   linkedAnchorDelta: (byte) => (byte === 128 ? null : byte),
   timeout: (byte) => (byte === 255 ? null : byte),
   linkedState: (byte) => LINKED_STATE_NAMES[byte],
+  interactionDescriptor: (index) => ORIGINAL_HITS[index],
 };
 
 // Storage that nothing read and that was removed; the fixtures were recorded without it (see
 // docs/removed-actor-routines.md), so the adapter leaves it out of every record it presents.
 const REMOVED_FIELDS = [
+  // The entity's own slot number is new; the fixtures never recorded it.
+  'slot',
+  // The scalper's count of encounters had no field of its own; it shared the link's byte.
+  'encounters',
   'actionAuxiliary',
   'actionParameter',
   'actionCounter',
@@ -47,7 +71,12 @@ const RENAMED = {
   side: 'attackerHeading',
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
-  retainedAssetVariant: 'savedAssetVariant',
+  assetVariant: 'artwork',
+  previousAssetVariant: 'previousArtwork',
+  retainedAssetVariant: 'savedArtwork',
+  interactionDescriptor: 'struckBy',
+  targetSlot: 'target',
+  linkedSlot: 'linked',
 };
 
 /** A copy of the record with every migrated field in its recorded byte form and name, in order. */

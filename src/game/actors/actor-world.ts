@@ -1,5 +1,5 @@
-import { ArtworkVariant } from '../../data/artwork-rules.js';
-import { LINKED_BEARING_DISTANCE, VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import { heldArtwork, VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn-presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
@@ -14,10 +14,11 @@ import {
 } from './action.js';
 import { ActorDirection, BoundaryMode, Facing, FramePhase } from '../entities/motion-rules.js';
 import { isUnusedEntityRole } from '../entities/entity-slots.js';
-import { SoundSequence } from '../../data/sound-cues.js';
+import { SoundSequence } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { Actor } from './actor.js';
-import { sceneCoordinate, worldCoordinate, wrapStep } from '../entities/coordinates.js';
+import { wrapStep } from '../entities/coordinates.js';
+import { sceneCoordinate, worldCoordinate } from '../world/projection.js';
 
 /** What each jump-momentum increase adds (the total saturates at a byte). */
 const JUMP_MOMENTUM_STEP = 65;
@@ -27,16 +28,17 @@ const SIDE_RESPONSE_RENDERER_COUNT = 20;
 const EXIT_BAND_START = 169;
 const EXIT_BAND_END = 221;
 
-export const RULES = {
-  coordinatePeriod: 256,
-  worldWidth: 512,
-  randomRange: 200,
-  maximumBonus: 27,
-  interactionBonus: 3,
-  lockNewActor: 2,
-} as const;
+/** The range of the random draw behind every "at least this threshold" decision. */
+export const RANDOM_RANGE = 200;
+/** Updates a newly linked actor stays locked before it acts. */
+const NEW_ACTOR_LOCK_TICKS = 2;
 
-/** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
+/**
+ * How far a linked actor's bearing point lies from its projected x: 33 pixels ahead when facing
+ * right and 33 behind when facing left (the original stores the latter as 223, which is -33 on a
+ * page of 256).
+ */
+const LINKED_BEARING_DISTANCE = 33;
 /** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
 const PAGE_COMPARISON_ORIGIN = 195;
 
@@ -74,7 +76,7 @@ export type ActorFacing =
  * actors, striking others and measuring against the player. The action machinery that decides
  * when these happen lives in GameActor.
  */
-export abstract class ActorWorld extends Actor<string> {
+export abstract class ActorWorld extends Actor {
   readonly control: ActorControl = createActorControl();
 
   sound(selection: number): void {
@@ -99,10 +101,10 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.health = Math.max(0, this.state.health - damage);
   }
 
-  replaceAsset(variant: number | 'previous'): boolean {
+  replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
     return this.game.entityAssets.replaceEntityAssetVariant(
       this.slot,
-      variant === 'previous' ? this.state.previousAssetVariant : variant,
+      variant === 'previous' ? this.state.previousArtwork : variant,
     );
   }
 
@@ -154,7 +156,7 @@ export abstract class ActorWorld extends Actor<string> {
 
   /** Faces the linked actor, or the point a fixed distance ahead of it (its bearing). */
   private faceLinkedActor(bearing: boolean): void {
-    const linked = this.game.entities.slot(this.state.linkedSlot);
+    const linked = this.state.linked;
     // Both positions are measured from this point of the page before they are compared, so the
     // comparison turns at the page's wrap point at x = 195 rather than at 0.
     const origin = PAGE_COMPARISON_ORIGIN;
@@ -181,13 +183,13 @@ export abstract class ActorWorld extends Actor<string> {
       if (
         slot === this.slot ||
         isUnusedEntityRole(other.role) ||
-        other.assetVariant === ArtworkVariant.Prop
+        other.artwork === ArtworkVariant.Prop
       ) {
         continue;
       }
 
       this.game.actors.create(slot).requestSignal(signal);
-      other.linkedSlot = this.slot;
+      this.game.entities.linkTo(other, this.state);
     }
 
     this.state.linkedState = LinkedState.Active;
@@ -210,9 +212,9 @@ export abstract class ActorWorld extends Actor<string> {
     const created = this.game.entities.slot(free.slot);
 
     created.actionMode = ActionMode.Locked;
-    created.actionLockTicks = RULES.lockNewActor;
+    created.actionLockTicks = NEW_ACTOR_LOCK_TICKS;
     created.direction = this.state.direction;
-    created.linkedSlot = this.slot;
+    this.game.entities.linkTo(created, this.state);
     created.motionPhase = this.state.motionPhase;
     created.motionRate = this.state.motionRate;
     created.movingLeft = this.state.movingLeft;
@@ -224,9 +226,9 @@ export abstract class ActorWorld extends Actor<string> {
       facing === Facing.Right
         ? spawn.xOffset
         : sceneCoordinate(
-            requiredAt(this.game.definitions.variants, this.state.assetVariant).linkedAnchorWidth -
+            heldArtwork(this.state).linkedAnchorWidth -
               spawn.xOffset -
-              requiredAt(this.game.definitions.variants, created.assetVariant).linkedAnchorWidth,
+              heldArtwork(created).linkedAnchorWidth,
           );
     const signed = signedByte(offset);
 
@@ -239,13 +241,9 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   interact(interaction: ActorInteraction): boolean {
-    const definition = requiredAt(this.game.definitions.interactions, interaction.definition);
+    const definition = requiredAt(this.game.interactions, interaction.definition);
 
-    const found = this.game.geometry.findEntityForDescriptor(
-      this.slot,
-      interaction.definition,
-      definition.action,
-    );
+    const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
 
     if (!found.found) {
       return false;
@@ -258,20 +256,17 @@ export abstract class ActorWorld extends Actor<string> {
     }
 
     if (linked.role === EntityKind.Granny) {
-      this.game.session.active.bonusCounter = Math.min(
-        this.game.session.active.bonusCounter + RULES.interactionBonus,
-        RULES.maximumBonus,
-      );
+      this.game.purse.grow();
     }
 
     linked.attackerHeading = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
-    linked.interactionDescriptor = interaction.definition;
-    linked.linkedSlot = this.slot;
+    linked.struckBy = definition;
+    this.game.entities.linkTo(linked, this.state);
     this.state.linkedState = LinkedState.Selected;
-    this.state.targetSlot = found.slot;
+    this.state.target = linked;
     this.game.actors.create(found.slot).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
@@ -283,7 +278,7 @@ export abstract class ActorWorld extends Actor<string> {
       return;
     }
 
-    const linked = this.game.entities.slot(this.state.linkedSlot);
+    const linked = this.state.linked;
     const ownX = sceneCoordinate(this.state.x);
     const correction =
       linked.geometryFacing === Facing.Right
@@ -292,7 +287,7 @@ export abstract class ActorWorld extends Actor<string> {
           this.game.geometry.measureNearAnchor(this.slot, frame) -
           ownX
         : this.state.linkedAnchorX +
-          requiredAt(this.game.definitions.variants, linked.assetVariant).linkedAnchorWidth -
+          heldArtwork(linked).linkedAnchorWidth -
           this.state.linkedAnchorDelta -
           this.game.geometry.measureFarAnchor(this.slot, frame) -
           ownX;
@@ -301,11 +296,9 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   /**
-   * Original 0000:5609 (an action-script callback; its carry flag is the script's decision).
-   * It adds 0x41 to the momentum byte at 0x759f, saturating at 0xff, and every path reaches the
-   * single `CLC; RET` at 5615 (the only jump into 5612 is the `JNC` at 560e, and nothing jumps
-   * to 5615), so its decision is always "clear": the decision the tucked jump arc once hung on
-   * can never be taken.
+   * Adds one step of jump momentum, saturating at the maximum (the original's momentum callback).
+   * Whatever it returns, the script's decision after it is always "clear", so the tucked jump arc
+   * that once hung on that decision can never be taken.
    */
   increaseJumpMomentum(): number {
     const total = this.game.entities.jumpMomentum + JUMP_MOMENTUM_STEP;
@@ -332,22 +325,20 @@ export abstract class ActorWorld extends Actor<string> {
   linkedCommandMatches(): boolean {
     return sameIdentity(
       this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
-      this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.identity,
+      this.game.actors.get(this.state.linked.slot)?.control.lastSelection?.identity,
     );
   }
 
   /**
-   * A transformation keeps the artwork the actor had before it (`previousAssetVariant`) so the
+   * A transformation keeps the artwork the actor had before it (`previousArtwork`) so the
    * actor can return to it once the interruption ends; see restoreAssetVariant.
    */
   saveAssetVariant(): void {
-    this.state.savedAssetVariant = this.state.previousAssetVariant;
+    this.state.savedArtwork = this.state.previousArtwork;
   }
 
   restoreAssetVariant(): void {
-    // Every writer of an artwork variant stores a byte (a variant constant, NO_ARTWORK_VARIANT
-    // or an allocation result), so the copy between the two records needs no wrap.
-    this.state.previousAssetVariant = this.state.savedAssetVariant;
+    this.state.previousArtwork = this.state.savedArtwork;
   }
 
   horizontalPlayerDistance(): number {
@@ -355,13 +346,11 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   /**
-   * Original 0000:5a52 (script callback): copies whether the linked entity faces left. Its last
-   * flag-setting instruction is `OR AL,AL` at 5a5c, which clears carry, and the `MOV`s after it
-   * leave flags alone, so the decision it hands the script is always "clear" (the only jump into
-   * its tail is the `JZ` at 5a5e; nothing jumps to its `RET`).
+   * Copies whether the linked actor faces left The decision it hands the script is
+   * always "clear", whichever way the linked actor faces.
    */
   copyLinkedMovementFacing(): boolean {
-    const linked = this.game.entities.slot(this.state.linkedSlot);
+    const linked = this.state.linked;
 
     this.state.movingLeft = linked.facing === Facing.Left;
 
@@ -369,9 +358,7 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   /**
-   * Original 0000:5a67 (script callback): stores a random 0 to 3 as the vertical phase. The random
-   * routine at 0061 can only return by falling through its `JNC 0061` at 0080, which means carry is
-   * set, and the stores after the call leave flags alone, so the decision it hands the script is
+   * Stores a random 0 to 3 as the vertical phase The decision it hands the script is
    * always "set".
    */
   chooseRandomHeightPhase(): number {
@@ -391,7 +378,7 @@ export abstract class ActorWorld extends Actor<string> {
   isPlayerWithinStageReach(): boolean {
     return (
       this.horizontalPlayerDistance() <
-      this.game.levels.definition(this.game.session.active.variant).enemyReach
+      this.game.streets.definition(this.game.session.active.streetId).enemyReach
     );
   }
 

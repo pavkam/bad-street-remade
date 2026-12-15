@@ -207,3 +207,19 @@ Removed: `Entity.workspaceCell`. Writers: the pool reset and the player's prepar
 (`render-geometry.ts`), so every tile was `FRAME_CELL_OFFSETS[cell] + 0`. The tile now is the offset.
 Pins: `geometry.json` re-recorded from the previous code (pre-change snapshot `d99529b`; pin commit `8fe9f6f`) without the field, `entity-residue.json`
 lost the key; the new code reproduces both. Never record them from this code.
+
+## Player spawn record (`PlayerState.spawnMemory`)
+
+Removed: the 20-byte spawn record kept per player (original `g_0000_7860` for the active player,
+`g_0000_7874` for the alternate; offsets 30816 and 30836). Original trace (`decompiled/catalogue.json`
+at `dos-verification-v1`, every memory reference to 0x7860-0x7887): only two routines touch the
+bytes. `f_0000_0818` (the player switch) loads each player's byte and stores it into the other's, so the
+record only travels with the player; `f_0000_0d06` (session initialisation) stores 0 into both. No
+routine, callback or table entry reads a byte to decide anything, and no other address in the range
+is accessed. TypeScript trace (`git grep spawnMemory` in `src`, `tests`, `tools`): the only
+writers were the player record's initial value and `GameHud.initializePlayerSessionState` (both zeros);
+the only readers were the `session-residue` and `ui-residue` pins, which now keep the original's 20
+bytes themselves (`tests/pins/session-residue/session-residue-scenarios.mjs`,
+`tests/pins/ui-residue/ui-residue-capture.mjs`), so `session-residue.json` and `ui-residue.json` are
+unchanged. Removed in the commit "Name the scene colour, the waits and the player ordinals; drop the unread
+spawn record".

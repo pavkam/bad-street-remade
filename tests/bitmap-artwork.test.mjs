@@ -11,8 +11,8 @@ import {
 import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
-import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/data/font.js';
-import { EGA_SPRITE_INKS } from '../dist/data/palettes.js';
+import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
+import { EGA_SPRITE_INKS } from '../dist/game/rendering/raster/sprite-colours.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 import {
@@ -21,7 +21,7 @@ import {
   loadRuntimeArtwork,
   loadRuntimeBitmaps,
 } from './adapters/artwork.mjs';
-import { spriteFiles } from '../dist/data/actor-poses.js';
+import { spriteFiles } from '../dist/game/actors/sheets.js';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
@@ -32,7 +32,9 @@ test('each sprite is an independent image with original dimensions and pixels', 
     return CGA_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
-  assert.equal(artwork.sprites.size, 142);
+  // 142 poses share 121 pictures: poses that look alike name one file.
+  assert.equal(artwork.sprites.size, 121);
+  assert.equal(inPoseOrder(artwork.sprites).length, 142);
 
   // Dimensions and decoded pixels from the archived RLE bank, in content order.
   for (const image of inPoseOrder(artwork.sprites)) {
@@ -46,7 +48,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   );
   assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
 
-  for (const file of ['src/data/actor-poses.ts', 'src/data/artwork-rules.ts']) {
+  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/artwork-rules.ts']) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,
@@ -163,7 +165,7 @@ test('every individual image is embedded and no atlas or bank is reconstructed',
     assert.ok(bundle.includes(image), 'page bundle embeds each bitmap');
   }
 
-  assert.equal(files.length, 146);
+  assert.equal(files.length, 125);
   assert.equal(existsSync('dist/assets'), false);
   assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
   assert.doesNotMatch(

@@ -11,8 +11,8 @@
  * game clock. `renderer.ts` keeps the state these steps share; `sprite-composition.ts` draws the
  * sprites of one rectangle.
  */
-import { ArtworkVariant } from '../../../data/artwork-rules.js';
-import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
+import { Screen } from '../screen.js';
+import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
@@ -25,20 +25,24 @@ import {
   SPRITE_MARGIN_COLUMNS,
   SPRITE_MARGIN_ROWS,
 } from './view.js';
-import type { Entity } from '../../entities/pool.js';
 
 import type { TileRectangle } from '../tiles.js';
 import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 
-import type { GameComponents } from '../../components.js';
+import type { ScorePlayer } from '../../audio/score-player.js';
+import type { GameTiming } from '../../clock.js';
+import type { EntityGeometry } from '../../entities/geometry.js';
+import { type Entity, type EntityPool, heldArtwork } from '../../entities/pool.js';
+import type { PlayerSession } from '../../session/players.js';
+import type { BackgroundWorld } from '../../world/background.js';
+import type { StreetCamera } from '../../world/street-camera.js';
+import type { RenderPreparation } from './render-preparation.js';
+import type { SceneRenderer } from './renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { type GameClock, waitTimerTickChanges } from '../../clock.js';
 
-const PLAYFIELD_COLUMNS = 160;
-const PLAYFIELD_ROWS = 200;
-/** The rows above the street, drawn with the HUD, and the rows the frame shake displaces. */
-const HUD_ROWS = 32;
+/** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;
 /** A camera step moves the scene by four byte columns. */
 const SCROLL_COLUMNS = 4;
@@ -120,9 +124,22 @@ export interface SceneFrameEnvironment {
   playNoise(): Promise<void>;
   present(): void;
 }
+/** What the scene frames read of the game: the renderer, the render preparation, the timing and the session's stage clock, the camera and its background, the geometry and the sound switch. */
+export interface SceneFramesContext {
+  readonly audio: Pick<ScorePlayer, 'soundEnabled'>;
+  readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
+  readonly camera: Pick<StreetCamera, 'worldColumn'>;
+  readonly entities: Pick<EntityPool, 'items'>;
+  readonly geometry: Pick<EntityGeometry, 'frameDefinition'>;
+  readonly renderer: SceneRenderer;
+  readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
+  readonly session: Pick<PlayerSession, 'stageTimerTickCountdown'>;
+  readonly timing: Pick<GameTiming, 'waitCountdown' | 'paceGameFrame'>;
+}
+
 /** Draws one update of the scene: finds which entity views changed, repaints their boxes, scrolls with the camera, shakes on a boundary response and paces the frame. */
 export class SceneFrames {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: SceneFramesContext) {}
   resetDirtyRectangleToEmpty(bounds: TileRectangle): void {
     Object.assign(bounds, EMPTY_BOX);
   }
@@ -183,7 +200,7 @@ export class SceneFrames {
   private updateDrawnState(view: EntityRenderView, actor: Entity, slot: number): boolean {
     const { renderer } = this.game;
 
-    if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
+    if (slot === PROP_SLOT && actor.artwork === ArtworkVariant.Prop) {
       const anchorY = renderer.propAnchorY();
 
       // The prop stands where the first artwork cell's owner is, a row one band below the anchor.
@@ -247,7 +264,10 @@ export class SceneFrames {
       left = toByte(origin + bearing);
       right = toByte(left + width);
     } else {
-      right = toByte(origin + requiredAt(VARIANT_FRAME_BOTTOMS, actor.assetVariant) - bearing);
+      // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
+      // width from the origin, less the bearing. The original keeps this as a per-variant table of
+      // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
+      right = toByte(origin + heldArtwork(actor).width - bearing);
       left = toByte(right - width);
     }
 
@@ -270,13 +290,13 @@ export class SceneFrames {
       Math.min(view.dirtyBox.left, view.box.left) - SPRITE_MARGIN_COLUMNS,
     );
     view.dirtyBox.right = Math.min(
-      PLAYFIELD_COLUMNS,
+      Screen.columns,
       Math.max(0, Math.max(view.dirtyBox.right, view.box.right) - SPRITE_MARGIN_COLUMNS),
     );
     view.dirtyBox.top = Math.max(0, Math.min(view.dirtyBox.top, view.box.top) - SPRITE_MARGIN_ROWS);
     const bottom = Math.max(view.dirtyBox.bottom, view.box.bottom) - SPRITE_MARGIN_ROWS;
 
-    view.dirtyBox.bottom = bottom < 0 || bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
+    view.dirtyBox.bottom = bottom < 0 || bottom >= Screen.height ? Screen.height : bottom;
   }
 
   async shakeSceneAndPlayNoise(
@@ -288,9 +308,9 @@ export class SceneFrames {
 
     renderer.setCurrentRectangle({
       left: 0,
-      right: PLAYFIELD_COLUMNS,
-      top: HUD_ROWS,
-      bottom: toByte(PLAYFIELD_ROWS - rows),
+      right: Screen.columns,
+      top: Screen.hud.bottom,
+      bottom: toByte(Screen.height - rows),
     });
     renderer.flushCurrentRectangle(buffers, rows);
     environment.present();
@@ -301,8 +321,8 @@ export class SceneFrames {
       await waitTimerTickChanges(environment.clock, 1);
     }
 
-    renderer.clipTop = HUD_ROWS;
-    renderer.clipBottom = PLAYFIELD_ROWS;
+    renderer.clipTop = Screen.hud.bottom;
+    renderer.clipBottom = Screen.height;
     renderer.flushCurrentRectangle(buffers, 0);
   }
 
@@ -345,7 +365,7 @@ export class SceneFrames {
     this.updateScene();
 
     // Changes that stay inside the HUD rows are drawn before the street is scrolled.
-    if (pending.top < HUD_ROWS && pending.bottom <= HUD_ROWS) {
+    if (pending.top < Screen.hud.bottom && pending.bottom <= Screen.hud.bottom) {
       renderer.setCurrentRectangle(pending);
       renderer.repaintRectangle(buffers);
       this.resetDirtyRectangleToEmpty(pending);
@@ -358,7 +378,7 @@ export class SceneFrames {
 
     // The frame is drawn in two bands, the HUD rows and then the street: each pass clips every
     // entity's repaint box to its band. The street band uses the stage's own palette.
-    for (const bottom of [HUD_ROWS, PLAYFIELD_ROWS]) {
+    for (const bottom of [Screen.hud.bottom, Screen.height]) {
       renderer.copyBottom = bottom;
 
       for (const slot of SPRITE_DRAW_ORDER) {
@@ -381,7 +401,7 @@ export class SceneFrames {
         composeEntitySprites(renderer, sprites, buffers);
       }
 
-      if (bottom === HUD_ROWS) {
+      if (bottom === Screen.hud.bottom) {
         this.useStagePalette();
       }
 

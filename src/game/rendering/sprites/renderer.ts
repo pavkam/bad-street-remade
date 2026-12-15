@@ -1,12 +1,13 @@
+import { Screen } from '../screen.js';
+import { columnToPicture, SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { GameComponents } from '../../components.js';
+import type { SceneRenderer } from '../scene/renderer.js';
 import type { SpanPainter, SpriteSpan } from './spans.js';
 
-const PIXELS_PER_SCENE_UNIT = 2;
-const SPRITE_X_ORIGIN = 24;
-const SPRITE_Y_ORIGIN = 50;
-const LAST_SCREEN_LINE = 199;
+const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
+const SPRITE_X_ORIGIN = columnToPicture(SPRITE_ORIGIN.columns);
+const SPRITE_Y_ORIGIN = SPRITE_ORIGIN.rows;
 
 export interface SpritePlacement {
   x: number;
@@ -16,14 +17,19 @@ export interface SpritePlacement {
 }
 
 /** Paint an independent image. Its dimensions supply geometry; palette zero is transparent. */
+/** What the sprite renderer reads of the game: the scene renderer's clip rectangle. */
+export interface SpriteRendererContext {
+  readonly renderer: Pick<SceneRenderer, 'clipLeft' | 'clipRight' | 'clipTop' | 'clipBottom'>;
+}
+
 export class SpriteRenderer {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: SpriteRendererContext) {}
   paintSprite(image: IndexedBitmap, placement: SpritePlacement, paint: SpanPainter): void {
     const clip = this.game.renderer;
-    const left = placement.x * PIXELS_PER_SCENE_UNIT - SPRITE_X_ORIGIN;
-    const right = left + image.width * PIXELS_PER_SCENE_UNIT;
-    const clipLeft = Math.max(clip.clipLeft * PIXELS_PER_SCENE_UNIT, left);
-    const clipRight = Math.min(clip.clipRight * PIXELS_PER_SCENE_UNIT, right);
+    const left = placement.x * PIXELS_PER_COLUMN - SPRITE_X_ORIGIN;
+    const right = left + image.width * PIXELS_PER_COLUMN;
+    const clipLeft = Math.max(clip.clipLeft * PIXELS_PER_COLUMN, left);
+    const clipRight = Math.min(clip.clipRight * PIXELS_PER_COLUMN, right);
 
     if (clipLeft >= clipRight) {
       return;
@@ -52,11 +58,11 @@ export class SpriteRenderer {
 
         if (color !== 0) {
           const spanLeft = placement.mirrored
-            ? right - end * PIXELS_PER_SCENE_UNIT
-            : left + x * PIXELS_PER_SCENE_UNIT;
+            ? right - end * PIXELS_PER_COLUMN
+            : left + x * PIXELS_PER_COLUMN;
           const spanRight = placement.mirrored
-            ? right - x * PIXELS_PER_SCENE_UNIT
-            : left + end * PIXELS_PER_SCENE_UNIT;
+            ? right - x * PIXELS_PER_COLUMN
+            : left + end * PIXELS_PER_COLUMN;
           const visibleLeft = Math.max(clipLeft, spanLeft);
           const visibleRight = Math.min(clipRight, spanRight);
 
@@ -71,7 +77,7 @@ export class SpriteRenderer {
       // Rule work-surface-spill (tests/composition-rules.test.mjs): a doubled line on the last row of
       // the clip also paints the line below it in the work layer, which is shown only when a later
       // scroll copies the whole street (death-8-deep frames 722-723).
-      paint(spans.reverse(), { bottomLine: LAST_SCREEN_LINE - line, rowCount: rowScale });
+      paint(spans.reverse(), { bottomLine: Screen.lastLine - line, rowCount: rowScale });
     }
   }
 }
