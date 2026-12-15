@@ -3,7 +3,6 @@ import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing, FramePhase } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
-import { toByte } from '../encoding.js';
 import { wrapPixels, wrapRows } from './coordinates.js';
 import { toWorldUnits } from '../world/projection.js';
 
@@ -226,7 +225,7 @@ export class EntityGeometry {
       if (baseline >= y) {
         const halfDistance = Math.min(baseline - y, MAX_JUMP_HEIGHT_STEP) >>> 1;
 
-        actor.animationFrame = toByte(halfDistance * HEIGHT_FRAMES_PER_STEP);
+        actor.animationFrame = halfDistance * HEIGHT_FRAMES_PER_STEP;
 
         return;
       }
@@ -235,8 +234,7 @@ export class EntityGeometry {
     // Only the player's variant stands on the floor row in the floor frame. (The original compared
     // the lane, or for a variant without one the variant's own number, with the player's number;
     // no lane equals it.)
-    actor.animationFrame = toByte(
-      variant === ArtworkVariant.Player && actor.y === FLOOR_ROW ? PLAYER_FLOOR_ANIMATION_FRAME : 0,
-    );
+    actor.animationFrame =
+      variant === ArtworkVariant.Player && actor.y === FLOOR_ROW ? PLAYER_FLOOR_ANIMATION_FRAME : 0;
   }
 }
