@@ -107,7 +107,7 @@ async function observe(graphics, scenario) {
   };
 
   if (scenario.attract) {
-    assert.equal(await game.finishAttractDemo(), true);
+    await game.attract.finish();
   } else {
     assert.deepEqual(await game.components.highScores.runHighScoreScreen(game.highScores), {
       returnToMenu: Boolean(scenario.keyAt),
