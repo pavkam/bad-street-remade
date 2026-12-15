@@ -1,7 +1,7 @@
 import { GlyphTile, numberTiles } from './font.js';
 import { hudInk, hudLayout } from './hud-layout.js';
 import { GameParameters } from '../parameters.js';
-import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import type { Score } from '../session/score-value.js';
 import {
   drawScore,
@@ -105,7 +105,7 @@ export class HudView {
 
   /** Fill as many segments as there is stamina; a value beyond the gauge leaves it as it was. */
   showStamina(destination: number, stamina: number, invalidate: InvalidateTiles): void {
-    if ((stamina & BYTE_MASK) > hudLayout.stamina.segments) {
+    if (stamina > hudLayout.stamina.segments) {
       return;
     }
 
