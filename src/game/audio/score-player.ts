@@ -163,17 +163,20 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
   ];
 }
 
+function priorityOf(cue: number): number {
+  return requiredAt(CUE_PRIORITIES_BY_SELECTOR, cue);
+}
+
 export class ScorePlayer {
   /** The cue being played (the street theme between effects); silence until the title starts it. */
-  soundSequence: number = SoundCueId.Silence;
-  /** The cue whose voices have been started; silence forces the next step to start `soundSequence` afresh. */
-  initializedSoundSequence: number = SoundCueId.Silence;
+  private current: number = SoundCueId.Silence;
+  /** The cue whose voices have been started; silence forces the next step to start `current` afresh. */
+  private started: number = SoundCueId.Silence;
   soundEnabled = true;
   musicEnabled = true;
   /** Renders the voices as the speaker hears them; it reads this player's signals and switches. */
   readonly speaker: SpeakerMixer = new SpeakerMixer(this);
   speakerVoiceCursor = 0;
-  readonly sequencePriorities: readonly number[] = CUE_PRIORITIES_BY_SELECTOR;
 
   readonly tracks = openingParts(SCORE_INSTRUMENTS);
 
@@ -190,6 +193,34 @@ export class ScorePlayer {
   private resumeDelay = EFFECT_RELEASE_STEPS;
   private fadeSteps = 0;
 
+  /** The cue that is playing: the street theme between effects, silence before the title starts it. */
+  get playing(): number {
+    return this.current;
+  }
+
+  /** Asks for an effect: it starts from its beginning only when its priority is above the cue playing. */
+  play(cue: SoundCueId): void {
+    if (priorityOf(cue) > priorityOf(this.current)) {
+      this.current = cue;
+      this.started = SoundCueId.Silence;
+    }
+  }
+
+  /** Goes back to the street theme; the theme restarts only if it was not the cue last started. */
+  playMusic(): void {
+    this.current = SoundCueId.StreetTheme;
+  }
+
+  /**
+   * The extra-life fanfare takes over whatever is playing, whatever its priority. Unlike `play` it does
+   * not restart: a second life awarded while the fanfare still plays (or has just ended) selects the
+   * cue that has already been started (provenance: the original's award routine stores the selector
+   * directly, without the request routine's priority test or restart).
+   */
+  playExtraLife(): void {
+    this.current = SoundCueId.ExtraLife;
+  }
+
   private quietVoices(): void {
     for (const signal of this.signals) {
       signal.frequencyHz = 0;
@@ -198,7 +229,7 @@ export class ScorePlayer {
   }
 
   advanceStep(): void {
-    const cue = this.soundSequence;
+    const cue = this.current;
 
     if (cue === SoundCueId.Silence) {
       return;
@@ -207,14 +238,14 @@ export class ScorePlayer {
     const music = cue === SoundCueId.StreetTheme;
 
     if (music) {
-      if (this.initializedSoundSequence !== cue) {
+      if (this.started !== cue) {
         if (this.resumeDelay > 0) {
           this.resumeDelay--;
 
           return;
         }
 
-        this.initializedSoundSequence = cue;
+        this.started = cue;
         this.quietVoices();
       }
 
@@ -229,8 +260,8 @@ export class ScorePlayer {
     } else {
       this.resumeDelay = EFFECT_RELEASE_STEPS;
 
-      if (this.initializedSoundSequence !== cue) {
-        this.initializedSoundSequence = cue;
+      if (this.started !== cue) {
+        this.started = cue;
         this.quietVoices();
         const effect = soundCue(cue);
 
@@ -261,7 +292,7 @@ export class ScorePlayer {
     // Return to music once, when the last effect part ends. A second extra
     // life awarded during that return selects the already-ended cue directly.
     if (!music && hadActivePart && !stillPlaying) {
-      this.soundSequence = SoundCueId.StreetTheme;
+      this.current = SoundCueId.StreetTheme;
     }
   }
 
@@ -270,7 +301,7 @@ export class ScorePlayer {
       return;
     }
 
-    if (this.soundSequence === SoundCueId.StreetTheme && !this.musicEnabled) {
+    if (this.current === SoundCueId.StreetTheme && !this.musicEnabled) {
       speaker.silence();
 
       return;

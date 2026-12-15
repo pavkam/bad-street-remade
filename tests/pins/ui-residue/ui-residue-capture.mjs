@@ -1,5 +1,7 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
+import { startCue, startedCue } from '../../adapters/audio-cue.mjs';
+import { CUE_PRIORITIES_BY_SELECTOR } from '../../../dist/game/audio/sound-cues.js';
 import {
   activeLowSource,
   deviceNamed,
@@ -32,20 +34,19 @@ function lcg(seed) {
 }
 
 function audio() {
-  const game = new GameComponents(() => 0);
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
     const fresh = new GameComponents(() => 0);
     const rows = [];
 
-    fresh.audio.soundSequence = cue;
+    startCue(fresh.audio, cue);
 
     for (let step = 0; step < 160; step++) {
       fresh.audio.advanceStep();
       rows.push([
-        fresh.audio.soundSequence,
-        fresh.audio.initializedSoundSequence,
+        fresh.audio.playing,
+        startedCue(fresh.audio),
         fresh.audio.signals.map(({ frequencyHz, triggered }) => [frequencyHz, triggered]),
       ]);
     }
@@ -53,7 +54,7 @@ function audio() {
     traces[cue] = sha(rows);
   }
 
-  return { priorities: [...game.audio.sequencePriorities], traces };
+  return { priorities: [...CUE_PRIORITIES_BY_SELECTOR], traces };
 }
 
 function controls() {

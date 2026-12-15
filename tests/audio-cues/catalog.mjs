@@ -145,7 +145,6 @@ export async function catalog(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
   const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES } = await originalScoreRecords(root);
   const NOTE_DURATIONS = [2, 5, 8, 11, 17, 23, 35, 47, 71, 1, 3, 7, 6, 4, 1, 1];
-  const { GameComponents } = await module('game/components.js');
   const actors = [
     'bulldog',
     'combat',
@@ -184,7 +183,7 @@ export async function catalog(root) {
     }
   }
 
-  const priorities = new GameComponents().audio.sequencePriorities;
+  const { CUE_PRIORITIES_BY_SELECTOR: priorities } = await module('game/audio/sound-cues.js');
   const patterns = NOTE_PATTERNS.map((events, pattern) => ({
     pattern,
     steps: events.reduce(

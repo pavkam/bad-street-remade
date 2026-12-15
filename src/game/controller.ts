@@ -6,7 +6,6 @@ import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 
-import { SoundCueId } from './audio/sound-cues.js';
 import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
@@ -196,13 +195,13 @@ export class BadstrGame {
     }
 
     placeTitlePicture(this.assets.title[this.buffers.kind], this.buffers);
-    state.audio.soundSequence = SoundCueId.StreetTheme;
+    state.audio.playMusic();
     this.environment.present(this.buffers.video, state.renderer.profile);
     await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
       this.pollKey(),
     );
     state.renderer.glyphs = this.assets.glyphs;
-    state.audio.soundSequence = SoundCueId.StreetTheme;
+    state.audio.playMusic();
     await this.runSessionLoop();
   }
 
@@ -215,7 +214,7 @@ export class BadstrGame {
       state.renderer.clearResponse();
       state.renderer.holdBoundaryResponse();
       state.hud.markTimerTileCellsDirty();
-      state.audio.soundSequence = SoundCueId.StreetTheme;
+      state.audio.playMusic();
       await this.menu.run();
       state.hud.initializePlayerSessionState(this.invalidateTiles);
       await this.stagePlay.playStages();

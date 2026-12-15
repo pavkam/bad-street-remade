@@ -98,8 +98,8 @@ export class StagePlay {
       return false;
     }
 
-    if (state.audio.soundSequence === SoundCueId.Knockdown) {
-      state.audio.soundSequence = SoundCueId.StreetTheme;
+    if (state.audio.playing === SoundCueId.Knockdown) {
+      state.audio.playMusic();
     }
 
     state.session.active.completion = STAGE_HELD;
