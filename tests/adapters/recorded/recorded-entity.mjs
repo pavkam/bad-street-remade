@@ -191,6 +191,11 @@ export function recordedPool(pool) {
   return recorded;
 }
 
+/** Frees an entity slot, as the original did with the role byte 255 and a build holds it now. */
+export function freeRecordedSlot(entity) {
+  setRecorded(entity, 'role', 255);
+}
+
 /** Sets a migrated field on a record from its recorded byte form. */
 export function setRecorded(entity, field, byte) {
   entity[RENAMED[field] ?? field] = FROM_BYTE[field](byte);
