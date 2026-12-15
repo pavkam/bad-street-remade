@@ -116,6 +116,8 @@ type ReactionPhase = 'always' | 'interruptible';
 interface ActorReaction {
   readonly test: () => boolean;
   respond: ActorBehavior;
+  /** Keep the action it interrupts, to resume it later (setAsideAction), before replacing it. */
+  readonly setAside: boolean;
 }
 
 class BehaviorScript extends Script {
@@ -449,8 +451,23 @@ export abstract class Actor {
     };
   }
 
-  react(phase: ReactionPhase, test: () => boolean, respond: ActorBehavior): void {
-    this.reactions[phase] = { test, respond };
+  /**
+   * Installs the one reaction of a phase: from the next update on, when `test` holds, `respond`
+   * replaces the action. A test only asks. A reaction that has to keep the action it interrupts, so
+   * that it can be resumed, says so with `setAside`.
+   */
+  react(
+    phase: ReactionPhase,
+    test: () => boolean,
+    respond: ActorBehavior,
+    { setAside = false }: { readonly setAside?: boolean } = {},
+  ): void {
+    this.reactions[phase] = { test, respond, setAside };
+  }
+
+  /** The reaction that runs `exit` once the actor is in the band at the edge of the screen. */
+  leaveAtScreenEdge(exit: BehaviorFactory): void {
+    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), { create: exit });
   }
 
   stopReaction(phase: ReactionPhase): void {
@@ -643,6 +660,10 @@ export abstract class Actor {
     const always = this.reactions.always;
 
     if (always?.test()) {
+      if (always.setAside) {
+        this.setAsideAction();
+      }
+
       this.replacement = always.respond;
       this.reactions.always = null;
     }
@@ -650,6 +671,10 @@ export abstract class Actor {
     const interruptible = this.reactions.interruptible;
 
     if (this.state.actionMode < ActionMode.Locked && interruptible?.test()) {
+      if (interruptible.setAside) {
+        this.setAsideAction();
+      }
+
       this.replacement = interruptible.respond;
       this.reactions.interruptible = null;
     }

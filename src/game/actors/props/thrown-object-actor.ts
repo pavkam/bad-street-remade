@@ -44,9 +44,7 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     this.state.actionMode = ActionMode.Interruptible;
     this.game.renderer.drawPropWithSingleLines();
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeOffscreen(),
-    });
+    this.leaveAtScreenEdge(() => this.removeOffscreen());
     yield this.presentFrame(move.drop);
 
     do {
@@ -68,9 +66,7 @@ export abstract class ThrownObjectActor extends EffectActor {
     this.state.actionMode = ActionMode.Locked;
     this.copyPlayerMotionDirection();
     this.award(move.scoreAward);
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeParticle(),
-    });
+    this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {
       yield* this.presentFrames(move.bounce);
@@ -101,9 +97,7 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     this.game.renderer.drawPropWithSingleLines();
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeOffscreen(),
-    });
+    this.leaveAtScreenEdge(() => this.removeOffscreen());
 
     for (;;) {
       yield this.presentFrame(move.hover);
@@ -143,9 +137,7 @@ export abstract class ThrownObjectActor extends EffectActor {
     const move = moves.travelingImpact;
 
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.finishTravelingImpact(),
-    });
+    this.leaveAtScreenEdge(() => this.finishTravelingImpact());
 
     do {
       yield this.presentFrame(move.flight);

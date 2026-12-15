@@ -76,9 +76,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   protected *leaveScene(): ActorSequence {
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.exit(),
-    });
+    this.leaveAtScreenEdge(() => this.exit());
 
     for (;;) {
       this.face('linked');
