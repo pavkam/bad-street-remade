@@ -183,7 +183,8 @@ for (const profile of ['cga', 'ega']) {
   if (values.bake) {
     bake(profile);
   }
-  for (const level of street.streetIds) {
+  // Streets 1 and 6 draw the grey stoops.
+  for (const level of [1, 6]) {
     const openingLogical = new Map();
     for (const [checkpoint, entry] of entries.entries()) {
       const name = `${profile}-${level}-${checkpoint}`;

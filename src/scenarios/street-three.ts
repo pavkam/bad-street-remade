@@ -1,4 +1,5 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { PARK_FENCE } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
@@ -30,7 +31,7 @@ export const thirdStreet = {
   // The second and third streets engage from 60 units.
   enemyReach: 60,
   fastMomentum: false,
-  backgroundLayout: 2,
+  scenery: PARK_FENCE,
   colors: GREEN_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 

@@ -10,6 +10,7 @@ import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 
 // A street authored from a definition and a scenario alone. It borrows the sixth street's
 // panorama and cast, follows the tenth street and hands on to the sixth.
@@ -19,8 +20,7 @@ const syntheticStreet = {
   timeLimitSeconds: 90,
   enemyReach: 64,
   fastMomentum: true,
-  artVariant: 6,
-  backgroundLayout: 0,
+  scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
 

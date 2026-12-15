@@ -15,13 +15,22 @@ export function composedPixels(picture) {
   return pixels;
 }
 
+/** The picture each street (and the one five places later) draws. */
+const PICTURES = [
+  'grey-stoops',
+  'brick-rowhouses',
+  'park-fence',
+  'brick-shopfronts',
+  'poster-walls',
+];
+
 export function streetHashes() {
   const hashes = {};
 
   for (let level = 1; level <= 10; level++) {
     for (const profile of ['cga', 'ega']) {
       for (let checkpoint = 0; checkpoint < 3; checkpoint++) {
-        const picture = getPanorama(level, checkpoint, profile);
+        const picture = getPanorama(PICTURES[(level - 1) % 5], checkpoint, profile);
 
         if (picture) {
           hashes[`${level}/${profile}/${checkpoint}`] = [

@@ -159,7 +159,6 @@ export function verifyStreetArtwork(runs, bake = false) {
       }
     }
     const manifest = {
-      streetIds: [level, level + 5],
       origin: { x: 0, y: 32 },
       size,
       viewport: { width, height },

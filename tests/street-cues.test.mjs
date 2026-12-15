@@ -4,13 +4,15 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { recordedStreet } from './adapters/recorded-streets.mjs';
 
 const original = JSON.parse(
   readFileSync(new URL('./fixtures/street-hit-cues.json', import.meta.url)),
 );
 
 for (let level = 1; level <= 10; level++) {
-  const layout = ORIGINAL_STREETS.definition(level).backgroundLayout;
+  const { scenery } = ORIGINAL_STREETS.definition(level);
+  const layout = recordedStreet(ORIGINAL_STREETS.definition(level)).backgroundLayout;
 
   for (const [checkpoint, expected] of original[layout].entries()) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
@@ -23,7 +25,7 @@ for (let level = 1; level <= 10; level++) {
       });
 
       Object.assign(game.session.active, { streetId: level, checkpoint });
-      const origin = game.background.enterStreet(layout);
+      const origin = game.background.enterStreet(scenery);
 
       game.camera.resetViewport();
       game.camera.beginPrefill(origin);

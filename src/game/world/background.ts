@@ -1,6 +1,6 @@
-import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from './street-cues.js';
-import { getPanorama } from '../rendering/scene/panorama.js';
-import { requiredAt } from '../encoding.js';
+import { STREET_CUES, type StreetCues } from './street-cues.js';
+import { getPanorama, panoramaColumns } from '../rendering/scene/panorama.js';
+import { endColumnOf, type StreetScenery } from '../streets/scenery.js';
 import type { StreetCamera } from './street-camera.js';
 import type { EntityMotion } from '../entities/motion.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
@@ -23,35 +23,43 @@ export interface BackgroundWorldContext {
   readonly streets: Pick<StreetRegistry, 'definition'>;
 }
 
+/** A picture without a row of scenery checks draws only the base group. */
+const NO_CUES: StreetCues = { extraHitGroupsOnEntry: 0, extraHitGroupsByColumn: {} };
+
 export class BackgroundWorld {
-  stageLayoutSelector: BackgroundLayoutId = 0;
-  private entry: StreetCues | undefined;
+  private entry: { readonly cues: StreetCues; readonly endColumn: number } | undefined;
   private lastCheckedColumn: number | undefined;
 
   constructor(private readonly game: BackgroundWorldContext) {}
 
-  enterStreet(layout: BackgroundLayoutId): number {
+  /** Enter the street at the active checkpoint; the column its first visible column is. */
+  enterStreet(scenery: StreetScenery): number {
     const { streetId, checkpoint } = this.game.session.active;
     const profile = this.game.renderer.profile === 'ega' ? 'ega' : 'cga';
-    const panorama = getPanorama(
-      this.game.streets.definition(streetId).artVariant ?? streetId,
-      checkpoint,
-      profile,
-    );
-    const entry = requiredAt(requiredAt(STREET_CUES, layout), checkpoint);
+    const panorama = getPanorama(scenery.panorama, checkpoint, profile);
+    const opens = scenery.checkpoints[checkpoint];
+    const art = panoramaColumns(scenery.panorama);
 
-    if (!panorama) {
+    if (!panorama || !opens || !art) {
       throw new RangeError(
-        `Missing panorama for street ${String(streetId)} checkpoint ${String(checkpoint)}`,
+        `Missing panorama '${scenery.panorama}' for street ${String(streetId)} checkpoint ${String(checkpoint)}`,
       );
     }
 
-    this.stageLayoutSelector = layout;
-    this.entry = entry;
-    this.lastCheckedColumn = undefined;
-    this.game.renderer.street = { panorama, firstColumn: entry.firstColumn };
+    if (art.endColumn !== scenery.endColumn || art.firstColumns[checkpoint] !== opens.firstColumn) {
+      throw new RangeError(
+        `Street ${String(streetId)} and the manifest of '${scenery.panorama}' disagree on its columns`,
+      );
+    }
 
-    return entry.firstColumn;
+    this.entry = {
+      cues: STREET_CUES[scenery.panorama]?.[checkpoint] ?? NO_CUES,
+      endColumn: endColumnOf(scenery, checkpoint),
+    };
+    this.lastCheckedColumn = undefined;
+    this.game.renderer.street = { panorama, firstColumn: opens.firstColumn };
+
+    return opens.firstColumn;
   }
 
   updateStreetCues(): void {
@@ -69,9 +77,9 @@ export class BackgroundWorld {
       let groups = 1;
 
       if (this.lastCheckedColumn === undefined) {
-        groups += entry.extraHitGroupsOnEntry;
+        groups += entry.cues.extraHitGroupsOnEntry;
       } else if (column !== this.lastCheckedColumn) {
-        groups += entry.extraHitGroupsByColumn[column] ?? 0;
+        groups += entry.cues.extraHitGroupsByColumn[column] ?? 0;
       }
 
       for (let i = 0; i < groups; i++) {

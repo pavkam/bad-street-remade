@@ -1,4 +1,5 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
@@ -31,7 +32,7 @@ export const sixthStreet = {
   // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: true,
-  backgroundLayout: 0,
+  scenery: GREY_STOOPS,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
