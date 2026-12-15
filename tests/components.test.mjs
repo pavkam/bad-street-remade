@@ -1,3 +1,5 @@
+import { ButtonSet } from '../dist/game/input/control-button.js';
+import { maskOf } from './adapters/buttons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
@@ -65,11 +67,11 @@ test('keyboard buffering retains held controls on overflow and queued keys after
       },
     });
 
-  game.input.heldButtons = 0;
+  game.input.heldButtons = ButtonSet.none;
   keyboard.press('Enter', '\r');
   keyboard.press('Numpad5', '5');
   keyboard.release('Enter');
-  assert.equal(keyboard.readHeldButtons(), 0);
+  assert.equal(maskOf(keyboard.readHeldButtons()), 0);
   assert.deepEqual(poll(), { exited: false, key: '5' });
 
   for (let count = 0; count < 15; count++) {
@@ -79,7 +81,7 @@ test('keyboard buffering retains held controls on overflow and queued keys after
   keyboard.press('ArrowLeft', '3');
   keyboard.press('F2');
   assert.equal(keyboard.pending, 15);
-  assert.equal(keyboard.readHeldButtons(), 4);
+  assert.equal(maskOf(keyboard.readHeldButtons()), 4);
   assert.deepEqual(poll(), { exited: false, key: 'F1' });
   assert.equal(silences, 15);
   keyboard.release('ArrowLeft');

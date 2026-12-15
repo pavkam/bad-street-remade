@@ -1,6 +1,6 @@
 import { forwardHitReaction } from '../combat/knockback.js';
-import { type ControlSource, opposingDirectionsHeld } from '../../input/controls.js';
-import { ControlButton } from '../../input/control-button.js';
+import type { ControlSource } from '../../input/controls.js';
+import { ButtonSet } from '../../input/control-button.js';
 import { Facing } from '../../entities/motion-rules.js';
 import {
   type ActionIdentity,
@@ -76,7 +76,7 @@ export class PlayerActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.inputSelection(0);
+        return this.inputSelection(ButtonSet.none);
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -97,25 +97,23 @@ export class PlayerActor extends CombatantActor {
       case Impact.Combination:
         return this.struckBy('impactReaction', 'impact:Combination');
       case Impact.Light:
-        return this.inputSelection(ControlButton.Attack);
+        return this.inputSelection(ButtonSet.of('attack'));
       case Impact.Stagger:
-        return this.inputSelection(ControlButton.Attack | ControlButton.Up);
+        return this.inputSelection(ButtonSet.of('attack', 'up'));
       case Impact.Knockback:
-        return this.inputSelection(ControlButton.Attack | ControlButton.Down);
+        return this.inputSelection(ButtonSet.of('attack', 'down'));
       case Impact.Forward:
-        return this.inputSelection(ControlButton.Attack | ControlButton.Up | ControlButton.Down);
+        return this.inputSelection(ButtonSet.of('attack', 'up', 'down'));
       case Impact.Upper:
-        return this.inputSelection(ControlButton.Attack | ControlButton.Left);
+        return this.inputSelection(ButtonSet.of('attack', 'left'));
       case Impact.HeldStrike:
-        return this.inputSelection(ControlButton.Attack | ControlButton.Up | ControlButton.Left);
+        return this.inputSelection(ButtonSet.of('attack', 'up', 'left'));
       case Impact.Low:
-        return this.inputSelection(ControlButton.Attack | ControlButton.Down | ControlButton.Left);
+        return this.inputSelection(ButtonSet.of('attack', 'down', 'left'));
       case Impact.Guard:
-        return this.inputSelection(
-          ControlButton.Attack | ControlButton.Up | ControlButton.Down | ControlButton.Left,
-        );
+        return this.inputSelection(ButtonSet.of('attack', 'up', 'down', 'left'));
       case Impact.Transform:
-        return this.inputSelection(ControlButton.Attack | ControlButton.Right);
+        return this.inputSelection(ButtonSet.of('attack', 'right'));
     }
   }
 
@@ -197,20 +195,20 @@ export class PlayerActor extends CombatantActor {
     };
   }
 
-  private inputSelection(buttons: number): ActionSelection {
+  private inputSelection(buttons: ButtonSet): ActionSelection {
     const identity = { kind: 'input', buttons } as const;
     const move = (method: () => ActorSequence): ActionSelection =>
       this.select(method, identity, {
-        allowsLinkedFollowup: buttons !== ControlButton.Down,
+        allowsLinkedFollowup: !buttons.onlyDown,
       });
     const directions = {
-      up: Boolean(buttons & ControlButton.Up),
-      down: Boolean(buttons & ControlButton.Down),
-      left: Boolean(buttons & ControlButton.Left),
-      right: Boolean(buttons & ControlButton.Right),
+      up: buttons.up,
+      down: buttons.down,
+      left: buttons.left,
+      right: buttons.right,
     };
 
-    if (buttons & ControlButton.Attack) {
+    if (buttons.attack) {
       return this.attackSelection(directions, identity, move);
     }
 
@@ -279,7 +277,7 @@ export class PlayerActor extends CombatantActor {
   }
 
   override readSelection(controls: ControlSource): ActionSelection {
-    let buttons: number;
+    let buttons: ButtonSet;
 
     if (this.game.session.mode.kind === 'attract') {
       buttons = this.game.input.readDemoButtons();
@@ -287,16 +285,12 @@ export class PlayerActor extends CombatantActor {
       this.game.input.readActiveControls(controls);
       buttons = this.game.input.controls;
 
-      if (opposingDirectionsHeld(buttons)) {
+      if (buttons.opposing) {
         return this.control.lastSelection ?? this.defaultSelection;
       }
 
-      if (
-        buttons >= ControlButton.Attack &&
-        this.state.facing !== Facing.Right &&
-        buttons & ControlButton.Horizontal
-      ) {
-        buttons ^= ControlButton.Horizontal;
+      if (buttons.attack && this.state.facing !== Facing.Right && buttons.horizontal) {
+        buttons = buttons.mirrored();
       }
     }
 

@@ -150,19 +150,34 @@ function rowOf(entity) {
   return fields.join(',');
 }
 
+/**
+ * The buttons a build reads for a held byte (up 1, down 2, left 4, right 8, attack 16): a ButtonSet
+ * in a build that has the class, the byte itself in one from before it.
+ */
+function heldButtonsOf({ ButtonSet }) {
+  if (ButtonSet === undefined) {
+    return (mask) => mask;
+  }
+
+  const names = ['up', 'down', 'left', 'right', 'attack'];
+
+  return (mask) => ButtonSet.of(...names.filter((_, bit) => (mask & (1 << bit)) !== 0));
+}
+
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
   const recorded = await here('tests/adapters/recorded/recorded-entity.mjs')
     .catch(() => here('tests/adapters/recorded-entity.mjs'))
     .catch(() => undefined);
-  const [spawnPresets, action, streets, stage, components, motion] = await Promise.all([
+  const [spawnPresets, action, streets, stage, components, motion, buttons] = await Promise.all([
     here('dist/game/entities/spawn-presets.js'),
     here('dist/game/actors/action.js'),
     here('dist/scenarios/original-streets.js'),
     here('tests/adapters/play-stage.mjs'),
     here('dist/game/components.js'),
     here('dist/game/entities/motion-rules.js'),
+    here('dist/game/input/control-button.js'),
   ]);
 
   return {
@@ -175,6 +190,7 @@ async function load(directory) {
     startStreet: stage.startStreet,
     GameComponents: components.GameComponents,
     MotionPhase: motion.MotionPhase,
+    heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,
     freeRecordedSlot: recorded?.freeRecordedSlot,
     recordedError: recorded?.recordedError,
@@ -266,13 +282,13 @@ function interventionsFor(build, seed, cast) {
 }
 
 /** Play a stage under a random input script and report one hash per update (or the rows, when asked). */
-function play(stage, seed, updates, interventions, keepRows) {
+function play(build, stage, seed, updates, interventions, keepRows) {
   const pick = lcg(seed * 7919 + 13);
   let held = 0;
   let holdFor = 3;
   const records = [];
 
-  stage.services.controls.readHeldButtons = () => held;
+  stage.services.controls.readHeldButtons = () => build.heldButtons(held);
 
   for (let update = 0; update < updates; update++) {
     if (update % holdFor === 0) {
@@ -327,6 +343,7 @@ function scenarios(seeds) {
           id: `fight ${name} seed ${seed} distance ${distance}`,
           run: (build, keepRows) =>
             play(
+              build,
               build.startCast({
                 cast: [{ preset: build.presets[name], x: playerX + side * distance }],
                 playerX,
@@ -346,6 +363,7 @@ function scenarios(seeds) {
         id: `crowd ${names.join('+')} seed ${seed}`,
         run: (build, keepRows) =>
           play(
+            build,
             build.startCast({
               cast: names.map((name, at) => ({
                 preset: build.presets[name],
@@ -367,6 +385,7 @@ function scenarios(seeds) {
         id: `effect ${name} seed ${seed}`,
         run: (build, keepRows) =>
           play(
+            build,
             build.startCast({
               cast: [{ preset: build.presets[name], x: playerX + 40 }],
               playerX,
@@ -386,6 +405,7 @@ function scenarios(seeds) {
           id: `street ${streetId} entry ${checkpoint} seed ${seed}`,
           run: (build, keepRows) =>
             play(
+              build,
               build.startStreet({
                 streets: build.streets,
                 streetId,
@@ -439,7 +459,7 @@ function spawnScenarios(oldBuild) {
 
               game.entities.items[1].motionPhase = build.MotionPhase.Continuous;
               const services = game.actionFrames.createEntityActionServices({
-                controls: { readHeldButtons: () => hold },
+                controls: { readHeldButtons: () => build.heldButtons(hold) },
                 redrawLives() {},
               });
               const records = [];

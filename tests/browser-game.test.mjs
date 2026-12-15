@@ -1,3 +1,5 @@
+import { ButtonSet } from '../dist/game/input/control-button.js';
+import { maskOf } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BrowserGame } from '../dist/game.js';
@@ -220,9 +222,9 @@ test('sessions own input, native audio and timers, then release everything befor
 
     h.elements.canvas.dispatchEvent(down);
     assert.equal(down.defaultPrevented, true);
-    assert.equal(active.keyboard.readHeldButtons() & 4, 4);
+    assert.equal(active.keyboard.readHeldButtons().left, true);
     h.window.dispatchEvent(new Event('blur'));
-    assert.equal(active.keyboard.readHeldButtons() & 4, 0);
+    assert.equal(active.keyboard.readHeldButtons().left, false);
     assert.equal(active.pollKey(), 'ArrowLeft');
     end();
     await session;
@@ -350,7 +352,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   ]);
 
   // run() is paused above; use the idle controls it sets at startup.
-  active.components.input.heldButtons = 0;
+  active.components.input.heldButtons = ButtonSet.none;
   const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
 
   const keys = [
@@ -385,10 +387,10 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   for (const code of keys) {
     assert.equal(send('keydown', code, '!'), true, code);
     assert.equal(active.pollKey(), modifiers.has(code) ? undefined : '!', code);
-    assert.equal(active.keyboard.readHeldButtons() & 31, buttons[code] ?? 0, code);
+    assert.equal(maskOf(active.keyboard.readHeldButtons()), buttons[code] ?? 0, code);
     assert.equal(send('keyup', code, '!'), true, code);
     assert.equal(send('keyup', code, '!'), false, 'duplicate keyup');
-    assert.equal(active.keyboard.readHeldButtons() & 31, 0, code);
+    assert.equal(maskOf(active.keyboard.readHeldButtons()), 0, code);
   }
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
@@ -419,7 +421,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   send('keydown', 'ArrowLeft', 'ArrowLeft');
   send('keydown', 'ArrowDown', 'ArrowDown');
   h.window.dispatchEvent(new Event('blur'));
-  assert.equal(active.keyboard.readHeldButtons() & 31, 0);
+  assert.equal(maskOf(active.keyboard.readHeldButtons()), 0);
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
   send('keydown', 'KeyX', 'x', { ctrlKey: true });

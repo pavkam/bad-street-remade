@@ -7,7 +7,6 @@ import {
   FramePhase,
   headingOf,
 } from '../entities/motion-rules.js';
-import { ControlButton } from '../input/control-button.js';
 
 /**
  * The cycle every actor runs once per update: prepare the request, then advance the animation,
@@ -128,10 +127,8 @@ export function refreshAction(actor: Actor, services: ActorServices): ActorUpdat
 
   actor.control.lastSelection = selection;
   const facing =
-    input.kind === 'input' &&
-    input.buttons < ControlButton.Attack &&
-    input.buttons & ControlButton.Horizontal
-      ? input.buttons & ControlButton.Left
+    input.kind === 'input' && !input.buttons.attack && input.buttons.horizontal
+      ? input.buttons.left
         ? Facing.Left
         : Facing.Right
       : selection.facingOnRefresh;
