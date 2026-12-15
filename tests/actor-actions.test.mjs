@@ -32,7 +32,7 @@ test('projectile follow-ups use the linked target recovery policy for physical i
   for (let buttons = 0; buttons <= ControlButton.All; buttons++) {
     player.control.lastSelection = player.control.defaultSelection;
     player.control.lastSelection = player.readSelection({
-      readActiveLowControls: () => 255 ^ buttons,
+      readHeldButtons: () => buttons,
     });
     assert.equal(
       actor.linkedActorAllowsFollowup(),

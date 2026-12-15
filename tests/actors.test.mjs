@@ -22,7 +22,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   game.entities.items[1].motionPhase = MotionPhase.Continuous;
   const releases = [];
   const services = game.actionFrames.createEntityActionServices({
-    controls: { readActiveLowControls: () => 31 },
+    controls: { readHeldButtons: () => 0 },
     redrawLives() {
       assert.fail('Effect changed lives');
     },
