@@ -13,12 +13,12 @@ import {
   deviceIndexOf,
   deviceNamed,
   displayedDigitsOf,
-  fireByteOf,
   holdBoundaryResponse,
   menuDeviceMarkerOf,
   menuPlayerMarkerOf,
   menuStageOf,
   opponentPanelOf,
+  playerControlsOf,
   pollControls,
   progressOf,
   readFireHistoryOf,
@@ -218,7 +218,7 @@ function controls() {
         trace.push([
           reading,
           source.activeLow(),
-          input.players.map((p) => [p.controls, fireByteOf(p)]),
+          playerControlsOf(input).map(({ controls, fire }) => [controls, fire]),
         ]);
       }
 
@@ -287,10 +287,8 @@ function workspaceReset() {
     warningCountdown: 3,
   });
   Object.assign(input, { inputDevice: 'joystick', cachedKey: 'x' });
-  input.players.forEach((player) => {
-    setFireByte(player, 200);
-    player.controls = 31;
-  });
+  setFireByte(input, 200);
+  input.controls = 31;
   entities.items.forEach((actor, index) =>
     Object.assign(actor, {
       role: index,
@@ -330,7 +328,7 @@ function workspaceReset() {
     input: [
       deviceIndexOf(input),
       input.cachedKey ?? null,
-      input.players.map((p) => [fireByteOf(p), p.controls]),
+      playerControlsOf(input).map(({ fire, controls }) => [fire, controls]),
     ],
     entities: entities.items.map(
       ({

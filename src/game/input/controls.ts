@@ -1,6 +1,5 @@
 import { drawAttractGesture } from './attract-demo.js';
 import { ControlButton } from './control-button.js';
-import { FireHistory } from './fire-history.js';
 
 import type { RandomInteger } from '../random.js';
 
@@ -17,11 +16,6 @@ export interface ControlSource {
   /** The buttons held right now, as a `ControlButton` mask (a set bit is a pressed button). */
   readHeldButtons(device: InputDevice): number;
 }
-/** One player's held buttons (a `ControlButton` mask) and the last eight fire samples. */
-export interface PlayerControls {
-  readonly fireHistory: FireHistory;
-  controls: number;
-}
 
 /** Whether up and down, or left and right, are held together; the player then keeps its last move. */
 export function opposingDirectionsHeld(mask: number): boolean {
@@ -37,7 +31,7 @@ export interface GameInputContext {
   readonly randomInteger: RandomInteger;
 }
 
-/** Reads the controls each update, and keeps each player's fire history and the demo's held buttons. */
+/** Reads the controls each update, and keeps the buttons found held and the demo's held buttons. */
 export class GameInput {
   inputDevice: InputDevice = 'keyboard';
   /** The buttons the last read found held; the keyboard updates it as keys go down and up. */
@@ -45,10 +39,14 @@ export class GameInput {
   cachedKey: string | undefined;
   private demoPollsRemaining = 0;
   private heldDemoButtons = 0;
-  players: PlayerControls[] = Array.from({ length: 2 }, () => ({
-    fireHistory: new FireHistory(),
-    controls: 0,
-  }));
+  /**
+   * The buttons the last poll found held (a `ControlButton` mask) and whether Attack was among them.
+   * Both players see the same buttons: the original saved one mask twice and shifted one fire sample
+   * into both players' histories, and nothing wrote either copy alone (the player actor takes the
+   * active player's, which is this one).
+   */
+  controls = 0;
+  fireHeld = false;
 
   constructor(private readonly game: GameInputContext) {}
 
@@ -58,10 +56,8 @@ export class GameInput {
     this.cachedKey = undefined;
     this.resetDemoControls();
 
-    for (const player of this.players) {
-      player.fireHistory.clear();
-      player.controls = 0;
-    }
+    this.controls = 0;
+    this.fireHeld = false;
   }
 
   resetDemoControls(): void {
@@ -83,18 +79,14 @@ export class GameInput {
   }
 
   /**
-   * Poll the chosen device: every player's held buttons become the new positive mask, and each
-   * fire history shifts in whether Attack is down (independently of the mask).
+   * Poll the chosen device: the held buttons become the new positive mask, and fire is whether
+   * Attack is among them.
    */
   readActiveControls(source: ControlSource): void {
     const mask = source.readHeldButtons(this.inputDevice) & ControlButton.All;
 
-    const fire = (mask & ControlButton.Attack) !== 0;
-
-    for (const player of this.players) {
-      player.controls = mask;
-      player.fireHistory.record(fire);
-    }
+    this.controls = mask;
+    this.fireHeld = (mask & ControlButton.Attack) !== 0;
   }
 
   /** Polls the device and says whether fire is down. */
@@ -104,8 +96,8 @@ export class GameInput {
     return this.isFireHeld();
   }
 
-  /** Whether the newest fire sample of either player is down, without polling again: a button held by either counts. */
+  /** Whether fire was down at the last poll, without polling again. */
   isFireHeld(): boolean {
-    return this.players.some((player) => player.fireHistory.isDown);
+    return this.fireHeld;
   }
 }
