@@ -392,7 +392,7 @@ const BRAWLER = {
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. A hit is a name too (`hits: { spark: ... }`, `definition: 'spark'`). The numbers the DOS recordings hold for kinds, presets, hits and poses are tables of the tests (`tests/adapters/recorded/`).
+- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. A hit is a name too (`hits: { spark: ... }`, `definition: 'spark'`). Impacts, signals and sound cues are names too (a cue is the name of its score file). The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry

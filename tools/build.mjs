@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { compileStreetPictures } from './panorama-artwork.mjs';
-import { compileScore, cueSelectors } from './score-codec.mjs';
+import { compileScore, cueNames } from './score-codec.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
@@ -42,17 +42,17 @@ async function generateScore() {
   const { SoundCueId } = await import('../dist/game/audio/sound-cues.js');
   const musicDirectory = inRoot('assets/music');
   const unreachableDirectory = inRoot('tests/audio-cues/unreachable-cues');
-  const selectors = await cueSelectors(SoundCueId, unreachableDirectory);
+  const names = cueNames(SoundCueId);
 
   await writeModule(
     GENERATED.score,
-    await compileScore(musicDirectory, selectors, unreachableDirectory, {
+    await compileScore(musicDirectory, names, unreachableDirectory, {
       shippedOnly: false,
     }),
   );
   await writeModule(
     GENERATED.shippedScore,
-    await compileScore(musicDirectory, selectors, unreachableDirectory, {
+    await compileScore(musicDirectory, names, unreachableDirectory, {
       shippedOnly: true,
     }),
   );

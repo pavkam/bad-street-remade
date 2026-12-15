@@ -2,8 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { readFileSync } from 'node:fs';
-import { CUE_PRIORITIES_BY_SELECTOR, SoundCueId } from '../dist/game/audio/sound-cues.js';
-import { cueSelectors } from '../tools/score-codec.mjs';
+import * as soundCues from '../dist/game/audio/sound-cues.js';
+import { cueNames } from '../tools/score-codec.mjs';
+import {
+  RECORDED_CUES,
+  recordedCueSelectors,
+  recordedPriorities,
+} from './adapters/recorded/cue-numbers.mjs';
 
 // The cue catalog as it was before ids, names and priorities came from one table.
 const CATALOG = {
@@ -94,9 +99,9 @@ const CATALOG = {
 const unreachableDirectory = new URL('./audio-cues/unreachable-cues/', import.meta.url);
 const UNREACHABLE = JSON.parse(readFileSync(new URL('cues.json', unreachableDirectory), 'utf8'));
 
-test('the cue catalog keeps every selector, score name and priority', async () => {
-  const selectors = await cueSelectors(SoundCueId, unreachableDirectory.pathname);
-  const priorities = [...CUE_PRIORITIES_BY_SELECTOR];
+test('the cue catalog keeps every selector, score name and priority', () => {
+  const selectors = recordedCueSelectors();
+  const priorities = recordedPriorities(soundCues);
 
   for (const { selector, priority } of Object.values(UNREACHABLE)) {
     priorities[selector] = priority;
@@ -105,12 +110,9 @@ test('the cue catalog keeps every selector, score name and priority', async () =
   assert.deepEqual(
     JSON.parse(
       JSON.stringify({
-        ids: {
-          ...SoundCueId,
-          ...Object.fromEntries(
-            Object.entries(UNREACHABLE).map(([name, { selector }]) => [pascalCase(name), selector]),
-          ),
-        },
+        ids: Object.fromEntries(
+          RECORDED_CUES.map((name, selector) => [pascalCase(name), selector]),
+        ),
         names: Object.fromEntries(
           Object.entries(selectors).map(([name, selector]) => [selector, name]),
         ),
@@ -124,6 +126,15 @@ test('the cue catalog keeps every selector, score name and priority', async () =
       selectors: CATALOG.selectors,
       priorities: CATALOG.priorities,
     },
+  );
+});
+
+test('the game requests every recorded cue but the three nothing requests, by the name of its score', () => {
+  assert.deepEqual(
+    cueNames(soundCues.SoundCueId).sort(),
+    RECORDED_CUES.filter(
+      (name) => name !== soundCues.SoundCueId.Silence && !(name in UNREACHABLE),
+    ).sort(),
   );
 });
 

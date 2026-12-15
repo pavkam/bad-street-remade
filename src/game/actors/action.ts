@@ -3,38 +3,31 @@ import type { Facing } from '../entities/motion-rules.js';
 import type { ActorSequence } from './actor.js';
 
 /**
- * These identify game events, never a position in an action table.
- *
- * Decision (kept): the numbers are the original's event ids (ids 1 to 6, 8 and 9 are unused here). Every consumer matches by identity (`case Impact.Lift`, `hit(Impact.Light, ...)`);
- * nothing orders, indexes or does arithmetic on them, so names would work as well. They stay numeric
- * because a changed value would silently change which reaction a game-supplied hit table selects. New events take the next
- * free number.
+ * What a strike does to the one it hits: the reaction a hit asks of its target. A family may bring
+ * impacts of its own by name; every consumer matches by identity (`case Impact.Lift`).
  */
 export const Impact = {
-  Knockdown: 7,
-  Linked: 12,
-  Airborne: 13,
-  Lift: 14,
-  Combination: 15,
-  Light: 16,
-  Stagger: 17,
-  Knockback: 18,
-  Forward: 19,
-  Upper: 20,
-  HeldStrike: 21,
-  Low: 22,
-  Guard: 23,
-  Transform: 24,
+  Knockdown: 'knockdown',
+  Linked: 'linked',
+  Airborne: 'airborne',
+  Lift: 'lift',
+  Combination: 'combination',
+  Light: 'light',
+  Stagger: 'stagger',
+  Knockback: 'knockback',
+  Forward: 'forward',
+  Upper: 'upper',
+  HeldStrike: 'held-strike',
+  Low: 'low',
+  Guard: 'guard',
+  Transform: 'transform',
 } as const;
 export type Impact = (typeof Impact)[keyof typeof Impact];
-/**
- * Signals actors send each other (not hits). Decision (kept) on the same terms as `Impact`: matched
- * by identity only, numeric because they are part of the exported surface.
- */
+/** Signals actors send each other (not hits), matched by identity. */
 export const ActorSignal = {
-  Jump: 10,
-  Blast: 11,
-  ThrowRelease: 25,
+  Jump: 'jump',
+  Blast: 'blast',
+  ThrowRelease: 'throw-release',
 } as const;
 export type ActorSignal = (typeof ActorSignal)[keyof typeof ActorSignal];
 export enum SpawnBehavior {

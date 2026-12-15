@@ -149,11 +149,11 @@ export abstract class Actor {
   abstract initialBehavior(mode: SpawnBehavior): ActionSelection;
 
   impactResponse(impact: Impact): ActionSelection {
-    return this.unsupportedResponse(`impact:${String(impact)}`);
+    return this.unsupportedResponse(`impact:${impact}`);
   }
 
   signalResponse(signal: ActorSignal): ActionSelection {
-    return this.unsupportedResponse(`signal:${String(signal)}`);
+    return this.unsupportedResponse(`signal:${signal}`);
   }
 
   /** The action an actor takes when its stamina is gone. */

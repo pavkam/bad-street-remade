@@ -12,6 +12,7 @@ import {
   presetOfNumber,
   RECORDED_KINDS,
 } from './kind-numbers.mjs';
+import { selectorOfCue } from './cue-numbers.mjs';
 import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 
 const ORIGINAL_HITS = RECORDED_INTERACTIONS;
@@ -217,6 +218,11 @@ export function recordedError(message) {
     .replace(/\b([Kk]ind) ([a-z]+(?:-[a-z]+)*)\b/g, (text, word, name) =>
       RECORDED_KINDS.includes(name) ? `${word} ${String(kindNumber(name))}` : text,
     );
+}
+
+/** The cue a build holds as playing, as the recordings number it. */
+export function recordedCue(cue) {
+  return selectorOfCue(cue);
 }
 
 /** Frees an entity slot, as the original did with the role byte 255 and a build holds it now. */

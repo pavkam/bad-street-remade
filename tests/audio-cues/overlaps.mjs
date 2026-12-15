@@ -1,4 +1,4 @@
-import { installUnreachableCues, startCue } from '../adapters/audio-cue.mjs';
+import { cueFor, installUnreachableCues, startCue } from '../adapters/audio-cue.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
-  installUnreachableCues((await module('game/audio/sound-cues.js')).CUE_PRIORITIES_BY_SELECTOR);
+  installUnreachableCues(await module('game/audio/sound-cues.js'));
   const { BadstrGame } = await module('game/controller.js');
   const { PlayerActor } = await module('game/actors/player/actor.js');
   const rows = [];
@@ -39,7 +39,7 @@ export async function captureOverlaps(root) {
         }
 
         if (tick === 17 || tick === 69) {
-          actor.sound(lead);
+          actor.sound(cueFor(audio, lead));
         }
 
         if (tick === 19 || tick === 90) {

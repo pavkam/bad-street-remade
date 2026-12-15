@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { installUnreachableCues, startCue } from '../adapters/audio-cue.mjs';
+import { cueFor, installUnreachableCues, startCue } from '../adapters/audio-cue.mjs';
 import { placesOfPacked } from '../adapters/bcd-score.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
@@ -10,7 +10,7 @@ export const hertzPerUnit = 1193181.6666666667 / 19517796;
 export async function cueRecorder(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
 
-  installUnreachableCues((await module('game/audio/sound-cues.js')).CUE_PRIORITIES_BY_SELECTOR);
+  installUnreachableCues(await module('game/audio/sound-cues.js'));
   const { BadstrGame } = await module('game/controller.js');
   const { PlayerActor } = await module('game/actors/player/actor.js');
 
@@ -44,7 +44,7 @@ export async function cueRecorder(root) {
 
       for (const action of actions[tick] ?? []) {
         if (typeof action === 'number') {
-          actor.sound(action);
+          actor.sound(cueFor(game.components.audio, action));
         } else if (action === 'extraLife') {
           const { score, session } = game.components;
 

@@ -15,6 +15,5 @@ export const hits = {
   [InteractionId.Upper]: hit(Impact.Upper, { height: -48, near: 46, far: 86 }),
   [InteractionId.HeldStrike]: hit(Impact.HeldStrike, { height: -62, near: 50, far: 90 }),
   [InteractionId.Low]: hit(Impact.Low, { height: -54, near: 32, far: 60 }),
-  [InteractionId.Guard]: hit(Impact.Guard, { height: -30, near: 26, far: 66 }),
   [InteractionId.Transform]: hit(Impact.Transform, { height: -62, near: 50, far: 90 }),
 };
