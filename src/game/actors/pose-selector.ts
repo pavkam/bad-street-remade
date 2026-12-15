@@ -55,10 +55,31 @@ export function absoluteSelector(kind: number, pose: string): number {
  */
 const GUARD_SELECTORS = { guardDuck: 22, guardReady: 4 } as const;
 
+/**
+ * A thrown object bounces between two drawings, but the purse and the invisible projectile have
+ * only one: the original reads the number 1 on their sheets all the same, which lies in the next
+ * sheet. Kept as the number until the pose it reads is declared.
+ */
+const OVERREAD_SECOND_DRAWING = new Set<number>([
+  EntityKind.GrannyPurse,
+  EntityKind.InvisibleProjectile,
+]);
+
 /** The selector for a pose reference, as shown by an actor of `kind`. */
 export function poseSelector(ref: PoseRef, kind: number): number {
   if (ref === 'guardDuck' || ref === 'guardReady') {
     return GUARD_SELECTORS[ref];
+  }
+
+  if (ref === 'recoveryHidden' || ref === 'recoveryRide') {
+    // The motorcyclist's own numbers, whichever sheet recovers (see ReactionRole).
+    const { Hidden, RideForward } = actorPoses[EntityKind.Motorcyclist].frames;
+
+    return ref === 'recoveryHidden' ? Hidden : RideForward;
+  }
+
+  if (ref === 'thrownSecond' && OVERREAD_SECOND_DRAWING.has(kind)) {
+    return 1;
   }
 
   if (typeof ref === 'string') {
@@ -72,20 +93,19 @@ export function poseSelector(ref: PoseRef, kind: number): number {
   }
 
   const numbers = numbersOf(ref);
-
   const absolute = numbers.global + ABSOLUTE_SELECTOR_OFFSET;
-
-  if (numbers.kind !== kind && absolute < FIRST_ABSOLUTE_SELECTOR) {
-    // Below the first borrowable drawing the number would read as a pose of the actor's own sheet.
-    throw new RangeError(
-      `Kind ${String(kind)} cannot show ${ref.image}: a pose of another sheet needs a reaction role`,
-    );
-  }
-
   // The mafioso's curled poses are borrowed from every sheet, the mafioso's own included.
   const curled = numbers.kind === EntityKind.Mafioso && absolute >= FIRST_ABSOLUTE_SELECTOR;
 
-  return numbers.kind === kind && !curled ? numbers.local : absolute;
+  if (numbers.kind !== kind && !curled) {
+    // A move table several kinds play must name parts (reaction roles), which each resolves on its
+    // own sheet; a pose object is one sheet's, and showing it on another is a wrong picture.
+    throw new RangeError(
+      `Kind ${String(kind)} cannot show ${ref.image}: it is a pose of another sheet, so the move needs a reaction role`,
+    );
+  }
+
+  return curled ? absolute : numbers.local;
 }
 
 /** The global sprite image a selector shows, for an entity whose sheet starts at `firstFrame`. */
