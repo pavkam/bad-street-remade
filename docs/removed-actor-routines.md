@@ -413,3 +413,9 @@ Removed from `src/game/entities/pool.ts`, with their two writers: the hurt exten
 Reader trace in the original (`game/badstr.exe`, `dos-verification-v1`): the data offsets 30101 (near) and 30102 (far), 0x7595 and 0x7596, appear as direct operands only in the routine bodies that write them. Near: writes at file offsets 0x37b8 and 0x37dd, one read at 0x37f6, all in the hit-test routine. Far: writes at 0x37ad, 0x37c2, 0x37d3, one read at 0x37ba, 0x37f0 in the same routine, and a write at 0x4c50 with its read at 0x4c5e (the facing comparison, `cmp al,[7596]`). Eleven occurrences in all, every read follows its own routine's write; no other code touches the bytes. They are scratch registers of two routines. TypeScript: no reader in `src/` (the full-source search of #721). Tests keep recording the two values through `tests/adapters/recorded-interaction.mjs`, which shadows them from `hurtExtentOf` and the facing comparison; the pins are unchanged.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts` (and `geometry.ts`, `actors/actor.ts`).
+
+## `FrameState.Uninitialized` (#739)
+
+Removed from `src/game/entities/motion-rules.ts`: the constant `FrameState = { Uninitialized: 255 }`. Writer and reader trace (`rg FrameState` over `src`, `tests` and `tools` at the parent commit): no TypeScript writer stores it and no reader compares with it; no selector, callback table or recorded fixture names it (the entity record's frame bytes are `framePhase`, written with `FramePhase`, and `animationFrame`). It was a name for a byte of the original that the browser game never holds.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/motion-rules.ts`.

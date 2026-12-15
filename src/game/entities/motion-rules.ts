@@ -33,8 +33,6 @@ export function isMotionRunning(phase: number): boolean {
   return phase < FIRST_IDLE_MOTION_PHASE;
 }
 
-export const FrameState = { Uninitialized: 255 } as const;
-
 /**
  * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up
  * once at the next update; `Resolved`: that lookup is done and the frame is kept; `Unused`: the
