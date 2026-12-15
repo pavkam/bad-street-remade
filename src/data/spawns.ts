@@ -8,6 +8,7 @@ import {
   enterFacingRightAt,
 } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import { MOTORCYCLIST_SPAWN } from '../game/actors/motorcyclist/spawn.js';
 import { FATTY_SPAWN } from '../game/actors/fatty/spawn.js';
 import { KARATE_GUY_SPAWN, KARATE_HANDS_SPAWN } from '../game/actors/karate/spawn.js';
 import { BASKET_BALLER_SPAWN, BASKETBALL_SPAWN } from '../game/actors/basket-baller/spawn.js';
@@ -57,11 +58,7 @@ export const actorSpawns = {
     entry: ENTER_AT_OWNER,
     timeoutSteps: 3,
   },
-  [SpawnPreset.Motorcyclist]: {
-    role: EntityKind.Motorcyclist,
-    health: 10,
-    entry: ENTER_FROM_LEFT,
-  },
+  [SpawnPreset.Motorcyclist]: MOTORCYCLIST_SPAWN,
   [SpawnPreset.InvisibleScalper]: {
     role: EntityKind.InvisibleScalper,
     health: 3,

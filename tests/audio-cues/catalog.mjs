@@ -116,6 +116,7 @@ export async function originalScoreRecords(root) {
 
 /** Families whose moves moved beside their actor class. */
 const MOVES_MODULE = {
+  motorcyclist: 'game/actors/motorcyclist/moves.js',
   fatty: 'game/actors/fatty/moves.js',
   'karate-guy': 'game/actors/karate/moves.js',
   'karate-hands': 'game/actors/karate/hands-moves.js',
