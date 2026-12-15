@@ -1,3 +1,4 @@
+import { DECIMAL_BASE } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';
@@ -13,7 +14,6 @@ import {
 } from './score-value.js';
 
 /** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
-const DECIMAL_BASE = 10;
 const HUNDRED = 100;
 
 /**
