@@ -1,7 +1,7 @@
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
-import { resetSessionWorkspace } from '../../../dist/game/session-reset.js';
+import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { EntityRole } from '../../../dist/game/game-rules.js';
 import {
   boundaryResponseHeldOf,

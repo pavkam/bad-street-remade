@@ -1,4 +1,4 @@
-import type { GameComponents } from './components.js';
+import type { GameComponents } from '../components.js';
 
 /** Return every owner of session state to its start-of-session values. */
 export function resetSessionWorkspace(game: GameComponents): void {

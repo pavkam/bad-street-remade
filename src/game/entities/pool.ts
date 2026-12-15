@@ -35,8 +35,7 @@ type SpawnCapacity =
       occupiedAssets: number;
     };
 
-/** EntityPool owns this subsystem's values and operations. */
-/** Composite Entity state; original encodings are decoded at the format boundary. */
+/** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
   attackerHeading: number;
@@ -97,6 +96,7 @@ export interface Entity {
 /** The side of the street an opponent left through while off screen ('unset' while it is on screen). */
 export type BoundarySide = 'unset' | 'left' | 'right';
 
+/** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
   items: Entity[] = Array.from({ length: 5 }, () => ({
     attackerHeading: ActorDirection.Right,

@@ -15,7 +15,7 @@ function isOwned(owner: number): boolean {
   return !isNegativeByte(owner);
 }
 
-/** RenderGeometry owns this subsystem's values and operations. */
+/** Works out what the renderer must redraw for the entities of this update. */
 export class RenderGeometry {
   constructor(readonly game: GameComponents) {}
   /** Owner grids, entity positions and visibility bits retain their original aliases. */

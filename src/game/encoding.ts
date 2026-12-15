@@ -1,12 +1,12 @@
 /**
- * Byte arithmetic that the original performs in registers and that the browser port keeps where
- * it affects a result: wrapping at 256, testing the sign bit, and splitting BCD nibbles. Callers
+ * Byte arithmetic the original game relies on and that the browser version keeps where it
+ * affects a result: wrapping at 256, testing the sign bit, and splitting BCD nibbles. Callers
  * with a domain type (artwork variants, actor slots, controls) use that type instead.
  */
 export const BYTE_MASK = 0xff;
 /** The sign bit of a byte: free slots, "no lane" and negative scene steps set it. */
 export const BYTE_HIGH_BIT = 0x80;
-/** Wrap a value to a byte, as a register store does. */
+/** Wrap a value to a byte (0 to 255). */
 export function toByte(value: number): number {
   return value & BYTE_MASK;
 }

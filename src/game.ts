@@ -11,7 +11,7 @@ import { decodeVideoFrame } from './game/rendering/display.js';
 import type { DisplayProfile, Presentation } from './game/rendering/video-format.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';
 import { typedCharacter } from './game/input/typed-character.js';
-import { MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/timing.js';
+import { MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/clock.js';
 
 const TICK_MILLISECONDS = MILLISECONDS_PER_SECOND / NOMINAL_TICKS_PER_SECOND;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';

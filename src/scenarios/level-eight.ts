@@ -1,7 +1,8 @@
 import { cast } from './cast.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { GREEN_LEVEL_PALETTE } from '../game/levels/appearance.js';
-import type { EncounterScene, LevelDefinition, StreetLandmark } from '../game/levels/level.js';
+import type { LevelDefinition, StreetLandmark } from '../game/levels/definition.js';
+import type { EncounterScene } from '../game/levels/level.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 /** The progression visits variant 8 after variant 9, as the original stage order does. */
