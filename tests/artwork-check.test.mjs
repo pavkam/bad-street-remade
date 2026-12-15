@@ -8,7 +8,12 @@ import { karateGuy } from '../dist/game/actors/karate/spawn.js';
 import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
 import { motorcyclist } from '../dist/game/actors/motorcyclist/spawn.js';
 import { basketBaller } from '../dist/game/actors/basket-baller/spawn.js';
-import { checkStreetArtwork, checkStreetEntry } from '../dist/game/streets/artwork-check.js';
+import {
+  checkStreetArtwork,
+  checkStreetEntry,
+  placeArtwork,
+} from '../dist/game/streets/artwork-check.js';
+import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 
 // The development-time artwork and entity-slot check (src/game/streets/artwork-check.ts). It changes
@@ -181,4 +186,28 @@ test('a wait between two spawns starts a new wave', () => {
   );
 
   assert.deepEqual(found, []);
+});
+
+test('placeArtwork agrees with the real allocator for every ordered pair of kinds', () => {
+  for (const [held, first] of roles.entries()) {
+    for (const [requested, second] of roles.entries()) {
+      const game = new GameComponents(() => 0);
+
+      game.entityAssets.resetEntityPool();
+      // One actor of the first kind holds what it would be given on an empty pool.
+      const holder = placeArtwork(first.artwork, []).placed;
+      const actor = game.entities.items[1];
+
+      actor.artwork = holder;
+      actor.role = 1;
+      const real = game.entityAssets.selectAvailableAssetVariant(second.artwork);
+      const model = placeArtwork(second.artwork, [{ artwork: holder, label: 'held' }]);
+
+      assert.equal(model.placed !== undefined, real.available, `kind ${requested} beside ${held}`);
+
+      if (real.available) {
+        assert.equal(model.placed, real.variant, `kind ${requested} beside ${held}: variant`);
+      }
+    }
+  }
 });
