@@ -2,7 +2,7 @@ import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** Fatty moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {

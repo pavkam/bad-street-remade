@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
-import {
-  absoluteSelector,
-  FIRST_ABSOLUTE_SELECTOR,
-  poseSelector,
-} from '../dist/game/actors/pose-selector.js';
+import { poseOf } from '../dist/game/actors/pose-ref.js';
+import { FIRST_ABSOLUTE_SELECTOR, localNumber, selectorOfPose } from './adapters/pose-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must
@@ -99,29 +96,30 @@ const RECORDED_SLOTS = {
 
 test('each reacting sheet declares the named pose for every reaction role it has', () => {
   for (const [kind, expected] of Object.entries(reactionPoses)) {
-    const { frames, reactionFrames } = actorPoses[kind];
+    const { poses, reactions } = actorPoses[kind];
 
     assert.deepEqual(
-      Object.keys(reactionFrames).sort(),
+      Object.keys(reactions).sort(),
       Object.keys(expected).sort(),
       `${kind}: the roles the sheet declares`,
     );
 
     for (const [role, poseName] of Object.entries(expected)) {
-      assert.equal(reactionFrames[role], frames[poseName], `${kind}: ${role} is ${poseName}`);
-      assert.equal(poseSelector(role, Number(kind)), RECORDED_SLOTS[role], `${kind}: ${role}`);
+      assert.equal(reactions[role], poses[poseName], `${kind}: ${role} is ${poseName}`);
+      assert.equal(poseOf(role, Number(kind)), poses[poseName], `${kind}: ${role}`);
+      assert.equal(localNumber(Number(kind), poseName), RECORDED_SLOTS[role], `${kind}: ${role}`);
     }
   }
 });
 
 test('a sheet without a reaction role refuses it', () => {
-  assert.throws(() => poseSelector('walkFourth', EntityKind.Mafioso), /no walkFourth pose/);
+  assert.throws(() => poseOf('walkFourth', EntityKind.Mafioso), /no walkFourth pose/);
 });
 
 test('the curled poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {
-  assert.equal(absoluteSelector(EntityKind.Mafioso, 'CurledForward'), 90);
-  assert.equal(absoluteSelector(EntityKind.Mafioso, 'CurledSide'), 91);
-  assert.equal(absoluteSelector(EntityKind.Mafioso, 'CurledBack'), 92);
-  assert.equal(absoluteSelector(EntityKind.Mafioso, 'CurledLow'), 93);
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledForward' }), 90);
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledSide' }), 91);
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledBack' }), 92);
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledLow' }), 93);
   assert.equal(FIRST_ABSOLUTE_SELECTOR, 90);
 });

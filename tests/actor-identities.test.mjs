@@ -5,7 +5,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
-import { actorPoses, firstSpriteImage, spriteFiles } from '../dist/game/actors/sheets.js';
+import { actorPoses, spriteFiles } from '../dist/game/actors/sheets.js';
 import { actorArtwork } from '../tools/actor-artwork.mjs';
 import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { moves as granny } from '../dist/game/actors/granny/moves.js';
@@ -17,11 +17,11 @@ import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded-entity.mjs';
+import { recordedFrame } from './adapters/recorded-poses.mjs';
+import { localNumber, numberOfPose } from './adapters/pose-numbers.mjs';
 
-const SpeechBubbleImage = actorPoses[EntityKind.SpeechBubble].frames;
-const GorillaAttackImage = actorPoses[EntityKind.GorillaAttack].frames;
-const MafiosoBladeImage = actorPoses[EntityKind.MafiosoBlade].frames;
-const BombImage = actorPoses[EntityKind.Bomb].frames;
+const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
+const localOf = (kind, name) => localNumber(kind, name);
 
 // These IDs are original content contracts; renaming must not shift an actor or preset.
 const identities = [
@@ -131,9 +131,9 @@ test('linked attack and drop names agree with their spawning characters', () => 
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {
-  assert.equal(bubbles.showExclamationBubble.pop.pose, SpeechBubbleImage.Exclamation);
-  assert.equal(bubbles.showNiceDogBubble.drift.pose, SpeechBubbleImage.NiceDog);
-  assert.equal(bubbles.showBruteBubble.drift.pose, SpeechBubbleImage.Brute);
+  assert.equal(bubbles.showExclamationBubble.pop.pose, SpeechBubblePoses.Exclamation);
+  assert.equal(bubbles.showNiceDogBubble.drift.pose, SpeechBubblePoses.NiceDog);
+  assert.equal(bubbles.showBruteBubble.drift.pose, SpeechBubblePoses.Brute);
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
     [
@@ -150,9 +150,9 @@ test('speech and attack image labels retain their original frame correspondence'
       'sprites/gorilla-attack/banana.bmp',
     ].map(embeddedBitmapFile),
   );
-  assert.equal(GorillaAttackImage.Banana, 2);
-  assert.equal(MafiosoBladeImage.Diagonal, 1);
-  assert.equal(BombImage.Explosion, 2);
+  assert.equal(localOf(EntityKind.GorillaAttack, 'Banana'), 2);
+  assert.equal(localOf(EntityKind.MafiosoBlade, 'Diagonal'), 1);
+  assert.equal(localOf(EntityKind.Bomb, 'Explosion'), 2);
   assert.equal(
     inPoseOrder(BUNDLED_ARTWORK.sprites)[107],
     embeddedBitmapFile('sprites/basketball/ball.bmp'),
@@ -195,14 +195,15 @@ test('all 142 named poses select their individual source image on the rendered f
   for (const [kind, name] of identities.entries()) {
     const sheet = actorPoses[kind];
 
-    assert.equal(firstSpriteImage(kind), frame, name);
+    assert.equal(numberOfPose({ kind, name: Object.keys(sheet.poses)[0] }), frame, name);
 
-    for (const [pose, index] of Object.entries(sheet.frames)) {
-      Object.assign(actor, { role: kind, frameSelector: index, framePhase: 0 });
+    for (const pose of Object.keys(sheet.poses)) {
+      Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], framePhase: 0 });
       game.frames.updateEntitySpriteFrames();
       const where = `${name}.${pose}`;
 
-      assert.equal(actor.renderedFrame, frame, where);
+      assert.equal(actor.shownPose, sheet.poses[pose], where);
+      assert.equal(recordedFrame(actor.shownPose), frame, where);
       assert.equal(
         inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
         embeddedBitmapFile(`sprites/${sheet.poses[pose].image}`),

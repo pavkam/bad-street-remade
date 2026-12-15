@@ -6,7 +6,7 @@ import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 import type { LinkedSpawn } from '../game-actor.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** The knife blade a strike throws out ahead of the mafioso, in the direction he faces. */
 function bladeThrow(behavior: SpawnBehavior): LinkedSpawn {
@@ -22,10 +22,11 @@ function bladeThrow(behavior: SpawnBehavior): LinkedSpawn {
 /** Mafioso moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {
   walk: {
+    // Every walking family shares this stride, so it names the parts the poses play, not poses.
     stride: [
-      step(poses.WalkWide, { hold: 2, ground: true, speed: 3.75 }),
-      step(poses.WalkUpright, { hold: 2 }),
-      step(poses.WalkStep, { hold: 2 }),
+      step('stance', { hold: 2, ground: true, speed: 3.75 }),
+      step('walkSecond', { hold: 2 }),
+      step('walkThird', { hold: 2 }),
     ],
   },
   fastWalk: {

@@ -10,7 +10,6 @@ import {
   rolesOf,
   spawnsOf,
 } from './actors/families.js';
-import { spritePoses } from './actors/sheets.js';
 import type { ActorSpawn } from './entities/entry.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
@@ -107,8 +106,8 @@ export class GameComponents {
         return actorContext();
       },
     });
-    this.frames = new EntityFrames(this.entities, roles);
-    this.geometry = new EntityGeometry(spritePoses, this.entities, this.actors);
+    this.frames = new EntityFrames(this.entities);
+    this.geometry = new EntityGeometry(this.entities, this.actors);
     // The scene renderer draws through the profile renderers and the sprite painter, which hold it
     // in turn, so those two arrive as getters once they exist.
     const ega = (): EgaRenderer => this.ega;
@@ -118,7 +117,6 @@ export class GameComponents {
     this.renderer = new SceneRenderer({
       camera: this.camera,
       entities: this.entities,
-      geometry: this.geometry,
       get ega(): EgaRenderer {
         return ega();
       },
@@ -229,7 +227,6 @@ export class GameComponents {
       background: this.background,
       camera: this.camera,
       entities: this.entities,
-      geometry: this.geometry,
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
       session: this.session,

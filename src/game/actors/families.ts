@@ -2,7 +2,8 @@ import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork
 import type { ActorSpawn } from '../entities/entry.js';
 import { EntityKind } from '../entities/kinds.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
-import { firstSpriteImage } from './sheets.js';
+import { CombatantActor } from './combatant.js';
+import { actorPoses } from './sheets.js';
 import {
   type HitDefinition,
   type InteractionDefinition,
@@ -72,11 +73,9 @@ export interface ActorKind {
   readonly artwork: AssetVariantDefinition;
   /**
    * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
-   * mafioso's pictures names `EntityKind.Mafioso` and gets its poses, reaction poses and first frame.
+   * mafioso's pictures names `EntityKind.Mafioso` and gets its poses and reaction poses.
    */
   readonly sheet?: number;
-  /** The global sprite image pose 0 of this kind's sheet shows, when it is not the sheet's own. */
-  readonly firstFrame?: number;
 }
 
 /**
@@ -248,8 +247,6 @@ export interface EntityRoleDefinition {
   readonly artwork: AssetVariantDefinition;
   /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
   readonly sheet: number;
-  /** The global sprite image a pose number 0 of this role's sprite sheet shows. */
-  readonly firstFrame: number;
 }
 
 /** The actor class of every entity kind of `families`, by kind. */
@@ -266,6 +263,30 @@ export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
  * clashes: a kind, a spawn preset or a hit claimed twice, a spawn object registered under two
  * presets (a scenario finds its preset by that object), or a gap in the kind numbers.
  */
+/** The poses the standard exit and walk show, which a sheet declares as reaction roles. */
+const STANDARD_WALK_ROLES = ['stance', 'walkSecond', 'walkThird'] as const;
+
+/**
+ * An actor that does not choose its own timeout response walks off with the standard exit, which
+ * plays the stride of the stance and the two walk poses of the sheet it wears.
+ */
+function checkStandardExit(kind: number, { actor, sheet }: ActorKind): void {
+  const walksOff =
+    actor.prototype instanceof CombatantActor &&
+    actor.prototype.timeoutResponse === CombatantActor.prototype.timeoutResponse;
+  // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
+  const wearing = actorPoses[(sheet ?? kind) as keyof typeof actorPoses] as
+    (typeof actorPoses)[keyof typeof actorPoses] | undefined;
+  const declared: Readonly<Partial<Record<string, unknown>>> = wearing?.reactions ?? {};
+  const missing = STANDARD_WALK_ROLES.filter((role) => declared[role] === undefined);
+
+  if (walksOff && missing.length > 0) {
+    throw new RangeError(
+      `Entity kind ${String(kind)} leaves by the standard exit, which shows the ${missing.join(' and ')} poses of its sheet: declare them as the third argument of poseSheet`,
+    );
+  }
+}
+
 export function checkFamilies(families: readonly ActorFamily[]): void {
   const kinds = new Set<number>();
   const presets = new Map<number, ActorSpawn>();
@@ -273,10 +294,14 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
   const hits = new Set<number>();
 
   for (const { kinds: own, spawns, hits: ownHits = {} } of families) {
-    for (const kind of Object.keys(own).map(Number)) {
+    for (const [key, entry] of Object.entries(own)) {
+      const kind = Number(key);
+
       if (kinds.has(kind)) {
         throw new RangeError(`Entity kind ${String(kind)} is registered by two families`);
       }
+
+      checkStandardExit(kind, entry);
 
       kinds.add(kind);
     }
@@ -322,13 +347,12 @@ export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDe
   const roles: EntityRoleDefinition[] = [];
 
   for (const { kinds } of families) {
-    for (const [kind, { artwork, firstFrame, sheet }] of Object.entries(kinds)) {
+    for (const [kind, { artwork, sheet }] of Object.entries(kinds)) {
       const poses = sheet ?? Number(kind);
 
       roles[Number(kind)] = {
         artwork,
         sheet: poses,
-        firstFrame: firstFrame ?? firstSpriteImage(poses),
       };
     }
   }

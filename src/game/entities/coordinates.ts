@@ -6,7 +6,8 @@ import { BYTE_MASK, signedByte } from '../encoding.js';
  * (`wrapPixels`); the interaction tests add a margin so the original's byte arithmetic never
  * underflows. Rows (`y` and every height) also live in a byte (`wrapRows`). The wrap is the
  * original's own, and play reaches it: a mirrored pose near a page edge, a spawn at the lane edge
- * and the doubled frame index of `interactionIndex`. The spaces themselves, and the conversion
+ * and the frames past 127, whose hurt boxes the original read at the wrapped index (the poses
+ * now state the box really used). The spaces themselves, and the conversion
  * from world to picture, are in world/projection.ts.
  */
 

@@ -1,7 +1,7 @@
 import { step } from '../shared/frames.js';
 import { speechBubbleSheet } from './poses.js';
 
-const poses = speechBubbleSheet.frames;
+const poses = speechBubbleSheet.poses;
 
 /** Each bubble rises a little every update (negative steps are upward) and is shown for a fixed time. */
 export const moves = {

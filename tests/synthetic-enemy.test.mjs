@@ -1,3 +1,4 @@
+import { actorPoses } from '../dist/game/actors/sheets.js';
 import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -25,7 +26,7 @@ const BRAWLER_KIND = Object.keys(EntityKind).length;
 const BRAWLER_PRESET = Object.keys(SpawnPreset).length / 2;
 const BRAWLER_HIT = interactionsOf(FAMILIES).length;
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
-const poses = sheet.frames;
+const poses = sheet.poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
 
@@ -62,7 +63,7 @@ const BRAWLER = {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
       artwork: MAFIOSO.artwork,
-      firstFrame: MAFIOSO.firstFrame,
+      sheet: EntityKind.Mafioso,
     },
   },
   spawns: {
@@ -118,9 +119,10 @@ test('the brawler is drawn from the mafioso sprite set', () => {
 
   stage.update();
   const brawler = game.entities.items[1];
-  const mafioso = rolesOf([...FAMILIES, BRAWLER])[EntityKind.Mafioso];
+  const { sheet: wornSheet } = rolesOf([...FAMILIES, BRAWLER])[BRAWLER_KIND];
 
-  assert.equal(brawler.renderedFrame, mafioso.firstFrame + brawler.frameSelector);
+  assert.equal(wornSheet, EntityKind.Mafioso);
+  assert.ok(Object.values(actorPoses[EntityKind.Mafioso].poses).includes(brawler.shownPose));
 });
 
 test('registering the brawler leaves the shipped families untouched', () => {

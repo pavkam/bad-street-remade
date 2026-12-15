@@ -15,7 +15,7 @@ import { Screen } from '../screen.js';
 import { EDGE_MASK } from './edge-mask.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
-import { Facing, FrameState } from '../../entities/motion-rules.js';
+import { Facing } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
 import {
   EMPTY_BOX,
@@ -30,7 +30,7 @@ import { requiredAt, toByte } from '../../encoding.js';
 
 import type { ScorePlayer } from '../../audio/score-player.js';
 import type { GameTiming } from '../../clock.js';
-import type { EntityGeometry } from '../../entities/geometry.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../../actors/sheets.js';
 import { type Entity, type EntityPool, heldArtwork } from '../../entities/pool.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { BackgroundWorld } from '../../world/background.js';
@@ -79,7 +79,7 @@ const PROP_SLOT = 4;
 /** What a view remembers of the entity it last drew. */
 type DrawnState = Pick<
   EntityRenderView,
-  'frame' | 'previousFacing' | 'previousProjectedX' | 'previousRole' | 'previousY'
+  'pose' | 'previousFacing' | 'previousProjectedX' | 'previousRole' | 'previousY'
 >;
 
 /** Store the given fields in the view; true when any of them differed. */
@@ -125,7 +125,6 @@ export interface SceneFramesContext {
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
   readonly camera: Pick<StreetCamera, 'worldColumn'>;
   readonly entities: Pick<EntityPool, 'items'>;
-  readonly geometry: Pick<EntityGeometry, 'frameDefinition'>;
   readonly renderer: SceneRenderer;
   readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
   readonly session: Pick<PlayerSession, 'stageTimerTickCountdown'>;
@@ -174,8 +173,8 @@ export class SceneFrames {
       Object.assign(view.dirtyBox, view.box);
 
       if (isUnusedEntityRole(view.previousRole)) {
-        actor.renderedFrame = FrameState.Uninitialized;
-        view.frame = FrameState.Uninitialized;
+        actor.shownPose = undefined;
+        view.pose = undefined;
         Object.assign(view.box, EMPTY_BOX);
       } else {
         this.placeEntityView(view, actor);
@@ -202,7 +201,7 @@ export class SceneFrames {
       const changed = storeDrawnState(view, {
         previousProjectedX: viewColumn(renderer.firstBandWorldX),
         previousY: toByte(anchorY + PROP_BAND_OFFSET),
-        frame: actor.renderedFrame,
+        pose: actor.shownPose,
       });
 
       view.previousRole =
@@ -211,16 +210,16 @@ export class SceneFrames {
       return changed;
     }
 
-    const oldFrame = view.frame;
+    const oldPose = view.pose;
     const changed = storeDrawnState(view, {
       previousRole: actor.role,
       previousProjectedX: viewColumn(actor.x),
       previousY: actor.y & EVEN_ROW_MASK,
       previousFacing: actor.facing,
-      frame: actor.renderedFrame,
+      pose: actor.shownPose,
     });
 
-    if (slot === 0 && oldFrame !== actor.renderedFrame) {
+    if (slot === 0 && oldPose !== actor.shownPose) {
       view.originCorrection =
         actor.animationFrame === PLAYER_POSE_WITH_OWN_ORIGIN
           ? PLAYER_POSE_ORIGIN_CORRECTION
@@ -248,9 +247,9 @@ export class SceneFrames {
 
   /** Where the actor's current frame is drawn, in the byte columns and rows of the original. */
   private placeEntityView(view: EntityRenderView, actor: Entity): void {
-    const frame = actor.renderedFrame;
+    const pose = actor.shownPose;
     const origin = view.previousProjectedX;
-    const { drawn } = this.game.geometry.frameDefinition(frame);
+    const { drawn } = pose ?? UNINITIALIZED_POSE_GEOMETRY;
     const { bearing, width } = drawn;
     let left: number;
     let right: number;
@@ -350,7 +349,7 @@ export class SceneFrames {
   }
 
   async renderEntitySceneAndPaceFrame(
-    sprites: readonly IndexedBitmap[],
+    sprites: ReadonlyMap<string, IndexedBitmap>,
     buffers: VideoBuffers,
     environment: SceneFrameEnvironment,
   ): Promise<void> {

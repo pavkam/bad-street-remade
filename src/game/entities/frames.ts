@@ -1,29 +1,20 @@
-import { selectedImage } from '../actors/pose-selector.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 import { FramePhase } from './motion-rules.js';
-import { requiredAt } from '../encoding.js';
 
-import type { EntityRoleDefinition } from '../actors/families.js';
 import type { EntityPool } from './pool.js';
 
-/** Resolves each entity's frame selector to the picture it draws. */
+/** Shows each entity the pose its actor selected. */
 export class EntityFrames {
-  constructor(
-    private readonly entities: EntityPool,
-    private readonly roles: readonly EntityRoleDefinition[],
-  ) {}
+  constructor(private readonly entities: EntityPool) {}
 
-  /** Select an animation image; the browser renders sprite pixels directly. */
+  /** Show the selected pose; the browser renders its bitmap's pixels directly. */
   updateEntitySpriteFrames(): void {
     for (const actor of this.entities.items) {
       if (isUnusedEntityRole(actor.role) || actor.framePhase !== FramePhase.Pending) {
         continue;
       }
 
-      actor.renderedFrame = selectedImage(
-        actor.frameSelector,
-        requiredAt(this.roles, actor.role).firstFrame,
-      );
+      actor.shownPose = actor.selectedPose;
     }
   }
 

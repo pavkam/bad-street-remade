@@ -25,6 +25,20 @@ test('the shipped families pass the registry check', () => {
   assert.doesNotThrow(() => checkFamilies(FAMILIES));
 });
 
+test('a family whose fighters leave by the standard exit needs the walk poses in its sheet', () => {
+  const kind = nextKind(FAMILIES);
+  // The mafioso's actor, on a sheet that declares no stance or walk poses.
+  const bare = {
+    kinds: { [kind]: { ...kindEntry, sheet: EntityKind.GorillaAttack } },
+    spawns: { [nextPreset(FAMILIES)]: spawn(kind) },
+  };
+
+  assert.throws(
+    () => checkFamilies([...FAMILIES, bare]),
+    /leaves by the standard exit.*stance and walkSecond and walkThird poses/,
+  );
+});
+
 test('a family that brings the next kind, preset and hit is accepted', () => {
   const kind = nextKind(FAMILIES);
   const extra = {

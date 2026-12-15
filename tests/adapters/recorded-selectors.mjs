@@ -1,5 +1,12 @@
+import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
-import { absoluteSelector } from '../../dist/game/actors/pose-selector.js';
+import {
+  FIRST_ABSOLUTE_SELECTOR,
+  identityOfPose,
+  localNumber,
+  selectorOfPose,
+} from './pose-numbers.mjs';
+import { recordedHurt } from './recorded-hurt.mjs';
 import { formerImage } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as
@@ -18,21 +25,50 @@ export const RECORDED_REACTION_SLOTS = {
   flinch: 9,
 };
 
-function recordedSelector(pose) {
-  if (typeof pose === 'number') {
-    return pose;
-  }
+// The two drawings thrown objects alternate between were poses 0 and 1 of their own sheets.
+export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1, fuseBlast: 2, openCoat: 3 };
 
+// The recovery played the motorcyclist's own pose numbers on whichever sheet recovered.
+export const RECORDED_RECOVERY_SLOTS = {
+  recoveryHidden: localNumber(EntityKind.Motorcyclist, 'Hidden'),
+  recoveryRide: localNumber(EntityKind.Motorcyclist, 'RideForward'),
+  recoveryCrouched: localNumber(EntityKind.Motorcyclist, 'RideCrouched'),
+};
+
+// The guard played the player's pose numbers 22 and 4 on every enemy's sheet.
+export const RECORDED_GUARD_SLOTS = { guardDuck: 22, guardReady: 4 };
+
+function recordedSelector(pose, ownerKind) {
   if (typeof pose === 'string') {
-    // A role the table does not name would otherwise record as undefined, which hashes as a value.
-    if (!(pose in RECORDED_REACTION_SLOTS)) {
+    const slots = {
+      ...RECORDED_REACTION_SLOTS,
+      ...RECORDED_THROWN_SLOTS,
+      ...RECORDED_GUARD_SLOTS,
+      ...RECORDED_RECOVERY_SLOTS,
+    };
+
+    // A role the tables do not name would otherwise record as undefined, which hashes as a value.
+    if (!(pose in slots)) {
       throw new RangeError(`No recorded slot for the reaction role ${pose}`);
     }
 
-    return RECORDED_REACTION_SLOTS[pose];
+    return slots[pose];
   }
 
-  return absoluteSelector(pose.borrowed.sheet, pose.borrowed.pose);
+  const identity = identityOfPose(pose);
+  const owners = Array.isArray(ownerKind) ? ownerKind : [ownerKind];
+  // A pose of any owner's sheet was recorded by its number in the sheet.
+  const shownBy = owners.find((kind) => kind === identity.kind);
+
+  // A drawing of another sheet was recorded by its absolute selector, the same for any owner; a
+  // pose that has none and belongs to no owner was never shown, and guessing would hide that.
+  if (shownBy === undefined && selectorOfPose(owners[0], identity) < FIRST_ABSOLUTE_SELECTOR) {
+    throw new RangeError(
+      `Pose ${identity.name} of sheet ${String(identity.kind)} is shown by none of ${owners.join(', ')}`,
+    );
+  }
+
+  return selectorOfPose(shownBy ?? owners[0], identity);
 }
 
 /**
@@ -44,15 +80,19 @@ export function recordedSheet(sheet) {
     poses: Object.fromEntries(
       Object.entries(sheet.poses).map(([name, pose]) => [
         name,
-        { ...pose, image: formerImage(sheet, name) },
+        recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
       ]),
     ),
-    frames: sheet.frames,
+    frames: Object.fromEntries(Object.keys(sheet.poses).map((name, index) => [name, index])),
   };
 }
 
-/** The value with every step's `pose` replaced by the recorded `image` number, in place. */
-export function recordedSelectors(value) {
+/**
+ * The value with every step's `pose` replaced by the recorded `image` number: the pose's number in
+ * its sheet when an actor of `ownerKind` (or any of them, if a list) shows it, else its absolute
+ * selector.
+ */
+export function recordedSelectors(value, ownerKind) {
   const variant = ASSET_VARIANTS.indexOf(value);
 
   if (variant >= 0) {
@@ -60,18 +100,23 @@ export function recordedSelectors(value) {
   }
 
   if (Array.isArray(value)) {
-    return value.map(recordedSelectors);
+    return value.map((item) => recordedSelectors(item, ownerKind));
   }
 
   if (value === null || typeof value !== 'object') {
     return value;
   }
 
-  const entries = Object.entries(value).map(([key, inner]) =>
-    key === 'pose' && 'duration' in value
-      ? ['image', recordedSelector(inner)]
-      : [key, recordedSelectors(inner)],
-  );
+  const entries = Object.entries(value)
+    // The pose the pushed victim lines up with is new; the pose that aligns a held one was a number.
+    .filter(([key]) => key !== 'awayPose')
+    .map(([key, inner]) =>
+      key === 'alignPose'
+        ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]
+        : key === 'pose' && 'duration' in value
+          ? ['image', recordedSelector(inner, ownerKind)]
+          : [key, recordedSelectors(inner, ownerKind)],
+    );
 
   return Object.fromEntries(entries);
 }

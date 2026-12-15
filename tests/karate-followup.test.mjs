@@ -1,3 +1,4 @@
+import { recordedFrame } from './adapters/recorded-poses.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -49,7 +50,7 @@ for (const profile of ['cga', 'ega']) {
           const attacker = entities.items[2];
 
           assert.equal(attacker.role, EntityKind.KarateGuy, where);
-          assert.equal(attacker.renderedFrame, 98, `${where}: karate follow-up sprite`);
+          assert.equal(recordedFrame(attacker.shownPose), 98, `${where}: karate follow-up sprite`);
         }
 
         if (frame === 796) {

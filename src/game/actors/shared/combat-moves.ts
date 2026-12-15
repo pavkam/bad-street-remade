@@ -1,16 +1,14 @@
 import { actorPoses } from '../sheets.js';
-import type { BorrowedPose } from './pose-sheet.js';
+import type { Pose } from './pose-sheet.js';
 import { EntityKind } from '../../entities/kinds.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
-const player = actorPoses[EntityKind.Player].frames;
-const curled = (
-  name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow',
-): BorrowedPose => ({
-  borrowed: { sheet: EntityKind.Mafioso, pose: name },
-});
+const player = actorPoses[EntityKind.Player].poses;
+/** The curled drawings are the mafioso's: another sheet's pose is simply shown. */
+const curled = (name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow'): Pose =>
+  actorPoses[EntityKind.Mafioso].poses[name];
 
 /** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {
@@ -38,6 +36,8 @@ const FALL_SEATED_ARC = [-3, -1, 0, 1, 3, 5, 8, 16] as const;
 const KNOCKBACK = {
   backShift: -2,
   awayShift: 6,
+  /** The player's pose whose anchor the pushed-away victim lines up with (the original reads the player's table). */
+  awayPose: player.Crouch,
   knockedBack: step('reel', { hold: 2, ground: true }),
   landing: step('grounded', { hold: 3 }),
   slide: step('grounded', { hold: 3 }),
@@ -97,7 +97,7 @@ export const COMBAT_MOVES = {
   upperHitReaction: {
     healthCost: 2,
     scoreAward: 150,
-    alignShift: 6,
+    alignPose: player.Crouch,
     struck: step('reel', { ground: true }),
     skid: SKID,
   },
@@ -105,7 +105,7 @@ export const COMBAT_MOVES = {
   heldLiftReaction: {
     healthCost: 2,
     scoreAward: 425,
-    alignShift: 4,
+    alignPose: player.Ready,
     heldVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
     grabbed: step('recoil', { ground: true }),
@@ -134,7 +134,7 @@ export const COMBAT_MOVES = {
     healthCost: 1,
     scoreAward: 25,
     pullShift: 13,
-    alignShift: 4,
+    alignPose: player.Ready,
     pushShift: -13,
     pulled: step('recoil', { hold: 2, ground: true }),
     pushed: step('reel', { hold: 2 }),
@@ -144,7 +144,7 @@ export const COMBAT_MOVES = {
     hitCue: SoundCueId.LowHit,
     healthCost: 2,
     scoreAward: 220,
-    alignShift: 4,
+    alignPose: player.Ready,
     knockbackShift: -33,
     airborneVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
@@ -168,7 +168,7 @@ export const COMBAT_MOVES = {
   linkedHitReaction: {
     healthCost: 1,
     scoreAward: 225,
-    alignShift: 4,
+    alignPose: player.Ready,
     knockbackShift: -33,
     struck: step('recoil', { ground: true }),
     flinch: step('recoil', { hold: 2, shift: -10 }),
@@ -182,7 +182,7 @@ export const COMBAT_MOVES = {
   /** Player only: the player is spun round by a blow, then falls. */
   spinningHitReaction: {
     hitCue: SoundCueId.SpinningHit,
-    alignShift: 4,
+    alignPose: player.Ready,
     struck: step(player.Ready, { ground: true }),
     opening: step(player.StrikeRaised),
     turns: [
@@ -203,7 +203,7 @@ export const COMBAT_MOVES = {
   /** Player only: a blow that knocks the player down without spinning. */
   impactReaction: {
     hitCue: SoundCueId.SpinningHit,
-    alignShift: 19,
+    alignPose: player.FallingBack,
     struck: step(player.FallingBack, { ground: true }),
     fallen: step(player.FallingBack, { hold: 2 }),
     getUp: step(player.Ready),
@@ -221,7 +221,7 @@ export const COMBAT_MOVES = {
   forwardHitReaction: {
     healthCost: 2,
     scoreAward: 350,
-    alignShift: 6,
+    alignPose: player.Crouch,
     struck: step('reel', { ground: true }),
     steps: [
       { frame: step('reel', { shift: -6 }), shiftBefore: 12 },
@@ -234,7 +234,7 @@ export const COMBAT_MOVES = {
   staggerReaction: {
     healthCost: 2,
     scoreAward: 150,
-    alignShift: 9,
+    alignPose: player.StrikeExtended,
     struck: step('flinch', { ground: true }),
     steps: [
       { frame: step('stance', { hold: 2 }), shiftBefore: 14 },
@@ -246,7 +246,7 @@ export const COMBAT_MOVES = {
   stoppedHitReaction: {
     healthCost: 2,
     scoreAward: 150,
-    alignShift: 6,
+    alignPose: player.Crouch,
     struck: step('reel', { ground: true, stop: true }),
     steps: [
       { frame: step('reel', { hold: 2 }), shiftBefore: 20 },
@@ -263,7 +263,7 @@ export const COMBAT_MOVES = {
     healthCost: 1,
     scoreAward: 25,
     pullShift: -12,
-    alignShift: 4,
+    alignPose: player.Ready,
     swayShift: -28,
     lungeShift: 56,
     hit: step('recoil', { hold: 3, ground: true }),
@@ -281,7 +281,7 @@ export const COMBAT_MOVES = {
   transformedHitReaction: {
     healthCost: 1,
     scoreAward: 20,
-    alignShift: 4,
+    alignPose: player.Ready,
     riseShift: -25,
     launchShift: -40,
     curlShift: 50,

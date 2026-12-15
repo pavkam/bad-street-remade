@@ -4,7 +4,7 @@ import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** Where the hand-blast spawns relative to the fighter, facing the way he faces. */
 function handBlast(behavior: SpawnBehavior): {
