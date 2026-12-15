@@ -12,10 +12,10 @@ const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 // The browser bundle and the Node tools load the same content, generated here from the authored
 // files under assets/: bitmaps are embedded as data URLs, the score and the street pictures as
-// modules in dist/data.
+// modules in dist/data (street pictures) and dist/game/audio (score).
 const GENERATED = {
-  score: inRoot('dist/data/compiled-score.js'),
-  shippedScore: inRoot('dist/data/compiled-score.shipped.js'),
+  score: inRoot('dist/game/audio/compiled-score.js'),
+  shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
   streetPictures: inRoot('dist/data/compiled-street-art.js'),
   spriteSizes: inRoot('dist/data/compiled-sprite-sizes.js'),
 };
@@ -39,7 +39,7 @@ async function writeModule(path, value) {
 
 /** Node tools and tests get every cue; the browser bundle only the ones an actor can request. */
 async function generateScore() {
-  const { SOUND_CUE_SELECTORS } = await import('../dist/data/sound-cues.js');
+  const { SOUND_CUE_SELECTORS } = await import('../dist/game/audio/sound-cues.js');
   const musicDirectory = inRoot('assets/music');
 
   await writeModule(
@@ -72,6 +72,7 @@ await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 const { spriteFiles } = await import('../dist/data/actor-poses.js');
 const spriteArtwork = await actorArtwork(root, spriteFiles);
 
+await mkdir(new URL('../dist/game/audio', import.meta.url), { recursive: true });
 await generateScore();
 await writeModule(GENERATED.streetPictures, compileStreetPictures());
 

@@ -1,7 +1,7 @@
 import { absoluteSelector, actorPoses, ReactionSlot } from '../actor-poses.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { ArtworkVariant } from '../artwork-rules.js';
-import { SoundCueId } from '../sound-cues.js';
+import { SoundCueId } from '../../game/audio/sound-cues.js';
 import { aloft, displaced, groundedPose, pose } from './frames.js';
 
 const slot = ReactionSlot;

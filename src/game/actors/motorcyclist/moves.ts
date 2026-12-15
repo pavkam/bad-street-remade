@@ -1,4 +1,4 @@
-import { SoundCueId } from '../../../data/sound-cues.js';
+import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../../../data/actor-animations/frames.js';
 import { motorcyclistSheet } from './poses.js';
 

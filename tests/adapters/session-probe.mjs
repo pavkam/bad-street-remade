@@ -1,5 +1,5 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
-import { fontTiles } from '../../dist/data/font.js';
+import { fontTiles } from '../../dist/game/ui/font.js';
 import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
