@@ -8,7 +8,7 @@ import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { kindNumber } from './kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
-import { recordedIdentity, recordedPose } from './pose-stand-ins.mjs';
+import { recordedIdentity, recordedPose, removedIdentity } from './pose-stand-ins.mjs';
 
 export const UNINITIALIZED_NUMBER = 255;
 export const FIRST_ABSOLUTE_SELECTOR = 90;
@@ -60,7 +60,13 @@ export function identityOfPose(pose) {
     }
   }
 
-  throw new RangeError('The pose is not on any sheet');
+  const removed = removedIdentity(pose);
+
+  if (removed !== undefined) {
+    return removed;
+  }
+
+  throw new RangeError(`The pose ${pose.image} is not on any sheet`);
 }
 
 /** The global image number of a pose. */

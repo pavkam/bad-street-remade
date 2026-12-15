@@ -24,6 +24,7 @@ import {
   RECORDED_PRESETS,
 } from './adapters/recorded/kind-numbers.mjs';
 import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
+import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
 const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
@@ -204,7 +205,15 @@ test('all 142 named poses select their individual source image on the rendered f
 
     assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
 
-    for (const pose of Object.keys(sheet.poses)) {
+    for (const [pose] of recordedPoseEntries(kind, sheet)) {
+      // A pose the game no longer has holds its place in the recorded order and draws nothing.
+      if (!(pose in sheet.poses)) {
+        assert.equal(numberOfPose({ kind, name: pose }), frame, `${name}.${pose}`);
+        blanks.push(frame++);
+
+        continue;
+      }
+
       Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], framePhase: 0 });
       game.frames.updateEntitySpriteFrames();
       const where = `${name}.${pose}`;
