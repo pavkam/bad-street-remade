@@ -50,6 +50,7 @@
   "player: held linked strike strains against a fatty": "79b250eeb001461a05f7c44c62b3eb16afc37fcf5a83e6a7b069bbec4ddd61ef",
   "transformed hit: restored after a real curl, the original artwork returns": "4af6bf2b222453a818a05a92bcf87eaba8887cf34e2b418e8aceb4b611ef73f8",
   "resume: a suspended action resumes and the resume selection becomes the last one": "102740e80946d094fe99c57186f5061a635e7484ed120269a1add0db5bf647ed",
+  "resume: a bulldog whose linked attack finds nothing resumes the leap": "b7b9331b5240b805d922b4fb849d324ca3bea2586ca9912d367eae54af478aac",
   "recovery: a fixed recovery begins, waits twice and appears": "8fa3d31a7ac9debb7bad55d6010e2ce7e07bf0f2523c6a6695827133ca7a3dcd",
   "recovery: a change of facing saves the action and takes a new snapshot": "eff701430ee8a1a1faedd0e222f82659615efc316ccdccbcd0b98e7d20bb52dc"
 }
