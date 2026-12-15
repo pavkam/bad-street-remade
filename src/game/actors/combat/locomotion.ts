@@ -2,8 +2,10 @@ import { ActionMode } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { EFFECT_MOVES } from '../shared/effect-moves.js';
+// The standard walk is the mafioso's stride; every walking family shares it.
 import { moves as mafiosoMoves } from '../mafioso/moves.js';
 import { MOVEMENT_MOVES } from '../shared/movement-moves.js';
+// The held guard is the player's own move, which other actors use when a hit is guarded.
 import { moves as playerMoves } from '../player/moves.js';
 
 /** A dead actor lies still for its rests, then is removed. */

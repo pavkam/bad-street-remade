@@ -103,20 +103,16 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
       yield* curlUp(actor, move);
     }
 
-    actor.restoreAssetVariant();
+    yield* restoreTransformedAsset(actor);
 
-    if (!actor.replaceAsset(move.restoreVariant)) {
-      yield actor.remove();
-
-      return;
-    }
+    return;
   }
 
   yield actor.presentFrame(move.recover);
   yield actor.refresh();
 }
 
-export function* leaveTransformedHit(actor: CombatantActor): ActorSequence {
+function* leaveTransformedHit(actor: CombatantActor): ActorSequence {
   actor.react('always', () => actor.clearBoundaryModeAndCheckExitBand(), {
     create: () => restoreTransformedAsset(actor),
   });

@@ -121,7 +121,7 @@ the current one. `stopReaction(phase)` clears a slot. A new reaction in a phase 
 Extend `CombatantActor` (`src/game/actors/combatant.ts`) for anything that walks, strikes, is hit
 and falls. It supplies the shared hit reactions (`impactResponse`), signal and death handling, health,
 scoring and the linked-anchor helpers. You supply `initialBehavior(mode)`, and override
-`impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs. From the test:
+`impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs. The shared walks, exits, removal and hit reactions are plain functions in `src/game/actors/combat/` that take the actor, so a subclass cannot override them: to change one, select your own behaviour in the response (the walk and exit are `standardWalk(this)` and `standardExit(this)`). From the test:
 
 ```js
 class BrawlerActor extends CombatantActor {

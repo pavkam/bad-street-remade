@@ -259,15 +259,11 @@ export abstract class GameActor extends ActorWorld {
 
     if (linked === LinkedState.Idle && reaction) {
       reaction.respond = {
-        create: () => this.restoreTransformed(),
+        create: () => restoreTransformedAsset(this),
       };
     }
 
     return isLinkedAttackOver(linked);
-  }
-
-  protected restoreTransformed(): ActorSequence {
-    return restoreTransformedAsset(this);
   }
 
   get streetId(): number {
