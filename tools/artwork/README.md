@@ -9,7 +9,7 @@ The two 928 × 168 PNGs are the complete street in displayed CGA and EGA colors.
 Prepare a disposable checkout of `dos-verification-v1` at commit `30da342def0e045a49adff4ea7f76b03e1b8fe8d`. In that checkout, install its locked dependencies with `npm ci` and run `npm run build:reference` (Python 3.12 is supported). This generates the archived instruction runner from the executable. In the artwork checkout, install the locked Node dependencies once. With both prepared, these commands run without network access.
 
 ```sh
-node tools/artwork/verify-png-image.mjs --archive ../bad-street-remade-evidence
+node tools/artwork/verify-street-one.mjs --archive ../bad-street-remade-evidence
 node --test tests/panoramas.test.mjs
 ```
 

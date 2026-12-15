@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { FIRST_ABSOLUTE_SELECTOR } from './adapters/pose-numbers.mjs';
+import { FIRST_ABSOLUTE_SELECTOR } from './adapters/recorded/pose-numbers.mjs';
 
 // The offset the absolute selectors were laid out with (see adapters/pose-numbers.mjs).
 const ABSOLUTE_SELECTOR_OFFSET = 44;
 
-import { RECORDED_REACTION_SLOTS } from './adapters/recorded-selectors.mjs';
+import { RECORDED_REACTION_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
 import {
   actorPoses,
   spritePoses,
@@ -16,8 +16,8 @@ import {
   inRecordedUnits,
   RECORDED_UNINITIALIZED_HURT,
   recordedHurt,
-} from './adapters/recorded-hurt.mjs';
-import { formerImage } from './adapters/pose-pictures.mjs';
+} from './adapters/recorded/recorded-hurt.mjs';
+import { formerImage } from './adapters/recorded/pose-pictures.mjs';
 
 // The sheets are authored per cast family in src/game/actors/<family>/poses.ts and assembled in src/game/actors/sheets.ts.
 // This digest was taken of the single 927-line table before the split: it covers every sheet's
