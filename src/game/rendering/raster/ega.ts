@@ -1,7 +1,7 @@
 import { EGA_SPRITE_INKS } from '../../../data/palettes.js';
 import { requiredAt } from '../../encoding.js';
 
-import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
+import { spanPictureLine, type SpriteSpan, type SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { fillPixels } from '../pixels.js';
@@ -29,13 +29,16 @@ export class EgaRenderer {
   /** Fill each clipped span with the original EGA colour for its palette index. */
   drawEgaSpans(surface: Uint8Array, spans: readonly SpriteSpan[], layout: SpriteSpanLayout): void {
     for (const span of spans) {
-      const color = requiredAt(EGA_SPRITE_INKS, span.paletteIndex & 63);
+      const color = requiredAt(EGA_SPRITE_INKS, span.paletteIndex);
       const length = span.rightPixel - span.leftPixel;
 
       for (let row = 0; row < layout.rowCount; row++) {
-        const line = (row === 0 ? 199 : 200) - layout.bottomLine;
-
-        fillPixels(surface, lineOffset(line) + span.leftPixel, length, color);
+        fillPixels(
+          surface,
+          lineOffset(spanPictureLine(layout, row)) + span.leftPixel,
+          length,
+          color,
+        );
       }
     }
   }

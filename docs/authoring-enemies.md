@@ -204,7 +204,7 @@ control source, place the player and the enemy, then drive the real update order
 game.actors.prepareActions();
 game.actionFrames.advanceEntityActionFrames(services);
 game.entities.framesPending = 1;
-game.renderGeometry.deriveEntityAndBackgroundRenderGeometry();
+game.renderGeometry.prepareEntitiesForRendering();
 game.frames.updateEntitySpriteFrames();
 ```
 

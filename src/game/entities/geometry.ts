@@ -5,6 +5,7 @@ import {
   ActionMode,
   Facing,
   FramePhase,
+  FrameState,
   isUnusedEntityRole,
   LANE_BAND_HEIGHT,
 } from '../game-rules.js';
@@ -88,7 +89,7 @@ export class EntityGeometry {
   }
 
   frameDefinition(frame: number): PoseGeometry {
-    return frame === 255
+    return frame === FrameState.Uninitialized
       ? UNINITIALIZED_POSE_GEOMETRY
       : requiredAt(this.game.definitions.frames, frame);
   }
@@ -123,7 +124,7 @@ export class EntityGeometry {
   }
 
   /**
-   * 351D: does the interaction's horizontal reach touch the candidate's hurt span? The edge that
+   * Does the interaction's horizontal reach touch the candidate's hurt span? The edge that
    * faces the actor is the one tested: the far edge when the candidate is left of the actor.
    */
   overlapsEntityInteractionHorizontally(
@@ -157,7 +158,7 @@ export class EntityGeometry {
     return edge >= reachExtent.low && edge < reachExtent.high;
   }
 
-  /** 3610: height bounds include the original extra lower-edge subtraction. */
+  /** Height bounds include the original extra lower-edge subtraction. */
   overlapsEntityInteractionVertically(
     entity: number,
     candidate: number,
@@ -225,7 +226,7 @@ export class EntityGeometry {
     return { found: false };
   }
 
-  /** 36BA: discrete body/frame offset follows the lane's original 42-unit interval. */
+  /** Discrete body/frame offset follows the lane's original 42-unit interval. */
   updateEntityFrameFromHeight(entity: number): void {
     const actor = this.game.entities.slot(entity);
 

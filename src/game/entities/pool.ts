@@ -82,6 +82,10 @@ export interface Entity {
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
   retainedAssetVariant: number;
+  /**
+   * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
+   * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
+   */
   heightSnapshot: number;
 }
 /** The side of the street an opponent left through while off screen ('unset' while it is on screen). */

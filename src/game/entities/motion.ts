@@ -70,7 +70,7 @@ export class EntityMotion {
     actor.movingLeft = mirrored;
   }
 
-  /** 2E18: the fixed-point movement and edge decisions retain their original order. */
+  /** The fixed-point movement and edge decisions retain their original order. */
   advanceEntityHorizontalMotionAndFacing(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = this.game.entities.slot(entity);
@@ -225,7 +225,7 @@ export class EntityMotion {
     }
   }
 
-  /** 2BA8 first phase: snapshot geometry and correct the sprite origin when facing changes. */
+  /** First phase of render preparation: snapshot geometry and correct the sprite origin when facing changes. */
   snapshotEntityGeometryAndFacing(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = this.game.entities.slot(entity);
