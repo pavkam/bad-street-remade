@@ -32,11 +32,11 @@ for (let level = 1; level <= 10; level++) {
 
       for (let frame = 0; held < 3 && frame < 550; frame++) {
         draws = 0;
-        game.renderer.rendererResponseCount = 3;
+        game.renderer.requestResponse(3);
         const column = game.camera.worldColumn;
 
         game.background.updateStreetCues();
-        game.renderer.rendererResponseCount = 255;
+        game.renderer.clearResponse();
         const end = game.stage.encounter.scrollGate === 'background-held';
 
         assert.equal(draws % 4, 0);

@@ -15,7 +15,6 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import { RESPONSE_IDLE } from './rendering/scene/view.js';
 import { INITIAL_FURTHEST_STREET } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
@@ -220,7 +219,7 @@ export class BadstrGame {
     this.prepareSessionScreen();
 
     for (;;) {
-      state.renderer.rendererResponseCount = RESPONSE_IDLE;
+      state.renderer.clearResponse();
       state.renderer.holdBoundaryResponse();
       state.hud.markTimerTileCellsDirty();
       state.audio.soundSequence = SoundSequence.Music;

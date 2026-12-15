@@ -64,7 +64,7 @@ export interface ActorContext {
     | 'drawPropWithSingleLines'
     | 'holdBoundaryResponse'
     | 'releaseBoundaryResponse'
-    | 'rendererResponseCount'
+    | 'requestResponse'
   >;
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;

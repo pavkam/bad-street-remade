@@ -19,6 +19,7 @@ import {
   passedStageDigitOf,
   pollControls,
   progressOf,
+  responseCountOf,
   scoreOf,
   setOpponentPanel,
   setScore,
@@ -298,7 +299,7 @@ function workspaceReset() {
   entities.playerEntitySlot = 3;
   entities.currentEntitySlot = 2;
   Object.assign(timing, { waitCountdown: 3 });
-  Object.assign(renderer, { rendererResponseCount: 9 });
+  renderer.requestResponse(9);
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
   purseOwner = game;
@@ -351,7 +352,7 @@ function workspaceReset() {
     ),
     slots: [entities.playerEntitySlot, entities.currentEntitySlot],
     timing: timing.waitCountdown,
-    renderer: [renderer.rendererResponseCount, boundaryResponseHeldOf(renderer)],
+    renderer: [responseCountOf(renderer), boundaryResponseHeldOf(renderer)],
   };
 }
 
