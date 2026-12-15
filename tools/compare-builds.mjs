@@ -119,6 +119,14 @@ let unitFactors = new Map();
  */
 let recordedForm = (entity) => entity;
 
+/** How the build being run words an error in the form the recordings hold (its adapter's `recordedError`). */
+let recordedError = (message) => message;
+
+/** An error a build threw, as one line of a scenario's record. */
+function thrown(error) {
+  return `THROW ${recordedError(error.message).slice(0, 80)}`;
+}
+
 /** Every field of an entity record, and the picture of a pose, as one line. */
 function rowOf(entity) {
   const fields = [];
@@ -169,6 +177,7 @@ async function load(directory) {
     MotionPhase: motion.MotionPhase,
     recordedEntity: recorded?.recordedEntity,
     freeRecordedSlot: recorded?.freeRecordedSlot,
+    recordedError: recorded?.recordedError,
   };
 }
 
@@ -275,7 +284,7 @@ function play(stage, seed, updates, interventions, keepRows) {
     try {
       stage.update();
     } catch (error) {
-      records.push(`THROW ${error.message.slice(0, 80)}`);
+      records.push(thrown(error));
       break;
     }
 
@@ -420,7 +429,7 @@ function spawnScenarios(oldBuild) {
                   return ['not initialized'];
                 }
               } catch (error) {
-                return [`THROW ${error.message.slice(0, 80)}`];
+                return [thrown(error)];
               }
 
               game.entities.items[1].motionPhase = build.MotionPhase.Continuous;
@@ -438,7 +447,7 @@ function spawnScenarios(oldBuild) {
                 try {
                   game.actionFrames.advanceEntityActionFrames(services);
                 } catch (error) {
-                  records.push(`THROW ${error.message.slice(0, 80)}`);
+                  records.push(thrown(error));
                   break;
                 }
 
@@ -535,6 +544,7 @@ const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDire
 function runOn(build, scenario, keepRows) {
   unitFactors = build === newBuild ? newUnits : new Map();
   recordedForm = build.recordedEntity ?? ((entity) => entity);
+  recordedError = build.recordedError ?? ((message) => message);
 
   return scenario.run(build, keepRows);
 }
