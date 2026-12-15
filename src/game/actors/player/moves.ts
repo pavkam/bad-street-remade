@@ -169,15 +169,6 @@ export const moves = {
     followThrough: step(poses.AirPunch, { hold: 2 }),
     settle: READY_ON_GROUND,
   },
-  /** Recovered interior entry; retained for original-program correspondence. */
-  shortStrike: {
-    lungeShift: 4,
-    lunge: step(poses.StrikeExtended, { hold: 2 }),
-    recoilShift: -20,
-    recoil: step(poses.StrikeRecoil, { hold: 2 }),
-    recoverShift: 16,
-    recover: step(poses.Ready),
-  },
   combinationStrike: {
     strikeCue: SoundCueId.Punch,
     strike: step(poses.ShortPunch),

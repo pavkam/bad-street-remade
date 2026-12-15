@@ -8,7 +8,7 @@ import { recordedSelectors } from './recorded-selectors.mjs';
 // values under their recorded names, so these tables map the new names back; nothing else about
 // the pinned values changed.
 /**
- * The moves the game no longer has, by family, built from the game's own pieces: two player tables
+ * The moves the game no longer has, by family, built from the game's own pieces: three player tables
  * (and routines) that no input or table selected (docs/removed-actor-routines.md, "Player moves kept
  * only for research"). The pins hash the player's moves with them, in their old place ahead of
  * `combinationStrike`, and the cue catalog lists them as requesters of the punch cue.
@@ -41,6 +41,17 @@ export async function removedMoves() {
           hit: { definition: InteractionId.Knockdown, anchor: 44 },
           followThrough: step(poses.AlternatePunch, { hold: 3 }),
           settle,
+        },
+      ],
+      [
+        'shortStrike',
+        {
+          lungeShift: 4,
+          lunge: step(poses.StrikeExtended, { hold: 2 }),
+          recoilShift: -20,
+          recoil: step(poses.StrikeRecoil, { hold: 2 }),
+          recoverShift: 16,
+          recover: step(poses.Ready),
         },
       ],
     ],
@@ -285,11 +296,11 @@ async function withRecordedTuning(module, moves) {
 }
 
 /** [recorded export name, moves table under its recorded move names] for a family's moves module. */
-/** The tables with the removed ones back in their old place, ahead of `shortStrike`. */
+/** The tables with the removed ones back in their old place, ahead of `combinationStrike`. */
 function withRemovedMoves(authored, removed) {
   return Object.fromEntries(
     Object.entries(authored).flatMap(([key, value]) =>
-      key === 'shortStrike' ? [...removed, [key, value]] : [[key, value]],
+      key === 'combinationStrike' ? [...removed, [key, value]] : [[key, value]],
     ),
   );
 }
