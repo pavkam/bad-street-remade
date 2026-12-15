@@ -4,7 +4,7 @@ import type { ActorContext } from './context.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
-import { type Entity, FLOOR_ROW, heldArtwork } from '../entities/pool.js';
+import { type Entity, FLOOR_ROW, heldArtwork, linkedOf } from '../entities/pool.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -293,7 +293,7 @@ export abstract class Actor {
         // Faces the linked actor, or the point a fixed distance ahead of it (its bearing). Both
         // positions are measured from this point of the world before they are compared, so the
         // comparison turns at the world's wrap point at x = 390 rather than at 0.
-        const linked = state.linked;
+        const linked = linkedOf(state);
         const origin = COMPARISON_ORIGIN;
         const targetX =
           mode === 'linked-bearing'
@@ -539,7 +539,7 @@ export abstract class Actor {
   linkedCommandMatches(): boolean {
     return sameIdentity(
       this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
-      this.game.actors.get(this.state.linked.slot)?.control.lastSelection?.identity,
+      this.game.actors.get(linkedOf(this.state).slot)?.control.lastSelection?.identity,
     );
   }
 

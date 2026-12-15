@@ -113,15 +113,15 @@ export interface Entity {
   shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `EntityPool.linkTo`, which also keeps `encounters` as the original did.
+   * only through `EntityPool.linkTo`, which also keeps a scalper's `linkCount` as the original did.
    */
-  linked: Entity;
+  linked: Entity | undefined;
   /**
-   * A scalper's count of encounters with the player. The original keeps it in the same byte as the
-   * link, so every link written into an actor also sets this to the slot linked to (see linkTo).
-   * Nothing but the scalper reads it.
+   * A scalper's count of encounters with the player; undefined for every other actor. The original
+   * keeps it in the same byte as the link, so every link written into a scalper also sets this to the
+   * slot linked to (see linkTo).
    */
-  encounters: number;
+  linkCount: number | undefined;
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
@@ -170,6 +170,15 @@ export interface Entity {
 /** The side of the street an opponent left through while off screen ('unset' while it is on screen). */
 export type BoundarySide = 'unset' | 'left' | 'right';
 
+/** The actor an entity is linked to; every record has one from the pool's construction on. */
+export function linkedOf(entity: Entity): Entity {
+  if (entity.linked === undefined) {
+    throw new Error('The entity is linked to no actor');
+  }
+
+  return entity.linked;
+}
+
 /** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
   constructor() {
@@ -205,8 +214,8 @@ export class EntityPool {
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
-    linked: undefined as never,
-    encounters: 0,
+    linked: undefined,
+    linkCount: undefined,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
@@ -274,7 +283,10 @@ export class EntityPool {
    */
   linkTo(actor: Entity, to: Entity): void {
     actor.linked = to;
-    actor.encounters = to.slot;
+
+    if (actor.role === EntityKind.Scalper || actor.role === EntityKind.InvisibleScalper) {
+      actor.linkCount = to.slot;
+    }
   }
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */

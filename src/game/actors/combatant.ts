@@ -26,7 +26,7 @@ import {
   LinkedState,
   sameIdentity,
 } from './action.js';
-import { heldArtwork } from '../entities/pool.js';
+import { heldArtwork, linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { Actor, type ActorInteraction, type ActorSequence, isDepleted } from './actor.js';
@@ -163,7 +163,7 @@ export abstract class CombatantActor extends Actor {
       return;
     }
 
-    const linked = this.state.linked;
+    const linked = linkedOf(this.state);
     const ownX = sceneCoordinate(this.state.x);
     const correction =
       linked.committedFacing === Facing.Right
@@ -196,11 +196,11 @@ export abstract class CombatantActor extends Actor {
   }
 
   linkedActionActive(): boolean {
-    return isLinkedAttackInProgress(this.state.linked.linkedState);
+    return isLinkedAttackInProgress(linkedOf(this.state).linkedState);
   }
 
   linkedRecoveryReady(): boolean {
-    const linked = this.state.linked.linkedState;
+    const linked = linkedOf(this.state).linkedState;
     const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
     const reaction = this.reactions.always;
 
@@ -218,7 +218,7 @@ export abstract class CombatantActor extends Actor {
   }
 
   linkedRecoveryIdle(): boolean {
-    const linked = this.state.linked.linkedState;
+    const linked = linkedOf(this.state).linkedState;
     const reaction = this.reactions.always;
 
     if (linked === LinkedState.Idle && reaction) {

@@ -132,9 +132,20 @@ export abstract class ScalperBaseActor extends Actor {
     yield* this.presentFrames(moves.run.stride);
   }
 
+  /** The count of encounters with the player: every scalper has one from its spawn on. */
+  private get linkCount(): number {
+    const { linkCount } = this.state;
+
+    if (linkCount === undefined) {
+      throw new Error('A scalper has a link count from its spawn');
+    }
+
+    return linkCount;
+  }
+
   /** Clears the link count and says whether it had counted at least one near-player encounter. */
   clearLinkCount(): boolean {
-    const hadEncounter = this.state.encounters >= 1;
+    const hadEncounter = this.linkCount >= 1;
 
     this.game.entities.linkTo(this.state, this.game.entities.slot(0));
 
@@ -164,7 +175,7 @@ export abstract class ScalperBaseActor extends Actor {
     const near = this.horizontalPlayerDistance() < CLOSE_PLAYER_DISTANCE;
 
     if (near) {
-      this.state.encounters = toByte(this.state.encounters + 1);
+      this.state.linkCount = toByte(this.linkCount + 1);
     }
 
     return near;
