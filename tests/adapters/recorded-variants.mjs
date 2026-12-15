@@ -11,7 +11,18 @@ export function variantAt(number) {
 
 /** The recorded number of a variant definition (255 for none). */
 export function variantNumber(variant) {
-  return variant === undefined ? FREE_SLOT : ASSET_VARIANTS.indexOf(variant);
+  if (variant === undefined) {
+    return FREE_SLOT;
+  }
+
+  const number = ASSET_VARIANTS.indexOf(variant);
+
+  // An artwork the table does not hold (a renamed or custom variant) has no recorded number.
+  if (number < 0) {
+    throw new RangeError('The artwork is not one of the recorded variants');
+  }
+
+  return number;
 }
 
 /** The variant table as it was recorded: one record of the five measures per variant. */

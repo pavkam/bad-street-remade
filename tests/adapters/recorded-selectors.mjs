@@ -24,6 +24,11 @@ function recordedSelector(pose) {
   }
 
   if (typeof pose === 'string') {
+    // A role the table does not name would otherwise record as undefined, which hashes as a value.
+    if (!(pose in RECORDED_REACTION_SLOTS)) {
+      throw new RangeError(`No recorded slot for the reaction role ${pose}`);
+    }
+
     return RECORDED_REACTION_SLOTS[pose];
   }
 

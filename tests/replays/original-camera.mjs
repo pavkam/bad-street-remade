@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { openArchive, surface } from '../../tools/artwork/original-street.mjs';
 import { StreetStrips, verifyStreetArtwork } from '../../tools/artwork/street-strips.mjs';
 import { originalPixels } from '../../tools/reference/observations/projection.mjs';
+import { writeOriginalEntry } from './original-entry.mjs';
 import {
   cameraInput,
   cameraRecording,
@@ -69,29 +70,7 @@ function capture(level, checkpoint, graphics, inputAt) {
     if (ip === 0xe84) {
       bios.keys.push(menuSteps-- > 0 ? 0x0231 : 0x0534);
     } else if (ip === 0x5b9) {
-      if (entry.variant !== undefined) {
-        state.stageVariant.value = entry.variant;
-      }
-
-      if (entry.progress !== undefined) {
-        state.stageProgress.value = entry.progress;
-      }
-
-      if (entry.completionCountdown !== undefined) {
-        state.stageCompletionCountdown.value = entry.completionCountdown;
-      }
-
-      if (entry.difficulty !== undefined) {
-        memory.write8(ds, 0x7620, entry.difficulty);
-      }
-
-      if (entry.stageTens !== undefined) {
-        memory.write8(ds, 0x1028, entry.stageTens);
-      }
-
-      if (entry.stageOnes !== undefined) {
-        memory.write8(ds, 0x1029, entry.stageOnes);
-      }
+      writeOriginalEntry(game, entry);
     } else if (ip === 0x82) {
       draws.push([frame, state.randomBoundOrResult.value, game.registers.al]);
     } else if (ip === 0x1da6) {
