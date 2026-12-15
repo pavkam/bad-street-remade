@@ -154,4 +154,11 @@ export abstract class Actor<Animation extends string> {
 
     return ScriptSignal.Pause;
   }
+
+  /** Presents each frame in turn, pausing after every one. */
+  *presentFrames(frames: readonly ActorFrame[]): ActorSequence {
+    for (const frame of frames) {
+      yield this.presentFrame(frame);
+    }
+  }
 }

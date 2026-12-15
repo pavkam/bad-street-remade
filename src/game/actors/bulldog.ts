@@ -79,16 +79,12 @@ export class BulldogActor extends CombatantActor {
     yield this.presentFrame(move.turn);
     this.face('reverse');
 
-    for (const frame of move.scoot) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.scoot);
 
     yield this.presentFrame(move.lookUp);
     this.face('reverse');
 
-    for (const frame of move.scoot) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.scoot);
 
     yield this.presentFrame(move.turn);
     this.face('reverse');
@@ -113,9 +109,7 @@ export class BulldogActor extends CombatantActor {
       create: () => this.bulldogLinkedAttack(),
     });
 
-    for (const frame of move.flight) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.flight);
 
     this.stopReaction('interruptible');
     yield this.presentFrame(move.touchdown);
@@ -148,9 +142,7 @@ export class BulldogActor extends CombatantActor {
     this.face('forward');
     yield this.presentFrame(move.pushOff);
 
-    for (const frame of move.arc) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.arc);
 
     yield this.presentFrame(move.land);
   }

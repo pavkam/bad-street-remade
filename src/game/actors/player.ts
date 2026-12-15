@@ -31,7 +31,12 @@ type AttackMoveName = {
 
 type MovementMoveName = 'idle' | 'heldCrouch' | 'runningJump' | 'standingJump' | 'walkWhileHeld';
 
-type ReactionMoveName = 'heavyKnockdown' | 'slidingKnockdown' | 'deathAnimation';
+type ReactionMoveName =
+  | 'heavyKnockdown'
+  | 'slidingKnockdown'
+  | 'deathAnimation'
+  | 'spinningHitReaction'
+  | 'impactReaction';
 
 interface HeldDirections {
   up: boolean;
@@ -80,41 +85,17 @@ export class PlayerActor extends CombatantActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Knockdown:
-        return this.select(
-          this.reactionMoves.slidingKnockdown.bind(this.reactionMoves),
-          'impact:Knockdown',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('slidingKnockdown', 'impact:Knockdown');
       case Impact.Linked:
-        return this.select(
-          this.reactionMoves.heavyKnockdown.bind(this.reactionMoves),
-          'impact:Linked',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('heavyKnockdown', 'impact:Linked');
       case Impact.Airborne:
         return this.unsupportedResponse('impact:Airborne', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Lift:
-        return this.select(
-          this.reactionMoves.spinningHitReaction.bind(this.reactionMoves),
-          'impact:Lift',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('spinningHitReaction', 'impact:Lift');
       case Impact.Combination:
-        return this.select(
-          this.reactionMoves.impactReaction.bind(this.reactionMoves),
-          'impact:Combination',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('impactReaction', 'impact:Combination');
       case Impact.Light:
         return this.inputSelection(ControlButton.Attack);
       case Impact.Stagger:
@@ -165,6 +146,11 @@ export class PlayerActor extends CombatantActor {
     return this.select(this.reactionMoves.slidingKnockdown.bind(this.reactionMoves), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
+  }
+
+  /** A reaction to a blow: the player is turned left when the move ends. */
+  private struckBy(name: ReactionMoveName, identity: string): ActionSelection {
+    return this.select(this.reactionMove(name), identity, { facingOnRefresh: Facing.Left });
   }
 
   private attackMove(name: AttackMoveName): () => ActorSequence {

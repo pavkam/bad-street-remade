@@ -81,9 +81,7 @@ export class BasketBallerActor extends CombatantActor {
   }
 
   protected *basketBallerWalk(): ActorSequence {
-    for (const frame of BASKET_BALLER_MOVES.basketBallerWalk.dribble) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(BASKET_BALLER_MOVES.basketBallerWalk.dribble);
   }
 
   protected *basketBallerRetreat(): ActorSequence {
