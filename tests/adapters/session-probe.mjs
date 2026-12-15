@@ -2,6 +2,7 @@
 import { fontTiles } from '../../dist/game/ui/font.js';
 import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
 import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
+import { completionOfByte } from './stage-completion.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
@@ -41,11 +42,27 @@ export function stageNumberOf(player) {
 
 // Recorded entry states hold the displayed ASCII digits, as the original kept them.
 // Recorded entry states and fixtures name the street `variant` (and `level`); the player calls it streetId.
+// Every name in an entry is either translated here or a field of the player: any other name throws, so
+// a field renamed in the game can never be dropped silently (the tag hands over `completionCountdown`,
+// `variant`, `difficulty`, `stageTens`, `stageOnes` and `progress`).
 export function assignPlayerState(
   player,
-  { stageTens, stageOnes, progress, variant, difficulty, ...rest },
+  { stageTens, stageOnes, progress, variant, difficulty, completionCountdown, ...rest },
 ) {
+  for (const name of Object.keys(rest)) {
+    if (!(name in player)) {
+      throw new RangeError(
+        `A recorded entry names ${name}, which neither this adapter nor the player knows`,
+      );
+    }
+  }
+
   Object.assign(player, rest);
+
+  // The original kept the stage's completion as one byte (250 while the street is played).
+  if (completionCountdown !== undefined) {
+    player.completion = completionOfByte(completionCountdown);
+  }
 
   // The original calls the restart point of the street its difficulty.
   if (difficulty !== undefined) {
