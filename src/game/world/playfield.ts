@@ -1,3 +1,5 @@
+import { PAGE_WIDTH, worldCoordinate } from './projection.js';
+
 /*
  * Where things are along x. The world is a ring of 512 units that wraps (`WORLD_WIDTH`, two pages of
  * 256), and the street is drawn on its first page; the rest of the ring is off-screen. Every x the
@@ -79,5 +81,15 @@ export const WALK_FOLLOW_STOPS_BELOW_X = 188;
 export const RUN_FOLLOW_STARTS_AT_X = 205;
 /** ...and drops back to walking below this one. */
 export const RUN_FOLLOW_STOPS_BELOW_X = 203;
-/** A player in the second page of the world (x of 256 or more) is always followed at running speed. */
-export const SECOND_PAGE_STARTS_AT_X = 256;
+/** The second page of the world starts here; a player on it is always followed at running speed. */
+export const SECOND_PAGE_STARTS_AT_X = PAGE_WIDTH;
+
+/**
+ * Whether place `a` is left of place `b`. On a ring there is no global left and right, so both are
+ * measured from the point where the ring is cut open, the split between the two off-screen sides
+ * (`OFFSCREEN_SPLIT_X`), and compared there; an actor leaving by one side is then never seen to jump
+ * to the other. Equal places are not left of each other.
+ */
+export function isLeftOf(a: number, b: number): boolean {
+  return worldCoordinate(a - OFFSCREEN_SPLIT_X) < worldCoordinate(b - OFFSCREEN_SPLIT_X);
+}

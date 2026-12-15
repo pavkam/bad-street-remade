@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as playfield from '../dist/game/world/playfield.js';
-import { isLeftOf, WORLD_WIDTH, worldCoordinate } from '../dist/game/world/projection.js';
+import { PAGE_WIDTH, WORLD_WIDTH, worldCoordinate } from '../dist/game/world/projection.js';
 
 // The landmarks were 25 bare numbers in eight files. These are the recorded values; each relation
 // the playfield computes is checked against the number it replaced.
+test('the second page starts at the page width', () => {
+  assert.equal(playfield.SECOND_PAGE_STARTS_AT_X, PAGE_WIDTH);
+});
+
 test('every landmark has the value it had as a bare number', () => {
   assert.deepEqual(
-    { ...playfield },
+    Object.fromEntries(Object.entries(playfield).filter(([, value]) => typeof value === 'number')),
     {
       STREET_LEFT_EDGE: 24,
       PLAYER_RIGHT_EDGE: 292,
@@ -67,21 +71,21 @@ test('the entry points lie either side of the split, and the split is the re-ent
 test('left of is decided from the cut of the ring, not from zero', () => {
   const cut = playfield.OFFSCREEN_SPLIT_X;
 
-  assert.equal(isLeftOf(100, 200, cut), true);
-  assert.equal(isLeftOf(200, 100, cut), false);
+  assert.equal(playfield.isLeftOf(100, 200), true);
+  assert.equal(playfield.isLeftOf(200, 100), false);
   assert.equal(
-    isLeftOf(400, 100, cut),
+    playfield.isLeftOf(400, 100),
     true,
     'just past the cut comes first, before the wrap to 0',
   );
-  assert.equal(isLeftOf(100, 400, cut), false);
-  assert.equal(isLeftOf(150, 150, cut), false);
+  assert.equal(playfield.isLeftOf(100, 400), false);
+  assert.equal(playfield.isLeftOf(150, 150), false);
 
   // The comparison it replaces, for every pair of places of the ring.
   for (let a = 0; a < WORLD_WIDTH; a += 7) {
     for (let b = 0; b < WORLD_WIDTH; b += 5) {
       assert.equal(
-        isLeftOf(a, b, cut),
+        playfield.isLeftOf(a, b),
         !(worldCoordinate(a - cut) >= worldCoordinate(b - cut)),
         `${a} ${b}`,
       );
