@@ -1,5 +1,6 @@
 import { digitTile } from '../../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
+import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
 import { screenText } from '../../../data/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
@@ -8,6 +9,7 @@ import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
 import type { GameComponents } from '../../components.js';
 import { stageNumberDigits } from '../../session/stage-number.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
+import { EDGE_MASK_GLYPH } from './renderer.js';
 
 /** The colour slot the HUD rows and an empty scene use as background. */
 const SCENE_BACKGROUND_COLOR = 6;
@@ -23,7 +25,6 @@ const STREET_TILES_FIRST_CELL = 160;
 const STREET_TILES_END_CELL = 1000;
 /** The fourth tile row (cells 120 to 159) is the HUD's last row, drawn with the edge-mask glyph. */
 const EDGE_MASK_ROW_FIRST_CELL = 120;
-const EDGE_MASK_GLYPH = 255;
 /** Overlay colour of the cells below the HUD's last row, and of the edge-mask row itself. */
 const STREET_TILE_COLOR = 7;
 const EDGE_MASK_ROW_COLOR = 6;
@@ -46,15 +47,15 @@ export class SceneSetup {
 
   resetAuxiliaryPoolsAndStageLookup(): void {
     for (const record of this.game.renderer.ownerCells) {
-      record.savedOwner = 255;
-      record.owner = 255;
+      record.savedOwner = NO_OWNER;
+      record.owner = NO_OWNER;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = requiredAt(this.game.entities.items, entity);
 
       actor.role = EntityRole.Unused;
-      actor.assetVariant = 255;
+      actor.assetVariant = NO_ARTWORK_VARIANT;
     }
 
     this.resetStageAttackProgress();

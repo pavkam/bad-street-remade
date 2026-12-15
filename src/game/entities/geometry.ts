@@ -1,7 +1,13 @@
 import type { Impact } from '../actors/action.js';
 import { ArtworkVariant, NO_LANE } from '../../data/artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../../data/actor-poses.js';
-import { ActionMode, Facing, isUnusedEntityRole, LANE_BAND_HEIGHT } from '../game-rules.js';
+import {
+  ActionMode,
+  Facing,
+  FrameState,
+  isUnusedEntityRole,
+  LANE_BAND_HEIGHT,
+} from '../game-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
 
@@ -82,7 +88,7 @@ export class EntityGeometry {
   }
 
   frameDefinition(frame: number): PoseGeometry {
-    return frame === 255
+    return frame === FrameState.Uninitialized
       ? UNINITIALIZED_POSE_GEOMETRY
       : requiredAt(this.game.definitions.frames, frame);
   }
