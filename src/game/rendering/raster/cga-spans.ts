@@ -1,7 +1,7 @@
 import { CGA_SPRITE_DITHER } from '../../../data/palettes.js';
 import { requiredAt } from '../../encoding.js';
 import { lineOffset } from '../video-buffers.js';
-import type { SpriteSpan, SpriteSpanLayout } from '../sprites/spans.js';
+import { spanPictureLine, type SpriteSpan, type SpriteSpanLayout } from '../sprites/spans.js';
 
 /**
  * Paint each clipped span with its palette index's dither. A stretched row's second line
@@ -12,14 +12,11 @@ export function drawCgaSpans(
   spans: readonly SpriteSpan[],
   layout: SpriteSpanLayout,
 ): void {
-  const firstRow = lineOffset(199 - layout.bottomLine);
-  const followingRow = layout.rowCount > 1 ? lineOffset(200 - layout.bottomLine) : firstRow;
-
   for (const span of spans) {
     const dither = requiredAt(CGA_SPRITE_DITHER, span.paletteIndex);
 
     for (let row = 0; row < layout.rowCount; row++) {
-      const offset = row === 0 ? firstRow : followingRow;
+      const offset = lineOffset(spanPictureLine(layout, row));
       const pattern = requiredAt(dither, (layout.bottomLine + row) & 1);
 
       for (let x = span.leftPixel; x < span.rightPixel; x++) {

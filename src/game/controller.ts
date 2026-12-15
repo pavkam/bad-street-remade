@@ -13,7 +13,7 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import { RESPONSE_IDLE } from './rendering/scene/renderer.js';
+import { RESPONSE_IDLE } from './rendering/scene/view.js';
 import { INITIAL_FURTHEST_VARIANT } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';

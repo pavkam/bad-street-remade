@@ -6,8 +6,7 @@ import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import type { GameComponents } from '../../components.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
-/** Entries of a tile's palette: background, two foregrounds, and the colour of a set glyph bit. */
-const PALETTE_ENTRIES = 4;
+const PALETTE_ENTRIES = TileGrid.PaletteEntries;
 const FOREGROUND_ENTRY = 3;
 
 /** The picture value of a tile colour at a pixel of a screen line; each profile has its own rule. */
@@ -27,7 +26,10 @@ function tileColor(
 ): number {
   if (mask !== 0) {
     if (fourColors) {
-      return requiredAt(palettes, palette + ((mask >>> (6 - (pixel >> 1) * 2)) & 3));
+      // A four-colour tile packs four two-bit pixels in a byte, each shown across two screen pixels.
+      const shift = 6 - (pixel >> 1) * 2;
+
+      return requiredAt(palettes, palette + ((mask >>> shift) & 3));
     }
 
     if (mask & (0x80 >>> pixel)) {
@@ -52,7 +54,7 @@ export function renderTileRectangleLines(
   const width = renderer.rectangleWidth;
   const fromCache = renderer.backgroundSource === 'cache';
   // The rectangle starts on an even pair of columns.
-  const left = (renderer.clipLeft >>> 2) * TILE_WIDTH;
+  const left = Math.floor(renderer.clipLeft / TileGrid.SceneTileWidth) * TILE_WIDTH;
 
   for (;;) {
     const line = renderer.clipTop;

@@ -85,6 +85,10 @@ export interface Entity {
   linkedAnchorX: number;
   callbackParameter: number;
   retainedAssetVariant: number;
+  /**
+   * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
+   * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
+   */
   heightSnapshot: number;
 }
 export class EntityPool {
