@@ -1,5 +1,3 @@
-import { SCENE_UNITS_PER_PIXEL } from '../world/projection.js';
-
 /**
  * Where a shared variant's picture sits in the field the enemies are drawn into. The field is two
  * halves side by side, and each half has an upper and a lower part. An ordinary enemy takes the lower
@@ -25,15 +23,14 @@ export interface AssetVariantDefinition {
   readonly twin: AssetVariantDefinition | undefined;
 }
 
-/** A sprite tile is 12 pixels wide; scene units are two per pixel. */
-const TILE_WIDTH_PIXELS = 12;
+/** The width of one column of the cells the owner records follow, in the unit of the variants' widths. */
+export const TILE_COLUMN_UNITS = 24;
 
-/** Width of one tile column in scene units; a cell's column offset counts these. */
-export const TILE_COLUMN_UNITS = TILE_WIDTH_PIXELS * SCENE_UNITS_PER_PIXEL;
-
-/** The field is four tile columns wide and a half is two. */
-const FIELD_WIDTH = 4 * TILE_COLUMN_UNITS;
-const HALF_WIDTH = FIELD_WIDTH / 2;
+/** Widths of the footprints, in the same unit: a half of the field, the whole field, the player and a prop. */
+const HALF_WIDTH = 48;
+const FIELD_WIDTH = 96;
+const PLAYER_WIDTH = 72;
+const PROP_WIDTH = 24;
 
 /** The tile cells of the pictures (the edge mask reads some of them; see `artworkCells`). */
 const SHARED_FIRST_CELL = 10;
@@ -130,13 +127,13 @@ export const ArtworkVariant = {
   /** Covers the whole field; the motorcyclist uses it. */
   FullField: variant({ halves: 'both', parts: 'both' }, 3),
   /** The player's own sprite. At most one actor can hold it. */
-  Player: direct(3 * TILE_COLUMN_UNITS),
+  Player: direct(PLAYER_WIDTH),
   /**
    * Thrown or attached prop: bomb, extra-life heart, mafioso blade, granny purse, karate hands,
    * gorilla arm or banana, basketball and the invisible projectile. At most one actor can hold
    * it, so a bomb and a heart (or any two props) can never exist together.
    */
-  Prop: direct(TILE_COLUMN_UNITS),
+  Prop: direct(PROP_WIDTH),
 } as const;
 
 /** Whether two shared variants claim any of the same part of the field, so cannot both be in use. */
