@@ -112,7 +112,23 @@ const pictures = {
   'spark/dim.bmp': spark.map((row) => row.replaceAll('f', 'b').replaceAll('e', '3')),
 };
 
-for (const [name, rows] of Object.entries(pictures)) {
-  mkdirSync(join(here, dirname(name)), { recursive: true });
-  writeFileSync(join(here, name), bitmap(rows));
+/** Every pixel drawn `factor` times across and down: the same figure at a larger resolution. */
+function enlarged(rows, factor) {
+  return rows.flatMap((row) => {
+    const wide = [...row].map((c) => c.repeat(factor)).join('');
+
+    return Array(factor).fill(wide);
+  });
+}
+
+// The same pictures at the shipped resolution (hopper) and drawn twice as large (hopper-2x, for a
+// sheet with artScale 2: tests/hopper-enemy.test.mjs plays both and expects the same game).
+for (const [folder, factor] of [
+  ['', 1],
+  ['../hopper-2x', 2],
+]) {
+  for (const [name, rows] of Object.entries(pictures)) {
+    mkdirSync(join(here, folder, dirname(name)), { recursive: true });
+    writeFileSync(join(here, folder, name), bitmap(enlarged(rows, factor)));
+  }
 }
