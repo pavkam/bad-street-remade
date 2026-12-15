@@ -1,7 +1,7 @@
 import { Cast } from './actors/cast.js';
 import type { ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
-import { PurseBonus } from './actors/granny/purse-bonus.js';
+import type { PurseBonus } from './actors/granny/purse-bonus.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
 import type { ActorSpawn } from './entities/entry.js';
 import { GameInput } from './input/controls.js';
@@ -19,11 +19,12 @@ import { BackgroundWorld } from './world/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
-import { GameHud } from './session/hud.js';
-import { ScreenLabels } from './ui/screen-labels.js';
-import { PlayerSession } from './session/players.js';
-import { PlayerScore } from './session/score.js';
-import { HighScores } from './session/high-scores.js';
+import { GameSession } from './session/game-session.js';
+import type { GameHud } from './session/hud.js';
+import type { ScreenLabels } from './ui/screen-labels.js';
+import type { PlayerSession } from './session/players.js';
+import type { PlayerScore } from './session/score.js';
+import type { HighScores } from './session/high-scores.js';
 import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
@@ -69,11 +70,13 @@ export class GameComponents {
   readonly entityAssets: EntityAssets;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
-  readonly labels = new ScreenLabels();
+  readonly labels: ScreenLabels;
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer;
+  /** The players, score, purse, high scores and HUD; see GameSession. */
+  readonly gameSession: GameSession;
   readonly session: PlayerSession;
-  readonly purse = new PurseBonus(() => this.session.activePlayerOrdinal);
+  readonly purse: PurseBonus;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
   readonly hud: GameHud;
@@ -128,12 +131,19 @@ export class GameComponents {
     this.speaker = this.audio.speaker;
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
-    this.session = new PlayerSession({
-      purse: this.purse,
+    this.gameSession = new GameSession({
       entities: this.entities,
       streets: this.streets,
       renderer: this.renderer,
+      audio: this.audio,
+      input: this.input,
     });
+    this.session = this.gameSession.players;
+    this.labels = this.gameSession.labels;
+    this.purse = this.gameSession.purse;
+    this.score = this.gameSession.score;
+    this.highScores = this.gameSession.highScores;
+    this.hud = this.gameSession.hud;
     this.stage = new StageDirector({
       entities: this.entities,
       streets: this.streets,
@@ -153,21 +163,6 @@ export class GameComponents {
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
-    });
-    this.score = new PlayerScore({ session: this.session, audio: this.audio });
-    this.highScores = new HighScores({
-      session: this.session,
-      input: this.input,
-      renderer: this.renderer,
-      labels: this.labels,
-    });
-    this.hud = new GameHud({
-      purse: this.purse,
-      session: this.session,
-      entities: this.entities,
-      renderer: this.renderer,
-      highScores: this.highScores,
-      labels: this.labels,
     });
     this.background = new BackgroundWorld({
       camera: this.camera,
