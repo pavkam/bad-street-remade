@@ -51,8 +51,10 @@ export class SceneSetup {
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      requiredAt(this.game.entities.items, entity).role = EntityRole.Unused;
-      requiredAt(this.game.entities.items, entity).assetVariant = 255;
+      const actor = requiredAt(this.game.entities.items, entity);
+
+      actor.role = EntityRole.Unused;
+      actor.assetVariant = 255;
     }
 
     this.resetStageAttackProgress();
