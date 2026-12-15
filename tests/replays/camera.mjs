@@ -7,7 +7,7 @@ import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
 import { replayCanvas } from './visible.mjs';
-import { recordedStreet } from '../adapters/recorded-streets.mjs';
+import { recordedStreet } from '../adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 
 const artwork = BUNDLED_ARTWORK;
@@ -150,6 +150,8 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
 
       if (input.impact) {
+        // The impact shakes the next frame, and the original's counter is three updates.
+        renderer.response.requestShake();
         hitResponseOf(renderer).request(3);
       }
 
