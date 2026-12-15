@@ -11,20 +11,26 @@ export type ActorClass = new (game: ActorContext, slot: number, state: Entity) =
 export type ActorClasses = Readonly<Record<EntityKind, ActorClass>>;
 
 /** Builds the actor for each occupied entity slot from its kind's class and owns each live instance. */
-/**
- * What the roster reads of the game: the entity pool and the classes it builds actors from, and the
- * context it hands them. The context holds the roster itself, so it is read when an actor is made.
- */
+/** What the roster reads of the game: the entity pool and the classes it builds actors from. */
 export interface ActorRosterContext {
   readonly entities: Pick<EntityPool, 'items' | 'slot' | 'inUse'>;
   readonly actorClasses: ActorClasses;
-  readonly actorContext: ActorContext;
 }
 
 export class ActorRoster {
   private readonly instances = new Map<number, Actor>();
+  private context: ActorContext | undefined;
 
   constructor(private readonly game: ActorRosterContext) {}
+
+  /**
+   * Hands the roster the context its actors are made with, once the game is complete. The cycle is
+   * real: an actor reaches the other actors through its context (`actors`), and the context holds the
+   * parts that were built with this roster.
+   */
+  supply(context: ActorContext): void {
+    this.context = context;
+  }
 
   get(slot: number): Actor | undefined {
     return this.instances.get(slot);
@@ -57,7 +63,11 @@ export class ActorRoster {
       throw new RangeError(`No actor class is registered for entity kind ${String(state.role)}`);
     }
 
-    const actor = new ActorClass(this.game.actorContext, slot, state);
+    if (!this.context) {
+      throw new Error('The roster has no actor context yet');
+    }
+
+    const actor = new ActorClass(this.context, slot, state);
 
     this.instances.set(slot, actor);
 

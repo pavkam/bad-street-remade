@@ -2,7 +2,6 @@ import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
 import { ActionMode, LinkedState, sameIdentity } from '../action.js';
 import { ActorDirection, Facing } from '../../entities/motion-rules.js';
-import { ControlButton } from '../../input/control-button.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
 import { EntityKind } from '../../entities/kinds.js';
 import type { Entity } from '../../entities/pool.js';
@@ -193,14 +192,14 @@ export class PlayerReactionMoves {
 
     let expected = identity.buttons;
 
-    if (expected >= ControlButton.Attack) {
+    if (expected.attack) {
       const reversed = headingOpposesFacing(this.player.state.direction, this.player.state.facing);
 
-      if (reversed && expected & ControlButton.Horizontal) {
-        expected ^= ControlButton.Horizontal;
+      if (reversed && expected.horizontal) {
+        expected = expected.mirrored();
       }
     }
 
-    return current.kind === 'input' && current.buttons === expected;
+    return current.kind === 'input' && current.buttons.equals(expected);
   }
 }

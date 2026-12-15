@@ -133,7 +133,7 @@ export abstract class EffectActor extends Actor {
   }
 
   saveFixedAction(create: BehaviorFactory): void {
-    this.suspended = { create };
+    this.script.setAsideBehavior({ create });
   }
 
   saveWhenFacingChanges(): boolean {

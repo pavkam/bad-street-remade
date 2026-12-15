@@ -31,7 +31,7 @@ for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === 
 
       game.session.active.streetId = definition.id;
       game.session.active.checkpoint = checkpoint;
-      game.session.initializeStageSpawnStream();
+      game.stage.startActiveStreet();
       assert.equal(game.stage.activeEncounter.definition, definition);
       assert.equal(game.stage.activeEncounter.entryCheckpoint, entry);
     }
@@ -84,7 +84,7 @@ test('native stage progression preserves the original variant order and rejects 
   ]) {
     game.session.active.streetId = variant;
     game.session.active.checkpoint = checkpoint;
-    assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
+    assert.throws(() => game.stage.startActiveStreet(), /Unsupported stage/);
   }
 
   assert.equal(game.stage.activeEncounter, null);

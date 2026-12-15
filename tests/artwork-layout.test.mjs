@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { artworkCells, artworkRegionsOverlap } from '../dist/game/entities/artwork-rules.js';
 import {
-  artworkCells,
-  artworkRegionsOverlap,
   ASSET_VARIANTS,
-} from '../dist/game/entities/artwork-rules.js';
+  recordedCells,
+  recordedRegionsOverlap,
+} from './adapters/recorded/recorded-variants.mjs';
 
 // Pins the ten artwork variants' sizes, lanes, tile cells and conflicts, recorded from the layout
 // as the original stores it (first cell, rows, columns, stride) before it was restated as regions.
@@ -102,7 +103,7 @@ test('each artwork variant keeps its sprite size, lanes and linked-anchor width'
 test('each artwork variant owns the same tile cells with the same column offsets', () => {
   for (const [variant, expected] of Object.entries(CELLS)) {
     assert.equal(
-      artworkCells(ASSET_VARIANTS[Number(variant)])
+      recordedCells(ASSET_VARIANTS[Number(variant)])
         .map(({ cell, columnOffset }) => `${cell}:${columnOffset}`)
         .join(' '),
       expected,
@@ -116,7 +117,7 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 
   for (let first = 0; first < 8; first++) {
     for (let second = 0; second < 8; second++) {
-      if (artworkRegionsOverlap(ASSET_VARIANTS[first], ASSET_VARIANTS[second])) {
+      if (recordedRegionsOverlap(ASSET_VARIANTS[first], ASSET_VARIANTS[second])) {
         actual.push([first, second]);
       }
     }
@@ -128,6 +129,27 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 // The original's per-variant "frame bottom" table, which the mirrored drawing reads. Its ten values
 // are the variants' pixel widths, so the drawing reads the width (src/game/rendering/scene/frame.ts).
 const ORIGINAL_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12];
+
+test("the game's footprints own the recorded tiles and conflict exactly where the recorded rectangles do", () => {
+  // Every variant the game still has (the two nobody selected are only in the recorded table).
+  const live = ASSET_VARIANTS.filter((_, number) => number !== 3 && number !== 6);
+
+  for (const first of live) {
+    assert.deepEqual(
+      artworkCells(first),
+      recordedCells(first),
+      `cells of variant ${ASSET_VARIANTS.indexOf(first)}`,
+    );
+
+    for (const second of live) {
+      assert.equal(
+        artworkRegionsOverlap(first, second),
+        recordedRegionsOverlap(first, second) && first.shared && second.shared,
+        `variants ${ASSET_VARIANTS.indexOf(first)} and ${ASSET_VARIANTS.indexOf(second)}`,
+      );
+    }
+  }
+});
 
 test("the original frame-bottom table is the variants' widths", () => {
   assert.deepEqual(

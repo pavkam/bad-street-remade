@@ -1,5 +1,5 @@
 import { requiredAt } from '../encoding.js';
-import { AUDIBLE_FLOOR_HZ, refreshBand, sameRefreshOffset } from './frequency.js';
+import { AUDIBLE_FLOOR_HZ, refreshBand, sameRefreshOffset } from './pc-speaker-model.js';
 import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
 import type { VoiceSignal } from './part.js';
 import type { ScorePlayer } from './score-player.js';

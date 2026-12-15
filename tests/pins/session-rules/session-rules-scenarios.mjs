@@ -258,6 +258,7 @@ function lifecycle() {
         pollKey: () => script.key,
         redrawLives: () => calls.push('lives'),
         markTimerTilesDirty: () => calls.push('timer'),
+        streetHeldAtEnd: () => stage.heldAtEnd,
         enterHighScore: async () => {
           calls.push('high-score');
 
@@ -333,7 +334,7 @@ function hudScore() {
     for (const score of [0, 5, 0x10, 0x1_234, 0x45_2301, 0x99_9999, 0x0a_0b0c]) {
       for (const players of [0, 1, 2]) {
         const game = new GameComponents();
-        const { session, hud, renderer } = game;
+        const { session, hud, renderer, labels } = game;
 
         session.playerCount = players;
         session.activePlayerOrdinal = ordinal;
@@ -344,7 +345,7 @@ function hudScore() {
           ordinal,
           score,
           players,
-          leaderCharactersOf(hud),
+          leaderCharactersOf(labels),
           sha([...renderer.primaryTiles]),
         ]);
       }

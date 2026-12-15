@@ -142,7 +142,8 @@ export abstract class CombatantActor extends Actor {
   /**
    * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
    * below 256) the actor must be left of the street's left edge; on the right page it must be more
-   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the page (x wrapped to a byte).
+   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
+   * page (x wrapped to a byte).
    */
   passesEntryLimit(): boolean {
     const pageX = wrapPage(this.state.x);
@@ -199,12 +200,11 @@ export abstract class CombatantActor extends Actor {
   linkedRecoveryReady(): boolean {
     const linked = linkedOf(this.state).linkedState;
     const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
-    const reaction = this.reactions.always;
 
-    if (ready && reaction) {
-      reaction.respond = {
+    if (ready) {
+      this.reactions.respondWith('always', {
         create: () => this.refreshSelection(),
-      };
+      });
     }
 
     return canRecoverFromLinkedAttack(linked);
@@ -216,12 +216,11 @@ export abstract class CombatantActor extends Actor {
 
   linkedRecoveryIdle(): boolean {
     const linked = linkedOf(this.state).linkedState;
-    const reaction = this.reactions.always;
 
-    if (linked === LinkedState.Idle && reaction) {
-      reaction.respond = {
+    if (linked === LinkedState.Idle) {
+      this.reactions.respondWith('always', {
         create: () => restoreTransformedAsset(this),
-      };
+      });
     }
 
     return isLinkedAttackOver(linked);

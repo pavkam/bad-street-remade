@@ -31,6 +31,7 @@ export type StagePlayContext = Pick<
     GameComponents,
     | 'session'
     | 'hud'
+    | 'labels'
     | 'scenes'
     | 'renderer'
     | 'entities'
@@ -130,7 +131,7 @@ export class StagePlay {
 
     state.entityAssets.resetEntityPool();
     state.scenes.resetStageAttackProgress();
-    state.session.initializeStageSpawnStream();
+    state.stage.startActiveStreet();
     const definition = state.streets.definition(state.session.active.streetId);
 
     state.renderer.foregroundColorA = definition.colors.primary;
@@ -187,6 +188,7 @@ export class StagePlay {
         pollKey: () => this.game.pollKey(),
         redrawLives: () => state.hud.drawActivePlayerLives(this.game.invalidateTiles),
         markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
+        streetHeldAtEnd: () => state.stage.heldAtEnd,
         enterHighScore: () => state.highScores.runHighScoreScreen(this.game.highScores),
       });
 
