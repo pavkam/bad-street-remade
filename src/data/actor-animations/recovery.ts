@@ -1,7 +1,7 @@
 import { actorPoses } from '../actor-poses.js';
 import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import { SoundCueId } from '../sound-cues.js';
+import { SoundCueId } from '../../game/audio/sound-cues.js';
 import { aloft, displaced, pose } from './frames.js';
 import type { ActorMotion } from '../../game/actors/actor.js';
 

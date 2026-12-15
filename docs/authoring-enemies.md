@@ -66,7 +66,7 @@ export const MAFIOSO_MOVES = {
 A step with a nudge is a `MoveStep { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
 facing just before the pose shows (positive is forward). A move that throws something names it as a
 `LinkedSpawn` (`preset`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
-goes in the move too, as a cue (`SoundCueId`, `src/data/sound-cues.ts`), so the order of sound requests
+goes in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`), so the order of sound requests
 is part of the authored move. Thresholds that the actor rolls against live in the move
 (`declineThreshold: 110`), next to the poses they govern, and the behaviour method reads them.
 

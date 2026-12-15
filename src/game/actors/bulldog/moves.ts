@@ -1,5 +1,5 @@
 import { InteractionId } from '../../../data/hits.js';
-import { SoundCueId } from '../../../data/sound-cues.js';
+import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../../../data/actor-animations/frames.js';
 import { bulldogSheet } from './poses.js';
 

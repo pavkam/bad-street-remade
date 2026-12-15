@@ -1,5 +1,5 @@
 import { MAX_PLAYER_LIVES } from './players.js';
-import { SoundSequence } from '../../data/sound-cues.js';
+import { SoundSequence } from '../audio/sound-cues.js';
 import type { GameComponents } from '../components.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
 import {
