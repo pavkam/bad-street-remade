@@ -56,15 +56,15 @@ export class GameComponents {
   /** The spawn presets of the game's families, by preset number. */
   readonly spawns: Readonly<Record<number, ActorSpawn>>;
   readonly spriteRenderer: SpriteRenderer;
-  readonly ega = new EgaRenderer(this);
-  readonly cga = new CgaRenderer(this);
+  readonly ega: EgaRenderer;
+  readonly cga: CgaRenderer;
   readonly speaker: SpeakerMixer;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
-  readonly scenes: SceneSetup = new SceneSetup(this);
-  readonly scene = new SceneFrames(this);
+  readonly scenes: SceneSetup;
+  readonly scene: SceneFrames;
   readonly frames: EntityFrames;
-  readonly renderPreparation = new RenderPreparation(this);
+  readonly renderPreparation: RenderPreparation;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
   readonly actors: ActorRoster;
@@ -75,7 +75,7 @@ export class GameComponents {
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
   readonly background: BackgroundWorld;
-  readonly renderer: SceneRenderer = new SceneRenderer(this);
+  readonly renderer: SceneRenderer;
   readonly session: PlayerSession;
   readonly purse: PurseBonus;
   readonly audio: ScorePlayer;
@@ -105,7 +105,35 @@ export class GameComponents {
       this.entities,
       this.actors,
     );
+    // The scene renderer draws through the profile renderers and the sprite painter, which hold it
+    // in turn, so those two arrive as getters once they exist.
+    const ega = (): EgaRenderer => this.ega;
+    const cga = (): CgaRenderer => this.cga;
+    const spriteRenderer = (): SpriteRenderer => this.spriteRenderer;
+
+    this.renderer = new SceneRenderer({
+      camera: this.camera,
+      entities: this.entities,
+      geometry: this.geometry,
+      get ega(): EgaRenderer {
+        return ega();
+      },
+      get cga(): CgaRenderer {
+        return cga();
+      },
+      get spriteRenderer(): SpriteRenderer {
+        return spriteRenderer();
+      },
+    });
+    this.ega = new EgaRenderer(this.renderer);
+    this.cga = new CgaRenderer(this.renderer);
+    this.spriteRenderer = new SpriteRenderer({ renderer: this.renderer });
     this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
+    this.renderPreparation = new RenderPreparation({
+      entities: this.entities,
+      motion: this.motion,
+      renderer: this.renderer,
+    });
     this.entityAssets = new EntityAssets(
       this.entities,
       this.actors,
@@ -135,6 +163,18 @@ export class GameComponents {
       },
       renderer: this.renderer,
     });
+    this.scenes = new SceneSetup({
+      camera: this.camera,
+      entities: this.entities,
+      renderer: this.renderer,
+      session: this.session,
+      get hud(): GameHud {
+        return hud();
+      },
+      get stage(): StageDirector {
+        return stage();
+      },
+    });
     this.score = new PlayerScore({ session: this.session, audio: this.audio });
     this.highScores = new HighScores({
       session: this.session,
@@ -155,7 +195,6 @@ export class GameComponents {
         return hud();
       },
     });
-    this.spriteRenderer = new SpriteRenderer({ renderer: this.renderer });
     this.actionFrames = new ActorScheduler({
       actors: this.actors,
       entities: this.entities,
@@ -182,6 +221,17 @@ export class GameComponents {
       session: this.session,
       stage: this.stage,
       streets: this.streets,
+    });
+    this.scene = new SceneFrames({
+      audio: this.audio,
+      background: this.background,
+      camera: this.camera,
+      entities: this.entities,
+      geometry: this.geometry,
+      renderer: this.renderer,
+      renderPreparation: this.renderPreparation,
+      session: this.session,
+      timing: this.timing,
     });
     this.actorContext = {
       interactions,

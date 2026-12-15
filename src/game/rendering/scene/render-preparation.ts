@@ -1,7 +1,21 @@
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { isNegativeByte, requiredAt, toByte } from '../../encoding.js';
 
-import type { GameComponents } from '../../components.js';
+import type { EntityMotion } from '../../entities/motion.js';
+import type { EntityPool } from '../../entities/pool.js';
+import type { SceneRenderer } from './renderer.js';
+
+/** What render preparation reads of the game: the motion code that moves and snapshots the entities. */
+export interface RenderPreparationContext {
+  readonly entities: EntityPool;
+  readonly renderer: SceneRenderer;
+  readonly motion: Pick<
+    EntityMotion,
+    | 'updateProjectedEntityPositions'
+    | 'snapshotEntityGeometryAndFacing'
+    | 'advanceEntityHorizontalMotionAndFacing'
+  >;
+}
 
 /**
  * The tile each artwork cell of the pool shows in the edge mask, indexed by cell (the tiles run
@@ -24,7 +38,7 @@ function isOwned(owner: number): boolean {
 
 /** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */
 export class RenderPreparation {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: RenderPreparationContext) {}
   /** Owner grids, entity positions and visibility bits retain their original aliases. */
   prepareEntitiesForRendering(): void {
     const { renderer, entities } = this.game;

@@ -3,7 +3,7 @@ import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
-import type { GameComponents } from '../../components.js';
+import type { SceneRenderer } from '../scene/renderer.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 const PALETTE_ENTRIES = TileGrid.PaletteEntries;
@@ -54,11 +54,10 @@ function tileColor(
  * profiles share this walk: only the picture value of a tile colour (`tilePixel`) differs.
  */
 export function renderTileRectangleLines(
-  game: GameComponents,
+  renderer: SceneRenderer,
   buffers: VideoBuffers,
   tilePixel: TilePixel,
 ): void {
-  const { renderer } = game;
   const width = renderer.cursor.rectangleWidth;
   const fromCache = renderer.backgroundSource === 'cache';
   // The rectangle starts on an even pair of columns.
@@ -107,7 +106,7 @@ export function renderTileRectangleLines(
     renderer.cursor.tileRow += TileGrid.Columns;
 
     if (!fromCache) {
-      refreshForegroundsOfNextTileRow(game, width);
+      refreshForegroundsOfNextTileRow(renderer, width);
     }
   }
 }
@@ -117,8 +116,7 @@ export function renderTileRectangleLines(
  * foreground: colours with the special bit draw in four colours and keep the rest of the nibble
  * out of the foreground.
  */
-function refreshForegroundsOfNextTileRow(game: GameComponents, width: number): void {
-  const { renderer } = game;
+function refreshForegroundsOfNextTileRow(renderer: SceneRenderer, width: number): void {
   const colors = renderer.cursor.colorRow;
 
   renderer.cursor.colorRow = colors + TileGrid.Columns;

@@ -14,7 +14,12 @@ import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './panor
 import { Facing } from '../../entities/motion-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
-import type { GameComponents } from '../../components.js';
+import type { EntityGeometry } from '../../entities/geometry.js';
+import type { EntityPool } from '../../entities/pool.js';
+import type { StreetCamera } from '../../world/street-camera.js';
+import type { CgaRenderer } from '../raster/cga.js';
+import type { EgaRenderer } from '../raster/ega.js';
+import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../tiles.js';
 import {
@@ -49,6 +54,20 @@ const TILE_LAYER_CELLS = 1024;
 /** The world is two pages of 256 scene units. */
 const PAGE_UNITS = 256;
 const PLAYER_ORIGIN_CORRECTION = 6;
+
+/**
+ * What the scene renderer draws with: the camera's scroll, the two profiles' tile and span code, the
+ * entity table and geometry the sprite composition reads, and the sprite painter. The profile
+ * renderers and the sprite painter are built after it (they hold it), so they arrive as getters.
+ */
+export interface SceneRendererParts {
+  readonly camera: Pick<StreetCamera, 'viewportLeftPixels'>;
+  readonly ega: Pick<EgaRenderer, 'renderEgaRectangleIntoWorkBuffer' | 'drawEgaSpans'>;
+  readonly cga: Pick<CgaRenderer, 'renderCgaRectangleIntoWorkBuffer'>;
+  readonly entities: Pick<EntityPool, 'items'>;
+  readonly geometry: Pick<EntityGeometry, 'frameDefinition'>;
+  readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
+}
 
 /** SceneRenderer owns the tile planes, repaint bookkeeping and the draw into the work layers. */
 export class SceneRenderer {
@@ -160,7 +179,7 @@ export class SceneRenderer {
     paletteRow: 0,
   };
 
-  constructor(readonly game: GameComponents) {}
+  constructor(readonly parts: SceneRendererParts) {}
 
   /**
    * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandX and
@@ -237,7 +256,7 @@ export class SceneRenderer {
       this.clipLeft = Math.floor(this.clipLeft / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
       this.clipRight =
         Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-      paintStreetRectangle(street, this.game.camera.viewportLeftPixels, buffers, {
+      paintStreetRectangle(street, this.parts.camera.viewportLeftPixels, buffers, {
         left: this.clipLeft * Screen.pixelsPerColumn,
         right: this.clipRight * Screen.pixelsPerColumn,
         top,
@@ -287,9 +306,9 @@ export class SceneRenderer {
     }
 
     if (buffers.kind === 'ega') {
-      this.game.ega.renderEgaRectangleIntoWorkBuffer(buffers);
+      this.parts.ega.renderEgaRectangleIntoWorkBuffer(buffers);
     } else {
-      this.game.cga.renderCgaRectangleIntoWorkBuffer(buffers);
+      this.parts.cga.renderCgaRectangleIntoWorkBuffer(buffers);
     }
   }
 
@@ -298,7 +317,7 @@ export class SceneRenderer {
     if (this.street && line >= Screen.street.top) {
       paintStreetLine(
         this.street,
-        this.game.camera.viewportLeftPixels,
+        this.parts.camera.viewportLeftPixels,
         buffers,
         line,
         left,

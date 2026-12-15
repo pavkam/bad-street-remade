@@ -7,7 +7,12 @@ import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../entities/entity-slots.js';
 
-import type { GameComponents } from '../../components.js';
+import type { StreetCamera } from '../../world/street-camera.js';
+import type { StageDirector } from '../../world/stage.js';
+import type { EntityPool } from '../../entities/pool.js';
+import type { GameHud } from '../../session/hud.js';
+import type { PlayerSession } from '../../session/players.js';
+import type { SceneRenderer } from './renderer.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 import { EDGE_MASK_GLYPH } from './view.js';
 
@@ -27,9 +32,22 @@ const EDGE_MASK_ROW_COLOR = 6;
 /** The first overlay cell of the street proper (the HUD panel ends before it). */
 const STREET_OVERLAY_FIRST_CELL = 184;
 
+/** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
+export interface SceneSetupContext {
+  readonly camera: Pick<StreetCamera, 'stepPixels' | 'resetViewport' | 'requestedPixelsPerUpdate'>;
+  readonly entities: Pick<EntityPool, 'items' | 'jumpMomentum'>;
+  readonly hud: Pick<GameHud, 'labelledStageNumber' | 'turnPlayer' | 'leaderName'>;
+  readonly renderer: SceneRenderer;
+  readonly session: Pick<
+    PlayerSession,
+    'active' | 'mode' | 'activePlayerOrdinal' | 'menuStreet' | 'menuPlayers'
+  >;
+  readonly stage: Pick<StageDirector, 'encounter'>;
+}
+
 /** Builds the scene's starting picture: clears owners and tiles, lays out the HUD template and the stage backdrop, and writes the stage number panels and start message. */
 export class SceneSetup {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: SceneSetupContext) {}
   /** The renderer's state before the first scene: the polling parameters and the prop's line count. */
   resetSceneRendererState(): void {
     this.game.renderer.drawPropWithDoubledLines();
