@@ -4,7 +4,7 @@ import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
-import type { PlayerSession } from './players.js';
+import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 import {
@@ -35,7 +35,7 @@ export interface HighScoreServices {
   /** Loads the plain scene the table is drawn on: the colour, and the tiles to redraw. */
   loadScene(color: number): void;
   waitWithSceneUpdates(delay: number): Promise<boolean>;
-  checkAttractExit(): Promise<boolean>;
+  checkAttractExit(): Promise<FlowStep>;
   pollKey(): string | undefined;
   readNameKey(): string | undefined;
   readFire(): boolean;
@@ -319,7 +319,7 @@ export class HighScores {
     for (let remaining = waits; remaining > 0; remaining--) {
       if (
         (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
-        (await services.checkAttractExit())
+        (await services.checkAttractExit()) === 'to-menu'
       ) {
         return true;
       }

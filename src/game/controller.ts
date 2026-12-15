@@ -58,7 +58,7 @@ export class BadstrGame {
   readonly highScores: HighScoreServices;
   private readonly menu = new TitleMenu(this);
   private readonly stagePlay = new StagePlay(this);
-  private readonly attract = new AttractDemo(this);
+  readonly attract = new AttractDemo(this);
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
@@ -88,7 +88,7 @@ export class BadstrGame {
       loadScene: (color) =>
         this.components.scenes.loadSceneResourceAndResetViewport(color, this.invalidateTiles),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
-      checkAttractExit: () => this.handleAttractDemoExit(),
+      checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
       readNameKey: () => {
         this.boundary(GameBoundary.HighScoreKey);
@@ -266,15 +266,5 @@ export class BadstrGame {
     state.session.initializeEntityHeightLanes();
     state.renderer.renderingEnabled = true;
     state.hud.initializePlayerSessionState(this.invalidateTiles);
-  }
-
-  /** Whether the attract demo should end now (a key, fire, or its countdown); see `AttractDemo`. */
-  handleAttractDemoExit(): Promise<boolean> {
-    return this.attract.checkExit();
-  }
-
-  /** End the demo: show the high-score table and wait for a key. */
-  finishAttractDemo(): Promise<boolean> {
-    return this.attract.finish();
   }
 }

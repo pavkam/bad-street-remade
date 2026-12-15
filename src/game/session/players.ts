@@ -31,6 +31,8 @@ const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
 /** A street's time limit counts down from a whole number of tens of seconds. */
 const TIME_LIMIT_STEP_SECONDS = 10;
 
+/** What a step of the game's flow decides: carry on, or leave for the title menu. */
+export type FlowStep = 'continue' | 'to-menu';
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 export interface LifecycleServices {
   pollKey(): string | undefined;
