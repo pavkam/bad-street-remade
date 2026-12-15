@@ -127,7 +127,7 @@ export abstract class Actor {
     }
 
     this.state.frameDuration = frame.duration;
-    this.state.frameDurationCopy = frame.duration;
+    this.state.frameStarted = true;
 
     if (frame.verticalStep === 'ground') {
       const variant = this.state.artwork;

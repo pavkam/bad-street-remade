@@ -205,6 +205,7 @@ export class EntityAssets {
     actor.actionMode = ActionMode.Interruptible;
     actor.timeoutTrigger = 0;
     actor.frameDuration = 0;
+    actor.frameStarted = false;
     actor.frameSelector = FrameState.Uninitialized;
     actor.framePhase = FramePhase.Unused;
     const created = this.actors.create(entity);
