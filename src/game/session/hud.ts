@@ -1,7 +1,7 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
-import { numberTiles } from '../ui/font.js';
+import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
@@ -13,16 +13,7 @@ import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 import type { PlayerSession } from './players.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import {
-  drawLivesBar,
-  type DrawnLivesBar,
-  drawScore,
-  drawScreenText,
-  drawStaminaBarFill,
-  drawStaminaBarFrame,
-  type InvalidateTiles,
-  type TileContext,
-} from '../rendering/tiles.js';
+import { drawScreenText, type InvalidateTiles, type TileContext } from '../rendering/tiles.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 export type GameHudContext = TileContext &
@@ -58,7 +49,12 @@ export class GameHud {
   turnPlayer = 1;
   /** The stage number the "STAGE nn" label shows. */
   labelledStageNumber = 0;
-  constructor(private readonly game: GameHudContext) {}
+  /** Draws the readouts; the HUD decides what to show and when. */
+  readonly view: HudView;
+
+  constructor(private readonly game: GameHudContext) {
+    this.view = new HudView(game);
+  }
 
   resetForNewSession(): void {
     this.opponentSlot = 0;
@@ -70,7 +66,7 @@ export class GameHud {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
     if (panel) {
-      drawScore(this.game, panel.score, this.game.session.active.score, invalidate);
+      this.view.showScore(panel.score, this.game.session.active.score, invalidate);
     }
   }
 
@@ -102,28 +98,11 @@ export class GameHud {
   }
 
   updateStageTimerTiles(invalidate: InvalidateTiles): void {
-    // The clock is a right-aligned number: leading zeros stay blank and the ones place always shows.
-    const tiles = numberTiles(this.game.session.stageSecondsRemaining, hudLayout.timer.digits);
-
-    for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-      const tile = requiredAt(tiles, digit);
-
-      if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
-        continue;
-      }
-
-      this.game.renderer.primaryTiles[hudLayout.timer.at + digit] = tile;
-      invalidate(hudLayout.timer.dirty);
-    }
+    this.view.showClock(this.game.session.stageSecondsRemaining, invalidate);
   }
 
   markTimerTileCellsDirty(): void {
-    this.game.renderer.overlayTiles.fill(
-      hudInk.blank,
-      hudLayout.timer.at,
-      hudLayout.timer.at + hudLayout.timer.resetColorCells,
-    );
-
+    this.view.resetClockInk();
     this.warningCountdown = 0;
   }
 
@@ -142,15 +121,7 @@ export class GameHud {
     }
 
     this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
-    const color = requiredAt(this.game.renderer.overlayTiles, hudLayout.timer.at) ^ hudInk.text;
-
-    this.game.renderer.overlayTiles.fill(
-      color,
-      hudLayout.timer.at,
-      hudLayout.timer.at + hudLayout.timer.digits,
-    );
-
-    invalidate(hudLayout.timer.dirty);
+    this.view.flashClock(invalidate);
   }
 
   drawActivePlayerLives(invalidate: InvalidateTiles): DrawnLivesBar | undefined {
@@ -160,12 +131,11 @@ export class GameHud {
       return undefined;
     }
 
-    return drawLivesBar(this.game, panel.livesRight, this.game.session.active.lives, invalidate);
+    return this.view.showLives(panel.livesRight, this.game.session.active.lives, invalidate);
   }
 
   drawPlayerStamina(invalidate: InvalidateTiles): void {
-    drawStaminaBarFill(
-      this.game,
+    this.view.showStamina(
       hudLayout.stamina.player,
       requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).health,
       invalidate,
@@ -237,7 +207,7 @@ export class GameHud {
       }
 
       drawScreenText(this.game, screenText.opponentLabel, invalidate, 0, hudInk.text);
-      drawStaminaBarFrame(this.game, hudLayout.stamina.opponent, invalidate);
+      this.view.showStaminaFrame(hudLayout.stamina.opponent, invalidate);
       this.opponentPanel = 'framed';
     }
 
@@ -253,8 +223,7 @@ export class GameHud {
       return;
     }
 
-    drawStaminaBarFill(
-      this.game,
+    this.view.showStamina(
       hudLayout.stamina.opponent,
       requiredAt(this.game.entities.items, entity).health,
       invalidate,
@@ -268,7 +237,7 @@ export class GameHud {
 
     const leader = requiredAt(this.game.highScores.entries, 0);
 
-    drawScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
+    this.view.showScore(hudLayout.playerTwo.score, leader.score, invalidate);
 
     if (!isNoScore(leader.score)) {
       this.leaderName = leader.name;
@@ -313,21 +282,16 @@ export class GameHud {
     this.game.session.stageSecondsRemaining = 0;
 
     this.updateStageTimerTiles(invalidate);
-    drawStaminaBarFrame(this.game, hudLayout.stamina.player, invalidate);
+    this.view.showStaminaFrame(hudLayout.stamina.player, invalidate);
     this.clearOpponentStaminaPanel(invalidate);
     this.drawHighScoreLeader(invalidate);
   }
 
   private drawStartingScores(invalidate: InvalidateTiles): void {
     if (this.game.session.playerCount !== 1) {
-      drawScore(
-        this.game,
-        hudLayout.playerTwo.score,
-        this.game.session.alternate.score,
-        invalidate,
-      );
+      this.view.showScore(hudLayout.playerTwo.score, this.game.session.alternate.score, invalidate);
     }
 
-    drawScore(this.game, hudLayout.playerOne.score, this.game.session.active.score, invalidate);
+    this.view.showScore(hudLayout.playerOne.score, this.game.session.active.score, invalidate);
   }
 }

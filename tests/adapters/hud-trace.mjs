@@ -23,6 +23,7 @@ export function traceHud() {
     ]);
     rectangles = [];
   };
+
   const setScore = (score) => {
     session.active.score = [...String(score).padStart(6, '0')].map(Number);
   };
@@ -46,7 +47,12 @@ export function traceHud() {
     for (const lives of [5, 3, 1, 0, 4]) {
       session.active.lives = lives;
       const bar = hud.drawActivePlayerLives(invalidate);
-      note(`lives ${ordinal} ${lives}`, bar ?? 'hidden');
+
+      // The pinned name of the cell before the bar is the original's "next cell".
+      note(
+        `lives ${ordinal} ${lives}`,
+        bar ? { lives: bar.lives, nextCell: bar.cellBeforeBar } : 'hidden',
+      );
     }
   }
 
