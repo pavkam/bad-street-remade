@@ -2,9 +2,9 @@ import { NOMINAL_TICKS_PER_SECOND, UPDATES_PER_FRAME } from './units.js';
 
 export const MILLISECONDS_PER_SECOND = 1000;
 /** A gap this long between two clock reads (a paused tab, say) counts as a single tick. */
-export const MAX_CONTIGUOUS_TICK_GAP = 9;
+const MAX_CONTIGUOUS_TICK_GAP = 9;
 /** Frames this far behind the clock are dropped (the frame counter restarts) instead of caught up. */
-export const FRAME_BACKLOG_RESET = 18;
+const FRAME_BACKLOG_RESET = 18;
 
 /** The updates a wait still has to cover after one more paced frame: down to zero and no further. */
 export function updatesLeftAfterFrame(updates: number): number {
