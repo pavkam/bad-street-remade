@@ -14,7 +14,7 @@ import type { GameHud } from '../../session/hud.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
-import { EDGE_MASK_GLYPH } from './view.js';
+import { EDGE_MASK } from './edge-mask.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
@@ -24,11 +24,8 @@ export const SCENE_BACKGROUND_COLOR = 6;
  * from them, so clearing the street stops short.
  */
 const STREET_TILES_END_CELL = 1000;
-/** The fourth tile row (cells 120 to 159) is the HUD's last row, drawn with the edge-mask glyph. */
-const EDGE_MASK_ROW_FIRST_CELL = 120;
-/** Overlay colour of the cells below the HUD's last row, and of the edge-mask row itself. */
+/** Overlay colour of the cells below the HUD's last row. */
 const STREET_TILE_COLOR = 7;
-const EDGE_MASK_ROW_COLOR = 6;
 /** The first overlay cell of the street proper (the HUD panel ends before it). */
 const STREET_OVERLAY_FIRST_CELL = 184;
 
@@ -75,8 +72,8 @@ export class SceneSetup {
 
   invalidateFirstSceneTileRow(): void {
     for (let cell = 0; cell < TileGrid.Columns; cell++) {
-      this.game.renderer.overlayTiles[EDGE_MASK_ROW_FIRST_CELL + cell] = EDGE_MASK_ROW_COLOR;
-      this.game.renderer.primaryTiles[EDGE_MASK_ROW_FIRST_CELL + cell] = EDGE_MASK_GLYPH;
+      this.game.renderer.overlayTiles[EDGE_MASK.rowFirstCell + cell] = EDGE_MASK.rowColor;
+      this.game.renderer.primaryTiles[EDGE_MASK.rowFirstCell + cell] = EDGE_MASK.glyph;
     }
   }
 

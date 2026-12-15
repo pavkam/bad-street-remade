@@ -36,7 +36,7 @@ function eventDigest() {
   };
 }
 
-export async function replay(scenario, graphics, drawRandom, observe, inspectFrame) {
+export async function replay(scenario, graphics, drawRandom, observe, inspectFrame, onPresent) {
   const { entryState } = await import('./scenarios.mjs');
   const menuSteps = scenario.checkpoint === 0 && scenario.level <= 3 ? scenario.level - 1 : 0;
   const input = {
@@ -45,11 +45,11 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
     firstEntry: entryState(scenario),
   };
 
-  return replayInput(input, graphics, drawRandom, observe, inspectFrame);
+  return replayInput(input, graphics, drawRandom, observe, inspectFrame, onPresent);
 }
 
 // The reference bridge supplies concrete keys and first-entry fields from its frozen checkout.
-export async function replayInput(input, graphics, drawRandom, observe, inspectFrame) {
+export async function replayInput(input, graphics, drawRandom, observe, inspectFrame, onPresent) {
   const complete = Symbol('last replay frame');
   let frame = 0;
   const clock = replayClock();
@@ -91,6 +91,7 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
     },
     present(video, mode) {
       assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
+      onPresent?.(video, mode, frame);
       browser.present(video, mode);
     },
     onBoundary(name, current) {
