@@ -3,7 +3,7 @@ import { numberTiles } from '../../ui/font.js';
 import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
 import { NO_OWNER } from '../../entities/artwork-rules.js';
 import { screenText } from '../../ui/screen-text.js';
-import { requiredAt, toByte } from '../../encoding.js';
+import { requiredAt } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../entities/entity-slots.js';
 
@@ -18,7 +18,6 @@ import { EDGE_MASK } from './edge-mask.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
-/** The playfield in byte columns and rows. */
 /**
  * The last 24 cells of the plane are not tiles: the glyph-255 edge mask reads its eight bytes
  * from them, so clearing the street stops short.
@@ -101,7 +100,7 @@ export class SceneSetup {
     this.game.stage.encounter.scrollGate = 'scrolling';
     this.game.renderer.paletteForegroundA = 0;
     this.game.renderer.paletteForegroundB = 0;
-    this.game.renderer.backgroundColor = toByte(color);
+    this.game.renderer.backgroundColor = color;
     this.invalidateFirstSceneTileRow();
   }
 
