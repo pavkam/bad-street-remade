@@ -127,7 +127,7 @@ export class BadstrGame {
 
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const result = this.keyboard.pollKeysAndHotkeys(this.environment.speaker);
+    const result = this.keyboard.pollKeys(this.environment.speaker);
 
     if (this.stopped || result.exited) {
       throw new GameExit();

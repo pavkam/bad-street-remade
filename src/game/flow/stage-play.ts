@@ -90,12 +90,7 @@ export class StagePlay {
 
     const definition = this.resetStageState();
 
-    if (
-      await this.initializeAndPrefillStageScene(
-        definition.backgroundLayout,
-        definition.colors.backdrop,
-      )
-    ) {
+    if (await this.setUpStageScene(definition.backgroundLayout, definition.colors.backdrop)) {
       return false;
     }
 
@@ -151,10 +146,7 @@ export class StagePlay {
     return definition;
   }
 
-  async initializeAndPrefillStageScene(
-    layout: BackgroundLayoutId,
-    color: SceneColor,
-  ): Promise<boolean> {
+  async setUpStageScene(layout: BackgroundLayoutId, color: SceneColor): Promise<boolean> {
     const state = this.game.components;
 
     state.stage.encounter.scrollGate = 'background-held';
@@ -198,7 +190,7 @@ export class StagePlay {
         return 'attract';
       }
 
-      const outcome = await state.session.handlePlayerDeathOrStageCompletion({
+      const outcome = await state.session.stageOutcome({
         pollKey: () => this.game.pollKey(),
         redrawLives: () => state.hud.drawActivePlayerLives(this.game.invalidateTiles),
         markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
@@ -247,9 +239,7 @@ export class StagePlay {
   private updateStatusPanels(): void {
     const state = this.game.components;
 
-    state.session.tickStageTimeOrDrainStamina(() =>
-      state.hud.updateStageTimerTiles(this.game.invalidateTiles),
-    );
+    state.session.tickStageClock(() => state.hud.updateStageTimerTiles(this.game.invalidateTiles));
     state.hud.blinkLowTimeWarning(this.game.invalidateTiles);
 
     if (state.session.mode.kind !== 'attract') {
