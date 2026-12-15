@@ -24,7 +24,7 @@ import {
   type InvalidateTiles,
 } from '../rendering/tiles.js';
 
-/** GameHud owns this subsystem's values and operations. */
+/** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
 export class GameHud {
   /** The leader's initials; "TOP" until a score is on the table. */
   leaderName = 'TOP';

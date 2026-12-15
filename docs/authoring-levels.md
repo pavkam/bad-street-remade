@@ -124,7 +124,7 @@ The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/pan
 
 ## 4. Registering the street
 
-Streets are a `LevelRegistry` ([src/game/levels/registry.ts](../src/game/levels/registry.ts)); a scenario lists the checkpoints it supports:
+Streets are a `LevelRegistry` ([src/game/levels/registry.ts](../src/game/levels/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario lists the checkpoints it supports:
 
 ```ts
 const TWO_ENTRIES = ['opening', 'second-encounter'] as const;

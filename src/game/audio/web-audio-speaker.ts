@@ -1,6 +1,6 @@
 import { fillImpactNoise } from './impact-noise.js';
 import type { GameSpeaker } from './speaker.js';
-import { MILLISECONDS_PER_SECOND } from '../timing.js';
+import { MILLISECONDS_PER_SECOND } from '../clock.js';
 
 const OUTPUT_VOLUME = 0.1;
 const HIGH_PASS_HERTZ = 80;

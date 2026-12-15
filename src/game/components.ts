@@ -25,7 +25,8 @@ import { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
-import { type LevelRegistry, ORIGINAL_LEVELS } from './levels/registry.js';
+import type { LevelRegistry } from './levels/registry.js';
+import { ORIGINAL_LEVELS } from '../scenarios/original-streets.js';
 import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 
 /** What a game is built from besides its definitions: its streets and its actor classes. */
