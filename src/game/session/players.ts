@@ -11,7 +11,7 @@ import {
   stagePhase,
   stepClearCountdown,
 } from './stage-completion.js';
-import { nextStageNumber, SECONDS_PER_TEN, stageNumberDigits } from './digits.js';
+import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
@@ -38,6 +38,10 @@ export const INITIAL_FURTHEST_STREET = 3;
 export const MAX_PLAYER_LIVES = 5;
 /** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
 const MINIMUM_PENALIZED_SECONDS = 30;
+/** The decimal base of the stage counter's digits. */
+const DECIMAL_BASE = 10;
+/** A street's time limit counts down from a whole number of tens of seconds. */
+const TIME_LIMIT_STEP_SECONDS = 10;
 const TICKS_PER_CLOCK_SECOND = 50;
 /** Updates the finished stage keeps running after its last opponent is gone, before the next one starts. */
 const STAGE_CLEAR_DELAY_UPDATES = 25;
@@ -175,8 +179,10 @@ export class PlayerSession {
   }
 
   advanceStageState(): { streetId: number } {
-    this.active.passedStageDigit = stageNumberDigits(this.active.stageNumber).ones;
-    this.active.stageNumber = nextStageNumber(this.active.stageNumber);
+    // The progress digit is the ones place of the stage number just completed.
+    this.active.passedStageDigit = this.active.stageNumber % DECIMAL_BASE;
+    // The counter shows two digits, so it wraps back to zero after 99.
+    this.active.stageNumber = (this.active.stageNumber + 1) % 10 ** STAGE_NUMBER_CELLS;
     const streetId = this.game.streets.definition(this.active.streetId).nextId;
 
     this.active.streetId = streetId;
@@ -230,7 +236,7 @@ export class PlayerSession {
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {
     const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
     // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
-    const limit = Math.floor(timeLimitSeconds / SECONDS_PER_TEN) * SECONDS_PER_TEN;
+    const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
     const penalty = requiredAt(
       DIFFICULTY_TIME_PENALTY_SECONDS,
       this.active.difficulty & DIFFICULTY_WRAP_MASK,

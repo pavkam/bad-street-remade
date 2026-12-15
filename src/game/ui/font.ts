@@ -108,6 +108,14 @@ export function characterTile(character: string): number {
   return character.charCodeAt(0) - ASCII_TILE_OFFSET;
 }
 
+/**
+ * The tiles of a whole number printed in `cells` glyph cells: right-aligned, blank-padded and, like
+ * the panels, keeping only its last `cells` digits.
+ */
+export function numberTiles(value: number, cells: number): number[] {
+  return fontTiles(String(value % 10 ** cells).padStart(cells, ' '));
+}
+
 const copyrightSign = [GlyphTile.copyrightLeft, GlyphTile.copyrightRight];
 
 /** Tiles that draw `text`: spaces, digits, capitals and the copyright sign. */

@@ -1,7 +1,7 @@
 import type { GameComponents } from '../components.js';
-import { characterTile, digitTile, fontTiles, GlyphTile } from './font.js';
+import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
+import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { TileGrid } from '../rendering/video-format.js';
-import { stageNumberDigits } from '../session/digits.js';
 
 type LiveGlyph = (game: GameComponents) => number;
 
@@ -42,15 +42,11 @@ const playerCount: LiveGlyph = (game) => digitTile(game.session.menuPlayers);
 const plural: LiveGlyph = (game) =>
   game.session.menuPlayers === 1 ? GlyphTile.blank : characterTile('S');
 const activePlayer: LiveGlyph = (game) => digitTile(game.hud.turnPlayer);
-/** The stage label leaves a zero tens digit blank. */
-const stageTens: LiveGlyph = (game) => {
-  const { tens } = stageNumberDigits(game.hud.labelledStageNumber);
-
-  return tens === 0 ? GlyphTile.blank : digitTile(tens);
-};
-
-const stageOnes: LiveGlyph = (game) =>
-  digitTile(stageNumberDigits(game.hud.labelledStageNumber).ones);
+/** The stage label is the stage number in two cells; a zero tens digit stays blank. */
+const stageDigit =
+  (cell: number): LiveGlyph =>
+  (game) =>
+    numberTiles(game.hud.labelledStageNumber, STAGE_NUMBER_CELLS).at(cell) ?? GlyphTile.blank;
 const initial =
   (index: number): LiveGlyph =>
   (game) =>
@@ -169,7 +165,7 @@ export const screenText = {
   // Exceptions: the stage-complete lines were authored by column, not centred.
   stageComplete: [line(12, 10, 'STAGE COMPLETE')],
   timeBonus: [line(9, 12, 'TIME BONUS 10 ', GlyphTile.timesSign)],
-  stageStart: [line(15, 10, 'STAGE ', stageTens, stageOnes)],
+  stageStart: [line(15, 10, 'STAGE ', stageDigit(0), stageDigit(1))],
   // The title sits three rows above the table, centred (rounding a half cell left); the column
   // heads start at the name column on the row above the table.
   highScoreTitle: [

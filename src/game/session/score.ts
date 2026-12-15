@@ -11,9 +11,11 @@ import {
   type Score,
   type ScoreAddition,
 } from './score-value.js';
-import { clockDigits } from './digits.js';
 
 const TIME_BONUS_ROUNDS = 10;
+/** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
+const DECIMAL_BASE = 10;
+const HUNDRED = 100;
 
 /**
  * Verified original behaviour (executable's time-bonus loop; see tests/time-bonus-cases.mjs):
@@ -50,7 +52,9 @@ export class PlayerScore {
    * (no active player ordinal) never redraws, so all ten rounds always run.
    */
   awardTimeBonus(seconds: number, redrawLives: () => DrawnLivesBar | undefined): void {
-    const { hundreds, tens, ones } = clockDigits(seconds);
+    const hundreds = Math.floor(seconds / HUNDRED) % DECIMAL_BASE;
+    const tens = Math.floor(seconds / DECIMAL_BASE) % DECIMAL_BASE;
+    const ones = seconds % DECIMAL_BASE;
     let roundsLeft = TIME_BONUS_ROUNDS;
 
     const credit = (addition: ScoreAddition): number => {
