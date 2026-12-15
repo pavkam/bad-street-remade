@@ -593,3 +593,29 @@ Restore with `git show <the commit before this one>:src/game/actors/player/attac
 ## `framePhase` is the flag `poseChanged`
 
 Removed from `src/game/entities/motion-rules.ts`: `FramePhase = { Pending, Resolved }` and the entity's third value, "no phase yet" (the byte 255). The field is `Entity.poseChanged`: true while the selected pose has changed since the shown one was taken. Trace (`rg "framePhase|FramePhase"` at the parent commit): the only reader is `EntityFrames.updateEntitySpriteFrames` (`framePhase === Pending` copies the selected pose to the shown one), run once per update before `settlePoseChanges` turns every pending phase into resolved; the writers set Pending (a new selected pose, a changed facing, a height-lane artwork in `updateEntityFrameFromHeight`, a new entity from the pool's start or a shared-artwork allocation) or Resolved (the settle, a new actor's reset). Nothing reads 255: it differed from Resolved only for an actor that had selected no pose yet. The entity adapter (`tests/adapters/recorded/recorded-entity.mjs`) records a changed pose as 0, an unchanged one as 1 and an unchanged one with no selected pose as 255; the geometry, yield-sequence, lifecycle and entity pins, which hold those bytes, are unchanged.
+
+## The height frame of every actor but the player (#848)
+
+Removed from `EntityGeometry.updateEntityFrameFromHeight` (`src/game/entities/geometry.ts`): the value it stored in
+`Entity.animationFrame` for an actor that hangs above the street line, three frames for each two rows (at most 41 rows, so at
+most 60) between the actor's row and its ground row, and the constants `MAX_JUMP_HEIGHT_STEP` and `HEIGHT_FRAMES_PER_STEP`.
+The game now stores `PLAYER_FLOOR_ANIMATION_FRAME` (12) for the player standing on the floor line and 0 for everything else.
+The change of the actor's picture mark (`poseChanged`) stays where it was, so no picture can change from this.
+
+Readers: the original's byte at DS:7607 is read by three routines, `1000:2bd4` (render geometry: only variant 8, the player, takes
+its 9-row origin from it), `1000:7c1b` (slot 0, the player) and `1000:347c` (`EntityFrames.updateEntitySpriteFrames`, function
+33c0): there a non-zero value skips the rebuild of the tile cache at 3337, for every entity. In the game that cache does not
+exist; the pose is selected from the actor's pose names. Writers: 28ac (initialisation to 0), 36ef/3703/370a (the height branch),
+4682 and 4e61 (clears). In TypeScript the only readers are `motion.ts` (the player's moving ground offset) and
+`rendering/scene/frame.ts` (the player's origin correction): both read the player's record only.
+
+Evidence: the counting copy over the 141 replay tests found non-zero values for enemies thousands of times (gorilla 2988,
+bulldog 1614, speech-bubble 578, granny 464, mafioso 468, karate-guy 328, motorcyclist 120, fatty 42, basket-baller 40), and none
+of them was read. The recorded `heightOffset` of every actor in `tests/replays/visible.mjs` is computed by
+`tests/adapters/recorded/recorded-height.mjs` (`trackHeightOffsets`, `recordedHeightOffset`), which follows each call of
+`updateEntityFrameFromHeight` and clears at the same places as the original (a new actor, a swapped artwork, a pool reset). Run
+side by side with the stored value, before the stored value was removed, the two agreed for every actor in every frame of 257
+replay and pin tests (27 test files). What this does not prove: that a stale picture from the skipped tile-cache rebuild at 1000:347c
+cannot occur; only the 88 recordings (and these replays) show that it does not.
+
+Restore with `git show <the commit before this one>:src/game/entities/geometry.ts`.

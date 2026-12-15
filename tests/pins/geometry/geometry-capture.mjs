@@ -8,6 +8,7 @@ import {
 } from '../../adapters/recorded/recorded-interaction.mjs';
 import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/recorded-poses.mjs';
 import { createHash } from 'node:crypto';
+import { setRecordedHeightFrame } from '../../adapters/recorded/recorded-height.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import {
@@ -120,7 +121,7 @@ function randomizeEntities(game, random) {
     actor.committedFacing = random(2);
     actor.facing = random(2);
     actor.artwork = variantAt(random(10));
-    actor.animationFrame = pick(random, [0, 3, 12, 36, random(40)]);
+    setRecordedHeightFrame(actor, pick(random, [0, 3, 12, 36, random(40)]));
     drawMotionPhase(actor, random);
     actor.motionRate = random(3000);
     setRecorded(actor, 'movingLeft', random(2) === 1);

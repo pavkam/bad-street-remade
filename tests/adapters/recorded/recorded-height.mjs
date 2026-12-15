@@ -1,0 +1,70 @@
+import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
+import { EntityAssets } from '../../../dist/game/entities/assets.js';
+import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
+
+// The original kept a height frame for every entity: three frames for each two rows the entity's row
+// lies at or above its ground row (at most 41 rows), else 0. The game keeps the player's only (it is
+// the one value anything reads: 12 on the floor line, else 0), so the recorded value of any other
+// actor is computed here: when the original wrote it (each call of updateEntityFrameFromHeight) and
+// cleared where the original cleared it (a new actor, a swapped artwork, a pool reset).
+// Importing this module installs the tracking for every game of the process.
+const FRAMES_PER_STEP = 3;
+const MAX_STEP = 41;
+const HEIGHT_FRAMES = new WeakMap();
+
+const update = EntityGeometry.prototype.updateEntityFrameFromHeight;
+
+EntityGeometry.prototype.updateEntityFrameFromHeight = function (slot) {
+  update.call(this, slot);
+  const actor = this.entities.slot(slot);
+  const variant = actor.artwork;
+
+  if (variant === undefined || variant === ArtworkVariant.Player) {
+    HEIGHT_FRAMES.delete(actor);
+
+    return;
+  }
+
+  const baseline =
+    variant.hangsAbove === undefined ? undefined : this.entities.groundRowOf(variant);
+
+  HEIGHT_FRAMES.set(
+    actor,
+    baseline !== undefined && baseline >= actor.y
+      ? (Math.min(baseline - actor.y, MAX_STEP) >>> 1) * FRAMES_PER_STEP
+      : 0,
+  );
+};
+
+for (const name of ['initializeEntityFromDescriptor', 'replaceEntityAssetVariant']) {
+  const original = EntityAssets.prototype[name];
+
+  EntityAssets.prototype[name] = function (slot, ...rest) {
+    HEIGHT_FRAMES.delete(this.entities.slot(slot));
+
+    return original.call(this, slot, ...rest);
+  };
+}
+
+const reset = EntityAssets.prototype.resetEntityPool;
+
+EntityAssets.prototype.resetEntityPool = function (...args) {
+  for (const actor of this.entities.items) {
+    HEIGHT_FRAMES.delete(actor);
+  }
+
+  return reset.apply(this, args);
+};
+
+/** The height frame the original held for this actor: the game's own for the player, the tracked one else. */
+export function recordedHeightFrame(actor) {
+  return actor.artwork === ArtworkVariant.Player
+    ? actor.animationFrame
+    : (HEIGHT_FRAMES.get(actor) ?? 0);
+}
+
+/** Give an actor a recorded height frame (a pin that starts from an arbitrary state). */
+export function setRecordedHeightFrame(actor, value) {
+  actor.animationFrame = value;
+  HEIGHT_FRAMES.set(actor, value);
+}

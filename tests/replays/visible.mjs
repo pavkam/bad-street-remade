@@ -1,6 +1,7 @@
 import { recordedFrame } from '../adapters/recorded/recorded-poses.mjs';
 import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
+import { recordedHeightFrame } from '../adapters/recorded/recorded-height.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { BrowserGame } from '../../dist/game.js';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
@@ -38,7 +39,7 @@ export function gameObservation({ session, entities, camera }) {
           sceneX: actor.x,
           sceneY: actor.y,
           facing: actor.facing === 0 ? 'right' : 'left',
-          heightOffset: actor.animationFrame,
+          heightOffset: recordedHeightFrame(actor),
           spriteFrame: actor.shownPose === undefined ? null : recordedFrame(actor.shownPose),
         },
       ];
