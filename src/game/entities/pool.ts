@@ -64,6 +64,10 @@ export interface Entity {
   timeout: number | null;
   timeoutTrigger: number;
   health: number;
+  /**
+   * The actor's heading: +1 right, -1 left. It follows `facing` when an action is selected, but a
+   * blow, a launch and the bomb's bounce set it without turning the picture, so it is its own value.
+   */
   direction: ActorDirection;
   horizontalDelta: number;
   actionMode: ActionMode;
@@ -85,9 +89,16 @@ export interface Entity {
    * update; hits and the rules that compare positions read it.
    */
   projectedX: number;
-  /** Snapshot of shownPose at the start of the update; hits and placement read it. */
+  /**
+   * The pose the last render step committed: shownPose as it was at the start of the update, which
+   * hit tests and placement read. It differs from shownPose only for an entity that was launched
+   * during the update (it has no committed pose yet, so it carries its slot's previous occupant's).
+   */
   committedPose: Pose | undefined;
-  /** Snapshot of facing at the start of the update. */
+  /**
+   * The facing the last render step committed, which hit tests and the mirror shift read. A script
+   * (or the turn at a street edge) changes `facing` at once; this follows at the next render step.
+   */
   committedFacing: Facing;
   /**
    * The pose the entity draws now, resolved from `selectedPose` when its frame phase is pending, or
@@ -118,6 +129,11 @@ export interface Entity {
   boundaryMode: BoundaryMode;
   boundaryState: BoundarySide;
   motionPhase: number;
+  /**
+   * The heading of the horizontal motion in progress: the direction when the last speed frame was
+   * presented, false at every selection, turned by a street-edge turn. A launched actor copies it
+   * beside its creator's direction, so the two differ for such an actor (a speech bubble).
+   */
   movingLeft: boolean;
   motionRate: number;
   selectedPose: Pose | undefined;
