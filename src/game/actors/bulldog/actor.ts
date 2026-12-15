@@ -1,4 +1,4 @@
-import { COMBAT_MOVES } from '../../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';

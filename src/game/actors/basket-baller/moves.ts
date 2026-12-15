@@ -1,6 +1,6 @@
 import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
-import { step } from '../../../data/actor-animations/frames.js';
+import { step } from '../shared/frames.js';
 import { basketBallerSheet } from './poses.js';
 
 const poses = basketBallerSheet.frames;

@@ -1,9 +1,9 @@
 import { EntityKind } from '../entities/kinds.js';
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import type { MoveStep } from '../../data/actor-animations/types.js';
-import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
+import { COMBAT_MOVES } from './shared/combat-moves.js';
+import type { MoveStep } from './shared/types.js';
+import { EFFECT_MOVES } from './shared/effect-moves.js';
 import { MAFIOSO_MOVES } from './mafioso/moves.js';
-import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
+import { MOVEMENT_MOVES } from './shared/movement-moves.js';
 import { PLAYER_MOVES } from './player/moves.js';
 import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';

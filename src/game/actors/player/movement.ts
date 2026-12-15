@@ -1,5 +1,5 @@
 import { PLAYER_MOVES } from './moves.js';
-import type { JumpArc, JumpArcs } from '../../../data/actor-animations/types.js';
+import type { JumpArc, JumpArcs } from '../shared/types.js';
 import { BYTE_MASK } from '../../encoding.js';
 import { wrapRows } from '../../entities/coordinates.js';
 import { ActorSignal } from '../action.js';

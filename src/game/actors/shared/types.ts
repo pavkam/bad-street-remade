@@ -1,4 +1,4 @@
-import type { ActorFrame } from '../../game/actors/actor.js';
+import type { ActorFrame } from '../actor.js';
 
 /** One timed pose of a move, optionally preceded by a horizontal shift in the actor's facing. */
 export interface MoveStep {

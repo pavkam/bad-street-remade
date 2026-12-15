@@ -1,4 +1,4 @@
-import { step } from '../../../data/actor-animations/frames.js';
+import { step } from '../shared/frames.js';
 import { speechBubbleSheet } from './poses.js';
 
 const poses = speechBubbleSheet.frames;

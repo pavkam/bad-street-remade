@@ -2,9 +2,9 @@ import { InteractionId } from '../../../data/hits.js';
 import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { step } from '../../../data/actor-animations/frames.js';
+import { step } from '../shared/frames.js';
 import { gorillaAttackSheet, gorillaSheet } from './poses.js';
-import { AssetVariantId } from '../../../data/actor-animations/combat.js';
+import { AssetVariantId } from '../shared/combat-moves.js';
 
 const attackPoses = gorillaAttackSheet.frames;
 
