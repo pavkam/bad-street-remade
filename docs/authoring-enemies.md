@@ -101,7 +101,7 @@ An entry says where an actor first stands and which way it faces (`src/game/enti
 
 Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates. Pose anchors, hurt boxes and drawn sizes describe the bitmap and stay in its pixels.
 
-A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. From
+A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. From
 `src/game/actors/mafioso/moves.ts`:
 
 ```ts
@@ -116,7 +116,7 @@ export const MAFIOSO_MOVES = {
   ...
 ```
 
-A step with a nudge is a `MoveStep { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
+A step with a nudge is a `ShiftedFrame { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
 facing just before the pose shows (positive is forward). A move that throws something names it as a
 `LinkedSpawn` (`preset`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
 goes in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`), so the order of sound requests
@@ -227,7 +227,7 @@ class BrawlerActor extends CombatantActor {
 
 A behaviour is a generator. Effects (`presentFrame`, `strike`, `loseStamina`, `award`, `face`,
 `alignLinkedAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
-shows a pose for its duration, `refresh()` hands control back to action selection, `remove()` frees the
+shows a pose for its hold, `refresh()` hands control back to action selection, `remove()` frees the
 slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
 `allowsLinkedFollowup` and `facingOnRefresh` (see section 9). Per-spawn variants come from
 `SpawnBehavior` (`MafiosoActor.initialBehavior` switches on it).
@@ -278,7 +278,7 @@ All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), r
 
 _Show and move_
 
-- `presentFrame(frame)`: show a frame's pose for its duration and set its speed and height; yields a signal.
+- `presentFrame(frame)`: show a frame's pose for its hold and set its speed and height; yields a signal.
 - `presentFrames(frames)`: `yield*` it to show a list of frames, one after the other.
 - `nudge(distance)`: shift the actor along its heading just before the next frame (positive is forward).
 - `face(mode)`: turn the actor; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the linked actor, or fixed left); the type documents them.

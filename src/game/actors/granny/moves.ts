@@ -8,9 +8,9 @@ import type { ActorFrame, ActorMotion } from '../actor.js';
 
 const poses = sheet.poses;
 
-/** The purse swings between drawn and raised; `duration` sets how fast. */
-function purseSwing(duration: number): readonly ActorFrame[] {
-  return [step(poses.PurseDrawn, { hold: duration }), step(poses.PurseRaised, { hold: duration })];
+/** The purse swings between drawn and raised; `hold` sets how fast. */
+function purseSwing(hold: number): readonly ActorFrame[] {
+  return [step(poses.PurseDrawn, { hold }), step(poses.PurseRaised, { hold })];
 }
 
 /** Purse swings that rise or sink one update at a time; `motions` gives each update's horizontal speed. */

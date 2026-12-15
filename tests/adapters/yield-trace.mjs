@@ -106,26 +106,30 @@ function recordedPoses(value, kind) {
   }
 
   // Only steps carry poses; anything else (an actor, an artwork variant) is left as it is.
-  if (value === null || typeof value !== 'object' || !('pose' in value && 'duration' in value)) {
+  if (value === null || typeof value !== 'object' || !('pose' in value && 'hold' in value)) {
     return value;
   }
 
   const stride = mafiosoMoves.walk.stride.indexOf(value);
+  // The pins recorded a frame's hold as `duration`.
+  const recorded = Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [key === 'hold' ? 'duration' : key, inner]),
+  );
 
   if (stride >= 0) {
-    return { ...value, pose: stride };
+    return { ...recorded, pose: stride };
   }
 
   const { pose } = value;
 
   if (typeof pose === 'string') {
-    return { ...value, pose: RECORDED_SLOTS[pose] ?? pose };
+    return { ...recorded, pose: RECORDED_SLOTS[pose] ?? pose };
   }
 
   const identity = identityOfPose(pose);
 
   return {
-    ...value,
+    ...recorded,
     pose:
       identity.kind === kind &&
       !(

@@ -21,7 +21,7 @@ export function step(pose: PoseRef, options: StepOptions = {}): ActorFrame {
   const motion: ActorMotion =
     speed !== undefined ? { speed } : stop === undefined ? 'preserve' : 'stop';
 
-  return { pose, duration: hold, verticalStep: ground === undefined ? shift : 'ground', motion };
+  return { pose, hold, verticalStep: ground === undefined ? shift : 'ground', motion };
 }
 
 /**

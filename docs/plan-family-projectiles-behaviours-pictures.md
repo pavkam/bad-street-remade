@@ -13,7 +13,7 @@ The ball (random height each update, stops above row 20), the banana (alternatin
 differ in the loop and stay as they are.
 
 Proposal, after #670: `ProjectileActor extends EffectActor` in `actors/effect.ts` (or a file of its own beside it) with one authored move
-`{ flight: MoveStep, hit: StrikeRequest, hitCue?, expireCue? }` and the hooks `initialBehavior` = fly. `ThrownObjectActor` stops
+`{ flight: ShiftedFrame, hit: StrikeRequest, hitCue?, expireCue? }` and the hooks `initialBehavior` = fly. `ThrownObjectActor` stops
 writing `travelingImpact`/`finishTravelingImpact` itself and delegates to the base (it keeps collectables, bombs, bounce). A family writes
 `kinds: { [id]: { actor: ProjectileActor, projectile: moves.spark } }` or a two-line subclass. The Hopper's `SparkActor` shrinks to that.
 Shipped change: only the code path of the purse and the invisible projectile moves. Proof of identity: the lifecycle pin

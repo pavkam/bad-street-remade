@@ -110,10 +110,12 @@ export function recordedSelectors(value, ownerKind) {
   const entries = Object.entries(value)
     // The pose the pushed victim lines up with is new; the pose that aligns a held one was a number.
     .filter(([key]) => key !== 'awayPose')
+    // The pins recorded a frame's hold as `duration`.
+    .map(([key, inner]) => [key === 'hold' ? 'duration' : key, inner])
     .map(([key, inner]) =>
       key === 'alignPose'
         ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]
-        : key === 'pose' && 'duration' in value
+        : key === 'pose' && 'hold' in value
           ? ['image', recordedSelector(inner, ownerKind)]
           : [key, recordedSelectors(inner, ownerKind)],
     );
