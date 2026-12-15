@@ -12,7 +12,7 @@ import { BasketBallerActor } from './basket-baller.js';
 import { MafiosoBladeActor } from './mafioso-blade.js';
 import { GrannyActor } from './granny.js';
 import { GorillaActor } from './gorilla.js';
-import { BulldogActor } from './bulldog.js';
+import { BulldogActor } from './bulldog/actor.js';
 import { KarateGuyActor } from './karate-guy.js';
 import { GorillaAttackActor } from './gorilla-attack.js';
 import { KarateHandsActor } from './karate-hands.js';

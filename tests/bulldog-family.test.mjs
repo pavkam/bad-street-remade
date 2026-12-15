@@ -5,7 +5,7 @@ import { actorPoses } from '../dist/data/actor-poses.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { BULLDOG_MOVES } from '../dist/data/actor-animations/bulldog.js';
+import { BULLDOG_MOVES } from '../dist/game/actors/bulldog/moves.js';
 
 // The bulldog's authored values as its consumers see them, in key order. Pinned before the family
 // moved into src/game/actors/bulldog/ and rebuilt as declarations; the values must not change.

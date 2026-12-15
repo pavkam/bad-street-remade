@@ -114,6 +114,9 @@ export async function originalScoreRecords(root) {
   };
 }
 
+/** Families whose moves moved beside their actor class. */
+const MOVES_MODULE = { bulldog: 'game/actors/bulldog/moves.js' };
+
 export async function catalog(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
   const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES } = await originalScoreRecords(root);
@@ -136,7 +139,9 @@ export async function catalog(root) {
   uses[4].push('extra life award');
 
   for (const family of actors) {
-    const { ANIMATION_CONTENT, ...exports } = await module(`data/actor-animations/${family}.js`);
+    const { ANIMATION_CONTENT, ...exports } = await module(
+      MOVES_MODULE[family] ?? `data/actor-animations/${family}.js`,
+    );
 
     // Moves authored as named parts (e.g. PLAYER_MOVES) name each cue request `<name>Cue`;
     // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.

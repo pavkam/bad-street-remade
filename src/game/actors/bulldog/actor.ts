@@ -1,9 +1,9 @@
-import { BULLDOG_MOVES } from '../../data/actor-animations/bulldog.js';
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from './action.js';
-import { Facing } from '../entities/motion-rules.js';
-import type { ActorSequence } from './actor.js';
-import { CombatantActor } from './combatant.js';
+import { COMBAT_MOVES } from '../../../data/actor-animations/combat.js';
+import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { Facing } from '../../entities/motion-rules.js';
+import type { ActorSequence } from '../actor.js';
+import { CombatantActor } from '../combatant.js';
+import { BULLDOG_MOVES } from './moves.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class BulldogActor extends CombatantActor {
