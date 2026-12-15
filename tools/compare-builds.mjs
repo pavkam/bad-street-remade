@@ -183,6 +183,11 @@ async function load(directory) {
 
 /** Whether the build itself counts the slot as in use: it asks its own pool, not a constant of the tool. */
 function slotInUse(stage, slot) {
+  // A build from before the pool could say it holds a free slot as the original's role byte.
+  if (typeof stage.game.entities.inUse !== 'function') {
+    return stage.entities[slot].role !== UNUSED_ROLE;
+  }
+
   for (const occupied of stage.game.entities.inUse()) {
     if (occupied.slot === slot) {
       return true;
