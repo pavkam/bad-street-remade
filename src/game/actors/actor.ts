@@ -4,7 +4,7 @@ import type { ActorContext } from './context.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
-import { type Entity, FLOOR_ROW, heldArtwork } from '../entities/pool.js';
+import { type Entity, FLOOR_ROW, heldArtwork, linkedOf } from '../entities/pool.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -288,7 +288,7 @@ export abstract class Actor {
       case 'linked-bearing': {
         // Faces the linked actor, or the point a fixed distance ahead of it (its bearing): it faces
         // left unless it is left of that place on the ring (`isLeftOf`).
-        const linked = state.linked;
+        const linked = linkedOf(state);
         const targetX =
           mode === 'linked-bearing'
             ? worldCoordinate(
@@ -534,7 +534,7 @@ export abstract class Actor {
   linkedCommandMatches(): boolean {
     return sameIdentity(
       this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
-      this.game.actors.get(this.state.linked.slot)?.control.lastSelection?.identity,
+      this.game.actors.get(linkedOf(this.state).slot)?.control.lastSelection?.identity,
     );
   }
 

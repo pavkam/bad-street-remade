@@ -1,5 +1,5 @@
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
-import { VERTICAL_MOTION_STEPS } from '../entities/pool.js';
+import { linkedOf, VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { requiredAt } from '../encoding.js';
 import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
@@ -117,7 +117,7 @@ export abstract class EffectActor extends Actor {
 
   /** The motion heads the way the linked actor faces. */
   copyLinkedMovementFacing(): void {
-    this.state.motionHeading = headingOf(this.state.linked.facing);
+    this.state.motionHeading = headingOf(linkedOf(this.state).facing);
   }
 
   /**
