@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { assignPlayerState } from './session-probe.mjs';
+import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { runSession } from './level-game-fixture.mjs';
+import { runSession } from './adapters/level-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 

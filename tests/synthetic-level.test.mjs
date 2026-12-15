@@ -10,7 +10,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { cast } from '../dist/scenarios/cast.js';
 import { sixthStreet } from '../dist/scenarios/level-six.js';
 import { tenthStreet } from '../dist/scenarios/level-ten.js';
-import { runSession } from './level-game-fixture.mjs';
+import { runSession } from './adapters/level-game-fixture.mjs';
 
 // A street authored from a definition and a scenario alone. It borrows the sixth street's
 // panorama and cast, follows the tenth street and hands on to the sixth.

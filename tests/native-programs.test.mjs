@@ -1,4 +1,4 @@
-import { recordedEntity, setRecorded } from './recorded-entity.mjs';
+import { recordedEntity, setRecorded } from './adapters/recorded-entity.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';

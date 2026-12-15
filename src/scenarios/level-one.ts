@@ -8,6 +8,8 @@ export const firstStreet = {
   id: 1,
   nextId: 2,
   timeLimitSeconds: 160,
+  // Pixels (before the margin) within which enemies act on the player.
+  // The shortest reach of the ten streets: the first street's enemies engage from 27 pixels.
   enemyReach: 27,
   fastMomentum: false,
   backgroundLayout: 0,

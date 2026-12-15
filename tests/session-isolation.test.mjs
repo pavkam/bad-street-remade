@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { capture, createScenarios } from './present-frames-scenarios.mjs';
+import { capture, createScenarios } from './pins/present-frames/present-frames-scenarios.mjs';
 
 // Two games in one process share no mutable state: running them interleaved, with different
 // profiles and inputs, gives each exactly the pictures it gives when it runs alone.
