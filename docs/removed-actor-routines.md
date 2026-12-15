@@ -514,3 +514,43 @@ Writers traced, not observed:
    maps that one request (`outcome` in `asset-allocation-capture.mjs`).
 
 Restore with `git show <the commit before this one>:src/game/entities/assets.ts`.
+
+## Player moves kept only for research: `shortPunch` and `alternatePunch`
+
+Removed from `src/game/actors/player/attacks.ts` (two routines of `PlayerAttackMoves`) and
+`src/game/actors/player/moves.ts` (their two move tables) in the commit that adds this entry (branch
+`work/dead-moves`). Each carried "Recovered interior entry; retained for original-program correspondence".
+The poses `ShortPunch` and `AlternatePunch` stay: `combinationStrike` shows them.
+
+Writers traced:
+
+1. **TypeScript writers.** A player routine starts only through `PlayerActor.attackMove(name)`, `movementMove` or
+   `reactionMove`, which index the move classes by a typed name. Attack names come from `FAMILY_STRIKES` and the
+   literals `'forwardThrow'`, `'sweep'`, `'jumpKick'` in `player/actor.ts`; neither name is among them. At the
+   parent commit `git grep` for the names found the definitions and `tests/audio-cues/catalog.json` only (below);
+   no string-keyed dispatch reaches `PlayerAttackMoves`.
+2. **Original, at tag `dos-verification-v1`.** `tools/verification/actors/native-correspondence.json` gives the
+   routines' script entries: `shortPunch` 353, `alternatePunch` 358. The original picks a script as
+   `ACTION_SCRIPTS[action & 127]` (`commands-reference.ts`, `assets-reference.ts`), where the action number is
+   `actionForCommand`: the bank cell `COMMAND_ACTIONS[set].commands[command & 127]`, the bank's `fallback`, or for
+   the player's attack commands 16 to 31 the stage row `STAGE_ATTACK_ACTIONS`
+   (`tools/verification/actors/action-programs.ts`, `command-actions.ts`, `actor-profiles.json`). Entry 353 is
+   `ACTION_SCRIPTS[2]` and 358 is `ACTION_SCRIPTS[3]`; they occur once each in that table. Action numbers 2 and 3 occur in
+   none of the 17 command banks, none of the 17 fallbacks and none of the 11 stage attack rows (enumerated by
+   script). The death restart (`beginRequestedEntityAction(entity, 3)`) passes _command_ 3, which goes through the
+   bank like any other. No script step jumps to entries 353 or 358 (`return actionStep353/358` does not occur);
+   `analysis/typescript-call-graph.json` lists `original_entries: []` for both methods, and
+   `analysis/script-callbacks.json` (63 callback targets, 0 of them these routines) selects scripts by no other route.
+
+Evidence kept: `tests/audio-cues/catalog.json` lists "player.shortPunch" and "player.alternatePunch" among the
+requesters of cue 15. The catalog is generated from the move tables, so `tests/adapters/recorded/legacy-names.mjs`
+exports `removedMoves` (built from the game's own pieces) and `tests/audio-cues/catalog.mjs` and the player-family pin
+add them back in their old place; the committed catalog and pin are unchanged.
+
+**Not removed: `shortStrike`.** Its script (entry 579) is `ACTION_SCRIPTS[9]`, `[13]` and `[20]`. Actions 13 and 20 sit in
+command banks 9 to 16 (the banks of the later entity sets, which are shifted windows of one table; commands 104 and 111
+in bank 9, 72/79/96 in bank 10 and so on), so the original can select the script for those sets when they receive such a
+command. No TypeScript routine selects it either, and whether any entity is ever sent those commands is not traced
+yet; it stays until that is settled.
+
+Restore with `git show <the commit before this one>:src/game/actors/player/attacks.ts` (and `moves.ts`).

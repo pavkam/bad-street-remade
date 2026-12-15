@@ -6,6 +6,46 @@ import { recordedSelectors } from './recorded-selectors.mjs';
 // (mafiosoNearAttack -> nearAttack, BulldogBite -> Bite, MAFIOSO_MOVES -> moves). The pins hash the
 // values under their recorded names, so these tables map the new names back; nothing else about
 // the pinned values changed.
+/**
+ * The moves the game no longer has, by family, built from the game's own pieces: two player tables
+ * (and routines) that no input or table selected (docs/removed-actor-routines.md, "Player moves kept
+ * only for research"). The pins hash the player's moves with them, in their old place ahead of
+ * `combinationStrike`, and the cue catalog lists them as requesters of the punch cue.
+ */
+export async function removedMoves() {
+  const { step } = await import('../../../dist/game/actors/shared/frames.js');
+  const { actorPoses } = await import('../../../dist/game/actors/sheets.js');
+  const { InteractionId } = await import('../../../dist/game/actors/interactions.js');
+  const { SoundCueId } = await import('../../../dist/game/audio/sound-cues.js');
+  const poses = actorPoses[EntityKind.Player].poses;
+  const settle = step(poses.Ready, { ground: true, stop: true });
+
+  return {
+    player: [
+      [
+        'shortPunch',
+        {
+          strikeCue: SoundCueId.Punch,
+          strike: step(poses.ShortPunch),
+          hit: { definition: InteractionId.Knockdown, anchor: 44 },
+          followThrough: step(poses.ShortPunch, { hold: 3 }),
+          settle,
+        },
+      ],
+      [
+        'alternatePunch',
+        {
+          strikeCue: SoundCueId.Punch,
+          strike: step(poses.AlternatePunch),
+          hit: { definition: InteractionId.Knockdown, anchor: 44 },
+          followThrough: step(poses.AlternatePunch, { hold: 3 }),
+          settle,
+        },
+      ],
+    ],
+  };
+}
+
 const LEGACY_MOVES = {
   'player/moves': {
     export: 'PLAYER_MOVES',
@@ -244,6 +284,15 @@ async function withRecordedTuning(module, moves) {
 }
 
 /** [recorded export name, moves table under its recorded move names] for a family's moves module. */
+/** The tables with the removed ones back in their old place, ahead of `shortStrike`. */
+function withRemovedMoves(authored, removed) {
+  return Object.fromEntries(
+    Object.entries(authored).flatMap(([key, value]) =>
+      key === 'shortStrike' ? [...removed, [key, value]] : [[key, value]],
+    ),
+  );
+}
+
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
@@ -251,7 +300,12 @@ export async function legacyMoves(module) {
     module === 'props/thrown-object-moves'
       ? await thrownObjectMoves()
       : (await import(`../../../dist/game/actors/${module}.js`)).moves;
-  const moves = await withRecordedTuning(module, authored);
+  const moves = await withRecordedTuning(
+    module,
+    module === 'player/moves'
+      ? withRemovedMoves(authored, (await removedMoves()).player)
+      : authored,
+  );
 
   return [
     exportName,

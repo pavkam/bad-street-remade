@@ -2,7 +2,11 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
 import { installUnreachableCues } from '../adapters/audio-cue.mjs';
-import { legacyMoveName, thrownObjectMoves } from '../adapters/recorded/legacy-names.mjs';
+import {
+  legacyMoveName,
+  removedMoves,
+  thrownObjectMoves,
+} from '../adapters/recorded/legacy-names.mjs';
 
 // Names for the original instrument slots belong to the historical correspondence.
 const originalPatchOrder = [
@@ -181,7 +185,10 @@ export async function catalog(root) {
 
     // Moves authored as named parts (e.g. PLAYER_MOVES) name each cue request `<name>Cue`;
     // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.
-    const named = Object.values(exports).flatMap((moves) => Object.entries(moves));
+    const named = [
+      ...((await removedMoves())[family] ?? []),
+      ...Object.values(exports).flatMap((moves) => Object.entries(moves)),
+    ];
 
     for (const [action, animation] of [...named, ...Object.entries(ANIMATION_CONTENT ?? {})]) {
       const selections = [
