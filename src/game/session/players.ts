@@ -39,7 +39,8 @@ export interface LifecycleServices {
   pollKey(): string | undefined;
   redrawLives(): void;
   markTimerTilesDirty(): void;
-  enterHighScore(): Promise<void>;
+  /** Shows the high-score table for the finished game; `returnToMenu` when a key there leaves for the menu. */
+  enterHighScore(): Promise<{ readonly returnToMenu: boolean }>;
 }
 /** Both players' state, the stage counter and the turn, death and stage-completion rules. */
 export interface PlayerState {
@@ -241,10 +242,18 @@ export class PlayerSession {
         return 'end-demo';
       }
 
-      if ((await this.loseLife(services)) === 'game-over') {
+      const { gameOver, returnToMenu } = await this.loseLife(services);
+
+      if (gameOver) {
         return 'attract';
       }
-    } else if (!this.stageCleared()) {
+
+      this.leaveStage(services);
+
+      return returnToMenu ? 'attract' : 'restart-stage';
+    }
+
+    if (!this.stageCleared()) {
       return 'continue';
     }
 
@@ -254,20 +263,23 @@ export class PlayerSession {
   }
 
   /** The player died: take a life (the high-score table follows the last one) and hand over the turn. */
-  private async loseLife(services: LifecycleServices): Promise<'game-over' | 'next-turn'> {
+  private async loseLife(
+    services: LifecycleServices,
+  ): Promise<{ gameOver: boolean; returnToMenu: boolean }> {
     this.active.lives--;
     const exhausted = this.active.lives === 0;
+    let returnToMenu = false;
 
     services.redrawLives();
 
     if (exhausted) {
       services.markTimerTilesDirty();
-      await services.enterHighScore();
+      ({ returnToMenu } = await services.enterHighScore());
     }
 
     this.switchPlayerState();
 
-    return this.active.lives === 0 ? 'game-over' : 'next-turn';
+    return { gameOver: this.active.lives === 0, returnToMenu };
   }
 
   /** While the stage is held, start the clear delay once the street is empty; then count it down. */

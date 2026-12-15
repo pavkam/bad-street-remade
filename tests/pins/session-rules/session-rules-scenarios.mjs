@@ -255,6 +255,8 @@ function lifecycle() {
         markTimerTilesDirty: () => calls.push('timer'),
         enterHighScore: async () => {
           calls.push('high-score');
+
+          return { returnToMenu: false };
         },
       });
 

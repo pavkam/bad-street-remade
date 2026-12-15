@@ -7,7 +7,7 @@ import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
-import { SoundCueId, SoundSequence } from '../audio/sound-cues.js';
+import { SoundCueId } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
@@ -99,7 +99,7 @@ export class StagePlay {
     }
 
     if (state.audio.soundSequence === SoundCueId.Knockdown) {
-      state.audio.soundSequence = SoundSequence.Music;
+      state.audio.soundSequence = SoundCueId.StreetTheme;
     }
 
     state.session.active.completion = STAGE_HELD;
@@ -197,21 +197,12 @@ export class StagePlay {
         return 'attract';
       }
 
-      const highScore = { returnToMenu: false };
       const outcome = await state.session.handlePlayerDeathOrStageCompletion({
         pollKey: () => this.game.pollKey(),
         redrawLives: () => state.hud.drawActivePlayerLives(this.game.invalidateTiles),
         markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
-        enterHighScore: async () => {
-          highScore.returnToMenu = (
-            await state.highScores.insertHighScoreAndRequestName(this.game.highScores)
-          ).returnToMenu;
-        },
+        enterHighScore: () => state.highScores.insertHighScoreAndRequestName(this.game.highScores),
       });
-
-      if (highScore.returnToMenu) {
-        return 'attract';
-      }
 
       if (outcome === 'end-demo') {
         await this.game.finishAttractDemo();
