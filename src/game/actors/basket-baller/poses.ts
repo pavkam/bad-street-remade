@@ -1,4 +1,5 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The BasketBaller's poses, in the order its sprite sheet holds them (never sort it). */
@@ -35,7 +36,7 @@ export const sheet = poseSheet(
 
 /** The Basketball's poses, in the order its sprite sheet holds them (never sort it). */
 export const ballSheet = poseSheet('basketball', {
-  Ball: { anchor: 24, hurt: { near: 256, far: 256, floor: 254, ceiling: 254 }, bearing: 8 },
+  Ball: { anchor: 24, hurt: UNTOUCHABLE, bearing: 8 },
 });
 
 export const poses = {
