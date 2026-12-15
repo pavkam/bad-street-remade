@@ -1,0 +1,144 @@
+// Watches an actor lifecycle from outside: which actor methods run, in what order, and which scripts
+// tick and are cancelled, update by update. The watched names are the surface families and the engine
+// call (the actor's verbs and the cycle's entry points), so the trace holds while the class that
+// implements them is reorganised; a script is named by the order it was first seen in.
+import { Script } from '../../dist/game/scripting.js';
+import { recordedEntity } from './recorded-entity.mjs';
+
+/** The actor methods the engine and the families call. A name an actor lacks is skipped. */
+const WATCHED = [
+  'advance',
+  'refresh',
+  'resume',
+  'remove',
+  'presentFrame',
+  'beginBehavior',
+  'beforeFrame',
+  'react',
+  'stopReaction',
+  'saveCurrentAction',
+  'saveFixedAction',
+  'requestSignal',
+  'requestImpact',
+  'dispose',
+  'face',
+  'nudge',
+  'spawn',
+  'interact',
+  'broadcast',
+  'sound',
+  'replaceAsset',
+  'hurt',
+  'award',
+];
+
+/** The entity fields a row records, by their recorded names (see recorded-entity.mjs). */
+const FIELDS = [
+  'role',
+  'x',
+  'y',
+  'facing',
+  'direction',
+  'actionMode',
+  'actionLockTicks',
+  'frameSelector',
+  'frameDuration',
+  'frameDurationCopy',
+  'health',
+  'linkedSlot',
+  'linkedState',
+  'targetSlot',
+  'side',
+  'assetVariant',
+  'previousAssetVariant',
+  'animationFrame',
+  'horizontalDelta',
+  'timeoutTrigger',
+  'boundaryMode',
+  'motionPhase',
+  'motionRate',
+];
+
+/**
+ * Starts watching a played stage. `events` collects what happened since the last `takeEvents`;
+ * `stop` puts everything back.
+ */
+export function watchLifecycle(stage) {
+  const { actors } = stage.game;
+  const create = actors.create;
+  const tick = Script.prototype.tick;
+  const cancel = Script.prototype.cancel;
+  const scriptIds = new Map();
+  const wrapped = new WeakSet();
+  let events = [];
+
+  const idOf = (script) => {
+    if (!scriptIds.has(script)) {
+      scriptIds.set(script, scriptIds.size);
+    }
+
+    return scriptIds.get(script);
+  };
+
+  Script.prototype.tick = function (...args) {
+    const before = this.status;
+    const result = tick.apply(this, args);
+
+    events.push(`script${idOf(this)}.tick ${before}>${this.status}`);
+
+    return result;
+  };
+
+  Script.prototype.cancel = function (...args) {
+    const before = this.status;
+    const result = cancel.apply(this, args);
+
+    events.push(`script${idOf(this)}.cancel ${before}>${this.status}`);
+
+    return result;
+  };
+
+  actors.create = function (slot) {
+    const actor = create.call(this, slot);
+
+    if (!wrapped.has(actor)) {
+      wrapped.add(actor);
+
+      for (const name of WATCHED) {
+        const method = actor[name];
+
+        if (typeof method === 'function') {
+          actor[name] = function (...args) {
+            events.push(`${slot}.${name}`);
+
+            return method.apply(this, args);
+          };
+        }
+      }
+    }
+
+    return actor;
+  };
+
+  return {
+    takeEvents() {
+      const taken = events;
+
+      events = [];
+
+      return taken;
+    },
+    stop() {
+      Script.prototype.tick = tick;
+      Script.prototype.cancel = cancel;
+      actors.create = create;
+    },
+  };
+}
+
+/** One slot's recorded fields, in order, as one line. */
+export function entityRow(entity) {
+  const recorded = recordedEntity(entity);
+
+  return FIELDS.map((field) => recorded[field] ?? '').join(',');
+}
