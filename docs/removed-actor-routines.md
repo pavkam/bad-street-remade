@@ -463,6 +463,7 @@ Restore with `git show <parent of the commit adding this entry>:src/game/entitie
 Removed from `src/game/actors/interactions.ts` and `families.ts` (`interactionsOf` no longer fills it in). Reader/writer trace (`rg "Unreferenced|UNREFERENCED_HIT"` over `src`, `tests`, `tools` at the parent commit): no move or actor requests it as `definition`, and no recorded fixture holds it as a struck hit; the only users were the table (which kept index 25 filled so the later hits keep their recorded numbers) and the geometry pin, which draws over all 29 recorded entries. Both now live in `tests/adapters/recorded/hit-numbers.mjs` (`RECORDED_HITS`, with the definition kept there).
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/interactions.ts`.
+
 ## Artwork variants 3 (lower band) and 6 (three columns): no kind selects them
 
 Removed from `src/game/entities/artwork-rules.ts` in the commit that adds this entry (the branch
