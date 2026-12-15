@@ -124,6 +124,24 @@ The `entry` argument is the checkpoint the street was entered from. An entry lat
 
 Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a street with fights that pause scrolling and an end-of-street scalper.
 
+### Checking the artwork budget and the entity cap
+
+Two limits are invisible in the script. Only five entities fit (the player takes one), and two kinds whose artwork claims the same tiles cannot be on screen together (the lower-left and lower-right enemy positions are each other's twin, so two ordinary enemies fit, a third does not; the tall basket baller, the full-field motorcyclist and the speech bubble claim more). When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
+
+```js
+import { checkStreetArtwork } from './dist/game/streets/artwork-check.js';
+import { FAMILIES, rolesOf } from './dist/game/actors/families.js';
+
+const roles = rolesOf([...FAMILIES, myFamily]);
+
+for (const finding of checkStreetArtwork(myScenario, (kind) => roles[kind])) {
+  console.log(finding.message);
+}
+// street 12 (opening), wave "Lead mafioso": Fatty (Fatty) needs artwork tiles held by Lead mafioso (Mafioso), Bulldog (Bulldog); it waits until they leave
+```
+
+A wave is a run of spawns with no wait, repeat or timeout between them, and it starts empty apart from the player, so actors an earlier wave left alive are not counted. The check changes no behaviour; a finding is information, and [tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists those of the shipped ten with what the engine does for each. Whether new streets may exceed the original limits is undecided.
+
 ## 3. Art
 
 The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `street-NN.json` and one PNG per graphics profile. Excerpt of `street-05.json`:
