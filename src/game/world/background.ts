@@ -2,14 +2,31 @@ import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from './street-
 import { getPanorama } from '../rendering/scene/panorama.js';
 import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
-import type { GameComponents } from '../components.js';
+import type { StreetCamera } from './street-camera.js';
+import type { EntityMotion } from '../entities/motion.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { PlayerSession } from '../session/players.js';
+import type { StreetRegistry } from '../streets/registry.js';
+import type { StageDirector } from './stage.js';
+import type { RandomInteger } from '../random.js';
+
+/** What the background reads of the game: the camera, the scrolling actors, the renderer's response counters and the stage. */
+export interface BackgroundWorldContext {
+  readonly camera: Pick<StreetCamera, 'advance' | 'consumeHitOffsetDraws' | 'worldColumn'>;
+  readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
+  readonly randomInteger: RandomInteger;
+  readonly renderer: Pick<SceneRenderer, 'profile' | 'rendererResponseCount' | 'street'>;
+  readonly session: Pick<PlayerSession, 'active'>;
+  readonly stage: Pick<StageDirector, 'encounter'>;
+  readonly streets: Pick<StreetRegistry, 'definition'>;
+}
 
 export class BackgroundWorld {
   stageLayoutSelector: BackgroundLayoutId = 0;
   private entry: StreetCues | undefined;
   private lastCheckedColumn: number | undefined;
 
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: BackgroundWorldContext) {}
 
   enterStreet(layout: BackgroundLayoutId): number {
     const { streetId, checkpoint } = this.game.session.active;

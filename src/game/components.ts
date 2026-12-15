@@ -54,7 +54,7 @@ export class GameComponents {
   readonly actorClasses: ActorClasses;
   /** The spawn presets of the game's families, by preset number. */
   readonly spawns: Readonly<Record<number, ActorSpawn>>;
-  readonly spriteRenderer = new SpriteRenderer(this);
+  readonly spriteRenderer: SpriteRenderer;
   readonly ega = new EgaRenderer(this);
   readonly cga = new CgaRenderer(this);
   readonly speaker: SpeakerMixer;
@@ -69,18 +69,18 @@ export class GameComponents {
   readonly actors: ActorRoster;
   /** What actors may use of the game; see ActorContext. */
   readonly actorContext: ActorContext;
-  readonly actionFrames = new ActorScheduler(this);
+  readonly actionFrames: ActorScheduler;
   readonly entityAssets: EntityAssets;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
-  readonly background = new BackgroundWorld(this);
+  readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer = new SceneRenderer(this);
   readonly session: PlayerSession;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
   readonly hud: GameHud;
-  readonly stage: StageDirector = new StageDirector(this);
-  readonly timing = new GameTiming(this);
+  readonly stage: StageDirector;
+  readonly timing = new GameTiming();
   readonly highScores: HighScores;
   constructor(
     readonly randomInteger: RandomInteger = sampleRandomInteger,
@@ -116,6 +116,7 @@ export class GameComponents {
     // and the HUD read each other's labels, so each is handed the other through a getter that
     // resolves once both exist.
     const hud = (): GameHud => this.hud;
+    const stage = (): StageDirector => this.stage;
 
     this.audio = new ScorePlayer();
     this.speaker = this.audio.speaker;
@@ -124,7 +125,10 @@ export class GameComponents {
     this.session = new PlayerSession({
       entities: this.entities,
       streets: this.streets,
-      stage: this.stage,
+      // The stage director needs the session too (for the encounters it starts); built later.
+      get stage(): StageDirector {
+        return stage();
+      },
       renderer: this.renderer,
     });
     this.score = new PlayerScore({ session: this.session, audio: this.audio });
@@ -145,6 +149,34 @@ export class GameComponents {
       get hud(): GameHud {
         return hud();
       },
+    });
+    this.spriteRenderer = new SpriteRenderer({ renderer: this.renderer });
+    this.actionFrames = new ActorScheduler({
+      actors: this.actors,
+      entities: this.entities,
+      entityAssets: this.entityAssets,
+      session: this.session,
+      streets: this.streets,
+    });
+    this.stage = new StageDirector({
+      entities: this.entities,
+      streets: this.streets,
+      encounters: {
+        camera: this.camera,
+        entities: this.entities,
+        entityAssets: this.entityAssets,
+        session: this.session,
+        spawns: this.spawns,
+      },
+    });
+    this.background = new BackgroundWorld({
+      camera: this.camera,
+      motion: this.motion,
+      randomInteger: this.randomInteger,
+      renderer: this.renderer,
+      session: this.session,
+      stage: this.stage,
+      streets: this.streets,
     });
     this.actorContext = {
       interactions,
