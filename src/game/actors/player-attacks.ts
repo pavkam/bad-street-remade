@@ -204,14 +204,14 @@ export abstract class PlayerAttacks extends PlayerMovement {
     }
 
     // The player's vertical position is raised by a fixed height step while the kick can hit.
-    this.stepUpOneLane();
+    this.riseForKick();
 
     for (const frame of move.kick) {
       yield this.presentFrame(frame);
       this.interact(move.hit);
     }
 
-    this.stepDownOneLane();
+    this.descendFromKick();
 
     for (const frame of move.descent) {
       yield this.presentFrame(frame);

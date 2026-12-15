@@ -194,7 +194,6 @@ Writer and reader trace (`git grep` in `src`, `tests`, `tools`, `docs`):
   still used locally (`outsideLeft`, `outsideRight`).
 - `requestedAssetVariant`: written by the allocation search, the release and the replacement
   (`assets.ts`); the only readers were the allocation capture. The variants are passed as arguments.
-- No original callback or table entry selects these writers.
 
 Pins: `geometry.json` and `asset-allocation.json` were re-recorded from the code before this
 change with captures that no longer read the fields; `entity-residue.json` lost only the keys

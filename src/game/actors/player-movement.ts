@@ -6,8 +6,8 @@ import { ActorSignal } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { PlayerReactions } from './player-reactions.js';
 
-/** Rows between two height lanes. */
-const LANE_STEP = 32;
+/** Rows the player rises while a jump kick can hit. */
+const JUMP_KICK_RISE = 32;
 /** Jump momentum from which a jump counts as long. */
 const LONG_JUMP_THRESHOLD = 195;
 
@@ -95,14 +95,14 @@ export abstract class PlayerMovement extends PlayerReactions {
     yield this.presentFrame(round.recover);
   }
 
-  /** Raises the actor one height step, wrapping within a page. */
-  stepUpOneLane(): void {
-    this.state.y = wrapRows(this.state.y + LANE_STEP);
+  /** Raises the player for the jump kick's hit window, wrapping within a page. */
+  riseForKick(): void {
+    this.state.y = wrapRows(this.state.y + JUMP_KICK_RISE);
   }
 
-  /** Lowers the actor one height step, wrapping within a page. */
-  stepDownOneLane(): void {
-    this.state.y = wrapRows(this.state.y - LANE_STEP);
+  /** Brings the player back down after the jump kick's hit window. */
+  descendFromKick(): void {
+    this.state.y = wrapRows(this.state.y - JUMP_KICK_RISE);
   }
 
   /** Whether the jump has built up less momentum than a long jump needs. */

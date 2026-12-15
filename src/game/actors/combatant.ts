@@ -5,7 +5,7 @@ import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
 import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { wrapPixels } from '../entities/coordinates.js';
+import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, BoundaryMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
@@ -17,8 +17,6 @@ import { isDepleted } from './actor-world.js';
 const IMPACT_SOUND_SEQUENCE = 20;
 /** Pixels added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN = 8;
-/** The world is two pages of 256 units; the second page starts here. */
-const SECOND_PAGE_START = 256;
 /** On the second page the actor has cleared its side once it is more than this many pixels in. */
 const SECOND_PAGE_ENTRY_LIMIT = 37;
 /** On the first page the actor has cleared its side once it is left of this pixel. */
@@ -581,7 +579,7 @@ export abstract class CombatantActor extends GameActor {
   passesEntryLimit(): boolean {
     const pageX = wrapPixels(this.state.x);
 
-    if (this.state.x >= SECOND_PAGE_START) {
+    if (this.state.x >= PAGE_WIDTH) {
       return SECOND_PAGE_ENTRY_LIMIT < pageX;
     }
 
