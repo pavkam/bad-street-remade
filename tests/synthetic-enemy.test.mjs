@@ -105,7 +105,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
     game.actors.prepareActions();
     game.actionFrames.advanceEntityActionFrames(services);
     game.entities.framesPending = 1;
-    game.renderGeometry.prepareEntitiesForRendering();
+    game.renderPreparation.prepareEntitiesForRendering();
     game.frames.updateEntitySpriteFrames();
     walked = Math.min(walked, game.entities.items[1].x);
 

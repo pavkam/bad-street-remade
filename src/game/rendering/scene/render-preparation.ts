@@ -1,7 +1,7 @@
-import { EDGE_MASK_ARTWORK_CELLS, FRAME_CELL_OFFSETS } from '../../data/entity-rules.js';
-import { isNegativeByte, requiredAt, toByte } from '../encoding.js';
+import { EDGE_MASK_ARTWORK_CELLS, FRAME_CELL_OFFSETS } from '../../../data/entity-rules.js';
+import { isNegativeByte, requiredAt, toByte } from '../../encoding.js';
 
-import type { GameComponents } from '../components.js';
+import type { GameComponents } from '../../components.js';
 
 /** The first owner record (artwork cell 0) is the street band's lead sprite: its owner places the prop's anchor. */
 const LEAD_SLOT = 0;
@@ -15,8 +15,8 @@ function isOwned(owner: number): boolean {
   return !isNegativeByte(owner);
 }
 
-/** RenderGeometry owns this subsystem's values and operations. */
-export class RenderGeometry {
+/** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */
+export class RenderPreparation {
   constructor(readonly game: GameComponents) {}
   /** Owner grids, entity positions and visibility bits retain their original aliases. */
   prepareEntitiesForRendering(): void {
