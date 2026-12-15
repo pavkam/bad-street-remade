@@ -18,8 +18,6 @@ import { GameParameters } from '../parameters.js';
 import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
-/** The checkpoint penalties wrap after the last one (three checkpoints, four entries). */
-const CHECKPOINT_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.length - 1;
 /**
  * The menu offers a street only up to the furthest one reached, and the original keeps that
  * record for the first eight streets; later streets never raise it. Streets added beyond the
@@ -33,6 +31,8 @@ export const INITIAL_FURTHEST_STREET = 3;
 const LEAVE_STAGE_KEY = '1';
 /** The decimal base of the stage counter's digits. */
 const DECIMAL_BASE = 10;
+/** The stage counter shows two digits, so it wraps back to zero after 99. */
+const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
 /** A street's time limit counts down from a whole number of tens of seconds. */
 const TIME_LIMIT_STEP_SECONDS = 10;
 
@@ -119,6 +119,11 @@ export class PlayerSession {
   }
 
   mode: SessionMode = { kind: 'attract' };
+  /** Whether both players are in the game (not one player, and not the demo). */
+  get isTwoPlayerGame(): boolean {
+    return this.playerCount === 2;
+  }
+
   get playerCount(): number {
     return this.mode.kind === 'attract' ? 0 : this.mode.count;
   }
@@ -187,8 +192,7 @@ export class PlayerSession {
   advanceStageState(): { streetId: number } {
     // The progress digit is the ones place of the stage number just completed.
     this.active.passedStageDigit = this.active.stageNumber % DECIMAL_BASE;
-    // The counter shows two digits, so it wraps back to zero after 99.
-    this.active.stageNumber = (this.active.stageNumber + 1) % 10 ** STAGE_NUMBER_CELLS;
+    this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
     const streetId = this.game.streets.definition(this.active.streetId).nextId;
 
     this.active.streetId = streetId;
@@ -242,11 +246,9 @@ export class PlayerSession {
     const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
     // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
     const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
-    // Kept: the checkpoint wraps in its mask exactly as the original's table index does.
-    const penalty = requiredAt(
-      GameParameters.stage.checkpointTimePenaltySeconds,
-      this.active.checkpoint & CHECKPOINT_WRAP_MASK,
-    );
+    // The last checkpoint wraps to the first (the original's table index wraps the same way).
+    const penalties = GameParameters.stage.checkpointTimePenaltySeconds;
+    const penalty = requiredAt(penalties, this.active.checkpoint % penalties.length);
 
     this.stageSecondsRemaining =
       limit >= penalty ? limit - penalty : GameParameters.stage.minimumPenalizedSeconds;
