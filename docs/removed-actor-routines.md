@@ -226,7 +226,7 @@ spawn record".
 
 ## boundaryMode's high bit and frameDurationCopy
 
-Planned removal (the source change is the commit after the one that narrows the geometry pin):
+Removed (the commit after the one that narrows the geometry pin, `c143fde`):
 the `boundaryMode & 128` checks in `motion.ts` (`turnOpponentAtStreetEdge`, `trackOpponentOffscreen`),
 and `Entity.frameDurationCopy`, which becomes the flag `Entity.frameStarted` ("this is the frame's first
 update"). Both fields were never recorded from the DOS original: `geometry.json` is a hash chain
@@ -264,6 +264,5 @@ from `analysis/component-layout.json`; five bytes each, one per entity slot):
 
 Pins: `geometry.json` is re-recorded from the code before the change (pre-change snapshot `1a0c7ed`) by a
 capture that draws only what the writers can store (mode 0, 1 or 2; a copy equal to the duration, or
-the duration plus one, and equal when the duration is 0); the pin commit is "Narrow the geometry
-pin's boundary modes and frame durations to what the writers store". The code after the change
+the duration plus one, and equal when the duration is 0); the pin commit is `c143fde`. The code after the change
 reproduces it exactly. Never record it from the changed code.

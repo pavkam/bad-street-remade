@@ -8,7 +8,6 @@ import {
 } from './motion-rules.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 
-import { BYTE_HIGH_BIT } from '../encoding.js';
 import {
   fromSubpixels,
   pendingStepDistance,
@@ -119,10 +118,9 @@ export class EntityMotion {
         actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
       }
 
-      const displacement =
-        actor.frameDurationCopy === actor.frameDuration
-          ? (actor.motionRate * actor.frameDurationCopy) % toSubpixels(HALF_WORLD_WIDTH)
-          : 0;
+      const displacement = actor.frameStarted
+        ? (actor.motionRate * actor.frameDuration) % toSubpixels(HALF_WORLD_WIDTH)
+        : 0;
       const distance = fromSubpixels(displacement);
       const position = worldCoordinate(
         actor.x + fromSubpixels(actor.xFraction) + (actor.movingLeft ? -distance : distance),
@@ -153,14 +151,7 @@ export class EntityMotion {
   private turnOpponentAtStreetEdge(entity: number, actor: Entity): void {
     const mode = actor.boundaryMode;
 
-    // The high bit is never set by the game (every writer sets a named BoundaryMode); the geometry
-    // pin draws modes 128 and 255, so the checks stay until that pin may change.
-
-    if (
-      mode & BYTE_HIGH_BIT ||
-      mode < BoundaryMode.EdgeBound ||
-      actor.artwork === ArtworkVariant.Prop
-    ) {
+    if (mode < BoundaryMode.EdgeBound || actor.artwork === ArtworkVariant.Prop) {
       return;
     }
 
@@ -199,10 +190,6 @@ export class EntityMotion {
     if (actor.x < HALF_WORLD_WIDTH) {
       actor.boundaryState = 'unset';
 
-      return;
-    }
-
-    if (actor.boundaryMode & BYTE_HIGH_BIT) {
       return;
     }
 

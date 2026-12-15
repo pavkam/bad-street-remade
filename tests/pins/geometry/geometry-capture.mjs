@@ -2,7 +2,11 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
-import { recordedEntity, setRecorded } from '../../adapters/recorded-entity.mjs';
+import {
+  recordedEntity,
+  setRecorded,
+  setRecordedFrameDuration,
+} from '../../adapters/recorded-entity.mjs';
 import { variantAt } from '../../adapters/recorded-variants.mjs';
 import { boundaryResponseHeldOf } from '../../adapters/session-probe.mjs';
 
@@ -78,11 +82,14 @@ function randomizeEntities(game, random) {
     // copy equals the duration (the frame's first update) or is above it. The motion step reads
     // only whether they are equal, and a duration of 0 moves nothing either way, so 0 is drawn
     // equal and an unequal copy is the duration plus one.
-    actor.frameDuration = random(20);
+    const duration = random(20);
     const firstUpdate = random(2) === 1;
 
-    actor.frameDurationCopy =
-      firstUpdate || actor.frameDuration === 0 ? actor.frameDuration : actor.frameDuration + 1;
+    setRecordedFrameDuration(
+      actor,
+      duration,
+      firstUpdate || duration === 0 ? duration : duration + 1,
+    );
     setRecorded(actor, 'horizontalDelta', pick(random, [0, 0, 1, 127, 128, 200, 254, 255]));
     // Every writer of the mode (in the game and in the original) stores 0, 1 or 2.
     actor.boundaryMode = pick(random, [0, 1, 2]);
