@@ -2,7 +2,7 @@ import { EntityKind } from '../entities/kinds.js';
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import type { MoveStep } from '../../data/actor-animations/types.js';
 import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
-import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
+import { MAFIOSO_MOVES } from './mafioso/moves.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';

@@ -7,9 +7,9 @@ import type { GameActor } from './game-actor.js';
 
 /** What the roster constructs for an entity of one kind. */
 export type ActorClass = new (game: GameComponents, slot: number, state: Entity) => GameActor;
-import { MafiosoActor } from './mafioso.js';
+import { MafiosoActor } from './mafioso/actor.js';
 import { BasketBallerActor } from './basket-baller.js';
-import { MafiosoBladeActor } from './mafioso-blade.js';
+import { MafiosoBladeActor } from './mafioso/blade-actor.js';
 import { GrannyActor } from './granny/actor.js';
 import { GorillaActor } from './gorilla/actor.js';
 import { BulldogActor } from './bulldog/actor.js';

@@ -1,7 +1,7 @@
-import { MAFIOSO_BLADE_MOVES } from '../../data/actor-animations/mafioso-blade.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from './action.js';
-import type { ActorSequence } from './actor.js';
-import { EffectActor } from './effect.js';
+import { MAFIOSO_BLADE_MOVES } from './blade-moves.js';
+import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class MafiosoBladeActor extends EffectActor {

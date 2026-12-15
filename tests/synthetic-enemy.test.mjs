@@ -5,7 +5,7 @@ import { ACTOR_CLASSES } from '../dist/game/actors/registry.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { GameComponents } from '../dist/game/components.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { MAFIOSO_MOVES } from '../dist/data/actor-animations/mafioso.js';
+import { MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityRole } from '../dist/game/entities/entity-slots.js';
