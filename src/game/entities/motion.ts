@@ -36,13 +36,6 @@ function wrapSceneX(position: number): number {
 /** EntityMotion owns this subsystem's values and operations. */
 export class EntityMotion {
   constructor(readonly game: GameComponents) {}
-  triggerRendererBoundaryResponse(): void {
-    if (this.game.renderer.sceneCallbackFlag === 0) {
-      this.game.renderer.rendererResponseCount = 10;
-      this.game.renderer.sceneCallbackFlag = 10;
-    }
-  }
-
   scrollActorsLeft(distancePixels: number): void {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const actor = this.game.entities.slot(slot);
@@ -186,7 +179,7 @@ export class EntityMotion {
     if (mode === BoundaryMode.StopAtEdge) {
       this.stopEntityHorizontalMotion(entity);
     } else {
-      this.triggerRendererBoundaryResponse();
+      this.game.renderer.requestBoundaryResponse();
       this.setFacing(entity, outsideRight);
     }
   }

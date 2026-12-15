@@ -262,7 +262,7 @@ export class EntityAssets {
     actor.previousAssetVariant = variant;
 
     if (variant === ArtworkVariant.Prop) {
-      this.game.renderer.rendererControl = 255;
+      this.game.renderer.drawPropWithDoubledLines();
     }
 
     actor.animationFrame = 0;

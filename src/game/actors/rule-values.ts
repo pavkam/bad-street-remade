@@ -18,7 +18,6 @@ export const ACTOR_RULES = {
   impactSoundSequence: 20,
   jumpMomentumStep: 65,
   longJumpThreshold: 195,
-  impactRenderControl: 254,
   nearPlayerDistance: 45,
   mediumPlayerDistance: 33,
   attackButton: 16,

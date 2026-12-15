@@ -35,10 +35,8 @@ const REGION_Y_ALIGNMENT = 254;
 
 /** A `rendererResponseCount` with its high bit set: no response is pending. */
 export const RESPONSE_IDLE = 255;
-/** The `rendererControl` that draws the prop with doubled lines, as at the start of a session and stage. */
-export const RENDER_CONTROL_DEFAULT = 255;
-/** When this bit of `rendererControl` is clear the prop is drawn with single instead of doubled lines. */
-const PROP_DOUBLED_LINES_BIT = 1;
+/** The frames a boundary response holds off the next one for, once it has started the frame shake. */
+const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
 const TILE_LAYER_CELLS = 1024;
 const EDGE_MASK_GLYPH = 255;
 
@@ -109,14 +107,18 @@ export class SceneRenderer {
    */
   rendererResponseCount = 0;
   /**
-   * A latch for the boundary response: zero allows the next one (and sets it to 10); the combatant
-   * clears and marks it, and the session advances it at each stage and menu boundary.
+   * Whether a boundary response is held: while one is, a sprite crossing the scene boundary does
+   * not start another frame shake. A hit reaction releases it when its skid begins and holds it
+   * again before the skid stops; the session holds it at each stage and menu boundary.
    */
-  sceneCallbackFlag = 0;
+  boundaryResponseHeld = false;
   /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
   renderingEnabled = false;
-  /** Impact render control: its low bit selects doubled lines for the prop (255 sets it, 254 clears it). */
-  rendererControl = 0;
+  /**
+   * Whether the street prop is drawn with doubled lines. A session and a prop's arrival set it; an
+   * impact effect clears it, so the prop is drawn with single lines until the next set.
+   */
+  propDoubledLines = false;
   /** One record for each of EDGE_MASK_ARTWORK_CELLS, in that order. */
   ownerCells: AssetTileOwner[] = EDGE_MASK_ARTWORK_CELLS.map(() => ({
     savedOwner: 0,
@@ -184,15 +186,34 @@ export class SceneRenderer {
     return placed ? this.firstBandY & REGION_Y_ALIGNMENT : this.firstBandY;
   }
 
-  /** The session steps the boundary-response latch at each menu, stage and attract boundary. */
-  advanceSceneCallbackLatch(): void {
-    this.sceneCallbackFlag++;
+  holdBoundaryResponse(): void {
+    this.boundaryResponseHeld = true;
+  }
+
+  releaseBoundaryResponse(): void {
+    this.boundaryResponseHeld = false;
+  }
+
+  /** A sprite crossed the scene boundary: shake the frame, unless a response is already held. */
+  requestBoundaryResponse(): void {
+    if (!this.boundaryResponseHeld) {
+      this.rendererResponseCount = BOUNDARY_RESPONSE_SHAKE_COUNT;
+      this.boundaryResponseHeld = true;
+    }
+  }
+
+  drawPropWithDoubledLines(): void {
+    this.propDoubledLines = true;
+  }
+
+  drawPropWithSingleLines(): void {
+    this.propDoubledLines = false;
   }
 
   /** Clear what a new session must not inherit: the shake request, hit response and colours. */
   resetForNewSession(): void {
     this.rendererResponseCount = 0;
-    this.sceneCallbackFlag = 0;
+    this.boundaryResponseHeld = false;
     this.backgroundColor = 0;
     this.foregroundColorA = 0;
     this.foregroundColorB = 0;
@@ -378,10 +399,7 @@ export class SceneRenderer {
 
       const frame = entity.renderedFrame;
       const rowCount =
-        entity.assetVariant === ArtworkVariant.Prop &&
-        !(this.rendererControl & PROP_DOUBLED_LINES_BIT)
-          ? 1
-          : 2;
+        entity.assetVariant === ArtworkVariant.Prop && !this.propDoubledLines ? 1 : 2;
 
       this.game.spriteRenderer.paintSprite(
         requiredAt(sprites, frame),

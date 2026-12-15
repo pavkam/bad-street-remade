@@ -110,3 +110,17 @@ export function leaderCharactersOf(hud) {
 export function displayedDigitsOf(player) {
   return [48 + (Math.floor(player.stageNumber / 10) % 10), 48 + (player.stageNumber % 10)];
 }
+
+// How the renderer holds its boundary-response latch and the prop's line count. The captures speak
+// in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
+export function boundaryResponseHeldOf(renderer) {
+  return Number(renderer.boundaryResponseHeld);
+}
+
+export function holdBoundaryResponse(renderer) {
+  renderer.boundaryResponseHeld = true;
+}
+
+export function propDoubledLinesOf(renderer) {
+  return Number(renderer.propDoubledLines);
+}

@@ -80,12 +80,12 @@ export abstract class CombatantActor extends GameActor {
   protected *skidAway(skid: typeof COMBAT_MOVES.lowHitReaction.skid): ActorSequence {
     this.state.actionMode = ActionMode.Locked;
     this.useReactiveBoundaryMode();
-    this.clearSceneBoundaryResponse();
+    this.game.renderer.releaseBoundaryResponse();
     this.nudge(skid.launch.shiftBefore);
     yield this.presentFrame(skid.launch.frame);
     this.nudge(skid.glide.shiftBefore);
     yield this.presentFrame(skid.glide.frame);
-    this.markSceneBoundaryResponse();
+    this.game.renderer.holdBoundaryResponse();
     this.nudge(skid.stop.shiftBefore);
     yield this.presentFrame(skid.stop.frame);
     this.useNormalBoundaryMode();
@@ -525,14 +525,6 @@ export abstract class CombatantActor extends GameActor {
     } while (this.commandUnchanged());
 
     yield this.refresh();
-  }
-
-  clearSceneBoundaryResponse(): void {
-    this.game.renderer.sceneCallbackFlag = 0;
-  }
-
-  markSceneBoundaryResponse(): void {
-    this.game.renderer.sceneCallbackFlag = 1;
   }
 
   useNormalBoundaryMode(): void {

@@ -57,7 +57,6 @@ interface SuspendedAction {
 /** Native action ownership: reactions select methods, and suspended generators retain local progress. */
 
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import { ACTOR_RULES } from './rule-values.js';
 
 export abstract class GameActor extends ActorWorld {
   private readonly reactions: Record<ReactionPhase, ActorReaction | null> = {
@@ -545,12 +544,12 @@ export abstract class GameActor extends ActorWorld {
   }
 
   /**
-   * Marks the impact render control and reports whether the actor's artwork has the short action
+   * Draws the prop with single lines (the impact effect) and reports whether the actor's artwork has the short action
    * bank. The original also assigned the effect's draw action to the sprite channels; the
    * 320 x 200 indexed picture no longer reads those choices, so only the bank reaches gameplay.
    */
   assignCurrentAssetEffect(): boolean {
-    this.game.renderer.rendererControl = ACTOR_RULES.impactRenderControl;
+    this.game.renderer.drawPropWithSingleLines();
 
     return hasShortActionBank(this.state.assetVariant);
   }

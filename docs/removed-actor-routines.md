@@ -148,3 +148,32 @@ Traced, not observed:
    counts are identical to the previous recording) and the new code reproduces them exactly.
    `renderer-initial-state.json` lost only the 18 records and the `offset` key (filtered, all zeros).
    Never record these from the changed code.
+
+## sceneCallbackFlag and rendererControl (named renderer states)
+
+Replaced: `SceneRenderer.sceneCallbackFlag` by `boundaryResponseHeld` (`holdBoundaryResponse`,
+`releaseBoundaryResponse`, `requestBoundaryResponse`), `rendererControl` by `propDoubledLines`
+(`drawPropWithDoubledLines`, `drawPropWithSingleLines`); removed `Combatant.clearSceneBoundaryResponse`
+and `markSceneBoundaryResponse`, `EntityMotion.triggerRendererBoundaryResponse`,
+`ThrownObject.setRendererControlToNegativeTwo` and `ACTOR_RULES.impactRenderControl`.
+
+Writer trace (every TypeScript reference, `git grep` in `src`, `tests`, `tools`):
+
+- `sceneCallbackFlag`: one reader, the zero test in the boundary response (`motion.ts`). Writers:
+  `controller.ts` twice and `session/players.ts` once (`++`, never zero afterwards), `combatant.ts` skid
+  (`= 0` at its start, `= 1` before the stop), the boundary response itself (`= 10`) and
+  `resetForNewSession` (`= 0`). Only zero versus non-zero was ever observable, so the counter is a
+  boolean. (The original byte would wrap to zero after 256 increments; the TypeScript counter never
+  did, and the boolean keeps that behaviour.)
+- `rendererControl`: one reader, bit 0 for the prop's line count (`renderer.ts`). Writers: session
+  reset and a prop's arrival (`assets.ts`) write 255, the impact effects (`game-actor.ts`,
+  `thrown-object.ts` twice) write 254. Bit 0 set means doubled lines; the field starts clear.
+- No original callback or table entry selects these writers (`analysis/script-callbacks.json` lists
+  actor callbacks only).
+
+Pins: the captures read the two values through `tests/session-probe.mjs` as 0/1 outcomes.
+`geometry.json` (chains) and `asset-allocation.json` (hashes) were re-recorded from the code
+before this change with the same projection (`sceneCallbackFlag !== 0`, `rendererControl & 1`);
+`session-rules.json` and `session-residue.json` did not change; `renderer-initial-state.json` lost
+the two keys and gained `boundaryResponseHeld` and `propDoubledLines` (both false). Frames: all 84
+recordings present identical pictures.

@@ -216,7 +216,7 @@ export class BadstrGame {
 
     for (;;) {
       state.renderer.rendererResponseCount = RESPONSE_IDLE;
-      state.renderer.advanceSceneCallbackLatch();
+      state.renderer.holdBoundaryResponse();
       state.hud.markTimerTileCellsDirty();
       state.audio.soundSequence = SoundSequence.Music;
       await this.runTitleMenuOrEnterDemo();
@@ -231,7 +231,7 @@ export class BadstrGame {
     state.renderer.renderingEnabled = false;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
-    state.renderer.advanceSceneCallbackLatch();
+    state.renderer.holdBoundaryResponse();
     state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
