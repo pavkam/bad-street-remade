@@ -1,14 +1,12 @@
-import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../../data/entity-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
-import { EntityRole, Facing, FrameState } from '../../game-rules.js';
+import { Facing } from '../../game-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
+import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { TileRectangle } from '../tiles.js';
 import {
   type AssetTileOwner,
@@ -16,19 +14,17 @@ import {
   EDGE_MASK_CELL,
   EDGE_MASK_GLYPH,
   type EntityRenderView,
-  SPRITE_DRAW_ORDER,
-  SPRITE_MARGIN_COLUMNS,
-  SPRITE_MARGIN_ROWS,
 } from './view.js';
 
 const TILE_SIDE = 8;
+
 /** The first line of the street; the lines above it hold the HUD. */
-const STREET_FIRST_LINE = 32;
+export const STREET_FIRST_LINE = 32;
 /**
  * A repaint that reaches into the HUD rows is widened by one tile (eight units) on its right, so
  * the live edge-mask glyph on the last HUD tile row is redrawn with it.
  */
-const HUD_REPAINT_EXTRA_UNITS = 8;
+export const HUD_REPAINT_EXTRA_UNITS = 8;
 
 /** The playfield in the byte columns and rows of the original. */
 const PLAYFIELD_COLUMNS = 160;
@@ -333,91 +329,6 @@ export class SceneRenderer {
   flushAccumulatedSceneRectangle(buffers: VideoBuffers): void {
     this.setCurrentRectangle(this.flushBounds);
     this.flushNonemptyRectangleWithinScreenWidth(buffers);
-  }
-
-  composeEntitySpritesInCurrentRectangle(
-    sprites: readonly IndexedBitmap[],
-    buffers: VideoBuffers,
-  ): void {
-    if (this.clipLeft >= this.clipRight || this.clipTop >= this.clipBottom) {
-      return;
-    }
-
-    const top = this.clipTop;
-
-    this.drawBackgroundRectangle(buffers);
-    this.clipTop = top;
-
-    for (const slot of SPRITE_DRAW_ORDER) {
-      const view = requiredAt(this.entityViews, slot);
-      const entity = requiredAt(this.game.entities.items, slot);
-
-      if (view.previousRole === EntityRole.Unused || view.frame === FrameState.Uninitialized) {
-        continue;
-      }
-
-      if (
-        Math.max(0, view.left - SPRITE_MARGIN_COLUMNS) >= this.clipRight ||
-        toByte(view.right - SPRITE_MARGIN_COLUMNS) <= this.clipLeft
-      ) {
-        continue;
-      }
-
-      if (
-        toByte(view.top - SPRITE_MARGIN_ROWS) >= this.clipBottom ||
-        toByte(view.bottom - SPRITE_MARGIN_ROWS) <= this.clipTop
-      ) {
-        continue;
-      }
-
-      const frame = entity.renderedFrame;
-      const rowCount =
-        entity.assetVariant === ArtworkVariant.Prop && !this.propDoubledLines ? 1 : 2;
-
-      this.game.spriteRenderer.paintSprite(
-        requiredAt(sprites, frame),
-        {
-          x: view.right - this.game.geometry.frameDefinition(frame).drawn.width,
-          y: view.top,
-          mirrored: entity.facing !== Facing.Right,
-          rowCount,
-        },
-        (spans, layout) => {
-          if (buffers.kind === 'ega') {
-            this.game.ega.drawEgaSpans(buffers.work, spans, layout);
-
-            return;
-          }
-
-          drawCgaSpans(buffers.work, spans, layout);
-        },
-      );
-    }
-
-    if (this.flushBounds.right !== 0) {
-      this.clipBottom = STREET_FIRST_LINE;
-    }
-
-    this.flushNonemptyRectangleWithinScreenWidth(buffers);
-  }
-
-  renderClippedEntityBackgroundRectangle(
-    sprites: readonly IndexedBitmap[],
-    buffers: VideoBuffers,
-    entity: number,
-  ): void {
-    const view = requiredAt(this.entityViews, entity);
-    const top = Math.max(view.dirtyTop, this.copyTop);
-
-    this.setCurrentRectangle({
-      left: view.dirtyLeft,
-      right: toByte(view.dirtyRight + (top < STREET_FIRST_LINE ? HUD_REPAINT_EXTRA_UNITS : 0)),
-      top,
-      bottom: Math.min(view.dirtyBottom, this.copyBottom),
-    });
-    this.backgroundSource = 'cache';
-    this.composeEntitySpritesInCurrentRectangle(sprites, buffers);
-    this.backgroundSource = 'tiles';
   }
 
   scrollVideoWorkBufferRows(buffers: VideoBuffers): void {

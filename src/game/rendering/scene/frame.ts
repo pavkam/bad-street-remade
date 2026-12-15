@@ -7,6 +7,7 @@ import {
   FrameState,
   isUnusedEntityRole,
 } from '../../game-rules.js';
+import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
 import type { EntityRenderView } from './view.js';
 import type { Entity } from '../../entities/pool.js';
 
@@ -348,7 +349,7 @@ export class SceneFrames {
 
       for (const slot of SPRITE_DRAW_ORDER) {
         if (requiredAt(renderer.entityViews, slot).dirty) {
-          renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, slot);
+          repaintEntityFromCache(renderer, sprites, buffers, slot);
         }
       }
 
@@ -363,7 +364,7 @@ export class SceneFrames {
       });
 
       if (top <= lower) {
-        renderer.composeEntitySpritesInCurrentRectangle(sprites, buffers);
+        composeEntitySprites(renderer, sprites, buffers);
       }
 
       if (bottom === HUD_ROWS) {
