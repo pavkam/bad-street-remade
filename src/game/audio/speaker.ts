@@ -44,6 +44,9 @@ class VoiceEnvelope {
   }
 }
 
+/** The speaker alternates between the music's outer voices; the inner voice never drives it. */
+const OUTER_VOICES = { first: 0, last: 2 } as const;
+
 export class SpeakerMixer {
   private readonly first = new VoiceEnvelope();
   private readonly last = new VoiceEnvelope();
@@ -62,9 +65,10 @@ export class SpeakerMixer {
     const audio = this.game.audio;
     // The inner part advances in the score but never drives a speaker refresh.
     // Both outer envelopes refresh before the alternating choice is made.
-    const firstHz = this.first.offer(requiredAt(audio.signals, 0));
-    const lastHz = this.last.offer(requiredAt(audio.signals, 2));
-    const useLast = lastHz !== null && (firstHz === null || audio.speakerVoiceCursor === 0);
+    const firstHz = this.first.offer(requiredAt(audio.signals, OUTER_VOICES.first));
+    const lastHz = this.last.offer(requiredAt(audio.signals, OUTER_VOICES.last));
+    const useLast =
+      lastHz !== null && (firstHz === null || audio.speakerVoiceCursor === OUTER_VOICES.first);
     const frequencyHz = useLast ? lastHz : firstHz;
 
     if (frequencyHz === null) {
@@ -73,7 +77,7 @@ export class SpeakerMixer {
       return { voice: null, frequencyHz: null };
     }
 
-    audio.speakerVoiceCursor = useLast ? 2 : 0;
+    audio.speakerVoiceCursor = useLast ? OUTER_VOICES.last : OUTER_VOICES.first;
     speaker.playTone(frequencyHz);
 
     return { voice: audio.speakerVoiceCursor, frequencyHz };
