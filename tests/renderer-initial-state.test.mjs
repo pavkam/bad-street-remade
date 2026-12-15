@@ -48,6 +48,11 @@ test('a new renderer starts with the recorded values', () => {
     }
   }
 
+  // The response counter is the updates left of a hit response (255 meant none).
+  recorded.responseUpdates =
+    recorded.rendererResponseCount === 255 ? undefined : recorded.rendererResponseCount;
+  delete recorded.rendererResponseCount;
+
   // The tile walk's six position fields are grouped in one cursor.
   recorded.cursor = {};
 

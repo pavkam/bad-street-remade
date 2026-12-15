@@ -1,3 +1,5 @@
+import { requiredAt } from '../../encoding.js';
+
 /** A dither line repeats every four columns: the mask that takes a pixel column to its entry. */
 export const DITHER_COLUMN_MASK = 3;
 
@@ -59,4 +61,9 @@ export function stripes(first: number, second: number, ground: number, column: 0
 /** A different pattern on even lines (`even`, by column) and odd lines (`odd`). */
 export function lines(even: DitherRow, odd: DitherRow): Dither {
   return [even, odd];
+}
+
+/** The colour a dither gives the pixel at `pixel` on screen line `line`: odd lines take the second row. */
+export function ditherPixel(dither: Dither, line: number, pixel: number): number {
+  return requiredAt((line & 1) === 0 ? dither[0] : dither[1], pixel & DITHER_COLUMN_MASK);
 }

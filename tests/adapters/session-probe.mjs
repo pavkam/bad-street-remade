@@ -205,3 +205,8 @@ export function holdBoundaryResponse(renderer) {
 export function propDoubledLinesOf(renderer) {
   return Number(renderer.propDoubledLines);
 }
+
+/** The renderer's hit response as the original's byte recorded it: the updates left, or 255 for none. */
+export function responseCountOf(renderer) {
+  return renderer.responseUpdates ?? 255;
+}

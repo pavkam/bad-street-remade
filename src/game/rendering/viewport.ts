@@ -30,25 +30,28 @@ export interface ViewportFit {
 /** How near two shapes are, and so whether a pair ties. */
 const SHAPE_TOLERANCE = 1e-9;
 
+/** Whole device pixels across and lines down each picture pixel. */
+interface WholeScales {
+  readonly across: number;
+  readonly down: number;
+}
+
 /**
  * The whole scales (across, down) that fit `deviceWidth` × `deviceHeight` with down / across
  * nearest the display's pixel shape; among equally near pairs the larger. Undefined when not even
  * one device pixel per picture pixel fits.
  */
-function nearestWholeScales(
-  deviceWidth: number,
-  deviceHeight: number,
-): readonly [number, number] | undefined {
-  let best: readonly [number, number] | undefined;
+function nearestWholeScales(deviceWidth: number, deviceHeight: number): WholeScales | undefined {
+  let best: WholeScales | undefined;
   let bestError = Infinity;
 
   for (let across = Math.floor(deviceWidth / Screen.width); across >= 1; across--) {
     for (let down = Math.floor(deviceHeight / Screen.height); down >= 1; down--) {
       const error = Math.abs(down / across - Screen.pixelAspect);
-      const larger = best === undefined || across * down > best[0] * best[1];
+      const larger = best === undefined || across * down > best.across * best.down;
 
       if (error < bestError - SHAPE_TOLERANCE || (error < bestError + SHAPE_TOLERANCE && larger)) {
-        best = [across, down];
+        best = { across, down };
         bestError = Math.min(error, bestError);
       }
     }
@@ -77,7 +80,8 @@ export function fitViewport(
   const whole = mode === 'integer' ? nearestWholeScales(deviceWidth, deviceHeight) : undefined;
 
   if (whole) {
-    [scale, scaleY] = whole;
+    scale = whole.across;
+    scaleY = whole.down;
   }
 
   const width = Math.round(Screen.width * scale) / ratio;

@@ -8,7 +8,7 @@ import {
   setRecordedFrameDuration,
 } from '../../adapters/recorded-entity.mjs';
 import { variantAt } from '../../adapters/recorded-variants.mjs';
-import { boundaryResponseHeldOf } from '../../adapters/session-probe.mjs';
+import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
 // pseudo-random sequence of entity states, so they can be restated in game units unchanged.
@@ -127,7 +127,7 @@ function state(game) {
     renderer.firstBandX,
     renderer.firstBandY,
     Number(renderer.firstBandPastPage),
-    renderer.rendererResponseCount,
+    responseCountOf(renderer),
     boundaryResponseHeldOf(renderer),
   ]);
 }

@@ -12,6 +12,7 @@ import {
   nameTilesOf,
   passedStageDigitOf,
   progressOf,
+  responseCountOf,
   scoreOf,
   secondsOf,
   setScore,
@@ -267,7 +268,7 @@ function lifecycle() {
         recorded.byte(),
         session.active.checkpoint,
         boundaryResponseHeldOf(renderer),
-        renderer.rendererResponseCount,
+        responseCountOf(renderer),
       ]);
     }
 
