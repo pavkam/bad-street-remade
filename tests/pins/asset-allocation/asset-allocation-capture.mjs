@@ -3,8 +3,13 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
-import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
-import { edgeOwnerState } from './owner-cells.mjs';
+import {
+  ASSET_VARIANTS,
+  recordedCells,
+  variantAt,
+  variantNumber,
+} from '../../adapters/recorded/recorded-variants.mjs';
+import { edgeOwnerState, ownerCell } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 
 // Records every observable result of the shared-artwork allocation rules through the public
@@ -21,6 +26,26 @@ function newGame() {
   game.session.initializeEntityHeightLanes();
 
   return game;
+}
+
+/**
+ * Gives a variant's cells to `owner`. The two variants the game no longer has (the lower band and the
+ * three columns) are laid over their recorded tiles here; the others go through the game's rule.
+ */
+function assignOwner(game, variant, owner) {
+  if (variant !== ASSET_VARIANTS[3] && variant !== ASSET_VARIANTS[6]) {
+    game.entityAssets.assignAssetVariantStorageOwner(variant, owner);
+
+    return;
+  }
+
+  for (const { cell } of recordedCells(variant)) {
+    const record = ownerCell(game, cell);
+
+    if (record !== undefined) {
+      record.owner = owner;
+    }
+  }
 }
 
 function occupy(game, variants, role = EntityKind.Mafioso) {
@@ -153,7 +178,7 @@ export function captureAssetAllocation() {
   for (const variant of VARIANTS.slice(0, 10)) {
     const fresh = newGame();
 
-    fresh.entityAssets.assignAssetVariantStorageOwner(variantAt(variant), 3);
+    assignOwner(fresh, variantAt(variant), 3);
     const owned = ownerSnapshot(fresh);
 
     fresh.entities.items[3].artwork = variantAt(variant);
@@ -238,7 +263,7 @@ export function captureAssetAllocation() {
         const fresh = newGame();
 
         occupy(fresh, [FREE, own, other, FREE, FREE]);
-        fresh.entityAssets.assignAssetVariantStorageOwner(variantAt(own), 1);
+        assignOwner(fresh, variantAt(own), 1);
         let ok;
 
         try {
@@ -250,6 +275,12 @@ export function captureAssetAllocation() {
             error.message === 'A shared artwork variant has a lane'
               ? 'RangeError: Missing data at index 255'
               : String(error);
+        }
+
+        if (ok === true && variantAt(request) === ASSET_VARIANTS[6]) {
+          // The recorded three-column rectangle did not own cell 13; the game's stand-in for it (the
+          // full field, which has the same conflicts) does. Nothing owned the cell before the swap.
+          ownerCell(fresh, 13).owner = undefined;
         }
 
         replace.push([ok, actorSnapshot(fresh, 1), ownerSnapshot(fresh)].join('|'));
