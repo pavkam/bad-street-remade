@@ -15,7 +15,7 @@ for (let level = 1; level <= 10; level++) {
   for (const [checkpoint, expected] of original[layout].entries()) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
       let draws = 0;
-      const game = new GameComponents(undefined, (bound) => {
+      const game = new GameComponents((bound) => {
         assert.equal(bound, 100);
         draws++;
 

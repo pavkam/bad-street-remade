@@ -1,0 +1,34 @@
+import type { ActorFrame, ActorMotion } from '../actor.js';
+import type { PoseRef } from './pose-sheet.js';
+
+/** How a step of a move holds, shifts and moves its pose. */
+export interface StepOptions {
+  /** Updates the pose stays up (1 if omitted). */
+  readonly hold?: number;
+  /** Rows the actor is raised by (negative: lowered) while the pose shows. */
+  readonly shift?: number;
+  /** Drop the actor back to ground level. */
+  readonly ground?: true;
+  /** Set the actor's sideways speed. */
+  readonly speed?: number;
+  /** Halt the actor. Without `speed` or `stop` it keeps the speed it has. */
+  readonly stop?: true;
+}
+
+/** One step of a move: show `pose`, holding, shifting and moving it as the options say. */
+export function step(pose: PoseRef, options: StepOptions = {}): ActorFrame {
+  const { hold = 1, shift = 0, ground, speed, stop } = options;
+  const motion: ActorMotion =
+    speed !== undefined ? { speed } : stop === undefined ? 'preserve' : 'stop';
+
+  return { pose, duration: hold, verticalStep: ground === undefined ? shift : 'ground', motion };
+}
+
+/** The `speed`/`stop` options that give a step the same motion as `motion`. */
+export function motionOptions(motion: ActorMotion): Pick<StepOptions, 'speed' | 'stop'> {
+  if (motion === 'stop') {
+    return { stop: true };
+  }
+
+  return typeof motion === 'object' ? { speed: motion.speed } : {};
+}

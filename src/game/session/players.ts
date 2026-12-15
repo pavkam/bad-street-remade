@@ -1,5 +1,4 @@
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
-import { HEIGHT_LANE_COUNT, LANE_BAND_HEIGHT, STANDING_ROW } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 
@@ -22,8 +21,6 @@ import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 const CHECKPOINT_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.length - 1;
 /** Health is a signed byte in the original: 128 and up is below zero, where the drain stops. */
 const FIRST_NEGATIVE_HEALTH = 128;
-/** Rows between the baselines of neighbouring entity height lanes. */
-const LANE_SPACING = LANE_BAND_HEIGHT;
 /**
  * The menu offers a street only up to the furthest one reached, and the original keeps that
  * record for the first eight streets; later streets never raise it. Streets added beyond the
@@ -91,7 +88,7 @@ function createPlayerState(): PlayerState {
 
 /** What the players need of the game: the entity pool, streets, stage director and renderer responses. */
 export interface PlayerSessionContext {
-  readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot' | 'laneBaselines'>;
+  readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot' | 'resetHeightLanes'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
   readonly renderer: Pick<SceneRenderer, 'rendererResponseCount' | 'holdBoundaryResponse'>;
@@ -163,12 +160,7 @@ export class PlayerSession {
   }
 
   initializeEntityHeightLanes(): void {
-    let height = STANDING_ROW;
-
-    for (let lane = HEIGHT_LANE_COUNT - 1; lane >= 0; lane--) {
-      height -= LANE_SPACING;
-      this.game.entities.laneBaselines[lane] = height;
-    }
+    this.game.entities.resetHeightLanes();
   }
 
   advanceStageState(): { streetId: number } {

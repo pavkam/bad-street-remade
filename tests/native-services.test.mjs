@@ -21,7 +21,7 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
   }
 
   const bounds = [];
-  const game = new GameComponents(undefined, (bound) => {
+  const game = new GameComponents((bound) => {
     bounds.push(bound);
 
     return bound - 1;

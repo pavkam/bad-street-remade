@@ -1,4 +1,8 @@
-import { cast } from './cast.js';
+import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { granny } from '../game/actors/granny/spawn.js';
+import { karateGuy } from '../game/actors/karate/spawn.js';
+import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
@@ -41,58 +45,71 @@ export function* playThirdStreet(
   yield scene.spawnPlayer('Enter the third street');
 
   if (entry === 'opening') {
-    yield scene.spawn(cast.leftFacingMafioso, 'First rushing mafioso', SpawnBehavior.FastApproach);
-    yield scene.spawn(
-      cast.rightFacingMafioso,
-      'Second rushing mafioso',
-      SpawnBehavior.FastApproach,
-    );
+    yield scene.spawn(mafioso, 'First rushing mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
+    yield scene.spawn(mafioso, 'Second rushing mafioso', {
+      from: 'left',
+      behavior: SpawnBehavior.FastApproach,
+    });
     yield scene.waitPast(landmarks.scalperPair);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.scalper, 'Scalper');
-    yield scene.spawn(cast.leftFacingMafioso, 'Scalper escort', SpawnBehavior.FastApproach);
+    yield scene.spawn(scalper, 'Scalper');
+    yield scene.spawn(mafioso, 'Scalper escort', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
     yield scene.waitPast(landmarks.grannyPatrol);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.leftFacingMafioso, 'Patrol', SpawnBehavior.Patrol);
-    yield scene.spawn(cast.leftFacingGranny, 'Granny with patrol');
+    yield scene.spawn(mafioso, 'Patrol', { from: 'right', behavior: SpawnBehavior.Patrol });
+    yield scene.spawn(granny, 'Granny with patrol', { from: 'right' });
     yield scene.waitPast(landmarks.returningGranny);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.rightFacingGranny, 'Returning granny');
-    yield scene.spawn(cast.leftFacingMafioso, 'Granny escort');
+    yield scene.spawn(granny, 'Returning granny', { from: 'left' });
+    yield scene.spawn(mafioso, 'Granny escort', { from: 'right' });
     yield scene.waitPast(landmarks.checkpointGuards);
     scene.pauseScrolling();
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.leftFacingMafioso, 'First checkpoint guard', SpawnBehavior.FastApproach);
-    yield scene.spawn(
-      cast.rightFacingMafioso,
-      'Second checkpoint guard',
-      SpawnBehavior.FastApproach,
-    );
-    yield scene.waitForEnemies(cast.leftFacingMafioso, 'Clear the left facing mafioso');
+    yield scene.spawn(mafioso, 'First checkpoint guard', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
+    yield scene.spawn(mafioso, 'Second checkpoint guard', {
+      from: 'left',
+      behavior: SpawnBehavior.FastApproach,
+    });
+    yield scene.waitForEnemies(mafioso, 'Clear the left facing mafioso', { from: 'right' });
     scene.resumeAtNextCheckpoint();
   }
 
   if (entry !== 'final-encounter') {
-    yield scene.spawn(cast.leftFacingMafioso, 'Checkpoint rush', SpawnBehavior.FastApproach);
-    yield scene.spawn(cast.bulldog, 'Bulldog');
+    yield scene.spawn(mafioso, 'Checkpoint rush', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
+    yield scene.spawn(bulldog, 'Bulldog');
     yield scene.waitPast(landmarks.bulldogPatrol);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.leftFacingMafioso, 'Patrol', SpawnBehavior.Patrol);
-    yield scene.spawn(cast.bulldog, 'Patrol bulldog');
+    yield scene.spawn(mafioso, 'Patrol', { from: 'right', behavior: SpawnBehavior.Patrol });
+    yield scene.spawn(bulldog, 'Patrol bulldog');
     yield scene.waitPast(landmarks.rushingMafioso);
-    scene.triggerEnemyTimeouts(cast.bulldog);
-    yield scene.spawn(cast.leftFacingMafioso, 'Rushing mafioso', SpawnBehavior.SlowApproach);
+    scene.triggerEnemyTimeouts(bulldog);
+    yield scene.spawn(mafioso, 'Rushing mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.SlowApproach,
+    });
     yield scene.waitPast(landmarks.grannyPair);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.leftFacingGranny, 'Granny');
-    yield scene.spawn(cast.leftFacingMafioso, 'Granny escort', SpawnBehavior.Patrol);
+    yield scene.spawn(granny, 'Granny', { from: 'right' });
+    yield scene.spawn(mafioso, 'Granny escort', { from: 'right', behavior: SpawnBehavior.Patrol });
     yield scene.waitPast(landmarks.scalperAndBulldog);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.scalper, 'Scalper');
-    yield scene.spawn(cast.bulldog, 'Bulldog with scalper');
+    yield scene.spawn(scalper, 'Scalper');
+    yield scene.spawn(bulldog, 'Bulldog with scalper');
     yield scene.waitPast(landmarks.karateFight);
-    scene.triggerEnemyTimeouts(cast.bulldog);
-    yield* fightCheckpointGuard(scene, cast.karateGuy, {
+    scene.triggerEnemyTimeouts(bulldog);
+    yield* fightCheckpointGuard(scene, karateGuy, {
       guard: 'Karate checkpoint guard',
       cleared: 'Clear the karate guy',
     });
@@ -100,14 +117,20 @@ export function* playThirdStreet(
   }
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.leftFacingMafioso, 'First mafioso');
-  yield scene.spawn(cast.rightFacingMafioso, 'Slow approach', SpawnBehavior.SlowApproach);
-  yield scene.spawn(cast.rightFacingGranny, 'Granny');
+  yield scene.spawn(mafioso, 'First mafioso', { from: 'right' });
+  yield scene.spawn(mafioso, 'Slow approach', {
+    from: 'left',
+    behavior: SpawnBehavior.SlowApproach,
+  });
+  yield scene.spawn(granny, 'Granny', { from: 'left' });
   do {
-    yield scene.spawn(cast.leftFacingMafioso, 'Mafioso wave', SpawnBehavior.FastApproach);
+    yield scene.spawn(mafioso, 'Mafioso wave', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
   } while (yield scene.repeatThrough(landmarks.finalKarateGuy));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.rightFacingGranny, 'Returning granny');
-  yield scene.spawn(cast.karateGuy, 'Final karate guy');
+  yield scene.spawn(granny, 'Returning granny', { from: 'left' });
+  yield scene.spawn(karateGuy, 'Final karate guy');
 }

@@ -32,11 +32,11 @@ function lcg(seed) {
 }
 
 function audio() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
-    const fresh = new GameComponents(undefined, () => 0);
+    const fresh = new GameComponents(() => 0);
     const rows = [];
 
     fresh.audio.soundSequence = cue;
@@ -57,7 +57,7 @@ function audio() {
 }
 
 function controls() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
   const random = lcg(393);
   const rows = [];
 
@@ -84,7 +84,7 @@ function controls() {
 }
 
 function players() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
 
   game.session.initializeEntityHeightLanes();
   const lanes = [[...game.entities.laneBaselines]];
@@ -139,7 +139,7 @@ async function highScores() {
 
   for (const points of [1, 100, 5000, 99999]) {
     for (const [name, keys] of Object.entries(scripts)) {
-      const game = new GameComponents(undefined, () => 0);
+      const game = new GameComponents(() => 0);
       const queue = [...keys];
       let polls = 0;
       const services = {

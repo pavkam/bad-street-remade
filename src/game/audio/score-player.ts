@@ -2,7 +2,6 @@ import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
 import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
-import type { GameDefinitions } from '../../data/definitions.js';
 import type { GameSpeaker, SpeakerMixer } from './speaker.js';
 
 /** Music tracks come first, then the effect tracks; each group has one track per voice. */
@@ -156,9 +155,8 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
   ];
 }
 
-/** What the score player reads of the game: the instrument table and the speaker mixer. */
+/** What the score player reads of the game: the speaker mixer. */
 export interface ScorePlayerContext {
-  readonly definitions: Pick<GameDefinitions, 'instruments'>;
   readonly speaker: Pick<SpeakerMixer, 'renderTick'>;
 }
 
@@ -244,7 +242,7 @@ export class ScorePlayer {
       const part = requiredAt(this.tracks, first + voice);
 
       hadActivePart ||= part.active;
-      part.advance(this.game.definitions.instruments, lead, requiredAt(this.signals, voice));
+      part.advance(SCORE_INSTRUMENTS, lead, requiredAt(this.signals, voice));
       stillPlaying ||= part.active;
     }
 

@@ -1,4 +1,4 @@
-import { SHARED_ARTWORK_VARIANT_COUNT } from '../../data/artwork-rules.js';
+import { NO_LANE, SHARED_ARTWORK_VARIANT_COUNT } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, Facing } from './motion-rules.js';
@@ -9,10 +9,22 @@ import {
   MAX_SHARED_ASSET_OWNERS,
 } from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
-
-import type { GameComponents } from '../components.js';
+import { wrapRows } from './coordinates.js';
 
 const INITIAL_REWARD_THRESHOLD = 200;
+/** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
+const HEIGHT_LANE_COUNT = 4;
+const LANE_BAND_HEIGHT = 42;
+/** The row on which an actor of the lowest height lane starts; higher lanes start above it. */
+const STANDING_ROW = 227;
+
+/** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
+export const FLOOR_ROW = 236;
+/** `targetSlot` of an actor that has chosen no target. */
+export const NO_TARGET = 255;
+
+/** The rows the vertical motion phase (0 to 3) moves an actor by. */
+export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
 
 export type SlotSearch =
   | {
@@ -96,7 +108,7 @@ export type BoundarySide = 'unset' | 'left' | 'right';
 
 /** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
-  items: Entity[] = Array.from({ length: 5 }, () => ({
+  items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, () => ({
     attackerHeading: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
@@ -143,7 +155,29 @@ export class EntityPool {
   timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
   jumpMomentum = 0;
   linkedCommandBypass = false;
-  laneBaselines: number[] = Array.from({ length: 4 }, () => 0);
+  laneBaselines: number[] = Array.from({ length: HEIGHT_LANE_COUNT }, () => 0);
+
+  /** Sets each lane's baseline: the lowest lane's is a band above the standing row. */
+  resetHeightLanes(): void {
+    let height = STANDING_ROW;
+
+    for (let lane = HEIGHT_LANE_COUNT - 1; lane >= 0; lane--) {
+      height -= LANE_BAND_HEIGHT;
+      this.laneBaselines[lane] = height;
+    }
+  }
+
+  /** The ground line of an actor standing in `lane`: a band below the lane's baseline. */
+  laneGroundRow(lane: number): number {
+    return wrapRows(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
+  }
+
+  /** The row an actor of `lane` starts on (lane 0 is the highest; the last stands on the row itself). */
+  spawnRow(lane: number): number {
+    return lane === NO_LANE
+      ? FLOOR_ROW
+      : STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
+  }
 
   framesPending = 0;
   interactionNear = 0;
@@ -154,7 +188,6 @@ export class EntityPool {
   rewardThreshold = INITIAL_REWARD_THRESHOLD;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
-  constructor(readonly game: GameComponents) {}
 
   /** The actor record of a slot, which must exist. */
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */

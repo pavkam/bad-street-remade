@@ -1,0 +1,172 @@
+import spriteSizes from './compiled-sprite-sizes.js';
+
+/**
+ * Where a pose's picture and its body are, relative to the actor. Distances are in screen
+ * pixels (one pixel is two scene units) unless noted.
+ */
+export interface PoseGeometry {
+  /**
+   * Distance from the picture's left edge to the actor's origin when the pose faces right. Facing
+   * left moves the origin to the mirrored point, a shift of the artwork width minus this.
+   */
+  readonly anchor: number;
+  /**
+   * Where the pose can be hit, as distances from the origin along the facing direction
+   * (`near` to `far`) and as heights above the ground line in scene units (`floor` to
+   * `ceiling`).
+   */
+  readonly hurt: {
+    readonly near: number;
+    readonly far: number;
+    readonly floor: number;
+    readonly ceiling: number;
+  };
+  /**
+   * The picture's extent, used to place it and to repaint what it covered. The width is the
+   * bitmap's width and the height twice its rows (tests/actor-poses.test.mjs checks every pose
+   * against its bitmap and lists the blank and verified exceptions); the tables are built before
+   * any bitmap is decoded, so they state the numbers.
+   */
+  readonly drawn: {
+    /** Gap from the origin to the picture's near edge when facing right. */
+    readonly bearing: number;
+    readonly width: number;
+    /** Rows between the actor's ground line and the picture's lowest row. */
+    readonly bottomInset: number;
+    readonly height: number;
+  };
+}
+
+/** One pose: the bitmap that draws it and where its picture and body are. */
+export interface Pose extends PoseGeometry {
+  /** The bitmap under `assets/graphics/sprites`, named after the pose. */
+  readonly image: string;
+}
+
+export interface PoseSheet<Name extends string> {
+  readonly poses: Readonly<Record<Name, Pose>>;
+  /** Each pose's number local to the sheet: its position in `poses`, which is the order authored. */
+  readonly frames: Readonly<Record<Name, number>>;
+  /** The number of the pose that plays each reaction role, for the sheets that take part. */
+  readonly reactionFrames: Readonly<Partial<Record<ReactionRole, number>>>;
+}
+
+/**
+ * The parts a pose can play in the reactions every fighter shares (mafioso, basket baller, granny,
+ * gorilla, bulldog, karate guy, fatty). The shared moves name a part; each sheet declares which of
+ * its poses plays it (`poseSheet`'s third argument, listed per sheet in tests/reaction-slots.test.mjs).
+ */
+export type ReactionRole =
+  /** Upright pose the actor starts from and returns to; also the first pose of the walk. */
+  | 'stance'
+  | 'walkSecond'
+  | 'walkThird'
+  /** Only the sheets that walk off with four poses (granny, basket baller) draw this one. */
+  | 'walkFourth'
+  /** Leaning back from a blow, ready to be knocked further. */
+  | 'recoil'
+  /** Lying flat on the ground. */
+  | 'grounded'
+  /** Reeling backwards while being pushed. */
+  | 'reel'
+  /** The head drawn alone, shown while an actor is thrown overhead. */
+  | 'head'
+  /** Doubling over from a body blow. */
+  | 'flinch';
+
+/** A drawing of another sheet, shown on an actor that has none like it (the curled poses). */
+export interface BorrowedPose {
+  readonly borrowed: { readonly sheet: number; readonly pose: string };
+}
+
+/**
+ * Which pose a step shows: a pose of the actor's own sheet by its number (family moves name it
+ * through the sheet's `frames`), the part it plays in a shared reaction, or one borrowed from
+ * another sheet. `poseSelector` turns it into the number the entity keeps.
+ */
+export type PoseRef = number | ReactionRole | BorrowedPose;
+
+/**
+ * One pose as it is authored: where its body is and where its picture sits. The picture's width and
+ * height are the bitmap's (a row is two scene units tall), so a declaration states them only where
+ * the verified values differ, or as `blank` for a placeholder that draws nothing.
+ */
+export interface PoseDraft {
+  readonly anchor: number;
+  readonly hurt: PoseGeometry['hurt'];
+  /** Gap from the origin to the picture's near edge when facing right. */
+  readonly bearing?: number;
+  /** Rows between the ground line and the picture's lowest row. */
+  readonly bottomInset?: number;
+  /** Drawn width, where it differs from the bitmap's. */
+  readonly width?: number;
+  /** Drawn height, where it differs from twice the bitmap's rows. */
+  readonly height?: number;
+  /** A 1 x 1 placeholder bitmap that draws nothing. */
+  readonly blank?: true;
+}
+
+// Each pose name is also its bitmap: `player/short-punch.bmp` holds the player's ShortPunch.
+// Order within a sheet preserves the verified local pose identities, so never sort it.
+export function poseSheet<const Name extends string>(
+  folder: string,
+  poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
+  reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
+): PoseSheet<Name> {
+  const names = Object.keys(poses) as Name[];
+  const frames = Object.fromEntries(names.map((name, index) => [name, index])) as Record<
+    Name,
+    number
+  >;
+  const records = Object.fromEntries(
+    names.map((name) => {
+      const image = `${folder}/${poseFileName(name)}`;
+
+      return [name, { image, ...geometryOf(image, poses[name]) }];
+    }),
+  ) as Record<Name, Pose>;
+
+  const reactionFrames = Object.fromEntries(
+    Object.entries(reactions).map(([role, pose]) => [role, frames[pose]]),
+  ) as Partial<Record<ReactionRole, number>>;
+
+  return { poses: records, frames, reactionFrames };
+}
+
+/** The pose's full geometry: authored as is, or completed from its bitmap's size. */
+function geometryOf(image: string, pose: PoseGeometry | PoseDraft): PoseGeometry {
+  if ('drawn' in pose) {
+    return pose;
+  }
+
+  const { anchor, hurt } = pose;
+
+  if (pose.blank) {
+    return { anchor, hurt, drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 } };
+  }
+
+  const size = spriteSizes[image];
+
+  if (size === undefined) {
+    throw new RangeError(`No bitmap for pose ${image}`);
+  }
+
+  return {
+    anchor,
+    hurt,
+    drawn: {
+      bearing: pose.bearing ?? 0,
+      width: pose.width ?? size.width,
+      bottomInset: pose.bottomInset ?? 0,
+      height: pose.height ?? size.rows * ROW_UNITS,
+    },
+  };
+}
+
+/** A bitmap row is two scene units tall. */
+const ROW_UNITS = 2;
+
+/** Kebab-case file name of a PascalCase pose name. */
+function poseFileName(pose: string): string {
+  return `${pose.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}.bmp`;
+}

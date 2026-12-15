@@ -6,6 +6,7 @@ import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 
 import { SoundSequence } from './audio/sound-cues.js';
+import { spritePoses } from './actors/sheets.js';
 import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
@@ -45,10 +46,7 @@ export class BadstrGame {
 
   /** The sprite pictures by pose number, resolved from their names the first time they are drawn. */
   get sprites(): readonly IndexedBitmap[] {
-    this.spriteImages ??= spriteImagesInPoseOrder(
-      this.assets.sprites,
-      this.components.definitions.frames,
-    );
+    this.spriteImages ??= spriteImagesInPoseOrder(this.assets.sprites, spritePoses);
 
     return this.spriteImages;
   }
@@ -69,7 +67,7 @@ export class BadstrGame {
     readonly environment: GameEnvironment,
   ) {
     this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
-    this.components = new GameComponents(undefined, environment.randomInteger ?? randomInteger, {
+    this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
       streets: environment.streets,
     });
     this.keyboard = this.components.keyboard;

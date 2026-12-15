@@ -1,6 +1,6 @@
 /**
  * The cast as levels spawn it. A preset selects the starting health, entry and kind (`actorSpawns`
- * in data/spawns.ts); several presets share a kind (MafiosoFromRight and MafiosoFromLeft are both a Mafioso, entering from the right and left edge), so
+ * in actors/families.ts); several presets share a kind (MafiosoFromRight and MafiosoFromLeft are both a Mafioso, entering from the right and left edge), so
  * these numbers differ from EntityKind's.
  */
 export enum SpawnPreset {

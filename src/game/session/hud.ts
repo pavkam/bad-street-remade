@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../data/artwork-rules.js';
+import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { numberTiles } from '../ui/font.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';

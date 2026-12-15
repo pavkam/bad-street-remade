@@ -1,4 +1,10 @@
-import { cast } from './cast.js';
+import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { fatty } from '../game/actors/fatty/spawn.js';
+import { gorilla } from '../game/actors/gorilla/spawn.js';
+import { granny } from '../game/actors/granny/spawn.js';
+import { karateGuy } from '../game/actors/karate/spawn.js';
+import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { scalper } from '../game/actors/scalper/spawn.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -38,27 +44,32 @@ export function* playNinthStreet(
   yield scene.spawnPlayer('Enter the ninth street');
 
   if (entry === 'opening') {
-    yield scene.spawn(cast.gorilla, 'Opening gorilla');
-    yield scene.spawn(cast.gorilla, 'Patrolling gorilla', SpawnBehavior.Patrol);
+    yield scene.spawn(gorilla, 'Opening gorilla');
+    yield scene.spawn(gorilla, 'Patrolling gorilla', { behavior: SpawnBehavior.Patrol });
     yield scene.waitPast(landmarks.karateAndGranny);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.karateGuy, 'Karate guy');
-    yield scene.spawn(cast.leftFacingGranny, 'Granny');
+    yield scene.spawn(karateGuy, 'Karate guy');
+    yield scene.spawn(granny, 'Granny', { from: 'right' });
     yield scene.waitPast(landmarks.patrollingKarateGuy);
-    scene.triggerEnemyTimeouts(cast.leftFacingGranny);
-    yield scene.spawn(cast.karateGuy, 'Patrolling karate guy', SpawnBehavior.Patrol);
+    scene.triggerEnemyTimeouts(granny, { from: 'right' });
+    yield scene.spawn(karateGuy, 'Patrolling karate guy', { behavior: SpawnBehavior.Patrol });
     yield scene.waitPast(landmarks.karateAndMafioso);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.karateGuy, 'Second patrolling karate guy', SpawnBehavior.Patrol);
-    yield scene.spawn(cast.leftFacingMafioso, 'Repeated mafioso', SpawnBehavior.RepeatedApproach);
+    yield scene.spawn(karateGuy, 'Second patrolling karate guy', {
+      behavior: SpawnBehavior.Patrol,
+    });
+    yield scene.spawn(mafioso, 'Repeated mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.RepeatedApproach,
+    });
     yield scene.waitPast(landmarks.gorillaFight);
     // Unlike most fights, nothing is timed out when scrolling pauses.
     scene.pauseScrolling();
-    yield scene.spawn(cast.gorilla, 'Checkpoint gorilla', SpawnBehavior.Patrol);
+    yield scene.spawn(gorilla, 'Checkpoint gorilla', { behavior: SpawnBehavior.Patrol });
     // Patrolling karate guys keep arriving for as long as the gorilla is alive.
     do {
-      yield scene.spawn(cast.karateGuy, 'Reinforcing karate guy', SpawnBehavior.Patrol);
-    } while (yield scene.repeatWhileEnemiesRemain(cast.gorilla, 'Gorilla reinforcements'));
+      yield scene.spawn(karateGuy, 'Reinforcing karate guy', { behavior: SpawnBehavior.Patrol });
+    } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
 
     // Scrolling resumes before the leftovers time out, and the checkpoint is earned last.
     scene.resumeScrolling();
@@ -67,37 +78,46 @@ export function* playNinthStreet(
   }
 
   if (entry !== 'final-encounter') {
-    yield scene.spawn(cast.karateGuy, 'Checkpoint karate guy', SpawnBehavior.Patrol);
+    yield scene.spawn(karateGuy, 'Checkpoint karate guy', { behavior: SpawnBehavior.Patrol });
     do {
-      yield scene.spawn(cast.gorilla, 'Gorilla wave', SpawnBehavior.Patrol);
+      yield scene.spawn(gorilla, 'Gorilla wave', { behavior: SpawnBehavior.Patrol });
     } while (yield scene.repeatThrough(landmarks.scalperAndMafioso));
 
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.scalper, 'Scalper');
-    yield scene.spawn(cast.leftFacingMafioso, 'Repeated mafioso', SpawnBehavior.RepeatedApproach);
+    yield scene.spawn(scalper, 'Scalper');
+    yield scene.spawn(mafioso, 'Repeated mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.RepeatedApproach,
+    });
     yield scene.waitPast(landmarks.fattyFight);
     scene.triggerEnemyTimeouts();
     scene.pauseScrolling();
-    yield scene.spawn(cast.fatty, 'First checkpoint fatty');
-    yield scene.spawn(cast.fatty, 'Second checkpoint fatty');
-    yield scene.spawn(cast.gorilla, 'Checkpoint gorilla', SpawnBehavior.Patrol);
+    yield scene.spawn(fatty, 'First checkpoint fatty');
+    yield scene.spawn(fatty, 'Second checkpoint fatty');
+    yield scene.spawn(gorilla, 'Checkpoint gorilla', { behavior: SpawnBehavior.Patrol });
     // The fatties' wait is reissued for as long as the gorilla survives them.
     do {
-      yield scene.waitForEnemies(cast.fatty, 'Clear the fatties');
-    } while (yield scene.repeatWhileEnemiesRemain(cast.gorilla, 'Gorilla reinforcements'));
+      yield scene.waitForEnemies(fatty, 'Clear the fatties');
+    } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
 
     scene.resumeAtNextCheckpoint();
   }
 
-  yield scene.spawn(cast.leftFacingMafioso, 'Final margin mafioso', SpawnBehavior.MarginApproach);
-  yield scene.spawn(cast.rightFacingGranny, 'Final granny');
-  yield scene.spawn(cast.bulldog, 'Final bulldog');
-  yield scene.spawn(cast.scalper, 'Final scalper');
+  yield scene.spawn(mafioso, 'Final margin mafioso', {
+    from: 'right',
+    behavior: SpawnBehavior.MarginApproach,
+  });
+  yield scene.spawn(granny, 'Final granny', { from: 'left' });
+  yield scene.spawn(bulldog, 'Final bulldog');
+  yield scene.spawn(scalper, 'Final scalper');
   do {
-    yield scene.spawn(cast.karateGuy, 'Patrolling karate wave', SpawnBehavior.Patrol);
+    yield scene.spawn(karateGuy, 'Patrolling karate wave', { behavior: SpawnBehavior.Patrol });
   } while (yield scene.repeatThrough(landmarks.closingKarateGuy));
 
-  yield scene.spawn(cast.karateGuy, 'Closing karate guy', SpawnBehavior.Patrol);
-  yield scene.spawn(cast.fatty, 'Closing fatty');
-  yield scene.spawn(cast.leftFacingMafioso, 'Closing margin mafioso', SpawnBehavior.MarginApproach);
+  yield scene.spawn(karateGuy, 'Closing karate guy', { behavior: SpawnBehavior.Patrol });
+  yield scene.spawn(fatty, 'Closing fatty');
+  yield scene.spawn(mafioso, 'Closing margin mafioso', {
+    from: 'right',
+    behavior: SpawnBehavior.MarginApproach,
+  });
 }

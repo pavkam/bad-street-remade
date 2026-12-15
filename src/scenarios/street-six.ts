@@ -1,4 +1,7 @@
-import { cast } from './cast.js';
+import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { granny } from '../game/actors/granny/spawn.js';
+import { karateGuy } from '../game/actors/karate/spawn.js';
+import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -38,36 +41,50 @@ export function* playSixthStreet(
   yield scene.spawnPlayer('Enter the sixth street');
 
   if (entry === 'opening') {
-    yield scene.spawn(cast.leftFacingMafioso, 'Margin mafioso', SpawnBehavior.MarginApproach);
-    yield scene.spawn(cast.rightFacingMafioso, 'Rushing mafioso', SpawnBehavior.FastApproach);
+    yield scene.spawn(mafioso, 'Margin mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.MarginApproach,
+    });
+    yield scene.spawn(mafioso, 'Rushing mafioso', {
+      from: 'left',
+      behavior: SpawnBehavior.FastApproach,
+    });
     yield scene.waitPast(landmarks.grannyAndSlowMafiosi);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.rightFacingGranny, 'Granny');
+    yield scene.spawn(granny, 'Granny', { from: 'left' });
     do {
-      yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+      yield scene.spawn(mafioso, 'Slow mafioso wave', {
+        from: 'right',
+        behavior: SpawnBehavior.SlowApproach,
+      });
     } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
 
-    yield scene.spawn(cast.leftFacingMafioso, 'Repeated mafioso', SpawnBehavior.RepeatedApproach);
+    yield scene.spawn(mafioso, 'Repeated mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.RepeatedApproach,
+    });
     // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
     scene.advanceCheckpoint();
   }
 
-  yield scene.spawn(cast.bulldog, 'Checkpoint bulldog');
-  yield scene.spawn(cast.leftFacingGranny, 'Checkpoint granny');
+  yield scene.spawn(bulldog, 'Checkpoint bulldog');
+  yield scene.spawn(granny, 'Checkpoint granny', { from: 'right' });
   yield scene.waitPast(landmarks.marginMafiosoWave);
   do {
-    yield scene.spawn(cast.leftFacingMafioso, 'Margin mafioso wave', SpawnBehavior.MarginApproach);
+    yield scene.spawn(mafioso, 'Margin mafioso wave', {
+      from: 'right',
+      behavior: SpawnBehavior.MarginApproach,
+    });
   } while (yield scene.repeatThrough(landmarks.karateGuy));
 
-  yield scene.spawn(cast.karateGuy, 'Karate guy');
+  yield scene.spawn(karateGuy, 'Karate guy');
   // Mafiosi keep arriving for as long as the karate guy is alive.
   do {
-    yield scene.spawn(
-      cast.leftFacingMafioso,
-      'Mafioso beside the karate guy',
-      SpawnBehavior.RepeatedApproach,
-    );
-  } while (yield scene.repeatWhileEnemiesRemain(cast.karateGuy, 'Karate guy reinforcements'));
+    yield scene.spawn(mafioso, 'Mafioso beside the karate guy', {
+      from: 'right',
+      behavior: SpawnBehavior.RepeatedApproach,
+    });
+  } while (yield scene.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
 
   scene.triggerEnemyTimeouts();
 }
