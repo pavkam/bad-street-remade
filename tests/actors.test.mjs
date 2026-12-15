@@ -1,3 +1,4 @@
+import { sourceOf } from './adapters/buttons.mjs';
 import { beginAction } from '../dist/game/actors/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -23,7 +24,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   game.entities.items[1].motionPhase = MotionPhase.Continuous;
   const releases = [];
   const services = game.actionFrames.createEntityActionServices({
-    controls: { readHeldButtons: () => 0 },
+    controls: sourceOf(0),
     redrawLives() {
       assert.fail('Effect changed lives');
     },

@@ -2,6 +2,7 @@
 // update: the scalper's real drop, the player's real forward throw (down and attack) and the granny's real
 // throw, each with the positions, pose, sounds, score and health it shows. Recorded on 948b6ea, before
 // the thrown objects were split into one class each, so the split is held to what was played before it.
+import { buttonsOf } from '../../adapters/buttons.mjs';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { startCast } from '../../adapters/play-stage.mjs';
@@ -53,7 +54,7 @@ function play({ preset, x, playerX, roll, updates, holds = [], health, purseProg
     stage.game.purse.current.lastSeen = purseProgress;
   }
 
-  stage.services.controls.readHeldButtons = () => held;
+  stage.services.controls.readHeldButtons = () => buttonsOf(held);
   const rows = [];
 
   for (let update = 0; update < updates; update++) {

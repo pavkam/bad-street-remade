@@ -3,6 +3,7 @@
 // in timeouts and deaths, and in the opening of a street. Each update records the actor methods and
 // script ticks and cancels in the order they happened, then every slot's recorded fields and the shared
 // counters, so reorganising the actor classes cannot change when anything happens.
+import { buttonsOf } from '../../adapters/buttons.mjs';
 import { createHash } from 'node:crypto';
 import { ORIGINAL_STREETS } from '../../../dist/scenarios/original-streets.js';
 import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
@@ -71,7 +72,7 @@ function record(stage, { updates, seed, interventions = [] }) {
   const blocks = [];
   let block = [];
 
-  stage.services.controls.readHeldButtons = () => currentHold;
+  stage.services.controls.readHeldButtons = () => buttonsOf(currentHold);
   let currentHold = 0;
 
   try {

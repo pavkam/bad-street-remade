@@ -1,4 +1,4 @@
-import { ControlButton } from './control-button.js';
+import type { ButtonName, ButtonSet } from './control-button.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { GameInput } from './controls.js';
 import type { GameKey } from './key-codes.js';
@@ -16,13 +16,13 @@ const MODIFIERS: ReadonlySet<GameKey> = new Set([
   'AltRight',
   'CapsLock',
 ]);
-const CONTROL_BUTTONS: Partial<Record<GameKey, number>> = {
-  ArrowUp: ControlButton.Up,
-  ArrowDown: ControlButton.Down,
-  ArrowLeft: ControlButton.Left,
-  ArrowRight: ControlButton.Right,
-  Enter: ControlButton.Attack,
-  Numpad5: ControlButton.Attack,
+const CONTROL_BUTTONS: Partial<Record<GameKey, ButtonName>> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  Enter: 'attack',
+  Numpad5: 'attack',
 };
 const SUPPRESS_MENU_NUMBERS: ReadonlySet<GameKey> = new Set([
   'ArrowLeft',
@@ -48,7 +48,11 @@ export class GameKeyboard {
 
   press(key: GameKey, character?: string): void {
     this.lastChange = { key, pressed: true };
-    this.game.input.heldButtons |= CONTROL_BUTTONS[key] ?? 0;
+    const button = CONTROL_BUTTONS[key];
+
+    if (button !== undefined) {
+      this.game.input.heldButtons = this.game.input.heldButtons.with(button);
+    }
 
     if (!MODIFIERS.has(key) && this.queued.length < KEY_BUFFER_CAPACITY) {
       // Non-character keys still wake the game. F1 and F2 only toggle in that form.
@@ -64,14 +68,18 @@ export class GameKeyboard {
   release(key: GameKey): void {
     this.lastChange = { key, pressed: false };
     // Both attack keys operate the same button. Either release clears it.
-    this.game.input.heldButtons &= ~(CONTROL_BUTTONS[key] ?? 0);
+    const button = CONTROL_BUTTONS[key];
+
+    if (button !== undefined) {
+      this.game.input.heldButtons = this.game.input.heldButtons.without(button);
+    }
   }
 
   get pending(): number {
     return this.queued.length;
   }
 
-  readHeldButtons(): number {
+  readHeldButtons(): ButtonSet {
     return this.game.input.heldButtons;
   }
 

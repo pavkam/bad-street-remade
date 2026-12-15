@@ -1,4 +1,5 @@
 // Shared by actor-actions and actor-transitions tests (no JSON fixture): drives one actor class natively and reads its entity record through recorded-entity.mjs.
+import { sourceOf } from './buttons.mjs';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
@@ -24,7 +25,7 @@ export function actorFixture(preset) {
 
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 150;
-  const controls = { readHeldButtons: () => 0 };
+  const controls = sourceOf(0);
   const services = game.actionFrames.createEntityActionServices({ controls, redrawLives() {} });
 
   return { game, services };
