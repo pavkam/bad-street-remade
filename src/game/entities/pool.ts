@@ -74,22 +74,16 @@ export interface Entity {
   framePhase: number;
   frameDuration: number;
   frameDurationCopy: number;
-  actionAuxiliary: number;
-  renderMode: number;
   workspaceCell: number;
-  actionParameter: number;
-  actionCounter: number;
   previousAssetVariant: number;
   interactionDescriptor: number;
   /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
-  callbackParameter: number;
   retainedAssetVariant: number;
   heightSnapshot: number;
 }
 export class EntityPool {
-  boundaryMeasurement = 0;
   items: Entity[] = Array.from({ length: 5 }, () => ({
     side: ActorDirection.Right,
     role: EntityKind.Player,
@@ -124,16 +118,11 @@ export class EntityPool {
     framePhase: 0,
     frameDuration: 0,
     frameDurationCopy: 0,
-    actionAuxiliary: 0,
-    renderMode: 0,
     workspaceCell: 0,
-    actionParameter: 0,
-    actionCounter: 0,
     previousAssetVariant: 0,
     interactionDescriptor: 0,
     linkedAnchorDelta: 0,
     linkedAnchorX: 0,
-    callbackParameter: 0,
     retainedAssetVariant: 0,
     heightSnapshot: 0,
   }));
@@ -146,7 +135,6 @@ export class EntityPool {
   laneBaselines: number[] = Array.from({ length: 4 }, () => 0);
 
   framesPending = 0;
-  requestedAssetVariant = 0;
   interactionNear = 0;
   interactionFar = 0;
   playerAnchorCorrection = 0;
@@ -184,10 +172,8 @@ export class EntityPool {
     this.playerEntitySlot = 0;
     this.jumpMomentum = 0;
     this.framesPending = 0;
-    this.requestedAssetVariant = 0;
     this.interactionNear = 0;
     this.interactionFar = 0;
-    this.boundaryMeasurement = 0;
   }
 
   slot(index: number): Entity {
