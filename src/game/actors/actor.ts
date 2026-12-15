@@ -1,12 +1,12 @@
 import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
+import { toSubpixels } from '../entities/coordinates.js';
 import type { Entity } from '../entities/pool.js';
 import { ActorDirection, EntityRole, FramePhase, MotionPhase } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
 const HEIGHT_PERIOD = 256;
-const SUBPIXEL_UNITS = 256;
 const FLOOR_HEIGHT = 236;
 const LANE_HEIGHT = 42;
 
@@ -118,7 +118,7 @@ export abstract class Actor<Animation extends string> {
     if (frame.motion === 'stop') {
       this.state.motionPhase = MotionPhase.Inactive;
     } else if (frame.motion !== 'preserve') {
-      this.state.motionRate = frame.motion.speed * SUBPIXEL_UNITS;
+      this.state.motionRate = toSubpixels(frame.motion.speed);
       this.state.movingLeft = this.state.direction === ActorDirection.Left;
       this.state.motionPhase = MotionPhase.Continuous;
     }

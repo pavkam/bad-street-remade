@@ -332,13 +332,13 @@ export abstract class ActorWorld extends Actor<string> {
    * actor can return to it once the interruption ends; see restoreAssetVariant.
    */
   saveAssetVariant(): void {
-    this.state.retainedAssetVariant = this.state.previousAssetVariant;
+    this.state.savedAssetVariant = this.state.previousAssetVariant;
   }
 
   restoreAssetVariant(): void {
     // Every writer of an artwork variant stores a byte (a variant constant, NO_ARTWORK_VARIANT
     // or an allocation result), so the copy between the two records needs no wrap.
-    this.state.previousAssetVariant = this.state.retainedAssetVariant;
+    this.state.previousAssetVariant = this.state.savedAssetVariant;
   }
 
   horizontalPlayerDistance(): number {
