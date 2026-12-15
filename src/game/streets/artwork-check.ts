@@ -150,8 +150,12 @@ function recordWaves(
   return scene;
 }
 
-/** Whether a variant can be placed beside the ones held: the engine's own test, twin included. */
-function placement(
+/**
+ * Where a variant can be placed beside the ones held, twin included, or who blocks it. It restates
+ * the allocator's rule (EntityAssets.selectAvailableAssetVariant) and tests/artwork-check.test.mjs
+ * compares the two over every ordered pair of kinds, so they cannot drift.
+ */
+export function placeArtwork(
   requested: AssetVariantDefinition,
   held: readonly { artwork: AssetVariantDefinition; label: string }[],
 ): { placed: AssetVariantDefinition | undefined; blockers: string[] } {
@@ -194,7 +198,7 @@ export function checkStreetEntry(
     for (const [index, spawn] of wave.spawns.entries()) {
       const describe = `${spawn.label} (${kindName(spawn.kind)})`;
 
-      // The player holds one slot, so the fifth actor of a wave is the last that fits.
+      // The player holds one slot, so the player and four others fit: the fifth spawn is the first that does not.
       if (index + 1 > ENTITY_CAPACITY - 1) {
         findings.push({
           kind: 'entity-cap',
@@ -203,14 +207,16 @@ export function checkStreetEntry(
           wave: first,
           outcome,
           spawn: spawn.label,
-          conflictsWith: wave.spawns.slice(0, index).map((other) => other.label),
+          conflictsWith: wave.spawns
+            .slice(0, index)
+            .map((other) => `${other.label} (${kindName(other.kind)})`),
           message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} is spawn ${String(index + 1)} of the wave, but the player and ${String(ENTITY_CAPACITY - 1)} others fill the ${String(ENTITY_CAPACITY)} entity slots; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
         });
 
         continue;
       }
 
-      const { placed, blockers } = placement(spawn.artwork, held);
+      const { placed, blockers } = placeArtwork(spawn.artwork, held);
 
       if (placed === undefined) {
         findings.push({
