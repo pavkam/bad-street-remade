@@ -1,12 +1,12 @@
 # Architecture: a tour of `src/`
 
-This is a guided walk for a new contributor. It follows one frame of play from the clock to the pixels, then says where each kind of content lives. The vocabulary is the one the code is moving to:
+This is a guided walk for a new contributor. It follows one frame of play from the clock to the pixels, then says where each kind of content lives. The vocabulary is:
 
 - A **street** is an authored place: its definition, panorama, background layout and encounter script.
 - A **stage** is a street being played: the session's active run through it.
 - An **encounter** is the script of a street: the generator that spawns enemies, waits for the player and opens checkpoints.
 
-Earlier commits, tapes and fixtures call a street a "level" or a "variant" and the encounter host `Level`; the code now says `streetId`, `StreetDefinition` and `Encounter`. Artwork "variants" (`ArtworkVariant`, `assetVariant`) are a different thing: they claim regions of the sprite budget and keep their name.
+The recorded fixtures and tapes still call a street a "level" or a "variant" and the encounter host `Level`, because they are never regenerated; the code says `streetId`, `StreetDefinition` and `Encounter`. Artwork "variants" (`ArtworkVariant`, `assetVariant`) are a different thing: they claim regions of the sprite budget and keep their name.
 
 ## The shape of the program
 
@@ -72,7 +72,7 @@ Frames outside play (the title, the high-score entry, the attract demo, the stag
 | Sound cues and music                        | [`sound-cues.ts`](../src/game/audio/sound-cues.ts), [`music.ts`](../src/game/audio/music.ts), [`assets/music`](../assets/music)                                                                                                                              | A cue id, a priority and a score file                                           |
 | Screen text, font, HUD layout               | [`screen-text.ts`](../src/game/ui/screen-text.ts), [`font.ts`](../src/game/ui/font.ts) (the glyph manifest: one `font.bmp` cell per drawn glyph), [`hud-layout.ts`](../src/game/ui/hud-layout.ts), [`assets/graphics/font.bmp`](../assets/graphics/font.bmp) | Text rows, tile codes, a glyph cell and its manifest entry                      |
 | Palettes and colours                        | [`sprite-colours.ts`](../src/game/rendering/raster/sprite-colours.ts), [`dither.ts`](../src/game/rendering/raster/dither.ts), [`screen.ts`](../src/game/rendering/screen.ts), [`video-format.ts`](../src/game/rendering/video-format.ts)                     | Per-profile ink and dither tables                                               |
-| Title and splash pictures                   | [`assets/graphics`](../assets/graphics)                                                                                                                                                                                                                      | BMP files                                                                       |
+| Title and splash pictures                   | [`assets/graphics`](../assets/graphics), decoded when the game is built ([`tools/shipped-artwork.mjs`](../tools/shipped-artwork.mjs)), exposed by [`resources.ts`](../src/resources.ts)                                                                      |
 
 ## Rules that hold everywhere
 

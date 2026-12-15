@@ -3,22 +3,22 @@
 This page states what is verified against the DOS original, by which check, and how to reproduce it.
 It claims only the paths listed here. "Original" means the DOS executable and data files recorded in the
 Git tag `dos-verification-v1` (commit `30da342def0e045a49adff4ea7f76b03e1b8fe8d`); the tag is never
-modified. "Candidate" means this checkout's TypeScript game. Verified at the head that added this page;
-the gates below passed there (`npm run verify`, `npm run test:e2e:browser` and the locked reference run).
+modified. "Candidate" means this checkout's TypeScript game. The gates below (`npm run verify`,
+`npm run test:e2e:browser` and the locked reference run) are run on every head before it is accepted.
 
 ## Summary
 
-| Area                           | What is compared                                                                    | Against                                  | Command                                                 |
-| ------------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
-| Gameplay tapes                 | Every gameplay frame: pixels, session and actor state, random requests              | Original, per tape in CGA and EGA        | `npm run verify:reference`, `npm run test:scenes`       |
-| Timing, presentations, speaker | Frozen-clock presentations and speaker requests                                     | Accepted TypeScript baseline (see below) | same                                                    |
-| Street camera                  | 52 routes, 8,204 frames, hit shake and street ends                                  | Original                                 | `npm run verify:reference`                              |
-| Street hit cues and end gates  | 52 traces                                                                           | Original                                 | `npm run verify:reference`                              |
-| Music and effects              | All 23 cues and every recorded phrasing step                                        | Original instruction playback            | `npm run verify:reference`, `tests/audio-cues.test.mjs` |
-| Title and splash               | Pixels in both profiles                                                             | Chromium recordings of the shipped page  | `npm run verify:reference`                              |
-| Instruction effects            | 40,077 native instruction-effect comparisons (7 faulting-operand cases)             | Original x86 instructions                | `npm run test:original`                                 |
-| Reference contract             | 103,953 original-instruction cases through 27 TypeScript contracts                  | Original x86 instructions                | `npm run test:original`                                 |
-| Shipped page                   | 14 Chromium tests: fight, exit and restart, skyline walk, stages 2 and 3, Web Audio | Recorded browser baseline                | `npm run test:e2e:browser`                              |
+| Area                           | What is compared                                                                 | Against                                  | Command                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| Gameplay tapes                 | Every gameplay frame: pixels, session and actor state, random requests           | Original, per tape in CGA and EGA        | `npm run verify:reference`, `npm run test:scenes`       |
+| Timing, presentations, speaker | Frozen-clock presentations and speaker requests                                  | Accepted TypeScript baseline (see below) | same                                                    |
+| Street camera                  | 52 routes, 8,204 frames, hit shake and street ends                               | Original                                 | `npm run verify:reference`                              |
+| Street hit cues and end gates  | 52 traces                                                                        | Original                                 | `npm run verify:reference`                              |
+| Music and effects              | All 23 cues and every recorded phrasing step                                     | Original instruction playback            | `npm run verify:reference`, `tests/audio-cues.test.mjs` |
+| Title and splash               | Pixels in both profiles                                                          | Chromium recordings of the shipped page  | `npm run verify:reference`                              |
+| Instruction effects            | 40,077 native instruction-effect comparisons (7 faulting-operand cases)          | Original x86 instructions                | `npm run test:original`                                 |
+| Reference contract             | 103,953 original-instruction cases through 27 TypeScript contracts               | Original x86 instructions                | `npm run test:original`                                 |
+| Shipped page                   | Chromium suite: fight, exit and restart, skyline walk, stages 2 and 3, Web Audio | Recorded browser baseline                | `npm run test:e2e:browser`                              |
 
 ## Graphics profiles
 
