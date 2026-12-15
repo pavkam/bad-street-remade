@@ -249,7 +249,7 @@ export class EntityAssets {
   private resetMotionAndFrames(actor: Entity, variant: AssetVariantDefinition): void {
     actor.animationFrame = 0;
     actor.horizontalDelta = 0;
-    actor.boundaryState = 'unset';
+    actor.offscreenSide = undefined;
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.framePhase = FramePhase.Resolved;
     actor.selectedPose = undefined;
