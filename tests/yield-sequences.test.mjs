@@ -306,90 +306,92 @@ const SCENARIOS = {
   },
 };
 
-// Recorded on the generators before they were split.
+// Recorded on the generators before they were split, then re-recorded on 121ba56 (the code that
+// still had the action-cycle steps as methods) with the adapter's CYCLE_STEPS rule and the direction
+// and last selection in each step. They hold unchanged on the code after.
 const PINNED = {
   'lift: the held lift ends when the grab is released':
-    'e3e89f6bc5056eb2cd2122e8a32381f10747535b34a788e4c8bdedf9d05c41d8',
+    'fe96f1b248a3e67993a8124ca47360433528777530d516b831a06fa2c7f1fe44',
   'lift: the lift asset is restored':
-    '86bf3c1d839a92b57ac055efb50bb63eb574182ce5216b74a0466c9dde378ff0',
+    'bad680804633d631b653a7208632a7f3ce89d53af746025aa1bba6d6909359a7',
   'combo: held until the link is ready, then pulled and pushed':
-    'ee5e460cb6ddb6647f2326c14bc6f4ae54dc19f63e9ace17bbbacb11294ed186',
+    'b2bad04a766ba0343c8e148afe29327e4979aa334195f98f5c8967874eb52437',
   'combo: finishes interruptible':
-    'd16ed6f3f0b563caf8c77b22a7c6b2a783e806a71d6bdb4e2a081aa55538922c',
+    '522a5625e38ea3bc4c0925a60373b3cb11faee2adfd96b74d0f837e7de97e190',
   'held strike: sways and lunges while stamina lasts':
-    'f421379a6e344dcacca2a929689ca2c31f07499ba7d5faa28e432d8f610bc7f1',
+    'ceddfa19b0c7f5645b2cc6dc4e25a30665cbbd6af57fe54ae756363cd132d786',
   'held strike: finishes with a skid':
-    'f3d5c61a0b767961c30a58f46e6798c784ffdc83d928d1a595ba81932fe83c5e',
+    '8ee7b66cbfc248f6cdc9aaef9ab45fdd2162e7f9ff8d2adeb8914399bd6965f9',
   'knockback: linked knockback slides while the link is active':
-    'aa257521b6457d486257f7866acc4afb341948a5c16a35efad4308353e344b3b',
-  'hit: low': '6487fe84a7ce34213618bc076bb27a1f0d2bfeb3528730c55175352540670b45',
-  'hit: upper': 'd504d9f33fbe81f32c9b173ed282afe4ab959617bf888b837f2b0616d1b755d3',
-  'hit: forward': 'ac985dd4622ccf3b5c956a32c5105966d6a3db6fcda76e90c4705a673e27e27a',
-  'hit: stopped': '6e6723088f08823e55e75f0654661489b67f71f75ff52e1fec27f2526232c742',
-  'hit: small': '3e8b0e0b4e29a698f9ef796965fb91301d2bc281ba8de1cdfca80ea6e59354d7',
-  'hit: airborne': '51ecd4846ffbf537e5a1f4f6db0ea91073e398977fdc3b9ceadee0ee9e728f84',
-  'hit: linked': 'b5a5b68f57bdb0eab426b8ce79624969b85afb6e3013d2684a800c2321badc8e',
-  'hit: grounded and refreshed': 'e25abec06b75fcec6e0e72f1874b12f22ccc433592f44cc1c79adc3ad402aa6f',
+    'f374a77bd1710d3c019e76fdbad99bb75ee1f3a29b8bbc2a9801edf84b0cb1d2',
+  'hit: low': 'fd94e9cc48abcc16898f29b0efa48b31baeedd9ce3ab9861c6e1820d0e54a8fd',
+  'hit: upper': 'fda516ac8dc5510d42ef052091f91c4f4ea2541cb326f63754b51fbde54d3842',
+  'hit: forward': '69e96466e2a77be39f73496af52cee59d4d44821b2fb9400b738c5c712b3d5d6',
+  'hit: stopped': '9dbfa7281fd2b93315b1f8b413ef8f730f701b47a300a75fc8c89164fc7049f5',
+  'hit: small': '4926ed235d5b1f17a57993add9459bc9b6ccb13d4ffa544ac46da2cd0144f561',
+  'hit: airborne': '0d1a89f98288fe4e0d7eb2631b8de308faecd63b84016db81813562a48a3d8e3',
+  'hit: linked': '1522ee6832ec0137797d632c6358ede82357f8d34e821815a10b75996ff638fe',
+  'hit: grounded and refreshed': '22abff8fa2596765547c9f0ab88d9675921f5f88b774cf1fa628d2bc79a6169b',
   'knockback: bulldog times out':
-    'f7649cd7f8debde34be566103693915d387dbf13c2033695a9e1943c7c7fc1de',
+    '8646751b2e906706aa4f37f7aa153ec10ec1e0cfde92e0caef0c331826940e94',
   'transformed hit: curls, spins and gets up':
-    '52f2ffe96a52ea6ae4a74d19f8fef344c1174b333264540acff2a2c3caabb153',
+    'fb94c8d4586b5a8f2f88b6b6459105601fb6aba2daef0f25843062faf54e321a',
   'transformed hit: spins until stamina is gone':
-    'c57394ff916c775327d7fbf2266bf1d5ea605aafa3c2a660c368e33f8741032c',
+    '784ac04fbd98b15b942ef280efa22ee3ecd8d8ebaa669499e86f7a1f73b9ea98',
   'transformed hit: no curled variant free':
-    '43f54f4b35afc7d02062077ac0c2d78c5b7b146070d0255f15cb9ffcdd87e4a5',
+    'c1d749e17166a3058ffa780e7fcc051d4aab868840aae02f78e37f69b02f7da6',
   'transformed hit: no transform variant free':
-    '65437e6b298080bd7979b3d82a22981544c207ef07bfe69d70d3f0af365fe018',
+    'bfc7e4b5f48d4f0210b17329bf424a6bec542a4a75f17f6a033fa2e5073f5244',
   'transformed hit: cannot restore, leaves':
-    'b6917e4d8faad10c092d67ffbe015a694689b553f071d449ed3f856a71d85cf7',
+    'a6da1631fbd96a319635cd9f18cc05718ded3a1afc52bd91635d0d730f64ec99',
   'transformed hit: a fatty struggles free':
-    '59637e1d1cc4da22c5b54cd1e3d20f6df2d0d1227b12a01cb1e314c1880dff12',
+    '3157f9807b002da8ad77f80b86b25d9036d6f1b37c5069c9697b27f9a1142f34',
   'transformed hit: a fatty lands without restoring':
-    'b45009b65f655723f46b9aa0982d69eba3e2f39ce0c46a6da86dd29752a96407',
-  'lift: slammed': '69a52e92cca9e073af5eb7cb969d2ebdbc0cd53a6ba58c25698de87459df3c50',
+    '6735f93d7d037227d0b23c3cfb40d9a301c05c2d49d5b4b8082df7dad3cabb5a',
+  'lift: slammed': '4046dc145d216301958a64970d21365ba3925f85ad678619ddc76f4466d99a8a',
   'lift: a fatty struggles free':
-    'a3f0998c148ac272a61da9257e400c2758c33e1a11547dc4dbe62b3d2caedcde',
+    'f2aac712f4214b44a15d35cb6aa9e0181567c31849221ce9396d230431be86ec',
   'lift: a fatty cannot restore':
-    '21b2318821d3460f711b883f59a41052145343637ec39e069700e89233408a2e',
-  'lift: no held variant free': '638a4737551a03ece1938b9b68152cec52b57d32b0dfec32085cf9e8ea4fff1a',
+    '591c18d963c5fa9c769a5d9367212913739dc20835c16230bc8f702e72cfb1a4',
+  'lift: no held variant free': '967a559ab5c3f50a41d6ae24e70a84478fe7c37d870b764f75aef4203c8a1b5a',
   'collectable: picked up at once':
-    '5f4162de3b5855f06f4a6023b2d809ee346cd7ca1ed850e57889d6f867c05a32',
+    '55e3e9eefa2393e7d7c36e17fbbbd80e226addf69b5ba806516a19fae9ab83c6',
   'collectable: bobs, then is collected':
-    'fa10b37e89165cfe7408db8425d42ef8179fd8cb72879591b9a85438c9bfef02',
+    '2a6e28b02f8f9e1e8c06f7a702967efa36cef73a8276741433a5998fabd31f8b',
   'collectable: bobs out and is removed':
-    'b2c14048d632a5118a3de9f0c4d6abc7af1961cad75d6e5ce25d5761ad48ab30',
+    '79db61cdaf9b6f9d3df4ed83d2cd98f7e35dfa75580ca0dd0319c011b1d04711',
   'collectable: bobs out and turns around':
-    'f457826cf44aceb691b7025669b43b5e9e2d0191888b1d62fb7463027f758038',
-  'granny: earned bonus bubble': '811c880461b073ace9ee4fbc6d4e26333b37dcf28877afe09107fcb1ad4dd4ae',
-  'granny: no show': '1c4cec037008cca35272cd7c1fc1190b8c840df2f6d34c7beebf013139f85072',
+    'cff61dbf5d728b16b4b09d45b62b0228290a947dacd405af869dfc2feb30f0a3',
+  'granny: earned bonus bubble': '969d841748d6f235fab846d49bc347671e407d60375d40f66a52dc2a9124048e',
+  'granny: no show': '40c8ab381eec4103680a2fc321cb513dbe1e7fc9f9a8e00a7d93155c62a93ff7',
   'granny: show-off with lift-off':
-    '4d11700285c0f9976ace37220086ce51a393c471aa7059ff3c76076684a50d5d',
+    'a02111625605951d866ca1b0928d000555c2cd84eaedf94062008bd755d61c81',
   'granny: show-off without lift-off, entry limit passed':
-    '90de2582967a2bb230cd2b05bb5bb0391ef1c8f75d73699d0366dfe950bb82c7',
+    '4d29eae4dd0f11742a7bf468d6d7b2a2caaf156dffe35cfd873d1bd985ee7503',
   'gorilla: past the entry limit it just walks':
-    'c6421c6f003e0a0b23c98f7bbb7916a369dbdcb6c27697994158b0a0bb2653aa',
+    '1e83bca6b00770566fb854d6a1d20187c47675972ece47093ab9421161bc964b',
   'gorilla: jumps, leaps and stalks':
-    '8a3de01b10a44b477c7cfd165960632d1b0c8ccef942d773e60c658d7d75a5ed',
+    'ecf8f57460c02aacf3075545f8bb779b3f8b25955853760c24eada7e949c442a',
   'gorilla: jumps again before leaping':
-    '4e2b3060b3c6610c79e38a1d2995568ed726b45c4051245c8bc4c981707474f0',
-  'walk: the standard walk': 'f1915a6163a4eb1bb7083f5e557e4c0214924d0055f6e2ca4075fd50af0c8659',
-  'walk: the four-frame walk': '84ca9c92b58ae4128a9f5fc1eb15e3f16cd26ae0abc6d9faf1386cdae6f446f3',
+    '8a3b2d8103b5ceabd80416c0ca3b6f7542822c67a1a70f20eea12c1129d4b4e8',
+  'walk: the standard walk': 'bd6d879ed99855d3186ce03bb2d18445d800b701030b82183cc741f529176318',
+  'walk: the four-frame walk': '6423f7fd49825c6b08d122f8225583ecbc3568075c8a92f991a9658f2b23cc1b',
   'exit: the standard exit walks until clear of the screen':
-    'beade23ca9a68c24538028f0991a83f5a81ed050cf6af6de8cd7d71d10deac48',
+    '35d9b76e6876387e407260a07aeae7f21c1c2abd4413cec6e2533075fb58b8f2',
   'exit: the standard exit when already clear':
-    '73f2ac755415ca401ad1d5328552aee504f3f0d6ca296f79d70824750c5d3f2d',
-  'exit: the four-frame exit': '126724385080c0f8e66070cd034560f5c10adec405aba292878af747d4c404e7',
+    '61d36f0ffdc75f89541e2f28835193fadcf1d1eb8ef308995cb8d37ead39753e',
+  'exit: the four-frame exit': '97288532102395170e4d494d19cd666bef882ea58fafdef493d06b6fe9ad5a33',
   'removal: a dead actor lies still, then is removed':
-    'cb8710c26042072027ba87464a96b399ba26c342baa6f06813b94e8d02ff45a0',
+    '4affa7ba8e0930cb34bbb6f51c26c1ea0a92a78a44db1ca27929dd407e4d2739',
   'guard: held while the command is unchanged':
-    'a1c076a2bf3e21b002994cbed12ee26c474615b57c8220521a48c497d91cea0b',
-  'guard: released at once': 'ad3e078876f176d3e7e8c708c1b59b7f770da5e8df5e2b2b61d70b430313f11f',
+    '269ecd83d5da61f8ff913ac63f615064b1b58ba8cdee6fc0d2bcd007f374d41a',
+  'guard: released at once': '4520d3b930069a4fc3d111d13a168e3aaa27ee84a15010df1a0e6f8b9d20798c',
   'player: held linked strike misses':
-    '8cec0418303d9caff3ca9954924c885110dcc8478c6d130b6c090a2d3e6fd9b6',
+    '72d1bb7f13c9fc36aedeb81885ab6babcf07864ae8e4bcdf47453870bcedfa2a',
   'player: held linked strike lifts and throws':
-    'c69a72648c4a752b0f818306f2e85e2161d9ff5b0776f7b01c552496ea992d0f',
+    '5af402959732aaf6e4c50ff350b5f09073a0db6db95703eca635ce701e33114c',
   'player: held linked strike strains against a fatty':
-    'c039c9b7aca4da8a9502922b914fb84cf506e087bf65938461233a334c248f84',
+    '6343227fe5efa9ff4360ed58c1476662669d6c5b1956554da7fdb05f4b32ae92',
 };
 
 for (const [name, scenario] of Object.entries(SCENARIOS)) {
