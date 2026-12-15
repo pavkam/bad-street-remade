@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { project, readStreet, street } from '../tools/artwork/street-one.mjs';
+import { project, readStreet, street } from '../tools/artwork/png-image.mjs';
 
 const recorded = JSON.parse(
   readFileSync(new URL('../tools/artwork/street-one-observations.json', import.meta.url)),

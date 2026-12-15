@@ -4,7 +4,7 @@ import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { rgb } from '../tools/artwork/street-one.mjs';
+import { rgb } from '../tools/artwork/png-image.mjs';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
 import { runSession } from './adapters/street-game-fixture.mjs';

@@ -4,7 +4,7 @@
  *
  * The three `Unused` cues are in the original's table but no actor, move or session rule
  * requests them (every request in the game names a constant below). Their scores sit in
- * `assets/music/unreachable/`, are compiled for the comparison with the recordings of the
+ * `tests/audio-cues/unreachable-cues/` (test evidence, not an asset), are compiled for the comparison with the recordings of the
  * original, and are not part of the browser bundle.
  */
 export const SoundCueId = {

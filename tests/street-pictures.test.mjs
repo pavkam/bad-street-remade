@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { getPanorama } from '../dist/game/rendering/scene/panorama.js';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
-import { readImage, readStreet, street } from '../tools/artwork/street-one.mjs';
+import { readImage, readStreet, street } from '../tools/artwork/png-image.mjs';
 
 for (const profile of ['cga', 'ega']) {
   for (const [checkpoint, entry] of [street.entries.opening, street.entries.checkpoint].entries()) {

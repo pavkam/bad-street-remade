@@ -72,7 +72,11 @@ export async function originalScoreRecords(root) {
   const { SOUND_CUE_SELECTORS } = await import(
     pathToFileURL(resolve(root, 'dist/game/audio/sound-cues.js'))
   );
-  const { cues } = await readScore(resolve(root, 'assets/music'), SOUND_CUE_SELECTORS);
+  const { cues } = await readScore(
+    resolve(root, 'assets/music'),
+    SOUND_CUE_SELECTORS,
+    resolve(root, 'tests/audio-cues/unreachable-cues'),
+  );
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const durationCode = new Map([
     [3, 0],

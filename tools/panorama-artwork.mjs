@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { readImage } from './artwork/street-one.mjs';
+import { readImage } from './artwork/png-image.mjs';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 const PROFILES = ['cga', 'ega'];
