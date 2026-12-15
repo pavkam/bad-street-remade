@@ -31,7 +31,10 @@ import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
 
-import type { GameComponents } from '../components.js';
+import type { GameDefinitions } from '../actors/families.js';
+import type { ActorRoster } from '../actors/registry.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { EntityPool } from './pool.js';
 import { EntityKind } from './kinds.js';
 
 interface AssetAvailability {
@@ -54,7 +57,13 @@ interface SpawnResult {
 
 /** Hands out the sprite artwork variants, spawns actors into free slots and releases them. */
 export class EntityAssets {
-  constructor(readonly game: GameComponents) {}
+  constructor(
+    private readonly entities: EntityPool,
+    private readonly actors: ActorRoster,
+    private readonly definitions: GameDefinitions,
+    private readonly renderer: Pick<SceneRenderer, 'ownerCells' | 'drawPropWithDoubledLines'>,
+  ) {}
+
   /**
    * Scan the slots from the last to the first for an actor whose artwork blocks `inputVariant`.
    * A shared variant is blocked by any actor holding shared artwork that overlaps its cells,
@@ -65,7 +74,7 @@ export class EntityAssets {
     const variant = inputVariant & BYTE_MASK;
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const current = this.game.entities.slot(entity).assetVariant;
+      const current = this.entities.slot(entity).assetVariant;
 
       if (variant < SHARED_ARTWORK_VARIANT_COUNT) {
         if (current >= SHARED_ARTWORK_VARIANT_COUNT) {
@@ -88,20 +97,20 @@ export class EntityAssets {
       const slot = ownerRecordSlot(cell);
 
       if (slot !== undefined) {
-        requiredAt(this.game.renderer.ownerCells, slot).owner = owner;
+        requiredAt(this.renderer.ownerCells, slot).owner = owner;
       }
     }
   }
 
   releaseEntityAssetStorage(entity: number): void {
-    const variant = this.game.entities.slot(entity).assetVariant;
+    const variant = this.entities.slot(entity).assetVariant;
 
     this.assignAssetVariantStorageOwner(variant, NO_OWNER);
   }
 
   /** Retain the current artwork allocation before acquiring and configuring its replacement. */
   replaceEntityAssetVariant(entity: number, requested: number): boolean {
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     const previous = actor.assetVariant;
 
@@ -118,9 +127,9 @@ export class EntityAssets {
     this.releaseEntityAssetStorage(entity);
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
     actor.assetVariant = allocation.variant;
-    const lane = requiredAt(this.game.definitions.variants, allocation.variant).spawnLane;
+    const lane = requiredAt(this.definitions.variants, allocation.variant).spawnLane;
 
-    actor.y = wrapRows(requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
+    actor.y = wrapRows(requiredAt(this.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
     actor.framePhase = FramePhase.Pending;
     actor.animationFrame = 0;
 
@@ -140,7 +149,7 @@ export class EntityAssets {
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.game.entities.slot(entity);
+      const actor = this.entities.slot(entity);
 
       if (actor.role !== EntityKind.SpeechBubble) {
         continue;
@@ -174,15 +183,15 @@ export class EntityAssets {
   }
 
   resetEntityPool(): void {
-    this.game.actors.clear();
+    this.actors.clear();
 
-    for (const record of this.game.renderer.ownerCells) {
+    for (const record of this.renderer.ownerCells) {
       record.savedOwner = NO_OWNER;
       record.owner = NO_OWNER;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.game.entities.slot(entity);
+      const actor = this.entities.slot(entity);
 
       actor.motionPhase = MotionPhase.Inactive;
       actor.role = EntityRole.Unused;
@@ -191,13 +200,13 @@ export class EntityAssets {
       actor.x = 0;
     }
 
-    this.game.entities.playerEntitySlot = 0;
+    this.entities.playerEntitySlot = 0;
   }
 
   initializeEntityActionState(entity: number, behavior: SpawnBehavior): void {
-    this.game.actors.release(entity);
+    this.actors.release(entity);
 
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     actor.direction = ActorDirection.Right;
     actor.actionMode = ActionMode.Interruptible;
@@ -205,7 +214,7 @@ export class EntityAssets {
     actor.frameDuration = 0;
     actor.frameSelector = FrameState.Uninitialized;
     actor.framePhase = FramePhase.Unused;
-    const created = this.game.actors.create(entity);
+    const created = this.actors.create(entity);
 
     created.initializeBehavior(behavior);
   }
@@ -215,7 +224,7 @@ export class EntityAssets {
     preset: SpawnPreset,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
-    const definition = this.game.definitions.spawns[preset];
+    const definition = this.definitions.spawns[preset];
 
     if (definition === undefined) {
       throw new RangeError(`Missing spawn preset ${String(preset)}`);
@@ -223,7 +232,7 @@ export class EntityAssets {
 
     const role = definition.role;
 
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     actor.health = definition.health;
 
@@ -232,7 +241,7 @@ export class EntityAssets {
     }
 
     const allocation = this.selectAvailableAssetVariant(
-      requiredAt(this.game.definitions.roles, role).assetVariant,
+      requiredAt(this.definitions.roles, role).assetVariant,
     );
 
     if (!allocation.available) {
@@ -246,15 +255,15 @@ export class EntityAssets {
     actor.role = role;
 
     if (role === EntityKind.Player) {
-      this.game.entities.playerEntitySlot = entity;
+      this.entities.playerEntitySlot = entity;
     }
 
-    actor.linkedSlot = this.game.entities.playerEntitySlot;
+    actor.linkedSlot = this.entities.playerEntitySlot;
     actor.assetVariant = variant;
     actor.previousAssetVariant = variant;
 
     if (variant === ArtworkVariant.Prop) {
-      this.game.renderer.drawPropWithDoubledLines();
+      this.renderer.drawPropWithDoubledLines();
     }
 
     actor.animationFrame = 0;
@@ -278,7 +287,7 @@ export class EntityAssets {
     actor.geometryFacing = definition.entry.facing;
     actor.direction =
       definition.entry.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
-    const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
+    const lane = requiredAt(this.definitions.variants, variant).heightLane;
     let height = SCENE_BASE_HEIGHT;
 
     if (lane !== NO_LANE) {

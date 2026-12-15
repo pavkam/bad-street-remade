@@ -50,14 +50,14 @@ export class GameComponents {
   readonly score = new PlayerScore(this);
   readonly scenes = new SceneSetup(this);
   readonly scene = new SceneFrames(this);
-  readonly frames = new EntityFrames(this);
+  readonly frames: EntityFrames;
   readonly renderPreparation = new RenderPreparation(this);
-  readonly motion = new EntityMotion(this);
-  readonly geometry = new EntityGeometry(this);
-  readonly actors = new ActorRoster(this);
+  readonly motion: EntityMotion;
+  readonly geometry: EntityGeometry;
+  readonly actors: ActorRoster;
   readonly actionFrames = new ActorScheduler(this);
-  readonly entityAssets = new EntityAssets(this);
-  readonly entities = new EntityPool(this);
+  readonly entityAssets: EntityAssets;
+  readonly entities: EntityPool;
   readonly camera = new StreetCamera();
   readonly background = new BackgroundWorld(this);
   readonly renderer = new SceneRenderer(this);
@@ -76,5 +76,11 @@ export class GameComponents {
     this.definitions = definitions;
     this.streets = options.streets ?? ORIGINAL_STREETS;
     this.actorClasses = options.actorClasses ?? ACTOR_CLASSES;
+    this.entities = new EntityPool();
+    this.actors = new ActorRoster(this);
+    this.frames = new EntityFrames(this.entities, definitions.roles);
+    this.geometry = new EntityGeometry(definitions, this.entities, this.actors);
+    this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
+    this.entityAssets = new EntityAssets(this.entities, this.actors, definitions, this.renderer);
   }
 }
