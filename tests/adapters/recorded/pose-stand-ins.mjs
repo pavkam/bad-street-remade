@@ -64,10 +64,27 @@ export function recordedPoseEntries(kind, sheet) {
   ];
 }
 
-/** The pose object a recorded `{ kind, name }` stands for: the game's, or the removed pose. */
+/** The `{ kind, name }` of a removed pose object, which no sheet holds, or undefined. */
+export function removedIdentity(pose) {
+  for (const [kind, removed] of Object.entries(REMOVED_POSES)) {
+    const found = removed.find(([, candidate]) => candidate === pose);
+
+    if (found !== undefined) {
+      return { kind, name: found[0] };
+    }
+  }
+
+  return undefined;
+}
+
+/** The pose object a recorded `{ kind, name }` stands for: the game's own, or the removed pose. */
 export function recordedPose({ kind, name }) {
   return (
-    REMOVED_POSES[kind]?.find(([removed]) => removed === name)?.[1] ??
-    withRecordedImage(actorPoses[kind].poses[name])
+    REMOVED_POSES[kind]?.find(([removed]) => removed === name)?.[1] ?? actorPoses[kind].poses[name]
   );
+}
+
+/** The same pose with the picture the recordings gave it (a pose that draws nothing had one). */
+export function recordedSpritePose(identity) {
+  return withRecordedImage(recordedPose(identity));
 }
