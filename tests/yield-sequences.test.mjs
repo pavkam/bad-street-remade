@@ -152,7 +152,7 @@ const SCENARIOS = {
       const moves = game.actors.get(0).reactionMoves;
       let holds = 0;
 
-      game.entities.items[0].targetSlot = 1;
+      game.entities.items[0].target = game.entities.items[1];
       // The player holds the command through three looks, then lets go and throws.
       moves.compareFacingAdjustedPlayerCommand = () => ++holds < 4;
     },
@@ -164,7 +164,7 @@ const SCENARIOS = {
     method: 'heldLinkedStrike',
     scripted: { interact: [true] },
     setup: (game) => {
-      game.entities.items[0].targetSlot = 1;
+      game.entities.items[0].target = game.entities.items[1];
     },
   },
 };

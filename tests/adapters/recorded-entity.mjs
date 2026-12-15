@@ -27,8 +27,13 @@ const TO_BYTE = {
   timeout: (steps) => (steps === null ? 255 : steps),
   // The original compared the linked state's byte by order: 0, 1, 254, 255.
   linkedState: (state) => LINKED_STATE_BYTES[state],
-  // The hit that struck the actor was recorded as its index in the hit table (0 before any).
+  // The hit that struck the actor was recorded as its index in the hit table, 0 before any. The
+  // round trip is not the identity for 0: FROM_BYTE gives the first hit, not 'none', so a record
+  // restored from a fixture reads as struck by hit 0 (nothing reads it before a strike sets it).
+  // The table is the built-in FAMILIES' in their order; a game with other families is not mapped.
   interactionDescriptor: (hit) => (hit === undefined ? 0 : ORIGINAL_HITS.indexOf(hit)),
+  // The target was recorded as its slot number, 255 for none.
+  targetSlot: (target) => (target === undefined ? 255 : target.slot),
 };
 const FROM_BYTE = {
   assetVariant: variantOf,
@@ -47,6 +52,8 @@ const FROM_BYTE = {
 // Storage that nothing read and that was removed; the fixtures were recorded without it (see
 // docs/removed-actor-routines.md), so the adapter leaves it out of every record it presents.
 const REMOVED_FIELDS = [
+  // The entity's own slot number is new; the fixtures never recorded it.
+  'slot',
   'actionAuxiliary',
   'actionParameter',
   'actionCounter',
@@ -64,6 +71,7 @@ const RENAMED = {
   previousAssetVariant: 'previousArtwork',
   retainedAssetVariant: 'savedArtwork',
   interactionDescriptor: 'struckBy',
+  targetSlot: 'target',
 };
 
 /** A copy of the record with every migrated field in its recorded byte form and name, in order. */

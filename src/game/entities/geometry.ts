@@ -36,7 +36,7 @@ const HEIGHT_FRAMES_PER_STEP = 3;
 const PLAYER_FLOOR_ANIMATION_FRAME = 12;
 
 /**
- * The original doubles a frame or descriptor number in one byte before using it as a table
+ * The original doubles a frame number in one byte before using it as a table
  * index, so numbers from 128 up wrap onto the lower half of the table. Interaction extents
  * therefore use pose 0 for frame 128, pose 13 for frame 141 and pose 127 for the pending frame
  * 255. Drawing and mirroring still use the full frame number.
