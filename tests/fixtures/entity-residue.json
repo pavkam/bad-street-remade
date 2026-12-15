@@ -228,8 +228,8 @@
   "shortBanks": [false, false, false, false, false, false, false, true, false, false],
   "rules": {
     "free": "8d0a27835e00f81bf00d387fd7843a392cc18d6bfc703b5e18f45f05e08da632",
-    "timeouts": "d9a98d5c8f9986fb35711b87bdf8b0cead49eae973534681e43a69dbfe5a28e5",
-    "counts": "71997696d9c25bb077b9c891783b9f8af2edebde0ef9c5f9fbebd579eb8e0811",
+    "timeouts": "ca39348400c2331a493b0261ec750e4140aac8edf1ececb1d68dbce3591a639d",
+    "counts": "fc225f8cdf472abdf0d54d6067cd926829389917a51b2a88a72f52d935301a80",
     "conflicts": "5acde709d69d0e5c2e1b1c76b56d66647cc2443173b138e42b399f2d559e8b27"
   }
 }

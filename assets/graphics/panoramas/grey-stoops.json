@@ -5,7 +5,7 @@
   "viewport": { "width": 320, "height": 168 },
   "columnWidth": 8,
   "endColumn": 116,
-  "images": { "cga": "street-01-cga.png", "ega": "street-01-ega.png" },
+  "images": { "cga": "grey-stoops-cga.png", "ega": "grey-stoops-ega.png" },
   "entries": {
     "opening": { "firstColumn": 0, "playableColumn": 40 },
     "checkpoint": {
@@ -16,7 +16,10 @@
         "y": 144,
         "width": 32,
         "height": 24,
-        "images": { "cga": "street-01-checkpoint-cga.png", "ega": "street-01-checkpoint-ega.png" }
+        "images": {
+          "cga": "grey-stoops-checkpoint-cga.png",
+          "ega": "grey-stoops-checkpoint-ega.png"
+        }
       }
     }
   }

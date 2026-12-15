@@ -34,6 +34,11 @@ export interface StreetCues {
 // reachable checkpoint start pairs, and found no command that chooses a random building. These are
 // the only original addresses left under src/, kept as that provenance pointer.
 
+/** The columns from `first` to `last` at every `step`th column, where a street's scenery repeats. */
+function every(step: number, first: number, last: number): readonly number[] {
+  return Array.from({ length: Math.floor((last - first) / step) + 1 }, (_, i) => first + i * step);
+}
+
 /** The extra groups by world column: `multiple` names the columns that draw more than one, `single` those that draw one. */
 function groupsAt(
   multiple: Readonly<Record<number, number>>,
@@ -107,10 +112,7 @@ const secondStreetHitGroups = groupsAt(
 
 const thirdStreetHitGroups = groupsAt(
   { 4: 2, 7: 2, 10: 2, 13: 6, 110: 3, 113: 2, 116: 3, 119: 3, 122: 3, 125: 2, 128: 3, 131: 6 },
-  [
-    16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 132, 136, 140, 144,
-    148, 152,
-  ],
+  [...every(4, 16, 88), ...every(4, 132, 152)],
 );
 
 const fourthStreetHitGroups = groupsAt(

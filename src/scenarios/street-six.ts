@@ -2,12 +2,22 @@ import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
-import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
+import {
+  arriveAt,
+  fromLeft,
+  fromRight,
+  marginFromRight,
+  playFrom,
+  repeatedFromRight,
+  rushFromLeft,
+  slowFromRight,
+  type Stretch,
+} from './street-beats.js';
 
 /**
  * Variant 6 is the first street of the second half. It reuses the first street's background
@@ -34,57 +44,44 @@ const landmarks = {
   karateGuy: { name: 'Karate guy', at: percent(98.28) },
 } as const satisfies Record<string, StreetLandmark>;
 
-export function* playSixthStreet(
-  scene: EncounterScene,
-  entry: SixthStreetEntry,
-): ScriptSequence<boolean> {
-  yield scene.spawnPlayer('Enter the sixth street');
+const opening: Stretch = function* (scene) {
+  yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+  yield scene.spawn(mafioso, 'Rushing mafioso', rushFromLeft);
+  yield* arriveAt(scene, landmarks.grannyAndSlowMafiosi);
+  yield scene.spawn(granny, 'Granny', fromLeft);
+  do {
+    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+  } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
 
-  if (entry === 'opening') {
-    yield scene.spawn(mafioso, 'Margin mafioso', {
-      from: 'right',
-      behavior: SpawnBehavior.MarginApproach,
-    });
-    yield scene.spawn(mafioso, 'Rushing mafioso', {
-      from: 'left',
-      behavior: SpawnBehavior.FastApproach,
-    });
-    yield scene.waitPast(landmarks.grannyAndSlowMafiosi);
-    scene.triggerEnemyTimeouts();
-    yield scene.spawn(granny, 'Granny', { from: 'left' });
-    do {
-      yield scene.spawn(mafioso, 'Slow mafioso wave', {
-        from: 'right',
-        behavior: SpawnBehavior.SlowApproach,
-      });
-    } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
+  yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
+  // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
+  scene.advanceCheckpoint();
+};
 
-    yield scene.spawn(mafioso, 'Repeated mafioso', {
-      from: 'right',
-      behavior: SpawnBehavior.RepeatedApproach,
-    });
-    // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
-    scene.advanceCheckpoint();
-  }
-
+const secondEncounter: Stretch = function* (scene) {
   yield scene.spawn(bulldog, 'Checkpoint bulldog');
-  yield scene.spawn(granny, 'Checkpoint granny', { from: 'right' });
+  yield scene.spawn(granny, 'Checkpoint granny', fromRight);
   yield scene.waitPast(landmarks.marginMafiosoWave);
   do {
-    yield scene.spawn(mafioso, 'Margin mafioso wave', {
-      from: 'right',
-      behavior: SpawnBehavior.MarginApproach,
-    });
+    yield scene.spawn(mafioso, 'Margin mafioso wave', marginFromRight);
   } while (yield scene.repeatThrough(landmarks.karateGuy));
 
   yield scene.spawn(karateGuy, 'Karate guy');
   // Mafiosi keep arriving for as long as the karate guy is alive.
   do {
-    yield scene.spawn(mafioso, 'Mafioso beside the karate guy', {
-      from: 'right',
-      behavior: SpawnBehavior.RepeatedApproach,
-    });
+    yield scene.spawn(mafioso, 'Mafioso beside the karate guy', repeatedFromRight);
   } while (yield scene.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
 
   scene.triggerEnemyTimeouts();
+};
+
+export function* playSixthStreet(
+  scene: EncounterScene,
+  entry: SixthStreetEntry,
+): ScriptSequence<boolean> {
+  yield scene.spawnPlayer('Enter the sixth street');
+  yield* playFrom(scene, entry, {
+    opening,
+    'second-encounter': secondEncounter,
+  });
 }
