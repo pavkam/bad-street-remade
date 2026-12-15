@@ -117,8 +117,9 @@ function randomizeEntities(game, random) {
     const record = ownerCell(game, cell);
 
     if (record) {
-      record.owner = owner;
-      record.savedOwner = owner;
+      // 255 was the original's "no owner" byte.
+      record.owner = owner === 255 ? undefined : owner;
+      record.savedOwner = record.owner;
     }
   }
 }

@@ -6,7 +6,6 @@ import {
   artworkRegionsOverlap,
   ArtworkVariant,
   type AssetVariantDefinition,
-  NO_OWNER,
   ownerRecordSlot,
 } from './artwork-rules.js';
 import { ActorDirection, BoundaryMode, Facing, FramePhase, MotionPhase } from './motion-rules.js';
@@ -74,7 +73,7 @@ export class EntityAssets {
     return { available: true, variant, retryLater: false };
   }
 
-  assignAssetVariantStorageOwner(variant: AssetVariantDefinition, owner: number): void {
+  assignAssetVariantStorageOwner(variant: AssetVariantDefinition, owner: number | undefined): void {
     for (const { cell } of artworkCells(variant)) {
       const slot = ownerRecordSlot(cell);
 
@@ -91,7 +90,7 @@ export class EntityAssets {
       throw new RangeError('The slot holds no artwork');
     }
 
-    this.assignAssetVariantStorageOwner(variant, NO_OWNER);
+    this.assignAssetVariantStorageOwner(variant, undefined);
   }
 
   /** Retain the current artwork allocation before acquiring and configuring its replacement. */
@@ -120,6 +119,10 @@ export class EntityAssets {
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
     actor.artwork = allocation.variant;
     const lane = allocation.variant.spawnLane;
+
+    if (lane === undefined) {
+      throw new Error('A shared artwork variant has a lane');
+    }
 
     actor.y = this.entities.laneGroundRow(lane);
     actor.framePhase = FramePhase.Pending;
@@ -172,8 +175,8 @@ export class EntityAssets {
     this.actors.clear();
 
     for (const record of this.renderer.ownerCells) {
-      record.savedOwner = NO_OWNER;
-      record.owner = NO_OWNER;
+      record.savedOwner = undefined;
+      record.owner = undefined;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
