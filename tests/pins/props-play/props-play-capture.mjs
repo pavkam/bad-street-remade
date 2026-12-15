@@ -32,7 +32,7 @@ function row(stage) {
     thing,
     `P@${String(player.x)},${String(player.y)} ${poseName(player)} h${String(player.health)}`,
     stage.game.session.active.score.join(''),
-    stage.game.audio.soundSequence,
+    stage.game.audio.playing,
   ].join(' | ');
 }
 
