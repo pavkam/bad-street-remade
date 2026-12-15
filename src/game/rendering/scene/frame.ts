@@ -27,6 +27,7 @@ import {
 
 import type { TileRectangle } from '../tiles.js';
 import { requiredAt, toByte } from '../../encoding.js';
+import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import type { ScorePlayer } from '../../audio/score-player.js';
 import type { GameTiming } from '../../clock.js';
@@ -48,7 +49,6 @@ const SCROLL_COLUMNS = 4;
 /** The scene advances three updates per paced frame. */
 const UPDATES_PER_FRAME = 3;
 /** Palette entries the scene starts each update with (background, then the two foregrounds). */
-const SCENE_BACKGROUND_COLOR = 6;
 const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
 const EVEN_ROW_MASK = 254;
@@ -343,9 +343,9 @@ export class SceneFrames {
   private useStagePalette(): void {
     const { renderer } = this.game;
 
-    renderer.paletteBackground = toByte(renderer.backgroundColor);
-    renderer.paletteForegroundA = toByte(renderer.foregroundColorA);
-    renderer.paletteForegroundB = toByte(renderer.foregroundColorB);
+    renderer.paletteBackground = renderer.backgroundColor;
+    renderer.paletteForegroundA = renderer.foregroundColorA;
+    renderer.paletteForegroundB = renderer.foregroundColorB;
   }
 
   async renderEntitySceneAndPaceFrame(
