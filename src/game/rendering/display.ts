@@ -24,7 +24,9 @@ function paintPicture(
   const pixels = reuse?.length === length ? reuse : new Uint8ClampedArray(length);
 
   for (let index = 0; index < width * height; index++) {
-    pixels.set(requiredAt(colors, requiredAt(indices, index)), index * Picture.RgbaChannels);
+    const color = requiredAt(colors, requiredAt(indices, index));
+
+    pixels.set(color, index * Picture.RgbaChannels);
   }
 
   return { width, height, pixels };
