@@ -1,3 +1,4 @@
+import { SpawnBehavior } from '../game/actors/action.js';
 import type { EnemyCast } from '../game/entities/entry.js';
 import type { StreetCheckpoint, StreetLandmark } from '../game/streets/definition.js';
 import { STREET_CHECKPOINTS } from '../game/streets/definition.js';
@@ -8,20 +9,26 @@ import type { ScriptSequence } from '../game/scripting.js';
 export type Stretch = (scene: EncounterScene) => ScriptSequence<boolean>;
 
 /**
- * Plays a street from the restart point `entry`: that checkpoint's stretch, then each later one. A
- * street is its stretches in order, so a checkpoint only chooses where to begin.
+ * Plays a street from the restart point `entry`: that checkpoint's stretch, then each later one in
+ * checkpoint order. The street states a stretch for every checkpoint it offers (the type is its
+ * entry union), so a start without one is an error, not a silent skip.
  */
-export function* playFrom(
+export function* playFrom<Entry extends StreetCheckpoint>(
   scene: EncounterScene,
-  entry: StreetCheckpoint,
-  stretches: Readonly<Partial<Record<StreetCheckpoint, Stretch>>>,
+  entry: Entry,
+  stretches: Readonly<Record<Entry, Stretch>>,
 ): ScriptSequence<boolean> {
-  for (const checkpoint of STREET_CHECKPOINTS.slice(STREET_CHECKPOINTS.indexOf(entry))) {
-    const stretch = stretches[checkpoint];
+  const offered = STREET_CHECKPOINTS.filter(
+    (checkpoint): checkpoint is Entry => checkpoint in stretches,
+  );
+  const first = offered.indexOf(entry);
 
-    if (stretch) {
-      yield* stretch(scene);
-    }
+  if (first < 0) {
+    throw new RangeError(`The street has no stretch for the checkpoint '${entry}'`);
+  }
+
+  for (const checkpoint of offered.slice(first)) {
+    yield* stretches[checkpoint](scene);
   }
 }
 
@@ -37,3 +44,23 @@ export function* arriveAt(
   yield scene.waitPast(landmark);
   scene.triggerEnemyTimeouts(leaving);
 }
+
+/*
+ * How enemies come onto the street, the same on every street. They name the side an enemy enters
+ * from and how it then moves; an enemy without a side (a scalper, a bulldog) takes only the move.
+ */
+export const fromRight = { from: 'right' } as const;
+export const fromLeft = { from: 'left' } as const;
+/** Rushing: the fast approach. */
+export const rushFromRight = { from: 'right', behavior: SpawnBehavior.FastApproach } as const;
+export const rushFromLeft = { from: 'left', behavior: SpawnBehavior.FastApproach } as const;
+export const patrolFromRight = { from: 'right', behavior: SpawnBehavior.Patrol } as const;
+export const patrolFromLeft = { from: 'left', behavior: SpawnBehavior.Patrol } as const;
+export const slowFromRight = { from: 'right', behavior: SpawnBehavior.SlowApproach } as const;
+export const slowFromLeft = { from: 'left', behavior: SpawnBehavior.SlowApproach } as const;
+export const marginFromRight = { from: 'right', behavior: SpawnBehavior.MarginApproach } as const;
+export const repeatedFromRight = {
+  from: 'right',
+  behavior: SpawnBehavior.RepeatedApproach,
+} as const;
+export const patrolling = { behavior: SpawnBehavior.Patrol } as const;
