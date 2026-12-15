@@ -17,7 +17,13 @@ test('the game parameters keep their original values', () => {
     timeBonus: { rounds: 10 },
     hud: { lowTimeSeconds: 10, lowTimeFlashUpdates: 3, opponentSearchDelayUpdates: 9 },
     menu: { pollUpdates: 3, idlePollsBeforeDemo: 160 },
-    highScores: { nameEntryIdlePolls: 7968, rankedScoreWaits: 89, unrankedScoreWaits: 70 },
-    attractDemo: { scoreTableWaitUpdates: 3, exitWaits: 100 },
+    highScores: {
+      nameEntryIdlePolls: 7968,
+      rankedScoreWaits: 89,
+      unrankedScoreWaits: 70,
+      waitUpdates: 3,
+    },
+    startup: { splashSeconds: 3, titleSeconds: 3 },
+    attractDemo: { exitWaits: 100 },
   });
 });

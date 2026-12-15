@@ -56,12 +56,19 @@ const parameters = {
     rankedScoreWaits: 89,
     /** ...and after one that did not. */
     unrankedScoreWaits: 70,
+    /** Each wait of the table lasts this many scene updates (the attract demo's table too). */
+    waitUpdates: 3,
+  },
+
+  startup: {
+    /** The splash picture stays up this many seconds, or until a key. */
+    splashSeconds: 3,
+    /** The title picture stays up this many seconds before the menu, or until a key. */
+    titleSeconds: 3,
   },
 
   attractDemo: {
-    /** The demo's score table checks for a key every this many updates. */
-    scoreTableWaitUpdates: 3,
-    /** ...this many times before the demo restarts. */
+    /** The demo's score table checks for a key this many times before the demo restarts. */
     exitWaits: 100,
   },
 };

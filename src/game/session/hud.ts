@@ -6,6 +6,7 @@ import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { NO_SCORE } from './score-value.js';
 import { GameParameters } from '../parameters.js';
+import { PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
 import type { PlayerSession } from './players.js';
@@ -278,9 +279,6 @@ export class GameHud {
       this.drawStartingPanels(invalidate);
     }
 
-    this.game.session.active.spawnMemory.fill(0);
-    this.game.session.alternate.spawnMemory.fill(0);
-
     for (const player of [this.game.session.active, this.game.session.alternate]) {
       player.bonusCounter = 0;
       player.rewardCounter = 0;
@@ -300,13 +298,13 @@ export class GameHud {
     this.game.session.alternate.lives = GameParameters.player.startingLives;
 
     if (this.game.session.playerCount !== 1) {
-      this.game.session.activePlayerOrdinal = 2;
+      this.game.session.activePlayerOrdinal = PlayerOrdinal.Second;
       this.drawActivePlayerLives(invalidate);
     } else {
       drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.singlePlayerBlank);
     }
 
-    this.game.session.activePlayerOrdinal = 1;
+    this.game.session.activePlayerOrdinal = PlayerOrdinal.First;
     this.drawActivePlayerLives(invalidate);
 
     this.game.session.stageSecondsRemaining = 0;

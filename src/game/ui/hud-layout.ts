@@ -1,4 +1,5 @@
 import type { TileRectangle } from '../rendering/tiles.js';
+import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { fontTiles } from './font.js';
 
@@ -53,12 +54,13 @@ const playerTwoFirstColumn = TileGrid.Columns - PLAYER_PANEL_WIDTH;
 const playerOne = playerPanelAt(playerOneFirstColumn);
 const playerTwo = playerPanelAt(playerTwoFirstColumn);
 
-export function playerPanel(ordinal: number): typeof playerOne | undefined {
-  if (ordinal === 1) {
+/** The panel of the player whose turn it is; none before a game starts. */
+export function playerPanel(ordinal: PlayerOrdinal): typeof playerOne | undefined {
+  if (ordinal === PlayerOrdinal.First) {
     return playerOne;
   }
 
-  if (ordinal === 2) {
+  if (ordinal === PlayerOrdinal.Second) {
     return playerTwo;
   }
 
