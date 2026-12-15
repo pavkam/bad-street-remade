@@ -26,9 +26,13 @@ export interface StreetCues {
 // bounds; the original draws them in the conditional response randomization at 1FE7h while it
 // interprets the layout stream, which is not reproduced, so the counts cannot be derived from
 // anything else. Provenance: measured on the original for all 26 reachable level and checkpoint
-// starts (tests/fixtures/street-hit-cues.json, reproduced by tools/artwork/verify-street-cues.mjs;
-// the routine is catalogued in docs/modernization-inventory.md). This is the one original address
-// left under src/, kept as that provenance pointer.
+// starts (tests/fixtures/street-hit-cues.json, reproduced by tools/artwork/verify-street-cues.mjs).
+// In the original the layout interpreter is at 1DC6h, the conditional response randomization it
+// calls is at 1FE7h and the scroll routine at 18C8h. A read-only comparison against the seven
+// hash-verified originals (evidence commit 30da342def0e045a49adff4ea7f76b03e1b8fe8d) matched all
+// 3,996 tile IDs, 42 motif dimensions and pointers, 234 placement/wait/finish commands and the 26
+// reachable checkpoint start pairs, and found no command that chooses a random building. These are
+// the only original addresses left under src/, kept as that provenance pointer.
 
 /** The extra groups by world column: `multiple` names the columns that draw more than one, `single` those that draw one. */
 function groupsAt(

@@ -1,3 +1,4 @@
+import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
@@ -166,7 +167,7 @@ for (const graphics of ['cga', 'ega']) {
 
         if (frames === 5) {
           Object.assign(session.active, {
-            completionCountdown: 0,
+            completion: completionOfByte(0),
             passedStageDigit: passedStageDigitOf(1),
             lives: bonus.lives,
           });

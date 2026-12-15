@@ -1,3 +1,5 @@
+import { completionOfByte } from '../adapters/stage-completion.mjs';
+
 // Recorded key edges after each gameplay frame. Each key begins released and alternates
 // between pressed and released at the listed frame numbers. No policy runs during playback.
 // Levels 1–3 use only menu and gameplay keys. For levels 4–10, checkpointSeed lists
@@ -81,7 +83,7 @@ const routes = [
       stageTens: 48,
       stageOnes: 52,
       progress: 52,
-      completionCountdown: 250,
+      completion: completionOfByte(250),
     },
     ending: { successor: 5, arrival: 363, display: 5 },
     keys: {
@@ -103,7 +105,7 @@ const routes = [
       stageTens: 48,
       stageOnes: 53,
       progress: 53,
-      completionCountdown: 250,
+      completion: completionOfByte(250),
     },
     ending: { successor: 6, arrival: 1212, display: 6 },
     keys: {
@@ -153,7 +155,7 @@ const routes = [
       stageTens: 48,
       stageOnes: 54,
       progress: 54,
-      completionCountdown: 250,
+      completion: completionOfByte(250),
     },
     ending: { successor: 7, arrival: 275, display: 7 },
     finishSpawnSchedule: {
@@ -183,7 +185,7 @@ const routes = [
       stageTens: 48,
       stageOnes: 55,
       progress: 55,
-      completionCountdown: 250,
+      completion: completionOfByte(250),
     },
     ending: { successor: 9, arrival: 619, display: 8 },
     keys: {
@@ -203,7 +205,7 @@ const routes = [
       stageTens: 48,
       stageOnes: 57,
       progress: 57,
-      completionCountdown: 250,
+      completion: completionOfByte(250),
     },
     ending: { successor: 10, arrival: 244, display: 10 },
     finishSpawnSchedule: {
@@ -233,7 +235,7 @@ const routes = [
       stageTens: 48,
       stageOnes: 56,
       progress: 56,
-      completionCountdown: 250,
+      completion: completionOfByte(250),
     },
     ending: { successor: 8, arrival: 364, display: 9 },
     finishSpawnSchedule: {
@@ -265,7 +267,7 @@ const routes = [
       stageTens: 49,
       stageOnes: 48,
       progress: 48,
-      completionCountdown: 250,
+      completion: completionOfByte(250),
     },
     ending: { successor: 6, arrival: 753, display: 11 },
     keys: {

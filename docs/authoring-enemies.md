@@ -164,6 +164,10 @@ scoring and the linked-anchor helpers. You supply `initialBehavior(mode)`, and o
 `impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs. The shared walks, exits, removal and hit reactions are plain functions in `src/game/actors/combat/` that take the actor, so a subclass cannot override them: to change one, select your own behaviour in the response (the walk and exit are `standardWalk(this)` and `standardExit(this)`). From the test:
 
 ```js
+const poses = sheet.frames;
+const LUNGE = step(poses.WalkUpright, { hold: 2 });
+const RECOVER = step(poses.WalkStep, { hold: 2 });
+
 class BrawlerActor extends CombatantActor {
   initialBehavior() {
     return this.select(this.approach.bind(this), 'spawn:default');
@@ -182,9 +186,9 @@ class BrawlerActor extends CombatantActor {
   }
 
   *strike() {
-    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[1]);
+    yield this.presentFrame(LUNGE);
     this.interact({ definition: BRAWLER_HIT, anchor: null });
-    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[2]);
+    yield this.presentFrame(RECOVER);
     yield this.remove();
   }
 }

@@ -9,10 +9,11 @@ import type { StageDirector } from '../world/stage.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import { NO_SCORE, type Score } from './score-value.js';
 import {
-  countdownAfterLeavingStage,
-  STAGE_FINISHED_COUNTDOWN,
-  stagePhase,
-  stepClearCountdown,
+  afterLeavingStage,
+  STAGE_CLEARED,
+  type StageCompletion,
+  startClearing,
+  stepClearing,
 } from './stage-completion.js';
 import { GameParameters } from '../parameters.js';
 import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
@@ -55,7 +56,8 @@ export interface PlayerState {
    * kept because the original's record of it is pinned.
    */
   passedStageDigit: number | undefined;
-  completionCountdown: number;
+  /** How the street being played ends: held, its clear delay counting down, or finished. */
+  completion: StageCompletion;
   /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
   checkpoint: number;
   /** Stages passed so far, shown on the panel as two digits. */
@@ -77,7 +79,7 @@ function createPlayerState(): PlayerState {
     score: NO_SCORE,
     streetId: 0,
     passedStageDigit: undefined,
-    completionCountdown: 0,
+    completion: STAGE_CLEARED,
     checkpoint: 0,
     stageNumber: 0,
   };
@@ -131,7 +133,7 @@ export class PlayerSession {
     for (const player of [this.active, this.alternate]) {
       player.streetId = 0;
       player.passedStageDigit = undefined;
-      player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
+      player.completion = STAGE_CLEARED;
       player.lives = 0;
       player.score = NO_SCORE;
       player.checkpoint = 0;
@@ -272,25 +274,23 @@ export class PlayerSession {
 
   /** While the stage is held, start the clear delay once the street is empty; then count it down. */
   private stageCleared(): boolean {
-    const countdown = this.active.completionCountdown;
+    const { completion } = this.active;
 
-    if (stagePhase(countdown) === 'held') {
+    if (completion.kind !== 'clearing') {
       if (
         this.game.stage.encounter.scrollGate === 'background-held' &&
         this.game.stage.encounter.finished &&
         this.countNonplayers() === 0
       ) {
-        this.active.completionCountdown = GameParameters.stage.clearDelayUpdates;
+        this.active.completion = startClearing();
       }
 
       return false;
     }
 
-    const step = stepClearCountdown(countdown);
+    this.active.completion = stepClearing(completion.remaining);
 
-    this.active.completionCountdown = step.countdown;
-
-    if (!step.finished) {
+    if (this.active.completion.kind !== 'finished') {
       return false;
     }
 
@@ -306,7 +306,7 @@ export class PlayerSession {
 
     this.game.renderer.rendererResponseCount = RESPONSE_IDLE;
     this.game.renderer.holdBoundaryResponse();
-    this.active.completionCountdown = countdownAfterLeavingStage(this.active.completionCountdown);
+    this.active.completion = afterLeavingStage(this.active.completion);
     services.markTimerTilesDirty();
   }
 

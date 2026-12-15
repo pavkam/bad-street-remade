@@ -1,3 +1,4 @@
+import { byteOfCompletion, completionOfByte } from '../../adapters/stage-completion.mjs';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { variantAt, variantNumber } from '../../adapters/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
@@ -255,7 +256,7 @@ function workspaceReset() {
       streetId: 6,
       passedStageDigit: passedStageDigitOf(5),
       checkpoint: 2,
-      completionCountdown: 77,
+      completion: completionOfByte(77),
     });
     setStageNumber(player, 37);
     setScore(player, 0x12_3456);
@@ -379,7 +380,7 @@ function observePlayer(player, showsStage) {
     player.streetId,
     progressOf(player),
     player.checkpoint,
-    player.completionCountdown,
+    byteOfCompletion(player.completion),
     ...purseCountsOf(player),
     scoreOf(player),
     spawnMemories.get(player) ?? '0'.repeat(ORIGINAL_SPAWN_BYTES),
