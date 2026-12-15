@@ -1,6 +1,6 @@
 import { KARATE_GUY_MOVES } from '../../data/actor-animations/karate-guy.js';
-import { ActionMode, Facing } from '../game-rules.js';
-import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
+import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from './action.js';
+import { Facing } from '../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
 import type { LinkedSpawn } from './game-actor.js';

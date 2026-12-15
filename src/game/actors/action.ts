@@ -1,4 +1,4 @@
-import type { Facing } from '../game-rules.js';
+import type { Facing } from '../entities/motion-rules.js';
 import type { ActorSequence } from './actor.js';
 
 /**
@@ -115,4 +115,42 @@ export function sameIdentity(
   return left.kind === 'input' && right.kind === 'input'
     ? left.buttons === right.buttons
     : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
+}
+
+export enum ActionMode {
+  Interruptible = 0,
+  ForcedOnly = 1,
+  Locked = 2,
+}
+
+/**
+ * Where the attack that holds a linked actor stands. Every writer stores one of these four (the
+ * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
+ */
+export const LinkedState = {
+  /** The attacker has let go of its target. */
+  Released: 'released',
+  /** Nothing in progress. */
+  Idle: 'idle',
+  /** An attack has begun and no target has been chosen. */
+  Active: 'active',
+  /** The attack has chosen its target. */
+  Selected: 'selected',
+} as const;
+
+export type LinkedState = (typeof LinkedState)[keyof typeof LinkedState];
+
+/** An attack is under way: it has begun, and has not yet let go. */
+export function isLinkedAttackInProgress(state: LinkedState): boolean {
+  return state === LinkedState.Active || state === LinkedState.Selected;
+}
+
+/** The attack has not yet chosen a target, so the held actor may already recover. */
+export function canRecoverFromLinkedAttack(state: LinkedState): boolean {
+  return state !== LinkedState.Selected;
+}
+
+/** The attack has ended or never began. */
+export function isLinkedAttackOver(state: LinkedState): boolean {
+  return state === LinkedState.Released || state === LinkedState.Idle;
 }

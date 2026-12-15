@@ -1,6 +1,5 @@
 import { BASKETBALL_MOVES } from '../../data/actor-animations/basketball.js';
-import { ActionMode } from '../game-rules.js';
-import { type ActionSelection, SpawnBehavior } from './action.js';
+import { ActionMode, type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
 

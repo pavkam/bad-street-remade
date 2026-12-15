@@ -1,5 +1,5 @@
 import type { SpawnPreset } from './spawn-presets.js';
-import { SpawnBehavior } from '../actors/action.js';
+import { ActionMode, SpawnBehavior } from '../actors/action.js';
 import {
   ALTERNATE_ARTWORK,
   artworkCells,
@@ -13,22 +13,20 @@ import {
 } from '../../data/artwork-rules.js';
 import {
   HEIGHT_LANE_COUNT,
+  LANE_BAND_HEIGHT,
   ownerRecordSlot,
   SCENE_BASE_HEIGHT,
   STANDING_ROW,
 } from '../../data/entity-rules.js';
 import {
-  ActionMode,
   ActorDirection,
   BoundaryMode,
-  ENTITY_CAPACITY,
-  EntityRole,
   Facing,
   FramePhase,
   FrameState,
-  LANE_BAND_HEIGHT,
   MotionPhase,
-} from '../game-rules.js';
+} from './motion-rules.js';
+import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
 
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';

@@ -1,4 +1,4 @@
-import type { Facing } from '../../game-rules.js';
+import type { Facing } from '../../entities/motion-rules.js';
 
 /** An entity view keeps sprite columns and rows offset by these margins, as the original did. */
 export const SPRITE_MARGIN_COLUMNS = 12;

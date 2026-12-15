@@ -113,3 +113,5 @@ export const CUE_PRIORITIES_BY_SELECTOR: readonly number[] = Object.entries(Soun
 
   return priorities;
 }, []);
+
+export const SoundSequence = { None: 0, Music: 1, ExtraLife: 4 } as const;

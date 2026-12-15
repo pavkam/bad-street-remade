@@ -32,3 +32,6 @@ export function ownerRecordSlot(cell: number): number | undefined {
 
 export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
 export const VARIANT_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12] as const;
+
+/** Distance from a lane's baseline to the ground line of an actor standing in it. */
+export const LANE_BAND_HEIGHT = 42;

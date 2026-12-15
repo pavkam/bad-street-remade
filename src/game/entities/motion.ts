@@ -2,12 +2,11 @@ import { ArtworkVariant } from '../../data/artwork-rules.js';
 import {
   ActorDirection,
   BoundaryMode,
-  ENTITY_CAPACITY,
   Facing,
   isMotionRunning,
-  isUnusedEntityRole,
   MotionPhase,
-} from '../game-rules.js';
+} from './motion-rules.js';
+import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 
 import { BYTE_HIGH_BIT } from '../encoding.js';
 import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels, wrapRows } from './coordinates.js';
