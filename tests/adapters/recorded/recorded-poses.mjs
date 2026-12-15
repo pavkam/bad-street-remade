@@ -39,7 +39,7 @@ export function poseOfRecordedFrame(number) {
   return found === undefined ? undefined : poseObject(found);
 }
 
-/** The selector of the pose an entity of `role` selected: relative to its sheet, or absolute for a curled one. */
+/** The selector of the pose an entity of `role` selected: relative to its sheet, or absolute for a fight cloud one. */
 export function recordedSelectorOf(pose, role) {
   if (pose === undefined) {
     return UNINITIALIZED_NUMBER;
@@ -51,11 +51,11 @@ export function recordedSelectorOf(pose, role) {
   }
 
   const identity = identityOfPose(pose);
-  const curled =
+  const fightCloud =
     identity.kind === EntityKind.Mafioso &&
     selectorOfPose(EntityKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR;
 
-  return curled
+  return fightCloud
     ? selectorOfPose(EntityKind.Player, identity)
     : numberOfPose(identity) - firstNumberOfSheet(ROLES[role]?.sheet ?? identity.kind);
 }
@@ -71,7 +71,7 @@ export function poseOfRecordedSelector(selector, role) {
       poseOfNumber(
         selector -
           (FIRST_ABSOLUTE_SELECTOR -
-            numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' })),
+            numberOfPose({ kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' })),
       ),
     );
   }

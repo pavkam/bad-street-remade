@@ -16,7 +16,7 @@ export const sheet = poseSheet(
     },
     Standing: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
     Grounded: { anchor: 48, hurt: body(Span.broad, Band.low) },
-    Followup: { anchor: 48, hurt: body(Span.broad, Band.standing), bottomInset: 16 },
+    ThrowCrouch: { anchor: 48, hurt: body(Span.broad, Band.standing), bottomInset: 16 },
     Block: { anchor: 48, hurt: body(Span.broad, Band.standing) },
     Strike: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 8 },
   },
@@ -26,7 +26,7 @@ export const sheet = poseSheet(
     walkThird: 'RollFront',
     recoil: 'Standing',
     grounded: 'Grounded',
-    reel: 'Followup',
+    reel: 'ThrowCrouch',
     head: 'Strike',
   },
 );

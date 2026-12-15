@@ -91,7 +91,8 @@ test('every pose of a sheet round-trips through the selector an entity of that k
 
 test('a drawing borrowed from another sheet round-trips through the absolute selectors', () => {
   assert.equal(
-    FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' }),
+    FIRST_ABSOLUTE_SELECTOR -
+      numberOfPose({ kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' }),
     44,
   );
 

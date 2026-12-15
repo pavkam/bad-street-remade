@@ -26,18 +26,18 @@ function handBlast(behavior: SpawnBehavior): {
 /** Karate fighter moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {
   nearAttack: {
-    stanceUp: step(poses.Followup, { hold: 2 }),
-    steady: step(poses.Followup, { stop: true }),
+    stanceUp: step(poses.ThrowCrouch, { hold: 2 }),
+    steady: step(poses.ThrowCrouch, { stop: true }),
     ready: step(poses.Standing, { hold: 2 }),
     pauseBetweenVolleys: step(poses.Standing, { hold: 4 }),
     settle: step(poses.Standing, { hold: 2 }),
-    finish: step(poses.Followup, { hold: 2 }),
+    finish: step(poses.ThrowCrouch, { hold: 2 }),
   },
   linkedAttack: {
-    stanceUp: step(poses.Followup, { hold: 2 }),
-    steady: step(poses.Followup, { hold: 2, stop: true }),
+    stanceUp: step(poses.ThrowCrouch, { hold: 2 }),
+    steady: step(poses.ThrowCrouch, { hold: 2, stop: true }),
     ready: step(poses.Standing, { hold: 2 }),
-    finish: step(poses.Followup, { hold: 2 }),
+    finish: step(poses.ThrowCrouch, { hold: 2 }),
   },
   walk: {
     rollSide: step(poses.RollSide, { hold: 2, speed: 9.0 }),

@@ -7,9 +7,10 @@ import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
 const player = actorPoses[EntityKind.Player].poses;
-/** The curled drawings are the mafioso's: another sheet's pose is simply shown. */
-const curled = (name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow'): Pose =>
-  actorPoses[EntityKind.Mafioso].poses[name];
+/** The fight cloud drawings are on the mafioso's sheet: another sheet's pose is simply shown. */
+const fightCloud = (
+  name: 'FightCloudLimbLeft' | 'FightCloudLimbBelow' | 'FightCloudLimbRight' | 'FightCloudLimbTop',
+): Pose => actorPoses[EntityKind.Mafioso].poses[name];
 
 /** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {
@@ -286,21 +287,21 @@ export const COMBAT_MOVES = {
     launch: step('stance', { hold: 2, shift: -31 }),
     landing: step('walkSecond', { ground: true }),
     fattyStruggle: FATTY_STRUGGLE,
-    curlUp: step(curled('CurledForward'), { shift: -8 }),
+    curlUp: step(fightCloud('FightCloudLimbLeft'), { shift: -8 }),
     curlSpin: [
-      step(curled('CurledForward'), { hold: 2 }),
-      step(curled('CurledSide'), { hold: 2 }),
-      step(curled('CurledBack'), { hold: 2 }),
-      step(curled('CurledLow'), { hold: 2 }),
+      step(fightCloud('FightCloudLimbLeft'), { hold: 2 }),
+      step(fightCloud('FightCloudLimbBelow'), { hold: 2 }),
+      step(fightCloud('FightCloudLimbRight'), { hold: 2 }),
+      step(fightCloud('FightCloudLimbTop'), { hold: 2 }),
     ],
     recover: step('stance', { ground: true, stop: true }),
   },
   leaveTransformedHit: {
     spin: [
-      step(curled('CurledForward'), { speed: 45.0 }),
-      step(curled('CurledSide')),
-      step(curled('CurledBack')),
-      step(curled('CurledLow')),
+      step(fightCloud('FightCloudLimbLeft'), { speed: 45.0 }),
+      step(fightCloud('FightCloudLimbBelow')),
+      step(fightCloud('FightCloudLimbRight')),
+      step(fightCloud('FightCloudLimbTop')),
     ],
   },
   restoreTransformedAsset: {

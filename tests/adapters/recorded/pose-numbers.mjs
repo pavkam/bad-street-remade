@@ -22,7 +22,7 @@ const NUMBERS = new Map(
 
 /** The same offset the absolute selectors were laid out with: the first borrowed drawing is 90. */
 const ABSOLUTE_OFFSET =
-  FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' });
+  FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' });
 
 /** The shipped sheets with the numbers the recordings hold for their kinds, in the recorded order. */
 export const RECORDED_SHEETS = Object.keys(RECORDED_POSE_ORDER).map((kind) => [
