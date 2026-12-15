@@ -53,8 +53,8 @@ export interface GameComponentsOptions {
 export class GameComponents {
   readonly streets: StreetRegistry;
   readonly actorClasses: ActorClasses;
-  /** The spawn presets of the game's families, by preset number. */
-  readonly spawns: Readonly<Record<number, ActorSpawn>>;
+  /** The spawn presets of the game's families, by preset name. */
+  readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly spriteRenderer: SpriteRenderer;
   readonly ega: EgaRenderer;
   readonly cga: CgaRenderer;

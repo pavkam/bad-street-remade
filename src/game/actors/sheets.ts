@@ -46,16 +46,16 @@ export const spritePoses: readonly Pose[] = Object.values(actorPoses).flatMap((s
 );
 
 /** The kind whose sheet holds each pose: a pose is one shared object, so this finds its owner. */
-export const sheetOfPose: ReadonlyMap<Pose, number> = new Map(
+export const sheetOfPose: ReadonlyMap<Pose, EntityKind> = new Map(
   Object.entries(actorPoses).flatMap(([kind, sheet]) =>
-    Object.values<Pose>(sheet.poses).map((pose) => [pose, Number(kind)] as const),
+    Object.values<Pose>(sheet.poses).map((pose) => [pose, kind] as const),
   ),
 );
 
 /** The pose sheet of every kind a game has, and which kind each pose belongs to. */
 export interface ActorSheets {
-  readonly poses: Readonly<Record<number, PoseSheet<string>>>;
-  readonly sheetOfPose: ReadonlyMap<Pose, number>;
+  readonly poses: Readonly<Record<EntityKind, PoseSheet<string>>>;
+  readonly sheetOfPose: ReadonlyMap<Pose, EntityKind>;
 }
 
 /** The sheets of the shipped game: what a game with no family of its own plays. */

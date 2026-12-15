@@ -1,5 +1,6 @@
 // Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
+import { presetNumber, roleByte } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
@@ -89,7 +90,14 @@ export function scheduleDigest(level, entry, path) {
   game.entityAssets.initializeEntityFromDescriptor = (...args) => {
     const result = allocate(...args);
 
-    digest.update(JSON.stringify([count, args, result.accepted, result.initialized]));
+    digest.update(
+      JSON.stringify([
+        count,
+        args.map((arg, position) => (position === 1 ? presetNumber(arg) : arg)),
+        result.accepted,
+        result.initialized,
+      ]),
+    );
 
     return result;
   };
@@ -98,7 +106,7 @@ export function scheduleDigest(level, entry, path) {
     const result = advance(count);
     const encounter = game.stage.encounter;
     const actors = game.entities.items.map(({ role, health, timeoutTrigger, x, y }) => [
-      role ?? 255,
+      roleByte(role),
       health,
       timeoutTrigger,
       x,

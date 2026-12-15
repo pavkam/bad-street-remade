@@ -94,7 +94,8 @@ const SPAWN_INPUTS = [
   [0, 20],
   [16, 100],
 ];
-const UNUSED_ROLE = 0xff;
+// What a free slot's role is: the byte 255 in the builds that numbered kinds, undefined after.
+const isFree = (role) => role === 0xff || role === undefined;
 const SPAWN_UPDATES = 160;
 
 /** A small deterministic random source: `random(limit)` is an integer below `limit`. */
@@ -187,7 +188,7 @@ function interventionsFor(build, seed, cast) {
         const entity = stage.entities[slot];
         const actor = stage.game.actors.get(slot);
 
-        if (!entity || entity.role === UNUSED_ROLE) {
+        if (!entity || isFree(entity.role)) {
           return;
         }
 
@@ -196,7 +197,7 @@ function interventionsFor(build, seed, cast) {
         } else if (kind === 1) {
           entity.timeoutTrigger = 1;
         } else if (kind === 2) {
-          entity.role = UNUSED_ROLE;
+          entity.role = typeof build.presets.Player === 'string' ? undefined : 0xff;
         } else if (kind === 3) {
           stage.entities[0].health = 0;
         } else if (kind === 5 || kind === 6) {
@@ -361,7 +362,7 @@ function scenarios(seeds) {
 /** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
 function spawnScenarios(oldBuild) {
   const list = [];
-  const presets = Object.entries(oldBuild.presets).filter(([, value]) => typeof value === 'number');
+  const presets = Object.entries(oldBuild.presets).filter(([name]) => Number.isNaN(Number(name)));
 
   for (const [presetName] of presets) {
     for (const behavior of oldBuild.behaviors) {

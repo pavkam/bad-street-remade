@@ -1,4 +1,4 @@
-import { requiredAt, signedByte } from '../encoding.js';
+import { requiredAt, requiredNamed, signedByte } from '../encoding.js';
 import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { poseOf } from './pose-ref.js';
@@ -213,7 +213,7 @@ export abstract class Actor {
       throw new Error('A freed slot presents no frame');
     }
 
-    const pose = poseOf(frame.pose, requiredAt(this.game.roles, role).sheet, this.game.sheets);
+    const pose = poseOf(frame.pose, requiredNamed(this.game.roles, role).sheet, this.game.sheets);
 
     if (this.state.selectedPose !== pose) {
       this.state.selectedPose = pose;

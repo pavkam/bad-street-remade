@@ -75,7 +75,7 @@ export interface ActorKind {
    * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
    * mafioso's pictures names `EntityKind.Mafioso` and gets its poses and reaction poses.
    */
-  readonly sheet?: number;
+  readonly sheet?: EntityKind;
   /**
    * The pose sheet this kind brings itself (`poseSheet(folder, poses, reactions, pictures)`); its
    * pictures are the family's `pictures`. A kind has this or `sheet`, not both.
@@ -84,13 +84,13 @@ export interface ActorKind {
 }
 
 /**
- * What one family of actors brings to the game: its kinds (by entity kind), the presets it spawns
- * (by preset number) and its hits (by interaction id). A game or test adds an enemy by passing a
+ * What one family of actors brings to the game: its kinds (by name), the presets it spawns (by
+ * name) and its hits (by interaction id). A game or test adds an enemy by passing a
  * family beside the built-in ones (`GameComponentsOptions.families`).
  */
 export interface ActorFamily {
-  readonly kinds: Readonly<Record<number, ActorKind>>;
-  readonly spawns: Readonly<Record<number, ActorSpawn>>;
+  readonly kinds: Readonly<Record<EntityKind, ActorKind>>;
+  readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly hits?: Readonly<Record<number, HitDefinition>>;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
@@ -256,7 +256,7 @@ export const FAMILIES: readonly ActorFamily[] = [
 export interface EntityRoleDefinition {
   readonly artwork: AssetVariantDefinition;
   /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
-  readonly sheet: number;
+  readonly sheet: EntityKind;
 }
 
 /** The actor class of every entity kind of `families`, by kind. */
@@ -271,7 +271,7 @@ export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
 /**
  * Rejects a set of families that cannot be told apart at run time, with a message naming what
  * clashes: a kind, a spawn preset or a hit claimed twice, a spawn object registered under two
- * presets (a scenario finds its preset by that object), or a gap in the kind numbers.
+ * presets (a scenario finds its preset by that object).
  */
 /** The poses the standard exit and walk show, which a sheet declares as reaction roles. */
 const STANDARD_WALK_ROLES = ['stance', 'walkSecond', 'walkThird'] as const;
@@ -280,7 +280,11 @@ const STANDARD_WALK_ROLES = ['stance', 'walkSecond', 'walkThird'] as const;
  * An actor that does not choose its own timeout response walks off with the standard exit, which
  * plays the stride of the stance and the two walk poses of the sheet it wears.
  */
-function checkStandardExit(kind: number, { actor, sheet }: ActorKind, sheets: ActorSheets): void {
+function checkStandardExit(
+  kind: EntityKind,
+  { actor, sheet }: ActorKind,
+  sheets: ActorSheets,
+): void {
   const walksOff =
     actor.prototype instanceof CombatantActor &&
     actor.prototype.timeoutResponse === CombatantActor.prototype.timeoutResponse;
@@ -291,26 +295,24 @@ function checkStandardExit(kind: number, { actor, sheet }: ActorKind, sheets: Ac
 
   if (walksOff && missing.length > 0) {
     throw new RangeError(
-      `Entity kind ${String(kind)} leaves by the standard exit, which shows the ${missing.join(' and ')} poses of its sheet: declare them as the third argument of poseSheet`,
+      `Entity kind ${kind} leaves by the standard exit, which shows the ${missing.join(' and ')} poses of its sheet: declare them as the third argument of poseSheet`,
     );
   }
 }
 
 export function checkFamilies(families: readonly ActorFamily[]): void {
   const sheets = sheetsOf(families);
-  const kinds = new Set<number>();
-  const presets = new Map<number, ActorSpawn>();
-  const presetOfSpawn = new Map<ActorSpawn, number>();
+  const kinds = new Set<EntityKind>();
+  const presets = new Map<string, ActorSpawn>();
+  const presetOfSpawn = new Map<ActorSpawn, string>();
   const hits = new Set<number>();
 
   for (const { kinds: own, spawns, hits: ownHits = {}, pictures = {} } of families) {
     checkPictures(own, pictures);
 
-    for (const [key, entry] of Object.entries(own)) {
-      const kind = Number(key);
-
+    for (const [kind, entry] of Object.entries(own)) {
       if (kinds.has(kind)) {
-        throw new RangeError(`Entity kind ${String(kind)} is registered by two families`);
+        throw new RangeError(`Entity kind ${kind} is registered by two families`);
       }
 
       checkOwnSheet(kind, entry);
@@ -319,8 +321,8 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
       kinds.add(kind);
     }
 
-    for (const [key, spawn] of Object.entries(spawns)) {
-      const preset = Number(key);
+    for (const [preset, spawn] of Object.entries(spawns)) {
+      const key = preset;
       const other = presetOfSpawn.get(spawn);
 
       if (presets.has(preset)) {
@@ -329,7 +331,7 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
 
       if (other !== undefined) {
         throw new RangeError(
-          `One spawn object is registered as presets ${String(other)} and ${key}; give each preset its own, as a scenario finds the preset by the object`,
+          `One spawn object is registered as presets ${other} and ${key}; give each preset its own, as a scenario finds the preset by the object`,
         );
       }
 
@@ -345,21 +347,13 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
       hits.add(hit);
     }
   }
-
-  for (let kind = 0; kind < kinds.size; kind++) {
-    if (!kinds.has(kind)) {
-      throw new RangeError(
-        `Entity kinds must be numbered without a gap: kind ${String(kind)} is missing (the next free kind is nextKind)`,
-      );
-    }
-  }
 }
 
 /** A kind wears a sheet or brings one. */
-function checkOwnSheet(kind: number, { poses, sheet }: ActorKind): void {
+function checkOwnSheet(kind: EntityKind, { poses, sheet }: ActorKind): void {
   if (poses !== undefined && sheet !== undefined) {
     throw new RangeError(
-      `Entity kind ${String(kind)} brings its own sheet and also wears the sheet of kind ${String(sheet)}: choose one`,
+      `Entity kind ${kind} brings its own sheet and also wears the sheet of kind ${sheet}: choose one`,
     );
   }
 }
@@ -370,7 +364,7 @@ function checkOwnSheet(kind: number, { poses, sheet }: ActorKind): void {
  * which sheet and which file.
  */
 function checkPictures(
-  kinds: Readonly<Record<number, ActorKind>>,
+  kinds: Readonly<Record<EntityKind, ActorKind>>,
   pictures: Readonly<Record<string, IndexedBitmap>>,
 ): void {
   const named = new Map<string, string>();
@@ -411,7 +405,7 @@ function checkPictures(
 export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
   const brought = families.flatMap(({ kinds }) =>
     Object.entries(kinds).flatMap(([kind, { poses }]) =>
-      poses === undefined ? [] : [[Number(kind), poses] as const],
+      poses === undefined ? [] : [[kind, poses] as const],
     ),
   );
 
@@ -419,7 +413,7 @@ export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
     return SHIPPED_SHEETS;
   }
 
-  const poses: Record<number, PoseSheet<string>> = {
+  const poses: Record<EntityKind, PoseSheet<string>> = {
     ...actorPoses,
     ...Object.fromEntries(brought),
   };
@@ -428,85 +422,53 @@ export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
     poses,
     sheetOfPose: new Map(
       Object.entries(poses).flatMap(([kind, sheet]) =>
-        Object.values(sheet.poses).map((pose) => [pose, Number(kind)] as const),
+        Object.values(sheet.poses).map((pose) => [pose, kind] as const),
       ),
     ),
   };
 }
 
-/** The roles of `families` in kind order (the kinds must be numbered without a gap). */
-export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDefinition[] {
-  const roles: EntityRoleDefinition[] = [];
-
-  for (const { kinds } of families) {
-    for (const [kind, { artwork, sheet }] of Object.entries(kinds)) {
-      roles[Number(kind)] = { artwork, sheet: sheet ?? Number(kind) };
-    }
-  }
-
-  return roles;
+/** The role of every kind of `families`, by kind. */
+export function rolesOf(
+  families: readonly ActorFamily[],
+): Readonly<Record<EntityKind, EntityRoleDefinition>> {
+  return Object.fromEntries(
+    families.flatMap(({ kinds }) =>
+      Object.entries(kinds).map(
+        ([kind, { artwork, sheet }]) => [kind, { artwork, sheet: sheet ?? kind }] as const,
+      ),
+    ),
+  );
 }
 
-/** The names a family wants numbers for: its kinds, spawn presets and hits. */
-export interface FamilyNames<
-  Kind extends string = string,
-  Preset extends string = string,
-  Hit extends string = string,
-> {
-  readonly kinds?: readonly Kind[];
-  readonly presets?: readonly Preset[];
+/** The names a family wants hit numbers for. */
+export interface FamilyNames<Hit extends string = string> {
   readonly hits?: readonly Hit[];
 }
 
 /** The numbers `claimIds` hands out, by name. */
-export interface FamilyIds<
-  Kind extends string = string,
-  Preset extends string = string,
-  Hit extends string = string,
-> {
-  readonly kinds: Readonly<Record<Kind, number>>;
-  readonly presets: Readonly<Record<Preset, number>>;
+export interface FamilyIds<Hit extends string = string> {
   readonly hits: Readonly<Record<Hit, number>>;
 }
 
 /**
- * Numbers a new family's kinds, presets and hits, in the order named, after those of `families`: a
- * family writes `ids.kinds.spark` in its moves and tables and never counts. `families` is every
- * family the game will have before this one, so claim in registration order; `checkFamilies` still
- * refuses a number two families both took.
+ * Numbers a new family's hits, in the order named, after those of `families`: a family writes
+ * `ids.hits.spark` in its moves and tables and never counts. `families` is every family the game
+ * will have before this one, so claim in registration order; `checkFamilies` still refuses a
+ * number two families both took. (Kinds and presets are names a family chooses; only a hit is an
+ * index into the interaction table the recordings number.)
  */
-export function claimIds<
-  Kind extends string = never,
-  Preset extends string = never,
-  Hit extends string = never,
->(
+export function claimIds<Hit extends string = never>(
   families: readonly ActorFamily[],
-  names: FamilyNames<Kind, Preset, Hit>,
-): FamilyIds<Kind, Preset, Hit> {
-  const numbered = <Name extends string>(
-    list: readonly Name[] | undefined,
-    first: number,
-  ): Record<Name, number> =>
-    Object.fromEntries((list ?? []).map((name, index) => [name, first + index])) as Record<
-      Name,
-      number
-    >;
+  names: FamilyNames<Hit>,
+): FamilyIds<Hit> {
+  const first = nextHit(families);
 
   return {
-    kinds: numbered(names.kinds, nextKind(families)),
-    presets: numbered(names.presets, nextPreset(families)),
-    hits: numbered(names.hits, nextHit(families)),
+    hits: Object.fromEntries(
+      (names.hits ?? []).map((name, index) => [name, first + index]),
+    ) as Record<Hit, number>,
   };
-}
-
-/** The next entity kind a family can claim: the kinds are numbered without a gap. */
-export function nextKind(families: readonly ActorFamily[]): number {
-  return rolesOf(families).length;
-}
-
-/** The next spawn preset number a family can claim. */
-export function nextPreset(families: readonly ActorFamily[]): number {
-  return Math.max(-1, ...Object.keys(spawnsOf(families)).map(Number)) + 1;
 }
 
 /** The next interaction id a family's hit can claim. */
@@ -514,9 +476,9 @@ export function nextHit(families: readonly ActorFamily[]): number {
   return interactionsOf(families).length;
 }
 
-/** Every spawn preset of `families`, by preset number. */
-export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<number, ActorSpawn>> {
-  return families.reduce<Record<number, ActorSpawn>>(
+/** Every spawn preset of `families`, by preset name. */
+export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<string, ActorSpawn>> {
+  return families.reduce<Record<string, ActorSpawn>>(
     (all, { spawns }) => Object.assign(all, spawns),
     {},
   );
@@ -539,5 +501,5 @@ export function interactionsOf(families: readonly ActorFamily[]): readonly Inter
 /** The built-in actor of every entity kind. */
 export const ACTOR_CLASSES: ActorClasses = actorClassesOf(FAMILIES);
 
-/** The built-in spawn presets, by preset number. */
-export const actorSpawns: Readonly<Record<number, ActorSpawn>> = spawnsOf(FAMILIES);
+/** The built-in spawn presets, by preset name. */
+export const actorSpawns: Readonly<Record<string, ActorSpawn>> = spawnsOf(FAMILIES);
