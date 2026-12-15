@@ -7,6 +7,7 @@ import { STAGE_HELD_COUNTDOWN, stagePhase } from '../session/stage-completion.js
 import { SoundCueId } from '../../data/sound-cues.js';
 import { SoundSequence } from '../game-rules.js';
 import { drawScreenText } from '../rendering/tiles.js';
+import { EDGE_MASK_CELL, EDGE_MASK_GLYPH } from '../rendering/scene/view.js';
 import { hudLayout } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
 
@@ -105,7 +106,7 @@ export class StagePlay {
     const entryColumn = state.background.enterStreet(layout);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
-    state.renderer.primaryTiles.fill(255, 1016);
+    state.renderer.primaryTiles.fill(EDGE_MASK_GLYPH, EDGE_MASK_CELL);
     state.renderer.backgroundColor = color;
     state.stage.advanceEncounters();
     state.actionFrames.advanceEntityActionFrames(this.game.actions);

@@ -1,0 +1,43 @@
+import type { Facing } from '../../game-rules.js';
+
+/** An entity view keeps sprite columns and rows offset by these margins, as the original did. */
+export const SPRITE_MARGIN_COLUMNS = 12;
+export const SPRITE_MARGIN_ROWS = 50;
+/** Entity slots in the order their sprites are drawn: the player's slot (4) is on top. */
+export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
+
+/** A `rendererResponseCount` with its high bit set: no response is pending. */
+export const RESPONSE_IDLE = 255;
+
+/** The tile glyph whose eight bytes are the live edge mask (see `EDGE_MASK_CELL`). */
+export const EDGE_MASK_GLYPH = 255;
+/** The first of the eight tile-plane bytes the edge-mask glyph reads. */
+export const EDGE_MASK_CELL = 1016;
+/** The box of a view with nothing drawn: its left and top are past the picture, so any real box merges over it. */
+export const EMPTY_BOX = { left: 255, right: 0, top: 255, bottom: 0 } as const;
+
+/** The owner of one artwork cell and the tile it shows. */
+export interface AssetTileOwner {
+  savedOwner: number;
+  owner: number;
+  tile: number;
+}
+/** What was last drawn for an entity slot, and the box that must be repainted around it. */
+export interface EntityRenderView {
+  originCorrection: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  previousRole: number;
+  previousProjectedX: number;
+  previousY: number;
+  previousFacing: Facing;
+  frame: number;
+  dirty: boolean;
+  dirtyLeft: number;
+  dirtyRight: number;
+  dirtyTop: number;
+  dirtyBottom: number;
+}
+export type BackgroundSource = 'tiles' | 'cache';
