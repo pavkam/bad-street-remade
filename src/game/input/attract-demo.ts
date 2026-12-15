@@ -40,7 +40,8 @@ const backAttack = tap(buttons('left', 'attack'), { weight: 3 });
 
 /**
  * The gestures in a fixed order. One draw of `DRAWS.length` values picks the gesture: a gesture
- * owns as many consecutive draws as its weight, in this order. The order matters, and the enemies share the random source, so a reorder changes the demo's moves.
+ * owns as many consecutive draws as its weight, in this order. The order matters, and the
+ * enemies share the random source, so a reorder changes the demo's moves.
  */
 const GESTURES = [
   walkRight,
