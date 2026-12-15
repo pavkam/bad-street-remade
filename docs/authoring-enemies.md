@@ -100,7 +100,7 @@ sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the k
 A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
 
 ```js
-const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, by name ('hopper/stand.bmp')
+const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, decoded, by name ('hopper/stand.bmp')
 const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, pictures);
 
 const HOPPER = {
@@ -110,12 +110,12 @@ const HOPPER = {
 };
 ```
 
-- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.bmp`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a transparent frame is `BLANK_PICTURE`.
+- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.bmp`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a transparent frame is `BLANK_PICTURE`.
 - A kind has `poses` (its own sheet) **or** `sheet` (the number of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
 - Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
-- In the page, `pictureFolder('hopper', directory)` in `tools/picture-folder.mjs` is an esbuild plugin: `import pictures from 'badstr:pictures:hopper'` is every bitmap below the folder as data URLs, found by looking in the folder (no list to edit), and `embeddedPictures` (`src/resources.ts`) turns them back into the bytes a family's `pictures` holds.
+- In the page, `pictureFolder('hopper', directory)` in `tools/picture-folder.mjs` is an esbuild plugin: `import pictures from 'badstr:pictures:hopper'` is every bitmap below the folder, decoded when the page is built (found by looking in the folder: no list to edit), and `pictureRecord` (`src/resources.ts`) turns it into the decoded bitmaps a family's `pictures` holds. A bitmap that is damaged or has the wrong palette stops the build with its file name and what is wrong.
 
 ### Artwork and entry positions
 

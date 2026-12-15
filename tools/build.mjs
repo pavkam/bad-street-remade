@@ -2,17 +2,17 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { actorArtwork } from './actor-artwork.mjs';
 import { compileStreetPictures } from './panorama-artwork.mjs';
 import { compileScore } from './score-codec.mjs';
+import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 
 // The browser bundle and the Node tools load the same content, generated here from the authored
-// files under assets/: bitmaps are embedded as data URLs, the score and the street pictures as
-// modules in dist/data (street pictures) and dist/game/audio (score).
+// files under assets/: the bitmaps are decoded here, once (tools/shipped-artwork.mjs), the score
+// and the street pictures become modules in dist/game (street pictures) and dist/game/audio (score).
 const GENERATED = {
   score: inRoot('dist/game/audio/compiled-score.js'),
   shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
@@ -59,7 +59,6 @@ async function generateScore() {
 
 const bundleOptions = {
   bundle: true,
-  loader: { '.bmp': 'dataurl' },
   format: 'esm',
   target: 'es2022',
   sourcemap: true,
@@ -76,7 +75,7 @@ await mkdir(new URL('../dist/game/actors/shared', import.meta.url), { recursive:
 await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
 const { spriteFiles } = await import('../dist/game/actors/sheets.js');
-const spriteArtwork = await actorArtwork(root, spriteFiles);
+const artwork = shippedArtworkPlugin(root, spriteFiles);
 
 await mkdir(new URL('../dist/game/audio', import.meta.url), { recursive: true });
 await generateScore();
@@ -87,7 +86,7 @@ await build({
   ...bundleOptions,
   entryPoints: ['src/game.ts'],
   plugins: [
-    spriteArtwork,
+    artwork,
     {
       name: 'authored-content',
       setup(builder) {
@@ -106,12 +105,11 @@ await build({
   outfile: 'dist/browser-bundle.js',
 });
 
-// The resource module, which Node tools import as well. Both outputs embed the same bitmaps;
-// only the game bundle is loaded by the page.
+// The resource module, which Node tools import as well. Both outputs hold the same decoded
+// pictures; only the game bundle is loaded by the page.
 await build({
   ...bundleOptions,
   entryPoints: ['src/resources.ts'],
-  plugins: [spriteArtwork],
-  external: ['./game/actors/sheets.js', './game/encoding.js'],
+  plugins: [artwork],
   outfile: 'dist/resources.js',
 });

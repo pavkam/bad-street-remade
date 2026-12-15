@@ -1,12 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
-
-const WIDTH_OFFSET = 18;
-const ROWS_OFFSET = 22;
+import { decodeIndexedBitmap } from './bitmap.mjs';
 
 /**
- * The size of every sprite bitmap under assets/graphics/sprites, read from its header, keyed by
- * its path below that folder. Pose declarations take their drawn width and height from it.
+ * The size of every sprite bitmap under assets/graphics/sprites, keyed by its path below that
+ * folder. The shipped pose sheets take their drawn width and height from it while they load, which
+ * is before the artwork (whose build needs the sheets' list of pictures) can exist.
  */
 export async function spriteSizes(root) {
   const directory = join(root, 'assets/graphics/sprites');
@@ -17,12 +16,12 @@ export async function spriteSizes(root) {
   const sizes = {};
 
   for (const file of files) {
-    const header = await readFile(join(directory, file));
+    const { width, height } = decodeIndexedBitmap(
+      new Uint8Array(await readFile(join(directory, file))),
+      `assets/graphics/sprites/${file}`,
+    );
 
-    sizes[file] = {
-      width: header.readInt32LE(WIDTH_OFFSET),
-      rows: Math.abs(header.readInt32LE(ROWS_OFFSET)),
-    };
+    sizes[file] = { width, rows: height };
   }
 
   return sizes;
