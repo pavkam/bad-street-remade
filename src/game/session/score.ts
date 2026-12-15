@@ -1,5 +1,5 @@
 import { GameParameters } from '../parameters.js';
-import { SoundSequence } from '../audio/sound-cues.js';
+import { SoundCueId } from '../audio/sound-cues.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';
 import type { DrawnLivesBar } from '../ui/hud-view.js';
@@ -97,7 +97,7 @@ export class PlayerScore {
 
     if (bonusLife) {
       active.lives++;
-      this.game.audio.soundSequence = SoundSequence.ExtraLife;
+      this.game.audio.soundSequence = SoundCueId.ExtraLife;
       redrawLives();
     }
 
