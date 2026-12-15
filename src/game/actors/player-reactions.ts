@@ -1,16 +1,11 @@
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { requiredAt } from '../encoding.js';
-import { ActionMode, ActorDirection, Facing, LinkedState } from '../game-rules.js';
+import { ActionMode, ActorDirection, ControlButton, Facing, LinkedState } from '../game-rules.js';
 import { sameIdentity } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { EntityKind } from '../entities/kinds.js';
 import { CombatantActor } from './combatant.js';
-
-/** Control masks from this value up include an attack button. */
-const ATTACK_BUTTON = 16;
-/** The left and right control bits (4 and 8), swapped when the player is hit from behind. */
-const HORIZONTAL_CONTROLS = 12;
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
@@ -191,11 +186,11 @@ export abstract class PlayerReactions extends CombatantActor {
 
     let expected = identity.buttons;
 
-    if (expected >= ATTACK_BUTTON) {
+    if (expected >= ControlButton.Attack) {
       const reversed = headingOpposesFacing(this.state.direction, this.state.facing);
 
-      if (reversed && expected & HORIZONTAL_CONTROLS) {
-        expected ^= HORIZONTAL_CONTROLS;
+      if (reversed && expected & ControlButton.Horizontal) {
+        expected ^= ControlButton.Horizontal;
       }
     }
 
