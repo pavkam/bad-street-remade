@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { deviceNamed, menuStageOf, nameTilesOf, progressOf } from './session-probe.mjs';
+import {
+  deviceNamed,
+  entryTimeoutOf,
+  menuStageOf,
+  nameTilesOf,
+  progressOf,
+} from './session-probe.mjs';
 import { GameComponents } from '../dist/game/components.js';
 import { scoreFromPoints } from '../dist/game/session/score-value.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
@@ -153,7 +159,7 @@ async function highScores() {
         result,
         game.highScores.entries.map(({ score, name: letters }) => [score, nameTilesOf(letters)]),
         game.highScores.highlightCell,
-        game.highScores.highScoreEntryTimeout,
+        entryTimeoutOf(game.highScores),
         game.highScores.highScoreNameCursor,
         game.input.cachedKey ?? null,
       ]);
