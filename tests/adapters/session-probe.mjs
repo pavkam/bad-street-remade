@@ -1,7 +1,7 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { fontTiles } from '../../dist/game/ui/font.js';
 import { PlayerSession } from '../../dist/game/session/players.js';
-import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
+import { GameInput, opposingDirectionsHeld } from '../../dist/game/input/controls.js';
 import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
 import { completionOfByte } from './stage-completion.mjs';
 
@@ -154,18 +154,35 @@ export function setProgress(player, progress) {
   passedDigits.set(player, progress - 49);
 }
 
-// The original kept each player's last eight fire samples in a byte, the newest at the top bit; the
-// game keeps them as a FireHistory and the pins record the byte.
+// The original kept each player's last eight fire samples in a byte, the newest at the top bit
+// (g_0000_756f and g_0000_7570, shifted right once per poll). The game keeps whether fire is down;
+// this adapter watches the polls and keeps the byte itself, for the pins that record it.
+const fireBytes = new WeakMap();
+const { readActiveControls, resetForNewSession } = GameInput.prototype;
+
+GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
+  readActiveControls.call(this, source);
+
+  for (const player of this.players) {
+    fireBytes.set(player, (fireByteOf(player) >> 1) | (player.fireHeld ? 0x80 : 0));
+  }
+};
+
+GameInput.prototype.resetForNewSession = function resetAndForgetFire() {
+  resetForNewSession.call(this);
+
+  for (const player of this.players) {
+    fireBytes.set(player, 0);
+  }
+};
+
 export function fireByteOf(player) {
-  return player.fireHistory.recent.reduce((byte, down, age) => byte | (down ? 0x80 >> age : 0), 0);
+  return fireBytes.get(player) ?? 0;
 }
 
 export function setFireByte(player, byte) {
-  player.fireHistory.clear();
-
-  for (let age = 0; age < 8; age++) {
-    player.fireHistory.record(((byte >> age) & 1) !== 0);
-  }
+  fireBytes.set(player, byte);
+  player.fireHeld = (byte & 0x80) !== 0;
 }
 
 // Polling used to return both players' history bytes together (a button held by either counts).
