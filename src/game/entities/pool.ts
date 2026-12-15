@@ -38,7 +38,8 @@ type SpawnCapacity =
 /** EntityPool owns this subsystem's values and operations. */
 /** Composite Entity state; original encodings are decoded at the format boundary. */
 export interface Entity {
-  side: number;
+  /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
+  attackerHeading: number;
   /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
   role: number;
   /** Timer steps left before the actor times out; null for an actor without a timer. */
@@ -51,10 +52,12 @@ export interface Entity {
   x: number;
   y: number;
   facing: Facing;
-  initialYOrYCopy: number;
+  /** The row the actor stands on, as hits measure it: its row, less the player's moving offset. */
+  groundRow: number;
   assetVariant: number;
   animationFrame: number;
-  descriptorKind: number;
+  /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
+  spawnPreset: number;
   xFraction: number;
   projectedX: number;
   geometryFrame: number;
@@ -65,7 +68,7 @@ export interface Entity {
   actionLockTicks: number;
   targetSlot: number;
   boundaryMode: number;
-  boundaryState: number;
+  boundaryState: BoundarySide;
   motionPhase: number;
   movingLeft: boolean;
   motionRate: number;
@@ -73,17 +76,11 @@ export interface Entity {
   framePhase: number;
   frameDuration: number;
   frameDurationCopy: number;
-  actionAuxiliary: number;
-  renderMode: number;
-  workspaceCell: number;
-  actionParameter: number;
-  actionCounter: number;
   previousAssetVariant: number;
   interactionDescriptor: number;
   /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
-  callbackParameter: number;
   retainedAssetVariant: number;
   /**
    * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
@@ -91,10 +88,12 @@ export interface Entity {
    */
   heightSnapshot: number;
 }
+/** The side of the street an opponent left through while off screen ('unset' while it is on screen). */
+export type BoundarySide = 'unset' | 'left' | 'right';
+
 export class EntityPool {
-  boundaryMeasurement = 0;
   items: Entity[] = Array.from({ length: 5 }, () => ({
-    side: ActorDirection.Right,
+    attackerHeading: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
     timeoutTrigger: 0,
@@ -105,10 +104,10 @@ export class EntityPool {
     x: 0,
     y: 0,
     facing: Facing.Right,
-    initialYOrYCopy: 0,
+    groundRow: 0,
     assetVariant: 0,
     animationFrame: 0,
-    descriptorKind: 0,
+    spawnPreset: 0,
     xFraction: 0,
     projectedX: 0,
     geometryFrame: 0,
@@ -119,7 +118,7 @@ export class EntityPool {
     actionLockTicks: 0,
     targetSlot: 0,
     boundaryMode: 0,
-    boundaryState: 0,
+    boundaryState: 'unset',
     motionPhase: 0,
     movingLeft: false,
     motionRate: 0,
@@ -127,16 +126,10 @@ export class EntityPool {
     framePhase: 0,
     frameDuration: 0,
     frameDurationCopy: 0,
-    actionAuxiliary: 0,
-    renderMode: 0,
-    workspaceCell: 0,
-    actionParameter: 0,
-    actionCounter: 0,
     previousAssetVariant: 0,
     interactionDescriptor: 0,
     linkedAnchorDelta: 0,
     linkedAnchorX: 0,
-    callbackParameter: 0,
     retainedAssetVariant: 0,
     heightSnapshot: 0,
   }));
@@ -145,11 +138,10 @@ export class EntityPool {
   playerEntitySlot = 0;
   timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
   jumpMomentum = 0;
-  linkedCommandBypass = 0;
+  linkedCommandBypass = false;
   laneBaselines: number[] = Array.from({ length: 4 }, () => 0);
 
   framesPending = 0;
-  requestedAssetVariant = 0;
   interactionNear = 0;
   interactionFar = 0;
   playerAnchorCorrection = 0;
@@ -172,7 +164,7 @@ export class EntityPool {
       actor.x = 0;
       actor.y = 0;
       actor.facing = Facing.Right;
-      actor.initialYOrYCopy = 0;
+      actor.groundRow = 0;
       actor.assetVariant = 0;
       actor.animationFrame = 0;
       actor.xFraction = 0;
@@ -187,10 +179,8 @@ export class EntityPool {
     this.playerEntitySlot = 0;
     this.jumpMomentum = 0;
     this.framesPending = 0;
-    this.requestedAssetVariant = 0;
     this.interactionNear = 0;
     this.interactionFar = 0;
-    this.boundaryMeasurement = 0;
   }
 
   slot(index: number): Entity {
@@ -258,7 +248,7 @@ export class EntityPool {
     return count;
   }
 
-  countActiveEntitiesAndKindMatches(kind: number): {
+  countActiveEntitiesAndPresetMatches(preset: number): {
     active: number;
     matching: number;
   } {
@@ -272,7 +262,7 @@ export class EntityPool {
 
       active++;
 
-      if (this.slot(slot).descriptorKind === (kind & BYTE_MASK)) {
+      if (this.slot(slot).spawnPreset === (preset & BYTE_MASK)) {
         matching++;
       }
     }

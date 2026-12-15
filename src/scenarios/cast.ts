@@ -1,4 +1,4 @@
-import { SpawnPreset } from '../game/entities/spawn_presets.js';
+import { SpawnPreset } from '../game/entities/spawn-presets.js';
 
 export const cast = {
   leftFacingMafioso: SpawnPreset.MafiosoA,

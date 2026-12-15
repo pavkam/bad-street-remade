@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { GameComponents } from '../dist/game/components.js';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { replay } from './replays/controller.mjs';
 
