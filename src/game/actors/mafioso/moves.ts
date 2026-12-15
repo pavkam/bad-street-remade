@@ -52,7 +52,7 @@ export const moves = {
     attackThreshold: 90,
     /** A roll at least this skips the follow-up second strike. */
     skipSecondStrikeThreshold: 160,
-    patrolLaps: 7,
+    patrolLaps: 9,
   },
   marginApproach: {
     hold: step(poses.BladeOverhead, { hold: 4, stop: true }),
@@ -62,13 +62,13 @@ export const moves = {
     closeIn: step(poses.WalkWide, { stop: true }),
     afterSecondStrike: step(poses.WalkWide),
     afterFirstStrike: step(poses.WalkWide),
-    fourthStrikeRepeats: 2,
+    fourthStrikes: 4,
   },
   fastAttack: {
     windUp: step(poses.WalkWide, { hold: 3, stop: true }),
     turnAround: step(poses.WalkWide, { hold: 4, stop: true }),
     recover: step(poses.WalkWide, { hold: 3 }),
-    retreatWalks: 1,
+    retreatWalks: 3,
   },
   slowAttack: {
     windUp: step(poses.WalkWide, { stop: true }),
@@ -76,14 +76,14 @@ export const moves = {
     afterFirstStrike: step(poses.WalkWide, { hold: 2 }),
     /** A roll at least this skips the repeated fourth strikes. */
     skipRepeatsThreshold: 50,
-    fourthStrikeRepeats: 3,
-    retreatWalks: 1,
+    fourthStrikes: 5,
+    retreatWalks: 3,
   },
   repeatedAttack: {
     windUp: step(poses.WalkWide, { stop: true }),
     afterSecondStrike: step(poses.WalkWide),
     afterFirstStrike: step(poses.WalkWide),
-    fourthStrikeRepeats: 2,
+    fourthStrikes: 4,
   },
   briefInterruption: {
     /** A roll at least this skips the flinch. */

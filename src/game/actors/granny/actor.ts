@@ -1,4 +1,3 @@
-import { passesFor } from '../shared/frames.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowThreshold } from './moves.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
@@ -45,7 +44,7 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.walk();
-    } while (this.sharedCountLeft(passesFor(moves.patrol.patrolLaps)));
+    } while (this.sharedCountLeft(moves.patrol.patrolLaps));
 
     yield this.refresh();
   }
@@ -81,7 +80,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       yield* this.presentFrames(move.shakeFast);
-    } while (this.sharedCountLeft(passesFor(move.extraFastShakes)));
+    } while (this.sharedCountLeft(move.fastShakes));
 
     this.state.actionMode = ActionMode.Locked;
 
@@ -100,7 +99,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       yield* this.presentFrames(move.hover);
-    } while (this.sharedCountLeft(passesFor(move.extraHovers)));
+    } while (this.sharedCountLeft(move.hovers));
 
     yield* this.presentFrames(move.descent);
 
@@ -122,7 +121,7 @@ export class GrannyActor extends CombatantActor {
       this.face('linked');
 
       yield* this.presentFrames(move.turn);
-    } while (this.sharedCountLeft(passesFor(move.extraTurns)));
+    } while (this.sharedCountLeft(move.turns));
   }
 
   protected *projectileAttack(): ActorSequence {

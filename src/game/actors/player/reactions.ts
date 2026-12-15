@@ -1,4 +1,3 @@
-import { passesFor } from '../shared/frames.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
 import { ActionMode, LinkedState, sameIdentity } from '../action.js';
@@ -38,7 +37,7 @@ export class PlayerReactionMoves {
 
       do {
         yield this.player.presentFrame(move.deathHold);
-      } while (this.player.sharedCountLeft(passesFor(move.deathHoldCycles)));
+      } while (this.player.sharedCountLeft(move.deathHoldCycles));
 
       yield this.player.remove();
 
@@ -47,7 +46,7 @@ export class PlayerReactionMoves {
 
     do {
       yield this.player.presentFrame(move.lieDown);
-    } while (this.player.sharedCountLeft(passesFor(move.lieDownCycles)));
+    } while (this.player.sharedCountLeft(move.lieDownCycles));
 
     yield this.player.refresh();
   }
@@ -112,7 +111,7 @@ export class PlayerReactionMoves {
 
     do {
       yield this.player.presentFrame(move.lieDown);
-    } while (this.player.sharedCountLeft(passesFor(move.lieDownCycles)));
+    } while (this.player.sharedCountLeft(move.lieDownCycles));
 
     yield this.player.remove();
   }
@@ -142,7 +141,7 @@ export class PlayerReactionMoves {
 
       do {
         yield this.player.presentFrame(move.deathPose);
-      } while (this.player.sharedCountLeft(passesFor(move.deathHoldCycles)));
+      } while (this.player.sharedCountLeft(move.deathHoldCycles));
 
       yield this.player.remove();
 
