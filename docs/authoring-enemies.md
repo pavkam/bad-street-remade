@@ -1,9 +1,43 @@
 # Authoring an enemy
 
 An enemy is data (sprite poses, moves, hits, a spawn preset) plus one behaviour class. Nothing in the
-engine, renderer or entity pool changes. [`tests/synthetic-enemy.test.mjs`](../tests/synthetic-enemy.test.mjs)
-is the worked example: a "brawler" that reuses the mafioso's sprites, walks at the player, strikes
-once with a new hit and leaves. Every snippet below is from the real code or from that test.
+engine, renderer or entity pool changes. Two tests are the worked examples, and every snippet below is
+from the real code or from them:
+
+- [`tests/synthetic-enemy.test.mjs`](../tests/synthetic-enemy.test.mjs): a "brawler" that reuses the
+  mafioso's sprites, walks at the player, strikes once with a new hit and leaves (component level).
+- [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs): a "charger" family on the
+  mafioso's poses, and a one-enemy street that spawns it, played through `BadstrGame` itself.
+
+## Terms
+
+- **Entity and slot.** What the game draws and updates is an entity in one of **five slots**
+  (`ENTITY_CAPACITY` in `src/game/entities/entity-slots.ts`); slot 0 is the player. The five are all there is:
+  the player, the enemies on screen and the things they throw (a blade, a purse, a bubble) share them, so a
+  scenario can only have four others alive at once, and a spawn that finds no free slot waits (see the streets guide).
+- **Kind.** The number of an entity's class of thing (`EntityKind`: mafioso, granny, a blade, ...). `Entity.role` holds it.
+- **Family.** What a game registers: the kinds, spawn presets and hits that belong together (`ActorFamily`).
+- **Preset.** A numbered way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
+  A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
+- **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
+- **Units.** Positions and hit reach are in scene units, two to a pixel (`SCENE_UNITS_PER_PIXEL`, `src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255). Distances an actor asks of itself (`horizontalPlayerDistance()`) are in pixels, so `< 30` there is 30 pixels and `near: 12` in a hit is 6. A step's `speed` is its own scale (the mafioso walks at 3.75; the charger runs at 7). A duration is in updates (one per frame); `timeoutSteps` counts sixteen updates.
+
+## Imports
+
+The sources are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
+
+| Name                                                                                        | Module                                 |
+| ------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `FAMILIES`, `rolesOf`, `interactionsOf`, `nextKind`, `nextPreset`, `nextHit`, `ActorFamily` | `src/game/actors/families.ts`          |
+| `CombatantActor`                                                                            | `src/game/actors/combatant.ts`         |
+| `Impact`, `SpawnBehavior`, `ActionMode`, `ActionSelection`                                  | `src/game/actors/action.ts`            |
+| `standardWalk`, `standardExit`, `fourFrameExit`                                             | `src/game/actors/combat/locomotion.ts` |
+| `step`                                                                                      | `src/game/actors/shared/frames.ts`     |
+| `EntityKind`                                                                                | `src/game/entities/kinds.ts`           |
+| `Facing`                                                                                    | `src/game/entities/motion-rules.ts`    |
+| `EntityRole`, `ENTITY_CAPACITY`                                                             | `src/game/entities/entity-slots.ts`    |
+| `GameComponents`                                                                            | `src/game/components.ts`               |
+| `BadstrGame`, `GameEnvironment`                                                             | `src/game/controller.ts`               |
 
 ## Files an enemy touches
 
@@ -14,7 +48,7 @@ once with a new hit and leaves. Every snippet below is from the real code or fro
 | Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/game/actors/families.ts`, `src/game/entities/entry.ts`                                                                    | authored content |
 | Which artwork region it uses        | `src/game/entities/artwork-rules.ts`, `src/game/actors/families.ts`                                                                                                 | engine rule      |
 | What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
-| Its behaviour                       | `src/game/actors/<family>/actor.ts`, registered in `actors/registry.ts`                                                                                             | code             |
+| Its behaviour                       | `src/game/actors/<family>/actor.ts`, named in its `kinds` entry in `src/game/actors/families.ts`                                                                    | code             |
 
 ## 1. Poses
 
@@ -51,7 +85,7 @@ screen with it. That part belongs to the asset pipeline.
 
 Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates. Pose anchors, hurt boxes and drawn sizes describe the bitmap and stay in its pixels.
 
-A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
+A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. In the examples `poses` is the sheet's pose numbers (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.frames`), and `step` comes from `src/game/actors/shared/frames.ts`. From
 `src/game/actors/mafioso/moves.ts`:
 
 ```ts
@@ -77,20 +111,21 @@ Moves hold data. Decisions stay in the behaviour class.
 
 ## 3. Hits
 
-A hit is what an attack reaches and does. The registered form is `InteractionDefinition`
-(`src/game/actors/interactions.ts`):
+A hit is what an attack reaches and does. A family declares it signed, in `hits` (section 6):
 
 ```ts
-{ height: -20 & 255, near: 12, far: 25, action: Impact.Combination, damage: 1 }
+[BRAWLER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 }
 ```
 
-- Units are game units measured from the attacker, along the way it faces, from the anchor of its
+- Reach is in scene units (two to a pixel; see Terms) measured from the attacker, along the way it faces, from the anchor of its
   current drawing. `near` and `far` are the horizontal reach (positive is ahead; a negative `near`
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
   height grows downward, so above the ground is negative**.
-- The game stores them as bytes, so a registered definition writes a negative value as a byte
-  (`-20 & 255`). The built-in `HITS` table in `src/game/actors/interactions.ts` is written signed and converted by
-  `INTERACTION_TABLE`; a family's `hits` are written signed like the built-in ones, and `interactionsOf(families)` converts them.
+- Write the numbers signed, as above. `interactionsOf(families)` turns them into the engine's byte form
+  (`InteractionDefinition`, `height: -20 & 255`) and the built-in `HITS` table in `src/game/actors/interactions.ts` goes the same way
+  through `INTERACTION_TABLE`; never write the byte form yourself.
+- A behaviour strikes with `this.interact({ definition: BRAWLER_HIT, anchor: null })`: `definition` is the hit's id and `anchor`
+  (required by the type) the linked entity's anchor the reach is measured from, or `null` for the actor's own.
 - The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
   the hit that struck it. The next free id is `nextHit(FAMILIES)` (`src/game/actors/families.ts`).
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
@@ -143,7 +178,7 @@ class BrawlerActor extends CombatantActor {
 
   *strike() {
     yield this.presentFrame(MAFIOSO_MOVES.walk.stride[1]);
-    this.interact({ definition: BRAWLER_HIT });
+    this.interact({ definition: BRAWLER_HIT, anchor: null });
     yield this.presentFrame(MAFIOSO_MOVES.walk.stride[2]);
     yield this.remove();
   }
@@ -161,6 +196,15 @@ Move decisions that depend on the player or on chance go through `this` helpers
 (`horizontalPlayerDistance()`, in world units, and `randomAtLeast(threshold)`). Never call `Math.random` in an actor; the game
 injects its random source and the replays rely on the order of draws.
 
+### Throwing something
+
+An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.spawn(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the thrown thing's artwork cannot share the screen, and the throw then does not happen, so branch on it as the mafioso does. A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
+
+- `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
+- `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
+
+`xOffset` and `yOffset` are in scene units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A new projectile needs its own kind and class (`EffectActor` in `src/game/actors/effect.ts` is the base the ball uses), which this guide does not cover yet.
+
 ## 6. Registering
 
 A game is built from its families of actors (and its streets), both injectable. Nothing global is
@@ -174,7 +218,7 @@ const BRAWLER = {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
       artwork: MAFIOSO.artwork,
-      firstFrame: MAFIOSO.firstFrame,
+      sheet: EntityKind.Mafioso, // its poses, reaction poses and first frame
     },
   },
   spawns: {
@@ -219,20 +263,30 @@ overlap one already on screen is retried later, as for built-in enemies.
 
 ## 8. Testing
 
-Follow `tests/synthetic-enemy.test.mjs`: build the game with injected random (`() => 0`) and a fixed
-control source, place the player and the enemy, then drive the real update order for N ticks:
+[`tests/adapters/play-stage.mjs`](../tests/adapters/play-stage.mjs) sets a stage up and plays it in the game's real
+update order (encounter, actions, geometry, sprite frames), with injected random (`() => 0`) and a fixed
+control source, so a test states what it expects and not the setup:
 
 ```js
-game.actors.prepareActions();
-game.actionFrames.advanceEntityActionFrames(services);
-game.entities.framesPending = 1;
-game.renderPreparation.prepareEntitiesForRendering();
-game.frames.updateEntitySpriteFrames();
+import { startCast, startStreet } from './adapters/play-stage.mjs';
+
+// A player and the given enemies, no street: slot 0 is the player, the cast follows from slot 1.
+const stage = startCast({ families, cast: [{ preset: BRAWLER_PRESET, x: 300 }] });
+stage.update(60); // 60 updates
+
+// A street entered at a checkpoint, its scenario spawning the cast as it plays.
+const play = startStreet({ streets, families, streetId: 11, checkpoint: 0 });
+const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took, or null after 600
 ```
+
+A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `update(n)`,
+`until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
+examples above are used as written by the two worked tests. To play a whole game with your families,
+give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (set `game.components.session.active` to `{ streetId, checkpoint, completionCountdown: 250, stageNumber }`: without a countdown the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
 health fell, the role became `EntityRole.Unused`, the drawn frame is `firstFrame + frameSelector`. Positions
-and `projectedX` only advance when the geometry step runs, so leave it in the loop. Also assert that the
+and `projectedX` only advance when the geometry step runs; `update` includes it. Also assert that the
 shipped families are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs
 `npm run verify:reference` as well.
@@ -260,7 +314,7 @@ These come from the original and are covered by replays and the reference. They 
   and do not yield between a state change and the effect that depends on it. A generator must yield a
   scheduling signal (`presentFrame`, `refresh`, `remove`); same-update continuation, next-update pause
   and cancellation have different timing, so use the matching call, not a bare `yield`.
-- **Mutually exclusive drops and ownership.** The pool has a fixed number of slots, and artwork regions
+- **Mutually exclusive drops and ownership.** The pool has five slots (see Terms), and artwork regions
   are claimed per variant. Release through `remove()`; do not free storage by hand.
 - **Randomness and sound order.** Draw random numbers and request cues in the order the original does, and
   only through the injected source and the cue ids in the moves. The replays compare the order and timing

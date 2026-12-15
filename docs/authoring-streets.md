@@ -4,6 +4,39 @@ Older commits, tapes and fixtures call a street a "level" or a "variant" (and it
 
 A street is three things: a **definition** (identity, successor, time limit, palette), a **scenario** (a TypeScript generator that spawns the cast and gates scrolling) and **art** (a panorama, with optional checkpoint patches). The engine needs no changes to play a street built from those three. [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) is the worked example: a street 11 that reuses street 6's panorama and cast, follows street 10 and loops back to street 6.
 
+## Terms
+
+- **Entry.** Three lists use the word, for three different things: a scenario's `entries` are the
+  **checkpoints** the street can be entered at (`'opening'`, `'second-encounter'`, ...); a panorama manifest's
+  `entries` are the **art** of each of those entries (which columns show, and an optional patch); and an enemy
+  cast's `entries` are the **edges** an enemy comes in from (`right`, `left`). The `entry` argument of a scenario is the first kind.
+- **Wave.** One group of spawns a scenario repeats: `do { spawn... } while (yield repeatThrough(landmark))` runs
+  again until the camera passes the landmark, or while an enemy of a preset is alive. A spawn that finds no
+  room inside a repeating wave is skipped; outside one, it waits.
+- **Five entities.** The game holds five entity slots, the player among them (`ENTITY_CAPACITY`). An enemy, a
+  thrown blade or a purse each take one, so a wave never has more than four enemies and their throws alive
+  together; a `spawn` with no free slot retries on the next update. The artwork rules can delay it too: two artwork
+  variants that overlap in the sprite budget never share the screen (see the enemies guide).
+- **Units.** A position along the street is a landmark: a percentage of its length (`percent(20.83)`), turned into a
+  column of 8 pixels (a world column; the camera shows 40). Durations are in updates, one per frame, and the time limit is in seconds.
+
+## Imports
+
+A scenario file imports these (relative to `src/scenarios/` with the compiled-output suffix, as the shipped streets do; the paths below are the sources):
+
+| Name                                        | Module                              |
+| ------------------------------------------- | ----------------------------------- |
+| `SpawnBehavior`                             | `src/game/actors/action.ts`         |
+| a family's spawn (`mafioso`, `granny`, ...) | `src/game/actors/<family>/spawn.ts` |
+| `StreetDefinition`, `StreetLandmark`        | `src/game/streets/definition.ts`    |
+| `DEFAULT_STREET_PALETTE`                    | `src/game/streets/appearance.ts`    |
+| `percent`                                   | `src/game/streets/progress.ts`      |
+| `EncounterScene`                            | `src/game/streets/encounter.ts`     |
+| `ScriptSequence`                            | `src/game/scripting.ts`             |
+
+A test imports the same modules from the built `dist/` tree and builds a registry with `StreetRegistry`
+(`src/game/streets/registry.ts`) and `ORIGINAL_SCENARIOS` (`src/scenarios/original-streets.ts`).
+
 ## 1. The definition
 
 ```ts
@@ -75,21 +108,39 @@ export function* playSixthStreet(
 }
 ```
 
-| Scene call                                                         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yield spawnPlayer(label)`                                         | Allocates the player. Always first; it consumes the update.                                                                                                                                                                                                                                                                                                                                              |
-| `yield spawn(family, label, { from?, behavior? })`                 | Spawns one actor. The family (`mafioso`, `granny`, `gorilla`, ... from `src/game/actors/<family>/spawn.ts`) states how it enters; `from: 'right' \| 'left'` picks the edge for the two families that have two entries, and `SpawnBehavior` is the approach pattern. When the actor pool is full the spawn retries on the next update (`retry`), unless a wave is repeating, in which case it is skipped. |
-| `yield waitPast(landmark)`                                         | Waits until the camera has passed `landmark.at`, a position along the street written as a percentage of its length: `{ name, at: percent(20.83) }`. The column is `round(length * percent / 100)`, where the length is the street's end-gate column (`streetLengthColumns`), so two decimals reach every original column; world columns include the 40-column prefill.                                   |
-| `do { ... } while (yield repeatThrough(landmark))`                 | A wave that repeats until the camera passes the landmark.                                                                                                                                                                                                                                                                                                                                                |
-| `do { ... } while (yield repeatWhileEnemiesRemain(preset, label))` | A wave that repeats while an actor of that preset is alive.                                                                                                                                                                                                                                                                                                                                              |
-| `yield waitForEnemies(preset, label)`                              | Waits until none of that preset is alive.                                                                                                                                                                                                                                                                                                                                                                |
-| `pauseScrolling()` / `resumeScrolling()`                           | Hold the camera for a fight and release it. A fight is: pause, spawn the guard, wait for it, resume.                                                                                                                                                                                                                                                                                                     |
-| `advanceCheckpoint()`                                              | Earns the next restart point (the player's `checkpoint`). `resumeAtNextCheckpoint()` releases scrolling and earns it in one call.                                                                                                                                                                                                                                                                        |
-| `triggerEnemyTimeouts(preset?)`                                    | Makes lingering enemies (all, or one preset) leave; the player and props are exempt.                                                                                                                                                                                                                                                                                                                     |
+| Scene call                                                         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `yield spawnPlayer(label)`                                         | Allocates the player. Always first; it consumes the update.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `yield spawn(cast, label, { from?, behavior? })`                   | Spawns one actor. The cast (an `EnemyCast`: `mafioso`, `granny`, `gorilla`, ... from `src/game/actors/<family>/spawn.ts`, or your own `{ entries: { right: spawn } }`) holds the very `ActorSpawn` object its family registers and states how it enters; `from: 'right' \| 'left'` picks the edge for the two families that have two entries, and `SpawnBehavior` is the approach pattern. When the actor pool is full the spawn retries on the next update (`retry`), unless a wave is repeating, in which case it is skipped. |
+| `yield waitPast(landmark)`                                         | Waits until the camera has passed `landmark.at`, a position along the street written as a percentage of its length: `{ name, at: percent(20.83) }`. The column is `round(length * percent / 100)`, where the length is the street's end-gate column (`streetLengthColumns`), so two decimals reach every original column; world columns include the 40-column prefill.                                                                                                                                                          |
+| `do { ... } while (yield repeatThrough(landmark))`                 | A wave that repeats until the camera passes the landmark.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `do { ... } while (yield repeatWhileEnemiesRemain(preset, label))` | A wave that repeats while an actor of that preset is alive.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `yield waitForEnemies(preset, label)`                              | Waits until none of that preset is alive.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `pauseScrolling()` / `resumeScrolling()`                           | Hold the camera for a fight and release it. A fight is: pause, spawn the guard, wait for it, resume.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `advanceCheckpoint()`                                              | Earns the next restart point (the player's `checkpoint`). `resumeAtNextCheckpoint()` releases scrolling and earns it in one call.                                                                                                                                                                                                                                                                                                                                                                                               |
+| `triggerEnemyTimeouts(preset?)`                                    | Makes lingering enemies (all, or one preset) leave; the player and props are exempt.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 The `entry` argument is the checkpoint the street was entered from. An entry later than the opening skips the earlier encounters: write the street as one sequence and guard the opening half with `if (entry === 'opening')`, as street 6 does. The scenario is the street's whole encounter; a street finishes when the generator returns. Effects happen in methods and only scheduling signals are yielded, so same-update continuations and next-update pauses follow the engine's order; do not add your own waiting.
 
 Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a street with fights that pause scrolling and an end-of-street scalper.
+
+### Checking the artwork budget and the entity cap
+
+Two limits are invisible in the script. Only five entities fit (the player takes one), and two kinds whose artwork claims the same tiles cannot be on screen together (the lower-left and lower-right enemy positions are each other's twin, so two ordinary enemies fit, a third does not; the tall basket baller, the full-field motorcyclist and the speech bubble claim more). When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
+
+```js
+import { checkStreetArtwork } from './dist/game/streets/artwork-check.js';
+import { FAMILIES, rolesOf } from './dist/game/actors/families.js';
+
+const roles = rolesOf([...FAMILIES, myFamily]);
+
+for (const finding of checkStreetArtwork(myScenario, (kind) => roles[kind])) {
+  console.log(finding.message);
+}
+// street 12 (opening), wave "Lead mafioso": Fatty (Fatty) needs artwork tiles held by Lead mafioso (Mafioso), Bulldog (Bulldog); it waits until they leave
+```
+
+A wave is a run of spawns with no wait, repeat or timeout between them, and it starts empty apart from the player, so actors an earlier wave left alive are not counted. The check changes no behaviour; a finding is information, and [tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists those of the shipped ten with what the engine does for each. Whether new streets may exceed the original limits is undecided.
 
 ## 3. Art
 
@@ -164,10 +215,11 @@ const streets = new StreetRegistry([
 await runSession(graphics, onBoundary, { streets });
 ```
 
-`GameComponents` takes the registry as its third argument and `BadstrGame` takes it as `GameEnvironment.streets`.
+`GameComponents` takes the registry in its options (`new GameComponents(random, { streets, families })`) and `BadstrGame` takes it as `GameEnvironment.streets`, beside `GameEnvironment.families`.
 
 ## 5. Testing it
 
+0. **Play it at the component level.** [`tests/adapters/play-stage.mjs`](../tests/adapters/play-stage.mjs) `startStreet({ streets, families, streetId, checkpoint })` enters the street without the menu and `stage.update(n)` / `stage.until(done)` play it in the game's update order (see the enemies guide, section 8). [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs) is the worked example: a one-enemy street with its own family, played both ways.
 1. **Play it through the real controller.** [tests/synthetic-street.test.mjs](../tests/synthetic-street.test.mjs) enters the street at each checkpoint, checks the street and checkpoint at `stage.enter`, lets 60 frames run and asserts the cast spawned, then either completes the street (the next street is entered) or kills the player (the same street restarts). Copy it and change the definition, cast and expectations. Run it in both profiles.
 2. **Walk progression.** `advanceStageState()` on a game built with your registry returns each next variant; assert the loop closes.
 3. **Record a tape for the street.** Full-route coverage uses recorded input tapes: [tests/replays/ending-routes.mjs](../tests/replays/ending-routes.mjs) lists them (route id, level, checkpoint, frame count and key presses) and [tests/replays/scenarios.mjs](../tests/replays/scenarios.mjs) turns them into replays checked frame by frame against fixed observations. For a street that exists only in this game there is no DOS original to compare with: record the tape from the candidate, review the frames, and check in the observations as a new regression fixture. Never edit the observations of the original streets to make a test pass. See README's "Check gameplay" for how tapes and observations are produced.
