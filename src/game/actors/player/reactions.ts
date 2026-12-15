@@ -154,8 +154,13 @@ export class PlayerReactionMoves {
   }
 
   selectInteractionDamage(): number {
-    return requiredAt(this.player.game.interactions, this.player.state.interactionDescriptor)
-      .damage;
+    const struckBy = this.player.state.struckBy;
+
+    if (struckBy === undefined) {
+      throw new RangeError('The player has not been struck by a hit');
+    }
+
+    return struckBy.damage;
   }
 
   targetRoleIsFatty(): boolean {

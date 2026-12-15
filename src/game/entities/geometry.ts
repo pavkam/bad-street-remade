@@ -80,7 +80,6 @@ export class EntityGeometry {
   constructor(
     private readonly frames: readonly Pose[],
     private readonly variants: readonly AssetVariantDefinition[],
-    private readonly interactions: readonly InteractionDefinition[],
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
   ) {}
@@ -132,11 +131,10 @@ export class EntityGeometry {
   overlapsEntityInteractionHorizontally(
     entity: number,
     candidate: number,
-    descriptor: number,
+    reach: InteractionDefinition,
   ): boolean {
     const actor = this.entities.slot(entity);
     const target = this.entities.slot(candidate);
-    const reach = requiredAt(this.interactions, interactionIndex(descriptor));
     const reachExtent = horizontalExtent(
       actor.projectedX,
       actor.geometryFacing !== Facing.Right,
@@ -164,7 +162,7 @@ export class EntityGeometry {
   overlapsEntityInteractionVertically(
     entity: number,
     candidate: number,
-    descriptor: number,
+    reach: InteractionDefinition,
   ): boolean {
     const target = this.entities.slot(candidate);
     const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
@@ -174,8 +172,7 @@ export class EntityGeometry {
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const reachHeight = wrapRows(
-      wrapRows(toWorldUnits(requiredAt(this.interactions, descriptor).height)) +
-        this.entities.slot(entity).groundRow,
+      wrapRows(toWorldUnits(reach.height)) + this.entities.slot(entity).groundRow,
     );
 
     return reachHeight >= highEdge && reachHeight <= lowEdge;
@@ -189,11 +186,8 @@ export class EntityGeometry {
     return this.actors.create(candidate).impactResponse(interactionAction).behavior.acceptsRequest;
   }
 
-  findEntityForDescriptor(
-    entity: number,
-    descriptor: number,
-    interactionAction: Impact,
-  ): SlotSearch {
+  /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action. */
+  findEntityForInteraction(entity: number, interaction: InteractionDefinition): SlotSearch {
     const player = this.entities.playerEntitySlot;
 
     if (entity !== player) {
@@ -201,8 +195,8 @@ export class EntityGeometry {
         return { found: false };
       }
 
-      return this.overlapsEntityInteractionHorizontally(entity, player, descriptor) &&
-        this.overlapsEntityInteractionVertically(entity, player, descriptor)
+      return this.overlapsEntityInteractionHorizontally(entity, player, interaction) &&
+        this.overlapsEntityInteractionVertically(entity, player, interaction)
         ? { found: true, slot: player }
         : { found: false };
     }
@@ -211,14 +205,14 @@ export class EntityGeometry {
       if (
         isUnusedEntityRole(this.entities.slot(candidate).role) ||
         candidate === player ||
-        !this.candidateAcceptsInteractionAction(candidate, interactionAction)
+        !this.candidateAcceptsInteractionAction(candidate, interaction.action)
       ) {
         continue;
       }
 
       if (
-        this.overlapsEntityInteractionHorizontally(entity, candidate, descriptor) &&
-        this.overlapsEntityInteractionVertically(entity, candidate, descriptor)
+        this.overlapsEntityInteractionHorizontally(entity, candidate, interaction) &&
+        this.overlapsEntityInteractionVertically(entity, candidate, interaction)
       ) {
         return { found: true, slot: candidate };
       }

@@ -1,6 +1,9 @@
 // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
+import { FAMILIES, interactionsOf } from '../../dist/game/actors/families.js';
+
+const ORIGINAL_HITS = interactionsOf(FAMILIES);
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
 const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
 const BOUNDARY_SIDE_BYTES = { unset: 0, left: 1, right: 255 };
@@ -20,6 +23,8 @@ const TO_BYTE = {
   timeout: (steps) => (steps === null ? 255 : steps),
   // The original compared the linked state's byte by order: 0, 1, 254, 255.
   linkedState: (state) => LINKED_STATE_BYTES[state],
+  // The hit that struck the actor was recorded as its index in the hit table (0 before any).
+  interactionDescriptor: (hit) => (hit === undefined ? 0 : ORIGINAL_HITS.indexOf(hit)),
 };
 const FROM_BYTE = {
   boundaryState: (byte) => BOUNDARY_SIDE_NAMES[byte],
@@ -29,6 +34,7 @@ const FROM_BYTE = {
   linkedAnchorDelta: (byte) => (byte === 128 ? null : byte),
   timeout: (byte) => (byte === 255 ? null : byte),
   linkedState: (byte) => LINKED_STATE_NAMES[byte],
+  interactionDescriptor: (index) => ORIGINAL_HITS[index],
 };
 
 // Storage that nothing read and that was removed; the fixtures were recorded without it (see
@@ -48,6 +54,7 @@ const RENAMED = {
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
   retainedAssetVariant: 'savedAssetVariant',
+  interactionDescriptor: 'struckBy',
 };
 
 /** A copy of the record with every migrated field in its recorded byte form and name, in order. */

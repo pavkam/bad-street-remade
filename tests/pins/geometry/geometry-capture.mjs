@@ -118,9 +118,17 @@ function state(game) {
 
 const ACTIONS = {
   horizontalOverlap: (game, random) =>
-    game.geometry.overlapsEntityInteractionHorizontally(random(5), random(5), random(INTERACTIONS)),
+    game.geometry.overlapsEntityInteractionHorizontally(
+      random(5),
+      random(5),
+      game.actorContext.interactions[random(INTERACTIONS)],
+    ),
   verticalOverlap: (game, random) =>
-    game.geometry.overlapsEntityInteractionVertically(random(5), random(5), random(INTERACTIONS)),
+    game.geometry.overlapsEntityInteractionVertically(
+      random(5),
+      random(5),
+      game.actorContext.interactions[random(INTERACTIONS)],
+    ),
   nearAnchor: (game, random) => game.geometry.measureNearAnchor(random(5), frame(random)),
   farAnchor: (game, random) => game.geometry.measureFarAnchor(random(5), frame(random)),
   frameFromHeight: (game, random) => game.geometry.updateEntityFrameFromHeight(random(5)),
@@ -145,7 +153,11 @@ function extents(game) {
     candidate.geometryFacing = 0;
     candidate.projectedX = 0;
     candidate.geometryFrame = candidateFrame;
-    const horizontal = game.geometry.overlapsEntityInteractionHorizontally(0, 1, 0);
+    const horizontal = game.geometry.overlapsEntityInteractionHorizontally(
+      0,
+      1,
+      game.actorContext.interactions[0],
+    );
 
     actor.groundRow = 100;
     candidate.groundRow = 200;
@@ -154,7 +166,9 @@ function extents(game) {
     for (let height = 0; height < 256; height++) {
       actor.groundRow = height;
 
-      if (game.geometry.overlapsEntityInteractionVertically(0, 1, 0)) {
+      if (
+        game.geometry.overlapsEntityInteractionVertically(0, 1, game.actorContext.interactions[0])
+      ) {
         edges.push(height);
       }
     }

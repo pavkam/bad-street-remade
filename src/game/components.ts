@@ -106,13 +106,7 @@ export class GameComponents {
       },
     });
     this.frames = new EntityFrames(this.entities, roles);
-    this.geometry = new EntityGeometry(
-      spritePoses,
-      ASSET_VARIANTS,
-      interactions,
-      this.entities,
-      this.actors,
-    );
+    this.geometry = new EntityGeometry(spritePoses, ASSET_VARIANTS, this.entities, this.actors);
     // The scene renderer draws through the profile renderers and the sprite painter, which hold it
     // in turn, so those two arrive as getters once they exist.
     const ega = (): EgaRenderer => this.ega;

@@ -10,6 +10,7 @@ import {
 } from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
+import type { InteractionDefinition } from '../actors/interactions.js';
 
 const INITIAL_REWARD_THRESHOLD = 200;
 /** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
@@ -91,7 +92,8 @@ export interface Entity {
   frameDurationCopy: number;
   /** The artwork variant held before the last replacement; replaceAsset('previous') returns to it. */
   previousAssetVariant: number;
-  interactionDescriptor: number;
+  /** The hit that last struck this actor; undefined until one has. */
+  struckBy: InteractionDefinition | undefined;
   /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
@@ -143,7 +145,7 @@ export class EntityPool {
     frameDuration: 0,
     frameDurationCopy: 0,
     previousAssetVariant: 0,
-    interactionDescriptor: 0,
+    struckBy: undefined,
     linkedAnchorDelta: 0,
     linkedAnchorX: 0,
     savedAssetVariant: 0,
