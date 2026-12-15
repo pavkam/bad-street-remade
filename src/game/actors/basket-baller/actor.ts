@@ -9,7 +9,7 @@ export class BasketBallerActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.basketBallerPatrol.bind(this), 'spawn:default');
+        return this.select(this.patrol.bind(this), 'spawn:default');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -29,7 +29,7 @@ export class BasketBallerActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection {
     switch (signal) {
       case ActorSignal.ThrowRelease:
-        return this.select(this.basketBallerRetreat.bind(this), 'signal:ThrowRelease');
+        return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
       default:
         return super.signalResponse(signal);
     }
@@ -41,20 +41,20 @@ export class BasketBallerActor extends CombatantActor {
     });
   }
 
-  protected *basketBallerPatrol(): ActorSequence {
+  protected *patrol(): ActorSequence {
     const move = moves.patrol;
 
     for (;;) {
       if (this.passesEntryLimit()) {
         do {
           this.face('linked');
-          yield* this.basketBallerWalk();
+          yield* this.walk();
         } while (this.passesEntryLimit());
 
         if (!this.randomAtLeast(move.dribbleAgainThreshold)) {
           this.face('linked');
-          yield* this.basketBallerWalk();
-          yield* this.basketBallerWalk();
+          yield* this.walk();
+          yield* this.walk();
         }
       }
 
@@ -73,23 +73,23 @@ export class BasketBallerActor extends CombatantActor {
       }
 
       this.face('reverse');
-      yield* this.basketBallerWalk();
+      yield* this.walk();
       yield this.refresh();
 
       return;
     }
   }
 
-  protected *basketBallerWalk(): ActorSequence {
+  protected *walk(): ActorSequence {
     yield* this.presentFrames(moves.walk.dribble);
   }
 
-  protected *basketBallerRetreat(): ActorSequence {
+  protected *retreat(): ActorSequence {
     this.state.actionMode = ActionMode.ForcedOnly;
     this.face('linked');
     this.face('reverse');
-    yield* this.basketBallerWalk();
-    yield* this.basketBallerWalk();
+    yield* this.walk();
+    yield* this.walk();
     yield this.refresh();
   }
 }

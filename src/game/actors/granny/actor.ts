@@ -9,7 +9,7 @@ export class GrannyActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.grannyPatrol.bind(this), 'spawn:default');
+        return this.select(this.patrol.bind(this), 'spawn:default');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -21,20 +21,20 @@ export class GrannyActor extends CombatantActor {
     });
   }
 
-  protected *grannyPatrol(): ActorSequence {
+  protected *patrol(): ActorSequence {
     this.face('linked');
-    yield* this.grannyWalk();
-    yield* this.grannyWalk();
+    yield* this.walk();
+    yield* this.walk();
     this.face('linked-bearing');
     this.selectRewardChance();
 
     do {
-      yield* this.grannyRewardCheck();
+      yield* this.rewardCheck();
 
       if (this.randomAtLeast(this.rewardThreshold)) {
         if (!this.passesEntryLimit()) {
-          yield* this.grannyTurn();
-          yield* this.grannyProjectileAttack();
+          yield* this.turn();
+          yield* this.projectileAttack();
         }
 
         yield this.refresh();
@@ -42,13 +42,13 @@ export class GrannyActor extends CombatantActor {
         return;
       }
 
-      yield* this.grannyWalk();
+      yield* this.walk();
     } while (this.repeat(moves.patrol.patrolLaps));
 
     yield this.refresh();
   }
 
-  protected *grannyRewardCheck(): ActorSequence {
+  protected *rewardCheck(): ActorSequence {
     const move = moves.rewardCheck;
 
     if (this.recordBonusProgress()) {
@@ -96,11 +96,11 @@ export class GrannyActor extends CombatantActor {
     yield* this.presentFrames(move.shakeDown);
   }
 
-  protected *grannyWalk(): ActorSequence {
+  protected *walk(): ActorSequence {
     yield* this.presentFrames(moves.walk.stride);
   }
 
-  protected *grannyTurn(): ActorSequence {
+  protected *turn(): ActorSequence {
     const move = moves.turn;
 
     yield this.presentFrame(move.windUp);
@@ -114,7 +114,7 @@ export class GrannyActor extends CombatantActor {
     } while (this.repeat(move.extraTurns));
   }
 
-  protected *grannyProjectileAttack(): ActorSequence {
+  protected *projectileAttack(): ActorSequence {
     const move = moves.projectileAttack;
 
     yield this.presentFrame(move.aim);

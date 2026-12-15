@@ -20,9 +20,9 @@ export abstract class ScalperBaseActor extends GameActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.scalperPatrol.bind(this), 'spawn:default');
+        return this.select(this.patrol.bind(this), 'spawn:default');
       case SpawnBehavior.Patrol:
-        return this.select(this.scalperPatrol.bind(this), 'spawn:Patrol');
+        return this.select(this.patrol.bind(this), 'spawn:Patrol');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -31,7 +31,7 @@ export abstract class ScalperBaseActor extends GameActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Knockdown:
-        return this.select(this.scalperPatrol.bind(this), 'impact:Knockdown', {
+        return this.select(this.patrol.bind(this), 'impact:Knockdown', {
           facingOnRefresh: Facing.Left,
         });
       default:
@@ -40,14 +40,14 @@ export abstract class ScalperBaseActor extends GameActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.scalperPatrol.bind(this), 'timeout', {
+    return this.select(this.patrol.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
 
   protected watchForPlayer(): void {
     this.react('always', () => this.playerEncounterTriggered(), {
-      create: () => this.scalperPlayerEncounter(),
+      create: () => this.playerEncounter(),
     });
   }
 
@@ -57,19 +57,19 @@ export abstract class ScalperBaseActor extends GameActor {
       yield this.presentFrame(moves.patrol.lookAround);
 
       do {
-        yield* this.scalperWalk();
+        yield* this.walk();
       } while (this.repeat(moves.patrol.extraWalks));
     }
   }
 
-  protected *scalperPatrol(): ActorSequence {
+  protected *patrol(): ActorSequence {
     this.state.actionMode = ActionMode.Locked;
     this.clearLinkAndConditionallyPlaceEntityOnRight();
     this.face('linked');
     this.watchForPlayer();
 
     do {
-      yield* this.scalperWalk();
+      yield* this.walk();
     } while (this.repeat(moves.patrol.extraWalks));
 
     yield* this.pauseAndPatrol();
@@ -77,17 +77,17 @@ export abstract class ScalperBaseActor extends GameActor {
 
   protected *leaveScene(): ActorSequence {
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.scalperExit(),
+      create: () => this.exit(),
     });
 
     for (;;) {
       this.face('linked');
       this.face('reverse');
-      yield* this.scalperRun();
+      yield* this.run();
     }
   }
 
-  protected *scalperPlayerEncounter(): ActorSequence {
+  protected *playerEncounter(): ActorSequence {
     const move = moves.playerEncounter;
 
     if (!this.hasTimeoutEvent()) {
@@ -95,7 +95,7 @@ export abstract class ScalperBaseActor extends GameActor {
         do {
           this.face('linked');
           this.face('reverse');
-          yield* this.scalperRun();
+          yield* this.run();
         } while (this.repeat(move.extraRuns));
 
         this.watchForPlayer();
@@ -122,15 +122,15 @@ export abstract class ScalperBaseActor extends GameActor {
     yield* this.leaveScene();
   }
 
-  protected *scalperExit(): ActorSequence {
+  protected *exit(): ActorSequence {
     yield this.remove();
   }
 
-  protected *scalperWalk(): ActorSequence {
+  protected *walk(): ActorSequence {
     yield* this.presentFrames(moves.walk.stride);
   }
 
-  protected *scalperRun(): ActorSequence {
+  protected *run(): ActorSequence {
     yield* this.presentFrames(moves.run.stride);
   }
 

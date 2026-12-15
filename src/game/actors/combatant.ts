@@ -470,12 +470,12 @@ export abstract class CombatantActor extends GameActor {
     yield this.remove();
   }
 
-  protected *mafiosoWalk(): ActorSequence {
+  protected *standardWalk(): ActorSequence {
     yield* this.presentFrames(mafiosoMoves.walk.stride);
   }
 
-  protected *mafiosoExit(): ActorSequence {
-    yield* this.walkOffLeft(() => this.mafiosoWalk());
+  protected *standardExit(): ActorSequence {
+    yield* this.walkOffLeft(() => this.standardWalk());
   }
 
   protected *fourFrameExit(): ActorSequence {

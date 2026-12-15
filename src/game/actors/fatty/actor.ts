@@ -9,7 +9,7 @@ export class FattyActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.fattyApproach.bind(this), 'spawn:default');
+        return this.select(this.approach.bind(this), 'spawn:default');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -18,30 +18,30 @@ export class FattyActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection {
     switch (signal) {
       case ActorSignal.ThrowRelease:
-        return this.select(this.fattyRetreat.bind(this), 'signal:ThrowRelease');
+        return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
       default:
         return super.signalResponse(signal);
     }
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.mafiosoExit.bind(this), 'timeout', {
+    return this.select(this.standardExit.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
 
-  protected *fattyApproach(): ActorSequence {
+  protected *approach(): ActorSequence {
     this.face('linked');
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.fattyStrike(),
+      create: () => this.strike(),
     });
 
     for (;;) {
-      yield* this.fattyWalk();
+      yield* this.walk();
     }
   }
 
-  protected *fattyStrike(): ActorSequence {
+  protected *strike(): ActorSequence {
     const move = moves.strike;
 
     yield this.presentFrame(move.charge);
@@ -55,20 +55,20 @@ export class FattyActor extends CombatantActor {
     this.state.actionMode = ActionMode.Interruptible;
     this.face('linked');
     this.face('reverse');
-    yield* this.fattyWalk();
-    yield* this.fattyWalk();
+    yield* this.walk();
+    yield* this.walk();
     yield this.refresh();
   }
 
-  protected *fattyWalk(): ActorSequence {
+  protected *walk(): ActorSequence {
     yield* this.presentFrames(moves.walk.stride);
   }
 
-  protected *fattyRetreat(): ActorSequence {
+  protected *retreat(): ActorSequence {
     this.state.actionMode = ActionMode.ForcedOnly;
     this.face('linked');
     this.face('reverse');
-    yield* this.fattyWalk();
+    yield* this.walk();
     this.state.actionMode = ActionMode.Interruptible;
     yield this.refresh();
   }
