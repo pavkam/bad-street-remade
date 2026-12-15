@@ -252,6 +252,7 @@ class SparkActor extends EffectActor {
   }
 
   *fly() {
+    this.state.actionMode = ActionMode.Locked; // nothing the player does redirects or stops it
     this.leaveAtScreenEdge(() => this.removeParticle());
     do {
       yield this.presentFrame(moves.spark.flight); // step(pose, { speed: 14 }): it flies at that speed
