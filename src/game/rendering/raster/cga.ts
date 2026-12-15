@@ -1,3 +1,4 @@
+import { Ink } from './sprite-colours.js';
 import { requiredAt } from '../../encoding.js';
 import { checker, type Dither, ditherPixel, lines, solid } from './dither.js';
 import type { VideoBuffers } from '../video-buffers.js';
@@ -6,27 +7,32 @@ import { renderTileRectangleLines } from './tile-lines.js';
 import type { SceneRenderer } from '../scene/renderer.js';
 
 /**
- * The CGA dither of each scene tile colour (0 to 15). The original's lookup had the odd-line half
- * as colour + 16; several colours share a pattern, as the original's did.
+ * The CGA dither of each scene tile colour, by the colour's name; several colours share a pattern, as
+ * the original's lookup did (it had the odd-line half as colour + 16).
  */
-export const CGA_TILE_DITHER: readonly Dither[] = [
-  solid(0), // 0
-  solid(3), // 1
-  checker(0, 2), // 2
-  solid(1), // 3
-  lines([0, 1, 0, 1], [2, 0, 2, 0]), // 4: different on each line
-  solid(1), // 5
-  solid(2), // 6
-  solid(3), // 7
-  solid(1), // 8
-  lines([2, 2, 2, 2], [0, 0, 0, 0]), // 9: magenta lines over black ones
-  checker(3, 2), // 10
-  solid(2), // 11
-  solid(1), // 12
-  checker(1, 3), // 13
-  checker(1, 3), // 14
-  solid(0), // 15
-];
+const TILE_DITHER_BY_INK: Readonly<Record<keyof typeof Ink, Dither>> = {
+  black: solid(0),
+  white: solid(3),
+  red: checker(0, 2),
+  cyan: solid(1),
+  magenta: lines([0, 1, 0, 1], [2, 0, 2, 0]), // different on each line
+  green: solid(1),
+  blue: solid(2),
+  yellow: solid(3),
+  lightRed: solid(1),
+  brown: lines([2, 2, 2, 2], [0, 0, 0, 0]), // magenta lines over black ones
+  lightRedAlt: checker(3, 2),
+  darkGrey: solid(2),
+  lightGrey: solid(1),
+  lightGreen: checker(1, 3),
+  lightBlue: checker(1, 3),
+  lightCyan: solid(0),
+};
+
+/** The same patterns indexed by the tile colour (0 to 15). */
+export const CGA_TILE_DITHER: readonly Dither[] = Object.entries(TILE_DITHER_BY_INK)
+  .sort(([first], [second]) => Ink[first as keyof typeof Ink] - Ink[second as keyof typeof Ink])
+  .map(([, dither]) => dither);
 
 /** A tile colour is a dither: each pixel is the pattern's entry for its column and line parity. */
 function cgaTilePixel(color: number, line: number, pixel: number): number {

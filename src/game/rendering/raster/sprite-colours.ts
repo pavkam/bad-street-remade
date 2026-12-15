@@ -5,6 +5,7 @@ export const Ink = {
   black: 0,
   white: 1,
   red: 2,
+  cyan: 3,
   magenta: 4,
   green: 5,
   blue: 6,
