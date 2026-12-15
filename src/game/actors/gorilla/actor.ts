@@ -5,10 +5,10 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
-/** World units within which the player is close enough for the projectile attack. */
-const PROJECTILE_RANGE = 66;
-/** World units within which the player is close enough to leap at. */
-const LEAP_RANGE = 90;
+/** The player is close enough for the projectile attack within this many world units. */
+const PROJECTILE_RANGE_UNITS = 66;
+/** The player is close enough to leap at within this many world units. */
+const LEAP_RANGE_UNITS = 90;
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {
@@ -198,13 +198,13 @@ export class GorillaActor extends CombatantActor {
     this.game.renderer.response.requestShake();
   }
 
-  /** Whether the player is within 66 world units, close enough for the projectile attack. */
+  /** Whether the player is close enough for the projectile attack. */
   isPlayerWithinProjectileRange(): boolean {
-    return this.horizontalPlayerDistance() < PROJECTILE_RANGE;
+    return this.horizontalPlayerDistance() < PROJECTILE_RANGE_UNITS;
   }
 
-  /** Whether the player is within 90 world units, close enough to leap at. */
+  /** Whether the player is close enough to leap at. */
   isPlayerWithinLeapRange(): boolean {
-    return this.horizontalPlayerDistance() < LEAP_RANGE;
+    return this.horizontalPlayerDistance() < LEAP_RANGE_UNITS;
   }
 }

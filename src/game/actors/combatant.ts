@@ -35,7 +35,7 @@ import { Actor, type ActorInteraction, type ActorSequence, isDepleted } from './
 /** The sound sequence number an impact response plays; music resumes after it. */
 const IMPACT_SOUND_SEQUENCE = SoundCueId.HeldStrike;
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
-const REACH_MARGIN = 16;
+const REACH_MARGIN_UNITS = 16;
 
 /** Shared behavior for this actor family. */
 export abstract class CombatantActor extends Actor {
@@ -129,12 +129,12 @@ export abstract class CombatantActor extends Actor {
   }
 
   /**
-   * Whether the player is closer than the stage's reach plus a margin of 16 world units; the sum
-   * wraps with the world, as the original's byte of pixels did.
+   * Whether the player is closer than the stage's reach plus a margin; the sum wraps around the
+   * world like every position.
    */
   isPlayerWithinMarginalReach(): boolean {
     const { enemyReach } = this.game.streets.definition(this.game.session.active.streetId);
-    const threshold = worldCoordinate(enemyReach + REACH_MARGIN);
+    const threshold = worldCoordinate(enemyReach + REACH_MARGIN_UNITS);
 
     return this.horizontalPlayerDistance() < threshold;
   }
