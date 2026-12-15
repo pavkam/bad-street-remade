@@ -6,7 +6,7 @@ import { otherInputDevice } from './input/controls.js';
 import { screenText } from '../data/screen-text.js';
 import { SoundCueId } from '../data/sound-cues.js';
 import { type RandomInteger, randomInteger } from './random.js';
-import type { GameArtwork, IndexedBitmap } from '../resources.js';
+import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 import { BYTE_MASK, requiredAt } from './encoding.js';
 
 import { ControlButton, SoundSequence } from './game-rules.js';
@@ -55,8 +55,16 @@ export class GameExit extends Error {
 }
 export class BadstrGame {
   readonly components: GameComponents;
+  private spriteImages: readonly IndexedBitmap[] | undefined;
+
+  /** The sprite pictures by pose number, resolved from their names the first time they are drawn. */
   get sprites(): readonly IndexedBitmap[] {
-    return this.assets.sprites;
+    this.spriteImages ??= spriteImagesInPoseOrder(
+      this.assets.sprites,
+      this.components.definitions.frames,
+    );
+
+    return this.spriteImages;
   }
 
   readonly buffers: VideoBuffers;
