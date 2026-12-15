@@ -77,7 +77,7 @@ function controls() {
         raw,
         reading,
         playerControlsOf(game.input).map(({ fire, controls }) => [fire, controls]),
-        game.input.isFireHeld(),
+        game.input.controls.attack,
         source.activeLow(),
       ]);
     }
