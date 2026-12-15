@@ -134,8 +134,14 @@ export class PlayerSession {
   stageSecondsRemaining = 0;
   stageTimerTickCountdown = 0;
   furthestStreetId = 0;
-  /** Idle polls counted up by the menu; once the demo starts, the demo's polls left, counted down. */
-  attractCountdown = 0;
+  /** Polls the title menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
+  menuIdlePolls = 0;
+  /**
+   * Polls the demo has left, set by the demo's start and counted down by each exit check. The high-score
+   * table the demo ends on keeps counting the same value: from what is left when the demo's player died,
+   * or, from 0, reloaded to `attractDemo.repeatDurationPolls`.
+   */
+  demoPollsLeft = 0;
   /** The street the menu offers to start on, counted from zero. */
   menuStreet = 0;
   /** The player count the menu last showed; "PLAYER" takes an S unless it is one. */
@@ -150,7 +156,8 @@ export class PlayerSession {
     this.stageSecondsRemaining = 0;
     this.stageTimerTickCountdown = 0;
     this.furthestStreetId = 0;
-    this.attractCountdown = 0;
+    this.menuIdlePolls = 0;
+    this.demoPollsLeft = 0;
 
     for (const player of this.players) {
       player.streetId = 0;
