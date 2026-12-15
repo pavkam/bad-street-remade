@@ -6,6 +6,15 @@ import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 const MAX_YIELDS = 400;
 
 /**
+ * The steps of the per-update action cycle that a behavior reaches through refresh() were once
+ * methods of the actor and are now functions in actors/action-cycle.ts. They are not part of what a
+ * behavior does, so a call to one is not recorded, whichever form it takes; what they write
+ * (the facing, the direction and the last selection) is in each recorded step instead. The digests
+ * are recorded with this rule on the code that still had the methods.
+ */
+const CYCLE_STEPS = new Set(['refreshAction', 'selectFacing', 'startSelection']);
+
+/**
  * Runs one behavior generator of an actor by hand and records everything that makes its timing and
  * effects: each yielded signal with the entity's record after it, and every call the generator makes
  * to the actor's own methods (name, arguments, result), in order. Sub-generators are transparent
@@ -67,6 +76,10 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
+        if (CYCLE_STEPS.has(name)) {
+          return value.apply(receiver, args);
+        }
+
         const queue = queues[name];
         const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
 
@@ -103,6 +116,8 @@ export function traceBehavior({
       variantNumber(state.artwork),
       state.health,
       state.facing,
+      state.direction,
+      JSON.stringify(actor.control.lastSelection?.identity),
       state.role,
       player.health,
       draws,
