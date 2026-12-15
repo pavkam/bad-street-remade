@@ -4,6 +4,7 @@
 // the entity wears (the pose it shows relative to that sheet's start is how the original numbered
 // a pose of another sheet that a part reached by number: see actors/pose-ref.ts).
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { recordedPose } from './pose-stand-ins.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { FAMILIES, rolesOf } from '../../../dist/game/actors/families.js';
 import {
@@ -23,7 +24,7 @@ function firstNumberOfSheet(kind) {
 }
 
 function poseObject({ kind, name }) {
-  return actorPoses[kind].poses[name];
+  return recordedPose({ kind, name });
 }
 
 /** The global image number of a pose (255 for none). */

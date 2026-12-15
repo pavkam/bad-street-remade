@@ -42,31 +42,6 @@ export const invisibleSheet = poseSheet(
       hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
-    BlankE: {
-      anchor: 48,
-      hurt: body(Span.broad, Band.standing),
-      picture: BLANK_PICTURE,
-    },
-    BlankF: {
-      anchor: 48,
-      hurt: { near: 8, far: 26, floor: 28, ceiling: 80 },
-      picture: BLANK_PICTURE,
-    },
-    BlankG: {
-      anchor: 48,
-      hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
-      picture: BLANK_PICTURE,
-    },
-    BlankH: {
-      anchor: 48,
-      hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
-      picture: BLANK_PICTURE,
-    },
-    BlankI: {
-      anchor: 48,
-      hurt: { near: 14, far: 28, floor: 28, ceiling: 80 },
-      picture: BLANK_PICTURE,
-    },
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
 );

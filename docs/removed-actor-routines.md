@@ -557,6 +557,19 @@ poses they reached, lives on in `tests/adapters/recorded/held-guard.mjs` for the
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/combat/locomotion.ts` (and the files above).
 
+## The invisible scalper's last five poses (`BlankE` to `BlankI`) (#861)
+
+Removed from `src/game/actors/scalper/poses.ts`: five blank poses of the `invisible-scalper` sheet (one for the body box of the others, four with a box of their own). The sheet's first four poses stay as `WalkUpright`, `WalkWide`, `WalkForward` and `OpenCoat`.
+
+Readers traced:
+
+1. **TypeScript.** At the parent commit `rg "Blank[E-I]" src tests tools` found the sheet, the recorded pose order and `recorded-hurt.mjs` (tests), and `BlankH` in `pose-ref.ts`: the pose Fatty showed ducking from the player's guard. That reader went with the guard impact (see "The `Impact.Guard` impact and the held guard"). No move names the others: the scalper's moves show the sheet through the roles `stance`, `walkSecond`, `walkThird` and `openCoat`, which are the first four poses.
+2. **Original, at tag `dos-verification-v1`.** The invisible scalper is an empty subclass of the scalper base (`src/game/actors/invisible-scalper.ts`) with no table of its own; `analysis/artwork.json` lists nine blank frames for it, which is how the sheet got nine poses. The scalper's script reads the frames of its own sheet by the four roles; a fifth to ninth frame could be reached only by a part that plays the player's pose numbers on this sheet, and the only such part found is the guard duck of Fatty (above). Same limits as the other entries: the extractions the tag retained, not a fresh decode of `game/badstr.exe`.
+
+The recordings number the poses in one table laid end to end, so removing five poses would move every later number. `tests/adapters/recorded/pose-stand-ins.mjs` keeps them (`REMOVED_POSES`, with the geometry the game had) in their place in the recorded order; the pose tables and numbers the pins digest are unchanged.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/actors/scalper/poses.ts`.
+
 ## Player moves kept only for research: `shortPunch`, `alternatePunch` and `shortStrike`
 
 Removed from `src/game/actors/player/attacks.ts` (three routines of `PlayerAttackMoves`) and

@@ -4,6 +4,7 @@
 // as it was, over the two roles that named the poses it shows. The poses are the ones the player's own
 // numbers reached on each enemy's sheet, often another sheet's.
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { recordedPose } from './pose-stand-ins.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { step } from '../../../dist/game/actors/shared/frames.js';
 
@@ -48,7 +49,7 @@ const READY = step('guardReady');
 /** Gives every fighter's sheet the two roles, so `poseOf` resolves them as it once did. */
 for (const [kind, roles] of Object.entries(GUARD_POSES)) {
   for (const [role, [poseKind, name]] of Object.entries(roles)) {
-    actorPoses[kind].reactions[role] = actorPoses[poseKind].poses[name];
+    actorPoses[kind].reactions[role] = recordedPose({ kind: poseKind, name });
   }
 }
 
