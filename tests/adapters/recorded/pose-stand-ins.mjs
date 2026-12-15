@@ -19,7 +19,7 @@ const STAND_INS = {
     name: 'WalkUpright',
   },
   [`${EntityKind.InvisibleProjectile}/ScalperWide`]: { kind: EntityKind.Scalper, name: 'WalkWide' },
-  [`${EntityKind.FlyingHeart}/Burst`]: { kind: EntityKind.InvisibleProjectile, name: 'Blank' },
+  [`${EntityKind.FlyingHeart}/Burst`]: { kind: EntityKind.InvisibleProjectile, name: 'Hidden' },
   [`${EntityKind.SpeechBubble}/RiderCrouched`]: {
     kind: EntityKind.Motorcyclist,
     name: 'RideCrouched',
@@ -49,10 +49,17 @@ const REMOVED_POSES = {
   ],
 };
 
+/** The recordings gave a pose that draws nothing the 1 x 1 picture `blank.bmp`. */
+function withRecordedImage(pose) {
+  return pose.image === undefined ? { ...pose, image: BLANK.image } : pose;
+}
+
 /** The poses of a sheet the recordings have: its poses but the stand-ins, then the removed ones. */
 export function recordedPoseEntries(kind, sheet) {
   return [
-    ...Object.entries(sheet.poses).filter(([name]) => !(`${String(kind)}/${name}` in STAND_INS)),
+    ...Object.entries(sheet.poses)
+      .filter(([name]) => !(`${String(kind)}/${name}` in STAND_INS))
+      .map(([name, pose]) => [name, withRecordedImage(pose)]),
     ...(REMOVED_POSES[kind] ?? []),
   ];
 }
@@ -60,6 +67,7 @@ export function recordedPoseEntries(kind, sheet) {
 /** The pose object a recorded `{ kind, name }` stands for: the game's, or the removed pose. */
 export function recordedPose({ kind, name }) {
   return (
-    REMOVED_POSES[kind]?.find(([removed]) => removed === name)?.[1] ?? actorPoses[kind].poses[name]
+    REMOVED_POSES[kind]?.find(([removed]) => removed === name)?.[1] ??
+    withRecordedImage(actorPoses[kind].poses[name])
   );
 }

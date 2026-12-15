@@ -63,7 +63,7 @@ const reactionPoses = {
     grounded: 'Grounded',
     reel: 'Bark',
     head: 'FaceFront',
-    flinch: 'Blank',
+    flinch: 'Hidden',
   },
   [EntityKind.KarateGuy]: {
     stance: 'RollSide',

@@ -41,8 +41,8 @@ export interface PoseGeometry {
 
 /** One pose: the bitmap that draws it and where its picture and body are. */
 export interface Pose extends PoseGeometry {
-  /** The bitmap under `assets/graphics/sprites`, named after the pose. */
-  readonly image: string;
+  /** The bitmap under `assets/graphics/sprites`, named after the pose; none for a pose that draws nothing. */
+  readonly image: string | undefined;
   /**
    * How much larger than the shipped pictures the bitmap is drawn: 1 is their resolution (one
    * bitmap pixel for two world units each way), 2 twice as large. Only the renderer reads it; the
@@ -134,16 +134,14 @@ export interface PoseDraft {
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
    * sheet that looks the same (both draw that pose's bitmap), the file of another family's picture
-   * (`karate-hands/diagonal.bmp`), or `BLANK_PICTURE` for a transparent frame, which draws nothing. Each pose keeps its own number and geometry.
+   * (`karate-hands/diagonal.bmp`), or `NO_PICTURE` for a frame that draws nothing. Each pose keeps
+   * its own geometry.
    */
-  readonly picture?: string;
+  readonly picture?: string | null;
 }
 
-/**
- * The sprite every transparent frame draws: a 1 x 1 bitmap of palette zero, kept once at the top of
- * `assets/graphics/sprites`.
- */
-export const BLANK_PICTURE = 'blank.bmp';
+/** The picture of a pose that draws nothing: a frame that only holds the actor's place and timing. */
+export const NO_PICTURE = null;
 
 // Each pose name is also its bitmap: `player/short-punch.bmp` holds the player's ShortPunch.
 export function poseSheet<const Name extends string>(
@@ -192,15 +190,15 @@ function pictureOf(
   name: string,
   pose: PoseGeometry | PoseDraft,
   poses: Readonly<Record<string, PoseGeometry | PoseDraft>>,
-): string {
+): string | undefined {
   const picture = 'picture' in pose ? pose.picture : undefined;
 
   if (picture === undefined) {
     return `${folder}/${poseFileName(name)}`;
   }
 
-  if (picture === BLANK_PICTURE) {
-    return BLANK_PICTURE;
+  if (picture === NO_PICTURE) {
+    return undefined;
   }
 
   // A picture of another family, named by its file (`karate-hands/diagonal.bmp`).
@@ -219,7 +217,7 @@ function pictureOf(
 
 /** The pose's full geometry: authored as is, or completed from its bitmap's size. */
 function geometryOf(
-  image: string,
+  image: string | undefined,
   pose: PoseGeometry | PoseDraft,
   sizeOf: (image: string) => BitmapSize | undefined,
   artScale: number,
@@ -230,7 +228,7 @@ function geometryOf(
 
   const { anchor, hurt } = pose;
 
-  if (image === BLANK_PICTURE) {
+  if (image === undefined) {
     return { anchor, hurt, drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 } };
   }
 

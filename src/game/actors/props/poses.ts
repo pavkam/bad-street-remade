@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 /** The SpeechBubble's poses. */
 export const speechBubbleSheet = poseSheet(
@@ -39,7 +39,7 @@ const flyingHeartSheet = poseSheet(
     Burst: {
       anchor: 24,
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
-      picture: BLANK_PICTURE,
+      picture: NO_PICTURE,
     },
   },
   { thrownFirst: 'Winged', thrownSecond: 'Heart', fuseBlast: 'Burst' },
@@ -49,10 +49,10 @@ const flyingHeartSheet = poseSheet(
 const invisibleProjectileSheet = poseSheet(
   'invisible-projectile',
   {
-    Blank: {
+    Hidden: {
       anchor: 24,
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
-      picture: BLANK_PICTURE,
+      picture: NO_PICTURE,
     },
     // The second and blast drawings are the scalper's walking pictures.
     ScalperUpright: {
@@ -67,7 +67,7 @@ const invisibleProjectileSheet = poseSheet(
       picture: 'scalper/walk-wide.bmp',
     },
   },
-  { thrownFirst: 'Blank', thrownSecond: 'ScalperUpright', fuseBlast: 'ScalperWide' },
+  { thrownFirst: 'Hidden', thrownSecond: 'ScalperUpright', fuseBlast: 'ScalperWide' },
 );
 
 /** The Bomb's poses. */

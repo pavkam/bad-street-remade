@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 /** The Granny's poses. */
 export const sheet = poseSheet(
@@ -26,10 +26,10 @@ export const sheet = poseSheet(
     PurseRaised: { anchor: 48, hurt: { near: 34, far: 48, floor: 10, ceiling: 64 }, bearing: 8 },
     Head: { anchor: 48, hurt: { near: 0, far: 0, floor: 0, ceiling: 0 }, bearing: 14 },
     PurseDrawn: { anchor: 48, hurt: { near: 34, far: 48, floor: 10, ceiling: 64 } },
-    Blank: {
+    Hidden: {
       anchor: 48,
       hurt: { near: 34, far: 48, floor: 0, ceiling: 0 },
-      picture: BLANK_PICTURE,
+      picture: NO_PICTURE,
     },
   },
   {

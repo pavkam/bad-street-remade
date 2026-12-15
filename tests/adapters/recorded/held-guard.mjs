@@ -15,7 +15,7 @@ const GUARD_POSES = {
     guardReady: [EntityKind.Mafioso, 'KneeRaised'],
   },
   [EntityKind.BasketBaller]: {
-    guardDuck: [EntityKind.Granny, 'Blank'],
+    guardDuck: [EntityKind.Granny, 'Hidden'],
     guardReady: [EntityKind.BasketBaller, 'Upright'],
   },
   [EntityKind.Granny]: {
@@ -23,7 +23,7 @@ const GUARD_POSES = {
     guardReady: [EntityKind.Granny, 'LeanForward'],
   },
   [EntityKind.Gorilla]: {
-    guardDuck: [EntityKind.KarateGuy, 'Blank'],
+    guardDuck: [EntityKind.KarateGuy, 'Hidden'],
     guardReady: [EntityKind.Gorilla, 'LeapExtended'],
   },
   [EntityKind.Bulldog]: {
