@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
-import { recordedStreet } from './adapters/recorded-streets.mjs';
+import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
 const original = JSON.parse(
