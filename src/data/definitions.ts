@@ -1,6 +1,6 @@
 import { SCORE_INSTRUMENTS, type ScoreInstruments } from './music.js';
 import { type ActorSpawn, actorSpawns } from './spawns.js';
-import { type PoseGeometry, spritePoses } from './actor-poses.js';
+import { type Pose, spritePoses } from './actor-poses.js';
 import { ASSET_VARIANTS, type AssetVariantDefinition } from './artwork-rules.js';
 import { ENTITY_ROLES, type EntityRoleDefinition } from './entity-roles.js';
 import { INTERACTION_TABLE, type InteractionDefinition } from './hits.js';
@@ -11,7 +11,7 @@ export interface GameDefinitions {
   /** Spawn presets by preset number; a game may register presets beside the built-in ones. */
   readonly spawns: Readonly<Record<number, ActorSpawn>>;
   readonly roles: readonly EntityRoleDefinition[];
-  readonly frames: readonly PoseGeometry[];
+  readonly frames: readonly Pose[];
   readonly interactions: readonly InteractionDefinition[];
   readonly instruments: ScoreInstruments;
 }

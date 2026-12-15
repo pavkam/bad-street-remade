@@ -8,7 +8,7 @@ import {
   UNINITIALIZED_POSE_GEOMETRY,
 } from '../dist/data/actor-poses.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { loadRuntimeArtwork } from './artwork.mjs';
+import { inPoseOrder, loadRuntimeArtwork } from './artwork.mjs';
 
 const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
 
@@ -85,7 +85,7 @@ const VERIFIED_HEIGHT_EXCEPTIONS = new Map([
 ]);
 
 test('a pose draws its bitmap at the bitmap width and twice its rows, with the verified exceptions', () => {
-  const sprites = loadRuntimeArtwork().sprites;
+  const sprites = inPoseOrder(loadRuntimeArtwork().sprites);
 
   for (const [global, pose] of flatPoses().entries()) {
     const bitmap = sprites[global];
