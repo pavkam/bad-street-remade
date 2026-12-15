@@ -5,7 +5,8 @@ declare module '*.bmp' {
 }
 
 declare module 'badstr:actor-artwork' {
-  const images: readonly string[];
+  /** Every pose's embedded picture, by the pose's image name (`player/walk-wide.bmp`). */
+  const images: Readonly<Record<string, string>>;
 
   export default images;
 }

@@ -120,18 +120,20 @@ export interface GameArtwork {
   glyphs: readonly IndexedBitmap[];
   splash: Uint8Array;
   title: Readonly<Record<DisplayProfile, IndexedBitmap>>;
-  sprites: readonly IndexedBitmap[];
+  /** Every pose's picture, by the pose's image name (`player/walk-wide.bmp`). */
+  sprites: ReadonlyMap<string, IndexedBitmap>;
 }
 
 export interface EmbeddedArtwork {
   readonly font: string;
-  readonly sprites: readonly string[];
+  /** Embedded pictures by image name. */
+  readonly sprites: Readonly<Record<string, string>>;
   readonly splash: string;
   readonly title: Readonly<Record<DisplayProfile, string>>;
 }
 export interface ArtworkBitmaps {
   readonly font: Uint8Array;
-  readonly sprites: readonly Uint8Array[];
+  readonly sprites: Readonly<Record<string, Uint8Array>>;
   readonly splash: Uint8Array;
   readonly title: Readonly<Record<DisplayProfile, Uint8Array>>;
 }
@@ -209,22 +211,57 @@ function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
   });
 }
 
-/** Decode each authored picture independently. */
-export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
-  if (assets.sprites.length !== spriteFiles.length) {
+function spriteBytes(assets: ArtworkBitmaps, name: string): Uint8Array {
+  const bytes = assets.sprites[name];
+
+  if (bytes === undefined) {
     throw new Error('Artwork is missing an image');
   }
 
-  const glyphs = fontGlyphs(decodeIndexedBitmap(assets.font));
-  const sprites = assets.sprites.map((bytes) => {
-    const bitmap = decodeIndexedBitmap(bytes);
+  return bytes;
+}
 
-    if (bitmap.palette.length !== SPRITE_PALETTE_COLORS) {
-      throw new Error('Sprite palette differs');
+/**
+ * The pictures in the order of the poses that name them, for the renderer's lookup by pose number:
+ * resolved once when a game is set up.
+ */
+export function spriteImagesInPoseOrder(
+  sprites: ReadonlyMap<string, IndexedBitmap>,
+  poses: readonly { readonly image: string }[],
+): readonly IndexedBitmap[] {
+  return poses.map(({ image }) => {
+    const bitmap = sprites.get(image);
+
+    if (!bitmap) {
+      throw new Error(`No picture for sprite ${image}`);
     }
 
     return bitmap;
   });
+}
+
+/** Decode each authored picture independently. */
+export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
+  if (spriteFiles.some((name) => assets.sprites[name] === undefined)) {
+    throw new Error('Artwork is missing an image');
+  }
+
+  if (Object.keys(assets.sprites).some((name) => !spriteFiles.includes(name))) {
+    throw new Error('Artwork has an image no pose names');
+  }
+
+  const glyphs = fontGlyphs(decodeIndexedBitmap(assets.font));
+  const sprites = new Map(
+    spriteFiles.map((name) => {
+      const bitmap = decodeIndexedBitmap(spriteBytes(assets, name));
+
+      if (bitmap.palette.length !== SPRITE_PALETTE_COLORS) {
+        throw new Error('Sprite palette differs');
+      }
+
+      return [name, bitmap] as const;
+    }),
+  );
   const splash = decodeIndexedBitmap(assets.splash);
 
   if (splash.width !== SPLASH_PICTURE.width || splash.height !== SPLASH_PICTURE.height) {
@@ -250,6 +287,8 @@ export function decodeEmbeddedArtwork(sources: EmbeddedArtwork): GameArtwork {
       cga: decodeBitmapDataUrl(sources.title.cga),
       ega: decodeBitmapDataUrl(sources.title.ega),
     },
-    sprites: sources.sprites.map(decodeBitmapDataUrl),
+    sprites: Object.fromEntries(
+      Object.entries(sources.sprites).map(([name, url]) => [name, decodeBitmapDataUrl(url)]),
+    ),
   });
 }
