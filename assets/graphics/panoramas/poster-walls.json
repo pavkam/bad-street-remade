@@ -15,8 +15,8 @@
   "columnWidth": 8,
   "endColumn": 233,
   "images": {
-    "cga": "street-05-cga.png",
-    "ega": "street-05-ega.png"
+    "cga": "poster-walls-cga.png",
+    "ega": "poster-walls-ega.png"
   },
   "entries": {
     "opening": {
@@ -37,8 +37,8 @@
         "width": 728,
         "height": 112,
         "images": {
-          "cga": "street-05-checkpoint2-cga.png",
-          "ega": "street-05-checkpoint2-ega.png"
+          "cga": "poster-walls-checkpoint2-cga.png",
+          "ega": "poster-walls-checkpoint2-ega.png"
         }
       }
     }

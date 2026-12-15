@@ -6,6 +6,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/clock.js';
 import { SCORE_INSTRUMENTS, soundCue } from '../dist/game/audio/music.js';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
+import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
 import { captureOverlaps } from './audio-cues/overlaps.mjs';
 import { catalog, nativePatchesFromArchive } from './audio-cues/catalog.mjs';
@@ -106,10 +107,20 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
   }
 });
 
+function withRankedPriorities(arrangement) {
+  const ranks = priorityRanks(arrangement.cues.map(({ priority }) => priority));
+
+  return {
+    ...arrangement,
+    cues: arrangement.cues.map((cue, index) => ({ ...cue, priority: ranks[index] })),
+  };
+}
+
 test('score catalog retains all track assignments, phrase selections, instrument settings and action requests', async () => {
   const { instruments, ...arrangement } = JSON.parse(read('catalog.json'));
 
-  assert.deepEqual(await catalog('.'), arrangement);
+  // The recorded priorities are the original's numbers; only their order matters (priority-ranks.mjs).
+  assert.deepEqual(withRankedPriorities(await catalog('.')), withRankedPriorities(arrangement));
   assert.deepEqual(SCORE_INSTRUMENTS, nativePatchesFromArchive(instruments));
 });
 

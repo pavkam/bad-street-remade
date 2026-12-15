@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
-export const street = JSON.parse(readFileSync(new URL('street-01.json', directory)));
+export const street = JSON.parse(readFileSync(new URL('grey-stoops.json', directory)));
 export const rgb = [
   0x000000, 0x0000aa, 0x00aa00, 0x00aaaa, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
   0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff55ff, 0xffff55, 0xffffff,

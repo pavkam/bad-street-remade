@@ -20,8 +20,6 @@ import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
 /** The checkpoint penalties wrap after the last one (three checkpoints, four entries). */
 const CHECKPOINT_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.length - 1;
-/** Health is a signed byte in the original: 128 and up is below zero, where the drain stops. */
-const FIRST_NEGATIVE_HEALTH = 128;
 /**
  * The menu offers a street only up to the furthest one reached, and the original keeps that
  * record for the first eight streets; later streets never raise it. Streets added beyond the
@@ -112,6 +110,7 @@ export class PlayerSession {
   stageSecondsRemaining = 0;
   stageTimerTickCountdown = 0;
   furthestStreetId = 0;
+  /** Idle polls counted up by the menu; once the demo starts, the demo's polls left, counted down. */
   attractCountdown = 0;
   /** The street the menu offers to start on, counted from zero. */
   menuStreet = 0;
@@ -207,7 +206,7 @@ export class PlayerSession {
       } else {
         const { player } = this.game.entities;
 
-        if (player.health > 0 && player.health < FIRST_NEGATIVE_HEALTH) {
+        if (player.health > 0) {
           player.health--;
         }
       }

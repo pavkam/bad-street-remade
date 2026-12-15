@@ -1,28 +1,29 @@
 /**
- * The rungs of the priority ladder. A cue an actor requests replaces the playing one only when its
- * priority is higher, so the street theme always yields and a rung wins over every rung below it.
+ * The rungs of the priority ladder, lowest first. A cue an actor requests replaces the playing one only when
+ * its rung is higher, so the street theme always yields and a rung wins over every rung below it. Only the
+ * order matters: the original numbered the rungs 0, 1, 3, 4, 90, 100, 120, 126, 127, 129, 130, 160 and 255.
  */
 const CuePriority = {
   /** The street theme and the unused or never-contested effects. */
   Background: 0,
   /** Footfalls: a turn or a landing is heard only over the theme. */
   Footfall: 1,
-  LiftStrike: 3,
+  LiftStrike: 2,
   /** The mafioso's strikes. */
-  ArmedStrike: 4,
-  Leap: 90,
+  ArmedStrike: 3,
+  Leap: 4,
   /** Unused cues, placed between the leap and the combat cues as in the original. */
-  UnusedSlide: 100,
-  UnusedSweep: 120,
+  UnusedSlide: 5,
+  UnusedSweep: 6,
   /** Combat: the extra-life fanfare and projectile, then the bulldog, then heavy hits. */
-  Fanfare: 126,
-  BulldogAttack: 127,
-  HeavyHit: 129,
-  HeldStrike: 130,
+  Fanfare: 7,
+  BulldogAttack: 8,
+  HeavyHit: 9,
+  HeldStrike: 10,
   /** Fuse impacts and recoveries cut across the held strike. */
-  Impact: 160,
+  Impact: 11,
   /** The finale and the knockdown override everything. */
-  Override: 255,
+  Override: 12,
 } as const;
 
 /**

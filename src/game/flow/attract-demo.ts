@@ -1,6 +1,5 @@
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
-import { BYTE_MASK } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import { NO_SCORE } from '../session/score-value.js';
 
@@ -27,8 +26,11 @@ export class AttractDemo {
       return true;
     }
 
-    // The original counts this down in a byte: a demo that outlasts its countdown wraps to 255.
-    state.session.attractCountdown = (state.session.attractCountdown - 1) & BYTE_MASK;
+    // Once the countdown has expired the high-score table keeps polling: it reloads and counts down again.
+    state.session.attractCountdown =
+      state.session.attractCountdown === 0
+        ? GameParameters.attractDemo.repeatDurationPolls
+        : state.session.attractCountdown - 1;
 
     if (state.session.attractCountdown === 0) {
       return this.game.finishAttractDemo();
