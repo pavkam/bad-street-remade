@@ -3,14 +3,14 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { getLevelDefinition } from '../dist/game/levels/registry.js';
+import { ORIGINAL_LEVELS } from '../dist/scenarios/original-streets.js';
 
 const original = JSON.parse(
   readFileSync(new URL('./fixtures/street-hit-cues.json', import.meta.url)),
 );
 
 for (let level = 1; level <= 10; level++) {
-  const layout = getLevelDefinition(level).backgroundLayout;
+  const layout = ORIGINAL_LEVELS.definition(level).backgroundLayout;
 
   for (const [checkpoint, expected] of original[layout].entries()) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {

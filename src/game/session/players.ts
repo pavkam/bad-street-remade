@@ -16,7 +16,7 @@ import {
   stagePhase,
   stepClearCountdown,
 } from './stage-completion.js';
-import { nextStageNumber, stageNumberDigits } from './digits.js';
+import { nextStageNumber, SECONDS_PER_TEN, stageNumberDigits } from './digits.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
@@ -39,7 +39,6 @@ const FIRST_UNTRACKED_VARIANT = 8;
 
 /** A new game offers the first three streets in the menu before any has been reached. */
 export const INITIAL_FURTHEST_VARIANT = 3;
-const SECONDS_PER_TEN = 10;
 /** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
 const MINIMUM_PENALIZED_SECONDS = 30;
 const TICKS_PER_CLOCK_SECOND = 50;
@@ -59,7 +58,7 @@ export interface LifecycleServices {
   markTimerTilesDirty(): void;
   enterHighScore(): Promise<void>;
 }
-/** PlayerSession owns this subsystem's values and operations. */
+/** Both players' state, the stage counter and the turn, death and stage-completion rules. */
 export interface PlayerState {
   lives: number;
   score: Score;
