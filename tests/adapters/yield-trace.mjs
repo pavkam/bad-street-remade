@@ -69,6 +69,7 @@ const RECORDED_NAMES = {
   launch: 'spawn',
   loseStamina: 'hurt',
   setAsideAction: 'saveCurrentAction',
+  requestBlowResponse: 'shortenRendererResponse',
 };
 
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);

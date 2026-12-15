@@ -14,10 +14,7 @@ export interface BackgroundWorldContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'consumeHitOffsetDraws' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
   readonly randomInteger: RandomInteger;
-  readonly renderer: Pick<
-    SceneRenderer,
-    'profile' | 'responsePending' | 'advanceResponse' | 'street'
-  >;
+  readonly renderer: Pick<SceneRenderer, 'profile' | 'responsePending' | 'response' | 'street'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
@@ -93,6 +90,6 @@ export class BackgroundWorld {
       this.game.motion.scrollActorsLeft(distance);
     }
 
-    this.game.renderer.advanceResponse();
+    this.game.renderer.response.advance();
   }
 }

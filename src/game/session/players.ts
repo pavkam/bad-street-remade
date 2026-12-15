@@ -93,7 +93,7 @@ export interface PlayerSessionContext {
   >;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
-  readonly renderer: Pick<SceneRenderer, 'clearResponse' | 'holdBoundaryResponse'>;
+  readonly renderer: Pick<SceneRenderer, 'response'>;
   /** The grannies' purse counters start every session from nothing. */
   readonly purse: Pick<PurseBonus, 'reset'>;
 }
@@ -341,8 +341,8 @@ export class PlayerSession {
       this.game.entities.slot(entity).motionPhase = 0;
     }
 
-    this.game.renderer.clearResponse();
-    this.game.renderer.holdBoundaryResponse();
+    this.game.renderer.response.clear();
+    this.game.renderer.response.holdStreetEdge();
     this.active.completion = afterLeavingStage(this.active.completion);
     services.markTimerTilesDirty();
   }

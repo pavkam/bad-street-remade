@@ -24,6 +24,7 @@ import {
   UPDATES_PER_FRAME,
   updatesLeftAfterFrame,
   waitNominalSecondsOrKey,
+  waitTimerTickChanges,
 } from './clock.js';
 
 export interface GameEnvironment {
@@ -79,13 +80,7 @@ export class BadstrGame {
       redrawLives: () => this.components.hud.drawActivePlayerLives(this.invalidateTiles),
     });
     this.frameEnvironment = {
-      clock: environment.clock,
       present: () => environment.present(this.buffers.video, this.components.renderer.profile),
-      playNoise: async () => {
-        const duration = this.components.speaker.playNoiseBurst(environment.speaker);
-
-        await environment.waitMilliseconds(duration);
-      },
     };
     this.highScores = {
       invalidate: this.invalidateTiles,
@@ -159,12 +154,25 @@ export class BadstrGame {
 
     this.serviceSoundTimer();
     this.boundary(GameBoundary.FrameBefore);
-    await this.components.scene.renderEntityScene(
-      this.sprites,
-      this.buffers,
-      this.frameEnvironment,
-    );
-    // The frame is paced, then the updates it stood for pass on the game's two countdowns.
+    this.components.scene.renderEntityScene(this.sprites, this.buffers);
+
+    // A requested shake runs once, with its noise burst (or, with the sound off, one tick).
+    if (this.components.renderer.response.pending) {
+      this.components.renderer.response.clear();
+      this.components.scene.beginShake(this.buffers, this.frameEnvironment);
+
+      if (this.components.audio.soundEnabled) {
+        const duration = this.components.speaker.playNoiseBurst(this.environment.speaker);
+
+        await this.environment.waitMilliseconds(duration);
+      } else {
+        await waitTimerTickChanges(this.environment.clock, 1);
+      }
+
+      this.components.scene.endShake(this.buffers);
+    }
+
+    // The frame is paced, then the updates it stood for pass on the stage clock.
     await this.components.timing.paceGameFrame(this.environment.clock);
     this.components.session.advanceStageClock(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
@@ -235,8 +243,8 @@ export class BadstrGame {
     this.prepareSessionScreen();
 
     for (;;) {
-      state.renderer.clearResponse();
-      state.renderer.holdBoundaryResponse();
+      state.renderer.response.clear();
+      state.renderer.response.holdStreetEdge();
       state.hud.markTimerTileCellsDirty();
       state.audio.playMusic();
       await this.menu.run();
@@ -251,7 +259,7 @@ export class BadstrGame {
     state.renderer.renderingEnabled = false;
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
-    state.renderer.holdBoundaryResponse();
+    state.renderer.response.holdStreetEdge();
     state.session.furthestStreetId = INITIAL_FURTHEST_STREET;
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();

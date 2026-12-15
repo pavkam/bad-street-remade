@@ -75,6 +75,15 @@ const parameters = {
     fall: { backRise: [-16, -8, -5], seatedArc: [-3, -1, 0, 1, 3, 5, 8, 16] },
   },
 
+  hitResponse: {
+    /** A blast or a break-free turns the player and shakes the frame: updates the request lasts. */
+    hitUpdates: 20,
+    /** The gorilla's landing blow requests a shorter response. */
+    gorillaBlowUpdates: 5,
+    /** A sprite leaving through the street edge shakes the frame once, until released. */
+    streetEdgeUpdates: 10,
+  },
+
   entities: {
     /**
      * An opponent's inactivity timeout counts down once every this many updates, so a spawn's

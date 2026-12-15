@@ -5,8 +5,6 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
-/** The renderer's response count after the gorilla's throw. */
-const SHORT_RENDERER_RESPONSE = 5;
 /** World units within which the player is close enough for the projectile attack. */
 const PROJECTILE_RANGE = 66;
 /** World units within which the player is close enough to leap at. */
@@ -154,7 +152,7 @@ export class GorillaActor extends CombatantActor {
 
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);
-      this.shortenRendererResponse();
+      this.requestBlowResponse();
       this.replaceAsset(move.restoreVariant);
     }
 
@@ -180,7 +178,7 @@ export class GorillaActor extends CombatantActor {
 
       this.sound(move.landingCue);
       yield this.presentFrame(move.touchdown);
-      this.shortenRendererResponse();
+      this.requestBlowResponse();
       this.replaceAsset(move.restoreVariant);
     }
 
@@ -195,8 +193,9 @@ export class GorillaActor extends CombatantActor {
     this.game.entities.linkedCommandBypass = false;
   }
 
-  shortenRendererResponse(): void {
-    this.game.renderer.requestResponse(SHORT_RENDERER_RESPONSE);
+  /** The gorilla's blow lands as it touches down: the frame shakes briefly. */
+  requestBlowResponse(): void {
+    this.game.renderer.response.requestForGorillaBlow();
   }
 
   /** Whether the player is within 66 world units, close enough for the projectile attack. */

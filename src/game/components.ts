@@ -225,7 +225,6 @@ export class GameComponents {
       streets: this.streets,
     });
     this.scene = new SceneFrames({
-      audio: this.audio,
       background: this.background,
       camera: this.camera,
       entities: this.entities,
