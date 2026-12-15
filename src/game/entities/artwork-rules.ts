@@ -18,8 +18,6 @@ interface SpriteRegion {
 }
 
 export interface AssetVariantDefinition {
-  /** The variant's name, as `ArtworkVariant` lists it. */
-  readonly name: string;
   readonly region: SpriteRegion;
   /** Sprite width in pixels. */
   readonly width: number;
@@ -88,25 +86,55 @@ const PLAYER_SPRITE: SpriteRegion = {
 const PROP_SPRITE: SpriteRegion = { budget: PROP_BUDGET, row: 0, column: 0, rows: 1, columns: 1 };
 
 /** A variant's sprite is as wide as its tile columns; its linked anchor is measured in scene units. */
-function variant(
-  name: string,
-  region: SpriteRegion,
-  lane: number,
-  shared: boolean,
-): AssetVariantDefinition {
+type VariantMeasures = Omit<AssetVariantDefinition, 'twin'>;
+
+/** A variant's sprite is as wide as its tile columns; its linked anchor is measured in scene units. */
+function measures(region: SpriteRegion, lane: number, shared: boolean): VariantMeasures {
   const width = region.columns * TILE_WIDTH_PIXELS;
 
   return {
-    name,
     region,
     width,
     heightLane: lane,
     spawnLane: lane,
     linkedAnchorWidth: region.columns * TILE_COLUMN_UNITS,
     shared,
-    twin: undefined,
   };
 }
+
+/** A variant with no alternative. */
+function variant(region: SpriteRegion, lane: number, shared: boolean): AssetVariantDefinition {
+  return { ...measures(region, lane, shared), twin: undefined };
+}
+
+/**
+ * Two shared variants that stand in for each other: when one is taken the allocator tries the
+ * other. They are built together so each can name the other without either being changed later.
+ */
+function twinVariants(
+  firstRegion: SpriteRegion,
+  secondRegion: SpriteRegion,
+  lane: number,
+): readonly [AssetVariantDefinition, AssetVariantDefinition] {
+  const first: AssetVariantDefinition = {
+    ...measures(firstRegion, lane, true),
+    get twin(): AssetVariantDefinition {
+      return second;
+    },
+  };
+  const second: AssetVariantDefinition = {
+    ...measures(secondRegion, lane, true),
+    get twin(): AssetVariantDefinition {
+      return first;
+    },
+  };
+
+  return [first, second];
+}
+
+/** The two tall columns, and the two ordinary enemy positions, are each other's twin. */
+const [TALL_LEFT, TALL_RIGHT] = twinVariants(tallPair(0), tallPair(2), 3);
+const [LOWER_LEFT, LOWER_RIGHT] = twinVariants(lowerQuad(0), lowerQuad(2), 3);
 
 /**
  * Actor artwork is drawn from a shared pool of 26 tile cells (cells 10 to 25 hold the large
@@ -116,45 +144,33 @@ function variant(
  */
 export const ArtworkVariant = {
   /** Tall narrow sprite on the left half of the large-sprite area. Pairs with `TallRight`. */
-  TallLeft: variant('TallLeft', tallPair(0), 3, true),
+  TallLeft: TALL_LEFT,
   /** Right twin of `TallLeft`: the allocator falls back to it when `TallLeft` is taken. */
-  TallRight: variant('TallRight', tallPair(2), 3, true),
+  TallRight: TALL_RIGHT,
   /** Wide sprite across the upper rows; speech bubbles use it. */
-  UpperBand: variant('UpperBand', widePair(0), 1, true),
+  UpperBand: variant(widePair(0), 1, true),
   /**
    * No kind selects it: kept for the recorded fixtures only (tests/artwork-layout.test.mjs and the
    * entity-residue fixture cover variants 0 to 9, so the numbering has no hole).
    */
-  LowerBand: variant('LowerBand', widePair(2), 3, true),
+  LowerBand: variant(widePair(2), 3, true),
   /** Ordinary enemy sprite on the lower left. Pairs with `LowerRight`. */
-  LowerLeft: variant('LowerLeft', lowerQuad(0), 3, true),
+  LowerLeft: LOWER_LEFT,
   /** Right twin of `LowerLeft`; see `TallRight`. */
-  LowerRight: variant('LowerRight', lowerQuad(2), 3, true),
+  LowerRight: LOWER_RIGHT,
   /** No kind selects it; kept for the recorded fixtures only, like `LowerBand`. */
-  ThreeColumns: variant('ThreeColumns', THREE_COLUMNS, 3, true),
+  ThreeColumns: variant(THREE_COLUMNS, 3, true),
   /** Covers the whole large-sprite area; the motorcyclist uses it. */
-  FullField: variant('FullField', FULL_FIELD, 3, true),
+  FullField: variant(FULL_FIELD, 3, true),
   /** The player's own sprite. At most one actor can hold it. */
-  Player: variant('Player', PLAYER_SPRITE, NO_LANE, false),
+  Player: variant(PLAYER_SPRITE, NO_LANE, false),
   /**
    * Thrown or attached prop: bomb, extra-life heart, mafioso blade, granny purse, karate hands,
    * gorilla arm or banana, basketball and the invisible projectile. At most one actor can hold
    * it, so a bomb and a heart (or any two props) can never exist together.
    */
-  Prop: variant('Prop', PROP_SPRITE, NO_LANE, false),
+  Prop: variant(PROP_SPRITE, NO_LANE, false),
 } as const;
-
-/**
- * When a shared variant is taken, its twin is tried instead: the two tall columns, and the two
- * ordinary enemy positions, are each other's twin. Other variants have no alternative.
- */
-function pairUp(first: AssetVariantDefinition, second: AssetVariantDefinition): void {
-  Object.assign(first, { twin: second });
-  Object.assign(second, { twin: first });
-}
-
-pairUp(ArtworkVariant.TallLeft, ArtworkVariant.TallRight);
-pairUp(ArtworkVariant.LowerLeft, ArtworkVariant.LowerRight);
 
 /**
  * Every variant in the original's numbering (the order the recorded fixtures index them by; the

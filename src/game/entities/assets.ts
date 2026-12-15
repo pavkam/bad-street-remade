@@ -106,8 +106,11 @@ export class EntityAssets {
     entity: number,
     requested: AssetVariantDefinition | undefined,
   ): boolean {
-    const actor = this.entities.slot(entity);
+    if (requested === undefined) {
+      throw new RangeError('No artwork was requested');
+    }
 
+    const actor = this.entities.slot(entity);
     const previous = actor.artwork;
 
     actor.previousArtwork = previous;
@@ -155,11 +158,7 @@ export class EntityAssets {
     }
   }
 
-  selectAvailableAssetVariant(requested: AssetVariantDefinition | undefined): AssetAvailability {
-    if (requested === undefined) {
-      throw new RangeError('No artwork was requested');
-    }
-
+  selectAvailableAssetVariant(requested: AssetVariantDefinition): AssetAvailability {
     this.removeSpeechBubbleOverlapping(requested);
     const first = this.findEntityUsingAssetVariantOrGroup(requested);
 
