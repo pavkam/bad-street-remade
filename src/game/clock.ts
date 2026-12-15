@@ -6,7 +6,7 @@ export const MAX_CONTIGUOUS_TICK_GAP = 9;
 /** Frames this far behind the clock are dropped (the frame counter restarts) instead of caught up. */
 export const FRAME_BACKLOG_RESET = 18;
 
-/** The game updates one paced frame stands for: the scene advances this many between two clock ticks. */
+/** The updates one paced frame stands for: a third of a frame is one update (see `units.ts`). */
 export const UPDATES_PER_FRAME = 3;
 
 /** The updates a wait still has to cover after one more paced frame: down to zero and no further. */
