@@ -11,7 +11,7 @@ import type { StageDirector } from './stage.js';
 export interface BackgroundWorldContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
-  readonly renderer: Pick<SceneRenderer, 'profile' | 'advanceResponse' | 'street'>;
+  readonly renderer: Pick<SceneRenderer, 'profile' | 'street'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
@@ -65,7 +65,5 @@ export class BackgroundWorld {
     if (distance > 0) {
       this.game.motion.scrollActorsLeft(distance);
     }
-
-    this.game.renderer.advanceResponse();
   }
 }

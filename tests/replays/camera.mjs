@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
@@ -149,7 +150,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
 
       if (input.impact) {
-        renderer.requestResponse(3);
+        hitResponseOf(renderer).request(3);
       }
 
       background.holdAtStreetEnd();

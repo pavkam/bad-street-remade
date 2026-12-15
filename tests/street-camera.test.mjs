@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -184,13 +185,13 @@ test('a pending hit draws four samples on each scenery command, in shared combat
 
   game.session.active.streetId = 1;
   game.background.enterStreet(GREY_STOOPS);
-  game.renderer.requestResponse(3);
+  hitResponseOf(game.renderer).request(3);
   game.randomInteger(17);
   game.background.holdAtStreetEnd();
   game.randomInteger(5);
   game.background.advanceCamera();
   assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
-  game.renderer.clearResponse();
+  game.renderer.response.clear();
   game.background.holdAtStreetEnd();
   assert.equal(bounds.length, 22);
 });
@@ -200,7 +201,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
   const world = game.background;
 
   game.camera.phaseUnits = 7;
-  game.renderer.clearResponse();
+  game.renderer.response.clear();
 
   for (const [slot, x, anchor] of [
     [0, 0, 0],

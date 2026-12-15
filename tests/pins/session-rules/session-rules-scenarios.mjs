@@ -1,4 +1,5 @@
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
+import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
@@ -10,11 +11,11 @@ import {
   entryScoreOf,
   leaderCharactersOf,
   nameTilesOf,
-  passedStageDigitOf,
   progressOf,
   responseCountOf,
   scoreOf,
   secondsOf,
+  setProgress,
   setScore,
   setSeconds,
 } from '../../adapters/session-probe.mjs';
@@ -178,16 +179,16 @@ function playerAlternation() {
         session.activePlayerOrdinal = ordinal;
         Object.assign(session.active, {
           lives: 4,
-          passedStageDigit: passedStageDigitOf(6),
           streetId: 3,
           checkpoint: 1,
         });
+        setProgress(session.active, 6);
         setScore(session.active, 0x1_234);
         Object.assign(session.alternate, {
           lives: alternateLives,
-          passedStageDigit: passedStageDigitOf(9),
           streetId: 5,
         });
+        setProgress(session.alternate, 9);
         setScore(session.alternate, 0x77_700);
         const switched = session.switchPlayerState();
 
@@ -236,6 +237,8 @@ function lifecycle() {
   return (async () => {
     for (const script of scripts) {
       const game = new GameComponents();
+
+      trackHitResponse(game);
       const { session, entities, stage, renderer } = game;
       const calls = [];
 

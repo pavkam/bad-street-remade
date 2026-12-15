@@ -1,4 +1,5 @@
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
+import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
 import {
   recordedInteractionFar,
@@ -241,6 +242,8 @@ function extents(game) {
 
 export function captureGeometry() {
   const game = new GameComponents(() => 0);
+
+  trackHitResponse(game);
   const random = lcg(223);
   const chains = Object.fromEntries(
     Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),

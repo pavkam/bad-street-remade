@@ -53,10 +53,15 @@ test('a new renderer starts with the recorded values', () => {
     }
   }
 
-  // The response counter is the updates left of a hit response (255 meant none).
-  recorded.responseUpdates =
-    recorded.rendererResponseCount === 255 ? undefined : recorded.rendererResponseCount;
+  // The response counter started at zero: pending, but no shake. The game holds only whether a shake
+  // is requested, with the street-edge latch, in the hit response.
+  assert.equal(recorded.rendererResponseCount, 0);
+  recorded.response = {
+    shakeRequested: false,
+    streetEdgeHeld: recorded.boundaryResponseHeld,
+  };
   delete recorded.rendererResponseCount;
+  delete recorded.boundaryResponseHeld;
 
   // The tile walk's six position fields are grouped in one cursor.
   recorded.cursor = {};

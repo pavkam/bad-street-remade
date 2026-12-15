@@ -55,17 +55,11 @@ export interface ActorContext {
   /** Street definitions, for the stage's reach. */
   readonly streets: Pick<StreetRegistry, 'definition'>;
   /** The controls the player's actor reads, live or from the attract demo. */
-  readonly input: Pick<GameInput, 'players' | 'readActiveControls' | 'readDemoButtons'>;
+  readonly input: Pick<GameInput, 'controls' | 'readActiveControls' | 'readDemoButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */
   readonly hud: Pick<GameHud, 'opponentSlot'>;
   /** What an actor asks of the renderer: prop line drawing and boundary responses. */
-  readonly renderer: Pick<
-    SceneRenderer,
-    | 'drawPropWithSingleLines'
-    | 'holdBoundaryResponse'
-    | 'releaseBoundaryResponse'
-    | 'requestResponse'
-  >;
+  readonly renderer: Pick<SceneRenderer, 'drawPropWithSingleLines' | 'response'>;
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;
 }

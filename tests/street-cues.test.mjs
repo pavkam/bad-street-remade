@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -37,11 +38,11 @@ for (let level = 1; level <= 10; level++) {
 
       for (let frame = 0; held < 3 && frame < 550; frame++) {
         draws = 0;
-        game.renderer.requestResponse(3);
+        hitResponseOf(game.renderer).request(3);
         const column = game.camera.worldColumn;
 
         game.background.holdAtStreetEnd();
-        game.renderer.clearResponse();
+        game.renderer.response.clear();
         const end = game.stage.encounter.scrollGate === 'background-held';
 
         assert.equal(draws % 4, 0);

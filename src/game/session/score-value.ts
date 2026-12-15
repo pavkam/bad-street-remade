@@ -1,3 +1,5 @@
+import { DECIMAL_BASE } from '../encoding.js';
+
 declare const scoreBrand: unique symbol;
 
 /**
@@ -20,12 +22,17 @@ export type Score = readonly number[] & { readonly [scoreBrand]: never };
 
 /** What a place can hold: the original stored a place in a nibble. */
 const PLACE_BASE = 16;
-const DECIMAL_BASE = 10;
 /** A place above this is carried out by the decimal adjust. */
 const LARGEST_DECIMAL_PLACE = 9;
 /** The decimal adjust of a place that passed nine: the six values from ten to fifteen. */
 const DECIMAL_ADJUST = 6;
 const SCORE_PLACES = 6;
+/** Places counted from the ones place, which is the last of the six. */
+const HUNDREDS_PLACE = 2;
+const THOUSANDS_PLACE = 3;
+const placeIndex = (placeFromOnes: number): number => SCORE_PLACES - 1 - placeFromOnes;
+/** An award of whole points stays below the ten-thousands place. */
+const AWARD_LIMIT = DECIMAL_BASE ** (THOUSANDS_PLACE + 1);
 /** The places in the original's byte-wise addition: ones and tens, hundreds and thousands, ... */
 const PLACES_PER_ADJUSTED_PAIR = 2;
 
@@ -66,13 +73,13 @@ export type ScoreAddition = Score;
 
 /** The addend for an award of whole points below 10,000. */
 export function additionForPoints(points: number): ScoreAddition {
-  return scoreFromPoints(points % DECIMAL_BASE ** (SCORE_PLACES - 2));
+  return scoreFromPoints(points % AWARD_LIMIT);
 }
 
 function additionAt(placeFromOnes: number, value: number): ScoreAddition {
   return asScore(
     Array.from({ length: SCORE_PLACES }, (_, index) =>
-      index === SCORE_PLACES - 1 - placeFromOnes ? value : 0,
+      index === placeIndex(placeFromOnes) ? value : 0,
     ),
   );
 }
@@ -90,15 +97,15 @@ export function additionForOnes(digit: number): ScoreAddition {
 export function additionForTens(digit: number, barCell: number): ScoreAddition {
   const addition = [...additionAt(1, digit)];
 
-  addition[SCORE_PLACES - 3] = barCell % PLACE_BASE;
-  addition[SCORE_PLACES - 4] = Math.floor(barCell / PLACE_BASE);
+  addition[placeIndex(HUNDREDS_PLACE)] = barCell % PLACE_BASE;
+  addition[placeIndex(THOUSANDS_PLACE)] = Math.floor(barCell / PLACE_BASE);
 
   return asScore(addition);
 }
 
 /** The addend for one decimal digit in the hundreds place. */
 export function additionForHundreds(digit: number): ScoreAddition {
-  return additionAt(2, digit);
+  return additionAt(HUNDREDS_PLACE, digit);
 }
 
 /**

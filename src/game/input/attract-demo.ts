@@ -26,15 +26,28 @@ const hold = (buttons: number, polls: number, weight = 1): WeightedGesture => ({
 /** Presses the buttons for a single poll. */
 const tap = (buttons: number, weight = 1): WeightedGesture => hold(buttons, 1, weight);
 
+const walkRight = hold(Right, 7, 3);
+const walkLeft = hold(Left, 6);
+const jump = tap(Up);
+const jumpForward = tap(Up | Right);
+const duck = hold(Down, 6);
+const upAttack = tap(Up | Attack, 4);
+const forwardAttack = tap(Right | Attack, 2);
+const backAttack = tap(Left | Attack, 3);
+
+/**
+ * The gestures in the order of the original's table. The order matters: a draw picks by position
+ * (see `DRAWS`), and the enemies share the random source, so a reorder changes the demo's moves.
+ */
 const GESTURES = [
-  hold(Right, 7, 3),
-  hold(Left, 6),
-  tap(Up),
-  tap(Up | Right),
-  hold(Down, 6),
-  tap(Up | Attack, 4),
-  tap(Right | Attack, 2),
-  tap(Left | Attack, 3),
+  walkRight,
+  walkLeft,
+  jump,
+  jumpForward,
+  duck,
+  upAttack,
+  forwardAttack,
+  backAttack,
 ];
 
 // Preserve the draw order as well as the odds, since the enemies share this random source.

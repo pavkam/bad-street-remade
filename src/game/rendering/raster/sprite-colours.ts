@@ -5,6 +5,7 @@ export const Ink = {
   black: 0,
   white: 1,
   red: 2,
+  cyan: 3,
   magenta: 4,
   green: 5,
   blue: 6,
@@ -18,6 +19,9 @@ export const Ink = {
   lightBlue: 14,
   lightCyan: 15,
 } as const;
+
+/** A colour the scene draws with: one of the game's EGA inks (the CGA renderer maps it to a pattern). */
+export type SceneColor = (typeof Ink)[keyof typeof Ink];
 
 /** How one sprite colour is drawn in each profile. */
 export interface SpriteColour {

@@ -11,6 +11,7 @@
 // then the game's own method runs. A runner that forgets shows at once: the recorded bound sequence
 // no longer matches.
 import { STREET_CUES } from './dos-street-cues.mjs';
+import { trackHitResponse } from './dos-hit-response.mjs';
 
 const GROUP_DRAWS = 4;
 const DRAW_BOUND = 100;
@@ -18,7 +19,8 @@ const NO_CUES = { extraHitGroupsOnEntry: 0, extraHitGroupsByColumn: {} };
 
 /** Restore the scenery draws on one game's components; returns them. */
 export function withSceneryDraws(components) {
-  const { background, camera, renderer, session, randomInteger } = components;
+  const { background, camera, session, randomInteger } = components;
+  const hit = trackHitResponse(components);
 
   if (background.sceneryDrawsRestored) {
     return components;
@@ -52,7 +54,7 @@ export function withSceneryDraws(components) {
     if (cues) {
       const column = camera.worldColumn;
 
-      if (renderer.responsePending) {
+      if (hit.pending) {
         // Even a repeated stop or an end hold samples once; more only on the first check of a
         // column, including the entry itself.
         let groups = 1;

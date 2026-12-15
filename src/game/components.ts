@@ -224,14 +224,11 @@ export class GameComponents {
       streets: this.streets,
     });
     this.scene = new SceneFrames({
-      audio: this.audio,
       background: this.background,
       camera: this.camera,
       entities: this.entities,
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
-      session: this.session,
-      timing: this.timing,
     });
     this.actorContext = {
       roles,
