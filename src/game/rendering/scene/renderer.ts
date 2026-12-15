@@ -3,7 +3,7 @@ import { EDGE_MASK_ARTWORK_CELLS } from '../../../data/entity-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
-import { EntityRole, Facing } from '../../game-rules.js';
+import { EntityRole, Facing, FrameState } from '../../game-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt, toByte } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
@@ -38,7 +38,11 @@ export const RESPONSE_IDLE = 255;
 /** The frames a boundary response holds off the next one for, once it has started the frame shake. */
 const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
 const TILE_LAYER_CELLS = 1024;
-const EDGE_MASK_GLYPH = 255;
+
+/** The tile glyph whose eight bytes are the live edge mask (see `EDGE_MASK_CELL`). */
+export const EDGE_MASK_GLYPH = 255;
+/** The box of a view with nothing drawn: its left and top are past the picture, so any real box merges over it. */
+export const EMPTY_BOX = { left: 255, right: 0, top: 255, bottom: 0 } as const;
 
 export const EDGE_MASK_CELL = 1016;
 const PLAYER_ORIGIN_CORRECTION = 6;
@@ -146,8 +150,8 @@ export class SceneRenderer {
   }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
-  palettes: number[] = Array.from({ length: 320 }, () => 0);
-  tileColorModes: number[] = Array.from({ length: 40 }, () => 0);
+  palettes: number[] = Array.from({ length: TileGrid.Columns * TileGrid.PaletteEntries }, () => 0);
+  tileColorModes: number[] = Array.from({ length: TileGrid.Columns }, () => 0);
   backgroundColor = 0;
   foregroundColorA = 0;
   foregroundColorB = 0;
@@ -156,7 +160,6 @@ export class SceneRenderer {
   paletteForegroundB = 0;
   tileLine = 0;
   firstTileColumn = 0;
-  lastTileColumn = 0;
   /**
    * Where the next rectangle gets its background: freshly drawn from the tile planes (and then
    * remembered in the cache), or restored from the cache of the last tile draw.
@@ -277,11 +280,10 @@ export class SceneRenderer {
     this.clipLeft = first * TileGrid.SceneTileWidth;
     this.clipRight = Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
     this.firstTileColumn = first;
-    this.lastTileColumn = last;
     this.rectangleWidth = width;
 
     if (this.backgroundSource === 'tiles') {
-      const palettes = first * 4;
+      const palettes = first * TileGrid.PaletteEntries;
 
       this.paletteRow = palettes;
 
@@ -379,7 +381,7 @@ export class SceneRenderer {
       const view = requiredAt(this.entityViews, slot);
       const entity = requiredAt(this.game.entities.items, slot);
 
-      if (view.previousRole === EntityRole.Unused || view.frame === 255) {
+      if (view.previousRole === EntityRole.Unused || view.frame === FrameState.Uninitialized) {
         continue;
       }
 

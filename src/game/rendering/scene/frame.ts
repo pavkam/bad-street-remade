@@ -14,6 +14,7 @@ import type { TileRectangle } from '../tiles.js';
 import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 import {
   EDGE_MASK_CELL,
+  EMPTY_BOX,
   RESPONSE_IDLE,
   SPRITE_DRAW_ORDER,
   SPRITE_MARGIN_COLUMNS,
@@ -52,8 +53,14 @@ const PAGE_COLUMN_BIT = 128;
 /** An entity x of eight scene units is four byte columns of the playfield. */
 const SCENE_UNITS_PER_COLUMN = 8;
 const COLUMN_UNITS = 4;
-/** The value of a view's frame and box edges while nothing is drawn for it. */
-const NOT_DRAWN = 255;
+/** The camera column is a byte: the street's scroll position repeats every 256 columns. */
+const CAMERA_COLUMN_PERIOD = 256;
+/**
+ * The player's pose 12 sets its origin correction to 8 instead of its frame number (the other
+ * frames use the frame number itself).
+ */
+const PLAYER_POSE_WITH_OWN_ORIGIN = 12;
+const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
 /** The last entity slot is the street prop, which is placed from a background region. */
 const PROP_SLOT = 4;
@@ -77,7 +84,7 @@ export interface SceneFrameEnvironment {
 export class SceneFrames {
   constructor(readonly game: GameComponents) {}
   resetDirtyRectangleToEmpty(bounds: TileRectangle): void {
-    Object.assign(bounds, { left: 255, right: 0, top: 255, bottom: 0 });
+    Object.assign(bounds, EMPTY_BOX);
   }
 
   includeCurrentRectangleInBounds(bounds: TileRectangle): void {
@@ -137,7 +144,10 @@ export class SceneFrames {
         record('frame', actor.renderedFrame);
 
         if (slot === 0 && oldFrame !== actor.renderedFrame) {
-          view.originCorrection = actor.animationFrame === 12 ? 8 : actor.animationFrame;
+          view.originCorrection =
+            actor.animationFrame === PLAYER_POSE_WITH_OWN_ORIGIN
+              ? PLAYER_POSE_ORIGIN_CORRECTION
+              : actor.animationFrame;
         }
       }
 
@@ -155,11 +165,8 @@ export class SceneFrames {
 
       if (isUnusedEntityRole(view.previousRole)) {
         actor.renderedFrame = FrameState.Uninitialized;
-        view.frame = NOT_DRAWN;
-        view.left = NOT_DRAWN;
-        view.top = NOT_DRAWN;
-        view.right = 0;
-        view.bottom = 0;
+        view.frame = FrameState.Uninitialized;
+        Object.assign(view, EMPTY_BOX);
       } else {
         this.placeEntityView(view, actor);
       }
@@ -356,7 +363,7 @@ export class SceneFrames {
   /** When the camera has moved right, shift every cached view and the work buffer's rows with it. */
   private followCameraScroll(buffers: VideoBuffers): void {
     const { renderer } = this.game;
-    const column = this.game.camera.worldColumn % 256;
+    const column = this.game.camera.worldColumn % CAMERA_COLUMN_PERIOD;
     const previous = renderer.framePulse;
 
     if (column === previous) {
@@ -372,7 +379,7 @@ export class SceneFrames {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const view = requiredAt(renderer.entityViews, slot);
 
-      if (view.left === NOT_DRAWN) {
+      if (view.left === EMPTY_BOX.left) {
         continue;
       }
 

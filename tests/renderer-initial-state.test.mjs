@@ -21,5 +21,12 @@ const initial = () => {
 test('a new renderer starts with the recorded values', () => {
   const path = new URL('./fixtures/renderer-initial-state.json', import.meta.url);
 
-  assert.deepEqual(initial(), JSON.parse(readFileSync(path, 'utf8')));
+  const recorded = JSON.parse(readFileSync(path, 'utf8'));
+
+  // Storage since removed: the tile-rectangle's last column (never read) and the palette row's
+  // second 160 entries (the CGA odd-line half, never addressed). Both were recorded as zeros.
+  delete recorded.lastTileColumn;
+  assert.ok(recorded.palettes.slice(160).every((entry) => entry === 0));
+  recorded.palettes = recorded.palettes.slice(0, 160);
+  assert.deepEqual(initial(), recorded);
 });

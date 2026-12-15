@@ -17,7 +17,7 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import { RESPONSE_IDLE } from './rendering/scene/renderer.js';
+import { EDGE_MASK_CELL, EDGE_MASK_GLYPH, RESPONSE_IDLE } from './rendering/scene/renderer.js';
 import { INITIAL_FURTHEST_VARIANT, type LifecycleOutcome } from './session/players.js';
 import { drawScreenText, type InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
@@ -436,7 +436,7 @@ export class BadstrGame {
     const entryColumn = state.background.enterStreet(layout);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
-    state.renderer.primaryTiles.fill(255, 1016);
+    state.renderer.primaryTiles.fill(EDGE_MASK_GLYPH, EDGE_MASK_CELL);
     state.renderer.backgroundColor = color;
     state.stage.advanceEncounters();
     state.actionFrames.advanceEntityActionFrames(this.actions);

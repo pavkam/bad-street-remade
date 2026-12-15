@@ -1,6 +1,7 @@
 import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from '../../data/backgrounds.js';
 import { getStreetPicture } from '../../data/street-pictures.js';
 import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
+import { RESPONSE_IDLE } from '../rendering/scene/renderer.js';
 import type { GameComponents } from '../components.js';
 
 export class BackgroundWorld {
@@ -76,7 +77,7 @@ export class BackgroundWorld {
     const response = this.game.renderer.rendererResponseCount;
 
     if (!(response & BYTE_HIGH_BIT)) {
-      this.game.renderer.rendererResponseCount = response === 0 ? 255 : response - 1;
+      this.game.renderer.rendererResponseCount = response === 0 ? RESPONSE_IDLE : response - 1;
     }
   }
 }

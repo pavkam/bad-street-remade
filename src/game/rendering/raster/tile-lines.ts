@@ -6,8 +6,7 @@ import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import type { GameComponents } from '../../components.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
-/** Entries of a tile's palette: background, two foregrounds, and the colour of a set glyph bit. */
-const PALETTE_ENTRIES = 4;
+const PALETTE_ENTRIES = TileGrid.PaletteEntries;
 const FOREGROUND_ENTRY = 3;
 
 /** The picture value of a tile colour at a pixel of a screen line; each profile has its own rule. */
