@@ -20,6 +20,18 @@ export const SCENE_UNITS_PER_PIXEL = 2;
 export const WORLD_WIDTH = 512;
 /** A page, and every byte-sized position, wraps after this many units. */
 export const PAGE_WIDTH = 256;
+/** Speeds and the fractional part of x are kept in 256ths of a world unit. */
+export const SUBPIXELS_PER_UNIT = 256;
+
+/** A speed in world units per tick as stored on an entity (`motionRate`). */
+export function toSubpixels(units: number): number {
+  return units * SUBPIXELS_PER_UNIT;
+}
+
+/** World units from a stored subpixel quantity (`motionRate` or `xFraction`). */
+export function fromSubpixels(subpixels: number): number {
+  return subpixels / SUBPIXELS_PER_UNIT;
+}
 
 /** World units to pixels or the other way round, before any byte wrap. */
 export function toWorldUnits(pixels: number): number {
