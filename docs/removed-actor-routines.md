@@ -422,6 +422,8 @@ Writer trace (ours): `GameInput.readActiveControls` shifted in the same sample f
 
 Original (tag `dos-verification-v1`): the bytes are `g_0000_756f` and `g_0000_7570` (docs/globals.md), written by `readActiveControls` (rotate through carry, bit 7 gets the current fire; the carry out is the history's old bit 0) and read by `readFireHistory` at `0000:2704`, which ORs the two and whose callers (`0000:0724`, `0732`, `0e89`, `2412`, `243a`, `2652`) test only the sign flag, i.e. the current fire (docs/semantics.md, docs/analysis/input.md). The older seven samples were never read.
 
+Two players, one set (`GameInput.players[2]`, same commit series): the writers of a player's mask or fire sample were `readActiveControls` (the same values to both) and `resetForNewSession` (both to zero); the readers were the player actor (`players[activePlayerOrdinal - 1].controls`, whose `^= Horizontal` changes a local copy, not the stored mask), `isFireHeld` and the tests. Nothing wrote one player's copy alone, so `GameInput.controls` and `fireHeld` are one set; in the original the two copies sit at `7571`/`7572` and `756f`/`7570` (docs/analysis/input.md: 'identical positive masks').
+
 Pins: `tests/adapters/session-probe.mjs` watches `readActiveControls` and `resetForNewSession` and keeps the byte itself (`fireByteOf`, `setFireByte`, `readFireHistoryOf`), so every recorded value is unchanged.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/input/controls.ts` and `fire-history.ts` from the parent of #786's first commit.
