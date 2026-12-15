@@ -1,9 +1,9 @@
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { formerImage } from './adapters/pose-pictures.mjs';
-import { RECORDED_GUARD_SLOTS } from './adapters/recorded-selectors.mjs';
-import { recordedHurt } from './adapters/recorded-hurt.mjs';
+import { formerImage } from './adapters/recorded/pose-pictures.mjs';
+import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
+import { recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
 import test from 'node:test';
 import { actorPoses, spritePoses } from '../dist/game/actors/sheets.js';
 import {
@@ -15,7 +15,7 @@ import {
   poseOfSelector,
   selectorOfPose,
   UNINITIALIZED_NUMBER,
-} from './adapters/pose-numbers.mjs';
+} from './adapters/recorded/pose-numbers.mjs';
 
 // The table the adapter's numbers stand for, digested on de5dd57 (before poses were objects) from
 // the sheets in their order, with each pose's recorded geometry. The round trips below prove the

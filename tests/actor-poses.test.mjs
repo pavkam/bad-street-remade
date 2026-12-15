@@ -8,13 +8,13 @@ import {
   UNINITIALIZED_POSE_GEOMETRY,
 } from '../dist/game/actors/sheets.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { localNumber, numberOfPose } from './adapters/pose-numbers.mjs';
-import { formerImage } from './adapters/pose-pictures.mjs';
+import { localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
+import { formerImage } from './adapters/recorded/pose-pictures.mjs';
 import {
   inRecordedUnits,
   RECORDED_UNINITIALIZED_HURT,
   recordedHurt,
-} from './adapters/recorded-hurt.mjs';
+} from './adapters/recorded/recorded-hurt.mjs';
 
 const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
 

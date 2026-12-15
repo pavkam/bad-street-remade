@@ -5,7 +5,6 @@
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { startCast } from '../../adapters/play-stage.mjs';
-import { playingCue } from '../../adapters/audio-cue.mjs';
 
 const BUTTONS = { up: 1, down: 2, left: 4, right: 8, attack: 16 };
 const PROPS = [EntityKind.Bomb, EntityKind.FlyingHeart, EntityKind.GrannyPurse];
@@ -33,7 +32,7 @@ function row(stage) {
     thing,
     `P@${String(player.x)},${String(player.y)} ${poseName(player)} h${String(player.health)}`,
     stage.game.session.active.score.join(''),
-    playingCue(stage.game.audio),
+    stage.game.audio.playing,
   ].join(' | ');
 }
 

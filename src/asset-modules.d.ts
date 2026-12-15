@@ -1,12 +1,19 @@
-declare module '*.bmp' {
-  const dataUrl: string;
+/* eslint-disable @typescript-eslint/consistent-type-imports -- an ambient module can only name a type of another file with import() */
 
-  export default dataUrl;
+type BuiltArtwork = import('./resources.js').BuiltArtwork;
+
+type BuiltFamilyPictures = import('./resources.js').BuiltFamilyPictures;
+
+declare module 'badstr:artwork' {
+  /** Every picture the game ships, decoded when the game is built (tools/shipped-artwork.mjs). */
+  const artwork: BuiltArtwork;
+
+  export default artwork;
 }
 
-declare module 'badstr:actor-artwork' {
-  /** Every pose's embedded picture, by the pose's image name (`player/walk-wide.bmp`). */
-  const images: Readonly<Record<string, string>>;
+declare module 'badstr:pictures:*' {
+  /** The pictures of a family's folder, decoded when the page is built (`pictureFolder` in tools/picture-folder.mjs). */
+  const pictures: BuiltFamilyPictures;
 
-  export default images;
+  export default pictures;
 }

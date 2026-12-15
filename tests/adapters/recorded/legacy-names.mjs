@@ -1,4 +1,4 @@
-import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { recordedSelectors } from './recorded-selectors.mjs';
 
 // The names the authored tables had before moves, hits and exports dropped their actor's name
@@ -219,7 +219,7 @@ async function withRecordedTuning(module, moves) {
   }
 
   const { tuning } = await import(
-    `../../dist/game/actors/${module.replace('/moves', '')}/tuning.js`
+    `../../../dist/game/actors/${module.replace('/moves', '')}/tuning.js`
   );
   let result = { ...moves };
 
@@ -249,7 +249,7 @@ export async function legacyMoves(module) {
   const authored =
     module === 'props/thrown-object-moves'
       ? await thrownObjectMoves()
-      : (await import(`../../dist/game/actors/${module}.js`)).moves;
+      : (await import(`../../../dist/game/actors/${module}.js`)).moves;
   const moves = await withRecordedTuning(module, authored);
 
   return [
@@ -267,7 +267,7 @@ export async function legacyMoves(module) {
  * in the recorded order, and the projectile's expiry cue as the separate finishTravelingImpact move.
  */
 export async function thrownObjectMoves(
-  load = async (name) => (await import(`../../dist/game/actors/props/${name}.js`)).moves,
+  load = async (name) => (await import(`../../../dist/game/actors/props/${name}.js`)).moves,
 ) {
   const [bomb, heart, projectile] = await Promise.all([
     load('bomb-moves'),

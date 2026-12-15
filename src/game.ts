@@ -1,9 +1,4 @@
-import {
-  BUNDLED_ARTWORK,
-  decodeEmbeddedArtwork,
-  type EmbeddedArtwork,
-  type GameArtwork,
-} from './resources.js';
+import { BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
 import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
 import { type GameClock, MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/clock.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
@@ -16,7 +11,7 @@ import { typedCharacter } from './game/input/typed-character.js';
 const TICK_MILLISECONDS = MILLISECONDS_PER_SECOND / NOMINAL_TICKS_PER_SECOND;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
-type BrowserPhase = 'loading' | 'ready' | 'running' | 'failed' | 'disposed';
+type BrowserPhase = 'loading' | 'ready' | 'running' | 'disposed';
 
 export interface BrowserGameElements {
   canvas: HTMLCanvasElement;
@@ -68,21 +63,15 @@ export class BrowserGame implements GameEnvironment, GameClock {
     });
   }
 
-  initialize(sources: EmbeddedArtwork = BUNDLED_ARTWORK): void {
+  initialize(artwork: GameArtwork = BUNDLED_ARTWORK): void {
     if (this.phase !== 'loading') {
       return;
     }
 
-    try {
-      this.artwork = decodeEmbeddedArtwork(sources);
-      this.phase = 'ready';
-      this.elements.start.disabled = false;
-      this.showMessage(HELP_TEXT);
-    } catch (error) {
-      console.error(error);
-      this.phase = 'failed';
-      this.showMessage('Game artwork is unavailable');
-    }
+    this.artwork = artwork;
+    this.phase = 'ready';
+    this.elements.start.disabled = false;
+    this.showMessage(HELP_TEXT);
   }
 
   private readonly onStart = (): void => {

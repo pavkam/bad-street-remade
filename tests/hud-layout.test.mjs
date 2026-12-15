@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { setScore } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { replayCanvas } from './replays/visible.mjs';
 
-const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+const artwork = BUNDLED_ARTWORK;
 const expected = JSON.parse(readFileSync(new URL('./fixtures/hud-frames.json', import.meta.url)));
 
 // The tagged browser renderer supplied the complete RGBA frames and presentation ticks.

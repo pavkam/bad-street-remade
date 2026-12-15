@@ -8,7 +8,7 @@ import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
-import { withSceneryDraws } from './adapters/dos-scenery-draws.mjs';
+import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
 const { records } = JSON.parse(

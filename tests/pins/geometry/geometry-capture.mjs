@@ -1,10 +1,10 @@
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
-import { projectedFromPixels } from '../../adapters/projected.mjs';
+import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
 import {
   recordedInteractionFar,
   recordedInteractionNear,
-} from '../../adapters/recorded-interaction.mjs';
-import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded-poses.mjs';
+} from '../../adapters/recorded/recorded-interaction.mjs';
+import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded/recorded-poses.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
@@ -12,8 +12,8 @@ import {
   recordedEntity,
   setRecorded,
   setRecordedFrameDuration,
-} from '../../adapters/recorded-entity.mjs';
-import { variantAt } from '../../adapters/recorded-variants.mjs';
+} from '../../adapters/recorded/recorded-entity.mjs';
+import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed

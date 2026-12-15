@@ -20,7 +20,7 @@ import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
-import { embeddedPictures, spritesWithPictures } from '../dist/resources.js';
+import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
@@ -401,14 +401,14 @@ test('the page finds a family folder without a list: the plugin bundles every bi
     bundle: true,
     write: false,
     format: 'esm',
-    loader: { '.bmp': 'dataurl' },
+    target: 'es2022',
     plugins: [pictureFolder('hopper', HOPPER_PICTURES)],
   });
   const source = bundle.outputFiles[0].text;
-  const embedded = (
+  const built = (
     await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
   ).default;
-  const decoded = embeddedPictures(embedded);
+  const decoded = pictureRecord(built);
 
   assert.deepEqual(
     Object.keys(decoded).sort(),

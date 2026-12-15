@@ -22,11 +22,6 @@ export function startCue(audio, cue, started) {
   }
 }
 
-/** The cue that is playing. */
-export function playingCue(audio) {
-  return 'current' in audio ? audio.current : audio.soundSequence;
-}
-
 /** The cue whose voices have been started. */
 export function startedCue(audio) {
   return 'started' in audio ? audio.started : audio.initializedSoundSequence;
