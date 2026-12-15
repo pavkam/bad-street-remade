@@ -8,8 +8,6 @@ const poses = sheet.poses;
 /** Basket baller moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {
   patrol: {
-    /** A roll below this makes him dribble two more strides before the throw. */
-    dribbleAgainThreshold: 20,
     windUp: step(poses.DribbleAtHip, { hold: 2, stop: true }),
     raiseBall: step(poses.BallRaised, { hold: 3 }),
     throwBall: step(poses.RaisedKnee),

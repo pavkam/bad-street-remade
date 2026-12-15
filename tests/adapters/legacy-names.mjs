@@ -160,13 +160,97 @@ const OWNER_KINDS = {
   'props/thrown-object-moves': EntityKind.Bomb,
 };
 
+// The odds and lap counts moved out of the moves into each family's tuning.ts, as percent. The pins
+// hash the moves as they were, with each odds as the draw's threshold (percent p was the threshold
+// 200 - 2p) at its place among the move's fields: [move, field, after which field (null: first),
+// the tuning's path, its form].
+const RECORDED_TUNING = {
+  'mafioso/moves': [
+    ['nearAttack', 'declineThreshold', 'windUp', ['nearAttack', 'declinePercent']],
+    ['patrol', 'keepHeadingThreshold', 'afterFirstStrike', ['patrol', 'keepHeadingPercent']],
+    ['patrol', 'attackThreshold', 'keepHeadingThreshold', ['patrol', 'attackPercent']],
+    [
+      'patrol',
+      'skipSecondStrikeThreshold',
+      'attackThreshold',
+      ['patrol', 'skipSecondStrikePercent'],
+    ],
+    ['patrol', 'patrolLaps', 'skipSecondStrikeThreshold', ['patrol', 'patrolLaps'], 'count'],
+    [
+      'slowAttack',
+      'skipRepeatsThreshold',
+      'afterFirstStrike',
+      ['slowAttack', 'skipRepeatsPercent'],
+    ],
+    ['briefInterruption', 'skipFlinchThreshold', null, ['briefInterruption', 'skipFlinchPercent']],
+  ],
+  'scalper/moves': [
+    ['playerEncounter', 'skipBombThreshold', 'offered', ['playerEncounter', 'skipBombPercent']],
+  ],
+  'gorilla/moves': [
+    [
+      'boundaryApproach',
+      'jumpAgainThreshold',
+      'beforeProjectile',
+      ['boundaryApproach', 'jumpAgainPercent'],
+    ],
+  ],
+  'karate/moves': [
+    ['nearAttack', 'rollInsteadThreshold', null, ['nearAttack', 'rollInsteadPercent']],
+  ],
+  'bulldog/moves': [
+    ['nearAttack', 'skipBarkThreshold', 'crouch', ['nearAttack', 'skipBarkPercent']],
+  ],
+  'granny/moves': [
+    ['patrol', 'patrolLaps', null, ['patrol', 'patrolLaps'], 'count', 'create'],
+    ['rewardCheck', 'showOffThreshold', 'earnedBonusBubble', ['rewardCheck', 'showOffPercent']],
+  ],
+  'basket-baller/moves': [
+    ['patrol', 'dribbleAgainThreshold', null, ['patrol', 'throwAtOncePercent']],
+  ],
+};
+
+/** The moves with the odds and counts of the family's tuning put back where the pins recorded them. */
+async function withRecordedTuning(module, moves) {
+  const entries = RECORDED_TUNING[module];
+
+  if (entries === undefined) {
+    return moves;
+  }
+
+  const { tuning } = await import(
+    `../../dist/game/actors/${module.replace('/moves', '')}/tuning.js`
+  );
+  let result = { ...moves };
+
+  for (const [move, field, after, [group, name], form, create] of entries) {
+    const value = tuning[group][name];
+    const recorded = form === 'count' ? value : 200 - value * 2;
+    const own = create === 'create' ? {} : result[move];
+    const fields = Object.entries(own);
+    const at = after === null ? 0 : fields.findIndex(([key]) => key === after) + 1;
+
+    fields.splice(at, 0, [field, recorded]);
+
+    // A move that held only the count is the first of its table.
+    result =
+      create === 'create'
+        ? { [move]: Object.fromEntries(fields), ...result }
+        : { ...result, [move]: Object.fromEntries(fields) };
+  }
+
+  return result;
+}
+
 /** [recorded export name, moves table under its recorded move names] for a family's moves module. */
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
   const { moves: authored } = await import(`../../dist/game/actors/${module}.js`);
-  const moves =
-    module === 'props/thrown-object-moves' ? withFinishTravelingImpact(authored) : authored;
+  const moves = await withRecordedTuning(
+    module,
+    module === 'props/thrown-object-moves' ? withFinishTravelingImpact(authored) : authored,
+  );
 
   return [
     exportName,

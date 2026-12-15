@@ -1,4 +1,5 @@
 import { moves } from './moves.js';
+import { tuning } from './tuning.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -78,7 +79,7 @@ export class GorillaActor extends CombatantActor {
     for (;;) {
       yield* this.jumpAttack();
 
-      if (this.randomAtLeast(move.jumpAgainThreshold)) {
+      if (this.chance(tuning.boundaryApproach.jumpAgainPercent)) {
         continue;
       }
 

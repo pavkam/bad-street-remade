@@ -38,21 +38,12 @@ export const moves = {
   },
   nearAttack: {
     windUp: step(poses.WalkWide, { hold: 2, stop: true }),
-    /** Rolls at least this (of 255) and he lets the player pass without attacking. */
-    declineThreshold: 110,
     reach: step(poses.WalkWide, { hold: 4 }),
     recover: step(poses.WalkWide, { hold: 2 }),
   },
   patrol: {
     windUp: step(poses.WalkWide, { hold: 3, stop: true }),
     afterFirstStrike: step(poses.WalkWide, { hold: 2 }),
-    /** Each lap is two walk strides; a roll below this turns him around. */
-    keepHeadingThreshold: 50,
-    /** A roll at least this makes a lap end in an attack instead of continuing to patrol. */
-    attackThreshold: 90,
-    /** A roll at least this skips the follow-up second strike. */
-    skipSecondStrikeThreshold: 160,
-    patrolLaps: 9,
   },
   marginApproach: {
     hold: step(poses.BladeOverhead, { hold: 4, stop: true }),
@@ -74,8 +65,6 @@ export const moves = {
     windUp: step(poses.WalkWide, { stop: true }),
     afterSecondStrike: step(poses.WalkWide),
     afterFirstStrike: step(poses.WalkWide, { hold: 2 }),
-    /** A roll at least this skips the repeated fourth strikes. */
-    skipRepeatsThreshold: 50,
     fourthStrikes: 5,
     retreatWalks: 3,
   },
@@ -86,8 +75,6 @@ export const moves = {
     fourthStrikes: 4,
   },
   briefInterruption: {
-    /** A roll at least this skips the flinch. */
-    skipFlinchThreshold: 150,
     flinch: [step(poses.KnifeLow, { hold: 4 }), step(poses.KnifeLow, { hold: 4 })],
     recover: step(poses.WalkWide),
   },

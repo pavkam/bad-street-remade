@@ -17,8 +17,6 @@ export const moves = {
     emptyHanded: step('openCoat', { hold: 4, stop: true }),
     /** Shown after a drop has been offered. */
     offered: step('openCoat', { hold: 4, stop: true }),
-    /** A roll at least this skips the bomb attempt; the bomb and the heart are never both offered. */
-    skipBombThreshold: 150,
     bomb: {
       preset: SpawnPreset.Bomb,
       behavior: SpawnBehavior.Bomb,
