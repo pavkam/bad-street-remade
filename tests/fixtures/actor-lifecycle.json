@@ -3543,5 +3543,792 @@
       "6922874c12c308ed",
       "27a816273faaa6c8"
     ]
+  },
+  "effect MafiosoBlade seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 308,
+      "beforeFrame": 247,
+      "beginBehavior": 61,
+      "broadcast": 14,
+      "face": 3,
+      "hurt": 1,
+      "interact": 11,
+      "nudge": 10,
+      "presentFrame": 247,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "requestImpact": 1,
+      "script.cancel": 62,
+      "script.tick": 308,
+      "sound": 26
+    },
+    "blocks": [
+      "c07d11d3707ba4e8",
+      "f4d082be038dd3c3",
+      "5218684de5ff4fd7",
+      "3477988136cdcf72",
+      "9295a1fddf4a7a95",
+      "7ee298545634a8e9",
+      "ae842ec53324ea71",
+      "8a180be1815a144c"
+    ]
+  },
+  "effect MafiosoBlade seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 289,
+      "beforeFrame": 232,
+      "beginBehavior": 57,
+      "broadcast": 13,
+      "face": 4,
+      "hurt": 1,
+      "interact": 13,
+      "nudge": 8,
+      "presentFrame": 232,
+      "react": 1,
+      "refresh": 56,
+      "remove": 1,
+      "requestImpact": 1,
+      "script.cancel": 58,
+      "script.tick": 289,
+      "sound": 26
+    },
+    "blocks": [
+      "72e15a9ef120dad8",
+      "220539c619f42aa8",
+      "cb5bd835245673a1",
+      "585e462be7add294",
+      "fde45428badd2353",
+      "bd256d2a8ebd08ab",
+      "328c026bd087481b",
+      "ea4213ed3f73b235"
+    ]
+  },
+  "effect MafiosoBlade seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 278,
+      "beforeFrame": 224,
+      "beginBehavior": 54,
+      "broadcast": 16,
+      "face": 6,
+      "hurt": 1,
+      "interact": 16,
+      "nudge": 14,
+      "presentFrame": 224,
+      "react": 1,
+      "refresh": 53,
+      "remove": 1,
+      "requestImpact": 1,
+      "script.cancel": 55,
+      "script.tick": 278,
+      "sound": 19
+    },
+    "blocks": [
+      "d97cf4ecd9bf8fb0",
+      "0b4386953bf64b5a",
+      "08949c3ea6ee2aec",
+      "c213e1d52ecb3e64",
+      "30bae3dbd3dd46c9",
+      "39947f1a6a1ca397",
+      "c53a44995ddcb49b",
+      "0028f1d093418a1f"
+    ]
+  },
+  "effect GorillaAttack seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 309,
+      "beforeFrame": 248,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 5,
+      "interact": 13,
+      "nudge": 12,
+      "presentFrame": 247,
+      "react": 1,
+      "refresh": 61,
+      "remove": 1,
+      "script.cancel": 61,
+      "script.tick": 309,
+      "sound": 25
+    },
+    "blocks": [
+      "691acb607cc7c912",
+      "55662b77a238c41b",
+      "799ec33e835a8e8e",
+      "72d9d4bb1e18174d",
+      "fef72c749611c7a4",
+      "ef51c9072fe4c5fd",
+      "cd1a2fe19a9b6b9e",
+      "e84cc3ea02719b8c"
+    ]
+  },
+  "effect GorillaAttack seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 289,
+      "beforeFrame": 229,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 6,
+      "interact": 15,
+      "nudge": 8,
+      "presentFrame": 228,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 60,
+      "script.tick": 289,
+      "sound": 24
+    },
+    "blocks": [
+      "d3d8dac80cbadb64",
+      "bbe9488ac405fdc5",
+      "a143ef3a90820b8c",
+      "ca80d976a62038c8",
+      "f432a15c42f1a912",
+      "df3c9a427c0c168a",
+      "76c3c26ed28a8350",
+      "0f8a000357088194"
+    ]
+  },
+  "effect GorillaAttack seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 275,
+      "beforeFrame": 226,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 8,
+      "interact": 16,
+      "nudge": 12,
+      "presentFrame": 225,
+      "react": 1,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 49,
+      "script.tick": 275,
+      "sound": 20
+    },
+    "blocks": [
+      "8fc4398e356c932f",
+      "ebf0fbee12f48370",
+      "78714a6116574043",
+      "56362cee7a47e7b9",
+      "b33c8c663bf3ad5e",
+      "13723ddcaac7634b",
+      "2aed9872dbd7076a",
+      "f0aac0566bb26232"
+    ]
+  },
+  "effect GrannyPurse seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 318,
+      "beforeFrame": 257,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 3,
+      "interact": 21,
+      "nudge": 12,
+      "presentFrame": 256,
+      "react": 1,
+      "refresh": 61,
+      "remove": 1,
+      "script.cancel": 62,
+      "script.tick": 318,
+      "sound": 26
+    },
+    "blocks": [
+      "88abb9bc95ea0078",
+      "eec3d6069ccc591d",
+      "363637ca154f027e",
+      "668a0f971c62aabd",
+      "c69b1b1805c20ee6",
+      "eb80ccaf2a7d42a9",
+      "c7560cde5514801a",
+      "182f99b00f921ff8"
+    ]
+  },
+  "effect GrannyPurse seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 298,
+      "beforeFrame": 238,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 4,
+      "interact": 23,
+      "nudge": 8,
+      "presentFrame": 237,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 61,
+      "script.tick": 298,
+      "sound": 25
+    },
+    "blocks": [
+      "243c36caa80518d6",
+      "d6632166d8a41529",
+      "9ec00c3a770e24ab",
+      "b923f861af7c21d3",
+      "f4c1aeafc7564b4f",
+      "20544697de692f8a",
+      "69afc6a5732887de",
+      "9103914280e485c6"
+    ]
+  },
+  "effect GrannyPurse seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 284,
+      "beforeFrame": 235,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 6,
+      "interact": 24,
+      "nudge": 12,
+      "presentFrame": 234,
+      "react": 1,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 50,
+      "script.tick": 284,
+      "sound": 21
+    },
+    "blocks": [
+      "6f208a29cd332ae1",
+      "52a4985cea9e1192",
+      "83432bd14d527e2a",
+      "acb0cb169ff4b73c",
+      "b9dd1d4916ce4112",
+      "ed46a41734bef83b",
+      "353171dd788a15e7",
+      "74ac96bb8dea375b"
+    ]
+  },
+  "effect KarateHands seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 309,
+      "beforeFrame": 248,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 3,
+      "interact": 12,
+      "nudge": 12,
+      "presentFrame": 247,
+      "react": 1,
+      "refresh": 61,
+      "remove": 1,
+      "script.cancel": 62,
+      "script.tick": 309,
+      "sound": 25
+    },
+    "blocks": [
+      "908ecaaa1fdb7db8",
+      "68940e88253df203",
+      "d2d097e9db5ba5da",
+      "38320d8383e35b6a",
+      "ad9da0bd19593718",
+      "7bbed96e110ac821",
+      "06607b6f839bc048",
+      "1033e9c9538a3192"
+    ]
+  },
+  "effect KarateHands seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 289,
+      "beforeFrame": 229,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 4,
+      "interact": 14,
+      "nudge": 8,
+      "presentFrame": 228,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 61,
+      "script.tick": 289,
+      "sound": 24
+    },
+    "blocks": [
+      "54f63cef8664faf0",
+      "aa00f0d2be6a20c7",
+      "f9ab0d515cfd79a0",
+      "887a025e70d40899",
+      "2f5e1851e5647f6e",
+      "78bf99bb576d81a3",
+      "a5980ada5aa84aac",
+      "cf797c01d7ff6786"
+    ]
+  },
+  "effect KarateHands seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 275,
+      "beforeFrame": 226,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 6,
+      "interact": 15,
+      "nudge": 12,
+      "presentFrame": 225,
+      "react": 1,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 50,
+      "script.tick": 275,
+      "sound": 20
+    },
+    "blocks": [
+      "40e7ad520785ced6",
+      "58f3833785dc6025",
+      "ab875c87a4fad1d5",
+      "67c99a178eaf814e",
+      "9b730d253f052424",
+      "b6c3e2e1c9b24522",
+      "162ff3a0b1a3dee1",
+      "ad9fc8d880f4592c"
+    ]
+  },
+  "effect Basketball seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 309,
+      "beforeFrame": 248,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 3,
+      "interact": 13,
+      "nudge": 12,
+      "presentFrame": 247,
+      "react": 1,
+      "refresh": 61,
+      "remove": 1,
+      "script.cancel": 61,
+      "script.tick": 309,
+      "sound": 25
+    },
+    "blocks": [
+      "a3c62fd2563ace2b",
+      "e9ea06ee6355e26d",
+      "c0c62e2a2e7cc192",
+      "d786502082b06255",
+      "e56ecb7a9d56e4bd",
+      "2432bf5cd47b37da",
+      "c9bd0456e3955664",
+      "e2ca8d6fa624bcce"
+    ]
+  },
+  "effect Basketball seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 289,
+      "beforeFrame": 229,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 4,
+      "interact": 15,
+      "nudge": 8,
+      "presentFrame": 228,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 60,
+      "script.tick": 289,
+      "sound": 24
+    },
+    "blocks": [
+      "183fcfb6ed5844c1",
+      "7f9ecaa311aca72b",
+      "e56e57796f3f00df",
+      "c7940ecd16683655",
+      "3d2392d938489810",
+      "2ed6e1fe8ee7f789",
+      "c89848b88473a559",
+      "d865e25a3ca2176c"
+    ]
+  },
+  "effect Basketball seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 275,
+      "beforeFrame": 226,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 6,
+      "interact": 16,
+      "nudge": 12,
+      "presentFrame": 225,
+      "react": 1,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 49,
+      "script.tick": 275,
+      "sound": 20
+    },
+    "blocks": [
+      "2d906a56a05dd62a",
+      "80647352ecf8d6fe",
+      "6a844632940114ea",
+      "3354854ab2417907",
+      "b0586d1780a43776",
+      "b3134fbd37d52180",
+      "594d2ab0efe4d1d4",
+      "04ef0628e94d4a07"
+    ]
+  },
+  "effect SpeechBubble seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 316,
+      "beforeFrame": 255,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 3,
+      "interact": 11,
+      "nudge": 12,
+      "presentFrame": 254,
+      "refresh": 61,
+      "remove": 1,
+      "requestSignal": 1,
+      "script.cancel": 61,
+      "script.tick": 316,
+      "sound": 25
+    },
+    "blocks": [
+      "6d0668a4079e6635",
+      "1cfe699250660787",
+      "98ac0cf872dd3040",
+      "19788472b53f77b4",
+      "32f01b381f14ee80",
+      "9d2eb1209fe52bee",
+      "c65d2bf671952c6a",
+      "80d639358ebad304"
+    ]
+  },
+  "effect SpeechBubble seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 296,
+      "beforeFrame": 236,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 4,
+      "interact": 13,
+      "nudge": 8,
+      "presentFrame": 235,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 60,
+      "script.tick": 296,
+      "sound": 24
+    },
+    "blocks": [
+      "73c3dafab8a8707c",
+      "3e4c3cd38b23c566",
+      "05af88d7eca69b83",
+      "1c9b87f1987ac6a5",
+      "c2c08baed43ca3ba",
+      "76f8483637e26440",
+      "1457e5631af0dbea",
+      "9b88fc874591f83c"
+    ]
+  },
+  "effect SpeechBubble seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 282,
+      "beforeFrame": 233,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 6,
+      "interact": 14,
+      "nudge": 12,
+      "presentFrame": 232,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 49,
+      "script.tick": 282,
+      "sound": 20
+    },
+    "blocks": [
+      "5bdd74d1c2837980",
+      "faeeaed3019dd6b8",
+      "d742a92ff1ccc822",
+      "9102d8d5e18733c7",
+      "81086b91d9848d14",
+      "0ccc1fcae2c98733",
+      "f7da01a6b610539b",
+      "c9cd6cebe8bd0982"
+    ]
+  },
+  "effect FlyingHeart seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 318,
+      "beforeFrame": 257,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 3,
+      "interact": 21,
+      "nudge": 12,
+      "presentFrame": 256,
+      "react": 1,
+      "refresh": 61,
+      "remove": 1,
+      "script.cancel": 62,
+      "script.tick": 318,
+      "sound": 26
+    },
+    "blocks": [
+      "bbf76886377bdff2",
+      "eec3d6069ccc591d",
+      "363637ca154f027e",
+      "668a0f971c62aabd",
+      "c69b1b1805c20ee6",
+      "eb80ccaf2a7d42a9",
+      "c7560cde5514801a",
+      "182f99b00f921ff8"
+    ]
+  },
+  "effect FlyingHeart seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 298,
+      "beforeFrame": 238,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 4,
+      "interact": 23,
+      "nudge": 8,
+      "presentFrame": 237,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 61,
+      "script.tick": 298,
+      "sound": 25
+    },
+    "blocks": [
+      "fc9162a503dcb278",
+      "d6632166d8a41529",
+      "9ec00c3a770e24ab",
+      "b923f861af7c21d3",
+      "f4c1aeafc7564b4f",
+      "20544697de692f8a",
+      "69afc6a5732887de",
+      "9103914280e485c6"
+    ]
+  },
+  "effect FlyingHeart seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 284,
+      "beforeFrame": 235,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 6,
+      "interact": 24,
+      "nudge": 12,
+      "presentFrame": 234,
+      "react": 1,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 50,
+      "script.tick": 284,
+      "sound": 21
+    },
+    "blocks": [
+      "47735292bdd819c8",
+      "52a4985cea9e1192",
+      "83432bd14d527e2a",
+      "acb0cb169ff4b73c",
+      "b9dd1d4916ce4112",
+      "ed46a41734bef83b",
+      "353171dd788a15e7",
+      "74ac96bb8dea375b"
+    ]
+  },
+  "effect InvisibleProjectile seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 318,
+      "beforeFrame": 257,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 3,
+      "interact": 21,
+      "nudge": 12,
+      "presentFrame": 256,
+      "react": 1,
+      "refresh": 61,
+      "remove": 1,
+      "script.cancel": 62,
+      "script.tick": 318,
+      "sound": 26
+    },
+    "blocks": [
+      "0a4c5bc5139007ff",
+      "eec3d6069ccc591d",
+      "363637ca154f027e",
+      "668a0f971c62aabd",
+      "c69b1b1805c20ee6",
+      "eb80ccaf2a7d42a9",
+      "c7560cde5514801a",
+      "182f99b00f921ff8"
+    ]
+  },
+  "effect InvisibleProjectile seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 298,
+      "beforeFrame": 238,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 4,
+      "interact": 23,
+      "nudge": 8,
+      "presentFrame": 237,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 61,
+      "script.tick": 298,
+      "sound": 25
+    },
+    "blocks": [
+      "09d9aea9b29eac2a",
+      "d6632166d8a41529",
+      "9ec00c3a770e24ab",
+      "b923f861af7c21d3",
+      "f4c1aeafc7564b4f",
+      "20544697de692f8a",
+      "69afc6a5732887de",
+      "9103914280e485c6"
+    ]
+  },
+  "effect InvisibleProjectile seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 284,
+      "beforeFrame": 235,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 6,
+      "interact": 24,
+      "nudge": 12,
+      "presentFrame": 234,
+      "react": 1,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 50,
+      "script.tick": 284,
+      "sound": 21
+    },
+    "blocks": [
+      "ee4ad107045e3613",
+      "52a4985cea9e1192",
+      "83432bd14d527e2a",
+      "acb0cb169ff4b73c",
+      "b9dd1d4916ce4112",
+      "ed46a41734bef83b",
+      "353171dd788a15e7",
+      "74ac96bb8dea375b"
+    ]
+  },
+  "effect Bomb seed 3": {
+    "updates": 300,
+    "counts": {
+      "advance": 318,
+      "beforeFrame": 257,
+      "beginBehavior": 61,
+      "broadcast": 15,
+      "face": 3,
+      "interact": 21,
+      "nudge": 12,
+      "presentFrame": 256,
+      "react": 1,
+      "refresh": 61,
+      "remove": 1,
+      "script.cancel": 62,
+      "script.tick": 318,
+      "sound": 26
+    },
+    "blocks": [
+      "5506901090e36fb3",
+      "eec3d6069ccc591d",
+      "363637ca154f027e",
+      "668a0f971c62aabd",
+      "c69b1b1805c20ee6",
+      "eb80ccaf2a7d42a9",
+      "c7560cde5514801a",
+      "182f99b00f921ff8"
+    ]
+  },
+  "effect Bomb seed 8": {
+    "updates": 300,
+    "counts": {
+      "advance": 298,
+      "beforeFrame": 238,
+      "beginBehavior": 60,
+      "broadcast": 13,
+      "face": 4,
+      "interact": 23,
+      "nudge": 8,
+      "presentFrame": 237,
+      "react": 1,
+      "refresh": 60,
+      "remove": 1,
+      "script.cancel": 61,
+      "script.tick": 298,
+      "sound": 25
+    },
+    "blocks": [
+      "8ef3b3ffed0fc00a",
+      "d6632166d8a41529",
+      "9ec00c3a770e24ab",
+      "b923f861af7c21d3",
+      "f4c1aeafc7564b4f",
+      "20544697de692f8a",
+      "69afc6a5732887de",
+      "9103914280e485c6"
+    ]
+  },
+  "effect Bomb seed 21": {
+    "updates": 300,
+    "counts": {
+      "advance": 284,
+      "beforeFrame": 235,
+      "beginBehavior": 49,
+      "broadcast": 15,
+      "face": 6,
+      "interact": 24,
+      "nudge": 12,
+      "presentFrame": 234,
+      "react": 1,
+      "refresh": 49,
+      "remove": 1,
+      "script.cancel": 50,
+      "script.tick": 284,
+      "sound": 21
+    },
+    "blocks": [
+      "a04851c903cee5c9",
+      "52a4985cea9e1192",
+      "83432bd14d527e2a",
+      "acb0cb169ff4b73c",
+      "b9dd1d4916ce4112",
+      "ed46a41734bef83b",
+      "353171dd788a15e7",
+      "74ac96bb8dea375b"
+    ]
   }
 }

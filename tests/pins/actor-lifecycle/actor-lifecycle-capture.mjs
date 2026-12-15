@@ -279,6 +279,37 @@ function streets() {
   return results;
 }
 
+const THROWN_AND_EFFECTS = [
+  'MafiosoBlade',
+  'GorillaAttack',
+  'GrannyPurse',
+  'KarateHands',
+  'Basketball',
+  'SpeechBubble',
+  'FlyingHeart',
+  'InvisibleProjectile',
+  'Bomb',
+];
+const EFFECT_UPDATES = 300;
+
+/** The thrown objects and effects each placed alone beside the player, which their families usually spawn. */
+function effects() {
+  const results = {};
+
+  for (const name of THROWN_AND_EFFECTS) {
+    for (const seed of SEEDS) {
+      const stage = startCast({
+        cast: [{ preset: SpawnPreset[name], x: 150 }],
+        random: lcg(seed + 500),
+      });
+
+      results[`effect ${name} seed ${seed}`] = record(stage, { updates: EFFECT_UPDATES, seed });
+    }
+  }
+
+  return results;
+}
+
 export function captureActorLifecycle() {
-  return { ...fights(), ...crowds(), ...endings(), ...streets() };
+  return { ...fights(), ...crowds(), ...endings(), ...streets(), ...effects() };
 }
