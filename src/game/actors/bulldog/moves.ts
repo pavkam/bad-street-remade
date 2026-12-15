@@ -21,7 +21,7 @@ export const moves = {
     barkCue: SoundCueId.BulldogAttack,
     sit: step(poses.SitUpright, { hold: 3, stop: true }),
     bark: step(poses.Bark, { hold: 3 }),
-    extraBarks: 3,
+    barks: 5,
   },
   leapAttack: {
     takeoff: step(poses.Leap, { shift: -11, speed: 7.5 }),

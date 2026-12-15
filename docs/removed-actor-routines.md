@@ -383,3 +383,11 @@ untouched. Measured on the 144 tape replays (instrumented copy, #649): 0 wraps i
 `entities/coordinates.ts` that said play reaches "the frames past 127" is reworded in the next commit.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/geometry.ts`.
+
+## Not removed: the shared pass counter (`Actor.repeat`, now `sharedCountLeft`, #670)
+
+Turning every counted stretch into a plain `for` loop was tried and is wrong, so the counter stays. One counter per actor is observable: an instrumented run of the random comparison (7,690 scenarios) found a count started at one call site and continued at another in the granny (the patrol's laps used up by the shakes, hovers and turns inside its reward check), the gorilla (the throws' count left to the retreat walks) and the scalper (the player encounter, started by a reaction, finishes the patrol's walks); and converting only the mafioso's loops turned the lifecycle pin red (street 4, entry 0, seed 5), because its patrol-laps count leaks into the reaction behaviors that call it again. combat/ is shared by every combatant, so reading a family is not enough to prove it safe. New enemies count with a `for` loop; the shipped ones keep the original's counter.
+
+## The sound no-restart flag (`Actor.sound`, #670 item 1)
+
+Removed: `SOUND_NO_RESTART_FLAG = 128` and the `selection % 128` it needed. Writer trace: every cue an actor requests is a `SoundCueId` (23 cues, largest selector 23), taken from authored move data; the only request that ever carried the bit was the audio-cues capture's `21: [6, 139]` (128 + 11), which is now sent as 11. The flag could not change a result: it ignored a request for the cue already playing, and a request for the cue already playing has equal priority and is ignored by the strictly-greater test anyway.

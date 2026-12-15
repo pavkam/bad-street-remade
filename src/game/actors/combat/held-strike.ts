@@ -22,7 +22,7 @@ export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
   yield actor.presentFrame(move.lean);
 
   for (;;) {
-    actor.hurt(move.healthCost);
+    actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
 
     do {
@@ -44,7 +44,7 @@ export function* finishHeldStrikeReaction(actor: CombatantActor): ActorSequence 
   actor.face('linked');
   actor.face('reverse');
   actor.face('backward');
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield* skidAway(actor, move.skid);
   yield actor.refresh();

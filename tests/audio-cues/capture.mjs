@@ -81,7 +81,9 @@ export async function capture(root) {
 
   result.interrupt = replay(1, 150, {
     20: [11],
-    21: [6, 139],
+    // The request 139 had the no-restart flag of the original (128 + 11); the flag changed nothing, since a
+    // request for the cue already playing is ignored anyway (equal priority), so it is sent as 11.
+    21: [6, 11],
     23: [20],
     27: [2],
     28: [23],

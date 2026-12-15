@@ -63,7 +63,7 @@ export class MafiosoActor extends CombatantActor {
     });
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
-    this.hurt(move.healthCost);
+    this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
     this.alignLinkedAnchor(move.alignPose);
     yield this.presentFrame(move.struck);
@@ -125,7 +125,7 @@ export class MafiosoActor extends CombatantActor {
         if (!this.randomAtLeast(move.skipSecondStrikeThreshold)) {
           yield* this.secondStrike();
         }
-      } else if (!this.repeat(move.patrolLaps)) {
+      } else if (!this.sharedCountLeft(move.patrolLaps)) {
         yield this.refresh();
 
         return;
@@ -166,7 +166,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fourthStrike();
-    } while (this.repeat(move.fourthStrikeRepeats));
+    } while (this.sharedCountLeft(move.fourthStrikes));
 
     yield this.refresh();
   }
@@ -198,7 +198,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fastWalk();
-    } while (this.repeat(move.retreatWalks));
+    } while (this.sharedCountLeft(move.retreatWalks));
 
     yield this.refresh();
   }
@@ -227,7 +227,7 @@ export class MafiosoActor extends CombatantActor {
     if (!this.randomAtLeast(move.skipRepeatsThreshold)) {
       do {
         yield* this.fourthStrike();
-      } while (this.repeat(move.fourthStrikeRepeats));
+      } while (this.sharedCountLeft(move.fourthStrikes));
     }
 
     this.face('linked');
@@ -235,7 +235,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fastWalk();
-    } while (this.repeat(move.retreatWalks));
+    } while (this.sharedCountLeft(move.retreatWalks));
 
     yield this.refresh();
   }
@@ -264,7 +264,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fourthStrike();
-    } while (this.repeat(move.fourthStrikeRepeats));
+    } while (this.sharedCountLeft(move.fourthStrikes));
 
     yield this.refresh();
   }
@@ -291,10 +291,10 @@ export class MafiosoActor extends CombatantActor {
     this.sound(move.strikeCue);
     this.state.actionMode = ActionMode.ForcedOnly;
     yield this.presentFrame(move.windUp);
-    this.interact(move.hit);
+    this.strike(move.hit);
     yield this.presentFrame(move.swing);
 
-    if (this.spawn(move.blade)) {
+    if (this.launch(move.blade)) {
       yield* this.presentFrames(move.followThrough);
     }
 
@@ -315,7 +315,7 @@ export class MafiosoActor extends CombatantActor {
     this.state.actionMode = ActionMode.ForcedOnly;
     yield this.presentFrame(move.thrust);
 
-    if (this.spawn(move.blade)) {
+    if (this.launch(move.blade)) {
       yield* this.presentFrames(move.followThrough);
     }
 
@@ -330,8 +330,8 @@ export class MafiosoActor extends CombatantActor {
     this.face('linked');
     yield this.presentFrame(move.windUp);
 
-    if (this.spawn(move.blade)) {
-      this.interact(move.hit);
+    if (this.launch(move.blade)) {
+      this.strike(move.hit);
 
       yield* this.presentFrames(move.slashOut);
 
@@ -340,7 +340,7 @@ export class MafiosoActor extends CombatantActor {
 
       yield* this.presentFrames(move.turnBack);
 
-      this.interact(move.hit);
+      this.strike(move.hit);
 
       yield* this.presentFrames(move.slashBack);
     }

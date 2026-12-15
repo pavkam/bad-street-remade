@@ -114,12 +114,12 @@ export class KarateGuyActor extends CombatantActor {
     this.face('forward');
     yield this.presentFrame(move.rollSide);
     yield this.presentFrame(move.tuck);
-    this.interact(move.bump);
+    this.strike(move.bump);
     this.face('backward');
     yield this.presentFrame(move.rollSideBack);
-    this.interact(move.bump);
+    this.strike(move.bump);
     yield this.presentFrame(move.rollFront);
-    this.interact(move.bump);
+    this.strike(move.bump);
   }
 
   protected *firstProjectile(): ActorSequence {
@@ -142,7 +142,7 @@ export class KarateGuyActor extends CombatantActor {
     release: ActorFrame,
     followThrough: ActorFrame,
   ): ActorSequence {
-    if (!this.spawn(blast)) {
+    if (!this.launch(blast)) {
       this.react('always', () => this.isPlayerWithinMarginalReach(), {
         create: () => this.nearAttack(),
       });

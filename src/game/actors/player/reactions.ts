@@ -28,7 +28,7 @@ export class PlayerReactionMoves {
 
     this.player.state.actionMode = ActionMode.Locked;
     this.player.face('attacker-direction');
-    this.player.hurt(move.healthCost);
+    this.player.loseStamina(move.healthCost);
 
     yield* this.player.presentFrames(move.fall);
 
@@ -37,7 +37,7 @@ export class PlayerReactionMoves {
 
       do {
         yield this.player.presentFrame(move.deathHold);
-      } while (this.player.repeat(move.deathHoldCycles));
+      } while (this.player.sharedCountLeft(move.deathHoldCycles));
 
       yield this.player.remove();
 
@@ -46,7 +46,7 @@ export class PlayerReactionMoves {
 
     do {
       yield this.player.presentFrame(move.lieDown);
-    } while (this.player.repeat(move.lieDownCycles));
+    } while (this.player.sharedCountLeft(move.lieDownCycles));
 
     yield this.player.refresh();
   }
@@ -71,7 +71,7 @@ export class PlayerReactionMoves {
 
     yield this.player.presentFrame(move.falling);
     this.player.sound(move.hitCue);
-    this.player.hurt(this.selectInteractionDamage());
+    this.player.loseStamina(this.selectInteractionDamage());
     yield this.player.presentFrame(move.fallen);
 
     do {
@@ -89,7 +89,7 @@ export class PlayerReactionMoves {
     this.player.alignLinkedAnchor(move.alignPose);
     yield this.player.presentFrame(move.struck);
     this.player.sound(move.hitCue);
-    this.player.hurt(this.selectInteractionDamage());
+    this.player.loseStamina(this.selectInteractionDamage());
     yield this.player.presentFrame(move.fallen);
 
     do {
@@ -111,7 +111,7 @@ export class PlayerReactionMoves {
 
     do {
       yield this.player.presentFrame(move.lieDown);
-    } while (this.player.repeat(move.lieDownCycles));
+    } while (this.player.sharedCountLeft(move.lieDownCycles));
 
     yield this.player.remove();
   }
@@ -134,14 +134,14 @@ export class PlayerReactionMoves {
 
     yield* this.player.presentFrames(move.slide);
 
-    this.player.hurt(move.healthCost);
+    this.player.loseStamina(move.healthCost);
 
     if (this.player.isStaminaDepleted()) {
       this.player.sound(move.knockdownCue);
 
       do {
         yield this.player.presentFrame(move.deathPose);
-      } while (this.player.repeat(move.deathHoldCycles));
+      } while (this.player.sharedCountLeft(move.deathHoldCycles));
 
       yield this.player.remove();
 
@@ -157,7 +157,7 @@ export class PlayerReactionMoves {
     const struckBy = this.player.state.struckBy;
 
     // Every damage read follows a strike, which sets struckBy (the only caller of requestImpact is
-    // Actor.interact); the original would have read the first hit's damage here.
+    // Actor.strike); the original would have read the first hit's damage here.
     if (struckBy === undefined) {
       throw new RangeError('The player has not been struck by a hit');
     }

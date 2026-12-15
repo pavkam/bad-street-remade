@@ -52,9 +52,8 @@ const INLINED_HELPERS = new Set([
   'assignCurrentAssetAction',
   'snapshotFacingAndSuppressBoundaryMode',
   'playerFacesRight',
-  // The repeat counter becomes an ordinary loop in each generator (#670 step 3); the loop's own
-  // passes still show as yields, and the whole record is taken after every call that remains.
-  'repeat',
+  // Installs the same reaction the scripts used to install with react.
+  'leaveAtScreenEdge',
 ]);
 
 /**
@@ -62,6 +61,15 @@ const INLINED_HELPERS = new Set([
  * createAnimation -> stop, and refresh -> transition). The plumbing trace does not name these, so the
  * classes that implement them can be merged; the whole records around them still show what they did.
  */
+/** The names the pins recorded for actor methods that have since been renamed. */
+const RECORDED_NAMES = {
+  sharedCountLeft: 'repeat',
+  strike: 'interact',
+  launch: 'spawn',
+  loseStamina: 'hurt',
+  setAsideAction: 'saveCurrentAction',
+};
+
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
 
 /** The actor's whole record, the player's, and the counters shared between entities. */
@@ -98,26 +106,33 @@ function recordedPoses(value, kind) {
   }
 
   // Only steps carry poses; anything else (an actor, an artwork variant) is left as it is.
-  if (value === null || typeof value !== 'object' || !('pose' in value && 'duration' in value)) {
+  if (value === null || typeof value !== 'object' || !('pose' in value && 'hold' in value)) {
     return value;
   }
 
   const stride = mafiosoMoves.walk.stride.indexOf(value);
+  // The pins recorded a frame's hold as `duration`.
+  const recorded = Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [
+      key === 'hold' && typeof inner === 'number' ? 'duration' : key,
+      inner,
+    ]),
+  );
 
   if (stride >= 0) {
-    return { ...value, pose: stride };
+    return { ...recorded, pose: stride };
   }
 
   const { pose } = value;
 
   if (typeof pose === 'string') {
-    return { ...value, pose: RECORDED_SLOTS[pose] ?? pose };
+    return { ...recorded, pose: RECORDED_SLOTS[pose] ?? pose };
   }
 
   const identity = identityOfPose(pose);
 
   return {
-    ...value,
+    ...recorded,
     pose:
       identity.kind === kind &&
       !(
@@ -190,7 +205,8 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
-        const queue = queues[name];
+        const recordedName = RECORDED_NAMES[name] ?? name;
+        const queue = queues[recordedName];
         const kind = actor.game.roles[actor.state.role].sheet;
         const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
 
@@ -198,7 +214,7 @@ export function traceBehavior({
         const recorded = name === 'horizontalPlayerDistance' ? result / 2 : result;
 
         log.push([
-          name,
+          recordedName,
           JSON.stringify(recordedVariants(recordedPoses(recordedArguments(name, args), kind))),
           JSON.stringify(recordedVariants(recordedPoses(recorded, kind))) ?? 'undefined',
         ]);
@@ -249,6 +265,16 @@ export function traceBehavior({
 
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
 function recordedArguments(name, args) {
+  if (name === 'react') {
+    // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
+    return args.slice(0, 3);
+  }
+
+  if (name === 'sharedCountLeft') {
+    // The pins recorded the stored count; the call now states the passes a reader sees (two more).
+    return args.map((passes) => passes - 2);
+  }
+
   return name === 'alignLinkedAnchor'
     ? args.map((pose) => localNumber(EntityKind.Player, identityOfPose(pose).name))
     : args;

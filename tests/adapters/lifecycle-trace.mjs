@@ -5,7 +5,15 @@
 import { Script } from '../../dist/game/scripting.js';
 import { recordedEntity } from './recorded-entity.mjs';
 
-/** The actor methods the engine and the families call. A name an actor lacks is skipped. */
+/** The names the pin recorded for actor methods that have since been renamed. */
+const RECORDED_NAMES = {
+  strike: 'interact',
+  launch: 'spawn',
+  loseStamina: 'hurt',
+  setAsideAction: 'saveCurrentAction',
+};
+
+/** The actor methods the engine and the families call, by their current names. A name an actor lacks is skipped. */
 const WATCHED = [
   'advance',
   'refresh',
@@ -16,19 +24,19 @@ const WATCHED = [
   'beforeFrame',
   'react',
   'stopReaction',
-  'saveCurrentAction',
+  'setAsideAction',
   'saveFixedAction',
   'requestSignal',
   'requestImpact',
   'dispose',
   'face',
   'nudge',
-  'spawn',
-  'interact',
+  'launch',
+  'strike',
   'broadcast',
   'sound',
   'replaceAsset',
-  'hurt',
+  'loseStamina',
   'award',
 ];
 
@@ -109,7 +117,7 @@ export function watchLifecycle(stage) {
 
         if (typeof method === 'function') {
           actor[name] = function (...args) {
-            events.push(`${slot}.${name}`);
+            events.push(`${slot}.${RECORDED_NAMES[name] ?? name}`);
 
             return method.apply(this, args);
           };

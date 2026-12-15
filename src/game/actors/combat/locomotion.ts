@@ -23,7 +23,7 @@ export function* timedRemoval(actor: CombatantActor): ActorSequence {
 
   do {
     yield actor.presentFrame(move.lieStill);
-  } while (actor.repeat(move.extraRests));
+  } while (actor.sharedCountLeft(move.rests));
 
   yield actor.remove();
 }
