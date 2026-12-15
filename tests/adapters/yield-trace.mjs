@@ -76,6 +76,8 @@ const RECORDED_NAMES = {
   loseStamina: 'hurt',
   setAsideAction: 'saveCurrentAction',
   requestBlowResponse: 'shortenRendererResponse',
+  // The pins recorded the draw against its threshold: `randomAtLeast(200 - 2 * percent)`.
+  chance: 'randomAtLeast',
 };
 
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
@@ -206,11 +208,8 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
-        // `chance(percent)` is the one call `randomAtLeast(200 - 2 * percent)` it makes: the pins record
-        // that call, with its threshold, and the scripted rolls answer it.
         if (
           CYCLE_STEPS.has(name) ||
-          name === 'chance' ||
           (detailed && (INLINED_HELPERS.has(name) || PLUMBING.has(name)))
         ) {
           return value.apply(receiver, args);
@@ -297,6 +296,10 @@ function recordedArguments(name, args) {
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
     return args.slice(0, 3);
+  }
+
+  if (name === 'chance') {
+    return args.map((percent) => 200 - 2 * percent);
   }
 
   if (name === 'sharedCountLeft') {
