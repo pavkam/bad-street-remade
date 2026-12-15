@@ -20,8 +20,8 @@ export const tenthStreet = {
   id: 10,
   nextId: 6,
   timeLimitSeconds: 150,
-  // Pixels (before the margin) within which enemies act on the player.
-  // From the fourth street on, enemies engage from 32 pixels, the longest reach.
+  // World units (before the margin) within which enemies act on the player.
+  // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: true,
   backgroundLayout: 4,

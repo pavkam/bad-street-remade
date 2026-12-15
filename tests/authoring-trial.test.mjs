@@ -65,7 +65,7 @@ const CHARGER = {
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
   hits: {
-    [CHARGER_HIT]: { impact: Impact.Combination, height: -20, near: -10, far: 40, damage: 1 },
+    [CHARGER_HIT]: { impact: Impact.Combination, height: -40, near: -20, far: 80, damage: 1 },
   },
 };
 const charger = { entries: { right: CHARGER_SPAWN } };

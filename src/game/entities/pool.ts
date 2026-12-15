@@ -1,7 +1,7 @@
 import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
-import { ActorDirection, Facing } from './motion-rules.js';
+import { ActorDirection, type BoundaryMode, Facing } from './motion-rules.js';
 import {
   ENTITY_CAPACITY,
   ENTITY_TIMEOUT_PRESCALER,
@@ -58,14 +58,14 @@ export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
   readonly slot: number;
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
-  attackerHeading: number;
+  attackerHeading: ActorDirection;
   /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
   role: number;
   /** Timer steps left before the actor times out; null for an actor without a timer. */
   timeout: number | null;
   timeoutTrigger: number;
   health: number;
-  direction: number;
+  direction: ActorDirection;
   horizontalDelta: number;
   actionMode: ActionMode;
   x: number;
@@ -107,14 +107,21 @@ export interface Entity {
    * original's zero) and a spawned actor has none until it strikes; reading it then is an error.
    */
   target: Entity | undefined;
-  boundaryMode: number;
+  /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
+  boundaryMode: BoundaryMode;
   boundaryState: BoundarySide;
   motionPhase: number;
   movingLeft: boolean;
   motionRate: number;
   frameSelector: number;
   framePhase: number;
+  /** Updates left of the shown frame. */
   frameDuration: number;
+  /**
+   * The duration the frame was given. Only its equality with `frameDuration` is read (motion moves
+   * the actor by the whole frame's distance in the frame's first update), so it is a flag in a
+   * number's clothes; the geometry pin sets the two independently, so it stays until that changes.
+   */
   frameDurationCopy: number;
   /** The artwork variant held before the last replacement; replaceAsset('previous') returns to it. */
   previousArtwork: AssetVariantDefinition | undefined;
