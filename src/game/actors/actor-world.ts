@@ -115,64 +115,65 @@ export abstract class ActorWorld extends Actor {
   }
 
   face(mode: ActorFacing): void {
-    if (mode === 'attacker-direction' || mode === 'attacker') {
-      this.faceAsAttacker(mode === 'attacker');
-    } else if (mode === 'forward' || mode === 'backward') {
-      this.faceAlongHeading(mode === 'backward');
-    } else if (mode === 'left' || mode === 'reverse') {
-      this.faceLeftOrReverse(mode === 'left');
-    } else {
-      this.faceLinkedActor(mode === 'linked-bearing');
+    const state = this.state;
+
+    switch (mode) {
+      case 'attacker-direction':
+      case 'attacker':
+        // Takes the heading of the attacker, and 'attacker' also faces it.
+        state.direction = state.attackerHeading;
+
+        if (mode === 'attacker') {
+          state.facing = state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
+        }
+
+        break;
+      case 'forward':
+      case 'backward': {
+        // Faces along the heading, or against it.
+        const forward = state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
+
+        state.facing =
+          mode === 'backward' ? (forward === Facing.Right ? Facing.Left : Facing.Right) : forward;
+        break;
+      }
+
+      case 'left':
+      case 'reverse':
+        // Faces left, or (reversing) against the current heading, and takes that facing as the heading.
+        state.facing =
+          mode === 'left' || state.direction === ActorDirection.Right ? Facing.Left : Facing.Right;
+        state.direction =
+          state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+        break;
+      case 'linked':
+      case 'linked-bearing': {
+        // Faces the linked actor, or the point a fixed distance ahead of it (its bearing). Both
+        // positions are measured from this point of the page before they are compared, so the
+        // comparison turns at the page's wrap point at x = 195 rather than at 0.
+        const linked = state.linked;
+        const origin = PAGE_COMPARISON_ORIGIN;
+        const targetX =
+          mode === 'linked-bearing'
+            ? sceneCoordinate(
+                linked.projectedX +
+                  (linked.facing === Facing.Right
+                    ? LINKED_BEARING_DISTANCE
+                    : -LINKED_BEARING_DISTANCE),
+              )
+            : linked.projectedX;
+
+        this.game.entities.interactionFar = sceneCoordinate(targetX - origin);
+        state.facing =
+          sceneCoordinate(state.projectedX - origin) >= sceneCoordinate(targetX - origin)
+            ? Facing.Left
+            : Facing.Right;
+        state.direction = state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+        break;
+      }
     }
 
-    this.state.framePhase = FramePhase.Pending;
-  }
-
-  /** Takes the heading of the attacker, and with `turn` also faces it. */
-  private faceAsAttacker(turn: boolean): void {
-    this.state.direction = this.state.attackerHeading;
-
-    if (turn) {
-      this.state.facing =
-        this.state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
-    }
-  }
-
-  /** Faces along the heading, or against it. */
-  private faceAlongHeading(against: boolean): void {
-    const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
-
-    this.state.facing = against ? (forward === Facing.Right ? Facing.Left : Facing.Right) : forward;
-  }
-
-  /** Faces left, or (reversing) against the current heading, and takes that facing as the heading. */
-  private faceLeftOrReverse(left: boolean): void {
-    this.state.facing =
-      left || this.state.direction === ActorDirection.Right ? Facing.Left : Facing.Right;
-    this.state.direction =
-      this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
-  }
-
-  /** Faces the linked actor, or the point a fixed distance ahead of it (its bearing). */
-  private faceLinkedActor(bearing: boolean): void {
-    const linked = this.state.linked;
-    // Both positions are measured from this point of the page before they are compared, so the
-    // comparison turns at the page's wrap point at x = 195 rather than at 0.
-    const origin = PAGE_COMPARISON_ORIGIN;
-    const targetX = bearing
-      ? sceneCoordinate(
-          linked.projectedX +
-            (linked.facing === Facing.Right ? LINKED_BEARING_DISTANCE : -LINKED_BEARING_DISTANCE),
-        )
-      : linked.projectedX;
-
-    this.game.entities.interactionFar = sceneCoordinate(targetX - origin);
-    this.state.facing =
-      sceneCoordinate(this.state.projectedX - origin) >= sceneCoordinate(targetX - origin)
-        ? Facing.Left
-        : Facing.Right;
-    this.state.direction =
-      this.state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+    state.framePhase = FramePhase.Pending;
   }
 
   broadcast(signal: ActorSignal): void {
@@ -313,18 +314,6 @@ export abstract class ActorWorld extends Actor {
     );
   }
 
-  /**
-   * A transformation keeps the artwork the actor had before it (`previousArtwork`) so the
-   * actor can return to it once the interruption ends; see restoreAssetVariant.
-   */
-  saveAssetVariant(): void {
-    this.state.savedArtwork = this.state.previousArtwork;
-  }
-
-  restoreAssetVariant(): void {
-    this.state.previousArtwork = this.state.savedArtwork;
-  }
-
   /** How far the player is along the street, in world units. */
   horizontalPlayerDistance(): number {
     return toWorldUnits(Math.abs(this.state.projectedX - this.game.entities.player.projectedX));
@@ -354,11 +343,6 @@ export abstract class ActorWorld extends Actor {
     return index;
   }
 
-  snapshotFacingAndSuppressBoundaryMode(): void {
-    this.game.entities.facingSnapshot = this.state.facing;
-    this.state.boundaryMode = BoundaryMode.None;
-  }
-
   /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */
   isPlayerWithinStageReach(): boolean {
     return (
@@ -372,10 +356,5 @@ export abstract class ActorWorld extends Actor {
     const x = this.state.projectedX;
 
     return x > EXIT_BAND_START && x < EXIT_BAND_END;
-  }
-
-  /** Whether the player faces right. */
-  playerFacesRight(): boolean {
-    return this.game.entities.player.facing < Facing.Left;
   }
 }

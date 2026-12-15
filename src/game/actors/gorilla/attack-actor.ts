@@ -36,7 +36,7 @@ export class GorillaAttackActor extends EffectActor {
   protected *spinBanana(): ActorSequence {
     const move = moves.spinBanana;
 
-    this.assignCurrentAssetEffect();
+    this.game.renderer.drawPropWithSingleLines();
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
