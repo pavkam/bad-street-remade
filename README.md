@@ -66,7 +66,7 @@ Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an 
 
 Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md); the [inventory](docs/modernization-inventory.md) tracks what is left to modernise. The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts) and is reset per session by [setup.ts](src/game/rendering/scene/setup.ts).
 
-The [HUD layout](src/data/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [font](src/data/font.ts) names each tile code and maps characters to it. The [screen layouts](src/data/screen-text.ts) place words and live values by glyph column and row. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
+The [HUD layout](src/data/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [font](src/data/font.ts) names each tile code and maps characters to it. The [screen layouts](src/game/ui/screen-text.ts) place words and live values by layout rules (stacked menu options, aligned credits, a centred footer) and name each exception. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
 
 The [ten street scenarios](src/scenarios) (see [Authoring a street](docs/authoring-streets.md) to add one) name the cast, street landmarks and checkpoint fights. A stage can wait until a landmark passes, repeat a wave, pause for a fight, and resume from an earned checkpoint. The scripts run as ordinary TypeScript generators.
 

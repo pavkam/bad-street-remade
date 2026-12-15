@@ -1,7 +1,7 @@
 import { digitTile } from '../../../data/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
-import { screenText } from '../../../data/screen-text.js';
+import { screenText } from '../../ui/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../entities/entity-slots.js';

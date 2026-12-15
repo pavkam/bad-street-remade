@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { screenText } from '../dist/data/screen-text.js';
+import { screenText } from '../dist/game/ui/screen-text.js';
 import { GameComponents } from '../dist/game/components.js';
 
 // The live parts of the screen text read domain values (a stage number, a player count, initials).

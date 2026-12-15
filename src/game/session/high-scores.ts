@@ -1,7 +1,6 @@
 import { fontTiles, GlyphTile, isTypedNameCharacter } from '../../data/font.js';
-import { initialHighScoreTable } from '../../data/high-score-table.js';
 import { TileGrid } from '../rendering/video-format.js';
-import { highScoreTable, screenText } from '../../data/screen-text.js';
+import { highScoreTable, screenText } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
@@ -43,6 +42,30 @@ export interface HighScoreEntry {
   name: string;
 }
 
+/** The initials and points a new game starts with, best first (the original game's table). */
+const STARTING_SCORES: Readonly<Record<string, number>> = {
+  AMB: 9820,
+  NSB: 9780,
+  BOG: 8180,
+  RIC: 8160,
+  TEX: 7770,
+  RAY: 6070,
+  NMB: 6010,
+  DAV: 5760,
+  BSB: 2250,
+  WIL: 1730,
+};
+
+/** The starting table: the ranked rows, then the empty row a new score takes. */
+function startingHighScores(): HighScoreEntry[] {
+  const ranked = Object.entries(STARTING_SCORES).map(([name, points]) => ({
+    score: scoreFromPoints(points),
+    name,
+  }));
+
+  return [...ranked, { score: scoreFromPoints(0), name: BLANK_NAME }];
+}
+
 /** The cell a name is being typed into, and what its blinking cursor currently shows. */
 interface NameCursor {
   rank: number;
@@ -63,7 +86,7 @@ export class HighScores {
 
   /** Polls since the last key during name entry; undefined until a name is entered. */
   idlePolls: number | undefined;
-  entries: HighScoreEntry[] = initialHighScoreTable();
+  entries: HighScoreEntry[] = startingHighScores();
 
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
   cursorBlinkedOn = false;
