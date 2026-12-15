@@ -1,7 +1,8 @@
+// Serves actor-play.json: records actor behaviour in play as digests of entity records (via adapters/recorded-entity.mjs).
 import { createHash } from 'node:crypto';
-import { BadstrGame } from '../dist/game/controller.js';
-import { loadRuntimeArtwork } from './artwork.mjs';
-import { recordedEntity } from './recorded-entity.mjs';
+import { BadstrGame } from '../../../dist/game/controller.js';
+import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
+import { recordedEntity } from '../../adapters/recorded-entity.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
 // alternating turns, deaths, respawns and continues, and a one-player stage with held attacks while

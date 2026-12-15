@@ -6,7 +6,7 @@ import { BadstrGame } from '../dist/game/controller.js';
 import { GameComponents } from '../dist/game/components.js';
 import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { PlayerActor } from '../dist/game/actors/player.js';
-import { loadRuntimeArtwork } from './artwork.mjs';
+import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { replayCanvas } from './replays/visible.mjs';
 
 const artwork = loadRuntimeArtwork();

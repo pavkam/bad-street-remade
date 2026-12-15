@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { assignPlayerState } from '../session-probe.mjs';
+import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js';
 import { cameraInput, cameraRecording } from './camera-route.mjs';
