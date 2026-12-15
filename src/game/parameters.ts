@@ -28,6 +28,14 @@ const parameters = {
     clearDelayUpdates: 25,
   },
 
+  entities: {
+    /**
+     * An opponent's inactivity timeout counts down once every this many updates, so a spawn's
+     * timeout in seconds must be a whole number of these steps (multiples of 0.32 seconds).
+     */
+    timeoutStepUpdates: 16,
+  },
+
   timeBonus: {
     /** The seconds left are credited in this many rounds of ones, tens and hundreds. */
     rounds: 10,

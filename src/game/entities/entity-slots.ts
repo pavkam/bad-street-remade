@@ -1,9 +1,6 @@
 /** Slots in the entity pool: the player's and the other actors'. */
 export const ENTITY_CAPACITY = 5;
 
-/** Entity timeouts count down once every this many updates. */
-export const ENTITY_TIMEOUT_PRESCALER = 16;
-
 /** At most this many actors may hold shared-variant artwork at once; a spawn waits otherwise. */
 export const MAX_SHARED_ASSET_OWNERS = 2;
 
