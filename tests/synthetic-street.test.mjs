@@ -16,7 +16,7 @@ const syntheticStreet = {
   id: 11,
   nextId: 6,
   timeLimitSeconds: 90,
-  enemyReach: 32,
+  enemyReach: 64,
   fastMomentum: true,
   artVariant: 6,
   backgroundLayout: 0,

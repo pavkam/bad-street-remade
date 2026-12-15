@@ -32,7 +32,7 @@ class BrawlerActor extends CombatantActor {
 
   *approach() {
     this.face('linked');
-    this.react('interruptible', () => this.horizontalPlayerDistance() < 22, {
+    this.react('interruptible', () => this.horizontalPlayerDistance() < 44, {
       create: () => this.strike(),
     });
 

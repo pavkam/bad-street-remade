@@ -6,10 +6,10 @@ import { CombatantActor } from '../combatant.js';
 
 /** The renderer's response count after the gorilla's throw. */
 const SHORT_RENDERER_RESPONSE = 5;
-/** Pixels within which the player is close enough for the projectile attack. */
-const PROJECTILE_RANGE = 33;
-/** Pixels within which the player is close enough to leap at. */
-const LEAP_RANGE = 45;
+/** World units within which the player is close enough for the projectile attack. */
+const PROJECTILE_RANGE = 66;
+/** World units within which the player is close enough to leap at. */
+const LEAP_RANGE = 90;
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {

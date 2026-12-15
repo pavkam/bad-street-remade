@@ -18,7 +18,7 @@ import { SoundSequence } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { Actor } from './actor.js';
 import { wrapStep } from '../entities/coordinates.js';
-import { sceneCoordinate, worldCoordinate } from '../world/projection.js';
+import { sceneCoordinate, toWorldUnits, worldCoordinate } from '../world/projection.js';
 
 /** What each jump-momentum increase adds (the total saturates at a byte). */
 const JUMP_MOMENTUM_STEP = 65;
@@ -341,8 +341,9 @@ export abstract class ActorWorld extends Actor {
     this.state.previousArtwork = this.state.savedArtwork;
   }
 
+  /** How far the player is along the street, in world units. */
   horizontalPlayerDistance(): number {
-    return Math.abs(this.state.projectedX - this.game.entities.player.projectedX);
+    return toWorldUnits(Math.abs(this.state.projectedX - this.game.entities.player.projectedX));
   }
 
   /**
@@ -374,7 +375,7 @@ export abstract class ActorWorld extends Actor {
     this.state.boundaryMode = BoundaryMode.None;
   }
 
-  /** Whether the player is closer than the stage's reach, which is its timer value (`enemyReach`). */
+  /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */
   isPlayerWithinStageReach(): boolean {
     return (
       this.horizontalPlayerDistance() <

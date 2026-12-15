@@ -17,7 +17,7 @@ export const seventhStreet = {
   timeLimitSeconds: 130,
   // Pixels (before the margin) within which enemies act on the player.
   // From the fourth street on, enemies engage from 32 pixels, the longest reach.
-  enemyReach: 32,
+  enemyReach: 64,
   fastMomentum: true,
   backgroundLayout: 1,
   colors: DEFAULT_STREET_PALETTE,
