@@ -15,7 +15,7 @@ import {
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { scoreFromPoints } from '../../../dist/game/session/score-value.js';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { inPoseOrder } from '../../adapters/artwork.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
@@ -183,7 +183,7 @@ async function highScores() {
 }
 
 function artwork() {
-  const decoded = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+  const decoded = BUNDLED_ARTWORK;
 
   return {
     title: Object.fromEntries(

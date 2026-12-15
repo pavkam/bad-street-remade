@@ -12,7 +12,7 @@ import {
   FramePhase,
   MotionPhase,
 } from '../entities/motion-rules.js';
-import { EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
+import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -34,7 +34,7 @@ import {
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
-import { sceneCoordinate, toWorldUnits, worldCoordinate } from '../world/projection.js';
+import { sceneCoordinate, worldCoordinate } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 
@@ -66,9 +66,9 @@ export interface ActorUpdate {
 
 /** The renderer's response count after the player's attacker heading is set from an actor. */
 const SIDE_RESPONSE_RENDERER_COUNT = 20;
-/** Pixels of the screen an actor must be strictly between to count as in its exit band. */
-const EXIT_BAND_START = 169;
-const EXIT_BAND_END = 221;
+/** Projected x, in world units, that an actor must be strictly between to count as in its exit band. */
+const EXIT_BAND_START = 338;
+const EXIT_BAND_END = 442;
 
 /** The range of the random draw behind every "at least this threshold" decision. */
 export const RANDOM_RANGE = 200;
@@ -76,13 +76,13 @@ export const RANDOM_RANGE = 200;
 const NEW_ACTOR_LOCK_TICKS = 2;
 
 /**
- * How far a linked actor's bearing point lies from its projected x: 33 pixels ahead when facing
- * right and 33 behind when facing left (the original stores the latter as 223, which is -33 on a
- * page of 256).
+ * How far a linked actor's bearing point lies from its projected x: 66 world units ahead when
+ * facing right and 66 behind when facing left (the original stores the latter as 223 of 256 on its
+ * page of pixels, which is -33 there).
  */
-const LINKED_BEARING_DISTANCE = 33;
-/** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
-const PAGE_COMPARISON_ORIGIN = 195;
+const LINKED_BEARING_DISTANCE = 66;
+/** Linked bearings are compared in a world whose wrap point sits at this x (see `face`). */
+const COMPARISON_ORIGIN = 390;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
@@ -289,13 +289,13 @@ export abstract class Actor {
       case 'linked':
       case 'linked-bearing': {
         // Faces the linked actor, or the point a fixed distance ahead of it (its bearing). Both
-        // positions are measured from this point of the page before they are compared, so the
-        // comparison turns at the page's wrap point at x = 195 rather than at 0.
+        // positions are measured from this point of the world before they are compared, so the
+        // comparison turns at the world's wrap point at x = 390 rather than at 0.
         const linked = state.linked;
-        const origin = PAGE_COMPARISON_ORIGIN;
+        const origin = COMPARISON_ORIGIN;
         const targetX =
           mode === 'linked-bearing'
-            ? sceneCoordinate(
+            ? worldCoordinate(
                 linked.projectedX +
                   (linked.facing === Facing.Right
                     ? LINKED_BEARING_DISTANCE
@@ -303,9 +303,8 @@ export abstract class Actor {
               )
             : linked.projectedX;
 
-        this.game.entities.interactionFar = sceneCoordinate(targetX - origin);
         state.facing =
-          sceneCoordinate(state.projectedX - origin) >= sceneCoordinate(targetX - origin)
+          worldCoordinate(state.projectedX - origin) >= worldCoordinate(targetX - origin)
             ? Facing.Left
             : Facing.Right;
         state.direction = state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
@@ -347,9 +346,7 @@ export abstract class Actor {
       facing === Facing.Right
         ? spawn.xOffset
         : sceneCoordinate(
-            heldArtwork(this.state).linkedAnchorWidth -
-              spawn.xOffset -
-              heldArtwork(created).linkedAnchorWidth,
+            heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width,
           );
     const signed = signedByte(offset);
 
@@ -395,14 +392,8 @@ export abstract class Actor {
   }
 
   broadcast(signal: ActorSignal): void {
-    for (let slot = this.game.entities.items.length - 1; slot >= 0; slot--) {
-      const other = this.game.entities.slot(slot);
-
-      if (
-        slot === this.slot ||
-        isUnusedEntityRole(other.role) ||
-        other.artwork === ArtworkVariant.Prop
-      ) {
+    for (const { slot, entity: other } of this.game.entities.inUse()) {
+      if (slot === this.slot || other.artwork === ArtworkVariant.Prop) {
         continue;
       }
 
@@ -515,13 +506,21 @@ export abstract class Actor {
     return true;
   }
 
+  /**
+   * True in `percent` rolls of a hundred: the draw (0 to 199) is among the top `percent` percent of
+   * its range. A decision's odds are written this way, never as the draw's threshold.
+   */
+  chance(percent: number): boolean {
+    return this.randomAtLeast(RANDOM_RANGE - percent * 2);
+  }
+
   randomAtLeast(threshold: number): boolean {
     return this.game.randomInteger(RANDOM_RANGE) >= threshold;
   }
 
   /** How far the player is along the street, in world units. */
   horizontalPlayerDistance(): number {
-    return toWorldUnits(Math.abs(this.state.projectedX - this.game.entities.player.projectedX));
+    return Math.abs(this.state.projectedX - this.game.entities.player.projectedX);
   }
 
   setPlayerAttackerHeading(): void {

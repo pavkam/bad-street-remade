@@ -1,4 +1,4 @@
-import { ActionMode } from '../action.js';
+import { ActionMode, type ActionSelection } from '../action.js';
 import type { ActorFrame, ActorInteraction, ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
@@ -17,6 +17,11 @@ export interface ProjectileMove {
  * granny's purse and the invisible projectile are this; so is any projectile a family brings.
  */
 export abstract class ProjectileActor extends EffectActor {
+  /** What a plain throw does when it appears: fly until it hits. It has no other start. */
+  protected flyFromStart(move: ProjectileMove): ActionSelection {
+    return this.select(() => this.flyUntilHit(move), 'spawn:default');
+  }
+
   protected *flyUntilHit(move: ProjectileMove): ActorSequence {
     this.state.actionMode = ActionMode.Locked;
     this.leaveAtScreenEdge(() => this.expire(move));

@@ -39,8 +39,6 @@ export const moves = {
   },
   boundaryApproach: {
     beforeProjectile: step(poses.KnuckleStand),
-    /** A roll at least this makes him jump-attack again instead of advancing on the player. */
-    jumpAgainThreshold: 100,
   },
   boundaryTurn: {
     turned: step(poses.KnuckleStand, { ground: true, stop: true }),

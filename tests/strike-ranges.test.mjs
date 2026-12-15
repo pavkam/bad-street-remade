@@ -68,21 +68,69 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   assert.ok(landed > 0);
 });
 
-test('a distance or height between two art pixels, or an upside-down range, is rejected', () => {
-  assert.throws(
-    () => interactionTable({ 0: hit(Impact.Combination, { height: -41, near: 0, far: 60 }) }),
-    /not a multiple of two world units/,
-  );
-  assert.throws(
-    () => interactionTable({ 0: hit(Impact.Combination, { height: -40, near: 1, far: 60 }) }),
-    /not a multiple of two world units/,
-  );
+test('an upside-down range is rejected', () => {
   assert.throws(
     () =>
       interactionTable({
         0: hit(Impact.Combination, { height: { top: -20, bottom: -40 }, near: 0, far: 60 }),
       }),
     /top of a height range lies below its bottom/,
+  );
+});
+
+// Positions move on the rule grid of two world units, so a reach boundary between two grid lines acts
+// like the next grid line to the right (higher x). Facing right that is the next multiple up (15 acts
+// as 16); facing left the distances are measured leftwards, so it is the next multiple down (15 acts
+// as 14).
+test('an odd reach acts like its neighbour to the right: the even one above facing right, below facing left', () => {
+  const sweep = (near, far, facing) => {
+    const game = new GameComponents(() => 0);
+
+    game.actorContext.interactions[0] = interactionTable({
+      0: hit(Impact.Combination, { height: -40, near, far }, 1),
+    })[0];
+    const [attacker, target] = game.entities.items;
+
+    for (const entity of [attacker, target]) {
+      entity.geometryPose = STAND;
+      entity.geometryFacing = facing;
+      entity.groundRow = 128;
+    }
+
+    attacker.projectedX = 200;
+    const across = [];
+
+    for (let offset = -160; offset <= 160; offset += 2) {
+      target.projectedX = 200 + offset;
+
+      if (
+        game.geometry.overlapsEntityInteractionHorizontally(0, 1, game.actorContext.interactions[0])
+      ) {
+        across.push(offset);
+      }
+    }
+
+    return across;
+  };
+
+  const cases = [
+    { odd: [15, 51], right: [16, 52], left: [14, 50] },
+    { odd: [-9, 33], right: [-8, 34], left: [-10, 32] },
+    { odd: [1, 61], right: [2, 62], left: [0, 60] },
+  ];
+
+  for (const { odd, right, left } of cases) {
+    const facingRight = sweep(odd[0], odd[1], 0);
+    const facingLeft = sweep(odd[0], odd[1], 1);
+
+    assert.ok(facingRight.length > 0 && facingLeft.length > 0);
+    assert.deepEqual(facingRight, sweep(right[0], right[1], 0), `${String(odd)} facing right`);
+    assert.deepEqual(facingLeft, sweep(left[0], left[1], 1), `${String(odd)} facing left`);
+  }
+
+  // An odd height needs no grid: any whole row is a row.
+  assert.doesNotThrow(() =>
+    interactionTable({ 0: hit(Impact.Combination, { height: -41, near: 0, far: 60 }) }),
   );
 });
 

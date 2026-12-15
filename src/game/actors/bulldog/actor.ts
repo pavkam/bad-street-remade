@@ -5,6 +5,7 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { moves } from './moves.js';
+import { tuning } from './tuning.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class BulldogActor extends CombatantActor {
@@ -58,7 +59,7 @@ export class BulldogActor extends CombatantActor {
     yield this.presentFrame(move.crouch);
     yield* this.leapAttack();
 
-    if (!this.randomAtLeast(move.skipBarkThreshold)) {
+    if (!this.chance(tuning.nearAttack.skipBarkPercent)) {
       yield* this.soundAttack();
       yield* this.standingAttack();
       yield* this.standingAttack();

@@ -20,7 +20,7 @@ from the real code or from them:
 - **Preset.** A numbered way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
-- **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a bitmap pixel): positions, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`). Only a pose sheet's own measurements (`anchor`, hurt boxes, sizes) are in bitmap pixels.
+- **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`).
 
 ## Imports
 
@@ -53,20 +53,35 @@ The sources are listed below; tests import the same modules from the built `dist
 | What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
 | Its behaviour                       | `src/game/actors/<family>/actor.ts`, named in its `kinds` entry in `src/game/actors/families.ts`                                                                    | code             |
 
+## Tuning an enemy
+
+What an enemy decides by chance, and how many laps it patrols, is written in its own `src/game/actors/<family>/tuning.ts` as one `tuning` object grouped by the move it governs (see `mafioso/tuning.ts`), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is. What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
+
 ## 1. Poses
 
 A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
 bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
 so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 
-- `anchor`: pixels from the picture's left edge to the actor's origin when facing right. Facing left
+All of it is in world units, whatever resolution the pictures are drawn at.
+
+- `anchor`: units from the picture's left edge to the actor's origin when facing right. Facing left
   mirrors the picture around the origin.
 - `hurt`: where the pose can be hit: `near` to `far` along the facing, `floor` to `ceiling` above the ground.
 - `drawn`: the picture's extent (`bearing`, `width`, `bottomInset`, `height`), used to place it and to
-  repaint what it covered. The width is the bitmap's width and the height twice its rows; the data states
-  both because the pose tables are built before any bitmap is decoded, and
+  repaint what it covered. The width and height are the bitmap's, scaled by the sheet's `artScale`; the data
+  states both because the pose tables are built before any bitmap is decoded, and
   `tests/actor-poses.test.mjs` fails if a number disagrees with its bitmap (blank poses draw nothing, and
   six verified heights differ, all listed there).
+
+A sheet states the resolution of its pictures once, as the `artScale` option of `poseSheet`
+(`poseSheet(folder, poses, reactions, pictures, { artScale: 2 })`): a whole number, 1 by default.
+1 is the resolution of the shipped pictures (one bitmap pixel for two world units each way), 2 is
+a picture drawn twice as large (one pixel for one unit), 4 four times. The sheet derives the width
+and height from the bitmap's size (a size that is not a whole number of units is refused), and the
+authored numbers stay the same whatever the scale: `tests/hopper-enemy.test.mjs` plays the Hopper from
+its pictures drawn at 2x (`tests/assets/hopper-2x`) and gets the same game, update by update. The
+renderer draws artScale 1 only for now and refuses a sheet with another, with an error that names it.
 
 `poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
 A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
@@ -85,7 +100,7 @@ sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the k
 A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
 
 ```js
-const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, by name ('hopper/stand.bmp')
+const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, decoded, by name ('hopper/stand.bmp')
 const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, pictures);
 
 const HOPPER = {
@@ -95,12 +110,12 @@ const HOPPER = {
 };
 ```
 
-- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.bmp`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a transparent frame is `BLANK_PICTURE`.
+- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.bmp`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a transparent frame is `BLANK_PICTURE`.
 - A kind has `poses` (its own sheet) **or** `sheet` (the number of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
 - Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
-- In the page, `pictureFolder('hopper', directory)` in `tools/picture-folder.mjs` is an esbuild plugin: `import pictures from 'badstr:pictures:hopper'` is every bitmap below the folder as data URLs, found by looking in the folder (no list to edit), and `embeddedPictures` (`src/resources.ts`) turns them back into the bytes a family's `pictures` holds.
+- In the page, `pictureFolder('hopper', directory)` in `tools/picture-folder.mjs` is an esbuild plugin: `import pictures from 'badstr:pictures:hopper'` is every bitmap below the folder, decoded when the page is built (found by looking in the folder: no list to edit), and `pictureRecord` (`src/resources.ts`) turns it into the decoded bitmaps a family's `pictures` holds. A bitmap that is damaged or has the wrong palette stops the build with its file name and what is wrong.
 
 ### Artwork and entry positions
 
@@ -176,13 +191,16 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
   height grows downward, so above the ground is negative**. It is one height, or a range
   `{ top: -80, bottom: -20 }` that lands on any target whose hurt box it overlaps (one height is the
-  range whose ends meet). Every distance and height is a multiple of two world units, one art
-  pixel; the registry rejects the rest. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
+  range whose ends meet). Positions move on the rule grid of two world units (`RULE_GRID_UNITS`), so a
+  horizontal boundary between two grid lines acts like the next grid line to the right: facing right a reach
+  from 15 acts as from 16 and one to 51 as to 52, facing left (distances run leftwards) 15 acts as 14 and
+  51 as 50. Write even distances and the question does not arise (`tests/strike-ranges.test.mjs` pins it);
+  heights are rows and may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
   `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
   step over its window; the attacker may be any entity, a thrown object included.
-- Write the numbers signed, as above. `interactionsOf(families)` turns them into the engine's byte form
-  (`InteractionDefinition`, `height: -40 & 255` halved to art pixels) and the built-in `HITS` table in `src/game/actors/interactions.ts` goes the same way
-  through `INTERACTION_TABLE`; never write the byte form yourself.
+- Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
+  the same signed world units; the sums they enter wrap where they are made, so `-10` and `502` are the same reach) and the built-in `HITS`
+  table in `src/game/actors/interactions.ts` goes the same way through `INTERACTION_TABLE`.
 - A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's id; an optional `anchor` names the
   linked entity's anchor the reach is measured from instead of the actor's own.
 - The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
@@ -256,7 +274,7 @@ slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The o
 `SpawnBehavior` (`MafiosoActor.initialBehavior` switches on it).
 
 Move decisions that depend on the player or on chance go through `this` helpers
-(`horizontalPlayerDistance()`, in world units, and `randomAtLeast(threshold)`). Never call `Math.random` in an actor; the game
+(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in the enemy's `tuning.ts`). Never call `Math.random` in an actor; the game
 injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
@@ -315,7 +333,8 @@ _Decide and react_
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
-- `randomAtLeast(threshold)`: the injected random draw against a threshold (never `Math.random`).
+- `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
+- `randomAtLeast(threshold)`: the same draw against a threshold of its range, for odds that are not whole percents (the granny's reward threshold).
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
 - `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
 - A move that repeats a count of times is an ordinary `for` loop in the generator; its counter is a local, so it survives a suspension and a resume. (`sharedCountLeft(passes)` is the original's one shared counter, kept for the shipped moves; see below. Do not use it.)
@@ -453,7 +472,7 @@ These come from the original and are covered by replays and the reference. They 
 
 ## What the bitmaps can and cannot tell
 
-A pose's drawn width and height come from its bitmap. The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`). Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line. `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
+A pose's drawn width and height come from its bitmap (scaled to world units). The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`). Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line. `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
 
 ## What an actor may use of the game
 

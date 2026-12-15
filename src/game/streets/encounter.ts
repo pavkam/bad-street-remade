@@ -4,7 +4,7 @@ import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetCamera } from '../world/street-camera.js';
 import type { GameComponents } from '../components.js';
-import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
+import { EntityRole } from '../entities/entity-slots.js';
 import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
@@ -56,6 +56,7 @@ export interface EncounterContext {
     EntityPool,
     | 'checkSpawnCapacityAndFindSlot'
     | 'countActiveEntitiesAndPresetMatches'
+    | 'enemies'
     | 'items'
     | 'playerEntitySlot'
   >;
@@ -117,20 +118,13 @@ export class Encounter extends Script<boolean> {
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requestedPreset: number | undefined = cast && this.presetOf(cast, which.from);
 
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      const actor = this.game.entities.items[slot];
-
-      if (
-        !actor ||
-        isUnusedEntityRole(actor.role) ||
-        actor.artwork === ArtworkVariant.Prop ||
-        slot === this.game.entities.playerEntitySlot
-      ) {
+    for (const { entity } of this.game.entities.enemies()) {
+      if (entity.artwork === ArtworkVariant.Prop) {
         continue;
       }
 
-      if (requestedPreset === undefined || actor.spawnPreset === requestedPreset) {
-        actor.timeoutTrigger = 1;
+      if (requestedPreset === undefined || entity.spawnPreset === requestedPreset) {
+        entity.timeoutTrigger = 1;
       }
     }
   }

@@ -6,6 +6,7 @@ import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { Screen } from '../screen.js';
+import { toPixels } from '../../world/projection.js';
 import { HUD_REPAINT_EXTRA_UNITS, type SceneRenderer } from './renderer.js';
 import { SPRITE_DRAW_ORDER, SPRITE_MARGIN_COLUMNS, SPRITE_MARGIN_ROWS } from './view.js';
 
@@ -71,7 +72,7 @@ export function composeEntitySprites(
     renderer.parts.spriteRenderer.paintSprite(
       bitmap,
       {
-        x: view.box.right - pose.drawn.width,
+        x: view.box.right - toPixels(pose.drawn.width),
         y: view.box.top,
         mirrored: entity.facing !== Facing.Right,
         rowCount,

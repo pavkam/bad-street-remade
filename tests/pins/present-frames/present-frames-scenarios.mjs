@@ -3,11 +3,11 @@ import { completionOfByte } from '../../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { BadstrGame } from '../../../dist/game/controller.js';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { replayCanvas } from '../../replays/visible.mjs';
 import { passedStageDigitOf, setScore } from '../../adapters/session-probe.mjs';
 
-const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+const artwork = BUNDLED_ARTWORK;
 const PRESENT_BUDGET = 9000;
 
 // A seeded sequence so every actor choice is the same in every profile and every build.

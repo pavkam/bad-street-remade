@@ -1,4 +1,5 @@
 import { moves } from './moves.js';
+import { tuning } from './tuning.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn } from '../actor.js';
@@ -51,7 +52,7 @@ export class KarateGuyActor extends CombatantActor {
   protected *nearAttack(): ActorSequence {
     const move = moves.nearAttack;
 
-    if (this.randomAtLeast(move.rollInsteadThreshold)) {
+    if (this.chance(tuning.nearAttack.rollInsteadPercent)) {
       yield* this.patrol();
 
       return;

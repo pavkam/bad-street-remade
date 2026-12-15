@@ -1,11 +1,12 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { UNTOUCHABLE } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 /** The SpeechBubble's poses, in the order its sprite sheet holds them (never sort it). */
 export const speechBubbleSheet = poseSheet('speech-bubble', {
-  Exclamation: { anchor: 24, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 } },
-  NiceDog: { anchor: 24, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 } },
-  Brute: { anchor: 24, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 } },
+  Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
+  NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
+  Brute: { anchor: 48, hurt: UNTOUCHABLE },
 });
 
 /** The FlyingHeart's poses, in the order its sprite sheet holds them (never sort it). */
@@ -13,14 +14,14 @@ export const flyingHeartSheet = poseSheet(
   'flying-heart',
   {
     Winged: {
-      anchor: 12,
-      hurt: { near: 9, far: 16, floor: 14, ceiling: 40 },
+      anchor: 24,
+      hurt: { near: 18, far: 32, floor: 28, ceiling: 80 },
       bottomInset: 20,
       height: 14,
     },
     Heart: {
-      anchor: 12,
-      hurt: { near: 9, far: 17, floor: 14, ceiling: 39 },
+      anchor: 24,
+      hurt: { near: 18, far: 34, floor: 28, ceiling: 78 },
       bottomInset: 22,
       height: 10,
     },
@@ -33,8 +34,8 @@ export const invisibleProjectileSheet = poseSheet(
   'invisible-projectile',
   {
     Blank: {
-      anchor: 12,
-      hurt: { near: 3, far: 21, floor: 3, ceiling: 18 },
+      anchor: 24,
+      hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
       picture: BLANK_PICTURE,
     },
   },
@@ -46,20 +47,20 @@ export const bombSheet = poseSheet(
   'bomb',
   {
     FuseFirst: {
-      anchor: 12,
-      hurt: { near: 7, far: 14, floor: 14, ceiling: 39 },
+      anchor: 24,
+      hurt: { near: 14, far: 28, floor: 28, ceiling: 78 },
       bottomInset: 20,
       height: 22,
     },
     FuseSecond: {
-      anchor: 12,
-      hurt: { near: 5, far: 12, floor: 14, ceiling: 39 },
+      anchor: 24,
+      hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
       bottomInset: 20,
       height: 22,
     },
     Explosion: {
-      anchor: 12,
-      hurt: { near: 5, far: 12, floor: 14, ceiling: 39 },
+      anchor: 24,
+      hurt: { near: 10, far: 24, floor: 28, ceiling: 78 },
       bottomInset: 22,
       height: 22,
     },

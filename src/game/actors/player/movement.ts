@@ -1,18 +1,11 @@
 import { moves } from './moves.js';
 import type { JumpArc, JumpArcs } from '../shared/types.js';
-import { BYTE_MASK } from '../../encoding.js';
+import { GameParameters } from '../../parameters.js';
 import { wrapRows } from '../../entities/coordinates.js';
 import { ActorSignal } from '../action.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
 import type { ActorSequence } from '../actor.js';
 import type { PlayerActor } from './actor.js';
-
-/** Rows the player rises while a jump kick can hit. */
-const JUMP_KICK_RISE = 32;
-/** What each jump-momentum increase adds (the total saturates at a byte). */
-const JUMP_MOMENTUM_STEP = 65;
-/** Jump momentum from which a jump counts as long. */
-const LONG_JUMP_THRESHOLD = 195;
 
 /** Player locomotion: standing, crouching, walking and jumping. */
 export class PlayerMovementMoves {
@@ -26,7 +19,10 @@ export class PlayerMovementMoves {
     // its writers are this, the scheduler's decay (floored at 0) and the pool's reset to 0.
     const entities = this.player.game.entities;
 
-    entities.jumpMomentum = Math.min(entities.jumpMomentum + JUMP_MOMENTUM_STEP, BYTE_MASK);
+    entities.jumpMomentum = Math.min(
+      entities.jumpMomentum + GameParameters.jump.momentumStep,
+      GameParameters.jump.momentumCap,
+    );
 
     if (this.hasShortJumpMomentum()) {
       return jumps.lowTuck;
@@ -106,21 +102,21 @@ export class PlayerMovementMoves {
 
   /** Raises the player for the jump kick's hit window, wrapping within a page. */
   riseForKick(): void {
-    this.player.state.y = wrapRows(this.player.state.y + JUMP_KICK_RISE);
+    this.player.state.y = wrapRows(this.player.state.y + GameParameters.jump.kickRise);
   }
 
   /** Brings the player back down after the jump kick's hit window. */
   descendFromKick(): void {
-    this.player.state.y = wrapRows(this.player.state.y - JUMP_KICK_RISE);
+    this.player.state.y = wrapRows(this.player.state.y - GameParameters.jump.kickRise);
   }
 
   /** Whether the jump has built up less momentum than a long jump needs. */
   hasShortJumpMomentum(): boolean {
-    return this.player.game.entities.jumpMomentum < LONG_JUMP_THRESHOLD;
+    return this.player.game.entities.jumpMomentum < GameParameters.jump.longJumpMomentum;
   }
 
-  /** Whether the jump momentum is still below its maximum (a byte). */
+  /** Whether the jump momentum is still below its cap. */
   hasUnsaturatedJumpMomentum(): boolean {
-    return this.player.game.entities.jumpMomentum < BYTE_MASK;
+    return this.player.game.entities.jumpMomentum < GameParameters.jump.momentumCap;
   }
 }

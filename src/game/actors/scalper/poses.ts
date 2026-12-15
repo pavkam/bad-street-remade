@@ -1,4 +1,5 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { Band, body, Span } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
@@ -9,10 +10,10 @@ import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'scalper',
   {
-    WalkUpright: { anchor: 24, hurt: { near: 7, far: 16, floor: 38, ceiling: 58 }, bearing: 2 },
-    WalkWide: { anchor: 24, hurt: { near: 4, far: 13, floor: 37, ceiling: 61 } },
-    WalkForward: { anchor: 24, hurt: { near: 10, far: 17, floor: 14, ceiling: 39 } },
-    OpenCoat: { anchor: 24, hurt: { near: 3, far: 11, floor: 14, ceiling: 36 } },
+    WalkUpright: { anchor: 48, hurt: { near: 14, far: 32, floor: 76, ceiling: 116 }, bearing: 4 },
+    WalkWide: { anchor: 48, hurt: { near: 8, far: 26, floor: 74, ceiling: 122 } },
+    WalkForward: { anchor: 48, hurt: { near: 20, far: 34, floor: 28, ceiling: 78 } },
+    OpenCoat: { anchor: 48, hurt: { near: 6, far: 22, floor: 28, ceiling: 72 } },
   },
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
 );
@@ -22,48 +23,48 @@ export const invisibleSheet = poseSheet(
   'invisible-scalper',
   {
     BlankA: {
-      anchor: 24,
-      hurt: { near: 5, far: 17, floor: 12, ceiling: 40 },
+      anchor: 48,
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankB: {
-      anchor: 24,
-      hurt: { near: 5, far: 17, floor: 12, ceiling: 40 },
+      anchor: 48,
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankC: {
-      anchor: 24,
-      hurt: { near: 5, far: 17, floor: 12, ceiling: 40 },
+      anchor: 48,
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankD: {
-      anchor: 24,
-      hurt: { near: 5, far: 17, floor: 12, ceiling: 40 },
+      anchor: 48,
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankE: {
-      anchor: 24,
-      hurt: { near: 5, far: 17, floor: 12, ceiling: 40 },
+      anchor: 48,
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankF: {
-      anchor: 24,
-      hurt: { near: 4, far: 13, floor: 14, ceiling: 40 },
+      anchor: 48,
+      hurt: { near: 8, far: 26, floor: 28, ceiling: 80 },
       picture: BLANK_PICTURE,
     },
     BlankG: {
-      anchor: 24,
-      hurt: { near: 8, far: 14, floor: 14, ceiling: 40 },
+      anchor: 48,
+      hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
       picture: BLANK_PICTURE,
     },
     BlankH: {
-      anchor: 24,
-      hurt: { near: 8, far: 14, floor: 14, ceiling: 40 },
+      anchor: 48,
+      hurt: { near: 16, far: 28, floor: 28, ceiling: 80 },
       picture: BLANK_PICTURE,
     },
     BlankI: {
-      anchor: 24,
-      hurt: { near: 7, far: 14, floor: 14, ceiling: 40 },
+      anchor: 48,
+      hurt: { near: 14, far: 28, floor: 28, ceiling: 80 },
       picture: BLANK_PICTURE,
     },
   },

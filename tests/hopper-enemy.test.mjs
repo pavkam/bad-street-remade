@@ -19,7 +19,7 @@ import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
-import { embeddedPictures, spritesWithPictures } from '../dist/resources.js';
+import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
@@ -28,7 +28,7 @@ import { completionOfByte } from './adapters/stage-completion.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { traceMove } from './adapters/move-trace.mjs';
-import { HOPPER_PICTURES, pictures } from './adapters/hopper-family.mjs';
+import { HOPPER_PICTURES, pictures, pictures2x } from './adapters/hopper-family.mjs';
 
 // The second worked enemy of docs/authoring-enemies.md: it throws a projectile of its own kind,
 // jumps on an arc of its own and brings its own pictures and pose sheets from its own folder
@@ -39,131 +39,189 @@ const ids = claimIds(FAMILIES, {
   presets: ['hopper', 'spark'],
   hits: ['spark'],
 });
-const BODY = { near: 4, far: 15, floor: 12, ceiling: 40 };
-const hopperSheet = poseSheet(
-  'hopper',
-  {
-    StepWide: { anchor: 10, hurt: BODY },
-    Stand: { anchor: 10, hurt: BODY },
-    StepNear: { anchor: 10, hurt: BODY },
-    Throw: { anchor: 10, hurt: BODY },
-    Jump: { anchor: 10, hurt: BODY },
-    Crouch: { anchor: 10, hurt: { ...BODY, ceiling: 34 } },
-    Hurt: { anchor: 10, hurt: BODY },
-    Down: { anchor: 10, hurt: { near: 4, far: 18, floor: 2, ceiling: 13 } },
-  },
-  // What the shared hit reactions and the standard exit show, each a pose of this sheet.
-  {
-    stance: 'StepWide',
-    walkSecond: 'Stand',
-    walkThird: 'StepNear',
-    recoil: 'Hurt',
-    grounded: 'Down',
-    reel: 'Hurt',
-    head: 'Hurt',
-    flinch: 'Crouch',
-  },
-  pictures,
-);
-const sparkSheet = poseSheet(
-  'spark',
-  {
-    Bright: { anchor: 5, hurt: { near: 0, far: 10, floor: 0, ceiling: 18 } },
-    Dim: { anchor: 5, hurt: { near: 0, far: 10, floor: 0, ceiling: 18 } },
-  },
-  {},
-  pictures,
-);
-const poses = hopperSheet.poses;
+// World units: twice the pixels the numbers were first written in.
+const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
 
-/** The Hopper's moves: a throw and a jump (rows per update, negative is up; the arc ends where it began). */
-const moves = {
-  walk: {
-    stride: [
-      step(poses.StepWide, { hold: 2, ground: true, speed: 3.75 }),
-      step(poses.Stand, { hold: 2 }),
-      step(poses.StepNear, { hold: 2 }),
-    ],
-  },
-  throwSpark: {
-    windUp: step(poses.Stand, { hold: 3, stop: true }),
-    release: step(poses.Throw, { hold: 3 }),
-    spark: {
-      preset: ids.presets.spark,
-      behavior: SpawnBehavior.Default,
-      xOffset: 24,
-      yOffset: -40,
-      inheritFacing: true,
+/** The Hopper family with its pictures at the given resolution; the authored numbers are the same. */
+function makeHopper(pictures, artScale) {
+  const hopperSheet = poseSheet(
+    'hopper',
+    {
+      StepWide: { anchor: 20, hurt: BODY },
+      Stand: { anchor: 20, hurt: BODY },
+      StepNear: { anchor: 20, hurt: BODY },
+      Throw: { anchor: 20, hurt: BODY },
+      Jump: { anchor: 20, hurt: BODY },
+      Crouch: { anchor: 20, hurt: { ...BODY, ceiling: 68 } },
+      Hurt: { anchor: 20, hurt: BODY },
+      Down: { anchor: 20, hurt: { near: 8, far: 36, floor: 4, ceiling: 26 } },
     },
-    recover: step(poses.Stand, { hold: 2 }),
-  },
-  jump: {
-    crouch: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
-    ascent: [-14, -8, -4, -2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
-    descent: [2, 4, 8, 14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
-    land: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
-  },
-  spark: {
-    flight: step(sparkSheet.poses.Bright, { speed: 14 }),
-    hit: { definition: ids.hits.spark, anchor: null },
-    hitCue: SoundCueId.Silence,
-    expireCue: SoundCueId.Silence,
-  },
-};
+    // What the shared hit reactions and the standard exit show, each a pose of this sheet.
+    {
+      stance: 'StepWide',
+      walkSecond: 'Stand',
+      walkThird: 'StepNear',
+      recoil: 'Hurt',
+      grounded: 'Down',
+      reel: 'Hurt',
+      head: 'Hurt',
+      flinch: 'Crouch',
+    },
+    pictures,
+    { artScale },
+  );
+  const sparkSheet = poseSheet(
+    'spark',
+    {
+      Bright: { anchor: 10, hurt: { near: 0, far: 20, floor: 0, ceiling: 36 } },
+      Dim: { anchor: 10, hurt: { near: 0, far: 20, floor: 0, ceiling: 36 } },
+    },
+    {},
+    pictures,
+    { artScale },
+  );
+  const poses = hopperSheet.poses;
 
-class HopperActor extends CombatantActor {
-  initialBehavior() {
-    return this.select(this.approach.bind(this), 'spawn:default');
-  }
+  /** The Hopper's moves: a throw and a jump (rows per update, negative is up; the arc ends where it began). */
+  const moves = {
+    walk: {
+      stride: [
+        step(poses.StepWide, { hold: 2, ground: true, speed: 3.75 }),
+        step(poses.Stand, { hold: 2 }),
+        step(poses.StepNear, { hold: 2 }),
+      ],
+    },
+    throwSpark: {
+      windUp: step(poses.Stand, { hold: 3, stop: true }),
+      release: step(poses.Throw, { hold: 3 }),
+      spark: {
+        preset: ids.presets.spark,
+        behavior: SpawnBehavior.Default,
+        xOffset: 24,
+        yOffset: -40,
+        inheritFacing: true,
+      },
+      recover: step(poses.Stand, { hold: 2 }),
+    },
+    jump: {
+      crouch: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
+      ascent: [-14, -8, -4, -2, 0].map((shift) => step(poses.Jump, { shift, speed: 6 })),
+      descent: [2, 4, 8, 14].map((shift) => step(poses.StepNear, { shift, speed: 6 })),
+      land: step(poses.Crouch, { hold: 2, ground: true, stop: true }),
+    },
+    spark: {
+      flight: step(sparkSheet.poses.Bright, { speed: 14 }),
+      hit: { definition: ids.hits.spark, anchor: null },
+      hitCue: SoundCueId.Silence,
+      expireCue: SoundCueId.Silence,
+    },
+  };
 
-  *approach() {
-    this.face('linked');
-    this.react('interruptible', () => this.horizontalPlayerDistance() < 120, {
-      create: () => this.attack(),
-    });
+  class HopperActor extends CombatantActor {
+    initialBehavior() {
+      return this.select(this.approach.bind(this), 'spawn:default');
+    }
 
-    for (;;) {
-      yield* this.presentFrames(moves.walk.stride);
+    *approach() {
+      this.face('linked');
+      this.react('interruptible', () => this.horizontalPlayerDistance() < 120, {
+        create: () => this.attack(),
+      });
+
+      for (;;) {
+        yield* this.presentFrames(moves.walk.stride);
+      }
+    }
+
+    *attack() {
+      yield this.presentFrame(moves.throwSpark.windUp);
+      yield this.presentFrame(moves.throwSpark.release);
+      this.launch(moves.throwSpark.spark);
+      yield this.presentFrame(moves.throwSpark.recover);
+      yield this.presentFrame(moves.jump.crouch);
+      yield* this.presentFrames(moves.jump.ascent);
+      yield* this.presentFrames(moves.jump.descent);
+      yield this.presentFrame(moves.jump.land);
+      yield this.remove();
     }
   }
 
-  *attack() {
-    yield this.presentFrame(moves.throwSpark.windUp);
-    yield this.presentFrame(moves.throwSpark.release);
-    this.launch(moves.throwSpark.spark);
-    yield this.presentFrame(moves.throwSpark.recover);
-    yield this.presentFrame(moves.jump.crouch);
-    yield* this.presentFrames(moves.jump.ascent);
-    yield* this.presentFrames(moves.jump.descent);
-    yield this.presentFrame(moves.jump.land);
-    yield this.remove();
+  class SparkActor extends ProjectileActor {
+    initialBehavior() {
+      return this.select(() => this.flyUntilHit(moves.spark), 'spawn:default');
+    }
   }
-}
 
-class SparkActor extends ProjectileActor {
-  initialBehavior() {
-    return this.select(() => this.flyUntilHit(moves.spark), 'spawn:default');
-  }
-}
-
-const HOPPER = {
-  kinds: {
-    [ids.kinds.hopper]: {
-      actor: HopperActor,
-      artwork: ArtworkVariant.LowerLeft,
-      poses: hopperSheet,
+  const HOPPER = {
+    kinds: {
+      [ids.kinds.hopper]: {
+        actor: HopperActor,
+        artwork: ArtworkVariant.LowerLeft,
+        poses: hopperSheet,
+      },
+      [ids.kinds.spark]: { actor: SparkActor, artwork: ArtworkVariant.Prop, poses: sparkSheet },
     },
-    [ids.kinds.spark]: { actor: SparkActor, artwork: ArtworkVariant.Prop, poses: sparkSheet },
-  },
-  spawns: {
-    [ids.presets.hopper]: { role: ids.kinds.hopper, health: 2, entry: ENTER_FROM_RIGHT },
-    [ids.presets.spark]: { role: ids.kinds.spark, health: 1, entry: ENTER_AT_OWNER },
-  },
-  hits: {
-    [ids.hits.spark]: { impact: Impact.Combination, height: -40, near: 0, far: 20, damage: 1 },
-  },
-  pictures,
-};
+    spawns: {
+      [ids.presets.hopper]: { role: ids.kinds.hopper, health: 2, entry: ENTER_FROM_RIGHT },
+      [ids.presets.spark]: { role: ids.kinds.spark, health: 1, entry: ENTER_AT_OWNER },
+    },
+    hits: {
+      [ids.hits.spark]: { impact: Impact.Combination, height: -40, near: 0, far: 20, damage: 1 },
+    },
+    pictures,
+  };
+
+  return { family: HOPPER, hopperSheet, sparkSheet };
+}
+
+const { family: HOPPER, hopperSheet, sparkSheet } = makeHopper(pictures, 1);
+const poses = hopperSheet.poses;
+
+/** Every update's state of the hopper, its spark and the player: what the rules decided. */
+function playedState(family) {
+  const stage = startCast({
+    families: [...FAMILIES, family],
+    cast: [{ preset: ids.presets.hopper, x: 300 }],
+  });
+  const states = [];
+
+  for (let tick = 0; tick < 120; tick++) {
+    stage.update();
+    states.push(
+      [ids.kinds.hopper, ids.kinds.spark].map((kind) =>
+        stage.withKind(kind).map((entity) => ({
+          x: entity.x,
+          y: entity.y,
+          projectedX: entity.projectedX,
+          facing: entity.facing,
+          health: entity.health,
+          pose: entity.shownPose?.image,
+        })),
+      ),
+      { health: stage.player.health, x: stage.player.x },
+    );
+  }
+
+  return states;
+}
+
+test('a family whose pictures are drawn twice as large plays exactly like the shipped resolution', () => {
+  const double = makeHopper(pictures2x, 2);
+
+  assert.equal(double.hopperSheet.poses.StepWide.artScale, 2);
+  assert.deepEqual(
+    double.hopperSheet.poses.StepWide.drawn,
+    poses.StepWide.drawn,
+    'the picture covers the same world units at twice the pixels',
+  );
+  assert.deepEqual(double.hopperSheet.poses.StepWide.hurt, poses.StepWide.hurt);
+  assert.deepEqual(playedState(double.family), playedState(HOPPER));
+});
+
+test('a picture whose size is not a whole number of world units at its artScale is refused', () => {
+  assert.throws(() => makeHopper(pictures, 4), /whole number of world units/);
+  assert.throws(() => makeHopper(pictures, 0), /artScale/);
+});
 
 function scenario() {
   return startCast({
@@ -252,8 +310,8 @@ test('a beaten hopper plays the shared reactions on its own poses', () => {
 
 test('the family brings its pictures: each pose is the size of its bitmap', () => {
   assert.equal(poses.StepWide.image, 'hopper/step-wide.bmp');
-  assert.deepEqual(poses.StepWide.drawn, { bearing: 0, width: 21, bottomInset: 0, height: 82 });
-  assert.deepEqual(sparkSheet.poses.Bright.drawn.width, 10);
+  assert.deepEqual(poses.StepWide.drawn, { bearing: 0, width: 42, bottomInset: 0, height: 82 });
+  assert.deepEqual(sparkSheet.poses.Bright.drawn.width, 20);
   assert.equal(sparkSheet.poses.Bright.drawn.height, 18);
   assert.deepEqual(Object.keys(pictures).sort(), [
     'hopper/crouch.bmp',
@@ -324,7 +382,7 @@ test('a picture the family lacks, has left over or names like a shipped one is a
     /brings its own sheet and also wears/,
   );
   assert.throws(
-    () => poseSheet('hopper', { Gone: { anchor: 1, hurt: BODY } }, {}, pictures),
+    () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, pictures),
     /No bitmap for pose hopper\/gone\.bmp/,
   );
   assert.throws(
@@ -342,14 +400,14 @@ test('the page finds a family folder without a list: the plugin bundles every bi
     bundle: true,
     write: false,
     format: 'esm',
-    loader: { '.bmp': 'dataurl' },
+    target: 'es2022',
     plugins: [pictureFolder('hopper', HOPPER_PICTURES)],
   });
   const source = bundle.outputFiles[0].text;
-  const embedded = (
+  const built = (
     await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`)
   ).default;
-  const decoded = embeddedPictures(embedded);
+  const decoded = pictureRecord(built);
 
   assert.deepEqual(
     Object.keys(decoded).sort(),
@@ -443,6 +501,18 @@ test('the game draws the hopper from the pictures its family brings', async () =
   const differing = own.reduce((count, pixel, at) => count + (pixel === other[at] ? 0 : 1), 0);
 
   assert.ok(own !== undefined && other !== undefined, 'the hopper stood in the street');
+
+  // Until the renderer can draw a picture at a larger resolution it says so, rather than drawing it wrong.
+  const double = makeHopper(pictures2x, 2).family;
+
+  await assert.rejects(
+    frameWith({
+      ...HOPPER,
+      kinds: { ...HOPPER.kinds, [ids.kinds.hopper]: double.kinds[ids.kinds.hopper] },
+      pictures: double.pictures,
+    }),
+    /artScale 2/,
+  );
   assert.ok(
     differing >= 100,
     `the figure is drawn from the family's bitmaps (${String(differing)} pixels differ)`,

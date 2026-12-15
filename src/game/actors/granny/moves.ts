@@ -41,17 +41,12 @@ function speechBubble(behavior: SpawnBehavior): {
 
 /** Granny moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {
-  patrol: {
-    patrolLaps: 6,
-  },
   /**
    * Shakes her purse in front of the player. Each lap first checks whether the player has earned a
    * bonus; if so a bubble appears, otherwise she may show off the purse with a long routine.
    */
   rewardCheck: {
     earnedBonusBubble: speechBubble(SpawnBehavior.Default),
-    /** Two successive rolls at least this decline the show; otherwise it plays. */
-    showOffThreshold: 198,
     shakeSlowly: [
       step(poses.PurseDrawn, { hold: 4, stop: true }),
       step(poses.PurseRaised, { hold: 4 }),
