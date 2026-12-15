@@ -551,9 +551,20 @@ Writers traced:
      action mode is Interruptible, and `candidateAcceptsInteractionAction` refuses a Locked candidate; both scalpers set the
      Locked mode as the first act of their script (`patrol`), and nothing in their moves sets it back. The TypeScript
      scalper has no response to either, which is the same refusal (`unsupportedResponse`, `acceptsRequest: false`).
-   - Limit: the start of a scalper's life, between its creation and its script's first update. Entities update in descending
-     slot order and the scalper is created above the player, so it locks before the player's update can broadcast; this
-     is reasoning from update order, not an observed run.
+   - The first update, settled. (1) Nothing but the stage script creates a scalper or an invisible scalper (the street
+     scripts' `scene.spawn`; no routine launches either preset: `launch` is used only for the bomb and the heart). The
+     stage script runs in `advanceEncounters`, before the entity pass of the same update (`runStageFrames` at the tag,
+     `stage-play.ts` here), never during the pass. (2) A record made that way starts Interruptible
+     (`initializeEntityActionState`, `assets-reference.ts`; `entities/assets.ts` here), not Locked: only the linked
+     spawn of opcode 75 sets Locked (`action-reference.ts`), and no scalper is made by it. So the window is real in the
+     record, but (3) it is closed by order: the pass `advanceEntityActionFrames` visits every record in use, including the
+     new one (its frame duration is 0 and its lock ticks are below 2), and its script's first act is the Locked mode; the
+     broadcast of a jump in that pass only sets `pendingCommand`, which `prepareActions` reads after the whole pass. A
+     Stagger hit is tested during the player's step, which is the last of the pass (the player holds slot 0, every
+     other record steps before it), so a candidate that was created this update has stepped and is Locked. Both programs
+     have the same order, so no difference arises: the original and ours both ignore the jump and the hit.
+   - What this rests on: the stage script and the entity pass order above (read from both sources, not observed in a
+     run), and the scalper's first step setting Locked, which the all-actor comparison at the tag exercised.
 
 Evidence kept: `tests/audio-cues/catalog.json` lists "player.shortPunch" and "player.alternatePunch" among the requesters of
 cue 15. The catalog and the player-family pin are generated from the move tables, so
