@@ -1,0 +1,76 @@
+// The pose numbers the recordings hold, and the poses they stand for. An entity once kept three
+// numbers for the pose it shows: a selector (a pose of its own sheet by its number in the sheet,
+// or from FIRST_ABSOLUTE_SELECTOR up a drawing of any sheet) and two global image numbers (the
+// position of a pose when every sheet is laid end to end, kinds ascending). 255 was "no image
+// yet". These helpers are the only place that order and those offsets live in the tests; a pose is
+// named by its sheet's entity kind and its name, `{ kind, name }`.
+import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { actorPoses } from '../../dist/game/actors/sheets.js';
+
+export const UNINITIALIZED_NUMBER = 255;
+export const FIRST_ABSOLUTE_SELECTOR = 90;
+
+const IN_ORDER = Object.entries(actorPoses).flatMap(([kind, sheet]) =>
+  Object.keys(sheet.poses).map((name) => ({ kind: Number(kind), name })),
+);
+const NUMBERS = new Map(
+  IN_ORDER.map(({ kind, name }, number) => [`${String(kind)}/${name}`, number]),
+);
+
+/** The same offset the absolute selectors were laid out with: the first borrowed drawing is 90. */
+const ABSOLUTE_OFFSET =
+  FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' });
+
+/** How many poses there are in the global order. */
+export const POSE_COUNT = IN_ORDER.length;
+
+/** The global image number of a pose. */
+export function numberOfPose({ kind, name }) {
+  const number = NUMBERS.get(`${String(kind)}/${name}`);
+
+  if (number === undefined) {
+    throw new RangeError(`No pose ${String(kind)}/${name}`);
+  }
+
+  return number;
+}
+
+/** The pose a global image number stands for; undefined for 255 (no image yet). */
+export function poseOfNumber(number) {
+  if (number === UNINITIALIZED_NUMBER) {
+    return undefined;
+  }
+
+  const pose = IN_ORDER[number];
+
+  if (pose === undefined) {
+    throw new RangeError(`No pose numbered ${String(number)}`);
+  }
+
+  return pose;
+}
+
+/** The selector an entity of `kind` keeps for a pose: its number in its own sheet, or an absolute one. */
+export function selectorOfPose(kind, pose) {
+  if (pose.kind === kind) {
+    return actorPoses[kind].frames[pose.name];
+  }
+
+  return numberOfPose(pose) + ABSOLUTE_OFFSET;
+}
+
+/** The pose an entity of `kind` shows for a selector. */
+export function poseOfSelector(kind, selector) {
+  if (selector >= FIRST_ABSOLUTE_SELECTOR) {
+    return poseOfNumber(selector - ABSOLUTE_OFFSET);
+  }
+
+  const [name] =
+    Object.entries(actorPoses[kind].frames).find(([, local]) => local === selector) ?? [];
+
+  if (name === undefined) {
+    throw new RangeError(`Kind ${String(kind)} has no pose ${String(selector)}`);
+  }
+
+  return { kind, name };
+}
