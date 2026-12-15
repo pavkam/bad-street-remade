@@ -339,7 +339,7 @@ export class PlayerSession {
 
   private leaveStage(services: LifecycleServices): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      this.game.entities.slot(entity).motionPhase = 0;
+      this.game.entities.slot(entity).motionUpdatesLeft = 0;
     }
 
     this.game.renderer.response.clear();

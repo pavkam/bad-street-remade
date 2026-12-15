@@ -14,9 +14,8 @@ import {
   BoundaryMode,
   Facing,
   facingOf,
-  FramePhase,
   headingOf,
-  MotionPhase,
+  MotionUpdates,
   oppositeFacing,
 } from '../entities/motion-rules.js';
 import type { ControlSource } from '../input/controls.js';
@@ -164,11 +163,11 @@ export abstract class Actor {
 
   presentFrame(frame: ActorFrame): ScriptSignal {
     if (frame.motion === 'stop') {
-      this.state.motionPhase = undefined;
+      this.state.motionUpdatesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
       this.state.motionRate = toSubpixels(frame.motion.speed);
       this.state.motionHeading = this.state.direction;
-      this.state.motionPhase = MotionPhase.Continuous;
+      this.state.motionUpdatesLeft = MotionUpdates.Continuous;
     }
 
     const { role } = this.state;
@@ -181,7 +180,7 @@ export abstract class Actor {
 
     if (this.state.selectedPose !== pose) {
       this.state.selectedPose = pose;
-      this.state.framePhase = FramePhase.Pending;
+      this.state.poseChanged = true;
     }
 
     this.state.frameDuration = frame.hold;
@@ -215,7 +214,7 @@ export abstract class Actor {
     this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
-    this.state.framePhase = FramePhase.Pending;
+    this.state.poseChanged = true;
   }
 
   face(mode: ActorFacing): void {
@@ -267,7 +266,7 @@ export abstract class Actor {
       }
     }
 
-    state.framePhase = FramePhase.Pending;
+    state.poseChanged = true;
   }
 
   launch(spawn: LinkedSpawn): boolean {
@@ -290,7 +289,7 @@ export abstract class Actor {
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
     this.game.actors.create(free.slot).linkedTo(this.state);
-    created.motionPhase = this.state.motionPhase;
+    created.motionUpdatesLeft = this.state.motionUpdatesLeft;
     created.motionRate = this.state.motionRate;
     created.motionHeading = this.state.motionHeading;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
