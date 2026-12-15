@@ -127,7 +127,6 @@ A kind's `artwork` decides which part of the sprite budget its pictures occupy a
 - `FullField`: the whole large-sprite area (the motorcyclist); nothing else can be drawn with it.
 - `Player`: the player's own sprite, held by at most one actor.
 - `Prop`: any thrown or attached thing (blade, purse, hands, arm, banana, ball, bomb, heart); one at a time, whatever kind.
-- `LowerBand` and `ThreeColumns` are kept for recorded fixtures only; no kind selects them.
 
 An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LinkedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
 
