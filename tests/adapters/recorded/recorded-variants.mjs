@@ -2,7 +2,38 @@
 // the game refers to the variant's definition, undefined for a free slot.
 import { numberOfPose } from './pose-numbers.mjs';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
-import { ASSET_VARIANTS } from '../../../dist/game/entities/artwork-rules.js';
+import { ArtworkVariant, TILE_COLUMN_UNITS } from '../../../dist/game/entities/artwork-rules.js';
+
+/**
+ * The ten variants in the order the fixtures numbered them. Two of them no kind selected, so the game
+ * no longer has them; the fixtures still index them (the entity-residue and artwork-layout pins), so
+ * they are rebuilt here from the neighbours they were laid out like: the lower band is the upper band
+ * one half-field down, the three-column variant is the full field one column narrower.
+ */
+const LOWER_BAND = {
+  ...ArtworkVariant.UpperBand,
+  region: { ...ArtworkVariant.UpperBand.region, row: 2 },
+  heightLane: 3,
+  spawnLane: 3,
+};
+const THREE_COLUMNS = {
+  ...ArtworkVariant.FullField,
+  region: { ...ArtworkVariant.FullField.region, columns: 3 },
+  width: 3 * TILE_COLUMN_UNITS,
+};
+
+export const ASSET_VARIANTS = [
+  ArtworkVariant.TallLeft,
+  ArtworkVariant.TallRight,
+  ArtworkVariant.UpperBand,
+  LOWER_BAND,
+  ArtworkVariant.LowerLeft,
+  ArtworkVariant.LowerRight,
+  THREE_COLUMNS,
+  ArtworkVariant.FullField,
+  ArtworkVariant.Player,
+  ArtworkVariant.Prop,
+];
 
 const FREE_SLOT = 255;
 

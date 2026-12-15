@@ -55,23 +55,14 @@ function tallPair(column: 0 | 2): SpriteRegion {
   return { budget: SHARED_BUDGET, row: 0, column, rows: 4, columns: 2 };
 }
 
-/** A band four tiles wide and two rows tall; `row` is 0 for the upper band, 2 for the lower. */
-function widePair(row: 0 | 2): SpriteRegion {
-  return { budget: SHARED_BUDGET, row, column: 0, rows: 2, columns: 4 };
-}
+/** A band four tiles wide and two rows tall across the top of the field. */
+const UPPER_BAND: SpriteRegion = { budget: SHARED_BUDGET, row: 0, column: 0, rows: 2, columns: 4 };
 
 /** An ordinary enemy: two tiles wide and two rows tall in the lower half. */
 function lowerQuad(column: 0 | 2): SpriteRegion {
   return { budget: SHARED_BUDGET, row: 2, column, rows: 2, columns: 2 };
 }
 
-const THREE_COLUMNS: SpriteRegion = {
-  budget: SHARED_BUDGET,
-  row: 0,
-  column: 0,
-  rows: 4,
-  columns: 3,
-};
 const FULL_FIELD: SpriteRegion = { budget: SHARED_BUDGET, row: 0, column: 0, rows: 4, columns: 4 };
 const PLAYER_SPRITE: SpriteRegion = {
   budget: PLAYER_BUDGET,
@@ -142,9 +133,11 @@ const [LOWER_LEFT, LOWER_RIGHT] = twinVariants(lowerQuad(0), lowerQuad(2), 3);
 
 /**
  * Actor artwork is drawn from a shared pool of 26 tile cells (cells 10 to 25 hold the large
- * enemy sprites). An actor holds one artwork variant for as long as it exists. Variants 0 to 7
- * lay their pictures out over fixed rectangles of that pool, so two actors can coexist only when
- * their rectangles do not overlap. Variants 8 and 9 are drawn directly and use no shared cells.
+ * enemy sprites). An actor holds one artwork variant for as long as it exists. The shared
+ * variants lay their pictures out over fixed rectangles of that pool, so two actors can coexist
+ * only when their rectangles do not overlap. The player and the prop are drawn directly and use
+ * no shared cells. The original also had a lower band and a three-column variant that no kind
+ * selected; docs/removed-actor-routines.md records their removal.
  */
 export const ArtworkVariant = {
   /** Tall narrow sprite on the left half of the large-sprite area. Pairs with `TallRight`. */
@@ -152,18 +145,11 @@ export const ArtworkVariant = {
   /** Right twin of `TallLeft`: the allocator falls back to it when `TallLeft` is taken. */
   TallRight: TALL_RIGHT,
   /** Wide sprite across the upper rows; speech bubbles use it. */
-  UpperBand: variant(widePair(0), 1, true),
-  /**
-   * No kind selects it: kept for the recorded fixtures only (tests/artwork-layout.test.mjs and the
-   * entity-residue fixture cover variants 0 to 9, so the numbering has no hole).
-   */
-  LowerBand: variant(widePair(2), 3, true),
+  UpperBand: variant(UPPER_BAND, 1, true),
   /** Ordinary enemy sprite on the lower left. Pairs with `LowerRight`. */
   LowerLeft: LOWER_LEFT,
   /** Right twin of `LowerLeft`; see `TallRight`. */
   LowerRight: LOWER_RIGHT,
-  /** No kind selects it; kept for the recorded fixtures only, like `LowerBand`. */
-  ThreeColumns: variant(THREE_COLUMNS, 3, true),
   /** Covers the whole large-sprite area; the motorcyclist uses it. */
   FullField: variant(FULL_FIELD, 3, true),
   /** The player's own sprite. At most one actor can hold it. */
@@ -176,24 +162,6 @@ export const ArtworkVariant = {
   Prop: variant(PROP_SPRITE, undefined, false),
 } as const;
 
-/**
- * Every variant in the original's numbering (the order the recorded fixtures index them by; the
- * game itself refers to a variant by its definition).
- */
-export const ASSET_VARIANTS: readonly AssetVariantDefinition[] = [
-  ArtworkVariant.TallLeft,
-  ArtworkVariant.TallRight,
-  ArtworkVariant.UpperBand,
-  ArtworkVariant.LowerBand,
-  ArtworkVariant.LowerLeft,
-  ArtworkVariant.LowerRight,
-  ArtworkVariant.ThreeColumns,
-  ArtworkVariant.FullField,
-  ArtworkVariant.Player,
-  ArtworkVariant.Prop,
-];
-
-/** Artwork cells belonging to no actor hold this owner. */
 /** A shared variant's cells in the order they are assigned, with each cell's column offset. */
 interface ArtworkCell {
   readonly cell: number;
@@ -234,15 +202,6 @@ export function artworkRegionsOverlap(
   second: AssetVariantDefinition,
 ): boolean {
   return regionsIntersect(first.region, second.region);
-}
-
-/**
- * Whether an artwork variant's sprite channels end in the short action bank (channels below 8).
- * In the original channel table only the full-field variant lists channels 4 to 7; the others
- * end at a terminator or reach channels 8 to 15. The entity residue fixture pins variants 0 to 9.
- */
-export function hasShortActionBank(variant: AssetVariantDefinition | undefined): boolean {
-  return variant === ArtworkVariant.FullField;
 }
 
 /**

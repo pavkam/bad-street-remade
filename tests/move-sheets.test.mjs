@@ -3,7 +3,7 @@ import test from 'node:test';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
 import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
-import { ASSET_VARIANTS } from '../dist/game/entities/artwork-rules.js';
+import { ASSET_VARIANTS } from './adapters/recorded/recorded-variants.mjs';
 
 // Several kinds play one move table (both scalpers, the thrown objects, every fighter's stride), each
 // on its own sheet. A step that names a pose object shows that sheet's pose, so it is right only for
