@@ -1,11 +1,5 @@
 import { ArtworkVariant } from './artwork-rules.js';
-import {
-  ActorDirection,
-  BoundaryMode,
-  Facing,
-  isMotionRunning,
-  MotionPhase,
-} from './motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, headingOf, MotionPhase } from './motion-rules.js';
 
 import type { HitResponse } from '../rendering/scene/hit-response.js';
 import { fromSubpixels, pendingStepDistance, toSubpixels } from './coordinates.js';
@@ -69,8 +63,8 @@ export class EntityMotion {
     const actor = this.entities.slot(entity);
 
     actor.facing = mirrored ? Facing.Left : Facing.Right;
-    actor.direction = mirrored ? ActorDirection.Left : ActorDirection.Right;
-    actor.movingLeft = mirrored;
+    actor.direction = headingOf(actor.facing);
+    actor.motionHeading = actor.direction;
   }
 
   /** The fixed-point movement and edge decisions retain their original order. */
@@ -108,9 +102,9 @@ export class EntityMotion {
     if (this.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
-    } else if (isMotionRunning(phase)) {
+    } else if (phase !== undefined) {
       if (phase !== MotionPhase.Continuous) {
-        actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
+        actor.motionPhase = phase === 0 ? undefined : phase - 1;
       }
 
       const displacement = actor.frameStarted
@@ -118,7 +112,9 @@ export class EntityMotion {
         : 0;
       const distance = fromSubpixels(displacement);
       const position = worldCoordinate(
-        actor.x + fromSubpixels(actor.xFraction) + (actor.movingLeft ? -distance : distance),
+        actor.x +
+          fromSubpixels(actor.xFraction) +
+          (actor.motionHeading === ActorDirection.Left ? -distance : distance),
       );
 
       actor.x = Math.floor(position);
@@ -151,7 +147,7 @@ export class EntityMotion {
     }
 
     const near = worldCoordinate(
-      actor.x + this.geometry.measureNearAnchor(entity, actor.geometryPose),
+      actor.x + this.geometry.measureNearAnchor(entity, actor.committedPose),
     );
 
     const outsideLeft = near < STREET_LEFT_EDGE || near >= OPPONENT_WRAPPED_LEFT_FROM;
@@ -159,7 +155,7 @@ export class EntityMotion {
 
     if (!outsideLeft) {
       const far = worldCoordinate(
-        actor.x + this.geometry.measureFarAnchor(entity, actor.geometryPose),
+        actor.x + this.geometry.measureFarAnchor(entity, actor.committedPose),
       );
 
       outsideRight = far >= OPPONENT_RIGHT_EDGE;
@@ -221,22 +217,22 @@ export class EntityMotion {
             ? PLAYER_MOVING_GROUND_OFFSET
             : 0),
       );
-      actor.geometryPose = actor.shownPose;
+      actor.committedPose = actor.shownPose;
       const facing = actor.facing;
 
-      if (facing === actor.geometryFacing) {
+      if (facing === actor.committedFacing) {
         continue;
       }
 
-      actor.geometryFacing = facing;
+      actor.committedFacing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.geometryPose);
+      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.committedPose);
 
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
     this.entities.playerAnchorCorrection =
-      this.entities.slot(this.entities.playerEntitySlot).geometryFacing === Facing.Right
+      this.entities.slot(this.entities.playerEntitySlot).committedFacing === Facing.Right
         ? 0
         : STREET_LEFT_EDGE;
   }
@@ -245,8 +241,8 @@ export class EntityMotion {
     for (const { entity: actor } of this.entities.inUse()) {
       let x = RULE_GRID_UNITS * Math.floor(actor.x / RULE_GRID_UNITS);
 
-      if (actor.geometryFacing === Facing.Left) {
-        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.geometryPose);
+      if (actor.committedFacing === Facing.Left) {
+        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.committedPose);
       }
 
       actor.projectedX = worldCoordinate(x);

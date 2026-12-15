@@ -54,7 +54,7 @@ function cameraSample(game) {
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.entities.items.map((actor) =>
-      actor.role === 255 ? null : [actor.role, actor.x, actor.linkedAnchorX],
+      actor.role === undefined ? null : [actor.role, actor.x, actor.linkedAnchorX],
     ),
   ];
 }
@@ -210,7 +210,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [3, 17, 19],
   ]) {
     Object.assign(game.entities.items[slot], {
-      role: slot === 3 ? 255 : 0,
+      role: slot === 3 ? undefined : 0,
       x,
       linkedAnchorX: anchor,
     });

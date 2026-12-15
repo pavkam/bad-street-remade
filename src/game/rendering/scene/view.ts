@@ -31,7 +31,7 @@ export interface EntityRenderView {
   originCorrection: number;
   /** Where the sprite was drawn, in byte columns and rows; `EMPTY_BOX` while nothing is drawn. */
   box: TileRectangle;
-  previousRole: number;
+  previousRole: number | undefined;
   previousProjectedX: number;
   previousY: number;
   previousFacing: Facing;

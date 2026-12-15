@@ -24,14 +24,14 @@ export function strikeWindow(
   const target = game.entities.items[TARGET];
 
   for (const entity of [attacker, target]) {
-    entity.geometryFacing = 0;
+    entity.committedFacing = 0;
     entity.facing = 0;
     entity.projectedX = projectedFromPixels(100);
     entity.groundRow = 128;
   }
 
-  attacker.geometryPose = attackerPose;
-  target.geometryPose = targetPose;
+  attacker.committedPose = attackerPose;
+  target.committedPose = targetPose;
   const across = [];
 
   for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {

@@ -221,7 +221,7 @@ function endings() {
             apply: (stage) => {
               // The street's timer runs out on the enemies; props (thrown objects) never time out.
               for (const entity of stage.entities.slice(1)) {
-                if (entity.role !== 255 && entity.artwork !== ArtworkVariant.Prop) {
+                if (entity.role !== undefined && entity.artwork !== ArtworkVariant.Prop) {
                   entity.timeoutTrigger = 1;
                 }
               }

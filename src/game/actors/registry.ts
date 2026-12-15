@@ -50,7 +50,7 @@ export class ActorRoster {
     }
 
     const state = this.game.entities.slot(slot);
-    const ActorClass = this.game.actorClasses[state.role];
+    const ActorClass = state.role === undefined ? undefined : this.game.actorClasses[state.role];
 
     if (!ActorClass) {
       throw new RangeError(`No actor class is registered for entity kind ${String(state.role)}`);
