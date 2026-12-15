@@ -23,7 +23,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 6 | opening-6, clear-6, death-6-cp1 | opening-6, clear-6, death-6-cp1 |
 | 7 | opening-7, clear-7, death-7 | opening-7, clear-7, death-7 |
 | 8 | opening-8, clear-8, death-8, death-8-deep | opening-8, clear-8, death-8, death-8-deep |
-| 9 | opening-9, death-9, death-9-deep | opening-9, death-9, death-9-deep |
+| 9 | opening-9, clear-9, death-9, death-9-deep | opening-9, clear-9, death-9, death-9-deep |
 | 10 | opening-10, clear-10, death-10, death-10-cp2 | opening-10, clear-10, death-10, death-10-cp2 |
 
 ## Checkpoint entry: the street entered from a saved checkpoint
@@ -53,7 +53,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 6 | clear-6 (cp 1), death-6-cp1 (cp 1) | clear-6 (cp 1), death-6-cp1 (cp 1) |
 | 7 | clear-7 (cp 1) | clear-7 (cp 1) |
 | 8 | clear-8 (cp 1), clear-8 (cp 2), death-8-deep (cp 1), death-8-deep (cp 2) | clear-8 (cp 1), clear-8 (cp 2), death-8-deep (cp 1), death-8-deep (cp 2) |
-| 9 | death-9-deep (cp 1), death-9-deep (cp 2) | death-9-deep (cp 1), death-9-deep (cp 2) |
+| 9 | clear-9 (cp 1), clear-9 (cp 2), death-9-deep (cp 1), death-9-deep (cp 2) | clear-9 (cp 1), clear-9 (cp 2), death-9-deep (cp 1), death-9-deep (cp 2) |
 | 10 | clear-10 (cp 1), clear-10 (cp 2), death-10-cp2 (cp 2) | clear-10 (cp 1), clear-10 (cp 2), death-10-cp2 (cp 2) |
 
 ## Death and continue: a life is lost and the street restarts from its checkpoint
@@ -83,7 +83,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 6 | ending-6 (→ 7), clear-6 (→ 7) | ending-6 (→ 7), clear-6 (→ 7) |
 | 7 | ending-7 (→ 9), clear-7 (→ 9) | ending-7 (→ 9), clear-7 (→ 9) |
 | 8 | ending-8 (→ 10), clear-8 (→ 10) | ending-8 (→ 10), clear-8 (→ 10) |
-| 9 | ending-9 (→ 8) | ending-9 (→ 8) |
+| 9 | ending-9 (→ 8), clear-9 (→ 8) | ending-9 (→ 8), clear-9 (→ 8) |
 | 10 | ending-10 (→ 6), clear-10 (→ 6) | ending-10 (→ 6), clear-10 (→ 6) |
 
 ## Input-only clear: the whole street is won from keys alone, after the menu or the opening
@@ -98,7 +98,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | 6 | clear-6 | clear-6 |
 | 7 | clear-7 | clear-7 |
 | 8 | clear-8 | clear-8 |
-| 9 | **gap** | **gap** |
+| 9 | clear-9 | clear-9 |
 | 10 | clear-10 | clear-10 |
 
 ## Registered tapes
@@ -133,6 +133,7 @@ tape. Levels are content variants; the display order swaps variants 8 and 9.
 | clear-6 | 6 | opening, cp 0 | 1037 | candidate-side route searched on the original | observed | observed |
 | clear-10 | 10 | opening, cp 0 | 1173 | candidate-side route searched on the original | observed | observed |
 | clear-8 | 8 | opening, cp 0 | 1715 | candidate-side route searched on the original | observed | observed |
+| clear-9 | 9 | opening, cp 0 | 4232 | candidate-side route searched on the original, loses 1 life (not a no-death clear) | observed | observed |
 | death-10 | 10 | opening, cp 0 | 166 | candidate-side route searched on the original | observed | observed |
 | death-7 | 7 | opening, cp 0 | 241 | candidate-side route searched on the original | observed | observed |
 | death-5 | 5 | opening, cp 0 | 236 | candidate-side route searched on the original | observed | observed |
