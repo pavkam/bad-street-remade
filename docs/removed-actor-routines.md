@@ -246,7 +246,7 @@ from `analysis/component-layout.json`; five bytes each, one per entity slot):
   stored values are 0, 1 and 2 and the byte never has bit 7 set.
 - TypeScript writers of `boundaryMode` (`git grep` in `src`): the pool's initial 0, `assets.ts` (Offscreen),
   `action-cycle.ts` (Offscreen), `combatant.ts` (Offscreen, EdgeBound) and `actor-world.ts` twice
-  (None). Nothing writes `StopAtEdge` (3) either; that branch stays until it is removed on its own.
+  (None). Nothing writes `StopAtEdge` (3) either; it was removed in its own commit (below).
 - `frameDuration` is the byte array at 0x7769 and `frameDurationCopy` the one at 0x3fa0. Copy writers:
   only `f_44c7` (0x4571), directly after the 0x456d store of the same register into the duration.
   Duration writers: `f_44c7` (0x456d, the same value as the copy), `f_4024` (0x4095) and `f_41b5`
@@ -266,3 +266,12 @@ Pins: `geometry.json` is re-recorded from the code before the change (pre-change
 capture that draws only what the writers can store (mode 0, 1 or 2; a copy equal to the duration, or
 the duration plus one, and equal when the duration is 0); the pin commit is `c143fde`. The code after the change
 reproduces it exactly. Never record it from the changed code.
+
+## BoundaryMode.StopAtEdge
+
+Removed: the mode 3 and its branch in `turnOpponentAtStreetEdge` (`motion.ts`), which stopped an
+edge-bound opponent at a street edge instead of turning it. Trace: the original's six writers of the
+mode byte at 0x7831 store the immediates 0, 1 and 2 only (see the section above), so no routine,
+callback or table entry selects 3; the TypeScript writers likewise set None, Offscreen or EdgeBound
+(`git grep boundaryMode` in `src`). The geometry pin has drawn only 0, 1 and 2 since `c143fde`, so
+`geometry.json` passes untouched. `stopEntityHorizontalMotion` keeps its other caller.

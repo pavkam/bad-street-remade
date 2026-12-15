@@ -174,12 +174,8 @@ export class EntityMotion {
       return;
     }
 
-    if (mode === BoundaryMode.StopAtEdge) {
-      this.stopEntityHorizontalMotion(entity);
-    } else {
-      this.boundary.requestBoundaryResponse();
-      this.setFacing(entity, outsideRight);
-    }
+    this.boundary.requestBoundaryResponse();
+    this.setFacing(entity, outsideRight);
   }
 
   /**
