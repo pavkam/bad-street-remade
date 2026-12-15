@@ -20,8 +20,7 @@ from the real code or from them:
 - **Preset.** A numbered way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
-- **Units.** Positions are in scene pixels (x 0..511 wraps, y 0..255 wraps), a reach is measured from the attacker's anchor, a
-  duration is in **updates** (the game updates its entities once per frame) and a timer such as `timeoutSteps` counts sixteen updates.
+- **Units.** Positions and hit reach are in scene units, two to a pixel (`SCENE_UNITS_PER_PIXEL`, `src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255). Distances an actor asks of itself (`horizontalPlayerDistance()`) are in pixels, so `< 30` there is 30 pixels and `near: 12` in a hit is 6. A step's `speed` is its own scale (the mafioso walks at 3.75; the charger runs at 7). A duration is in updates (one per frame); `timeoutSteps` counts sixteen updates.
 
 ## Imports
 
@@ -84,7 +83,7 @@ screen with it. That part belongs to the asset pipeline.
 
 ## 2. Moves
 
-A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
+A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. In the examples `poses` is the sheet's pose numbers (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.frames`), and `step` comes from `src/game/actors/shared/frames.ts`. From
 `src/game/actors/mafioso/moves.ts`:
 
 ```ts
@@ -110,20 +109,21 @@ Moves hold data. Decisions stay in the behaviour class.
 
 ## 3. Hits
 
-A hit is what an attack reaches and does. The registered form is `InteractionDefinition`
-(`src/game/actors/interactions.ts`):
+A hit is what an attack reaches and does. A family declares it signed, in `hits` (section 6):
 
 ```ts
-{ height: -20 & 255, near: 12, far: 25, action: Impact.Combination, damage: 1 }
+[BRAWLER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 }
 ```
 
-- Units are game units measured from the attacker, along the way it faces, from the anchor of its
+- Reach is in scene units (two to a pixel; see Terms) measured from the attacker, along the way it faces, from the anchor of its
   current drawing. `near` and `far` are the horizontal reach (positive is ahead; a negative `near`
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
   height grows downward, so above the ground is negative**.
-- The game stores them as bytes, so a registered definition writes a negative value as a byte
-  (`-20 & 255`). The built-in `HITS` table in `src/game/actors/interactions.ts` is written signed and converted by
-  `INTERACTION_TABLE`; a family's `hits` are written signed like the built-in ones, and `interactionsOf(families)` converts them.
+- Write the numbers signed, as above. `interactionsOf(families)` turns them into the engine's byte form
+  (`InteractionDefinition`, `height: -20 & 255`) and the built-in `HITS` table in `src/game/actors/interactions.ts` goes the same way
+  through `INTERACTION_TABLE`; never write the byte form yourself.
+- A behaviour strikes with `this.interact({ definition: BRAWLER_HIT, anchor: null })`: `definition` is the hit's id and `anchor`
+  (required by the type) the linked entity's anchor the reach is measured from, or `null` for the actor's own.
 - The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
   the hit that struck it. The next free id is `nextHit(FAMILIES)` (`src/game/actors/families.ts`).
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
@@ -176,7 +176,7 @@ class BrawlerActor extends CombatantActor {
 
   *strike() {
     yield this.presentFrame(MAFIOSO_MOVES.walk.stride[1]);
-    this.interact({ definition: BRAWLER_HIT });
+    this.interact({ definition: BRAWLER_HIT, anchor: null });
     yield this.presentFrame(MAFIOSO_MOVES.walk.stride[2]);
     yield this.remove();
   }
@@ -271,7 +271,7 @@ const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took
 A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `update(n)`,
 `until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
 examples above are used as written by the two worked tests. To play a whole game with your families,
-give `BadstrGame` `{ streets, families }` (`tests/adapters/street-game-fixture.mjs` `runSession`).
+give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (set `game.components.session.active` to `{ streetId, checkpoint, completionCountdown: 250, stageNumber }`: without a countdown the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
 health fell, the role became `EntityRole.Unused`, the drawn frame is `firstFrame + frameSelector`. Positions
