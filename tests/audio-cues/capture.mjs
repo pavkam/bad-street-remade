@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { placesOfPacked } from '../adapters/bcd-score.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
 export const hertzPerUnit = 1193181.6666666667 / 19517796;
@@ -45,11 +46,14 @@ export async function cueRecorder(root) {
           const { score, session } = game.components;
 
           // The same recording drives both the current build and the archived original checkout.
-          session.active.score = typeof session.active.score === 'number' ? 0x05_0000 : [0, 0, 5];
+          const current = score.award !== undefined;
+
+          session.active.score = current ? placesOfPacked(0x05_0000) : [0, 0, 5];
           session.active.lives = 2;
           const award = score.award ?? score.addPackedBcdScore;
+          const addition = current ? placesOfPacked(0x00_0001) : { low: 1, middle: 0 };
 
-          assert.ok(award.call(score, { low: 1, middle: 0 }, () => {}).bonusLife);
+          assert.ok(award.call(score, addition, () => {}).bonusLife);
         } else if (action === 'noise') {
           game.components.speaker.playNoiseBurst(speaker);
         } else {

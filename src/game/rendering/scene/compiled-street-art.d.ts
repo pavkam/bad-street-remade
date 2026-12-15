@@ -1,4 +1,4 @@
-import type { DisplayProfile } from '../game/rendering/video-format.js';
+import type { DisplayProfile } from '../video-format.js';
 
 /** A picture's palette indices, row by row, as gzip-compressed base64 text, for each profile. */
 type PackedPixels = Readonly<Record<DisplayProfile, string>>;

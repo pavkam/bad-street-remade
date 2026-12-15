@@ -5,7 +5,7 @@ import { requiredAt } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 import {
-  drawBcdScore,
+  drawScore,
   drawScreenText,
   type InvalidateTiles,
   writePrimaryTile,
@@ -102,7 +102,7 @@ export class HighScores {
 
       const rankNumber = scoreFromPoints(rank + 1);
 
-      drawBcdScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, invalidate);
+      drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber, invalidate);
 
       const nameTiles = fontTiles(entry.name);
       const cursor = this.nameCursor;
@@ -121,7 +121,7 @@ export class HighScores {
         );
       }
 
-      drawBcdScore(this.game, rowStart + highScoreTable.pointsColumn, entry.score, invalidate);
+      drawScore(this.game, rowStart + highScoreTable.pointsColumn, entry.score, invalidate);
     }
   }
 

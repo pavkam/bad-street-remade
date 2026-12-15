@@ -1,5 +1,5 @@
-import { EGA_SPRITE_INKS } from '../../../data/palettes.js';
 import { requiredAt } from '../../encoding.js';
+import { EGA_SPRITE_INKS } from './sprite-colours.js';
 
 import { spanPictureLine, type SpriteSpan, type SpriteSpanLayout } from '../sprites/spans.js';
 import type { GameComponents } from '../../components.js';

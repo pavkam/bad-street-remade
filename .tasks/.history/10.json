@@ -7116,5 +7116,387 @@
     "pane_name": "Claude Code",
     "parent": 194,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T09:20:25.799Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-level8 progress 1h: new lazy-snapshot beam (beam2, 2x faster, state-dedupe) with FULL+DIV, HPW=60 ENW=40, B=12 K=2 cleared the whole opening to world col 174 (past the old wall at col 81-87: it clears pair/checkpoint fights at full hp) but dies in the final karate trio (3 karate guys) with hp 2. Cause found: stamina carried into the trio is 2; hearts restore FULL health (10) and the only source is the Final scalper at col ~141-150 (heart if roll>=150 else bomb; encounter triggers when scalper is in screen centre band or within 30px; it comes to a stationary player). Now searching that scalper segment with heart/bomb rewards from the col-141 prefix to get hp 10 before the trio. Searches niced, 2-3 procs; no reference lock taken yet."
+      ],
+      "id": [
+        null,
+        441
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        243
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2806,
+    "item": 441,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 243,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T09:53:09.734Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-level8: clear-8 recorded on the original (commit 8892864a, branch work/level8): 1960 edges, Level 10 at stage frame 1707, cp at 354/1214, no life lost. npm run verify and e2e:browser pass. Waiting on the reference lock now (single run, snapshot worktree .worktrees/level8-ref)."
+      ],
+      "id": [
+        null,
+        442
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        243
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2807,
+    "item": 442,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 243,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T09:53:28.957Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "agent-level8 recorded clear-8 on the original (8892864a): 1960 edges, reaches Level 10 at stage frame 1707, checkpoints at 354/1214, no life lost. Method: lazy-snapshot segment beam (beam-segment.mjs) plus heart pickup from the Final scalper (cols ~141-150) to enter the karate trio at full stamina. Merge on its locked reference."
+      ],
+      "id": [
+        null,
+        443
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        208
+      ],
+      "parent": [
+        null,
+        243
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2808,
+    "item": 443,
+    "kind": "comment",
+    "lane": 208,
+    "pane_name": "Claude Code",
+    "parent": 243,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T10:04:08.453Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Alex 2026-12-15: spawn/wait triggers authored as percent of street length instead of world columns. DONE by agent-session (9d298b5, merged 1dd1d6b): 70 landmarks as percent(x), pinned to original columns."
+      ],
+      "id": [
+        null,
+        444
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Encounter triggers as a percentage of the street"
+      ]
+    },
+    "id": 2809,
+    "item": 444,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T10:04:08.453Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2810,
+    "item": 444,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T10:04:08.453Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        19,
+        20
+      ]
+    },
+    "id": 2811,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T10:04:09.162Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Alex 2026-12-15 asked to map the remaining levels; Level 8 clear recorded by agent-level8 (8892864a, merge pending its locked reference). Level 9 (#246) in progress by agent-level8."
+      ],
+      "id": [
+        null,
+        445
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Record an input-only Level 9 clear"
+      ]
+    },
+    "id": 2812,
+    "item": 445,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T10:04:09.163Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2813,
+    "item": 445,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T10:04:09.163Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        20,
+        21
+      ]
+    },
+    "id": 2814,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T10:04:10.200Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Alex 2026-12-15: data/actor-animations and data/poses belong with their actor (actors/<family>/), and move/pose names must not repeat the actor name (nearAttack, not mafiosoNearAttack). Owner agent-actors."
+      ],
+      "id": [
+        null,
+        446
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Move animations and poses into the actor families; drop actor-name prefixes"
+      ]
+    },
+    "id": 2815,
+    "item": 446,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
   }
 ]

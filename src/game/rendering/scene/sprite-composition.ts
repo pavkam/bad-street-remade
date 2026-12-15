@@ -5,8 +5,13 @@ import { requiredAt, toByte } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { HUD_REPAINT_EXTRA_UNITS, type SceneRenderer, STREET_FIRST_LINE } from './renderer.js';
+import { Screen } from '../screen.js';
+import { HUD_REPAINT_EXTRA_UNITS, type SceneRenderer } from './renderer.js';
 import { SPRITE_DRAW_ORDER, SPRITE_MARGIN_COLUMNS, SPRITE_MARGIN_ROWS } from './view.js';
+
+/** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
+const SINGLE_LINE = 1;
+const DOUBLED_LINE = 2;
 
 /** Draw the background of the current rectangle, then every visible entity sprite over it, and copy it to the picture. */
 export function composeEntitySprites(
@@ -47,7 +52,9 @@ export function composeEntitySprites(
 
     const frame = entity.renderedFrame;
     const rowCount =
-      entity.assetVariant === ArtworkVariant.Prop && !renderer.propDoubledLines ? 1 : 2;
+      entity.assetVariant === ArtworkVariant.Prop && !renderer.propDoubledLines
+        ? SINGLE_LINE
+        : DOUBLED_LINE;
 
     renderer.game.spriteRenderer.paintSprite(
       requiredAt(sprites, frame),
@@ -70,7 +77,7 @@ export function composeEntitySprites(
   }
 
   if (renderer.flushBounds.right !== 0) {
-    renderer.clipBottom = STREET_FIRST_LINE;
+    renderer.clipBottom = Screen.street.top;
   }
 
   renderer.flushNonemptyRectangleWithinScreenWidth(buffers);
@@ -88,7 +95,7 @@ export function repaintEntityFromCache(
 
   renderer.setCurrentRectangle({
     left: view.dirtyBox.left,
-    right: toByte(view.dirtyBox.right + (top < STREET_FIRST_LINE ? HUD_REPAINT_EXTRA_UNITS : 0)),
+    right: toByte(view.dirtyBox.right + (top < Screen.street.top ? HUD_REPAINT_EXTRA_UNITS : 0)),
     top,
     bottom: Math.min(view.dirtyBox.bottom, renderer.copyBottom),
   });

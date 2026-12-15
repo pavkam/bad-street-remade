@@ -1,9 +1,12 @@
 import type { Facing } from '../../entities/motion-rules.js';
 import type { TileRectangle } from '../tiles.js';
+import { BYTE_MASK } from '../../encoding.js';
+import { SPRITE_ORIGIN } from '../../world/projection.js';
 
-/** An entity view keeps sprite columns and rows offset by these margins, as the original did. */
-export const SPRITE_MARGIN_COLUMNS = 12;
-export const SPRITE_MARGIN_ROWS = 50;
+/** An entity view keeps sprite columns and rows offset by the sprite origin, as the original did. */
+export const SPRITE_MARGIN_COLUMNS = SPRITE_ORIGIN.columns;
+export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
+
 /** Entity slots in the order their sprites are drawn: the player's slot (4) is on top. */
 export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 
@@ -15,7 +18,7 @@ export const EDGE_MASK_GLYPH = 255;
 /** The first of the eight tile-plane bytes the edge-mask glyph reads. */
 export const EDGE_MASK_CELL = 1016;
 /** The box of a view with nothing drawn: its left and top are past the picture, so any real box merges over it. */
-export const EMPTY_BOX = { left: 255, right: 0, top: 255, bottom: 0 } as const;
+export const EMPTY_BOX = { left: BYTE_MASK, right: 0, top: BYTE_MASK, bottom: 0 } as const;
 
 /** The owner of one artwork cell and the tile it shows. */
 export interface AssetTileOwner {

@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
-import { getStreetPicture } from '../dist/data/street-pictures.js';
+import { getPanorama } from '../dist/game/rendering/scene/panorama.js';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/street-one.mjs';
 
 for (const profile of ['cga', 'ega']) {
   for (const [checkpoint, entry] of [street.entries.opening, street.entries.checkpoint].entries()) {
     test(`level 1 and 6 share the authored ${profile} panorama at entry ${checkpoint}`, () => {
-      const picture = getStreetPicture(1, checkpoint, profile);
+      const picture = getPanorama(1, checkpoint, profile);
 
-      assert.equal(getStreetPicture(6, checkpoint, profile), picture);
+      assert.equal(getPanorama(6, checkpoint, profile), picture);
       assert.deepEqual([picture.width, picture.height], [928, 168]);
       assert.deepEqual(Buffer.from(composedPixels(picture)), readStreet(profile, entry));
     });
@@ -18,8 +18,8 @@ for (const profile of ['cga', 'ega']) {
 }
 
 test('only mapped level and checkpoint combinations select a panorama', () => {
-  assert.equal(getStreetPicture(11, 0, 'ega'), undefined);
-  assert.equal(getStreetPicture(1, 2, 'cga'), undefined);
+  assert.equal(getPanorama(11, 0, 'ega'), undefined);
+  assert.equal(getPanorama(1, 2, 'cga'), undefined);
 });
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
@@ -48,14 +48,14 @@ for (const filename of readdirSync(directory).filter((file) => file.endsWith('.j
           }
         }
 
-        const picture = getStreetPicture(layout.streetIds[0], checkpoint, profile);
+        const picture = getPanorama(layout.streetIds[0], checkpoint, profile);
 
         assert.deepEqual([picture.width, picture.height], [layout.size.width, layout.size.height]);
         assert.ok(Buffer.from(composedPixels(picture)).equals(expected));
-        assert.equal(getStreetPicture(layout.streetIds[1], checkpoint, profile), picture);
+        assert.equal(getPanorama(layout.streetIds[1], checkpoint, profile), picture);
 
         if (!entry.patch) {
-          assert.equal(getStreetPicture(layout.streetIds[0], 0, profile), picture);
+          assert.equal(getPanorama(layout.streetIds[0], 0, profile), picture);
         }
       }
     });
