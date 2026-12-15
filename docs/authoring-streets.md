@@ -12,7 +12,7 @@ export interface StreetDefinition {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
-  /** How close the player must be for an enemy of this street to act on it (the stage's timer value). */
+  /** How close the player must be for an enemy of this street to act on it, in world units. */
   readonly enemyReach: number;
   /** Whether enemies of this street move at the faster momentum of the second half. */
   readonly fastMomentum: boolean;
@@ -30,7 +30,7 @@ const syntheticStreet = {
   id: 11,
   nextId: 6,
   timeLimitSeconds: 90,
-  enemyReach: 32,
+  enemyReach: 64,
   fastMomentum: true,
   artVariant: 6,
   backgroundLayout: 0,
@@ -41,7 +41,7 @@ const syntheticStreet = {
 - **id** identifies the content; it is also what the menu's starting-stage choice selects.
 - **nextId** is the whole of progression. Street 10 has `nextId: 6`, which is the loop; the order 7 → 9 → 8 → 10 is data too. The displayed stage number only counts streets played (it wraps at 100), so the eighth street shown is variant 9. [tests/stage-display.test.mjs](../tests/stage-display.test.mjs) pins both sequences.
 - **timeLimitSeconds** starts the countdown shown in the HUD when the street is entered. The original values are 160 for street 1 and 120 for street 6, for example; see each `src/scenarios/level-*.ts`.
-- **enemyReach** and **fastMomentum** are the original per-variant rules: the original streets use 27, 30, 30 and then 32 for reach, and fast momentum from street 6 on (pinned in [tests/street-configuration.test.mjs](../tests/street-configuration.test.mjs)).
+- **enemyReach** and **fastMomentum** are the original per-variant rules: the original streets use 54, 60, 60 and then 64 world units for reach (27, 30, 30 and 32 scene columns of two units), and fast momentum from street 6 on (pinned in [tests/street-configuration.test.mjs](../tests/street-configuration.test.mjs)).
 - **colors** is a `StreetPalette` of three scene colors (`primary` and `secondary` foreground slots and the `backdrop`), in [src/game/streets/appearance.ts](../src/game/streets/appearance.ts). `DEFAULT_STREET_PALETTE` serves eight streets; `GREEN_STREET_PALETTE` changes only the primary slot. These are scene color indices; each graphics profile maps them to its own colors, so one definition serves CGA and EGA.
 - **backgroundLayout** selects the street's row of `STREET_CUES` in [src/game/world/street-cues.ts](../src/game/world/street-cues.ts): per checkpoint, the first and end columns of the camera and the random "hit" draws that scenery causes. Layouts 0 to 4 exist (`(id - 1) % 5` for the originals). A new layout means a new row there, and its draws must match what the art implies, so prefer an existing layout of the same length.
 

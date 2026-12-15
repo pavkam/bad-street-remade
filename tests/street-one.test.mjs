@@ -1,3 +1,4 @@
+import { recordedStreet } from './adapters/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -64,7 +65,7 @@ test('Level One scripts run code and retain original palette/layout values witho
   assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
   assert.match(source, /yield scene\.spawnPlayer/);
   assert.match(source, /yield scene\.waitPast\(landmarks\./);
-  assert.deepEqual(firstStreet, {
+  assert.deepEqual(recordedStreet(firstStreet), {
     id: 1,
     nextId: 2,
     timeLimitSeconds: 160,

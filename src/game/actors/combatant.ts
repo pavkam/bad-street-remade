@@ -15,7 +15,7 @@ import {
 import { EntityKind } from '../entities/kinds.js';
 import type { MoveStep } from './shared/types.js';
 import { wrapPixels } from '../entities/coordinates.js';
-import { PAGE_WIDTH } from '../world/projection.js';
+import { PAGE_WIDTH, toPixels, toWorldUnits } from '../world/projection.js';
 import { type ActionSelection, Impact } from './action.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { SoundSequence } from '../audio/sound-cues.js';
@@ -125,12 +125,12 @@ export abstract class CombatantActor extends GameActor {
 
   /**
    * Whether the player is closer than the stage's reach plus a margin of 8 pixels. The reach is the
-   * stage's timer value (`enemyReach`) and the sum is held in a byte.
+   * stage's `enemyReach` (world units) and the sum is held in a byte of pixels, so it is taken in
+   * pixels and brought back.
    */
   isPlayerWithinMarginalReach(): boolean {
-    const threshold = wrapPixels(
-      this.game.streets.definition(this.game.session.active.streetId).enemyReach + REACH_MARGIN,
-    );
+    const { enemyReach } = this.game.streets.definition(this.game.session.active.streetId);
+    const threshold = toWorldUnits(wrapPixels(toPixels(enemyReach) + REACH_MARGIN));
 
     return this.horizontalPlayerDistance() < threshold;
   }

@@ -103,7 +103,7 @@ An actor holds at most two reactions, one per phase, installed with
 `react(phase, test, { create })`:
 
 ```ts
-this.react('interruptible', () => this.horizontalPlayerDistance() < 22, {
+this.react('interruptible', () => this.horizontalPlayerDistance() < 44, {
   create: () => this.strike(),
 });
 ```
@@ -129,7 +129,7 @@ class BrawlerActor extends CombatantActor {
 
   *approach() {
     this.face('linked');
-    this.react('interruptible', () => this.horizontalPlayerDistance() < 22, {
+    this.react('interruptible', () => this.horizontalPlayerDistance() < 44, {
       create: () => this.strike(),
     });
     for (;;) {
@@ -156,7 +156,7 @@ slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The o
 `SpawnBehavior` (`MafiosoActor.initialBehavior` switches on it).
 
 Move decisions that depend on the player or on chance go through `this` helpers
-(`horizontalPlayerDistance()`, `randomAtLeast(threshold)`). Never call `Math.random` in an actor; the game
+(`horizontalPlayerDistance()`, in world units, and `randomAtLeast(threshold)`). Never call `Math.random` in an actor; the game
 injects its random source and the replays rely on the order of draws.
 
 ## 6. Registering

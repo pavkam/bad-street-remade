@@ -23,6 +23,11 @@ export function toWorldUnits(pixels: number): number {
   return pixels * SCENE_UNITS_PER_PIXEL;
 }
 
+/** Scene columns from world units (the inverse of `toWorldUnits`). */
+export function toPixels(units: number): number {
+  return units / SCENE_UNITS_PER_PIXEL;
+}
+
 /** A position reduced to its page, also for negative values. */
 export function sceneCoordinate(value: number): number {
   return ((value % PAGE_WIDTH) + PAGE_WIDTH) % PAGE_WIDTH;

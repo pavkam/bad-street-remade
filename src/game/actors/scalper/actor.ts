@@ -8,8 +8,8 @@ import { GameActor } from '../game-actor.js';
 /** Screen pixels from CENTER_BAND_START up to (not including) CENTER_BAND_END count as the center. */
 const CENTER_BAND_START = 40;
 const CENTER_BAND_END = 121;
-/** Pixels within which the player is close enough to count as near. */
-const CLOSE_PLAYER_DISTANCE = 30;
+/** World units within which the player is close enough to count as near. */
+const CLOSE_PLAYER_DISTANCE = 60;
 /** The player is left of center when its screen x is below this. */
 const CENTER_SIDE_THRESHOLD = 79;
 /** Where the carrier re-enters on the right (world units). */

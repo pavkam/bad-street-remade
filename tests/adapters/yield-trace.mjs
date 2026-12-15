@@ -83,10 +83,13 @@ export function traceBehavior({
         const queue = queues[name];
         const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
 
+        // The distance was recorded in pixels; it is now in world units, two to a pixel.
+        const recorded = name === 'horizontalPlayerDistance' ? result / 2 : result;
+
         log.push([
           name,
           JSON.stringify(recordedVariants(args)),
-          JSON.stringify(recordedVariants(result)) ?? 'undefined',
+          JSON.stringify(recordedVariants(recorded)) ?? 'undefined',
         ]);
 
         return result;

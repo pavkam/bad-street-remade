@@ -36,7 +36,7 @@ class ChargerActor extends CombatantActor {
 
   *charge() {
     this.face('linked');
-    this.react('interruptible', () => this.horizontalPlayerDistance() < 30, {
+    this.react('interruptible', () => this.horizontalPlayerDistance() < 60, {
       create: () => this.strike(),
     });
 
@@ -75,7 +75,7 @@ const chargerStreet = {
   id: 11,
   nextId: 6,
   timeLimitSeconds: 60,
-  enemyReach: 30,
+  enemyReach: 60,
   fastMomentum: true,
   artVariant: 6,
   backgroundLayout: 0,

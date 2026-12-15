@@ -17,7 +17,7 @@ export const thirdStreet = {
   timeLimitSeconds: 150,
   // Pixels (before the margin) within which enemies act on the player.
   // The second and third streets engage from 30 pixels.
-  enemyReach: 30,
+  enemyReach: 60,
   fastMomentum: false,
   backgroundLayout: 2,
   colors: GREEN_STREET_PALETTE,

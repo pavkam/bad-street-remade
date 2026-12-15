@@ -1,3 +1,4 @@
+import { recordedStreet } from './adapters/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
@@ -21,7 +22,7 @@ test('level lookup returns authored definitions and preserves startup metadata',
     assert.equal(definition.backgroundLayout, (definition.id - 1) % 5);
   }
 
-  assert.deepEqual(ORIGINAL_STREETS.definition(0), {
+  assert.deepEqual(recordedStreet(ORIGINAL_STREETS.definition(0)), {
     id: 0,
     nextId: 1,
     timeLimitSeconds: 0,
@@ -33,7 +34,10 @@ test('level lookup returns authored definitions and preserves startup metadata',
 
   // The reach was the original per-variant timer table and the fast momentum began at variant 6.
   assert.deepEqual(
-    STREET_DEFINITIONS.map((definition) => [definition.enemyReach, definition.fastMomentum]),
+    STREET_DEFINITIONS.map((definition) => [
+      recordedStreet(definition).enemyReach,
+      definition.fastMomentum,
+    ]),
     [27, 30, 30, 32, 32, 32, 32, 32, 32, 32].map((reach, index) => [reach, index >= 5]),
   );
 
