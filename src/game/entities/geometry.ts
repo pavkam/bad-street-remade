@@ -1,5 +1,5 @@
 import { ActionMode, type Impact } from '../actors/action.js';
-import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing, FramePhase } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
@@ -227,7 +227,7 @@ export class EntityGeometry {
     const variant = heldArtwork(actor);
     const lane = variant.heightLane;
 
-    if (lane !== NO_LANE) {
+    if (lane !== undefined) {
       actor.framePhase = FramePhase.Pending;
       const baseline = this.entities.laneGroundRow(lane);
       const y = actor.y;

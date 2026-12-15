@@ -1,7 +1,6 @@
 import { Screen } from '../screen.js';
 import { numberTiles } from '../../ui/font.js';
 import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
-import { NO_OWNER } from '../../entities/artwork-rules.js';
 import { screenText } from '../../ui/screen-text.js';
 import { requiredAt } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
@@ -55,8 +54,8 @@ export class SceneSetup {
 
   clearActorAndArtworkOwners(): void {
     for (const record of this.game.renderer.ownerCells) {
-      record.savedOwner = NO_OWNER;
-      record.owner = NO_OWNER;
+      record.savedOwner = undefined;
+      record.owner = undefined;
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {

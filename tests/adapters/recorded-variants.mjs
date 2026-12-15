@@ -34,8 +34,9 @@ export function recordedVariantTable() {
   return ASSET_VARIANTS.map(({ region, width, heightLane, spawnLane }) => ({
     region,
     width: width / 2,
-    heightLane,
-    spawnLane,
+    // The original's byte for "no lane" is 255.
+    heightLane: heightLane ?? 255,
+    spawnLane: spawnLane ?? 255,
     linkedAnchorWidth: width,
   }));
 }

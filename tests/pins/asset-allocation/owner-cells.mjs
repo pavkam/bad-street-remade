@@ -13,5 +13,12 @@ export function ownerCell(game, cell) {
 
 /** [owner, savedOwner, tile] of every record. */
 export function edgeOwnerState(game) {
-  return game.renderer.ownerCells.map(({ owner, savedOwner, tile }) => [owner, savedOwner, tile]);
+  // The original's byte for "no owner" is 255; the game holds undefined.
+  const recorded = (owner) => owner ?? 255;
+
+  return game.renderer.ownerCells.map(({ owner, savedOwner, tile }) => [
+    recorded(owner),
+    recorded(savedOwner),
+    tile,
+  ]);
 }

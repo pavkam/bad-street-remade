@@ -1,5 +1,5 @@
 import { requiredAt, signedByte } from '../encoding.js';
-import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from '../entities/artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
@@ -228,7 +228,7 @@ export abstract class Actor {
 
       const lane = variant.spawnLane;
 
-      this.state.y = lane >= NO_LANE ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
+      this.state.y = lane === undefined ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
     } else {
       this.state.y =
         (((this.state.y + frame.verticalStep) % HEIGHT_PERIOD) + HEIGHT_PERIOD) % HEIGHT_PERIOD;
