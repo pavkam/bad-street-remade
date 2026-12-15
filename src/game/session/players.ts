@@ -29,6 +29,8 @@ const FIRST_UNTRACKED_STREET = 8;
 
 /** A new game offers the first three streets in the menu before any has been reached. */
 export const INITIAL_FURTHEST_STREET = 3;
+/** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
+const LEAVE_STAGE_KEY = '1';
 /** The decimal base of the stage counter's digits. */
 const DECIMAL_BASE = 10;
 /** A street's time limit counts down from a whole number of tens of seconds. */
@@ -97,8 +99,25 @@ export interface PlayerSessionContext {
 }
 
 export class PlayerSession {
-  active = createPlayerState();
-  alternate = createPlayerState();
+  /** The two players' states; they stay where they are and the turn passes between them. */
+  readonly players: readonly [PlayerState, PlayerState] = [
+    createPlayerState(),
+    createPlayerState(),
+  ];
+
+  /** Which of `players` has the turn (0 or 1); not the panel ordinal, which `activePlayerOrdinal` holds. */
+  private turn: 0 | 1 = 0;
+
+  /** The player whose turn it is. */
+  get active(): PlayerState {
+    return this.players[this.turn];
+  }
+
+  /** The other player. */
+  get alternate(): PlayerState {
+    return this.players[this.turn === 0 ? 1 : 0];
+  }
+
   mode: SessionMode = { kind: 'attract' };
   get playerCount(): number {
     return this.mode.kind === 'attract' ? 0 : this.mode.count;
@@ -132,7 +151,7 @@ export class PlayerSession {
     this.furthestStreetId = 0;
     this.attractCountdown = 0;
 
-    for (const player of [this.active, this.alternate]) {
+    for (const player of this.players) {
       player.streetId = 0;
       player.passedStageDigit = undefined;
       player.completion = STAGE_CLEARED;
@@ -153,7 +172,7 @@ export class PlayerSession {
     this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
     const incomingPassedStage = this.alternate.passedStageDigit;
 
-    [this.active, this.alternate] = [this.alternate, this.active];
+    this.turn = this.turn === 0 ? 1 : 0;
     // The incoming player's passed stage is copied to both records; it is deliberately not a swap.
     this.active.passedStageDigit = incomingPassedStage;
     this.alternate.passedStageDigit = incomingPassedStage;
@@ -183,7 +202,7 @@ export class PlayerSession {
 
   /** Start the next game at `streetId`, which also seeds the displayed stage count. */
   selectStartingStage(streetId: number): void {
-    for (const player of [this.active, this.alternate]) {
+    for (const player of this.players) {
       player.streetId = streetId;
       player.stageNumber = streetId;
     }
@@ -197,7 +216,7 @@ export class PlayerSession {
     }
   }
 
-  tickStageTimeOrDrainStamina(finishTick: () => void): void {
+  tickStageClock(finishTick: () => void): void {
     if (this.playerCount === 0) {
       return;
     }
@@ -235,8 +254,8 @@ export class PlayerSession {
     drawDigits();
   }
 
-  async handlePlayerDeathOrStageCompletion(services: LifecycleServices): Promise<LifecycleOutcome> {
-    if (services.pollKey() === '1') {
+  async stageOutcome(services: LifecycleServices): Promise<LifecycleOutcome> {
+    if (services.pollKey() === LEAVE_STAGE_KEY) {
       return 'attract';
     }
 

@@ -1,3 +1,4 @@
+import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
@@ -22,7 +23,7 @@ export class TitleMenu {
   constructor(private readonly game: TitleMenuContext) {}
 
   async run(): Promise<void> {
-    this.game.boundary('menu.enter');
+    this.game.boundary(GameBoundary.MenuEnter);
     const state = this.game.components;
 
     if (state.session.mode.kind === 'attract') {
@@ -47,7 +48,7 @@ export class TitleMenu {
         // Drain buffered keys before accepting the next menu choice.
       }
 
-      this.game.boundary('menu.ready');
+      this.game.boundary(GameBoundary.MenuReady);
 
       if ((await this.waitForMenuChoice()) !== 'changed') {
         return;
