@@ -1,4 +1,4 @@
-import { GlyphTile } from '../../data/font.js';
+import { GlyphTile } from '../ui/font.js';
 import { hudInk, hudLayout } from '../../data/hud-layout.js';
 import type { ScreenLine } from '../ui/screen-text.js';
 import { MAX_PLAYER_LIVES } from '../session/players.js';
