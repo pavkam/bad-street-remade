@@ -15,8 +15,7 @@ export function otherInputDevice(device: InputDevice): InputDevice {
 export interface ControlSource {
   readActiveLowControls(device: InputDevice): number;
 }
-/** GameInput owns this subsystem's values and operations. */
-/** Composite PlayerControls state; original encodings are decoded at the format boundary. */
+/** One player's held buttons (a `ControlButton` mask) and the last eight fire samples. */
 export interface PlayerControls {
   fireHistory: number;
   controls: number;
@@ -37,6 +36,7 @@ function shiftFireHistory(history: number, fire: boolean): number {
   return (history >>> 1) | (fire ? NEWEST_FIRE_SAMPLE : 0);
 }
 
+/** Reads the controls each update, and keeps each player's fire history and the demo's held buttons. */
 export class GameInput {
   inputDevice: InputDevice = 'keyboard';
   activeLowControls = 0;

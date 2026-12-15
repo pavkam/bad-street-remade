@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
-import {
-  LEVEL_DEFINITIONS,
-  LevelRegistry,
-  ORIGINAL_SCENARIOS,
-} from '../dist/game/levels/registry.js';
+import { LevelRegistry } from '../dist/game/levels/registry.js';
+import { LEVEL_DEFINITIONS, ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { GameComponents } from '../dist/game/components.js';
 import { cast } from '../dist/scenarios/cast.js';
 import { sixthStreet } from '../dist/scenarios/level-six.js';
