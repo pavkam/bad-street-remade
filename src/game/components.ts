@@ -28,6 +28,7 @@ import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
 import { GameHud } from './session/hud.js';
+import { ScreenLabels } from './ui/screen-labels.js';
 import { PlayerSession } from './session/players.js';
 import { PlayerScore } from './session/score.js';
 import { HighScores } from './session/high-scores.js';
@@ -74,6 +75,7 @@ export class GameComponents {
   readonly entityAssets: EntityAssets;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
+  readonly labels = new ScreenLabels();
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer;
   readonly session: PlayerSession;
@@ -99,14 +101,9 @@ export class GameComponents {
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
     this.entities = new EntityPool();
-    const actorContext = (): ActorContext => this.actorContext;
-
     this.actors = new ActorRoster({
       entities: this.entities,
       actorClasses: this.actorClasses,
-      get actorContext(): ActorContext {
-        return actorContext();
-      },
     });
     this.frames = new EntityFrames(this.entities);
     this.geometry = new EntityGeometry(this.entities, this.actors);
@@ -148,8 +145,6 @@ export class GameComponents {
     // The session's own parts: each takes only what it uses, built in dependency order. The tables
     // and the HUD read each other's labels, so each is handed the other through a getter that
     // resolves once both exist.
-    const hud = (): GameHud => this.hud;
-    const stage = (): StageDirector => this.stage;
 
     this.audio = new ScorePlayer();
     this.speaker = this.audio.speaker;
@@ -159,54 +154,12 @@ export class GameComponents {
       purse: this.purse,
       entities: this.entities,
       streets: this.streets,
-      // The stage director needs the session too (for the encounters it starts); built later.
-      get stage(): StageDirector {
-        return stage();
-      },
       renderer: this.renderer,
-    });
-    this.scenes = new SceneSetup({
-      camera: this.camera,
-      entities: this.entities,
-      renderer: this.renderer,
-      session: this.session,
-      get hud(): GameHud {
-        return hud();
-      },
-      get stage(): StageDirector {
-        return stage();
-      },
-    });
-    this.score = new PlayerScore({ session: this.session, audio: this.audio });
-    this.highScores = new HighScores({
-      session: this.session,
-      input: this.input,
-      scenes: this.scenes,
-      renderer: this.renderer,
-      get hud(): GameHud {
-        return hud();
-      },
-    });
-    this.hud = new GameHud({
-      purse: this.purse,
-      session: this.session,
-      entities: this.entities,
-      renderer: this.renderer,
-      highScores: this.highScores,
-      get hud(): GameHud {
-        return hud();
-      },
-    });
-    this.actionFrames = new ActorScheduler({
-      actors: this.actors,
-      entities: this.entities,
-      entityAssets: this.entityAssets,
-      session: this.session,
-      streets: this.streets,
     });
     this.stage = new StageDirector({
       entities: this.entities,
       streets: this.streets,
+      session: this.session,
       encounters: {
         camera: this.camera,
         entities: this.entities,
@@ -214,6 +167,37 @@ export class GameComponents {
         session: this.session,
         spawns: this.spawns,
       },
+    });
+    this.scenes = new SceneSetup({
+      camera: this.camera,
+      entities: this.entities,
+      labels: this.labels,
+      renderer: this.renderer,
+      session: this.session,
+      stage: this.stage,
+    });
+    this.score = new PlayerScore({ session: this.session, audio: this.audio });
+    this.highScores = new HighScores({
+      session: this.session,
+      input: this.input,
+      scenes: this.scenes,
+      renderer: this.renderer,
+      labels: this.labels,
+    });
+    this.hud = new GameHud({
+      purse: this.purse,
+      session: this.session,
+      entities: this.entities,
+      renderer: this.renderer,
+      highScores: this.highScores,
+      labels: this.labels,
+    });
+    this.actionFrames = new ActorScheduler({
+      actors: this.actors,
+      entities: this.entities,
+      entityAssets: this.entityAssets,
+      session: this.session,
+      streets: this.streets,
     });
     this.background = new BackgroundWorld({
       camera: this.camera,
@@ -248,5 +232,6 @@ export class GameComponents {
       renderer: this.renderer,
       randomInteger: this.randomInteger,
     };
+    this.actors.supply(this.actorContext);
   }
 }

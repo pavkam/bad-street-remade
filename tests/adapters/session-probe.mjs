@@ -1,7 +1,8 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { fontTiles } from '../../dist/game/ui/font.js';
 import { PlayerSession } from '../../dist/game/session/players.js';
-import { GameInput, opposingDirectionsHeld } from '../../dist/game/input/controls.js';
+import { GameInput } from '../../dist/game/input/controls.js';
+import { buttonsOf, maskOf } from './buttons.mjs';
 import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
 import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
@@ -166,7 +167,7 @@ GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
   const previous = fireByteOf(this);
 
   readActiveControls.call(this, source);
-  fireBytes.set(this, (previous >> 1) | (this.fireHeld ? 0x80 : 0));
+  fireBytes.set(this, (previous >> 1) | (this.controls.attack ? 0x80 : 0));
 };
 
 GameInput.prototype.resetForNewSession = function resetAndForgetFire() {
@@ -180,12 +181,13 @@ export function fireByteOf(input) {
 
 export function setFireByte(input, byte) {
   fireBytes.set(input, byte);
-  input.fireHeld = (byte & 0x80) !== 0;
+  input.controls =
+    (byte & 0x80) !== 0 ? input.controls.with('attack') : input.controls.without('attack');
 }
 
 /** The two players' controls as the original stored them: the same mask and fire byte twice. */
 export function playerControlsOf(input) {
-  return [0, 1].map(() => ({ controls: input.controls, fire: fireByteOf(input) }));
+  return [0, 1].map(() => ({ controls: maskOf(input.controls), fire: fireByteOf(input) }));
 }
 
 // Polling used to return both players' history bytes together (a button held by either counts).
@@ -202,7 +204,7 @@ export function pollControls(input, source) {
   const previousFireBit = (fireByteOf(input) & 1) !== 0;
 
   input.readActiveControls(source);
-  const mask = input.controls;
+  const mask = maskOf(input.controls);
 
   return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
 }
@@ -217,7 +219,7 @@ export function activeLowSource(readRaw) {
     readHeldButtons: (device) => {
       last = readRaw(device);
 
-      return ~last & 0xff;
+      return buttonsOf(~last & 0xff);
     },
     activeLow: () => last,
   };
@@ -225,7 +227,7 @@ export function activeLowSource(readRaw) {
 
 // The conflict table the original kept: 255 where opposite directions are held together, else 0.
 export function directionConflictOf(controls) {
-  const value = opposingDirectionsHeld(controls & 15) ? 255 : 0;
+  const value = buttonsOf(controls & 15).opposing ? 255 : 0;
 
   return { value, conflicting: value !== 0 };
 }
@@ -256,8 +258,8 @@ export function nameTilesOf(name) {
 }
 
 // The leader's initials as stored characters (font tile + 47).
-export function leaderCharactersOf(hud) {
-  return fontTiles(hud.leaderName).map((tile) => tile + 47);
+export function leaderCharactersOf(labels) {
+  return fontTiles(labels.leaderName).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.

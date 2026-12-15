@@ -5,7 +5,6 @@ import { EntityKind } from '../entities/kinds.js';
 
 import type { EntityPool } from '../entities/pool.js';
 import type { StreetRegistry } from '../streets/registry.js';
-import type { StageDirector } from '../world/stage.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import { NO_SCORE, type Score } from './score-value.js';
 import {
@@ -39,6 +38,8 @@ export interface LifecycleServices {
   pollKey(): string | undefined;
   redrawLives(): void;
   markTimerTilesDirty(): void;
+  /** Whether the street has sent its last wave and holds the scroll at its end. */
+  streetHeldAtEnd(): boolean;
   /** Shows the high-score table for the finished game; `returnToMenu` when a key there leaves for the menu. */
   enterHighScore(): Promise<{ readonly returnToMenu: boolean }>;
 }
@@ -90,7 +91,6 @@ export interface PlayerSessionContext {
     'slot' | 'player' | 'playerEntitySlot' | 'resetHeightLanes' | 'countActiveNonplayerEntities'
   >;
   readonly streets: Pick<StreetRegistry, 'definition'>;
-  readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
   readonly renderer: Pick<SceneRenderer, 'response'>;
   /** The grannies' purse counters start every session from nothing. */
   readonly purse: Pick<PurseBonus, 'reset'>;
@@ -218,14 +218,6 @@ export class PlayerSession {
     }
   }
 
-  initializeStageSpawnStream(): void {
-    if (!this.game.stage.startEncounter(this.active.streetId, this.active.checkpoint)) {
-      throw new RangeError(
-        `Unsupported stage ${String(this.active.streetId)} checkpoint ${String(this.active.checkpoint)}`,
-      );
-    }
-  }
-
   /** Updates pass: the countdown to the next stage-clock second runs down, to zero and no further. */
   advanceStageClock(updates: number): void {
     this.stageTimerTickCountdown = Math.max(0, this.stageTimerTickCountdown - updates);
@@ -288,7 +280,7 @@ export class PlayerSession {
       return returnToMenu ? 'attract' : 'restart-stage';
     }
 
-    if (!this.stageCleared()) {
+    if (!this.stageCleared(services)) {
       return 'continue';
     }
 
@@ -318,15 +310,11 @@ export class PlayerSession {
   }
 
   /** While the stage is held, start the clear delay once the street is empty; then count it down. */
-  private stageCleared(): boolean {
+  private stageCleared(services: LifecycleServices): boolean {
     const { completion } = this.active;
 
     if (completion.kind !== 'clearing') {
-      if (
-        this.game.stage.encounter.scrollGate === 'background-held' &&
-        this.game.stage.encounter.finished &&
-        this.game.entities.countActiveNonplayerEntities() === 0
-      ) {
+      if (services.streetHeldAtEnd() && this.game.entities.countActiveNonplayerEntities() === 0) {
         this.active.completion = startClearing();
       }
 

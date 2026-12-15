@@ -11,7 +11,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   game.session.active.streetId = variant;
   game.session.active.checkpoint = checkpoint;
 
-  game.session.initializeStageSpawnStream();
+  game.stage.startActiveStreet();
   let stalled = false;
   let tick = 0;
   let allocations = 0;

@@ -120,7 +120,7 @@ const HOPPER = {
 
 ### Artwork and entry positions
 
-A kind's `artwork` decides which part of the sprite budget its pictures occupy and so which enemies can be on screen together; two actors whose variants overlap cannot be, and a spawn that would overlap waits (section 7). The variants a kind can choose (`ArtworkVariant`, `src/game/entities/artwork-rules.ts`):
+A kind's `artwork` is its footprint in the field the enemies are drawn into: two halves side by side, each with an upper and a lower part. At most two enemies can be on screen at once (the original's own limit: it counts the holders of shared artwork before it looks for a free slot, and refuses a third), and two footprints can share the field only when no half-and-part is in both. A spawn that finds no room waits or is dropped, by the rule below (section 7). The variants a kind can choose (`ArtworkVariant`, `src/game/entities/artwork-rules.ts`):
 
 - `LowerLeft` / `LowerRight`: the ordinary enemy sprite on the lower half, in two twins so two such enemies can share the screen (the mafioso, granny, gorilla, bulldog, karate guy and fatty use them; the allocator takes the right twin when the left is taken).
 - `TallLeft` / `TallRight`: the same for tall, narrow sprites (the basket baller).
@@ -128,13 +128,21 @@ A kind's `artwork` decides which part of the sprite budget its pictures occupy a
 - `FullField`: the whole large-sprite area (the motorcyclist); nothing else can be drawn with it.
 - `Player`: the player's own sprite, held by at most one actor.
 - `Prop`: any thrown or attached thing (blade, purse, hands, arm, banana, ball, bomb, heart); one at a time, whatever kind.
-- `LowerBand` and `ThreeColumns` are kept for recorded fixtures only; no kind selects them.
 
 An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LinkedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
 
-### What the sprite budget still decides
+### What the footprints decide
 
-The original shared a pool of sprite tiles between the enemies on screen, and `ArtworkVariant` is the name of each footprint in it. In play the budget still decides: **which enemies may be on screen together** (a variant whose tiles overlap one in use cannot be spawned, so the spawn waits; the twins `LowerLeft`/`LowerRight` and `TallLeft`/`TallRight` stand in for each other; props and the player's variant are held by one actor at a time; a speech bubble gives way to any variant that needs its tiles); **where an enemy stands vertically** (each variant's height and spawn lane); **the widths** used to mirror a pose and to hold a linked enemy; and the glyph-255 edge mask's owner records. Everything else in the budget is bookkeeping: the tile numbers and positions, the 12-pixel tile grid as pixel storage (the browser draws each pose from its own bitmap) and the numbering 0 to 9 kept for recorded fixtures. So an author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
+The original shared a pool of sprite tiles between the enemies on screen; the game keeps what play reads of it, as these rules:
+
+- **At most two enemies at once.** `MAX_SHARED_ASSET_OWNERS` (original routine `0000:1297`, which counts the shared holders at DS:7602 and refuses when it finds two) is tested before the slots. The speech bubble counts as one.
+- **Which two fit.** Two footprints fit when they share no half-and-part: the ordinary enemy takes the lower part of one half, the basket baller a whole half, the speech bubble the upper part of both halves, the motorcyclist everything. The twins stand in for each other, left half first. So any two ordinary or tall enemies fit; the motorcyclist fits only alone; a bubble gives way to a tall enemy.
+- **Waiting or dropped.** A request that finds no place waits when its variant has no twin (the motorcyclist, a prop, a bubble) and is dropped when it has one (an ordinary or tall enemy: the spawn is skipped, which is what happens to the mafioso, granny, fatty or basket baller that arrives while a motorcyclist holds the field).
+- **Props and the player** are held by one actor each, whatever the kind.
+- **Swaps.** A move that changes an actor's artwork (the gorilla's leap, a lift, a curl) asks for another variant by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
+- **Where an enemy stands vertically** (each variant's height and spawn lane), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
+
+The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
 
 ## 2. Moves
 
@@ -327,12 +335,13 @@ _Act on others and on the world_
 - `award(points)`: add to the player's score.
 - `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its priority is higher than the one playing.
 - `replaceAsset(variant)`: borrow another artwork variant, or give it back with `'previous'`; returns `false` when the artwork cannot be had.
+- `linkedTo(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
 
 _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
-- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
+- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
 - `randomAtLeast(threshold)`: the same draw against a threshold of its range, for odds that are not whole percents (the granny's reward threshold).
@@ -451,7 +460,7 @@ These come from the original and are covered by replays and the reference. They 
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.initialBehavior`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
-  to it through `linked` (always set with `EntityPool.linkTo`, which also keeps a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
+  to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
   (`linkedRecoveryReady`, `linkedRecoveryIdle`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
   only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the

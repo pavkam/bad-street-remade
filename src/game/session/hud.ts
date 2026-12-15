@@ -36,8 +36,6 @@ export type GameHudContext = TileContext &
 
 /** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
 export class GameHud {
-  /** The leader's initials; "TOP" until a score is on the table. */
-  leaderName = 'TOP';
   warningCountdown = 0;
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
@@ -46,10 +44,6 @@ export class GameHud {
   previousOpponentSlot: number | undefined = 0;
   /** Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. */
   opponentPanel: 'framed' | 'blank' = 'framed';
-  /** The player the "nUP  S" label names. */
-  turnPlayer = 1;
-  /** The stage number the "STAGE nn" label shows. */
-  labelledStageNumber = 0;
   /** Draws the readouts; the HUD decides what to show and when. */
   readonly view: HudView;
 
@@ -79,7 +73,7 @@ export class GameHud {
     const player = this.game.session.activePlayerOrdinal;
     const panel = playerPanel(player);
 
-    this.turnPlayer = player;
+    this.game.labels.turnPlayer = player;
     drawScreenText(
       this.game,
       screenText.playerTurn,
@@ -230,7 +224,7 @@ export class GameHud {
     this.view.showScore(hudLayout.playerTwo.score, leader.score, invalidate);
 
     if (!isNoScore(leader.score)) {
-      this.leaderName = leader.name;
+      this.game.labels.leaderName = leader.name;
     }
 
     drawScreenText(this.game, screenText.leader, invalidate, 0, hudInk.text);

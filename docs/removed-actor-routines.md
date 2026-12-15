@@ -463,3 +463,59 @@ Restore with `git show <parent of the commit adding this entry>:src/game/entitie
 Removed from `src/game/actors/interactions.ts` and `families.ts` (`interactionsOf` no longer fills it in). Reader/writer trace (`rg "Unreferenced|UNREFERENCED_HIT"` over `src`, `tests`, `tools` at the parent commit): no move or actor requests it as `definition`, and no recorded fixture holds it as a struck hit; the only users were the table (which kept index 25 filled so the later hits keep their recorded numbers) and the geometry pin, which draws over all 29 recorded entries. Both now live in `tests/adapters/recorded/hit-numbers.mjs` (`RECORDED_HITS`, with the definition kept there).
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/interactions.ts`.
+## Artwork variants 3 (lower band) and 6 (three columns): no kind selects them
+
+Removed from `src/game/entities/artwork-rules.ts` in the commit that adds this entry (the branch
+`work/footprints`): `ArtworkVariant.LowerBand`, `ArtworkVariant.ThreeColumns`, `ASSET_VARIANTS` and
+`hasShortActionBank`. The recorded fixtures still number the variants 0 to 9, so
+`tests/adapters/recorded/recorded-variants.mjs` rebuilds the two from their neighbours and owns the
+numbered list; the entity-residue pin computes the short-bank flag in its capture.
+
+Writers traced, not observed:
+
+1. **TypeScript writers.** Before the commit, a variant reached an actor from three places only: the
+   role table (`src/game/actors/families.ts`, field `artwork`), the swap names in
+   `src/game/actors/shared/combat-moves.ts` (`AssetVariantId.Narrow` is `TallLeft`, `.Wide` is
+   `UpperBand`, `'previous'` restores a held one) and the default of a free entity record
+   (`pool.ts`, `TallLeft`). None names the two; `git grep` for the names found only their definitions
+   and the two comments that said so.
+2. **Original writers.** Tag `dos-verification-v1`, `decompiled/program.json`. The variant byte table at
+   DS:7602 is written at 0000:17d0, 27ec, 288b, 4012 and 4e00 to 4e94. Of these, 27ec, 4012, 4e00 and 4e94
+   store 0xff (free); 17d0 initialises; 4e16, 4e41 and 4e7a save and restore the byte; 288b stores
+   the requested variant from the work byte DS:758f. That byte is written at 2a0d (the requested variant
+   passed in AL), 2b0e (the entity's current variant) and 4e1e (a restore). A spawn's request comes
+   from the per-kind table at DS:3c39 read by 0000:2819 (`MOV AL,[SI+0x3c39]`); `tests/pins/` records
+   those bytes as `assetVariant` of each role, and none of the 22 roles holds 3 or 6.
+   Swap requests are the immediates the move sheets name, 0 and 2, pinned by `tests/move-sheets.test.mjs`.
+
+Limit: the original's literal sites for requests through 2a0d were not each decoded; the claim rests on the
+recorded role table and on the move sheets (which name every swap the TypeScript performs). The one other
+reader of variants 3 and 6 is the conflict relation, which the layout pin (`tests/artwork-layout.test.mjs`)
+keeps over all ten.
+
+Restore with `git show <the commit before this one>:src/game/entities/artwork-rules.ts`.
+
+## The `TallLeft` denial flag of the allocator
+
+Removed from `EntityAssets.findEntityUsingAssetVariantOrGroup` (`src/game/entities/assets.ts`) in the commit
+that adds this entry: the clause `retryLater: variant === ArtworkVariant.TallLeft` of a denied try, and with it the
+allocator's scan loop (now `placeVariant` in `artwork-rules.ts`). The rule is now
+"a denied request waits when its variant has no twin".
+
+Writers traced, not observed:
+
+1. **Readers.** `retryLater` has one reader, `initializeEntityFromDescriptor` (`accepted: !retryLater`); the
+   flag of the first try was always discarded when the variant had a twin, because the twin was tried next and
+   its result returned.
+2. **When the clause could be true.** Only when the variant being tried is `TallLeft` as the _twin_ of a request,
+   i.e. a request for `TallRight`. Requests come from the role table (`families.ts`: no `TallRight`),
+   `AssetVariantId` (`Narrow` is `TallLeft`, `Wide` is `UpperBand`), and `'previous'` (the variant held
+   before, which is whichever the actor was granted: a tall actor may hold `TallRight`, and a request to return
+   to it denies as `TallRight` then `TallLeft`).
+3. **That last case is real.** A basket baller or a gorilla that took `TallRight` and asks for `'previous'`
+   makes the request `TallRight`. Its reader is the swap, not `initializeEntityFromDescriptor`: `replaceAsset`
+   returns `available`, never `retryLater`. So the flag is dead for swaps and for spawns.
+   The pin (`tests/fixtures/asset-allocation.json`) records the flag for a `TallRight` request; its capture
+   maps that one request (`outcome` in `asset-allocation-capture.mjs`).
+
+Restore with `git show <the commit before this one>:src/game/entities/assets.ts`.

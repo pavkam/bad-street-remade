@@ -5,7 +5,13 @@ import { recordedInteractionFar, recordedInteractionNear } from './recorded-inte
 import { pixelsFromProjected } from './projected.mjs';
 import { recordedFrame, recordedSelectorOf } from './recorded-poses.mjs';
 import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
-import { kindNumber, kindOfNumber, presetNumber, presetOfNumber } from './kind-numbers.mjs';
+import {
+  kindNumber,
+  kindOfNumber,
+  presetNumber,
+  presetOfNumber,
+  RECORDED_KINDS,
+} from './kind-numbers.mjs';
 import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 
 const ORIGINAL_HITS = RECORDED_INTERACTIONS;
@@ -197,7 +203,12 @@ export function recordedPool(pool) {
 
 /** An error message with a free slot's role printed as the original's byte ("kind undefined" was "kind 255"). */
 export function recordedError(message) {
-  return message.replaceAll('entity kind undefined', 'entity kind 255');
+  // A kind named in a message was a number in the original ("Kind gorilla-attack has no stance pose" was "Kind 8 ...").
+  return message
+    .replaceAll('entity kind undefined', 'entity kind 255')
+    .replace(/\b([Kk]ind) ([a-z]+(?:-[a-z]+)*)\b/g, (text, word, name) =>
+      RECORDED_KINDS.includes(name) ? `${word} ${String(kindNumber(name))}` : text,
+    );
 }
 
 /** Frees an entity slot, as the original did with the role byte 255 and a build holds it now. */

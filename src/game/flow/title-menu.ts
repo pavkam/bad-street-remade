@@ -13,7 +13,10 @@ export type TitleMenuContext = Pick<
   BadstrGame,
   'boundary' | 'invalidateTiles' | 'pollKey' | 'readFire' | 'renderFramesFor'
 > & {
-  readonly components: Pick<GameComponents, 'session' | 'input' | 'scenes' | 'renderer' | 'hud'>;
+  readonly components: Pick<
+    GameComponents,
+    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels'
+  >;
 };
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */

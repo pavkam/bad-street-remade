@@ -26,7 +26,7 @@ test('stage identities and reachable checkpoints select the authored street scen
 
     game.session.active.streetId = variant;
     game.session.active.checkpoint = 0;
-    game.session.initializeStageSpawnStream();
+    game.stage.startActiveStreet();
     assert.equal(game.stage.activeEncounter.definition === firstStreet, variant === 1);
   }
 
@@ -34,17 +34,17 @@ test('stage identities and reachable checkpoints select the authored street scen
 
   game.session.active.streetId = 1;
   game.session.active.checkpoint = 1;
-  game.session.initializeStageSpawnStream();
+  game.stage.startActiveStreet();
   assert.equal(game.stage.activeEncounter.entryCheckpoint, 'second-encounter');
   assert.equal(game.stage.activeEncounter.definition, firstStreet);
   game.session.active.checkpoint = 2;
-  assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
+  assert.throws(() => game.stage.startActiveStreet(), /Unsupported stage/);
   assert.equal(game.stage.activeEncounter, null);
 
   const custom = new GameComponents(undefined, { families: [...FAMILIES] });
 
   custom.session.active.streetId = 1;
-  custom.session.initializeStageSpawnStream();
+  custom.stage.startActiveStreet();
   assert.ok(
     custom.stage.activeEncounter.definition === firstStreet,
     'Cloned shared definitions still select the authored schedule without a stage table',

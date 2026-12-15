@@ -2,8 +2,8 @@
  * The values a designer might tune, one documented object per subject. Implementation constants
  * (byte wraps, layout geometry, protocol values) stay beside the code that needs them.
  *
- * Times are in game updates (the scene steps about fifty times a second) unless a name says
- * seconds. Every value here is the original game's; tests/parameters.test.mjs pins them.
+ * Times are in game updates, a third of a frame each (`src/game/units.ts` names tick, frame, update
+ * and stage second with their ratios), unless a name says seconds. Every value here is the original game's; tests/parameters.test.mjs pins them.
  */
 const parameters = {
   player: {
@@ -18,7 +18,7 @@ const parameters = {
     checkpointTimePenaltySeconds: [0, 30, 40, 60],
     /** A penalty larger than the limit leaves this many seconds; no shipped street reaches it. */
     minimumPenalizedSeconds: 30,
-    /** Game updates in one second on the stage clock. */
+    /** Game updates in one second on the stage clock: a stage second is 17 frames (`units.ts`). */
     updatesPerClockSecond: 50,
     /** The "STAGE n" message stays up this long. */
     startMessageUpdates: 90,

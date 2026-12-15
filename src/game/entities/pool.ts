@@ -113,13 +113,13 @@ export interface Entity {
   shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `EntityPool.linkTo`, which also keeps a scalper's `linkCount` as the original did.
+   * only through `Actor.linkedTo`, which a scalper overrides to keep its `linkCount` as the original did.
    */
   linked: Entity | undefined;
   /**
    * A scalper's count of encounters with the player; undefined for every other actor. The original
    * keeps it in the same byte as the link, so every link written into a scalper also sets this to the
-   * slot linked to (see linkTo).
+   * slot linked to (see ScalperActor.linkedTo).
    */
   linkCount: number | undefined;
   linkedState: LinkedState;
@@ -273,21 +273,6 @@ export class EntityPool {
   rewardThreshold = INITIAL_REWARD_THRESHOLD;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
-
-  /** The actor record of a slot, which must exist. */
-  /**
-   * Links an actor to another. RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs,
-   * traced on #526): the link and a scalper's encounter count are one byte there, so linking an
-   * actor to a slot above 0 leaves it counting as having had an encounter (a bomb's blast, for one),
-   * and linking it to slot 0 (the player) clears the count. Every writer of a link goes through here.
-   */
-  linkTo(actor: Entity, to: Entity): void {
-    actor.linked = to;
-
-    if (actor.role === EntityKind.Scalper || actor.role === EntityKind.InvisibleScalper) {
-      actor.linkCount = to.slot;
-    }
-  }
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
   resetForNewSession(): void {

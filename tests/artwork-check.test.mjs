@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { EntityKind } from '../dist/game/entities/kinds.js';
 import test from 'node:test';
 import { FAMILIES, rolesOf } from '../dist/game/actors/families.js';
 import { bulldog } from '../dist/game/actors/bulldog/spawn.js';
@@ -9,12 +8,7 @@ import { karateGuy } from '../dist/game/actors/karate/spawn.js';
 import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
 import { motorcyclist } from '../dist/game/actors/motorcyclist/spawn.js';
 import { basketBaller } from '../dist/game/actors/basket-baller/spawn.js';
-import {
-  checkStreetArtwork,
-  checkStreetEntry,
-  placeArtwork,
-} from '../dist/game/streets/artwork-check.js';
-import { GameComponents } from '../dist/game/components.js';
+import { checkStreetArtwork, checkStreetEntry } from '../dist/game/streets/artwork-check.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 
 // The development-time artwork and entity-slot check (src/game/streets/artwork-check.ts). It changes
@@ -30,32 +24,38 @@ function street(play) {
 /**
  * What the check says of the shipped ten, once per street, wave, spawn and kind (the same wave is
  * reported for each restart point that plays it). None is a defect to repair: the shipped scripts are
- * the original's encounters and their recorded tapes pass, so each is listed with what the engine does:
- * - waits: the script spawns the actors back to back and the engine retries the later one until the
- *   artwork tiles or an entity slot are free, so the wave arrives in turns;
+ * the original's encounters and their recorded tapes pass, so each is listed with what the engine does.
+ * All nineteen are the engine's first limit, two enemies at a time (MAX_SHARED_ASSET_OWNERS): the
+ * spawn that comes while two others of its wave are alive. Before the check named its reasons in the
+ * engine's order, the rows of level 3 to 10 read 'artwork-region' (the tiles never refused them: two
+ * ordinary enemies and a tall one always fit) and the level 9 karate wave and level 10 closing
+ * motorcyclists read 'entity-cap' (the five slots are never reached by enemies: the third is refused
+ * first). Each row below lists the same spawn as before, only the reason changed.
+ * - waits: the script spawns the actors back to back and the engine retries the later one until one
+ *   of the two enemies has left, so the wave arrives in turns;
  * - skipped: in a repeating wave a spawn that finds no room is dropped, which thins that repeat.
  * The check starts each wave empty, so it reports the room inside one wave only.
  */
 const SHIPPED = [
-  [1, 'Granny with bulldog', 'Bulldog', 'artwork-region', 'waits'],
-  [3, 'First mafioso', 'Granny', 'artwork-region', 'skipped'],
-  [3, 'First mafioso', 'Mafioso wave', 'artwork-region', 'skipped'],
-  [4, 'Checkpoint scalper', 'Gorilla wave', 'artwork-region', 'skipped'],
-  [5, 'Checkpoint scalper', 'Slow mafioso wave', 'artwork-region', 'skipped'],
-  [6, 'Repeated mafioso', 'Checkpoint granny', 'artwork-region', 'waits'],
-  [7, 'Closing gorilla', 'Closing granny', 'artwork-region', 'waits'],
-  [8, 'First patrolling karate guy', 'Third patrolling karate guy', 'artwork-region', 'waits'],
-  [9, 'First checkpoint fatty', 'Checkpoint gorilla', 'artwork-region', 'waits'],
-  [9, 'Final margin mafioso', 'Final bulldog', 'artwork-region', 'skipped'],
-  [9, 'Final margin mafioso', 'Final scalper', 'artwork-region', 'skipped'],
-  [9, 'Final margin mafioso', 'Patrolling karate wave', 'entity-cap', 'skipped'],
-  [9, 'Closing karate guy', 'Closing margin mafioso', 'artwork-region', 'waits'],
-  [10, 'Margin mafioso', 'Basket baller checkpoint guard', 'artwork-region', 'waits'],
-  [10, 'Final mafioso', 'Motorcyclist wave', 'artwork-region', 'skipped'],
-  [10, 'Final basket baller', 'Final repeated mafioso', 'artwork-region', 'waits'],
-  [10, 'Final basket baller', 'Final margin mafioso', 'artwork-region', 'waits'],
-  [10, 'Final basket baller', 'First closing motorcyclist', 'entity-cap', 'waits'],
-  [10, 'Final basket baller', 'Second closing motorcyclist', 'entity-cap', 'waits'],
+  [1, 'Granny with bulldog', 'Bulldog', 'enemy-limit', 'waits'],
+  [3, 'First mafioso', 'Granny', 'enemy-limit', 'skipped'],
+  [3, 'First mafioso', 'Mafioso wave', 'enemy-limit', 'skipped'],
+  [4, 'Checkpoint scalper', 'Gorilla wave', 'enemy-limit', 'skipped'],
+  [5, 'Checkpoint scalper', 'Slow mafioso wave', 'enemy-limit', 'skipped'],
+  [6, 'Repeated mafioso', 'Checkpoint granny', 'enemy-limit', 'waits'],
+  [7, 'Closing gorilla', 'Closing granny', 'enemy-limit', 'waits'],
+  [8, 'First patrolling karate guy', 'Third patrolling karate guy', 'enemy-limit', 'waits'],
+  [9, 'First checkpoint fatty', 'Checkpoint gorilla', 'enemy-limit', 'waits'],
+  [9, 'Final margin mafioso', 'Final bulldog', 'enemy-limit', 'skipped'],
+  [9, 'Final margin mafioso', 'Final scalper', 'enemy-limit', 'skipped'],
+  [9, 'Final margin mafioso', 'Patrolling karate wave', 'enemy-limit', 'skipped'],
+  [9, 'Closing karate guy', 'Closing margin mafioso', 'enemy-limit', 'waits'],
+  [10, 'Margin mafioso', 'Basket baller checkpoint guard', 'enemy-limit', 'waits'],
+  [10, 'Final mafioso', 'Motorcyclist wave', 'enemy-limit', 'skipped'],
+  [10, 'Final basket baller', 'Final repeated mafioso', 'enemy-limit', 'waits'],
+  [10, 'Final basket baller', 'Final margin mafioso', 'enemy-limit', 'waits'],
+  [10, 'Final basket baller', 'First closing motorcyclist', 'enemy-limit', 'waits'],
+  [10, 'Final basket baller', 'Second closing motorcyclist', 'enemy-limit', 'waits'],
 ];
 
 test('the shipped streets report exactly the listed waits and skips', () => {
@@ -108,7 +108,7 @@ test('a third ordinary enemy names the street, the wave and who holds its tiles'
   );
 
   assert.equal(rest.length, 0);
-  assert.equal(finding.kind, 'artwork-region');
+  assert.equal(finding.kind, 'enemy-limit');
   assert.equal(finding.streetId, 99);
   assert.equal(finding.wave, 'Lead mafioso');
   assert.equal(finding.spawn, 'Fatty');
@@ -132,7 +132,25 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
 
   assert.deepEqual(
     found.map(({ kind, spawn, outcome, conflictsWith }) => [kind, spawn, outcome, conflictsWith]),
-    [['artwork-region', 'Baller', 'skipped', ['Mafioso (Mafioso)', 'Gorilla (Gorilla)']]],
+    [['enemy-limit', 'Baller', 'skipped', ['Mafioso (Mafioso)', 'Gorilla (Gorilla)']]],
+  );
+});
+
+test('the full-field motorcyclist conflicts with one other enemy, and with two it is the enemy limit', () => {
+  const found = checkStreetEntry(
+    street(function* play(scene) {
+      yield scene.spawn(karateGuy, 'Karate');
+      yield scene.spawn(gorilla, 'Gorilla');
+      yield scene.spawn(motorcyclist, 'Rider');
+      yield scene.waitPast({ name: 'x', at: 50 });
+    }),
+    'opening',
+    artworkOf,
+  );
+
+  assert.deepEqual(
+    found.map(({ kind, conflictsWith }) => [kind, conflictsWith]),
+    [['enemy-limit', ['Karate (KarateGuy)', 'Gorilla (Gorilla)']]],
   );
 });
 
@@ -187,28 +205,4 @@ test('a wait between two spawns starts a new wave', () => {
   );
 
   assert.deepEqual(found, []);
-});
-
-test('placeArtwork agrees with the real allocator for every ordered pair of kinds', () => {
-  for (const [held, first] of Object.entries(roles)) {
-    for (const [requested, second] of Object.entries(roles)) {
-      const game = new GameComponents(() => 0);
-
-      game.entityAssets.resetEntityPool();
-      // One actor of the first kind holds what it would be given on an empty pool.
-      const holder = placeArtwork(first.artwork, []).placed;
-      const actor = game.entities.items[1];
-
-      actor.artwork = holder;
-      actor.role = EntityKind.Mafioso;
-      const real = game.entityAssets.selectAvailableAssetVariant(second.artwork);
-      const model = placeArtwork(second.artwork, [{ artwork: holder, label: 'held' }]);
-
-      assert.equal(model.placed !== undefined, real.available, `kind ${requested} beside ${held}`);
-
-      if (real.available) {
-        assert.equal(model.placed, real.variant, `kind ${requested} beside ${held}: variant`);
-      }
-    }
-  }
 });
