@@ -22,12 +22,12 @@ Declare each instrument with `patch name`. Phrases select it with `@name`. Omitt
 
 ```text
 patch street-fanfare
-  gate=closed glide=0.24453204996438466Hz vibrato=1.833990374732885Hz/4steps
+  gate=closed glide=4units vibrato=30units/4steps
 ```
 
 - `gate=open` opens the gate when the patch is selected, including before a hold. A pitched event opens either gate.
 - `transpose=-1` lowers a note by one octave.
-- `glide=0.24453204996438466Hz` moves the pitch toward the target by this increment each step at octave zero. Each higher octave doubles the increment.
-- `vibrato=1.833990374732885Hz/4steps` moves the pitch by that many hertz each step and reverses every four steps. Add `/stepped` to publish only at the midpoint and end of each half-cycle.
+- `glide=4units` moves the pitch toward the target by this increment each step at octave zero. A unit is the smallest pitch change the speaker's timer can make, 0.061133012491096164 Hz at octave zero; every shipped patch is a whole number of units, and `0.5Hz` is also accepted. Each higher octave doubles the increment.
+- `vibrato=30units/4steps` moves the pitch by that many units each step and reverses every four steps. Add `/stepped` to publish only at the midpoint and end of each half-cycle.
 
 Run `npm run build` followed by `node --test tests/score-codec.test.mjs tests/audio-cues.test.mjs`. Malformed score input reports the file and line. The independent fixtures cover pitch, timing, individual speaker calls, all loop edges and mute/resume. [Original and frozen recordings](../../tests/audio-cues/README.md)
