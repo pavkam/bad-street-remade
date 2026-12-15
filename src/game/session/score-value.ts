@@ -1,3 +1,5 @@
+import { DECIMAL_BASE } from '../encoding.js';
+
 declare const scoreBrand: unique symbol;
 
 /**
@@ -20,7 +22,6 @@ export type Score = readonly number[] & { readonly [scoreBrand]: never };
 
 /** What a place can hold: the original stored a place in a nibble. */
 const PLACE_BASE = 16;
-const DECIMAL_BASE = 10;
 /** A place above this is carried out by the decimal adjust. */
 const LARGEST_DECIMAL_PLACE = 9;
 /** The decimal adjust of a place that passed nine: the six values from ten to fifteen. */

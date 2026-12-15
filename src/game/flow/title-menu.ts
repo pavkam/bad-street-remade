@@ -5,6 +5,7 @@ import { GameParameters } from '../parameters.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { otherInputDevice } from '../input/controls.js';
+import { menuKey } from '../ui/menu-options.js';
 import { screenText } from '../ui/screen-text.js';
 
 /** What the title menu needs of the game: its polling, drawing and the session components. */
@@ -71,12 +72,12 @@ export class TitleMenu {
     );
   }
 
-  /** Keys 1 to 3 change the street, the player count or the controls; true when `key` did. */
+  /** The keys of the first three options change the street, the player count or the controls; true when `key` did. */
   private changeSetting(key: string): boolean {
     const state = this.game.components;
 
     switch (key) {
-      case '1': {
+      case menuKey('stage'): {
         let selected = state.session.menuStreet + 1;
 
         if (selected === state.session.furthestStreetId) {
@@ -89,12 +90,12 @@ export class TitleMenu {
         return true;
       }
 
-      case '2':
+      case menuKey('players'):
         state.session.playerCount = state.session.playerCount === 1 ? 2 : 1;
 
         return true;
 
-      case '3':
+      case menuKey('controls'):
         state.input.inputDevice = otherInputDevice(state.input.inputDevice);
 
         return true;
@@ -116,7 +117,7 @@ export class TitleMenu {
       const fire = this.game.readFire();
       const key = fire ? undefined : this.game.pollKey();
 
-      if (fire || key === '4') {
+      if (fire || key === menuKey('start')) {
         return 'start';
       }
 

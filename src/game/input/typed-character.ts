@@ -12,7 +12,7 @@ export interface KeyPress {
 
 /** The character a key press types into the game, if any: letters with Ctrl, text, Enter and Backspace. */
 export function typedCharacter({ code, key, ctrlKey, altKey }: KeyPress): string | undefined {
-  const letter = /^Key([A-Z])$/.exec(code)?.[1];
+  const letter = /^Key(?<letter>[A-Z])$/.exec(code)?.groups?.letter;
 
   if (ctrlKey && letter) {
     return String.fromCharCode(letter.charCodeAt(0) - CONTROL_LETTER_BASE);

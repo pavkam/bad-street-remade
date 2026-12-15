@@ -1,5 +1,5 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
-import { requiredAt } from '../encoding.js';
+import { DECIMAL_BASE, requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole } from '../entities/entity-slots.js';
 
 import type { EntityPool } from '../entities/pool.js';
@@ -29,8 +29,6 @@ const FIRST_UNTRACKED_STREET = 8;
 export const INITIAL_FURTHEST_STREET = 3;
 /** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
 const LEAVE_STAGE_KEY = '1';
-/** The decimal base of the stage counter's digits. */
-const DECIMAL_BASE = 10;
 /** The stage counter shows two digits, so it wraps back to zero after 99. */
 const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
 /** A street's time limit counts down from a whole number of tens of seconds. */
