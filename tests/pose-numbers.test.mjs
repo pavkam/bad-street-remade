@@ -17,7 +17,7 @@ import {
   UNINITIALIZED_NUMBER,
 } from './adapters/recorded/pose-numbers.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
-import { RECORDED_POSE_ORDER } from './adapters/recorded/pose-order.mjs';
+import { RECORDED_POSE_ORDER, recordedPoseName } from './adapters/recorded/pose-order.mjs';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 
 // The table the adapter's numbers stand for, digested on de5dd57 (before poses were objects) from
@@ -34,7 +34,7 @@ test('the adapter numbers every pose as the game did on de5dd57', () => {
     return {
       number,
       kind: kindNumber(kind),
-      name,
+      name: recordedPoseName(kind, name),
       local: localNumber(kind, name),
       image: formerImage(sheet, name),
       anchor,
