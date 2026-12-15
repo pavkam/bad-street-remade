@@ -91,7 +91,9 @@ export interface Entity {
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
-   * The actor this one last struck or chose to attack. Every record starts on the first slot (the
+   * The record of the slot this actor last struck, whoever occupies that slot now (a slot number
+   * kept as a reference: if the struck actor leaves and another takes the slot, this is the other).
+   * Every record starts on the first slot (the
    * original's zero) and a spawned actor has none until it strikes; reading it then is an error.
    */
   target: Entity | undefined;
