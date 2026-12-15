@@ -1,3 +1,5 @@
+import { Picture } from '../video-format.js';
+
 export interface SpriteSpan {
   leftPixel: number;
   rightPixel: number;
@@ -9,3 +11,8 @@ export interface SpriteSpanLayout {
   rowCount: 1 | 2;
 }
 export type SpanPainter = (spans: readonly SpriteSpan[], layout: SpriteSpanLayout) => void;
+
+/** The picture line a source row of the sprite fills, counting rows upward from the bottom line. */
+export function spanPictureLine(layout: SpriteSpanLayout, row: number): number {
+  return Picture.Height - 1 - layout.bottomLine + row;
+}
