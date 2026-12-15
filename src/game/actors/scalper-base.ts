@@ -1,7 +1,7 @@
 import { SCALPER_MOVES } from '../../data/actor-animations/scalper.js';
 import { toByte } from '../encoding.js';
-import { ActionMode, Facing } from '../game-rules.js';
-import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
+import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from './action.js';
+import { Facing } from '../entities/motion-rules.js';
 import type { ActorSequence } from './actor.js';
 import { GameActor } from './game-actor.js';
 

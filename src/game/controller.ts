@@ -5,7 +5,7 @@ import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 
-import { ControlButton, SoundSequence } from './game-rules.js';
+import { SoundSequence } from '../data/sound-cues.js';
 import type { LevelRegistry } from './levels/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
@@ -184,7 +184,7 @@ export class BadstrGame {
   async run(): Promise<void> {
     const state = this.components;
 
-    state.input.activeLowControls = ControlButton.All;
+    state.input.heldButtons = 0;
     this.environment.present(this.assets.splash, 'splash');
     await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
     this.soundTicks = this.environment.clock.readTick();

@@ -1,12 +1,7 @@
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
-import { HEIGHT_LANE_COUNT, STANDING_ROW } from '../../data/entity-rules.js';
+import { HEIGHT_LANE_COUNT, LANE_BAND_HEIGHT, STANDING_ROW } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
-import {
-  ENTITY_CAPACITY,
-  EntityRole,
-  isUnusedEntityRole,
-  LANE_BAND_HEIGHT,
-} from '../game-rules.js';
+import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 
 import type { GameComponents } from '../components.js';
 import { NO_SCORE, type Score } from './score-value.js';
@@ -39,6 +34,8 @@ const FIRST_UNTRACKED_VARIANT = 8;
 
 /** A new game offers the first three streets in the menu before any has been reached. */
 export const INITIAL_FURTHEST_VARIANT = 3;
+/** A player starts with, and can hold, at most this many lives. */
+export const MAX_PLAYER_LIVES = 5;
 /** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
 const MINIMUM_PENALIZED_SECONDS = 30;
 const TICKS_PER_CLOCK_SECOND = 50;

@@ -180,12 +180,14 @@ const definitions = {
   },
   interactions: [...GAME_DEFINITIONS.interactions, BRAWLER_HIT_DEFINITION],
 };
-new GameComponents(definitions, random, { actorClasses: [...ACTOR_CLASSES, BrawlerActor] });
+new GameComponents(definitions, random, {
+  actorClasses: { ...ACTOR_CLASSES, [BRAWLER_KIND]: BrawlerActor },
+});
 ```
 
 - **Kind.** `Entity.role`, `ActorSpawn.role` and `definitions.roles` are indexed by kind number. The next
-  free kind is the length of `roles`, and `actorClasses` must hold the class at the same index (the
-  roster reads `actorClasses[role]`).
+  free kind is the length of `roles`, and `actorClasses` must hold the class under the same key (the
+  roster reads `actorClasses[role]`; `ACTOR_CLASSES` is a `Record` keyed by `EntityKind`, so a built-in kind cannot be left out).
 - **Preset.** `definitions.spawns` is keyed by preset number; `ActorSpawn` has the kind, starting
   health, entry position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors
   with a timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.

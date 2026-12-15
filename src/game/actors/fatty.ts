@@ -1,6 +1,6 @@
 import { FATTY_MOVES } from '../../data/actor-animations/fatty.js';
-import { ActionMode, Facing } from '../game-rules.js';
-import { type ActionSelection, ActorSignal, SpawnBehavior } from './action.js';
+import { ActionMode, type ActionSelection, ActorSignal, SpawnBehavior } from './action.js';
+import { Facing } from '../entities/motion-rules.js';
 import type { ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
 

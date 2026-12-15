@@ -1,15 +1,13 @@
 import { SHARED_ARTWORK_VARIANT_COUNT } from '../../data/artwork-rules.js';
 import { EntityKind } from './kinds.js';
+import { ActionMode, LinkedState } from '../actors/action.js';
+import { ActorDirection, Facing } from './motion-rules.js';
 import {
-  ActionMode,
-  ActorDirection,
   ENTITY_CAPACITY,
   ENTITY_TIMEOUT_PRESCALER,
-  Facing,
   isUnusedEntityRole,
-  LinkedState,
   MAX_SHARED_ASSET_OWNERS,
-} from '../game-rules.js';
+} from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';

@@ -1,4 +1,4 @@
-import type { Facing } from '../../game-rules.js';
+import type { Facing } from '../../entities/motion-rules.js';
 import type { TileRectangle } from '../tiles.js';
 
 /** An entity view keeps sprite columns and rows offset by these margins, as the original did. */

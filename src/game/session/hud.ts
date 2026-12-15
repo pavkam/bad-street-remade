@@ -2,7 +2,7 @@ import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../../data/screen-text.js';
 import { requiredAt } from '../encoding.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
+import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { NO_SCORE } from './score-value.js';
 import { clockDigits } from './digits.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';

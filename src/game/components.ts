@@ -1,4 +1,4 @@
-import { ACTOR_CLASSES, type ActorClass, ActorRoster } from './actors/registry.js';
+import { ACTOR_CLASSES, type ActorClasses, ActorRoster } from './actors/registry.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -34,14 +34,14 @@ export interface GameComponentsOptions {
   /** The playable streets; the original ten by default. */
   readonly levels?: LevelRegistry | undefined;
   /** The actor class of every entity kind, indexed by kind; the built-in actors by default. */
-  readonly actorClasses?: readonly ActorClass[];
+  readonly actorClasses?: ActorClasses;
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
   readonly definitions: GameDefinitions;
   readonly levels: LevelRegistry;
-  readonly actorClasses: readonly ActorClass[];
+  readonly actorClasses: ActorClasses;
   readonly spriteRenderer = new SpriteRenderer(this);
   readonly ega = new EgaRenderer(this);
   readonly cga = new CgaRenderer(this);

@@ -4,6 +4,7 @@ import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { runSession } from '../../adapters/level-game-fixture.mjs';
 import {
+  activeLowSource,
   boundaryResponseHeldOf,
   deviceIndexOf,
   deviceNamed,
@@ -194,9 +195,9 @@ function controls() {
     for (let activeLow = 0; activeLow < 256; activeLow++) {
       const game = new GameComponents();
       const input = game.input;
-      const source = {
-        readActiveLowControls: (choice) => (choice === deviceNamed(device) ? activeLow : 0xff),
-      };
+      const source = activeLowSource((choice) =>
+        choice === deviceNamed(device) ? activeLow : 0xff,
+      );
 
       input.inputDevice = deviceNamed(device);
       const trace = [];
@@ -206,7 +207,7 @@ function controls() {
 
         trace.push([
           reading,
-          input.activeLowControls,
+          source.activeLow(),
           input.players.map((p) => [p.controls, p.fireHistory]),
         ]);
       }

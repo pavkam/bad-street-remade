@@ -1,6 +1,6 @@
 import { GRANNY_MOVES, purseThrowThreshold } from '../../data/actor-animations/granny.js';
-import { ActionMode, Facing } from '../game-rules.js';
-import { type ActionSelection, SpawnBehavior } from './action.js';
+import { ActionMode, type ActionSelection, SpawnBehavior } from './action.js';
+import { Facing } from '../entities/motion-rules.js';
 import type { ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
 
