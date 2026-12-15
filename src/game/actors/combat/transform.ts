@@ -2,13 +2,14 @@ import { ActionMode } from '../action.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import type { GameActor } from '../game-actor.js';
+import { Facing } from '../../entities/motion-rules.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 
 /** Gives back the artwork the transformation replaced; an actor whose variant is gone leaves. */
 export function* restoreTransformedAsset(actor: GameActor): ActorSequence {
   const move = COMBAT_MOVES.restoreTransformedAsset;
 
-  actor.restoreAssetVariant();
+  actor.state.previousArtwork = actor.state.savedArtwork;
 
   if (!actor.replaceAsset(move.restoreVariant)) {
     yield actor.remove();
@@ -64,7 +65,8 @@ function* curlUp(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
-  if (!actor.assignCurrentAssetAction()) {
+  // The player faces right (the original also reassigned the actor's draw action here).
+  if (actor.game.entities.player.facing >= Facing.Left) {
     actor.nudge(move.curlShift);
   }
 
@@ -89,7 +91,8 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.presentFrame(move.rise);
 
   if (actor.replaceAsset(move.transformVariant)) {
-    actor.saveAssetVariant();
+    // The transformation keeps the artwork the actor had before it, to return to when the interruption ends.
+    actor.state.savedArtwork = actor.state.previousArtwork;
     actor.nudge(move.launchShift);
     yield actor.presentFrame(move.launch);
 

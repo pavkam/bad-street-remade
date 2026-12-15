@@ -1,4 +1,3 @@
-import { hasShortActionBank } from '../entities/artwork-rules.js';
 import {
   type ActionIdentity,
   ActionMode,
@@ -15,7 +14,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import { Facing } from '../entities/motion-rules.js';
+import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { refreshAction } from './action-cycle.js';
 import { restoreTransformedAsset } from './combat/transform.js';
 import type { ControlSource } from '../input/controls.js';
@@ -226,7 +225,8 @@ export abstract class GameActor extends ActorWorld {
   }
 
   snapshotFacing(): boolean {
-    this.snapshotFacingAndSuppressBoundaryMode();
+    this.game.entities.facingSnapshot = this.state.facing;
+    this.state.boundaryMode = BoundaryMode.None;
 
     return true;
   }
@@ -349,22 +349,6 @@ export abstract class GameActor extends ActorWorld {
 
   randomAtLeast(threshold: number): boolean {
     return this.game.randomInteger(RANDOM_RANGE) >= threshold;
-  }
-
-  /**
-   * Draws the prop with single lines (the impact effect) and reports whether the actor's artwork has the short action
-   * bank. The original also assigned the effect's draw action to the sprite channels; the
-   * 320 x 200 indexed picture no longer reads those choices, so only the bank reaches gameplay.
-   */
-  assignCurrentAssetEffect(): boolean {
-    this.game.renderer.drawPropWithSingleLines();
-
-    return hasShortActionBank(this.state.artwork);
-  }
-
-  /** Whether the player faces right (the original also reassigned the actor's draw action). */
-  assignCurrentAssetAction(): boolean {
-    return this.playerFacesRight();
   }
 
   /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
