@@ -101,14 +101,9 @@ export class GameComponents {
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
     this.entities = new EntityPool();
-    const actorContext = (): ActorContext => this.actorContext;
-
     this.actors = new ActorRoster({
       entities: this.entities,
       actorClasses: this.actorClasses,
-      get actorContext(): ActorContext {
-        return actorContext();
-      },
     });
     this.frames = new EntityFrames(this.entities);
     this.geometry = new EntityGeometry(this.entities, this.actors);
@@ -243,5 +238,6 @@ export class GameComponents {
       renderer: this.renderer,
       randomInteger: this.randomInteger,
     };
+    this.actors.supply(this.actorContext);
   }
 }
