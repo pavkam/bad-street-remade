@@ -285,7 +285,7 @@ export class EntityAssets {
       definition.timeoutSeconds === undefined ? null : timeoutSteps(definition.timeoutSeconds);
     actor.x = x;
     actor.facing = facing;
-    actor.geometryFacing = facing;
+    actor.committedFacing = facing;
     actor.direction = facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
     actor.y = row;
     actor.groundRow = row;

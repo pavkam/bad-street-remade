@@ -91,6 +91,6 @@ export function setRecordedFrames(entity, { selector, rendered, geometry }) {
   }
 
   if (geometry !== undefined) {
-    entity.geometryPose = poseOfRecordedFrame(geometry);
+    entity.committedPose = poseOfRecordedFrame(geometry);
   }
 }

@@ -97,6 +97,7 @@ const REMOVED_FIELDS = [
 // Fields that were renamed: the recorded name and the record's current name.
 const RENAMED = {
   side: 'blowDirection',
+  geometryFacing: 'committedFacing',
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
   assetVariant: 'artwork',
@@ -131,7 +132,7 @@ export function recordedEntity(entity) {
       continue;
     }
 
-    if (key === 'geometryPose') {
+    if (key === 'committedPose') {
       copy.geometryFrame = recordedFrame(value);
       continue;
     }

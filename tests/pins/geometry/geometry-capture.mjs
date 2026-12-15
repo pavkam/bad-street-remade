@@ -80,7 +80,7 @@ function randomizeEntities(game, random) {
     const geometry = frame(random);
 
     setRecordedFrames(actor, { geometry, rendered: frame(random) });
-    actor.geometryFacing = random(2);
+    actor.committedFacing = random(2);
     actor.facing = random(2);
     actor.artwork = variantAt(random(10));
     actor.animationFrame = pick(random, [0, 3, 12, 36, random(40)]);
@@ -174,10 +174,10 @@ function extents(game) {
     const actor = game.entities.items[0];
     const candidate = game.entities.items[1];
 
-    actor.geometryFacing = 0;
+    actor.committedFacing = 0;
     actor.projectedX = 0;
     setRecordedFrames(actor, { geometry: 0 });
-    candidate.geometryFacing = 0;
+    candidate.committedFacing = 0;
     candidate.projectedX = 0;
     setRecordedFrames(candidate, { geometry: candidateFrame });
     const horizontal = game.geometry.overlapsEntityInteractionHorizontally(

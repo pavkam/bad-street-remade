@@ -137,7 +137,7 @@ export class EntityMotion {
     }
 
     const near = worldCoordinate(
-      actor.x + this.geometry.measureNearAnchor(entity, actor.geometryPose),
+      actor.x + this.geometry.measureNearAnchor(entity, actor.committedPose),
     );
 
     const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
@@ -145,7 +145,7 @@ export class EntityMotion {
 
     if (!outsideLeft) {
       const far = worldCoordinate(
-        actor.x + this.geometry.measureFarAnchor(entity, actor.geometryPose),
+        actor.x + this.geometry.measureFarAnchor(entity, actor.committedPose),
       );
 
       outsideRight = far >= OPPONENT_RIGHT_LIMIT;
@@ -207,22 +207,22 @@ export class EntityMotion {
             ? PLAYER_MOVING_GROUND_OFFSET
             : 0),
       );
-      actor.geometryPose = actor.shownPose;
+      actor.committedPose = actor.shownPose;
       const facing = actor.facing;
 
-      if (facing === actor.geometryFacing) {
+      if (facing === actor.committedFacing) {
         continue;
       }
 
-      actor.geometryFacing = facing;
+      actor.committedFacing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.geometryPose);
+      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.committedPose);
 
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
     this.entities.playerAnchorCorrection =
-      this.entities.slot(this.entities.playerEntitySlot).geometryFacing === Facing.Right
+      this.entities.slot(this.entities.playerEntitySlot).committedFacing === Facing.Right
         ? 0
         : PLAYER_LEFT_LIMIT;
   }
@@ -231,8 +231,8 @@ export class EntityMotion {
     for (const { entity: actor } of this.entities.inUse()) {
       let x = RULE_GRID_UNITS * Math.floor(actor.x / RULE_GRID_UNITS);
 
-      if (actor.geometryFacing === Facing.Left) {
-        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.geometryPose);
+      if (actor.committedFacing === Facing.Left) {
+        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.committedPose);
       }
 
       actor.projectedX = worldCoordinate(x);
