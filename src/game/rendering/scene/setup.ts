@@ -31,7 +31,7 @@ const EDGE_MASK_ROW_COLOR = 6;
 /** The first overlay cell of the street proper (the HUD panel ends before it). */
 const STREET_OVERLAY_FIRST_CELL = 184;
 
-/** SceneSetup owns this subsystem's values and operations. */
+/** Builds the scene's starting picture: clears owners and tiles, lays out the HUD template and the stage backdrop, and writes the stage number panels and start message. */
 export class SceneSetup {
   constructor(readonly game: GameComponents) {}
   /** The renderer's state before the first scene: the polling parameters and the prop's line count. */
