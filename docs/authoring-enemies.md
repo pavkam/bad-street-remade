@@ -1,9 +1,44 @@
 # Authoring an enemy
 
 An enemy is data (sprite poses, moves, hits, a spawn preset) plus one behaviour class. Nothing in the
-engine, renderer or entity pool changes. [`tests/synthetic-enemy.test.mjs`](../tests/synthetic-enemy.test.mjs)
-is the worked example: a "brawler" that reuses the mafioso's sprites, walks at the player, strikes
-once with a new hit and leaves. Every snippet below is from the real code or from that test.
+engine, renderer or entity pool changes. Two tests are the worked examples, and every snippet below is
+from the real code or from them:
+
+- [`tests/synthetic-enemy.test.mjs`](../tests/synthetic-enemy.test.mjs): a "brawler" that reuses the
+  mafioso's sprites, walks at the player, strikes once with a new hit and leaves (component level).
+- [`tests/authoring-trial.test.mjs`](../tests/authoring-trial.test.mjs): a "charger" family on the
+  mafioso's poses, and a one-enemy street that spawns it, played through `BadstrGame` itself.
+
+## Terms
+
+- **Entity and slot.** What the game draws and updates is an entity in one of **five slots**
+  (`ENTITY_CAPACITY` in `src/game/entities/entity-slots.ts`); slot 0 is the player. The five are all there is:
+  the player, the enemies on screen and the things they throw (a blade, a purse, a bubble) share them, so a
+  scenario can only have four others alive at once, and a spawn that finds no free slot waits (see the streets guide).
+- **Kind.** The number of an entity's class of thing (`EntityKind`: mafioso, granny, a blade, ...). `Entity.role` holds it.
+- **Family.** What a game registers: the kinds, spawn presets and hits that belong together (`ActorFamily`).
+- **Preset.** A numbered way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
+  A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
+- **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
+- **Units.** Positions are in scene pixels (x 0..511 wraps, y 0..255 wraps), a reach is measured from the attacker's anchor, a
+  duration is in **updates** (the game updates its entities once per frame) and a timer such as `timeoutSteps` counts sixteen updates.
+
+## Imports
+
+The sources are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
+
+| Name                                                                                        | Module                                 |
+| ------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `FAMILIES`, `rolesOf`, `interactionsOf`, `nextKind`, `nextPreset`, `nextHit`, `ActorFamily` | `src/game/actors/families.ts`          |
+| `CombatantActor`                                                                            | `src/game/actors/combatant.ts`         |
+| `Impact`, `SpawnBehavior`, `ActionMode`, `ActionSelection`                                  | `src/game/actors/action.ts`            |
+| `standardWalk`, `standardExit`, `fourFrameExit`                                             | `src/game/actors/combat/locomotion.ts` |
+| `step`                                                                                      | `src/game/actors/shared/frames.ts`     |
+| `EntityKind`                                                                                | `src/game/entities/kinds.ts`           |
+| `Facing`                                                                                    | `src/game/entities/motion-rules.ts`    |
+| `EntityRole`, `ENTITY_CAPACITY`                                                             | `src/game/entities/entity-slots.ts`    |
+| `GameComponents`                                                                            | `src/game/components.ts`               |
+| `BadstrGame`, `GameEnvironment`                                                             | `src/game/controller.ts`               |
 
 ## Files an enemy touches
 
@@ -14,7 +49,7 @@ once with a new hit and leaves. Every snippet below is from the real code or fro
 | Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/game/actors/families.ts`, `src/game/entities/entry.ts`                                                                    | authored content |
 | Which artwork region it uses        | `src/game/entities/artwork-rules.ts`, `src/game/actors/families.ts`                                                                                                 | engine rule      |
 | What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
-| Its behaviour                       | `src/game/actors/<family>/actor.ts`, registered in `actors/registry.ts`                                                                                             | code             |
+| Its behaviour                       | `src/game/actors/<family>/actor.ts`, named in its `kinds` entry in `src/game/actors/families.ts`                                                                    | code             |
 
 ## 1. Poses
 
@@ -172,7 +207,7 @@ const BRAWLER = {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
       artwork: MAFIOSO.artwork,
-      firstFrame: MAFIOSO.firstFrame,
+      sheet: EntityKind.Mafioso, // its poses, reaction poses and first frame
     },
   },
   spawns: {
@@ -217,20 +252,30 @@ overlap one already on screen is retried later, as for built-in enemies.
 
 ## 8. Testing
 
-Follow `tests/synthetic-enemy.test.mjs`: build the game with injected random (`() => 0`) and a fixed
-control source, place the player and the enemy, then drive the real update order for N ticks:
+[`tests/adapters/play-stage.mjs`](../tests/adapters/play-stage.mjs) sets a stage up and plays it in the game's real
+update order (encounter, actions, geometry, sprite frames), with injected random (`() => 0`) and a fixed
+control source, so a test states what it expects and not the setup:
 
 ```js
-game.actors.prepareActions();
-game.actionFrames.advanceEntityActionFrames(services);
-game.entities.framesPending = 1;
-game.renderPreparation.prepareEntitiesForRendering();
-game.frames.updateEntitySpriteFrames();
+import { startCast, startStreet } from './adapters/play-stage.mjs';
+
+// A player and the given enemies, no street: slot 0 is the player, the cast follows from slot 1.
+const stage = startCast({ families, cast: [{ preset: BRAWLER_PRESET, x: 300 }] });
+stage.update(60); // 60 updates
+
+// A street entered at a checkpoint, its scenario spawning the cast as it plays.
+const play = startStreet({ streets, families, streetId: 11, checkpoint: 0 });
+const entered = play.until(() => play.present(BRAWLER_KIND)); // updates it took, or null after 600
 ```
+
+A stage offers `entities` (the five slots), `player`, `withKind(kind)`, `present(kind)`, `update(n)`,
+`until(done, limit)` and `game` (the `GameComponents`, for `game.actors.get(slot)` and the rest). Both
+examples above are used as written by the two worked tests. To play a whole game with your families,
+give `BadstrGame` `{ streets, families }` (`tests/adapters/street-game-fixture.mjs` `runSession`).
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
 health fell, the role became `EntityRole.Unused`, the drawn frame is `firstFrame + frameSelector`. Positions
-and `projectedX` only advance when the geometry step runs, so leave it in the loop. Also assert that the
+and `projectedX` only advance when the geometry step runs; `update` includes it. Also assert that the
 shipped families are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs
 `npm run verify:reference` as well.
@@ -258,7 +303,7 @@ These come from the original and are covered by replays and the reference. They 
   and do not yield between a state change and the effect that depends on it. A generator must yield a
   scheduling signal (`presentFrame`, `refresh`, `remove`); same-update continuation, next-update pause
   and cancellation have different timing, so use the matching call, not a bare `yield`.
-- **Mutually exclusive drops and ownership.** The pool has a fixed number of slots, and artwork regions
+- **Mutually exclusive drops and ownership.** The pool has five slots (see Terms), and artwork regions
   are claimed per variant. Release through `remove()`; do not free storage by hand.
 - **Randomness and sound order.** Draw random numbers and request cues in the order the original does, and
   only through the injected source and the cue ids in the moves. The replays compare the order and timing

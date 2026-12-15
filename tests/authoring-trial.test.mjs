@@ -11,8 +11,7 @@ import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { Facing } from '../dist/game/entities/motion-rules.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { GameComponents } from '../dist/game/components.js';
+import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
@@ -146,79 +145,40 @@ test('the full game plays the charger street with the charger family', async () 
   assert.ok(left > struck, 'it left the street');
 });
 
-function component() {
-  const game = new GameComponents(() => 0, { streets, families });
-
-  game.session.mode = { kind: 'players', count: 1 };
-  game.session.activePlayerOrdinal = 1;
-  game.session.active.streetId = 11;
-  game.scenes.resetStageAttackProgress();
-  game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
-  const services = game.actionFrames.createEntityActionServices({
-    controls: { readHeldButtons: () => 0 },
-    redrawLives() {},
-  });
-
-  return { game, services };
-}
-
-function tick(game, services) {
-  game.actors.prepareActions();
-  game.actionFrames.advanceEntityActionFrames(services);
-  game.entities.framesPending = 1;
-  game.renderPreparation.prepareEntitiesForRendering();
-  game.frames.updateEntitySpriteFrames();
-}
-
 test('the charger street spawns a charger that runs at the player, strikes and the timer sends it off', () => {
-  const { game, services } = component();
+  const stage = startStreet({ streets, families, streetId: 11 });
 
-  assert.ok(game.stage.startEncounter(11, 0));
-  let entered = -1;
-  let struck = -1;
-  let left = -1;
+  const entered = stage.until(() => stage.present(CHARGER_KIND));
+  const struck = stage.until(() => stage.player.struckBy !== undefined);
+  const left = stage.until(() => !stage.present(CHARGER_KIND));
 
-  for (let n = 0; n < 600 && left < 0; n++) {
-    game.stage.advanceEncounters();
-    tick(game, services);
-    const present = game.entities.items.some((entity) => entity.role === CHARGER_KIND);
-
-    entered = present && entered < 0 ? n : entered;
-    struck = game.entities.items[0].struckBy !== undefined && struck < 0 ? n : struck;
-    left = entered >= 0 && !present ? n : left;
-  }
-
-  assert.ok(entered >= 0, 'the charger entered');
-  assert.ok(struck > entered, 'its hit reached the player');
-  assert.ok(game.entities.items[0].health < 10, 'the strike cost the player health');
-  assert.ok(left > struck, 'it left the street');
+  assert.notEqual(entered, null, 'the charger entered');
+  assert.notEqual(struck, null, 'its hit reached the player');
+  assert.ok(stage.player.health < 10, 'the strike cost the player health');
+  assert.notEqual(left, null, 'it left the street');
 });
 
 test('a charger is hit like any combatant, and a timeout sends it off the way a mafioso goes', () => {
-  const { game, services } = component();
-
-  game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
-  game.entityAssets.initializeEntityFromDescriptor(1, CHARGER_PRESET);
-  game.entities.items[0].x = 100;
-  game.entities.items[1].x = 300;
-  game.actors.get(1).requestImpact(Impact.Low);
+  const stage = startCast({ families, cast: [{ preset: CHARGER_PRESET, x: 300 }] });
+  const [, charger] = stage.entities;
   const healths = new Set();
 
+  stage.game.actors.get(1).requestImpact(Impact.Low);
+
   for (let n = 0; n < 80; n++) {
-    tick(game, services);
-    healths.add(game.entities.items[1].health);
+    stage.update();
+    healths.add(charger.health);
   }
 
   assert.ok(
     [...healths].some((health) => health < 2),
     'the hit cost the charger health',
   );
-  game.entities.items[1].timeoutTrigger = 1;
+  charger.timeoutTrigger = 1;
 
-  for (let n = 0; n < 400 && game.entities.items[1].role === CHARGER_KIND; n++) {
-    tick(game, services);
-  }
-
-  assert.notEqual(game.entities.items[1].role, CHARGER_KIND, 'the timeout made it leave');
+  assert.notEqual(
+    stage.until(() => charger.role !== CHARGER_KIND, 400),
+    null,
+    'the timeout made it leave',
+  );
 });
