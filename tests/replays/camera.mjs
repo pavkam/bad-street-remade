@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
@@ -6,6 +7,8 @@ import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
 import { replayCanvas } from './visible.mjs';
+import { recordedStreet } from '../adapters/recorded-streets.mjs';
+import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 
@@ -44,7 +47,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
     },
     onBoundary(name, current) {
-      const { background, camera } = current.components;
+      const { camera } = current.components;
 
       if (name === 'menu.ready') {
         if (menuSteps-- > 0) {
@@ -62,9 +65,13 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
         assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
       }
 
-      if (name === 'frame.before' && !started && camera.stepPixels === 8) {
+      if (name === 'frame.before' && !started && camera.stepUnits === 8) {
         assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
-        assert.equal(background.stageLayoutSelector, expected.layout, `${label} layout`);
+        assert.equal(
+          recordedStreet(current.components.streets.definition(level)).backgroundLayout,
+          expected.layout,
+          `${label} layout`,
+        );
         assert.equal(current.components.session.active.streetId, level);
         assert.equal(current.components.session.active.checkpoint, checkpoint);
         started = true;
@@ -79,6 +86,8 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
     },
   });
+
+  withSceneryDraws(game.components);
   const { background, camera, stage, renderer } = game.components;
 
   function observe() {
@@ -94,9 +103,9 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       frame,
       clock.readTick(),
       camera.worldColumn,
-      camera.phasePixels,
+      camera.phaseUnits,
       gate,
-      camera.stepPixels,
+      camera.stepUnits,
     );
 
     if (frame === expected.firstHold.frame || frame === recording.firstHold?.frame) {
@@ -133,7 +142,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       const input = inputAt(frame + 1);
 
       if (input.step !== undefined) {
-        camera.stepPixels = input.step;
+        camera.stepUnits = input.step;
       }
 
       if (input.pause !== undefined) {
@@ -141,10 +150,10 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
 
       if (input.impact) {
-        renderer.response.request(3);
+        hitResponseOf(renderer).request(3);
       }
 
-      background.updateStreetCues();
+      background.holdAtStreetEnd();
       await game.waitWithSceneUpdates(0);
     }
 

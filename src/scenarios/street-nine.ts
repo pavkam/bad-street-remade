@@ -1,4 +1,5 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { BRICK_SHOPFRONTS } from './sceneries.js';
 import { fatty } from '../game/actors/fatty/spawn.js';
 import { gorilla } from '../game/actors/gorilla/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
@@ -30,7 +31,7 @@ export const ninthStreet = {
   // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: true,
-  backgroundLayout: 3,
+  scenery: BRICK_SHOPFRONTS,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 

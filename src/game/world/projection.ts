@@ -5,8 +5,8 @@ import { Screen } from '../rendering/screen.js';
  *
  * World space is where actors live: `x` lies in a world 512 units wide that wraps, and a scene
  * column (two picture pixels, see `Screen`) is two units. Page space is the visible stretch of it:
- * positions relative to the page wrap at 256 (`sceneCoordinate`). Rows count scene lines downward
- * from the top of the playfield and are byte-sized (`wrapRows` in entities/coordinates.ts).
+ * positions relative to the page wrap at 256 (`wrapPage`). Rows count scene lines downward
+ * from the top of the playfield and are byte-sized (`wrapPage`).
  * Screen space is the 320 × 200 picture (rendering/screen.ts). Nothing else converts between
  * them: a sprite reaches the picture only through `spriteOrigin` and the column scale below.
  */
@@ -36,8 +36,11 @@ export function toPixels(units: number): number {
   return units / SCENE_UNITS_PER_PIXEL;
 }
 
-/** A position reduced to its page, also for negative values. */
-export function sceneCoordinate(value: number): number {
+/**
+ * A quantity reduced to the page, also for negative values: the one wrap of every sum the original
+ * held in a byte (positions, offsets, extent edges and rows alike).
+ */
+export function wrapPage(value: number): number {
   return ((value % PAGE_WIDTH) + PAGE_WIDTH) % PAGE_WIDTH;
 }
 

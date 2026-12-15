@@ -1,10 +1,10 @@
 import { BYTE_MASK, signedByte } from '../encoding.js';
 
 /*
- * The byte arithmetic of positions. Pixel quantities (pose anchors, artwork widths, projected
- * positions and interaction reaches) are stored in one byte, so any sum of them wraps at 256
- * (`wrapPixels`); the interaction tests add a margin so the original's byte arithmetic never
- * underflows. Rows (`y` and every height) also live in a byte (`wrapRows`). The wrap is the
+ * The byte arithmetic of positions. Position quantities (pose anchors, artwork widths, projected
+ * positions and interaction reaches) and rows (`y` and every height) are stored in one byte, so any
+ * sum of them wraps at 256 (`wrapPage`, world/projection.ts); the interaction tests add a margin so
+ * the original's byte arithmetic never underflows. The wrap is the
  * original's own. Measured on the recorded tapes (an instrumented build over all 144 replays), play
  * reaches it where an actor's extent or entry limit crosses a page edge, where a mirrored pose is
  * shifted, where a hit's reach is added to a ground row, and where a thrown object's random height
@@ -24,16 +24,6 @@ export function toSubpixels(units: number): number {
 /** World units from a stored subpixel quantity (`motionRate` or `xFraction`). */
 export function fromSubpixels(subpixels: number): number {
   return subpixels / SUBPIXELS_PER_UNIT;
-}
-
-/** A pixel quantity (position, offset, extent edge) held in one byte: sums wrap at 256. */
-export function wrapPixels(value: number): number {
-  return value & BYTE_MASK;
-}
-
-/** A row quantity (`y`, lane baseline, height) held in one byte: sums wrap at 256. */
-export function wrapRows(value: number): number {
-  return value & BYTE_MASK;
 }
 
 /**

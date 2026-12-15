@@ -14,7 +14,6 @@ test('the game parameters keep their original values', () => {
       completeBannerUpdates: 150,
       clearDelayUpdates: 25,
     },
-    hitResponse: { hitUpdates: 20, gorillaBlowUpdates: 5, streetEdgeUpdates: 10 },
     jump: {
       momentumCap: 255,
       momentumStep: 65,

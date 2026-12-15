@@ -1,5 +1,6 @@
 import { byteOfCompletion, completionOfByte } from '../../adapters/stage-completion.mjs';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
+import { hitResponseOf, trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
 import { recordedWaitAfterReset } from '../../adapters/recorded/recorded-waits.mjs';
 import { createHash } from 'node:crypto';
@@ -245,6 +246,8 @@ function demoGestures() {
 
 function workspaceReset() {
   const game = new GameComponents();
+
+  trackHitResponse(game);
   const { session, hud, input, entities, renderer } = game;
 
   // The purse counters are the grannies' state now, kept apart from the player records.
@@ -299,7 +302,7 @@ function workspaceReset() {
   );
   entities.playerEntitySlot = 3;
   entities.currentEntitySlot = 2;
-  renderer.response.request(9);
+  hitResponseOf(renderer).request(9);
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
   purseOwner = game;

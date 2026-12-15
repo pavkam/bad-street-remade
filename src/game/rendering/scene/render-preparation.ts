@@ -1,4 +1,4 @@
-import { EDGE_MASK_ARTWORK_CELLS, NO_OWNER } from '../../entities/artwork-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { artworkCellTile } from './edge-mask.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { LANE_BAND_HEIGHT } from '../../entities/pool.js';
@@ -23,9 +23,9 @@ export interface RenderPreparationContext {
 /** The first owner record (artwork cell 0) is the street band's lead sprite: its owner places the prop's anchor. */
 const LEAD_SLOT = 0;
 
-/** Whether an owner record names an actor: it holds an entity slot, or NO_OWNER for a cell nobody owns. */
-function isOwned(owner: number): boolean {
-  return owner !== NO_OWNER;
+/** Whether an owner record names an actor: it holds an entity slot, or nothing for a cell nobody owns. */
+function isOwned(owner: number | undefined): owner is number {
+  return owner !== undefined;
 }
 
 /** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */

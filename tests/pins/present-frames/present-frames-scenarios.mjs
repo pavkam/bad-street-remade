@@ -1,4 +1,6 @@
 import { completionOfByte } from '../../adapters/stage-completion.mjs';
+import { hitResponseOf } from '../../adapters/recorded/dos-hit-response.mjs';
+import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
 // Serves present-frames.json: the frames presented and the sounds requested per scenario.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -71,6 +73,8 @@ export async function capture(graphics, script) {
       script(name, current, context);
     },
   });
+
+  withSceneryDraws(game.components);
 
   await assert.rejects(game.run(), (error) => error === stop);
 
@@ -202,7 +206,7 @@ export const createScenarios = () => ({
       walkAndFight(game, context.frame);
 
       if (context.frame === 12 || context.frame === 20) {
-        game.components.renderer.response.request(0);
+        hitResponseOf(game.components.renderer).request(0);
       }
 
       if (context.frame >= 32) {

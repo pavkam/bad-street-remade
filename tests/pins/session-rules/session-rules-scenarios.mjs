@@ -1,4 +1,5 @@
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
+import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
@@ -236,6 +237,8 @@ function lifecycle() {
   return (async () => {
     for (const script of scripts) {
       const game = new GameComponents();
+
+      trackHitResponse(game);
       const { session, entities, stage, renderer } = game;
       const calls = [];
 

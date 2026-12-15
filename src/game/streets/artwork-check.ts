@@ -245,5 +245,7 @@ export function checkStreetArtwork(
   scenario: StreetScenario,
   artworkOf: (kind: number) => KindArtwork | undefined,
 ): ArtworkFinding[] {
-  return scenario.entries.flatMap((entry) => checkStreetEntry(scenario, entry, artworkOf));
+  return scenario.definition.scenery.checkpoints.flatMap(({ name }) =>
+    checkStreetEntry(scenario, name, artworkOf),
+  );
 }
