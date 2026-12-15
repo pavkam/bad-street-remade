@@ -5,6 +5,7 @@ import { build } from 'esbuild';
 import { actorArtwork } from './actor-artwork.mjs';
 import { compileStreetPictures } from './panorama-artwork.mjs';
 import { compileScore } from './score-codec.mjs';
+import { spriteSizes } from './sprite-sizes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
@@ -16,6 +17,7 @@ const GENERATED = {
   score: inRoot('dist/data/compiled-score.js'),
   shippedScore: inRoot('dist/data/compiled-score.shipped.js'),
   streetPictures: inRoot('dist/data/compiled-street-art.js'),
+  spriteSizes: inRoot('dist/data/compiled-sprite-sizes.js'),
 };
 
 /** Compiles the sources to dist/ so the generators can load the content definitions from there. */
@@ -63,10 +65,13 @@ const bundleOptions = {
 await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true });
 compileTypeScript();
 
+await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
+// The pose sheets read their pictures' sizes while they load, so these come first.
+await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
+
 const { spriteFiles } = await import('../dist/data/actor-poses.js');
 const spriteArtwork = await actorArtwork(root, spriteFiles);
 
-await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
 await generateScore();
 await writeModule(GENERATED.streetPictures, compileStreetPictures());
 
@@ -81,6 +86,9 @@ await build({
       setup(builder) {
         builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
           path: GENERATED.streetPictures,
+        }));
+        builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
+          path: GENERATED.spriteSizes,
         }));
         builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({
           path: GENERATED.shippedScore,

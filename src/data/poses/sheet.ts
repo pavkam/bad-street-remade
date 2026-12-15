@@ -1,3 +1,5 @@
+import spriteSizes from '../compiled-sprite-sizes.js';
+
 /**
  * Where a pose's picture and its body are, relative to the actor. Distances are in screen
  * pixels (one pixel is two scene units) unless noted.
@@ -75,11 +77,31 @@ export const ReactionSlot = {
 /** Frame selectors from here up name a drawing on any sheet instead of one relative to the actor. */
 export const FIRST_ABSOLUTE_SELECTOR = 90;
 
+/**
+ * One pose as it is authored: where its body is and where its picture sits. The picture's width and
+ * height are the bitmap's (a row is two scene units tall), so a declaration states them only where
+ * the verified values differ, or as `blank` for a placeholder that draws nothing.
+ */
+export interface PoseDraft {
+  readonly anchor: number;
+  readonly hurt: PoseGeometry['hurt'];
+  /** Gap from the origin to the picture's near edge when facing right. */
+  readonly bearing?: number;
+  /** Rows between the ground line and the picture's lowest row. */
+  readonly bottomInset?: number;
+  /** Drawn width, where it differs from the bitmap's. */
+  readonly width?: number;
+  /** Drawn height, where it differs from twice the bitmap's rows. */
+  readonly height?: number;
+  /** A 1 x 1 placeholder bitmap that draws nothing. */
+  readonly blank?: true;
+}
+
 // Each pose name is also its bitmap: `player/short-punch.bmp` holds the player's ShortPunch.
 // Order within a sheet preserves the verified local pose identities, so never sort it.
 export function poseSheet<const Name extends string>(
   folder: string,
-  poses: Readonly<Record<Name, PoseGeometry>>,
+  poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
 ): PoseSheet<Name> {
   const names = Object.keys(poses) as Name[];
   const frames = Object.fromEntries(names.map((name, index) => [name, index])) as Record<
@@ -87,11 +109,48 @@ export function poseSheet<const Name extends string>(
     number
   >;
   const records = Object.fromEntries(
-    names.map((name) => [name, { image: `${folder}/${poseFileName(name)}`, ...poses[name] }]),
+    names.map((name) => {
+      const image = `${folder}/${poseFileName(name)}`;
+
+      return [name, { image, ...geometryOf(image, poses[name]) }];
+    }),
   ) as Record<Name, Pose>;
 
   return { poses: records, frames };
 }
+
+/** The pose's full geometry: authored as is, or completed from its bitmap's size. */
+function geometryOf(image: string, pose: PoseGeometry | PoseDraft): PoseGeometry {
+  if ('drawn' in pose) {
+    return pose;
+  }
+
+  const { anchor, hurt } = pose;
+
+  if (pose.blank) {
+    return { anchor, hurt, drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 } };
+  }
+
+  const size = spriteSizes[image];
+
+  if (size === undefined) {
+    throw new RangeError(`No bitmap for pose ${image}`);
+  }
+
+  return {
+    anchor,
+    hurt,
+    drawn: {
+      bearing: pose.bearing ?? 0,
+      width: pose.width ?? size.width,
+      bottomInset: pose.bottomInset ?? 0,
+      height: pose.height ?? size.rows * ROW_UNITS,
+    },
+  };
+}
+
+/** A bitmap row is two scene units tall. */
+const ROW_UNITS = 2;
 
 /** Kebab-case file name of a PascalCase pose name. */
 function poseFileName(pose: string): string {

@@ -1,5 +1,5 @@
 import { EntityKind } from '../../entities/kinds.js';
-import { type PoseGeometry, poseSheet } from '../../../data/poses/sheet.js';
+import { type PoseDraft, poseSheet } from '../../../data/poses/sheet.js';
 
 /** Every bulldog pose is hit in the same place; only the drawing differs. */
 const BODY = {
@@ -7,23 +7,23 @@ const BODY = {
   hurt: { near: 5, far: 17, floor: 12, ceiling: 20 },
 } as const;
 
-/** A pose with the bulldog's body and a drawing that starts `bearing` in, `width` wide, `height` high. */
-function bulldogPose(bearing: number, width: number, height: number): PoseGeometry {
-  return { ...BODY, drawn: { bearing, width, bottomInset: 0, height } };
+/** A bulldog pose whose picture starts `bearing` in from the origin; its size is the bitmap's. */
+function bulldogPose(drawing: Pick<PoseDraft, 'bearing' | 'blank'>): PoseDraft {
+  return { ...BODY, ...drawing };
 }
 
 /** The bulldog's poses, in the order its sprite sheet holds them (never sort it). */
 export const bulldogSheet = poseSheet('bulldog', {
-  SitWide: bulldogPose(2, 22, 40),
-  SitUpright: bulldogPose(3, 21, 42),
-  CrouchWide: bulldogPose(2, 22, 40),
-  CrouchUpright: bulldogPose(3, 21, 42),
-  Leap: bulldogPose(2, 22, 54),
-  Grounded: bulldogPose(1, 23, 30),
-  Bark: bulldogPose(3, 21, 42),
-  CrouchTurn: bulldogPose(2, 22, 42),
-  FaceFront: bulldogPose(2, 22, 42),
-  Blank: bulldogPose(0, 0, 0),
+  SitWide: bulldogPose({ bearing: 2 }),
+  SitUpright: bulldogPose({ bearing: 3 }),
+  CrouchWide: bulldogPose({ bearing: 2 }),
+  CrouchUpright: bulldogPose({ bearing: 3 }),
+  Leap: bulldogPose({ bearing: 2 }),
+  Grounded: bulldogPose({ bearing: 1 }),
+  Bark: bulldogPose({ bearing: 3 }),
+  CrouchTurn: bulldogPose({ bearing: 2 }),
+  FaceFront: bulldogPose({ bearing: 2 }),
+  Blank: bulldogPose({ blank: true }),
 });
 
 export const bulldogPoses = { [EntityKind.Bulldog]: bulldogSheet };
