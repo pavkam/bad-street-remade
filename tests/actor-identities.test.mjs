@@ -10,7 +10,7 @@ import { actorArtwork } from '../tools/actor-artwork.mjs';
 import { BASKET_BALLER_MOVES as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { GRANNY_MOVES as granny } from '../dist/game/actors/granny/moves.js';
 import { GORILLA_MOVES as gorilla } from '../dist/game/actors/gorilla/moves.js';
-import { KARATE_GUY_MOVES as karateGuy } from '../dist/data/actor-animations/karate-guy.js';
+import { KARATE_GUY_MOVES as karateGuy } from '../dist/game/actors/karate/moves.js';
 import { MAFIOSO_MOVES as mafioso } from '../dist/game/actors/mafioso/moves.js';
 import { SCALPER_MOVES as scalper } from '../dist/data/actor-animations/scalper.js';
 import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';

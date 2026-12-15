@@ -9,6 +9,7 @@ import {
   enterFacingRightAt,
 } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import { KARATE_GUY_SPAWN, KARATE_HANDS_SPAWN } from '../game/actors/karate/spawn.js';
 import { BASKET_BALLER_SPAWN, BASKETBALL_SPAWN } from '../game/actors/basket-baller/spawn.js';
 import {
   MAFIOSO_BLADE_SPAWN,
@@ -43,14 +44,9 @@ export const actorSpawns = {
   [SpawnPreset.GrannyFromRight]: GRANNY_FROM_RIGHT_SPAWN,
   [SpawnPreset.Gorilla]: GORILLA_SPAWN,
   [SpawnPreset.Bulldog]: BULLDOG_SPAWN,
-  [SpawnPreset.KarateGuy]: {
-    role: EntityKind.KarateGuy,
-    health: 4,
-    entry: ENTER_FROM_RIGHT,
-    timeoutSteps: 80,
-  },
+  [SpawnPreset.KarateGuy]: KARATE_GUY_SPAWN,
   [SpawnPreset.GrannyPurse]: GRANNY_PURSE_SPAWN,
-  [SpawnPreset.KarateHands]: { role: EntityKind.KarateHands, health: 3, entry: ENTER_AT_OWNER },
+  [SpawnPreset.KarateHands]: KARATE_HANDS_SPAWN,
   [SpawnPreset.Basketball]: BASKETBALL_SPAWN,
   [SpawnPreset.MafiosoFromLeft]: MAFIOSO_FROM_LEFT_SPAWN,
   [SpawnPreset.GrannyFromLeft]: GRANNY_FROM_LEFT_SPAWN,
