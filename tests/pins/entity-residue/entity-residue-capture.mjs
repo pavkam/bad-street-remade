@@ -75,10 +75,11 @@ export function captureEntityResidue() {
     rules.free.push(
       JSON.stringify(free.found ? { ...free, status: recordedRoles[free.slot] } : free),
     );
+    // Presets are 0 to 21: the match count is only asked about a preset the game spawns.
     rules.counts.push(
       JSON.stringify([
         pool.entities.countActiveNonplayerEntities(),
-        pool.entities.countActiveEntitiesAndPresetMatches(random(300)),
+        pool.entities.countActiveEntitiesAndPresetMatches(random(22)),
       ]),
     );
     pool.entities.advanceEntityTimeouts();
