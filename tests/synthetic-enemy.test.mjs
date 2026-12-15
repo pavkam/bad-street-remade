@@ -9,10 +9,10 @@ import {
   rolesOf,
 } from '../dist/game/actors/families.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
-import { GameComponents } from '../dist/game/components.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
+import { startCast } from './adapters/play-stage.mjs';
 import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityRole } from '../dist/game/entities/entity-slots.js';
 import { Facing } from '../dist/game/entities/motion-rules.js';
 
@@ -73,30 +73,15 @@ const BRAWLER = {
 };
 
 function scenario() {
-  const game = new GameComponents(() => 0, { families: [...FAMILIES, BRAWLER] });
-
-  game.session.mode = { kind: 'players', count: 1 };
-  game.session.activePlayerOrdinal = 1;
-  game.session.active.streetId = 1;
-  game.scenes.resetStageAttackProgress();
-  game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
-  assert.ok(game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player).initialized);
-  const spawned = game.entityAssets.initializeEntityFromDescriptor(1, BRAWLER_PRESET);
-
-  assert.ok(spawned.initialized);
-  game.entities.items[0].x = 100;
-  game.entities.items[1].x = 300;
-  const services = game.actionFrames.createEntityActionServices({
-    controls: { readHeldButtons: () => 0 },
-    redrawLives() {},
+  return startCast({
+    families: [...FAMILIES, BRAWLER],
+    cast: [{ preset: BRAWLER_PRESET, x: 300 }],
   });
-
-  return { game, services };
 }
 
 test('a brawler authored from poses, moves, a hit and one class walks, strikes and leaves', () => {
-  const { game, services } = scenario();
+  const stage = scenario();
+  const { game } = stage;
   const brawler = game.entities.items[1];
 
   assert.equal(brawler.role, BRAWLER_KIND);
@@ -108,11 +93,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
   const struck = [];
 
   for (let tick = 0; tick < 60; tick++) {
-    game.actors.prepareActions();
-    game.actionFrames.advanceEntityActionFrames(services);
-    game.entities.framesPending = 1;
-    game.renderPreparation.prepareEntitiesForRendering();
-    game.frames.updateEntitySpriteFrames();
+    stage.update();
     walked = Math.min(walked, game.entities.items[1].x);
 
     if (game.entities.items[0].struckBy === game.actorContext.interactions[BRAWLER_HIT]) {
@@ -127,10 +108,10 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
 });
 
 test('the brawler is drawn from the mafioso sprite set', () => {
-  const { game, services } = scenario();
+  const stage = scenario();
+  const { game } = stage;
 
-  game.actionFrames.advanceEntityActionFrames(services);
-  game.frames.updateEntitySpriteFrames();
+  stage.update();
   const brawler = game.entities.items[1];
   const mafioso = rolesOf([...FAMILIES, BRAWLER])[EntityKind.Mafioso];
 
