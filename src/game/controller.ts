@@ -449,7 +449,7 @@ export class BadstrGame {
     state.stage.advanceEncounters();
     state.actionFrames.advanceEntityActionFrames(this.actions);
     state.frames.updateEntitySpriteFrames();
-    state.frames.primeZeroEntityFramePhases();
+    state.frames.settlePendingFramePhases();
     state.entities.framesPending++;
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
@@ -529,7 +529,7 @@ export class BadstrGame {
 
       state.actionFrames.advanceEntityActionFrames(this.actions);
       state.frames.updateEntitySpriteFrames();
-      state.frames.primeZeroEntityFramePhases();
+      state.frames.settlePendingFramePhases();
       state.entities.framesPending++;
       state.actors.prepareActions();
     }

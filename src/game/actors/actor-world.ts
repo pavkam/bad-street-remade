@@ -23,7 +23,14 @@ import {
 } from './action.js';
 import { Actor } from './actor.js';
 import { sceneCoordinate, worldCoordinate, wrapStep } from '../entities/coordinates.js';
-import { ACTOR_RULES } from './rule-values.js';
+
+/** What each jump-momentum increase adds (the total saturates at a byte). */
+const JUMP_MOMENTUM_STEP = 65;
+/** The renderer's response count after the player's attacker heading is set from an actor. */
+const SIDE_RESPONSE_RENDERER_COUNT = 20;
+/** Pixels of the screen an actor must be strictly between to count as in its exit band. */
+const EXIT_BAND_START = 169;
+const EXIT_BAND_END = 221;
 
 export const RULES = {
   coordinatePeriod: 256,
@@ -292,7 +299,7 @@ export abstract class ActorWorld extends Actor<string> {
    * can never be taken.
    */
   increaseJumpMomentum(): number {
-    const total = this.game.entities.jumpMomentum + ACTOR_RULES.jumpMomentumStep;
+    const total = this.game.entities.jumpMomentum + JUMP_MOMENTUM_STEP;
     // Saturating, so the stored momentum is already 0 to 255: its writers are this, the scheduler's
     // decay (floored at 0) and the pool's reset to 0.
     const progress = Math.min(total, BYTE_MASK);
@@ -302,14 +309,14 @@ export abstract class ActorWorld extends Actor<string> {
     return progress;
   }
 
-  setPlayerSideFromEntityProjectedX(): void {
+  setPlayerAttackerHeading(): void {
     const player = this.game.entities.playerEntitySlot;
 
     this.game.entities.slot(player).attackerHeading =
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
-    this.game.renderer.rendererResponseCount = ACTOR_RULES.sideResponseRendererCount;
+    this.game.renderer.rendererResponseCount = SIDE_RESPONSE_RENDERER_COUNT;
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
@@ -383,7 +390,7 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.boundaryMode = BoundaryMode.None;
     const x = this.state.projectedX;
 
-    return x > ACTOR_RULES.despawnBandStart && x < ACTOR_RULES.despawnBandEnd;
+    return x > EXIT_BAND_START && x < EXIT_BAND_END;
   }
 
   /** Whether the player faces right. */

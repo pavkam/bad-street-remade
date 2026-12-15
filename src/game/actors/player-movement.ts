@@ -4,8 +4,12 @@ import { BYTE_MASK } from '../encoding.js';
 import { wrapRows } from '../entities/coordinates.js';
 import { ActorSignal } from './action.js';
 import type { ActorSequence } from './actor.js';
-import { ACTOR_RULES } from './rule-values.js';
 import { PlayerReactions } from './player-reactions.js';
+
+/** Rows between two height lanes. */
+const LANE_STEP = 32;
+/** Jump momentum from which a jump counts as long. */
+const LONG_JUMP_THRESHOLD = 195;
 
 /** Player locomotion: standing, crouching, walking and jumping. */
 export abstract class PlayerMovement extends PlayerReactions {
@@ -92,18 +96,18 @@ export abstract class PlayerMovement extends PlayerReactions {
   }
 
   /** Raises the actor one height step, wrapping within a page. */
-  increaseEntityHeightByThirtyTwo(): void {
-    this.state.y = wrapRows(this.state.y + ACTOR_RULES.heightStep);
+  stepUpOneLane(): void {
+    this.state.y = wrapRows(this.state.y + LANE_STEP);
   }
 
   /** Lowers the actor one height step, wrapping within a page. */
-  decreaseEntityHeightByThirtyTwo(): void {
-    this.state.y = wrapRows(this.state.y - ACTOR_RULES.heightStep);
+  stepDownOneLane(): void {
+    this.state.y = wrapRows(this.state.y - LANE_STEP);
   }
 
   /** Whether the jump has built up less momentum than a long jump needs. */
   hasShortJumpMomentum(): boolean {
-    return this.game.entities.jumpMomentum < ACTOR_RULES.longJumpThreshold;
+    return this.game.entities.jumpMomentum < LONG_JUMP_THRESHOLD;
   }
 
   /** Whether the jump momentum is still below its maximum (a byte). */

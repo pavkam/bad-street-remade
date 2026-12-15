@@ -21,7 +21,7 @@ export class EntityFrames {
     }
   }
 
-  primeZeroEntityFramePhases(): void {
+  settlePendingFramePhases(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       if (this.game.entities.slot(entity).framePhase === FramePhase.Pending) {
         this.game.entities.slot(entity).framePhase = FramePhase.Resolved;
