@@ -1,4 +1,4 @@
-import { RESPONSE_IDLE } from '../rendering/scene/renderer.js';
+import { RESPONSE_IDLE } from '../rendering/scene/view.js';
 import { HEIGHT_LANE_COUNT, STANDING_ROW } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import {

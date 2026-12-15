@@ -18,8 +18,8 @@ function isOwned(owner: number): boolean {
 /** RenderGeometry owns this subsystem's values and operations. */
 export class RenderGeometry {
   constructor(readonly game: GameComponents) {}
-  /** 2BA8: owner grids, entity positions and visibility bits retain their original aliases. */
-  deriveEntityAndBackgroundRenderGeometry(): void {
+  /** Owner grids, entity positions and visibility bits retain their original aliases. */
+  prepareEntitiesForRendering(): void {
     const { renderer, entities } = this.game;
     const changed = entities.framesPending !== 0;
 
@@ -37,8 +37,7 @@ export class RenderGeometry {
 
         if (isOwned(owner)) {
           record.tile = toByte(
-            requiredAt(entities.items, owner).workspaceCell +
-              requiredAt(FRAME_CELL_OFFSETS, requiredAt(EDGE_MASK_ARTWORK_CELLS, slot)),
+            requiredAt(FRAME_CELL_OFFSETS, requiredAt(EDGE_MASK_ARTWORK_CELLS, slot)),
           );
         }
       }
