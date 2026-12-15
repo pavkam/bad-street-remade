@@ -46,6 +46,8 @@ export const HUD_REPAINT_EXTRA_UNITS = Screen.tileSize;
 const REVEALED_COLUMNS = 4;
 
 /** The frames a boundary response holds off the next one for, once it has started the frame shake. */
+/** The entries of one tile's palette (`TileGrid.PaletteEntries` of them), in order. */
+const PaletteSlot = { Background: 0, ForegroundA: 1, ForegroundB: 2, GlyphBit: 3 } as const;
 const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
 
 const PLAYER_ORIGIN_CORRECTION = 6;
@@ -311,13 +313,13 @@ export class SceneRenderer {
 
         const at = (first + cell) * TileGrid.PaletteEntries;
 
-        this.palettes[at] = this.paletteBackground;
-        this.palettes[at + 1] = this.paletteForegroundA;
-        this.palettes[at + 2] = this.paletteForegroundB;
         const special = SPECIAL_TILE_COLOR_BIT & color;
 
+        this.palettes[at + PaletteSlot.Background] = this.paletteBackground;
+        this.palettes[at + PaletteSlot.ForegroundA] = this.paletteForegroundA;
+        this.palettes[at + PaletteSlot.ForegroundB] = this.paletteForegroundB;
+        this.palettes[at + PaletteSlot.GlyphBit] = (special ^ LOW_NIBBLE_MASK) & color;
         this.tileColorModes[first + cell] = special;
-        this.palettes[at + 3] = (special ^ LOW_NIBBLE_MASK) & color;
       }
     }
 
