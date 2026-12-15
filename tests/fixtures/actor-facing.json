@@ -1,0 +1,34 @@
+{
+  "forward": {
+    "rows": 1024,
+    "digest": "9ebc703cc13bbb7d78ec4656bef79caea827aad337672ad230a854abcd6eb16d"
+  },
+  "backward": {
+    "rows": 1024,
+    "digest": "f9ff82ff9f72bf1825c1bde9e92fabca14eab1c1949a3e3458e09e084ad87586"
+  },
+  "linked": {
+    "rows": 1024,
+    "digest": "0c18ebe8af91eba08046a06fd4d409582b53482d689c42840bf3916d24529896"
+  },
+  "linked-bearing": {
+    "rows": 1024,
+    "digest": "c6b26aa612be89c027e0891c2a9141cc4b3008a659854e28561a70c163aead80"
+  },
+  "attacker-direction": {
+    "rows": 1024,
+    "digest": "e221dc5c2ce182c05c825e48fc2f8cdcd6e0358b0721484dfa3ff338f9edec55"
+  },
+  "attacker": {
+    "rows": 1024,
+    "digest": "b15c9b05f2eaf7ddb4df76ffeeec84bdb882526a9db32e785ed9b220ae60a277"
+  },
+  "reverse": {
+    "rows": 1024,
+    "digest": "d0aa40f5691abbbf330c43505a0c7140de66d2461cb0c566c0659513273c76ab"
+  },
+  "left": {
+    "rows": 1024,
+    "digest": "6675f8b39ed7717c5062dcdfc469bd1506075d02577da010fbce9331dd075ab2"
+  }
+}
