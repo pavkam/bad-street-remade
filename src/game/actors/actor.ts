@@ -289,8 +289,8 @@ export abstract class Actor {
       case 'linked':
       case 'linked-bearing': {
         // Faces the linked actor, or the point a fixed distance ahead of it (its bearing). Both
-        // positions are measured from this point of the page before they are compared, so the
-        // comparison turns at the page's wrap point at x = 195 rather than at 0.
+        // positions are measured from this point of the world before they are compared, so the
+        // comparison turns at the world's wrap point at x = 390 rather than at 0.
         const linked = state.linked;
         const origin = COMPARISON_ORIGIN;
         const targetX =
@@ -347,9 +347,7 @@ export abstract class Actor {
       facing === Facing.Right
         ? spawn.xOffset
         : sceneCoordinate(
-            heldArtwork(this.state).linkedAnchorWidth -
-              spawn.xOffset -
-              heldArtwork(created).linkedAnchorWidth,
+            heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width,
           );
     const signed = signedByte(offset);
 

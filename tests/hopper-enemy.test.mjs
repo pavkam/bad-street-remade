@@ -39,18 +39,19 @@ const ids = claimIds(FAMILIES, {
   presets: ['hopper', 'spark'],
   hits: ['spark'],
 });
-const BODY = { near: 4, far: 15, floor: 12, ceiling: 40 };
+// World units: twice the pixels the numbers were first written in.
+const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
 const hopperSheet = poseSheet(
   'hopper',
   {
-    StepWide: { anchor: 10, hurt: BODY },
-    Stand: { anchor: 10, hurt: BODY },
-    StepNear: { anchor: 10, hurt: BODY },
-    Throw: { anchor: 10, hurt: BODY },
-    Jump: { anchor: 10, hurt: BODY },
-    Crouch: { anchor: 10, hurt: { ...BODY, ceiling: 34 } },
-    Hurt: { anchor: 10, hurt: BODY },
-    Down: { anchor: 10, hurt: { near: 4, far: 18, floor: 2, ceiling: 13 } },
+    StepWide: { anchor: 20, hurt: BODY },
+    Stand: { anchor: 20, hurt: BODY },
+    StepNear: { anchor: 20, hurt: BODY },
+    Throw: { anchor: 20, hurt: BODY },
+    Jump: { anchor: 20, hurt: BODY },
+    Crouch: { anchor: 20, hurt: { ...BODY, ceiling: 68 } },
+    Hurt: { anchor: 20, hurt: BODY },
+    Down: { anchor: 20, hurt: { near: 8, far: 36, floor: 4, ceiling: 26 } },
   },
   // What the shared hit reactions and the standard exit show, each a pose of this sheet.
   {
@@ -68,8 +69,8 @@ const hopperSheet = poseSheet(
 const sparkSheet = poseSheet(
   'spark',
   {
-    Bright: { anchor: 5, hurt: { near: 0, far: 10, floor: 0, ceiling: 18 } },
-    Dim: { anchor: 5, hurt: { near: 0, far: 10, floor: 0, ceiling: 18 } },
+    Bright: { anchor: 10, hurt: { near: 0, far: 20, floor: 0, ceiling: 36 } },
+    Dim: { anchor: 10, hurt: { near: 0, far: 20, floor: 0, ceiling: 36 } },
   },
   {},
   pictures,
@@ -252,8 +253,8 @@ test('a beaten hopper plays the shared reactions on its own poses', () => {
 
 test('the family brings its pictures: each pose is the size of its bitmap', () => {
   assert.equal(poses.StepWide.image, 'hopper/step-wide.bmp');
-  assert.deepEqual(poses.StepWide.drawn, { bearing: 0, width: 21, bottomInset: 0, height: 82 });
-  assert.deepEqual(sparkSheet.poses.Bright.drawn.width, 10);
+  assert.deepEqual(poses.StepWide.drawn, { bearing: 0, width: 42, bottomInset: 0, height: 82 });
+  assert.deepEqual(sparkSheet.poses.Bright.drawn.width, 20);
   assert.equal(sparkSheet.poses.Bright.drawn.height, 18);
   assert.deepEqual(Object.keys(pictures).sort(), [
     'hopper/crouch.bmp',
@@ -324,7 +325,7 @@ test('a picture the family lacks, has left over or names like a shipped one is a
     /brings its own sheet and also wears/,
   );
   assert.throws(
-    () => poseSheet('hopper', { Gone: { anchor: 1, hurt: BODY } }, {}, pictures),
+    () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, pictures),
     /No bitmap for pose hopper\/gone\.bmp/,
   );
   assert.throws(

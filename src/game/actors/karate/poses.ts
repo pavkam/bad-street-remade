@@ -5,19 +5,19 @@ import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'karate-guy',
   {
-    RollSide: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-    RollTucked: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-    RollFront: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
+    RollSide: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 40 } },
+    RollTucked: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 40 } },
+    RollFront: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 40 } },
     Blank: {
-      anchor: 24,
-      hurt: { near: 5, far: 17, floor: 12, ceiling: 20 },
+      anchor: 48,
+      hurt: { near: 10, far: 34, floor: 24, ceiling: 40 },
       picture: BLANK_PICTURE,
     },
-    Standing: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 1 },
-    Grounded: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-    Followup: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bottomInset: 16 },
-    Block: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
-    Strike: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 4 },
+    Standing: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 }, bearing: 2 },
+    Grounded: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 40 } },
+    Followup: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 }, bottomInset: 16 },
+    Block: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 } },
+    Strike: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 }, bearing: 8 },
   },
   {
     stance: 'RollSide',
@@ -33,13 +33,13 @@ export const sheet = poseSheet(
 /** The KarateHands's poses, in the order its sprite sheet holds them (never sort it). */
 export const handsSheet = poseSheet('karate-hands', {
   Diagonal: {
-    anchor: 12,
-    hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
+    anchor: 24,
+    hurt: { near: 256, far: 256, floor: 254, ceiling: 254 },
     bottomInset: 14,
   },
   Horizontal: {
-    anchor: 12,
-    hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
+    anchor: 24,
+    hurt: { near: 256, far: 256, floor: 254, ceiling: 254 },
     bottomInset: 4,
   },
 });

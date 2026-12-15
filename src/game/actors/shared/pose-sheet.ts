@@ -2,8 +2,9 @@ import { type BitmapSize, bitmapSize } from './bitmap-size.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
 /**
- * Where a pose's picture and its body are, relative to the actor. Distances are in screen
- * pixels (one pixel is two scene units) unless noted.
+ * Where a pose's picture and its body are, relative to the actor. Everything is in world units: a
+ * picture states its own resolution once, in its sheet (`PoseSheetOptions.artScale`), and only the
+ * renderer turns world units back into the bitmap's pixels.
  */
 export interface PoseGeometry {
   /**
@@ -13,8 +14,7 @@ export interface PoseGeometry {
   readonly anchor: number;
   /**
    * Where the pose can be hit, as distances from the origin along the facing direction
-   * (`near` to `far`) and as heights above the ground line in scene units (`floor` to
-   * `ceiling`).
+   * (`near` to `far`) and as heights above the ground line (`floor` to `ceiling`), all in world units.
    */
   readonly hurt: {
     readonly near: number;
@@ -23,16 +23,16 @@ export interface PoseGeometry {
     readonly ceiling: number;
   };
   /**
-   * The picture's extent, used to place it and to repaint what it covered. The width is the
-   * bitmap's width and the height twice its rows (tests/actor-poses.test.mjs checks every pose
-   * against its bitmap and lists the blank and verified exceptions); the tables are built before
-   * any bitmap is decoded, so they state the numbers.
+   * The picture's extent in world units, used to place it and to repaint what it covered. The
+   * width and height are the bitmap's, scaled by the sheet's `artScale` (tests/actor-poses.test.mjs
+   * checks every pose against its bitmap and lists the blank and verified exceptions); the tables
+   * are built before any bitmap is decoded, so they state the numbers.
    */
   readonly drawn: {
     /** Gap from the origin to the picture's near edge when facing right. */
     readonly bearing: number;
     readonly width: number;
-    /** Rows between the actor's ground line and the picture's lowest row. */
+    /** Lines between the actor's ground line and the picture's lowest line. */
     readonly bottomInset: number;
     readonly height: number;
   };
@@ -42,7 +42,22 @@ export interface PoseGeometry {
 export interface Pose extends PoseGeometry {
   /** The bitmap under `assets/graphics/sprites`, named after the pose. */
   readonly image: string;
+  /**
+   * How much larger than the shipped pictures the bitmap is drawn: 1 is their resolution (one
+   * bitmap pixel for two world units each way), 2 twice as large. Only the renderer reads it; the
+   * rules count in world units whatever the resolution.
+   */
+  readonly artScale: number;
 }
+
+/** What a sheet states about its pictures. */
+export interface PoseSheetOptions {
+  /** The pictures' resolution, a whole number of times the shipped one (default 1). */
+  readonly artScale?: number;
+}
+
+/** World units across one bitmap pixel of a picture at `artScale` 1. */
+const UNITS_PER_ART_PIXEL = 2;
 
 export interface PoseSheet<Name extends string> {
   /** The folder under `assets/graphics/sprites` that holds the sheet's own pictures. */
@@ -106,20 +121,21 @@ export type ReactionRole =
 export type PoseRef = Pose | ReactionRole;
 
 /**
- * One pose as it is authored: where its body is and where its picture sits. The picture's width and
- * height are the bitmap's (a row is two scene units tall), so a declaration states them only where
- * the verified values differ, or as `blank` for a placeholder that draws nothing.
+ * One pose as it is authored, in world units: where its body is and where its picture sits. The
+ * picture's width and height are the bitmap's scaled to world units (by the sheet's `artScale`), so
+ * a declaration states them only where the verified values differ, or as `blank` for a placeholder
+ * that draws nothing.
  */
 export interface PoseDraft {
   readonly anchor: number;
   readonly hurt: PoseGeometry['hurt'];
   /** Gap from the origin to the picture's near edge when facing right. */
   readonly bearing?: number;
-  /** Rows between the ground line and the picture's lowest row. */
+  /** Lines between the ground line and the picture's lowest line. */
   readonly bottomInset?: number;
   /** Drawn width, where it differs from the bitmap's. */
   readonly width?: number;
-  /** Drawn height, where it differs from twice the bitmap's rows. */
+  /** Drawn height, where it differs from the bitmap's rows in world units. */
   readonly height?: number;
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
@@ -142,7 +158,16 @@ export function poseSheet<const Name extends string>(
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
   reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
   pictures?: Readonly<Record<string, Uint8Array>>,
+  options: PoseSheetOptions = {},
 ): PoseSheet<Name> {
+  const artScale = options.artScale ?? 1;
+
+  if (!Number.isInteger(artScale) || artScale < 1) {
+    throw new RangeError(
+      `The artScale of ${folder} must be a whole number from 1, not ${String(artScale)}`,
+    );
+  }
+
   const sizeOf = (image: string): BitmapSize | undefined =>
     pictures === undefined
       ? spriteSizes[image]
@@ -153,7 +178,7 @@ export function poseSheet<const Name extends string>(
     names.map((name) => {
       const image = pictureOf(folder, name, poses[name], poses);
 
-      return [name, { image, ...geometryOf(image, poses[name], sizeOf) }];
+      return [name, { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale) }];
     }),
   ) as Record<Name, Pose>;
 
@@ -199,6 +224,7 @@ function geometryOf(
   image: string,
   pose: PoseGeometry | PoseDraft,
   sizeOf: (image: string) => BitmapSize | undefined,
+  artScale: number,
 ): PoseGeometry {
   if ('drawn' in pose) {
     return pose;
@@ -221,15 +247,25 @@ function geometryOf(
     hurt,
     drawn: {
       bearing: pose.bearing ?? 0,
-      width: pose.width ?? size.width,
+      width: pose.width ?? worldUnitsOf(size.width, artScale, image),
       bottomInset: pose.bottomInset ?? 0,
-      height: pose.height ?? size.rows * ROW_UNITS,
+      height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
     },
   };
 }
 
-/** A bitmap row is two scene units tall. */
-const ROW_UNITS = 2;
+/** A bitmap measure in world units: a bitmap pixel is two units at artScale 1, one at 2, and so on. */
+function worldUnitsOf(pixels: number, artScale: number, image: string): number {
+  const units = (pixels * UNITS_PER_ART_PIXEL) / artScale;
+
+  if (!Number.isInteger(units)) {
+    throw new RangeError(
+      `${image} measures ${String(pixels)} pixels, which is not a whole number of world units at artScale ${String(artScale)}`,
+    );
+  }
+
+  return units;
+}
 
 /** Kebab-case file name of a PascalCase pose name. */
 function poseFileName(pose: string): string {

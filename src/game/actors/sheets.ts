@@ -35,10 +35,10 @@ export const actorPoses = {
  * frame FF's geometry from the bytes following the table. These are the values it observes.
  */
 export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
-  anchor: 192,
+  anchor: 384,
   // The box the game hits it by: frame FF doubles to the table's pose 127, whose box this is.
-  hurt: { near: 5, far: 17, floor: 12, ceiling: 40 },
-  drawn: { bearing: 24, width: 0, bottomInset: 38, height: 25 },
+  hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+  drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
 };
 
 /** Every pose of every sheet (sheets in ascending entity kind, a sheet's poses as authored). */

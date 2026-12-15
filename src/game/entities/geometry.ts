@@ -4,7 +4,7 @@ import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets
 import { Facing, FramePhase } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
 import { wrapPixels, wrapRows } from './coordinates.js';
-import { toWorldUnits, worldCoordinate } from '../world/projection.js';
+import { worldCoordinate } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
@@ -14,9 +14,8 @@ import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool
 /*
  * Coordinate spaces used here.
  *
- * World units: an actor's `x`, its `projectedX`, its linked anchors and every reach. The world is 512
- * units wide and wraps. Distances along x that still come from pose geometry or from the artwork
- * width are in the artwork's pixels and are doubled to reach world units.
+ * World units: an actor's `x`, its `projectedX`, its linked anchors, every reach, every pose's
+ * anchor and hurt box and every artwork width. The world is 512 units wide and wraps.
  *
  * Interaction extents: `projectedX` is the actor's origin. Interaction tests add a margin, and
  * every sum wraps at the world's 512 units (see `horizontalExtent`).
@@ -89,7 +88,7 @@ export class EntityGeometry {
 
   /** World units between a pose's two origins: facing right at its anchor, facing left at the far edge. */
   mirrorOffset(variant: AssetVariantDefinition, pose: Pose | undefined): number {
-    return toWorldUnits(variant.width - this.frameAnchor(pose));
+    return variant.width - this.frameAnchor(pose);
   }
 
   /** The same offset wrapped to a byte of world units, as the original stores it. */
@@ -111,7 +110,7 @@ export class EntityGeometry {
     const actor = this.entities.slot(entity);
     const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
 
-    return wrapPixels(toWorldUnits(width));
+    return wrapPixels(width);
   }
 
   /**
@@ -128,7 +127,7 @@ export class EntityGeometry {
     const reachExtent = horizontalExtent(
       actor.projectedX,
       actor.geometryFacing !== Facing.Right,
-      toWorldUnits(this.frameAnchor(actor.geometryPose)),
+      this.frameAnchor(actor.geometryPose),
       reach.near,
       reach.far,
     );
@@ -136,9 +135,9 @@ export class EntityGeometry {
     const hurtExtent = horizontalExtent(
       target.projectedX,
       target.geometryFacing !== Facing.Right,
-      toWorldUnits(this.frameAnchor(target.geometryPose)),
-      toWorldUnits(hurt.near),
-      toWorldUnits(hurt.far),
+      this.frameAnchor(target.geometryPose),
+      hurt.near,
+      hurt.far,
     );
 
     this.entities.interactionNear = hurtExtent.low;
@@ -156,8 +155,8 @@ export class EntityGeometry {
   ): boolean {
     const target = this.entities.slot(candidate);
     const hurt = this.frameDefinition(target.geometryPose).hurt;
-    const floorDistance = wrapRows(toWorldUnits(hurt.floor));
-    const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
+    const floorDistance = wrapRows(hurt.floor);
+    const ceilingDistance = wrapRows(hurt.ceiling);
     const ground = target.groundRow;
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));

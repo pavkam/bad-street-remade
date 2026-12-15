@@ -5,16 +5,20 @@ import { poseSheet } from '../shared/pose-sheet.js';
 export const sheet = poseSheet(
   'basket-baller',
   {
-    DribbleAtHip: { anchor: 20, hurt: { near: 6, far: 11, floor: 10, ceiling: 62 }, bearing: 1 },
-    DribbleRaised: { anchor: 20, hurt: { near: 4, far: 10, floor: 10, ceiling: 62 } },
-    DribbleMid: { anchor: 20, hurt: { near: 4, far: 12, floor: 10, ceiling: 62 } },
-    DribbleLow: { anchor: 20, hurt: { near: 5, far: 11, floor: 10, ceiling: 62 } },
-    Upright: { anchor: 24, hurt: { near: 6, far: 15, floor: 10, ceiling: 62 } },
-    Grounded: { anchor: 20, hurt: { near: 3, far: 23, floor: 3, ceiling: 11 } },
-    SideOn: { anchor: 20, hurt: { near: 6, far: 15, floor: 10, ceiling: 62 }, picture: 'Upright' },
-    BallRaised: { anchor: 20, hurt: { near: 9, far: 19, floor: 10, ceiling: 62 } },
-    Head: { anchor: 20, hurt: { near: 4, far: 10, floor: 10, ceiling: 30 }, bearing: 2 },
-    RaisedKnee: { anchor: 20, hurt: { near: 3, far: 11, floor: 10, ceiling: 55 } },
+    DribbleAtHip: { anchor: 40, hurt: { near: 12, far: 22, floor: 20, ceiling: 124 }, bearing: 2 },
+    DribbleRaised: { anchor: 40, hurt: { near: 8, far: 20, floor: 20, ceiling: 124 } },
+    DribbleMid: { anchor: 40, hurt: { near: 8, far: 24, floor: 20, ceiling: 124 } },
+    DribbleLow: { anchor: 40, hurt: { near: 10, far: 22, floor: 20, ceiling: 124 } },
+    Upright: { anchor: 48, hurt: { near: 12, far: 30, floor: 20, ceiling: 124 } },
+    Grounded: { anchor: 40, hurt: { near: 6, far: 46, floor: 6, ceiling: 22 } },
+    SideOn: {
+      anchor: 40,
+      hurt: { near: 12, far: 30, floor: 20, ceiling: 124 },
+      picture: 'Upright',
+    },
+    BallRaised: { anchor: 40, hurt: { near: 18, far: 38, floor: 20, ceiling: 124 } },
+    Head: { anchor: 40, hurt: { near: 8, far: 20, floor: 20, ceiling: 60 }, bearing: 4 },
+    RaisedKnee: { anchor: 40, hurt: { near: 6, far: 22, floor: 20, ceiling: 110 } },
   },
   {
     stance: 'DribbleAtHip',
@@ -31,7 +35,7 @@ export const sheet = poseSheet(
 
 /** The Basketball's poses, in the order its sprite sheet holds them (never sort it). */
 export const ballSheet = poseSheet('basketball', {
-  Ball: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 }, bearing: 4 },
+  Ball: { anchor: 24, hurt: { near: 256, far: 256, floor: 254, ceiling: 254 }, bearing: 8 },
 });
 
 export const poses = {

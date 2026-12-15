@@ -21,9 +21,37 @@ const RECORDED_UNREAD_HURT = {
 
 export const RECORDED_UNINITIALIZED_HURT = { near: 12, far: 20, floor: 25, ceiling: 30 };
 
+const UNITS_PER_RECORDED_PIXEL = 2;
+const half = (units) => units / UNITS_PER_RECORDED_PIXEL;
+
+/**
+ * A pose's geometry as the tables recorded it, in the original's units: screen pixels across and
+ * rows up (a pose holds world units and says its resolution). The picture's own lines (bottom inset,
+ * height) were already lines. A pose drawn at artScale 2 or more is recorded as its shipped-size
+ * equivalent, which is what the world units say.
+ */
+export function inRecordedUnits(pose) {
+  const { artScale, ...rest } = pose;
+
+  void artScale;
+
+  return {
+    ...rest,
+    anchor: half(pose.anchor),
+    hurt: {
+      near: half(pose.hurt.near),
+      far: half(pose.hurt.far),
+      floor: half(pose.hurt.floor),
+      ceiling: half(pose.hurt.ceiling),
+    },
+    drawn: { ...pose.drawn, bearing: half(pose.drawn.bearing), width: half(pose.drawn.width) },
+  };
+}
+
 /** The pose as the tables recorded it: with the hurt box authored for it, not the one it is hit by. */
 export function recordedHurt(sheet, name, pose) {
   const hurt = RECORDED_UNREAD_HURT[`${sheet.folder}/${name}`];
+  const recorded = inRecordedUnits(pose);
 
-  return hurt === undefined ? pose : { ...pose, hurt };
+  return hurt === undefined ? recorded : { ...recorded, hurt };
 }
