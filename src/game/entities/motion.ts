@@ -233,6 +233,7 @@ export class EntityMotion {
             : 0),
       );
       actor.geometryFrame = actor.renderedFrame;
+      actor.geometryPose = actor.shownPose;
       const facing = actor.facing;
 
       if (facing === actor.geometryFacing) {

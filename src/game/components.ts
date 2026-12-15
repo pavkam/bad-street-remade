@@ -118,7 +118,6 @@ export class GameComponents {
     this.renderer = new SceneRenderer({
       camera: this.camera,
       entities: this.entities,
-      geometry: this.geometry,
       get ega(): EgaRenderer {
         return ega();
       },
@@ -229,7 +228,6 @@ export class GameComponents {
       background: this.background,
       camera: this.camera,
       entities: this.entities,
-      geometry: this.geometry,
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
       session: this.session,

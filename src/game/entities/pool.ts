@@ -11,6 +11,7 @@ import {
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
+import { type Pose, spritePoses } from '../actors/sheets.js';
 
 const INITIAL_REWARD_THRESHOLD = 200;
 /** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
@@ -84,9 +85,16 @@ export interface Entity {
   projectedX: number;
   /** Snapshot of renderedFrame at the start of the update. */
   geometryFrame: number;
+  /** Snapshot of shownPose at the start of the update. */
+  geometryPose: Pose | undefined;
   /** Snapshot of facing at the start of the update. */
   geometryFacing: Facing;
   renderedFrame: number;
+  /**
+   * The pose the entity draws now: the object `renderedFrame` numbers, or undefined while nothing
+   * is selected (frame 255). The drawing compares it by identity, so a pose is one shared object.
+   */
+  shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
    * only through `EntityPool.linkTo`, which also keeps `encounters` as the original did.
@@ -171,8 +179,10 @@ export class EntityPool {
     xFraction: 0,
     projectedX: 0,
     geometryFrame: 0,
+    geometryPose: spritePoses[0],
     geometryFacing: Facing.Right,
     renderedFrame: 0,
+    shownPose: spritePoses[0],
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined as never,
     encounters: 0,
@@ -264,6 +274,7 @@ export class EntityPool {
       actor.xFraction = 0;
       actor.projectedX = 0;
       actor.geometryFrame = 0;
+      actor.geometryPose = spritePoses[0];
       actor.motionPhase = 0;
       actor.movingLeft = false;
       actor.motionRate = 0;

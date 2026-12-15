@@ -15,7 +15,7 @@ import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './panor
 import { Facing } from '../../entities/motion-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
-import type { EntityGeometry } from '../../entities/geometry.js';
+import { spritePoses } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { CgaRenderer } from '../raster/cga.js';
@@ -63,7 +63,6 @@ export interface SceneRendererParts {
   readonly ega: Pick<EgaRenderer, 'renderEgaRectangleIntoWorkBuffer' | 'drawEgaSpans'>;
   readonly cga: Pick<CgaRenderer, 'renderCgaRectangleIntoWorkBuffer'>;
   readonly entities: Pick<EntityPool, 'items'>;
-  readonly geometry: Pick<EntityGeometry, 'frameDefinition'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
 }
 
@@ -153,7 +152,7 @@ export class SceneRenderer {
     previousProjectedX: 0,
     previousY: 0,
     previousFacing: Facing.Right,
-    frame: 0,
+    pose: spritePoses[0],
     dirty: false,
     dirtyBox: { left: 0, right: 0, top: 0, bottom: 0 },
   }));
