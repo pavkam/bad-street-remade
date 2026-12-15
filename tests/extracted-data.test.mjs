@@ -6,6 +6,7 @@ import { GameComponents } from '../dist/game/components.js';
 
 import { originalScoreRecords } from './audio-cues/catalog.mjs';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { scoreOf, setScore } from './adapters/session-probe.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -20,9 +21,9 @@ test('native starting records own their state and retain the original gameplay d
     [0, 0, 0, 0, 0],
   );
   first.entities.items[0].health = 9;
-  first.session.active.score = 12;
+  setScore(first.session.active, 0x12);
   assert.notEqual(first.entities.items[0], second.entities.items[0]);
-  assert.equal(second.session.active.score, 0);
+  assert.equal(scoreOf(second.session.active), 0);
 });
 
 // The archived soundtrack check verified these notes, instruments, durations, repeats and

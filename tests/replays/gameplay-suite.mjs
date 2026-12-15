@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { scoreOf } from '../adapters/session-probe.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
 import { scenarios } from './scenarios.mjs';
@@ -88,7 +89,7 @@ function checkFrame(scenario, frame, components, where) {
       worldColumn: camera.worldColumn,
       health: entities.items[entities.playerEntitySlot].health,
       // The marks below list the score as low, middle and high packed-decimal bytes.
-      score: [player.score & 255, (player.score >> 8) & 255, (player.score >> 16) & 255],
+      score: [scoreOf(player) & 255, (scoreOf(player) >> 8) & 255, (scoreOf(player) >> 16) & 255],
       actors: actors.map(({ role, health }) => [role, health]),
       drops,
     };

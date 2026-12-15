@@ -3,7 +3,7 @@ import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
-import { NO_SCORE } from './score-value.js';
+import { isNoScore, NO_SCORE } from './score-value.js';
 import { clockDigits } from './digits.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
@@ -15,9 +15,9 @@ const SECONDS_BELOW_WARNING_LIMIT = 10;
 
 import type { GameComponents } from '../components.js';
 import {
-  drawBcdScore,
   drawLivesBar,
   type DrawnLivesBar,
+  drawScore,
   drawScreenText,
   drawStaminaBarFill,
   drawStaminaBarFrame,
@@ -52,7 +52,7 @@ export class GameHud {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
     if (panel) {
-      drawBcdScore(this.game, panel.score, this.game.session.active.score, invalidate);
+      drawScore(this.game, panel.score, this.game.session.active.score, invalidate);
     }
   }
 
@@ -253,9 +253,9 @@ export class GameHud {
 
     const leader = requiredAt(this.game.highScores.entries, 0);
 
-    drawBcdScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
+    drawScore(this.game, hudLayout.playerTwo.score, leader.score, invalidate);
 
-    if (leader.score !== NO_SCORE) {
+    if (!isNoScore(leader.score)) {
       this.leaderName = leader.name;
     }
 
@@ -308,7 +308,7 @@ export class GameHud {
 
   private drawStartingScores(invalidate: InvalidateTiles): void {
     if (this.game.session.playerCount !== 1) {
-      drawBcdScore(
+      drawScore(
         this.game,
         hudLayout.playerTwo.score,
         this.game.session.alternate.score,
@@ -316,6 +316,6 @@ export class GameHud {
       );
     }
 
-    drawBcdScore(this.game, hudLayout.playerOne.score, this.game.session.active.score, invalidate);
+    drawScore(this.game, hudLayout.playerOne.score, this.game.session.active.score, invalidate);
   }
 }
