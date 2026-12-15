@@ -1,12 +1,12 @@
 import type { GameComponents } from '../components.js';
 import {
-  Level,
   LEVEL_CHECKPOINTS,
   type LevelCheckpoint,
   type LevelDefinition,
   type LevelScenario,
   type LevelScrollGate,
-} from './level.js';
+} from './definition.js';
+import { Level } from './level.js';
 import { SceneColor } from '../rendering/scene/colors.js';
 import { firstStreet, playFirstStreet } from '../../scenarios/level-one.js';
 import { playSecondStreet, secondStreet } from '../../scenarios/level-two.js';
