@@ -5,12 +5,14 @@ import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
 import { BoundaryMode, headingOf } from '../entities/motion-rules.js';
 
-/** Rows: an actor above this one is "below row twenty" (rows count down the screen). */
-const HIGH_ROW_LIMIT = 20;
-/** What a vertical motion step restarts the actor's motion phase at. */
-const RESTARTED_MOTION_PHASE = 20;
-const RECOVERY_START_TICKS = 31;
-const RECOVERY_RETRY_TICKS = 11;
+/** The row of the top of the play area: a flying piece that has risen above it is out of play (rows count down the screen). */
+const CEILING_ROW = 20;
+/** Updates a flying piece keeps moving on its own after each vertical step (see `MotionPhase`). */
+const MOTION_UPDATES_AFTER_STEP = 20;
+/** Steps the recovery waits before the actor appears, one counted off per pass of its waiting frame. */
+const RECOVERY_WAIT_STEPS = 31;
+/** Steps of the shorter wait that follows once the recovery has restarted. */
+const RECOVERY_RESTART_WAIT_STEPS = 11;
 
 /** Shared behavior for this actor family. */
 export abstract class EffectActor extends Actor {
@@ -80,9 +82,9 @@ export abstract class EffectActor extends Actor {
     }
   }
 
-  /** Whether the actor is above row 20 (rows count down the screen, so smaller is higher). */
+  /** Whether the actor has risen above the ceiling row (rows count down the screen, so smaller is higher). */
   isAboveHighRowLimit(): boolean {
-    return this.state.y < HIGH_ROW_LIMIT;
+    return this.state.y < CEILING_ROW;
   }
 
   /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
@@ -92,18 +94,18 @@ export abstract class EffectActor extends Actor {
     actor.y = wrapPage(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y,
     );
-    actor.motionPhase = RESTARTED_MOTION_PHASE;
+    actor.motionPhase = MOTION_UPDATES_AFTER_STEP;
   }
 
   beginRecovery(): void {
     this.game.entities.recovery = {
       x: this.state.x,
-      ticksRemaining: RECOVERY_START_TICKS,
+      ticksRemaining: RECOVERY_WAIT_STEPS,
     };
   }
 
   restartRecoveryCountdown(): void {
-    this.game.entities.recovery.ticksRemaining = RECOVERY_RETRY_TICKS;
+    this.game.entities.recovery.ticksRemaining = RECOVERY_RESTART_WAIT_STEPS;
   }
 
   advanceRecovery(): { ticksRemaining: number; finished: boolean } {

@@ -45,8 +45,6 @@ import { worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 
-const HEIGHT_PERIOD = 256;
-
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 
 export interface ActorFrame {
@@ -71,17 +69,16 @@ export interface ActorUpdate {
   readonly removed: boolean;
 }
 
-/** The range of the random draw behind every "at least this threshold" decision. */
-export const RANDOM_RANGE = 200;
-/** Updates a newly linked actor stays locked before it acts. */
-const NEW_ACTOR_LOCK_TICKS = 2;
+/** Every decision asks for one draw of this many equally likely values (see `chance`). */
+const DRAW_COUNT = 200;
+/** Frames a newly spawned actor stays locked before it acts (see `actionLockTicks`). */
+const NEW_ACTOR_LOCK_FRAMES = 2;
 
 /**
- * How far a linked actor's bearing point lies from its projected x: 66 world units ahead when
- * facing right and 66 behind when facing left (the original stores the latter as 223 of 256 on its
- * page of pixels, which is -33 there).
+ * How far a linked actor's bearing point lies from its projected x: this many world units ahead
+ * when facing right and as many behind when facing left.
  */
-const LINKED_BEARING_DISTANCE = 66;
+const LINKED_BEARING_UNITS = 66;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
@@ -209,8 +206,7 @@ export abstract class Actor {
 
       this.state.y = lane === undefined ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
     } else {
-      this.state.y =
-        (((this.state.y + frame.verticalStep) % HEIGHT_PERIOD) + HEIGHT_PERIOD) % HEIGHT_PERIOD;
+      this.state.y = wrapPage(this.state.y + frame.verticalStep);
     }
 
     this.script.notePresented(frame);
@@ -271,9 +267,7 @@ export abstract class Actor {
           mode === 'linked-bearing'
             ? worldCoordinate(
                 linked.projectedX +
-                  (linked.facing === Facing.Right
-                    ? LINKED_BEARING_DISTANCE
-                    : -LINKED_BEARING_DISTANCE),
+                  (linked.facing === Facing.Right ? LINKED_BEARING_UNITS : -LINKED_BEARING_UNITS),
               )
             : linked.projectedX;
 
@@ -303,7 +297,7 @@ export abstract class Actor {
     const created = this.game.entities.slot(free.slot);
 
     created.actionMode = ActionMode.Locked;
-    created.actionLockTicks = NEW_ACTOR_LOCK_TICKS;
+    created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
     this.game.actors.create(free.slot).linkedTo(this.state);
     created.motionPhase = this.state.motionPhase;
@@ -449,15 +443,12 @@ export abstract class Actor {
   }
 
   /**
-   * True in `percent` rolls of a hundred: the draw (0 to 199) is among the top `percent` percent of
-   * its range. A decision's odds are written this way, never as the draw's threshold.
+   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, so
+   * the odds come in half percents; 0 or less is never, 100 or more is always. A decision's odds
+   * are written this way, never as a threshold on the draw.
    */
   chance(percent: number): boolean {
-    return this.randomAtLeast(RANDOM_RANGE - percent * 2);
-  }
-
-  randomAtLeast(threshold: number): boolean {
-    return this.game.randomInteger(RANDOM_RANGE) >= threshold;
+    return this.game.randomInteger(DRAW_COUNT) >= DRAW_COUNT - percent * 2;
   }
 
   /** How far the player is along the street, in world units. */
@@ -643,7 +634,7 @@ export abstract class Actor {
     return this.game.session.active.streetId;
   }
 
-  get rewardThreshold(): number {
-    return this.game.entities.rewardThreshold;
+  get rewardChancePercent(): number {
+    return this.game.entities.rewardChancePercent;
   }
 }

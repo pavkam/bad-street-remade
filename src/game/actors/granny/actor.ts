@@ -1,5 +1,5 @@
 import { fourFrameExit } from '../combat/locomotion.js';
-import { moves, purseThrowThreshold } from './moves.js';
+import { moves, purseThrowChancePercent } from './moves.js';
 import { tuning } from './tuning.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -33,7 +33,7 @@ export class GrannyActor extends CombatantActor {
     do {
       yield* this.rewardCheck();
 
-      if (this.randomAtLeast(this.rewardThreshold)) {
+      if (this.chance(this.rewardChancePercent)) {
         if (!this.passesEntryLimit()) {
           yield* this.turn();
           yield* this.projectileAttack();
@@ -143,7 +143,7 @@ export class GrannyActor extends CombatantActor {
 
   /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
   selectRewardChance(): void {
-    this.game.entities.rewardThreshold = purseThrowThreshold(this.game.purse.chanceSteps);
+    this.game.entities.rewardChancePercent = purseThrowChancePercent(this.game.purse.chanceSteps);
   }
 
   /**
