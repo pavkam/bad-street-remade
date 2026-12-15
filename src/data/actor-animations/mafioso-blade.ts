@@ -1,6 +1,9 @@
 import { InteractionId } from '../hits.js';
-import { MafiosoBladeImage } from '../sprite-frames.js';
+import { actorPoses } from '../actor-poses.js';
+import { EntityKind } from '../../game/entities/kinds.js';
 import { pose } from './frames.js';
+
+const poses = actorPoses[EntityKind.MafiosoBlade].frames;
 
 const UPPER_CUT = { definition: InteractionId.BladeUpperCut, anchor: null } as const;
 const LOWER_CUT = { definition: InteractionId.BladeLowerCut, anchor: null } as const;
@@ -13,30 +16,30 @@ export const MAFIOSO_BLADE_MOVES = {
   /** Upper cut and lower cut one after the other. */
   doubleLinkedImpact: {
     upperCut: UPPER_CUT,
-    upperFirst: pose(MafiosoBladeImage.Horizontal, 1),
-    upperSecond: pose(MafiosoBladeImage.Horizontal, 1),
+    upperFirst: pose(poses.Horizontal, 1),
+    upperSecond: pose(poses.Horizontal, 1),
     lowerCut: LOWER_CUT,
-    lowerFirst: pose(MafiosoBladeImage.Diagonal, 1),
-    lowerSecond: pose(MafiosoBladeImage.Diagonal, 1),
+    lowerFirst: pose(poses.Diagonal, 1),
+    lowerSecond: pose(poses.Diagonal, 1),
   },
   upperLinkedImpact: {
     cut: UPPER_CUT,
-    first: pose(MafiosoBladeImage.Horizontal, 1),
-    second: pose(MafiosoBladeImage.Horizontal, 1),
+    first: pose(poses.Horizontal, 1),
+    second: pose(poses.Horizontal, 1),
   },
   lowerLinkedImpact: {
     cut: LOWER_CUT,
-    first: pose(MafiosoBladeImage.Diagonal, 1),
-    second: pose(MafiosoBladeImage.Diagonal, 1),
+    first: pose(poses.Diagonal, 1),
+    second: pose(poses.Diagonal, 1),
   },
   /** Cuts across the player, jumps back, turns round and cuts again. */
   crossingLinkedImpact: {
     upperCut: UPPER_CUT,
     lowerCut: LOWER_CUT,
-    forwardUpper: pose(MafiosoBladeImage.Horizontal, 1),
-    forwardLower: pose(MafiosoBladeImage.Diagonal, 1),
+    forwardUpper: pose(poses.Horizontal, 1),
+    forwardLower: pose(poses.Diagonal, 1),
     jumpBack: CROSSING_SHIFT,
-    returnLower: pose(MafiosoBladeImage.Diagonal, 1),
-    returnUpper: pose(MafiosoBladeImage.Horizontal, 1),
+    returnLower: pose(poses.Diagonal, 1),
+    returnUpper: pose(poses.Horizontal, 1),
   },
 } as const;

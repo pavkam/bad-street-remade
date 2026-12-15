@@ -1,12 +1,13 @@
 import { actorPoses } from '../actor-poses.js';
 import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import { GorillaAttackImage } from '../sprite-frames.js';
 import { SpawnPreset } from '../../game/entities/spawn_presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import { SoundCueId } from '../sound-cues.js';
 import { aloft, displaced, groundedPose, pose } from './frames.js';
 import { AssetVariantId } from './combat.js';
+
+const attackPoses = actorPoses[EntityKind.GorillaAttack].frames;
 
 const poses = actorPoses[EntityKind.Gorilla].frames;
 
@@ -87,10 +88,10 @@ export const GORILLA_MOVES = {
     windUp: pose(poses.KnuckleStand, 1, { speed: 7.5 }),
   },
   swingGorillaArms: {
-    reachFirst: pose(GorillaAttackImage.ArmFirst, 1, 'stop'),
-    holdFirst: pose(GorillaAttackImage.ArmFirst, 2),
-    reachSecond: pose(GorillaAttackImage.ArmSecond, 1),
-    holdSecond: pose(GorillaAttackImage.ArmSecond, 2),
+    reachFirst: pose(attackPoses.ArmFirst, 1, 'stop'),
+    holdFirst: pose(attackPoses.ArmFirst, 2),
+    reachSecond: pose(attackPoses.ArmSecond, 1),
+    holdSecond: pose(attackPoses.ArmSecond, 2),
     hit: { definition: InteractionId.GorillaArms, anchor: null },
   },
 } as const;

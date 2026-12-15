@@ -39,10 +39,13 @@ test('each sprite is an independent image with original dimensions and pixels', 
     '7e3595b4610bd6f42bc1b396ef95a66aae67d59b525956688e8d0c34634fbf92',
   );
   assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
-  assert.doesNotMatch(
-    readFileSync('src/data/artwork.ts', 'utf8'),
-    /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,
-  );
+
+  for (const file of ['src/data/actor-poses.ts', 'src/data/artwork-rules.ts']) {
+    assert.doesNotMatch(
+      readFileSync(file, 'utf8'),
+      /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,
+    );
+  }
 });
 
 test('glyph and interface artwork matches the original character rows', () => {

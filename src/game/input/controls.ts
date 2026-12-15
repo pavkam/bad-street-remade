@@ -4,8 +4,16 @@ import { ControlButton } from '../game-rules.js';
 
 import type { GameComponents } from '../components.js';
 
+/** The controls the player chose in the menu. */
+export type InputDevice = 'keyboard' | 'joystick';
+
+/** The other device: the menu's third option switches between the two. */
+export function otherInputDevice(device: InputDevice): InputDevice {
+  return device === 'keyboard' ? 'joystick' : 'keyboard';
+}
+
 export interface ControlSource {
-  readActiveLowControls(device: number): number;
+  readActiveLowControls(device: InputDevice): number;
 }
 export interface ControlReading {
   mask: number;
@@ -39,7 +47,7 @@ function shiftFireHistory(history: number, fire: boolean): number {
 }
 
 export class GameInput {
-  inputDeviceChoice = 0;
+  inputDevice: InputDevice = 'keyboard';
   activeLowControls = 0;
   cachedKey: string | undefined;
   private demoPollsRemaining = 0;
@@ -57,7 +65,7 @@ export class GameInput {
 
   /** Drop the chosen device, any buffered key, the demo controls and each player's held buttons. */
   resetForNewSession(): void {
-    this.inputDeviceChoice = 0;
+    this.inputDevice = 'keyboard';
     this.cachedKey = undefined;
     this.resetDemoControls();
 
@@ -88,7 +96,7 @@ export class GameInput {
 
   /** The history byte shifts independently from the current positive control mask. */
   readActiveControls(source: ControlSource): ControlReading {
-    const activeLow = source.readActiveLowControls(this.inputDeviceChoice);
+    const activeLow = source.readActiveLowControls(this.inputDevice);
 
     this.activeLowControls = activeLow;
     const mask = ~activeLow & ControlButton.All;

@@ -1,5 +1,4 @@
 import { Impact } from '../game/actors/action.js';
-import type { InteractionDefinition } from './types.js';
 
 /**
  * Hit definitions, named by the move that delivers them. The number is the hit's index in the
@@ -77,7 +76,7 @@ export type InteractionId = (typeof InteractionId)[keyof typeof InteractionId];
  * - `impact` is what the struck actor is asked to do, `damage` the health it costs the player.
  * The game stores each as a byte (-10 is 246); {@link INTERACTION_TABLE} converts them.
  */
-export interface HitDefinition {
+interface HitDefinition {
   readonly impact: Impact;
   readonly height: number;
   readonly near: number;
@@ -93,7 +92,7 @@ function hit(
   return { impact, ...reach, damage };
 }
 
-export const HITS: Readonly<Record<InteractionId, HitDefinition>> = {
+const HITS: Readonly<Record<InteractionId, HitDefinition>> = {
   [InteractionId.Knockdown]: hit(Impact.Knockdown, { height: -28, near: 24, far: 44 }),
   [InteractionId.Linked]: hit(Impact.Linked, { height: -31, near: 25, far: 45 }),
   [InteractionId.Airborne]: hit(Impact.Airborne, { height: -31, near: 25, far: 45 }),
@@ -136,6 +135,16 @@ export const HITS: Readonly<Record<InteractionId, HitDefinition>> = {
   [InteractionId.FattyBelly]: hit(Impact.Linked, { height: -20, near: 12, far: 25 }),
   [InteractionId.RidingMotorcyclist]: hit(Impact.Knockdown, { height: -16, near: 30, far: 58 }),
 };
+
+/** A hit as the geometry code reads it: reach and height as bytes (a negative one wraps). */
+export interface InteractionDefinition {
+  readonly height: number;
+  readonly near: number;
+  readonly far: number;
+  readonly action: Impact;
+  /** Health the hit costs the player. */
+  readonly damage: number;
+}
 
 const BYTE_MASK = 255;
 const HIT_COUNT = Object.keys(HITS).length;

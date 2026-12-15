@@ -1,7 +1,10 @@
 import { InteractionId } from '../hits.js';
-import { BombImage } from '../sprite-frames.js';
+import { actorPoses } from '../actor-poses.js';
+import { EntityKind } from '../../game/entities/kinds.js';
 import { SoundCueId } from '../sound-cues.js';
 import { aloft, displaced, pose } from './frames.js';
+
+const bombPoses = actorPoses[EntityKind.Bomb].frames;
 
 /** A thrown object's own sheet has two drawings that its flight and bounce alternate between. */
 const ThrownImage = { First: 0, Second: 1 } as const;
@@ -12,16 +15,16 @@ const BOUNCE_ARC = [-16, -9, -4, -2, -1, 0, 0, 1, 2, 4, 9, 16];
 /** Moves shared by every thrown object (bomb, flying heart, granny purse) as named poses. */
 export const THROWN_OBJECT_MOVES = {
   bombFuse: {
-    drop: displaced(BombImage.FuseFirst, 1, 21),
+    drop: displaced(bombPoses.FuseFirst, 1, 21),
     /** The fuse sputters between two drawings while the bomb waits. */
-    sputter: [pose(BombImage.FuseFirst, 1, 'stop'), pose(BombImage.FuseSecond, 1)],
+    sputter: [pose(bombPoses.FuseFirst, 1, 'stop'), pose(bombPoses.FuseSecond, 1)],
     extraSputters: 25,
     blastCue: SoundCueId.FuseImpact,
     blast: [
-      pose(BombImage.FuseFirst, 1),
-      displaced(BombImage.Explosion, 1, 5),
-      displaced(BombImage.FuseFirst, 1, -5),
-      displaced(BombImage.Explosion, 2, 5),
+      pose(bombPoses.FuseFirst, 1),
+      displaced(bombPoses.Explosion, 1, 5),
+      displaced(bombPoses.FuseFirst, 1, -5),
+      displaced(bombPoses.Explosion, 2, 5),
     ],
   },
   bonusBounce: {

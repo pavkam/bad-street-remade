@@ -19,7 +19,7 @@ export const SCENE_UNITS_PER_PIXEL = 2;
 /** The world wraps after this many units. */
 export const WORLD_WIDTH = 512;
 /** A page, and every byte-sized position, wraps after this many units. */
-export const PAGE_WIDTH = 256;
+const PAGE_WIDTH = 256;
 
 /** World units to pixels or the other way round, before any byte wrap. */
 export function toWorldUnits(pixels: number): number {
