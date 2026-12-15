@@ -1,3 +1,4 @@
+import { GameParameters } from '../parameters.js';
 import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText } from '../ui/screen-text.js';
@@ -14,17 +15,9 @@ import {
 /** Characters in a high-score name. */
 const NAME_LENGTH = 3;
 const BLANK_NAME = ' '.repeat(NAME_LENGTH);
-/**
- * Name entry ends after this many polls without a key (the original's 16-bit timer counts up from
- * 57,568 until it wraps to zero). Any key restarts the count.
- */
-const NAME_ENTRY_IDLE_POLL_LIMIT = 7968;
 /** The finished name's row is highlighted across this many tiles after its first one, in ink 7. */
 const HIGHLIGHT_LAST_TILE = 20;
 const HIGHLIGHT_INK = 7;
-const UNRANKED_SCORE_WAITS = 70;
-// The original decrements 90 immediately after name entry, before the first wait.
-const RANKED_SCORE_WAITS = 89;
 
 export interface HighScoreServices {
   invalidate: InvalidateTiles;
@@ -153,7 +146,8 @@ export class HighScores {
       for (;;) {
         this.idlePolls++;
 
-        if (this.idlePolls === NAME_ENTRY_IDLE_POLL_LIMIT) {
+        // The original's 16-bit timer counts up from 57,568 until it wraps to zero; any key restarts it.
+        if (this.idlePolls === GameParameters.highScores.nameEntryIdlePolls) {
           this.game.input.cachedKey = 'timeout';
           finished = true;
           break;
@@ -296,7 +290,9 @@ export class HighScores {
       return false;
     }
 
-    const waits = inserted ? RANKED_SCORE_WAITS : UNRANKED_SCORE_WAITS;
+    const waits = inserted
+      ? GameParameters.highScores.rankedScoreWaits
+      : GameParameters.highScores.unrankedScoreWaits;
 
     for (let remaining = waits; remaining > 0; remaining--) {
       if ((await services.waitWithSceneUpdates(3)) || (await services.checkAttractExit())) {

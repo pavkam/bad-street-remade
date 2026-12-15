@@ -1,4 +1,4 @@
-import { MAX_PLAYER_LIVES } from './players.js';
+import { GameParameters } from '../parameters.js';
 import { SoundSequence } from '../audio/sound-cues.js';
 import type { GameComponents } from '../components.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
@@ -12,7 +12,6 @@ import {
   type ScoreAddition,
 } from './score-value.js';
 
-const TIME_BONUS_ROUNDS = 10;
 /** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
 const DECIMAL_BASE = 10;
 const HUNDRED = 100;
@@ -55,7 +54,7 @@ export class PlayerScore {
     const hundreds = Math.floor(seconds / HUNDRED) % DECIMAL_BASE;
     const tens = Math.floor(seconds / DECIMAL_BASE) % DECIMAL_BASE;
     const ones = seconds % DECIMAL_BASE;
-    let roundsLeft = TIME_BONUS_ROUNDS;
+    let roundsLeft: number = GameParameters.timeBonus.rounds;
 
     const credit = (addition: ScoreAddition): number => {
       let barCell: number = LivesBarRedrawRule.noRedrawCell;
@@ -86,7 +85,8 @@ export class PlayerScore {
     const { active } = this.game.session;
 
     active.score = addToScore(active.score, addition);
-    const bonusLife = isInExtraLifeBand(active.score) && active.lives !== MAX_PLAYER_LIVES;
+    const bonusLife =
+      isInExtraLifeBand(active.score) && active.lives !== GameParameters.player.maxLives;
 
     if (bonusLife) {
       active.lives++;

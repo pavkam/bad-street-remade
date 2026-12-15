@@ -1,11 +1,7 @@
 import type { BadstrGame } from '../controller.js';
 import { BYTE_MASK } from '../encoding.js';
+import { GameParameters } from '../parameters.js';
 import { NO_SCORE } from '../session/score-value.js';
-
-/** Scene updates between the high-score table's waits and fire checks after the demo. */
-const SCORE_TABLE_WAIT_UPDATES = 3;
-/** Waits of that length the table stays up after the demo ends. */
-const ATTRACT_EXIT_WAITS = 100;
 
 /** The attract demo: any key or fire leaves it, and its end shows the high-score table. */
 export class AttractDemo {
@@ -41,9 +37,9 @@ export class AttractDemo {
       return true;
     }
 
-    for (let remaining = ATTRACT_EXIT_WAITS; remaining > 0; remaining--) {
+    for (let remaining = GameParameters.attractDemo.exitWaits; remaining > 0; remaining--) {
       if (
-        (await this.game.waitWithSceneUpdates(SCORE_TABLE_WAIT_UPDATES)) ||
+        (await this.game.waitWithSceneUpdates(GameParameters.attractDemo.scoreTableWaitUpdates)) ||
         this.game.readFire()
       ) {
         return true;

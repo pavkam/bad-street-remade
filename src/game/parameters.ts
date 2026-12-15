@@ -1,0 +1,76 @@
+/**
+ * The values a designer might tune, one documented object per subject. Implementation constants
+ * (byte wraps, layout geometry, protocol values) stay beside the code that needs them.
+ *
+ * Times are in game updates (the scene steps about fifty times a second) unless a name says
+ * seconds. Every value here is the original game's; tests/parameters.test.mjs pins them.
+ */
+const parameters = {
+  player: {
+    /** The most lives a player can hold. A bonus life is not awarded beyond it. */
+    maxLives: 5,
+    /** A new game gives both players this many lives. */
+    startingLives: 5,
+  },
+
+  stage: {
+    /** Seconds taken off a street's time limit at each checkpoint reached (none at the opening). */
+    checkpointTimePenaltySeconds: [0, 30, 40, 60],
+    /** A penalty larger than the limit leaves this many seconds; no shipped street reaches it. */
+    minimumPenalizedSeconds: 30,
+    /** Game updates in one second on the stage clock. */
+    updatesPerClockSecond: 50,
+    /** The "STAGE n" message stays up this long. */
+    startMessageUpdates: 90,
+    /** The stage-complete banner stays up this long. */
+    completeBannerUpdates: 150,
+    /** The finished stage keeps running this long after its last opponent is gone. */
+    clearDelayUpdates: 25,
+  },
+
+  timeBonus: {
+    /** The seconds left are credited in this many rounds of ones, tens and hundreds. */
+    rounds: 10,
+  },
+
+  hud: {
+    /** The clock flashes below this many seconds. */
+    lowTimeSeconds: 10,
+    /** The clock flashes once every this many updates. */
+    lowTimeFlashUpdates: 3,
+    /** The opponent panel waits this long before it looks for another opponent. */
+    opponentSearchDelayUpdates: 9,
+  },
+
+  menu: {
+    /** The title menu polls its keys every this many updates. */
+    pollUpdates: 3,
+    /** After this many idle polls the attract demo starts. */
+    idlePollsBeforeDemo: 160,
+  },
+
+  highScores: {
+    /** Name entry ends after this many polls without a key. */
+    nameEntryIdlePolls: 7968,
+    /** The table stays up this long after a score that made it into the table. */
+    rankedScoreWaits: 89,
+    /** ...and after one that did not. */
+    unrankedScoreWaits: 70,
+  },
+
+  attractDemo: {
+    /** The demo's score table checks for a key every this many updates. */
+    scoreTableWaitUpdates: 3,
+    /** ...this many times before the demo restarts. */
+    exitWaits: 100,
+  },
+};
+
+type ReadonlyParameters<T> = {
+  readonly [Key in keyof T]: T[Key] extends readonly number[]
+    ? readonly number[]
+    : ReadonlyParameters<T[Key]>;
+};
+
+/** The game's tunable values: readonly, one object per subject (see `parameters` above for each). */
+export const GameParameters: ReadonlyParameters<typeof parameters> = parameters;

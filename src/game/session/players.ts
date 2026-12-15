@@ -11,11 +11,11 @@ import {
   stagePhase,
   stepClearCountdown,
 } from './stage-completion.js';
+import { GameParameters } from '../parameters.js';
 import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
-/** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
-const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;
-const DIFFICULTY_WRAP_MASK = DIFFICULTY_TIME_PENALTY_SECONDS.length - 1;
+/** The checkpoint penalties wrap after the last one (three checkpoints, four entries). */
+const DIFFICULTY_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.length - 1;
 /** Health is a signed byte in the original: 128 and up is below zero, where the drain stops. */
 const FIRST_NEGATIVE_HEALTH = 128;
 /** Rows between the baselines of neighbouring entity height lanes. */
@@ -34,17 +34,10 @@ const FIRST_UNTRACKED_STREET = 8;
 
 /** A new game offers the first three streets in the menu before any has been reached. */
 export const INITIAL_FURTHEST_STREET = 3;
-/** A player starts with, and can hold, at most this many lives. */
-export const MAX_PLAYER_LIVES = 5;
-/** A penalty larger than the limit leaves this many seconds; no shipped street time reaches it. */
-const MINIMUM_PENALIZED_SECONDS = 30;
 /** The decimal base of the stage counter's digits. */
 const DECIMAL_BASE = 10;
 /** A street's time limit counts down from a whole number of tens of seconds. */
 const TIME_LIMIT_STEP_SECONDS = 10;
-const TICKS_PER_CLOCK_SECOND = 50;
-/** Updates the finished stage keeps running after its last opponent is gone, before the next one starts. */
-const STAGE_CLEAR_DELAY_UPDATES = 25;
 const PLAYER_ORDINAL_SWAP = 3;
 
 /** Player one and player two trade places; ordinal 1 becomes 2 and 2 becomes 1. */
@@ -216,7 +209,7 @@ export class PlayerSession {
     }
 
     if (this.stageTimerTickCountdown === 0) {
-      this.stageTimerTickCountdown = TICKS_PER_CLOCK_SECOND;
+      this.stageTimerTickCountdown = GameParameters.stage.updatesPerClockSecond;
 
       if (this.stageSecondsRemaining !== 0) {
         this.stageSecondsRemaining--;
@@ -238,11 +231,12 @@ export class PlayerSession {
     // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
     const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
     const penalty = requiredAt(
-      DIFFICULTY_TIME_PENALTY_SECONDS,
+      GameParameters.stage.checkpointTimePenaltySeconds,
       this.active.difficulty & DIFFICULTY_WRAP_MASK,
     );
 
-    this.stageSecondsRemaining = limit >= penalty ? limit - penalty : MINIMUM_PENALIZED_SECONDS;
+    this.stageSecondsRemaining =
+      limit >= penalty ? limit - penalty : GameParameters.stage.minimumPenalizedSeconds;
     markDirty();
     drawDigits();
   }
@@ -298,7 +292,7 @@ export class PlayerSession {
         this.game.stage.encounter.finished &&
         this.countNonplayers() === 0
       ) {
-        this.active.completionCountdown = STAGE_CLEAR_DELAY_UPDATES;
+        this.active.completionCountdown = GameParameters.stage.clearDelayUpdates;
       }
 
       return false;

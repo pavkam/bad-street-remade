@@ -101,7 +101,6 @@ export const hudLayout = {
     at: cell(GAUGE_COLUMN, CLOCK_ROW),
     digits: CLOCK_DIGITS,
     resetColorCells: 8,
-    updatesBetweenFlashes: 3,
     dirty: glyphArea(GAUGE_COLUMN, CLOCK_ROW, CLOCK_DIGITS),
   },
   stamina: {
