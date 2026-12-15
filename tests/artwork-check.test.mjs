@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { EntityKind } from '../dist/game/entities/kinds.js';
 import test from 'node:test';
 import { FAMILIES, rolesOf } from '../dist/game/actors/families.js';
 import { bulldog } from '../dist/game/actors/bulldog/spawn.js';
@@ -189,8 +190,8 @@ test('a wait between two spawns starts a new wave', () => {
 });
 
 test('placeArtwork agrees with the real allocator for every ordered pair of kinds', () => {
-  for (const [held, first] of roles.entries()) {
-    for (const [requested, second] of roles.entries()) {
+  for (const [held, first] of Object.entries(roles)) {
+    for (const [requested, second] of Object.entries(roles)) {
       const game = new GameComponents(() => 0);
 
       game.entityAssets.resetEntityPool();
@@ -199,7 +200,7 @@ test('placeArtwork agrees with the real allocator for every ordered pair of kind
       const actor = game.entities.items[1];
 
       actor.artwork = holder;
-      actor.role = 1;
+      actor.role = EntityKind.Mafioso;
       const real = game.entityAssets.selectAvailableAssetVariant(second.artwork);
       const model = placeArtwork(second.artwork, [{ artwork: holder, label: 'held' }]);
 

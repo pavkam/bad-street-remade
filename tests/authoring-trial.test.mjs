@@ -5,7 +5,7 @@ import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { standardExit } from '../dist/game/actors/combat/locomotion.js';
-import { FAMILIES, nextHit, nextKind, nextPreset, rolesOf } from '../dist/game/actors/families.js';
+import { FAMILIES, nextHit, rolesOf } from '../dist/game/actors/families.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
@@ -17,8 +17,8 @@ import { runSession } from './adapters/street-game-fixture.mjs';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
 // docs/authoring-streets.md, registered through the game's options only and played by the game.
-const CHARGER_KIND = nextKind(FAMILIES);
-const CHARGER_PRESET = nextPreset(FAMILIES);
+const CHARGER_KIND = 'charger';
+const CHARGER_PRESET = 'charger';
 const CHARGER_HIT = nextHit(FAMILIES);
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
 const poses = sheet.poses;

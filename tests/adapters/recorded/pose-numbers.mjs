@@ -6,13 +6,14 @@
 // named by its sheet's entity kind and its name, `{ kind, name }`.
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { kindNumber } from './kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 
 export const UNINITIALIZED_NUMBER = 255;
 export const FIRST_ABSOLUTE_SELECTOR = 90;
 
 const IN_ORDER = Object.entries(RECORDED_POSE_ORDER).flatMap(([kind, names]) =>
-  names.map((name) => ({ kind: Number(kind), name })),
+  names.map((name) => ({ kind, name })),
 );
 const NUMBERS = new Map(
   IN_ORDER.map(({ kind, name }, number) => [`${String(kind)}/${name}`, number]),
@@ -21,6 +22,19 @@ const NUMBERS = new Map(
 /** The same offset the absolute selectors were laid out with: the first borrowed drawing is 90. */
 const ABSOLUTE_OFFSET =
   FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' });
+
+/** The shipped sheets with the numbers the recordings hold for their kinds, in the recorded order. */
+export const RECORDED_SHEETS = Object.keys(RECORDED_POSE_ORDER).map((kind) => [
+  kindNumber(kind),
+  kind,
+  actorPoses[kind],
+]);
+
+/** Every pose object in the global recorded order, the order the original numbered them in. */
+export const RECORDED_SPRITE_POSES = IN_ORDER.map(({ kind, name }) => actorPoses[kind].poses[name]);
+
+/** Every pose's picture file in the global recorded order. */
+export const RECORDED_SPRITE_FILES = RECORDED_SPRITE_POSES.map((pose) => pose.image);
 
 /** How many poses there are in the global order. */
 export const POSE_COUNT = IN_ORDER.length;
@@ -41,7 +55,7 @@ export function identityOfPose(pose) {
     const name = Object.keys(sheet.poses).find((key) => sheet.poses[key] === pose);
 
     if (name !== undefined) {
-      return { kind: Number(kind), name };
+      return { kind, name };
     }
   }
 

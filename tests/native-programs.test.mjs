@@ -1,6 +1,7 @@
 import { recordedEntity, setRecorded } from './adapters/recorded/recorded-entity.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { EntityKind } from '../dist/game/entities/kinds.js';
 import { GameComponents } from '../dist/game/components.js';
 import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
 
@@ -8,7 +9,7 @@ test('a full actor pool has no spawn capacity', () => {
   const game = new GameComponents();
 
   for (const actor of game.entities.items) {
-    actor.role = 0;
+    actor.role = EntityKind.Player;
     actor.artwork = ArtworkVariant.TallLeft;
   }
 
@@ -19,7 +20,7 @@ test('actor allocation selects the highest free slot', () => {
   const game = new GameComponents();
 
   for (const actor of game.entities.items) {
-    actor.role = 0;
+    actor.role = EntityKind.Player;
   }
 
   for (const slot of [0, 2, 4]) {
@@ -36,7 +37,7 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
   const initial = [1, 1, 255, 1, 2];
 
   for (const [slot, actor] of entities.items.entries()) {
-    actor.role = slot === 3 ? undefined : 0;
+    actor.role = slot === 3 ? undefined : EntityKind.Player;
     setRecorded(actor, 'timeout', initial[slot]);
   }
 

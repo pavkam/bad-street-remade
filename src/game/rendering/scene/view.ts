@@ -1,4 +1,5 @@
 import type { Pose } from '../../actors/sheets.js';
+import type { EntityKind } from '../../entities/kinds.js';
 import type { Facing } from '../../entities/motion-rules.js';
 import type { TileRectangle } from '../tiles.js';
 import { BYTE_MASK } from '../../encoding.js';
@@ -30,7 +31,7 @@ export interface EntityRenderView {
   originCorrection: number;
   /** Where the sprite was drawn, in byte columns and rows; `EMPTY_BOX` while nothing is drawn. */
   box: TileRectangle;
-  previousRole: number | undefined;
+  previousRole: EntityKind | undefined;
   previousProjectedX: number;
   previousY: number;
   previousFacing: Facing;

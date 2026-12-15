@@ -1,24 +1,30 @@
-/** Identified characters, linked attacks and effects. Original numeric content IDs stay stable. */
+/**
+ * The kinds of the shipped cast: identified characters, linked attacks and effects. A kind is its
+ * name; a game's own family brings another name (`EntityKind` is any name).
+ */
 export const EntityKind = {
-  Player: 0,
-  Mafioso: 1,
-  BasketBaller: 2,
-  MafiosoBlade: 3,
-  Granny: 4,
-  Gorilla: 5,
-  Bulldog: 6,
-  KarateGuy: 7,
-  GorillaAttack: 8,
-  GrannyPurse: 9,
-  KarateHands: 10,
-  Basketball: 11,
-  Fatty: 12,
-  SpeechBubble: 13,
-  Motorcyclist: 14,
-  InvisibleScalper: 15,
-  FlyingHeart: 16,
-  InvisibleProjectile: 17,
-  Scalper: 18,
-  Bomb: 19,
+  Player: 'player',
+  Mafioso: 'mafioso',
+  BasketBaller: 'basket-baller',
+  MafiosoBlade: 'mafioso-blade',
+  Granny: 'granny',
+  Gorilla: 'gorilla',
+  Bulldog: 'bulldog',
+  KarateGuy: 'karate-guy',
+  GorillaAttack: 'gorilla-attack',
+  GrannyPurse: 'granny-purse',
+  KarateHands: 'karate-hands',
+  Basketball: 'basketball',
+  Fatty: 'fatty',
+  SpeechBubble: 'speech-bubble',
+  Motorcyclist: 'motorcyclist',
+  InvisibleScalper: 'invisible-scalper',
+  FlyingHeart: 'flying-heart',
+  InvisibleProjectile: 'invisible-projectile',
+  Scalper: 'scalper',
+  Bomb: 'bomb',
 } as const;
-export type EntityKind = (typeof EntityKind)[keyof typeof EntityKind];
+export type EntityKind = string;
+
+/** The kinds the shipped game has. */
+export type ShippedKind = (typeof EntityKind)[keyof typeof EntityKind];

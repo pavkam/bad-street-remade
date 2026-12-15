@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { RECORDED_KINDS } from './adapters/recorded/kind-numbers.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
 import { FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
@@ -69,7 +70,7 @@ test('hit definitions keep their original bytes', () => {
 
 test('entity roles keep their artwork variant', () => {
   assert.deepEqual(
-    rolesOf(FAMILIES).map(({ artwork }) => variantNumber(artwork)),
+    RECORDED_KINDS.map((kind) => variantNumber(rolesOf(FAMILIES)[kind].artwork)),
     ROLES,
   );
 });

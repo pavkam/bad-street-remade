@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { EntityKind } from '../dist/game/entities/kinds.js';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
@@ -34,11 +35,11 @@ import { HOPPER_PICTURES, pictures, pictures2x } from './adapters/hopper-family.
 // jumps on an arc of its own and brings its own pictures and pose sheets from its own folder
 // (tests/assets/hopper, plain test art), with nothing of the engine edited. The first, the brawler of
 // synthetic-enemy.test.mjs, strikes in reach and wears the mafioso's sheet.
-const ids = claimIds(FAMILIES, {
-  kinds: ['hopper', 'spark'],
-  presets: ['hopper', 'spark'],
-  hits: ['spark'],
-});
+const ids = {
+  kinds: { hopper: 'hopper', spark: 'spark' },
+  presets: { hopper: 'hopper', spark: 'spark' },
+  ...claimIds(FAMILIES, { hits: ['spark'] }),
+};
 // World units: twice the pixels the numbers were first written in.
 const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };
 
@@ -336,7 +337,7 @@ test('the shipped sheets are the same objects with or without the family', () =>
     assert.equal(sheets.poses[kind], sheet);
 
     for (const pose of Object.values(sheet.poses)) {
-      assert.equal(sheets.sheetOfPose.get(pose), Number(kind));
+      assert.equal(sheets.sheetOfPose.get(pose), kind);
     }
   }
 
@@ -349,7 +350,7 @@ test('the new kinds are registered without touching the shipped ones', () => {
 
   assert.equal(game.entities.items[1].role, ids.kinds.hopper);
   assert.equal(rolesOf([...FAMILIES, HOPPER])[ids.kinds.spark].sheet, ids.kinds.spark);
-  assert.equal(Object.keys(ACTOR_CLASSES).length, ids.kinds.hopper);
+  assert.equal(ACTOR_CLASSES[ids.kinds.hopper], undefined);
   assert.equal(actorSpawns[ids.presets.hopper], undefined);
 });
 
@@ -376,7 +377,7 @@ test('a picture the family lacks, has left over or names like a shipped one is a
         ...HOPPER,
         kinds: {
           ...HOPPER.kinds,
-          [ids.kinds.hopper]: { ...HOPPER.kinds[ids.kinds.hopper], sheet: 1 },
+          [ids.kinds.hopper]: { ...HOPPER.kinds[ids.kinds.hopper], sheet: EntityKind.Mafioso },
         },
       }),
     /brings its own sheet and also wears/,

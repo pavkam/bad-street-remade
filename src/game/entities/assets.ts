@@ -12,7 +12,7 @@ import {
 import { ActorDirection, BoundaryMode, FramePhase, headingOf } from './motion-rules.js';
 import { ENTITY_CAPACITY } from './entity-slots.js';
 
-import { requiredAt } from '../encoding.js';
+import { requiredAt, requiredNamed } from '../encoding.js';
 
 import type { EntityRoleDefinition } from '../actors/families.js';
 import type { ActorRoster } from '../actors/registry.js';
@@ -43,8 +43,8 @@ export class EntityAssets {
   constructor(
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
-    private readonly roles: readonly EntityRoleDefinition[],
-    private readonly spawns: Readonly<Record<number, ActorSpawn>>,
+    private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
+    private readonly spawns: Readonly<Record<string, ActorSpawn>>,
     private readonly renderer: Pick<SceneRenderer, 'ownerCells' | 'drawPropWithDoubledLines'>,
   ) {}
 
@@ -208,13 +208,13 @@ export class EntityAssets {
 
   initializeEntityFromDescriptor(
     entity: number,
-    preset: number,
+    preset: string,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
     const definition = this.spawns[preset];
 
     if (definition === undefined) {
-      throw new RangeError(`Missing spawn preset ${String(preset)}`);
+      throw new RangeError(`Missing spawn preset ${preset}`);
     }
 
     const role = definition.role;
@@ -227,7 +227,7 @@ export class EntityAssets {
       return { initialized: false, accepted: true, entity };
     }
 
-    const allocation = this.selectAvailableAssetVariant(requiredAt(this.roles, role).artwork);
+    const allocation = this.selectAvailableAssetVariant(requiredNamed(this.roles, role).artwork);
 
     if (!allocation.available) {
       return { initialized: false, accepted: !allocation.retryLater, entity };

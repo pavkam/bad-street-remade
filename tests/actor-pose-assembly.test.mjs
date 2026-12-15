@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { FIRST_ABSOLUTE_SELECTOR } from './adapters/recorded/pose-numbers.mjs';
+import {
+  FIRST_ABSOLUTE_SELECTOR,
+  RECORDED_SHEETS,
+  RECORDED_SPRITE_POSES,
+} from './adapters/recorded/pose-numbers.mjs';
 
 // The offset the absolute selectors were laid out with (see adapters/pose-numbers.mjs).
 const ABSOLUTE_SELECTOR_OFFSET = 44;
 
 import { framesOf, RECORDED_REACTION_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
-import {
-  actorPoses,
-  spritePoses,
-  UNINITIALIZED_POSE_GEOMETRY,
-} from '../dist/game/actors/sheets.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/actors/sheets.js';
 import {
   inRecordedUnits,
   RECORDED_UNINITIALIZED_HURT,
@@ -27,7 +27,7 @@ const DIGEST_BEFORE_SPLIT = '88473ff3b5e145334d6eb536e69df90879ba0826fea9c7d5e97
 test('the per-family pose sheets assemble the table that was authored as one', () => {
   // Poses that look alike now share a picture file; the digest still names every pose's own file.
   const sheets = Object.fromEntries(
-    Object.entries(actorPoses).map(([kind, sheet]) => [
+    RECORDED_SHEETS.map(([kind, , sheet]) => [
       kind,
       {
         poses: Object.fromEntries(
@@ -42,7 +42,7 @@ test('the per-family pose sheets assemble the table that was authored as one', (
   );
   const poses = Object.values(sheets).flatMap((sheet) => Object.values(sheet.poses));
 
-  assert.equal(poses.length, spritePoses.length);
+  assert.equal(poses.length, RECORDED_SPRITE_POSES.length);
   const assembled = JSON.stringify({
     actorPoses: sheets,
     spritePoses: poses,
@@ -54,7 +54,7 @@ test('the per-family pose sheets assemble the table that was authored as one', (
       ...inRecordedUnits(UNINITIALIZED_POSE_GEOMETRY),
       hurt: RECORDED_UNINITIALIZED_HURT,
     },
-    keys: Object.keys(actorPoses),
+    keys: RECORDED_SHEETS.map(([kind]) => String(kind)),
   });
 
   assert.equal(createHash('sha256').update(assembled).digest('hex'), DIGEST_BEFORE_SPLIT);

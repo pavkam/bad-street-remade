@@ -1,4 +1,5 @@
 import { GameParameters } from '../parameters.js';
+import type { EntityKind } from './kinds.js';
 import { Facing } from './motion-rules.js';
 import { seconds } from '../units.js';
 
@@ -14,7 +15,7 @@ export interface EntryPosition {
 /** What a preset spawns: the kind, its health, where it enters and how long it waits. */
 export interface ActorSpawn {
   /** The entity kind (an EntityKind, or a kind registered beside the built-in ones). */
-  readonly role: number;
+  readonly role: EntityKind;
   readonly health: number;
   readonly entry: EntryPosition;
   /**
