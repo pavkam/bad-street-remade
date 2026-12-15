@@ -1,15 +1,17 @@
-import { artworkRegionsOverlap, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import { type AssetVariantDefinition, placeVariant } from '../entities/artwork-rules.js';
 import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
-import { ENTITY_CAPACITY } from '../entities/entity-slots.js';
+import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from '../entities/entity-slots.js';
 import { EntityKind } from '../entities/kinds.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import type { SpawnOptions } from './encounter.js';
 import type { StreetCheckpoint, StreetScenario } from './definition.js';
 
 /**
- * A development-time check of a street's encounter against the two limits an author cannot see in the
- * script: the five entity slots (the player takes one) and the artwork budget (two actors cannot be
- * on screen together when their artwork claims the same tiles). The game plays no part in it and its
+ * A development-time check of a street's encounter against the three limits an author cannot see in
+ * the script, in the order the engine tests them when it spawns: at most two actors may hold shared
+ * artwork at once (every enemy and the speech bubble do), the five entity slots (the player takes
+ * one), and the artwork budget (the motorcyclist's picture covers the whole field, so it fits only
+ * beside nobody). The game plays no part in it and its
  * behaviour is unchanged: when a limit is hit the engine retries the spawn on the next update, or
  * skips it in a repeating wave, and this check says which spawns that happens to.
  *
@@ -23,7 +25,7 @@ export interface KindArtwork {
   readonly artwork: AssetVariantDefinition;
 }
 
-export type ArtworkFindingKind = 'entity-cap' | 'artwork-region';
+export type ArtworkFindingKind = 'enemy-limit' | 'entity-cap' | 'artwork-region';
 
 /** One spawn the limits keep from being on screen together with the rest of its wave. */
 export interface ArtworkFinding {
@@ -150,37 +152,6 @@ function recordWaves(
   return scene;
 }
 
-/**
- * Where a variant can be placed beside the ones held, twin included, or who blocks it. It restates
- * the allocator's rule (EntityAssets.selectAvailableAssetVariant) and tests/artwork-check.test.mjs
- * compares the two over every ordered pair of kinds, so they cannot drift.
- */
-export function placeArtwork(
-  requested: AssetVariantDefinition,
-  held: readonly { artwork: AssetVariantDefinition; label: string }[],
-): { placed: AssetVariantDefinition | undefined; blockers: string[] } {
-  const attempts = requested.twin === undefined ? [requested] : [requested, requested.twin];
-  const blockers: string[] = [];
-
-  for (const attempt of attempts) {
-    const here = held
-      .filter((other) =>
-        attempt.shared
-          ? other.artwork.shared && artworkRegionsOverlap(other.artwork, attempt)
-          : other.artwork === attempt,
-      )
-      .map((other) => other.label);
-
-    if (here.length === 0) {
-      return { placed: attempt, blockers: [] };
-    }
-
-    blockers.push(...here.filter((label) => !blockers.includes(label)));
-  }
-
-  return { placed: undefined, blockers };
-}
-
 /** The findings of one street entry. `artworkOf` is the game's role table (kind to artwork). */
 export function checkStreetEntry(
   scenario: StreetScenario,
@@ -198,7 +169,25 @@ export function checkStreetEntry(
     for (const [index, spawn] of wave.spawns.entries()) {
       const describe = `${spawn.label} (${kindName(spawn.kind)})`;
 
-      // The player holds one slot, so the player and four others fit: the fifth spawn is the first that does not.
+      // The engine's first test: two holders of shared artwork are all that may exist (the spawn finds no room).
+      const holders = held.filter((other) => other.artwork.shared);
+
+      if (spawn.artwork.shared && holders.length >= MAX_SHARED_ASSET_OWNERS) {
+        findings.push({
+          kind: 'enemy-limit',
+          streetId,
+          entry,
+          wave: first,
+          outcome,
+          spawn: spawn.label,
+          conflictsWith: holders.map((other) => other.label),
+          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} comes while ${holders.map((other) => other.label).join(' and ')} already hold the ${String(MAX_SHARED_ASSET_OWNERS)} places for enemies; it ${outcome === 'waits' ? 'waits until one leaves' : 'is skipped'}`,
+        });
+
+        continue;
+      }
+
+      // The second: the player holds one slot, so the player and four others fit; the fifth spawn is the first that does not.
       if (index + 1 > ENTITY_CAPACITY - 1) {
         findings.push({
           kind: 'entity-cap',
@@ -216,7 +205,8 @@ export function checkStreetEntry(
         continue;
       }
 
-      const { placed, blockers } = placeArtwork(spawn.artwork, held);
+      const { placed, blockers: blocking } = placeVariant(spawn.artwork, held);
+      const blockers = blocking.map(({ label }) => label);
 
       if (placed === undefined) {
         findings.push({
@@ -227,7 +217,7 @@ export function checkStreetEntry(
           outcome,
           spawn: spawn.label,
           conflictsWith: blockers,
-          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} needs artwork tiles held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
+          message: `street ${String(streetId)} (${entry}), wave "${first}": ${describe} needs the field, which is held by ${blockers.join(', ')}; it ${outcome === 'waits' ? 'waits until they leave' : 'is skipped'}`,
         });
 
         continue;

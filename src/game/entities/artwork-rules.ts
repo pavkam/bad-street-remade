@@ -1,114 +1,72 @@
-import { SCENE_UNITS_PER_PIXEL } from '../world/projection.js';
-
-/** A grid of sprite tiles that variants claim rectangles of. */
-interface SpriteBudget {
-  readonly name: 'shared' | 'player' | 'prop';
-  /** The tile cell of the grid's top-left tile. */
-  readonly firstCell: number;
-  readonly tilesPerRow: number;
-}
-
-/** The rectangle of a budget's tiles that a variant claims. */
-interface SpriteRegion {
-  readonly budget: SpriteBudget;
-  readonly row: number;
-  readonly column: number;
-  readonly rows: number;
-  readonly columns: number;
+/**
+ * Where a shared variant's picture sits in the field the enemies are drawn into. The field is two
+ * halves side by side, and each half has an upper and a lower part. An ordinary enemy takes the lower
+ * part of one half, a tall one a whole half, the speech bubble the upper part of both halves and the
+ * motorcyclist everything. Two variants can be on screen together when no half-and-part is in both.
+ */
+export interface Footprint {
+  readonly halves: 'left' | 'right' | 'both';
+  readonly parts: 'upper' | 'lower' | 'both';
 }
 
 export interface AssetVariantDefinition {
-  readonly region: SpriteRegion;
-  /** The variant's width in world units: the tile columns it claims. */
+  /** Where the picture sits; undefined for the direct variants (the player's and the prop's), which share nothing. */
+  readonly footprint: Footprint | undefined;
+  /** The variant's width in world units. */
   readonly width: number;
   /** The lane its height frame follows; undefined for the direct variants, placed from the actor's own height. */
   readonly heightLane: number | undefined;
   readonly spawnLane: number | undefined;
-  /** Whether the variant lays its picture over the shared tile pool (the player and props do not). */
+  /** Whether the variant lays its picture over the shared field (the player and props do not). */
   readonly shared: boolean;
   /** The variant tried instead when this one is taken; shared variants of a pair have one. */
   readonly twin: AssetVariantDefinition | undefined;
 }
 
-/**
- * How each artwork variant claims the sprite budget. A budget is a grid of tiles; a variant claims a
- * rectangle of it, and two variants conflict when their rectangles in the same budget overlap. The
- * original keeps this as tile-cell numbers (first cell, rows, columns, stride); the cell arithmetic
- * lives in `artworkCells`, where the indexed picture still needs it.
- */
+/** The width of one column of the cells the owner records follow, in the unit of the variants' widths. */
+export const TILE_COLUMN_UNITS = 24;
 
-/** A sprite tile is 12 pixels wide; scene units are two per pixel. */
-const TILE_WIDTH_PIXELS = 12;
+/** Widths of the footprints, in the same unit: a half of the field, the whole field, the player and a prop. */
+const HALF_WIDTH = 48;
+const FIELD_WIDTH = 96;
+const PLAYER_WIDTH = 72;
+const PROP_WIDTH = 24;
 
-/** Width of one tile column in scene units; a cell's column offset counts these. */
-export const TILE_COLUMN_UNITS = TILE_WIDTH_PIXELS * SCENE_UNITS_PER_PIXEL;
+/** The tile cells of the pictures (the edge mask reads some of them; see `artworkCells`). */
+const SHARED_FIRST_CELL = 10;
+const SHARED_TILES_PER_ROW = 4;
+const PLAYER_FIRST_CELL = 1;
+const PLAYER_TILES_PER_ROW = 3;
+const PROP_CELL = 0;
 
-/** The shared large-sprite area: a 4 × 4 grid of tiles starting at tile cell 10. */
-const SHARED_BUDGET: SpriteBudget = { name: 'shared', firstCell: 10, tilesPerRow: 4 };
-/** The player's own sprite: a 3 × 3 grid of tiles starting at tile cell 1. */
-const PLAYER_BUDGET: SpriteBudget = { name: 'player', firstCell: 1, tilesPerRow: 3 };
-/** Props are a single tile at tile cell 0. */
-const PROP_BUDGET: SpriteBudget = { name: 'prop', firstCell: 0, tilesPerRow: 1 };
-
-/** Two tall columns side by side fill the field; `column` is 0 for the left pair, 2 for the right. */
-function tallPair(column: 0 | 2): SpriteRegion {
-  return { budget: SHARED_BUDGET, row: 0, column, rows: 4, columns: 2 };
-}
-
-/** A band four tiles wide and two rows tall; `row` is 0 for the upper band, 2 for the lower. */
-function widePair(row: 0 | 2): SpriteRegion {
-  return { budget: SHARED_BUDGET, row, column: 0, rows: 2, columns: 4 };
-}
-
-/** An ordinary enemy: two tiles wide and two rows tall in the lower half. */
-function lowerQuad(column: 0 | 2): SpriteRegion {
-  return { budget: SHARED_BUDGET, row: 2, column, rows: 2, columns: 2 };
-}
-
-const THREE_COLUMNS: SpriteRegion = {
-  budget: SHARED_BUDGET,
-  row: 0,
-  column: 0,
-  rows: 4,
-  columns: 3,
-};
-const FULL_FIELD: SpriteRegion = { budget: SHARED_BUDGET, row: 0, column: 0, rows: 4, columns: 4 };
-const PLAYER_SPRITE: SpriteRegion = {
-  budget: PLAYER_BUDGET,
-  row: 0,
-  column: 0,
-  rows: 3,
-  columns: 3,
-};
-const PROP_SPRITE: SpriteRegion = { budget: PROP_BUDGET, row: 0, column: 0, rows: 1, columns: 1 };
-
-/** A variant is as wide, in world units, as the tile columns it claims. */
+/** The measures of a variant besides its twin. */
 type VariantMeasures = Omit<AssetVariantDefinition, 'twin'>;
 
-/** A variant is as wide, in world units, as the tile columns it claims. */
-function measures(
-  region: SpriteRegion,
-  lane: number | undefined,
-  shared: boolean,
-): VariantMeasures {
-  const width = region.columns * TILE_COLUMN_UNITS;
-
+function sharedMeasures(footprint: Footprint, lane: number): VariantMeasures {
   return {
-    region,
-    width,
+    footprint,
+    width: footprint.halves === 'both' ? FIELD_WIDTH : HALF_WIDTH,
     heightLane: lane,
     spawnLane: lane,
-    shared,
+    shared: true,
   };
 }
 
 /** A variant with no alternative. */
-function variant(
-  region: SpriteRegion,
-  lane: number | undefined,
-  shared: boolean,
-): AssetVariantDefinition {
-  return { ...measures(region, lane, shared), twin: undefined };
+function variant(footprint: Footprint, lane: number): AssetVariantDefinition {
+  return { ...sharedMeasures(footprint, lane), twin: undefined };
+}
+
+/** A variant drawn directly: it shares nothing, and at most one actor holds it. */
+function direct(width: number): AssetVariantDefinition {
+  return {
+    footprint: undefined,
+    width,
+    heightLane: undefined,
+    spawnLane: undefined,
+    shared: false,
+    twin: undefined,
+  };
 }
 
 /**
@@ -116,18 +74,18 @@ function variant(
  * other. They are built together so each can name the other without either being changed later.
  */
 function twinVariants(
-  firstRegion: SpriteRegion,
-  secondRegion: SpriteRegion,
+  firstFootprint: Footprint,
+  secondFootprint: Footprint,
   lane: number,
 ): readonly [AssetVariantDefinition, AssetVariantDefinition] {
   const first: AssetVariantDefinition = {
-    ...measures(firstRegion, lane, true),
+    ...sharedMeasures(firstFootprint, lane),
     get twin(): AssetVariantDefinition {
       return second;
     },
   };
   const second: AssetVariantDefinition = {
-    ...measures(secondRegion, lane, true),
+    ...sharedMeasures(secondFootprint, lane),
     get twin(): AssetVariantDefinition {
       return first;
     },
@@ -137,95 +95,86 @@ function twinVariants(
 }
 
 /** The two tall columns, and the two ordinary enemy positions, are each other's twin. */
-const [TALL_LEFT, TALL_RIGHT] = twinVariants(tallPair(0), tallPair(2), 3);
-const [LOWER_LEFT, LOWER_RIGHT] = twinVariants(lowerQuad(0), lowerQuad(2), 3);
+const [TALL_LEFT, TALL_RIGHT] = twinVariants(
+  { halves: 'left', parts: 'both' },
+  { halves: 'right', parts: 'both' },
+  3,
+);
+const [LOWER_LEFT, LOWER_RIGHT] = twinVariants(
+  { halves: 'left', parts: 'lower' },
+  { halves: 'right', parts: 'lower' },
+  3,
+);
 
 /**
- * Actor artwork is drawn from a shared pool of 26 tile cells (cells 10 to 25 hold the large
- * enemy sprites). An actor holds one artwork variant for as long as it exists. Variants 0 to 7
- * lay their pictures out over fixed rectangles of that pool, so two actors can coexist only when
- * their rectangles do not overlap. Variants 8 and 9 are drawn directly and use no shared cells.
+ * Actor artwork is drawn into a shared field. An actor holds one artwork variant for as long as it
+ * exists. Two shared variants can be on screen together only when their footprints do not overlap.
+ * The player and the prop are drawn directly and share nothing. The original also had a lower band
+ * and a three-column variant that no kind selected; docs/removed-actor-routines.md records their
+ * removal.
  */
 export const ArtworkVariant = {
-  /** Tall narrow sprite on the left half of the large-sprite area. Pairs with `TallRight`. */
+  /** Tall narrow sprite on the left half of the field. Pairs with `TallRight`. */
   TallLeft: TALL_LEFT,
   /** Right twin of `TallLeft`: the allocator falls back to it when `TallLeft` is taken. */
   TallRight: TALL_RIGHT,
-  /** Wide sprite across the upper rows; speech bubbles use it. */
-  UpperBand: variant(widePair(0), 1, true),
-  /**
-   * No kind selects it: kept for the recorded fixtures only (tests/artwork-layout.test.mjs and the
-   * entity-residue fixture cover variants 0 to 9, so the numbering has no hole).
-   */
-  LowerBand: variant(widePair(2), 3, true),
+  /** Wide sprite across the upper part; speech bubbles use it. */
+  UpperBand: variant({ halves: 'both', parts: 'upper' }, 1),
   /** Ordinary enemy sprite on the lower left. Pairs with `LowerRight`. */
   LowerLeft: LOWER_LEFT,
   /** Right twin of `LowerLeft`; see `TallRight`. */
   LowerRight: LOWER_RIGHT,
-  /** No kind selects it; kept for the recorded fixtures only, like `LowerBand`. */
-  ThreeColumns: variant(THREE_COLUMNS, 3, true),
-  /** Covers the whole large-sprite area; the motorcyclist uses it. */
-  FullField: variant(FULL_FIELD, 3, true),
+  /** Covers the whole field; the motorcyclist uses it. */
+  FullField: variant({ halves: 'both', parts: 'both' }, 3),
   /** The player's own sprite. At most one actor can hold it. */
-  Player: variant(PLAYER_SPRITE, undefined, false),
+  Player: direct(PLAYER_WIDTH),
   /**
    * Thrown or attached prop: bomb, extra-life heart, mafioso blade, granny purse, karate hands,
    * gorilla arm or banana, basketball and the invisible projectile. At most one actor can hold
    * it, so a bomb and a heart (or any two props) can never exist together.
    */
-  Prop: variant(PROP_SPRITE, undefined, false),
+  Prop: direct(PROP_WIDTH),
 } as const;
 
-/**
- * Every variant in the original's numbering (the order the recorded fixtures index them by; the
- * game itself refers to a variant by its definition).
- */
-export const ASSET_VARIANTS: readonly AssetVariantDefinition[] = [
-  ArtworkVariant.TallLeft,
-  ArtworkVariant.TallRight,
-  ArtworkVariant.UpperBand,
-  ArtworkVariant.LowerBand,
-  ArtworkVariant.LowerLeft,
-  ArtworkVariant.LowerRight,
-  ArtworkVariant.ThreeColumns,
-  ArtworkVariant.FullField,
-  ArtworkVariant.Player,
-  ArtworkVariant.Prop,
-];
-
-/** Artwork cells belonging to no actor hold this owner. */
-/** A shared variant's cells in the order they are assigned, with each cell's column offset. */
-interface ArtworkCell {
-  readonly cell: number;
-  /** Pixel offset of the cell's column from the actor's left edge. */
-  readonly columnOffset: number;
+/** Whether two shared variants claim any of the same part of the field, so cannot both be in use. */
+export function footprintsOverlap(first: Footprint, second: Footprint): boolean {
+  return (
+    (first.halves === 'both' || second.halves === 'both' || first.halves === second.halves) &&
+    (first.parts === 'both' || second.parts === 'both' || first.parts === second.parts)
+  );
 }
 
-/** The tile cells a variant's rectangle covers, row by row, with each cell's column offset. */
-export function artworkCells(variant: AssetVariantDefinition): ArtworkCell[] {
-  const { budget, row, column, rows, columns } = variant.region;
-  const cells: ArtworkCell[] = [];
+/**
+ * Where a variant can be placed beside the ones held, or who blocks it. A shared variant is blocked
+ * by any held shared variant whose footprint overlaps it, including its own; a direct variant (the
+ * player's or a prop's) only by another holder of the same one. When the variant is blocked its twin
+ * is tried (the other half of the field), and the blockers of both tries are named.
+ */
+export function placeVariant<
+  Holder extends { readonly artwork: AssetVariantDefinition | undefined },
+>(
+  requested: AssetVariantDefinition,
+  held: readonly Holder[],
+): { placed: AssetVariantDefinition | undefined; blockers: Holder[] } {
+  const blockers: Holder[] = [];
 
-  for (let y = row; y < row + rows; y++) {
-    for (let x = column; x < column + columns; x++) {
-      cells.push({
-        cell: budget.firstCell + y * budget.tilesPerRow + x,
-        columnOffset: (x - column) * TILE_COLUMN_UNITS,
-      });
+  for (const attempt of requested.twin === undefined ? [requested] : [requested, requested.twin]) {
+    const here = held.filter(({ artwork }) =>
+      artwork === undefined
+        ? false
+        : attempt.shared
+          ? artwork.shared && artworkRegionsOverlap(artwork, attempt)
+          : artwork === attempt,
+    );
+
+    if (here.length === 0) {
+      return { placed: attempt, blockers: [] };
     }
+
+    blockers.push(...here.filter((holder) => !blockers.includes(holder)));
   }
 
-  return cells;
-}
-
-function regionsIntersect(first: SpriteRegion, second: SpriteRegion): boolean {
-  return (
-    first.budget === second.budget &&
-    first.row < second.row + second.rows &&
-    second.row < first.row + first.rows &&
-    first.column < second.column + second.columns &&
-    second.column < first.column + first.columns
-  );
+  return { placed: undefined, blockers };
 }
 
 /** Whether two shared variants claim any of the same tiles, so cannot both be in use. */
@@ -233,16 +182,69 @@ export function artworkRegionsOverlap(
   first: AssetVariantDefinition,
   second: AssetVariantDefinition,
 ): boolean {
-  return regionsIntersect(first.region, second.region);
+  return (
+    first.footprint !== undefined &&
+    second.footprint !== undefined &&
+    footprintsOverlap(first.footprint, second.footprint)
+  );
 }
 
-/**
- * Whether an artwork variant's sprite channels end in the short action bank (channels below 8).
- * In the original channel table only the full-field variant lists channels 4 to 7; the others
- * end at a terminator or reach channels 8 to 15. The entity residue fixture pins variants 0 to 9.
- */
-export function hasShortActionBank(variant: AssetVariantDefinition | undefined): boolean {
-  return variant === ArtworkVariant.FullField;
+/** One tile cell of a variant's picture with the column offset of the cell from the picture's left edge. */
+interface ArtworkCell {
+  readonly cell: number;
+  /** Offset of the cell's column from the actor's left edge, in scene units. */
+  readonly columnOffset: number;
+}
+
+/** The tile cells a variant's picture covers, row by row, with each cell's column offset. */
+export function artworkCells(variant: AssetVariantDefinition): ArtworkCell[] {
+  const { footprint } = variant;
+
+  if (footprint === undefined) {
+    // The direct variants: the player's three-by-three tiles and the prop's one.
+    const [first, perRow, rows, columns] =
+      variant === ArtworkVariant.Player
+        ? [PLAYER_FIRST_CELL, PLAYER_TILES_PER_ROW, 3, 3]
+        : [PROP_CELL, 1, 1, 1];
+
+    return cellRectangle(first, perRow, 0, rows, 0, columns);
+  }
+
+  const firstColumn = footprint.halves === 'right' ? 2 : 0;
+  const columns = footprint.halves === 'both' ? 4 : 2;
+  const firstRow = footprint.parts === 'lower' ? 2 : 0;
+  const rows = footprint.parts === 'both' ? 4 : 2;
+
+  return cellRectangle(
+    SHARED_FIRST_CELL,
+    SHARED_TILES_PER_ROW,
+    firstRow,
+    rows,
+    firstColumn,
+    columns,
+  );
+}
+
+function cellRectangle(
+  firstCell: number,
+  tilesPerRow: number,
+  row: number,
+  rows: number,
+  column: number,
+  columns: number,
+): ArtworkCell[] {
+  const cells: ArtworkCell[] = [];
+
+  for (let y = row; y < row + rows; y++) {
+    for (let x = column; x < column + columns; x++) {
+      cells.push({
+        cell: firstCell + y * tilesPerRow + x,
+        columnOffset: (x - column) * TILE_COLUMN_UNITS,
+      });
+    }
+  }
+
+  return cells;
 }
 
 /**
