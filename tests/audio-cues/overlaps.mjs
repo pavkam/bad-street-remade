@@ -1,4 +1,4 @@
-import { startCue } from '../adapters/audio-cue.mjs';
+import { installUnreachableCues, startCue } from '../adapters/audio-cue.mjs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,6 +8,8 @@ import { pathToFileURL } from 'node:url';
 // requests exercise priority, and polling drives the actual timer and hotkeys.
 export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
+
+  installUnreachableCues((await module('game/audio/sound-cues.js')).CUE_PRIORITIES_BY_SELECTOR);
   const { BadstrGame } = await module('game/controller.js');
   const { PlayerActor } = await module('game/actors/player/actor.js');
   const rows = [];

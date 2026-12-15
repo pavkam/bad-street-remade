@@ -15,6 +15,18 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
+/** The key that erases the last typed character. */
+const ERASE_KEY = '\b';
+/**
+ * The keys that end the name early: Enter and the '1' key (the menu's one-player key, which the
+ * original's key test also accepts here).
+ */
+const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', '1']);
+/**
+ * What a name entry that ran out of time leaves as the last key read. Nothing in the game reads it
+ * back; the pins record it.
+ */
+const TIMED_OUT_KEY = 'timeout';
 /** Characters in a high-score name. */
 const NAME_LENGTH = 3;
 const BLANK_NAME = ' '.repeat(NAME_LENGTH);
@@ -164,7 +176,7 @@ export class HighScores {
 
         // The original's 16-bit timer counts up from 57,568 until it wraps to zero; any key restarts it.
         if (this.idlePolls === GameParameters.highScores.nameEntryIdlePolls) {
-          this.game.input.cachedKey = 'timeout';
+          this.game.input.cachedKey = TIMED_OUT_KEY;
           finished = true;
           break;
         }
@@ -203,7 +215,7 @@ export class HighScores {
    * and 'ignored' keeps polling. The cursor position is the number of letters typed.
    */
   private typeNameKey(entry: HighScoreEntry, key: string): 'ignored' | 'edited' | 'finished' {
-    if (key === '\b') {
+    if (key === ERASE_KEY) {
       if (this.highScoreNameCursor === 0) {
         return 'ignored';
       }
@@ -214,11 +226,11 @@ export class HighScores {
       return 'edited';
     }
 
-    if (key === '\r' || key === '1') {
+    if (END_ENTRY_KEYS.has(key)) {
       return 'finished';
     }
 
-    // Anything but '0' to 'Z' is ignored; lowercase is not folded to capitals.
+    // Only the keys `isTypedNameCharacter` accepts are typed; lowercase is not folded to capitals.
     if (key.length !== 1 || !isTypedNameCharacter(key)) {
       return 'ignored';
     }
@@ -248,7 +260,8 @@ export class HighScores {
     }
   }
 
-  async insertHighScoreAndRequestName(services: HighScoreServices): Promise<{
+  /** The whole high-score screen: ranks the finished game's score, takes a name for it if it ranks, and shows the table. */
+  async runHighScoreScreen(services: HighScoreServices): Promise<{
     returnToMenu: boolean;
     inserted: boolean;
   }> {
