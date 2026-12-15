@@ -1,3 +1,5 @@
+import { recordedSelectors } from './recorded-selectors.mjs';
+
 // The names the authored tables had before moves, hits and exports dropped their actor's name
 // (mafiosoNearAttack -> nearAttack, BulldogBite -> Bite, MAFIOSO_MOVES -> moves). The pins hash the
 // values under their recorded names, so these tables map the new names back; nothing else about
@@ -142,7 +144,9 @@ export async function legacyMoves(module) {
 
   return [
     exportName,
-    Object.fromEntries(Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value])),
+    recordedSelectors(
+      Object.fromEntries(Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value])),
+    ),
   ];
 }
 

@@ -131,9 +131,9 @@ test('linked attack and drop names agree with their spawning characters', () => 
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {
-  assert.equal(bubbles.showExclamationBubble.pop.image, SpeechBubbleImage.Exclamation);
-  assert.equal(bubbles.showNiceDogBubble.drift.image, SpeechBubbleImage.NiceDog);
-  assert.equal(bubbles.showBruteBubble.drift.image, SpeechBubbleImage.Brute);
+  assert.equal(bubbles.showExclamationBubble.pop.pose, SpeechBubbleImage.Exclamation);
+  assert.equal(bubbles.showNiceDogBubble.drift.pose, SpeechBubbleImage.NiceDog);
+  assert.equal(bubbles.showBruteBubble.drift.pose, SpeechBubbleImage.Brute);
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
     [

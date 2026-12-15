@@ -34,10 +34,12 @@ so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 `poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
 `actorPoses[kind].frames` is the pose's number local to its sheet.
 
-A sheet that takes part in the shared hit reactions must put its reaction poses at the `ReactionSlot`
-numbers: `stance` 0, `walkSecond` 1, `walkThird` 2, `recoil` 4, `grounded` 5, `reel` 6, `head` 8, `flinch` 9
-(`tests/reaction-slots.test.mjs` lists them per sheet). A sheet that does not use the shared reactions
-is free of this. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
+A sheet that takes part in the shared hit reactions declares which of its poses plays each
+`ReactionRole` (`stance`, `walkSecond`, `walkThird`, `walkFourth`, `recoil`, `grounded`, `reel`, `head`,
+`flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseSelector`
+resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
+sheet pose by its number (`frames.WalkWide`), a role (`'recoil'`) or a pose borrowed from another sheet
+(`{ borrowed: { sheet, pose } }`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
 the mafioso's role (`firstFrame` and artwork of `rolesOf(FAMILIES)[EntityKind.Mafioso]`).
 
 A role (`EntityRoleDefinition`) is `{ assetVariant, firstFrame }`: the artwork variant that decides the

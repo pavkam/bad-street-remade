@@ -1,5 +1,7 @@
 import { NO_ARTWORK_VARIANT, NO_LANE } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
+import { poseSelector } from './pose-selector.js';
+import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels } from '../entities/coordinates.js';
 import { type Entity, FLOOR_ROW } from '../entities/pool.js';
 import { ActorDirection, FramePhase, MotionPhase } from '../entities/motion-rules.js';
@@ -12,7 +14,8 @@ const HEIGHT_PERIOD = 256;
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 
 export interface ActorFrame {
-  readonly image: number;
+  /** Which pose the frame shows; the entity keeps its selector (see poseSelector). */
+  readonly pose: PoseRef;
   readonly duration: number;
   readonly verticalStep: number | 'ground';
   readonly motion: ActorMotion;
@@ -115,8 +118,10 @@ export abstract class Actor {
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
-    if (this.state.frameSelector !== frame.image) {
-      this.state.frameSelector = frame.image;
+    const selector = poseSelector(frame.pose, this.state.role);
+
+    if (this.state.frameSelector !== selector) {
+      this.state.frameSelector = selector;
       this.state.framePhase = FramePhase.Pending;
     }
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { legacyMoves } from './adapters/legacy-names.mjs';
+import { recordedSheet } from './adapters/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -14,10 +15,10 @@ const PINNED = 'ffe1c0d67cf5c42dde565e4beed5ef56af6f15318b002b023243d62575ceaab6
 test('the props family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      SpeechBubble: actorPoses[EntityKind.SpeechBubble],
-      FlyingHeart: actorPoses[EntityKind.FlyingHeart],
-      InvisibleProjectile: actorPoses[EntityKind.InvisibleProjectile],
-      Bomb: actorPoses[EntityKind.Bomb],
+      SpeechBubble: recordedSheet(actorPoses[EntityKind.SpeechBubble]),
+      FlyingHeart: recordedSheet(actorPoses[EntityKind.FlyingHeart]),
+      InvisibleProjectile: recordedSheet(actorPoses[EntityKind.InvisibleProjectile]),
+      Bomb: recordedSheet(actorPoses[EntityKind.Bomb]),
     },
     moves: Object.fromEntries([
       await legacyMoves('props/speech-bubble-moves'),

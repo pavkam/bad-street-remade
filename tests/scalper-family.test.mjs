@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { legacyMoves } from './adapters/legacy-names.mjs';
+import { recordedSheet } from './adapters/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -14,8 +15,8 @@ const PINNED = 'a6eeb061d1fa5aa552679c06c859a389309e8fc49bb48ee81a493fdce8cac81f
 test('the scalper family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      Scalper: actorPoses[EntityKind.Scalper],
-      InvisibleScalper: actorPoses[EntityKind.InvisibleScalper],
+      Scalper: recordedSheet(actorPoses[EntityKind.Scalper]),
+      InvisibleScalper: recordedSheet(actorPoses[EntityKind.InvisibleScalper]),
     },
     moves: Object.fromEntries([await legacyMoves('scalper/moves')]),
     spawns: {
