@@ -33,6 +33,7 @@ export function prepareAction(actor: GameActor): void {
       actor.control.desiredSelection = request.selection;
       actor.control.immediate = true;
       actor.state.frameDuration = 0;
+      actor.state.frameStarted = false;
     }
 
     return;
@@ -157,8 +158,12 @@ export function advanceAnimation(actor: GameActor, services: ActorServices): voi
     return;
   }
 
-  if (actor.state.frameDuration > 0 && --actor.state.frameDuration > 0) {
-    return;
+  if (actor.state.frameDuration > 0) {
+    actor.state.frameStarted = false;
+
+    if (--actor.state.frameDuration > 0) {
+      return;
+    }
   }
 
   actor.game.entities.currentEntitySlot = actor.slot;

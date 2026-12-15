@@ -88,12 +88,34 @@ export function recordedEntity(entity) {
       continue;
     }
 
+    if (key === 'frameStarted') {
+      copy.frameDurationCopy = recordedFrameDurationCopy(entity);
+      continue;
+    }
+
     const field = Object.keys(RENAMED).find((recorded) => RENAMED[recorded] === key) ?? key;
 
     copy[field] = field in TO_BYTE ? TO_BYTE[field](value) : value;
   }
 
   return copy;
+}
+
+/**
+ * The duration copy the original kept beside the duration: equal to it while the frame is on its
+ * first update (and for a duration of 0), the duration plus one once it has counted down. The
+ * recordings only ever drew those two forms (see docs/removed-actor-routines.md).
+ */
+export function recordedFrameDurationCopy(entity) {
+  return entity.frameStarted || entity.frameDuration === 0
+    ? entity.frameDuration
+    : entity.frameDuration + 1;
+}
+
+/** Sets the frame's duration and its recorded copy: equal to it, or the duration plus one. */
+export function setRecordedFrameDuration(entity, duration, copy) {
+  entity.frameDuration = duration;
+  entity.frameStarted = copy === duration;
 }
 
 /** A copy of the pool with the migrated pool fields in their recorded byte form. */
