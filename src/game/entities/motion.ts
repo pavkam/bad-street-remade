@@ -1,12 +1,5 @@
 import { ArtworkVariant } from './artwork-rules.js';
-import {
-  ActorDirection,
-  BoundaryMode,
-  Facing,
-  headingOf,
-  isMotionRunning,
-  MotionPhase,
-} from './motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, headingOf, MotionPhase } from './motion-rules.js';
 
 import { fromSubpixels, pendingStepDistance, toSubpixels, wrapRows } from './coordinates.js';
 import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
@@ -95,9 +88,9 @@ export class EntityMotion {
     if (this.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
-    } else if (isMotionRunning(phase)) {
+    } else if (phase !== undefined) {
       if (phase !== MotionPhase.Continuous) {
-        actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
+        actor.motionPhase = phase === 0 ? undefined : phase - 1;
       }
 
       const displacement = actor.frameStarted

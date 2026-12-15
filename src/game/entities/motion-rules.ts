@@ -39,14 +39,16 @@ export function oppositeFacing(facing: Facing): Facing {
   return facing === Facing.Right ? Facing.Left : Facing.Right;
 }
 
-export const MotionPhase = { Continuous: 127, Inactive: 255 } as const;
-
-/** Phases from 0 to 127 move the actor (counting down, 127 never does); 128 and up hold it still. */
-const FIRST_IDLE_MOTION_PHASE = 128;
-
-export function isMotionRunning(phase: number): boolean {
-  return phase < FIRST_IDLE_MOTION_PHASE;
-}
+/**
+ * Whether and for how long an actor moves by its own speed: undefined while it stands still,
+ * `Continuous` until something stops it, else the number of further updates it moves after this one.
+ * The original kept one byte, where 0 to 127 moved the actor (127 never counted down) and 128 and up
+ * held it still. Every writer stores 0, 20 (a vertical step restarts at 20), 127, 255 or a count
+ * one lower than one of those, so no value from 128 to 254 occurs (the trace is in
+ * docs/removed-actor-routines.md).
+ */
+export const MotionPhase = { Continuous: 'continuous' } as const;
+export type MotionPhase = number | typeof MotionPhase.Continuous | undefined;
 
 /**
  * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up

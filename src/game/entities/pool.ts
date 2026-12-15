@@ -1,7 +1,13 @@
 import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
-import { ActorDirection, type BoundaryMode, Facing, type FramePhase } from './motion-rules.js';
+import {
+  ActorDirection,
+  type BoundaryMode,
+  Facing,
+  FramePhase,
+  type MotionPhase,
+} from './motion-rules.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
@@ -128,7 +134,7 @@ export interface Entity {
   /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
   boundaryMode: BoundaryMode;
   boundaryState: BoundarySide;
-  motionPhase: number;
+  motionPhase: MotionPhase;
   /**
    * The heading of the horizontal motion in progress: the direction when the last speed frame was
    * presented, right at every selection, turned by a street-edge turn. A launched actor copies it
@@ -210,7 +216,7 @@ export class EntityPool {
     motionHeading: ActorDirection.Right,
     motionRate: 0,
     selectedPose: INITIAL_POSE,
-    framePhase: 0 satisfies FramePhase,
+    framePhase: FramePhase.Pending,
     frameDuration: 0,
     frameStarted: false,
     previousArtwork: ArtworkVariant.TallLeft,

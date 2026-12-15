@@ -9,13 +9,7 @@ import {
   NO_OWNER,
   ownerRecordSlot,
 } from './artwork-rules.js';
-import {
-  ActorDirection,
-  BoundaryMode,
-  FramePhase,
-  headingOf,
-  MotionPhase,
-} from './motion-rules.js';
+import { ActorDirection, BoundaryMode, FramePhase, headingOf } from './motion-rules.js';
 import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
 
 import { requiredAt } from '../encoding.js';
@@ -185,7 +179,7 @@ export class EntityAssets {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = this.entities.slot(entity);
 
-      actor.motionPhase = MotionPhase.Inactive;
+      actor.motionPhase = undefined;
       actor.role = EntityRole.Unused;
       actor.artwork = undefined;
       actor.xFraction = 0;
@@ -272,7 +266,7 @@ export class EntityAssets {
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.framePhase = FramePhase.Resolved;
     actor.selectedPose = undefined;
-    actor.motionPhase = MotionPhase.Inactive;
+    actor.motionPhase = undefined;
     actor.target = undefined;
     actor.actionLockTicks =
       variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;
