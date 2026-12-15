@@ -191,6 +191,11 @@ export function recordedPool(pool) {
   return recorded;
 }
 
+/** An error message with a free slot's role printed as the original's byte ("kind undefined" was "kind 255"). */
+export function recordedError(message) {
+  return message.replaceAll('entity kind undefined', 'entity kind 255');
+}
+
 /** Frees an entity slot, as the original did with the role byte 255 and a build holds it now. */
 export function freeRecordedSlot(entity) {
   setRecorded(entity, 'role', 255);
