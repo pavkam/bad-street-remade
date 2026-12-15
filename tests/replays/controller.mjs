@@ -5,6 +5,7 @@ import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../dist/resources.js'
 import { BadstrGame } from '../../dist/game/controller.js';
 
 import { replayClock } from './clock.mjs';
+import { assertTapeInput } from './tape-input.mjs';
 import { gameObservation, replayCanvas } from './visible.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
@@ -41,6 +42,7 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
   const menuSteps = scenario.checkpoint === 0 && scenario.level <= 3 ? scenario.level - 1 : 0;
   const input = {
     ...scenario,
+    finishSpawnSchedule: scenario.finishSpawnSchedule ?? null,
     menuKeys: [...Array(menuSteps).fill('Digit1'), 'Digit4'],
     firstEntry: entryState(scenario),
   };
@@ -50,6 +52,7 @@ export async function replay(scenario, graphics, drawRandom, observe, inspectFra
 
 // The reference bridge supplies concrete keys and first-entry fields from its frozen checkout.
 export async function replayInput(input, graphics, drawRandom, observe, inspectFrame, onPresent) {
+  assertTapeInput(input, { exact: false });
   const complete = Symbol('last replay frame');
   let frame = 0;
   const clock = replayClock();

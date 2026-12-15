@@ -43,7 +43,14 @@ const FIELDS = [
 function entityRow(entity) {
   const recorded = recordedEntity(entity);
 
-  return FIELDS.map((field) => recorded[field]).join(',');
+  return FIELDS.map((field) => {
+    // A renamed or removed field would join as an empty value and still hash.
+    if (!(field in recorded)) {
+      throw new RangeError(`The recorded entity has no field ${field}`);
+    }
+
+    return recorded[field];
+  }).join(',');
 }
 
 async function play(graphics, seed, onBoundary) {

@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { writeOriginalEntry } from '../../../tests/replays/original-entry.mjs';
 
 const originalFiles = [
   'badstr.exe',
@@ -40,34 +41,6 @@ export function loadOriginalAssets(root) {
   return new Map(
     originalFiles.map((name) => [name, new Uint8Array(readFileSync(join(root, 'game', name)))]),
   );
-}
-
-function setInitialEntry(game, entry) {
-  const state = game.state;
-
-  if (entry.variant !== undefined) {
-    state.stageVariant.value = entry.variant;
-  }
-
-  if (entry.progress !== undefined) {
-    state.stageProgress.value = entry.progress;
-  }
-
-  if (entry.completionCountdown !== undefined) {
-    state.stageCompletionCountdown.value = entry.completionCountdown;
-  }
-
-  if (entry.difficulty !== undefined) {
-    game.memory.write8(dataSegment, checkpointAddress, entry.difficulty);
-  }
-
-  if (entry.stageTens !== undefined) {
-    game.memory.write8(dataSegment, stageDigitsAddress, entry.stageTens);
-  }
-
-  if (entry.stageOnes !== undefined) {
-    game.memory.write8(dataSegment, stageDigitsAddress + 1, entry.stageOnes);
-  }
 }
 
 // The state projection of the tagged recorder (sessionAndActors in capture-original.mjs).
@@ -133,7 +106,7 @@ export function captureOriginalTape(createSceneReference, assets, tape, graphics
       case points.stageSetup:
         if (!initialized) {
           initialized = true;
-          setInitialEntry(game, tape.firstEntry);
+          writeOriginalEntry(game, tape.firstEntry);
         }
 
         break;

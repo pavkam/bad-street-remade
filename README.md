@@ -47,8 +47,11 @@ The [DOS verification snapshot](https://github.com/pavkam/bad-street-remade/tree
 
 ```sh
 git fetch origin tag dos-verification-v1
+npm run verify:candidate   # required before queueing a reference run: replays every tape against the frozen original, a few minutes, no lock
 npm run verify:reference
 ```
+
+`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording in both graphics profiles with the frozen observations. It does not re-record the original, so it never replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
 
 This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag. The reference converts each stage frame to visible RGBA pixels and named session and actor values, and records every frozen browser presentation and speaker request on an injected clock. The [observation format](tools/reference/observations/README.md) documents the units, sources, and reproduction command. The candidate replays the reference inputs and compares its output to the captured DOS observations and the accepted timing recordings. Both copies are removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
 
