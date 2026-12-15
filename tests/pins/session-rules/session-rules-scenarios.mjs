@@ -1,3 +1,4 @@
+import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
@@ -70,7 +71,7 @@ function timeBonusMatrix() {
             seconds,
             scoreOf(game.session.active),
             game.session.active.lives,
-            game.audio.playing,
+            selectorOfCue(game.audio.playing),
             redraws,
           ]);
         }
@@ -104,7 +105,7 @@ function awardMatrix() {
           scoreOf(game.session.active),
           result.bonusLife,
           result.lives,
-          game.audio.playing,
+          selectorOfCue(game.audio.playing),
           redraws,
         ]);
       }

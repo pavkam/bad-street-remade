@@ -349,34 +349,19 @@ export function parseCue(file, text, patches) {
   };
 }
 
-const kebabCase = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-
-/**
- * The selector of each cue by its score name: the game's `SoundCueId` names in kebab case (silence has
- * no score), and the cues nothing requests, which `unreachableDirectory/cues.json` lists.
- */
-export async function cueSelectors(soundCueId, unreachableDirectory) {
-  const unreachable = JSON.parse(await readFile(join(unreachableDirectory, 'cues.json'), 'utf8'));
-
-  return {
-    ...Object.fromEntries(
-      Object.entries(soundCueId)
-        .filter(([, selector]) => selector !== soundCueId.Silence)
-        .map(([name, selector]) => [kebabCase(name), selector]),
-    ),
-    ...Object.fromEntries(
-      Object.entries(unreachable).map(([name, { selector }]) => [name, selector]),
-    ),
-  };
+/** The names of the cues an actor can request, which are the names of their score files (silence has no score). */
+export function cueNames(soundCueId) {
+  return Object.values(soundCueId).filter((name) => name !== soundCueId.Silence);
 }
 
 /**
- * Reads every cue of a score directory. `selectors` maps each cue name to the selector the game
- * requests it by (the SoundCueId of the same name), so a file is known only by its cue. Cues in the
+ * Reads every cue of a score directory. `names` are the cues the game requests (`cueNames`), so a
+ * file is known only by its cue; `recorded` optionally numbers cues the way the recordings do (the
+ * tests', see tests/adapters/recorded/cue-numbers.mjs), which the game itself never needs. Cues in the
  * `unreachableDirectory` are ones no actor requests; they are test evidence, read so the recordings
  * of the original can still be compared, and flagged so the browser build leaves them out.
  */
-export async function readScore(directory, selectors, unreachableDirectory) {
+export async function readScore(directory, names, unreachableDirectory, recorded = {}) {
   const library = 'instruments.patches';
   const patches = parseInstruments(library, await readFile(join(directory, library), 'utf8'));
   const cues = [];
@@ -388,23 +373,25 @@ export async function readScore(directory, selectors, unreachableDirectory) {
     for (const file of (await readdir(folder)).filter((path) => path.endsWith('.score')).sort()) {
       const source = await readFile(join(folder, file), 'utf8');
       const cue = parseCue(file, source, patches);
-      const id = selectors[cue.name];
 
-      if (id === undefined) {
+      if (shipped && !names.includes(cue.name)) {
         lines(file, source).next().value.fail('no sound cue has this name');
       }
 
-      cues.push({ ...cue, id, shipped });
+      cues.push({ ...cue, id: recorded[cue.name], shipped });
     }
   }
 
-  const missing = Object.keys(selectors).filter((name) => !cues.some((cue) => cue.name === name));
+  const missing = names.filter((name) => !cues.some((cue) => cue.name === name));
 
   if (missing.length > 0) {
     throw new Error(`Missing game cues ${missing.join(', ')} in ${directory}`);
   }
 
-  return { cues: cues.sort((a, b) => a.id - b.id), patches: Object.fromEntries(patches) };
+  return {
+    cues: cues.sort((a, b) => (a.id ?? 0) - (b.id ?? 0) || a.name.localeCompare(b.name)),
+    patches: Object.fromEntries(patches),
+  };
 }
 
 function arrangePart(commands, names) {
@@ -467,19 +454,18 @@ function playbackEvent(event) {
 }
 
 /** The playable score, with every cue keyed by its name; `shippedOnly` leaves out unreachable cues. */
-export async function compileScore(directory, selectors, unreachableDirectory, { shippedOnly }) {
-  const { cues, patches } = await readScore(directory, selectors, unreachableDirectory);
+export async function compileScore(directory, names, unreachableDirectory, { shippedOnly }) {
+  const { cues, patches } = await readScore(directory, names, unreachableDirectory);
 
   return {
     frequencyStepHz,
     cues: Object.fromEntries(
       cues
         .filter(({ shipped }) => shipped || !shippedOnly)
-        .map(({ name, id, phraseNames, trackNames, definition }) => [
+        .map(({ name, phraseNames, trackNames, definition }) => [
           name,
           {
             name,
-            selector: id,
             phrases: Object.fromEntries(
               definition.patterns.map((events, index) => [
                 phraseNames[index],
