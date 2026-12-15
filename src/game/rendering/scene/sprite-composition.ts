@@ -9,6 +9,10 @@ import { Screen } from '../screen.js';
 import { HUD_REPAINT_EXTRA_UNITS, type SceneRenderer } from './renderer.js';
 import { SPRITE_DRAW_ORDER, SPRITE_MARGIN_COLUMNS, SPRITE_MARGIN_ROWS } from './view.js';
 
+/** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
+const SINGLE_LINE = 1;
+const DOUBLED_LINE = 2;
+
 /** Draw the background of the current rectangle, then every visible entity sprite over it, and copy it to the picture. */
 export function composeEntitySprites(
   renderer: SceneRenderer,
@@ -48,7 +52,9 @@ export function composeEntitySprites(
 
     const frame = entity.renderedFrame;
     const rowCount =
-      entity.assetVariant === ArtworkVariant.Prop && !renderer.propDoubledLines ? 1 : 2;
+      entity.assetVariant === ArtworkVariant.Prop && !renderer.propDoubledLines
+        ? SINGLE_LINE
+        : DOUBLED_LINE;
 
     renderer.game.spriteRenderer.paintSprite(
       requiredAt(sprites, frame),

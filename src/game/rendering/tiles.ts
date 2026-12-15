@@ -21,7 +21,12 @@ function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): vo
     ((Math.floor(index / TileGrid.Columns) & BYTE_MASK) * TileGrid.TileHeight) & BYTE_MASK;
   const left = ((index % TileGrid.Columns) * TileGrid.SceneTileWidth) & BYTE_MASK;
 
-  invalidate({ left, right: (left + 4) & BYTE_MASK, top, bottom: (top + 8) & BYTE_MASK });
+  invalidate({
+    left,
+    right: (left + TileGrid.SceneTileWidth) & BYTE_MASK,
+    top,
+    bottom: (top + TileGrid.TileHeight) & BYTE_MASK,
+  });
 }
 
 export function writePrimaryTile(
