@@ -1,5 +1,5 @@
 import { EntityKind } from '../../game/entities/kinds.js';
-import { poseSheet } from './sheet.js';
+import { BLANK_PICTURE, poseSheet } from './sheet.js';
 
 /** The pose sheets of the SpeechBubble, FlyingHeart, InvisibleProjectile, Bomb (see `poseSheet` for the naming and ordering rules). */
 export const effectsPoses = {
@@ -32,13 +32,17 @@ export const effectsPoses = {
       drawn: { bearing: 0, width: 11, bottomInset: 22, height: 10 },
     },
   }),
-  [EntityKind.InvisibleProjectile]: poseSheet('invisible-projectile', {
-    Blank: {
-      anchor: 12,
-      hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
-      drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 },
+  [EntityKind.InvisibleProjectile]: poseSheet(
+    'invisible-projectile',
+    {
+      Blank: {
+        anchor: 12,
+        hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
+        drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 },
+      },
     },
-  }),
+    { Blank: BLANK_PICTURE },
+  ),
   [EntityKind.Bomb]: poseSheet('bomb', {
     FuseFirst: {
       anchor: 12,

@@ -32,7 +32,9 @@ test('each sprite is an independent image with original dimensions and pixels', 
     return CGA_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
-  assert.equal(artwork.sprites.size, 142);
+  // 142 poses share 121 pictures: poses that look alike name one file.
+  assert.equal(artwork.sprites.size, 121);
+  assert.equal(inPoseOrder(artwork.sprites).length, 142);
 
   // Dimensions and decoded pixels from the archived RLE bank, in content order.
   for (const image of inPoseOrder(artwork.sprites)) {
@@ -163,7 +165,7 @@ test('every individual image is embedded and no atlas or bank is reconstructed',
     assert.ok(bundle.includes(image), 'page bundle embeds each bitmap');
   }
 
-  assert.equal(files.length, 146);
+  assert.equal(files.length, 125);
   assert.equal(existsSync('dist/assets'), false);
   assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
   assert.doesNotMatch(

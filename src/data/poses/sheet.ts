@@ -42,6 +42,8 @@ export interface Pose extends PoseGeometry {
 }
 
 export interface PoseSheet<Name extends string> {
+  /** The folder under `assets/graphics/sprites` that holds the sheet's own pictures. */
+  readonly folder: string;
   readonly poses: Readonly<Record<Name, Pose>>;
   /** Each pose's number local to the sheet: its position in `poses`, which is the order authored. */
   readonly frames: Readonly<Record<Name, number>>;
@@ -77,9 +79,20 @@ export const FIRST_ABSOLUTE_SELECTOR = 90;
 
 // Each pose name is also its bitmap: `player/short-punch.bmp` holds the player's ShortPunch.
 // Order within a sheet preserves the verified local pose identities, so never sort it.
+/**
+ * A picture shared by poses that look alike: the sprite file every transparent frame draws (a
+ * 1 x 1 bitmap of palette zero), kept once at the top of `assets/graphics/sprites`.
+ */
+export const BLANK_PICTURE = 'blank.bmp';
+
+/**
+ * `shared` names, for a pose that draws the same picture as another pose of its sheet, that other
+ * pose; or `BLANK_PICTURE` for a transparent frame. Each pose keeps its own number and geometry.
+ */
 export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry>>,
+  shared?: Readonly<Partial<Record<NoInfer<Name>, NoInfer<Name> | typeof BLANK_PICTURE>>>,
 ): PoseSheet<Name> {
   const names = Object.keys(poses) as Name[];
   const frames = Object.fromEntries(names.map((name, index) => [name, index])) as Record<
@@ -87,10 +100,25 @@ export function poseSheet<const Name extends string>(
     number
   >;
   const records = Object.fromEntries(
-    names.map((name) => [name, { image: `${folder}/${poseFileName(name)}`, ...poses[name] }]),
+    names.map((name) => [name, { image: pictureOf(folder, name, shared ?? {}), ...poses[name] }]),
   ) as Record<Name, Pose>;
 
-  return { poses: records, frames };
+  return { folder, poses: records, frames };
+}
+
+/** The sprite file that draws a pose: its own, or the one it shares. */
+function pictureOf(
+  folder: string,
+  name: string,
+  shared: Readonly<Partial<Record<string, string>>>,
+): string {
+  const sharedWith = shared[name];
+
+  if (sharedWith === BLANK_PICTURE) {
+    return BLANK_PICTURE;
+  }
+
+  return `${folder}/${poseFileName(sharedWith ?? name)}`;
 }
 
 /** Kebab-case file name of a PascalCase pose name. */
