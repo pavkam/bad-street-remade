@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { LEVEL_DEFINITIONS, ORIGINAL_LEVELS } from '../dist/scenarios/original-streets.js';
-import { DEFAULT_LEVEL_PALETTE, GREEN_LEVEL_PALETTE } from '../dist/game/levels/appearance.js';
+import { ORIGINAL_STREETS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
+import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/levels/appearance.js';
 import { SceneColor } from '../dist/game/rendering/scene/colors.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
@@ -12,16 +12,16 @@ test('level lookup returns authored definitions and preserves startup metadata',
 
   assert.equal('stages' in game.definitions, false);
 
-  for (const definition of LEVEL_DEFINITIONS) {
-    assert.equal(ORIGINAL_LEVELS.definition(definition.id), definition);
+  for (const definition of STREET_DEFINITIONS) {
+    assert.equal(ORIGINAL_STREETS.definition(definition.id), definition);
     assert.equal(
       definition.colors,
-      [3, 8].includes(definition.id) ? GREEN_LEVEL_PALETTE : DEFAULT_LEVEL_PALETTE,
+      [3, 8].includes(definition.id) ? GREEN_STREET_PALETTE : DEFAULT_STREET_PALETTE,
     );
     assert.equal(definition.backgroundLayout, (definition.id - 1) % 5);
   }
 
-  assert.deepEqual(ORIGINAL_LEVELS.definition(0), {
+  assert.deepEqual(ORIGINAL_STREETS.definition(0), {
     id: 0,
     nextId: 1,
     timeLimitSeconds: 0,
@@ -33,12 +33,12 @@ test('level lookup returns authored definitions and preserves startup metadata',
 
   // The reach was the original per-variant timer table and the fast momentum began at variant 6.
   assert.deepEqual(
-    LEVEL_DEFINITIONS.map((definition) => [definition.enemyReach, definition.fastMomentum]),
+    STREET_DEFINITIONS.map((definition) => [definition.enemyReach, definition.fastMomentum]),
     [27, 30, 30, 32, 32, 32, 32, 32, 32, 32].map((reach, index) => [reach, index >= 5]),
   );
 
   for (const variant of [-1, 11, 255, NaN]) {
-    assert.throws(() => ORIGINAL_LEVELS.definition(variant), /Unknown street/);
+    assert.throws(() => ORIGINAL_STREETS.definition(variant), /Unknown street/);
   }
 });
 
@@ -65,7 +65,7 @@ const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 
 test('level timers apply each checkpoint penalty and progression rolls the display to 10', () => {
   for (const [variant, seconds] of timeLimits.entries()) {
-    assert.equal(ORIGINAL_LEVELS.definition(variant).timeLimitSeconds, seconds);
+    assert.equal(ORIGINAL_STREETS.definition(variant).timeLimitSeconds, seconds);
 
     for (const [difficulty, penalty] of [0, 30, 40, 60].entries()) {
       const game = new GameComponents();

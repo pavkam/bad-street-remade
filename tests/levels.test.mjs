@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { LEVEL_DEFINITIONS } from '../dist/scenarios/original-streets.js';
+import { STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
 import { scheduleFixture } from './adapters/level-fixture.mjs';
 
-const selected = process.env.BADSTR_TEST_LEVEL ? Number(process.env.BADSTR_TEST_LEVEL) : null;
+const selected = process.env.BADSTR_TEST_STREET ? Number(process.env.BADSTR_TEST_STREET) : null;
 const names = [
   'zero',
   'one',
@@ -20,7 +20,7 @@ const names = [
   'ten',
 ];
 
-for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === selected)) {
+for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === selected)) {
   const entries = [1, 2, 6, 7].includes(definition.id)
     ? ['opening', 'second-encounter']
     : ['opening', 'second-encounter', 'final-encounter'];
@@ -32,8 +32,8 @@ for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === s
       game.session.active.streetId = definition.id;
       game.session.active.difficulty = difficulty;
       game.session.initializeStageSpawnStream();
-      assert.equal(game.stage.level.definition, definition);
-      assert.equal(game.stage.level.entryCheckpoint, entry);
+      assert.equal(game.stage.activeEncounter.definition, definition);
+      assert.equal(game.stage.activeEncounter.entryCheckpoint, entry);
     }
 
     const source = readFileSync(`src/scenarios/level-${names[definition.id]}.ts`, 'utf8');
@@ -87,6 +87,6 @@ test('native stage progression preserves the original variant order and rejects 
     assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
   }
 
-  assert.equal(game.stage.level, null);
-  assert.throws(() => game.stage.advanceEncounters(), /No level/);
+  assert.equal(game.stage.activeEncounter, null);
+  assert.throws(() => game.stage.advanceEncounters(), /No encounter/);
 });

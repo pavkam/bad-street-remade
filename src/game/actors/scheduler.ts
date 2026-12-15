@@ -31,7 +31,7 @@ export class ActorScheduler {
       this.game.actors.create(slot).advanceAnimation(services);
     }
 
-    const decay = this.game.levels.definition(this.game.session.active.streetId).fastMomentum
+    const decay = this.game.streets.definition(this.game.session.active.streetId).fastMomentum
       ? FAST_MOMENTUM_DECAY
       : NORMAL_MOMENTUM_DECAY;
 

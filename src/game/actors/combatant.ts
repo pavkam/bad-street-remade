@@ -556,7 +556,7 @@ export abstract class CombatantActor extends GameActor {
    */
   isPlayerWithinMarginalReach(): boolean {
     const threshold = wrapPixels(
-      this.game.levels.definition(this.game.session.active.streetId).enemyReach + REACH_MARGIN,
+      this.game.streets.definition(this.game.session.active.streetId).enemyReach + REACH_MARGIN,
     );
 
     return this.horizontalPlayerDistance() < threshold;

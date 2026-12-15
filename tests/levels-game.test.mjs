@@ -40,7 +40,7 @@ for (const graphics of ['cga', 'ega']) {
             const variant = entries === 2 && advance ? next : level;
 
             assert.equal(session.active.streetId, variant);
-            assert.equal(stage.level.definition.id, variant);
+            assert.equal(stage.activeEncounter.definition.id, variant);
             assert.equal(session.active.difficulty, checkpoint);
 
             return entries === 2;

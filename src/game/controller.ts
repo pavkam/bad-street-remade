@@ -6,7 +6,7 @@ import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 
 import { SoundSequence } from '../data/sound-cues.js';
-import type { LevelRegistry } from './levels/registry.js';
+import type { StreetRegistry } from './levels/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
@@ -22,7 +22,7 @@ import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
-  readonly levels?: LevelRegistry;
+  readonly streets?: StreetRegistry;
   randomInteger?: RandomInteger;
   graphics?: DisplayProfile;
   clock: GameClock;
@@ -69,7 +69,7 @@ export class BadstrGame {
   ) {
     this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
     this.components = new GameComponents(undefined, environment.randomInteger ?? randomInteger, {
-      levels: environment.levels,
+      streets: environment.streets,
     });
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({

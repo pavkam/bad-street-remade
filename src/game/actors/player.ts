@@ -54,7 +54,7 @@ const FAMILY_STRIKES = {
   jumpKick: { primary: 'jumpKick', secondary: 'raisedStrike' },
 } as const satisfies Record<StrikeFamily, { primary: AttackMoveName; secondary: AttackMoveName }>;
 
-const LEVEL_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
+const STREET_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
   null,
   { family: 'combination', sweep: true },
   { family: 'repeated', sweep: true },
@@ -171,7 +171,7 @@ export class PlayerActor extends CombatantActor {
     sweep: boolean;
     risingKick: boolean;
   } {
-    const level = LEVEL_STRIKES[this.streetId];
+    const level = STREET_STRIKES[this.streetId];
 
     if (level === undefined) {
       throw new Error('Player has no level moveset');
