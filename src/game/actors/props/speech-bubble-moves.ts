@@ -4,7 +4,7 @@ import { speechBubbleSheet } from './poses.js';
 const poses = speechBubbleSheet.frames;
 
 /** Each bubble rises a little every update (negative steps are upward) and is shown for a fixed time. */
-export const SPEECH_BUBBLE_MOVES = {
+export const moves = {
   showNiceDogBubble: {
     drift: step(poses.NiceDog, { hold: 2, shift: -1 }),
   },

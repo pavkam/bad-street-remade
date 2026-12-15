@@ -7,13 +7,13 @@ import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
 import { actorPoses, firstSpriteImage, spriteFiles } from '../dist/game/actors/sheets.js';
 import { actorArtwork } from '../tools/actor-artwork.mjs';
-import { BASKET_BALLER_MOVES as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
-import { GRANNY_MOVES as granny } from '../dist/game/actors/granny/moves.js';
-import { GORILLA_MOVES as gorilla } from '../dist/game/actors/gorilla/moves.js';
-import { KARATE_GUY_MOVES as karateGuy } from '../dist/game/actors/karate/moves.js';
-import { MAFIOSO_MOVES as mafioso } from '../dist/game/actors/mafioso/moves.js';
-import { SCALPER_MOVES as scalper } from '../dist/game/actors/scalper/moves.js';
-import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
+import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
+import { moves as granny } from '../dist/game/actors/granny/moves.js';
+import { moves as gorilla } from '../dist/game/actors/gorilla/moves.js';
+import { moves as karateGuy } from '../dist/game/actors/karate/moves.js';
+import { moves as mafioso } from '../dist/game/actors/mafioso/moves.js';
+import { moves as scalper } from '../dist/game/actors/scalper/moves.js';
+import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded-entity.mjs';
@@ -118,16 +118,14 @@ test('all spawn presets enter with their original position, facing, health and e
 });
 
 test('linked attack and drop names agree with their spawning characters', () => {
-  assert.equal(basketBaller.basketBallerPatrol.ball.preset, SpawnPreset.Basketball);
-  assert.equal(granny.grannyProjectileAttack.purse.preset, SpawnPreset.GrannyPurse);
-  assert.equal(gorilla.gorillaProjectileAttack.attack.preset, SpawnPreset.GorillaAttack);
-  assert.equal(gorilla.gorillaJumpAttack.shockwave.preset, SpawnPreset.GorillaAttack);
-  assert.equal(karateGuy.karateGuyFirstProjectile.blast.preset, SpawnPreset.KarateHands);
-  assert.equal(mafioso.mafiosoFirstStrike.blade.preset, SpawnPreset.MafiosoBlade);
+  assert.equal(basketBaller.patrol.ball.preset, SpawnPreset.Basketball);
+  assert.equal(granny.projectileAttack.purse.preset, SpawnPreset.GrannyPurse);
+  assert.equal(gorilla.projectileAttack.attack.preset, SpawnPreset.GorillaAttack);
+  assert.equal(gorilla.jumpAttack.shockwave.preset, SpawnPreset.GorillaAttack);
+  assert.equal(karateGuy.firstProjectile.blast.preset, SpawnPreset.KarateHands);
+  assert.equal(mafioso.firstStrike.blade.preset, SpawnPreset.MafiosoBlade);
   assert.deepEqual(
-    [scalper.scalperPlayerEncounter.bomb, scalper.scalperPlayerEncounter.heart].map(
-      ({ preset }) => preset,
-    ),
+    [scalper.playerEncounter.bomb, scalper.playerEncounter.heart].map(({ preset }) => preset),
     [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],
   );
 });

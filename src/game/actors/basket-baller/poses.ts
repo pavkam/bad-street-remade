@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The BasketBaller's poses, in the order its sprite sheet holds them (never sort it). */
-export const basketBallerSheet = poseSheet('basket-baller', {
+export const sheet = poseSheet('basket-baller', {
   DribbleAtHip: { anchor: 20, hurt: { near: 6, far: 11, floor: 10, ceiling: 62 }, bearing: 1 },
   DribbleRaised: { anchor: 20, hurt: { near: 4, far: 10, floor: 10, ceiling: 62 } },
   DribbleMid: { anchor: 20, hurt: { near: 4, far: 12, floor: 10, ceiling: 62 } },
@@ -16,11 +16,11 @@ export const basketBallerSheet = poseSheet('basket-baller', {
 });
 
 /** The Basketball's poses, in the order its sprite sheet holds them (never sort it). */
-export const basketballSheet = poseSheet('basketball', {
+export const ballSheet = poseSheet('basketball', {
   Ball: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 }, bearing: 4 },
 });
 
-export const basketBallerPoses = {
-  [EntityKind.BasketBaller]: basketBallerSheet,
-  [EntityKind.Basketball]: basketballSheet,
+export const poses = {
+  [EntityKind.BasketBaller]: sheet,
+  [EntityKind.Basketball]: ballSheet,
 };

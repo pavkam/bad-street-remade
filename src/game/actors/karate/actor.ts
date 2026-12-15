@@ -1,4 +1,4 @@
-import { KARATE_GUY_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
@@ -41,7 +41,7 @@ export class KarateGuyActor extends CombatantActor {
 
   protected *karateGuyApproach(): ActorSequence {
     this.react('always', () => this.isPlayerWithinMarginalReach(), {
-      name: 'karateGuyNearAttack',
+      name: 'nearAttack',
       create: () => this.karateGuyNearAttack(),
     });
 
@@ -51,7 +51,7 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   protected *karateGuyNearAttack(): ActorSequence {
-    const move = KARATE_GUY_MOVES.karateGuyNearAttack;
+    const move = moves.nearAttack;
 
     if (this.randomAtLeast(move.rollInsteadThreshold)) {
       yield* this.karateGuyPatrol();
@@ -82,14 +82,14 @@ export class KarateGuyActor extends CombatantActor {
       yield* this.karateGuyWalk();
       yield* this.karateGuyWalk();
       this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        name: 'karateGuyLinkedAttack',
+        name: 'linkedAttack',
         create: () => this.karateGuyLinkedAttack(),
       });
     }
   }
 
   protected *karateGuyLinkedAttack(): ActorSequence {
-    const move = KARATE_GUY_MOVES.karateGuyLinkedAttack;
+    const move = moves.linkedAttack;
 
     if (this.linkedActorAllowsFollowup()) {
       this.face('forward');
@@ -112,7 +112,7 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   protected *karateGuyWalk(): ActorSequence {
-    const move = KARATE_GUY_MOVES.karateGuyWalk;
+    const move = moves.walk;
 
     this.face('forward');
     yield this.presentFrame(move.rollSide);
@@ -126,14 +126,14 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   protected *karateGuyFirstProjectile(): ActorSequence {
-    const move = KARATE_GUY_MOVES.karateGuyFirstProjectile;
+    const move = moves.firstProjectile;
 
     yield this.presentFrame(move.aim);
     yield* this.fireBlast(move.blast, move.release, move.followThrough);
   }
 
   protected *karateGuySecondProjectile(): ActorSequence {
-    const move = KARATE_GUY_MOVES.karateGuySecondProjectile;
+    const move = moves.secondProjectile;
 
     yield this.presentFrame(move.aim);
     yield* this.fireBlast(move.blast, move.release, move.followThrough);
@@ -147,7 +147,7 @@ export class KarateGuyActor extends CombatantActor {
   ): ActorSequence {
     if (!this.spawn(blast)) {
       this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        name: 'karateGuyNearAttack',
+        name: 'nearAttack',
         create: () => this.karateGuyNearAttack(),
       });
 

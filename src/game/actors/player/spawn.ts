@@ -7,7 +7,7 @@ import { type ActorSpawn, enterFacingRightAt } from '../../entities/entry.js';
  */
 const PLAYER_START_X = 460;
 
-export const PLAYER_SPAWN = {
+export const spawn = {
   role: EntityKind.Player,
   health: 10,
   entry: enterFacingRightAt(PLAYER_START_X),

@@ -1,8 +1,8 @@
 import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
-import { mafiosoBladeSheet } from './poses.js';
+import { bladeSheet } from './poses.js';
 
-const poses = mafiosoBladeSheet.frames;
+const poses = bladeSheet.frames;
 
 const UPPER_CUT = { definition: InteractionId.BladeUpperCut, anchor: null } as const;
 const LOWER_CUT = { definition: InteractionId.BladeLowerCut, anchor: null } as const;
@@ -11,7 +11,7 @@ const LOWER_CUT = { definition: InteractionId.BladeLowerCut, anchor: null } as c
 const CROSSING_SHIFT = -80;
 
 /** The mafioso's blade effects as named poses and hits. */
-export const MAFIOSO_BLADE_MOVES = {
+export const moves = {
   /** Upper cut and lower cut one after the other. */
   doubleLinkedImpact: {
     upperCut: UPPER_CUT,

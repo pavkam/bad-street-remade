@@ -3,7 +3,7 @@ import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../acti
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
-import { BULLDOG_MOVES } from './moves.js';
+import { moves } from './moves.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class BulldogActor extends CombatantActor {
@@ -48,7 +48,7 @@ export class BulldogActor extends CombatantActor {
 
   protected *bulldogApproach(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'bulldogNearAttack',
+      name: 'nearAttack',
       create: () => this.bulldogNearAttack(),
     });
 
@@ -59,7 +59,7 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *bulldogNearAttack(): ActorSequence {
-    const move = BULLDOG_MOVES.bulldogNearAttack;
+    const move = moves.nearAttack;
 
     yield this.presentFrame(move.crouch);
     yield* this.bulldogLeapAttack();
@@ -74,7 +74,7 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *bulldogStandingAttack(): ActorSequence {
-    const move = BULLDOG_MOVES.bulldogStandingAttack;
+    const move = moves.standingAttack;
 
     yield this.presentFrame(move.turn);
     this.face('reverse');
@@ -91,7 +91,7 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *bulldogSoundAttack(): ActorSequence {
-    const move = BULLDOG_MOVES.bulldogSoundAttack;
+    const move = moves.soundAttack;
 
     do {
       this.sound(move.barkCue);
@@ -101,11 +101,11 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *bulldogLeapAttack(): ActorSequence {
-    const move = BULLDOG_MOVES.bulldogLeapAttack;
+    const move = moves.leapAttack;
 
     yield this.presentFrame(move.takeoff);
     this.react('interruptible', () => this.saveCurrentAction(), {
-      name: 'bulldogLinkedAttack',
+      name: 'linkedAttack',
       create: () => this.bulldogLinkedAttack(),
     });
 
@@ -117,11 +117,11 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *bulldogLinkedAttack(): ActorSequence {
-    const move = BULLDOG_MOVES.bulldogLinkedAttack;
+    const move = moves.linkedAttack;
 
     if (!this.interact(move.hit)) {
       this.react('interruptible', () => this.saveCurrentAction(), {
-        name: 'bulldogLinkedAttack',
+        name: 'linkedAttack',
         create: () => this.bulldogLinkedAttack(),
       });
       yield this.resume();
@@ -137,7 +137,7 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected *bulldogHop(): ActorSequence {
-    const move = BULLDOG_MOVES.bulldogHop;
+    const move = moves.hop;
 
     this.face('forward');
     yield this.presentFrame(move.pushOff);

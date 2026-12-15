@@ -1,4 +1,4 @@
-import { SPEECH_BUBBLE_MOVES } from './speech-bubble-moves.js';
+import { moves } from './speech-bubble-moves.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
@@ -36,7 +36,7 @@ export class SpeechBubbleActor extends EffectActor {
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
       this.state.actionMode = ActionMode.Locked;
-      yield this.presentFrame(SPEECH_BUBBLE_MOVES.showNiceDogBubble.drift);
+      yield this.presentFrame(moves.showNiceDogBubble.drift);
     }
 
     yield this.remove();
@@ -47,7 +47,7 @@ export class SpeechBubbleActor extends EffectActor {
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
       this.state.actionMode = ActionMode.Locked;
-      yield this.presentFrame(SPEECH_BUBBLE_MOVES.showBruteBubble.drift);
+      yield this.presentFrame(moves.showBruteBubble.drift);
     }
 
     yield this.remove();
@@ -57,7 +57,7 @@ export class SpeechBubbleActor extends EffectActor {
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
     this.state.actionMode = ActionMode.Locked;
-    yield this.presentFrame(SPEECH_BUBBLE_MOVES.showExclamationBubble.pop);
+    yield this.presentFrame(moves.showExclamationBubble.pop);
     yield this.remove();
   }
 

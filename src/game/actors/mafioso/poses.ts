@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Mafioso's poses, in the order its sprite sheet holds them (never sort it). */
-export const mafiosoSheet = poseSheet('mafioso', {
+export const sheet = poseSheet('mafioso', {
   WalkWide: { anchor: 20, hurt: { near: 6, far: 13, floor: 12, ceiling: 40 } },
   WalkUpright: { anchor: 20, hurt: { near: 8, far: 13, floor: 12, ceiling: 40 }, bearing: 1 },
   WalkStep: { anchor: 20, hurt: { near: 8, far: 13, floor: 12, ceiling: 40 }, bearing: 1 },
@@ -43,7 +43,7 @@ export const mafiosoSheet = poseSheet('mafioso', {
 });
 
 /** The MafiosoBlade's poses, in the order its sprite sheet holds them (never sort it). */
-export const mafiosoBladeSheet = poseSheet('mafioso-blade', {
+export const bladeSheet = poseSheet('mafioso-blade', {
   Horizontal: {
     anchor: 12,
     hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
@@ -52,7 +52,7 @@ export const mafiosoBladeSheet = poseSheet('mafioso-blade', {
   Diagonal: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 }, bottomInset: 2 },
 });
 
-export const mafiosoPoses = {
-  [EntityKind.Mafioso]: mafiosoSheet,
-  [EntityKind.MafiosoBlade]: mafiosoBladeSheet,
+export const poses = {
+  [EntityKind.Mafioso]: sheet,
+  [EntityKind.MafiosoBlade]: bladeSheet,
 };

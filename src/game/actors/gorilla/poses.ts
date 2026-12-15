@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Gorilla's poses, in the order its sprite sheet holds them (never sort it). */
-export const gorillaSheet = poseSheet('gorilla', {
+export const sheet = poseSheet('gorilla', {
   KnuckleStand: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
   WalkBent: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
   WalkTall: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
@@ -15,7 +15,7 @@ export const gorillaSheet = poseSheet('gorilla', {
 });
 
 /** The GorillaAttack's poses, in the order its sprite sheet holds them (never sort it). */
-export const gorillaAttackSheet = poseSheet('gorilla-attack', {
+export const attackSheet = poseSheet('gorilla-attack', {
   ArmFirst: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 }, bottomInset: 6 },
   ArmSecond: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 } },
   Banana: {
@@ -27,7 +27,7 @@ export const gorillaAttackSheet = poseSheet('gorilla-attack', {
   },
 });
 
-export const gorillaPoses = {
-  [EntityKind.Gorilla]: gorillaSheet,
-  [EntityKind.GorillaAttack]: gorillaAttackSheet,
+export const poses = {
+  [EntityKind.Gorilla]: sheet,
+  [EntityKind.GorillaAttack]: attackSheet,
 };

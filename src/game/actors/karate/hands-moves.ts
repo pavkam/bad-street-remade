@@ -1,19 +1,19 @@
 import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
-import { karateHandsSheet } from './poses.js';
+import { handsSheet } from './poses.js';
 
-const poses = karateHandsSheet.frames;
+const poses = handsSheet.frames;
 
 /** The karate fighter's hand-blasts as named poses and hits. */
-export const KARATE_HANDS_MOVES = {
+export const moves = {
   firstLinkedImpact: {
     reach: step(poses.Diagonal),
     extended: step(poses.Diagonal),
-    hit: { definition: InteractionId.KarateDiagonalBlast, anchor: null },
+    hit: { definition: InteractionId.DiagonalBlast, anchor: null },
   },
   secondLinkedImpact: {
     reach: step(poses.Horizontal),
     extended: step(poses.Horizontal),
-    hit: { definition: InteractionId.KarateHorizontalBlast, anchor: null },
+    hit: { definition: InteractionId.HorizontalBlast, anchor: null },
   },
 } as const;

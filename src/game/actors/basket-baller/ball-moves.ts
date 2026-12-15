@@ -1,11 +1,11 @@
 import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
-import { basketballSheet } from './poses.js';
+import { ballSheet } from './poses.js';
 
-const poses = basketballSheet.frames;
+const poses = ballSheet.frames;
 
 /** The thrown basketball as a named pose and hit. */
-export const BASKETBALL_MOVES = {
+export const moves = {
   throwBasketball: {
     flight: step(poses.Ball, { speed: 21.0 }),
     hit: { definition: InteractionId.Basketball, anchor: null },

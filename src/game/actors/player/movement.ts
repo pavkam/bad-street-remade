@@ -1,4 +1,4 @@
-import { PLAYER_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import type { JumpArc, JumpArcs } from '../shared/types.js';
 import { BYTE_MASK } from '../../encoding.js';
 import { wrapRows } from '../../entities/coordinates.js';
@@ -36,14 +36,14 @@ export class PlayerMovementMoves {
   }
 
   *runningJump(): ActorSequence {
-    const move = PLAYER_MOVES.runningJump;
+    const move = moves.runningJump;
 
     this.player.sound(move.takeoffCue);
     yield* this.flyJump(this.selectJumpArc(move.jumps), move.landingCue);
   }
 
   *standingJump(): ActorSequence {
-    const move = PLAYER_MOVES.standingJump;
+    const move = moves.standingJump;
 
     this.player.sound(move.takeoffCue);
     this.player.broadcast(ActorSignal.Jump);
@@ -51,20 +51,20 @@ export class PlayerMovementMoves {
   }
 
   *idle(): ActorSequence {
-    yield this.player.presentFrame(PLAYER_MOVES.idle.stance);
+    yield this.player.presentFrame(moves.idle.stance);
     yield this.player.refresh();
   }
 
   *heldCrouch(): ActorSequence {
     do {
-      yield this.player.presentFrame(PLAYER_MOVES.heldCrouch.crouch);
+      yield this.player.presentFrame(moves.heldCrouch.crouch);
     } while (this.player.commandUnchanged());
 
     yield this.player.refresh();
   }
 
   *walkWhileHeld(): ActorSequence {
-    const move = PLAYER_MOVES.walkWhileHeld;
+    const move = moves.walkWhileHeld;
 
     this.player.face('forward');
     yield this.player.presentFrame(move.stand);
@@ -84,8 +84,8 @@ export class PlayerMovementMoves {
 
   /** One swing of the repeated strike: wind up, swing forward, then recover facing back. */
   *swing(
-    move: typeof PLAYER_MOVES.repeatedStrike,
-    round: typeof PLAYER_MOVES.repeatedStrike.firstSwing,
+    move: typeof moves.repeatedStrike,
+    round: typeof moves.repeatedStrike.firstSwing,
   ): ActorSequence {
     yield this.player.presentFrame(round.windUp);
     this.player.nudge(move.swingShift);

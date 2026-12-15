@@ -1,4 +1,4 @@
-import { BASKET_BALLER_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -42,7 +42,7 @@ export class BasketBallerActor extends CombatantActor {
   }
 
   protected *basketBallerPatrol(): ActorSequence {
-    const move = BASKET_BALLER_MOVES.basketBallerPatrol;
+    const move = moves.patrol;
 
     for (;;) {
       if (this.passesEntryLimit()) {
@@ -81,7 +81,7 @@ export class BasketBallerActor extends CombatantActor {
   }
 
   protected *basketBallerWalk(): ActorSequence {
-    yield* this.presentFrames(BASKET_BALLER_MOVES.basketBallerWalk.dribble);
+    yield* this.presentFrames(moves.walk.dribble);
   }
 
   protected *basketBallerRetreat(): ActorSequence {

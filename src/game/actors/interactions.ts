@@ -39,29 +39,29 @@ export const InteractionId = {
   /** The mafioso blade's diagonal (lower) cut. */
   BladeLowerCut: 15,
   /** Hit by the mafioso's first and fourth strikes; no other attacker uses it. */
-  MafiosoOuterStrike: 16,
+  OuterStrike: 16,
   /** Hit by the thrown banana (the gorilla's attack effect, spinBanana). */
-  GorillaBanana: 17,
+  Banana: 17,
   /** Hit by a thrown object in flight (travelingImpact: the granny's purse, a heart or a bomb). */
   ThrownObjectHit: 18,
-  /** Bumped by the karate fighter's rolling walk (karateGuyWalk). */
-  KarateRoll: 19,
+  /** Bumped by the karate fighter's rolling walk (walk). */
+  Roll: 19,
   /** Struck by the karate fighter's first (diagonal) hand-blast. */
-  KarateDiagonalBlast: 20,
+  DiagonalBlast: 20,
   /** Struck by the karate fighter's second (horizontal) hand-blast. */
-  KarateHorizontalBlast: 21,
+  HorizontalBlast: 21,
   /** Hit by the thrown basketball (throwBasketball). */
   Basketball: 22,
-  /** Bitten by the leaping bulldog (bulldogLinkedAttack). */
-  BulldogBite: 23,
-  /** Hit by the gorilla's swinging arms (swingGorillaArms). */
-  GorillaArms: 24,
+  /** Bitten by the leaping bulldog (linkedAttack). */
+  Bite: 23,
+  /** Hit by the gorilla's swinging arms (swingArms). */
+  Arms: 24,
   /** No move requests this hit; the original table has it, so it is kept. */
   Unreferenced: 25,
   /** Collected by the player (the bonus heart, collectableApproach). */
   Pickup: 26,
-  /** Struck by the fatty's belly bump (fattyStrike). */
-  FattyBelly: 27,
+  /** Struck by the fatty's belly bump (strike). */
+  Belly: 27,
   /** Struck by the motorcyclist as he rides through (fallingRecovery); the hit is anchored at 40. */
   RidingMotorcyclist: 28,
 } as const;

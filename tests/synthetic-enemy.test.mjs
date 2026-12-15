@@ -4,7 +4,7 @@ import { Impact } from '../dist/game/actors/action.js';
 import { ACTOR_CLASSES, GAME_DEFINITIONS } from '../dist/game/actors/families.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { GameComponents } from '../dist/game/components.js';
-import { MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
+import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityRole } from '../dist/game/entities/entity-slots.js';
@@ -32,16 +32,16 @@ class BrawlerActor extends CombatantActor {
     });
 
     for (;;) {
-      for (const frame of MAFIOSO_MOVES.mafiosoWalk.stride) {
+      for (const frame of MAFIOSO_MOVES.walk.stride) {
         yield this.presentFrame(frame);
       }
     }
   }
 
   *strike() {
-    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[1]);
+    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[1]);
     this.interact({ definition: BRAWLER_HIT });
-    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[2]);
+    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[2]);
     yield this.remove();
   }
 }

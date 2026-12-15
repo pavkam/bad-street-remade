@@ -2,9 +2,9 @@ import { EntityKind } from '../entities/kinds.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 import type { MoveStep } from './shared/types.js';
 import { EFFECT_MOVES } from './shared/effect-moves.js';
-import { MAFIOSO_MOVES } from './mafioso/moves.js';
+import { moves as mafiosoMoves } from './mafioso/moves.js';
 import { MOVEMENT_MOVES } from './shared/movement-moves.js';
-import { PLAYER_MOVES } from './player/moves.js';
+import { moves as playerMoves } from './player/moves.js';
 import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
@@ -479,7 +479,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *mafiosoWalk(): ActorSequence {
-    yield* this.presentFrames(MAFIOSO_MOVES.mafiosoWalk.stride);
+    yield* this.presentFrames(mafiosoMoves.walk.stride);
   }
 
   protected *mafiosoExit(): ActorSequence {
@@ -513,7 +513,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *heldGuard(): ActorSequence {
-    const move = PLAYER_MOVES.heldGuard;
+    const move = playerMoves.heldGuard;
 
     this.nudge(move.duck.shiftBefore);
     yield this.presentFrame(move.duck.frame);

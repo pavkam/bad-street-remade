@@ -1,4 +1,4 @@
-import { PLAYER_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { ActionMode, ActorSignal, LinkedState } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { PlayerActor } from './actor.js';
@@ -8,7 +8,7 @@ export class PlayerAttackMoves {
   constructor(private readonly player: PlayerActor) {}
 
   *risingStrike(): ActorSequence {
-    const move = PLAYER_MOVES.risingStrike;
+    const move = moves.risingStrike;
 
     yield this.player.presentFrame(move.windUp);
     yield* this.player.playSteps(move.arc, move.hit);
@@ -16,7 +16,7 @@ export class PlayerAttackMoves {
   }
 
   *forwardThrow(): ActorSequence {
-    const move = PLAYER_MOVES.forwardThrow;
+    const move = moves.forwardThrow;
 
     this.player.broadcast(ActorSignal.ThrowRelease);
     yield this.player.presentFrame(move.grab);
@@ -44,7 +44,7 @@ export class PlayerAttackMoves {
   }
 
   *sweep(): ActorSequence {
-    const move = PLAYER_MOVES.sweep;
+    const move = moves.sweep;
 
     this.player.broadcast(ActorSignal.ThrowRelease);
     yield this.player.presentFrame(move.guard);
@@ -70,7 +70,7 @@ export class PlayerAttackMoves {
   }
 
   *raisedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.raisedStrike;
+    const move = moves.raisedStrike;
 
     yield this.player.presentFrame(move.strike);
 
@@ -97,7 +97,7 @@ export class PlayerAttackMoves {
   }
 
   *liftStrike(): ActorSequence {
-    const move = PLAYER_MOVES.liftStrike;
+    const move = moves.liftStrike;
 
     this.player.nudge(move.lungeShift);
     yield this.player.presentFrame(move.strike);
@@ -122,7 +122,7 @@ export class PlayerAttackMoves {
   }
 
   *turningStrike(): ActorSequence {
-    const move = PLAYER_MOVES.turningStrike;
+    const move = moves.turningStrike;
 
     this.player.nudge(move.lungeShift);
     yield this.player.presentFrame(move.strike);
@@ -137,7 +137,7 @@ export class PlayerAttackMoves {
   }
 
   *forwardStrike(): ActorSequence {
-    const move = PLAYER_MOVES.forwardStrike;
+    const move = moves.forwardStrike;
 
     this.player.broadcast(ActorSignal.ThrowRelease);
     this.player.nudge(move.lungeShift);
@@ -160,7 +160,7 @@ export class PlayerAttackMoves {
   }
 
   *extendedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.extendedStrike;
+    const move = moves.extendedStrike;
 
     this.player.nudge(move.reachShift);
     this.player.broadcast(ActorSignal.ThrowRelease);
@@ -177,7 +177,7 @@ export class PlayerAttackMoves {
   }
 
   *combinationStrike(): ActorSequence {
-    const move = PLAYER_MOVES.combinationStrike;
+    const move = moves.combinationStrike;
 
     this.player.sound(move.strikeCue);
     yield this.player.presentFrame(move.strike);
@@ -189,7 +189,7 @@ export class PlayerAttackMoves {
   }
 
   *jumpKick(): ActorSequence {
-    const move = PLAYER_MOVES.jumpKick;
+    const move = moves.jumpKick;
 
     this.player.sound(move.takeoffCue);
     this.player.broadcast(ActorSignal.ThrowRelease);
@@ -213,7 +213,7 @@ export class PlayerAttackMoves {
   }
 
   *repeatedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.repeatedStrike;
+    const move = moves.repeatedStrike;
 
     this.player.face('forward');
     yield this.player.presentFrame(move.strike);
@@ -251,7 +251,7 @@ export class PlayerAttackMoves {
   }
 
   *heldLinkedStrike(): ActorSequence {
-    const move = PLAYER_MOVES.heldLinkedStrike;
+    const move = moves.heldLinkedStrike;
 
     this.player.state.actionMode = ActionMode.Locked;
     this.player.nudge(move.lungeShift);
@@ -306,7 +306,7 @@ export class PlayerAttackMoves {
 
   /** Recovered interior entry; retained for original-program correspondence. */
   *shortPunch(): ActorSequence {
-    const move = PLAYER_MOVES.shortPunch;
+    const move = moves.shortPunch;
 
     this.player.sound(move.strikeCue);
     yield this.player.presentFrame(move.strike);
@@ -320,7 +320,7 @@ export class PlayerAttackMoves {
 
   /** Recovered interior entry; retained for original-program correspondence. */
   *alternatePunch(): ActorSequence {
-    const move = PLAYER_MOVES.alternatePunch;
+    const move = moves.alternatePunch;
 
     this.player.sound(move.strikeCue);
     yield this.player.presentFrame(move.strike);
@@ -334,7 +334,7 @@ export class PlayerAttackMoves {
 
   /** Recovered interior entry; retained for original-program correspondence. */
   *shortStrike(): ActorSequence {
-    const move = PLAYER_MOVES.shortStrike;
+    const move = moves.shortStrike;
 
     this.player.nudge(move.lungeShift);
     yield this.player.presentFrame(move.lunge);

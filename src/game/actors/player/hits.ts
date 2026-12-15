@@ -2,7 +2,7 @@ import { Impact } from '../action.js';
 import { hit, InteractionId } from '../interactions.js';
 
 /** What the player's attacks reach and do. */
-export const PLAYER_HITS = {
+export const hits = {
   [InteractionId.Knockdown]: hit(Impact.Knockdown, { height: -28, near: 24, far: 44 }),
   [InteractionId.Linked]: hit(Impact.Linked, { height: -31, near: 25, far: 45 }),
   [InteractionId.Airborne]: hit(Impact.Airborne, { height: -31, near: 25, far: 45 }),

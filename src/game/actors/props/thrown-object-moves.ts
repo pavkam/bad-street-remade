@@ -12,7 +12,7 @@ const ThrownImage = { First: 0, Second: 1 } as const;
 const BOUNCE_ARC = [-16, -9, -4, -2, -1, 0, 0, 1, 2, 4, 9, 16];
 
 /** Moves shared by every thrown object (bomb, flying heart, granny purse) as named poses. */
-export const THROWN_OBJECT_MOVES = {
+export const moves = {
   bombFuse: {
     drop: step(bombPoses.FuseFirst, { shift: 21 }),
     /** The fuse sputters between two drawings while the bomb waits. */

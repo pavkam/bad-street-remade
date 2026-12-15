@@ -2,9 +2,9 @@ import { InteractionId } from '../interactions.js';
 import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
-import { karateGuySheet } from './poses.js';
+import { sheet } from './poses.js';
 
-const poses = karateGuySheet.frames;
+const poses = sheet.frames;
 
 /** Where the hand-blast spawns relative to the fighter, facing the way he faces. */
 function handBlast(behavior: SpawnBehavior): {
@@ -24,8 +24,8 @@ function handBlast(behavior: SpawnBehavior): {
 }
 
 /** Karate fighter moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
-export const KARATE_GUY_MOVES = {
-  karateGuyNearAttack: {
+export const moves = {
+  nearAttack: {
     /** A roll at least this keeps rolling at the player instead of firing hand-blasts. */
     rollInsteadThreshold: 190,
     stanceUp: step(poses.Followup, { hold: 2 }),
@@ -35,26 +35,26 @@ export const KARATE_GUY_MOVES = {
     settle: step(poses.Standing, { hold: 2 }),
     finish: step(poses.Followup, { hold: 2 }),
   },
-  karateGuyLinkedAttack: {
+  linkedAttack: {
     stanceUp: step(poses.Followup, { hold: 2 }),
     steady: step(poses.Followup, { hold: 2, stop: true }),
     ready: step(poses.Standing, { hold: 2 }),
     finish: step(poses.Followup, { hold: 2 }),
   },
-  karateGuyWalk: {
+  walk: {
     rollSide: step(poses.RollSide, { hold: 2, speed: 9.0 }),
     tuck: step(poses.RollTucked, { hold: 2 }),
     rollSideBack: step(poses.RollSide, { hold: 2 }),
     rollFront: step(poses.RollFront, { hold: 2 }),
-    bump: { definition: InteractionId.KarateRoll, anchor: null },
+    bump: { definition: InteractionId.Roll, anchor: null },
   },
-  karateGuyFirstProjectile: {
+  firstProjectile: {
     aim: step(poses.Standing),
     release: step(poses.Standing),
     followThrough: step(poses.Block, { hold: 2 }),
     blast: handBlast(SpawnBehavior.Default),
   },
-  karateGuySecondProjectile: {
+  secondProjectile: {
     aim: step(poses.Standing),
     release: step(poses.Standing),
     followThrough: step(poses.Strike, { hold: 2 }),

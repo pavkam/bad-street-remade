@@ -1,5 +1,5 @@
-import { GORILLA_MOVES } from './moves.js';
-import { GORILLA_ATTACK_MOVES } from './attack-moves.js';
+import { moves as gorillaMoves } from './moves.js';
+import { moves } from './attack-moves.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
@@ -18,7 +18,7 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   protected *swingGorillaArms(): ActorSequence {
-    const move = GORILLA_MOVES.swingGorillaArms;
+    const move = gorillaMoves.swingArms;
 
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.compareLinkedCommandUnlessBypassed(), {
@@ -35,7 +35,7 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   protected *spinBanana(): ActorSequence {
-    const move = GORILLA_ATTACK_MOVES.spinBanana;
+    const move = moves.spinBanana;
 
     this.assignCurrentAssetEffect();
     this.chooseRandomHeightPhase();

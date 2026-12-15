@@ -1,4 +1,4 @@
-import { THROWN_OBJECT_MOVES } from './thrown-object-moves.js';
+import { moves } from './thrown-object-moves.js';
 import { requiredAt } from '../../encoding.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -38,7 +38,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *bombFuse(): ActorSequence {
-    const move = THROWN_OBJECT_MOVES.bombFuse;
+    const move = moves.bombFuse;
 
     this.state.actionMode = ActionMode.Interruptible;
     this.game.renderer.drawPropWithSingleLines();
@@ -62,7 +62,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *bonusBounce(): ActorSequence {
-    const move = THROWN_OBJECT_MOVES.bonusBounce;
+    const move = moves.bonusBounce;
 
     this.state.actionMode = ActionMode.Locked;
     this.copyPlayerMotionDirection();
@@ -78,7 +78,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *collectableApproach(): ActorSequence {
-    const move = THROWN_OBJECT_MOVES.collectableApproach;
+    const move = moves.collectableApproach;
 
     this.game.renderer.drawPropWithSingleLines();
     this.state.actionMode = ActionMode.Locked;
@@ -133,7 +133,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *travelingImpact(): ActorSequence {
-    const move = THROWN_OBJECT_MOVES.travelingImpact;
+    const move = moves.travelingImpact;
 
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
@@ -150,7 +150,7 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *finishTravelingImpact(): ActorSequence {
-    this.sound(THROWN_OBJECT_MOVES.finishTravelingImpact.expireCue);
+    this.sound(moves.finishTravelingImpact.expireCue);
     yield this.remove();
   }
 

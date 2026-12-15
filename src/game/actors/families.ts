@@ -17,20 +17,20 @@ import {
 } from './interactions.js';
 import type { ActorClass } from './registry.js';
 import { PlayerActor } from './player/actor.js';
-import { PLAYER_SPAWN } from './player/spawn.js';
-import { PLAYER_HITS } from './player/hits.js';
+import { spawn as playerSpawn } from './player/spawn.js';
+import { hits as playerHits } from './player/hits.js';
 import { MafiosoActor } from './mafioso/actor.js';
 import { MafiosoBladeActor } from './mafioso/blade-actor.js';
 import {
-  MAFIOSO_BLADE_SPAWN,
-  MAFIOSO_FROM_LEFT_SPAWN,
-  MAFIOSO_FROM_RIGHT_SPAWN,
+  blade as mafiosoBlade,
+  fromLeft as mafiosoFromLeft,
+  fromRight as mafiosoFromRight,
 } from './mafioso/spawn.js';
-import { MAFIOSO_HITS } from './mafioso/hits.js';
+import { hits as mafiosoHits } from './mafioso/hits.js';
 import { BasketBallerActor } from './basket-baller/actor.js';
 import { BasketballActor } from './basket-baller/ball-actor.js';
-import { BASKET_BALLER_SPAWN, BASKETBALL_SPAWN } from './basket-baller/spawn.js';
-import { BASKET_BALLER_HITS } from './basket-baller/hits.js';
+import { ball as basketBallerBall, spawn as basketBallerSpawn } from './basket-baller/spawn.js';
+import { hits as basketBallerHits } from './basket-baller/hits.js';
 import { GrannyActor } from './granny/actor.js';
 import {
   BombActor,
@@ -39,37 +39,37 @@ import {
   InvisibleProjectileActor,
 } from './props/thrown-object-actor.js';
 import {
-  GRANNY_FROM_LEFT_SPAWN,
-  GRANNY_FROM_RIGHT_SPAWN,
-  GRANNY_PURSE_SPAWN,
+  fromLeft as grannyFromLeft,
+  fromRight as grannyFromRight,
+  purse as grannyPurse,
 } from './granny/spawn.js';
 import { GorillaActor } from './gorilla/actor.js';
 import { GorillaAttackActor } from './gorilla/attack-actor.js';
-import { GORILLA_ATTACK_SPAWN, GORILLA_SPAWN } from './gorilla/spawn.js';
-import { GORILLA_HITS } from './gorilla/hits.js';
+import { attack as gorillaAttack, spawn as gorillaSpawn } from './gorilla/spawn.js';
+import { hits as gorillaHits } from './gorilla/hits.js';
 import { BulldogActor } from './bulldog/actor.js';
-import { BULLDOG_SPAWN } from './bulldog/spawn.js';
-import { BULLDOG_HITS } from './bulldog/hits.js';
+import { spawn as bulldogSpawn } from './bulldog/spawn.js';
+import { hits as bulldogHits } from './bulldog/hits.js';
 import { KarateGuyActor } from './karate/actor.js';
 import { KarateHandsActor } from './karate/hands-actor.js';
-import { KARATE_GUY_SPAWN, KARATE_HANDS_SPAWN } from './karate/spawn.js';
-import { KARATE_HITS } from './karate/hits.js';
+import { hands as karateHands, spawn as karateSpawn } from './karate/spawn.js';
+import { hits as karateHits } from './karate/hits.js';
 import { FattyActor } from './fatty/actor.js';
-import { FATTY_SPAWN } from './fatty/spawn.js';
-import { FATTY_HITS } from './fatty/hits.js';
+import { spawn as fattySpawn } from './fatty/spawn.js';
+import { hits as fattyHits } from './fatty/hits.js';
 import { MotorcyclistActor } from './motorcyclist/actor.js';
-import { MOTORCYCLIST_SPAWN } from './motorcyclist/spawn.js';
-import { MOTORCYCLIST_HITS } from './motorcyclist/hits.js';
+import { spawn as motorcyclistSpawn } from './motorcyclist/spawn.js';
+import { hits as motorcyclistHits } from './motorcyclist/hits.js';
 import { InvisibleScalperActor, ScalperActor } from './scalper/actor.js';
-import { INVISIBLE_SCALPER_SPAWN, SCALPER_SPAWN } from './scalper/spawn.js';
+import { invisible as scalperInvisible, spawn as scalperSpawn } from './scalper/spawn.js';
 import { SpeechBubbleActor } from './props/speech-bubble-actor.js';
 import {
-  BOMB_SPAWN,
-  FLYING_HEART_SPAWN,
-  INVISIBLE_PROJECTILE_SPAWN,
-  SPEECH_BUBBLE_SPAWN,
+  bomb as propsBomb,
+  flyingHeart as propsFlyingHeart,
+  invisibleProjectile as propsInvisibleProjectile,
+  speechBubble as propsSpeechBubble,
 } from './props/spawn.js';
-import { PROPS_HITS } from './props/hits.js';
+import { hits as propsHits } from './props/hits.js';
 
 /** One kind of actor: the class that plays it and the artwork variant its pictures occupy. */
 interface ActorKind {
@@ -95,9 +95,9 @@ const player = family({
     [EntityKind.Player]: { actor: PlayerActor, artwork: ArtworkVariant.Player },
   },
   spawns: {
-    [SpawnPreset.Player]: PLAYER_SPAWN,
+    [SpawnPreset.Player]: playerSpawn,
   },
-  hits: PLAYER_HITS,
+  hits: playerHits,
 });
 
 const mafioso = family({
@@ -106,11 +106,11 @@ const mafioso = family({
     [EntityKind.MafiosoBlade]: { actor: MafiosoBladeActor, artwork: ArtworkVariant.Prop },
   },
   spawns: {
-    [SpawnPreset.MafiosoFromRight]: MAFIOSO_FROM_RIGHT_SPAWN,
-    [SpawnPreset.MafiosoFromLeft]: MAFIOSO_FROM_LEFT_SPAWN,
-    [SpawnPreset.MafiosoBlade]: MAFIOSO_BLADE_SPAWN,
+    [SpawnPreset.MafiosoFromRight]: mafiosoFromRight,
+    [SpawnPreset.MafiosoFromLeft]: mafiosoFromLeft,
+    [SpawnPreset.MafiosoBlade]: mafiosoBlade,
   },
-  hits: MAFIOSO_HITS,
+  hits: mafiosoHits,
 });
 
 const basketBaller = family({
@@ -119,10 +119,10 @@ const basketBaller = family({
     [EntityKind.Basketball]: { actor: BasketballActor, artwork: ArtworkVariant.Prop },
   },
   spawns: {
-    [SpawnPreset.BasketBaller]: BASKET_BALLER_SPAWN,
-    [SpawnPreset.Basketball]: BASKETBALL_SPAWN,
+    [SpawnPreset.BasketBaller]: basketBallerSpawn,
+    [SpawnPreset.Basketball]: basketBallerBall,
   },
-  hits: BASKET_BALLER_HITS,
+  hits: basketBallerHits,
 });
 
 const granny = family({
@@ -131,9 +131,9 @@ const granny = family({
     [EntityKind.GrannyPurse]: { actor: GrannyPurseActor, artwork: ArtworkVariant.Prop },
   },
   spawns: {
-    [SpawnPreset.GrannyFromRight]: GRANNY_FROM_RIGHT_SPAWN,
-    [SpawnPreset.GrannyFromLeft]: GRANNY_FROM_LEFT_SPAWN,
-    [SpawnPreset.GrannyPurse]: GRANNY_PURSE_SPAWN,
+    [SpawnPreset.GrannyFromRight]: grannyFromRight,
+    [SpawnPreset.GrannyFromLeft]: grannyFromLeft,
+    [SpawnPreset.GrannyPurse]: grannyPurse,
   },
 });
 
@@ -143,10 +143,10 @@ const gorilla = family({
     [EntityKind.GorillaAttack]: { actor: GorillaAttackActor, artwork: ArtworkVariant.Prop },
   },
   spawns: {
-    [SpawnPreset.Gorilla]: GORILLA_SPAWN,
-    [SpawnPreset.GorillaAttack]: GORILLA_ATTACK_SPAWN,
+    [SpawnPreset.Gorilla]: gorillaSpawn,
+    [SpawnPreset.GorillaAttack]: gorillaAttack,
   },
-  hits: GORILLA_HITS,
+  hits: gorillaHits,
 });
 
 const bulldog = family({
@@ -154,9 +154,9 @@ const bulldog = family({
     [EntityKind.Bulldog]: { actor: BulldogActor, artwork: ArtworkVariant.LowerLeft },
   },
   spawns: {
-    [SpawnPreset.Bulldog]: BULLDOG_SPAWN,
+    [SpawnPreset.Bulldog]: bulldogSpawn,
   },
-  hits: BULLDOG_HITS,
+  hits: bulldogHits,
 });
 
 const karate = family({
@@ -165,10 +165,10 @@ const karate = family({
     [EntityKind.KarateHands]: { actor: KarateHandsActor, artwork: ArtworkVariant.Prop },
   },
   spawns: {
-    [SpawnPreset.KarateGuy]: KARATE_GUY_SPAWN,
-    [SpawnPreset.KarateHands]: KARATE_HANDS_SPAWN,
+    [SpawnPreset.KarateGuy]: karateSpawn,
+    [SpawnPreset.KarateHands]: karateHands,
   },
-  hits: KARATE_HITS,
+  hits: karateHits,
 });
 
 const fatty = family({
@@ -176,9 +176,9 @@ const fatty = family({
     [EntityKind.Fatty]: { actor: FattyActor, artwork: ArtworkVariant.LowerLeft },
   },
   spawns: {
-    [SpawnPreset.Fatty]: FATTY_SPAWN,
+    [SpawnPreset.Fatty]: fattySpawn,
   },
-  hits: FATTY_HITS,
+  hits: fattyHits,
 });
 
 const motorcyclist = family({
@@ -186,9 +186,9 @@ const motorcyclist = family({
     [EntityKind.Motorcyclist]: { actor: MotorcyclistActor, artwork: ArtworkVariant.FullField },
   },
   spawns: {
-    [SpawnPreset.Motorcyclist]: MOTORCYCLIST_SPAWN,
+    [SpawnPreset.Motorcyclist]: motorcyclistSpawn,
   },
-  hits: MOTORCYCLIST_HITS,
+  hits: motorcyclistHits,
 });
 
 const scalper = family({
@@ -200,8 +200,8 @@ const scalper = family({
     },
   },
   spawns: {
-    [SpawnPreset.Scalper]: SCALPER_SPAWN,
-    [SpawnPreset.InvisibleScalper]: INVISIBLE_SCALPER_SPAWN,
+    [SpawnPreset.Scalper]: scalperSpawn,
+    [SpawnPreset.InvisibleScalper]: scalperInvisible,
   },
 });
 
@@ -216,12 +216,12 @@ const props = family({
     [EntityKind.Bomb]: { actor: BombActor, artwork: ArtworkVariant.Prop },
   },
   spawns: {
-    [SpawnPreset.SpeechBubble]: SPEECH_BUBBLE_SPAWN,
-    [SpawnPreset.FlyingHeart]: FLYING_HEART_SPAWN,
-    [SpawnPreset.InvisibleProjectile]: INVISIBLE_PROJECTILE_SPAWN,
-    [SpawnPreset.Bomb]: BOMB_SPAWN,
+    [SpawnPreset.SpeechBubble]: propsSpeechBubble,
+    [SpawnPreset.FlyingHeart]: propsFlyingHeart,
+    [SpawnPreset.InvisibleProjectile]: propsInvisibleProjectile,
+    [SpawnPreset.Bomb]: propsBomb,
   },
-  hits: PROPS_HITS,
+  hits: propsHits,
 });
 
 /** Every kind of actor; the compiler checks that none is missing. */
@@ -256,15 +256,15 @@ export const actorSpawns: Readonly<Record<SpawnPreset, ActorSpawn>> = {
 
 /** Every hit by id; the compiler checks coverage. */
 const HITS: Readonly<Record<InteractionId, HitDefinition>> = {
-  ...PLAYER_HITS,
-  ...MAFIOSO_HITS,
-  ...BASKET_BALLER_HITS,
-  ...GORILLA_HITS,
-  ...BULLDOG_HITS,
-  ...KARATE_HITS,
-  ...FATTY_HITS,
-  ...MOTORCYCLIST_HITS,
-  ...PROPS_HITS,
+  ...playerHits,
+  ...mafiosoHits,
+  ...basketBallerHits,
+  ...gorillaHits,
+  ...bulldogHits,
+  ...karateHits,
+  ...fattyHits,
+  ...motorcyclistHits,
+  ...propsHits,
   [InteractionId.Unreferenced]: UNREFERENCED_HIT,
 };
 

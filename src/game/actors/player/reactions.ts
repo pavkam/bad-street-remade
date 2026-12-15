@@ -1,5 +1,5 @@
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
-import { PLAYER_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { requiredAt } from '../../encoding.js';
 import { ActionMode, LinkedState, sameIdentity } from '../action.js';
 import { ActorDirection, Facing } from '../../entities/motion-rules.js';
@@ -127,7 +127,7 @@ export class PlayerReactionMoves {
   }
 
   *slidingKnockdown(): ActorSequence {
-    const move = PLAYER_MOVES.slidingKnockdown;
+    const move = moves.slidingKnockdown;
 
     this.player.state.actionMode = ActionMode.Locked;
     this.player.face('attacker');

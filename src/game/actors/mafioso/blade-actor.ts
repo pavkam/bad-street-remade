@@ -1,4 +1,4 @@
-import { MAFIOSO_BLADE_MOVES } from './blade-moves.js';
+import { moves } from './blade-moves.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
@@ -36,7 +36,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *doubleLinkedImpact(): ActorSequence {
-    const move = MAFIOSO_BLADE_MOVES.doubleLinkedImpact;
+    const move = moves.doubleLinkedImpact;
 
     this.beginLinkedImpact();
     this.interact(move.upperCut);
@@ -49,7 +49,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *upperLinkedImpact(): ActorSequence {
-    const move = MAFIOSO_BLADE_MOVES.upperLinkedImpact;
+    const move = moves.upperLinkedImpact;
 
     this.beginLinkedImpact();
     this.interact(move.cut);
@@ -59,7 +59,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *lowerLinkedImpact(): ActorSequence {
-    const move = MAFIOSO_BLADE_MOVES.lowerLinkedImpact;
+    const move = moves.lowerLinkedImpact;
 
     this.beginLinkedImpact();
     this.interact(move.cut);
@@ -69,7 +69,7 @@ export class MafiosoBladeActor extends EffectActor {
   }
 
   protected *crossingLinkedImpact(): ActorSequence {
-    const move = MAFIOSO_BLADE_MOVES.crossingLinkedImpact;
+    const move = moves.crossingLinkedImpact;
 
     this.beginLinkedImpact();
     this.interact(move.upperCut);

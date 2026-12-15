@@ -1,12 +1,12 @@
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
-import { motorcyclistSheet } from './poses.js';
+import { sheet } from './poses.js';
 
-const poses = motorcyclistSheet.frames;
+const poses = sheet.frames;
 
 /** Motorcyclist moves as named poses; he is flung away at a speed that falls every update. */
-export const MOTORCYCLIST_MOVES = {
-  motorcyclistImpact: {
+export const moves = {
+  impact: {
     impactCue: SoundCueId.Knockback,
     flungFirst: step(poses.ImpactRaised, { speed: 24.0 }),
     flungSecond: step(poses.ImpactRaised, { speed: 21.0 }),
@@ -14,7 +14,7 @@ export const MOTORCYCLIST_MOVES = {
     flungFourth: step(poses.ImpactRaised, { speed: 15.0 }),
     skidding: step(poses.ImpactRecoil, { speed: 12.0 }),
   },
-  finishMotorcyclistImpact: {
+  finishImpact: {
     healthCost: 10,
     finishCue: SoundCueId.FuseImpact,
     crash: step(poses.ImpactRecoil, { hold: 4, stop: true }),
