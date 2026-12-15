@@ -7,6 +7,7 @@ import {
   ArtworkVariant,
   type AssetVariantDefinition,
   ownerRecordSlot,
+  placeVariant,
 } from './artwork-rules.js';
 import { ActorDirection, BoundaryMode, FramePhase, headingOf } from './motion-rules.js';
 import { ENTITY_CAPACITY } from './entity-slots.js';
@@ -25,8 +26,8 @@ interface AssetAvailability {
   variant: AssetVariantDefinition;
   /**
    * A denied spawn is dropped from the encounter's schedule unless this is set, in which case
-   * the spawn is reported as not accepted and the level may retry it. It is set when the last
-   * variant tried was TallLeft or has no alternative.
+   * the spawn is reported as not accepted and the level may retry it. It is set when the variant
+   * has no twin to try.
    */
   retryLater: boolean;
 }
@@ -46,32 +47,6 @@ export class EntityAssets {
     private readonly spawns: Readonly<Record<number, ActorSpawn>>,
     private readonly renderer: Pick<SceneRenderer, 'ownerCells' | 'drawPropWithDoubledLines'>,
   ) {}
-
-  /**
-   * Scan the slots from the last to the first for an actor whose artwork blocks `inputVariant`.
-   * A shared variant is blocked by any actor holding shared artwork that overlaps its cells,
-   * including its own variant. A direct variant (the player's or a prop's) is blocked only by
-   * another actor holding that same variant.
-   */
-  findEntityUsingAssetVariantOrGroup(variant: AssetVariantDefinition): AssetAvailability {
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const current = this.entities.slot(entity).artwork;
-
-      if (variant.shared) {
-        if (current?.shared !== true) {
-          continue;
-        }
-
-        if (artworkRegionsOverlap(current, variant)) {
-          return { available: false, variant, retryLater: variant === ArtworkVariant.TallLeft };
-        }
-      } else if (variant === current) {
-        return { available: false, variant, retryLater: false };
-      }
-    }
-
-    return { available: true, variant, retryLater: false };
-  }
 
   assignAssetVariantStorageOwner(variant: AssetVariantDefinition, owner: number | undefined): void {
     for (const { cell } of artworkCells(variant)) {
@@ -154,21 +129,29 @@ export class EntityAssets {
     }
   }
 
+  /**
+   * Where the requested artwork fits beside the artwork held now (`placeVariant`), after a speech
+   * bubble has given way. A request denied a place is dropped when its variant has a twin (an
+   * ordinary or tall enemy: the spawn that finds both halves taken is skipped) and waits when it has
+   * none (the motorcyclist, a prop, a bubble). Measured on the 88 recorded plays: 36 spawns are
+   * dropped (a mafioso, granny, fatty or basket baller arriving while a motorcyclist holds the field).
+   */
   selectAvailableAssetVariant(requested: AssetVariantDefinition): AssetAvailability {
     this.removeSpeechBubbleOverlapping(requested);
-    const first = this.findEntityUsingAssetVariantOrGroup(requested);
+    const { placed } = placeVariant(
+      requested,
+      Array.from({ length: ENTITY_CAPACITY }, (_, entity) => this.entities.slot(entity)),
+    );
 
-    if (first.available) {
-      return first;
+    if (placed !== undefined) {
+      return { available: true, variant: placed, retryLater: false };
     }
 
-    const alternate = requested.twin;
-
-    if (alternate === undefined) {
-      return { available: false, variant: requested, retryLater: true };
-    }
-
-    return this.findEntityUsingAssetVariantOrGroup(alternate);
+    return {
+      available: false,
+      variant: requested.twin ?? requested,
+      retryLater: requested.twin === undefined,
+    };
   }
 
   resetEntityPool(): void {

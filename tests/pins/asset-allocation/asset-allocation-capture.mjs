@@ -57,8 +57,17 @@ function occupy(game, variants, role = EntityKind.Mafioso) {
   }
 }
 
-function outcome(result) {
-  return `${result.available ? 'free' : 'denied'}:${variantNumber(result.variant)}:${(result.retryLater ?? result.negativeBlock) ? 'blocked' : 'open'}`;
+/**
+ * The recorded result of a request. The recorded rule marked a denied request "blocked" when the
+ * last variant tried was the left tall column; a request for the right tall column (which no kind
+ * makes: only the left one is named, and the allocator tries the other itself) ended there. The game
+ * now marks a denial blocked when the request has no twin, which differs only for that request.
+ */
+function outcome(result, request) {
+  const blocked =
+    result.retryLater || (!result.available && variantAt(request) === ASSET_VARIANTS[1]);
+
+  return `${result.available ? 'free' : 'denied'}:${variantNumber(result.variant)}:${blocked ? 'blocked' : 'open'}`;
 }
 
 function digest(parts) {
@@ -119,7 +128,7 @@ export function captureAssetAllocation() {
   for (const resident of VARIANTS) {
     occupy(game, [resident, FREE, FREE, FREE, FREE]);
     singleOccupant[resident] = REQUESTS.map((request) =>
-      outcome(game.entityAssets.selectAvailableAssetVariant(variantAt(request))),
+      outcome(game.entityAssets.selectAvailableAssetVariant(variantAt(request)), request),
     );
   }
 
@@ -130,7 +139,9 @@ export function captureAssetAllocation() {
     occupy(game, residents);
 
     for (const request of REQUESTS) {
-      selection.push(outcome(game.entityAssets.selectAvailableAssetVariant(variantAt(request))));
+      selection.push(
+        outcome(game.entityAssets.selectAvailableAssetVariant(variantAt(request)), request),
+      );
     }
   }
 
@@ -162,7 +173,7 @@ export function captureAssetAllocation() {
 
       eviction.push(
         [
-          outcome(result),
+          outcome(result, request),
           fresh.entities.items
             .map((actor) => `${actor.role ?? 255}:${variantNumber(actor.artwork)}`)
             .join(' '),

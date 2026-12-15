@@ -1,4 +1,4 @@
-import { artworkRegionsOverlap, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import { type AssetVariantDefinition, placeVariant } from '../entities/artwork-rules.js';
 import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from '../entities/entity-slots.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -152,37 +152,6 @@ function recordWaves(
   return scene;
 }
 
-/**
- * Where a variant can be placed beside the ones held, twin included, or who blocks it. It restates
- * the allocator's rule (EntityAssets.selectAvailableAssetVariant) and tests/artwork-check.test.mjs
- * compares the two over every ordered pair of kinds, so they cannot drift.
- */
-export function placeArtwork(
-  requested: AssetVariantDefinition,
-  held: readonly { artwork: AssetVariantDefinition; label: string }[],
-): { placed: AssetVariantDefinition | undefined; blockers: string[] } {
-  const attempts = requested.twin === undefined ? [requested] : [requested, requested.twin];
-  const blockers: string[] = [];
-
-  for (const attempt of attempts) {
-    const here = held
-      .filter((other) =>
-        attempt.shared
-          ? other.artwork.shared && artworkRegionsOverlap(other.artwork, attempt)
-          : other.artwork === attempt,
-      )
-      .map((other) => other.label);
-
-    if (here.length === 0) {
-      return { placed: attempt, blockers: [] };
-    }
-
-    blockers.push(...here.filter((label) => !blockers.includes(label)));
-  }
-
-  return { placed: undefined, blockers };
-}
-
 /** The findings of one street entry. `artworkOf` is the game's role table (kind to artwork). */
 export function checkStreetEntry(
   scenario: StreetScenario,
@@ -236,7 +205,8 @@ export function checkStreetEntry(
         continue;
       }
 
-      const { placed, blockers } = placeArtwork(spawn.artwork, held);
+      const { placed, blockers: blocking } = placeVariant(spawn.artwork, held);
+      const blockers = blocking.map(({ label }) => label);
 
       if (placed === undefined) {
         findings.push({
