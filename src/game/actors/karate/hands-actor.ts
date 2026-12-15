@@ -1,4 +1,4 @@
-import { KARATE_HANDS_MOVES } from './hands-moves.js';
+import { moves } from './hands-moves.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
@@ -17,7 +17,7 @@ export class KarateHandsActor extends EffectActor {
   }
 
   protected *firstLinkedImpact(): ActorSequence {
-    const move = KARATE_HANDS_MOVES.firstLinkedImpact;
+    const move = moves.firstLinkedImpact;
 
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.linkedCommandMatches(), {
@@ -36,7 +36,7 @@ export class KarateHandsActor extends EffectActor {
   }
 
   protected *secondLinkedImpact(): ActorSequence {
-    const move = KARATE_HANDS_MOVES.secondLinkedImpact;
+    const move = moves.secondLinkedImpact;
 
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.linkedCommandMatches(), {

@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Granny's poses, in the order its sprite sheet holds them (never sort it). */
-export const grannySheet = poseSheet('granny', {
+export const sheet = poseSheet('granny', {
   WalkWide: { anchor: 24, hurt: { near: 8, far: 18, floor: 5, ceiling: 32 }, bearing: 4 },
   WalkUpright: { anchor: 24, hurt: { near: 9, far: 18, floor: 5, ceiling: 32 }, bearing: 6 },
   StepForward: { anchor: 24, hurt: { near: 8, far: 18, floor: 5, ceiling: 32 }, bearing: 4 },
@@ -17,11 +17,11 @@ export const grannySheet = poseSheet('granny', {
 });
 
 /** The GrannyPurse's poses, in the order its sprite sheet holds them (never sort it). */
-export const grannyPurseSheet = poseSheet('granny-purse', {
+export const purseSheet = poseSheet('granny-purse', {
   Purse: { anchor: 12, hurt: { near: 128, far: 128, floor: 127, ceiling: 127 }, bottomInset: 16 },
 });
 
-export const grannyPoses = {
-  [EntityKind.Granny]: grannySheet,
-  [EntityKind.GrannyPurse]: grannyPurseSheet,
+export const poses = {
+  [EntityKind.Granny]: sheet,
+  [EntityKind.GrannyPurse]: purseSheet,
 };

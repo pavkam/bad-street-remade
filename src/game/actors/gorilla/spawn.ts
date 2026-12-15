@@ -1,13 +1,13 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { type ActorSpawn, ENTER_AT_OWNER, enterFacingLeftAt } from '../../entities/entry.js';
 
-export const GORILLA_ATTACK_SPAWN = {
+export const attack = {
   role: EntityKind.GorillaAttack,
   health: 3,
   entry: ENTER_AT_OWNER,
 } as const satisfies ActorSpawn;
 
-export const GORILLA_SPAWN = {
+export const spawn = {
   role: EntityKind.Gorilla,
   health: 5,
   entry: enterFacingLeftAt(360),

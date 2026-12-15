@@ -1,4 +1,4 @@
-import { GRANNY_MOVES, purseThrowThreshold } from './moves.js';
+import { moves, purseThrowThreshold } from './moves.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -43,13 +43,13 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.grannyWalk();
-    } while (this.repeat(GRANNY_MOVES.grannyPatrol.patrolLaps));
+    } while (this.repeat(moves.patrol.patrolLaps));
 
     yield this.refresh();
   }
 
   protected *grannyRewardCheck(): ActorSequence {
-    const move = GRANNY_MOVES.grannyRewardCheck;
+    const move = moves.rewardCheck;
 
     if (this.recordBonusProgress()) {
       this.spawn(move.earnedBonusBubble);
@@ -97,11 +97,11 @@ export class GrannyActor extends CombatantActor {
   }
 
   protected *grannyWalk(): ActorSequence {
-    yield* this.presentFrames(GRANNY_MOVES.grannyWalk.stride);
+    yield* this.presentFrames(moves.walk.stride);
   }
 
   protected *grannyTurn(): ActorSequence {
-    const move = GRANNY_MOVES.grannyTurn;
+    const move = moves.turn;
 
     yield this.presentFrame(move.windUp);
     yield this.presentFrame(move.raise);
@@ -115,7 +115,7 @@ export class GrannyActor extends CombatantActor {
   }
 
   protected *grannyProjectileAttack(): ActorSequence {
-    const move = GRANNY_MOVES.grannyProjectileAttack;
+    const move = moves.projectileAttack;
 
     yield this.presentFrame(move.aim);
 

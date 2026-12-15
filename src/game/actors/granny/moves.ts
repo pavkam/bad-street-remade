@@ -3,10 +3,10 @@ import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { AssetVariantId } from '../shared/combat-moves.js';
 import { motionOptions, step } from '../shared/frames.js';
-import { grannySheet } from './poses.js';
+import { sheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
 
-const poses = grannySheet.frames;
+const poses = sheet.frames;
 
 /** The purse swings between drawn and raised; `duration` sets how fast. */
 function purseSwing(duration: number): readonly ActorFrame[] {
@@ -40,15 +40,15 @@ function speechBubble(behavior: SpawnBehavior): {
 }
 
 /** Granny moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
-export const GRANNY_MOVES = {
-  grannyPatrol: {
+export const moves = {
+  patrol: {
     patrolLaps: 4,
   },
   /**
    * Shakes her purse in front of the player. Each lap first checks whether the player has earned a
    * bonus; if so a bubble appears, otherwise she may show off the purse with a long routine.
    */
-  grannyRewardCheck: {
+  rewardCheck: {
     earnedBonusBubble: speechBubble(SpawnBehavior.Default),
     /** Two successive rolls at least this decline the show; otherwise it plays. */
     showOffThreshold: 198,
@@ -87,17 +87,17 @@ export const GRANNY_MOVES = {
     walkStep: step(poses.WalkWide, { hold: 4 }),
     shakeDown: [...purseSwing(2), ...purseSwing(3), ...purseSwing(4)],
   },
-  grannyWalk: {
+  walk: {
     stride: [step(poses.WalkWide, { hold: 2, speed: 3.0 }), step(poses.WalkUpright, { hold: 2 })],
   },
-  grannyTurn: {
+  turn: {
     windUp: step(poses.PurseDrawn, { stop: true }),
     raise: step(poses.PurseRaised, { hold: 2 }),
     turnCue: SoundCueId.GrannyTurn,
     turn: [step(poses.PurseDrawn, { hold: 2 }), step(poses.PurseRaised, { hold: 2 })],
     extraTurns: 1,
   },
-  grannyProjectileAttack: {
+  projectileAttack: {
     aim: step(poses.PurseDrawn),
     follow: step(poses.PurseDrawn),
     throwCue: SoundCueId.GrannyProjectile,

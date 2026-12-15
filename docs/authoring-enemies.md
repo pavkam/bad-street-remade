@@ -53,7 +53,7 @@ A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop
 
 ```ts
 export const MAFIOSO_MOVES = {
-  mafiosoWalk: {
+  walk: {
     stride: [
       step(poses.WalkWide, { hold: 2, ground: true, speed: 3.75 }),
       step(poses.WalkUpright, { hold: 2 }),
@@ -134,16 +134,16 @@ class BrawlerActor extends CombatantActor {
       create: () => this.strike(),
     });
     for (;;) {
-      for (const frame of MAFIOSO_MOVES.mafiosoWalk.stride) {
+      for (const frame of MAFIOSO_MOVES.walk.stride) {
         yield this.presentFrame(frame);
       }
     }
   }
 
   *strike() {
-    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[1]);
+    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[1]);
     this.interact({ definition: BRAWLER_HIT });
-    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[2]);
+    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[2]);
     yield this.remove();
   }
 }

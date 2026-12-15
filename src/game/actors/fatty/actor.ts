@@ -1,4 +1,4 @@
-import { FATTY_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -33,7 +33,7 @@ export class FattyActor extends CombatantActor {
   protected *fattyApproach(): ActorSequence {
     this.face('linked');
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'fattyStrike',
+      name: 'strike',
       create: () => this.fattyStrike(),
     });
 
@@ -43,7 +43,7 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *fattyStrike(): ActorSequence {
-    const move = FATTY_MOVES.fattyStrike;
+    const move = moves.strike;
 
     yield this.presentFrame(move.charge);
     this.state.actionMode = ActionMode.ForcedOnly;
@@ -62,7 +62,7 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *fattyWalk(): ActorSequence {
-    yield* this.presentFrames(FATTY_MOVES.fattyWalk.stride);
+    yield* this.presentFrames(moves.walk.stride);
   }
 
   protected *fattyRetreat(): ActorSequence {

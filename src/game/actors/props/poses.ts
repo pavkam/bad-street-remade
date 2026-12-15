@@ -51,7 +51,7 @@ export const bombSheet = poseSheet('bomb', {
   },
 });
 
-export const propsPoses = {
+export const poses = {
   [EntityKind.SpeechBubble]: speechBubbleSheet,
   [EntityKind.FlyingHeart]: flyingHeartSheet,
   [EntityKind.InvisibleProjectile]: invisibleProjectileSheet,

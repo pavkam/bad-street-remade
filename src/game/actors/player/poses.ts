@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Player's poses, in the order its sprite sheet holds them (never sort it). */
-export const playerSheet = poseSheet('player', {
+export const sheet = poseSheet('player', {
   WalkWide: { anchor: 22, hurt: { near: 4, far: 13, floor: 14, ceiling: 40 } },
   WalkUpright: { anchor: 22, hurt: { near: 8, far: 14, floor: 14, ceiling: 40 }, bearing: 4 },
   WalkFrontFoot: { anchor: 22, hurt: { near: 8, far: 14, floor: 14, ceiling: 40 }, bearing: 1 },
@@ -38,6 +38,6 @@ export const playerSheet = poseSheet('player', {
   SweepTurn: { anchor: 16, hurt: { near: 3, far: 10, floor: 15, ceiling: 37 } },
 });
 
-export const playerPoses = {
-  [EntityKind.Player]: playerSheet,
+export const poses = {
+  [EntityKind.Player]: sheet,
 };

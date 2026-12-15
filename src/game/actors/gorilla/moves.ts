@@ -3,12 +3,12 @@ import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
-import { gorillaAttackSheet, gorillaSheet } from './poses.js';
+import { attackSheet, sheet } from './poses.js';
 import { AssetVariantId } from '../shared/combat-moves.js';
 
-const attackPoses = gorillaAttackSheet.frames;
+const attackPoses = attackSheet.frames;
 
-const poses = gorillaSheet.frames;
+const poses = sheet.frames;
 
 /** The leap's flight is the same for the jump attack and the plain leap. */
 const LEAP_FLIGHT = {
@@ -32,8 +32,8 @@ const LEAP_FLIGHT = {
 } as const;
 
 /** Gorilla moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
-export const GORILLA_MOVES = {
-  gorillaNearAttack: {
+export const moves = {
+  nearAttack: {
     windUp: step(poses.KnuckleStand, { hold: 2 }),
     retreatWalks: 1,
   },
@@ -45,7 +45,7 @@ export const GORILLA_MOVES = {
   boundaryTurn: {
     turned: step(poses.KnuckleStand, { ground: true, stop: true }),
   },
-  gorillaProjectileAttack: {
+  projectileAttack: {
     windUp: step(poses.KnuckleStand, { stop: true }),
     throwSequence: [
       step(poses.KnuckleStand),
@@ -62,7 +62,7 @@ export const GORILLA_MOVES = {
       inheritFacing: true,
     },
   },
-  gorillaJumpAttack: {
+  jumpAttack: {
     ...LEAP_FLIGHT,
     windUp: step(poses.KnuckleStand, { stop: true }),
     /** A shockwave particle is thrown out as he comes down. */
@@ -75,22 +75,22 @@ export const GORILLA_MOVES = {
     },
     recover: step(poses.KnuckleStand),
   },
-  gorillaWalk: {
+  walk: {
     stride: [
       step(poses.WalkBent, { hold: 3, shift: -2, speed: 3.0 }),
       step(poses.KnuckleStand, { hold: 3, ground: true }),
       step(poses.WalkTall, { hold: 3 }),
     ],
   },
-  gorillaLeap: {
+  leap: {
     ...LEAP_FLIGHT,
     windUp: step(poses.KnuckleStand, { speed: 7.5 }),
   },
-  swingGorillaArms: {
+  swingArms: {
     reachFirst: step(attackPoses.ArmFirst, { stop: true }),
     holdFirst: step(attackPoses.ArmFirst, { hold: 2 }),
     reachSecond: step(attackPoses.ArmSecond),
     holdSecond: step(attackPoses.ArmSecond, { hold: 2 }),
-    hit: { definition: InteractionId.GorillaArms, anchor: null },
+    hit: { definition: InteractionId.Arms, anchor: null },
   },
 } as const;

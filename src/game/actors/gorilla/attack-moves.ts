@@ -1,14 +1,14 @@
 import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
-import { gorillaAttackSheet } from './poses.js';
+import { attackSheet } from './poses.js';
 
-const poses = gorillaAttackSheet.frames;
+const poses = attackSheet.frames;
 
 /** Gorilla attack effects as named poses. */
-export const GORILLA_ATTACK_MOVES = {
+export const moves = {
   spinBanana: {
     forwardSpin: step(poses.Banana, { speed: 15.0 }),
     backwardSpin: step(poses.Banana, { speed: 15.0 }),
-    hit: { definition: InteractionId.GorillaBanana, anchor: null },
+    hit: { definition: InteractionId.Banana, anchor: null },
   },
 } as const;

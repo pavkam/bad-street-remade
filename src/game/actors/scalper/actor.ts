@@ -1,4 +1,4 @@
-import { SCALPER_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { toByte } from '../../encoding.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -54,12 +54,12 @@ export abstract class ScalperBaseActor extends GameActor {
 
   protected *pauseAndPatrol(): ActorSequence {
     for (;;) {
-      yield this.presentFrame(SCALPER_MOVES.scalperPatrol.pause);
-      yield this.presentFrame(SCALPER_MOVES.scalperPatrol.lookAround);
+      yield this.presentFrame(moves.patrol.pause);
+      yield this.presentFrame(moves.patrol.lookAround);
 
       do {
         yield* this.scalperWalk();
-      } while (this.repeat(SCALPER_MOVES.scalperPatrol.extraWalks));
+      } while (this.repeat(moves.patrol.extraWalks));
     }
   }
 
@@ -71,7 +71,7 @@ export abstract class ScalperBaseActor extends GameActor {
 
     do {
       yield* this.scalperWalk();
-    } while (this.repeat(SCALPER_MOVES.scalperPatrol.extraWalks));
+    } while (this.repeat(moves.patrol.extraWalks));
 
     yield* this.pauseAndPatrol();
   }
@@ -90,7 +90,7 @@ export abstract class ScalperBaseActor extends GameActor {
   }
 
   protected *scalperPlayerEncounter(): ActorSequence {
-    const move = SCALPER_MOVES.scalperPlayerEncounter;
+    const move = moves.playerEncounter;
 
     if (!this.hasTimeoutEvent()) {
       if (this.clearLinkCount()) {
@@ -129,11 +129,11 @@ export abstract class ScalperBaseActor extends GameActor {
   }
 
   protected *scalperWalk(): ActorSequence {
-    yield* this.presentFrames(SCALPER_MOVES.scalperWalk.stride);
+    yield* this.presentFrames(moves.walk.stride);
   }
 
   protected *scalperRun(): ActorSequence {
-    yield* this.presentFrames(SCALPER_MOVES.scalperRun.stride);
+    yield* this.presentFrames(moves.run.stride);
   }
 
   /** Clears the link count and says whether it had counted at least one near-player encounter. */

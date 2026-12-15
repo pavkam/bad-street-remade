@@ -1,15 +1,15 @@
 import { EntityKind } from '../entities/kinds.js';
-import { playerPoses } from './player/poses.js';
-import { mafiosoPoses } from './mafioso/poses.js';
-import { basketBallerPoses } from './basket-baller/poses.js';
-import { grannyPoses } from './granny/poses.js';
-import { gorillaPoses } from './gorilla/poses.js';
-import { bulldogPoses } from './bulldog/poses.js';
-import { karatePoses } from './karate/poses.js';
-import { fattyPoses } from './fatty/poses.js';
-import { motorcyclistPoses } from './motorcyclist/poses.js';
-import { scalperPoses } from './scalper/poses.js';
-import { propsPoses } from './props/poses.js';
+import { poses as playerPoses } from './player/poses.js';
+import { poses as mafiosoPoses } from './mafioso/poses.js';
+import { poses as basketBallerPoses } from './basket-baller/poses.js';
+import { poses as grannyPoses } from './granny/poses.js';
+import { poses as gorillaPoses } from './gorilla/poses.js';
+import { poses as bulldogPoses } from './bulldog/poses.js';
+import { poses as karatePoses } from './karate/poses.js';
+import { poses as fattyPoses } from './fatty/poses.js';
+import { poses as motorcyclistPoses } from './motorcyclist/poses.js';
+import { poses as scalperPoses } from './scalper/poses.js';
+import { poses as propsPoses } from './props/poses.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   type Pose,

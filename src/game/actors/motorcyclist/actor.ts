@@ -1,4 +1,4 @@
-import { MOTORCYCLIST_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
@@ -24,12 +24,12 @@ export class MotorcyclistActor extends EffectActor {
   }
 
   protected *motorcyclistImpact(): ActorSequence {
-    const move = MOTORCYCLIST_MOVES.motorcyclistImpact;
+    const move = moves.impact;
 
     this.state.actionMode = ActionMode.Locked;
     this.sound(move.impactCue);
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'finishMotorcyclistImpact',
+      name: 'finishImpact',
       create: () => this.finishMotorcyclistImpact(),
     });
     yield this.presentFrame(move.flungFirst);
@@ -43,7 +43,7 @@ export class MotorcyclistActor extends EffectActor {
   }
 
   protected *finishMotorcyclistImpact(): ActorSequence {
-    const move = MOTORCYCLIST_MOVES.finishMotorcyclistImpact;
+    const move = moves.finishImpact;
 
     this.hurt(move.healthCost);
     this.sound(move.finishCue);

@@ -1,18 +1,18 @@
 import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
-import { scalperSheet } from './poses.js';
+import { sheet } from './poses.js';
 
-const poses = scalperSheet.frames;
+const poses = sheet.frames;
 
 /** Scalper moves as named, timed poses. Decisions stay in the actor's methods. */
-export const SCALPER_MOVES = {
-  scalperPatrol: {
+export const moves = {
+  patrol: {
     pause: step(poses.WalkUpright, { hold: 4, stop: true }),
     lookAround: step(poses.WalkUpright, { hold: 4 }),
     extraWalks: 1,
   },
-  scalperPlayerEncounter: {
+  playerEncounter: {
     extraRuns: 1,
     openCoat: step(poses.OpenCoat, { hold: 2, stop: true }),
     /** Shown when the bomb attempt failed and no heart is offered either. */
@@ -36,14 +36,14 @@ export const SCALPER_MOVES = {
       inheritFacing: true,
     },
   },
-  scalperWalk: {
+  walk: {
     stride: [
       step(poses.WalkUpright, { hold: 2, speed: 3.0 }),
       step(poses.WalkWide, { hold: 2 }),
       step(poses.WalkForward, { hold: 2 }),
     ],
   },
-  scalperRun: {
+  run: {
     stride: [
       step(poses.WalkUpright, { speed: 6.0 }),
       step(poses.WalkWide),

@@ -1,0 +1,161 @@
+// The names the authored tables had before moves, hits and exports dropped their actor's name
+// (mafiosoNearAttack -> nearAttack, BulldogBite -> Bite, MAFIOSO_MOVES -> moves). The pins hash the
+// values under their recorded names, so these tables map the new names back; nothing else about
+// the pinned values changed.
+const LEGACY_MOVES = {
+  'player/moves': {
+    export: 'PLAYER_MOVES',
+    keys: {},
+  },
+  'mafioso/moves': {
+    export: 'MAFIOSO_MOVES',
+    keys: {
+      walk: 'mafiosoWalk',
+      fastWalk: 'mafiosoFastWalk',
+      nearAttack: 'mafiosoNearAttack',
+      patrol: 'mafiosoPatrol',
+      marginApproach: 'mafiosoMarginApproach',
+      marginAttack: 'mafiosoMarginAttack',
+      fastAttack: 'mafiosoFastAttack',
+      slowAttack: 'mafiosoSlowAttack',
+      repeatedAttack: 'mafiosoRepeatedAttack',
+      firstStrike: 'mafiosoFirstStrike',
+      secondStrike: 'mafiosoSecondStrike',
+      thirdStrike: 'mafiosoThirdStrike',
+      fourthStrike: 'mafiosoFourthStrike',
+    },
+  },
+  'mafioso/blade-moves': {
+    export: 'MAFIOSO_BLADE_MOVES',
+    keys: {},
+  },
+  'basket-baller/moves': {
+    export: 'BASKET_BALLER_MOVES',
+    keys: {
+      patrol: 'basketBallerPatrol',
+      walk: 'basketBallerWalk',
+    },
+  },
+  'basket-baller/ball-moves': {
+    export: 'BASKETBALL_MOVES',
+    keys: {},
+  },
+  'granny/moves': {
+    export: 'GRANNY_MOVES',
+    keys: {
+      patrol: 'grannyPatrol',
+      rewardCheck: 'grannyRewardCheck',
+      walk: 'grannyWalk',
+      turn: 'grannyTurn',
+      projectileAttack: 'grannyProjectileAttack',
+    },
+  },
+  'gorilla/moves': {
+    export: 'GORILLA_MOVES',
+    keys: {
+      nearAttack: 'gorillaNearAttack',
+      projectileAttack: 'gorillaProjectileAttack',
+      jumpAttack: 'gorillaJumpAttack',
+      walk: 'gorillaWalk',
+      leap: 'gorillaLeap',
+      swingArms: 'swingGorillaArms',
+    },
+  },
+  'gorilla/attack-moves': {
+    export: 'GORILLA_ATTACK_MOVES',
+    keys: {},
+  },
+  'bulldog/moves': {
+    export: 'BULLDOG_MOVES',
+    keys: {
+      nearAttack: 'bulldogNearAttack',
+      standingAttack: 'bulldogStandingAttack',
+      soundAttack: 'bulldogSoundAttack',
+      leapAttack: 'bulldogLeapAttack',
+      linkedAttack: 'bulldogLinkedAttack',
+      hop: 'bulldogHop',
+    },
+  },
+  'karate/moves': {
+    export: 'KARATE_GUY_MOVES',
+    keys: {
+      nearAttack: 'karateGuyNearAttack',
+      linkedAttack: 'karateGuyLinkedAttack',
+      walk: 'karateGuyWalk',
+      firstProjectile: 'karateGuyFirstProjectile',
+      secondProjectile: 'karateGuySecondProjectile',
+    },
+  },
+  'karate/hands-moves': {
+    export: 'KARATE_HANDS_MOVES',
+    keys: {},
+  },
+  'fatty/moves': {
+    export: 'FATTY_MOVES',
+    keys: {
+      strike: 'fattyStrike',
+      walk: 'fattyWalk',
+    },
+  },
+  'motorcyclist/moves': {
+    export: 'MOTORCYCLIST_MOVES',
+    keys: {
+      impact: 'motorcyclistImpact',
+      finishImpact: 'finishMotorcyclistImpact',
+    },
+  },
+  'scalper/moves': {
+    export: 'SCALPER_MOVES',
+    keys: {
+      patrol: 'scalperPatrol',
+      playerEncounter: 'scalperPlayerEncounter',
+      walk: 'scalperWalk',
+      run: 'scalperRun',
+    },
+  },
+  'props/speech-bubble-moves': {
+    export: 'SPEECH_BUBBLE_MOVES',
+    keys: {},
+  },
+  'props/thrown-object-moves': {
+    export: 'THROWN_OBJECT_MOVES',
+    keys: {},
+  },
+};
+
+/** The hits as the recorded fixtures name them (new name -> recorded name). */
+export const LEGACY_HIT_NAMES = {
+  OuterStrike: 'MafiosoOuterStrike',
+  Banana: 'GorillaBanana',
+  Roll: 'KarateRoll',
+  DiagonalBlast: 'KarateDiagonalBlast',
+  HorizontalBlast: 'KarateHorizontalBlast',
+  Bite: 'BulldogBite',
+  Arms: 'GorillaArms',
+  Belly: 'FattyBelly',
+};
+
+/** [recorded export name, moves table under its recorded move names] for a family's moves module. */
+export async function legacyMoves(module) {
+  const { export: exportName, keys } = LEGACY_MOVES[module];
+  const { moves } = await import(`../../dist/game/actors/${module}.js`);
+
+  return [
+    exportName,
+    Object.fromEntries(Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value])),
+  ];
+}
+
+/** An enum object (InteractionId) with its members under the recorded names, in value order. */
+export function legacyHitIds(ids) {
+  return Object.fromEntries(
+    Object.entries(ids).map(([name, value]) => [LEGACY_HIT_NAMES[name] ?? name, value]),
+  );
+}
+
+/** The recorded name of a move, given the dist path of the module that holds it. */
+export function legacyMoveName(modulePath, key) {
+  const module = modulePath.replace(/^game\/actors\//, '').replace(/\.js$/, '');
+
+  return LEGACY_MOVES[module]?.keys[key] ?? key;
+}

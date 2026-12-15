@@ -1,4 +1,4 @@
-import { GORILLA_MOVES } from './moves.js';
+import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -48,14 +48,14 @@ export class GorillaActor extends CombatantActor {
       this.face('linked');
       yield* this.gorillaWalk();
       this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
-        name: 'gorillaNearAttack',
+        name: 'nearAttack',
         create: () => this.gorillaNearAttack(),
       });
     }
   }
 
   protected *gorillaNearAttack(): ActorSequence {
-    const move = GORILLA_MOVES.gorillaNearAttack;
+    const move = moves.nearAttack;
 
     yield this.presentFrame(move.windUp);
     yield* this.gorillaProjectileAttack();
@@ -69,7 +69,7 @@ export class GorillaActor extends CombatantActor {
   }
 
   protected *boundaryApproach(): ActorSequence {
-    const move = GORILLA_MOVES.boundaryApproach;
+    const move = moves.boundaryApproach;
 
     this.disableLinkedCommandBypass();
     this.face('linked');
@@ -115,12 +115,12 @@ export class GorillaActor extends CombatantActor {
 
   protected *boundaryTurn(): ActorSequence {
     this.face('linked');
-    yield this.presentFrame(GORILLA_MOVES.boundaryTurn.turned);
+    yield this.presentFrame(moves.boundaryTurn.turned);
     yield this.refresh();
   }
 
   protected *gorillaProjectileAttack(): ActorSequence {
-    const move = GORILLA_MOVES.gorillaProjectileAttack;
+    const move = moves.projectileAttack;
 
     this.state.actionMode = ActionMode.ForcedOnly;
     this.face('linked');
@@ -140,7 +140,7 @@ export class GorillaActor extends CombatantActor {
   }
 
   protected *gorillaJumpAttack(): ActorSequence {
-    const move = GORILLA_MOVES.gorillaJumpAttack;
+    const move = moves.jumpAttack;
 
     yield this.presentFrame(move.windUp);
 
@@ -166,11 +166,11 @@ export class GorillaActor extends CombatantActor {
   }
 
   protected *gorillaWalk(): ActorSequence {
-    yield* this.presentFrames(GORILLA_MOVES.gorillaWalk.stride);
+    yield* this.presentFrames(moves.walk.stride);
   }
 
   protected *gorillaLeap(): ActorSequence {
-    const move = GORILLA_MOVES.gorillaLeap;
+    const move = moves.leap;
 
     yield this.presentFrame(move.windUp);
     this.state.actionMode = ActionMode.Locked;

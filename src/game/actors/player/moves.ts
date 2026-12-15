@@ -3,11 +3,11 @@ import { SpawnBehavior } from '../action.js';
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from '../shared/frames.js';
-import { playerSheet } from './poses.js';
+import { sheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
 import type { JumpArcs } from '../shared/types.js';
 
-const poses = playerSheet.frames;
+const poses = sheet.frames;
 
 /** Horizontal shift of the rising strike's first two arc steps, then of the remaining steps. */
 const LAUNCH_SHIFT = 6;
@@ -51,7 +51,7 @@ function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArc
 const READY_ON_GROUND: ActorFrame = step(poses.Ready, { ground: true, stop: true });
 
 /** Moves authored as named, timed poses, in order of play. Decisions stay in the actor's methods. */
-export const PLAYER_MOVES = {
+export const moves = {
   /** Hop into the air along a fixed vertical arc, hitting low on every step, then land. */
   risingStrike: {
     windUp: step(poses.Ready, { hold: 2, stop: true }),

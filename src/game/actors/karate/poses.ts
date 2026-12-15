@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The KarateGuy's poses, in the order its sprite sheet holds them (never sort it). */
-export const karateGuySheet = poseSheet('karate-guy', {
+export const sheet = poseSheet('karate-guy', {
   RollSide: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
   RollTucked: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
   RollFront: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
@@ -15,7 +15,7 @@ export const karateGuySheet = poseSheet('karate-guy', {
 });
 
 /** The KarateHands's poses, in the order its sprite sheet holds them (never sort it). */
-export const karateHandsSheet = poseSheet('karate-hands', {
+export const handsSheet = poseSheet('karate-hands', {
   Diagonal: {
     anchor: 12,
     hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
@@ -28,7 +28,7 @@ export const karateHandsSheet = poseSheet('karate-hands', {
   },
 });
 
-export const karatePoses = {
-  [EntityKind.KarateGuy]: karateGuySheet,
-  [EntityKind.KarateHands]: karateHandsSheet,
+export const poses = {
+  [EntityKind.KarateGuy]: sheet,
+  [EntityKind.KarateHands]: handsSheet,
 };

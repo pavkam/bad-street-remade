@@ -13,7 +13,7 @@ function bulldogPose(drawing: Pick<PoseDraft, 'bearing' | 'blank'>): PoseDraft {
 }
 
 /** The bulldog's poses, in the order its sprite sheet holds them (never sort it). */
-export const bulldogSheet = poseSheet('bulldog', {
+export const sheet = poseSheet('bulldog', {
   SitWide: bulldogPose({ bearing: 2 }),
   SitUpright: bulldogPose({ bearing: 3 }),
   CrouchWide: bulldogPose({ bearing: 2 }),
@@ -26,4 +26,4 @@ export const bulldogSheet = poseSheet('bulldog', {
   Blank: bulldogPose({ blank: true }),
 });
 
-export const bulldogPoses = { [EntityKind.Bulldog]: bulldogSheet };
+export const poses = { [EntityKind.Bulldog]: sheet };

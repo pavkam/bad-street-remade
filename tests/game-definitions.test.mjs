@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { GAME_DEFINITIONS } from '../dist/game/actors/families.js';
+import { legacyHitIds } from './adapters/legacy-names.mjs';
 import { InteractionId } from '../dist/game/actors/interactions.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
@@ -16,7 +17,7 @@ test('the assembled game definitions and their numbering are unchanged', () => {
   const assembled = JSON.stringify({
     kinds: EntityKind,
     presets: SpawnPreset,
-    hits: InteractionId,
+    hits: legacyHitIds(InteractionId),
     variants,
     spawns,
     roles,

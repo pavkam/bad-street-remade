@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
+import { legacyMoveName } from '../adapters/legacy-names.mjs';
 
 // Names for the original instrument slots belong to the historical correspondence.
 const originalPatchOrder = [
@@ -158,9 +159,8 @@ export async function catalog(root) {
   uses[4].push('extra life award');
 
   for (const family of actors) {
-    const { ANIMATION_CONTENT, ...exports } = await module(
-      MOVES_MODULE[family] ?? `data/actor-animations/${family}.js`,
-    );
+    const movesModule = MOVES_MODULE[family] ?? `data/actor-animations/${family}.js`;
+    const { ANIMATION_CONTENT, ...exports } = await module(movesModule);
 
     // Moves authored as named parts (e.g. PLAYER_MOVES) name each cue request `<name>Cue`;
     // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.
@@ -175,7 +175,7 @@ export async function catalog(root) {
       ];
 
       for (const selection of new Set(selections)) {
-        uses[selection % 128].push(`${family}.${action}`);
+        uses[selection % 128].push(`${family}.${legacyMoveName(movesModule, action)}`);
       }
     }
   }
