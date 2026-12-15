@@ -1,8 +1,14 @@
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
-import { ActorDirection, type BoundaryMode, Facing } from './motion-rules.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
+import {
+  ActorDirection,
+  type BoundaryMode,
+  Facing,
+  FramePhase,
+  type MotionPhase,
+} from './motion-rules.js';
+import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { wrapPage } from '../world/projection.js';
 import { GameParameters } from '../parameters.js';
@@ -57,13 +63,17 @@ export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
   readonly slot: number;
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
-  attackerHeading: ActorDirection;
-  /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
-  role: number;
+  blowDirection: ActorDirection;
+  /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
+  role: number | undefined;
   /** Timer steps left before the actor times out; null for an actor without a timer. */
   timeout: number | null;
   timeoutTrigger: number;
   health: number;
+  /**
+   * The actor's heading: +1 right, -1 left. It follows `facing` when an action is selected, but a
+   * blow, a launch and the bomb's bounce set it without turning the picture, so it is its own value.
+   */
   direction: ActorDirection;
   horizontalDelta: number;
   actionMode: ActionMode;
@@ -85,10 +95,17 @@ export interface Entity {
    * update; hits and the rules that compare positions read it.
    */
   projectedX: number;
-  /** Snapshot of shownPose at the start of the update; hits and placement read it. */
-  geometryPose: Pose | undefined;
-  /** Snapshot of facing at the start of the update. */
-  geometryFacing: Facing;
+  /**
+   * The pose the last render step committed: shownPose as it was at the start of the update, which
+   * hit tests and placement read. It differs from shownPose only for an entity that was launched
+   * during the update (it has no committed pose yet, so it carries its slot's previous occupant's).
+   */
+  committedPose: Pose | undefined;
+  /**
+   * The facing the last render step committed, which hit tests and the mirror shift read. A script
+   * (or the turn at a street edge) changes `facing` at once; this follows at the next render step.
+   */
+  committedFacing: Facing;
   /**
    * The pose the entity draws now, resolved from `selectedPose` when its frame phase is pending, or
    * undefined while nothing is selected. The drawing compares it by identity: a pose is one object.
@@ -117,11 +134,17 @@ export interface Entity {
   /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
   boundaryMode: BoundaryMode;
   boundaryState: BoundarySide;
-  motionPhase: number;
-  movingLeft: boolean;
+  motionPhase: MotionPhase;
+  /**
+   * The heading of the horizontal motion in progress: the direction when the last speed frame was
+   * presented, right at every selection, turned by a street-edge turn. A launched actor copies it
+   * beside its creator's direction, so the two differ for such an actor (a speech bubble).
+   */
+  motionHeading: ActorDirection;
   motionRate: number;
   selectedPose: Pose | undefined;
-  framePhase: number;
+  /** Undefined until the entity presents its first pose. */
+  framePhase: FramePhase | undefined;
   /** Updates left of the shown frame. */
   frameDuration: number;
   /**
@@ -160,7 +183,7 @@ export class EntityPool {
 
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
-    attackerHeading: ActorDirection.Right,
+    blowDirection: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
     timeoutTrigger: 0,
@@ -177,8 +200,8 @@ export class EntityPool {
     spawnPreset: 0,
     xFraction: 0,
     projectedX: 0,
-    geometryPose: INITIAL_POSE,
-    geometryFacing: Facing.Right,
+    committedPose: INITIAL_POSE,
+    committedFacing: Facing.Right,
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
@@ -190,10 +213,10 @@ export class EntityPool {
     boundaryMode: 0,
     boundaryState: 'unset',
     motionPhase: 0,
-    movingLeft: false,
+    motionHeading: ActorDirection.Right,
     motionRate: 0,
     selectedPose: INITIAL_POSE,
-    framePhase: 0,
+    framePhase: FramePhase.Pending,
     frameDuration: 0,
     frameStarted: false,
     previousArtwork: ArtworkVariant.TallLeft,
@@ -270,9 +293,9 @@ export class EntityPool {
       actor.animationFrame = 0;
       actor.xFraction = 0;
       actor.projectedX = 0;
-      actor.geometryPose = INITIAL_POSE;
+      actor.committedPose = INITIAL_POSE;
       actor.motionPhase = 0;
-      actor.movingLeft = false;
+      actor.motionHeading = ActorDirection.Right;
       actor.motionRate = 0;
     }
 
@@ -300,7 +323,7 @@ export class EntityPool {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const entity = this.slot(slot);
 
-      if (!isUnusedEntityRole(entity.role)) {
+      if (entity.role !== undefined) {
         yield { slot, entity };
       }
     }
@@ -318,7 +341,7 @@ export class EntityPool {
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (isUnusedEntityRole(this.slot(slot).role)) {
+      if (this.slot(slot).role === undefined) {
         return { found: true, slot };
       }
     }
@@ -396,7 +419,7 @@ export class EntityPool {
     }
 
     for (let slot = 0; slot < ENTITY_CAPACITY; slot++) {
-      if (isUnusedEntityRole(this.slot(slot).role)) {
+      if (this.slot(slot).role === undefined) {
         return { available: true, slot, occupiedAssets };
       }
     }

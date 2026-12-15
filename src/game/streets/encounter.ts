@@ -1,10 +1,10 @@
 import { ArtworkVariant } from '../entities/artwork-rules.js';
 import type { EntityAssets } from '../entities/assets.js';
+import { EntityKind } from '../entities/kinds.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetCamera } from '../world/street-camera.js';
 import type { GameComponents } from '../components.js';
-import { EntityRole } from '../entities/entity-slots.js';
 import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
@@ -183,7 +183,7 @@ export class Encounter extends Script<boolean> {
         accepted = result.accepted;
         this.spawnedThisTick += Number(result.initialized);
 
-        if (accepted && this.game.entities.items[free.slot]?.role === EntityRole.Player) {
+        if (accepted && this.game.entities.items[free.slot]?.role === EntityKind.Player) {
           return ScriptSignal.Pause;
         }
       }

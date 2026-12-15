@@ -439,3 +439,21 @@ Two players, one set (`GameInput.players[2]`, same commit series): the writers o
 Pins: `tests/adapters/session-probe.mjs` watches `readActiveControls` and `resetForNewSession` and keeps the byte itself (`fireByteOf`, `setFireByte`, `readFireHistoryOf`), so every recorded value is unchanged.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/input/controls.ts` and `fire-history.ts` from the parent of #786's first commit.
+
+## `FrameState.Uninitialized` (#739)
+
+Removed from `src/game/entities/motion-rules.ts`: the constant `FrameState = { Uninitialized: 255 }`. Writer and reader trace (`rg FrameState` over `src`, `tests` and `tools` at the parent commit): no TypeScript writer stores it and no reader compares with it; no selector, callback table or recorded fixture names it (the entity record's frame bytes are `framePhase`, written with `FramePhase`, and `animationFrame`). It was a name for a byte of the original that the browser game never holds.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/motion-rules.ts`.
+
+## `MotionPhase.Inactive` and the idle byte values (#739)
+
+Removed from `src/game/entities/motion-rules.ts`: `MotionPhase.Inactive = 255` and `isMotionRunning` (a byte below 128 moves the actor). `entity.motionPhase` is now undefined (still), `'continuous'` (the original's 127, which never counts down) or the number of updates left. Writer trace (`rg motionPhase src`): the only stores are 0 (pool start and reset, `stopEntityHorizontalMotion`, `leaveStage`), 20 (`RESTARTED_MOTION_PHASE`, vertical steps), `Continuous` (a speed frame), `Inactive` (a stopped frame, a selection, a spawn, the end of a countdown), a count one lower than a running value, and a launched actor's copy of its creator's. No writer stores 128 to 254, so `>= 128` and `=== 255` behave alike and the one idle value can be `undefined`. The only reader is the motion step in `entities/motion.ts`. The entity adapter (`tests/adapters/recorded/recorded-entity.mjs`) maps undefined to 255, 'continuous' to 127 and, reading a fixture or a captured random byte, every byte from 128 up to undefined; no fixture changes.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/motion-rules.ts`.
+
+## `EntityRole.Unused`, `EntityRole.Player` and `isUnusedEntityRole` (#739)
+
+Removed from `src/game/entities/entity-slots.ts`. A free slot has no role (`role` is `undefined`); the player's role is `EntityKind.Player`. Writer trace (`rg "role = " src`): the only writers of the free value were `Actor.remove`, `EntityAssets.releaseEntityAssetStorage`'s speech-bubble release, the pool reset and the scene reset (`scene/setup.ts`); spawning writes a kind below 128. Every reader asked one question, "is the slot free?" (the pool's free-slot search and `inUse()`, `hud`, `geometry` candidates, the render views), so each now compares with undefined. The recorded 255 lives in the entity adapter (`tests/adapters/recorded/recorded-entity.mjs`), and the captures that wrote 255 write undefined or go through `setRecorded`.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/entity-slots.ts`.

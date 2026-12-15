@@ -111,11 +111,18 @@ function lcg(seed) {
 /** The unit factors of the build being run (see --new-unit): field name to its factor. */
 let unitFactors = new Map();
 
+/**
+ * How the build being run presents an entity record in the form the recordings hold: the adapter the
+ * build brings (tests/adapters/recorded/recorded-entity.mjs; tests/adapters/recorded-entity.mjs before the folder), so a field that was renamed or changed its
+ * representation compares as what it was. A build without one is compared as it is.
+ */
+let recordedForm = (entity) => entity;
+
 /** Every field of an entity record, and the picture of a pose, as one line. */
 function rowOf(entity) {
   const fields = [];
 
-  for (const [key, value] of Object.entries(entity)) {
+  for (const [key, value] of Object.entries(recordedForm(entity))) {
     if (value === undefined) {
       fields.push(`${key}=unset`);
     } else if (value !== null && typeof value === 'object') {
@@ -137,6 +144,9 @@ function rowOf(entity) {
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
+  const recorded = await here('tests/adapters/recorded/recorded-entity.mjs')
+    .catch(() => here('tests/adapters/recorded-entity.mjs'))
+    .catch(() => undefined);
   const [spawnPresets, action, streets, stage, components, motion] = await Promise.all([
     here('dist/game/entities/spawn-presets.js'),
     here('dist/game/actors/action.js'),
@@ -156,6 +166,7 @@ async function load(directory) {
     startStreet: stage.startStreet,
     GameComponents: components.GameComponents,
     MotionPhase: motion.MotionPhase,
+    recordedEntity: recorded?.recordedEntity,
   };
 }
 
@@ -490,6 +501,7 @@ const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDire
 /** Run a scenario on a build; the new build's unit factors apply to what it reports. */
 function runOn(build, scenario, keepRows) {
   unitFactors = build === newBuild ? newUnits : new Map();
+  recordedForm = build.recordedEntity ?? ((entity) => entity);
 
   return scenario.run(build, keepRows);
 }

@@ -22,7 +22,7 @@ export function gameObservation({ session, entities, camera }) {
     timeSeconds: session.stageSecondsRemaining,
     worldColumn: camera.worldColumn,
     actors: entities.items.flatMap((actor, slot) => {
-      if (actor.role === 255) {
+      if (actor.role === undefined) {
         return [];
       }
 
