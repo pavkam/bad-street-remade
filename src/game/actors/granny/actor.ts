@@ -138,9 +138,7 @@ export class GrannyActor extends CombatantActor {
 
   /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
   selectRewardChance(): void {
-    this.game.entities.rewardThreshold = purseThrowThreshold(
-      this.game.session.active.bonusCounter >>> 2,
-    );
+    this.game.entities.rewardThreshold = purseThrowThreshold(this.game.purse.chanceSteps);
   }
 
   /**
@@ -149,16 +147,11 @@ export class GrannyActor extends CombatantActor {
    * grew since the last look.
    */
   recordBonusProgress(): boolean {
-    const previous = this.game.session.active.rewardCounter;
-    const current = this.game.session.active.bonusCounter;
-
-    this.game.session.active.rewardCounter = current;
-
-    return previous < current;
+    return this.game.purse.noteGrowth();
   }
 
   /** Throwing the purse spends two counts of the bonus counter, down to zero. */
   spendBonusProgress(): void {
-    this.game.session.active.bonusCounter = Math.max(0, this.game.session.active.bonusCounter - 2);
+    this.game.purse.spend();
   }
 }

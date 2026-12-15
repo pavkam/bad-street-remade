@@ -1,5 +1,6 @@
 import { type ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
+import { PurseBonus } from './actors/granny/purse-bonus.js';
 import {
   actorClassesOf,
   type ActorFamily,
@@ -76,6 +77,7 @@ export class GameComponents {
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer = new SceneRenderer(this);
   readonly session: PlayerSession;
+  readonly purse = new PurseBonus(() => this.session.activePlayerOrdinal);
   readonly audio: ScorePlayer;
   readonly input: GameInput;
   readonly hud: GameHud;
@@ -94,7 +96,15 @@ export class GameComponents {
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
     this.entities = new EntityPool();
-    this.actors = new ActorRoster(this);
+    const actorContext = (): ActorContext => this.actorContext;
+
+    this.actors = new ActorRoster({
+      entities: this.entities,
+      actorClasses: this.actorClasses,
+      get actorContext(): ActorContext {
+        return actorContext();
+      },
+    });
     this.frames = new EntityFrames(this.entities, roles);
     this.geometry = new EntityGeometry(
       spritePoses,
@@ -123,6 +133,7 @@ export class GameComponents {
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.session = new PlayerSession({
+      purse: this.purse,
       entities: this.entities,
       streets: this.streets,
       // The stage director needs the session too (for the encounters it starts); built later.
@@ -142,6 +153,7 @@ export class GameComponents {
       },
     });
     this.hud = new GameHud({
+      purse: this.purse,
       session: this.session,
       entities: this.entities,
       renderer: this.renderer,
@@ -188,6 +200,7 @@ export class GameComponents {
       audio: this.audio,
       score: this.score,
       session: this.session,
+      purse: this.purse,
       streets: this.streets,
       input: this.input,
       hud: this.hud,
