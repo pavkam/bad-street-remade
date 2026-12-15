@@ -2,7 +2,7 @@ import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
 import { handsSheet } from './poses.js';
 
-const poses = handsSheet.frames;
+const poses = handsSheet.poses;
 
 /** The karate fighter's hand-blasts as named poses and hits. */
 export const moves = {

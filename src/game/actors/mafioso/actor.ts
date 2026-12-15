@@ -65,7 +65,7 @@ export class MafiosoActor extends CombatantActor {
     this.face('attacker');
     this.hurt(move.healthCost);
     this.award(move.scoreAward);
-    this.alignLinkedAnchor(move.alignShift);
+    this.alignLinkedAnchor(move.alignPose);
     yield this.presentFrame(move.struck);
     yield* this.playSteps(move.steps);
     yield this.refresh();

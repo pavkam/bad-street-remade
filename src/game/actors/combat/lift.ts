@@ -30,7 +30,7 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
   });
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.grabbed);
 
   if (actor.replaceAsset(move.heldVariant)) {
@@ -83,7 +83,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
 
     do {
       actor.nudge(move.pullShift);
-      actor.alignLinkedAnchor(move.alignShift);
+      actor.alignLinkedAnchor(move.alignPose);
       yield actor.presentFrame(move.pulled);
       actor.nudge(move.pushShift);
       yield actor.presentFrame(move.pushed);

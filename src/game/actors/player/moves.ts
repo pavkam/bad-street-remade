@@ -5,9 +5,10 @@ import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
+import type { PoseRef } from '../shared/pose-sheet.js';
 import type { JumpArcs } from '../shared/types.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** Horizontal shift of the rising strike's first two arc steps, then of the remaining steps. */
 const LAUNCH_SHIFT = 6;
@@ -20,7 +21,7 @@ const rising = (verticalStep: number): ActorFrame => step(poses.Rising, { shift:
 
 /** Vertical displacement of each update of a jump; the first update may set the horizontal speed. */
 function jumpArc(
-  image: number,
+  image: PoseRef,
   steps: readonly number[],
   launch: ActorMotion,
 ): readonly ActorFrame[] {

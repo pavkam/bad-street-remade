@@ -1,12 +1,7 @@
-import { actorPoses } from '../sheets.js';
 import { InteractionId } from '../interactions.js';
-import { EntityKind } from '../../entities/kinds.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 import type { ActorMotion } from '../actor.js';
-
-/** The recovery draws the motorcyclist: riding upright, crouched over the bars, or hidden. */
-const poses = actorPoses[EntityKind.Motorcyclist].frames;
 
 /** Vertical step and sideways speed of each update of the ride-through (the rider bounces along). */
 const BOUNCE: readonly (readonly [step: number, speed: ActorMotion])[] = [
@@ -28,22 +23,22 @@ const BOUNCE: readonly (readonly [step: number, speed: ActorMotion])[] = [
 /** Motorcyclist recovery routines (the wait for the player to move, then the ride-through). */
 export const RECOVERY_MOVES = {
   beginFixedRecovery: {
-    waiting: step(poses.Hidden, { stop: true }),
-    appear: step(poses.RideForward),
+    waiting: step('recoveryHidden', { stop: true }),
+    appear: step('recoveryRide'),
     recoveryCue: SoundCueId.Recovery,
   },
   restartFacingRecovery: {
-    waiting: step(poses.Hidden, { stop: true }),
+    waiting: step('recoveryHidden', { stop: true }),
     recoveryCue: SoundCueId.Recovery,
-    waitingAgain: step(poses.Hidden, { stop: true }),
-    appear: step(poses.RideForward),
+    waitingAgain: step('recoveryHidden', { stop: true }),
+    appear: step('recoveryRide'),
   },
   fallingRecovery: {
-    rideIn: step(poses.RideForward, { speed: 27.0 }),
-    crouch: step(poses.RideCrouched, { speed: 27.0 }),
+    rideIn: step('recoveryRide', { speed: 27.0 }),
+    crouch: step('recoveryCrouched', { speed: 27.0 }),
     /** The two drawings alternate; the first update of the bounce is crouched. */
     bounce: BOUNCE.map(([shift, motion], index) =>
-      step(index % 2 === 0 ? poses.RideCrouched : poses.RideForward, {
+      step(index % 2 === 0 ? 'recoveryCrouched' : 'recoveryRide', {
         shift,
         ...motionOptions(motion),
       }),

@@ -1,5 +1,7 @@
 // Test adapter: the fixtures recorded an artwork variant as a number (0 to 9, 255 for a free slot);
 // the game refers to the variant's definition, undefined for a free slot.
+import { numberOfPose } from './pose-numbers.mjs';
+import { actorPoses } from '../../dist/game/actors/sheets.js';
 import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
 
 const FREE_SLOT = 255;
@@ -38,9 +40,10 @@ export function recordedVariantTable() {
 
 /** The roles as they were recorded: each named its artwork variant by number. */
 export function recordedRoles(roles) {
-  return roles.map(({ artwork, firstFrame }) => ({
+  // A role's first frame is its sheet's first pose in the global image order.
+  return roles.map(({ artwork, sheet }) => ({
     assetVariant: variantNumber(artwork),
-    firstFrame,
+    firstFrame: numberOfPose({ kind: sheet, name: Object.keys(actorPoses[sheet].poses)[0] }),
   }));
 }
 

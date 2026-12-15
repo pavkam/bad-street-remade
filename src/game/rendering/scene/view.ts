@@ -1,3 +1,4 @@
+import type { Pose } from '../../actors/sheets.js';
 import type { Facing } from '../../entities/motion-rules.js';
 import type { TileRectangle } from '../tiles.js';
 import { BYTE_MASK } from '../../encoding.js';
@@ -28,7 +29,8 @@ export interface EntityRenderView {
   previousProjectedX: number;
   previousY: number;
   previousFacing: Facing;
-  frame: number;
+  /** The pose drawn last; none while the view holds nothing. */
+  pose: Pose | undefined;
   dirty: boolean;
   /** The area to repaint when the view changed: its old and new extents widened by the margins. */
   dirtyBox: TileRectangle;

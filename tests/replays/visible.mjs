@@ -1,3 +1,4 @@
+import { recordedFrame } from '../adapters/recorded-poses.mjs';
 import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { scoreOf } from '../adapters/session-probe.mjs';
@@ -38,7 +39,7 @@ export function gameObservation({ session, entities, camera }) {
           sceneY: actor.y,
           facing: actor.facing === 0 ? 'right' : 'left',
           heightOffset: actor.animationFrame,
-          spriteFrame: actor.renderedFrame === 255 ? null : actor.renderedFrame,
+          spriteFrame: actor.shownPose === undefined ? null : recordedFrame(actor.shownPose),
         },
       ];
     }),

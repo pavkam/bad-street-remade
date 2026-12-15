@@ -1,7 +1,7 @@
 // Where does a strike land? The probe asks the game's own geometry, so an author can see a hit's
 // window against a target pose, and check that an approaching enemy cannot step over it.
 // The attacker is any entity: an enemy, the player or a thrown object (its own position,
-// ground row and frame), so a projectile's hit is probed the same way.
+// ground row and pose), so a projectile's hit is probed the same way.
 import { GameComponents } from '../../dist/game/components.js';
 
 const ATTACKER = 0;
@@ -16,7 +16,7 @@ const SWEEP_ROWS = 120;
  */
 export function strikeWindow(
   hit,
-  { attackerFrame, targetFrame, game = new GameComponents(() => 0) },
+  { attackerPose, targetPose, game = new GameComponents(() => 0) },
 ) {
   const interaction = game.actorContext.interactions[hit];
   const attacker = game.entities.items[ATTACKER];
@@ -29,8 +29,8 @@ export function strikeWindow(
     entity.groundRow = 128;
   }
 
-  attacker.geometryFrame = attackerFrame;
-  target.geometryFrame = targetFrame;
+  attacker.geometryPose = attackerPose;
+  target.geometryPose = targetPose;
   const across = [];
 
   for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {

@@ -249,25 +249,6 @@ function spriteBytes(assets: ArtworkBitmaps, name: string): Uint8Array {
   return bytes;
 }
 
-/**
- * The pictures in the order of the poses that name them, for the renderer's lookup by pose number:
- * resolved once when a game is set up.
- */
-export function spriteImagesInPoseOrder(
-  sprites: ReadonlyMap<string, IndexedBitmap>,
-  poses: readonly { readonly image: string }[],
-): readonly IndexedBitmap[] {
-  return poses.map(({ image }) => {
-    const bitmap = sprites.get(image);
-
-    if (!bitmap) {
-      throw new Error(`No picture for sprite ${image}`);
-    }
-
-    return bitmap;
-  });
-}
-
 /** Decode each authored picture independently. */
 export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
   if (spriteFiles.some((name) => assets.sprites[name] === undefined)) {

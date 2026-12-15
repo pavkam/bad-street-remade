@@ -1,4 +1,5 @@
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
+import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded-poses.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
@@ -69,8 +70,9 @@ function randomizeEntities(game, random) {
     actor.projectedX = pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]);
     actor.groundRow = random(256);
     actor.heightSnapshot = random(256);
-    actor.geometryFrame = frame(random);
-    actor.renderedFrame = frame(random);
+    const geometry = frame(random);
+
+    setRecordedFrames(actor, { geometry, rendered: frame(random) });
     actor.geometryFacing = random(2);
     actor.facing = random(2);
     actor.artwork = variantAt(random(10));
@@ -145,8 +147,10 @@ const ACTIONS = {
       random(5),
       game.actorContext.interactions[random(INTERACTIONS)],
     ),
-  nearAnchor: (game, random) => game.geometry.measureNearAnchor(random(5), frame(random)),
-  farAnchor: (game, random) => game.geometry.measureFarAnchor(random(5), frame(random)),
+  nearAnchor: (game, random) =>
+    game.geometry.measureNearAnchor(random(5), poseOfRecordedFrame(frame(random))),
+  farAnchor: (game, random) =>
+    game.geometry.measureFarAnchor(random(5), poseOfRecordedFrame(frame(random))),
   frameFromHeight: (game, random) => game.geometry.updateEntityFrameFromHeight(random(5)),
   scrollLeft: (game, random) => game.motion.scrollActorsLeft(random(60)),
   advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
@@ -165,10 +169,10 @@ function extents(game) {
 
     actor.geometryFacing = 0;
     actor.projectedX = 0;
-    actor.geometryFrame = 0;
+    setRecordedFrames(actor, { geometry: 0 });
     candidate.geometryFacing = 0;
     candidate.projectedX = 0;
-    candidate.geometryFrame = candidateFrame;
+    setRecordedFrames(candidate, { geometry: candidateFrame });
     const horizontal = game.geometry.overlapsEntityInteractionHorizontally(
       0,
       1,

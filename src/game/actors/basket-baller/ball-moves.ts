@@ -2,7 +2,7 @@ import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
 import { ballSheet } from './poses.js';
 
-const poses = ballSheet.frames;
+const poses = ballSheet.poses;
 
 /** The thrown basketball as a named pose and hit. */
 export const moves = {
