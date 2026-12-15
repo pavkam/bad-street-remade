@@ -36,9 +36,7 @@ function newGame() {
 
 export function captureEntityResidue() {
   const game = newGame();
-  // The pool's write-only measurement and allocation request were removed with the fields above.
-  const { boundaryMeasurement, requestedAssetVariant, ...startPool } = game.entities;
-  const start = plain({ ...startPool, items: game.entities.items.map(recordedEntity) });
+  const start = plain({ ...game.entities, items: game.entities.items.map(recordedEntity) });
 
   // Pool rules over pseudo-random pools.
   const random = lcg(371);

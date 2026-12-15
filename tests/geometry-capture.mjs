@@ -76,7 +76,7 @@ function randomizeEntities(game, random) {
     actor.frameDurationCopy = random(2) ? actor.frameDuration : random(20);
     setRecorded(actor, 'horizontalDelta', pick(random, [0, 0, 1, 127, 128, 200, 254, 255]));
     actor.boundaryMode = pick(random, [0, 1, 2, 3, 128, 255]);
-    actor.boundaryState = pick(random, [0, 1, 255]);
+    setRecorded(actor, 'boundaryState', pick(random, [0, 1, 255]));
     actor.linkedAnchorX = random(256);
     actor.actionMode = random(3);
     actor.actionLockTicks = random(2);

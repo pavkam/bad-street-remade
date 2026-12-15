@@ -57,6 +57,14 @@ export enum ActionMode {
   Locked = 2,
 }
 export const MotionPhase = { Continuous: 127, Inactive: 255 } as const;
+
+/** Phases from 0 to 127 move the actor (counting down, 127 never does); 128 and up hold it still. */
+const FIRST_IDLE_MOTION_PHASE = 128;
+
+export function isMotionRunning(phase: number): boolean {
+  return phase < FIRST_IDLE_MOTION_PHASE;
+}
+
 export const FrameState = { Uninitialized: 255 } as const;
 
 /**

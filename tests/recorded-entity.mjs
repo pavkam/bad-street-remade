@@ -3,7 +3,11 @@
 // change. Each migrated field adds its pair here.
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
 const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
+const BOUNDARY_SIDE_BYTES = { unset: 0, left: 1, right: 255 };
+const BOUNDARY_SIDE_NAMES = { 0: 'unset', 1: 'left', 255: 'right' };
 const TO_BYTE = {
+  // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
+  boundaryState: (side) => BOUNDARY_SIDE_BYTES[side],
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
   direction: (heading) => (heading === -1 ? 255 : 0),
   // The side an attacker struck from, as the heading it was moving in.
@@ -18,6 +22,7 @@ const TO_BYTE = {
   linkedState: (state) => LINKED_STATE_BYTES[state],
 };
 const FROM_BYTE = {
+  boundaryState: (byte) => BOUNDARY_SIDE_NAMES[byte],
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),

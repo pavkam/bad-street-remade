@@ -4,6 +4,7 @@ import {
   BoundaryMode,
   ENTITY_CAPACITY,
   Facing,
+  isMotionRunning,
   isUnusedEntityRole,
   MotionPhase,
 } from '../game-rules.js';
@@ -108,7 +109,7 @@ export class EntityMotion {
     if (this.game.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = wrapSceneX(actor.x + pendingStepDistance(delta));
-    } else if (phase < 128) {
+    } else if (isMotionRunning(phase)) {
       if (phase !== MotionPhase.Continuous) {
         actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
       }
@@ -183,12 +184,12 @@ export class EntityMotion {
   }
 
   /**
-   * An opponent in the off-screen half remembers which side it left by (`boundaryState`: 1 left,
-   * 255 right) and re-enters from the opposite side once it has come back through the far edge.
+   * An opponent in the off-screen half remembers which side it left by (`boundaryState`) and
+   * re-enters from the opposite side once it has come back through the far edge.
    */
   private trackOpponentOffscreen(entity: number, actor: Entity): void {
     if (actor.x < HALF_WORLD_WIDTH) {
-      actor.boundaryState = 0;
+      actor.boundaryState = 'unset';
 
       return;
     }
@@ -197,16 +198,16 @@ export class EntityMotion {
       return;
     }
 
-    const boundary = actor.boundaryState;
     const right = actor.x >= OFFSCREEN_TURN_THRESHOLD;
+    const side = right ? 'right' : 'left';
 
-    if (boundary === 0) {
-      actor.boundaryState = right ? 255 : 1;
+    if (actor.boundaryState === 'unset') {
+      actor.boundaryState = side;
 
       return;
     }
 
-    if (right ? Boolean(boundary & BYTE_HIGH_BIT) : !(boundary & BYTE_HIGH_BIT)) {
+    if (actor.boundaryState === side) {
       return;
     }
 
@@ -218,7 +219,7 @@ export class EntityMotion {
     }
 
     if (right && actor.boundaryMode !== BoundaryMode.None) {
-      actor.boundaryState = 1;
+      actor.boundaryState = 'left';
     }
   }
 

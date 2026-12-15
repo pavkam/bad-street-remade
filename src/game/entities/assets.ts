@@ -262,7 +262,7 @@ export class EntityAssets {
     actor.animationFrame = 0;
     actor.workspaceCell = 0;
     actor.horizontalDelta = 0;
-    actor.boundaryState = 0;
+    actor.boundaryState = 'unset';
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.actionLockTicks = 1;
     actor.framePhase = 1;

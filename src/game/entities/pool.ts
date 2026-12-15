@@ -66,7 +66,7 @@ export interface Entity {
   actionLockTicks: number;
   targetSlot: number;
   boundaryMode: number;
-  boundaryState: number;
+  boundaryState: BoundarySide;
   motionPhase: number;
   movingLeft: boolean;
   motionRate: number;
@@ -83,6 +83,9 @@ export interface Entity {
   retainedAssetVariant: number;
   heightSnapshot: number;
 }
+/** The side of the street an opponent left through while off screen ('unset' while it is on screen). */
+export type BoundarySide = 'unset' | 'left' | 'right';
+
 export class EntityPool {
   items: Entity[] = Array.from({ length: 5 }, () => ({
     side: ActorDirection.Right,
@@ -110,7 +113,7 @@ export class EntityPool {
     actionLockTicks: 0,
     targetSlot: 0,
     boundaryMode: 0,
-    boundaryState: 0,
+    boundaryState: 'unset',
     motionPhase: 0,
     movingLeft: false,
     motionRate: 0,
