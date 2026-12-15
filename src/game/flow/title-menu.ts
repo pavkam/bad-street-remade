@@ -3,7 +3,6 @@ import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
 import { STAGE_HELD_COUNTDOWN } from '../session/stage-completion.js';
 import { drawScreenText } from '../rendering/tiles.js';
-import { hudInk, hudLayout } from '../ui/hud-layout.js';
 import { otherInputDevice } from '../input/controls.js';
 import { screenText } from '../ui/screen-text.js';
 
@@ -39,11 +38,7 @@ export class TitleMenu {
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
     state.hud.drawHighScoreLeader(this.game.invalidateTiles);
 
-    state.renderer.overlayTiles.fill(
-      hudInk.blank,
-      hudLayout.menuBlankInkRows.from,
-      hudLayout.menuBlankInkRows.to,
-    );
+    state.hud.view.blankMenuTitleInk();
 
     for (;;) {
       this.drawMenu();
