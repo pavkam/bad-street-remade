@@ -71,7 +71,7 @@ for (const profile of ['cga', 'ega']) {
 
 test('only the corresponding starting action of each linked enemy or effect blocks the strike', () => {
   for (const [preset, blocks, allows] of [
-    [SpawnPreset.MafiosoA, SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
+    [SpawnPreset.MafiosoFromRight, SpawnBehavior.FastApproach, SpawnBehavior.MarginApproach],
     [SpawnPreset.MafiosoBlade, SpawnBehavior.LowerImpact, SpawnBehavior.CrossingImpact],
     [SpawnPreset.SpeechBubble, SpawnBehavior.ExclamationBubble, SpawnBehavior.NiceDogBubble],
   ]) {

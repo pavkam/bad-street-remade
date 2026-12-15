@@ -129,15 +129,11 @@ export abstract class ScalperBaseActor extends GameActor {
   }
 
   protected *scalperWalk(): ActorSequence {
-    for (const frame of SCALPER_MOVES.scalperWalk.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(SCALPER_MOVES.scalperWalk.stride);
   }
 
   protected *scalperRun(): ActorSequence {
-    for (const frame of SCALPER_MOVES.scalperRun.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(SCALPER_MOVES.scalperRun.stride);
   }
 
   /** Clears the link count and says whether it had counted at least one near-player encounter. */

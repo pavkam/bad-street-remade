@@ -52,7 +52,7 @@ interface SpawnResult {
   entity: number;
 }
 
-/** EntityAssets owns this subsystem's values and operations. */
+/** Hands out the sprite artwork variants, spawns actors into free slots and releases them. */
 export class EntityAssets {
   constructor(readonly game: GameComponents) {}
   /**
@@ -205,9 +205,9 @@ export class EntityAssets {
     actor.frameDuration = 0;
     actor.frameSelector = FrameState.Uninitialized;
     actor.framePhase = FramePhase.Unused;
-    const native = this.game.actors.create(entity);
+    const created = this.game.actors.create(entity);
 
-    native.initializeBehavior(behavior);
+    created.initializeBehavior(behavior);
   }
 
   initializeEntityFromDescriptor(

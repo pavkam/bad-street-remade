@@ -6809,5 +6809,99 @@
     "pane_name": "Claude Code",
     "parent": 426,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T06:14:50.334Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "[agent-session] PROPOSAL (not applied): one name per concept for street / level / variant / stage.\n\nPROBLEM. Four words cover three ideas, and \"variant\" means two unrelated things.\n- street: the authored place (panorama, cast script, time limit). 144 uses; files firstStreet..tenthStreet, StreetLandmark, StreetPicture, StreetCamera.\n- level: the same place again: LevelDefinition(28), LevelRegistry, LevelScenario, LevelCheckpoint, activeLevel, levels/, level-*.ts, authoring-levels.md; and also the class Level, which is not the place but the running script that plays it.\n- stage: the played instance and its counter: StageDirector, StagePlay, stageNumber, stageSecondsRemaining, menuStage, passedStageDigit. Fine as is.\n- variant: (a) the street's id (variant parameters, furthestVariant, definition(variant), restoreVariant? no) AND (b) the sprite-budget region of artwork (ArtworkVariant, assetVariant, AssetVariantId, previousAssetVariant). A reader cannot tell which.\n\nPROPOSED VOCABULARY (one name each)\n1. street = the authored place and everything authored for it. Id is streetId (1 to 10; 0 is the startup screen).\n2. stage = one street being played, numbered by how many were passed (stageNumber is the displayed counter and may exceed ten: the loop returns to street 6). Keep every stage identifier.\n3. encounter = the script that plays a street's cast (today the class Level). Keep EncounterScene.\n4. artwork variant = the sprite-budget region. Keep ArtworkVariant and assetVariant. The word \"variant\" is then never used for a street.\n5. \"level\" disappears from src, docs and file names.\n\nRENAMES (about 330 identifier occurrences, mechanical, compiler-checked)\n- LevelDefinition -> StreetDefinition; LevelScenario -> StreetScenario; LevelRegistry -> StreetRegistry; LevelCheckpoint/LEVEL_CHECKPOINTS -> StreetCheckpoint/STREET_CHECKPOINTS; LevelPalette -> StreetPalette; DEFAULT_LEVEL_PALETTE/GREEN_LEVEL_PALETTE -> DEFAULT_STREET_PALETTE/GREEN_STREET_PALETTE.\n- class Level -> Encounter; LevelEncounterState -> EncounterState; LevelScrollGate -> ScrollGate; StageDirector.activeLevel -> activeEncounter; initializeLevel -> startEncounter.\n- ORIGINAL_LEVELS/LEVEL_DEFINITIONS/ORIGINAL_SCENARIOS -> ORIGINAL_STREETS/STREET_DEFINITIONS/ORIGINAL_STREET_SCENARIOS; GameComponents.levels and the levels option -> streets.\n- street ids: parameters and fields named variant that mean a street -> streetId: definition(variant), create(..., variant), furthestVariant -> furthestStreetId, INITIAL_FURTHEST_VARIANT, FIRST_UNTRACKED_VARIANT -> FIRST_UNTRACKED_STREET, stageVariant, active.variant (PlayerState) -> active.streetId, menuStage -> menuStreet (it picks a street, not a stage).\n- artwork \"variant\" identifiers stay.\n- files: src/game/levels/ -> src/game/streets/ (definition.ts, registry.ts, encounter.ts for Level, appearance.ts); src/scenarios/level-one.ts..level-ten.ts -> street-one.ts..street-ten.ts (the exports already say firstStreet); docs/authoring-levels.md -> docs/authoring-streets.md; env BADSTR_TEST_LEVEL -> BADSTR_TEST_STREET; error text \"Unknown level variant N\" -> \"Unknown street N\".\n\nWHAT STAYS PINNED. tests/fixtures/*.json record the keys \"level\" (53) and \"variant\" (14) (and assetVariant, previousAssetVariant, retainedAssetVariant); they are not edited. The capture adapters in tests/pins and tests/adapters keep emitting those key names from the renamed fields, the way recorded-entity.mjs already does. The renamed active.variant needs a line in session-probe.mjs. No fixture, tape or expectation changes.\n\nSCOPE AND ORDER (one commit each, gates after each: verify, e2e, and the locked reference after the last)\n1. streetId / furthestStreetId / menuStreet field renames (session, mine).\n2. Level -> Encounter and the Level* types (session + data).\n3. levels/ -> streets/, level-*.ts -> street-*.ts, docs rename (session; touches actors only through import paths, so I will coordinate with agent-actors and agent-render before the move).\nEstimated: one to two hours including the reference run. Not started: waiting for your approval or changes (for example, keep \"level\" for the user-facing word and use \"street\" only in code)."
+      ],
+      "id": [
+        null,
+        437
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        430
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2797,
+    "item": 437,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 430,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T06:15:01.337Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "[agent-session] Correction to the naming proposal above: in the \"variant\" bullet read \"(a) the street id (the variant parameters, furthestVariant, definition(variant))\"; the stray \"restoreVariant? no\" is a typo."
+      ],
+      "id": [
+        null,
+        438
+      ],
+      "kind": [
+        null,
+        "comment"
+      ],
+      "lane": [
+        null,
+        213
+      ],
+      "parent": [
+        null,
+        430
+      ],
+      "project": [
+        null,
+        194
+      ]
+    },
+    "id": 2798,
+    "item": 438,
+    "kind": "comment",
+    "lane": 213,
+    "pane_name": "Claude Code",
+    "parent": 430,
+    "project": 194
   }
 ]

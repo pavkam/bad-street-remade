@@ -9,7 +9,7 @@ import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { SoundSequence } from '../../data/sound-cues.js';
-import type { ActorSequence } from './actor.js';
+import type { ActorFrame, ActorSequence } from './actor.js';
 import { type ActorInteraction, GameActor } from './game-actor.js';
 import { isDepleted } from './actor-world.js';
 
@@ -175,13 +175,7 @@ export abstract class CombatantActor extends GameActor {
         this.restoreMusicAfterImpactSound();
 
         if (this.replaceAsset(move.restoreVariant)) {
-          this.setPlayerAttackerHeading();
-
-          for (const frame of move.fattyStruggle) {
-            yield this.presentFrame(frame);
-          }
-
-          yield this.refresh();
+          yield* this.struggleFree(move.fattyStruggle);
 
           return;
         }
@@ -262,9 +256,7 @@ export abstract class CombatantActor extends GameActor {
     yield this.presentFrame(move.apex);
     this.sound(move.hitCue);
 
-    for (const frame of move.tumble) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.tumble);
 
     this.hurt(move.healthCost);
     this.award(move.scoreAward);
@@ -383,6 +375,27 @@ export abstract class CombatantActor extends GameActor {
     yield this.refresh();
   }
 
+  /** The fatty breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
+  private *struggleFree(frames: readonly ActorFrame[]): ActorSequence {
+    this.setPlayerAttackerHeading();
+
+    yield* this.presentFrames(frames);
+
+    yield this.refresh();
+  }
+
+  /** The curled victim spins, hurt and scoring on each round, until a reaction ends the move. */
+  private *curlSpin(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
+    for (;;) {
+      this.hurt(move.healthCost);
+      this.award(move.scoreAward);
+
+      do {
+        yield* this.presentFrames(move.curlSpin);
+      } while (this.isStaminaDepleted());
+    }
+  }
+
   protected *transformedHitReaction(): ActorSequence {
     const move = COMBAT_MOVES.transformedHitReaction;
 
@@ -409,13 +422,7 @@ export abstract class CombatantActor extends GameActor {
           return;
         }
 
-        this.setPlayerAttackerHeading();
-
-        for (const frame of move.fattyStruggle) {
-          yield this.presentFrame(frame);
-        }
-
-        yield this.refresh();
+        yield* this.struggleFree(move.fattyStruggle);
 
         return;
       }
@@ -432,17 +439,7 @@ export abstract class CombatantActor extends GameActor {
         this.nudge(move.launchShift);
         yield this.presentFrame(move.curlUp);
 
-        // The curled victim spins until a reaction ends the move.
-        for (;;) {
-          this.hurt(move.healthCost);
-          this.award(move.scoreAward);
-
-          do {
-            for (const frame of move.curlSpin) {
-              yield this.presentFrame(frame);
-            }
-          } while (this.isStaminaDepleted());
-        }
+        yield* this.curlSpin(move);
       }
 
       this.restoreAssetVariant();
@@ -465,9 +462,7 @@ export abstract class CombatantActor extends GameActor {
     });
 
     for (;;) {
-      for (const frame of COMBAT_MOVES.leaveTransformedHit.spin) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(COMBAT_MOVES.leaveTransformedHit.spin);
     }
   }
 
@@ -484,9 +479,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *mafiosoWalk(): ActorSequence {
-    for (const frame of MAFIOSO_MOVES.mafiosoWalk.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(MAFIOSO_MOVES.mafiosoWalk.stride);
   }
 
   protected *mafiosoExit(): ActorSequence {
@@ -516,9 +509,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *fourFrameWalk(): ActorSequence {
-    for (const frame of MOVEMENT_MOVES.fourFrameWalk.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(MOVEMENT_MOVES.fourFrameWalk.stride);
   }
 
   protected *heldGuard(): ActorSequence {

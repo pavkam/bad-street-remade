@@ -63,10 +63,10 @@ test('named actor classes retain every original content ID and spawn identity', 
     Object.values(actorSpawns).map(({ role }) => role),
     [0, 1, 2, 3, 8, 4, 5, 6, 7, 9, 10, 11, 1, 4, 12, 13, 14, 15, 16, 17, 18, 19],
   );
-  assert.equal(SpawnPreset.MafiosoA, 1);
-  assert.equal(SpawnPreset.MafiosoB, 12);
-  assert.equal(SpawnPreset.GrannyA, 5);
-  assert.equal(SpawnPreset.GrannyB, 13);
+  assert.equal(SpawnPreset.MafiosoFromRight, 1);
+  assert.equal(SpawnPreset.MafiosoFromLeft, 12);
+  assert.equal(SpawnPreset.GrannyFromRight, 5);
+  assert.equal(SpawnPreset.GrannyFromLeft, 13);
 });
 
 test('all spawn presets enter with their original position, facing, health and expiry', () => {

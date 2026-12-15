@@ -115,49 +115,63 @@ export abstract class ActorWorld extends Actor<string> {
 
   face(mode: ActorFacing): void {
     if (mode === 'attacker-direction' || mode === 'attacker') {
-      this.state.direction = this.state.attackerHeading;
-
-      if (mode === 'attacker') {
-        this.state.facing =
-          this.state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
-      }
+      this.faceAsAttacker(mode === 'attacker');
     } else if (mode === 'forward' || mode === 'backward') {
-      const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
-
-      this.state.facing =
-        mode === 'forward' ? forward : forward === Facing.Right ? Facing.Left : Facing.Right;
+      this.faceAlongHeading(mode === 'backward');
     } else if (mode === 'left' || mode === 'reverse') {
-      this.state.facing =
-        mode === 'left' || this.state.direction === ActorDirection.Right
-          ? Facing.Left
-          : Facing.Right;
-      this.state.direction =
-        this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+      this.faceLeftOrReverse(mode === 'left');
     } else {
-      const linked = this.game.entities.slot(this.state.linkedSlot);
-      // Both positions are measured from this point of the page before they are compared, so the
-      // comparison turns at the page's wrap point at x = 195 rather than at 0.
-      const origin = PAGE_COMPARISON_ORIGIN;
-      const targetX =
-        mode === 'linked-bearing'
-          ? sceneCoordinate(
-              linked.projectedX +
-                (linked.facing === Facing.Right
-                  ? LINKED_BEARING_DISTANCE
-                  : -LINKED_BEARING_DISTANCE),
-            )
-          : linked.projectedX;
-
-      this.game.entities.interactionFar = sceneCoordinate(targetX - origin);
-      this.state.facing =
-        sceneCoordinate(this.state.projectedX - origin) >= sceneCoordinate(targetX - origin)
-          ? Facing.Left
-          : Facing.Right;
-      this.state.direction =
-        this.state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+      this.faceLinkedActor(mode === 'linked-bearing');
     }
 
     this.state.framePhase = FramePhase.Pending;
+  }
+
+  /** Takes the heading of the attacker, and with `turn` also faces it. */
+  private faceAsAttacker(turn: boolean): void {
+    this.state.direction = this.state.attackerHeading;
+
+    if (turn) {
+      this.state.facing =
+        this.state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
+    }
+  }
+
+  /** Faces along the heading, or against it. */
+  private faceAlongHeading(against: boolean): void {
+    const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
+
+    this.state.facing = against ? (forward === Facing.Right ? Facing.Left : Facing.Right) : forward;
+  }
+
+  /** Faces left, or (reversing) against the current heading, and takes that facing as the heading. */
+  private faceLeftOrReverse(left: boolean): void {
+    this.state.facing =
+      left || this.state.direction === ActorDirection.Right ? Facing.Left : Facing.Right;
+    this.state.direction =
+      this.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+  }
+
+  /** Faces the linked actor, or the point a fixed distance ahead of it (its bearing). */
+  private faceLinkedActor(bearing: boolean): void {
+    const linked = this.game.entities.slot(this.state.linkedSlot);
+    // Both positions are measured from this point of the page before they are compared, so the
+    // comparison turns at the page's wrap point at x = 195 rather than at 0.
+    const origin = PAGE_COMPARISON_ORIGIN;
+    const targetX = bearing
+      ? sceneCoordinate(
+          linked.projectedX +
+            (linked.facing === Facing.Right ? LINKED_BEARING_DISTANCE : -LINKED_BEARING_DISTANCE),
+        )
+      : linked.projectedX;
+
+    this.game.entities.interactionFar = sceneCoordinate(targetX - origin);
+    this.state.facing =
+      sceneCoordinate(this.state.projectedX - origin) >= sceneCoordinate(targetX - origin)
+        ? Facing.Left
+        : Facing.Right;
+    this.state.direction =
+      this.state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
   }
 
   broadcast(signal: ActorSignal): void {
@@ -327,13 +341,13 @@ export abstract class ActorWorld extends Actor<string> {
    * actor can return to it once the interruption ends; see restoreAssetVariant.
    */
   saveAssetVariant(): void {
-    this.state.retainedAssetVariant = this.state.previousAssetVariant;
+    this.state.savedAssetVariant = this.state.previousAssetVariant;
   }
 
   restoreAssetVariant(): void {
     // Every writer of an artwork variant stores a byte (a variant constant, NO_ARTWORK_VARIANT
     // or an allocation result), so the copy between the two records needs no wrap.
-    this.state.previousAssetVariant = this.state.retainedAssetVariant;
+    this.state.previousAssetVariant = this.state.savedAssetVariant;
   }
 
   horizontalPlayerDistance(): number {
