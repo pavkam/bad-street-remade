@@ -269,23 +269,16 @@ An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and c
 `xOffset` and `yOffset` are in world units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A thrown thing flies on its own once spawned, so a new projectile is a kind of its own with a class of its own. The Hopper of [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs) throws a Spark:
 
 ```js
-class SparkActor extends EffectActor {
+class SparkActor extends ProjectileActor {
   initialBehavior() {
-    return this.select(this.fly.bind(this), 'spawn:default');
-  }
-
-  *fly() {
-    this.state.actionMode = ActionMode.Locked; // nothing the player does redirects or stops it
-    this.leaveAtScreenEdge(() => this.removeParticle());
-    do {
-      yield this.presentFrame(moves.spark.flight); // step(pose, { speed: 14 }): it flies at that speed
-    } while (!this.strike(moves.spark.hit)); // a hit of its own, reach measured from the Spark
-    yield this.remove();
+    return this.select(() => this.flyUntilHit(moves.spark), 'spawn:default');
   }
 }
+
+// moves.spark = { flight: step(pose, { speed: 14 }), hit: { definition, anchor: null }, hitCue, expireCue }
 ```
 
-`EffectActor` (`src/game/actors/effect.ts`) is the base for things that are not fighters. The always-reaction on the screen edge removes a Spark that misses; without it the Spark would fly on for ever. The kind is registered as in section 6, with the picture sheet of a shipped kind (`sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`. Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior`; `Default` is the plain one.
+`ProjectileActor` (`src/game/actors/props/projectile-actor.ts`) is a thing thrown straight ahead, and the granny's purse and the invisible projectile are the same code. It locks the action so nothing the player does redirects or stops it, shows `flight` each update (its `speed` is how fast it flies) until the `hit` lands, where it sounds `hitCue` and goes, and removes itself with `expireCue` when it reaches the screen edge; without that the Spark would fly on for ever. `ProjectileActor` extends `EffectActor` (`src/game/actors/effect.ts`), the base for things that are not fighters. A projectile that flies another way (the ball's random height, the banana's alternating faces) extends `EffectActor` and writes its own loop. The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`. Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior`; `Default` is the plain one.
 
 ### What `Actor` offers
 

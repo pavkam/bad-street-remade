@@ -46,8 +46,6 @@ export const moves = {
     flight: step(ThrownImage.First, { speed: 18.0 }),
     hit: { definition: InteractionId.ThrownObjectHit, anchor: null },
     hitCue: SoundCueId.Silence,
-  },
-  finishTravelingImpact: {
     expireCue: SoundCueId.Silence,
   },
 } as const;

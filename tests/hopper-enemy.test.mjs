@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
-import { ActionMode, Impact, SpawnBehavior } from '../dist/game/actors/action.js';
+import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
-import { EffectActor } from '../dist/game/actors/effect.js';
+import { ProjectileActor } from '../dist/game/actors/props/projectile-actor.js';
 import {
   ACTOR_CLASSES,
   actorSpawns,
@@ -13,6 +13,7 @@ import {
   rolesOf,
   sheetsOf,
 } from '../dist/game/actors/families.js';
+import { SoundCueId } from '../dist/game/audio/sound-cues.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
@@ -105,6 +106,8 @@ const moves = {
   spark: {
     flight: step(sparkSheet.poses.Bright, { speed: 14 }),
     hit: { definition: ids.hits.spark, anchor: null },
+    hitCue: SoundCueId.Silence,
+    expireCue: SoundCueId.Silence,
   },
 };
 
@@ -137,23 +140,9 @@ class HopperActor extends CombatantActor {
   }
 }
 
-class SparkActor extends EffectActor {
+class SparkActor extends ProjectileActor {
   initialBehavior() {
-    return this.select(this.fly.bind(this), 'spawn:default');
-  }
-
-  *fly() {
-    // A thrown thing cannot be hit or redirected on its way, like every shipped projectile.
-    this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeParticle(),
-    });
-
-    do {
-      yield this.presentFrame(moves.spark.flight);
-    } while (!this.strike(moves.spark.hit));
-
-    yield this.remove();
+    return this.select(() => this.flyUntilHit(moves.spark), 'spawn:default');
   }
 }
 
