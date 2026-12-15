@@ -3,7 +3,7 @@ import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn-presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
-import { SoundCueId } from '../sound-cues.js';
+import { SoundCueId } from '../../game/audio/sound-cues.js';
 import { groundedPose, pose } from './frames.js';
 import type { LinkedSpawn } from '../../game/actors/game-actor.js';
 

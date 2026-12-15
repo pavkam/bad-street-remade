@@ -70,7 +70,7 @@ export function nativePatchesFromArchive(instruments) {
 export async function originalScoreRecords(root) {
   const { readScore } = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
   const { SOUND_CUE_SELECTORS } = await import(
-    pathToFileURL(resolve(root, 'dist/data/sound-cues.js'))
+    pathToFileURL(resolve(root, 'dist/game/audio/sound-cues.js'))
   );
   const { cues } = await readScore(resolve(root, 'assets/music'), SOUND_CUE_SELECTORS);
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

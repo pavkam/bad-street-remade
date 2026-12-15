@@ -5,7 +5,7 @@ import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 
-import { SoundSequence } from '../data/sound-cues.js';
+import { SoundSequence } from './audio/sound-cues.js';
 import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';

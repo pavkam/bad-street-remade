@@ -1,4 +1,4 @@
-import { fontTiles, GlyphTile, isTypedNameCharacter } from '../../data/font.js';
+import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';

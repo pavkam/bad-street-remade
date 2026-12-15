@@ -5,7 +5,7 @@ import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from '../session/stage-completion.js';
-import { SoundCueId, SoundSequence } from '../../data/sound-cues.js';
+import { SoundCueId, SoundSequence } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK_CELL, EDGE_MASK_GLYPH } from '../rendering/scene/view.js';
 import { hudLayout } from '../../data/hud-layout.js';

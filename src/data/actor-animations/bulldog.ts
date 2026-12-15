@@ -1,7 +1,7 @@
 import { actorPoses } from '../actor-poses.js';
 import { InteractionId } from '../hits.js';
 import { EntityKind } from '../../game/entities/kinds.js';
-import { SoundCueId } from '../sound-cues.js';
+import { SoundCueId } from '../../game/audio/sound-cues.js';
 import { aloft, displaced, groundedPose, pose } from './frames.js';
 
 const poses = actorPoses[EntityKind.Bulldog].frames;
