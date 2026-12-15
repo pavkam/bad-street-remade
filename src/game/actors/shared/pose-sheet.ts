@@ -1,4 +1,5 @@
-import { type BitmapSize, bitmapSize } from './bitmap-size.js';
+import type { IndexedBitmap } from '../../../resources.js';
+import type { BitmapSize } from './bitmap-size.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
 /**
@@ -157,7 +158,7 @@ export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
   reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
-  pictures?: Readonly<Record<string, Uint8Array>>,
+  pictures?: Readonly<Record<string, IndexedBitmap>>,
   options: PoseSheetOptions = {},
 ): PoseSheet<Name> {
   const artScale = options.artScale ?? 1;
@@ -189,8 +190,8 @@ export function poseSheet<const Name extends string>(
   return { folder, poses: records, reactions: reactionPoses };
 }
 
-function sizeOfPicture(bytes: Uint8Array | undefined): BitmapSize | undefined {
-  return bytes === undefined ? undefined : bitmapSize(bytes);
+function sizeOfPicture(bitmap: IndexedBitmap | undefined): BitmapSize | undefined {
+  return bitmap === undefined ? undefined : { width: bitmap.width, rows: bitmap.height };
 }
 
 /** The sprite file that draws a pose: its own, or the one of the pose it shares a picture with. */

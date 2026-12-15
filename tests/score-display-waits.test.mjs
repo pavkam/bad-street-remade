@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 
-const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+const artwork = BUNDLED_ARTWORK;
 // The recorded digests were taken with the original's BIOS video mode numbers.
 const BIOS_MODES = { cga: 4, splash: 6, ega: 13 };
 const cases = [

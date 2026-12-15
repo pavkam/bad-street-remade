@@ -1,28 +1,8 @@
-// Maps the embedded BMP images and the pose-name keyed sprites back to the global image numbering the pinned fixtures (actor-poses, asset-allocation) use.
+// Maps the pose-name keyed sprites back to the global image numbering the pinned fixtures (actor-poses, asset-allocation) use.
 import { readFileSync } from 'node:fs';
 import { spriteFiles } from '../../dist/game/actors/sheets.js';
-import {
-  BUNDLED_ARTWORK,
-  decodeBitmapDataUrl,
-  decodeEmbeddedArtwork,
-} from '../../dist/resources.js';
-
-export function loadRuntimeBitmaps() {
-  return {
-    font: decodeBitmapDataUrl(BUNDLED_ARTWORK.font),
-    sprites: Object.fromEntries(
-      Object.entries(BUNDLED_ARTWORK.sprites).map(([name, url]) => [
-        name,
-        decodeBitmapDataUrl(url),
-      ]),
-    ),
-    splash: decodeBitmapDataUrl(BUNDLED_ARTWORK.splash),
-    title: {
-      cga: decodeBitmapDataUrl(BUNDLED_ARTWORK.title.cga),
-      ega: decodeBitmapDataUrl(BUNDLED_ARTWORK.title.ega),
-    },
-  };
-}
+import { BUNDLED_ARTWORK } from '../../dist/resources.js';
+import { decodeIndexedBitmap } from '../../tools/bitmap.mjs';
 
 /**
  * Test adapter: the sprites (a Map or a record by image name) in the order of the poses, which is
@@ -35,9 +15,10 @@ export function inPoseOrder(sprites) {
 }
 
 export function loadRuntimeArtwork() {
-  return decodeEmbeddedArtwork(BUNDLED_ARTWORK);
+  return BUNDLED_ARTWORK;
 }
 
-export function embeddedBitmapFile(file) {
-  return `data:image/bmp;base64,${readFileSync(`assets/graphics/${file}`).toString('base64')}`;
+/** A picture file under assets/graphics, decoded as the build decodes it. */
+export function bitmapFile(file) {
+  return decodeIndexedBitmap(readFileSync(`assets/graphics/${file}`), file);
 }

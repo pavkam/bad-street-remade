@@ -2,12 +2,8 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import {
-  BUNDLED_ARTWORK,
-  decodeBitmapDataUrl,
-  decodeGameArtwork,
-  decodeIndexedBitmap,
-} from '../dist/resources.js';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { decodeSpritePicture } from '../tools/bitmap.mjs';
 
 import { createHash } from 'node:crypto';
 
@@ -16,13 +12,8 @@ import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
 import { EGA_SPRITE_INKS } from '../dist/game/rendering/raster/sprite-colours.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
-import {
-  embeddedBitmapFile,
-  inPoseOrder,
-  loadRuntimeArtwork,
-  loadRuntimeBitmaps,
-} from './adapters/artwork.mjs';
-import { actorPoses, spriteFiles } from '../dist/game/actors/sheets.js';
+import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { actorPoses } from '../dist/game/actors/sheets.js';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
@@ -63,7 +54,6 @@ test('glyph and interface artwork matches the original character rows', () => {
   assert.equal(existsSync('assets/graphics/city'), false);
   assert.equal(existsSync('assets/graphics/glyphs'), false);
   assert.equal(existsSync('assets/graphics/interface'), false);
-  assert.equal(BUNDLED_ARTWORK.font, embeddedBitmapFile('font.bmp'));
   assert.equal(artwork.glyphs.length, FONT_GLYPH_COUNT);
   const game = new GameComponents();
 
@@ -86,93 +76,6 @@ test('glyph and interface artwork matches the original character rows', () => {
 
   assert.equal(zero.palette.length, 2);
   assert.deepEqual([...zero.pixels.slice(0, 8)], [0, 0, 1, 1, 1, 1, 0, 0]);
-});
-
-test('BMP decoding handles scanline orientation and refuses malformed files', () => {
-  const original = loadRuntimeBitmaps().font;
-  const expected = decodeIndexedBitmap(original);
-  const topDown = original.slice();
-  const view = new DataView(topDown.buffer);
-  const offset = view.getUint32(10, true);
-  const stride = Math.ceil(expected.width / 4) * 4;
-
-  view.setInt32(22, -expected.height, true);
-
-  for (let row = 0; row < expected.height; row++) {
-    topDown.set(
-      original.subarray(
-        offset + (expected.height - row - 1) * stride,
-        offset + (expected.height - row) * stride,
-      ),
-      offset + row * stride,
-    );
-  }
-
-  assert.deepEqual(decodeIndexedBitmap(topDown), expected);
-
-  for (const mutate of [
-    (bytes) => {
-      bytes[0] = 0;
-    },
-    (bytes) => {
-      bytes[28] = 24;
-    },
-    (bytes) => {
-      bytes[30] = 1;
-    },
-    (bytes) => {
-      new DataView(bytes.buffer).setUint32(10, 0xffffffff, true);
-    },
-    (bytes) => {
-      bytes[offset] = 255;
-    },
-  ]) {
-    const damaged = original.slice();
-
-    mutate(damaged);
-    assert.throws(() => decodeIndexedBitmap(damaged), /bitmap|Bitmap/);
-  }
-
-  assert.throws(() => decodeIndexedBitmap(original.subarray(0, 10)), /Truncated/);
-  assert.throws(() => decodeIndexedBitmap(original.subarray(0, original.length - 1)), /bitmap/);
-  assert.throws(() => decodeBitmapDataUrl('assets/font.bin'), /embedded BMP/);
-  const bitmaps = loadRuntimeBitmaps();
-
-  assert.throws(
-    () => decodeGameArtwork({ ...bitmaps, font: inPoseOrder(bitmaps.sprites)[0] }),
-    /Font sheet dimensions\/palette differ/,
-  );
-  assert.throws(
-    () => decodeGameArtwork({ ...loadRuntimeBitmaps(), sprites: {} }),
-    /missing an image/,
-  );
-});
-
-test('every individual image is embedded and no atlas or bank is reconstructed', () => {
-  const files = readdirSync('assets/graphics', { recursive: true }).filter((file) =>
-    file.endsWith('.bmp'),
-  );
-  const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
-  const sources = [
-    BUNDLED_ARTWORK.font,
-    ...Object.values(BUNDLED_ARTWORK.sprites),
-    BUNDLED_ARTWORK.splash,
-    ...Object.values(BUNDLED_ARTWORK.title),
-  ];
-
-  assert.deepEqual(sources.sort(), files.map(embeddedBitmapFile).sort());
-
-  for (const image of sources) {
-    assert.ok(bundle.includes(image), 'page bundle embeds each bitmap');
-  }
-
-  assert.equal(files.length, 125);
-  assert.equal(existsSync('dist/assets'), false);
-  assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
-  assert.doesNotMatch(
-    readFileSync('src/resources.ts', 'utf8'),
-    /spriteRows|fontTiles|SPRITE_FRAMES|rowWidths/,
-  );
 });
 
 test('a sprite bitmap is painted directly, including transparency, scaling and mirroring', () => {
@@ -205,21 +108,6 @@ test('a sprite bitmap is painted directly, including transparency, scaling and m
     mirrored.push(spans),
   );
   assert.deepEqual(mirrored[1], [{ leftPixel: 0, rightPixel: 2, paletteIndex: 3 }]);
-  const bitmaps = loadRuntimeBitmaps();
-  const [firstName] = spriteFiles;
-  const changed = bitmaps.sprites[firstName].slice();
-  const offset = new DataView(changed.buffer).getUint32(10, true);
-
-  changed[offset] = changed[offset] === 0 ? 12 : 0;
-  const edited = decodeGameArtwork({
-    ...bitmaps,
-    sprites: { ...bitmaps.sprites, [firstName]: changed },
-  });
-
-  assert.notDeepEqual(
-    edited.sprites.get(firstName).pixels,
-    loadRuntimeArtwork().sprites.get(firstName).pixels,
-  );
 });
 
 test('animation selection updates image IDs without packed entity tile caches', () => {
@@ -247,24 +135,42 @@ test('animation selection updates image IDs without packed entity tile caches', 
   assert.equal('copyEntityFrameTilesForward' in game.frames, false);
 });
 
-test('an edited title palette uses the actual displayed colors in each graphics mode', () => {
-  const bitmaps = loadRuntimeBitmaps();
+test('the page and Node get the pictures the authored files hold, decoded when the game is built', () => {
+  const files = readdirSync('assets/graphics', { recursive: true }).filter((file) =>
+    file.endsWith('.bmp'),
+  );
+  const artwork = BUNDLED_ARTWORK;
+
+  assert.equal(files.length, 125);
+
+  for (const name of artwork.sprites.keys()) {
+    assert.deepEqual(
+      artwork.sprites.get(name),
+      decodeSpritePicture(readFileSync(`assets/graphics/sprites/${name}`), name),
+      name,
+    );
+  }
+
+  assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);
+  assert.equal(bitmapFile('splash.bmp').pixels.length, artwork.splash.length);
+  assert.deepEqual([...artwork.splash], [...bitmapFile('splash.bmp').pixels]);
 
   for (const profile of ['cga', 'ega']) {
-    const title = bitmaps.title[profile].slice();
-    const view = new DataView(title.buffer, title.byteOffset, title.byteLength);
-    const paletteOffset = 14 + view.getUint32(14, true);
-    const nextInk = view.getUint32(paletteOffset + 4, true);
+    const file = bitmapFile(`title-${profile}.bmp`);
 
-    view.setUint32(paletteOffset, nextInk, true);
-    const indices = decodeIndexedBitmap(title).pixels;
-    const first = indices.indexOf(0);
-
-    assert.ok(first >= 0);
-    const sources = { ...bitmaps, title: { ...bitmaps.title, [profile]: title } };
-
-    assert.equal(decodeGameArtwork(sources).title[profile].pixels[first], 1);
-    view.setUint32(paletteOffset, 0x010203, true);
-    assert.throws(() => decodeGameArtwork(sources), /outside the .* palette/);
+    assert.equal(artwork.title[profile].width, file.width);
+    assert.equal(artwork.title[profile].height, file.height);
   }
+
+  // The page holds decoded pixels: no bitmap file, no decoder, no base64 text of a picture.
+  const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
+
+  assert.doesNotMatch(bundle, /data:image\/bmp/);
+  assert.doesNotMatch(bundle, /decodeIndexedBitmap|Unsupported or damaged indexed bitmap/);
+  assert.equal(existsSync('dist/assets'), false);
+  assert.doesNotMatch(readFileSync('src/game.ts', 'utf8'), /\bfetch\s*\(/);
+  assert.doesNotMatch(
+    readFileSync('src/resources.ts', 'utf8'),
+    /spriteRows|fontTiles|SPRITE_FRAMES|rowWidths|atob|base64/,
+  );
 });
