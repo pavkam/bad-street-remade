@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
+import { scoreOf, setScore } from './adapters/session-probe.mjs';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
@@ -91,7 +92,7 @@ async function observe(graphics, scenario) {
 
   const score = scenario.ranked ? 0x34_5678 : 0;
 
-  session.active.score = score;
+  setScore(session.active, score);
   const wait = game.waitWithSceneUpdates.bind(game);
 
   game.waitWithSceneUpdates = (delay) => {
@@ -118,7 +119,7 @@ async function observe(graphics, scenario) {
   }
 
   assert.equal(waits, scenario.waits, scenario.name);
-  assert.deepEqual(session.active.score, score);
+  assert.deepEqual(scoreOf(session.active), score);
 
   return {
     presented,

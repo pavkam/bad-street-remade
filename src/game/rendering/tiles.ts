@@ -6,7 +6,7 @@ import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
-import { type Score, scoreDigits } from '../session/score-value.js';
+import type { Score } from '../session/score-value.js';
 
 export interface TileRectangle {
   left: number;
@@ -82,21 +82,20 @@ export function drawScreenText(
   }
 }
 
-export function drawBcdScore(
+export function drawScore(
   state: GameComponents,
   destination: number,
   score: Score,
   invalidate: InvalidateTiles,
 ): void {
-  const digits = scoreDigits(score);
   let significant = false;
 
-  for (const [cursor, digit] of digits.entries()) {
+  for (const [cursor, digit] of score.entries()) {
     significant ||= digit !== 0;
     writePrimaryTile(
       state,
       destination + cursor,
-      significant || cursor === digits.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
+      significant || cursor === score.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
       invalidate,
     );
   }
