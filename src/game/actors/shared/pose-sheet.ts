@@ -92,8 +92,8 @@ export type ReactionRole =
   | 'flinch'
   /**
    * The drawing the recovery waits behind, and the one it appears in. The original plays the
-   * motorcyclist's own pose numbers on whichever sheet recovers (the speech bubble's included), so
-   * they are the numbers' poses of that sheet.
+   * motorcyclist's own pose numbers on whichever sheet recovers (the speech bubble's included);
+   * `poseOf` names the pose each sheet reached.
    */
   | 'recoveryHidden'
   | 'recoveryRide'
@@ -109,8 +109,8 @@ export type ReactionRole =
   | 'recoveryCrouched'
   /**
    * The pose an enemy shows ducking from the player's guard, and the one it holds. The original
-   * plays the player's own pose numbers (22 and 4) on whatever sheet the enemy wears, so each shows
-   * the pose that lies that far into the sheet's place in the sprite order, often another sheet's.
+   * plays the player's own pose numbers on whatever sheet the enemy wears, so each shows the pose
+   * that number reached, often on another sheet; `poseOf` names it.
    */
   | 'guardDuck'
   | 'guardReady';
@@ -153,7 +153,6 @@ export interface PoseDraft {
 export const BLANK_PICTURE = 'blank.bmp';
 
 // Each pose name is also its bitmap: `player/short-punch.bmp` holds the player's ShortPunch.
-// Order within a sheet preserves the verified local pose identities, so never sort it.
 export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,

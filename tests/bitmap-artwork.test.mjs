@@ -118,7 +118,7 @@ test('animation selection updates image IDs without packed entity tile caches', 
   });
   const actor = game.entities.items[0];
 
-  const [, , second, third] = Object.values(actorPoses[EntityKind.Player].poses);
+  const { WalkUpright: second, WalkFrontFoot: third } = actorPoses[EntityKind.Player].poses;
   const { CurledForward } = actorPoses[EntityKind.Mafioso].poses;
 
   Object.assign(actor, { role: 0, framePhase: 0, selectedPose: second });

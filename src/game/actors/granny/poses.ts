@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
-/** The Granny's poses, in the order its sprite sheet holds them (never sort it). */
+/** The Granny's poses. */
 export const sheet = poseSheet(
   'granny',
   {
@@ -45,7 +45,7 @@ export const sheet = poseSheet(
   },
 );
 
-/** The GrannyPurse's poses, in the order its sprite sheet holds them (never sort it). */
+/** The GrannyPurse's poses. */
 export const purseSheet = poseSheet(
   'granny-purse',
   {

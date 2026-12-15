@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
-/** The Gorilla's poses, in the order its sprite sheet holds them (never sort it). */
+/** The Gorilla's poses. */
 export const sheet = poseSheet(
   'gorilla',
   {
@@ -37,7 +37,7 @@ export const sheet = poseSheet(
   },
 );
 
-/** The GorillaAttack's poses, in the order its sprite sheet holds them (never sort it). */
+/** The GorillaAttack's poses. */
 export const attackSheet = poseSheet('gorilla-attack', {
   ArmFirst: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 6 },
   ArmSecond: { anchor: 24, hurt: UNTOUCHABLE },

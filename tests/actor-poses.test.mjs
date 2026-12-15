@@ -8,7 +8,7 @@ import {
   UNINITIALIZED_POSE_GEOMETRY,
 } from '../dist/game/actors/sheets.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
+import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 import { formerImage } from './adapters/recorded/pose-pictures.mjs';
 import {
   inRecordedUnits,
@@ -87,7 +87,7 @@ test('every pose is one record whose image, number and geometry agree across the
 
   for (const kind of Object.keys(actorPoses)) {
     assert.equal(
-      numberOfPose({ kind: Number(kind), name: Object.keys(actorPoses[kind].poses)[0] }),
+      numberOfPose({ kind: Number(kind), name: firstPoseName(Number(kind)) }),
       flat.findIndex((pose) => pose.kind === Number(kind)),
     );
   }

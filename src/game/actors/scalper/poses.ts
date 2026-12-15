@@ -6,7 +6,7 @@ import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 // original doubles the number in one byte before indexing the table, and the game really hits
 // these poses by that box. Each such pose below states that box as its own.
 
-/** The Scalper's poses, in the order its sprite sheet holds them (never sort it). */
+/** The Scalper's poses. */
 export const sheet = poseSheet(
   'scalper',
   {
@@ -18,7 +18,7 @@ export const sheet = poseSheet(
   { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
 );
 
-/** The InvisibleScalper's poses, in the order its sprite sheet holds them (never sort it). */
+/** The InvisibleScalper's poses. */
 export const invisibleSheet = poseSheet(
   'invisible-scalper',
   {

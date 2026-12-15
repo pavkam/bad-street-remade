@@ -15,11 +15,11 @@ function pose(kind: EntityKind, name: string): Pose {
 
 /**
  * Parts the original plays by the player's (or the motorcyclist's) own pose numbers on whatever
- * sheet the actor wears, so each shows the pose that lies that far into the sheet's place in the
- * sprite order, often another sheet's. A fighter hit by the player's guard ducks (player pose 22)
- * and holds (player pose 4); the purse and the invisible projectile bounce between two drawings
- * but own one (the second is pose 1); the speech bubble recovers as the motorcyclist does. These
- * are verified original behaviour (the lifecycle and yield pins record them), stated once here.
+ * sheet the actor wears, so each shows the pose that number reached, often on another sheet. A
+ * fighter hit by the player's guard ducks and holds; the purse and the invisible projectile bounce
+ * between two drawings but own one; the speech bubble recovers as the motorcyclist does. These are
+ * verified original behaviour (the lifecycle and yield pins record them), stated once here by the
+ * names of the poses they reached.
  */
 const SHOWN_BY_NUMBER: Readonly<
   Partial<Record<EntityKind, Readonly<Partial<Record<ReactionRole, Pose>>>>>
@@ -73,12 +73,13 @@ const SHOWN_BY_NUMBER: Readonly<
   },
 };
 
-/** The curled poses of the mafioso, which every sheet borrows (the first and all after it). */
-const CURLED = new Set<Pose>(
-  Object.values<Pose>(actorPoses[EntityKind.Mafioso].poses).slice(
-    Object.keys(actorPoses[EntityKind.Mafioso].poses).indexOf('CurledForward'),
-  ),
-);
+/** The curled poses of the mafioso, which every sheet borrows. */
+const CURLED = new Set<Pose>([
+  pose(EntityKind.Mafioso, 'CurledForward'),
+  pose(EntityKind.Mafioso, 'CurledSide'),
+  pose(EntityKind.Mafioso, 'CurledBack'),
+  pose(EntityKind.Mafioso, 'CurledLow'),
+]);
 
 /**
  * The pose a step shows on an actor wearing the sheet of `kind`: a pose object is shown as it

@@ -16,6 +16,8 @@ import {
   selectorOfPose,
   UNINITIALIZED_NUMBER,
 } from './adapters/recorded/pose-numbers.mjs';
+import { RECORDED_POSE_ORDER } from './adapters/recorded/pose-order.mjs';
+import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 
 // The table the adapter's numbers stand for, digested on de5dd57 (before poses were objects) from
 // the sheets in their order, with each pose's recorded geometry. The round trips below prove the
@@ -62,19 +64,17 @@ test('every global image number round-trips through its pose, and 255 is no pose
 test('the order is the one the game builds: sheets follow each other by kind', () => {
   let next = 0;
 
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
-    const [first] = Object.keys(sheet.poses);
-
-    assert.equal(numberOfPose({ kind: Number(kind), name: first }), next);
-    next += Object.keys(sheet.poses).length;
+  for (const [kind, names] of Object.entries(RECORDED_POSE_ORDER)) {
+    assert.equal(numberOfPose({ kind: Number(kind), name: names[0] }), next);
+    next += names.length;
   }
 
   assert.equal(next, spritePoses.length);
 });
 
 test('every pose of a sheet round-trips through the selector an entity of that kind keeps', () => {
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
-    for (const [local, name] of Object.keys(sheet.poses).entries()) {
+  for (const [kind, names] of Object.entries(RECORDED_POSE_ORDER)) {
+    for (const [local, name] of names.entries()) {
       assert.equal(selectorOfPose(Number(kind), { kind: Number(kind), name }), local);
       assert.deepEqual(poseOfSelector(Number(kind), local), { kind: Number(kind), name });
     }
@@ -87,8 +87,8 @@ test('a drawing borrowed from another sheet round-trips through the absolute sel
     44,
   );
 
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
-    for (const name of Object.keys(sheet.poses)) {
+  for (const [kind, names] of Object.entries(RECORDED_POSE_ORDER)) {
+    for (const name of names) {
       const pose = { kind: Number(kind), name };
       const selector = selectorOfPose(-1, pose);
 
@@ -100,4 +100,39 @@ test('a drawing borrowed from another sheet round-trips through the absolute sel
       assert.equal(selectorOfPose(-1, pose), selector);
     }
   }
+});
+
+test('the recorded order names exactly the poses of every shipped sheet', () => {
+  assert.deepEqual(
+    Object.keys(RECORDED_POSE_ORDER).map(Number),
+    Object.keys(actorPoses).map(Number),
+  );
+
+  for (const [kind, sheet] of Object.entries(actorPoses)) {
+    assert.deepEqual(
+      [...RECORDED_POSE_ORDER[kind]].sort(),
+      Object.keys(sheet.poses).sort(),
+      `kind ${kind}`,
+    );
+  }
+});
+
+test('a sheet states no order: the same poses declared in another order are the same sheet', () => {
+  const declared = {
+    WalkWide: { anchor: 40, hurt: { near: 4, far: 20, floor: 0, ceiling: 60 } },
+    Ready: { anchor: 44, hurt: { near: 6, far: 30, floor: 0, ceiling: 60 }, bearing: 8 },
+    Crouch: { anchor: 40, hurt: { near: 2, far: 18, floor: 0, ceiling: 30 } },
+  };
+  const reversed = Object.fromEntries(Object.entries(declared).reverse());
+  const sorted = Object.fromEntries(
+    Object.entries(declared).sort(([a], [b]) => a.localeCompare(b)),
+  );
+  const asRecords = (poses) => {
+    const { poses: records } = poseSheet('player', poses, {}, undefined, {});
+
+    return Object.fromEntries(Object.entries(records).sort(([a], [b]) => a.localeCompare(b)));
+  };
+
+  assert.deepEqual(asRecords(reversed), asRecords(declared));
+  assert.deepEqual(asRecords(sorted), asRecords(declared));
 });

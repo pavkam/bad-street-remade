@@ -13,7 +13,7 @@ function bulldogPose(drawing: Pick<PoseDraft, 'bearing' | 'picture'>): PoseDraft
   return { ...BODY, ...drawing };
 }
 
-/** The bulldog's poses, in the order its sprite sheet holds them (never sort it). */
+/** The bulldog's poses. */
 export const sheet = poseSheet(
   'bulldog',
   {
