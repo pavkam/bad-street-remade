@@ -114,6 +114,8 @@ export class PlayerActor extends CombatantActor {
         return this.inputSelection(ButtonSet.of('attack', 'up', 'down', 'left'));
       case Impact.Transform:
         return this.inputSelection(ButtonSet.of('attack', 'right'));
+      default:
+        return super.impactResponse(impact);
     }
   }
 
@@ -133,6 +135,8 @@ export class PlayerActor extends CombatantActor {
         );
       case ActorSignal.ThrowRelease:
         return this.unsupportedResponse('signal:ThrowRelease');
+      default:
+        return super.signalResponse(signal);
     }
   }
 

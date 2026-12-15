@@ -1,5 +1,6 @@
 import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
 import { RECORDED_INTERACTIONS } from './adapters/recorded/hit-numbers.mjs';
+import { impactNumber } from './adapters/recorded/event-numbers.mjs';
 import { recordedRoles, recordedVariantTable } from './adapters/recorded/recorded-variants.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -44,7 +45,7 @@ test('the assembled game definitions and their numbering are unchanged', () => {
     height: recordedByte(height),
     near: recordedByte(near),
     far: recordedByte(far),
-    action,
+    action: impactNumber(action),
     damage,
   }));
   const assembled = JSON.stringify({

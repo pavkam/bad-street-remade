@@ -113,6 +113,17 @@ function lcg(seed) {
 let unitFactors = new Map();
 
 /**
+ * The members of an enum object in their written order, by name: the value is a number in a build
+ * from before impacts and signals had names, a name since, and the same member sits at the same place
+ * in both. (A numeric enum's reverse entries, keyed by number, are left out.)
+ */
+function valuesByName(members) {
+  return Object.entries(members)
+    .filter(([key]) => Number.isNaN(Number(key)))
+    .map(([, value]) => value);
+}
+
+/**
  * How the build being run presents an entity record in the form the recordings hold: the adapter the
  * build brings (tests/adapters/recorded/recorded-entity.mjs; tests/adapters/recorded-entity.mjs before the folder), so a field that was renamed or changed its
  * representation compares as what it was. A build without one is compared as it is.
@@ -183,8 +194,8 @@ async function load(directory) {
 
   return {
     presets: spawnPresets.SpawnPreset,
-    impacts: Object.values(action.Impact).filter((value) => typeof value === 'number'),
-    signals: Object.values(action.ActorSignal).filter((value) => typeof value === 'number'),
+    impacts: valuesByName(action.Impact),
+    signals: valuesByName(action.ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     streets: streets.ORIGINAL_STREETS,
     startCast: stage.startCast,
