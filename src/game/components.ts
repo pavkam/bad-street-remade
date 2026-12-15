@@ -4,6 +4,7 @@ import { PurseBonus } from './actors/granny/purse-bonus.js';
 import {
   actorClassesOf,
   type ActorFamily,
+  checkFamilies,
   FAMILIES,
   interactionsOf,
   rolesOf,
@@ -89,6 +90,8 @@ export class GameComponents {
   ) {
     this.streets = options.streets ?? ORIGINAL_STREETS;
     const families = options.families ?? FAMILIES;
+
+    checkFamilies(families);
     const roles = rolesOf(families);
     const interactions = interactionsOf(families);
 
