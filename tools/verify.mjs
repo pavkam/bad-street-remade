@@ -35,18 +35,23 @@ const build = await run({ name: 'build', command: 'node', args: ['tools/build.mj
 process.stdout.write(build.output);
 
 if (build.code !== 0) {
-  process.exit(build.code ?? 1);
+  // exitCode rather than exit(): exit() drops stdout still queued for a pipe.
+  process.exitCode = build.code ?? 1;
+} else {
+  await runChecks();
 }
 
-const results = await Promise.all(checks.map(run));
-let failed = false;
+async function runChecks() {
+  const results = await Promise.all(checks.map(run));
+  let failed = false;
 
-for (const { name, code, seconds, output } of results) {
-  process.stdout.write(
-    `\n=== ${name}: ${code === 0 ? 'passed' : 'FAILED'} in ${seconds.toFixed(1)} s ===\n`,
-  );
-  process.stdout.write(output);
-  failed ||= code !== 0;
+  for (const { name, code, seconds, output } of results) {
+    process.stdout.write(
+      `\n=== ${name}: ${code === 0 ? 'passed' : 'FAILED'} in ${seconds.toFixed(1)} s ===\n`,
+    );
+    process.stdout.write(output);
+    failed ||= code !== 0;
+  }
+
+  process.exitCode = failed ? 1 : 0;
 }
-
-process.exit(failed ? 1 : 0);
