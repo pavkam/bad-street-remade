@@ -1,26 +1,18 @@
-import { type ActorClasses, ActorRoster } from './actors/registry.js';
+import { Cast } from './actors/cast.js';
+import type { ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
 import { PurseBonus } from './actors/granny/purse-bonus.js';
-import {
-  actorClassesOf,
-  type ActorFamily,
-  checkFamilies,
-  FAMILIES,
-  interactionsOf,
-  rolesOf,
-  sheetsOf,
-  spawnsOf,
-} from './actors/families.js';
+import { type ActorFamily, FAMILIES } from './actors/families.js';
 import type { ActorSpawn } from './entities/entry.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
-import { EntityAssets } from './entities/assets.js';
-import { ActorScheduler } from './actors/scheduler.js';
-import { EntityGeometry } from './entities/geometry.js';
+import type { EntityAssets } from './entities/assets.js';
+import type { ActorScheduler } from './actors/scheduler.js';
+import type { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
 import { RenderPreparation } from './rendering/scene/render-preparation.js';
-import { EntityFrames } from './entities/frames.js';
+import type { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
 import { BackgroundWorld } from './world/background.js';
@@ -68,6 +60,8 @@ export class GameComponents {
   readonly renderPreparation: RenderPreparation;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
+  /** The actors, their families and what they draw on; see Cast. */
+  readonly cast: Cast;
   readonly actors: ActorRoster;
   /** What actors may use of the game; see ActorContext. */
   readonly actorContext: ActorContext;
@@ -91,22 +85,8 @@ export class GameComponents {
     options: GameComponentsOptions = {},
   ) {
     this.streets = options.streets ?? ORIGINAL_STREETS;
-    const families = options.families ?? FAMILIES;
+    const entities = new EntityPool();
 
-    checkFamilies(families);
-    const roles = rolesOf(families);
-    const sheets = sheetsOf(families);
-    const interactions = interactionsOf(families);
-
-    this.actorClasses = actorClassesOf(families);
-    this.spawns = spawnsOf(families);
-    this.entities = new EntityPool();
-    this.actors = new ActorRoster({
-      entities: this.entities,
-      actorClasses: this.actorClasses,
-    });
-    this.frames = new EntityFrames(this.entities);
-    this.geometry = new EntityGeometry(this.entities, this.actors);
     // The scene renderer draws through the profile renderers and the sprite painter, which hold it
     // in turn, so those two arrive as getters once they exist.
     const ega = (): EgaRenderer => this.ega;
@@ -115,7 +95,7 @@ export class GameComponents {
 
     this.renderer = new SceneRenderer({
       camera: this.camera,
-      entities: this.entities,
+      entities,
       get ega(): EgaRenderer {
         return ega();
       },
@@ -129,23 +109,21 @@ export class GameComponents {
     this.ega = new EgaRenderer(this.renderer);
     this.cga = new CgaRenderer(this.renderer);
     this.spriteRenderer = new SpriteRenderer({ renderer: this.renderer });
+    this.cast = new Cast(options.families ?? FAMILIES, entities, this.renderer);
+    this.entities = this.cast.entities;
+    this.actors = this.cast.actors;
+    this.frames = this.cast.frames;
+    this.geometry = this.cast.geometry;
+    this.entityAssets = this.cast.entityAssets;
+    this.spawns = this.cast.spawns;
+    this.actorClasses = this.cast.actorClasses;
     this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
     this.renderPreparation = new RenderPreparation({
       entities: this.entities,
       motion: this.motion,
       renderer: this.renderer,
     });
-    this.entityAssets = new EntityAssets(
-      this.entities,
-      this.actors,
-      roles,
-      this.spawns,
-      this.renderer,
-    );
-    // The session's own parts: each takes only what it uses, built in dependency order. The tables
-    // and the HUD read each other's labels, so each is handed the other through a getter that
-    // resolves once both exist.
-
+    // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer();
     this.speaker = this.audio.speaker;
     this.input = new GameInput({ randomInteger: this.randomInteger });
@@ -192,13 +170,6 @@ export class GameComponents {
       highScores: this.highScores,
       labels: this.labels,
     });
-    this.actionFrames = new ActorScheduler({
-      actors: this.actors,
-      entities: this.entities,
-      entityAssets: this.entityAssets,
-      session: this.session,
-      streets: this.streets,
-    });
     this.background = new BackgroundWorld({
       camera: this.camera,
       motion: this.motion,
@@ -214,14 +185,7 @@ export class GameComponents {
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
     });
-    this.actorContext = {
-      roles,
-      sheets,
-      interactions,
-      entities: this.entities,
-      actors: this.actors,
-      entityAssets: this.entityAssets,
-      geometry: this.geometry,
+    this.cast.complete({
       audio: this.audio,
       score: this.score,
       session: this.session,
@@ -231,7 +195,8 @@ export class GameComponents {
       hud: this.hud,
       renderer: this.renderer,
       randomInteger: this.randomInteger,
-    };
-    this.actors.supply(this.actorContext);
+    });
+    this.actionFrames = this.cast.actionFrames;
+    this.actorContext = this.cast.actorContext;
   }
 }
