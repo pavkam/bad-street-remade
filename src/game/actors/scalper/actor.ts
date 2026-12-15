@@ -4,16 +4,15 @@ import { toByte } from '../../encoding.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { Actor, type ActorSequence } from '../actor.js';
+import {
+  CARRIER_RIGHT_ENTRY_X,
+  CENTER_BAND_END_X,
+  CENTER_BAND_START_X,
+  CENTER_SIDE_X,
+} from '../../world/playfield.js';
 
-/** Projected x, in world units, from CENTER_BAND_START up to (not including) CENTER_BAND_END counts as the center. */
-const CENTER_BAND_START = 80;
-const CENTER_BAND_END = 242;
 /** World units within which the player is close enough to count as near. */
 const CLOSE_PLAYER_DISTANCE = 60;
-/** The player is left of center when its projected x is below this (world units). */
-const CENTER_SIDE_THRESHOLD = 158;
-/** Where the carrier re-enters on the right (world units). */
-const RIGHT_ENTRY_POSITION = 479;
 
 /** Shared behavior for this actor family. */
 export abstract class ScalperBaseActor extends Actor {
@@ -157,7 +156,7 @@ export abstract class ScalperBaseActor extends Actor {
 
     const x = this.state.projectedX;
 
-    if (x >= CENTER_BAND_START && x < CENTER_BAND_END) {
+    if (x >= CENTER_BAND_START_X && x < CENTER_BAND_END_X) {
       return true;
     }
 
@@ -172,10 +171,10 @@ export abstract class ScalperBaseActor extends Actor {
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
     this.game.entities.linkTo(this.state, this.game.entities.slot(0));
-    const leftOfCenter = this.game.entities.player.projectedX < CENTER_SIDE_THRESHOLD;
+    const leftOfCenter = this.game.entities.player.projectedX < CENTER_SIDE_X;
 
     if (!leftOfCenter) {
-      this.state.x = RIGHT_ENTRY_POSITION;
+      this.state.x = CARRIER_RIGHT_ENTRY_X;
     }
 
     return leftOfCenter;
