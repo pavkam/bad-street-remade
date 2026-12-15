@@ -313,49 +313,4 @@ export class PlayerAttackMoves {
     yield this.player.presentFrame(move.throwPose);
     this.player.nudge(move.recoverShift);
   }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  *shortPunch(): ActorSequence {
-    const move = moves.shortPunch;
-
-    this.player.sound(move.strikeCue);
-    yield this.player.presentFrame(move.strike);
-
-    if (this.player.strike(move.hit)) {
-      yield this.player.presentFrame(move.followThrough);
-    }
-
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  *alternatePunch(): ActorSequence {
-    const move = moves.alternatePunch;
-
-    this.player.sound(move.strikeCue);
-    yield this.player.presentFrame(move.strike);
-
-    if (this.player.strike(move.hit)) {
-      yield this.player.presentFrame(move.followThrough);
-    }
-
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  *shortStrike(): ActorSequence {
-    const move = moves.shortStrike;
-
-    this.player.nudge(move.lungeShift);
-    yield this.player.presentFrame(move.lunge);
-    this.player.nudge(move.recoilShift);
-    yield this.player.presentFrame(move.recoil);
-    this.player.nudge(move.recoverShift);
-
-    do {
-      yield this.player.presentFrame(move.recover);
-    } while (this.player.commandUnchanged());
-
-    yield this.player.refresh();
-  }
 }

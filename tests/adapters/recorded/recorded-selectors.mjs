@@ -1,3 +1,4 @@
+import { recordedNames } from './kind-numbers.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { ASSET_VARIANTS } from './recorded-variants.mjs';
 import {
@@ -133,7 +134,7 @@ function recordedCount(key, value) {
  * its sheet when an actor of `ownerKind` (or any of them, if a list) shows it, else its absolute
  * selector.
  */
-export function recordedSelectors(value, ownerKind) {
+function recordedPoseSelectors(value, ownerKind) {
   const variant = ASSET_VARIANTS.indexOf(value);
 
   if (variant >= 0) {
@@ -141,7 +142,7 @@ export function recordedSelectors(value, ownerKind) {
   }
 
   if (Array.isArray(value)) {
-    return value.map((item) => recordedSelectors(item, ownerKind));
+    return value.map((item) => recordedPoseSelectors(item, ownerKind));
   }
 
   if (value === null || typeof value !== 'object') {
@@ -164,8 +165,16 @@ export function recordedSelectors(value, ownerKind) {
         ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]
         : key === 'pose' && 'hold' in value
           ? ['image', recordedSelector(inner, ownerKind)]
-          : [key, recordedSelectors(inner, ownerKind)],
+          : [key, recordedPoseSelectors(inner, ownerKind)],
     );
 
   return Object.fromEntries(entries);
+}
+
+/**
+ * The value as the pins recorded it: poses and variants as their numbers, and the names a hit and a
+ * spawn preset now have as the numbers the recordings gave them (`recordedNames`).
+ */
+export function recordedSelectors(value, ownerKind) {
+  return recordedNames(recordedPoseSelectors(value, ownerKind));
 }

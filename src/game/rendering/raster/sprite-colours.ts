@@ -26,8 +26,7 @@ export type SceneColor = (typeof Ink)[keyof typeof Ink];
 /** How one sprite colour is drawn in each profile. */
 export interface SpriteColour {
   /**
-   * The EGA ink. The original stored each as a byte with the ink in both nibbles; the two pixels
-   * of that byte were always equal.
+   * The EGA ink, one colour for both pixels the DOS game packed into a byte.
    */
   readonly ega: number;
   /**

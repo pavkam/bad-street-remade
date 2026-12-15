@@ -528,3 +528,61 @@ Restore with `git show <the commit before this one>:src/game/entities/assets.ts`
 Removed from `src/game/actors/player/hits.ts` and `interactions.ts`: the player's hit that delivers an `Impact.Guard` (height -30, near 26, far 66, no damage). Trace in TypeScript (`rg "InteractionId.Guard|'guard'" src tests tools` at the parent commit): only its definition; no move or actor names it as `definition`. Trace in the original at tag `dos-verification-v1`: the same single caller of the hit lookup as for the unreferenced hit above (0000:486b, entity opcode 0x76), and neither the 54 `linkSelectedEntity` records of `action-programs.ts` nor the 52 of `data-scripts.ts` nor the `definition:` literals under `src/data/` at the tag carry descriptor 12. Same limits as there: the extractions the tag retained, not a fresh decode of `game/badstr.exe`. `Impact.Guard` itself stays: the impact responses handle it and tests and `compare-builds` request it directly; no hit delivers it any more. The definition lives on in `tests/adapters/recorded/hit-numbers.mjs` so the recorded numbering and the geometry pin keep their 29 entries.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/player/hits.ts`.
+
+## Player moves kept only for research: `shortPunch`, `alternatePunch` and `shortStrike`
+
+Removed from `src/game/actors/player/attacks.ts` (three routines of `PlayerAttackMoves`) and
+`src/game/actors/player/moves.ts` (their three move tables) on branch `work/dead-moves` (two commits: the first removed
+`shortPunch` and `alternatePunch`, the second `shortStrike`). Each carried "Recovered interior entry; retained for
+original-program correspondence". The poses `ShortPunch`, `AlternatePunch`, `StrikeExtended` and `StrikeRecoil` stay: other
+moves show them.
+
+Writers traced:
+
+1. **TypeScript writers.** A player routine starts only through `PlayerActor.attackMove(name)`, `movementMove` or
+   `reactionMove`, which index the move classes by a typed name. Attack names come from `FAMILY_STRIKES` and the
+   literals `'forwardThrow'`, `'sweep'`, `'jumpKick'` in `player/actor.ts`; none of the three is among them. At the parent
+   commit `git grep` for the names found the definitions and `tests/audio-cues/catalog.json` only (below); no string-keyed
+   dispatch reaches `PlayerAttackMoves`.
+2. **Original, at tag `dos-verification-v1`.** The original picks a script as `ACTION_SCRIPTS[action & 127]`
+   (`tools/verification/actors/commands-reference.ts`, `assets-reference.ts`); the action number is `actionForCommand`: the
+   bank cell `COMMAND_ACTIONS[set].commands[command & 127]`, the bank's `fallback`, or for the player's attack commands 16 to 31
+   the stage row (`command-actions.ts`, `actor-profiles.json`). `native-correspondence.json` gives the entries: `shortPunch`
+   353 (= `ACTION_SCRIPTS[2]`), `alternatePunch` 358 (= `[3]`), `shortStrike` 579 (= `[9]`, `[13]` and `[20]`). No script step jumps
+   to 353 or 358; `typescript-call-graph.json` lists `original_entries: []` for all three and `script-callbacks.json` selects
+   none.
+   - Actions 2 and 3 occur in none of the 17 command banks, 17 fallbacks or 11 stage rows (enumerated by script): dead.
+     The death restart passes _command_ 3, which goes through the bank like any other.
+   - Action 9 occurs nowhere either. Actions 13 and 20 occur in banks 9 to 16, the sets of GrannyPurse, FlyingHeart,
+     InvisibleProjectile and Bomb (9), KarateHands (10), Basketball (11), Fatty (12), SpeechBubble (13), Motorcyclist (14),
+     InvisibleScalper (15) and Scalper (16). The commands that select them are 104 and 111 (set 9), 72, 79, 96 (10), 70, 77, 94
+     (11), 69, 76, 93 (12), 41, 48, 65 (13), 38, 45, 62 (14) and 10, 17, 34 (15 and 16).
+   - Commands an entity can be sent: the descriptor base commands (255, 40, 15, 90, 30, 80, 3, 20, 8: none of them above),
+     the timeout and death commands (3, 7, 131, 135), the opcode-73 broadcasts (10, 11, 25: from the player's jump, the
+     bomb's blast and the throw release) and the Impact numbers of the interaction table (7, 12 to 24). Only two meet a cell:
+     the jump broadcast 10 and the Stagger impact 17, both at InvisibleScalper and Scalper (cells 10 and 17 of sets 15, 16).
+   - Neither is accepted. `updateEntityRequestedActions` accepts a broadcast (an interrupt request) only while the receiver's
+     action mode is Interruptible, and `candidateAcceptsInteractionAction` refuses a Locked candidate; both scalpers set the
+     Locked mode as the first act of their script (`patrol`), and nothing in their moves sets it back. The TypeScript
+     scalper has no response to either, which is the same refusal (`unsupportedResponse`, `acceptsRequest: false`).
+   - The first update, settled. (1) Nothing but the stage script creates a scalper or an invisible scalper (the street
+     scripts' `scene.spawn`; no routine launches either preset: `launch` is used only for the bomb and the heart). The
+     stage script runs in `advanceEncounters`, before the entity pass of the same update (`runStageFrames` at the tag,
+     `stage-play.ts` here), never during the pass. (2) A record made that way starts Interruptible
+     (`initializeEntityActionState`, `assets-reference.ts`; `entities/assets.ts` here), not Locked: only the linked
+     spawn of opcode 75 sets Locked (`action-reference.ts`), and no scalper is made by it. So the window is real in the
+     record, but (3) it is closed by order: the pass `advanceEntityActionFrames` visits every record in use, including the
+     new one (its frame duration is 0 and its lock ticks are below 2), and its script's first act is the Locked mode; the
+     broadcast of a jump in that pass only sets `pendingCommand`, which `prepareActions` reads after the whole pass. A
+     Stagger hit is tested during the player's step, which is the last of the pass (the player holds slot 0, every
+     other record steps before it), so a candidate that was created this update has stepped and is Locked. Both programs
+     have the same order, so no difference arises: the original and ours both ignore the jump and the hit.
+   - What this rests on: the stage script and the entity pass order above (read from both sources, not observed in a
+     run), and the scalper's first step setting Locked, which the all-actor comparison at the tag exercised.
+
+Evidence kept: `tests/audio-cues/catalog.json` lists "player.shortPunch" and "player.alternatePunch" among the requesters of
+cue 15. The catalog and the player-family pin are generated from the move tables, so
+`tests/adapters/recorded/legacy-names.mjs` exports `removedMoves` (built from the game's own pieces) and the catalog and the
+pin add the three tables back in their old place; the committed catalog and pin are unchanged.
+
+Restore with `git show <the commit before this one>:src/game/actors/player/attacks.ts` (and `moves.ts`).
