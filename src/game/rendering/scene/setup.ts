@@ -12,7 +12,8 @@ import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 import { EDGE_MASK_GLYPH } from './view.js';
 
 /** The colour slot the HUD rows and an empty scene use as background. */
-const SCENE_BACKGROUND_COLOR = 6;
+/** The colour behind the scene and the stage, score and table screens. */
+export const SCENE_BACKGROUND_COLOR = 6;
 /** The playfield in byte columns and rows. */
 /**
  * The last 24 cells of the plane are not tiles: the glyph-255 edge mask reads its eight bytes

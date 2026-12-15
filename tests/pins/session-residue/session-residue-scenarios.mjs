@@ -253,7 +253,7 @@ function workspaceReset() {
     });
     setStageNumber(player, 37);
     player.score = 0x12_3456;
-    player.spawnMemory.fill(9);
+    spawnMemories.set(player, '9'.repeat(ORIGINAL_SPAWN_BYTES));
   }
 
   Object.assign(session, {
@@ -347,6 +347,12 @@ function workspaceReset() {
   };
 }
 
+// The original keeps one spawn byte per spawnable actor kind in each player record. Nothing in the
+// game reads it, so the game no longer holds it; the pin keeps the bytes it set, as the fixture
+// observed them.
+const ORIGINAL_SPAWN_BYTES = 20;
+const spawnMemories = new WeakMap();
+
 function observePlayer(player, showsStage) {
   return [
     player.lives,
@@ -357,7 +363,7 @@ function observePlayer(player, showsStage) {
     player.bonusCounter,
     player.rewardCounter,
     player.score,
-    [...player.spawnMemory].join(''),
+    spawnMemories.get(player) ?? '0'.repeat(ORIGINAL_SPAWN_BYTES),
     showsStage ? stageNumberOf(player) : null,
   ];
 }

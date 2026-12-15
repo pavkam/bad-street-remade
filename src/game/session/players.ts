@@ -15,6 +15,7 @@ import {
   stepClearCountdown,
 } from './stage-completion.js';
 import { GameParameters } from '../parameters.js';
+import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
 /** The checkpoint penalties wrap after the last one (three checkpoints, four entries). */
@@ -23,11 +24,6 @@ const DIFFICULTY_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.l
 const FIRST_NEGATIVE_HEALTH = 128;
 /** Rows between the baselines of neighbouring entity height lanes. */
 const LANE_SPACING = LANE_BAND_HEIGHT;
-/** The row on which opponents stand: height lane baselines step up from it, and the scene starts at the player's row. */
-
-/** Each player record keeps one spawn byte per spawnable actor kind. */
-export const SPAWN_MEMORY_SLOTS = 20;
-/** The menu only remembers streets before the Encounter 8 content as reached; later ones loop. */
 /**
  * The menu offers a street only up to the furthest one reached, and the original keeps that
  * record for the first eight streets; later streets never raise it. Streets added beyond the
@@ -41,12 +37,6 @@ export const INITIAL_FURTHEST_STREET = 3;
 const DECIMAL_BASE = 10;
 /** A street's time limit counts down from a whole number of tens of seconds. */
 const TIME_LIMIT_STEP_SECONDS = 10;
-const PLAYER_ORDINAL_SWAP = 3;
-
-/** Player one and player two trade places; ordinal 1 becomes 2 and 2 becomes 1. */
-function otherPlayerOrdinal(ordinal: number): number {
-  return ordinal ^ PLAYER_ORDINAL_SWAP;
-}
 
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 export interface LifecycleServices {
@@ -59,7 +49,6 @@ export interface LifecycleServices {
 export interface PlayerState {
   lives: number;
   score: Score;
-  spawnMemory: number[];
   /** The street being played (its `StreetDefinition.id`; 0 before the first). */
   streetId: number;
   /**
@@ -89,7 +78,6 @@ function createPlayerState(): PlayerState {
   return {
     lives: 0,
     score: NO_SCORE,
-    spawnMemory: Array.from({ length: SPAWN_MEMORY_SLOTS }, () => 0),
     streetId: 0,
     passedStageDigit: undefined,
     completionCountdown: 0,
@@ -120,7 +108,7 @@ export class PlayerSession {
     this.mode = count === 0 ? { kind: 'attract' } : { kind: 'players', count };
   }
 
-  activePlayerOrdinal = 0;
+  activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
   savedPlayerCountBeforeDemo = 0;
   /** Whole seconds left on the stage clock; the panel shows them as three decimal digits. */
   stageSecondsRemaining = 0;
@@ -136,7 +124,7 @@ export class PlayerSession {
   /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
   resetForNewSession(): void {
     this.playerCount = 0;
-    this.activePlayerOrdinal = 0;
+    this.activePlayerOrdinal = PlayerOrdinal.None;
     this.savedPlayerCountBeforeDemo = 0;
     this.stageSecondsRemaining = 0;
     this.stageTimerTickCountdown = 0;

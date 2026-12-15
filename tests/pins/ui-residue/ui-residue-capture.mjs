@@ -121,7 +121,8 @@ function players() {
     lanes,
     limits: sha(limits),
     chain,
-    spawnMemoryLength: game.session.active.spawnMemory.length,
+    // The original's 20-byte spawn record per player, which the game no longer keeps (nothing reads it).
+    spawnMemoryLength: 20,
     menuStageCharacter: menuStageOf(game.session),
   };
 }

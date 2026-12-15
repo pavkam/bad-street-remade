@@ -1,4 +1,5 @@
 import type { BackgroundLayoutId } from '../world/street-cues.js';
+import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
@@ -158,7 +159,10 @@ export class StagePlay {
 
     state.stage.encounter.scrollGate = 'background-held';
     state.camera.stepPixels = 0;
-    state.scenes.loadSceneResourceAndResetViewport(6, this.game.invalidateTiles);
+    state.scenes.loadSceneResourceAndResetViewport(
+      SCENE_BACKGROUND_COLOR,
+      this.game.invalidateTiles,
+    );
     const entryColumn = state.background.enterStreet(layout);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
@@ -302,7 +306,10 @@ export class StagePlay {
       return true;
     }
 
-    state.scenes.loadSceneResourceAndResetViewport(6, this.game.invalidateTiles);
+    state.scenes.loadSceneResourceAndResetViewport(
+      SCENE_BACKGROUND_COLOR,
+      this.game.invalidateTiles,
+    );
 
     return false;
   }

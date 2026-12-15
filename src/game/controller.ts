@@ -18,6 +18,7 @@ import { INITIAL_FURTHEST_STREET } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
+import { GameParameters } from './parameters.js';
 import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
 
 export interface GameEnvironment {
@@ -186,7 +187,11 @@ export class BadstrGame {
 
     state.input.heldButtons = 0;
     this.environment.present(this.assets.splash, 'splash');
-    await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
+    await waitNominalSecondsOrKey(
+      this.environment.clock,
+      GameParameters.startup.splashSeconds,
+      () => this.pollKey(),
+    );
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
 
@@ -199,7 +204,9 @@ export class BadstrGame {
     placeTitlePicture(this.assets.title[this.buffers.kind], this.buffers);
     state.audio.soundSequence = SoundSequence.Music;
     this.environment.present(this.buffers.video, state.renderer.profile);
-    await waitNominalSecondsOrKey(this.environment.clock, 3, () => this.pollKey());
+    await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
+      this.pollKey(),
+    );
     state.renderer.glyphs = this.assets.glyphs;
     state.audio.soundSequence = SoundSequence.Music;
     await this.runSessionLoop();

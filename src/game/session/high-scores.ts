@@ -1,11 +1,11 @@
 import { GameParameters } from '../parameters.js';
+import { SCENE_BACKGROUND_COLOR, type SceneSetup } from '../rendering/scene/setup.js';
 import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
-import type { SceneSetup } from '../rendering/scene/setup.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 import {
   drawBcdScore,
@@ -247,7 +247,7 @@ export class HighScores {
     returnToMenu: boolean;
     inserted: boolean;
   }> {
-    this.game.scenes.loadSceneResourceAndResetViewport(6, services.invalidate);
+    this.game.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR, services.invalidate);
     const playerScore = this.game.session.active.score;
 
     this.highlightCell =
@@ -306,7 +306,10 @@ export class HighScores {
       : GameParameters.highScores.unrankedScoreWaits;
 
     for (let remaining = waits; remaining > 0; remaining--) {
-      if ((await services.waitWithSceneUpdates(3)) || (await services.checkAttractExit())) {
+      if (
+        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
+        (await services.checkAttractExit())
+      ) {
         return true;
       }
 

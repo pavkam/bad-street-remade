@@ -48,7 +48,7 @@ export class AttractDemo {
 
     for (let remaining = GameParameters.attractDemo.exitWaits; remaining > 0; remaining--) {
       if (
-        (await this.game.waitWithSceneUpdates(GameParameters.attractDemo.scoreTableWaitUpdates)) ||
+        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
         this.game.readFire()
       ) {
         return true;
