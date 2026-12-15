@@ -19,7 +19,7 @@ export const sheet = poseSheet(
 );
 
 /** The InvisibleScalper's poses. */
-export const invisibleSheet = poseSheet(
+const invisibleSheet = poseSheet(
   'invisible-scalper',
   {
     WalkUpright: {

@@ -46,7 +46,7 @@ export const sheet = poseSheet(
 );
 
 /** The GrannyPurse's poses. */
-export const purseSheet = poseSheet(
+const purseSheet = poseSheet(
   'granny-purse',
   {
     Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },
