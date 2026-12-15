@@ -175,7 +175,7 @@ test('a charger is hit like any combatant, and a timeout sends it off the way a 
     [...healths].some((health) => health < 2),
     'the hit cost the charger health',
   );
-  charger.timeoutTrigger = 1;
+  charger.timedOut = true;
 
   assert.notEqual(
     stage.until(() => charger.role !== CHARGER_KIND, 400),

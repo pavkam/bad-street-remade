@@ -58,7 +58,7 @@ function requestLifecycleAction(actor: Actor): void {
     }
   }
 
-  if (!actor.state.timeoutTrigger || actor.control.immediate) {
+  if (!actor.state.timedOut || actor.control.immediate) {
     return;
   }
 
