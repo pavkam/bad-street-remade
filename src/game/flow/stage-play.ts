@@ -9,7 +9,7 @@ import { SoundCueId, SoundSequence } from '../../data/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK_CELL, EDGE_MASK_GLYPH } from '../rendering/scene/view.js';
 import { hudLayout } from '../../data/hud-layout.js';
-import { screenText } from '../../data/screen-text.js';
+import { screenText } from '../ui/screen-text.js';
 
 /** Scene updates the "STAGE n" message and the stage-complete banner stay up. */
 const STAGE_START_MESSAGE_UPDATES = 90;
