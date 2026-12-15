@@ -2,9 +2,12 @@ import { ENTITY_TIMEOUT_PRESCALER } from './entity-slots.js';
 import { Facing } from './motion-rules.js';
 import { seconds } from '../units.js';
 
-/** Where an actor first stands, in scene units, and which way it faces. */
+/**
+ * Where an actor first stands, in world units along the street, and which way it faces. Authors
+ * take it from ENTER_FROM_RIGHT, ENTER_FROM_LEFT or ENTER_AT_OWNER rather than write a number.
+ */
 export interface EntryPosition {
-  readonly sceneX: number;
+  readonly x: number;
   readonly facing: Facing;
 }
 
@@ -46,19 +49,19 @@ const RIGHT_EDGE_X = 380;
 const LEFT_EDGE_X = 400;
 
 /** Just past the street's right edge: the opponent walks in facing left. */
-export const ENTER_FROM_RIGHT: EntryPosition = { sceneX: RIGHT_EDGE_X, facing: Facing.Left };
+export const ENTER_FROM_RIGHT: EntryPosition = { x: RIGHT_EDGE_X, facing: Facing.Left };
 /** Just past the street's left edge: the opponent walks in facing right. */
-export const ENTER_FROM_LEFT: EntryPosition = { sceneX: LEFT_EDGE_X, facing: Facing.Right };
+export const ENTER_FROM_LEFT: EntryPosition = { x: LEFT_EDGE_X, facing: Facing.Right };
 /** Linked actors start at zero before their owner positions them. */
-export const ENTER_AT_OWNER: EntryPosition = { sceneX: 0, facing: Facing.Right };
+export const ENTER_AT_OWNER: EntryPosition = { x: 0, facing: Facing.Right };
 /** An actor that walks in facing left from somewhere inside the right edge band. */
-export const enterFacingLeftAt = (sceneX: number): EntryPosition => ({
-  sceneX,
+export const enterFacingLeftAt = (x: number): EntryPosition => ({
+  x,
   facing: Facing.Left,
 });
 /** An actor that appears facing right at a given place (the player's start). */
-export const enterFacingRightAt = (sceneX: number): EntryPosition => ({
-  sceneX,
+export const enterFacingRightAt = (x: number): EntryPosition => ({
+  x,
   facing: Facing.Right,
 });
 
