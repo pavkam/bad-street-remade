@@ -2,7 +2,7 @@ import { Screen } from '../screen.js';
 import { columnToPicture, SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { GameComponents } from '../../components.js';
+import type { SceneRenderer } from '../scene/renderer.js';
 import type { SpanPainter, SpriteSpan } from './spans.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
@@ -17,8 +17,13 @@ export interface SpritePlacement {
 }
 
 /** Paint an independent image. Its dimensions supply geometry; palette zero is transparent. */
+/** What the sprite renderer reads of the game: the scene renderer's clip rectangle. */
+export interface SpriteRendererContext {
+  readonly renderer: Pick<SceneRenderer, 'clipLeft' | 'clipRight' | 'clipTop' | 'clipBottom'>;
+}
+
 export class SpriteRenderer {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: SpriteRendererContext) {}
   paintSprite(image: IndexedBitmap, placement: SpritePlacement, paint: SpanPainter): void {
     const clip = this.game.renderer;
     const left = placement.x * PIXELS_PER_COLUMN - SPRITE_X_ORIGIN;
