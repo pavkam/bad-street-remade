@@ -261,6 +261,62 @@ export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
   );
 }
 
+/**
+ * Rejects a set of families that cannot be told apart at run time, with a message naming what
+ * clashes: a kind, a spawn preset or a hit claimed twice, a spawn object registered under two
+ * presets (a scenario finds its preset by that object), or a gap in the kind numbers.
+ */
+export function checkFamilies(families: readonly ActorFamily[]): void {
+  const kinds = new Set<number>();
+  const presets = new Map<number, ActorSpawn>();
+  const presetOfSpawn = new Map<ActorSpawn, number>();
+  const hits = new Set<number>();
+
+  for (const { kinds: own, spawns, hits: ownHits = {} } of families) {
+    for (const kind of Object.keys(own).map(Number)) {
+      if (kinds.has(kind)) {
+        throw new RangeError(`Entity kind ${String(kind)} is registered by two families`);
+      }
+
+      kinds.add(kind);
+    }
+
+    for (const [key, spawn] of Object.entries(spawns)) {
+      const preset = Number(key);
+      const other = presetOfSpawn.get(spawn);
+
+      if (presets.has(preset)) {
+        throw new RangeError(`Spawn preset ${key} is registered by two families`);
+      }
+
+      if (other !== undefined) {
+        throw new RangeError(
+          `One spawn object is registered as presets ${String(other)} and ${key}; give each preset its own, as a scenario finds the preset by the object`,
+        );
+      }
+
+      presets.set(preset, spawn);
+      presetOfSpawn.set(spawn, preset);
+    }
+
+    for (const hit of Object.keys(ownHits).map(Number)) {
+      if (hits.has(hit)) {
+        throw new RangeError(`Hit ${String(hit)} is registered by two families`);
+      }
+
+      hits.add(hit);
+    }
+  }
+
+  for (let kind = 0; kind < kinds.size; kind++) {
+    if (!kinds.has(kind)) {
+      throw new RangeError(
+        `Entity kinds must be numbered without a gap: kind ${String(kind)} is missing (the next free kind is nextKind)`,
+      );
+    }
+  }
+}
+
 /** The roles of `families` in kind order (the kinds must be numbered without a gap). */
 export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDefinition[] {
   const roles: EntityRoleDefinition[] = [];
