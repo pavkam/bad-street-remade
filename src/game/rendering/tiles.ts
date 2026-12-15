@@ -1,6 +1,6 @@
 import { GlyphTile } from '../../data/font.js';
 import { hudInk, hudLayout } from '../../data/hud-layout.js';
-import type { ScreenLine } from '../../data/screen-text.js';
+import type { ScreenLine } from '../ui/screen-text.js';
 import { MAX_PLAYER_LIVES } from '../session/players.js';
 import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';

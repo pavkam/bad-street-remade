@@ -1,6 +1,6 @@
 import { fontTiles, GlyphTile, isTypedNameCharacter } from '../../data/font.js';
 import { TileGrid } from '../rendering/video-format.js';
-import { highScoreTable, screenText } from '../../data/screen-text.js';
+import { highScoreTable, screenText } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
