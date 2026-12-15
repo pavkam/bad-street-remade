@@ -52,6 +52,9 @@ const INLINED_HELPERS = new Set([
   'assignCurrentAssetAction',
   'snapshotFacingAndSuppressBoundaryMode',
   'playerFacesRight',
+  // The repeat counter becomes an ordinary loop in each generator (#670 step 3); the loop's own
+  // passes still show as yields, and the whole record is taken after every call that remains.
+  'repeat',
 ]);
 
 /**
