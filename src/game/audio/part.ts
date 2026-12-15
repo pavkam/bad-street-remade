@@ -47,13 +47,14 @@ export class PlayingPart {
   private part: ScorePart | null = null;
   private bar = 0;
   private nextEvent = 0;
-  // What the voice is sounding; the tests and the speaker read these.
-  remainingSteps = 0;
-  legato = false;
-  gateOpen = false;
-  note = 'hold';
-  targetHz = 0;
-  frequencyHz = 0;
+  // What the voice is sounding. The voice hands its pitch and gate to the speaker through the
+  // VoiceSignal given to advance(); only the audio tests read these fields directly.
+  private remainingSteps = 0;
+  private legato = false;
+  private gateOpen = false;
+  private note = 'hold';
+  private targetHz = 0;
+  private frequencyHz = 0;
   // The pitch's octave and the vibrato oscillator, which only this class reads.
   private octave = 0;
   private restartVibrato = false;
