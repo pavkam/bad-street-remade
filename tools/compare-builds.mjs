@@ -113,7 +113,7 @@ let unitFactors = new Map();
 
 /**
  * How the build being run presents an entity record in the form the recordings hold: the adapter the
- * build brings (tests/adapters/recorded-entity.mjs), so a field that was renamed or changed its
+ * build brings (tests/adapters/recorded/recorded-entity.mjs; tests/adapters/recorded-entity.mjs before the folder), so a field that was renamed or changed its
  * representation compares as what it was. A build without one is compared as it is.
  */
 let recordedForm = (entity) => entity;
@@ -144,7 +144,9 @@ function rowOf(entity) {
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
-  const recorded = await here('tests/adapters/recorded-entity.mjs').catch(() => undefined);
+  const recorded = await here('tests/adapters/recorded/recorded-entity.mjs')
+    .catch(() => here('tests/adapters/recorded-entity.mjs'))
+    .catch(() => undefined);
   const [spawnPresets, action, streets, stage, components, motion] = await Promise.all([
     here('dist/game/entities/spawn-presets.js'),
     here('dist/game/actors/action.js'),
