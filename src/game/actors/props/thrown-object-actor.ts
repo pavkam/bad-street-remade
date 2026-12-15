@@ -2,7 +2,7 @@ import { moves } from './thrown-object-moves.js';
 import { requiredAt } from '../../encoding.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
-import { EffectActor } from '../effect.js';
+import { ProjectileActor } from './projectile-actor.js';
 import type { ScriptSequence } from '../../scripting.js';
 
 /** The row past which a thrown pickup turns. */
@@ -11,11 +11,11 @@ const PICKUP_TURN_HEIGHT = 70;
 const MAXIMUM_PLAYER_HEALTH = 10;
 
 /** Shared behavior for this actor family. */
-export abstract class ThrownObjectActor extends EffectActor {
+export abstract class ThrownObjectActor extends ProjectileActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.travelingImpact.bind(this), 'spawn:default');
+        return this.select(() => this.flyUntilHit(moves.travelingImpact), 'spawn:default');
       case SpawnBehavior.Collectable:
         return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
       case SpawnBehavior.Bomb:
@@ -135,27 +135,6 @@ export abstract class ThrownObjectActor extends EffectActor {
   }
 
   protected *removeOffscreen(): ActorSequence {
-    yield this.remove();
-  }
-
-  protected *travelingImpact(): ActorSequence {
-    const move = moves.travelingImpact;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.finishTravelingImpact(),
-    });
-
-    do {
-      yield this.presentFrame(move.flight);
-    } while (!this.interact(move.hit));
-
-    this.sound(move.hitCue);
-    yield this.remove();
-  }
-
-  protected *finishTravelingImpact(): ActorSequence {
-    this.sound(moves.finishTravelingImpact.expireCue);
     yield this.remove();
   }
 
