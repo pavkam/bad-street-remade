@@ -92,6 +92,11 @@ export class HighScores {
   idlePolls: number | undefined;
   entries: HighScoreEntry[] = startingHighScores();
 
+  /** The best score, which the HUD shows beside the players' scores. */
+  get leader(): HighScoreEntry {
+    return requiredAt(this.entries, 0);
+  }
+
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
   cursorBlinkedOn = false;
   highlightCell = 0;
@@ -100,9 +105,8 @@ export class HighScores {
     drawScreenText(this.game, screenText.highScoreTitle, invalidate);
     drawScreenText(this.game, screenText.highScoreColumns, invalidate);
 
-    for (let rank = 0; rank < highScoreTable.ranks; rank++) {
+    for (const [rank, entry] of this.entries.slice(0, highScoreTable.ranks).entries()) {
       const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
-      const entry = requiredAt(this.entries, rank);
 
       const rankNumber = scoreFromPoints(rank + 1);
 
@@ -141,6 +145,7 @@ export class HighScores {
   }
 
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<void> {
+    // The rank comes from `insertHighScore` (below the table's rows), so the entry exists.
     const entry = requiredAt(this.entries, rank);
 
     this.highScoreNameCursor = 0;
