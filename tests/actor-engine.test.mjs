@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorSpawns } from '../dist/data/spawns.js';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { actorSpawns } from '../dist/game/actors/families.js';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
   for (const [preset, descriptor] of Object.values(actorSpawns).entries()) {
@@ -37,7 +37,7 @@ for (const graphics of ['cga', 'ega']) {
 
               state.entityAssets.releaseEntityAssetStorage(slot);
               entity.role = 255;
-              entity.assetVariant = 255;
+              entity.artwork = undefined;
               state.actors.release(slot);
             }
 

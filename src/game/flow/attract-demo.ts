@@ -1,15 +1,20 @@
 import type { BadstrGame } from '../controller.js';
+import type { GameComponents } from '../components.js';
 import { BYTE_MASK } from '../encoding.js';
+import { GameParameters } from '../parameters.js';
 import { NO_SCORE } from '../session/score-value.js';
 
-/** Scene updates between the high-score table's waits and fire checks after the demo. */
-const SCORE_TABLE_WAIT_UPDATES = 3;
-/** Waits of that length the table stays up after the demo ends. */
-const ATTRACT_EXIT_WAITS = 100;
+/** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
+export type AttractDemoContext = Pick<
+  BadstrGame,
+  'readFire' | 'waitWithSceneUpdates' | 'pollKey' | 'highScores' | 'finishAttractDemo'
+> & {
+  readonly components: Pick<GameComponents, 'session' | 'highScores'>;
+};
 
 /** The attract demo: any key or fire leaves it, and its end shows the high-score table. */
 export class AttractDemo {
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: AttractDemoContext) {}
 
   async checkExit(): Promise<boolean> {
     const state = this.game.components;
@@ -41,9 +46,9 @@ export class AttractDemo {
       return true;
     }
 
-    for (let remaining = ATTRACT_EXIT_WAITS; remaining > 0; remaining--) {
+    for (let remaining = GameParameters.attractDemo.exitWaits; remaining > 0; remaining--) {
       if (
-        (await this.game.waitWithSceneUpdates(SCORE_TABLE_WAIT_UPDATES)) ||
+        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
         this.game.readFire()
       ) {
         return true;

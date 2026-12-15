@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { variantNumber } from './adapters/recorded-variants.mjs';
 import test from 'node:test';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { purseThrowThreshold } from '../dist/data/actor-animations/granny.js';
+import { FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
+import { purseThrowThreshold } from '../dist/game/actors/granny/moves.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw
 // bytes the game reads: [height, near, far, impact], a signed byte stored as 0..255 (so 246 is -10).
@@ -53,26 +54,21 @@ const REWARD_THRESHOLDS = [
 
 test('hit definitions keep their original bytes', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.interactions.map(({ height, near, far, action }) => [
-      height,
-      near,
-      far,
-      action,
-    ]),
+    interactionsOf(FAMILIES).map(({ height, near, far, action }) => [height, near, far, action]),
     INTERACTIONS,
   );
 });
 
 test('entity roles keep their artwork variant', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.roles.map(({ assetVariant }) => assetVariant),
+    rolesOf(FAMILIES).map(({ artwork }) => variantNumber(artwork)),
     ROLES,
   );
 });
 
 test('hit damage matches the original table', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.interactions.map(({ damage }) => damage),
+    interactionsOf(FAMILIES).map(({ damage }) => damage),
     DAMAGE,
   );
 });

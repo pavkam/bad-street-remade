@@ -3,26 +3,26 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { ORIGINAL_LEVELS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 
 const original = JSON.parse(
   readFileSync(new URL('./fixtures/street-hit-cues.json', import.meta.url)),
 );
 
 for (let level = 1; level <= 10; level++) {
-  const layout = ORIGINAL_LEVELS.definition(level).backgroundLayout;
+  const layout = ORIGINAL_STREETS.definition(level).backgroundLayout;
 
   for (const [checkpoint, expected] of original[layout].entries()) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
       let draws = 0;
-      const game = new GameComponents(undefined, (bound) => {
+      const game = new GameComponents((bound) => {
         assert.equal(bound, 100);
         draws++;
 
         return draws % bound;
       });
 
-      Object.assign(game.session.active, { variant: level, difficulty: checkpoint });
+      Object.assign(game.session.active, { streetId: level, checkpoint });
       const origin = game.background.enterStreet(layout);
 
       game.camera.resetViewport();

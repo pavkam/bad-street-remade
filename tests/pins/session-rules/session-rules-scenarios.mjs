@@ -4,6 +4,7 @@ import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { EntityRole } from '../../../dist/game/entities/entity-slots.js';
 import {
+  additionOf,
   boundaryResponseHeldOf,
   entryScoreOf,
   leaderCharactersOf,
@@ -91,7 +92,7 @@ function awardMatrix() {
         setScore(game.session.active, start);
         const low = (((points % 100) / 10) | 0) * 16 + (points % 10);
         const middle = ((Math.floor(points / 100) / 10) | 0) * 16 + (Math.floor(points / 100) % 10);
-        const result = game.score.award({ low, middle }, () => redraws++);
+        const result = game.score.award(additionOf({ low, middle }), () => redraws++);
 
         rows.push([
           points,
@@ -114,16 +115,16 @@ function stageClockStart() {
   const rows = [];
 
   for (let variant = 1; variant <= 10; variant++) {
-    for (let difficulty = 0; difficulty <= 3; difficulty++) {
+    for (let checkpoint = 0; checkpoint <= 3; checkpoint++) {
       const game = new GameComponents();
       const calls = [];
 
-      Object.assign(game.session.active, { variant, difficulty });
+      Object.assign(game.session.active, { streetId: variant, checkpoint });
       game.session.initializeStageTimerDigits(
         () => calls.push('dirty'),
         () => calls.push('draw'),
       );
-      rows.push([variant, difficulty, secondsOf(game.session), calls.join()]);
+      rows.push([variant, checkpoint, secondsOf(game.session), calls.join()]);
     }
   }
 
@@ -176,14 +177,14 @@ function playerAlternation() {
         Object.assign(session.active, {
           lives: 4,
           passedStageDigit: passedStageDigitOf(6),
-          variant: 3,
-          difficulty: 1,
+          streetId: 3,
+          checkpoint: 1,
         });
         setScore(session.active, 0x1_234);
         Object.assign(session.alternate, {
           lives: alternateLives,
           passedStageDigit: passedStageDigitOf(9),
-          variant: 5,
+          streetId: 5,
         });
         setScore(session.alternate, 0x77_700);
         const switched = session.switchPlayerState();
@@ -196,11 +197,11 @@ function playerAlternation() {
           session.activePlayerOrdinal,
           session.active.lives,
           progressOf(session.active),
-          session.active.variant,
+          session.active.streetId,
           scoreOf(session.active),
           session.alternate.lives,
           progressOf(session.alternate),
-          session.alternate.variant,
+          session.alternate.streetId,
           scoreOf(session.alternate),
         ]);
       }
@@ -241,7 +242,7 @@ function lifecycle() {
       session.active.lives = script.lives;
       session.alternate.lives = script.alternateLives;
       session.active.completionCountdown = script.countdown;
-      session.active.difficulty = 2;
+      session.active.checkpoint = 2;
       entities.items[entities.playerEntitySlot].role = script.playing ? EntityRole.Player : 255;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
@@ -262,7 +263,7 @@ function lifecycle() {
         session.alternate.lives,
         session.activePlayerOrdinal,
         session.active.completionCountdown,
-        session.active.difficulty,
+        session.active.checkpoint,
         boundaryResponseHeldOf(renderer),
         renderer.rendererResponseCount,
       ]);

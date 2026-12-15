@@ -1,8 +1,9 @@
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
+import { variantAt, variantNumber } from '../../adapters/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
-import { runSession } from '../../adapters/level-game-fixture.mjs';
+import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
   boundaryResponseHeldOf,
@@ -17,7 +18,9 @@ import {
   passedStageDigitOf,
   pollControls,
   progressOf,
+  scoreOf,
   setOpponentPanel,
+  setScore,
   setStageNumber,
   stageNumberOf,
 } from '../../adapters/session-probe.mjs';
@@ -46,18 +49,18 @@ function stageNumbers() {
       const game = new GameComponents();
       const { active } = game.session;
 
-      active.variant = variant;
+      active.streetId = variant;
       setStageNumber(active, number);
       const result = game.session.advanceStageState();
 
       rows.push([
         number,
         variant,
-        result.variant,
+        result.streetId,
         stageNumberOf(active),
         displayedDigitsOf(active),
         progressOf(active),
-        game.session.furthestVariant,
+        game.session.furthestStreetId,
       ]);
     }
   }
@@ -120,14 +123,14 @@ async function menuSelections() {
 
       if (name === 'stage.enter') {
         record = [
-          session.active.variant,
-          session.alternate.variant,
+          session.active.streetId,
+          session.alternate.streetId,
           stageNumberOf(session.active),
           stageNumberOf(session.alternate),
           menuStageOf(session),
           session.playerCount,
           deviceIndexOf(input),
-          session.furthestVariant,
+          session.furthestStreetId,
           menuPlayerMarkerOf(session),
           menuDeviceMarkerOf(session),
         ];
@@ -160,7 +163,7 @@ function opponentPanel() {
               const live = (liveMask >> index) & 1;
 
               actor.role = live ? 3 : 255;
-              actor.assetVariant = variants[index];
+              actor.artwork = variantAt(variants[index]);
               actor.health = 6;
             }
 
@@ -223,7 +226,7 @@ function demoGestures() {
   const rows = [];
 
   for (const draw of [0, 3, 7, 15]) {
-    const game = new GameComponents(undefined, () => draw);
+    const game = new GameComponents(() => draw);
     const input = game.input;
     const held = [];
 
@@ -241,19 +244,22 @@ function workspaceReset() {
   const game = new GameComponents();
   const { session, hud, input, entities, timing, renderer } = game;
 
+  // The purse counters are the grannies' state now, kept apart from the player records.
+  for (const ordinal of [1, 2]) {
+    Object.assign(game.purse.of(ordinal), { progress: 3, lastSeen: 2 });
+  }
+
   for (const player of [session.active, session.alternate]) {
     Object.assign(player, {
       lives: 4,
-      variant: 6,
+      streetId: 6,
       passedStageDigit: passedStageDigitOf(5),
-      difficulty: 2,
+      checkpoint: 2,
       completionCountdown: 77,
-      bonusCounter: 3,
-      rewardCounter: 2,
     });
     setStageNumber(player, 37);
-    player.score = 0x12_3456;
-    player.spawnMemory.fill(9);
+    setScore(player, 0x12_3456);
+    spawnMemories.set(player, '9'.repeat(ORIGINAL_SPAWN_BYTES));
   }
 
   Object.assign(session, {
@@ -261,7 +267,7 @@ function workspaceReset() {
     savedPlayerCountBeforeDemo: 2,
     stageSecondsRemaining: 88,
     stageTimerTickCountdown: 9,
-    furthestVariant: 7,
+    furthestStreetId: 7,
     attractCountdown: 44,
   });
   session.playerCount = 2;
@@ -280,7 +286,7 @@ function workspaceReset() {
       x: 70 + index,
       y: 80,
       facing: 1,
-      assetVariant: 3,
+      artwork: variantAt(3),
       animationFrame: 6,
       motionPhase: 4,
       movingLeft: true,
@@ -294,6 +300,7 @@ function workspaceReset() {
   Object.assign(renderer, { rendererResponseCount: 9 });
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
+  purseOwner = game;
 
   return {
     active: observePlayer(session.active, true),
@@ -304,7 +311,7 @@ function workspaceReset() {
       session.savedPlayerCountBeforeDemo,
       session.stageSecondsRemaining,
       session.stageTimerTickCountdown,
-      session.furthestVariant,
+      session.furthestStreetId,
       session.attractCountdown,
       session.playerCount,
     ],
@@ -321,7 +328,7 @@ function workspaceReset() {
         x,
         y,
         facing,
-        assetVariant,
+        artwork,
         animationFrame,
         motionPhase,
         movingLeft,
@@ -333,7 +340,7 @@ function workspaceReset() {
         x,
         y,
         facing,
-        assetVariant,
+        variantNumber(artwork),
         animationFrame,
         motionPhase,
         movingLeft,
@@ -347,17 +354,35 @@ function workspaceReset() {
   };
 }
 
+// The original keeps one spawn byte per spawnable actor kind in each player record. Nothing in the
+// game reads it, so the game no longer holds it; the pin keeps the bytes it set, as the fixture
+// observed them.
+const ORIGINAL_SPAWN_BYTES = 20;
+const spawnMemories = new WeakMap();
+
+// The counters the original keeps in each player's record: the active record is the one whose
+// turn it is (before a game starts, the first player's), the alternate the other.
+let purseOwner;
+
+function purseCountsOf(player) {
+  const { session, purse } = purseOwner;
+  const turn = session.activePlayerOrdinal === 2 ? 2 : 1;
+  const ordinal = player === session.active ? turn : 3 - turn;
+  const { progress, lastSeen } = purse.of(ordinal);
+
+  return [progress, lastSeen];
+}
+
 function observePlayer(player, showsStage) {
   return [
     player.lives,
-    player.variant,
+    player.streetId,
     progressOf(player),
-    player.difficulty,
+    player.checkpoint,
     player.completionCountdown,
-    player.bonusCounter,
-    player.rewardCounter,
-    player.score,
-    [...player.spawnMemory].join(''),
+    ...purseCountsOf(player),
+    scoreOf(player),
+    spawnMemories.get(player) ?? '0'.repeat(ORIGINAL_SPAWN_BYTES),
     showsStage ? stageNumberOf(player) : null,
   ];
 }

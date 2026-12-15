@@ -1,5 +1,5 @@
-import { RECOVERY_MOVES } from '../../data/actor-animations/recovery.js';
-import { VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
+import { RECOVERY_MOVES } from './shared/recovery-moves.js';
+import { VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { requiredAt } from '../encoding.js';
 import { wrapRows } from '../entities/coordinates.js';
 import type { ActorSequence } from './actor.js';
@@ -33,7 +33,6 @@ export abstract class EffectActor extends GameActor {
 
     yield this.presentFrame(move.appear);
     this.react('interruptible', () => this.saveWhenFacingChanges(), {
-      name: 'restartFacingRecovery',
       create: () => this.restartFacingRecovery(),
     });
     yield this.resume();
@@ -57,7 +56,6 @@ export abstract class EffectActor extends GameActor {
 
     yield this.presentFrame(move.appear);
     this.react('interruptible', () => this.saveWhenFacingChanges(), {
-      name: 'restartFacingRecovery',
       create: () => this.restartFacingRecovery(),
     });
     yield this.resume();

@@ -30,14 +30,14 @@ test('player switching exchanges complete records and preserves the original pro
   Object.assign(session.active, {
     lives: 4,
     passedStageDigit: passedStageDigitOf(7),
-    variant: 2,
-    difficulty: 3,
+    streetId: 2,
+    checkpoint: 3,
   });
   Object.assign(session.alternate, {
     lives: 2,
     passedStageDigit: passedStageDigitOf(9),
-    variant: 8,
-    difficulty: 1,
+    streetId: 8,
+    checkpoint: 1,
   });
   const outgoing = session.active;
   const incoming = session.alternate;
@@ -46,8 +46,8 @@ test('player switching exchanges complete records and preserves the original pro
   assert.equal(session.active, incoming);
   assert.equal(session.alternate, outgoing);
   assert.equal(session.activePlayerOrdinal, 2);
-  assert.equal(session.active.variant, 8);
-  assert.equal(session.alternate.variant, 2);
+  assert.equal(session.active.streetId, 8);
+  assert.equal(session.alternate.streetId, 2);
   assert.equal(progressOf(session.active), 9);
   assert.equal(progressOf(session.alternate), 9);
   session.playerCount = 0;

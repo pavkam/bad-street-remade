@@ -1,12 +1,17 @@
-import { ArtworkVariant } from '../../../data/artwork-rules.js';
+import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { EntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { HUD_REPAINT_EXTRA_UNITS, type SceneRenderer, STREET_FIRST_LINE } from './renderer.js';
+import { Screen } from '../screen.js';
+import { HUD_REPAINT_EXTRA_UNITS, type SceneRenderer } from './renderer.js';
 import { SPRITE_DRAW_ORDER, SPRITE_MARGIN_COLUMNS, SPRITE_MARGIN_ROWS } from './view.js';
+
+/** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
+const SINGLE_LINE = 1;
+const DOUBLED_LINE = 2;
 
 /** Draw the background of the current rectangle, then every visible entity sprite over it, and copy it to the picture. */
 export function composeEntitySprites(
@@ -25,7 +30,7 @@ export function composeEntitySprites(
 
   for (const slot of SPRITE_DRAW_ORDER) {
     const view = requiredAt(renderer.entityViews, slot);
-    const entity = requiredAt(renderer.game.entities.items, slot);
+    const entity = requiredAt(renderer.parts.entities.items, slot);
 
     if (view.previousRole === EntityRole.Unused || view.frame === FrameState.Uninitialized) {
       continue;
@@ -47,19 +52,21 @@ export function composeEntitySprites(
 
     const frame = entity.renderedFrame;
     const rowCount =
-      entity.assetVariant === ArtworkVariant.Prop && !renderer.propDoubledLines ? 1 : 2;
+      entity.artwork === ArtworkVariant.Prop && !renderer.propDoubledLines
+        ? SINGLE_LINE
+        : DOUBLED_LINE;
 
-    renderer.game.spriteRenderer.paintSprite(
+    renderer.parts.spriteRenderer.paintSprite(
       requiredAt(sprites, frame),
       {
-        x: view.box.right - renderer.game.geometry.frameDefinition(frame).drawn.width,
+        x: view.box.right - renderer.parts.geometry.frameDefinition(frame).drawn.width,
         y: view.box.top,
         mirrored: entity.facing !== Facing.Right,
         rowCount,
       },
       (spans, layout) => {
         if (buffers.kind === 'ega') {
-          renderer.game.ega.drawEgaSpans(buffers.work, spans, layout);
+          renderer.parts.ega.drawEgaSpans(buffers.work, spans, layout);
 
           return;
         }
@@ -70,7 +77,7 @@ export function composeEntitySprites(
   }
 
   if (renderer.flushBounds.right !== 0) {
-    renderer.clipBottom = STREET_FIRST_LINE;
+    renderer.clipBottom = Screen.street.top;
   }
 
   renderer.flushNonemptyRectangleWithinScreenWidth(buffers);
@@ -88,7 +95,7 @@ export function repaintEntityFromCache(
 
   renderer.setCurrentRectangle({
     left: view.dirtyBox.left,
-    right: toByte(view.dirtyBox.right + (top < STREET_FIRST_LINE ? HUD_REPAINT_EXTRA_UNITS : 0)),
+    right: toByte(view.dirtyBox.right + (top < Screen.street.top ? HUD_REPAINT_EXTRA_UNITS : 0)),
     top,
     bottom: Math.min(view.dirtyBox.bottom, renderer.copyBottom),
   });

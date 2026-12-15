@@ -1,4 +1,4 @@
-import { SHARED_ARTWORK_VARIANT_COUNT } from '../../data/artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, Facing } from './motion-rules.js';
@@ -9,10 +9,30 @@ import {
   MAX_SHARED_ASSET_OWNERS,
 } from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
-
-import type { GameComponents } from '../components.js';
+import { wrapRows } from './coordinates.js';
+import type { InteractionDefinition } from '../actors/interactions.js';
 
 const INITIAL_REWARD_THRESHOLD = 200;
+/** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
+const HEIGHT_LANE_COUNT = 4;
+const LANE_BAND_HEIGHT = 42;
+/** The row on which an actor of the lowest height lane starts; higher lanes start above it. */
+const STANDING_ROW = 227;
+
+/** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
+export const FLOOR_ROW = 236;
+
+/** The rows the vertical motion phase (0 to 3) moves an actor by. */
+export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
+
+/** The artwork an actor holds; an actor in a free slot has none and cannot be measured. */
+export function heldArtwork(actor: Entity): AssetVariantDefinition {
+  if (actor.artwork === undefined) {
+    throw new RangeError('The actor holds no artwork');
+  }
+
+  return actor.artwork;
+}
 
 export type SlotSearch =
   | {
@@ -35,6 +55,8 @@ type SpawnCapacity =
 
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {
+  /** The entity's place in the pool (its index in `items`). */
+  readonly slot: number;
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
   attackerHeading: number;
   /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
@@ -51,7 +73,8 @@ export interface Entity {
   facing: Facing;
   /** The row the actor stands on, as hits measure it: its row, less the player's moving offset. */
   groundRow: number;
-  assetVariant: number;
+  /** The artwork the actor holds; undefined for a free slot. */
+  artwork: AssetVariantDefinition | undefined;
   animationFrame: number;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: number;
@@ -64,10 +87,26 @@ export interface Entity {
   /** Snapshot of facing at the start of the update. */
   geometryFacing: Facing;
   renderedFrame: number;
-  linkedSlot: number;
+  /**
+   * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
+   * only through `EntityPool.linkTo`, which also keeps `encounters` as the original did.
+   */
+  linked: Entity;
+  /**
+   * A scalper's count of encounters with the player. The original keeps it in the same byte as the
+   * link, so every link written into an actor also sets this to the slot linked to (see linkTo).
+   * Nothing but the scalper reads it.
+   */
+  encounters: number;
   linkedState: LinkedState;
   actionLockTicks: number;
-  targetSlot: number;
+  /**
+   * The record of the slot this actor last struck, whoever occupies that slot now (a slot number
+   * kept as a reference: if the struck actor leaves and another takes the slot, this is the other).
+   * Every record starts on the first slot (the
+   * original's zero) and a spawned actor has none until it strikes; reading it then is an error.
+   */
+  target: Entity | undefined;
   boundaryMode: number;
   boundaryState: BoundarySide;
   motionPhase: number;
@@ -78,13 +117,14 @@ export interface Entity {
   frameDuration: number;
   frameDurationCopy: number;
   /** The artwork variant held before the last replacement; replaceAsset('previous') returns to it. */
-  previousAssetVariant: number;
-  interactionDescriptor: number;
+  previousArtwork: AssetVariantDefinition | undefined;
+  /** The hit that last struck this actor; undefined until one has. */
+  struckBy: InteractionDefinition | undefined;
   /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
-  /** previousAssetVariant as saved across a transformation (saveAssetVariant, restoreAssetVariant). */
-  savedAssetVariant: number;
+  /** previousArtwork as saved across a transformation (saveAssetVariant, restoreAssetVariant). */
+  savedArtwork: AssetVariantDefinition | undefined;
   /**
    * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
    * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
@@ -96,7 +136,17 @@ export type BoundarySide = 'unset' | 'left' | 'right';
 
 /** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
-  items: Entity[] = Array.from({ length: 5 }, () => ({
+  constructor() {
+    const first = this.slot(0);
+
+    for (const entity of this.items) {
+      entity.target = first;
+      entity.linked = first;
+    }
+  }
+
+  items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
+    slot,
     attackerHeading: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
@@ -109,7 +159,7 @@ export class EntityPool {
     y: 0,
     facing: Facing.Right,
     groundRow: 0,
-    assetVariant: 0,
+    artwork: ArtworkVariant.TallLeft,
     animationFrame: 0,
     spawnPreset: 0,
     xFraction: 0,
@@ -117,10 +167,12 @@ export class EntityPool {
     geometryFrame: 0,
     geometryFacing: Facing.Right,
     renderedFrame: 0,
-    linkedSlot: 0,
+    // Set to the first slot's record in the constructor, once all five exist.
+    linked: undefined as never,
+    encounters: 0,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
-    targetSlot: 0,
+    target: undefined,
     boundaryMode: 0,
     boundaryState: 'unset',
     motionPhase: 0,
@@ -130,11 +182,11 @@ export class EntityPool {
     framePhase: 0,
     frameDuration: 0,
     frameDurationCopy: 0,
-    previousAssetVariant: 0,
-    interactionDescriptor: 0,
+    previousArtwork: ArtworkVariant.TallLeft,
+    struckBy: undefined,
     linkedAnchorDelta: 0,
     linkedAnchorX: 0,
-    savedAssetVariant: 0,
+    savedArtwork: ArtworkVariant.TallLeft,
     heightSnapshot: 0,
   }));
 
@@ -143,7 +195,29 @@ export class EntityPool {
   timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
   jumpMomentum = 0;
   linkedCommandBypass = false;
-  laneBaselines: number[] = Array.from({ length: 4 }, () => 0);
+  laneBaselines: number[] = Array.from({ length: HEIGHT_LANE_COUNT }, () => 0);
+
+  /** Sets each lane's baseline: the lowest lane's is a band above the standing row. */
+  resetHeightLanes(): void {
+    let height = STANDING_ROW;
+
+    for (let lane = HEIGHT_LANE_COUNT - 1; lane >= 0; lane--) {
+      height -= LANE_BAND_HEIGHT;
+      this.laneBaselines[lane] = height;
+    }
+  }
+
+  /** The ground line of an actor standing in `lane`: a band below the lane's baseline. */
+  laneGroundRow(lane: number): number {
+    return wrapRows(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
+  }
+
+  /** The row an actor of `lane` starts on (lane 0 is the highest; the last stands on the row itself). */
+  spawnRow(lane: number): number {
+    return lane === NO_LANE
+      ? FLOOR_ROW
+      : STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
+  }
 
   framesPending = 0;
   interactionNear = 0;
@@ -154,9 +228,19 @@ export class EntityPool {
   rewardThreshold = INITIAL_REWARD_THRESHOLD;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
-  constructor(readonly game: GameComponents) {}
 
   /** The actor record of a slot, which must exist. */
+  /**
+   * Links an actor to another. RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs,
+   * traced on #526): the link and a scalper's encounter count are one byte there, so linking an
+   * actor to a slot above 0 leaves it counting as having had an encounter (a bomb's blast, for one),
+   * and linking it to slot 0 (the player) clears the count. Every writer of a link goes through here.
+   */
+  linkTo(actor: Entity, to: Entity): void {
+    actor.linked = to;
+    actor.encounters = to.slot;
+  }
+
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
   resetForNewSession(): void {
     for (const actor of this.items.slice(0, ENTITY_CAPACITY)) {
@@ -169,7 +253,7 @@ export class EntityPool {
       actor.y = 0;
       actor.facing = Facing.Right;
       actor.groundRow = 0;
-      actor.assetVariant = 0;
+      actor.artwork = ArtworkVariant.TallLeft;
       actor.animationFrame = 0;
       actor.xFraction = 0;
       actor.projectedX = 0;
@@ -283,7 +367,7 @@ export class EntityPool {
     let occupiedAssets = 0;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (this.slot(slot).assetVariant < SHARED_ARTWORK_VARIANT_COUNT) {
+      if (this.slot(slot).artwork?.shared === true) {
         occupiedAssets++;
       }
     }

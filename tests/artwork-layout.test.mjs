@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { artworkCells, artworkRegionsOverlap } from '../dist/data/artwork-rules.js';
+import {
+  artworkCells,
+  artworkRegionsOverlap,
+  ASSET_VARIANTS,
+} from '../dist/game/entities/artwork-rules.js';
 
 // Pins the ten artwork variants' sizes, lanes, tile cells and conflicts, recorded from the layout
 // as the original stores it (first cell, rows, columns, stride) before it was restated as regions.
@@ -84,7 +87,7 @@ const CONFLICTS = [
 
 test('each artwork variant keeps its sprite size, lanes and linked-anchor width', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.variants.map(({ width, heightLane, spawnLane, linkedAnchorWidth }) => ({
+    ASSET_VARIANTS.map(({ width, heightLane, spawnLane, linkedAnchorWidth }) => ({
       width,
       heightLane,
       spawnLane,
@@ -97,7 +100,7 @@ test('each artwork variant keeps its sprite size, lanes and linked-anchor width'
 test('each artwork variant owns the same tile cells with the same column offsets', () => {
   for (const [variant, expected] of Object.entries(CELLS)) {
     assert.equal(
-      artworkCells(Number(variant))
+      artworkCells(ASSET_VARIANTS[Number(variant)])
         .map(({ cell, columnOffset }) => `${cell}:${columnOffset}`)
         .join(' '),
       expected,
@@ -111,11 +114,22 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 
   for (let first = 0; first < 8; first++) {
     for (let second = 0; second < 8; second++) {
-      if (artworkRegionsOverlap(first, second)) {
+      if (artworkRegionsOverlap(ASSET_VARIANTS[first], ASSET_VARIANTS[second])) {
         actual.push([first, second]);
       }
     }
   }
 
   assert.deepEqual(actual, CONFLICTS);
+});
+
+// The original's per-variant "frame bottom" table, which the mirrored drawing reads. Its ten values
+// are the variants' pixel widths, so the drawing reads the width (src/game/rendering/scene/frame.ts).
+const ORIGINAL_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12];
+
+test("the original frame-bottom table is the variants' widths", () => {
+  assert.deepEqual(
+    ASSET_VARIANTS.map(({ width }) => width),
+    ORIGINAL_FRAME_BOTTOMS,
+  );
 });

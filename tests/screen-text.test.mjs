@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { screenText } from '../dist/data/screen-text.js';
+import { screenText } from '../dist/game/ui/screen-text.js';
 import { GameComponents } from '../dist/game/components.js';
 import { drawScreenText } from '../dist/game/rendering/tiles.js';
 

@@ -1,6 +1,7 @@
 import { ControlButton } from './control-button.js';
 import { BYTE_MASK } from '../encoding.js';
-import type { GameComponents } from '../components.js';
+import type { ScorePlayer } from '../audio/score-player.js';
+import type { GameInput } from './controls.js';
 import type { GameKey } from './key-codes.js';
 
 const KEY_BUFFER_CAPACITY = 15;
@@ -33,11 +34,17 @@ const SUPPRESS_MENU_NUMBERS: ReadonlySet<GameKey> = new Set([
 export type KeyPollResult =
   { exited: true; exitCode: number } | { exited: false; key: string | undefined };
 
+/** What the keyboard needs of the game: the held buttons and the sound switches. */
+export interface GameKeyboardContext {
+  readonly input: Pick<GameInput, 'heldButtons'>;
+  readonly audio: Pick<ScorePlayer, 'soundEnabled' | 'musicEnabled'>;
+}
+
 /** A key can change a held control immediately and leave a separate buffered menu press. */
 export class GameKeyboard {
   private readonly queued: string[] = [];
   lastChange: { key: GameKey; pressed: boolean } | undefined;
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: GameKeyboardContext) {}
 
   press(key: GameKey, character?: string): void {
     this.lastChange = { key, pressed: true };

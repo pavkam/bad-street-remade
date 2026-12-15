@@ -1,7 +1,7 @@
 import { expect, test } from 'playwright/test';
 import { readFileSync } from 'node:fs';
 import { openGame, readFrame } from './page.mjs';
-import { replaySelectedLevel } from './selected-levels.mjs';
+import { replaySelectedStreet } from './selected-streets.mjs';
 
 const baseline = JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url), 'utf8'));
 const walkMilliseconds = 900;
@@ -90,7 +90,7 @@ for (const profile of ['cga', 'ega']) {
   });
 }
 
-const selections = JSON.parse(readFileSync(new URL('./selected-levels.json', import.meta.url)));
+const selections = JSON.parse(readFileSync(new URL('./selected-streets.json', import.meta.url)));
 const playerHead = {
   2: { street: 134, walking: 95 },
   3: { street: 139, walking: 161, attack: 185 },
@@ -116,7 +116,7 @@ for (const level of [2, 3]) {
     }) => {
       const expected = selections.records[`${level}-${profile}`];
 
-      await replaySelectedLevel(page, profile, level, async (phase, canvas) => {
+      await replaySelectedStreet(page, profile, level, async (phase, canvas) => {
         const where = `Stage ${level} ${profile} ${phase}`;
 
         await expectFrame(canvas, where, expected[phase]);

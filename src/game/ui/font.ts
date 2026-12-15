@@ -1,0 +1,143 @@
+/**
+ * The screen font. The scene's tile plane stores one byte per 8 × 8 cell, and each byte selects a
+ * glyph. `assets/graphics/font.bmp` holds the drawn glyphs (digits, the question mark and the
+ * times sign, capitals, the copyright sign and the score label's end) packed one after another in
+ * `FONT_SHEET_TILES` order, `FONT_SHEET_COLUMNS` cells to a row. The sheet is not indexed by tile
+ * code: the stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and
+ * have no cell, and a tile code only meets the sheet through that list.
+ *
+ * Tile codes follow the original character set: for the codes the game can type or compute, a
+ * tile code is the ASCII code minus `ASCII_TILE_OFFSET`, so `'0'` is tile 1 and `'Z'` is tile 43.
+ * The punctuation between `'9'` and `'A'` was replaced by interface pictures, which is why typing
+ * `':'` into a high-score name shows a stamina-bar segment. The aliasing is original behaviour.
+ */
+export const GlyphTile = {
+  blank: 0,
+  digitZero: 1,
+  digitNine: 10,
+  /** Filled body of a stamina bar (ASCII `:`). */
+  staminaSegment: 11,
+  /** Right-hand end cap of a stamina bar (ASCII `;`). */
+  staminaEnd: 12,
+  /** One remaining life (ASCII `<`). */
+  lifeSegment: 13,
+  /** Right-hand end cap of the lives bar (ASCII `=`). */
+  livesEnd: 14,
+  /** Small cross that ends the stage-complete time bonus line (ASCII `>`). */
+  timesSign: 15,
+  questionMark: 16,
+  /** Underscore; the high-score name entry blinks between this and a blank (ASCII `@`). */
+  underscore: 17,
+  capitalA: 18,
+  capitalZ: 43,
+  /** Left half of the copyright sign, which spans two cells. */
+  copyrightLeft: 44,
+  /** Right half of the copyright sign. */
+  copyrightRight: 45,
+  /** Closing mark of the player's score label (`1UP  S` plus this cell). */
+  scoreLabelEnd: 46,
+} as const;
+
+/** The ink and gap columns of the interface bars, as the row masks of an eight-pixel cell (bit 7 is the left pixel). */
+const BAR_EDGE = 0b10000000;
+const BAR_DOTTED_EDGE = 0b10101010;
+const BAR_FILLED = 0b10111111;
+/** The underscore is a line one pixel in from the left, on the seventh row. */
+const UNDERSCORE_ROW = 6;
+const UNDERSCORE_MASK = 0b01111111;
+const GLYPH_ROWS = 8;
+
+/** A cell's eight row masks, with `masks` placed from row `first` and the rest blank. */
+function rowsFrom(first: number, masks: readonly number[]): readonly number[] {
+  return Array.from({ length: GLYPH_ROWS }, (_, row) => masks[row - first] ?? 0);
+}
+
+/** `count` copies of one row mask. */
+function repeated(mask: number, count: number): number[] {
+  return Array.from({ length: count }, () => mask);
+}
+
+/**
+ * The interface marks drawn by rule rather than from `font.bmp`: the stamina and lives bars (a
+ * dotted top and bottom edge around a filled body, then a one-pixel cap) and the underscore. Each
+ * entry holds the eight row masks of its cell; the sheet's cells for these tiles are blank.
+ */
+export const RULE_GLYPH_ROWS: ReadonlyMap<number, readonly number[]> = new Map([
+  [
+    GlyphTile.staminaSegment,
+    rowsFrom(0, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 5), BAR_DOTTED_EDGE]),
+  ],
+  [GlyphTile.staminaEnd, rowsFrom(0, repeated(BAR_EDGE, 7))],
+  [
+    GlyphTile.lifeSegment,
+    rowsFrom(2, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 3), BAR_DOTTED_EDGE]),
+  ],
+  [GlyphTile.livesEnd, rowsFrom(2, repeated(BAR_EDGE, 5))],
+  [GlyphTile.underscore, rowsFrom(UNDERSCORE_ROW, [UNDERSCORE_MASK])],
+]);
+
+/** Number of tile codes the font defines, which is also the first tile code it does not. */
+export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
+/**
+ * The tile codes that `font.bmp` draws, in sheet order: every defined code but blank and the ones
+ * drawn by rule. The sheet's cell n holds the glyph of `FONT_SHEET_TILES[n]`.
+ */
+export const FONT_SHEET_TILES: readonly number[] = Array.from(
+  { length: FONT_GLYPH_COUNT },
+  (_, tile) => tile,
+).filter((tile) => tile !== GlyphTile.blank && !RULE_GLYPH_ROWS.has(tile));
+/** Glyph cells per row of `font.bmp`. */
+export const FONT_SHEET_COLUMNS = 16;
+/** Tile codes of characters from `'0'` to `'Z'` are their ASCII code minus this offset. */
+const ASCII_TILE_OFFSET = 47;
+
+/** The tile that draws decimal digit `digit`; digits past nine continue into the original's aliased punctuation. */
+export function digitTile(digit: number): number {
+  return GlyphTile.digitZero + digit;
+}
+
+/** Whether a typed character is one the high-score name entry accepts: `'0'` through `'Z'`. */
+export function isTypedNameCharacter(character: string): boolean {
+  return character.length === 1 && character >= '0' && character <= 'Z';
+}
+
+/**
+ * The tile that draws one character: a space is blank, and `'0'` through `'Z'` follow the ASCII
+ * aliasing described above (so `':'` is a stamina segment, as in the original).
+ */
+export function characterTile(character: string): number {
+  if (character === ' ') {
+    return GlyphTile.blank;
+  }
+
+  if (!isTypedNameCharacter(character)) {
+    throw new Error(`The screen font has no glyph for ${JSON.stringify(character)}`);
+  }
+
+  return character.charCodeAt(0) - ASCII_TILE_OFFSET;
+}
+
+/**
+ * The tiles of a whole number printed in `cells` glyph cells: right-aligned, blank-padded and, like
+ * the panels, keeping only its last `cells` digits.
+ */
+export function numberTiles(value: number, cells: number): number[] {
+  return fontTiles(String(value % 10 ** cells).padStart(cells, ' '));
+}
+
+const copyrightSign = [GlyphTile.copyrightLeft, GlyphTile.copyrightRight];
+
+/** Tiles that draw `text`: spaces, digits, capitals and the copyright sign. */
+export function fontTiles(text: string): number[] {
+  const tiles: number[] = [];
+
+  for (const character of text) {
+    if (character === '©') {
+      tiles.push(...copyrightSign);
+    } else {
+      tiles.push(characterTile(character));
+    }
+  }
+
+  return tiles;
+}

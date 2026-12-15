@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { GameComponents } from '../dist/game/components.js';
+import { ORIGINAL_STREETS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
+import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/streets/appearance.js';
+import { SceneColor } from '../dist/game/rendering/scene/colors.js';
+import { CGA_RGB } from '../dist/game/rendering/video-format.js';
+import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
+
+test('level lookup returns authored definitions and preserves startup metadata', () => {
+  const game = new GameComponents();
+
+  assert.equal('stages' in game, false);
+
+  for (const definition of STREET_DEFINITIONS) {
+    assert.equal(ORIGINAL_STREETS.definition(definition.id), definition);
+    assert.equal(
+      definition.colors,
+      [3, 8].includes(definition.id) ? GREEN_STREET_PALETTE : DEFAULT_STREET_PALETTE,
+    );
+    assert.equal(definition.backgroundLayout, (definition.id - 1) % 5);
+  }
+
+  assert.deepEqual(ORIGINAL_STREETS.definition(0), {
+    id: 0,
+    nextId: 1,
+    timeLimitSeconds: 0,
+    enemyReach: 0,
+    fastMomentum: false,
+    backgroundLayout: 0,
+    colors: { primary: 4, secondary: 12, backdrop: 15 },
+  });
+
+  // The reach was the original per-variant timer table and the fast momentum began at variant 6.
+  assert.deepEqual(
+    STREET_DEFINITIONS.map((definition) => [definition.enemyReach, definition.fastMomentum]),
+    [27, 30, 30, 32, 32, 32, 32, 32, 32, 32].map((reach, index) => [reach, index >= 5]),
+  );
+
+  for (const variant of [-1, 11, 255, NaN]) {
+    assert.throws(() => ORIGINAL_STREETS.definition(variant), /Unknown street/);
+  }
+});
+
+test('named scene colors match the actual game palette rather than standard BIOS slots', () => {
+  const colors = [
+    [SceneColor.Magenta, 0xaa00aa],
+    [SceneColor.Green, 0x00aa00],
+    [SceneColor.DarkGray, 0x555555],
+    [SceneColor.LightGray, 0xaaaaaa],
+    [SceneColor.BrightCyan, 0x55ffff],
+  ];
+
+  for (const [slot, rgb] of colors) {
+    const entry = ORIGINAL_EGA_PALETTE[slot];
+    const color = (entry & 7) | ((entry >>> 1) & 8);
+
+    assert.equal(CGA_RGB[color], rgb);
+  }
+});
+
+// Time limits and successors were checked against the archived original stage table.
+const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
+const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
+
+test('level timers apply each checkpoint penalty and progression rolls the display to 10', () => {
+  for (const [variant, seconds] of timeLimits.entries()) {
+    assert.equal(ORIGINAL_STREETS.definition(variant).timeLimitSeconds, seconds);
+
+    for (const [checkpoint, penalty] of [0, 30, 40, 60].entries()) {
+      const game = new GameComponents();
+
+      Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
+      const events = [];
+
+      game.session.initializeStageTimerDigits(
+        () => events.push('dirty'),
+        () => events.push('draw'),
+      );
+      const remaining = seconds >= penalty ? seconds - penalty : 30;
+
+      assert.equal(game.session.stageSecondsRemaining, remaining);
+      assert.deepEqual(events, ['dirty', 'draw']);
+      assert.deepEqual(game.session.advanceStageState(), { streetId: successors[variant] });
+      assert.equal(game.session.active.stageNumber, 10);
+    }
+  }
+});

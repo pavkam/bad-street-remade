@@ -1,6 +1,6 @@
 # Editing the BADSTR score
 
-Each `.score` file owns one game cue and is named after it: `extra-life.score` is `SoundCueId.ExtraLife` in `src/data/sound-cues.ts`, and its first line is `cue extra-life`. The selector actors and the session request it by comes from that name, so a file needs no number. Cues no actor requests live in `unreachable/` (see its README) and stay out of the browser bundle. Give phrases and tracks local names. Instruments are shared across cues and declared in `instruments.patches`. The build compiles these files into the same JavaScript data module for the browser bundle and Node.
+Each `.score` file owns one game cue and is named after it: `extra-life.score` is `SoundCueId.ExtraLife` in `src/game/audio/sound-cues.ts`, and its first line is `cue extra-life`. The selector actors and the session request it by comes from that name, so a file needs no number. Cues no actor requests are test evidence and live in [`tests/audio-cues/unreachable-cues/`](../../tests/audio-cues/unreachable-cues/README.md); they stay out of the browser bundle. Give phrases and tracks local names. Instruments are shared across cues and declared in `instruments.patches`. The build compiles these files into the same JavaScript data module for the browser bundle and Node.
 
 In the street theme, `C2/8 E2/8 G2/8` plays three notes, each eight sequencer steps long. The pitch is written before instrument transposition. Twelve steps take one third of a second on the accepted game clock. The mixer hears the result after every second step.
 
@@ -22,12 +22,12 @@ Declare each instrument with `patch name`. Phrases select it with `@name`. Omitt
 
 ```text
 patch street-fanfare
-  gate=closed glide=0.24453204996438466Hz vibrato=1.833990374732885Hz/4steps
+  gate=closed glide=4units vibrato=30units/4steps
 ```
 
 - `gate=open` opens the gate when the patch is selected, including before a hold. A pitched event opens either gate.
 - `transpose=-1` lowers a note by one octave.
-- `glide=0.24453204996438466Hz` moves the pitch toward the target by this increment each step at octave zero. Each higher octave doubles the increment.
-- `vibrato=1.833990374732885Hz/4steps` moves the pitch by that many hertz each step and reverses every four steps. Add `/stepped` to publish only at the midpoint and end of each half-cycle.
+- `glide=4units` moves the pitch toward the target by this increment each step at octave zero. A unit is the smallest pitch change the speaker's timer can make, 0.061133012491096164 Hz at octave zero; every shipped patch is a whole number of units, and `0.5Hz` is also accepted. Each higher octave doubles the increment.
+- `vibrato=30units/4steps` moves the pitch by that many units each step and reverses every four steps. Add `/stepped` to publish only at the midpoint and end of each half-cycle.
 
 Run `npm run build` followed by `node --test tests/score-codec.test.mjs tests/audio-cues.test.mjs`. Malformed score input reports the file and line. The independent fixtures cover pitch, timing, individual speaker calls, all loop edges and mute/resume. [Original and frozen recordings](../../tests/audio-cues/README.md)

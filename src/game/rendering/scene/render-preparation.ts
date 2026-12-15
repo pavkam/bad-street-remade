@@ -1,8 +1,29 @@
-import { EDGE_MASK_ARTWORK_CELLS, FRAME_CELL_OFFSETS } from '../../../data/entity-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { isNegativeByte, requiredAt, toByte } from '../../encoding.js';
 
-import type { GameComponents } from '../../components.js';
+import type { EntityMotion } from '../../entities/motion.js';
+import type { EntityPool } from '../../entities/pool.js';
+import type { SceneRenderer } from './renderer.js';
 
+/** What render preparation reads of the game: the motion code that moves and snapshots the entities. */
+export interface RenderPreparationContext {
+  readonly entities: EntityPool;
+  readonly renderer: SceneRenderer;
+  readonly motion: Pick<
+    EntityMotion,
+    | 'updateProjectedEntityPositions'
+    | 'snapshotEntityGeometryAndFacing'
+    | 'advanceEntityHorizontalMotionAndFacing'
+  >;
+}
+
+/**
+ * The tile each artwork cell of the pool shows in the edge mask, indexed by cell (the tiles run
+ * down the columns of the sprite area, not along its rows).
+ */
+const FRAME_CELL_OFFSETS = [
+  0, 1, 4, 7, 2, 5, 8, 3, 6, 9, 10, 14, 18, 22, 11, 15, 19, 23, 12, 16, 20, 24, 13, 17, 21, 25,
+] as const;
 /** The first owner record (artwork cell 0) is the street band's lead sprite: its owner places the prop's anchor. */
 const LEAD_SLOT = 0;
 /** One band of the street is as tall as a height lane. */
@@ -17,7 +38,7 @@ function isOwned(owner: number): boolean {
 
 /** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */
 export class RenderPreparation {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: RenderPreparationContext) {}
   /** Owner grids, entity positions and visibility bits retain their original aliases. */
   prepareEntitiesForRendering(): void {
     const { renderer, entities } = this.game;

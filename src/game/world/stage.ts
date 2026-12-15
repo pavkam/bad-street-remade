@@ -1,63 +1,72 @@
-import type { GameComponents } from '../components.js';
-import type { Level, LevelEncounterState } from '../levels/level.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { Encounter, EncounterContext, EncounterState } from '../streets/encounter.js';
+import type { StreetRegistry } from '../streets/registry.js';
 
 export interface StageUpdate {
   readonly spawned: number;
 }
 
-/** Assembles the current level and exposes its encounter state to the rest of the engine. */
+/** What the stage director needs of the game: the entity timeouts, the streets and what an encounter reads. */
+export interface StageDirectorContext {
+  readonly entities: Pick<EntityPool, 'advanceEntityTimeouts'>;
+  readonly streets: Pick<StreetRegistry, 'create'>;
+  readonly encounters: EncounterContext;
+}
+
+/** Assembles the current street's encounter and exposes its encounter state to the rest of the engine. */
 export class StageDirector {
-  private activeLevel: Level | null = null;
-  private dormantEncounter: LevelEncounterState = {
+  private running: Encounter | null = null;
+  private dormantEncounter: EncounterState = {
     initialPlayerPending: true,
     unavailableSpawn: 'retry',
     scrollGate: 'scrolling',
     finished: false,
   };
 
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: StageDirectorContext) {}
 
-  /** Drop the level and leave a dormant encounter that scrolls and has not finished. */
+  /** Drop the encounter and leave a dormant encounter that scrolls and has not finished. */
   resetForNewSession(): void {
     this.reset();
     this.encounter.scrollGate = 'scrolling';
     this.encounter.finished = false;
   }
 
-  get level(): Level | null {
-    return this.activeLevel;
+  /** The script playing the current street, or none between streets. */
+  get activeEncounter(): Encounter | null {
+    return this.running;
   }
 
-  get encounter(): LevelEncounterState {
-    return this.activeLevel?.encounter ?? this.dormantEncounter;
+  get encounter(): EncounterState {
+    return this.running?.encounter ?? this.dormantEncounter;
   }
 
-  /** Preserve the last visible encounter values until the next level is initialized. */
+  /** Preserve the last visible encounter values until the next encounter starts. */
   reset(): void {
     this.dormantEncounter = { ...this.encounter };
-    this.activeLevel?.cancel();
-    this.activeLevel = null;
+    this.running?.cancel();
+    this.running = null;
   }
 
-  initializeLevel(variant: number, difficulty: number): boolean {
+  startEncounter(streetId: number, checkpoint: number): boolean {
     this.reset();
-    this.activeLevel = this.game.levels.create(
-      this.game,
-      variant,
-      difficulty,
+    this.running = this.game.streets.create(
+      this.game.encounters,
+      streetId,
+      checkpoint,
       this.encounter.scrollGate,
     );
 
-    return this.activeLevel !== null;
+    return this.running !== null;
   }
 
   advanceEncounters(): StageUpdate {
     this.game.entities.advanceEntityTimeouts();
 
-    if (!this.activeLevel) {
-      throw new Error('No level has been initialized');
+    if (!this.running) {
+      throw new Error('No encounter has been started');
     }
 
-    return this.activeLevel.advance();
+    return this.running.advance();
   }
 }

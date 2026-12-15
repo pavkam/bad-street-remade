@@ -1,5 +1,3 @@
-import type { GameComponents } from './components.js';
-
 export const MILLISECONDS_PER_SECOND = 1000;
 /** The game's clock runs at 18 ticks a second; every wait and cue duration is counted in them. */
 export const NOMINAL_TICKS_PER_SECOND = 18;
@@ -56,7 +54,6 @@ export class GameTiming {
   elapsedTickAccumulator = 0;
   gameFrameCounter = 0;
   waitCountdown = 0;
-  constructor(readonly game: GameComponents) {}
 
   resetForNewSession(): void {
     this.waitCountdown = 0;

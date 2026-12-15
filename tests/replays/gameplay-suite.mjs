@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { scoreOf } from '../adapters/session-probe.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
 import { scenarios } from './scenarios.mjs';
@@ -16,7 +17,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
   const remaining = arrival - frame - 1;
 
   assert.equal(
-    player.variant,
+    player.streetId,
     frame < arrival ? scenario.level : successor,
     `${where}: content variant`,
   );
@@ -46,7 +47,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
   }
 
   if (frame === arrival) {
-    assert.equal(player.difficulty, 0, `${where}: successor opening checkpoint`);
+    assert.equal(player.checkpoint, 0, `${where}: successor opening checkpoint`);
     assert.equal(player.stageNumber, display, `${where}: displayed stage`);
   }
 }
@@ -63,8 +64,8 @@ function checkFrame(scenario, frame, components, where) {
   const checkDrops = scenario.id === 'checkpoint-death' || scenario.id === 'bomb';
 
   if (frame === 1) {
-    assert.equal(player.variant, scenario.level, `${where}: entered level`);
-    assert.equal(player.difficulty, scenario.checkpoint, `${where}: entered checkpoint`);
+    assert.equal(player.streetId, scenario.level, `${where}: entered level`);
+    assert.equal(player.checkpoint, scenario.checkpoint, `${where}: entered checkpoint`);
   }
 
   if (!mark && !checkDrops) {
@@ -82,13 +83,13 @@ function checkFrame(scenario, frame, components, where) {
 
   if (mark) {
     const actual = {
-      level: player.variant,
-      checkpoint: player.difficulty,
+      level: player.streetId,
+      checkpoint: player.checkpoint,
       lives: player.lives,
       worldColumn: camera.worldColumn,
       health: entities.items[entities.playerEntitySlot].health,
       // The marks below list the score as low, middle and high packed-decimal bytes.
-      score: [player.score & 255, (player.score >> 8) & 255, (player.score >> 16) & 255],
+      score: [scoreOf(player) & 255, (scoreOf(player) >> 8) & 255, (scoreOf(player) >> 16) & 255],
       actors: actors.map(({ role, health }) => [role, health]),
       drops,
     };

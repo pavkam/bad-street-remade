@@ -1,100 +1,101 @@
-; Glide is measured at octave zero. Vibrato moves by the given Hz each score step.
+; Glide is measured at octave zero. Vibrato moves by the given amount each score step.
+; A unit is the smallest pitch change the speaker's timer makes (0.0611 Hz at octave zero).
 
 patch low-octaves
   gate=closed transpose=-2
 
 patch wide-vibrato
-  gate=closed vibrato=4.829507986796597Hz/4steps
+  gate=closed vibrato=79units/4steps
 
 patch rising-jump
-  gate=open transpose=-2 glide=0.3056650624554808Hz
+  gate=open transpose=-2 glide=5units
 
 patch award-slide
-  gate=closed transpose=1 glide=0.1833990374732885Hz
+  gate=closed transpose=1 glide=3units
 
 patch low-jump
   gate=closed transpose=-3
 
 patch falling-slide
-  gate=closed glide=1.2837932623130195Hz
+  gate=closed glide=21units
 
 patch octave-wrap
-  gate=closed transpose=7 glide=1.2837932623130195Hz
+  gate=closed transpose=7 glide=21units
 
 patch rising-vibrato
-  gate=open transpose=-2 glide=0.1833990374732885Hz vibrato=1.2226602498219232Hz/2steps
+  gate=open transpose=-2 glide=3units vibrato=20units/2steps
 
 patch low-strike
-  gate=closed vibrato=0.5501971124198655Hz/4steps
+  gate=closed vibrato=9units/4steps
 
 patch middle-strike
   gate=closed
 
 patch high-strike
-  gate=closed transpose=3 glide=0.061133012491096164Hz vibrato=15.405519147756234Hz/2steps
+  gate=closed transpose=3 glide=1units vibrato=252units/2steps
 
 patch tied-slide
-  gate=closed transpose=2 glide=3.1789166495370007Hz vibrato=15.588918185229522Hz/2steps
+  gate=closed transpose=2 glide=52units vibrato=255units/2steps
 
 patch held-drone
-  gate=closed glide=7.030296436476059Hz
+  gate=closed glide=115units
 
 patch held-answer
   gate=closed transpose=-1
 
 patch held-glide
-  gate=closed transpose=-1 glide=1.0392612123486349Hz
+  gate=closed transpose=-1 glide=17units
 
 patch knockback-pulse
-  gate=closed transpose=1 glide=0.1833990374732885Hz
+  gate=closed transpose=1 glide=3units
 
 patch projectile-slide
-  gate=closed glide=1.0392612123486349Hz
+  gate=closed glide=17units
 
 patch impact-rise
-  gate=closed transpose=2 glide=0.1833990374732885Hz vibrato=9.781281998575386Hz/2steps
+  gate=closed transpose=2 glide=3units vibrato=160units/2steps
 
 patch impact-fifth
   gate=closed
 
 patch impact-top
-  gate=closed transpose=2 glide=0.061133012491096164Hz vibrato=15.405519147756234Hz/2steps
+  gate=closed transpose=2 glide=1units vibrato=252units/2steps
 
 patch spinning-fifth
   gate=closed transpose=-2
 
 patch bark-low
-  gate=closed transpose=2 glide=0.1833990374732885Hz vibrato=9.781281998575386Hz/2steps
+  gate=closed transpose=2 glide=3units vibrato=160units/2steps
 
 patch bark-middle
-  gate=closed transpose=3 glide=0.061133012491096164Hz vibrato=15.405519147756234Hz/2steps
+  gate=closed transpose=3 glide=1units vibrato=252units/2steps
 
 patch bark-high
   gate=closed transpose=-3
 
 patch finale-attack
-  gate=closed transpose=-1 glide=0.1833990374732885Hz vibrato=2.4453204996438465Hz/4steps/stepped
+  gate=closed transpose=-1 glide=3units vibrato=40units/4steps/stepped
 
 patch projectile-rise
-  gate=closed transpose=1 glide=0.733596149893154Hz
+  gate=closed transpose=1 glide=12units
 
 patch lift-pickup
   gate=closed
 
 patch lift-vibrato
-  gate=closed transpose=-1 glide=0.1833990374732885Hz vibrato=15.527785172738426Hz/4steps/stepped
+  gate=closed transpose=-1 glide=3units vibrato=254units/4steps/stepped
 
 patch recovery-low
-  gate=closed glide=0.366798074946577Hz
+  gate=closed glide=6units
 
 patch recovery-tail
-  gate=closed transpose=-1 glide=0.12226602498219233Hz
+  gate=closed transpose=-1 glide=2units
 
 patch recovery-middle
-  gate=closed transpose=-1 glide=0.42793108743767316Hz
+  gate=closed transpose=-1 glide=7units
 
 patch recovery-high
-  gate=closed transpose=-3 vibrato=3.9125127994301545Hz/2steps/stepped
+  gate=closed transpose=-3 vibrato=64units/2steps/stepped
 
 patch fuse-low
   gate=closed transpose=-3
@@ -106,13 +107,13 @@ patch street-arpeggio
   gate=closed
 
 patch street-pulse
-  gate=closed transpose=-1 vibrato=0.3056650624554808Hz/8steps
+  gate=closed transpose=-1 vibrato=5units/8steps
 
 patch street-melody
   gate=closed
 
 patch street-fanfare
-  gate=closed glide=0.24453204996438466Hz vibrato=1.833990374732885Hz/4steps
+  gate=closed glide=4units vibrato=30units/4steps
 
 patch knockdown-vibrato
-  gate=closed transpose=-1 vibrato=2.934384599572616Hz/3steps
+  gate=closed transpose=-1 vibrato=48units/3steps

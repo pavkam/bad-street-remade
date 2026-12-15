@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
-import { nameTilesOf, passedStageDigitOf } from './adapters/session-probe.mjs';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { nameTilesOf, passedStageDigitOf, scoreOf, setScore } from './adapters/session-probe.mjs';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
   test(`${graphics}: two-player deaths hand control back with independent remaining lives`, async () => {
@@ -75,7 +75,7 @@ for (const graphics of ['cga', 'ega']) {
           scoresBefore = structuredClone(highScores.entries);
 
           if (insert) {
-            session.active.score = 0x99_9999;
+            setScore(session.active, 0x99_9999);
           }
         }
 
@@ -155,9 +155,9 @@ for (const graphics of ['cga', 'ega']) {
 
         frames++;
 
-        if (session.active.variant === 2) {
+        if (session.active.streetId === 2) {
           assert.equal(session.active.lives, bonus.finalLives);
-          assert.deepEqual(session.active.score, packedScore(bonus.finalScore));
+          assert.deepEqual(scoreOf(session.active), packedScore(bonus.finalScore));
 
           return true;
         }
@@ -169,8 +169,8 @@ for (const graphics of ['cga', 'ega']) {
             completionCountdown: 0,
             passedStageDigit: passedStageDigitOf(1),
             lives: bonus.lives,
-            score: packedScore(bonus.score),
           });
+          setScore(session.active, packedScore(bonus.score));
           session.activePlayerOrdinal = bonus.player;
           session.stageSecondsRemaining = bonus.seconds;
         }

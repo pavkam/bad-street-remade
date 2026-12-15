@@ -2,7 +2,7 @@ import { requiredAt } from '../encoding.js';
 import { AUDIBLE_FLOOR_HZ, refreshBand, sameRefreshOffset } from './frequency.js';
 import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
 import type { VoiceSignal } from './part.js';
-import type { GameComponents } from '../components.js';
+import type { ScorePlayer } from './score-player.js';
 
 export interface GameSpeaker {
   playTone(frequencyHz: number): void;
@@ -47,12 +47,18 @@ class VoiceEnvelope {
 /** The speaker alternates between the music's outer voices; the inner voice never drives it. */
 const OUTER_VOICES = { first: 0, last: 2 } as const;
 
+/** What the speaker mixer reads of the score player that owns it: its voices and sound switch. */
+export type SpeakerMixerAudio = Pick<
+  ScorePlayer,
+  'soundEnabled' | 'signals' | 'speakerVoiceCursor'
+>;
+
 export class SpeakerMixer {
   private readonly first = new VoiceEnvelope();
   private readonly last = new VoiceEnvelope();
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly audio: SpeakerMixerAudio) {}
   playNoiseBurst(speaker: GameSpeaker): number {
-    if (!this.game.audio.soundEnabled) {
+    if (!this.audio.soundEnabled) {
       return 0;
     }
 
@@ -62,7 +68,7 @@ export class SpeakerMixer {
   }
 
   renderTick(speaker: GameSpeaker): { voice: number | null; frequencyHz: number | null } {
-    const audio = this.game.audio;
+    const audio = this.audio;
     // The inner part advances in the score but never drives a speaker refresh.
     // Both outer envelopes refresh before the alternating choice is made.
     const firstHz = this.first.offer(requiredAt(audio.signals, OUTER_VOICES.first));
