@@ -1,6 +1,7 @@
-import { requiredAt, requiredNamed, signedByte } from '../encoding.js';
+import { requiredNamed, signedByte } from '../encoding.js';
 import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
+import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
@@ -92,7 +93,7 @@ export interface LinkedSpawn {
   readonly inheritFacing: boolean;
 }
 export interface ActorInteraction {
-  readonly definition: number;
+  readonly definition: InteractionId;
   /** The linked entity's anchor to measure the reach from instead of this actor's own. */
   readonly anchor?: number | null;
 }
@@ -347,7 +348,7 @@ export abstract class Actor {
   }
 
   strike(interaction: ActorInteraction): boolean {
-    const definition = requiredAt(this.game.interactions, interaction.definition);
+    const definition = requiredNamed(this.game.interactions, interaction.definition);
 
     const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
 

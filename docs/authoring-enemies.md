@@ -19,7 +19,7 @@ from the real code or from them:
 - **Family.** What a game registers: the kinds, spawn presets and hits that belong together (`ActorFamily`).
 - **Preset.** A named way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
-- **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
+- **Hit.** A named attack reach and effect (`InteractionDefinition`).
 - **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`).
 
 ## Imports
@@ -28,7 +28,7 @@ The sources are listed below; tests import the same modules from the built `dist
 
 | Name                                                                   | Module                                 |
 | ---------------------------------------------------------------------- | -------------------------------------- |
-| `FAMILIES`, `rolesOf`, `interactionsOf`, `claimIds`, `ActorFamily`     | `src/game/actors/families.ts`          |
+| `FAMILIES`, `rolesOf`, `interactionsOf`, `ActorFamily`                 | `src/game/actors/families.ts`          |
 | `EffectActor` (the base of things that are not fighters: a projectile) | `src/game/actors/effect.ts`            |
 | `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`                | `src/game/entities/entry.ts`           |
 | `ArtworkVariant`                                                       | `src/game/entities/artwork-rules.ts`   |
@@ -202,10 +202,10 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
 - Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
   the same signed world units; the sums they enter wrap where they are made, so `-10` and `502` are the same reach) and the built-in `HITS`
   table in `src/game/actors/interactions.ts` goes the same way through `INTERACTION_TABLE`.
-- A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's id; an optional `anchor` names the
+- A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's name; an optional `anchor` names the
   linked entity's anchor the reach is measured from instead of the actor's own.
-- The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
-  the hit that struck it. A family does not count them: it asks `claimIds` for its hit by name (section 6).
+- The hit's name is its key in `interactionsOf(families)`; the struck actor remembers the hit that struck it.
+  A family names its own (`'spark'`); a name two families both bring is an error.
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
   `damage` is the health it costs the player. Both must be set; a hit without damage is a
   missing-data error when the player reacts to it.
@@ -383,7 +383,7 @@ const BRAWLER = {
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. Only a hit is a number (an index into the interaction table the recordings number): `const ids = claimIds(FAMILIES, { hits: ['spark'] })` numbers it after the families before it (pass every family the game will have before this one, in registration order); the code then says `ids.hits.spark`.
+- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. A hit is a name too (`hits: { spark: ... }`, `definition: 'spark'`). The numbers the DOS recordings hold for kinds, presets, hits and poses are tables of the tests (`tests/adapters/recorded/`).
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry

@@ -1,5 +1,6 @@
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
-import { recordedPresets } from './kind-numbers.mjs';
+import { RECORDED_HITS } from './hit-numbers.mjs';
+import { recordedNames } from './kind-numbers.mjs';
 import { recordedSelectors } from './recorded-selectors.mjs';
 
 // The names the authored tables had before moves, hits and exports dropped their actor's name
@@ -255,7 +256,7 @@ export async function legacyMoves(module) {
 
   return [
     exportName,
-    recordedPresets(
+    recordedNames(
       recordedSelectors(
         Object.fromEntries(Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value])),
         ownerKind,
@@ -287,10 +288,17 @@ export async function thrownObjectMoves(
   };
 }
 
-/** An enum object (InteractionId) with its members under the recorded names, in value order. */
+/** The hits' enum as it was recorded: members under the recorded names, in value order, numbered. */
 export function legacyHitIds(ids) {
+  const memberOf = (hit) =>
+    hit === 'unreferenced' ? 'Unreferenced' : Object.keys(ids).find((name) => ids[name] === hit);
+
   return Object.fromEntries(
-    Object.entries(ids).map(([name, value]) => [LEGACY_HIT_NAMES[name] ?? name, value]),
+    RECORDED_HITS.map((hit, number) => {
+      const name = memberOf(hit);
+
+      return [LEGACY_HIT_NAMES[name] ?? name, number];
+    }),
   );
 }
 

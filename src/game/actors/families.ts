@@ -9,9 +9,8 @@ import { BLANK_PICTURE, type PoseSheet } from './shared/pose-sheet.js';
 import {
   type HitDefinition,
   type InteractionDefinition,
-  InteractionId,
+  type InteractionId,
   interactionTable,
-  UNREFERENCED_HIT,
 } from './interactions.js';
 import type { ActorClass, ActorClasses } from './registry.js';
 import { PlayerActor } from './player/actor.js';
@@ -91,7 +90,7 @@ export interface ActorKind {
 export interface ActorFamily {
   readonly kinds: Readonly<Record<EntityKind, ActorKind>>;
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
-  readonly hits?: Readonly<Record<number, HitDefinition>>;
+  readonly hits?: Readonly<Record<InteractionId, HitDefinition>>;
   /**
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk.bmp`): exactly the pictures its poses name, no more and no fewer.
@@ -305,7 +304,7 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
   const kinds = new Set<EntityKind>();
   const presets = new Map<string, ActorSpawn>();
   const presetOfSpawn = new Map<ActorSpawn, string>();
-  const hits = new Set<number>();
+  const hits = new Set<InteractionId>();
 
   for (const { kinds: own, spawns, hits: ownHits = {}, pictures = {} } of families) {
     checkPictures(own, pictures);
@@ -338,9 +337,9 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
       presetOfSpawn.set(spawn, preset);
     }
 
-    for (const hit of Object.keys(ownHits).map(Number)) {
+    for (const hit of Object.keys(ownHits)) {
       if (hits.has(hit)) {
-        throw new RangeError(`Hit ${String(hit)} is registered by two families`);
+        throw new RangeError(`Hit ${hit} is registered by two families`);
       }
 
       hits.add(hit);
@@ -440,41 +439,6 @@ export function rolesOf(
   );
 }
 
-/** The names a family wants hit numbers for. */
-export interface FamilyNames<Hit extends string = string> {
-  readonly hits?: readonly Hit[];
-}
-
-/** The numbers `claimIds` hands out, by name. */
-export interface FamilyIds<Hit extends string = string> {
-  readonly hits: Readonly<Record<Hit, number>>;
-}
-
-/**
- * Numbers a new family's hits, in the order named, after those of `families`: a family writes
- * `ids.hits.spark` in its moves and tables and never counts. `families` is every family the game
- * will have before this one, so claim in registration order; `checkFamilies` still refuses a
- * number two families both took. (Kinds and presets are names a family chooses; only a hit is an
- * index into the interaction table the recordings number.)
- */
-export function claimIds<Hit extends string = never>(
-  families: readonly ActorFamily[],
-  names: FamilyNames<Hit>,
-): FamilyIds<Hit> {
-  const first = nextHit(families);
-
-  return {
-    hits: Object.fromEntries(
-      (names.hits ?? []).map((name, index) => [name, first + index]),
-    ) as Record<Hit, number>,
-  };
-}
-
-/** The next interaction id a family's hit can claim. */
-export function nextHit(families: readonly ActorFamily[]): number {
-  return interactionsOf(families).length;
-}
-
 /** Every spawn preset of `families`, by preset name. */
 export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<string, ActorSpawn>> {
   return families.reduce<Record<string, ActorSpawn>>(
@@ -483,18 +447,16 @@ export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<stri
   );
 }
 
-/**
- * Every hit of `families` as the geometry code reads it, by interaction id. The hit no move
- * requests (`UNREFERENCED_HIT`) fills its place, which the recorded fixtures index past.
- */
-export function interactionsOf(families: readonly ActorFamily[]): readonly InteractionDefinition[] {
-  return interactionTable({
-    [InteractionId.Unreferenced]: UNREFERENCED_HIT,
-    ...families.reduce<Record<number, HitDefinition>>(
+/** Every hit of `families` as the geometry code reads it, by name. */
+export function interactionsOf(
+  families: readonly ActorFamily[],
+): Readonly<Record<InteractionId, InteractionDefinition>> {
+  return interactionTable(
+    families.reduce<Record<InteractionId, HitDefinition>>(
       (all, { hits }) => Object.assign(all, hits),
       {},
     ),
-  });
+  );
 }
 
 /** The built-in actor of every entity kind. */

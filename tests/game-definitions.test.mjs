@@ -1,9 +1,10 @@
 import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
+import { RECORDED_INTERACTIONS } from './adapters/recorded/hit-numbers.mjs';
 import { recordedRoles, recordedVariantTable } from './adapters/recorded/recorded-variants.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { actorSpawns, FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
+import { actorSpawns, FAMILIES, rolesOf } from '../dist/game/actors/families.js';
 import { RECORDED_SHEETS, RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import {
   presetNumber,
@@ -39,7 +40,7 @@ test('the assembled game definitions and their numbering are unchanged', () => {
   // A hit once had one height; its bottom (equal to it for every shipped hit) was added after.
   // The game holds a reach as signed world units; the original held a byte of pixels.
   const recordedByte = (units) => (units / 2) & 255;
-  const interactions = interactionsOf(FAMILIES).map(({ height, near, far, action, damage }) => ({
+  const interactions = RECORDED_INTERACTIONS.map(({ height, near, far, action, damage }) => ({
     height: recordedByte(height),
     near: recordedByte(near),
     far: recordedByte(far),

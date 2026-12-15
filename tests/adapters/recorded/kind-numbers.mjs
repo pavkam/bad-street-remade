@@ -2,6 +2,7 @@
 // original numbered the kinds 0 to 19 in the order of its cast table and the presets 0 to 21. The
 // order below is that numbering, so a recorded role byte or preset number is a place in these lists.
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { hitNumber } from './hit-numbers.mjs';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 
 export const RECORDED_KINDS = [
@@ -119,10 +120,10 @@ export function presetOfNumber(number) {
   return preset;
 }
 
-/** The value with every `preset` it holds as the number the recordings gave that preset. */
-export function recordedPresets(value) {
+/** The value with every `preset` and hit `definition` it holds as the number the recordings gave it. */
+export function recordedNames(value) {
   if (Array.isArray(value)) {
-    return value.map(recordedPresets);
+    return value.map(recordedNames);
   }
 
   if (
@@ -136,7 +137,11 @@ export function recordedPresets(value) {
   return Object.fromEntries(
     Object.entries(value).map(([key, inner]) => [
       key,
-      key === 'preset' && typeof inner === 'string' ? presetNumber(inner) : recordedPresets(inner),
+      key === 'preset' && typeof inner === 'string'
+        ? presetNumber(inner)
+        : key === 'definition' && typeof inner === 'string'
+          ? hitNumber(inner)
+          : recordedNames(inner),
     ]),
   );
 }

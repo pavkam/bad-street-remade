@@ -6,9 +6,9 @@ import { pixelsFromProjected } from './projected.mjs';
 import { recordedFrame, recordedSelectorOf } from './recorded-poses.mjs';
 import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
 import { kindNumber, kindOfNumber, presetNumber, presetOfNumber } from './kind-numbers.mjs';
-import { FAMILIES, interactionsOf } from '../../../dist/game/actors/families.js';
+import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 
-const ORIGINAL_HITS = interactionsOf(FAMILIES);
+const ORIGINAL_HITS = RECORDED_INTERACTIONS;
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
 const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
 const BOUNDARY_SIDE_BYTES = { unset: 0, left: 1, right: 255 };
