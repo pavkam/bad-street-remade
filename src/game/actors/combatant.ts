@@ -1,5 +1,5 @@
 import { heldGuard, standardExit, timedRemoval } from './combat/locomotion.js';
-import { transformedHitReaction } from './combat/transform.js';
+import { restoreTransformedAsset, transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
 import { heldStrikeReaction } from './combat/held-strike.js';
 import {
@@ -14,14 +14,22 @@ import {
 } from './combat/knockback.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { MoveStep } from './shared/types.js';
-import { wrapPixels } from '../entities/coordinates.js';
-import { PAGE_WIDTH, toPixels, toWorldUnits } from '../world/projection.js';
-import { type ActionSelection, Impact } from './action.js';
+import { wrapPixels, wrapStep } from '../entities/coordinates.js';
+import { PAGE_WIDTH, sceneCoordinate, toPixels, toWorldUnits } from '../world/projection.js';
+import {
+  type ActionSelection,
+  canRecoverFromLinkedAttack,
+  Impact,
+  isLinkedAttackInProgress,
+  isLinkedAttackOver,
+  LinkedState,
+  sameIdentity,
+} from './action.js';
+import { heldArtwork } from '../entities/pool.js';
+import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { SoundSequence } from '../audio/sound-cues.js';
-import type { ActorSequence } from './actor.js';
-import { type ActorInteraction, GameActor } from './game-actor.js';
-import { isDepleted } from './actor-world.js';
+import { Actor, type ActorInteraction, type ActorSequence, isDepleted } from './actor.js';
 
 /** The sound sequence number an impact response plays; music resumes after it. */
 const IMPACT_SOUND_SEQUENCE = 20;
@@ -33,7 +41,7 @@ const SECOND_PAGE_ENTRY_LIMIT = 37;
 const FIRST_PAGE_ENTRY_LIMIT = 24;
 
 /** Shared behavior for this actor family. */
-export abstract class CombatantActor extends GameActor {
+export abstract class CombatantActor extends Actor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Knockdown:
@@ -148,5 +156,78 @@ export abstract class CombatantActor extends GameActor {
     }
 
     return pageX < FIRST_PAGE_ENTRY_LIMIT;
+  }
+
+  /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */
+  alignLinkedAnchor(pose: Pose): void {
+    if (this.state.linkedAnchorDelta === null) {
+      return;
+    }
+
+    const linked = this.state.linked;
+    const ownX = sceneCoordinate(this.state.x);
+    const correction =
+      linked.geometryFacing === Facing.Right
+        ? this.state.linkedAnchorX +
+          this.state.linkedAnchorDelta -
+          this.game.geometry.measureNearAnchor(this.slot, pose) -
+          ownX
+        : this.state.linkedAnchorX +
+          heldArtwork(linked).linkedAnchorWidth -
+          this.state.linkedAnchorDelta -
+          this.game.geometry.measureFarAnchor(this.slot, pose) -
+          ownX;
+
+    this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);
+  }
+
+  /** Whether the player is closer than the stage's reach (`enemyReach`, world units). */
+  isPlayerWithinStageReach(): boolean {
+    return (
+      this.horizontalPlayerDistance() <
+      this.game.streets.definition(this.game.session.active.streetId).enemyReach
+    );
+  }
+
+  commandUnchanged(): boolean {
+    return sameIdentity(
+      this.readSelection(this.services.controls).identity,
+      this.control.lastSelection?.identity,
+    );
+  }
+
+  linkedActionActive(): boolean {
+    return isLinkedAttackInProgress(this.state.linked.linkedState);
+  }
+
+  linkedRecoveryReady(): boolean {
+    const linked = this.state.linked.linkedState;
+    const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
+    const reaction = this.reactions.always;
+
+    if (ready && reaction) {
+      reaction.respond = {
+        create: () => this.refreshSelection(),
+      };
+    }
+
+    return canRecoverFromLinkedAttack(linked);
+  }
+
+  private *refreshSelection(): ActorSequence {
+    yield this.refresh();
+  }
+
+  linkedRecoveryIdle(): boolean {
+    const linked = this.state.linked.linkedState;
+    const reaction = this.reactions.always;
+
+    if (linked === LinkedState.Idle && reaction) {
+      reaction.respond = {
+        create: () => restoreTransformedAsset(this),
+      };
+    }
+
+    return isLinkedAttackOver(linked);
   }
 }

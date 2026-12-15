@@ -2,8 +2,8 @@ import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { requiredAt } from '../encoding.js';
 import { wrapRows } from '../entities/coordinates.js';
-import type { ActorSequence } from './actor.js';
-import { GameActor } from './game-actor.js';
+import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
+import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 
 /** Rows: an actor above this one is "below row twenty" (rows count down the screen). */
 const HIGH_ROW_LIMIT = 20;
@@ -13,7 +13,7 @@ const RECOVERY_START_TICKS = 31;
 const RECOVERY_RETRY_TICKS = 11;
 
 /** Shared behavior for this actor family. */
-export abstract class EffectActor extends GameActor {
+export abstract class EffectActor extends Actor {
   protected *removeParticle(): ActorSequence {
     yield this.remove();
   }
@@ -113,5 +113,51 @@ export abstract class EffectActor extends GameActor {
     recovery.ticksRemaining = Math.max(0, recovery.ticksRemaining - 1);
 
     return { ticksRemaining: recovery.ticksRemaining, finished: recovery.ticksRemaining === 0 };
+  }
+
+  /**
+   * Copies whether the linked actor faces left The decision it hands the script is
+   * always "clear", whichever way the linked actor faces.
+   */
+  copyLinkedMovementFacing(): boolean {
+    const linked = this.state.linked;
+
+    this.state.movingLeft = linked.facing === Facing.Left;
+
+    return this.state.movingLeft;
+  }
+
+  /**
+   * Stores a random 0 to 3 as the vertical phase The decision it hands the script is
+   * always "set".
+   */
+  chooseRandomHeightPhase(): number {
+    const index = this.game.randomInteger(VERTICAL_MOTION_STEPS.length);
+
+    this.game.entities.verticalPhase = index;
+
+    return index;
+  }
+
+  saveFixedAction(create: BehaviorFactory): void {
+    this.suspended = { create };
+  }
+
+  saveWhenFacingChanges(): boolean {
+    if (this.state.facing === this.game.entities.facingSnapshot) {
+      return false;
+    }
+
+    this.saveCurrentAction();
+    this.snapshotFacing();
+
+    return true;
+  }
+
+  snapshotFacing(): boolean {
+    this.game.entities.facingSnapshot = this.state.facing;
+    this.state.boundaryMode = BoundaryMode.None;
+
+    return true;
   }
 }

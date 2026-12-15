@@ -285,3 +285,7 @@ generator, move table or `ACTOR_CLASSES` entry names them, and no original callb
 original's repeat routines that the shipped behaviors use are `repeat` and `commandUnchanged`, which stay).
 Their only other reader was `ControlButton`, imported for `attackHeld`. The lifecycle pin
 (`tests/fixtures/actor-lifecycle.json`) is unchanged.
+
+## Actor.createAnimation and Actor.transition
+
+Removed with the merge of `Actor`, `ActorWorld` and `GameActor` into one class (#597 step 5): the two abstract hooks that `Actor` declared and `GameActor` was the only class to implement (`createAnimation` returned `new BehaviorScript(behavior.create)`; `transition('refresh' | 'resume', services)` ran `refreshAction` or resumed the suspended action). Their bodies are now in `Actor.start`, `Actor.refresh` and `Actor.resume`, in the same order of effects. Trace: `git grep -nE "createAnimation|transition\(" 6ca55d3 -- src tests` finds the declarations in `actor.ts` and `game-actor.ts` and the two calls in `actor.ts` (`start`, `refresh`, `resume`); no family, scenario or test overrides or calls either (the trace adapter only lists the two names among the plumbing it leaves out of its digests). The class files `actor-world.ts` and `game-actor.ts` are gone; `git show 6ca55d3:src/game/actors/game-actor.ts` restores them.

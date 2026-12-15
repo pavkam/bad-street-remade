@@ -157,7 +157,7 @@ the current one. `stopReaction(phase)` clears a slot. A new reaction in a phase 
 
 ## 5. A behaviour class
 
-Extend `CombatantActor` (`src/game/actors/combatant.ts`) for anything that walks, strikes, is hit
+Extend `CombatantActor` (`src/game/actors/combatant.ts`, a family base of `Actor`) for anything that walks, strikes, is hit
 and falls. It supplies the shared hit reactions (`impactResponse`), signal and death handling, health,
 scoring and the linked-anchor helpers. You supply `initialBehavior(mode)`, and override
 `impactResponse`, `signalResponse` or `timeoutResponse` only where this enemy differs. The shared walks, exits, removal and hit reactions are plain functions in `src/game/actors/combat/` that take the actor, so a subclass cannot override them: to change one, select your own behaviour in the response (the walk and exit are `standardWalk(this)` and `standardExit(this)`). From the test:
@@ -212,6 +212,15 @@ An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and c
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
 
 `xOffset` and `yOffset` are in world units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A new projectile needs its own kind and class (`EffectActor` in `src/game/actors/effect.ts` is the base the ball uses), which this guide does not cover yet.
+
+### What `Actor` offers
+
+All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in three parts: the hooks a family writes, the verbs its moves call, and the engine side (marked internal) with which the roster runs the script. A family never calls or overrides the engine side. The first two parts are exactly:
+
+- **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
+- **Verbs:** `presentFrame`, `presentFrames`, `nudge`, `face`, `spawn`, `interact`, `broadcast`, `sound`, `award`, `hurt`, `replaceAsset`, `select`, `react`, `stopReaction`, `repeat`, `saveCurrentAction`, `randomAtLeast`, `horizontalPlayerDistance`, `setPlayerAttackerHeading`, `linkedCommandMatches`, `clearBoundaryModeAndCheckExitBand`, `restoreAssetAndRefresh`, `refresh`, `resume`, `remove`.
+
+`tests/actor-surface.test.mjs` keeps these two lists and the class in step.
 
 ## 6. Registering
 

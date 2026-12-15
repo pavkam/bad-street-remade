@@ -2,11 +2,10 @@ import { prepareAction } from './action-cycle.js';
 import type { ActorContext } from './context.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import { isUnusedEntityRole } from '../entities/entity-slots.js';
-import type { ActorServices, ActorUpdate } from './actor.js';
-import type { GameActor } from './game-actor.js';
+import type { Actor, ActorServices, ActorUpdate } from './actor.js';
 
 /** What the roster constructs for an entity of one kind. */
-export type ActorClass = new (game: ActorContext, slot: number, state: Entity) => GameActor;
+export type ActorClass = new (game: ActorContext, slot: number, state: Entity) => Actor;
 
 /** The actors a game is built from: the class that plays each entity kind, keyed by kind. */
 export type ActorClasses = Readonly<Record<number, ActorClass>>;
@@ -23,11 +22,11 @@ export interface ActorRosterContext {
 }
 
 export class ActorRoster {
-  private readonly instances = new Map<number, GameActor>();
+  private readonly instances = new Map<number, Actor>();
 
   constructor(private readonly game: ActorRosterContext) {}
 
-  get(slot: number): GameActor | undefined {
+  get(slot: number): Actor | undefined {
     return this.instances.get(slot);
   }
 
@@ -44,7 +43,7 @@ export class ActorRoster {
     this.instances.clear();
   }
 
-  create(slot: number): GameActor {
+  create(slot: number): Actor {
     const current = this.instances.get(slot);
 
     if (current) {
