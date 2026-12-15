@@ -1,4 +1,4 @@
-import { ABSOLUTE_SELECTOR_OFFSET, FIRST_ABSOLUTE_SELECTOR } from '../../data/actor-poses.js';
+import { ABSOLUTE_SELECTOR_OFFSET, FIRST_ABSOLUTE_SELECTOR } from '../actors/sheets.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 import { FramePhase } from './motion-rules.js';
 import { requiredAt } from '../encoding.js';

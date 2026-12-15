@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../data/artwork-rules.js';
+import { ArtworkVariant } from '../entities/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';

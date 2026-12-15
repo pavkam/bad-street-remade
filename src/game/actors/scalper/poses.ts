@@ -1,5 +1,5 @@
 import { EntityKind } from '../../entities/kinds.js';
-import { poseSheet } from '../../../data/poses/sheet.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Scalper's poses, in the order its sprite sheet holds them (never sort it). */
 export const scalperSheet = poseSheet('scalper', {

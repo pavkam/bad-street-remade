@@ -5,7 +5,7 @@ import {
   actorPoses,
   FIRST_ABSOLUTE_SELECTOR,
   ReactionSlot,
-} from '../dist/data/actor-poses.js';
+} from '../dist/game/actors/sheets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must

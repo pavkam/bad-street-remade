@@ -1,4 +1,4 @@
-import { hasShortActionBank } from '../../data/artwork-rules.js';
+import { hasShortActionBank } from '../entities/artwork-rules.js';
 import {
   type ActionIdentity,
   ActionMode,

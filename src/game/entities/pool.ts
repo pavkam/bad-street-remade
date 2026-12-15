@@ -1,4 +1,4 @@
-import { SHARED_ARTWORK_VARIANT_COUNT } from '../../data/artwork-rules.js';
+import { SHARED_ARTWORK_VARIANT_COUNT } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, Facing } from './motion-rules.js';

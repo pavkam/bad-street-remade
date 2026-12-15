@@ -17,7 +17,7 @@ const GENERATED = {
   score: inRoot('dist/game/audio/compiled-score.js'),
   shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
   streetPictures: inRoot('dist/data/compiled-street-art.js'),
-  spriteSizes: inRoot('dist/data/compiled-sprite-sizes.js'),
+  spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
 };
 
 /** Compiles the sources to dist/ so the generators can load the content definitions from there. */
@@ -67,9 +67,10 @@ compileTypeScript();
 
 await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
 // The pose sheets read their pictures' sizes while they load, so these come first.
+await mkdir(new URL('../dist/game/actors/shared', import.meta.url), { recursive: true });
 await writeModule(GENERATED.spriteSizes, await spriteSizes(root));
 
-const { spriteFiles } = await import('../dist/data/actor-poses.js');
+const { spriteFiles } = await import('../dist/game/actors/sheets.js');
 const spriteArtwork = await actorArtwork(root, spriteFiles);
 
 await mkdir(new URL('../dist/game/audio', import.meta.url), { recursive: true });
@@ -106,6 +107,6 @@ await build({
   ...bundleOptions,
   entryPoints: ['src/resources.ts'],
   plugins: [spriteArtwork],
-  external: ['./data/actor-poses.js', './game/encoding.js'],
+  external: ['./game/actors/sheets.js', './game/encoding.js'],
   outfile: 'dist/resources.js',
 });

@@ -1,4 +1,4 @@
-import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
+import { NO_ARTWORK_VARIANT, NO_LANE } from '../entities/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import { toSubpixels } from '../entities/coordinates.js';
 import type { Entity } from '../entities/pool.js';

@@ -1,4 +1,4 @@
-import { ReactionSlot } from '../../../data/actor-poses.js';
+import { ReactionSlot } from '../sheets.js';
 import { step } from './frames.js';
 
 /** Walks and pauses every combatant sheet draws from its first poses (see ReactionSlot). */
