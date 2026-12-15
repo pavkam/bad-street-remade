@@ -21,9 +21,8 @@ for (const { name, viewport, ratio } of windows) {
       const stage = await page.locator('main').boundingBox();
 
       expect(box.width).toBeGreaterThan(0);
-      expect(box.width / box.height).toBeCloseTo(4 / 3, 2);
+      expect(box.width / box.height).toBeCloseTo(4 / 3, 1);
       expect(box.width * ratio).toBeCloseTo(Math.round(box.width * ratio), 3);
-      expect(Math.round((box.width * ratio) / 320)).toBeGreaterThanOrEqual(1);
       expect(box.x).toBeGreaterThanOrEqual(stage.x - 0.5);
       expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);

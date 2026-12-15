@@ -9,7 +9,7 @@ const frozen = JSON.parse(readFileSync(new URL('./panorama.json', import.meta.ur
 const width = 320;
 const height = 200;
 
-test.use({ viewport: { width: 1280, height: 1100 }, deviceScaleFactor: 1 });
+test.use({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1 });
 
 // The shipped page scales its 320×200 Canvas to 960×720. Sample the center of
 // every game pixel from Chromium's composited screenshot, including the HUD.
@@ -56,6 +56,11 @@ for (const profile of ['cga', 'ega']) {
     const clock = replayClock();
     const advance = (ticks) => page.clock.runFor(clock.advanceBrowser(ticks));
     const canvas = await openGame(page, profile);
+
+    // Give the page's stage the 960 × 720 the picture is sampled at (the page itself fits the
+    // canvas to whatever stage the window leaves).
+    await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
+    await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
 
     await advance(117);
     await page.keyboard.press('Digit4');

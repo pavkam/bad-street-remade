@@ -39,8 +39,8 @@ export class BrowserGame implements GameEnvironment, GameClock {
   private startedAt = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
   private frame: ImageData | undefined;
-  /** How the picture is scaled into the page: whole device pixels, centred and letterboxed. */
-  scaleMode: ScaleMode = 'integer';
+  /** How the picture is scaled into the page: exactly 4:3, centred and letterboxed. */
+  scaleMode: ScaleMode = 'fit';
   constructor(readonly elements: BrowserGameElements) {
     const context = elements.canvas.getContext('2d', { alpha: false });
 
@@ -194,6 +194,9 @@ export class BrowserGame implements GameEnvironment, GameClock {
     const stage = this.elements.canvas.parentElement;
 
     window.addEventListener('resize', this.fitCanvas, options);
+    options.signal.addEventListener('abort', () =>
+      this.densityQuery?.removeEventListener('change', this.fitCanvas),
+    );
 
     if (stage && typeof ResizeObserver !== 'undefined') {
       const observer = new ResizeObserver(this.fitCanvas);
@@ -210,7 +213,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
     const { canvas } = this.elements;
     const stage = canvas.parentElement;
 
-    if (!stage) {
+    if (!stage || this.listeners.signal.aborted) {
       return;
     }
 

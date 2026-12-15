@@ -37,8 +37,8 @@ export interface SpriteColour {
 /**
  * Every colour of a sprite BMP palette, named for what the sprite sheets show (the RGB each takes
  * in the BMP is the CGA_RGB colour of its EGA ink), in palette order: the first key is palette
- * index 0. Two pairs of entries look alike: `blackAlt` repeats black, and `lightRedAlt` is the
- * same red with its own ink and dither.
+ * index 0. Two pairs of entries look alike: `blackAlt` repeats black, and `lightRed` and
+ * `lightRedAlt` are the same red with their own inks and dithers.
  */
 export const SPRITE_COLOURS = {
   black: { ega: Ink.black, cga: solid(0) },
@@ -53,8 +53,8 @@ export const SPRITE_COLOURS = {
   lightBlue: { ega: Ink.lightBlue, cga: checker(1, 2) }, // cyan and magenta
   lightGreen: { ega: Ink.lightGreen, cga: speckle(3, 1, 0) }, // cyan with sparse white
   lightCyan: { ega: Ink.lightCyan, cga: solid(1) },
-  lightRed: { ega: Ink.lightRedAlt, cga: checker(3, 2) }, // white and magenta
-  lightRedAlt: { ega: Ink.lightRed, cga: solid(2) }, // magenta
+  lightRedAlt: { ega: Ink.lightRedAlt, cga: checker(3, 2) }, // white and magenta
+  lightRed: { ega: Ink.lightRed, cga: solid(2) }, // magenta
   yellow: { ega: Ink.yellow, cga: checker(3, 1) }, // white and cyan
   white: { ega: Ink.white, cga: solid(3) },
 } as const satisfies Record<string, SpriteColour>;
