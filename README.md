@@ -55,6 +55,10 @@ npm run verify:reference
 
 This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag. The reference converts each stage frame to visible RGBA pixels and named session and actor values, and records every frozen browser presentation and speaker request on an injected clock. The [observation format](tools/reference/observations/README.md) documents the units, sources, and reproduction command. The candidate replays the reference inputs and compares its output to the captured DOS observations and the accepted timing recordings. Both copies are removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
 
+## Comparing two builds
+
+`node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns]` compares two built checkouts (each with `dist/` and `tests/adapters/`, after `npm run build`) update by update. Both play the same fighters, crowds, thrown objects and street openings with the same random numbers and a random input script, while seven random interventions per run hit entities with any impact (lifts, knockbacks, transformations, links) or signal, free their slots in the middle of a script, run their timers out or kill them; every spawn preset and behavior is also killed at several updates. It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,000 scenarios in a couple of minutes). Use it for refactorings of the actors, which must change nothing: `tests/compare-builds.test.mjs` shows that it turns red when a transformed actor stops saving or restoring its artwork.
+
 ## Runtime
 
 For a guided tour of `src/` (how a frame is produced and where each kind of content lives), read the [architecture guide](docs/architecture.md).
