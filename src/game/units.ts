@@ -35,6 +35,9 @@ export const UPDATES_PER_FRAME = 3;
 /** Game updates in one second of play. */
 export const UPDATES_PER_SECOND = GameParameters.stage.updatesPerClockSecond;
 
+/** How far from a whole number of updates a time in seconds may be and still count as that number (floating-point noise only). */
+const SECONDS_ROUNDING_TOLERANCE = 1e-6;
+
 /**
  * A time in seconds as a whole number of updates. A value that is not a whole number of updates
  * is an error rather than a silent rounding, so no authored time drifts from what is written.
@@ -43,7 +46,7 @@ export function seconds(value: number): number {
   const updates = value * UPDATES_PER_SECOND;
   const whole = Math.round(updates);
 
-  if (Math.abs(updates - whole) > 1e-6) {
+  if (Math.abs(updates - whole) > SECONDS_ROUNDING_TOLERANCE) {
     throw new RangeError(
       `${String(value)} seconds is not a whole number of updates (${String(UPDATES_PER_SECOND)} a second)`,
     );
