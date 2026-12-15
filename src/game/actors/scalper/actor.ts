@@ -4,13 +4,13 @@ import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../acti
 import { Facing } from '../../entities/motion-rules.js';
 import { Actor, type ActorSequence } from '../actor.js';
 
-/** Screen pixels from CENTER_BAND_START up to (not including) CENTER_BAND_END count as the center. */
-const CENTER_BAND_START = 40;
-const CENTER_BAND_END = 121;
+/** Projected x, in world units, from CENTER_BAND_START up to (not including) CENTER_BAND_END counts as the center. */
+const CENTER_BAND_START = 80;
+const CENTER_BAND_END = 242;
 /** World units within which the player is close enough to count as near. */
 const CLOSE_PLAYER_DISTANCE = 60;
-/** The player is left of center when its screen x is below this. */
-const CENTER_SIDE_THRESHOLD = 79;
+/** The player is left of center when its projected x is below this (world units). */
+const CENTER_SIDE_THRESHOLD = 158;
 /** Where the carrier re-enters on the right (world units). */
 const RIGHT_ENTRY_POSITION = 479;
 

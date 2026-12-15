@@ -198,12 +198,12 @@ export class GorillaActor extends CombatantActor {
     this.game.renderer.requestResponse(SHORT_RENDERER_RESPONSE);
   }
 
-  /** Whether the player is within 33 pixels, close enough for the projectile attack. */
+  /** Whether the player is within 66 world units, close enough for the projectile attack. */
   isPlayerWithinProjectileRange(): boolean {
     return this.horizontalPlayerDistance() < PROJECTILE_RANGE;
   }
 
-  /** Whether the player is within 45 pixels, close enough to leap at. */
+  /** Whether the player is within 90 world units, close enough to leap at. */
   isPlayerWithinLeapRange(): boolean {
     return this.horizontalPlayerDistance() < LEAP_RANGE;
   }

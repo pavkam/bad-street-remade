@@ -1,4 +1,3 @@
-import { toPixels } from '../world/projection.js';
 import { Impact } from './action.js';
 
 /**
@@ -78,8 +77,10 @@ export type InteractionId = (typeof InteractionId)[keyof typeof InteractionId];
  *   grows downward, so a negative height is above the ground. One height is the range whose ends
  *   meet.
  * - `impact` is what the struck actor is asked to do, `damage` the health it costs the player.
- * The game places a strike on whole art pixels, so every distance and height is a multiple of
- * two units; {@link interactionTable} rejects the rest and stores the others as bytes (-10 is 246).
+ * Positions move on the rule grid (`RULE_GRID_UNITS`, two units), so a horizontal boundary between
+ * two grid lines acts like the next grid line to the right (higher x). Facing right a reach from 15
+ * acts as from 16 and one to 51 as to 52; facing left the distances run leftwards, so 15 acts as 14
+ * and 51 as 50. Write even distances to avoid the question. Heights are rows, not on the grid.
  */
 export interface HitDefinition {
   readonly impact: Impact;
@@ -118,9 +119,9 @@ export function hit(
  */
 export const UNREFERENCED_HIT = hit(Impact.Combination, { height: -30, near: 0, far: 32 }, 2);
 
-/** A hit as the geometry code reads it: reach and height as bytes (a negative one wraps). */
+/** A hit as the geometry code reads it: signed world units; the sums they enter wrap where they are made. */
 export interface InteractionDefinition {
-  /** The top of the vertical reach, in art pixels from the attacker's ground. */
+  /** The top of the vertical reach, in rows from the attacker's ground (negative is above it). */
   readonly height: number;
   /** The bottom of the vertical reach; the same as `height` for a strike at one height. */
   readonly heightBottom: number;
@@ -131,22 +132,7 @@ export interface InteractionDefinition {
   readonly damage: number;
 }
 
-const BYTE_MASK = 255;
-
-/** A strike distance in art pixels; a distance between two pixels is an error, not a rounding. */
-function artPixels(units: number, id: number): number {
-  const pixels = toPixels(units);
-
-  if (!Number.isInteger(pixels)) {
-    throw new RangeError(
-      `Hit ${String(id)}: ${String(units)} is not a multiple of two world units (one art pixel)`,
-    );
-  }
-
-  return pixels;
-}
-
-/** The hits in index order with their reach as the bytes the geometry code reads. */
+/** The hits in index order with their reach and heights as signed world units. */
 export function interactionTable(
   hits: Readonly<Record<number, HitDefinition>>,
 ): readonly InteractionDefinition[] {
@@ -167,10 +153,10 @@ export function interactionTable(
     }
 
     return {
-      height: artPixels(top, id) & BYTE_MASK,
-      heightBottom: artPixels(bottom, id) & BYTE_MASK,
-      near: artPixels(definition.near, id) & BYTE_MASK,
-      far: artPixels(definition.far, id) & BYTE_MASK,
+      height: top,
+      heightBottom: bottom,
+      near: definition.near,
+      far: definition.far,
       action: definition.impact,
       damage: definition.damage,
     };

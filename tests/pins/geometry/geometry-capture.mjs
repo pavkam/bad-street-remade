@@ -1,4 +1,5 @@
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
+import { projectedFromPixels, recordedInteraction } from '../../adapters/projected.mjs';
 import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded-poses.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
@@ -67,7 +68,9 @@ function randomizeEntities(game, random) {
     ]);
     actor.xFraction = random(256);
     actor.y = pick(random, [0, 41, 235, 236, random(256)]);
-    actor.projectedX = pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]);
+    actor.projectedX = projectedFromPixels(
+      pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]),
+    );
     actor.groundRow = random(256);
     actor.heightSnapshot = random(256);
     const geometry = frame(random);
@@ -122,8 +125,8 @@ function state(game) {
   return JSON.stringify([
     entities.items.map(recordedEntity),
     entities.framesPending,
-    entities.interactionNear,
-    entities.interactionFar,
+    recordedInteraction(entities.interactionNear),
+    recordedInteraction(entities.interactionFar),
     entities.playerAnchorCorrection,
     edgeOwnerState(game),
     renderer.firstBandX,
@@ -195,8 +198,8 @@ function extents(game) {
 
     table[candidateFrame] = {
       horizontal,
-      near: game.entities.interactionNear,
-      far: game.entities.interactionFar,
+      near: recordedInteraction(game.entities.interactionNear),
+      far: recordedInteraction(game.entities.interactionFar),
       vertical: edges.length === 0 ? [] : [edges[0], edges[edges.length - 1], edges.length],
     };
   }

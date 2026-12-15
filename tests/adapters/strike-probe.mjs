@@ -2,6 +2,7 @@
 // window against a target pose, and check that an approaching enemy cannot step over it.
 // The attacker is any entity: an enemy, the player or a thrown object (its own position,
 // ground row and pose), so a projectile's hit is probed the same way.
+import { projectedFromPixels } from './projected.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 
 const ATTACKER = 0;
@@ -25,7 +26,7 @@ export function strikeWindow(
   for (const entity of [attacker, target]) {
     entity.geometryFacing = 0;
     entity.facing = 0;
-    entity.projectedX = 100;
+    entity.projectedX = projectedFromPixels(100);
     entity.groundRow = 128;
   }
 
@@ -34,14 +35,14 @@ export function strikeWindow(
   const across = [];
 
   for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {
-    target.projectedX = 100 + pixels;
+    target.projectedX = projectedFromPixels(100 + pixels);
 
     if (game.geometry.overlapsEntityInteractionHorizontally(ATTACKER, TARGET, interaction)) {
       across.push(pixels * WORLD_UNITS_PER_PIXEL);
     }
   }
 
-  target.projectedX = 100;
+  target.projectedX = projectedFromPixels(100);
   const up = [];
 
   for (let rows = -SWEEP_ROWS; rows <= SWEEP_ROWS; rows++) {

@@ -8,14 +8,8 @@ import {
 } from './motion-rules.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 
-import {
-  fromSubpixels,
-  pendingStepDistance,
-  toSubpixels,
-  wrapPixels,
-  wrapRows,
-} from './coordinates.js';
-import { SCENE_UNITS_PER_PIXEL, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
+import { fromSubpixels, pendingStepDistance, toSubpixels, wrapRows } from './coordinates.js';
+import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
 
 import type { EntityGeometry } from './geometry.js';
 import { type Entity, type EntityPool, heldArtwork } from './pool.js';
@@ -260,13 +254,13 @@ export class EntityMotion {
         continue;
       }
 
-      let x = Math.floor(actor.x / SCENE_UNITS_PER_PIXEL);
+      let x = RULE_GRID_UNITS * Math.floor(actor.x / RULE_GRID_UNITS);
 
       if (actor.geometryFacing === Facing.Left) {
-        x += this.geometry.mirrorOffsetPixels(heldArtwork(actor), actor.geometryPose);
+        x += this.geometry.mirrorOffset(heldArtwork(actor), actor.geometryPose);
       }
 
-      actor.projectedX = wrapPixels(x);
+      actor.projectedX = worldCoordinate(x);
     }
   }
 }

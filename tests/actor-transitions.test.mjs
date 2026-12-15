@@ -1,3 +1,4 @@
+import { projectedFromPixels } from './adapters/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
@@ -12,8 +13,8 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
         let maximumDrops = 0;
 
         state.randomInteger = (limit) => random % limit;
-        state.entities.items[0].projectedX = 100;
-        state.entities.items[1].projectedX = 80;
+        state.entities.items[0].projectedX = projectedFromPixels(100);
+        state.entities.items[1].projectedX = projectedFromPixels(80);
 
         if (blocked === 'asset') {
           assert.equal(
