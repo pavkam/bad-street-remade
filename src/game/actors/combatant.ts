@@ -1,3 +1,4 @@
+import { struggleFree, transformedHitReaction } from './combat/transform.js';
 import { heldGuard, timedRemoval } from './combat/locomotion.js';
 import { EntityKind } from '../entities/kinds.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
@@ -7,7 +8,7 @@ import { PAGE_WIDTH } from '../world/projection.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { SoundSequence } from '../audio/sound-cues.js';
-import type { ActorFrame, ActorSequence } from './actor.js';
+import type { ActorSequence } from './actor.js';
 import { type ActorInteraction, GameActor } from './game-actor.js';
 import { isDepleted } from './actor-world.js';
 
@@ -59,7 +60,7 @@ export abstract class CombatantActor extends GameActor {
       case Impact.Guard:
         return this.select(() => heldGuard(this), 'impact:Guard');
       case Impact.Transform:
-        return this.select(this.transformedHitReaction.bind(this), 'impact:Transform');
+        return this.select(() => transformedHitReaction(this), 'impact:Transform');
     }
   }
 
@@ -186,7 +187,7 @@ export abstract class CombatantActor extends GameActor {
         this.restoreMusicAfterImpactSound();
 
         if (this.replaceAsset(move.restoreVariant)) {
-          yield* this.struggleFree(move.fattyStruggle);
+          yield* struggleFree(this, move.fattyStruggle);
 
           return;
         }
@@ -370,105 +371,6 @@ export abstract class CombatantActor extends GameActor {
     this.award(move.scoreAward);
     yield* this.skidAway(move.skid);
     yield this.refresh();
-  }
-
-  /** The fatty breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
-  private *struggleFree(frames: readonly ActorFrame[]): ActorSequence {
-    this.setPlayerAttackerHeading();
-
-    yield* this.presentFrames(frames);
-
-    yield this.refresh();
-  }
-
-  /** The curled victim spins, hurt and scoring on each round, until a reaction ends the move. */
-  private *curlSpin(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
-    for (;;) {
-      this.hurt(move.healthCost);
-      this.award(move.scoreAward);
-
-      do {
-        yield* this.presentFrames(move.curlSpin);
-      } while (this.isStaminaDepleted());
-    }
-  }
-
-  /** A fatty is too heavy to curl: it lands, or breaks free of the attacker, and the hit is over. */
-  private *fattyThrown(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
-    this.restoreMusicAfterImpactSound();
-
-    if (!this.replaceAsset(move.restoreVariant)) {
-      yield this.presentFrame(move.landing);
-      yield this.refresh();
-
-      return;
-    }
-
-    yield* this.struggleFree(move.fattyStruggle);
-  }
-
-  /** The curled variant is free: the actor curls up, hands recovery to the idle check and spins. */
-  private *curlUp(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
-    if (!this.assignCurrentAssetAction()) {
-      this.nudge(move.curlShift);
-    }
-
-    this.react('always', () => this.linkedRecoveryIdle(), {
-      create: () => this.leaveTransformedHit(),
-    });
-    this.nudge(move.launchShift);
-    yield this.presentFrame(move.curlUp);
-
-    yield* this.curlSpin(move);
-  }
-
-  protected *transformedHitReaction(): ActorSequence {
-    const move = COMBAT_MOVES.transformedHitReaction;
-
-    this.state.actionMode = ActionMode.Locked;
-    this.face('attacker');
-    yield this.presentFrame(move.flinch);
-    this.alignLinkedAnchor(move.alignShift);
-    yield this.presentFrame(move.crouch);
-    this.nudge(move.riseShift);
-    yield this.presentFrame(move.rise);
-
-    if (this.replaceAsset(move.transformVariant)) {
-      this.saveAssetVariant();
-      this.nudge(move.launchShift);
-      yield this.presentFrame(move.launch);
-
-      if (this.currentRoleIsFatty()) {
-        yield* this.fattyThrown(move);
-
-        return;
-      }
-
-      if (this.replaceAsset(move.curledVariant)) {
-        yield* this.curlUp(move);
-      }
-
-      this.restoreAssetVariant();
-
-      if (!this.replaceAsset(move.restoreVariant)) {
-        yield this.remove();
-
-        return;
-      }
-    }
-
-    yield this.presentFrame(move.recover);
-    yield this.refresh();
-  }
-
-  protected *leaveTransformedHit(): ActorSequence {
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.restoreTransformedAsset(),
-    });
-
-    for (;;) {
-      yield* this.presentFrames(COMBAT_MOVES.leaveTransformedHit.spin);
-    }
   }
 
   useNormalBoundaryMode(): void {

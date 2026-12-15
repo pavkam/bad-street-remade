@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
+import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
 import {
   fourFrameExit,
   fourFrameWalk,
@@ -17,36 +18,36 @@ import {
 const SCENARIOS = {
   'transformed hit: curls, spins and gets up': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'transformedHitReaction',
+    script: (actor) => transformedHitReaction(actor),
   },
   'transformed hit: spins until stamina is gone': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'transformedHitReaction',
+    script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true], isStaminaDepleted: [true, true, false] },
   },
   'transformed hit: no curled variant free': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'transformedHitReaction',
+    script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, false, true] },
   },
   'transformed hit: no transform variant free': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'transformedHitReaction',
+    script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [false] },
   },
   'transformed hit: cannot restore, leaves': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'transformedHitReaction',
+    script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true, false] },
   },
   'transformed hit: a fatty struggles free': {
     preset: SpawnPreset.Fatty,
-    method: 'transformedHitReaction',
+    script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, true] },
   },
   'transformed hit: a fatty lands without restoring': {
     preset: SpawnPreset.Fatty,
-    method: 'transformedHitReaction',
+    script: (actor) => transformedHitReaction(actor),
     scripted: { replaceAsset: [true, false] },
   },
   'lift: slammed': {

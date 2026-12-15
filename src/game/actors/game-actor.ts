@@ -22,6 +22,7 @@ import {
   FramePhase,
   MotionPhase,
 } from '../entities/motion-rules.js';
+import { restoreTransformedAsset } from './combat/transform.js';
 import { ControlButton } from '../input/control-button.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
@@ -266,7 +267,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   protected restoreTransformed(): ActorSequence {
-    return this.restoreTransformedAsset();
+    return restoreTransformedAsset(this);
   }
 
   get streetId(): number {
@@ -558,18 +559,5 @@ export abstract class GameActor extends ActorWorld {
     yield this.presentFrame(move.landing);
     this.replaceAsset(move.restoreVariant);
     yield this.refresh();
-  }
-
-  protected *restoreTransformedAsset(): ActorSequence {
-    const move = COMBAT_MOVES.restoreTransformedAsset;
-
-    this.restoreAssetVariant();
-
-    if (!this.replaceAsset(move.restoreVariant)) {
-      yield this.remove();
-    } else {
-      yield this.presentFrame(move.recover);
-      yield this.refresh();
-    }
   }
 }
