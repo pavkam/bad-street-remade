@@ -152,8 +152,8 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(101, 104),
     [
-      'sprites/gorilla-attack/arm-first.bmp',
-      'sprites/gorilla-attack/arm-second.bmp',
+      'sprites/gorilla-attack/arm-level.bmp',
+      'sprites/gorilla-attack/arm-raised.bmp',
       'sprites/gorilla-attack/banana.bmp',
     ].map(bitmapFile),
   );

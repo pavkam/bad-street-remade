@@ -24,8 +24,8 @@ test('each sprite is an independent image with original dimensions and pixels', 
     return CGA_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
-  // 142 poses share 121 pictures: poses that look alike name one file.
-  assert.equal(artwork.sprites.size, 121);
+  // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
+  assert.equal(artwork.sprites.size, 120);
   assert.equal(inPoseOrder(artwork.sprites).length, 142);
 
   // Dimensions and decoded pixels from the archived RLE bank, in content order.
@@ -141,7 +141,7 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   );
   const artwork = BUNDLED_ARTWORK;
 
-  assert.equal(files.length, 125);
+  assert.equal(files.length, 124);
 
   for (const name of artwork.sprites.keys()) {
     assert.deepEqual(
