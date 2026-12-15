@@ -1,11 +1,12 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { UNTOUCHABLE } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 /** The SpeechBubble's poses, in the order its sprite sheet holds them (never sort it). */
 export const speechBubbleSheet = poseSheet('speech-bubble', {
-  Exclamation: { anchor: 48, hurt: { near: 256, far: 256, floor: 254, ceiling: 254 } },
-  NiceDog: { anchor: 48, hurt: { near: 256, far: 256, floor: 254, ceiling: 254 } },
-  Brute: { anchor: 48, hurt: { near: 256, far: 256, floor: 254, ceiling: 254 } },
+  Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
+  NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
+  Brute: { anchor: 48, hurt: UNTOUCHABLE },
 });
 
 /** The FlyingHeart's poses, in the order its sprite sheet holds them (never sort it). */

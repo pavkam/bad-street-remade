@@ -1,26 +1,27 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Gorilla's poses, in the order its sprite sheet holds them (never sort it). */
 export const sheet = poseSheet(
   'gorilla',
   {
-    KnuckleStand: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 } },
-    WalkBent: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 } },
-    WalkTall: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 } },
+    KnuckleStand: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    WalkBent: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    WalkTall: { anchor: 48, hurt: body(Span.broad, Band.standing) },
     LeapTucked: {
       anchor: 48,
-      hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+      hurt: body(Span.broad, Band.standing),
       bottomInset: 42,
       picture: 'KnuckleStand',
     },
-    LeapExtended: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 } },
-    Grounded: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 } },
-    ArmDrawn: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 } },
-    ArmExtended: { anchor: 48, hurt: { near: 10, far: 34, floor: 24, ceiling: 80 }, bearing: 2 },
+    LeapExtended: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    Grounded: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    ArmDrawn: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    ArmExtended: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
     Landing: {
       anchor: 48,
-      hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+      hurt: body(Span.broad, Band.standing),
       bottomInset: 42,
       picture: 'WalkTall',
     },
@@ -38,11 +39,11 @@ export const sheet = poseSheet(
 
 /** The GorillaAttack's poses, in the order its sprite sheet holds them (never sort it). */
 export const attackSheet = poseSheet('gorilla-attack', {
-  ArmFirst: { anchor: 24, hurt: { near: 256, far: 256, floor: 254, ceiling: 254 }, bottomInset: 6 },
-  ArmSecond: { anchor: 24, hurt: { near: 256, far: 256, floor: 254, ceiling: 254 } },
+  ArmFirst: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 6 },
+  ArmSecond: { anchor: 24, hurt: UNTOUCHABLE },
   Banana: {
     anchor: 24,
-    hurt: { near: 256, far: 256, floor: 254, ceiling: 254 },
+    hurt: UNTOUCHABLE,
     bearing: 2,
     bottomInset: 20,
     height: 18,

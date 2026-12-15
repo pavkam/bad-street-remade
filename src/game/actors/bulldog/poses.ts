@@ -1,10 +1,11 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { Band, body, Span } from '../shared/bodies.js';
 import { BLANK_PICTURE, type PoseDraft, poseSheet } from '../shared/pose-sheet.js';
 
 /** Every bulldog pose is hit in the same place; only the drawing differs. */
 const BODY = {
   anchor: 48,
-  hurt: { near: 10, far: 34, floor: 24, ceiling: 40 },
+  hurt: body(Span.broad, Band.low),
 } as const;
 
 /** A bulldog pose whose picture starts `bearing` in from the origin; its size is the bitmap's. */

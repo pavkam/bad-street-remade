@@ -1,4 +1,5 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { Band, body, Span } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 // The hurt box of a pose numbered 128 or more is the box of the player's pose 128 lower: the
@@ -23,27 +24,27 @@ export const invisibleSheet = poseSheet(
   {
     BlankA: {
       anchor: 48,
-      hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankB: {
       anchor: 48,
-      hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankC: {
       anchor: 48,
-      hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankD: {
       anchor: 48,
-      hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankE: {
       anchor: 48,
-      hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+      hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
     BlankF: {
