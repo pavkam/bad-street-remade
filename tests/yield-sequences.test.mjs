@@ -184,7 +184,7 @@ const SCENARIOS = {
   'combo: held until the link is ready, then pulled and pushed': {
     preset: SpawnPreset.MafiosoFromRight,
     script: (actor) => heldComboReaction(actor),
-    scripted: { repeat: [true, false, true, true, false], isStaminaDepleted: [true, false] },
+    scripted: { isStaminaDepleted: [true, false] },
   },
   'combo: finishes interruptible': {
     preset: SpawnPreset.MafiosoFromRight,
@@ -267,7 +267,6 @@ const SCENARIOS = {
   'removal: a dead actor lies still, then is removed': {
     preset: SpawnPreset.MafiosoFromRight,
     script: (actor) => timedRemoval(actor),
-    scripted: { repeat: [true, true, false] },
   },
   'guard: held while the command is unchanged': {
     preset: SpawnPreset.MafiosoFromRight,
