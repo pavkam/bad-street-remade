@@ -4,7 +4,7 @@ import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
-import type { LinkedSpawn } from '../game-actor.js';
+import type { LinkedSpawn } from '../actor.js';
 
 const poses = sheet.poses;
 

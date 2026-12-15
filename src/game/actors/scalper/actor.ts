@@ -2,8 +2,7 @@ import { moves } from './moves.js';
 import { toByte } from '../../encoding.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { ActorSequence } from '../actor.js';
-import { GameActor } from '../game-actor.js';
+import { Actor, type ActorSequence } from '../actor.js';
 
 /** Screen pixels from CENTER_BAND_START up to (not including) CENTER_BAND_END count as the center. */
 const CENTER_BAND_START = 40;
@@ -16,7 +15,7 @@ const CENTER_SIDE_THRESHOLD = 79;
 const RIGHT_ENTRY_POSITION = 479;
 
 /** Shared behavior for this actor family. */
-export abstract class ScalperBaseActor extends GameActor {
+export abstract class ScalperBaseActor extends Actor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:

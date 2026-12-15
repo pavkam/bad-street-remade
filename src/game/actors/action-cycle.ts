@@ -1,6 +1,5 @@
 import { ActionMode, type ActionSelection, LinkedState, sameIdentity } from './action.js';
-import type { ActorServices, ActorUpdate } from './actor.js';
-import { isDepleted } from './actor-world.js';
+import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -9,7 +8,6 @@ import {
   MotionPhase,
 } from '../entities/motion-rules.js';
 import { ControlButton } from '../input/control-button.js';
-import type { GameActor } from './game-actor.js';
 
 /**
  * The cycle every actor runs once per update: prepare the request, then advance the animation,
@@ -17,7 +15,7 @@ import type { GameActor } from './game-actor.js';
  * current one has finished and the actor refreshes. The state it works on lives on the actor.
  */
 
-export function prepareAction(actor: GameActor): void {
+export function prepareAction(actor: Actor): void {
   actor.state.actionLockTicks = Math.max(0, actor.state.actionLockTicks - 1);
   const request = actor.control.pending;
 
@@ -44,7 +42,7 @@ export function prepareAction(actor: GameActor): void {
   actor.control.immediate = false;
 }
 
-function requestLifecycleAction(actor: GameActor): void {
+function requestLifecycleAction(actor: Actor): void {
   if (isDepleted(actor.state.health)) {
     if (actor.control.death === 'immediate' || actor.control.death === 'guarded') {
       return;
@@ -73,13 +71,13 @@ function requestLifecycleAction(actor: GameActor): void {
   actor.control.immediate = immediate;
 }
 
-function selectFacing(actor: GameActor, selection: ActionSelection): void {
+function selectFacing(actor: Actor, selection: ActionSelection): void {
   actor.state.direction =
     actor.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
   actor.control.lastSelection = selection;
 }
 
-function startSelection(actor: GameActor, selection: ActionSelection): boolean {
+function startSelection(actor: Actor, selection: ActionSelection): boolean {
   if (
     isDepleted(actor.state.health) &&
     actor.state.actionMode < ActionMode.Locked &&
@@ -103,7 +101,7 @@ function startSelection(actor: GameActor, selection: ActionSelection): boolean {
 }
 
 export function beginAction(
-  actor: GameActor,
+  actor: Actor,
   selection: ActionSelection,
   services: ActorServices,
 ): ActorUpdate {
@@ -125,7 +123,7 @@ export function beginAction(
   return actor.advance(services);
 }
 
-export function refreshAction(actor: GameActor, services: ActorServices): ActorUpdate {
+export function refreshAction(actor: Actor, services: ActorServices): ActorUpdate {
   const selection = actor.readSelection(services.controls);
   const input = selection.identity;
 
@@ -153,7 +151,7 @@ export function refreshAction(actor: GameActor, services: ActorServices): ActorU
   return actor.advance(services);
 }
 
-export function advanceAnimation(actor: GameActor, services: ActorServices): void {
+export function advanceAnimation(actor: Actor, services: ActorServices): void {
   if (actor.state.actionLockTicks >= 2) {
     return;
   }

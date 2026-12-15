@@ -1,12 +1,11 @@
 import { ActionMode } from '../action.js';
-import type { ActorFrame, ActorSequence } from '../actor.js';
+import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
-import type { GameActor } from '../game-actor.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 
 /** Gives back the artwork the transformation replaced; an actor whose variant is gone leaves. */
-export function* restoreTransformedAsset(actor: GameActor): ActorSequence {
+export function* restoreTransformedAsset(actor: Actor): ActorSequence {
   const move = COMBAT_MOVES.restoreTransformedAsset;
 
   actor.state.previousArtwork = actor.state.savedArtwork;

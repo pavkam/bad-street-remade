@@ -182,8 +182,7 @@ export function traceBehavior({
 
         if (
           CYCLE_STEPS.has(name) ||
-          (detailed && INLINED_HELPERS.has(name)) ||
-          (detailed === 'plumbing' && PLUMBING.has(name))
+          (detailed && (INLINED_HELPERS.has(name) || PLUMBING.has(name)))
         ) {
           return value.apply(receiver, args);
         }
