@@ -77,7 +77,7 @@ export class GameComponents {
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer;
   readonly session: PlayerSession;
-  readonly purse: PurseBonus;
+  readonly purse = new PurseBonus(() => this.session.activePlayerOrdinal);
   readonly audio: ScorePlayer;
   readonly input: GameInput;
   readonly hud: GameHud;
@@ -96,7 +96,15 @@ export class GameComponents {
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
     this.entities = new EntityPool();
-    this.actors = new ActorRoster(this);
+    const actorContext = (): ActorContext => this.actorContext;
+
+    this.actors = new ActorRoster({
+      entities: this.entities,
+      actorClasses: this.actorClasses,
+      get actorContext(): ActorContext {
+        return actorContext();
+      },
+    });
     this.frames = new EntityFrames(this.entities, roles);
     this.geometry = new EntityGeometry(
       spritePoses,
@@ -152,7 +160,6 @@ export class GameComponents {
     this.speaker = this.audio.speaker;
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
-    this.purse = new PurseBonus(() => this.session.activePlayerOrdinal);
     this.session = new PlayerSession({
       purse: this.purse,
       entities: this.entities,
