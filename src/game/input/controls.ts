@@ -1,5 +1,4 @@
-import { attractDemoChoices } from '../../data/attract-demo.js';
-import { requiredAt } from '../encoding.js';
+import { drawAttractGesture } from './attract-demo.js';
 import { ControlButton } from './control-button.js';
 
 import type { GameComponents } from '../components.js';
@@ -69,8 +68,7 @@ export class GameInput {
 
   readDemoButtons(): number {
     if (this.demoPollsRemaining === 0) {
-      const draw = this.game.randomInteger(attractDemoChoices.length);
-      const gesture = requiredAt(attractDemoChoices, draw);
+      const gesture = drawAttractGesture(this.game.randomInteger);
 
       this.heldDemoButtons = gesture.buttons;
       this.demoPollsRemaining = gesture.polls;
