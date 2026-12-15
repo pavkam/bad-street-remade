@@ -7,7 +7,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 import { MAFIOSO_MOVES } from '../dist/data/actor-animations/mafioso.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityRole, Facing } from '../dist/game/game-rules.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,

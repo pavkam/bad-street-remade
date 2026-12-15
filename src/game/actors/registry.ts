@@ -15,17 +15,18 @@ import { GorillaActor } from './gorilla.js';
 import { BulldogActor } from './bulldog.js';
 import { KarateGuyActor } from './karate-guy.js';
 import { GorillaAttackActor } from './gorilla-attack.js';
-import { GrannyPurseActor } from './granny-purse.js';
 import { KarateHandsActor } from './karate-hands.js';
 import { BasketballActor } from './basketball.js';
 import { FattyActor } from './fatty.js';
 import { SpeechBubbleActor } from './speech-bubble.js';
 import { MotorcyclistActor } from './motorcyclist.js';
-import { InvisibleScalperActor } from './invisible-scalper.js';
-import { FlyingHeartActor } from './flying-heart.js';
-import { InvisibleProjectileActor } from './invisible-projectile.js';
-import { ScalperActor } from './scalper.js';
-import { BombActor } from './bomb.js';
+import { InvisibleScalperActor, ScalperActor } from './scalper-base.js';
+import {
+  BombActor,
+  FlyingHeartActor,
+  GrannyPurseActor,
+  InvisibleProjectileActor,
+} from './thrown-object.js';
 import { PlayerActor } from './player.js';
 
 /** The actor class of every entity kind, indexed by kind. */

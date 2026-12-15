@@ -3,7 +3,13 @@ import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
-import { ACTOR_RULES } from './rule-values.js';
+
+/** The renderer's response count after the gorilla's throw. */
+const SHORT_RENDERER_RESPONSE = 5;
+/** Pixels within which the player is close enough for the projectile attack. */
+const PROJECTILE_RANGE = 33;
+/** Pixels within which the player is close enough to leap at. */
+const LEAP_RANGE = 45;
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {
@@ -195,24 +201,24 @@ export class GorillaActor extends CombatantActor {
   }
 
   enableLinkedCommandBypass(): void {
-    this.game.entities.linkedCommandBypass = 1;
+    this.game.entities.linkedCommandBypass = true;
   }
 
   disableLinkedCommandBypass(): void {
-    this.game.entities.linkedCommandBypass = 0;
+    this.game.entities.linkedCommandBypass = false;
   }
 
   shortenRendererResponse(): void {
-    this.game.renderer.rendererResponseCount = ACTOR_RULES.shortRenderResponse;
+    this.game.renderer.rendererResponseCount = SHORT_RENDERER_RESPONSE;
   }
 
   /** Whether the player is within 33 pixels, close enough for the projectile attack. */
   isPlayerWithinProjectileRange(): boolean {
-    return this.horizontalPlayerDistance() < ACTOR_RULES.mediumPlayerDistance;
+    return this.horizontalPlayerDistance() < PROJECTILE_RANGE;
   }
 
   /** Whether the player is within 45 pixels, close enough to leap at. */
   isPlayerWithinLeapRange(): boolean {
-    return this.horizontalPlayerDistance() < ACTOR_RULES.nearPlayerDistance;
+    return this.horizontalPlayerDistance() < LEAP_RANGE;
   }
 }
