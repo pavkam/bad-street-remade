@@ -1,3 +1,16 @@
+/*
+ * One frame of the scene, as it appears on screen.
+ *
+ * The picture has two bands: the HUD rows at the top (score, lives, stamina, timer) and the street
+ * below them. Each update the street scrolls with the camera, then every actor's drawn state (its
+ * column, row, facing and frame) is compared with what was drawn last time. An actor that changed
+ * gets a repaint box around its old and new pictures, and boxes that touch merge. Each band is then
+ * repainted: the background for the box comes from the cache or the tiles, the sprites are drawn
+ * over it back to front, and the box is copied to the visible picture. A boundary response shakes
+ * the street down a few rows for one frame with a noise burst. The frame ends by waiting for the
+ * game clock. `renderer.ts` keeps the state these steps share; `sprite-composition.ts` draws the
+ * sprites of one rectangle.
+ */
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
 import {
@@ -112,7 +125,7 @@ export interface SceneFrameEnvironment {
   playNoise(): Promise<void>;
   present(): void;
 }
-/** SceneFrames owns this subsystem's values and operations. */
+/** Draws one update of the scene: finds which entity views changed, repaints their boxes, scrolls with the camera, shakes on a boundary response and paces the frame. */
 export class SceneFrames {
   constructor(readonly game: GameComponents) {}
   resetDirtyRectangleToEmpty(bounds: TileRectangle): void {
