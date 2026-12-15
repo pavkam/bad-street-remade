@@ -1,3 +1,4 @@
+import { standardExit, standardWalk } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
@@ -55,7 +56,7 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.standardExit.bind(this), 'timeout', {
+    return this.select(() => standardExit(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
@@ -83,15 +84,15 @@ export class MafiosoActor extends CombatantActor {
   protected *approach(): ActorSequence {
     this.face('linked');
     this.face('reverse');
-    yield* this.standardWalk();
-    yield* this.standardWalk();
+    yield* standardWalk(this);
+    yield* standardWalk(this);
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
       create: () => this.nearAttack(),
     });
 
     for (;;) {
       this.face('linked');
-      yield* this.standardWalk();
+      yield* standardWalk(this);
     }
   }
 
@@ -115,8 +116,8 @@ export class MafiosoActor extends CombatantActor {
     this.face('linked');
 
     for (;;) {
-      yield* this.standardWalk();
-      yield* this.standardWalk();
+      yield* standardWalk(this);
+      yield* standardWalk(this);
 
       if (!this.randomAtLeast(move.keepHeadingThreshold)) {
         this.face('reverse');

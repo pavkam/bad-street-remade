@@ -1,3 +1,4 @@
+import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowThreshold } from './moves.js';
 import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -16,7 +17,7 @@ export class GrannyActor extends CombatantActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.fourFrameExit.bind(this), 'timeout', {
+    return this.select(() => fourFrameExit(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }

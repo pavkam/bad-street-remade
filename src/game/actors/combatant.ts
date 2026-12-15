@@ -1,10 +1,7 @@
+import { heldGuard, timedRemoval } from './combat/locomotion.js';
 import { EntityKind } from '../entities/kinds.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 import type { MoveStep } from './shared/types.js';
-import { EFFECT_MOVES } from './shared/effect-moves.js';
-import { moves as mafiosoMoves } from './mafioso/moves.js';
-import { MOVEMENT_MOVES } from './shared/movement-moves.js';
-import { moves as playerMoves } from './player/moves.js';
 import { wrapPixels } from '../entities/coordinates.js';
 import { PAGE_WIDTH } from '../world/projection.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';
@@ -60,14 +57,14 @@ export abstract class CombatantActor extends GameActor {
       case Impact.Low:
         return this.select(this.lowHitReaction.bind(this), 'impact:Low');
       case Impact.Guard:
-        return this.select(this.heldGuard.bind(this), 'impact:Guard');
+        return this.select(() => heldGuard(this), 'impact:Guard');
       case Impact.Transform:
         return this.select(this.transformedHitReaction.bind(this), 'impact:Transform');
     }
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.timedRemoval.bind(this), 'death');
+    return this.select(() => timedRemoval(this), 'death');
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
@@ -472,66 +469,6 @@ export abstract class CombatantActor extends GameActor {
     for (;;) {
       yield* this.presentFrames(COMBAT_MOVES.leaveTransformedHit.spin);
     }
-  }
-
-  protected *timedRemoval(): ActorSequence {
-    const move = EFFECT_MOVES.timedRemoval;
-
-    this.state.actionMode = ActionMode.Locked;
-
-    do {
-      yield this.presentFrame(move.lieStill);
-    } while (this.repeat(move.extraRests));
-
-    yield this.remove();
-  }
-
-  protected *standardWalk(): ActorSequence {
-    yield* this.presentFrames(mafiosoMoves.walk.stride);
-  }
-
-  protected *standardExit(): ActorSequence {
-    yield* this.walkOffLeft(() => this.standardWalk());
-  }
-
-  protected *fourFrameExit(): ActorSequence {
-    yield* this.walkOffLeft(() => this.fourFrameWalk());
-  }
-
-  /** Walks left, one stride at a time, until clear of the screen, then leaves the scene. */
-  private *walkOffLeft(stride: () => ActorSequence): ActorSequence {
-    for (;;) {
-      this.state.actionMode = ActionMode.Interruptible;
-      this.face('left');
-      this.stopReaction('interruptible');
-      this.stopReaction('always');
-
-      if (this.clearBoundaryModeAndCheckExitBand()) {
-        yield this.remove();
-
-        return;
-      }
-
-      yield* stride();
-    }
-  }
-
-  protected *fourFrameWalk(): ActorSequence {
-    yield* this.presentFrames(MOVEMENT_MOVES.fourFrameWalk.stride);
-  }
-
-  protected *heldGuard(): ActorSequence {
-    const move = playerMoves.heldGuard;
-
-    this.nudge(move.duck.shiftBefore);
-    yield this.presentFrame(move.duck.frame);
-    this.nudge(move.ready.shiftBefore);
-
-    do {
-      yield this.presentFrame(move.ready.frame);
-    } while (this.commandUnchanged());
-
-    yield this.refresh();
   }
 
   useNormalBoundaryMode(): void {

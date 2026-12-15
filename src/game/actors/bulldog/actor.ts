@@ -1,3 +1,4 @@
+import { standardExit } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -30,7 +31,7 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.standardExit.bind(this), 'timeout', {
+    return this.select(() => standardExit(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }

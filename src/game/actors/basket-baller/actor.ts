@@ -1,3 +1,4 @@
+import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -36,7 +37,7 @@ export class BasketBallerActor extends CombatantActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.fourFrameExit.bind(this), 'timeout', {
+    return this.select(() => fourFrameExit(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
