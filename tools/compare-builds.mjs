@@ -237,7 +237,7 @@ function play(stage, seed, updates, interventions, keepRows) {
 
     const rows = stage.entities.map(rowOf);
     const shared = [
-      stage.game.audio.soundSequence,
+      stage.game.audio.playing ?? stage.game.audio.soundSequence,
       stage.game.entities.jumpMomentum,
       stage.game.entities.recovery?.ticksRemaining,
     ].join('#');

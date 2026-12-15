@@ -32,7 +32,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import { type SoundCueId, SoundSequence } from '../audio/sound-cues.js';
+import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { sceneCoordinate, worldCoordinate } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
@@ -406,15 +406,7 @@ export abstract class Actor {
 
   /** Asks for a cue: it plays only if its priority is higher than the one playing, so a cue already playing is not restarted. */
   sound(cue: SoundCueId): void {
-    const current = this.game.audio.soundSequence;
-
-    if (
-      requiredAt(this.game.audio.sequencePriorities, cue) >
-      requiredAt(this.game.audio.sequencePriorities, current)
-    ) {
-      this.game.audio.soundSequence = cue;
-      this.game.audio.initializedSoundSequence = SoundSequence.None;
-    }
+    this.game.audio.play(cue);
   }
 
   award(points: number): void {

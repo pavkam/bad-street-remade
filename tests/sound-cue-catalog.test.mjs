@@ -6,7 +6,6 @@ import {
   SOUND_CUE_NAMES,
   SOUND_CUE_SELECTORS,
   SoundCueId,
-  SoundSequence,
 } from '../dist/game/audio/sound-cues.js';
 
 // The cue catalog as it was before ids, names and priorities came from one table.
@@ -91,7 +90,6 @@ const CATALOG = {
   priorities: priorityRanks([
     0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,
   ]),
-  sequence: { None: 0, Music: 1, ExtraLife: 4 },
 };
 
 test('the cue catalog keeps every selector, score name and priority', () => {
@@ -102,7 +100,6 @@ test('the cue catalog keeps every selector, score name and priority', () => {
         names: SOUND_CUE_NAMES,
         selectors: SOUND_CUE_SELECTORS,
         priorities: priorityRanks(CUE_PRIORITIES_BY_SELECTOR),
-        sequence: SoundSequence,
       }),
     ),
     CATALOG,
