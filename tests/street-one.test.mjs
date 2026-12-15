@@ -33,7 +33,7 @@ test('stage identities and reachable checkpoints select the authored street scen
     const game = new GameComponents();
 
     game.session.active.streetId = variant;
-    game.session.active.difficulty = 0;
+    game.session.active.checkpoint = 0;
     game.session.initializeStageSpawnStream();
     assert.equal(game.stage.activeEncounter.definition === firstStreet, variant === 1);
   }
@@ -41,11 +41,11 @@ test('stage identities and reachable checkpoints select the authored street scen
   const game = new GameComponents();
 
   game.session.active.streetId = 1;
-  game.session.active.difficulty = 1;
+  game.session.active.checkpoint = 1;
   game.session.initializeStageSpawnStream();
   assert.equal(game.stage.activeEncounter.entryCheckpoint, 'second-encounter');
   assert.equal(game.stage.activeEncounter.definition, firstStreet);
-  game.session.active.difficulty = 2;
+  game.session.active.checkpoint = 2;
   assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
   assert.equal(game.stage.activeEncounter, null);
 

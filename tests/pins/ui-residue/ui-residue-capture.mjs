@@ -90,14 +90,14 @@ function players() {
   const limits = [];
 
   for (let variant = 1; variant <= 10; variant++) {
-    for (let difficulty = 0; difficulty < 8; difficulty++) {
+    for (let checkpoint = 0; checkpoint < 8; checkpoint++) {
       game.session.active.streetId = variant;
-      game.session.active.difficulty = difficulty;
+      game.session.active.checkpoint = checkpoint;
       game.session.initializeStageTimerDigits(
         () => {},
         () => {},
       );
-      limits.push([variant, difficulty, game.session.stageSecondsRemaining]);
+      limits.push([variant, checkpoint, game.session.stageSecondsRemaining]);
     }
   }
 

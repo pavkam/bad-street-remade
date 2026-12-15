@@ -283,7 +283,7 @@ export class GameHud {
       player.bonusCounter = 0;
       player.rewardCounter = 0;
       player.score = NO_SCORE;
-      player.difficulty = 0;
+      player.checkpoint = 0;
       player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
     }
 

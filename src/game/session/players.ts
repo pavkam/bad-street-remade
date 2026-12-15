@@ -19,7 +19,7 @@ import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
 /** The checkpoint penalties wrap after the last one (three checkpoints, four entries). */
-const DIFFICULTY_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.length - 1;
+const CHECKPOINT_WRAP_MASK = GameParameters.stage.checkpointTimePenaltySeconds.length - 1;
 /** Health is a signed byte in the original: 128 and up is below zero, where the drain stops. */
 const FIRST_NEGATIVE_HEALTH = 128;
 /** Rows between the baselines of neighbouring entity height lanes. */
@@ -58,7 +58,8 @@ export interface PlayerState {
    */
   passedStageDigit: number | undefined;
   completionCountdown: number;
-  difficulty: number;
+  /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
+  checkpoint: number;
   bonusCounter: number;
   rewardCounter: number;
   /** Stages passed so far, shown on the panel as two digits. */
@@ -81,7 +82,7 @@ function createPlayerState(): PlayerState {
     streetId: 0,
     passedStageDigit: undefined,
     completionCountdown: 0,
-    difficulty: 0,
+    checkpoint: 0,
     bonusCounter: 0,
     rewardCounter: 0,
     stageNumber: 0,
@@ -137,7 +138,7 @@ export class PlayerSession {
       player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
       player.lives = 0;
       player.score = NO_SCORE;
-      player.difficulty = 0;
+      player.checkpoint = 0;
       player.bonusCounter = 0;
       player.rewardCounter = 0;
     }
@@ -195,9 +196,9 @@ export class PlayerSession {
   }
 
   initializeStageSpawnStream(): void {
-    if (!this.game.stage.startEncounter(this.active.streetId, this.active.difficulty)) {
+    if (!this.game.stage.startEncounter(this.active.streetId, this.active.checkpoint)) {
       throw new RangeError(
-        `Unsupported stage ${String(this.active.streetId)} checkpoint ${String(this.active.difficulty)}`,
+        `Unsupported stage ${String(this.active.streetId)} checkpoint ${String(this.active.checkpoint)}`,
       );
     }
   }
@@ -231,7 +232,7 @@ export class PlayerSession {
     const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
     const penalty = requiredAt(
       GameParameters.stage.checkpointTimePenaltySeconds,
-      this.active.difficulty & DIFFICULTY_WRAP_MASK,
+      this.active.checkpoint & CHECKPOINT_WRAP_MASK,
     );
 
     this.stageSecondsRemaining =
@@ -305,7 +306,7 @@ export class PlayerSession {
       return false;
     }
 
-    this.active.difficulty = 0;
+    this.active.checkpoint = 0;
 
     return true;
   }

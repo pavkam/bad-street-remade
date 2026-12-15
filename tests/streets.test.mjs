@@ -26,11 +26,11 @@ for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === 
     : ['opening', 'second-encounter', 'final-encounter'];
 
   test(`Level ${definition.id}: authored activation and restart entries`, () => {
-    for (const [difficulty, entry] of entries.entries()) {
+    for (const [checkpoint, entry] of entries.entries()) {
       const game = new GameComponents();
 
       game.session.active.streetId = definition.id;
-      game.session.active.difficulty = difficulty;
+      game.session.active.checkpoint = checkpoint;
       game.session.initializeStageSpawnStream();
       assert.equal(game.stage.activeEncounter.definition, definition);
       assert.equal(game.stage.activeEncounter.entryCheckpoint, entry);
@@ -57,7 +57,7 @@ for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === 
           assert.ok(current.stalled, 'Capacity stalls were exercised');
         }
 
-        assert.equal(current.game.session.active.difficulty, entries.length - 1);
+        assert.equal(current.game.session.active.checkpoint, entries.length - 1);
       });
     }
   }
@@ -74,7 +74,7 @@ test('native stage progression preserves the original variant order and rejects 
 
   assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6]);
 
-  for (const [variant, difficulty] of [
+  for (const [variant, checkpoint] of [
     [0, 0],
     [11, 0],
     [1, 2],
@@ -83,7 +83,7 @@ test('native stage progression preserves the original variant order and rejects 
     [10, 3],
   ]) {
     game.session.active.streetId = variant;
-    game.session.active.difficulty = difficulty;
+    game.session.active.checkpoint = checkpoint;
     assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
   }
 

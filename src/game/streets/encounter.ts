@@ -96,7 +96,7 @@ export class Encounter extends Script<boolean> {
 
   /** Checkpoints remain per-player session progress while encounter ownership moves into levels. */
   advanceCheckpoint(): void {
-    this.game.session.active.difficulty++;
+    this.game.session.active.checkpoint++;
   }
 
   spawnPlayer(label: string): ScriptSignal {

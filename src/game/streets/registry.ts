@@ -51,14 +51,14 @@ export class StreetRegistry {
     return found;
   }
 
-  /** Build the encounter that plays street `streetId` from the restart point earned at `difficulty`. */
+  /** Build the encounter that plays street `streetId` from the restart point earned at `checkpointIndex`. */
   create(
     game: GameComponents,
     streetId: number,
-    difficulty: number,
+    checkpointIndex: number,
     scrollGate: ScrollGate,
   ): Encounter | null {
-    const checkpoint: StreetCheckpoint | undefined = STREET_CHECKPOINTS[difficulty];
+    const checkpoint: StreetCheckpoint | undefined = STREET_CHECKPOINTS[checkpointIndex];
     const scenario = this.scenarios.find(({ definition }) => definition.id === streetId);
 
     if (!checkpoint || !scenario?.entries.includes(checkpoint)) {

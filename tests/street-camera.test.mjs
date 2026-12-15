@@ -49,7 +49,7 @@ function cameraSample(game) {
     camera.stepPixels,
     camera.requestedPixelsPerUpdate,
     game.stage.encounter.scrollGate,
-    game.session.active.difficulty,
+    game.session.active.checkpoint,
     game.entities.items.map((actor) =>
       actor.role === 255 ? null : [actor.role, actor.x, actor.linkedAnchorX],
     ),

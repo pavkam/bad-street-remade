@@ -22,7 +22,7 @@ for (let level = 1; level <= 10; level++) {
         return draws % bound;
       });
 
-      Object.assign(game.session.active, { streetId: level, difficulty: checkpoint });
+      Object.assign(game.session.active, { streetId: level, checkpoint });
       const origin = game.background.enterStreet(layout);
 
       game.camera.resetViewport();

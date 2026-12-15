@@ -12,18 +12,18 @@ export class BackgroundWorld {
   constructor(readonly game: GameComponents) {}
 
   enterStreet(layout: BackgroundLayoutId): number {
-    const { streetId, difficulty } = this.game.session.active;
+    const { streetId, checkpoint } = this.game.session.active;
     const profile = this.game.renderer.profile === 'ega' ? 'ega' : 'cga';
     const picture = getStreetPicture(
       this.game.streets.definition(streetId).artVariant ?? streetId,
-      difficulty,
+      checkpoint,
       profile,
     );
-    const entry = requiredAt(requiredAt(STREET_CUES, layout), difficulty);
+    const entry = requiredAt(requiredAt(STREET_CUES, layout), checkpoint);
 
     if (!picture) {
       throw new RangeError(
-        `Missing street picture for street ${String(streetId)} checkpoint ${String(difficulty)}`,
+        `Missing street picture for street ${String(streetId)} checkpoint ${String(checkpoint)}`,
       );
     }
 
