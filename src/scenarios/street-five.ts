@@ -3,6 +3,7 @@ import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
@@ -21,11 +22,11 @@ export const fifthStreet = {
 export type FifthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  slowMafiosoWave: { name: 'Slow mafioso wave', afterWorldColumn: 55 },
-  mafiosoCheckpointFight: { name: 'Mafioso checkpoint fight', afterWorldColumn: 94 },
-  bulldogAndRepeatedMafiosi: { name: 'Bulldog and repeated mafiosi', afterWorldColumn: 150 },
-  basketBallerFight: { name: 'Basket baller fight', afterWorldColumn: 172 },
-  motorcyclistFinale: { name: 'Motorcyclist finale', afterWorldColumn: 220 },
+  slowMafiosoWave: { name: 'Slow mafioso wave', at: percent(23.61) },
+  mafiosoCheckpointFight: { name: 'Mafioso checkpoint fight', at: percent(40.34) },
+  bulldogAndRepeatedMafiosi: { name: 'Bulldog and repeated mafiosi', at: percent(64.38) },
+  basketBallerFight: { name: 'Basket baller fight', at: percent(73.82) },
+  motorcyclistFinale: { name: 'Motorcyclist finale', at: percent(94.42) },
 } as const satisfies Record<string, StreetLandmark>;
 
 export function* playFifthStreet(

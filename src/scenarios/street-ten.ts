@@ -3,6 +3,7 @@ import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
@@ -25,11 +26,11 @@ export const tenthStreet = {
 export type TenthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  basketBaller: { name: 'Basket baller', afterWorldColumn: 50 },
-  motorcyclistFight: { name: 'Motorcyclist fight', afterWorldColumn: 94 },
-  motorcyclistWave: { name: 'Motorcyclist wave', afterWorldColumn: 99 },
-  basketBallerFight: { name: 'Basket baller fight', afterWorldColumn: 172 },
-  motorcyclistFinale: { name: 'Motorcyclist finale', afterWorldColumn: 218 },
+  basketBaller: { name: 'Basket baller', at: percent(21.46) },
+  motorcyclistFight: { name: 'Motorcyclist fight', at: percent(40.34) },
+  motorcyclistWave: { name: 'Motorcyclist wave', at: percent(42.49) },
+  basketBallerFight: { name: 'Basket baller fight', at: percent(73.82) },
+  motorcyclistFinale: { name: 'Motorcyclist finale', at: percent(93.56) },
 } as const satisfies Record<string, StreetLandmark>;
 
 export function* playTenthStreet(

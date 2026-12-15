@@ -2,6 +2,7 @@ import { SpawnBehavior } from '../game/actors/action.js';
 import { cast } from './cast.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
@@ -21,12 +22,12 @@ export type FirstStreetEntry = 'opening' | 'second-encounter';
 
 // The opening fills 40 world columns. Each following column brings eight more street pixels into view.
 const landmarks = {
-  reinforcements: { name: 'Mafioso reinforcement', afterWorldColumn: 50 },
-  grannyPair: { name: 'Granny and mafioso', afterWorldColumn: 60 },
-  patrol: { name: 'Mafioso patrol', afterWorldColumn: 70 },
-  checkpointFight: { name: 'Checkpoint fight', afterWorldColumn: 80 },
-  returningPatrol: { name: 'Second patrol', afterWorldColumn: 90 },
-  finalWave: { name: 'Bulldog wave', afterWorldColumn: 100 },
+  reinforcements: { name: 'Mafioso reinforcement', at: percent(43.1) },
+  grannyPair: { name: 'Granny and mafioso', at: percent(51.72) },
+  patrol: { name: 'Mafioso patrol', at: percent(60.34) },
+  checkpointFight: { name: 'Checkpoint fight', at: percent(68.97) },
+  returningPatrol: { name: 'Second patrol', at: percent(77.59) },
+  finalWave: { name: 'Bulldog wave', at: percent(86.21) },
 } as const satisfies Record<string, StreetLandmark>;
 
 function* opening(scene: EncounterScene): ScriptSequence<boolean> {
