@@ -1,6 +1,6 @@
-import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS, NO_OWNER } from '../../entities/artwork-rules.js';
 import { artworkCellTile } from './edge-mask.js';
-import { isNegativeByte, requiredAt, toByte } from '../../encoding.js';
+import { requiredAt, toByte } from '../../encoding.js';
 
 import type { EntityMotion } from '../../entities/motion.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -25,9 +25,9 @@ const BAND_HEIGHT = 42;
 /** An actor's x position is a byte plus a page: from 256 on it lies beyond the first page. */
 const PAGE_UNITS = 256;
 
-/** Whether a renderer owner byte names an actor (an unowned cell has its sign bit set). */
+/** Whether an owner record names an actor: it holds an entity slot, or NO_OWNER for a cell nobody owns. */
 function isOwned(owner: number): boolean {
-  return !isNegativeByte(owner);
+  return owner !== NO_OWNER;
 }
 
 /** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */
@@ -48,7 +48,7 @@ export class RenderPreparation {
       for (const [slot, record] of renderer.ownerCells.entries()) {
         const owner = record.owner;
 
-        record.savedOwner = toByte(owner);
+        record.savedOwner = owner;
 
         if (isOwned(owner)) {
           record.tile = artworkCellTile(requiredAt(EDGE_MASK_ARTWORK_CELLS, slot));
