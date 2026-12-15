@@ -86,7 +86,7 @@ function randomizeEntities(game, random) {
     actor.animationFrame = pick(random, [0, 3, 12, 36, random(40)]);
     actor.motionPhase = pick(random, [0, 1, 5, 127, 128, 255, random(256)]);
     actor.motionRate = random(3000);
-    actor.movingLeft = random(2) === 1;
+    setRecorded(actor, 'movingLeft', random(2) === 1);
     // A frame's duration is set together with its copy and only counts down from there, so the
     // copy equals the duration (the frame's first update) or is above it. The motion step reads
     // only whether they are equal, and a duration of 0 moves nothing either way, so 0 is drawn

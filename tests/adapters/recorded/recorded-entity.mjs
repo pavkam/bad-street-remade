@@ -41,6 +41,8 @@ const TO_BYTE = {
   retainedAssetVariant: variantNumber,
   // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
   boundaryState: (side) => lookup(BOUNDARY_SIDE_BYTES, side, 'boundary side'),
+  // The motion's heading was a flag: moving left.
+  movingLeft: (heading) => heading === -1,
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
   direction: (heading) => (heading === -1 ? 255 : 0),
   // The side an attacker struck from, as the heading it was moving in.
@@ -70,6 +72,7 @@ const FROM_BYTE = {
   previousAssetVariant: variantOf,
   retainedAssetVariant: variantOf,
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
+  movingLeft: (left) => (left ? -1 : 1),
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),
@@ -98,6 +101,7 @@ const REMOVED_FIELDS = [
 const RENAMED = {
   side: 'blowDirection',
   geometryFacing: 'committedFacing',
+  movingLeft: 'motionHeading',
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
   assetVariant: 'artwork',

@@ -131,10 +131,10 @@ export interface Entity {
   motionPhase: number;
   /**
    * The heading of the horizontal motion in progress: the direction when the last speed frame was
-   * presented, false at every selection, turned by a street-edge turn. A launched actor copies it
+   * presented, right at every selection, turned by a street-edge turn. A launched actor copies it
    * beside its creator's direction, so the two differ for such an actor (a speech bubble).
    */
-  movingLeft: boolean;
+  motionHeading: ActorDirection;
   motionRate: number;
   selectedPose: Pose | undefined;
   framePhase: number;
@@ -206,7 +206,7 @@ export class EntityPool {
     boundaryMode: 0,
     boundaryState: 'unset',
     motionPhase: 0,
-    movingLeft: false,
+    motionHeading: ActorDirection.Right,
     motionRate: 0,
     selectedPose: INITIAL_POSE,
     framePhase: 0,
@@ -288,7 +288,7 @@ export class EntityPool {
       actor.projectedX = 0;
       actor.committedPose = INITIAL_POSE;
       actor.motionPhase = 0;
-      actor.movingLeft = false;
+      actor.motionHeading = ActorDirection.Right;
       actor.motionRate = 0;
     }
 
