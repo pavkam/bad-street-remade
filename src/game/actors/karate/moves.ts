@@ -26,8 +26,6 @@ function handBlast(behavior: SpawnBehavior): {
 /** Karate fighter moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {
   nearAttack: {
-    /** A roll at least this keeps rolling at the player instead of firing hand-blasts. */
-    rollInsteadThreshold: 190,
     stanceUp: step(poses.Followup, { hold: 2 }),
     steady: step(poses.Followup, { stop: true }),
     ready: step(poses.Standing, { hold: 2 }),

@@ -1,5 +1,6 @@
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
+import { tuning } from './tuning.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -52,7 +53,7 @@ export class BasketBallerActor extends CombatantActor {
           yield* this.walk();
         } while (this.passesEntryLimit());
 
-        if (!this.randomAtLeast(move.dribbleAgainThreshold)) {
+        if (!this.chance(tuning.patrol.throwAtOncePercent)) {
           this.face('linked');
           yield* this.walk();
           yield* this.walk();

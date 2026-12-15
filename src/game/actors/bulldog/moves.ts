@@ -9,8 +9,6 @@ const poses = sheet.poses;
 export const moves = {
   nearAttack: {
     crouch: step(poses.SitUpright, { ground: true }),
-    /** A roll at least this skips the barking and the two standing turns after the leap. */
-    skipBarkThreshold: 50,
   },
   standingAttack: {
     turn: step(poses.CrouchTurn, { hold: 2, stop: true }),

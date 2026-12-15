@@ -521,6 +521,14 @@ export abstract class Actor {
     return true;
   }
 
+  /**
+   * True in `percent` rolls of a hundred: the draw (0 to 199) is among the top `percent` percent of
+   * its range. A decision's odds are written this way, never as the draw's threshold.
+   */
+  chance(percent: number): boolean {
+    return this.randomAtLeast(RANDOM_RANGE - percent * 2);
+  }
+
   randomAtLeast(threshold: number): boolean {
     return this.game.randomInteger(RANDOM_RANGE) >= threshold;
   }
