@@ -326,7 +326,7 @@ const DETAILED_EXTRA = {
   // The restore of the transformed artwork is read afterwards: the actor really takes the transform
   // variant, saves the artwork it had, really takes the fight cloud one, and is restored to 'previous'.
   // Without the restore it would go back to the transform variant instead of the artwork it began with.
-  'transformed hit: restored after a real fight cloud, the original artwork returns': {
+  'transformed hit: restored after a real curl, the original artwork returns': {
     preset: SpawnPreset.MafiosoFromRight,
     script: (actor) =>
       (function* () {
