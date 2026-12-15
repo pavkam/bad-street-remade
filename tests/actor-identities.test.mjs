@@ -15,7 +15,7 @@ import { MAFIOSO_MOVES as mafioso } from '../dist/data/actor-animations/mafioso.
 import { SCALPER_MOVES as scalper } from '../dist/data/actor-animations/scalper.js';
 import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { embeddedBitmapFile, loadRuntimeArtwork } from './artwork.mjs';
+import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './artwork.mjs';
 import { recordedEntity } from './recorded-entity.mjs';
 
 const SpeechBubbleImage = actorPoses[EntityKind.SpeechBubble].frames;
@@ -137,7 +137,7 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.equal(bubbles.showNiceDogBubble.drift.image, SpeechBubbleImage.NiceDog);
   assert.equal(bubbles.showBruteBubble.drift.image, SpeechBubbleImage.Brute);
   assert.deepEqual(
-    BUNDLED_ARTWORK.sprites.slice(115, 118),
+    inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
     [
       'sprites/speech-bubble/exclamation.bmp',
       'sprites/speech-bubble/nice-dog.bmp',
@@ -145,7 +145,7 @@ test('speech and attack image labels retain their original frame correspondence'
     ].map(embeddedBitmapFile),
   );
   assert.deepEqual(
-    BUNDLED_ARTWORK.sprites.slice(101, 104),
+    inPoseOrder(BUNDLED_ARTWORK.sprites).slice(101, 104),
     [
       'sprites/gorilla-attack/arm-first.bmp',
       'sprites/gorilla-attack/arm-second.bmp',
@@ -155,13 +155,19 @@ test('speech and attack image labels retain their original frame correspondence'
   assert.equal(GorillaAttackImage.Banana, 2);
   assert.equal(MafiosoBladeImage.Diagonal, 1);
   assert.equal(BombImage.Explosion, 2);
-  assert.equal(BUNDLED_ARTWORK.sprites[107], embeddedBitmapFile('sprites/basketball/ball.bmp'));
-  assert.equal(BUNDLED_ARTWORK.sprites[141], embeddedBitmapFile('sprites/bomb/explosion.bmp'));
+  assert.equal(
+    inPoseOrder(BUNDLED_ARTWORK.sprites)[107],
+    embeddedBitmapFile('sprites/basketball/ball.bmp'),
+  );
+  assert.equal(
+    inPoseOrder(BUNDLED_ARTWORK.sprites)[141],
+    embeddedBitmapFile('sprites/bomb/explosion.bmp'),
+  );
 });
 
 test('player filenames are local and all blank lifecycle images remain present', () => {
   assert.deepEqual(
-    BUNDLED_ARTWORK.sprites.slice(0, 33),
+    inPoseOrder(BUNDLED_ARTWORK.sprites).slice(0, 33),
     Object.values(actorPoses[EntityKind.Player].poses).map(({ image }) =>
       embeddedBitmapFile(`sprites/${image}`),
     ),
@@ -170,16 +176,19 @@ test('player filenames are local and all blank lifecycle images remain present',
   const artwork = loadRuntimeArtwork();
 
   for (const frame of [122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 134]) {
-    const image = artwork.sprites[frame];
+    const image = inPoseOrder(artwork.sprites)[frame];
 
     assert.equal(image.width, 1, `frame ${frame} width`);
     assert.equal(image.height, 1, `frame ${frame} height`);
     assert.deepEqual([...image.pixels], [0], `frame ${frame} blank`);
   }
 
-  assert.equal(BUNDLED_ARTWORK.sprites[122], embeddedBitmapFile('sprites/motorcyclist/hidden.bmp'));
   assert.equal(
-    BUNDLED_ARTWORK.sprites[134],
+    inPoseOrder(BUNDLED_ARTWORK.sprites)[122],
+    embeddedBitmapFile('sprites/motorcyclist/hidden.bmp'),
+  );
+  assert.equal(
+    inPoseOrder(BUNDLED_ARTWORK.sprites)[134],
     embeddedBitmapFile('sprites/invisible-projectile/blank.bmp'),
   );
 });
@@ -187,7 +196,7 @@ test('player filenames are local and all blank lifecycle images remain present',
 test('all 142 named poses select their individual source image on the rendered frame', () => {
   const game = new GameComponents();
   const actor = game.entities.items[0];
-  const images = loadRuntimeArtwork().sprites;
+  const images = inPoseOrder(loadRuntimeArtwork().sprites);
   const blanks = [];
   let frame = 0;
 
@@ -203,7 +212,7 @@ test('all 142 named poses select their individual source image on the rendered f
 
       assert.equal(actor.renderedFrame, frame, where);
       assert.equal(
-        BUNDLED_ARTWORK.sprites[frame],
+        inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
         embeddedBitmapFile(`sprites/${sheet.poses[pose].image}`),
         where,
       );
