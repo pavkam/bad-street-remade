@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { Facing } from '../dist/game/entities/motion-rules.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import {
@@ -402,3 +404,62 @@ for (const [name, scenario] of Object.entries(SCENARIOS)) {
     assert.equal(traceDigest(trace), PINNED[name], name);
   });
 }
+
+// The same scenarios under the detailed trace: the helper calls that step 2 of the single-actor-class
+// work writes into their callers are not named, but the actor's whole record (and the player's and the
+// shared counters) is taken after every remaining call as well as after every yield, so what a removed
+// helper wrote, and when, is still in the digest. Recorded from the code before the helpers went
+// (8894b33); `DETAILED_RECORDING=1 node --test tests/yield-sequences.test.mjs` prints the table.
+// Scenarios only the detailed trace has: the effect's recovery and the facing snapshot, which no
+// behavior above reaches. The motorcyclist recovers through beginFixedRecovery; a change of facing
+// after the snapshot saves the action and takes a new snapshot.
+const DETAILED_EXTRA = {
+  'recovery: a fixed recovery begins, waits twice and appears': {
+    preset: SpawnPreset.Motorcyclist,
+    method: 'beginFixedRecovery',
+    scripted: {
+      advanceRecovery: [
+        { ticksRemaining: 2, finished: true },
+        { ticksRemaining: 0, finished: false },
+      ],
+    },
+  },
+  'recovery: a change of facing saves the action and takes a new snapshot': {
+    preset: SpawnPreset.Motorcyclist,
+    script: (actor) =>
+      (function* () {
+        actor.snapshotFacing();
+        yield 'snapshot';
+        actor.state.facing = actor.state.facing === Facing.Left ? Facing.Right : Facing.Left;
+        actor.saveWhenFacingChanges();
+        yield 'changed';
+        actor.saveWhenFacingChanges();
+        yield 'unchanged';
+      })(),
+  },
+};
+const ALL_DETAILED = { ...SCENARIOS, ...DETAILED_EXTRA };
+
+const DETAILED = JSON.parse(
+  readFileSync(new URL('./fixtures/yield-sequences-detailed.json', import.meta.url), 'utf8'),
+);
+
+if (process.env.DETAILED_RECORDING) {
+  const table = {};
+
+  for (const [name, scenario] of Object.entries(ALL_DETAILED)) {
+    table[name] = traceDigest(traceBehavior({ ...scenario, detailed: true }));
+  }
+
+  console.log(`DETAILED_TABLE ${JSON.stringify(table)}`);
+}
+
+for (const [name, scenario] of Object.entries(ALL_DETAILED)) {
+  test(`detailed yield sequence: ${name}`, () => {
+    assert.equal(traceDigest(traceBehavior({ ...scenario, detailed: true })), DETAILED[name], name);
+  });
+}
+
+test('detailed yield sequences: every scenario is pinned', () => {
+  assert.deepEqual(Object.keys(DETAILED), Object.keys(ALL_DETAILED));
+});
