@@ -49,9 +49,8 @@ export interface StreetDefinition {
   readonly enemyReach: number;
   /** Whether enemies of this street move at the faster momentum of the second half. */
   readonly fastMomentum: boolean;
-  /** The street whose panorama this one draws, when it is not its own. */
-  readonly artVariant?: number;
-  readonly backgroundLayout: BackgroundLayoutId;
+  /** The picture it draws, how far it scrolls and where it restarts. */
+  readonly scenery: StreetScenery;
   readonly colors: StreetPalette;
 }
 ```
@@ -65,8 +64,7 @@ const syntheticStreet = {
   timeLimitSeconds: 90,
   enemyReach: 64,
   fastMomentum: true,
-  artVariant: 6,
-  backgroundLayout: 0,
+  scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
 ```
@@ -76,7 +74,7 @@ const syntheticStreet = {
 - **timeLimitSeconds** starts the countdown shown in the HUD when the street is entered. The original values are 160 for street 1 and 120 for street 6, for example; see each `src/scenarios/level-*.ts`.
 - **enemyReach** and **fastMomentum** are the original per-variant rules: the original streets use 54, 60, 60 and then 64 world units for reach (27, 30, 30 and 32 scene columns of two units), and fast momentum from street 6 on (pinned in [tests/street-configuration.test.mjs](../tests/street-configuration.test.mjs)).
 - **colors** is a `StreetPalette` of three scene colors (`primary` and `secondary` foreground slots and the `backdrop`), in [src/game/streets/appearance.ts](../src/game/streets/appearance.ts). `DEFAULT_STREET_PALETTE` serves eight streets; `GREEN_STREET_PALETTE` changes only the primary slot. These are scene color indices; each graphics profile maps them to its own colors, so one definition serves CGA and EGA.
-- **backgroundLayout** selects the street's row of `STREET_CUES` in [src/game/world/street-cues.ts](../src/game/world/street-cues.ts): per checkpoint, the first and end columns of the camera and the random "hit" draws that scenery causes. Layouts 0 to 4 exist (`(id - 1) % 5` for the originals). A new layout means a new row there, and its draws must match what the art implies, so prefer an existing layout of the same length.
+- **scenery** is the street's whole background, stated once ([src/game/streets/scenery.ts](../src/game/streets/scenery.ts)): `panorama` names the picture under `assets/graphics/panoramas` (`'grey-stoops'`), `endColumn` is the world column where the end gate holds the picture, and `checkpoints` lists the restart points in the order the player earns them, each with the world column it opens at (and an `endColumn` of its own where the gate holds earlier). The five scenery objects of the shipped ten are in [src/scenarios/sceneries.ts](../src/scenarios/sceneries.ts); the checkpoints a street offers are exactly its scenery's. The picture's manifest states the same columns for the artwork tools, and entering a street throws if the two disagree ([tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks every shipped street).
 
 ## 2. The scenario
 
@@ -149,11 +147,10 @@ A wave is a run of spawns with no wait, repeat or timeout between them, and it s
 
 ## 3. Art
 
-The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `<name>.json` and one PNG per graphics profile, named for what the picture shows (`grey-stoops`, `brick-rowhouses`, `park-fence`, `brick-shopfronts`, `poster-walls`). The shipped ten streets use five pictures: a street and the one five places later share it (`"streetIds": [1, 6]`), which is how the original reuses its scenery. Excerpt of `poster-walls.json`:
+The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `<name>.json` and one PNG per graphics profile, named for what the picture shows (`grey-stoops`, `brick-rowhouses`, `park-fence`, `brick-shopfronts`, `poster-walls`). The shipped ten streets use five pictures: a street and the one five places later name the same one in their `scenery`, which is how the original reuses its scenery. Excerpt of `poster-walls.json`:
 
 ```json
 {
-  "streetIds": [5, 10],
   "origin": { "x": 0, "y": 32 },
   "size": { "width": 1864, "height": 168 },
   "columnWidth": 8,
@@ -181,9 +178,9 @@ The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/pan
 }
 ```
 
-- **`streetIds`** lists the streets that share this art (streets 5 and 10 here). A street id may appear in one manifest only (`tools/panorama-artwork.mjs` fails on duplicates). A test-only street can borrow art with `artVariant` instead.
+- **The name** of the manifest (the file name minus its extension) is what a street's `scenery.panorama` says; the manifest lists no streets.
 - **Images** are opaque, lossless RGB PNGs of the displayed pixels, 168 rows tall (display rows 32 to 199), one for CGA and one for EGA. Each is matched to the exact palette of its profile; CGA art contains only the four displayed CGA colors as the original dithers them, EGA art the sixteen RGBI colors. The build converts them to palette indices (CGA 0 to 3, EGA 0 to 15), gzips the lot into the bundle and the game draws those indices; nothing else is stored.
-- **Entries** are the street's restart points in order (`opening`, then the checkpoints). `firstColumn` is the world column of the first visible column at entry and `playableColumn` the column where play begins after the 40-column prefill. They must agree with the layout's `STREET_CUES` row.
+- **Entries** are the street's restart points in order (`opening`, then the checkpoints). `firstColumn` is the world column of the first visible column at entry and `playableColumn` the column where play begins after the 40-column prefill. They must agree with the street's `scenery` (the game checks this on entering).
 - **Patches** redraw part of the opening for a later checkpoint (a 728 × 112 rectangle at x = 1056 here). The runtime does not copy the panorama per checkpoint: every entry shares the opening and carries only its rectangle (`src/game/rendering/scene/panorama.ts`, pinned by `tests/street-composition.test.mjs`). Entries without a patch are the opening itself.
 - **The 230-column repeat.** Street 5's camera can scroll one column beyond its 233 columns of art. The original repeats the scenery with a period of 230 columns there, so `panorama.ts` reads `worldX - 230 * 8` past the right edge (`SCENERY_LOOP_COLUMNS`). A new street that scrolls past its art needs the period measured on the original, otherwise the read fails loudly.
 

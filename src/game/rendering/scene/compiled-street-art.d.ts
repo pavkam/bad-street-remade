@@ -13,8 +13,11 @@ interface CompiledCheckpointPatch {
 }
 
 export interface CompiledStreet {
-  /** The levels played on this street. */
-  readonly streetIds: readonly number[];
+  /** The picture's name: its manifest's file name, which a street's scenery names. */
+  readonly name: string;
+  /** The world column the manifest says the end gate holds at, and where each checkpoint opens. */
+  readonly endColumn: number;
+  readonly firstColumns: readonly number[];
   readonly width: number;
   readonly height: number;
   readonly opening: PackedPixels;

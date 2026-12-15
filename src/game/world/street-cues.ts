@@ -1,18 +1,5 @@
-/**
- * Decision (kept): the five layout ids stay plain numbers, the row of `STREET_CUES` for a street.
- * Levels select one with `backgroundLayout` (`(level - 1) % 5` for the shipped ten, so levels five
- * apart share a layout), and a registered street may borrow another's row. They are keys of authored
- * data, not original stream offsets: the original's five layout streams (module offsets 20AD, 2110,
- * 213B, 21C0 and 2223) are not read by the browser build, which paints each street from its panorama.
- * Names would add a second spelling for the same five rows, so the numbers stay and the table below
- * is ordered by them.
- */
-export type BackgroundLayoutId = 0 | 1 | 2 | 3 | 4;
-
-/** The scenery checks of one checkpoint of a street. */
+/** The scenery checks of one checkpoint of a street (its columns are the street's own: `StreetScenery`). */
 export interface StreetCues {
-  readonly firstColumn: number;
-  readonly endColumn: number;
   readonly extraHitGroupsOnEntry: number;
   readonly extraHitGroupsByColumn: Readonly<Partial<Record<number, number>>>;
 }
@@ -53,33 +40,22 @@ function groupsAt(
   return groups;
 }
 
-/** A checkpoint of a street: where it opens, the groups drawn on entry, and what differs from its street. */
+/** A checkpoint of a street: the groups drawn on entry, and what differs from its street. */
 interface Checkpoint {
-  readonly firstColumn: number;
   readonly extraHitGroupsOnEntry: number;
-  readonly own: {
-    readonly endColumn?: number;
-    readonly hitGroups?: Readonly<Record<number, number>>;
-  };
+  readonly own: { readonly hitGroups?: Readonly<Record<number, number>> };
 }
 
-function checkpoint(
-  firstColumn: number,
-  extraHitGroupsOnEntry: number,
-  own: Checkpoint['own'] = {},
-): Checkpoint {
-  return { firstColumn, extraHitGroupsOnEntry, own };
+function checkpoint(extraHitGroupsOnEntry: number, own: Checkpoint['own'] = {}): Checkpoint {
+  return { extraHitGroupsOnEntry, own };
 }
 
-/** A street's checkpoints, which end at `endColumn` and use `hitGroups` unless they say otherwise. */
+/** A street's checkpoints, which use `hitGroups` unless they say otherwise. */
 function street(
-  endColumn: number,
   hitGroups: Readonly<Record<number, number>>,
   checkpoints: readonly Checkpoint[],
 ): readonly StreetCues[] {
-  return checkpoints.map(({ firstColumn, extraHitGroupsOnEntry, own }) => ({
-    firstColumn,
-    endColumn: own.endColumn ?? endColumn,
+  return checkpoints.map(({ extraHitGroupsOnEntry, own }) => ({
     extraHitGroupsOnEntry,
     extraHitGroupsByColumn: own.hitGroups ?? hitGroups,
   }));
@@ -133,14 +109,18 @@ const fifthStreetHitGroups = groupsAt(
 
 const fifthStreetFinalHitGroups = groupsAt({}, [136, 140, 150, 154, 158, 162, 163, 173, 183, 203]);
 
-export const STREET_CUES: readonly (readonly StreetCues[])[] = [
-  street(116, firstStreetHitGroups, [checkpoint(0, 4), checkpoint(40, 2)]),
-  street(148, secondStreetHitGroups, [checkpoint(0, 5), checkpoint(62, 5)]),
-  street(174, thirdStreetHitGroups, [checkpoint(0, 4), checkpoint(40, 5), checkpoint(100, 3)]),
-  street(236, fourthStreetHitGroups, [checkpoint(0, 5), checkpoint(61, 5), checkpoint(154, 5)]),
-  street(233, fifthStreetHitGroups, [
-    checkpoint(0, 5),
-    checkpoint(54, 5),
-    checkpoint(132, 5, { endColumn: 223, hitGroups: fifthStreetFinalHitGroups }),
+/**
+ * The scenery checks by the picture a street draws (`StreetScenery.panorama`): a street and the one
+ * five places later share a picture and so their checks. A picture without a row has no extra checks.
+ */
+export const STREET_CUES: Readonly<Record<string, readonly StreetCues[]>> = {
+  'grey-stoops': street(firstStreetHitGroups, [checkpoint(4), checkpoint(2)]),
+  'brick-rowhouses': street(secondStreetHitGroups, [checkpoint(5), checkpoint(5)]),
+  'park-fence': street(thirdStreetHitGroups, [checkpoint(4), checkpoint(5), checkpoint(3)]),
+  'brick-shopfronts': street(fourthStreetHitGroups, [checkpoint(5), checkpoint(5), checkpoint(5)]),
+  'poster-walls': street(fifthStreetHitGroups, [
+    checkpoint(5),
+    checkpoint(5),
+    checkpoint(5, { hitGroups: fifthStreetFinalHitGroups }),
   ]),
-];
+};

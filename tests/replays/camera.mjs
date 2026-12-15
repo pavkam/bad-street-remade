@@ -6,6 +6,7 @@ import { cameraInput, cameraRecording } from './camera-route.mjs';
 import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
 import { replayCanvas } from './visible.mjs';
+import { recordedStreet } from '../adapters/recorded-streets.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
 
@@ -44,7 +45,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
     },
     onBoundary(name, current) {
-      const { background, camera } = current.components;
+      const { camera } = current.components;
 
       if (name === 'menu.ready') {
         if (menuSteps-- > 0) {
@@ -64,7 +65,11 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
 
       if (name === 'frame.before' && !started && camera.stepUnits === 8) {
         assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
-        assert.equal(background.stageLayoutSelector, expected.layout, `${label} layout`);
+        assert.equal(
+          recordedStreet(current.components.streets.definition(level)).backgroundLayout,
+          expected.layout,
+          `${label} layout`,
+        );
         assert.equal(current.components.session.active.streetId, level);
         assert.equal(current.components.session.active.checkpoint, checkpoint);
         started = true;

@@ -1,4 +1,4 @@
-import type { BackgroundLayoutId } from '../world/street-cues.js';
+import type { StreetScenery } from '../streets/scenery.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { BadstrGame } from '../controller.js';
@@ -89,12 +89,7 @@ export class StagePlay {
 
     const definition = this.resetStageState();
 
-    if (
-      await this.initializeAndPrefillStageScene(
-        definition.backgroundLayout,
-        definition.colors.backdrop,
-      )
-    ) {
+    if (await this.initializeAndPrefillStageScene(definition.scenery, definition.colors.backdrop)) {
       return false;
     }
 
@@ -151,7 +146,7 @@ export class StagePlay {
   }
 
   async initializeAndPrefillStageScene(
-    layout: BackgroundLayoutId,
+    scenery: StreetScenery,
     color: SceneColor,
   ): Promise<boolean> {
     const state = this.game.components;
@@ -162,7 +157,7 @@ export class StagePlay {
       SCENE_BACKGROUND_COLOR,
       this.game.invalidateTiles,
     );
-    const entryColumn = state.background.enterStreet(layout);
+    const entryColumn = state.background.enterStreet(scenery);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
     state.renderer.primaryTiles.fill(EDGE_MASK.glyph, EDGE_MASK.firstCell);
