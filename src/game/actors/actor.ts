@@ -341,8 +341,8 @@ export abstract class Actor {
     }
 
     linked.blowDirection = this.state.direction;
-    linked.linkedAnchorDelta = interaction.anchor ?? null;
-    linked.linkedAnchorX = wrapPage(this.state.x);
+    linked.anchorShift = interaction.anchor ?? undefined;
+    linked.strikerAnchorX = wrapPage(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
     this.game.actors.create(found.slot).linkedTo(this.state);
