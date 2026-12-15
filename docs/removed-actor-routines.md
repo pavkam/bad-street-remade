@@ -489,3 +489,28 @@ reader of variants 3 and 6 is the conflict relation, which the layout pin (`test
 keeps over all ten.
 
 Restore with `git show <the commit before this one>:src/game/entities/artwork-rules.ts`.
+
+## The `TallLeft` denial flag of the allocator
+
+Removed from `EntityAssets.findEntityUsingAssetVariantOrGroup` (`src/game/entities/assets.ts`) in the commit
+that adds this entry: the clause `retryLater: variant === ArtworkVariant.TallLeft` of a denied try, and with it the
+allocator's scan loop (now `placeVariant` in `artwork-rules.ts`). The rule is now
+"a denied request waits when its variant has no twin".
+
+Writers traced, not observed:
+
+1. **Readers.** `retryLater` has one reader, `initializeEntityFromDescriptor` (`accepted: !retryLater`); the
+   flag of the first try was always discarded when the variant had a twin, because the twin was tried next and
+   its result returned.
+2. **When the clause could be true.** Only when the variant being tried is `TallLeft` as the _twin_ of a request,
+   i.e. a request for `TallRight`. Requests come from the role table (`families.ts`: no `TallRight`),
+   `AssetVariantId` (`Narrow` is `TallLeft`, `Wide` is `UpperBand`), and `'previous'` (the variant held
+   before, which is whichever the actor was granted: a tall actor may hold `TallRight`, and a request to return
+   to it denies as `TallRight` then `TallLeft`).
+3. **That last case is real.** A basket baller or a gorilla that took `TallRight` and asks for `'previous'`
+   makes the request `TallRight`. Its reader is the swap, not `initializeEntityFromDescriptor`: `replaceAsset`
+   returns `available`, never `retryLater`. So the flag is dead for swaps and for spawns.
+   The pin (`tests/fixtures/asset-allocation.json`) records the flag for a `TallRight` request; its capture
+   maps that one request (`outcome` in `asset-allocation-capture.mjs`).
+
+Restore with `git show <the commit before this one>:src/game/entities/assets.ts`.

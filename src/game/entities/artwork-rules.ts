@@ -147,6 +147,39 @@ export function footprintsOverlap(first: Footprint, second: Footprint): boolean 
   );
 }
 
+/**
+ * Where a variant can be placed beside the ones held, or who blocks it. A shared variant is blocked
+ * by any held shared variant whose footprint overlaps it, including its own; a direct variant (the
+ * player's or a prop's) only by another holder of the same one. When the variant is blocked its twin
+ * is tried (the other half of the field), and the blockers of both tries are named.
+ */
+export function placeVariant<
+  Holder extends { readonly artwork: AssetVariantDefinition | undefined },
+>(
+  requested: AssetVariantDefinition,
+  held: readonly Holder[],
+): { placed: AssetVariantDefinition | undefined; blockers: Holder[] } {
+  const blockers: Holder[] = [];
+
+  for (const attempt of requested.twin === undefined ? [requested] : [requested, requested.twin]) {
+    const here = held.filter(({ artwork }) =>
+      artwork === undefined
+        ? false
+        : attempt.shared
+          ? artwork.shared && artworkRegionsOverlap(artwork, attempt)
+          : artwork === attempt,
+    );
+
+    if (here.length === 0) {
+      return { placed: attempt, blockers: [] };
+    }
+
+    blockers.push(...here.filter((holder) => !blockers.includes(holder)));
+  }
+
+  return { placed: undefined, blockers };
+}
+
 /** Whether two shared variants claim any of the same tiles, so cannot both be in use. */
 export function artworkRegionsOverlap(
   first: AssetVariantDefinition,

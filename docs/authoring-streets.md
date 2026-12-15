@@ -129,7 +129,7 @@ Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a st
 
 ### Checking the artwork budget and the entity cap
 
-Three limits are invisible in the script. Only two enemies (a speech bubble counts as one) can be on screen at once, so a third waits; only five entities fit (the player takes one); and the full-field motorcyclist fits only when no other enemy is on screen (any two ordinary or tall enemies fit side by side). When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
+Three limits are invisible in the script. Only two enemies (a speech bubble counts as one) can be on screen at once, so a third waits; only five entities fit (the player takes one); and the full-field motorcyclist fits only when no other enemy is on screen (any two ordinary or tall enemies fit side by side). When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. (One case the check does not model: an enemy that arrives while a motorcyclist holds the field is dropped, not retried.) [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
 
 ```js
 import { checkStreetArtwork } from './dist/game/streets/artwork-check.js';
@@ -140,7 +140,7 @@ const roles = rolesOf([...FAMILIES, myFamily]);
 for (const finding of checkStreetArtwork(myScenario, (kind) => roles[kind])) {
   console.log(finding.message);
 }
-// street 12 (opening), wave "Lead mafioso": Fatty (Fatty) needs artwork tiles held by Lead mafioso (Mafioso), Bulldog (Bulldog); it waits until they leave
+// street 12 (opening), wave "Lead mafioso": Fatty (Fatty) comes while Lead mafioso (Mafioso) and Bulldog (Bulldog) already hold the 2 places for enemies; it waits until one leaves
 ```
 
 A wave is a run of spawns with no wait, repeat or timeout between them, and it starts empty apart from the player, so actors an earlier wave left alive are not counted. The check changes no behaviour; a finding is information, and [tests/artwork-check.test.mjs](../tests/artwork-check.test.mjs) lists those of the shipped ten with what the engine does for each. Whether new streets may exceed the original limits is undecided.
