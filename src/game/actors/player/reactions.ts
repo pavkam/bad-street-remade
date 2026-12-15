@@ -1,11 +1,11 @@
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
-import { requiredAt } from '../../encoding.js';
 import { ActionMode, LinkedState, sameIdentity } from '../action.js';
 import { ActorDirection, Facing } from '../../entities/motion-rules.js';
 import { ControlButton } from '../../input/control-button.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
 import { EntityKind } from '../../entities/kinds.js';
+import type { Entity } from '../../entities/pool.js';
 import type { PlayerActor } from './actor.js';
 
 /**
@@ -156,6 +156,8 @@ export class PlayerReactionMoves {
   selectInteractionDamage(): number {
     const struckBy = this.player.state.struckBy;
 
+    // Every damage read follows a strike, which sets struckBy (the only caller of requestImpact is
+    // ActorWorld.interact); the original would have read the first hit's damage here.
     if (struckBy === undefined) {
       throw new RangeError('The player has not been struck by a hit');
     }
@@ -163,16 +165,22 @@ export class PlayerReactionMoves {
     return struckBy.damage;
   }
 
+  /** The actor the player is attacking; a player that has attacked no one has none. */
+  private targetOf(player: Entity): Entity {
+    if (player.target === undefined) {
+      throw new RangeError('The player has no target');
+    }
+
+    return player.target;
+  }
+
   targetRoleIsFatty(): boolean {
-    return this.player.game.entities.slot(this.player.state.targetSlot).role === EntityKind.Fatty;
+    return this.targetOf(this.player.state).role === EntityKind.Fatty;
   }
 
   /** Whether the player's current target is the bulldog. */
   playerTargetIsBulldog(): boolean {
-    return (
-      requiredAt(this.player.game.entities.items, this.player.game.entities.player.targetSlot)
-        .role === EntityKind.Bulldog
-    );
+    return this.targetOf(this.player.game.entities.player).role === EntityKind.Bulldog;
   }
 
   compareFacingAdjustedPlayerCommand(): boolean {

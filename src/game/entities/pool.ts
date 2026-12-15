@@ -21,8 +21,6 @@ const STANDING_ROW = 227;
 
 /** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
 export const FLOOR_ROW = 236;
-/** `targetSlot` of an actor that has chosen no target. */
-export const NO_TARGET = 255;
 
 /** The rows the vertical motion phase (0 to 3) moves an actor by. */
 export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
@@ -57,6 +55,8 @@ type SpawnCapacity =
 
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {
+  /** The entity's place in the pool (its index in `items`). */
+  readonly slot: number;
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
   attackerHeading: number;
   /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
@@ -90,7 +90,11 @@ export interface Entity {
   linkedSlot: number;
   linkedState: LinkedState;
   actionLockTicks: number;
-  targetSlot: number;
+  /**
+   * The actor this one last struck or chose to attack. Every record starts on the first slot (the
+   * original's zero) and a spawned actor has none until it strikes; reading it then is an error.
+   */
+  target: Entity | undefined;
   boundaryMode: number;
   boundaryState: BoundarySide;
   motionPhase: number;
@@ -120,7 +124,14 @@ export type BoundarySide = 'unset' | 'left' | 'right';
 
 /** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
-  items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, () => ({
+  constructor() {
+    for (const entity of this.items) {
+      entity.target = this.items[0];
+    }
+  }
+
+  items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
+    slot,
     attackerHeading: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
@@ -144,7 +155,7 @@ export class EntityPool {
     linkedSlot: 0,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
-    targetSlot: 0,
+    target: undefined,
     boundaryMode: 0,
     boundaryState: 'unset',
     motionPhase: 0,

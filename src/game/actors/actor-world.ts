@@ -266,7 +266,7 @@ export abstract class ActorWorld extends Actor {
     linked.struckBy = definition;
     linked.linkedSlot = this.slot;
     this.state.linkedState = LinkedState.Selected;
-    this.state.targetSlot = found.slot;
+    this.state.target = linked;
     this.game.actors.create(found.slot).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 

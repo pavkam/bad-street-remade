@@ -24,7 +24,7 @@ import { requiredAt } from '../encoding.js';
 import type { EntityRoleDefinition } from '../actors/families.js';
 import type { ActorRoster } from '../actors/registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import { type Entity, type EntityPool, NO_TARGET } from './pool.js';
+import type { Entity, EntityPool } from './pool.js';
 import { EntityKind } from './kinds.js';
 
 interface AssetAvailability {
@@ -274,7 +274,7 @@ export class EntityAssets {
     actor.framePhase = FramePhase.Resolved;
     actor.frameSelector = FrameState.Uninitialized;
     actor.motionPhase = MotionPhase.Inactive;
-    actor.targetSlot = NO_TARGET;
+    actor.target = undefined;
     actor.actionLockTicks =
       variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;
   }
