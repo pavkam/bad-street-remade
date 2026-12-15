@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
+import { ActionMode, Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { EffectActor } from '../dist/game/actors/effect.js';
 import {
@@ -92,6 +92,8 @@ class SparkActor extends EffectActor {
   }
 
   *fly() {
+    // A thrown thing cannot be hit or redirected on its way, like every shipped projectile.
+    this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
       create: () => this.removeParticle(),
     });
