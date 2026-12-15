@@ -53,6 +53,15 @@ export const sheetOfPose: ReadonlyMap<Pose, number> = new Map(
   ),
 );
 
+/** The pose sheet of every kind a game has, and which kind each pose belongs to. */
+export interface ActorSheets {
+  readonly poses: Readonly<Record<number, PoseSheet<string>>>;
+  readonly sheetOfPose: ReadonlyMap<Pose, number>;
+}
+
+/** The sheets of the shipped game: what a game with no family of its own plays. */
+export const SHIPPED_SHEETS: ActorSheets = { poses: actorPoses, sheetOfPose };
+
 /** What a new entity shows before any pose is selected for it (the player's first pose). */
 export const INITIAL_POSE: Pose = requiredAt(
   Object.values<Pose>(actorPoses[EntityKind.Player].poses),

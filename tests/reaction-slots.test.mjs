@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
 import { FIRST_ABSOLUTE_SELECTOR, localNumber, selectorOfPose } from './adapters/pose-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -106,14 +106,17 @@ test('each reacting sheet declares the named pose for every reaction role it has
 
     for (const [role, poseName] of Object.entries(expected)) {
       assert.equal(reactions[role], poses[poseName], `${kind}: ${role} is ${poseName}`);
-      assert.equal(poseOf(role, Number(kind)), poses[poseName], `${kind}: ${role}`);
+      assert.equal(poseOf(role, Number(kind), SHIPPED_SHEETS), poses[poseName], `${kind}: ${role}`);
       assert.equal(localNumber(Number(kind), poseName), RECORDED_SLOTS[role], `${kind}: ${role}`);
     }
   }
 });
 
 test('a sheet without a reaction role refuses it', () => {
-  assert.throws(() => poseOf('walkFourth', EntityKind.Mafioso), /no walkFourth pose/);
+  assert.throws(
+    () => poseOf('walkFourth', EntityKind.Mafioso, SHIPPED_SHEETS),
+    /no walkFourth pose/,
+  );
 });
 
 test('the curled poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
+import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ASSET_VARIANTS } from '../dist/game/entities/artwork-rules.js';
 
 // Several kinds play one move table (both scalpers, the thrown objects, every fighter's stride), each
@@ -72,7 +73,10 @@ for (const [module, played] of Object.entries(PLAYED_BY)) {
     for (const [table, kinds] of Object.entries(tables)) {
       for (const kind of kinds) {
         for (const { pose } of stepsOf(table === 'all' ? moves : moves[table])) {
-          assert.doesNotThrow(() => poseOf(pose, kind), `${module} ${table} on kind ${kind}`);
+          assert.doesNotThrow(
+            () => poseOf(pose, kind, SHIPPED_SHEETS),
+            `${module} ${table} on kind ${kind}`,
+          );
         }
       }
     }
@@ -88,7 +92,7 @@ test("the shared reactions name parts for fighters; a pose object is the player'
         if (typeof pose !== 'string') {
           const ownerOrCurled = [K.Player, K.Mafioso, K.Motorcyclist].some((kind) => {
             try {
-              poseOf(pose, kind);
+              poseOf(pose, kind, SHIPPED_SHEETS);
 
               return true;
             } catch {

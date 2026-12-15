@@ -79,9 +79,28 @@ pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's o
 
 A role (`EntityRoleDefinition`) is `{ artwork, sheet }`: the artwork variant that decides the
 sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the kind whose sheet it wears.
-A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
-`assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
-screen with it. That part belongs to the asset pipeline.
+
+### Bringing your own pictures
+
+A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
+
+```js
+const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .bmp below it, by name ('hopper/stand.bmp')
+const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, pictures);
+
+const HOPPER = {
+  kinds: { [ids.kinds.hopper]: { actor: HopperActor, artwork: ArtworkVariant.LowerLeft, poses: hopperSheet } },
+  spawns: { ... },
+  pictures, // exactly the bitmaps its poses name
+};
+```
+
+- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.bmp`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a transparent frame is `BLANK_PICTURE`.
+- A kind has `poses` (its own sheet) **or** `sheet` (the number of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
+- A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
+- The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
+- Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
+- In the page, `pictureFolder('hopper', directory)` in `tools/picture-folder.mjs` is an esbuild plugin: `import pictures from 'badstr:pictures:hopper'` is every bitmap below the folder as data URLs, found by looking in the folder (no list to edit), and `embeddedPictures` (`src/resources.ts`) turns them back into the bytes a family's `pictures` holds.
 
 ### Artwork and entry positions
 
@@ -96,6 +115,10 @@ A kind's `artwork` decides which part of the sprite budget its pictures occupy a
 - `LowerBand` and `ThreeColumns` are kept for recorded fixtures only; no kind selects them.
 
 An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LinkedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
+
+### What the sprite budget still decides
+
+The original shared a pool of sprite tiles between the enemies on screen, and `ArtworkVariant` is the name of each footprint in it. In play the budget still decides: **which enemies may be on screen together** (a variant whose tiles overlap one in use cannot be spawned, so the spawn waits; the twins `LowerLeft`/`LowerRight` and `TallLeft`/`TallRight` stand in for each other; props and the player's variant are held by one actor at a time; a speech bubble gives way to any variant that needs its tiles); **where an enemy stands vertically** (each variant's height and spawn lane); **the widths** used to mirror a pose and to hold a linked enemy; and the glyph-255 edge mask's owner records. Everything else in the budget is bookkeeping: the tile numbers and positions, the 12-pixel tile grid as pixel storage (the browser draws each pose from its own bitmap) and the numbering 0 to 9 kept for recorded fixtures. So an author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
 
 ## 2. Moves
 
