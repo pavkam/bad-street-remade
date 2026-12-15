@@ -197,21 +197,12 @@ export class StagePlay {
         return 'attract';
       }
 
-      const highScore = { returnToMenu: false };
       const outcome = await state.session.handlePlayerDeathOrStageCompletion({
         pollKey: () => this.game.pollKey(),
         redrawLives: () => state.hud.drawActivePlayerLives(this.game.invalidateTiles),
         markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
-        enterHighScore: async () => {
-          highScore.returnToMenu = (
-            await state.highScores.insertHighScoreAndRequestName(this.game.highScores)
-          ).returnToMenu;
-        },
+        enterHighScore: () => state.highScores.insertHighScoreAndRequestName(this.game.highScores),
       });
-
-      if (highScore.returnToMenu) {
-        return 'attract';
-      }
 
       if (outcome === 'end-demo') {
         await this.game.finishAttractDemo();
