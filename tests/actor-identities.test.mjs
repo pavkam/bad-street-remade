@@ -3,7 +3,7 @@ import { readdirSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { actorPoses, firstSpriteImage, spriteFiles } from '../dist/data/actor-poses.js';
 import { actorArtwork } from '../tools/actor-artwork.mjs';

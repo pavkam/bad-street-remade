@@ -1,4 +1,8 @@
-/** Presets select the original starting health, command family, timeout and position. */
+/**
+ * The cast as levels spawn it. A preset selects the starting health, entry and kind (`actorSpawns`
+ * in data/spawns.ts); several presets share a kind (MafiosoA and MafiosoB are both a Mafioso), so
+ * these numbers differ from EntityKind's.
+ */
 export enum SpawnPreset {
   Player = 0,
   MafiosoA = 1,

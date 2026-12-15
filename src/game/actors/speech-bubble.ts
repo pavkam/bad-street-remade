@@ -3,7 +3,11 @@ import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
-import { ACTOR_RULES } from './rule-values.js';
+
+/** The row a speech bubble is drawn at. */
+const BUBBLE_START_HEIGHT = 143;
+/** How far right of the player (in world units) a speech bubble appears. */
+const BUBBLE_OFFSET_FROM_PLAYER = 24;
 
 const SPEECH_BUBBLE_DRIFT_STEPS = 9;
 
@@ -29,7 +33,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showNiceDogBubble(): ActorSequence {
-    this.setEntityHeightToOneHundredFortyThree();
+    this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
       this.state.actionMode = ActionMode.Locked;
@@ -40,7 +44,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showBruteBubble(): ActorSequence {
-    this.setEntityHeightToOneHundredFortyThree();
+    this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < SPEECH_BUBBLE_DRIFT_STEPS; frame++) {
       this.state.actionMode = ActionMode.Locked;
@@ -51,21 +55,21 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showExclamationBubble(): ActorSequence {
-    this.setEntityHeightToOneHundredFortyThree();
-    this.placeEntityTwentyFourXUnitsAfterPlayer();
+    this.placeAtBubbleHeight();
+    this.placeBesidePlayer();
     this.state.actionMode = ActionMode.Locked;
     yield this.presentFrame(SPEECH_BUBBLE_MOVES.showExclamationBubble.pop);
     yield this.remove();
   }
 
-  setEntityHeightToOneHundredFortyThree(): void {
-    this.state.y = ACTOR_RULES.effectStartHeight;
+  placeAtBubbleHeight(): void {
+    this.state.y = BUBBLE_START_HEIGHT;
   }
 
-  placeEntityTwentyFourXUnitsAfterPlayer(): number {
+  placeBesidePlayer(): number {
     const player = this.game.entities.player;
 
-    this.state.x = player.x + ACTOR_RULES.playerEffectOffset;
+    this.state.x = player.x + BUBBLE_OFFSET_FROM_PLAYER;
 
     return this.state.x;
   }
