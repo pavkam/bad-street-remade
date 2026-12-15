@@ -323,7 +323,7 @@ export abstract class GameActor extends ActorWorld {
     this.beginBehavior(selection.behavior);
   }
 
-  protected readSelection(_controls: ControlSource): ActionSelection {
+  readSelection(_controls: ControlSource): ActionSelection {
     return this.control.desiredSelection ?? this.defaultSelection;
   }
 
