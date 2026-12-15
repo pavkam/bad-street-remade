@@ -24,6 +24,7 @@ import {
   EDGE_MASK_GLYPH,
   EMPTY_BOX,
   type EntityRenderView,
+  SPRITE_DRAW_ORDER,
   type TileCursor,
 } from './view.js';
 
@@ -107,7 +108,7 @@ export class SceneRenderer {
   }));
 
   /** An empty view has its box inverted (left > right, top > bottom) so any real box widens it. */
-  entityViews: EntityRenderView[] = Array.from({ length: 5 }, (_, slot) => ({
+  entityViews: EntityRenderView[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, (_, slot) => ({
     originCorrection: slot === 0 ? PLAYER_ORIGIN_CORRECTION : 0,
     box: { ...EMPTY_BOX },
     previousRole: 0,
@@ -237,8 +238,8 @@ export class SceneRenderer {
       this.clipRight =
         Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
       paintStreetRectangle(street, this.game.camera.viewportLeftPixels, buffers, {
-        left: this.clipLeft * 2,
-        right: this.clipRight * 2,
+        left: this.clipLeft * Screen.pixelsPerColumn,
+        right: this.clipRight * Screen.pixelsPerColumn,
         top,
         bottom,
       });
@@ -252,7 +253,7 @@ export class SceneRenderer {
   private renderTileRectangle(buffers: VideoBuffers): void {
     const row = Math.floor(this.clipTop / TileGrid.TileHeight) * TileGrid.Columns;
 
-    this.cursor.tileLine = this.clipTop % 8;
+    this.cursor.tileLine = this.clipTop % TileGrid.TileHeight;
     this.cursor.tileRow = row;
 
     this.cursor.colorRow = row;
@@ -273,7 +274,7 @@ export class SceneRenderer {
       for (let cell = 0; cell < width; cell++) {
         const color = requiredAt(this.overlayTiles, row + first + cell);
 
-        const at = (first + cell) * 4;
+        const at = (first + cell) * TileGrid.PaletteEntries;
 
         this.palettes[at] = this.paletteBackground;
         this.palettes[at + 1] = this.paletteForegroundA;
