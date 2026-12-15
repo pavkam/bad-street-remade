@@ -22,22 +22,22 @@ export const sheet = poseSheet(
 export const invisibleSheet = poseSheet(
   'invisible-scalper',
   {
-    BlankA: {
+    WalkUpright: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
-    BlankB: {
+    WalkWide: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
-    BlankC: {
+    WalkForward: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
     },
-    BlankD: {
+    OpenCoat: {
       anchor: 48,
       hurt: body(Span.broad, Band.standing),
       picture: BLANK_PICTURE,
@@ -68,7 +68,7 @@ export const invisibleSheet = poseSheet(
       picture: BLANK_PICTURE,
     },
   },
-  { stance: 'BlankA', walkSecond: 'BlankB', walkThird: 'BlankC', openCoat: 'BlankD' },
+  { stance: 'WalkUpright', walkSecond: 'WalkWide', walkThird: 'WalkForward', openCoat: 'OpenCoat' },
 );
 
 export const poses = {
