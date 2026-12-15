@@ -82,7 +82,7 @@ function scenario() {
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 300;
   const services = game.actionFrames.createEntityActionServices({
-    controls: { readActiveLowControls: () => 31 },
+    controls: { readHeldButtons: () => 0 },
     redrawLives() {},
   });
 

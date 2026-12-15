@@ -12,8 +12,10 @@ export function otherInputDevice(device: InputDevice): InputDevice {
   return device === 'keyboard' ? 'joystick' : 'keyboard';
 }
 
+/** Where the controls come from. The keyboard serves both menu choices. */
 export interface ControlSource {
-  readActiveLowControls(device: InputDevice): number;
+  /** The buttons held right now, as a `ControlButton` mask (a set bit is a pressed button). */
+  readHeldButtons(device: InputDevice): number;
 }
 /** One player's held buttons (a `ControlButton` mask) and the last eight fire samples. */
 export interface PlayerControls {
@@ -39,7 +41,8 @@ function shiftFireHistory(history: number, fire: boolean): number {
 /** Reads the controls each update, and keeps each player's fire history and the demo's held buttons. */
 export class GameInput {
   inputDevice: InputDevice = 'keyboard';
-  activeLowControls = 0;
+  /** The buttons the last read found held; the keyboard updates it as keys go down and up. */
+  heldButtons = 0;
   cachedKey: string | undefined;
   private demoPollsRemaining = 0;
   private heldDemoButtons = 0;
@@ -83,10 +86,8 @@ export class GameInput {
    * fire history shifts in whether Attack is down (independently of the mask).
    */
   readActiveControls(source: ControlSource): void {
-    const activeLow = source.readActiveLowControls(this.inputDevice);
+    const mask = source.readHeldButtons(this.inputDevice) & ControlButton.All;
 
-    this.activeLowControls = activeLow;
-    const mask = ~activeLow & ControlButton.All;
     const fire = (mask & ControlButton.Attack) !== 0;
 
     for (const player of this.players) {

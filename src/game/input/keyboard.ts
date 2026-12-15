@@ -41,7 +41,7 @@ export class GameKeyboard {
 
   press(key: GameKey, character?: string): void {
     this.lastChange = { key, pressed: true };
-    this.game.input.activeLowControls &= ~(CONTROL_BUTTONS[key] ?? 0);
+    this.game.input.heldButtons |= CONTROL_BUTTONS[key] ?? 0;
 
     if (!MODIFIERS.has(key) && this.queued.length < KEY_BUFFER_CAPACITY) {
       // Non-character keys still wake the game. F1 and F2 only toggle in that form.
@@ -57,15 +57,15 @@ export class GameKeyboard {
   release(key: GameKey): void {
     this.lastChange = { key, pressed: false };
     // Both attack keys operate the same button. Either release clears it.
-    this.game.input.activeLowControls |= CONTROL_BUTTONS[key] ?? 0;
+    this.game.input.heldButtons &= ~(CONTROL_BUTTONS[key] ?? 0);
   }
 
   get pending(): number {
     return this.queued.length;
   }
 
-  readActiveLowControls(): number {
-    return this.game.input.activeLowControls;
+  readHeldButtons(): number {
+    return this.game.input.heldButtons;
   }
 
   pollKeysAndHotkeys(speaker: { silence(): void }): KeyPollResult {

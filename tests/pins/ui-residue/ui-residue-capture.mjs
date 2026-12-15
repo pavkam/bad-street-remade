@@ -1,6 +1,7 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
 import {
+  activeLowSource,
   deviceNamed,
   directionConflictTable,
   entryTimeoutOf,
@@ -64,7 +65,8 @@ function controls() {
 
     for (let read = 0; read < 600; read++) {
       const raw = random(256);
-      const reading = pollControls(game.input, { readActiveLowControls: () => raw });
+      const source = activeLowSource(() => raw);
+      const reading = pollControls(game.input, source);
 
       rows.push([
         device,
@@ -72,7 +74,7 @@ function controls() {
         reading,
         game.input.players.map(({ fireHistory, controls: held }) => [fireHistory, held]),
         game.input.isFireHeld(),
-        game.input.activeLowControls,
+        source.activeLow(),
       ]);
     }
   }
