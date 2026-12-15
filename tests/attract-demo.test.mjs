@@ -1,3 +1,4 @@
+import { maskOf, recordedIdentity } from './adapters/buttons.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -44,7 +45,11 @@ test('the attract player holds each original choice for its measured number of i
 
   for (const [index, [buttons, polls]] of choices.entries()) {
     for (let poll = 0; poll < polls; poll++) {
-      assert.equal(game.input.readDemoButtons(), buttons, `choice ${index}, poll ${poll + 1}`);
+      assert.equal(
+        maskOf(game.input.readDemoButtons()),
+        buttons,
+        `choice ${index}, poll ${poll + 1}`,
+      );
       assert.equal(draws, index + 1);
     }
   }
@@ -82,7 +87,7 @@ for (const graphics of ['cga', 'ega']) {
       t.mock.method(PlayerActor.prototype, 'readSelection', function (controls) {
         const action = select.call(this, controls);
 
-        record(actions, 'input', action.identity);
+        record(actions, 'input', recordedIdentity(action.identity));
         polls++;
 
         return action;

@@ -1,3 +1,4 @@
+import type { ButtonSet } from '../input/control-button.js';
 import type { Facing } from '../entities/motion-rules.js';
 import type { ActorSequence } from './actor.js';
 
@@ -61,7 +62,7 @@ interface ActorActionBehavior extends ActorBehavior {
 }
 
 export type ActionIdentity =
-  | { readonly kind: 'input'; readonly buttons: number }
+  | { readonly kind: 'input'; readonly buttons: ButtonSet }
   | { readonly kind: 'intent'; readonly name: string };
 export interface ActionPolicy {
   readonly acceptsRequest?: boolean;
@@ -112,7 +113,7 @@ export function sameIdentity(
   }
 
   return left.kind === 'input' && right.kind === 'input'
-    ? left.buttons === right.buttons
+    ? left.buttons.equals(right.buttons)
     : left.kind === 'intent' && right.kind === 'intent' && left.name === right.name;
 }
 

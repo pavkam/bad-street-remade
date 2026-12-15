@@ -1,3 +1,4 @@
+import { buttonsOf, maskOf } from '../../adapters/buttons.mjs';
 import { byteOfCompletion, completionOfByte } from '../../adapters/stage-completion.mjs';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { hitResponseOf, trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
@@ -238,7 +239,7 @@ function demoGestures() {
     const held = [];
 
     for (let poll = 0; poll < 40; poll++) {
-      held.push(input.readDemoButtons());
+      held.push(maskOf(input.readDemoButtons()));
     }
 
     rows.push([draw, held]);
@@ -288,7 +289,7 @@ function workspaceReset() {
   });
   Object.assign(input, { inputDevice: 'joystick', cachedKey: 'x' });
   setFireByte(input, 200);
-  input.controls = 31;
+  input.controls = buttonsOf(31);
   entities.items.forEach((actor, index) =>
     Object.assign(actor, {
       role: index,

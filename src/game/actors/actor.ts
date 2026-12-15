@@ -5,6 +5,7 @@ import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
 import { type Entity, FLOOR_ROW, heldArtwork, linkedOf } from '../entities/pool.js';
+import { ButtonSet } from '../input/control-button.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -529,7 +530,7 @@ export abstract class Actor {
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
   linkedCommandMatches(): boolean {
     return sameIdentity(
-      this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
+      this.control.linkedIdentity ?? { kind: 'input', buttons: ButtonSet.none },
       this.game.actors.get(linkedOf(this.state).slot)?.control.lastSelection?.identity,
     );
   }

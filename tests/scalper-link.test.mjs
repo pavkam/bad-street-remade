@@ -1,3 +1,4 @@
+import { sourceOf } from './adapters/buttons.mjs';
 import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -47,7 +48,7 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   }
 
   const services = game.actionFrames.createEntityActionServices({
-    controls: { readHeldButtons: () => 0 },
+    controls: sourceOf(0),
     redrawLives() {},
   });
 

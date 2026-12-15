@@ -6,6 +6,7 @@ import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { GameBoundary } from './boundary.js';
+import { ButtonSet } from './input/control-button.js';
 
 import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
@@ -208,7 +209,7 @@ export class BadstrGame {
   async run(): Promise<void> {
     const state = this.components;
 
-    state.input.heldButtons = 0;
+    state.input.heldButtons = ButtonSet.none;
     this.environment.present(this.assets.splash, 'splash');
     await waitNominalSecondsOrKey(
       this.environment.clock,

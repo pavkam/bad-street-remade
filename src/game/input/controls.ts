@@ -1,5 +1,5 @@
 import { drawAttractGesture } from './attract-demo.js';
-import { ControlButton } from './control-button.js';
+import { ButtonSet } from './control-button.js';
 
 import type { RandomInteger } from '../random.js';
 
@@ -13,17 +13,8 @@ export function otherInputDevice(device: InputDevice): InputDevice {
 
 /** Where the controls come from. The keyboard serves both menu choices. */
 export interface ControlSource {
-  /** The buttons held right now, as a `ControlButton` mask (a set bit is a pressed button). */
-  readHeldButtons(device: InputDevice): number;
-}
-
-/** Whether up and down, or left and right, are held together; the player then keeps its last move. */
-export function opposingDirectionsHeld(mask: number): boolean {
-  const both = (pair: number): boolean => (mask & pair) === pair;
-
-  return (
-    both(ControlButton.Up | ControlButton.Down) || both(ControlButton.Left | ControlButton.Right)
-  );
+  /** The buttons held right now. */
+  readHeldButtons(device: InputDevice): ButtonSet;
 }
 
 /** What the controls need of the game: the random source of the attract demo's gestures. */
@@ -34,19 +25,20 @@ export interface GameInputContext {
 /** Reads the controls each update, and keeps the buttons found held and the demo's held buttons. */
 export class GameInput {
   inputDevice: InputDevice = 'keyboard';
-  /** The buttons the last read found held; the keyboard updates it as keys go down and up. */
-  heldButtons = 0;
+  /**
+   * The buttons held down right now: the keyboard updates it the moment a key goes down or up, so it
+   * can change between two polls. `controls` is what the last poll found.
+   */
+  heldButtons = ButtonSet.none;
   cachedKey: string | undefined;
   private demoPollsRemaining = 0;
-  private heldDemoButtons = 0;
+  private heldDemoButtons = ButtonSet.none;
   /**
-   * The buttons the last poll found held (a `ControlButton` mask) and whether Attack was among them.
-   * Both players see the same buttons: the original saved one mask twice and shifted one fire sample
-   * into both players' histories, and nothing wrote either copy alone (the player actor takes the
-   * active player's, which is this one).
+   * The buttons the last poll found held. Both players see the same buttons: the original saved one
+   * mask twice and shifted one fire sample into both players' histories, and nothing wrote either
+   * copy alone (the player actor takes the active player's, which is this one).
    */
-  controls = 0;
-  fireHeld = false;
+  controls = ButtonSet.none;
 
   constructor(private readonly game: GameInputContext) {}
 
@@ -56,16 +48,15 @@ export class GameInput {
     this.cachedKey = undefined;
     this.resetDemoControls();
 
-    this.controls = 0;
-    this.fireHeld = false;
+    this.controls = ButtonSet.none;
   }
 
   resetDemoControls(): void {
     this.demoPollsRemaining = 0;
-    this.heldDemoButtons = 0;
+    this.heldDemoButtons = ButtonSet.none;
   }
 
-  readDemoButtons(): number {
+  readDemoButtons(): ButtonSet {
     if (this.demoPollsRemaining === 0) {
       const gesture = drawAttractGesture(this.game.randomInteger);
 
@@ -79,14 +70,10 @@ export class GameInput {
   }
 
   /**
-   * Poll the chosen device: the held buttons become the new positive mask, and fire is whether
-   * Attack is among them.
+   * Poll the chosen device: the buttons it finds held become `controls`.
    */
   readActiveControls(source: ControlSource): void {
-    const mask = source.readHeldButtons(this.inputDevice) & ControlButton.All;
-
-    this.controls = mask;
-    this.fireHeld = (mask & ControlButton.Attack) !== 0;
+    this.controls = source.readHeldButtons(this.inputDevice);
   }
 
   /** Polls the device and says whether fire is down. */
@@ -98,6 +85,6 @@ export class GameInput {
 
   /** Whether fire was down at the last poll, without polling again. */
   isFireHeld(): boolean {
-    return this.fireHeld;
+    return this.controls.attack;
   }
 }

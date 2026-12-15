@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ControlButton } from '../dist/game/input/control-button.js';
+import { ControlButton, maskOf } from './adapters/buttons.mjs';
 import { drawAttractGesture } from '../dist/game/input/attract-demo.js';
 
 const { Up, Down, Left, Right, Attack } = ControlButton;
@@ -36,7 +36,11 @@ test('the attract demo draws each gesture with its original odds and order', () 
       return index;
     });
 
-    assert.deepEqual([gesture.buttons, gesture.polls], [buttons, polls], `draw ${String(index)}`);
+    assert.deepEqual(
+      [maskOf(gesture.buttons), gesture.polls],
+      [buttons, polls],
+      `draw ${String(index)}`,
+    );
   });
   assert.deepEqual(new Set(asked), new Set([DRAWS.length]));
 });
