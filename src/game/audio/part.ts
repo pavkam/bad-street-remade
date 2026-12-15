@@ -26,24 +26,49 @@ export interface VoiceSignal {
   triggered: boolean;
 }
 
+/** A voice's saved performance: what it was sounding and the vibrato phase it carries on from. */
+export interface VoiceState {
+  readonly note?: string;
+  readonly octave?: number;
+  readonly targetHz?: number;
+  readonly frequencyHz?: number;
+  readonly remainingSteps?: number;
+  readonly restartVibrato?: boolean;
+  readonly vibratoHz?: number;
+  readonly vibratoSteps?: number;
+  readonly vibratoRising?: boolean;
+  readonly previousVibratoTargetHz?: number;
+}
+
+/** One voice of the score: where it is in its track, and the pitch it is sounding. */
 export class PlayingPart {
+  // Where the voice is in its track: a bar (phrase) and the next event of that phrase.
   private cue: SoundCue | null = null;
   private part: ScorePart | null = null;
   private bar = 0;
   private nextEvent = 0;
+  // What the voice is sounding; the tests and the speaker read these.
   remainingSteps = 0;
   legato = false;
   gateOpen = false;
   note = 'hold';
-  octave = 0;
   targetHz = 0;
   frequencyHz = 0;
-  restartVibrato = false;
-  vibratoHz = 0;
-  vibratoSteps = 0;
-  vibratoRising = false;
-  previousVibratoTargetHz = 0;
+  // The pitch's octave and the vibrato oscillator, which only this class reads.
+  private octave = 0;
+  private restartVibrato = false;
+  private vibratoHz = 0;
+  private vibratoSteps = 0;
+  private vibratoRising = false;
+  private previousVibratoTargetHz = 0;
   constructor(private instrument: ScoreInstrument) {}
+
+  /** Carry on from a saved performance; whatever the state leaves out keeps its value. */
+  resume(state: VoiceState): this {
+    Object.assign(this, state);
+
+    return this;
+  }
 
   get active(): boolean {
     return this.part !== null;

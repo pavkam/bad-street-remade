@@ -1,7 +1,7 @@
 import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
 import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
-import { PlayingPart, type VoiceSignal } from './part.js';
+import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
 import type { GameDefinitions } from '../../data/definitions.js';
 import type { GameSpeaker, SpeakerMixer } from './speaker.js';
 
@@ -22,7 +22,7 @@ interface TitleEntrance {
   readonly phrase: string;
   readonly visit: number;
   readonly nextEvent: number;
-  readonly state: Partial<PlayingPart>;
+  readonly state: VoiceState;
 }
 
 // The saved title performance includes each voice's release and vibrato phase.
@@ -116,7 +116,7 @@ function titleParts(instruments: ScoreInstruments): PlayingPart[] {
 
     player.start(music, part, bar, start.nextEvent);
 
-    return Object.assign(player, start.state);
+    return player.resume(start.state);
   });
 
   return parts;
@@ -127,7 +127,7 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
   return [
-    Object.assign(voice('knockdown-vibrato'), {
+    voice('knockdown-vibrato').resume({
       note: 'C',
       octave: 4,
       targetHz: 262.1383575618203,
@@ -136,7 +136,7 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
       vibratoSteps: 2,
       previousVibratoTargetHz: 11.737538398290464,
     }),
-    Object.assign(voice('knockdown-vibrato'), {
+    voice('knockdown-vibrato').resume({
       note: 'A',
       octave: 4,
       targetHz: 441.1358181357499,
@@ -146,7 +146,7 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
       vibratoRising: true,
       previousVibratoTargetHz: 2.934384599572616,
     }),
-    Object.assign(voice('knockdown-vibrato'), {
+    voice('knockdown-vibrato').resume({
       octave: 4,
       targetHz: 311.0447675546973,
       frequencyHz: 305.17599835555205,
