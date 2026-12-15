@@ -1,5 +1,5 @@
 import { requiredAt } from '../../encoding.js';
-import { checker, type Dither, DITHER_COLUMN_MASK, lines, solid } from './dither.js';
+import { checker, type Dither, ditherPixel, lines, solid } from './dither.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { renderTileRectangleLines } from './tile-lines.js';
 
@@ -30,9 +30,7 @@ export const CGA_TILE_DITHER: readonly Dither[] = [
 
 /** A tile colour is a dither: each pixel is the pattern's entry for its column and line parity. */
 function cgaTilePixel(color: number, line: number, pixel: number): number {
-  const [even, odd] = requiredAt(CGA_TILE_DITHER, color);
-
-  return requiredAt(line & 1 ? odd : even, pixel & DITHER_COLUMN_MASK);
+  return ditherPixel(requiredAt(CGA_TILE_DITHER, color), line, pixel);
 }
 
 /** The CGA profile's picture setup and tile walk: tile colours are drawn as their dither patterns. */
