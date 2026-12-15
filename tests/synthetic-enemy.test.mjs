@@ -1,3 +1,4 @@
+import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
@@ -14,7 +15,6 @@ import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityRole } from '../dist/game/entities/entity-slots.js';
-import { Facing } from '../dist/game/entities/motion-rules.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is
@@ -64,7 +64,7 @@ const BRAWLER = {
     [BRAWLER_PRESET]: {
       role: BRAWLER_KIND,
       health: 2,
-      entry: { sceneX: 380, facing: Facing.Left },
+      entry: ENTER_FROM_RIGHT,
     },
   },
   hits: {

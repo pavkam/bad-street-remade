@@ -1,4 +1,6 @@
+import { ENTITY_TIMEOUT_PRESCALER } from './entity-slots.js';
 import { Facing } from './motion-rules.js';
+import { seconds } from '../units.js';
 
 /** Where an actor first stands, in scene units, and which way it faces. */
 export interface EntryPosition {
@@ -12,8 +14,25 @@ export interface ActorSpawn {
   readonly role: number;
   readonly health: number;
   readonly entry: EntryPosition;
-  /** One timeout step elapses every sixteen entity updates. Omit it for actors without a timer. */
-  readonly timeoutSteps?: number;
+  /**
+   * How long the actor waits before the street's timer sends it away, in seconds; the engine counts
+   * it in steps of sixteen updates, so it must be a whole number of steps (multiples of 0.32).
+   * Omit it for actors without a timer.
+   */
+  readonly timeoutSeconds?: number;
+}
+
+/** The timeout steps of a spawn's timeout in seconds, which must be a whole number of steps. */
+export function timeoutSteps(timeoutSeconds: number): number {
+  const steps = seconds(timeoutSeconds) / ENTITY_TIMEOUT_PRESCALER;
+
+  if (!Number.isInteger(steps)) {
+    throw new RangeError(
+      `A timeout of ${String(timeoutSeconds)} seconds is not a whole number of ${String(ENTITY_TIMEOUT_PRESCALER)}-update steps`,
+    );
+  }
+
+  return steps;
 }
 
 /**

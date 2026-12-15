@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import { recordedRoles, recordedVariantTable } from './adapters/recorded-variants.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -17,7 +18,9 @@ const PINNED = '6fd48639d77e3219cb109400d983dfa29cfbbf96c641ce35575964a9e7b2f13d
 
 test('the assembled game definitions and their numbering are unchanged', () => {
   const variants = recordedVariantTable();
-  const spawns = actorSpawns;
+  const spawns = Object.fromEntries(
+    Object.entries(actorSpawns).map(([preset, spawn]) => [preset, recordedSpawn(spawn)]),
+  );
   const roles = recordedRoles(rolesOf(FAMILIES));
   // Every pose in global order, each naming its own picture as it did before poses shared files.
   const frames = Object.values(actorPoses).flatMap((sheet) =>

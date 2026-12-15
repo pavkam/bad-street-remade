@@ -5,7 +5,7 @@ export const speechBubble = {
   role: EntityKind.SpeechBubble,
   health: 3,
   entry: ENTER_AT_OWNER,
-  timeoutSteps: 3,
+  timeoutSeconds: 0.96,
 } as const satisfies ActorSpawn;
 
 export const flyingHeart = {

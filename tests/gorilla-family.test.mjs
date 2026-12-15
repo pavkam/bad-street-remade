@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -23,8 +24,8 @@ test('the gorilla family assembles to exactly the values it had as separate tabl
       await legacyMoves('gorilla/attack-moves'),
     ]),
     spawns: {
-      GorillaAttack: actorSpawns[SpawnPreset.GorillaAttack],
-      Gorilla: actorSpawns[SpawnPreset.Gorilla],
+      GorillaAttack: recordedSpawn(actorSpawns[SpawnPreset.GorillaAttack]),
+      Gorilla: recordedSpawn(actorSpawns[SpawnPreset.Gorilla]),
     },
   });
 

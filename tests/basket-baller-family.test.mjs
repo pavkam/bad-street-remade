@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -23,8 +24,8 @@ test('the basket-baller family assembles to exactly the values it had as separat
       await legacyMoves('basket-baller/ball-moves'),
     ]),
     spawns: {
-      BasketBaller: actorSpawns[SpawnPreset.BasketBaller],
-      Basketball: actorSpawns[SpawnPreset.Basketball],
+      BasketBaller: recordedSpawn(actorSpawns[SpawnPreset.BasketBaller]),
+      Basketball: recordedSpawn(actorSpawns[SpawnPreset.Basketball]),
     },
   });
 

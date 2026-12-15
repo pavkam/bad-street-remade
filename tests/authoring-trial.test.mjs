@@ -1,3 +1,4 @@
+import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
@@ -10,7 +11,6 @@ import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { Facing } from '../dist/game/entities/motion-rules.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { GameComponents } from '../dist/game/components.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
@@ -56,8 +56,8 @@ class ChargerActor extends CombatantActor {
 const CHARGER_SPAWN = {
   role: CHARGER_KIND,
   health: 2,
-  entry: { sceneX: 380, facing: Facing.Left },
-  timeoutSteps: 30,
+  entry: ENTER_FROM_RIGHT,
+  timeoutSeconds: 9.6,
 };
 const CHARGER = {
   kinds: {

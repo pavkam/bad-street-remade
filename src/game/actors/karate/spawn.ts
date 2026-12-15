@@ -10,7 +10,7 @@ export const spawn = {
   role: EntityKind.KarateGuy,
   health: 4,
   entry: ENTER_FROM_RIGHT,
-  timeoutSteps: 80,
+  timeoutSeconds: 25.6,
 } as const satisfies ActorSpawn;
 
 export const hands = {

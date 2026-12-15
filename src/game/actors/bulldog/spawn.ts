@@ -6,7 +6,7 @@ export const spawn = {
   role: EntityKind.Bulldog,
   health: 5,
   entry: ENTER_FROM_LEFT,
-  timeoutSteps: 30,
+  timeoutSeconds: 9.6,
 } as const satisfies ActorSpawn;
 
 /** How the bulldog enters a street. */

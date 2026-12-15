@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -23,8 +24,8 @@ test('the karate family assembles to exactly the values it had as separate table
       await legacyMoves('karate/hands-moves'),
     ]),
     spawns: {
-      KarateGuy: actorSpawns[SpawnPreset.KarateGuy],
-      KarateHands: actorSpawns[SpawnPreset.KarateHands],
+      KarateGuy: recordedSpawn(actorSpawns[SpawnPreset.KarateGuy]),
+      KarateHands: recordedSpawn(actorSpawns[SpawnPreset.KarateHands]),
     },
   });
 

@@ -1,3 +1,4 @@
+import { timeoutSteps } from './entry.js';
 import type { ActorSpawn } from './entry.js';
 import { ActionMode, SpawnBehavior } from '../actors/action.js';
 import {
@@ -286,7 +287,8 @@ export class EntityAssets {
     const { sceneX, facing } = definition.entry;
     const row = this.entities.spawnRow(variant.heightLane);
 
-    actor.timeout = definition.timeoutSteps ?? null;
+    actor.timeout =
+      definition.timeoutSeconds === undefined ? null : timeoutSteps(definition.timeoutSeconds);
     actor.x = sceneX;
     actor.facing = facing;
     actor.geometryFacing = facing;

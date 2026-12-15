@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -25,10 +26,10 @@ test('the props family assembles to exactly the values it had as separate tables
       await legacyMoves('props/thrown-object-moves'),
     ]),
     spawns: {
-      SpeechBubble: actorSpawns[SpawnPreset.SpeechBubble],
-      FlyingHeart: actorSpawns[SpawnPreset.FlyingHeart],
-      InvisibleProjectile: actorSpawns[SpawnPreset.InvisibleProjectile],
-      Bomb: actorSpawns[SpawnPreset.Bomb],
+      SpeechBubble: recordedSpawn(actorSpawns[SpawnPreset.SpeechBubble]),
+      FlyingHeart: recordedSpawn(actorSpawns[SpawnPreset.FlyingHeart]),
+      InvisibleProjectile: recordedSpawn(actorSpawns[SpawnPreset.InvisibleProjectile]),
+      Bomb: recordedSpawn(actorSpawns[SpawnPreset.Bomb]),
     },
   });
 

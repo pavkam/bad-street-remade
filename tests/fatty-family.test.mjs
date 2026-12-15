@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -16,7 +17,7 @@ test('the fatty family assembles to exactly the values it had as separate tables
   const assembled = JSON.stringify({
     sheets: { Fatty: recordedSheet(actorPoses[EntityKind.Fatty]) },
     moves: Object.fromEntries([await legacyMoves('fatty/moves')]),
-    spawns: { Fatty: actorSpawns[SpawnPreset.Fatty] },
+    spawns: { Fatty: recordedSpawn(actorSpawns[SpawnPreset.Fatty]) },
   });
 
   assert.equal(createHash('sha256').update(assembled).digest('hex'), PINNED);

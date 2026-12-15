@@ -11,14 +11,14 @@ export const fromRight = {
   role: EntityKind.Granny,
   health: 4,
   entry: ENTER_FROM_RIGHT,
-  timeoutSteps: 15,
+  timeoutSeconds: 4.8,
 } as const satisfies ActorSpawn;
 
 export const fromLeft = {
   role: EntityKind.Granny,
   health: 3,
   entry: ENTER_FROM_LEFT,
-  timeoutSteps: 20,
+  timeoutSeconds: 6.4,
 } as const satisfies ActorSpawn;
 
 export const purse = {

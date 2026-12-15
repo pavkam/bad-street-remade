@@ -16,7 +16,7 @@ export const spawn = {
   role: EntityKind.Gorilla,
   health: 5,
   entry: enterFacingLeftAt(360),
-  timeoutSteps: 90,
+  timeoutSeconds: 28.8,
 } as const satisfies ActorSpawn;
 
 /** How the gorilla enters a street. */
