@@ -135,7 +135,7 @@ export class GrannyActor extends CombatantActor {
   }
 
   /**
-   * The bonus counter is capped at RULES.maximumBonus (27) where it grows and floored at 0 where
+   * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where
    * it is spent, so it and its remembered copy always fit a byte. Remembers it and says whether it
    * grew since the last look.
    */

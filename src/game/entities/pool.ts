@@ -17,8 +17,11 @@ const HEIGHT_LANE_COUNT = 4;
 const LANE_BAND_HEIGHT = 42;
 /** The row on which an actor of the lowest height lane starts; higher lanes start above it. */
 const STANDING_ROW = 227;
-/** The row an actor starts on when its artwork variant has no height lane. */
-const SCENE_BASE_HEIGHT = 236;
+
+/** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
+export const FLOOR_ROW = 236;
+/** `targetSlot` of an actor that has chosen no target. */
+export const NO_TARGET = 255;
 
 /** The rows the vertical motion phase (0 to 3) moves an actor by. */
 export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
@@ -105,7 +108,7 @@ export type BoundarySide = 'unset' | 'left' | 'right';
 
 /** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
-  items: Entity[] = Array.from({ length: 5 }, () => ({
+  items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, () => ({
     attackerHeading: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
@@ -172,7 +175,7 @@ export class EntityPool {
   /** The row an actor of `lane` starts on (lane 0 is the highest; the last stands on the row itself). */
   spawnRow(lane: number): number {
     return lane === NO_LANE
-      ? SCENE_BASE_HEIGHT
+      ? FLOOR_ROW
       : STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
   }
 

@@ -9,7 +9,7 @@ import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coo
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import type { EntityPool, SlotSearch } from './pool.js';
+import { type EntityPool, FLOOR_ROW, type SlotSearch } from './pool.js';
 
 /*
  * Coordinate spaces used here.
@@ -32,8 +32,6 @@ const INTERACTION_X_MARGIN = 64;
 const MAX_JUMP_HEIGHT_STEP = 41;
 /** Animation frames the height-driven frame advances for every two lines of height. */
 const HEIGHT_FRAMES_PER_STEP = 3;
-/** Ground line of the lowest lane; the player's crouch-to-floor frame applies exactly here. */
-const FLOOR_LINE = 236;
 const PLAYER_FLOOR_ANIMATION_FRAME = 12;
 
 /**
@@ -251,7 +249,7 @@ export class EntityGeometry {
 
     // Variants without a lane use their own number in its place.
     actor.animationFrame = toByte(
-      (lane === NO_LANE ? variant : lane) === ArtworkVariant.Player && actor.y === FLOOR_LINE
+      (lane === NO_LANE ? variant : lane) === ArtworkVariant.Player && actor.y === FLOOR_ROW
         ? PLAYER_FLOOR_ANIMATION_FRAME
         : 0,
     );

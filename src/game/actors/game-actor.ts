@@ -26,7 +26,7 @@ import { ControlButton } from '../input/control-button.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
-import { ActorWorld, isDepleted, RULES } from './actor-world.js';
+import { ActorWorld, isDepleted, RANDOM_RANGE } from './actor-world.js';
 
 export type { ActorFacing, ActorInteraction, LinkedSpawn } from './actor-world.js';
 
@@ -533,7 +533,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   randomAtLeast(threshold: number): boolean {
-    return this.game.randomInteger(RULES.randomRange) >= threshold;
+    return this.game.randomInteger(RANDOM_RANGE) >= threshold;
   }
 
   /**

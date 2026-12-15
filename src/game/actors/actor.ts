@@ -1,14 +1,13 @@
 import { NO_ARTWORK_VARIANT, NO_LANE } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { toSubpixels } from '../entities/coordinates.js';
-import type { Entity } from '../entities/pool.js';
+import { type Entity, FLOOR_ROW } from '../entities/pool.js';
 import { ActorDirection, FramePhase, MotionPhase } from '../entities/motion-rules.js';
 import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
 const HEIGHT_PERIOD = 256;
-const FLOOR_HEIGHT = 236;
 
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 
@@ -133,7 +132,7 @@ export abstract class Actor {
 
       const lane = variant.spawnLane;
 
-      this.state.y = lane >= NO_LANE ? FLOOR_HEIGHT : this.game.entities.laneGroundRow(lane);
+      this.state.y = lane >= NO_LANE ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
     } else {
       this.state.y =
         (((this.state.y + frame.verticalStep) % HEIGHT_PERIOD) + HEIGHT_PERIOD) % HEIGHT_PERIOD;
