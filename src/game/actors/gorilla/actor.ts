@@ -1,4 +1,5 @@
 import { moves } from './moves.js';
+import { tuning } from './tuning.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
@@ -78,7 +79,7 @@ export class GorillaActor extends CombatantActor {
     for (;;) {
       yield* this.jumpAttack();
 
-      if (this.randomAtLeast(move.jumpAgainThreshold)) {
+      if (this.chance(tuning.boundaryApproach.jumpAgainPercent)) {
         continue;
       }
 
@@ -198,12 +199,12 @@ export class GorillaActor extends CombatantActor {
     this.game.renderer.requestResponse(SHORT_RENDERER_RESPONSE);
   }
 
-  /** Whether the player is within 33 pixels, close enough for the projectile attack. */
+  /** Whether the player is within 66 world units, close enough for the projectile attack. */
   isPlayerWithinProjectileRange(): boolean {
     return this.horizontalPlayerDistance() < PROJECTILE_RANGE;
   }
 
-  /** Whether the player is within 45 pixels, close enough to leap at. */
+  /** Whether the player is within 90 world units, close enough to leap at. */
   isPlayerWithinLeapRange(): boolean {
     return this.horizontalPlayerDistance() < LEAP_RANGE;
   }

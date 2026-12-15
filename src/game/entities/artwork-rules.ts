@@ -19,12 +19,10 @@ interface SpriteRegion {
 
 export interface AssetVariantDefinition {
   readonly region: SpriteRegion;
-  /** Sprite width in pixels. */
+  /** The variant's width in world units: the tile columns it claims. */
   readonly width: number;
   readonly heightLane: number;
   readonly spawnLane: number;
-  /** Twice the width: linked anchors are measured in scene units. */
-  readonly linkedAnchorWidth: number;
   /** Whether the variant lays its picture over the shared tile pool (the player and props do not). */
   readonly shared: boolean;
   /** The variant tried instead when this one is taken; shared variants of a pair have one. */
@@ -85,19 +83,18 @@ const PLAYER_SPRITE: SpriteRegion = {
 };
 const PROP_SPRITE: SpriteRegion = { budget: PROP_BUDGET, row: 0, column: 0, rows: 1, columns: 1 };
 
-/** A variant's sprite is as wide as its tile columns; its linked anchor is measured in scene units. */
+/** A variant is as wide, in world units, as the tile columns it claims. */
 type VariantMeasures = Omit<AssetVariantDefinition, 'twin'>;
 
-/** A variant's sprite is as wide as its tile columns; its linked anchor is measured in scene units. */
+/** A variant is as wide, in world units, as the tile columns it claims. */
 function measures(region: SpriteRegion, lane: number, shared: boolean): VariantMeasures {
-  const width = region.columns * TILE_WIDTH_PIXELS;
+  const width = region.columns * TILE_COLUMN_UNITS;
 
   return {
     region,
     width,
     heightLane: lane,
     spawnLane: lane,
-    linkedAnchorWidth: region.columns * TILE_COLUMN_UNITS,
     shared,
   };
 }

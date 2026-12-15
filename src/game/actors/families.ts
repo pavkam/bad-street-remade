@@ -1,5 +1,6 @@
 import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { ActorSpawn } from '../entities/entry.js';
+import type { IndexedBitmap } from '../../resources.js';
 import { EntityKind } from '../entities/kinds.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { CombatantActor } from './combatant.js';
@@ -29,12 +30,10 @@ import { BasketballActor } from './basket-baller/ball-actor.js';
 import { ball as basketBallerBall, spawn as basketBallerSpawn } from './basket-baller/spawn.js';
 import { hits as basketBallerHits } from './basket-baller/hits.js';
 import { GrannyActor } from './granny/actor.js';
-import {
-  BombActor,
-  FlyingHeartActor,
-  GrannyPurseActor,
-  InvisibleProjectileActor,
-} from './props/thrown-object-actor.js';
+import { GrannyPurseActor } from './granny/purse-actor.js';
+import { BombActor } from './props/bomb-actor.js';
+import { FlyingHeartActor } from './props/flying-heart-actor.js';
+import { InvisibleProjectileActor } from './props/invisible-projectile-actor.js';
 import {
   fromLeft as grannyFromLeft,
   fromRight as grannyFromRight,
@@ -97,7 +96,7 @@ export interface ActorFamily {
    * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
    * (`hopper/walk.bmp`): exactly the pictures its poses name, no more and no fewer.
    */
-  readonly pictures?: Readonly<Record<string, Uint8Array>>;
+  readonly pictures?: Readonly<Record<string, IndexedBitmap>>;
 }
 
 function family(declaration: ActorFamily): ActorFamily {
@@ -372,7 +371,7 @@ function checkOwnSheet(kind: number, { poses, sheet }: ActorKind): void {
  */
 function checkPictures(
   kinds: Readonly<Record<number, ActorKind>>,
-  pictures: Readonly<Record<string, Uint8Array>>,
+  pictures: Readonly<Record<string, IndexedBitmap>>,
 ): void {
   const named = new Map<string, string>();
 

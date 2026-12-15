@@ -27,7 +27,7 @@ export type GameHudContext = TileContext &
       | 'playerCount'
       | 'stageSecondsRemaining'
     >;
-    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot'>;
+    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'enemies'>;
     readonly highScores: Pick<HighScores, 'leader'>;
     /** A game starts every player's purse counters from nothing. */
     readonly purse: Pick<PurseBonus, 'reset'>;
@@ -170,19 +170,12 @@ export class GameHud {
       return;
     }
 
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const variant = this.game.entities.slot(entity).artwork;
-
-      if (
-        isUnusedEntityRole(this.game.entities.slot(entity).role) ||
-        entity === this.game.entities.playerEntitySlot ||
-        variant === ArtworkVariant.Prop ||
-        variant === ArtworkVariant.UpperBand
-      ) {
+    for (const { slot, entity } of this.game.entities.enemies()) {
+      if (entity.artwork === ArtworkVariant.Prop || entity.artwork === ArtworkVariant.UpperBand) {
         continue;
       }
 
-      this.opponentSlot = entity;
+      this.opponentSlot = slot;
       this.opponentCountdown = GameParameters.hud.opponentSearchDelayUpdates;
       break;
     }

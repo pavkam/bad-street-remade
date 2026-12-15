@@ -10,7 +10,11 @@ import {
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { localNumber, numberOfPose } from './adapters/pose-numbers.mjs';
 import { formerImage } from './adapters/pose-pictures.mjs';
-import { RECORDED_UNINITIALIZED_HURT, recordedHurt } from './adapters/recorded-hurt.mjs';
+import {
+  inRecordedUnits,
+  RECORDED_UNINITIALIZED_HURT,
+  recordedHurt,
+} from './adapters/recorded-hurt.mjs';
 
 const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
 
@@ -40,7 +44,10 @@ export function flatPoses() {
 
 function snapshot() {
   return {
-    uninitialized: { ...UNINITIALIZED_POSE_GEOMETRY, hurt: RECORDED_UNINITIALIZED_HURT },
+    uninitialized: {
+      ...inRecordedUnits(UNINITIALIZED_POSE_GEOMETRY),
+      hurt: RECORDED_UNINITIALIZED_HURT,
+    },
     poses: flatPoses().map((pose, global) => ({
       global,
       kind: pose.kind,
@@ -70,7 +77,11 @@ test('every pose is one record whose image, number and geometry agree across the
     flat.map((pose) => pose.picture),
   );
   assert.deepEqual(
-    spritePoses.map(({ anchor, drawn }) => ({ anchor, drawn })),
+    spritePoses.map((pose) => {
+      const { anchor, drawn } = inRecordedUnits(pose);
+
+      return { anchor, drawn };
+    }),
     flat.map(({ anchor, drawn }) => ({ anchor, drawn })),
   );
 

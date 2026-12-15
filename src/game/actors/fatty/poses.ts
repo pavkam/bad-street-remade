@@ -1,17 +1,18 @@
 import { EntityKind } from '../../entities/kinds.js';
+import { Band, body, Span } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Fatty's poses, in the order its sprite sheet holds them (never sort it). */
 export const sheet = poseSheet(
   'fatty',
   {
-    WalkWide: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 1 },
-    WalkUpright: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 3 },
-    WalkForward: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 1 },
-    WalkBent: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 3 },
-    StrikeReady: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
-    Grounded: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-    BellyStrike: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
+    WalkWide: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
+    WalkUpright: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 6 },
+    WalkForward: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 2 },
+    WalkBent: { anchor: 48, hurt: body(Span.broad, Band.standing), bearing: 6 },
+    StrikeReady: { anchor: 48, hurt: body(Span.broad, Band.standing) },
+    Grounded: { anchor: 48, hurt: body(Span.broad, Band.low) },
+    BellyStrike: { anchor: 48, hurt: body(Span.broad, Band.standing) },
   },
   {
     stance: 'WalkWide',

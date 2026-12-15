@@ -1,7 +1,6 @@
 import { prepareAction } from './action-cycle.js';
 import type { ActorContext } from './context.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
-import { isUnusedEntityRole } from '../entities/entity-slots.js';
 import type { Actor, ActorServices, ActorUpdate } from './actor.js';
 
 /** What the roster constructs for an entity of one kind. */
@@ -16,7 +15,7 @@ export type ActorClasses = Readonly<Record<number, ActorClass>>;
  * context it hands them. The context holds the roster itself, so it is read when an actor is made.
  */
 export interface ActorRosterContext {
-  readonly entities: Pick<EntityPool, 'items' | 'slot'>;
+  readonly entities: Pick<EntityPool, 'items' | 'slot' | 'inUse'>;
   readonly actorClasses: ActorClasses;
   readonly actorContext: ActorContext;
 }
@@ -65,10 +64,8 @@ export class ActorRoster {
   }
 
   prepareActions(): void {
-    for (let slot = this.game.entities.items.length - 1; slot >= 0; slot--) {
-      if (!isUnusedEntityRole(this.game.entities.slot(slot).role)) {
-        prepareAction(this.create(slot));
-      }
+    for (const { slot } of this.game.entities.inUse()) {
+      prepareAction(this.create(slot));
     }
   }
 

@@ -1,4 +1,4 @@
-import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
+import { ENTITY_CAPACITY } from './entity-slots.js';
 import { FramePhase } from './motion-rules.js';
 
 import type { EntityPool } from './pool.js';
@@ -9,12 +9,10 @@ export class EntityFrames {
 
   /** Show the selected pose; the browser renders its bitmap's pixels directly. */
   updateEntitySpriteFrames(): void {
-    for (const actor of this.entities.items) {
-      if (isUnusedEntityRole(actor.role) || actor.framePhase !== FramePhase.Pending) {
-        continue;
+    for (const { entity } of this.entities.inUse()) {
+      if (entity.framePhase === FramePhase.Pending) {
+        entity.shownPose = entity.selectedPose;
       }
-
-      actor.shownPose = actor.selectedPose;
     }
   }
 

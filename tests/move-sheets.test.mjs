@@ -29,14 +29,9 @@ const PLAYED_BY = {
   'motorcyclist/moves': [K.Motorcyclist],
   'scalper/moves': [K.Scalper, K.InvisibleScalper],
   'props/speech-bubble-moves': [K.SpeechBubble],
-  // The thrown objects play different tables of one module.
-  'props/thrown-object-moves': {
-    // A thrown object's death is the bomb's fuse and blast, whichever object it is.
-    bombFuse: [K.Bomb, K.GrannyPurse, K.FlyingHeart, K.InvisibleProjectile],
-    bonusBounce: [K.GrannyPurse, K.FlyingHeart, K.InvisibleProjectile, K.Bomb],
-    collectableApproach: [K.FlyingHeart],
-    travelingImpact: [K.InvisibleProjectile],
-  },
+  'props/bomb-moves': [K.Bomb],
+  'props/heart-moves': [K.FlyingHeart],
+  'props/projectile-moves': [K.GrannyPurse, K.InvisibleProjectile],
 };
 // The shared reactions and walks name parts and are played by every fighter.
 const SHARED = ['combat-moves', 'movement-moves', 'effect-moves', 'recovery-moves'];

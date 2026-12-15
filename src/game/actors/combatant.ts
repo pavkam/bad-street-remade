@@ -16,7 +16,7 @@ import {
 import { EntityKind } from '../entities/kinds.js';
 import type { ShiftedFrame } from './shared/types.js';
 import { wrapPixels, wrapStep } from '../entities/coordinates.js';
-import { PAGE_WIDTH, sceneCoordinate, toPixels, toWorldUnits } from '../world/projection.js';
+import { PAGE_WIDTH, sceneCoordinate, worldCoordinate } from '../world/projection.js';
 import {
   type ActionSelection,
   canRecoverFromLinkedAttack,
@@ -33,11 +33,11 @@ import { Actor, type ActorInteraction, type ActorSequence, isDepleted } from './
 
 /** The sound sequence number an impact response plays; music resumes after it. */
 const IMPACT_SOUND_SEQUENCE = SoundCueId.HeldStrike;
-/** Pixels added to a stage's enemy reach to decide whether the player is within marginal reach. */
-const REACH_MARGIN = 8;
-/** On the second page the actor has cleared its side once it is more than this many pixels in. */
+/** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
+const REACH_MARGIN = 16;
+/** On the second page the actor has cleared its side once it is more than this many world units in. */
 const SECOND_PAGE_ENTRY_LIMIT = 37;
-/** On the first page the actor has cleared its side once it is left of this pixel. */
+/** On the first page the actor has cleared its side once it is left of this x (world units). */
 const FIRST_PAGE_ENTRY_LIMIT = 24;
 
 /** Shared behavior for this actor family. */
@@ -132,21 +132,20 @@ export abstract class CombatantActor extends Actor {
   }
 
   /**
-   * Whether the player is closer than the stage's reach plus a margin of 8 pixels. The reach is the
-   * stage's `enemyReach` (world units) and the sum is held in a byte of pixels, so it is taken in
-   * pixels and brought back.
+   * Whether the player is closer than the stage's reach plus a margin of 16 world units; the sum
+   * wraps with the world, as the original's byte of pixels did.
    */
   isPlayerWithinMarginalReach(): boolean {
     const { enemyReach } = this.game.streets.definition(this.game.session.active.streetId);
-    const threshold = toWorldUnits(wrapPixels(toPixels(enemyReach) + REACH_MARGIN));
+    const threshold = worldCoordinate(enemyReach + REACH_MARGIN);
 
     return this.horizontalPlayerDistance() < threshold;
   }
 
   /**
    * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
-   * below 256) the actor must be left of x = 24; on the right page it must be more than 37 pixels
-   * past the page start. Both tests are in pixels of the page (x wrapped to a byte).
+   * below 256) the actor must be left of x = 24; on the right page it must be more than 37 units
+   * past the page start. Both tests are in world units of the page (x wrapped to a byte).
    */
   passesEntryLimit(): boolean {
     const pageX = wrapPixels(this.state.x);
@@ -173,7 +172,7 @@ export abstract class CombatantActor extends Actor {
           this.game.geometry.measureNearAnchor(this.slot, pose) -
           ownX
         : this.state.linkedAnchorX +
-          heldArtwork(linked).linkedAnchorWidth -
+          heldArtwork(linked).width -
           this.state.linkedAnchorDelta -
           this.game.geometry.measureFarAnchor(this.slot, pose) -
           ownX;

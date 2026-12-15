@@ -1,3 +1,4 @@
+import { projectedFromPixels } from './adapters/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorSignal, SpawnBehavior } from '../dist/game/actors/action.js';
@@ -38,11 +39,11 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
 
   // Facing is compared after both positions are measured from page column 195, so the player, the
   // scalper and the bomb sit on one side of it: the scalper faces left to the player, right to the bomb.
-  items[0].projectedX = near ? 140 : 100;
-  items[scalperAt].projectedX = 150;
+  items[0].projectedX = projectedFromPixels(near ? 140 : 100);
+  items[scalperAt].projectedX = projectedFromPixels(150);
 
   if (bombAt !== undefined) {
-    items[bombAt].projectedX = 190;
+    items[bombAt].projectedX = projectedFromPixels(190);
   }
 
   const services = game.actionFrames.createEntityActionServices({

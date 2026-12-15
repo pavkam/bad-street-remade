@@ -4,7 +4,7 @@ import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets
 import { Facing, FramePhase } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
 import { wrapPixels, wrapRows } from './coordinates.js';
-import { toWorldUnits } from '../world/projection.js';
+import { worldCoordinate } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
@@ -14,37 +14,43 @@ import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool
 /*
  * Coordinate spaces used here.
  *
- * Scene units: an actor's `x` and its linked anchors. The world is 512 units wide and wraps, and
- * one screen pixel is two scene units. Distances along x that come from pose geometry or
- * from the artwork width are in pixels and are doubled to reach scene units.
+ * World units: an actor's `x`, its `projectedX`, its linked anchors, every reach, every pose's
+ * anchor and hurt box and every artwork width. The world is 512 units wide and wraps.
  *
- * Interaction pixels: `projectedX` is the actor's origin in pixels. Interaction tests add a
- * margin so that the one-byte arithmetic of the original never goes below zero, and every sum
- * wraps at 256.
+ * Interaction extents: `projectedX` is the actor's origin. Interaction tests add a margin, and
+ * every sum wraps at the world's 512 units (see `horizontalExtent`).
  *
  * Heights: `y` counts scene lines downward from the top of the playfield. Pose `floor` and
  * `ceiling` and an interaction's `height` count upward from an actor's ground line, in the same
  * lines.
  */
 
-/** Added to `projectedX` before interaction extents are compared. */
-const INTERACTION_X_MARGIN = 64;
+/**
+ * Added to `projectedX` before interaction extents are compared. The original added it so that its
+ * one-byte arithmetic never went below zero; the sum still wraps at the world's width, so the point
+ * where an extent wraps lies at a projected x of 384 (the world's width less this margin), where
+ * opponents enter, and not at 0.
+ */
+const INTERACTION_X_MARGIN = 128;
 const MAX_JUMP_HEIGHT_STEP = 41;
 /** Animation frames the height-driven frame advances for every two lines of height. */
 const HEIGHT_FRAMES_PER_STEP = 3;
 const PLAYER_FLOOR_ANIMATION_FRAME = 12;
 
-interface HorizontalExtent {
-  /** Lower pixel bound of the extent, wrapped to a byte. */
+export interface HorizontalExtent {
+  /** Lower bound of the extent, in world units wrapped to the world. */
   readonly low: number;
-  /** Upper pixel bound of the extent, wrapped to a byte. */
+  /** Upper bound of the extent, in world units wrapped to the world. */
   readonly high: number;
 }
 
 /**
  * The span an extent covers along x. `near` and `far` are distances from the actor's origin in
  * the direction it faces. A mirrored actor first moves its origin by the pose anchor to the other
- * side of its picture, then measures the same distances to the left.
+ * side of its picture, then measures the same distances to the left. Distances are signed world
+ * units: a sum wraps at the world's width, so a distance and the same distance plus 512 give the
+ * same extent. An extent that straddles the wrap point at projected x 384 has its low bound above
+ * its high bound and never matches: the original behaves so, and enemies enter just there.
  */
 function horizontalExtent(
   projectedX: number,
@@ -53,15 +59,15 @@ function horizontalExtent(
   near: number,
   far: number,
 ): HorizontalExtent {
-  let origin = wrapPixels(projectedX + INTERACTION_X_MARGIN);
+  let origin = worldCoordinate(projectedX + INTERACTION_X_MARGIN);
 
   if (mirrored) {
-    origin = wrapPixels(origin + anchor);
+    origin = worldCoordinate(origin + anchor);
   }
 
   return mirrored
-    ? { low: wrapPixels(origin - far), high: wrapPixels(origin - near) }
-    : { low: wrapPixels(origin + near), high: wrapPixels(origin + far) };
+    ? { low: worldCoordinate(origin - far), high: worldCoordinate(origin - near) }
+    : { low: worldCoordinate(origin + near), high: worldCoordinate(origin + far) };
 }
 
 /** Measures where each entity is, what it touches and what it overlaps. */
@@ -80,14 +86,14 @@ export class EntityGeometry {
     return pose ?? UNINITIALIZED_POSE_GEOMETRY;
   }
 
-  /** Pixels between a pose's two origins: facing right at its anchor, facing left at the far edge. */
-  mirrorOffsetPixels(variant: AssetVariantDefinition, pose: Pose | undefined): number {
+  /** World units between a pose's two origins: facing right at its anchor, facing left at the far edge. */
+  mirrorOffset(variant: AssetVariantDefinition, pose: Pose | undefined): number {
     return variant.width - this.frameAnchor(pose);
   }
 
-  /** The same offset in scene units, wrapped to a byte as the original stores it. */
+  /** The same offset wrapped to a byte of world units, as the original stores it. */
   mirrorShift(variant: AssetVariantDefinition, pose: Pose | undefined): number {
-    return wrapPixels(toWorldUnits(this.mirrorOffsetPixels(variant, pose)));
+    return wrapPixels(this.mirrorOffset(variant, pose));
   }
 
   measureNearAnchor(entity: number, pose: Pose | undefined): number {
@@ -104,7 +110,21 @@ export class EntityGeometry {
     const actor = this.entities.slot(entity);
     const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
 
-    return wrapPixels(toWorldUnits(width));
+    return wrapPixels(width);
+  }
+
+  /** Where `candidate` can be hit along x, in world units wrapped to the world. */
+  hurtExtentOf(candidate: number): HorizontalExtent {
+    const target = this.entities.slot(candidate);
+    const hurt = this.frameDefinition(target.geometryPose).hurt;
+
+    return horizontalExtent(
+      target.projectedX,
+      target.geometryFacing !== Facing.Right,
+      this.frameAnchor(target.geometryPose),
+      hurt.near,
+      hurt.far,
+    );
   }
 
   /**
@@ -125,17 +145,7 @@ export class EntityGeometry {
       reach.near,
       reach.far,
     );
-    const hurt = this.frameDefinition(target.geometryPose).hurt;
-    const hurtExtent = horizontalExtent(
-      target.projectedX,
-      target.geometryFacing !== Facing.Right,
-      this.frameAnchor(target.geometryPose),
-      hurt.near,
-      hurt.far,
-    );
-
-    this.entities.interactionNear = hurtExtent.low;
-    this.entities.interactionFar = hurtExtent.high;
+    const hurtExtent = this.hurtExtentOf(candidate);
     const edge = target.projectedX < actor.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
@@ -149,14 +159,14 @@ export class EntityGeometry {
   ): boolean {
     const target = this.entities.slot(candidate);
     const hurt = this.frameDefinition(target.geometryPose).hurt;
-    const floorDistance = wrapRows(toWorldUnits(hurt.floor));
-    const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
+    const floorDistance = wrapRows(hurt.floor);
+    const ceilingDistance = wrapRows(hurt.ceiling);
     const ground = target.groundRow;
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const attackerGround = this.entities.slot(entity).groundRow;
-    const reachTop = wrapRows(wrapRows(toWorldUnits(reach.height)) + attackerGround);
-    const reachBottom = wrapRows(wrapRows(toWorldUnits(reach.heightBottom)) + attackerGround);
+    const reachTop = wrapRows(reach.height + attackerGround);
+    const reachBottom = wrapRows(reach.heightBottom + attackerGround);
 
     // A strike at one height has its top and bottom meet, which is the original's single test.
     if (reachTop <= reachBottom) {

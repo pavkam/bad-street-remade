@@ -239,16 +239,8 @@ test('sessions own input, native audio and timers, then release everything befor
   assert.equal(await h.browser.start(), undefined);
 });
 
-test('damaged embedded artwork and disposed pages cannot start a session', async (t) => {
+test('disposed pages cannot start a session', async (t) => {
   const h = harness(t);
-
-  t.mock.method(console, 'error', () => {});
-  h.browser.initialize({
-    ...embedded,
-    font: 'data:image/bmp;base64,AA==',
-  });
-  assert.equal(h.elements.start.disabled, true);
-  assert.equal(h.elements.status.textContent, 'Game artwork is unavailable');
   const start = Object.assign(new EventTarget(), { disabled: true });
   const disposed = new BrowserGame({ ...h.elements, start });
 

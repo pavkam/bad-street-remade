@@ -29,12 +29,14 @@ export function variantNumber(variant) {
 
 /** The variant table as it was recorded: one record of the five measures per variant. */
 export function recordedVariantTable() {
-  return ASSET_VARIANTS.map(({ region, width, heightLane, spawnLane, linkedAnchorWidth }) => ({
+  // A variant holds its width in world units; the original recorded it in pixels, and the linked
+  // anchor's width (scene units) was that width in world units.
+  return ASSET_VARIANTS.map(({ region, width, heightLane, spawnLane }) => ({
     region,
-    width,
+    width: width / 2,
     heightLane,
     spawnLane,
-    linkedAnchorWidth,
+    linkedAnchorWidth: width,
   }));
 }
 

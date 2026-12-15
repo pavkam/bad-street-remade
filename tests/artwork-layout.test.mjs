@@ -87,11 +87,13 @@ const CONFLICTS = [
 
 test('each artwork variant keeps its sprite size, lanes and linked-anchor width', () => {
   assert.deepEqual(
-    ASSET_VARIANTS.map(({ width, heightLane, spawnLane, linkedAnchorWidth }) => ({
-      width,
+    // The variants hold their width in world units; the original held it in pixels, and the
+    // linked anchor was that width in scene units: what the variant's width is now.
+    ASSET_VARIANTS.map(({ width, heightLane, spawnLane }) => ({
+      width: width / 2,
       heightLane,
       spawnLane,
-      linkedAnchorWidth,
+      linkedAnchorWidth: width,
     })),
     VARIANTS,
   );
@@ -129,7 +131,7 @@ const ORIGINAL_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12];
 
 test("the original frame-bottom table is the variants' widths", () => {
   assert.deepEqual(
-    ASSET_VARIANTS.map(({ width }) => width),
+    ASSET_VARIANTS.map(({ width }) => width / 2),
     ORIGINAL_FRAME_BOTTOMS,
   );
 });
