@@ -33,6 +33,7 @@ export function opposingDirectionsHeld(mask: number): boolean {
   );
 }
 
+/** Kept as a shift register: the history byte is observable (a held button's rhythm), so the arithmetic is the rule. */
 function shiftFireHistory(history: number, fire: boolean): number {
   return (history >>> 1) | (fire ? NEWEST_FIRE_SAMPLE : 0);
 }
