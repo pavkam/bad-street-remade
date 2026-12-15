@@ -6,7 +6,7 @@ import type {
   SoundCue,
   Vibrato,
 } from './music.js';
-import { sameRefreshOffset, sweepFrequency } from './frequency.js';
+import { sameRefreshOffset, sweepFrequency } from './pc-speaker-model.js';
 
 /** Octaves the original's frequency table covers; a transposition outside them is silent. */
 const OCTAVE_COUNT = 16;

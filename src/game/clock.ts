@@ -1,13 +1,10 @@
+import { NOMINAL_TICKS_PER_SECOND, UPDATES_PER_FRAME } from './units.js';
+
 export const MILLISECONDS_PER_SECOND = 1000;
-/** The game's clock runs at 18 ticks a second; every wait and cue duration is counted in them. */
-export const NOMINAL_TICKS_PER_SECOND = 18;
 /** A gap this long between two clock reads (a paused tab, say) counts as a single tick. */
 export const MAX_CONTIGUOUS_TICK_GAP = 9;
 /** Frames this far behind the clock are dropped (the frame counter restarts) instead of caught up. */
 export const FRAME_BACKLOG_RESET = 18;
-
-/** The game updates one paced frame stands for: the scene advances this many between two clock ticks. */
-export const UPDATES_PER_FRAME = 3;
 
 /** The updates a wait still has to cover after one more paced frame: down to zero and no further. */
 export function updatesLeftAfterFrame(updates: number): number {
