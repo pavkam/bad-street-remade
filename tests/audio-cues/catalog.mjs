@@ -116,6 +116,8 @@ export async function originalScoreRecords(root) {
 
 /** Families whose moves moved beside their actor class. */
 const MOVES_MODULE = {
+  combat: 'game/actors/shared/combat-moves.js',
+  recovery: 'game/actors/shared/recovery-moves.js',
   player: 'game/actors/player/moves.js',
   'speech-bubble': 'game/actors/props/speech-bubble-moves.js',
   'thrown-object': 'game/actors/props/thrown-object-moves.js',

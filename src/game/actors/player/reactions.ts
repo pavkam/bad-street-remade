@@ -1,4 +1,4 @@
-import { COMBAT_MOVES } from '../../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { PLAYER_MOVES } from './moves.js';
 import { requiredAt } from '../../encoding.js';
 import { ActionMode, LinkedState, sameIdentity } from '../action.js';

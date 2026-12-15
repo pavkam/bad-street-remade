@@ -57,7 +57,7 @@ interface SuspendedAction {
 
 /** Action ownership: reactions select methods, and suspended generators retain local progress. */
 
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from './shared/combat-moves.js';
 
 export abstract class GameActor extends ActorWorld {
   private readonly reactions: Record<ReactionPhase, ActorReaction | null> = {

@@ -1,5 +1,5 @@
 import { InteractionId } from '../../../data/hits.js';
-import { step } from '../../../data/actor-animations/frames.js';
+import { step } from '../shared/frames.js';
 import { mafiosoBladeSheet } from './poses.js';
 
 const poses = mafiosoBladeSheet.frames;

@@ -1,8 +1,8 @@
 import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { AssetVariantId } from '../../../data/actor-animations/combat.js';
-import { motionOptions, step } from '../../../data/actor-animations/frames.js';
+import { AssetVariantId } from '../shared/combat-moves.js';
+import { motionOptions, step } from '../shared/frames.js';
 import { grannySheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
 

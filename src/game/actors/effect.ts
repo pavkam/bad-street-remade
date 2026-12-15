@@ -1,4 +1,4 @@
-import { RECOVERY_MOVES } from '../../data/actor-animations/recovery.js';
+import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import { wrapRows } from '../entities/coordinates.js';

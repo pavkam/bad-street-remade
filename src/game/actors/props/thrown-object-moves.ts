@@ -1,6 +1,6 @@
 import { InteractionId } from '../../../data/hits.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { motionOptions, step } from '../../../data/actor-animations/frames.js';
+import { motionOptions, step } from '../shared/frames.js';
 import { bombSheet } from './poses.js';
 
 const bombPoses = bombSheet.frames;
