@@ -8,6 +8,7 @@ import {
   FAMILIES,
   interactionsOf,
   rolesOf,
+  sheetsOf,
   spawnsOf,
 } from './actors/families.js';
 import type { ActorSpawn } from './entities/entry.js';
@@ -92,6 +93,7 @@ export class GameComponents {
 
     checkFamilies(families);
     const roles = rolesOf(families);
+    const sheets = sheetsOf(families);
     const interactions = interactionsOf(families);
 
     this.actorClasses = actorClassesOf(families);
@@ -234,6 +236,7 @@ export class GameComponents {
     });
     this.actorContext = {
       roles,
+      sheets,
       interactions,
       entities: this.entities,
       actors: this.actors,

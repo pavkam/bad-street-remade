@@ -1,3 +1,4 @@
+import { type BitmapSize, bitmapSize } from './bitmap-size.js';
 import spriteSizes from './compiled-sprite-sizes.js';
 
 /**
@@ -140,13 +141,19 @@ export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
   reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
+  pictures?: Readonly<Record<string, Uint8Array>>,
 ): PoseSheet<Name> {
+  const sizeOf = (image: string): BitmapSize | undefined =>
+    pictures === undefined
+      ? spriteSizes[image]
+      : // A family's own sheet reads the sizes from the pictures it brings.
+        sizeOfPicture(pictures[image]);
   const names = Object.keys(poses) as Name[];
   const records = Object.fromEntries(
     names.map((name) => {
       const image = pictureOf(folder, name, poses[name], poses);
 
-      return [name, { image, ...geometryOf(image, poses[name]) }];
+      return [name, { image, ...geometryOf(image, poses[name], sizeOf) }];
     }),
   ) as Record<Name, Pose>;
 
@@ -155,6 +162,10 @@ export function poseSheet<const Name extends string>(
   ) as Partial<Record<ReactionRole, Pose>>;
 
   return { folder, poses: records, reactions: reactionPoses };
+}
+
+function sizeOfPicture(bytes: Uint8Array | undefined): BitmapSize | undefined {
+  return bytes === undefined ? undefined : bitmapSize(bytes);
 }
 
 /** The sprite file that draws a pose: its own, or the one of the pose it shares a picture with. */
@@ -184,7 +195,11 @@ function pictureOf(
 }
 
 /** The pose's full geometry: authored as is, or completed from its bitmap's size. */
-function geometryOf(image: string, pose: PoseGeometry | PoseDraft): PoseGeometry {
+function geometryOf(
+  image: string,
+  pose: PoseGeometry | PoseDraft,
+  sizeOf: (image: string) => BitmapSize | undefined,
+): PoseGeometry {
   if ('drawn' in pose) {
     return pose;
   }
@@ -195,7 +210,7 @@ function geometryOf(image: string, pose: PoseGeometry | PoseDraft): PoseGeometry
     return { anchor, hurt, drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 } };
   }
 
-  const size = spriteSizes[image];
+  const size = sizeOf(image);
 
   if (size === undefined) {
     throw new RangeError(`No bitmap for pose ${image}`);

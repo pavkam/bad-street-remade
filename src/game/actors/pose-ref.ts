@@ -1,5 +1,5 @@
 import { EntityKind } from '../entities/kinds.js';
-import { actorPoses, sheetOfPose } from './sheets.js';
+import { actorPoses, type ActorSheets } from './sheets.js';
 import type { Pose, PoseRef, ReactionRole } from './shared/pose-sheet.js';
 
 /** One pose of a sheet, by kind and name. */
@@ -86,11 +86,9 @@ const CURLED = new Set<Pose>(
  * must name parts, so a pose object of another sheet (except the mafioso's curled poses, borrowed
  * on purpose) is refused: it would show another kind's picture and hurt box.
  */
-export function poseOf(ref: PoseRef, kind: number): Pose {
+export function poseOf(ref: PoseRef, kind: number, sheets: ActorSheets): Pose {
   if (typeof ref === 'string') {
-    const sheet = actorPoses[kind as keyof typeof actorPoses] as
-      (typeof actorPoses)[keyof typeof actorPoses] | undefined;
-    const found = SHOWN_BY_NUMBER[kind as EntityKind]?.[ref] ?? sheet?.reactions[ref];
+    const found = SHOWN_BY_NUMBER[kind as EntityKind]?.[ref] ?? sheets.poses[kind]?.reactions[ref];
 
     if (found === undefined) {
       throw new RangeError(`Kind ${String(kind)} has no ${ref} pose`);
@@ -99,7 +97,7 @@ export function poseOf(ref: PoseRef, kind: number): Pose {
     return found;
   }
 
-  if (sheetOfPose.get(ref) !== kind && !CURLED.has(ref)) {
+  if (sheets.sheetOfPose.get(ref) !== kind && !CURLED.has(ref)) {
     throw new RangeError(
       `Kind ${String(kind)} cannot show ${ref.image}: it is a pose of another sheet, so the move needs a reaction role`,
     );
