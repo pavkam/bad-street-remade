@@ -40,7 +40,6 @@ const ORIGINAL = {
       at: 19,
       digits: 3,
       resetColorCells: 8,
-      updatesBetweenFlashes: 3,
       dirty: {
         left: 76,
         right: 88,
