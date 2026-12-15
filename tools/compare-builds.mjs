@@ -177,7 +177,8 @@ async function load(directory) {
     here('tests/adapters/play-stage.mjs'),
     here('dist/game/components.js'),
     here('dist/game/entities/motion-rules.js'),
-    here('dist/game/input/control-button.js'),
+    // A build from before the buttons had a module has no set: it is handed the byte.
+    here('dist/game/input/control-button.js').catch(() => ({})),
   ]);
 
   return {
@@ -564,6 +565,29 @@ const newUnits = new Map(
   }),
 );
 const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDirectory)]);
+
+/**
+ * Hold right for a few updates in a stage with nobody to fight, and stop unless the player moves. A
+ * build that ignored the buttons it is handed (a renamed method, a changed type) would otherwise
+ * agree with the other on idle play and pass.
+ */
+function provePlayerMoves(build, label) {
+  const stage = build.startCast({ cast: [], playerX: 100, random: lcg(1) });
+  const before = stage.entities[0].x;
+
+  stage.services.controls.readHeldButtons = () => build.heldButtons(BUTTONS.right);
+
+  for (let update = 0; update < 8; update++) {
+    stage.update();
+  }
+
+  if (stage.entities[0].x === before) {
+    throw new Error(`The ${label} build did not move the player with the right button held`);
+  }
+}
+
+provePlayerMoves(oldBuild, 'old');
+provePlayerMoves(newBuild, 'new');
 
 /** Run a scenario on a build; the new build's unit factors apply to what it reports. */
 function runOn(build, scenario, keepRows) {
