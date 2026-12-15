@@ -49,6 +49,26 @@ export const spritePoses: readonly Pose[] = Object.values(actorPoses).flatMap((s
   Object.values<Pose>(sheet.poses),
 );
 
+/**
+ * Where each pose stands in the numbering the entity still keeps (removed with it): its sheet's
+ * kind, its number in the sheet and its global image number.
+ */
+export const poseNumbers: ReadonlyMap<
+  Pose,
+  { readonly kind: number; readonly local: number; readonly global: number }
+> = (() => {
+  const numbers = new Map<Pose, { kind: number; local: number; global: number }>();
+  let global = 0;
+
+  for (const [kind, sheet] of Object.entries(actorPoses)) {
+    Object.values<Pose>(sheet.poses).forEach((pose, local) => {
+      numbers.set(pose, { kind: Number(kind), local, global: global++ });
+    });
+  }
+
+  return numbers;
+})();
+
 /** The bitmaps in global image order. */
 export const spriteFiles: readonly string[] = spritePoses.map((pose) => pose.image);
 

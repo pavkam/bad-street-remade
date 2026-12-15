@@ -2,7 +2,7 @@ import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
 import { bladeSheet } from './poses.js';
 
-const poses = bladeSheet.frames;
+const poses = bladeSheet.poses;
 
 const UPPER_CUT = { definition: InteractionId.BladeUpperCut, anchor: null } as const;
 const LOWER_CUT = { definition: InteractionId.BladeLowerCut, anchor: null } as const;

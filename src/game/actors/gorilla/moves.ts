@@ -6,9 +6,9 @@ import { step } from '../shared/frames.js';
 import { attackSheet, sheet } from './poses.js';
 import { AssetVariantId } from '../shared/combat-moves.js';
 
-const attackPoses = attackSheet.frames;
+const attackPoses = attackSheet.poses;
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** The leap's flight is the same for the jump attack and the plain leap. */
 const LEAP_FLIGHT = {

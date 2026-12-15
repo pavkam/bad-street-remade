@@ -21,7 +21,7 @@ const CHARGER_KIND = nextKind(FAMILIES);
 const CHARGER_PRESET = nextPreset(FAMILIES);
 const CHARGER_HIT = nextHit(FAMILIES);
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
-const poses = sheet.frames;
+const poses = sheet.poses;
 const RUN = [
   step(poses.WalkWide, { hold: 1, ground: true, speed: 7 }),
   step(poses.WalkUpright, { hold: 1 }),

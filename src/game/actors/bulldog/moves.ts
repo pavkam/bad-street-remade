@@ -3,7 +3,7 @@ import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** Bulldog moves as named steps, in order of play. Decisions stay in the actor's methods. */
 export const moves = {

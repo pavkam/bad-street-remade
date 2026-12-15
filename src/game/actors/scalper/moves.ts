@@ -3,7 +3,7 @@ import { SpawnBehavior } from '../action.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** Scalper moves as named, timed poses. Decisions stay in the actor's methods. */
 export const moves = {

@@ -1,16 +1,14 @@
 import { actorPoses } from '../sheets.js';
-import type { BorrowedPose } from './pose-sheet.js';
+import type { Pose } from './pose-sheet.js';
 import { EntityKind } from '../../entities/kinds.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
-const player = actorPoses[EntityKind.Player].frames;
-const curled = (
-  name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow',
-): BorrowedPose => ({
-  borrowed: { sheet: EntityKind.Mafioso, pose: name },
-});
+const player = actorPoses[EntityKind.Player].poses;
+/** The curled drawings are the mafioso's: another sheet's pose is simply shown. */
+const curled = (name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow'): Pose =>
+  actorPoses[EntityKind.Mafioso].poses[name];
 
 /** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {

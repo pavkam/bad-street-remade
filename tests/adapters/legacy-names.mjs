@@ -1,3 +1,4 @@
+import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { recordedSelectors } from './recorded-selectors.mjs';
 
 // The names the authored tables had before moves, hits and exports dropped their actor's name
@@ -137,15 +138,39 @@ export const LEGACY_HIT_NAMES = {
   Belly: 'FattyBelly',
 };
 
+// The kind whose entity shows each module's poses: a pose of that sheet was recorded by its number
+// in the sheet, any other as an absolute selector.
+const OWNER_KINDS = {
+  'player/moves': EntityKind.Player,
+  'mafioso/moves': EntityKind.Mafioso,
+  'mafioso/blade-moves': EntityKind.MafiosoBlade,
+  'basket-baller/moves': EntityKind.BasketBaller,
+  'basket-baller/ball-moves': EntityKind.Basketball,
+  'granny/moves': EntityKind.Granny,
+  // swingArms is played by the arms' own entity, the rest by the gorilla.
+  'gorilla/moves': [EntityKind.Gorilla, EntityKind.GorillaAttack],
+  'gorilla/attack-moves': EntityKind.GorillaAttack,
+  'bulldog/moves': EntityKind.Bulldog,
+  'karate/moves': EntityKind.KarateGuy,
+  'karate/hands-moves': EntityKind.KarateHands,
+  'fatty/moves': EntityKind.Fatty,
+  'motorcyclist/moves': EntityKind.Motorcyclist,
+  'scalper/moves': EntityKind.Scalper,
+  'props/speech-bubble-moves': EntityKind.SpeechBubble,
+  'props/thrown-object-moves': EntityKind.Bomb,
+};
+
 /** [recorded export name, moves table under its recorded move names] for a family's moves module. */
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
+  const ownerKind = OWNER_KINDS[module];
   const { moves } = await import(`../../dist/game/actors/${module}.js`);
 
   return [
     exportName,
     recordedSelectors(
       Object.fromEntries(Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value])),
+      ownerKind,
     ),
   ];
 }

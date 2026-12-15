@@ -2,7 +2,7 @@ import { SoundCueId } from '../../audio/sound-cues.js';
 import { step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 
-const poses = sheet.frames;
+const poses = sheet.poses;
 
 /** Motorcyclist moves as named poses; he is flung away at a speed that falls every update. */
 export const moves = {

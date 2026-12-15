@@ -51,6 +51,8 @@ export interface PoseSheet<Name extends string> {
   readonly frames: Readonly<Record<Name, number>>;
   /** The number of the pose that plays each reaction role, for the sheets that take part. */
   readonly reactionFrames: Readonly<Partial<Record<ReactionRole, number>>>;
+  /** The pose that plays each reaction role, for the sheets that take part. */
+  readonly reactions: Readonly<Partial<Record<ReactionRole, Pose>>>;
 }
 
 /**
@@ -74,19 +76,25 @@ export type ReactionRole =
   /** The head drawn alone, shown while an actor is thrown overhead. */
   | 'head'
   /** Doubling over from a body blow. */
-  | 'flinch';
-
-/** A drawing of another sheet, shown on an actor that has none like it (the curled poses). */
-export interface BorrowedPose {
-  readonly borrowed: { readonly sheet: number; readonly pose: string };
-}
+  | 'flinch'
+  /** The first of the two drawings a thrown object alternates between in flight and bounce. */
+  | 'thrownFirst'
+  /** The second of those drawings. */
+  | 'thrownSecond'
+  /**
+   * The pose an enemy shows ducking from the player's guard, and the one it holds. The original
+   * plays the player's own pose numbers (22 and 4) on whatever sheet the enemy wears, so each shows
+   * the pose that lies that far into the sheet's place in the sprite order, often another sheet's.
+   */
+  | 'guardDuck'
+  | 'guardReady';
 
 /**
  * Which pose a step shows: a pose of the actor's own sheet by its number (family moves name it
  * through the sheet's `frames`), the part it plays in a shared reaction, or one borrowed from
  * another sheet. `poseSelector` turns it into the number the entity keeps.
  */
-export type PoseRef = number | ReactionRole | BorrowedPose;
+export type PoseRef = Pose | ReactionRole;
 
 /**
  * One pose as it is authored: where its body is and where its picture sits. The picture's width and
@@ -142,7 +150,11 @@ export function poseSheet<const Name extends string>(
     Object.entries(reactions).map(([role, pose]) => [role, frames[pose]]),
   ) as Partial<Record<ReactionRole, number>>;
 
-  return { folder, poses: records, frames, reactionFrames };
+  const reactionPoses = Object.fromEntries(
+    Object.entries(reactions).map(([role, pose]) => [role, records[pose]]),
+  ) as Partial<Record<ReactionRole, Pose>>;
+
+  return { folder, poses: records, frames, reactionFrames, reactions: reactionPoses };
 }
 
 /** The sprite file that draws a pose: its own, or the one of the pose it shares a picture with. */

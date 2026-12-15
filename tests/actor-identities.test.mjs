@@ -18,7 +18,7 @@ import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded-entity.mjs';
 
-const SpeechBubbleImage = actorPoses[EntityKind.SpeechBubble].frames;
+const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
 const GorillaAttackImage = actorPoses[EntityKind.GorillaAttack].frames;
 const MafiosoBladeImage = actorPoses[EntityKind.MafiosoBlade].frames;
 const BombImage = actorPoses[EntityKind.Bomb].frames;
@@ -131,9 +131,9 @@ test('linked attack and drop names agree with their spawning characters', () => 
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {
-  assert.equal(bubbles.showExclamationBubble.pop.pose, SpeechBubbleImage.Exclamation);
-  assert.equal(bubbles.showNiceDogBubble.drift.pose, SpeechBubbleImage.NiceDog);
-  assert.equal(bubbles.showBruteBubble.drift.pose, SpeechBubbleImage.Brute);
+  assert.equal(bubbles.showExclamationBubble.pop.pose, SpeechBubblePoses.Exclamation);
+  assert.equal(bubbles.showNiceDogBubble.drift.pose, SpeechBubblePoses.NiceDog);
+  assert.equal(bubbles.showBruteBubble.drift.pose, SpeechBubblePoses.Brute);
   assert.deepEqual(
     inPoseOrder(BUNDLED_ARTWORK.sprites).slice(115, 118),
     [
