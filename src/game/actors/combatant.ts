@@ -152,6 +152,21 @@ export abstract class CombatantActor extends GameActor {
     yield this.refresh();
   }
 
+  /** The lifted actor is thrown down: the slam costs it health and scores for the attacker. */
+  private *slamDown(move: typeof COMBAT_MOVES.heldLiftReaction): ActorSequence {
+    this.nudge(move.slamShift);
+    yield this.presentFrame(move.slamDrop);
+    this.stopReaction('always');
+    this.hurt(move.healthCost);
+    this.award(move.scoreAward);
+
+    do {
+      yield this.presentFrame(move.slam);
+    } while (this.repeat(move.slamCycles));
+
+    this.replaceAsset(move.restoreVariant);
+  }
+
   protected *heldLiftReaction(): ActorSequence {
     const move = COMBAT_MOVES.heldLiftReaction;
 
@@ -178,17 +193,7 @@ export abstract class CombatantActor extends GameActor {
           return;
         }
       } else {
-        this.nudge(move.slamShift);
-        yield this.presentFrame(move.slamDrop);
-        this.stopReaction('always');
-        this.hurt(move.healthCost);
-        this.award(move.scoreAward);
-
-        do {
-          yield this.presentFrame(move.slam);
-        } while (this.repeat(move.slamCycles));
-
-        this.replaceAsset(move.restoreVariant);
+        yield* this.slamDown(move);
       }
     }
 
@@ -390,6 +395,35 @@ export abstract class CombatantActor extends GameActor {
     }
   }
 
+  /** A fatty is too heavy to curl: it lands, or breaks free of the attacker, and the hit is over. */
+  private *fattyThrown(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
+    this.restoreMusicAfterImpactSound();
+
+    if (!this.replaceAsset(move.restoreVariant)) {
+      yield this.presentFrame(move.landing);
+      yield this.refresh();
+
+      return;
+    }
+
+    yield* this.struggleFree(move.fattyStruggle);
+  }
+
+  /** The curled variant is free: the actor curls up, hands recovery to the idle check and spins. */
+  private *curlUp(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
+    if (!this.assignCurrentAssetAction()) {
+      this.nudge(move.curlShift);
+    }
+
+    this.react('always', () => this.linkedRecoveryIdle(), {
+      create: () => this.leaveTransformedHit(),
+    });
+    this.nudge(move.launchShift);
+    yield this.presentFrame(move.curlUp);
+
+    yield* this.curlSpin(move);
+  }
+
   protected *transformedHitReaction(): ActorSequence {
     const move = COMBAT_MOVES.transformedHitReaction;
 
@@ -407,32 +441,13 @@ export abstract class CombatantActor extends GameActor {
       yield this.presentFrame(move.launch);
 
       if (this.currentRoleIsFatty()) {
-        this.restoreMusicAfterImpactSound();
-
-        if (!this.replaceAsset(move.restoreVariant)) {
-          yield this.presentFrame(move.landing);
-          yield this.refresh();
-
-          return;
-        }
-
-        yield* this.struggleFree(move.fattyStruggle);
+        yield* this.fattyThrown(move);
 
         return;
       }
 
       if (this.replaceAsset(move.curledVariant)) {
-        if (!this.assignCurrentAssetAction()) {
-          this.nudge(move.curlShift);
-        }
-
-        this.react('always', () => this.linkedRecoveryIdle(), {
-          create: () => this.leaveTransformedHit(),
-        });
-        this.nudge(move.launchShift);
-        yield this.presentFrame(move.curlUp);
-
-        yield* this.curlSpin(move);
+        yield* this.curlUp(move);
       }
 
       this.restoreAssetVariant();

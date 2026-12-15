@@ -98,16 +98,20 @@ export class GorillaActor extends CombatantActor {
 
       yield* this.leap();
 
-      // Once he has leapt at the player he stalks them until a reaction takes over.
-      for (;;) {
-        if (this.isPlayerWithinMarginalReach()) {
-          yield this.presentFrame(move.beforeProjectile);
-          yield* this.projectileAttack();
-          this.face('reverse');
-        }
+      yield* this.stalk(move);
+    }
+  }
 
-        yield* this.walk();
+  /** Once he has leapt at the player he stalks them until a reaction takes over. */
+  private *stalk(move: typeof moves.boundaryApproach): ActorSequence {
+    for (;;) {
+      if (this.isPlayerWithinMarginalReach()) {
+        yield this.presentFrame(move.beforeProjectile);
+        yield* this.projectileAttack();
+        this.face('reverse');
       }
+
+      yield* this.walk();
     }
   }
 

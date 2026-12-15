@@ -62,6 +62,11 @@ export class GrannyActor extends CombatantActor {
       return;
     }
 
+    yield* this.showOff(move);
+  }
+
+  /** She shakes the purse, faster and faster, and may rise from the ground, until she walks on. */
+  private *showOff(move: typeof moves.rewardCheck): ActorSequence {
     this.face('linked');
 
     yield* this.presentFrames(move.shakeSlowly);
@@ -79,21 +84,25 @@ export class GrannyActor extends CombatantActor {
     this.state.actionMode = ActionMode.Locked;
 
     if (this.replaceAsset(move.liftOffVariant)) {
-      yield* this.presentFrames(move.lift);
-
-      do {
-        yield* this.presentFrames(move.hover);
-      } while (this.repeat(move.extraHovers));
-
-      yield* this.presentFrames(move.descent);
-
-      this.replaceAsset(move.restoreVariant);
+      yield* this.liftOff(move);
     }
 
     this.state.actionMode = ActionMode.Interruptible;
     yield this.presentFrame(move.walkStep);
 
     yield* this.presentFrames(move.shakeDown);
+  }
+
+  private *liftOff(move: typeof moves.rewardCheck): ActorSequence {
+    yield* this.presentFrames(move.lift);
+
+    do {
+      yield* this.presentFrames(move.hover);
+    } while (this.repeat(move.extraHovers));
+
+    yield* this.presentFrames(move.descent);
+
+    this.replaceAsset(move.restoreVariant);
   }
 
   protected *walk(): ActorSequence {
