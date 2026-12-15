@@ -44,34 +44,42 @@ function streetPicture(
   };
 }
 
+async function unpack(text: string): Promise<Uint8Array> {
+  const compressed = Uint8Array.from(atob(text), (byte) => byte.charCodeAt(0));
+  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+/** One picture for every checkpoint of a street: the opening, with the checkpoint's patch redrawn. */
 async function readProfile(
   street: CompiledStreet,
   profile: DisplayProfile,
 ): Promise<readonly StreetPicture[]> {
   const { width, height } = street;
-  const compressed = Uint8Array.from(atob(street.images[profile]), (byte) => byte.charCodeAt(0));
-  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  let next = width * height;
-  const openingPixels = bytes.subarray(0, next);
-  const opening = streetPicture(width, height, openingPixels);
-  const entries = street.patches.map((patch) => {
-    if (!patch) {
-      return opening;
-    }
+  const openingPixels = await unpack(street.opening[profile]);
 
-    const pixels = bytes.subarray(next, next + patch.width * patch.height);
-
-    next += pixels.length;
-
-    return streetPicture(width, height, openingPixels, { ...patch, pixels });
-  });
-
-  if (next !== bytes.length) {
+  if (openingPixels.length !== width * height) {
     throw new Error(`Invalid ${profile} street picture size`);
   }
 
-  return entries;
+  const opening = streetPicture(width, height, openingPixels);
+
+  return Promise.all(
+    street.checkpoints.map(async (checkpoint) => {
+      if (!checkpoint) {
+        return opening;
+      }
+
+      const pixels = await unpack(checkpoint.pixels[profile]);
+
+      if (pixels.length !== checkpoint.width * checkpoint.height) {
+        throw new Error(`Invalid ${profile} checkpoint patch size`);
+      }
+
+      return streetPicture(width, height, openingPixels, { ...checkpoint, pixels });
+    }),
+  );
 }
 
 const pictures = new Map<number, Readonly<Record<DisplayProfile, readonly StreetPicture[]>>>();
