@@ -68,7 +68,7 @@ const TO_BYTE = {
   // The original counted a position in screen pixels, a byte; the game counts world units.
   projectedX: pixelsFromProjected,
   // The original marked "the hit set no anchor" with the byte 128.
-  linkedAnchorDelta: (anchor) => (anchor === null ? 128 : anchor),
+  linkedAnchorDelta: (shift) => (shift === undefined ? 128 : shift),
   // The original marked "no timer" with the byte 255.
   timeout: (steps) => (steps === null ? 255 : steps),
   // The original compared the linked state's byte by order: 0, 1, 254, 255.
@@ -96,7 +96,7 @@ const FROM_BYTE = {
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),
-  linkedAnchorDelta: (byte) => (byte === 128 ? null : byte),
+  linkedAnchorDelta: (byte) => (byte === 128 ? undefined : byte),
   timeout: (byte) => (byte === 255 ? null : byte),
   linkedState: (byte) => lookup(LINKED_STATE_NAMES, byte, 'linked state byte'),
   interactionDescriptor: (index) => ORIGINAL_HITS[index],
@@ -127,6 +127,8 @@ const RENAMED = {
   assetVariant: 'artwork',
   previousAssetVariant: 'previousArtwork',
   retainedAssetVariant: 'untransformedArtwork',
+  linkedAnchorDelta: 'anchorShift',
+  linkedAnchorX: 'strikerAnchorX',
   interactionDescriptor: 'struckBy',
   targetSlot: 'target',
   linkedSlot: 'linked',
