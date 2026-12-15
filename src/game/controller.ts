@@ -3,7 +3,7 @@ import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
-import type { GameArtwork, IndexedBitmap } from '../resources.js';
+import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 
 import { ControlButton, SoundSequence } from './game-rules.js';
 import type { LevelRegistry } from './levels/registry.js';
@@ -40,8 +40,16 @@ export class GameExit extends Error {
 }
 export class BadstrGame {
   readonly components: GameComponents;
+  private spriteImages: readonly IndexedBitmap[] | undefined;
+
+  /** The sprite pictures by pose number, resolved from their names the first time they are drawn. */
   get sprites(): readonly IndexedBitmap[] {
-    return this.assets.sprites;
+    this.spriteImages ??= spriteImagesInPoseOrder(
+      this.assets.sprites,
+      this.components.definitions.frames,
+    );
+
+    return this.spriteImages;
   }
 
   readonly buffers: VideoBuffers;
