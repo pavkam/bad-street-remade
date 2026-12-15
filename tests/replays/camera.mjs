@@ -141,7 +141,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
 
       if (input.impact) {
-        renderer.requestResponse(3);
+        renderer.response.request(3);
       }
 
       background.updateStreetCues();

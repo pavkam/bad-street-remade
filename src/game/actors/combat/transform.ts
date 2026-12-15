@@ -21,6 +21,7 @@ export function* restoreTransformedAsset(actor: Actor): ActorSequence {
 /** The fatty breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
 export function* struggleFree(actor: CombatantActor, frames: readonly ActorFrame[]): ActorSequence {
   actor.setPlayerAttackerHeading();
+  actor.game.renderer.response.requestForHit();
 
   yield* actor.presentFrames(frames);
 

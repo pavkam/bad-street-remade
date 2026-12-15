@@ -299,7 +299,7 @@ function workspaceReset() {
   );
   entities.playerEntitySlot = 3;
   entities.currentEntitySlot = 2;
-  renderer.requestResponse(9);
+  renderer.response.request(9);
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
   purseOwner = game;

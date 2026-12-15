@@ -195,11 +195,11 @@ export function displayedDigitsOf(player) {
 // How the renderer holds its boundary-response latch and the prop's line count. The captures speak
 // in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
 export function boundaryResponseHeldOf(renderer) {
-  return Number(renderer.boundaryResponseHeld);
+  return Number(renderer.response.streetEdgeHeld);
 }
 
 export function holdBoundaryResponse(renderer) {
-  renderer.boundaryResponseHeld = true;
+  renderer.response.holdStreetEdge();
 }
 
 export function propDoubledLinesOf(renderer) {
@@ -208,5 +208,5 @@ export function propDoubledLinesOf(renderer) {
 
 /** The renderer's hit response as the original's byte recorded it: the updates left, or 255 for none. */
 export function responseCountOf(renderer) {
-  return renderer.responseUpdates ?? 255;
+  return renderer.response.updates ?? 255;
 }

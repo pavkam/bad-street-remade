@@ -7,6 +7,7 @@ import {
   MotionPhase,
 } from './motion-rules.js';
 
+import type { HitResponse } from '../rendering/scene/hit-response.js';
 import { fromSubpixels, pendingStepDistance, toSubpixels, wrapRows } from './coordinates.js';
 import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
 
@@ -31,7 +32,7 @@ export class EntityMotion {
   constructor(
     private readonly entities: EntityPool,
     private readonly geometry: EntityGeometry,
-    private readonly boundary: { requestBoundaryResponse(): void },
+    private readonly screen: { readonly response: Pick<HitResponse, 'requestForStreetEdge'> },
   ) {}
 
   scrollActorsLeft(distancePixels: number): void {
@@ -155,7 +156,7 @@ export class EntityMotion {
       return;
     }
 
-    this.boundary.requestBoundaryResponse();
+    this.screen.response.requestForStreetEdge();
     this.setFacing(entity, outsideRight);
   }
 

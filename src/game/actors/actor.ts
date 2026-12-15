@@ -64,8 +64,6 @@ export interface ActorUpdate {
   readonly removed: boolean;
 }
 
-/** The renderer's response count after the player's attacker heading is set from an actor. */
-const SIDE_RESPONSE_RENDERER_COUNT = 20;
 /** Projected x, in world units, that an actor must be strictly between to count as in its exit band. */
 const EXIT_BAND_START = 338;
 const EXIT_BAND_END = 442;
@@ -530,7 +528,6 @@ export abstract class Actor {
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
-    this.game.renderer.requestResponse(SIDE_RESPONSE_RENDERER_COUNT);
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
