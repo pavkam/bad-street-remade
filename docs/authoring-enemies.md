@@ -20,7 +20,7 @@ from the real code or from them:
 - **Preset.** A numbered way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
-- **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a bitmap pixel): positions, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`). Only a pose sheet's own measurements (`anchor`, hurt boxes, sizes) are in bitmap pixels.
+- **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`).
 
 ## Imports
 
@@ -59,14 +59,25 @@ A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared
 bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
 so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 
-- `anchor`: pixels from the picture's left edge to the actor's origin when facing right. Facing left
+All of it is in world units, whatever resolution the pictures are drawn at.
+
+- `anchor`: units from the picture's left edge to the actor's origin when facing right. Facing left
   mirrors the picture around the origin.
 - `hurt`: where the pose can be hit: `near` to `far` along the facing, `floor` to `ceiling` above the ground.
 - `drawn`: the picture's extent (`bearing`, `width`, `bottomInset`, `height`), used to place it and to
-  repaint what it covered. The width is the bitmap's width and the height twice its rows; the data states
-  both because the pose tables are built before any bitmap is decoded, and
+  repaint what it covered. The width and height are the bitmap's, scaled by the sheet's `artScale`; the data
+  states both because the pose tables are built before any bitmap is decoded, and
   `tests/actor-poses.test.mjs` fails if a number disagrees with its bitmap (blank poses draw nothing, and
   six verified heights differ, all listed there).
+
+A sheet states the resolution of its pictures once, as the `artScale` option of `poseSheet`
+(`poseSheet(folder, poses, reactions, pictures, { artScale: 2 })`): a whole number, 1 by default.
+1 is the resolution of the shipped pictures (one bitmap pixel for two world units each way), 2 is
+a picture drawn twice as large (one pixel for one unit), 4 four times. The sheet derives the width
+and height from the bitmap's size (a size that is not a whole number of units is refused), and the
+authored numbers stay the same whatever the scale: `tests/hopper-enemy.test.mjs` plays the Hopper from
+its pictures drawn at 2x (`tests/assets/hopper-2x`) and gets the same game, update by update. The
+renderer draws artScale 1 only for now and refuses a sheet with another, with an error that names it.
 
 `poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
 A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
@@ -456,7 +467,7 @@ These come from the original and are covered by replays and the reference. They 
 
 ## What the bitmaps can and cannot tell
 
-A pose's drawn width and height come from its bitmap. The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`). Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line. `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
+A pose's drawn width and height come from its bitmap (scaled to world units). The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`). Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line. `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
 
 ## What an actor may use of the game
 
