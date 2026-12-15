@@ -25,6 +25,3 @@ export const EntityKind = {
   Bomb: 'bomb',
 } as const;
 export type EntityKind = string;
-
-/** The kinds the shipped game has. */
-export type ShippedKind = (typeof EntityKind)[keyof typeof EntityKind];

@@ -2,7 +2,7 @@ import { GameParameters } from './parameters.js';
 
 /*
  * The units an author writes in, stated once:
- *  - distance: world units (the world is 512 wide; a scene column is two units, `toWorldUnits`);
+ *  - distance: world units (the world is 512 wide; a scene column is two units);
  *  - time: game updates (`hold`, frame durations) or seconds, where a value is thought of in
  *    seconds (an enemy's timeout); a second is `UPDATES_PER_SECOND` updates;
  *  - speed: world units per update.
