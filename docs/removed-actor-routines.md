@@ -457,3 +457,9 @@ Restore with `git show <parent of the commit adding this entry>:src/game/entitie
 Removed from `src/game/entities/entity-slots.ts`. A free slot has no role (`role` is `undefined`); the player's role is `EntityKind.Player`. Writer trace (`rg "role = " src`): the only writers of the free value were `Actor.remove`, `EntityAssets.releaseEntityAssetStorage`'s speech-bubble release, the pool reset and the scene reset (`scene/setup.ts`); spawning writes a kind below 128. Every reader asked one question, "is the slot free?" (the pool's free-slot search and `inUse()`, `hud`, `geometry` candidates, the render views), so each now compares with undefined. The recorded 255 lives in the entity adapter (`tests/adapters/recorded/recorded-entity.mjs`), and the captures that wrote 255 write undefined or go through `setRecorded`.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/entity-slots.ts`.
+
+## `UNREFERENCED_HIT` and `InteractionId.Unreferenced` (#740)
+
+Removed from `src/game/actors/interactions.ts` and `families.ts` (`interactionsOf` no longer fills it in). Reader/writer trace (`rg "Unreferenced|UNREFERENCED_HIT"` over `src`, `tests`, `tools` at the parent commit): no move or actor requests it as `definition`, and no recorded fixture holds it as a struck hit; the only users were the table (which kept index 25 filled so the later hits keep their recorded numbers) and the geometry pin, which draws over all 29 recorded entries. Both now live in `tests/adapters/recorded/hit-numbers.mjs` (`RECORDED_HITS`, with the definition kept there).
+
+Restore with `git show <parent of the commit adding this entry>:src/game/actors/interactions.ts`.
