@@ -22,7 +22,7 @@ export class MafiosoBladeActor extends EffectActor {
     }
   }
 
-  protected override deathResponse(): ActionSelection {
+  override deathResponse(): ActionSelection {
     return this.select(this.crossingLinkedImpact.bind(this), 'death');
   }
 

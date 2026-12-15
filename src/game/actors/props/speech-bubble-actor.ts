@@ -27,7 +27,7 @@ export class SpeechBubbleActor extends EffectActor {
     }
   }
 
-  protected override deathResponse(): ActionSelection {
+  override deathResponse(): ActionSelection {
     return this.select(this.beginFixedRecovery.bind(this), 'death');
   }
 

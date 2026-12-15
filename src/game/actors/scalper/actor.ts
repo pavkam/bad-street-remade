@@ -39,7 +39,7 @@ export abstract class ScalperBaseActor extends GameActor {
     }
   }
 
-  protected override timeoutResponse(): ActionSelection {
+  override timeoutResponse(): ActionSelection {
     return this.select(this.patrol.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });

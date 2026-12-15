@@ -16,7 +16,7 @@ export class GrannyActor extends CombatantActor {
     }
   }
 
-  protected override timeoutResponse(): ActionSelection {
+  override timeoutResponse(): ActionSelection {
     return this.select(() => fourFrameExit(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });

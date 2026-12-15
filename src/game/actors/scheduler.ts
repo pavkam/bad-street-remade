@@ -1,3 +1,4 @@
+import { advanceAnimation } from './action-cycle.js';
 import type { EntityAssets } from '../entities/assets.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
@@ -41,7 +42,7 @@ export class ActorScheduler {
         continue;
       }
 
-      this.game.actors.create(slot).advanceAnimation(services);
+      advanceAnimation(this.game.actors.create(slot), services);
     }
 
     const decay = this.game.streets.definition(this.game.session.active.streetId).fastMomentum
