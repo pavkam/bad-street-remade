@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { variantNumber } from './adapters/recorded-variants.mjs';
+import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
 import { FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
 import { purseThrowThreshold } from '../dist/game/actors/granny/moves.js';

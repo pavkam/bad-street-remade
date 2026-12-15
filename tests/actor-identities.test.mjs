@@ -16,9 +16,9 @@ import { moves as scalper } from '../dist/game/actors/scalper/moves.js';
 import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { recordedEntity } from './adapters/recorded-entity.mjs';
-import { recordedFrame } from './adapters/recorded-poses.mjs';
-import { localNumber, numberOfPose } from './adapters/pose-numbers.mjs';
+import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
+import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
+import { localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
 const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
 const localOf = (kind, name) => localNumber(kind, name);

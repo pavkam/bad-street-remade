@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { GameComponents } from '../dist/game/components.js';
-import { projectedFromPixels } from './adapters/projected.mjs';
-import { inRecordedUnits } from './adapters/recorded-hurt.mjs';
+import { projectedFromPixels } from './adapters/recorded/projected.mjs';
+import { inRecordedUnits } from './adapters/recorded/recorded-hurt.mjs';
 
 // The game's hit tests, run on the real geometry, against the original's byte arithmetic written out
 // here in screen pixels (a margin of 64, every sum wrapped at 256). The whole domain is proved by

@@ -1,5 +1,5 @@
-import { EntityKind } from '../../dist/game/entities/kinds.js';
-import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
+import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { ASSET_VARIANTS } from '../../../dist/game/entities/artwork-rules.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   identityOfPose,
