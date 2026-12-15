@@ -56,7 +56,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
 
       game.entityAssets.releaseEntityAssetStorage(slot);
       actor.role = 255;
-      actor.assetVariant = 255;
+      actor.artwork = undefined;
     }
   }
 

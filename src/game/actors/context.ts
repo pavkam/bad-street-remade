@@ -11,7 +11,6 @@ import type { PlayerSession } from '../session/players.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
-import type { AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { InteractionDefinition } from './interactions.js';
 
 /**
@@ -22,8 +21,6 @@ import type { InteractionDefinition } from './interactions.js';
 export interface ActorContext {
   /** Hit reach, by interaction id. */
   readonly interactions: readonly InteractionDefinition[];
-  /** The artwork variants and where their pictures sit. */
-  readonly variants: readonly AssetVariantDefinition[];
   /** The five entity slots and the counters actors share (jump momentum, reward threshold, …). */
   readonly entities: EntityPool;
   /** The other actors, by entity slot. */

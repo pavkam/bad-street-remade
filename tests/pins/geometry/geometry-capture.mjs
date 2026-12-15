@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
 import { recordedEntity, setRecorded } from '../../adapters/recorded-entity.mjs';
+import { variantAt } from '../../adapters/recorded-variants.mjs';
 import { boundaryResponseHeldOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -68,7 +69,7 @@ function randomizeEntities(game, random) {
     actor.renderedFrame = frame(random);
     actor.geometryFacing = random(2);
     actor.facing = random(2);
-    actor.assetVariant = random(10);
+    actor.artwork = variantAt(random(10));
     actor.animationFrame = pick(random, [0, 3, 12, 36, random(40)]);
     actor.motionPhase = pick(random, [0, 1, 5, 127, 128, 255, random(256)]);
     actor.motionRate = random(3000);

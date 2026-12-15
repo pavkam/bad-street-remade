@@ -10,7 +10,7 @@ import { SCENE_UNITS_PER_PIXEL, toWorldUnits } from '../world/projection.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import { type EntityPool, FLOOR_ROW, type SlotSearch } from './pool.js';
+import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool.js';
 
 /*
  * Coordinate spaces used here.
@@ -79,7 +79,6 @@ function horizontalExtent(
 export class EntityGeometry {
   constructor(
     private readonly frames: readonly Pose[],
-    private readonly variants: readonly AssetVariantDefinition[],
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
   ) {}
@@ -96,12 +95,12 @@ export class EntityGeometry {
   }
 
   /** Pixels between a pose's two origins: facing right at its anchor, facing left at the far edge. */
-  mirrorOffsetPixels(variant: number, frame: number): number {
-    return requiredAt(this.variants, variant).width - this.frameAnchor(frame);
+  mirrorOffsetPixels(variant: AssetVariantDefinition, frame: number): number {
+    return variant.width - this.frameAnchor(frame);
   }
 
   /** The same offset in scene units, wrapped to a byte as the original stores it. */
-  mirrorShift(variant: number, frame: number): number {
+  mirrorShift(variant: AssetVariantDefinition, frame: number): number {
     return wrapPixels(toWorldUnits(this.mirrorOffsetPixels(variant, frame)));
   }
 
@@ -112,14 +111,12 @@ export class EntityGeometry {
       return 0;
     }
 
-    return this.mirrorShift(actor.assetVariant, selector);
+    return this.mirrorShift(heldArtwork(actor), selector);
   }
 
   measureFarAnchor(entity: number, selector: number): number {
     const actor = this.entities.slot(entity);
-    const width = actor.geometryFacing
-      ? requiredAt(this.variants, actor.assetVariant).width
-      : this.frameAnchor(selector);
+    const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(selector);
 
     return wrapPixels(toWorldUnits(width));
   }
@@ -225,8 +222,8 @@ export class EntityGeometry {
   updateEntityFrameFromHeight(entity: number): void {
     const actor = this.entities.slot(entity);
 
-    const variant = actor.assetVariant;
-    const lane = requiredAt(this.variants, variant).heightLane;
+    const variant = heldArtwork(actor);
+    const lane = variant.heightLane;
 
     if (lane !== NO_LANE) {
       actor.framePhase = FramePhase.Pending;
@@ -242,11 +239,11 @@ export class EntityGeometry {
       }
     }
 
-    // Variants without a lane use their own number in its place.
+    // Only the player's variant stands on the floor row in the floor frame. (The original compared
+    // the lane, or for a variant without one the variant's own number, with the player's number;
+    // no lane equals it.)
     actor.animationFrame = toByte(
-      (lane === NO_LANE ? variant : lane) === ArtworkVariant.Player && actor.y === FLOOR_ROW
-        ? PLAYER_FLOOR_ANIMATION_FRAME
-        : 0,
+      variant === ArtworkVariant.Player && actor.y === FLOOR_ROW ? PLAYER_FLOOR_ANIMATION_FRAME : 0,
     );
   }
 }

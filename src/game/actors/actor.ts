@@ -1,4 +1,4 @@
-import { NO_ARTWORK_VARIANT, NO_LANE } from '../entities/artwork-rules.js';
+import { NO_LANE } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { poseSelector } from './pose-selector.js';
 import type { PoseRef } from './shared/pose-sheet.js';
@@ -88,7 +88,7 @@ export abstract class Actor {
 
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
-    this.state.assetVariant = NO_ARTWORK_VARIANT;
+    this.state.artwork = undefined;
     this.state.role = EntityRole.Unused;
     this.removed = true;
 
@@ -129,9 +129,9 @@ export abstract class Actor {
     this.state.frameDurationCopy = frame.duration;
 
     if (frame.verticalStep === 'ground') {
-      const variant = this.game.variants[this.state.assetVariant];
+      const variant = this.state.artwork;
 
-      if (!variant) {
+      if (variant === undefined) {
         throw new Error('Actor has no artwork variant');
       }
 

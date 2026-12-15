@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { variantNumber } from './adapters/recorded-variants.mjs';
 import test from 'node:test';
 import { FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
 import { purseThrowThreshold } from '../dist/game/actors/granny/moves.js';
@@ -60,7 +61,7 @@ test('hit definitions keep their original bytes', () => {
 
 test('entity roles keep their artwork variant', () => {
   assert.deepEqual(
-    rolesOf(FAMILIES).map(({ assetVariant }) => assetVariant),
+    rolesOf(FAMILIES).map(({ artwork }) => variantNumber(artwork)),
     ROLES,
   );
 });

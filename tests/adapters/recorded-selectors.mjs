@@ -1,3 +1,4 @@
+import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
 import { absoluteSelector } from '../../dist/game/actors/pose-selector.js';
 import { formerImage } from './pose-pictures.mjs';
 
@@ -47,6 +48,12 @@ export function recordedSheet(sheet) {
 
 /** The value with every step's `pose` replaced by the recorded `image` number, in place. */
 export function recordedSelectors(value) {
+  const variant = ASSET_VARIANTS.indexOf(value);
+
+  if (variant >= 0) {
+    return variant;
+  }
+
   if (Array.isArray(value)) {
     return value.map(recordedSelectors);
   }

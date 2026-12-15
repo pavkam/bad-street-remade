@@ -1,5 +1,5 @@
-import { ArtworkVariant } from '../entities/artwork-rules.js';
-import { VERTICAL_MOTION_STEPS } from '../entities/pool.js';
+import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
+import { heldArtwork, VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn-presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
@@ -30,8 +30,6 @@ const EXIT_BAND_END = 221;
 
 /** The range of the random draw behind every "at least this threshold" decision. */
 export const RANDOM_RANGE = 200;
-/** The granny's bonus counter grows by this much for each interaction with her... */
-/** ...up to this ceiling. */
 /** Updates a newly linked actor stays locked before it acts. */
 const NEW_ACTOR_LOCK_TICKS = 2;
 
@@ -103,10 +101,10 @@ export abstract class ActorWorld extends Actor {
     this.state.health = Math.max(0, this.state.health - damage);
   }
 
-  replaceAsset(variant: number | 'previous'): boolean {
+  replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
     return this.game.entityAssets.replaceEntityAssetVariant(
       this.slot,
-      variant === 'previous' ? this.state.previousAssetVariant : variant,
+      variant === 'previous' ? this.state.previousArtwork : variant,
     );
   }
 
@@ -185,7 +183,7 @@ export abstract class ActorWorld extends Actor {
       if (
         slot === this.slot ||
         isUnusedEntityRole(other.role) ||
-        other.assetVariant === ArtworkVariant.Prop
+        other.artwork === ArtworkVariant.Prop
       ) {
         continue;
       }
@@ -228,9 +226,9 @@ export abstract class ActorWorld extends Actor {
       facing === Facing.Right
         ? spawn.xOffset
         : sceneCoordinate(
-            requiredAt(this.game.variants, this.state.assetVariant).linkedAnchorWidth -
+            heldArtwork(this.state).linkedAnchorWidth -
               spawn.xOffset -
-              requiredAt(this.game.variants, created.assetVariant).linkedAnchorWidth,
+              heldArtwork(created).linkedAnchorWidth,
           );
     const signed = signedByte(offset);
 
@@ -289,7 +287,7 @@ export abstract class ActorWorld extends Actor {
           this.game.geometry.measureNearAnchor(this.slot, frame) -
           ownX
         : this.state.linkedAnchorX +
-          requiredAt(this.game.variants, linked.assetVariant).linkedAnchorWidth -
+          heldArtwork(linked).linkedAnchorWidth -
           this.state.linkedAnchorDelta -
           this.game.geometry.measureFarAnchor(this.slot, frame) -
           ownX;
@@ -332,17 +330,15 @@ export abstract class ActorWorld extends Actor {
   }
 
   /**
-   * A transformation keeps the artwork the actor had before it (`previousAssetVariant`) so the
+   * A transformation keeps the artwork the actor had before it (`previousArtwork`) so the
    * actor can return to it once the interruption ends; see restoreAssetVariant.
    */
   saveAssetVariant(): void {
-    this.state.savedAssetVariant = this.state.previousAssetVariant;
+    this.state.savedArtwork = this.state.previousArtwork;
   }
 
   restoreAssetVariant(): void {
-    // Every writer of an artwork variant stores a byte (a variant constant, NO_ARTWORK_VARIANT
-    // or an allocation result), so the copy between the two records needs no wrap.
-    this.state.previousAssetVariant = this.state.savedAssetVariant;
+    this.state.previousArtwork = this.state.savedArtwork;
   }
 
   horizontalPlayerDistance(): number {

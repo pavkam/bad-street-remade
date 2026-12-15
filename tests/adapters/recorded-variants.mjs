@@ -1,0 +1,55 @@
+// Test adapter: the fixtures recorded an artwork variant as a number (0 to 9, 255 for a free slot);
+// the game refers to the variant's definition, undefined for a free slot.
+import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
+
+const FREE_SLOT = 255;
+
+/** The definition of a recorded variant number (undefined for the free-slot value). */
+export function variantAt(number) {
+  return number === FREE_SLOT ? undefined : ASSET_VARIANTS[number];
+}
+
+/** The recorded number of a variant definition (255 for none). */
+export function variantNumber(variant) {
+  return variant === undefined ? FREE_SLOT : ASSET_VARIANTS.indexOf(variant);
+}
+
+/** The variant table as it was recorded: one record of the five measures per variant. */
+export function recordedVariantTable() {
+  return ASSET_VARIANTS.map(({ region, width, heightLane, spawnLane, linkedAnchorWidth }) => ({
+    region,
+    width,
+    heightLane,
+    spawnLane,
+    linkedAnchorWidth,
+  }));
+}
+
+/** The roles as they were recorded: each named its artwork variant by number. */
+export function recordedRoles(roles) {
+  return roles.map(({ artwork, firstFrame }) => ({
+    assetVariant: variantNumber(artwork),
+    firstFrame,
+  }));
+}
+
+/** The value with every variant definition inside it replaced by its recorded number. */
+export function recordedVariants(value) {
+  const index = ASSET_VARIANTS.indexOf(value);
+
+  if (index >= 0) {
+    return index;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(recordedVariants);
+  }
+
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+
+  return Object.fromEntries(
+    Object.entries(value).map(([key, inner]) => [key, recordedVariants(inner)]),
+  );
+}

@@ -2,13 +2,14 @@ import { recordedEntity, setRecorded } from './adapters/recorded-entity.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
+import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
 
 test('a full actor pool has no spawn capacity', () => {
   const game = new GameComponents();
 
   for (const actor of game.entities.items) {
     actor.role = 0;
-    actor.assetVariant = 0;
+    actor.artwork = ArtworkVariant.TallLeft;
   }
 
   assert.equal(game.entities.checkSpawnCapacityAndFindSlot().available, false);
