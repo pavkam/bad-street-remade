@@ -56,4 +56,10 @@ export class GameSession {
       labels: this.labels,
     });
   }
+
+  /** A new session starts with no player, no score and a blank opponent panel. */
+  resetForNewSession(): void {
+    this.players.resetForNewSession();
+    this.hud.resetForNewSession();
+  }
 }

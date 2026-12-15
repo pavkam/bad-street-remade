@@ -80,6 +80,12 @@ export class Cast {
     return this.finished.actionFrames;
   }
 
+  /** A new session starts with no actor and every entity record back at its starting values. */
+  resetForNewSession(): void {
+    this.actors.clear();
+    this.entities.resetForNewSession();
+  }
+
   /** Makes the actors' context from the cast and the rest of the game and gives it to the roster. */
   complete(game: CastSurroundings): void {
     this.completed = {
