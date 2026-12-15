@@ -1,6 +1,5 @@
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { ActionMode, LinkedState } from '../game-rules.js';
-import { ActorSignal } from './action.js';
+import { ActionMode, ActorSignal, LinkedState } from './action.js';
 import type { ActorSequence } from './actor.js';
 import type { PlayerActor } from './player.js';
 

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { resetSessionWorkspace } from '../dist/game/session/reset.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { MotionPhase } from '../dist/game/game-rules.js';
+import { MotionPhase } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 
 function fixture(behavior = SpawnBehavior.Default) {

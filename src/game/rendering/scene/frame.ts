@@ -1,26 +1,21 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
-import {
-  ENTITY_CAPACITY,
-  EntityRole,
-  Facing,
-  FrameState,
-  isUnusedEntityRole,
-} from '../../game-rules.js';
+import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
+import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
-import type { EntityRenderView } from './view.js';
-import type { Entity } from '../../entities/pool.js';
-
-import type { TileRectangle } from '../tiles.js';
-import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 import {
   EDGE_MASK_CELL,
   EMPTY_BOX,
+  type EntityRenderView,
   RESPONSE_IDLE,
   SPRITE_DRAW_ORDER,
   SPRITE_MARGIN_COLUMNS,
   SPRITE_MARGIN_ROWS,
 } from './view.js';
+import type { Entity } from '../../entities/pool.js';
+
+import type { TileRectangle } from '../tiles.js';
+import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';

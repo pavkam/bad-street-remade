@@ -1,6 +1,5 @@
 import { MAFIOSO_BLADE_MOVES } from '../../data/actor-animations/mafioso-blade.js';
-import { ActionMode } from '../game-rules.js';
-import { type ActionSelection, SpawnBehavior } from './action.js';
+import { ActionMode, type ActionSelection, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
 

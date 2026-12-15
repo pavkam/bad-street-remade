@@ -1,5 +1,6 @@
 import { ABSOLUTE_SELECTOR_OFFSET, FIRST_ABSOLUTE_SELECTOR } from '../../data/actor-poses.js';
-import { ENTITY_CAPACITY, FramePhase, isUnusedEntityRole } from '../game-rules.js';
+import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
+import { FramePhase } from './motion-rules.js';
 import { requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';

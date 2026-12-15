@@ -1,7 +1,7 @@
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
-import { ActionMode, Facing } from '../game-rules.js';
-import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
+import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
+import { Facing } from '../entities/motion-rules.js';
 import type { ActorSequence } from './actor.js';
 import { CombatantActor } from './combatant.js';
 

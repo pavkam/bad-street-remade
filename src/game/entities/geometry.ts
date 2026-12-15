@@ -1,14 +1,9 @@
-import type { Impact } from '../actors/action.js';
+import { ActionMode, type Impact } from '../actors/action.js';
 import { ArtworkVariant, NO_LANE } from '../../data/artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../../data/actor-poses.js';
-import {
-  ActionMode,
-  Facing,
-  FramePhase,
-  FrameState,
-  isUnusedEntityRole,
-  LANE_BAND_HEIGHT,
-} from '../game-rules.js';
+import { Facing, FramePhase, FrameState } from './motion-rules.js';
+import { isUnusedEntityRole } from './entity-slots.js';
+import { LANE_BAND_HEIGHT } from '../../data/entity-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
 
