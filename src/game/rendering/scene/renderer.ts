@@ -7,6 +7,7 @@
  * repaint each update.
  */
 import { Screen } from '../screen.js';
+import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
@@ -25,8 +26,6 @@ import type { TileRectangle } from '../tiles.js';
 import {
   type AssetTileOwner,
   type BackgroundSource,
-  EDGE_MASK_CELL,
-  EDGE_MASK_GLYPH,
   EMPTY_BOX,
   type EntityRenderView,
   SPRITE_DRAW_ORDER,
@@ -49,7 +48,6 @@ const REGION_Y_ALIGNMENT = 254;
 
 /** The frames a boundary response holds off the next one for, once it has started the frame shake. */
 const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
-const TILE_LAYER_CELLS = 1024;
 
 /** The world is two pages of 256 scene units. */
 const PAGE_UNITS = 256;
@@ -73,13 +71,13 @@ export interface SceneRendererParts {
 export class SceneRenderer {
   street: StreetEntry | undefined;
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
-  primaryTiles = new Uint8Array(TILE_LAYER_CELLS);
-  overlayTiles = new Uint8Array(TILE_LAYER_CELLS);
+  primaryTiles = new Uint8Array(TILE_PLANE_CELLS);
+  overlayTiles = new Uint8Array(TILE_PLANE_CELLS);
   glyphs: readonly IndexedBitmap[] = [];
 
   readGlyphRow(glyph: number, row: number): number {
-    if (glyph === EDGE_MASK_GLYPH) {
-      return requiredAt(this.primaryTiles, EDGE_MASK_CELL + row);
+    if (glyph === EDGE_MASK.glyph) {
+      return requiredAt(this.primaryTiles, EDGE_MASK.firstCell + row);
     }
 
     const image = requiredAt(this.glyphs, glyph);
