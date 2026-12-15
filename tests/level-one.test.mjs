@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { firstStreet } from '../dist/scenarios/level-one.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';

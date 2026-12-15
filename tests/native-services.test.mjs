@@ -1,4 +1,4 @@
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';

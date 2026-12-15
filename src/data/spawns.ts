@@ -1,5 +1,5 @@
 import { EntityKind } from '../game/entities/kinds.js';
-import { SpawnPreset } from '../game/entities/spawn_presets.js';
+import { SpawnPreset } from '../game/entities/spawn-presets.js';
 import { Facing } from '../game/game-rules.js';
 
 interface EntryPosition {

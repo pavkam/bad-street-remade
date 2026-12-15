@@ -57,7 +57,8 @@ export interface Entity {
   groundRow: number;
   assetVariant: number;
   animationFrame: number;
-  descriptorKind: number;
+  /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
+  spawnPreset: number;
   xFraction: number;
   projectedX: number;
   geometryFrame: number;
@@ -104,7 +105,7 @@ export class EntityPool {
     groundRow: 0,
     assetVariant: 0,
     animationFrame: 0,
-    descriptorKind: 0,
+    spawnPreset: 0,
     xFraction: 0,
     projectedX: 0,
     geometryFrame: 0,
@@ -246,7 +247,7 @@ export class EntityPool {
     return count;
   }
 
-  countActiveEntitiesAndKindMatches(kind: number): {
+  countActiveEntitiesAndPresetMatches(preset: number): {
     active: number;
     matching: number;
   } {
@@ -260,7 +261,7 @@ export class EntityPool {
 
       active++;
 
-      if (this.slot(slot).descriptorKind === (kind & BYTE_MASK)) {
+      if (this.slot(slot).spawnPreset === (preset & BYTE_MASK)) {
         matching++;
       }
     }
