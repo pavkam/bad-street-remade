@@ -1,6 +1,6 @@
 import { moves } from './moves.js';
 import type { JumpArc, JumpArcs } from '../shared/types.js';
-import { BYTE_MASK } from '../../encoding.js';
+import { GameParameters } from '../../parameters.js';
 import { wrapRows } from '../../entities/coordinates.js';
 import { ActorSignal } from '../action.js';
 import type { SoundCueId } from '../../audio/sound-cues.js';
@@ -9,7 +9,7 @@ import type { PlayerActor } from './actor.js';
 
 /** Rows the player rises while a jump kick can hit. */
 const JUMP_KICK_RISE = 32;
-/** What each jump-momentum increase adds (the total saturates at a byte). */
+/** What each jump-momentum increase adds (the total saturates at `GameParameters.jump.momentumCap`). */
 const JUMP_MOMENTUM_STEP = 65;
 /** Jump momentum from which a jump counts as long. */
 const LONG_JUMP_THRESHOLD = 195;
@@ -26,7 +26,10 @@ export class PlayerMovementMoves {
     // its writers are this, the scheduler's decay (floored at 0) and the pool's reset to 0.
     const entities = this.player.game.entities;
 
-    entities.jumpMomentum = Math.min(entities.jumpMomentum + JUMP_MOMENTUM_STEP, BYTE_MASK);
+    entities.jumpMomentum = Math.min(
+      entities.jumpMomentum + JUMP_MOMENTUM_STEP,
+      GameParameters.jump.momentumCap,
+    );
 
     if (this.hasShortJumpMomentum()) {
       return jumps.lowTuck;
@@ -119,8 +122,8 @@ export class PlayerMovementMoves {
     return this.player.game.entities.jumpMomentum < LONG_JUMP_THRESHOLD;
   }
 
-  /** Whether the jump momentum is still below its maximum (a byte). */
+  /** Whether the jump momentum is still below its cap. */
   hasUnsaturatedJumpMomentum(): boolean {
-    return this.player.game.entities.jumpMomentum < BYTE_MASK;
+    return this.player.game.entities.jumpMomentum < GameParameters.jump.momentumCap;
   }
 }
