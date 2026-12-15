@@ -48,13 +48,13 @@ export function captureActorFacing() {
     const hash = createHash('sha256');
     let rows = 0;
 
-    for (const attackerHeading of HEADINGS) {
+    for (const blowDirection of HEADINGS) {
       for (const direction of HEADINGS) {
         for (const facing of FACINGS) {
           for (const linkedFacing of FACINGS) {
             for (const own of POSITIONS) {
               for (const other of POSITIONS) {
-                state.attackerHeading = attackerHeading;
+                state.blowDirection = blowDirection;
                 state.direction = direction;
                 state.facing = facing;
                 state.projectedX = projectedFromPixels(own);

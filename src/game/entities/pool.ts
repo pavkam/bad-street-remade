@@ -57,7 +57,7 @@ export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
   readonly slot: number;
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
-  attackerHeading: ActorDirection;
+  blowDirection: ActorDirection;
   /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
   role: number;
   /** Timer steps left before the actor times out; null for an actor without a timer. */
@@ -160,7 +160,7 @@ export class EntityPool {
 
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
-    attackerHeading: ActorDirection.Right,
+    blowDirection: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
     timeoutTrigger: 0,
