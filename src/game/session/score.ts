@@ -1,6 +1,7 @@
 import { GameParameters } from '../parameters.js';
 import { SoundSequence } from '../audio/sound-cues.js';
-import type { GameComponents } from '../components.js';
+import type { ScorePlayer } from '../audio/score-player.js';
+import type { PlayerSession } from './players.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
 import {
   additionForHundreds,
@@ -41,9 +42,15 @@ export interface ScoreResult {
   score: Score;
 }
 
+/** What scoring reads of the game: the players, and the sound sequence it requests. */
+export interface PlayerScoreContext {
+  readonly session: Pick<PlayerSession, 'active'>;
+  readonly audio: Pick<ScorePlayer, 'soundSequence'>;
+}
+
 /** Adds points to the active player, awards the time bonus and grants extra lives. */
 export class PlayerScore {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: PlayerScoreContext) {}
   /**
    * Credit the seconds left on the clock, ten rounds of ones, tens and hundreds additions.
    * The original ties this loop to the lives panel. A bonus life during an addition redraws the

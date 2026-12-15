@@ -1,6 +1,7 @@
 import type { BackgroundLayoutId } from '../world/street-cues.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { BadstrGame } from '../controller.js';
+import type { GameComponents } from '../components.js';
 import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
 import { requiredAt } from '../encoding.js';
@@ -15,9 +16,44 @@ import { screenText } from '../ui/screen-text.js';
 /** Scene updates between stage polls. */
 const STAGE_STEP_UPDATES = 3;
 
+/** What a stage needs of the game: its drawing, waits and the stage components. */
+export type StagePlayContext = Pick<
+  BadstrGame,
+  | 'actions'
+  | 'boundary'
+  | 'invalidateTiles'
+  | 'waitWithSceneUpdates'
+  | 'handleAttractDemoExit'
+  | 'renderFrame'
+  | 'pollKey'
+  | 'highScores'
+  | 'finishAttractDemo'
+> & {
+  readonly components: Pick<
+    GameComponents,
+    | 'session'
+    | 'hud'
+    | 'scenes'
+    | 'renderer'
+    | 'entities'
+    | 'camera'
+    | 'frames'
+    | 'stage'
+    | 'background'
+    | 'audio'
+    | 'actionFrames'
+    | 'timing'
+    | 'streets'
+    | 'score'
+    | 'highScores'
+    | 'entityAssets'
+    | 'actors'
+  >;
+};
+
 /** Playing the stages: each stage's cards, scene set-up, frame loop and time-bonus screen. */
 export class StagePlay {
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: StagePlayContext) {}
 
   /** Play stage after stage until the game returns to the menu. */
   async playStages(): Promise<void> {

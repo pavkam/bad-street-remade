@@ -1,11 +1,20 @@
 import type { BadstrGame } from '../controller.js';
+import type { GameComponents } from '../components.js';
 import { BYTE_MASK } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import { NO_SCORE } from '../session/score-value.js';
 
+/** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
+export type AttractDemoContext = Pick<
+  BadstrGame,
+  'readFire' | 'waitWithSceneUpdates' | 'pollKey' | 'highScores' | 'finishAttractDemo'
+> & {
+  readonly components: Pick<GameComponents, 'session' | 'highScores'>;
+};
+
 /** The attract demo: any key or fire leaves it, and its end shows the high-score table. */
 export class AttractDemo {
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: AttractDemoContext) {}
 
   async checkExit(): Promise<boolean> {
     const state = this.game.components;
