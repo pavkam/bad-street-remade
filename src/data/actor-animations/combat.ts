@@ -1,5 +1,6 @@
 import { absoluteSelector, actorPoses, ReactionSlot } from '../actor-poses.js';
 import { EntityKind } from '../../game/entities/kinds.js';
+import { ArtworkVariant } from '../artwork-rules.js';
 import { SoundCueId } from '../sound-cues.js';
 import { aloft, displaced, groundedPose, pose } from './frames.js';
 
@@ -8,14 +9,27 @@ const player = actorPoses[EntityKind.Player].frames;
 const curled = (name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow'): number =>
   absoluteSelector(EntityKind.Mafioso, name);
 
-/** Asset-variant numbers the reactions swap to; `'previous'` swaps back to the variant before. */
+/** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {
-  /** 24-wide, four-row sprite storage. */
-  Narrow: 0,
-  /** 48-wide, two-row sprite storage. */
-  Wide: 2,
+  /** 24 pixels wide, four tile rows. */
+  Narrow: ArtworkVariant.TallLeft,
+  /** 48 pixels wide, two tile rows. */
+  Wide: ArtworkVariant.UpperBand,
 } as const;
 const PREVIOUS_VARIANT = 'previous';
+
+/** A fatty is too heavy to be lifted or curled: it shakes the attacker off in this sequence. */
+const FATTY_STRUGGLE = [
+  pose(slot.recoil, 1),
+  pose(slot.reel, 1),
+  pose(slot.recoil, 2),
+  pose(slot.reel, 2),
+  pose(slot.recoil, 3),
+] as const;
+
+/** The player's fall to the ground: vertical steps (negative is up) of each update of the arc. */
+const FALL_BACK_RISE = [-16, -8, -5] as const;
+const FALL_SEATED_ARC = [-3, -1, 0, 1, 3, 5, 8, 16] as const;
 
 /** The knocked-back actor flies back, lands, slides while the attacker holds on, then gets up. */
 const KNOCKBACK = {
@@ -45,17 +59,14 @@ export const COMBAT_MOVES = {
     healthCost: 5,
     fall: [
       groundedPose(player.FallingBack, 1, { speed: 4.5 }),
-      aloft(player.FallingBack, -16),
-      aloft(player.FallingBack, -8),
-      aloft(player.FallingBack, -5),
-      aloft(player.FallingSeated, -3),
-      aloft(player.FallingSeated, -1),
-      aloft(player.FallingSeated, 0),
-      aloft(player.FallingSeated, 1),
-      aloft(player.FallingSeated, 3),
-      aloft(player.FallingSeated, 5),
-      aloft(player.FallingSeated, 8),
-      aloft(player.FallingSeated, 16, 'stop'),
+      ...FALL_BACK_RISE.map((step) => aloft(player.FallingBack, step)),
+      ...FALL_SEATED_ARC.map((step, index) =>
+        aloft(
+          player.FallingSeated,
+          step,
+          index === FALL_SEATED_ARC.length - 1 ? 'stop' : 'preserve',
+        ),
+      ),
     ],
     knockdownCue: SoundCueId.Knockdown,
     deathHold: pose(player.Grounded, 2),
@@ -103,13 +114,7 @@ export const COMBAT_MOVES = {
       { frame: displaced(slot.recoil, 2, 9), shiftBefore: 10 },
     ],
     /** A fatty shakes the lifter off instead of being slammed. */
-    fattyStruggle: [
-      pose(slot.recoil, 1),
-      pose(slot.reel, 1),
-      pose(slot.recoil, 2),
-      pose(slot.reel, 2),
-      pose(slot.recoil, 3),
-    ],
+    fattyStruggle: FATTY_STRUGGLE,
     slamShift: 21,
     slamDrop: displaced(slot.flinch, 1, 31),
     slam: pose(slot.head, 4),
@@ -277,13 +282,7 @@ export const COMBAT_MOVES = {
     rise: pose(slot.recoil, 1),
     launch: displaced(slot.stance, 2, -31),
     landing: groundedPose(slot.walkSecond, 1),
-    fattyStruggle: [
-      pose(slot.recoil, 1),
-      pose(slot.reel, 1),
-      pose(slot.recoil, 2),
-      pose(slot.reel, 2),
-      pose(slot.recoil, 3),
-    ],
+    fattyStruggle: FATTY_STRUGGLE,
     curlUp: displaced(curled('CurledForward'), 1, -8),
     curlSpin: [
       pose(curled('CurledForward'), 2),

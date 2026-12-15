@@ -30,7 +30,7 @@ is free of this. A new enemy that reuses an existing sheet inherits all of it; t
 the mafioso's role: `roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }]`.
 
 A role (`EntityRoleDefinition`) is `{ assetVariant, firstFrame }`: the artwork variant that decides the
-sprite budget region and lanes (`src/data/artwork-layout.ts`), and the global image number of pose 0.
+sprite budget region and lanes (`src/data/artwork-rules.ts`), and the global image number of pose 0.
 A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
 `assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
 screen with it. That part belongs to the asset pipeline.
@@ -66,7 +66,7 @@ Moves hold data. Decisions stay in the behaviour class.
 ## 3. Hits
 
 A hit is what an attack reaches and does. The registered form is `InteractionDefinition`
-(`src/data/types.ts`):
+(`src/data/hits.ts`):
 
 ```ts
 { height: -20 & 255, near: 12, far: 25, action: Impact.Combination, damage: 1 }

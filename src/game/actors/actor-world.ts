@@ -43,7 +43,7 @@ export function isDepleted(health: number): boolean {
 }
 
 /** A sound selection with this bit set is ignored while the same sound is already playing. */
-export const SOUND_NO_RESTART_FLAG = 128;
+const SOUND_NO_RESTART_FLAG = 128;
 
 export interface LinkedSpawn {
   readonly preset: SpawnPreset;

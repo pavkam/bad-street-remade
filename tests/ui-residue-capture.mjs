@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { menuStageOf, nameTilesOf, progressOf } from './session-probe.mjs';
+import { deviceNamed, menuStageOf, nameTilesOf, progressOf } from './session-probe.mjs';
 import { GameComponents } from '../dist/game/components.js';
 import { scoreFromPoints } from '../dist/game/session/score-value.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
@@ -50,7 +50,7 @@ function controls() {
   const rows = [];
 
   for (let device = 0; device < 2; device++) {
-    game.input.inputDeviceChoice = device;
+    game.input.inputDevice = deviceNamed(device);
 
     for (let read = 0; read < 600; read++) {
       const raw = random(256);

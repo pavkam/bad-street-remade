@@ -4,6 +4,8 @@ import { resetSessionWorkspace } from '../dist/game/session-reset.js';
 import { runSession } from './level-game-fixture.mjs';
 import {
   boundaryResponseHeldOf,
+  deviceIndexOf,
+  deviceNamed,
   displayedDigitsOf,
   holdBoundaryResponse,
   menuDeviceMarkerOf,
@@ -121,7 +123,7 @@ async function menuSelections() {
           stageNumberOf(session.alternate),
           menuStageOf(session),
           session.playerCount,
-          input.inputDeviceChoice,
+          deviceIndexOf(input),
           session.furthestVariant,
           menuPlayerMarkerOf(session),
           menuDeviceMarkerOf(session),
@@ -190,9 +192,11 @@ function controls() {
     for (let activeLow = 0; activeLow < 256; activeLow++) {
       const game = new GameComponents();
       const input = game.input;
-      const source = { readActiveLowControls: (choice) => (choice === device ? activeLow : 0xff) };
+      const source = {
+        readActiveLowControls: (choice) => (choice === deviceNamed(device) ? activeLow : 0xff),
+      };
 
-      input.inputDeviceChoice = device;
+      input.inputDevice = deviceNamed(device);
       const trace = [];
 
       for (let poll = 0; poll < 3; poll++) {
@@ -264,7 +268,7 @@ function workspaceReset() {
     opponentPanelStatus: 255,
     warningCountdown: 3,
   });
-  Object.assign(input, { inputDeviceChoice: 1, cachedKey: 'x' });
+  Object.assign(input, { inputDevice: 'joystick', cachedKey: 'x' });
   input.players.forEach((player) => Object.assign(player, { fireHistory: 200, controls: 31 }));
   entities.items.forEach((actor, index) =>
     Object.assign(actor, {
@@ -303,7 +307,7 @@ function workspaceReset() {
     ],
     hud: opponentPanelOf(hud),
     input: [
-      input.inputDeviceChoice,
+      deviceIndexOf(input),
       input.cachedKey ?? null,
       input.players.map((p) => [p.fireHistory, p.controls]),
     ],

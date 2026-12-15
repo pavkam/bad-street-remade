@@ -55,7 +55,7 @@ Traced, not observed:
    (a) In the logged tapes (opening-1, clear-5 and death-9-deep, CGA) the band loop of every update ran exactly two passes, rows 0-32 and 32-200 (`copyBottom` logged per update): the first pass ends at the
    rebuild's 81, the remaining steps always ran to 255. A step could end the update early only when
    `baseHeight` is 42 or 84; `baseHeight` is the height of the owner of artwork cell 1, which is the
-   player's budget (`artwork-layout.ts`), and ranged 192 to 236 over all 42 tapes in CGA (29,992 updates; no update stopped its sequence early). So every
+   player's budget (`artwork-rules.ts`), and ranged 192 to 236 over all 42 tapes in CGA (29,992 updates; no update stopped its sequence early). So every
    update runs its band sequence to the end and the frame has two bands. (b) `updateScene` writes the
    same eight cells (cells 0-3 and 10-13 of the owner tiles) at the point the HUD is painted. The
    later band steps rewrote them with other cells after the last HUD paint of the update, so only
