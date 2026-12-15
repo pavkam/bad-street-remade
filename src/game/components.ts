@@ -6,7 +6,7 @@ import { EntityAssets } from './entities/assets.js';
 import { ActorScheduler } from './actors/scheduler.js';
 import { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
-import { RenderGeometry } from './entities/render-geometry.js';
+import { RenderPreparation } from './rendering/scene/render-preparation.js';
 import { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
@@ -51,7 +51,7 @@ export class GameComponents {
   readonly scenes = new SceneSetup(this);
   readonly scene = new SceneFrames(this);
   readonly frames = new EntityFrames(this);
-  readonly renderGeometry = new RenderGeometry(this);
+  readonly renderPreparation = new RenderPreparation(this);
   readonly motion = new EntityMotion(this);
   readonly geometry = new EntityGeometry(this);
   readonly actors = new ActorRoster(this);
