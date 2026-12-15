@@ -6,15 +6,16 @@ import test from 'node:test';
 
 // The project docs name files and directories in backticks and links. A path that no longer exists
 // is a stale doc, so this fails with the doc, the line and the missing path.
+const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+// Every Markdown file under docs/, plus the two files a newcomer opens first.
+// The log of removed routines names files that no longer exist (and files of the evidence tag), by
+// design, so it is the one document that is not held to this check.
+const HISTORICAL_LOG = 'docs/removed-actor-routines.md';
 const docs = [
   'README.md',
   'AGENTS.md',
-  'docs/architecture.md',
-  'docs/authoring-streets.md',
-  'docs/authoring-enemies.md',
-  'docs/compatibility.md',
+  ...tracked.filter((file) => /^docs\/[^/]+\.md$/.test(file) && file !== HISTORICAL_LOG),
 ];
-const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
 const TOP_LEVEL_DIRECTORIES = /^(?:src|tests|docs|assets|tools)\//;
 const FILE_EXTENSION = /\.(?:ts|mjs|js|json|md|html|bmp|png|score|patches|css)$/;
 

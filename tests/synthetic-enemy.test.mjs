@@ -13,6 +13,8 @@ import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
+import { sheet } from '../dist/game/actors/mafioso/poses.js';
+import { step } from '../dist/game/actors/shared/frames.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { EntityRole } from '../dist/game/entities/entity-slots.js';
 
@@ -23,6 +25,9 @@ const BRAWLER_KIND = Object.keys(EntityKind).length;
 const BRAWLER_PRESET = Object.keys(SpawnPreset).length / 2;
 const BRAWLER_HIT = interactionsOf(FAMILIES).length;
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
+const poses = sheet.frames;
+const LUNGE = step(poses.WalkUpright, { hold: 2 });
+const RECOVER = step(poses.WalkStep, { hold: 2 });
 
 /** Walks left on the mafioso's poses until the player is in reach, then strikes once and stops. */
 class BrawlerActor extends CombatantActor {
@@ -44,9 +49,9 @@ class BrawlerActor extends CombatantActor {
   }
 
   *strike() {
-    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[1]);
-    this.interact({ definition: BRAWLER_HIT });
-    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[2]);
+    yield this.presentFrame(LUNGE);
+    this.interact({ definition: BRAWLER_HIT, anchor: null });
+    yield this.presentFrame(RECOVER);
     yield this.remove();
   }
 }

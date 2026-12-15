@@ -27,7 +27,7 @@ export interface StreetCues {
 // interprets the layout stream, which is not reproduced, so the counts cannot be derived from
 // anything else. Provenance: measured on the original for all 26 reachable level and checkpoint
 // starts (tests/fixtures/street-hit-cues.json, reproduced by tools/artwork/verify-street-cues.mjs;
-// the routine is catalogued in docs/modernization-inventory.md). This is the one original address
+// the routine's behaviour is the one fixture records). This is the one original address
 // left under src/, kept as that provenance pointer.
 
 /** The extra groups by world column: `multiple` names the columns that draw more than one, `single` those that draw one. */
