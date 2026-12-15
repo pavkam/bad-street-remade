@@ -1,3 +1,4 @@
+import { toPixels } from '../world/projection.js';
 import { Impact } from './action.js';
 
 /**
@@ -68,25 +69,39 @@ export const InteractionId = {
 export type InteractionId = (typeof InteractionId)[keyof typeof InteractionId];
 
 /**
- * What a hit reaches and does. Measured from the attacker in game units:
+ * What a hit reaches and does. Measured from the attacker in world units, the unit of the target's
+ * hurt box once its sheet is read:
  * - `near` and `far` are the horizontal reach, along the way the attacker faces, from the anchor
  *   of its current drawing. Positive is ahead; a negative `near` starts behind the anchor.
- * - `height` is the vertical reach from the attacker's ground position. Screen height grows
- *   downward, so a negative height is above the ground.
+ * - `height` is the vertical reach from the attacker's ground position: one height, or a range
+ *   from `top` down to `bottom` that strikes any target whose hurt box it overlaps. Screen height
+ *   grows downward, so a negative height is above the ground. One height is the range whose ends
+ *   meet.
  * - `impact` is what the struck actor is asked to do, `damage` the health it costs the player.
- * The game stores each as a byte (-10 is 246); {@link interactionTable} converts them.
+ * The game places a strike on whole art pixels, so every distance and height is a multiple of
+ * two units; {@link interactionTable} rejects the rest and stores the others as bytes (-10 is 246).
  */
 export interface HitDefinition {
   readonly impact: Impact;
-  readonly height: number;
+  readonly height: number | HeightRange;
   readonly near: number;
   readonly far: number;
   readonly damage: number;
 }
 
+/** A vertical reach: the rows from `top` (the higher end, the smaller number) down to `bottom`. */
+export interface HeightRange {
+  readonly top: number;
+  readonly bottom: number;
+}
+
 export function hit(
   impact: Impact,
-  reach: { readonly height: number; readonly near: number; readonly far: number },
+  reach: {
+    readonly height: number | HeightRange;
+    readonly near: number;
+    readonly far: number;
+  },
   damage = 0,
 ): HitDefinition {
   return { impact, ...reach, damage };
@@ -96,11 +111,14 @@ export function hit(
  * The hit no move requests: kept for the recorded fixtures only (the geometry pin in
  * tests/pins/geometry draws hit indices over all 29 entries, so a hole would break it).
  */
-export const UNREFERENCED_HIT = hit(Impact.Combination, { height: -15, near: 0, far: 16 }, 2);
+export const UNREFERENCED_HIT = hit(Impact.Combination, { height: -30, near: 0, far: 32 }, 2);
 
 /** A hit as the geometry code reads it: reach and height as bytes (a negative one wraps). */
 export interface InteractionDefinition {
+  /** The top of the vertical reach, in art pixels from the attacker's ground. */
   readonly height: number;
+  /** The bottom of the vertical reach; the same as `height` for a strike at one height. */
+  readonly heightBottom: number;
   readonly near: number;
   readonly far: number;
   readonly action: Impact;
@@ -109,6 +127,19 @@ export interface InteractionDefinition {
 }
 
 const BYTE_MASK = 255;
+
+/** A strike distance in art pixels; a distance between two pixels is an error, not a rounding. */
+function artPixels(units: number, id: number): number {
+  const pixels = toPixels(units);
+
+  if (!Number.isInteger(pixels)) {
+    throw new RangeError(
+      `Hit ${String(id)}: ${String(units)} is not a multiple of two world units (one art pixel)`,
+    );
+  }
+
+  return pixels;
+}
 
 /** The hits in index order with their reach as the bytes the geometry code reads. */
 export function interactionTable(
@@ -121,10 +152,20 @@ export function interactionTable(
       throw new RangeError(`Missing hit ${String(id)}`);
     }
 
+    const { top, bottom } =
+      typeof definition.height === 'number'
+        ? { top: definition.height, bottom: definition.height }
+        : definition.height;
+
+    if (top > bottom) {
+      throw new RangeError(`Hit ${String(id)}: the top of a height range is not below its bottom`);
+    }
+
     return {
-      height: definition.height & BYTE_MASK,
-      near: definition.near & BYTE_MASK,
-      far: definition.far & BYTE_MASK,
+      height: artPixels(top, id) & BYTE_MASK,
+      heightBottom: artPixels(bottom, id) & BYTE_MASK,
+      near: artPixels(definition.near, id) & BYTE_MASK,
+      far: artPixels(definition.far, id) & BYTE_MASK,
       action: definition.impact,
       damage: definition.damage,
     };

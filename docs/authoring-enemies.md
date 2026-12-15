@@ -114,15 +114,20 @@ Moves hold data. Decisions stay in the behaviour class.
 A hit is what an attack reaches and does. A family declares it signed, in `hits` (section 6):
 
 ```ts
-[BRAWLER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 }
+[BRAWLER_HIT]: { impact: Impact.Combination, height: -40, near: 24, far: 50, damage: 1 }
 ```
 
 - Reach is in world units (see Terms) measured from the attacker, along the way it faces, from the anchor of its
   current drawing. `near` and `far` are the horizontal reach (positive is ahead; a negative `near`
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
-  height grows downward, so above the ground is negative**.
+  height grows downward, so above the ground is negative**. It is one height, or a range
+  `{ top: -80, bottom: -20 }` that lands on any target whose hurt box it overlaps (one height is the
+  range whose ends meet). Every distance and height is a multiple of two world units, one art
+  pixel; the registry rejects the rest. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
+  `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
+  step over its window; the attacker may be any entity, a thrown object included.
 - Write the numbers signed, as above. `interactionsOf(families)` turns them into the engine's byte form
-  (`InteractionDefinition`, `height: -20 & 255`) and the built-in `HITS` table in `src/game/actors/interactions.ts` goes the same way
+  (`InteractionDefinition`, `height: -40 & 255` halved to art pixels) and the built-in `HITS` table in `src/game/actors/interactions.ts` goes the same way
   through `INTERACTION_TABLE`; never write the byte form yourself.
 - A behaviour strikes with `this.interact({ definition: BRAWLER_HIT, anchor: null })`: `definition` is the hit's id and `anchor`
   (required by the type) the linked entity's anchor the reach is measured from, or `null` for the actor's own.
@@ -229,7 +234,7 @@ const BRAWLER = {
     },
   },
   hits: {
-    [BRAWLER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 },
+    [BRAWLER_HIT]: { impact: Impact.Combination, height: -40, near: 24, far: 50, damage: 1 },
   },
 };
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
