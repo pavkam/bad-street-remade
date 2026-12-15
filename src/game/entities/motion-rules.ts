@@ -50,7 +50,8 @@ export function isMotionRunning(phase: number): boolean {
 
 /**
  * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up
- * once at the next update; `Resolved`: that lookup is done and the frame is kept; `Unused`: the
- * slot holds no actor.
+ * once at the next update; `Resolved`: that lookup is done and the frame is kept. An entity that has
+ * presented no pose yet has no phase (undefined).
  */
-export const FramePhase = { Pending: 0, Resolved: 1, Unused: 255 } as const;
+export const FramePhase = { Pending: 0, Resolved: 1 } as const;
+export type FramePhase = (typeof FramePhase)[keyof typeof FramePhase];

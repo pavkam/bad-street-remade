@@ -43,6 +43,8 @@ const TO_BYTE = {
   boundaryState: (side) => lookup(BOUNDARY_SIDE_BYTES, side, 'boundary side'),
   // The motion's heading was a flag: moving left.
   movingLeft: (heading) => heading === -1,
+  // The original marked "no frame yet" with the byte 255.
+  framePhase: (phase) => (phase === undefined ? 255 : phase),
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
   direction: (heading) => (heading === -1 ? 255 : 0),
   // The side an attacker struck from, as the heading it was moving in.
@@ -73,6 +75,7 @@ const FROM_BYTE = {
   retainedAssetVariant: variantOf,
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   movingLeft: (left) => (left ? -1 : 1),
+  framePhase: (byte) => (byte === 255 ? undefined : byte),
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),
