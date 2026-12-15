@@ -3,13 +3,13 @@ import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { StreetCamera } from '../world/street-camera.js';
 import type { StageDirector } from '../world/stage.js';
-import type { GameSession } from './game-session.js';
+import type { Match } from './match.js';
 
 /** The owners of session state, each of which can return to its start-of-session values. */
 export interface SessionOwners {
   readonly cast: Pick<Cast, 'resetForNewSession'>;
   readonly input: Pick<GameInput, 'resetForNewSession'>;
-  readonly gameSession: Pick<GameSession, 'resetForNewSession'>;
+  readonly match: Pick<Match, 'resetForNewSession'>;
   readonly camera: Pick<StreetCamera, 'resetForNewSession'>;
   readonly renderer: Pick<SceneRenderer, 'resetForNewSession'>;
   readonly stage: Pick<StageDirector, 'resetForNewSession'>;
@@ -24,7 +24,7 @@ export interface SessionOwners {
 export function resetSessionWorkspace(game: SessionOwners): void {
   game.cast.resetForNewSession();
   game.input.resetForNewSession();
-  game.gameSession.resetForNewSession();
+  game.match.resetForNewSession();
   game.camera.resetForNewSession();
   game.renderer.resetForNewSession();
   game.stage.resetForNewSession();

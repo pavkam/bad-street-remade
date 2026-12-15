@@ -11,7 +11,7 @@ import { PlayerSession } from './players.js';
 import { PlayerScore } from './score.js';
 
 /** What the session is built on: the entities, the streets, the renderer's tile planes, the audio and the controls. */
-export interface GameSessionParts {
+export interface MatchParts {
   readonly entities: EntityPool;
   readonly streets: StreetRegistry;
   readonly renderer: SceneRenderer;
@@ -25,7 +25,7 @@ export interface GameSessionParts {
  * hides the order they are built in: the purse reads whose turn it is while the players reset it, the
  * HUD shows the table's leader, and the labels are what the HUD and the table share.
  */
-export class GameSession {
+export class Match {
   readonly labels = new ScreenLabels();
   readonly purse: PurseBonus = new PurseBonus(() => this.players.activePlayerOrdinal);
   readonly players: PlayerSession;
@@ -33,7 +33,7 @@ export class GameSession {
   readonly highScores: HighScores;
   readonly hud: GameHud;
 
-  constructor(parts: GameSessionParts) {
+  constructor(parts: MatchParts) {
     this.players = new PlayerSession({
       purse: this.purse,
       entities: parts.entities,

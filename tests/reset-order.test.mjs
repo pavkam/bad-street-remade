@@ -9,7 +9,7 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 const RESETS = {
   cast: (game) => game.cast.resetForNewSession(),
   input: (game) => game.input.resetForNewSession(),
-  session: (game) => game.gameSession.resetForNewSession(),
+  session: (game) => game.match.resetForNewSession(),
   camera: (game) => game.camera.resetForNewSession(),
   renderer: (game) => game.renderer.resetForNewSession(),
   stage: (game) => game.stage.resetForNewSession(),
