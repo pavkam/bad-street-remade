@@ -5,6 +5,17 @@ engine, renderer or entity pool changes. [`tests/synthetic-enemy.test.mjs`](../t
 is the worked example: a "brawler" that reuses the mafioso's sprites, walks at the player, strikes
 once with a new hit and leaves. Every snippet below is from the real code or from that test.
 
+## Files an enemy touches
+
+| What                                | File                                                                                                                | Kind             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Pictures, anchors, hit areas        | `src/data/poses/<family>.ts` (assembled in `actor-poses.ts`)                                                        | authored content |
+| Moves (timed poses, sounds, scores) | `src/data/actor-animations/<enemy>.ts`; shared reactions in `combat.ts`, `movement.ts`, `effects.ts`, `recovery.ts` | authored content |
+| Where it enters, its health         | `src/data/spawns.ts`, `src/game/entities/spawn-presets.ts`                                                          | authored content |
+| Which artwork region it uses        | `src/data/artwork-rules.ts`, `entity-roles.ts`                                                                      | engine rule      |
+| What its attacks hit                | `src/data/hits.ts`                                                                                                  | engine rule      |
+| Its behaviour                       | `src/game/actors/<enemy>.ts`, registered in `actors/registry.ts`                                                    | code             |
+
 ## 1. Poses
 
 A sprite sheet is `poseSheet(folder, poses)` (defined in `src/data/poses/sheet.ts`), authored in the family file under `src/data/poses/` and assembled into `actorPoses` by `src/data/actor-poses.ts`. Each pose name is also its
