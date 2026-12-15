@@ -64,6 +64,19 @@ export function recordedPoseEntries(kind, sheet) {
   ];
 }
 
+/** The `{ kind, name }` of a removed pose object, which no sheet holds, or undefined. */
+export function removedIdentity(pose) {
+  for (const [kind, removed] of Object.entries(REMOVED_POSES)) {
+    const found = removed.find(([, candidate]) => candidate === pose);
+
+    if (found !== undefined) {
+      return { kind, name: found[0] };
+    }
+  }
+
+  return undefined;
+}
+
 /** The pose object a recorded `{ kind, name }` stands for: the game's, or the removed pose. */
 export function recordedPose({ kind, name }) {
   return (
