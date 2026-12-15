@@ -117,7 +117,6 @@ export function captureAssetAllocation() {
       const fresh = shared;
 
       fresh.entityAssets.resetEntityPool();
-      fresh.entities.requestedAssetVariant = 0;
       const releasedBefore = ownerSnapshot(fresh);
 
       for (const [slot, [variant, role]] of states.entries()) {
@@ -131,7 +130,6 @@ export function captureAssetAllocation() {
         [
           outcome(result),
           fresh.entities.items.map((actor) => `${actor.role}:${actor.assetVariant}`).join(' '),
-          fresh.entities.requestedAssetVariant,
           ownerSnapshot(fresh) === releasedBefore,
         ].join('|'),
       );
@@ -238,14 +236,7 @@ export function captureAssetAllocation() {
           ok = String(error);
         }
 
-        replace.push(
-          [
-            ok,
-            actorSnapshot(fresh, 1),
-            fresh.entities.requestedAssetVariant,
-            ownerSnapshot(fresh),
-          ].join('|'),
-        );
+        replace.push([ok, actorSnapshot(fresh, 1), ownerSnapshot(fresh)].join('|'));
       }
     }
   }
