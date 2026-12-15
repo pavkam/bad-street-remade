@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
-import {
-  CUE_PRIORITIES_BY_SELECTOR,
-  SOUND_CUE_NAMES,
-  SOUND_CUE_SELECTORS,
-  SoundCueId,
-} from '../dist/game/audio/sound-cues.js';
+import { readFileSync } from 'node:fs';
+import { CUE_PRIORITIES_BY_SELECTOR, SoundCueId } from '../dist/game/audio/sound-cues.js';
+import { cueSelectors } from '../tools/score-codec.mjs';
 
 // The cue catalog as it was before ids, names and priorities came from one table.
 const CATALOG = {
@@ -92,16 +89,42 @@ const CATALOG = {
   ]),
 };
 
-test('the cue catalog keeps every selector, score name and priority', () => {
+// The three cues nothing requests are not in the game's table; their selectors and priorities are test
+// evidence (tests/audio-cues/unreachable-cues/cues.json).
+const unreachableDirectory = new URL('./audio-cues/unreachable-cues/', import.meta.url);
+const UNREACHABLE = JSON.parse(readFileSync(new URL('cues.json', unreachableDirectory), 'utf8'));
+
+test('the cue catalog keeps every selector, score name and priority', async () => {
+  const selectors = await cueSelectors(SoundCueId, unreachableDirectory.pathname);
+  const priorities = [...CUE_PRIORITIES_BY_SELECTOR];
+
+  for (const { selector, priority } of Object.values(UNREACHABLE)) {
+    priorities[selector] = priority;
+  }
+
   assert.deepEqual(
     JSON.parse(
       JSON.stringify({
-        ids: SoundCueId,
-        names: SOUND_CUE_NAMES,
-        selectors: SOUND_CUE_SELECTORS,
-        priorities: priorityRanks(CUE_PRIORITIES_BY_SELECTOR),
+        ids: {
+          ...SoundCueId,
+          ...Object.fromEntries(
+            Object.entries(UNREACHABLE).map(([name, { selector }]) => [pascalCase(name), selector]),
+          ),
+        },
+        names: Object.fromEntries(
+          Object.entries(selectors).map(([name, selector]) => [selector, name]),
+        ),
+        selectors,
+        priorities: priorityRanks(priorities),
       }),
     ),
-    CATALOG,
+    {
+      ids: Object.fromEntries(Object.entries(CATALOG.ids).sort(([, a], [, b]) => a - b)),
+      names: CATALOG.names,
+      selectors: CATALOG.selectors,
+      priorities: CATALOG.priorities,
+    },
   );
 });
+
+const pascalCase = (name) => name.replace(/(^|-)([a-z])/g, (_, __, letter) => letter.toUpperCase());

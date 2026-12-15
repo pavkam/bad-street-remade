@@ -5,6 +5,7 @@ import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
+import { GameBoundary } from './boundary.js';
 
 import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
@@ -33,11 +34,13 @@ export interface GameEnvironment {
   present(video: Uint8Array, presentation: Presentation | null): void;
   yieldInput(): Promise<void>;
   waitMilliseconds(milliseconds: number): Promise<void>;
-  onBoundary?(name: string, game: BadstrGame): void;
+  /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
+  onBoundary?(boundary: GameBoundary, game: BadstrGame): void;
 }
+/** Thrown to leave the game: the exit key was pressed, or the host stopped it. */
 export class GameExit extends Error {
-  constructor(readonly exitCode: number) {
-    super('Original game exited');
+  constructor() {
+    super('The game was exited');
   }
 }
 export class BadstrGame {
@@ -86,7 +89,7 @@ export class BadstrGame {
       checkAttractExit: () => this.handleAttractDemoExit(),
       pollKey: () => this.pollKey(),
       readNameKey: () => {
-        this.boundary('high-score.key');
+        this.boundary(GameBoundary.HighScoreKey);
 
         return this.pollKey();
       },
@@ -101,8 +104,8 @@ export class BadstrGame {
     this.components.scene.includeCurrentRectangleInBounds(this.components.renderer.pendingBounds);
   };
 
-  boundary(name: string): void {
-    this.environment.onBoundary?.(name, this);
+  boundary(boundary: GameBoundary): void {
+    this.environment.onBoundary?.(boundary, this);
   }
 
   /** Each logical timer tick advances two sequence steps and one speaker mix. */
@@ -124,10 +127,10 @@ export class BadstrGame {
 
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const result = this.keyboard.pollKeysAndHotkeys(this.environment.speaker);
+    const result = this.keyboard.pollKeys(this.environment.speaker);
 
     if (this.stopped || result.exited) {
-      throw new GameExit(result.exited ? result.exitCode : 0);
+      throw new GameExit();
     }
 
     this.components.input.cachedKey = result.key;
@@ -146,11 +149,11 @@ export class BadstrGame {
 
   async renderFrame(): Promise<void> {
     if (this.stopped) {
-      throw new GameExit(0);
+      throw new GameExit();
     }
 
     this.serviceSoundTimer();
-    this.boundary('frame.before');
+    this.boundary(GameBoundary.FrameBefore);
     await this.components.scene.renderEntitySceneAndPaceFrame(
       this.sprites,
       this.buffers,
@@ -158,7 +161,7 @@ export class BadstrGame {
     );
     this.serviceSoundTimer();
     this.environment.present(this.buffers.video, this.components.renderer.profile);
-    this.boundary('frame.after');
+    this.boundary(GameBoundary.FrameAfter);
   }
 
   async waitWithSceneUpdates(delay: number): Promise<boolean> {

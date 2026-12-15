@@ -1,0 +1,14 @@
+{
+  "unused-rising-slide": {
+    "selector": 5,
+    "priority": 5
+  },
+  "unused-octave-sweep": {
+    "selector": 13,
+    "priority": 6
+  },
+  "unused-sustained-fifth": {
+    "selector": 19,
+    "priority": 0
+  }
+}
