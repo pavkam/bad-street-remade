@@ -1,4 +1,4 @@
-import { isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
+import { requiredAt, signedByte } from '../encoding.js';
 import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { poseOf } from './pose-ref.js';
@@ -32,7 +32,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import { SoundSequence } from '../audio/sound-cues.js';
+import { type SoundCueId, SoundSequence } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { sceneCoordinate, toWorldUnits, worldCoordinate } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
@@ -45,7 +45,8 @@ export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 export interface ActorFrame {
   /** Which pose the frame shows; the entity keeps the pose it resolves to (see poseOf). */
   readonly pose: PoseRef;
-  readonly duration: number;
+  /** Updates the frame stays on. */
+  readonly hold: number;
   readonly verticalStep: number | 'ground';
   readonly motion: ActorMotion;
 }
@@ -83,13 +84,10 @@ const LINKED_BEARING_DISTANCE = 33;
 /** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
 const PAGE_COMPARISON_ORIGIN = 195;
 
-/** An actor's health is a signed byte: zero and negative values both mean it has no stamina left. */
+/** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
-  return health === 0 || isNegativeByte(toByte(health));
+  return health <= 0;
 }
-
-/** A sound selection with this bit set is ignored while the same sound is already playing. */
-const SOUND_NO_RESTART_FLAG = 128;
 
 export interface LinkedSpawn {
   readonly preset: SpawnPreset;
@@ -100,7 +98,8 @@ export interface LinkedSpawn {
 }
 export interface ActorInteraction {
   readonly definition: number;
-  readonly anchor: number | null;
+  /** The linked entity's anchor to measure the reach from instead of this actor's own. */
+  readonly anchor?: number | null;
 }
 export type ActorFacing =
   | 'forward'
@@ -119,6 +118,8 @@ type ReactionPhase = 'always' | 'interruptible';
 interface ActorReaction {
   readonly test: () => boolean;
   respond: ActorBehavior;
+  /** Keep the action it interrupts, to resume it later (setAsideAction), before replacing it. */
+  readonly setAside: boolean;
 }
 
 class BehaviorScript extends Script {
@@ -211,7 +212,7 @@ export abstract class Actor {
       this.state.framePhase = FramePhase.Pending;
     }
 
-    this.state.frameDuration = frame.duration;
+    this.state.frameDuration = frame.hold;
     this.state.frameStarted = true;
 
     if (frame.verticalStep === 'ground') {
@@ -311,7 +312,7 @@ export abstract class Actor {
     state.framePhase = FramePhase.Pending;
   }
 
-  spawn(spawn: LinkedSpawn): boolean {
+  launch(spawn: LinkedSpawn): boolean {
     const free = this.game.entities.findFreeEntitySlot();
 
     if (
@@ -356,7 +357,7 @@ export abstract class Actor {
     return true;
   }
 
-  interact(interaction: ActorInteraction): boolean {
+  strike(interaction: ActorInteraction): boolean {
     const definition = requiredAt(this.game.interactions, interaction.definition);
 
     const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
@@ -376,7 +377,7 @@ export abstract class Actor {
     }
 
     linked.attackerHeading = this.state.direction;
-    linked.linkedAnchorDelta = interaction.anchor;
+    linked.linkedAnchorDelta = interaction.anchor ?? null;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
@@ -408,16 +409,15 @@ export abstract class Actor {
     this.state.linkedState = LinkedState.Active;
   }
 
-  sound(selection: number): void {
-    const selected = selection % SOUND_NO_RESTART_FLAG;
+  /** Asks for a cue: it plays only if its priority is higher than the one playing, so a cue already playing is not restarted. */
+  sound(cue: SoundCueId): void {
     const current = this.game.audio.soundSequence;
-    const oldPriority = requiredAt(this.game.audio.sequencePriorities, current);
 
     if (
-      !(selection >= SOUND_NO_RESTART_FLAG && selected === current) &&
-      requiredAt(this.game.audio.sequencePriorities, selected) > oldPriority
+      requiredAt(this.game.audio.sequencePriorities, cue) >
+      requiredAt(this.game.audio.sequencePriorities, current)
     ) {
-      this.game.audio.soundSequence = selected;
+      this.game.audio.soundSequence = cue;
       this.game.audio.initializedSoundSequence = SoundSequence.None;
     }
   }
@@ -426,7 +426,7 @@ export abstract class Actor {
     this.game.score.award(additionForPoints(points), () => this.services.redrawLives());
   }
 
-  hurt(damage: number): void {
+  loseStamina(damage: number): void {
     this.state.health = Math.max(0, this.state.health - damage);
   }
 
@@ -453,17 +453,43 @@ export abstract class Actor {
     };
   }
 
-  react(phase: ReactionPhase, test: () => boolean, respond: ActorBehavior): void {
-    this.reactions[phase] = { test, respond };
+  /**
+   * Installs the one reaction of a phase: from the next update on, when `test` holds, `respond`
+   * replaces the action. A test only asks. A reaction that has to keep the action it interrupts, so
+   * that it can be resumed, says so with `setAside`.
+   */
+  react(
+    phase: ReactionPhase,
+    test: () => boolean,
+    respond: ActorBehavior,
+    { setAside = false }: { readonly setAside?: boolean } = {},
+  ): void {
+    this.reactions[phase] = { test, respond, setAside };
+  }
+
+  /** The reaction that runs `exit` once the actor is in the band at the edge of the screen. */
+  leaveAtScreenEdge(exit: BehaviorFactory): void {
+    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), { create: exit });
   }
 
   stopReaction(phase: ReactionPhase): void {
     this.reactions[phase] = null;
   }
 
-  repeat(count: number): boolean {
+  /**
+   * Whether another pass of a counted stretch follows, after `passes` passes in all. The count is one
+   * per actor, shared by every stretch it runs, and only a new selection (beginBehavior) starts it
+   * again: a reaction that replaces the action in the middle of a count does not, so the next
+   * stretch carries on with what is left. The original does the same, and the shipped moves depend
+   * on it: the granny's patrol laps are used up by the shakes, hovers and turns inside its reward
+   * check; the gorilla's throws leave their count to its retreat walks; the scalper's player
+   * encounter, which a reaction starts, finishes the walks its patrol had begun. A new enemy
+   * should count its own passes with an ordinary `for` loop and not use this.
+   */
+  sharedCountLeft(passes: number): boolean {
+    // The count is stored as the passes after the first two (the first call sets it, true).
     if (!this.repetition) {
-      this.repetition = { remaining: count };
+      this.repetition = { remaining: passes - 2 };
 
       return true;
     }
@@ -479,7 +505,7 @@ export abstract class Actor {
     return false;
   }
 
-  saveCurrentAction(): boolean {
+  setAsideAction(): boolean {
     if (this.replacement) {
       this.suspended = this.replacement;
     } else if (this.sequence) {
@@ -518,22 +544,6 @@ export abstract class Actor {
       this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
       this.game.actors.get(this.state.linked.slot)?.control.lastSelection?.identity,
     );
-  }
-
-  clearBoundaryModeAndCheckExitBand(): boolean {
-    this.state.boundaryMode = BoundaryMode.None;
-    const x = this.state.projectedX;
-
-    return x > EXIT_BAND_START && x < EXIT_BAND_END;
-  }
-
-  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
-  *restoreAssetAndRefresh(): ActorSequence {
-    const move = COMBAT_MOVES.restoreAssetAndRefresh;
-
-    yield this.presentFrame(move.landing);
-    this.replaceAsset(move.restoreVariant);
-    yield this.refresh();
   }
 
   /** Ends the update's action and starts the next one: the selection, or the player's input. */
@@ -575,6 +585,24 @@ export abstract class Actor {
     this.removed = true;
 
     return ScriptSignal.Continue;
+  }
+
+  // ---- Shared by the shipped families; a new enemy has no use for them ----------------------------
+
+  clearBoundaryModeAndCheckExitBand(): boolean {
+    this.state.boundaryMode = BoundaryMode.None;
+    const x = this.state.projectedX;
+
+    return x > EXIT_BAND_START && x < EXIT_BAND_END;
+  }
+
+  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
+  *restoreAssetAndRefresh(): ActorSequence {
+    const move = COMBAT_MOVES.restoreAssetAndRefresh;
+
+    yield this.presentFrame(move.landing);
+    this.replaceAsset(move.restoreVariant);
+    yield this.refresh();
   }
 
   // ---- The engine side: starting, running and replacing the script (internal) ---------------------
@@ -636,6 +664,10 @@ export abstract class Actor {
     const always = this.reactions.always;
 
     if (always?.test()) {
+      if (always.setAside) {
+        this.setAsideAction();
+      }
+
       this.replacement = always.respond;
       this.reactions.always = null;
     }
@@ -643,6 +675,10 @@ export abstract class Actor {
     const interruptible = this.reactions.interruptible;
 
     if (this.state.actionMode < ActionMode.Locked && interruptible?.test()) {
+      if (interruptible.setAside) {
+        this.setAsideAction();
+      }
+
       this.replacement = interruptible.respond;
       this.reactions.interruptible = null;
     }

@@ -14,7 +14,7 @@ export const moves = {
     drop: step(ThrownImage.First, { shift: 21 }),
     /** The fuse sputters between two drawings while the bomb waits. */
     sputter: [step(ThrownImage.First, { stop: true }), step(ThrownImage.Second)],
-    extraSputters: 25,
+    sputters: 27,
     blastCue: SoundCueId.FuseImpact,
     blast: [
       step(ThrownImage.First),
@@ -34,10 +34,10 @@ export const moves = {
   },
   collectableApproach: {
     hover: step(ThrownImage.First, { hold: 2, shift: 1 }),
-    extraHovers: 5,
+    hovers: 7,
     bobUp: step(ThrownImage.First, { shift: -2, speed: 1.5 }),
     bobDown: step(ThrownImage.Second, { shift: -3 }),
-    extraBobs: 6,
+    bobs: 8,
     pickup: { definition: InteractionId.Pickup, anchor: null },
     scoreAward: 1000,
     pickupCue: SoundCueId.ExtraLife,

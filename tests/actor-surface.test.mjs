@@ -2,35 +2,68 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-// docs/authoring-enemies.md lists the hooks and the verbs of Actor; this keeps that list and the
-// class in step. The class source has three parts, marked by comments: hooks, verbs, engine side.
-const SOURCE = readFileSync(new URL('../src/game/actors/actor.ts', import.meta.url), 'utf8');
-const DOC = readFileSync(new URL('../docs/authoring-enemies.md', import.meta.url), 'utf8');
+// docs/authoring-enemies.md lists what a new enemy can use; this keeps the lists and the classes in
+// step. Actor has parts marked by comments: hooks, verbs, shared by the shipped families, engine side.
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const SOURCE = read('../src/game/actors/actor.ts');
+const DOC = read('../docs/authoring-enemies.md');
 
-function sourceMembers(from, to) {
-  const part = SOURCE.split(from)[1].split(to)[0];
-
-  return [...part.matchAll(/^ {2}(?:abstract )?\*?([a-zA-Z]+)\(/gm)].map((match) => match[1]);
+function sourceMembers(text) {
+  return [...text.matchAll(/^ {2}(?:protected |abstract )*\*?([a-zA-Z]+)\(/gm)].map(
+    (match) => match[1],
+  );
 }
 
-function documentedList(label) {
-  const line = DOC.split('\n').find((text) => text.startsWith(`- **${label}:**`));
-
-  assert.ok(line, `the doc lists the ${label}`);
-
-  return [...line.matchAll(/`([a-zA-Z]+)`/g)].map((match) => match[1]);
+function actorMembers(from, to) {
+  return sourceMembers(SOURCE.split(from)[1].split(to)[0]);
 }
+
+/** The lower-case names in backticks of a stretch of the guide (calls only, or a bare name too). */
+function documentedNames(text, callsOnly = false) {
+  const pattern = callsOnly ? /`([a-z][a-zA-Z]+)\([^`]*\)`/g : /`([a-z][a-zA-Z]+)(?:\([^`]*\))?`/g;
+
+  return [...text.matchAll(pattern)].map((match) => match[1]);
+}
+
+const sorted = (names) => [...new Set(names)].sort();
 
 test('the documented hooks are the hooks of Actor', () => {
+  const line = DOC.split('\n').find((text) => text.startsWith('- **Hooks:**'));
+
+  assert.ok(line, 'the guide lists the hooks');
+  assert.deepEqual(documentedNames(line), actorMembers('// ---- The hooks', '// ---- The verbs'));
+});
+
+test('the four verb groups of the guide are the verbs of Actor', () => {
+  const groups = DOC.split('_Show and move_')[1].split('\n`CombatantActor` (')[0];
+
+  for (const heading of [
+    '_Act on others and on the world_',
+    '_Decide and react_',
+    '_End the action_',
+  ]) {
+    assert.ok(groups.includes(heading), `the guide has the group ${heading}`);
+  }
+
   assert.deepEqual(
-    documentedList('Hooks'),
-    sourceMembers('// ---- The hooks', '// ---- The verbs'),
+    sorted(documentedNames(groups, true)),
+    sorted(actorMembers('// ---- The verbs', '// ---- Shared by the shipped families')),
   );
 });
 
-test('the documented verbs are the verbs of Actor', () => {
+test('the guide lists what CombatantActor and EffectActor add', () => {
+  const paragraph = DOC.split('\n').find((line) => line.startsWith('`CombatantActor` ('));
+
+  assert.ok(paragraph, 'the guide has the paragraph');
+
+  const [combatant, effect] = paragraph.split('`EffectActor` (');
+
   assert.deepEqual(
-    documentedList('Verbs'),
-    sourceMembers('// ---- The verbs', '// ---- The engine side'),
+    sorted(documentedNames(combatant)),
+    sorted(sourceMembers(read('../src/game/actors/combatant.ts'))),
+  );
+  assert.deepEqual(
+    sorted(documentedNames(effect)),
+    sorted(sourceMembers(read('../src/game/actors/effect.ts'))),
   );
 });

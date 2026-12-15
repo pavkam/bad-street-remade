@@ -43,14 +43,12 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     this.state.actionMode = ActionMode.Interruptible;
     this.game.renderer.drawPropWithSingleLines();
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeOffscreen(),
-    });
+    this.leaveAtScreenEdge(() => this.removeOffscreen());
     yield this.presentFrame(move.drop);
 
     do {
       yield* this.presentFrames(move.sputter);
-    } while (this.repeat(move.extraSputters));
+    } while (this.sharedCountLeft(move.sputters));
 
     this.setPlayerAttackerHeading();
     this.sound(move.blastCue);
@@ -67,9 +65,7 @@ export abstract class ThrownObjectActor extends EffectActor {
     this.state.actionMode = ActionMode.Locked;
     this.copyPlayerMotionDirection();
     this.award(move.scoreAward);
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeParticle(),
-    });
+    this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {
       yield* this.presentFrames(move.bounce);
@@ -84,13 +80,13 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     do {
       yield this.presentFrame(move.bobUp);
-      collected = this.interact(move.pickup);
+      collected = this.strike(move.pickup);
 
       if (!collected) {
         yield this.presentFrame(move.bobDown);
-        collected = this.interact(move.pickup);
+        collected = this.strike(move.pickup);
       }
-    } while (!collected && this.repeat(move.extraBobs));
+    } while (!collected && this.sharedCountLeft(move.bobs));
 
     return collected;
   }
@@ -100,15 +96,13 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     this.game.renderer.drawPropWithSingleLines();
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeOffscreen(),
-    });
+    this.leaveAtScreenEdge(() => this.removeOffscreen());
 
     for (;;) {
       yield this.presentFrame(move.hover);
 
-      if (!this.interact(move.pickup)) {
-        if (this.repeat(move.extraHovers)) {
+      if (!this.strike(move.pickup)) {
+        if (this.sharedCountLeft(move.hovers)) {
           continue;
         }
 
@@ -142,13 +136,11 @@ export abstract class ThrownObjectActor extends EffectActor {
     const move = moves.travelingImpact;
 
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.finishTravelingImpact(),
-    });
+    this.leaveAtScreenEdge(() => this.finishTravelingImpact());
 
     do {
       yield this.presentFrame(move.flight);
-    } while (!this.interact(move.hit));
+    } while (!this.strike(move.hit));
 
     this.sound(move.hitCue);
     yield this.remove();

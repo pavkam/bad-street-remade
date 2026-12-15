@@ -12,12 +12,12 @@ function* slamDown(
   actor.nudge(move.slamShift);
   yield actor.presentFrame(move.slamDrop);
   actor.stopReaction('always');
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
 
   do {
     yield actor.presentFrame(move.slam);
-  } while (actor.repeat(move.slamCycles));
+  } while (actor.sharedCountLeft(move.slamCycles));
 
   actor.replaceAsset(move.restoreVariant);
 }
@@ -78,7 +78,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
     });
     actor.state.actionMode = ActionMode.Locked;
     actor.face('attacker');
-    actor.hurt(move.healthCost);
+    actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
 
     do {
@@ -87,7 +87,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
       yield actor.presentFrame(move.pulled);
       actor.nudge(move.pushShift);
       yield actor.presentFrame(move.pushed);
-    } while (actor.repeat(move.cycles) || actor.isStaminaDepleted());
+    } while (actor.sharedCountLeft(move.cycles) || actor.isStaminaDepleted());
   }
 }
 

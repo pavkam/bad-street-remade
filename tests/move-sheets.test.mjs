@@ -49,7 +49,7 @@ function stepsOf(value, found = []) {
   if (Array.isArray(value)) {
     value.forEach((item) => stepsOf(item, found));
   } else if (value !== null && typeof value === 'object') {
-    if ('pose' in value && 'duration' in value) {
+    if ('pose' in value && 'hold' in value) {
       found.push(value);
     } else {
       Object.values(value).forEach((item) => stepsOf(item, found));
