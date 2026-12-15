@@ -7,31 +7,19 @@ import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate, wrapPage } from '../worl
 
 import type { EntityGeometry } from './geometry.js';
 import { type Entity, type EntityPool, heldArtwork } from './pool.js';
+import {
+  OFFSCREEN_SPLIT_X,
+  OPPONENT_RIGHT_EDGE,
+  OPPONENT_WRAPPED_LEFT_FROM,
+  PLAYER_RIGHT_EDGE,
+  PLAYER_WRAPPED_LEFT_FROM,
+  REENTRY_FROM_LEFT_X,
+  REENTRY_FROM_RIGHT_X,
+  STREET_LEFT_EDGE,
+} from '../world/playfield.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
-/*
- * Where the street ends, in world units along x (the world is 512 wide and wraps; the street is on
- * its first page, the second page is off-screen). An actor's x runs 24 to 335 across the street;
- * the numbers past it are the off-screen stretch an actor crosses to leave and re-enter, and the
- * ones at the top of the world (432 and up) are positions that wrapped below zero.
- */
-/** The street's left edge: nothing stands to the left of it (an opponent's near edge, the player's x). */
-const STREET_LEFT_EDGE = 24;
-/** The farthest right the player may stand. */
-const PLAYER_RIGHT_EDGE = 292;
-/** A player x above this has wrapped below zero (well left of the street), and is put back at the left edge. */
-const PLAYER_WRAPPED_LEFT_FROM = 364;
-/** An opponent's far edge from this x on is past the street's right edge. */
-const OPPONENT_RIGHT_EDGE = 336;
-/** An opponent's near edge from this x on has wrapped below zero: it is past the street's left edge. */
-const OPPONENT_WRAPPED_LEFT_FROM = 432;
-/** The off-screen stretch is split here: from this x on is its left side (positions wrapped below zero), below it its right side. */
-const OFFSCREEN_LEFT_SIDE_FROM = 390;
-/** An actor that has crossed the off-screen stretch to its left side is put here, past the street's right edge, facing left, to re-enter from the right. */
-const REENTRY_FROM_RIGHT_X = 346;
-/** An actor that has crossed it to its right side is put here, past the street's left edge (wrapped), facing right, to re-enter from the left. */
-const REENTRY_FROM_LEFT_X = 434;
 /** The player's feet are 9 rows above its drawn row in every frame but the first (standing). */
 const PLAYER_MOVING_GROUND_OFFSET = 9;
 
@@ -180,7 +168,7 @@ export class EntityMotion {
       return;
     }
 
-    const right = actor.x >= OFFSCREEN_LEFT_SIDE_FROM;
+    const right = actor.x >= OFFSCREEN_SPLIT_X;
     const side = right ? 'right' : 'left';
 
     if (actor.boundaryState === 'unset') {
