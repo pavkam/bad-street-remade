@@ -62,7 +62,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
         assert.ok(++bootFrames < 400, `${label}: no first prefill frame`);
       }
 
-      if (name === 'frame.before' && !started && camera.stepPixels === 8) {
+      if (name === 'frame.before' && !started && camera.stepUnits === 8) {
         assert.equal(camera.worldColumn, expected.origin, `${label} checkpoint origin`);
         assert.equal(background.stageLayoutSelector, expected.layout, `${label} layout`);
         assert.equal(current.components.session.active.streetId, level);
@@ -94,9 +94,9 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       frame,
       clock.readTick(),
       camera.worldColumn,
-      camera.phasePixels,
+      camera.phaseUnits,
       gate,
-      camera.stepPixels,
+      camera.stepUnits,
     );
 
     if (frame === expected.firstHold.frame || frame === recording.firstHold?.frame) {
@@ -133,7 +133,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       const input = inputAt(frame + 1);
 
       if (input.step !== undefined) {
-        camera.stepPixels = input.step;
+        camera.stepUnits = input.step;
       }
 
       if (input.pause !== undefined) {

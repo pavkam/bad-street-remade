@@ -45,9 +45,9 @@ function cameraSample(game) {
 
   return [
     camera.worldColumn,
-    camera.phasePixels,
-    camera.stepPixels,
-    camera.requestedPixelsPerUpdate,
+    camera.phaseUnits,
+    camera.stepUnits,
+    camera.requestedUnitsPerUpdate,
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.entities.items.map((actor) =>
@@ -73,11 +73,11 @@ for (const level of [1, 6]) {
           game.keyboard.press('Digit4', '4');
         } else if (name === 'stage.setup') {
           assignPlayerState(game.components.session.active, entryState(scenario));
-        } else if (name === 'frame.after' && game.components.camera.stepPixels === 8) {
+        } else if (name === 'frame.after' && game.components.camera.stepUnits === 8) {
           const sample = cameraSample(game.components);
 
           seen.push(sample[0]);
-          assert.equal(game.components.camera.viewportLeftPixels, (sample[0] - 40) * 8);
+          assert.equal(game.components.camera.viewportLeftUnits, (sample[0] - 40) * 8);
           writeSample(hash, sample);
         }
 
@@ -147,7 +147,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
     player.x = x;
     game.camera.followPlayer(player.x);
-    observed.push([game.camera.requestedPixelsPerUpdate, game.camera.stepPixels]);
+    observed.push([game.camera.requestedUnitsPerUpdate, game.camera.stepUnits]);
   }
 
   assert.deepEqual(observed, [
@@ -195,7 +195,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
   const game = new GameComponents();
   const world = game.background;
 
-  game.camera.phasePixels = 7;
+  game.camera.phaseUnits = 7;
   game.renderer.clearResponse();
 
   for (const [slot, x, anchor] of [
@@ -233,11 +233,11 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [0, 'scrolling'],
   ]) {
     game.stage.encounter.scrollGate = gate;
-    game.camera.stepPixels = step;
+    game.camera.stepUnits = step;
     world.advanceCamera();
     events.push([
       game.camera.worldColumn,
-      game.camera.phasePixels,
+      game.camera.phaseUnits,
       game.entities.items.slice(0, 4).map((actor) => [actor.x, actor.linkedAnchorX]),
     ]);
   }

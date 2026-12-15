@@ -72,7 +72,7 @@ for (const level of [1, 6]) {
         });
 
         // Continue the original artwork sweep from the last genuine prefill update.
-        game.components.camera.stepPixels = 1;
+        game.components.camera.stepUnits = 1;
 
         while (held < 2 && frames < original.frames) {
           game.components.background.updateStreetCues();

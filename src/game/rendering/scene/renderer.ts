@@ -56,7 +56,7 @@ const PLAYER_ORIGIN_CORRECTION = 6;
  * renderers and the sprite painter are built after it (they hold it), so they arrive as getters.
  */
 export interface SceneRendererParts {
-  readonly camera: Pick<StreetCamera, 'viewportLeftPixels'>;
+  readonly camera: Pick<StreetCamera, 'viewportLeftUnits'>;
   readonly ega: Pick<EgaRenderer, 'renderEgaRectangleIntoWorkBuffer' | 'drawEgaSpans'>;
   readonly cga: Pick<CgaRenderer, 'renderCgaRectangleIntoWorkBuffer'>;
   readonly entities: Pick<EntityPool, 'items'>;
@@ -272,7 +272,7 @@ export class SceneRenderer {
       this.clipLeft = Math.floor(this.clipLeft / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
       this.clipRight =
         Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-      paintStreetRectangle(street, this.parts.camera.viewportLeftPixels, buffers, {
+      paintStreetRectangle(street, this.parts.camera.viewportLeftUnits, buffers, {
         left: this.clipLeft * Screen.pixelsPerColumn,
         right: this.clipRight * Screen.pixelsPerColumn,
         top,
@@ -333,7 +333,7 @@ export class SceneRenderer {
     if (this.street && line >= Screen.street.top) {
       paintStreetLine(
         this.street,
-        this.parts.camera.viewportLeftPixels,
+        this.parts.camera.viewportLeftUnits,
         buffers,
         line,
         left,

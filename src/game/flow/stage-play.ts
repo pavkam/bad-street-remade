@@ -157,7 +157,7 @@ export class StagePlay {
     const state = this.game.components;
 
     state.stage.encounter.scrollGate = 'background-held';
-    state.camera.stepPixels = 0;
+    state.camera.stepUnits = 0;
     state.scenes.loadSceneResourceAndResetViewport(
       SCENE_BACKGROUND_COLOR,
       this.game.invalidateTiles,
@@ -182,7 +182,7 @@ export class StagePlay {
       }
     } while (state.camera.worldColumn < firstPlayableColumn);
 
-    state.camera.stepPixels = 0;
+    state.camera.stepUnits = 0;
 
     return false;
   }
