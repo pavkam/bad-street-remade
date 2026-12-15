@@ -1,14 +1,16 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { numberTiles } from '../ui/font.js';
-import { screenText } from '../ui/screen-text.js';
+import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { NO_SCORE } from './score-value.js';
 import { GameParameters } from '../parameters.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
-import type { GameComponents } from '../components.js';
+import type { PlayerSession } from './players.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { HighScores } from './high-scores.js';
 import {
   drawBcdScore,
   drawLivesBar,
@@ -17,7 +19,24 @@ import {
   drawStaminaBarFill,
   drawStaminaBarFrame,
   type InvalidateTiles,
+  type TileContext,
 } from '../rendering/tiles.js';
+
+/** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
+export type GameHudContext = TileContext &
+  ScreenTextContext & {
+    readonly session: Pick<
+      PlayerSession,
+      | 'mode'
+      | 'active'
+      | 'alternate'
+      | 'activePlayerOrdinal'
+      | 'playerCount'
+      | 'stageSecondsRemaining'
+    >;
+    readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot'>;
+    readonly highScores: Pick<HighScores, 'entries'>;
+  };
 
 /** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
 export class GameHud {
@@ -35,7 +54,7 @@ export class GameHud {
   turnPlayer = 1;
   /** The stage number the "STAGE nn" label shows. */
   labelledStageNumber = 0;
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: GameHudContext) {}
 
   resetForNewSession(): void {
     this.opponentSlot = 0;

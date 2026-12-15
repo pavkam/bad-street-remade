@@ -1,14 +1,17 @@
 import { GameParameters } from '../parameters.js';
 import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
-import { highScoreTable, screenText } from '../ui/screen-text.js';
+import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
-import type { GameComponents } from '../components.js';
+import type { PlayerSession } from './players.js';
+import type { GameInput } from '../input/controls.js';
+import type { SceneSetup } from '../rendering/scene/setup.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 import {
   drawBcdScore,
   drawScreenText,
   type InvalidateTiles,
+  type TileContext,
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
@@ -71,6 +74,14 @@ function withCharacter(name: string, position: number, character: string): strin
   return name.slice(0, position) + character + name.slice(position + 1);
 }
 
+/** What the high-score table needs of the game: the players, input, scene loading and the overlay tiles. */
+export type HighScoresContext = TileContext &
+  ScreenTextContext & {
+    readonly session: Pick<PlayerSession, 'mode' | 'active'>;
+    readonly input: Pick<GameInput, 'cachedKey' | 'isFireHeld'>;
+    readonly scenes: Pick<SceneSetup, 'loadSceneResourceAndResetViewport'>;
+  };
+
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {
   highScoreNameCursor = 0;
@@ -84,7 +95,7 @@ export class HighScores {
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
   cursorBlinkedOn = false;
   highlightCell = 0;
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: HighScoresContext) {}
   drawHighScoreTable(invalidate: InvalidateTiles): void {
     drawScreenText(this.game, screenText.highScoreTitle, invalidate);
     drawScreenText(this.game, screenText.highScoreColumns, invalidate);

@@ -1,4 +1,5 @@
 import type { BadstrGame } from '../controller.js';
+import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
 import { STAGE_HELD_COUNTDOWN } from '../session/stage-completion.js';
 import { drawScreenText } from '../rendering/tiles.js';
@@ -6,9 +7,20 @@ import { hudInk, hudLayout } from '../ui/hud-layout.js';
 import { otherInputDevice } from '../input/controls.js';
 import { screenText } from '../ui/screen-text.js';
 
+/** What the title menu needs of the game: its polling, drawing and the session components. */
+export type TitleMenuContext = Pick<
+  BadstrGame,
+  'boundary' | 'invalidateTiles' | 'pollKey' | 'readFire' | 'renderFrame'
+> & {
+  readonly components: Pick<
+    GameComponents,
+    'session' | 'input' | 'timing' | 'scenes' | 'renderer' | 'hud'
+  >;
+};
+
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
 export class TitleMenu {
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: TitleMenuContext) {}
 
   async run(): Promise<void> {
     this.game.boundary('menu.enter');

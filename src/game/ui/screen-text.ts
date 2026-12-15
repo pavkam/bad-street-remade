@@ -1,9 +1,16 @@
-import type { GameComponents } from '../components.js';
+import type { GameHud } from '../session/hud.js';
+import type { PlayerSession } from '../session/players.js';
 import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { TileGrid } from '../rendering/video-format.js';
 
-type LiveGlyph = (game: GameComponents) => number;
+/** What the live glyphs read of the game: the menu choices and the HUD labels. */
+export interface ScreenTextContext {
+  readonly session: Pick<PlayerSession, 'menuStreet' | 'menuPlayers'>;
+  readonly hud: Pick<GameHud, 'turnPlayer' | 'labelledStageNumber' | 'leaderName'>;
+}
+
+type LiveGlyph = (game: ScreenTextContext) => number;
 
 type TextPart = string | number | LiveGlyph;
 

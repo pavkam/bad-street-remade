@@ -3,7 +3,10 @@ import { HEIGHT_LANE_COUNT, LANE_BAND_HEIGHT, STANDING_ROW } from '../../data/en
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 
-import type { GameComponents } from '../components.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { StreetRegistry } from '../streets/registry.js';
+import type { StageDirector } from '../world/stage.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import { NO_SCORE, type Score } from './score-value.js';
 import {
   countdownAfterLeavingStage,
@@ -97,6 +100,14 @@ function createPlayerState(): PlayerState {
   };
 }
 
+/** What the players need of the game: the entity pool, streets, stage director and renderer responses. */
+export interface PlayerSessionContext {
+  readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot' | 'laneBaselines'>;
+  readonly streets: Pick<StreetRegistry, 'definition'>;
+  readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
+  readonly renderer: Pick<SceneRenderer, 'rendererResponseCount' | 'holdBoundaryResponse'>;
+}
+
 export class PlayerSession {
   active = createPlayerState();
   alternate = createPlayerState();
@@ -120,7 +131,7 @@ export class PlayerSession {
   menuStreet = 0;
   /** The player count the menu last showed; "PLAYER" takes an S unless it is one. */
   menuPlayers = 0;
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: PlayerSessionContext) {}
 
   /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
   resetForNewSession(): void {
