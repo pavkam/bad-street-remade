@@ -3,7 +3,7 @@ import { STAGE_HELD_COUNTDOWN } from '../session/stage-completion.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { hudInk, hudLayout } from '../../data/hud-layout.js';
 import { otherInputDevice } from '../input/controls.js';
-import { screenText } from '../../data/screen-text.js';
+import { screenText } from '../ui/screen-text.js';
 
 /** Scene updates between menu polls. */
 const MENU_POLL_UPDATES = 3;
