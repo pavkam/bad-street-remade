@@ -32,7 +32,7 @@ test('stage identities and reachable checkpoints select the authored street scen
   for (let variant = 1; variant <= 10; variant++) {
     const game = new GameComponents();
 
-    game.session.active.variant = variant;
+    game.session.active.streetId = variant;
     game.session.active.difficulty = 0;
     game.session.initializeStageSpawnStream();
     assert.equal(game.stage.level.definition === firstStreet, variant === 1);
@@ -40,7 +40,7 @@ test('stage identities and reachable checkpoints select the authored street scen
 
   const game = new GameComponents();
 
-  game.session.active.variant = 1;
+  game.session.active.streetId = 1;
   game.session.active.difficulty = 1;
   game.session.initializeStageSpawnStream();
   assert.equal(game.stage.level.entryCheckpoint, 'second-encounter');
@@ -51,7 +51,7 @@ test('stage identities and reachable checkpoints select the authored street scen
 
   const custom = new GameComponents({ ...GAME_DEFINITIONS });
 
-  custom.session.active.variant = 1;
+  custom.session.active.streetId = 1;
   custom.session.initializeStageSpawnStream();
   assert.ok(
     custom.stage.level.definition === firstStreet,

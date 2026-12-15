@@ -91,7 +91,7 @@ function players() {
 
   for (let variant = 1; variant <= 10; variant++) {
     for (let difficulty = 0; difficulty < 8; difficulty++) {
-      game.session.active.variant = variant;
+      game.session.active.streetId = variant;
       game.session.active.difficulty = difficulty;
       game.session.initializeStageTimerDigits(
         () => {},
@@ -103,14 +103,14 @@ function players() {
 
   const chain = [];
 
-  game.session.furthestVariant = 0;
-  game.session.active.variant = 1;
+  game.session.furthestStreetId = 0;
+  game.session.active.streetId = 1;
   game.session.active.stageNumber = 1;
 
   for (let hop = 0; hop < 14; hop++) {
     chain.push([
       game.session.advanceStageState(),
-      game.session.furthestVariant,
+      game.session.furthestStreetId,
       progressOf(game.session.active),
       game.session.active.stageNumber,
     ]);

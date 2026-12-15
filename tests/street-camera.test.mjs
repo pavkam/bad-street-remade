@@ -178,7 +178,7 @@ test('a pending hit draws four samples on each scenery command, in shared combat
     return (bounds.length * 7 + 9) % limit;
   });
 
-  game.session.active.variant = 1;
+  game.session.active.streetId = 1;
   game.background.enterStreet(0);
   game.renderer.rendererResponseCount = 3;
   game.randomInteger(17);

@@ -18,7 +18,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
   const remaining = arrival - frame - 1;
 
   assert.equal(
-    player.variant,
+    player.streetId,
     frame < arrival ? scenario.level : successor,
     `${where}: content variant`,
   );
@@ -65,7 +65,7 @@ function checkFrame(scenario, frame, components, where) {
   const checkDrops = scenario.id === 'checkpoint-death' || scenario.id === 'bomb';
 
   if (frame === 1) {
-    assert.equal(player.variant, scenario.level, `${where}: entered level`);
+    assert.equal(player.streetId, scenario.level, `${where}: entered level`);
     assert.equal(player.difficulty, scenario.checkpoint, `${where}: entered checkpoint`);
   }
 
@@ -84,7 +84,7 @@ function checkFrame(scenario, frame, components, where) {
 
   if (mark) {
     const actual = {
-      level: player.variant,
+      level: player.streetId,
       checkpoint: player.difficulty,
       lives: player.lives,
       worldColumn: camera.worldColumn,

@@ -18,8 +18,8 @@ function line(column: number, row: number, ...parts: (string | number | LiveGlyp
   return { column, row, glyphs };
 }
 
-/** The menu numbers streets from one; `menuStage` is the zero-based street. */
-const stageSelection: LiveGlyph = (game) => digitTile(game.session.menuStage + 1);
+/** The menu numbers streets from one; `menuStreet` is the zero-based street. */
+const stageSelection: LiveGlyph = (game) => digitTile(game.session.menuStreet + 1);
 const playerCount: LiveGlyph = (game) => digitTile(game.session.menuPlayers);
 /** "PLAYER" takes an S unless exactly one player is chosen. */
 const plural: LiveGlyph = (game) =>

@@ -17,7 +17,7 @@ test('menu text shows the street, the player count and the plural S', () => {
     for (const players of [0, 1, 2]) {
       const state = new GameComponents();
 
-      state.session.menuStage = stage;
+      state.session.menuStreet = stage;
       state.session.menuPlayers = players;
       assert.deepEqual(liveTiles(screenText.menu, state), [
         49 + stage - 47,

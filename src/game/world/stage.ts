@@ -39,11 +39,11 @@ export class StageDirector {
     this.activeLevel = null;
   }
 
-  initializeLevel(variant: number, difficulty: number): boolean {
+  initializeLevel(streetId: number, difficulty: number): boolean {
     this.reset();
     this.activeLevel = this.game.levels.create(
       this.game,
-      variant,
+      streetId,
       difficulty,
       this.encounter.scrollGate,
     );

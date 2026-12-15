@@ -29,7 +29,7 @@ for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === s
     for (const [difficulty, entry] of entries.entries()) {
       const game = new GameComponents();
 
-      game.session.active.variant = definition.id;
+      game.session.active.streetId = definition.id;
       game.session.active.difficulty = difficulty;
       game.session.initializeStageSpawnStream();
       assert.equal(game.stage.level.definition, definition);
@@ -68,8 +68,8 @@ test('native stage progression preserves the original variant order and rejects 
   const game = new GameComponents();
 
   while (order.length < 11) {
-    game.session.active.variant = order.at(-1);
-    order.push(game.session.advanceStageState().variant);
+    game.session.active.streetId = order.at(-1);
+    order.push(game.session.advanceStageState().streetId);
   }
 
   assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6]);
@@ -82,7 +82,7 @@ test('native stage progression preserves the original variant order and rejects 
     [3, 3],
     [10, 3],
   ]) {
-    game.session.active.variant = variant;
+    game.session.active.streetId = variant;
     game.session.active.difficulty = difficulty;
     assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
   }
