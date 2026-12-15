@@ -1,3 +1,4 @@
+import { GameParameters } from '../../parameters.js';
 import { actorPoses } from '../sheets.js';
 import type { Pose } from './pose-sheet.js';
 import { EntityKind } from '../../entities/kinds.js';
@@ -29,13 +30,12 @@ const FATTY_STRUGGLE = [
 ] as const;
 
 /** The player's fall to the ground: vertical steps (negative is up) of each update of the arc. */
-const FALL_BACK_RISE = [-16, -8, -5] as const;
-const FALL_SEATED_ARC = [-3, -1, 0, 1, 3, 5, 8, 16] as const;
+const FALL_BACK_RISE = GameParameters.reactions.fall.backRise;
+const FALL_SEATED_ARC = GameParameters.reactions.fall.seatedArc;
 
 /** The knocked-back actor flies back, lands, slides while the attacker holds on, then gets up. */
 const KNOCKBACK = {
-  backShift: -2,
-  awayShift: 6,
+  ...GameParameters.reactions.knockback,
   /** The player's pose whose anchor the pushed-away victim lines up with (the original reads the player's table). */
   awayPose: player.Crouch,
   knockedBack: step('reel', { hold: 2, ground: true }),
@@ -49,9 +49,15 @@ const KNOCKBACK = {
  * second and third step and the shifts happen before each pose (the original order).
  */
 const SKID = {
-  launch: { frame: step('reel', { hold: 2 }), shiftBefore: 67 },
-  glide: { frame: step('reel', { hold: 2 }), shiftBefore: 25 },
-  stop: { frame: step('reel', { hold: 2 }), shiftBefore: 7 },
+  launch: {
+    frame: step('reel', { hold: 2 }),
+    shiftBefore: GameParameters.reactions.skid.launchShift,
+  },
+  glide: {
+    frame: step('reel', { hold: 2 }),
+    shiftBefore: GameParameters.reactions.skid.glideShift,
+  },
+  stop: { frame: step('reel', { hold: 2 }), shiftBefore: GameParameters.reactions.skid.stopShift },
   recover: step('stance', { ground: true }),
 } as const;
 
@@ -59,7 +65,7 @@ const SKID = {
 export const COMBAT_MOVES = {
   /** Player only: a heavy blow throws the player along an arc; the fall is fatal without stamina. */
   heavyKnockdown: {
-    healthCost: 5,
+    ...GameParameters.reactions.heavyKnockdown,
     fall: [
       step(player.FallingBack, { ground: true, speed: 4.5 }),
       ...FALL_BACK_RISE.map((shift) => step(player.FallingBack, { shift })),
@@ -79,8 +85,7 @@ export const COMBAT_MOVES = {
   timeoutKnockback: {
     ...KNOCKBACK,
     hitCue: SoundCueId.Knockback,
-    healthCost: 3,
-    scoreAward: 50,
+    ...GameParameters.reactions.timeoutKnockback,
   },
   linkedKnockback: {
     ...KNOCKBACK,
@@ -88,23 +93,20 @@ export const COMBAT_MOVES = {
   },
   lowHitReaction: {
     hitCue: SoundCueId.LowHit,
-    healthCost: 2,
-    scoreAward: 175,
+    ...GameParameters.reactions.lowHit,
     struck: step('stance', { ground: true }),
     flinch: step('reel', { hold: 2 }),
     skid: SKID,
   },
   upperHitReaction: {
-    healthCost: 2,
-    scoreAward: 150,
+    ...GameParameters.reactions.upperHit,
     alignPose: player.Crouch,
     struck: step('reel', { ground: true }),
     skid: SKID,
   },
   /** The victim is lifted and slammed; a fatty is too heavy and breaks free instead. */
   heldLiftReaction: {
-    healthCost: 2,
-    scoreAward: 425,
+    ...GameParameters.reactions.heldLift,
     alignPose: player.Ready,
     heldVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
@@ -131,8 +133,7 @@ export const COMBAT_MOVES = {
     released: step('walkSecond', { ground: true }),
   },
   heldComboReaction: {
-    healthCost: 1,
-    scoreAward: 25,
+    ...GameParameters.reactions.heldCombo,
     pullShift: 13,
     alignPose: player.Ready,
     pushShift: -13,
@@ -142,8 +143,7 @@ export const COMBAT_MOVES = {
   },
   airborneHitReaction: {
     hitCue: SoundCueId.LowHit,
-    healthCost: 2,
-    scoreAward: 220,
+    ...GameParameters.reactions.airborneHit,
     alignPose: player.Ready,
     knockbackShift: -33,
     airborneVariant: AssetVariantId.Narrow,
@@ -166,8 +166,7 @@ export const COMBAT_MOVES = {
     landing: step('stance', { ground: true, stop: true }),
   },
   linkedHitReaction: {
-    healthCost: 1,
-    scoreAward: 225,
+    ...GameParameters.reactions.linkedHit,
     alignPose: player.Ready,
     knockbackShift: -33,
     struck: step('recoil', { ground: true }),
@@ -219,8 +218,7 @@ export const COMBAT_MOVES = {
     lieDownCycles: 22,
   },
   forwardHitReaction: {
-    healthCost: 2,
-    scoreAward: 350,
+    ...GameParameters.reactions.forwardHit,
     alignPose: player.Crouch,
     struck: step('reel', { ground: true }),
     steps: [
@@ -232,8 +230,7 @@ export const COMBAT_MOVES = {
     ],
   },
   staggerReaction: {
-    healthCost: 2,
-    scoreAward: 150,
+    ...GameParameters.reactions.stagger,
     alignPose: player.StrikeExtended,
     struck: step('flinch', { ground: true }),
     steps: [
@@ -244,8 +241,7 @@ export const COMBAT_MOVES = {
     ],
   },
   stoppedHitReaction: {
-    healthCost: 2,
-    scoreAward: 150,
+    ...GameParameters.reactions.stoppedHit,
     alignPose: player.Crouch,
     struck: step('reel', { ground: true, stop: true }),
     steps: [
@@ -255,13 +251,11 @@ export const COMBAT_MOVES = {
     ],
   },
   smallHitReaction: {
-    healthCost: 1,
-    scoreAward: 25,
+    ...GameParameters.reactions.smallHit,
     skid: SKID,
   },
   heldStrikeReaction: {
-    healthCost: 1,
-    scoreAward: 25,
+    ...GameParameters.reactions.heldStrike,
     pullShift: -12,
     alignPose: player.Ready,
     swayShift: -28,
@@ -274,13 +268,11 @@ export const COMBAT_MOVES = {
     swayBackReturn: step('recoil', { hold: 3 }),
   },
   finishHeldStrikeReaction: {
-    healthCost: 3,
-    scoreAward: 550,
+    ...GameParameters.reactions.finishHeldStrike,
     skid: SKID,
   },
   transformedHitReaction: {
-    healthCost: 1,
-    scoreAward: 20,
+    ...GameParameters.reactions.transformedHit,
     alignPose: player.Ready,
     riseShift: -25,
     launchShift: -40,

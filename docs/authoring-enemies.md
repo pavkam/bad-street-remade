@@ -53,6 +53,10 @@ The sources are listed below; tests import the same modules from the built `dist
 | What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
 | Its behaviour                       | `src/game/actors/<family>/actor.ts`, named in its `kinds` entry in `src/game/actors/families.ts`                                                                    | code             |
 
+## Tuning an enemy
+
+What an enemy decides by chance, and how many laps it patrols, is written in its own `src/game/actors/<family>/tuning.ts` as one `tuning` object grouped by the move it governs (see `mafioso/tuning.ts`), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is. What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
+
 ## 1. Poses
 
 A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
