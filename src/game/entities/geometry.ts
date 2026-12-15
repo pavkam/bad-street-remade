@@ -5,7 +5,8 @@ import { Facing, FramePhase, FrameState } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
 import { LANE_BAND_HEIGHT } from '../../data/entity-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
-import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
+import { wrapPixels, wrapRows } from './coordinates.js';
+import { SCENE_UNITS_PER_PIXEL, toWorldUnits } from '../world/projection.js';
 
 import type { GameComponents } from '../components.js';
 import type { SlotSearch } from './pool.js';

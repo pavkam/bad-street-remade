@@ -1,8 +1,10 @@
+import { Screen } from '../rendering/screen.js';
 import type { ScrollGate } from '../streets/definition.js';
 import type { RandomInteger } from '../random.js';
 
-const COLUMN_PIXELS = 8;
-const PREFILL_COLUMNS = 40;
+const COLUMN_PIXELS = Screen.tileSize;
+/** The street is drawn one screen's width of columns ahead of the camera. */
+const PREFILL_COLUMNS = Screen.tileColumns;
 const LANDMARK_PERIOD_COLUMNS = 256;
 const START_FOLLOWING_X = 190;
 const STOP_FOLLOWING_X = 188;

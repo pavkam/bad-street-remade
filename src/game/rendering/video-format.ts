@@ -12,7 +12,7 @@ export const Picture = {
   Height: Screen.height,
   Pixels: Screen.pixels,
   /** The publisher splash is a monochrome picture twice as wide. */
-  MonochromeWidth: 640,
+  MonochromeWidth: Screen.width * 2,
   RgbaChannels: 4,
 } as const;
 export const CGA_RGB = [
