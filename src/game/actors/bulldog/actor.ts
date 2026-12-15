@@ -31,7 +31,7 @@ export class BulldogActor extends CombatantActor {
     }
   }
 
-  protected override timeoutResponse(): ActionSelection {
+  override timeoutResponse(): ActionSelection {
     return this.select(() => standardExit(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });

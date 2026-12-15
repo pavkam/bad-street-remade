@@ -75,7 +75,7 @@ export abstract class CombatantActor extends GameActor {
     }
   }
 
-  protected override deathResponse(): ActionSelection {
+  override deathResponse(): ActionSelection {
     return this.select(() => timedRemoval(this), 'death');
   }
 

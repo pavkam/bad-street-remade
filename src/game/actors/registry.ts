@@ -1,3 +1,4 @@
+import { prepareAction } from './action-cycle.js';
 import type { ActorContext } from './context.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import { isUnusedEntityRole } from '../entities/entity-slots.js';
@@ -67,7 +68,7 @@ export class ActorRoster {
   prepareActions(): void {
     for (let slot = this.game.entities.items.length - 1; slot >= 0; slot--) {
       if (!isUnusedEntityRole(this.game.entities.slot(slot).role)) {
-        this.create(slot).prepareAction();
+        prepareAction(this.create(slot));
       }
     }
   }

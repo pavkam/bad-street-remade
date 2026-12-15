@@ -1,3 +1,4 @@
+import { beginAction } from '../dist/game/actors/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
@@ -90,7 +91,8 @@ test('shared recovery starts a native sequence and session reset disposes it', (
 
   assert.ok(actor.running);
   const native = game.actors.get(1);
-  const result = native.beginAction(
+  const result = beginAction(
+    native,
     native.select(native.beginFixedRecovery.bind(native), 'recovery'),
     services,
   );

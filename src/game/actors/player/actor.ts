@@ -139,11 +139,11 @@ export class PlayerActor extends CombatantActor {
     }
   }
 
-  protected override deathResponse(): ActionSelection {
+  override deathResponse(): ActionSelection {
     return this.select(this.reactionMoves.deathAnimation.bind(this.reactionMoves), 'death');
   }
 
-  protected override timeoutResponse(): ActionSelection {
+  override timeoutResponse(): ActionSelection {
     return this.select(this.reactionMoves.slidingKnockdown.bind(this.reactionMoves), 'timeout', {
       facingOnRefresh: Facing.Left,
     });

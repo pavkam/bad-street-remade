@@ -33,7 +33,7 @@ export class KarateGuyActor extends CombatantActor {
     }
   }
 
-  protected override timeoutResponse(): ActionSelection {
+  override timeoutResponse(): ActionSelection {
     return this.select(this.exit.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });

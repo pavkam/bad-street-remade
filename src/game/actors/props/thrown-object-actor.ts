@@ -34,7 +34,7 @@ export abstract class ThrownObjectActor extends EffectActor {
     }
   }
 
-  protected override deathResponse(): ActionSelection {
+  override deathResponse(): ActionSelection {
     return this.select(this.bombFuse.bind(this), 'death');
   }
 
