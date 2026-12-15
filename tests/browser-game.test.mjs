@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BrowserGame } from '../dist/game.js';
-import { BadstrGame } from '../dist/game/controller.js';
+import { BadstrGame, GameExit } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK as embedded } from '../dist/resources.js';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
@@ -431,7 +431,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
   send('keydown', 'KeyX', 'x', { ctrlKey: true });
-  assert.throws(() => active.pollKey(), { exitCode: 255 });
+  assert.throws(() => active.pollKey(), GameExit);
   end();
   await session;
 });

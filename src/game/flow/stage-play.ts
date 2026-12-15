@@ -1,6 +1,7 @@
 import type { BackgroundLayoutId } from '../world/street-cues.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import type { StreetRegistry } from '../streets/registry.js';
+import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { LifecycleOutcome } from '../session/players.js';
@@ -72,7 +73,7 @@ export class StagePlay {
   private async enterStage(): Promise<boolean> {
     const state = this.game.components;
 
-    this.game.boundary('stage.setup');
+    this.game.boundary(GameBoundary.StageSetup);
     state.hud.drawPlayerTurnLabel(this.game.invalidateTiles);
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
 
@@ -103,7 +104,7 @@ export class StagePlay {
     }
 
     state.session.active.completion = STAGE_HELD;
-    this.game.boundary('stage.enter');
+    this.game.boundary(GameBoundary.StageEnter);
 
     return true;
   }
@@ -218,7 +219,7 @@ export class StagePlay {
 
       do {
         await this.game.renderFrame();
-        this.game.boundary('stage.frame.after');
+        this.game.boundary(GameBoundary.StageFrameAfter);
       } while (state.entities.framesPending !== 0);
 
       this.prepareNextFrame();
