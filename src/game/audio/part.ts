@@ -8,7 +8,7 @@ import type {
 } from './music.js';
 import { sameRefreshOffset, sweepFrequency } from './pc-speaker-model.js';
 
-/** Octaves the original's frequency table covers; a transposition outside them is silent. */
+/** Octaves the speaker's tone table covers; a transposition beyond them is silent. */
 const OCTAVE_COUNT = 16;
 
 function isTabulatedOctave(octave: number): boolean {

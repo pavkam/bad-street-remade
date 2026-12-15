@@ -27,7 +27,7 @@ export class EgaRenderer {
     renderTileRectangleLines(this.renderer, buffers, egaTilePixel);
   }
 
-  /** Fill each clipped span with the original EGA colour for its palette index. */
+  /** Fill each clipped span with the EGA colour of its palette index. */
   drawEgaSpans(surface: Uint8Array, spans: readonly SpriteSpan[], layout: SpriteSpanLayout): void {
     for (const span of spans) {
       const color = requiredAt(EGA_SPRITE_INKS, span.paletteIndex);

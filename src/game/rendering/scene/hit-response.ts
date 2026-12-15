@@ -4,12 +4,10 @@
  * leaving through the street edge. The next frame shakes once however many ask before it. The edge
  * request is made once and then held, until a hit reaction's skid releases it.
  *
- * The original kept a countdown for this (a length of 20, 5 or 10 updates, a byte that the camera
- * decreased once each frame) and shook when it had not run out. Every length above zero was
- * therefore one shake at the next frame, and zero, the value a new session starts with, none; the
- * countdown's other reader, the draws for the hit's scenery, belongs to the test adapter
- * `tests/adapters/recorded/dos-hit-response.mjs`, which keeps the countdown for the pins and the
- * recorded random sequences.
+ * The DOS game counted this down from 20, 5 or 10 updates; every length above zero came to the same
+ * one shake at the next frame (trace in docs/removed-actor-routines.md). The countdown is kept by
+ * the test adapter `tests/adapters/recorded/dos-hit-response.mjs` for the pins and the recorded
+ * random sequences.
  */
 export class HitResponse {
   /** Whether the next frame shakes. */
