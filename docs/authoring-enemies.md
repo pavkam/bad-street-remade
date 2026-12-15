@@ -258,6 +258,10 @@ These come from the original and are covered by replays and the reference. They 
   observable. `direction`, `side`, `horizontalDelta` and `linkedAnchorDelta` are signed; use
   `ActorDirection.Right/Left` and `nudge`, not byte arithmetic.
 
+## What the bitmaps can and cannot tell
+
+A pose's drawn width and height come from its bitmap. The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`). Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line. `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
+
 ## What an actor may use of the game
 
 An actor reaches the game only through its `game`, an `ActorContext` (`src/game/actors/context.ts`) that `GameComponents` builds once and hands to every `ActorClass`. It names the whole authoring surface: the definition tables for hit reach and artwork, the entity pool, the other actors by slot, spawning and artwork replacement, geometry (anchors, frames, who a hit reaches), sound requests, scoring, the active player and street, the controls the player's actor reads, the renderer's boundary responses and prop drawing, and the random source. Each member is the narrowest slice of its subsystem; a family that needs more adds the member to `ActorContext`, which is the one place the surface grows, and the compiler rejects any other reach into the game.
