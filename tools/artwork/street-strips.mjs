@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { crop, readImage, writeImage } from './street-one.mjs';
+import { crop, readImage, writeImage } from './png-image.mjs';
 
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 const width = 320;

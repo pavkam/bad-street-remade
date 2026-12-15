@@ -340,17 +340,17 @@ export function parseCue(file, text, patches) {
 /**
  * Reads every cue of a score directory. `selectors` maps each cue name to the selector the game
  * requests it by (the SoundCueId of the same name), so a file is known only by its cue. Cues in the
- * `unreachable` subdirectory are ones no actor requests; they are read so the recordings of the
- * original can still be compared, and flagged so the browser build leaves them out.
+ * `unreachableDirectory` are ones no actor requests; they are test evidence, read so the recordings
+ * of the original can still be compared, and flagged so the browser build leaves them out.
  */
-export async function readScore(directory, selectors) {
+export async function readScore(directory, selectors, unreachableDirectory) {
   const library = 'instruments.patches';
   const patches = parseInstruments(library, await readFile(join(directory, library), 'utf8'));
   const cues = [];
 
   for (const [folder, shipped] of [
     [directory, true],
-    [join(directory, 'unreachable'), false],
+    [unreachableDirectory, false],
   ]) {
     for (const file of (await readdir(folder)).filter((path) => path.endsWith('.score')).sort()) {
       const source = await readFile(join(folder, file), 'utf8');
@@ -434,8 +434,8 @@ function playbackEvent(event) {
 }
 
 /** The playable score, with every cue keyed by its name; `shippedOnly` leaves out unreachable cues. */
-export async function compileScore(directory, selectors, { shippedOnly }) {
-  const { cues, patches } = await readScore(directory, selectors);
+export async function compileScore(directory, selectors, unreachableDirectory, { shippedOnly }) {
+  const { cues, patches } = await readScore(directory, selectors, unreachableDirectory);
 
   return {
     frequencyStepHz,

@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { openArchive, sweep } from './original-street.mjs';
-import { crop, project, readStreet, street, writeImage } from './street-one.mjs';
+import { crop, project, readStreet, street, writeImage } from './png-image.mjs';
 
 const { values } = parseArgs({
   options: {

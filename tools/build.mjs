@@ -39,14 +39,19 @@ async function writeModule(path, value) {
 async function generateScore() {
   const { SOUND_CUE_SELECTORS } = await import('../dist/game/audio/sound-cues.js');
   const musicDirectory = inRoot('assets/music');
+  const unreachableDirectory = inRoot('tests/audio-cues/unreachable-cues');
 
   await writeModule(
     GENERATED.score,
-    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, { shippedOnly: false }),
+    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, unreachableDirectory, {
+      shippedOnly: false,
+    }),
   );
   await writeModule(
     GENERATED.shippedScore,
-    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, { shippedOnly: true }),
+    await compileScore(musicDirectory, SOUND_CUE_SELECTORS, unreachableDirectory, {
+      shippedOnly: true,
+    }),
   );
 }
 
