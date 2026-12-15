@@ -297,7 +297,7 @@ _Act on others and on the world_
 _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
-- `react(phase, test, { create })` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything.
+- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `randomAtLeast(threshold)`: the injected random draw against a threshold (never `Math.random`).
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
@@ -311,9 +311,9 @@ _End the action_
 - `remove()`: free the slot and its artwork; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `linkedRecoveryReady()` and `linkedRecoveryIdle()` (tests for a linked follow-up), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()` and `linkedActionActive()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests (`removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `saveFixedAction`, `saveWhenFacingChanges`, `snapshotFacing`, ...).
+`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `linkedRecoveryReady()` and `linkedRecoveryIdle()` (tests for a linked follow-up), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()`, `currentRoleIsFatty()` and `restoreMusicAfterImpactSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
-`tests/actor-surface.test.mjs` keeps the hook and verb lists above and the class in step.
+`tests/actor-surface.test.mjs` keeps the hook list, the four verb groups and the `CombatantActor` and `EffectActor` lists above in step with the classes. The shipped families also use `clearBoundaryModeAndCheckExitBand()` and `restoreAssetAndRefresh()`, which sit in a part of `Actor` of their own and are not for new enemies.
 
 Count your own passes (a bark three times, a walk twice) with an ordinary `for` loop in the generator. `sharedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
 

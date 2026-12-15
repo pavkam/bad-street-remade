@@ -546,22 +546,6 @@ export abstract class Actor {
     );
   }
 
-  clearBoundaryModeAndCheckExitBand(): boolean {
-    this.state.boundaryMode = BoundaryMode.None;
-    const x = this.state.projectedX;
-
-    return x > EXIT_BAND_START && x < EXIT_BAND_END;
-  }
-
-  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
-  *restoreAssetAndRefresh(): ActorSequence {
-    const move = COMBAT_MOVES.restoreAssetAndRefresh;
-
-    yield this.presentFrame(move.landing);
-    this.replaceAsset(move.restoreVariant);
-    yield this.refresh();
-  }
-
   /** Ends the update's action and starts the next one: the selection, or the player's input. */
   refresh(): ScriptSignal {
     this.removed = refreshAction(this, this.services).removed;
@@ -601,6 +585,24 @@ export abstract class Actor {
     this.removed = true;
 
     return ScriptSignal.Continue;
+  }
+
+  // ---- Shared by the shipped families; a new enemy has no use for them ----------------------------
+
+  clearBoundaryModeAndCheckExitBand(): boolean {
+    this.state.boundaryMode = BoundaryMode.None;
+    const x = this.state.projectedX;
+
+    return x > EXIT_BAND_START && x < EXIT_BAND_END;
+  }
+
+  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
+  *restoreAssetAndRefresh(): ActorSequence {
+    const move = COMBAT_MOVES.restoreAssetAndRefresh;
+
+    yield this.presentFrame(move.landing);
+    this.replaceAsset(move.restoreVariant);
+    yield this.refresh();
   }
 
   // ---- The engine side: starting, running and replacing the script (internal) ---------------------
