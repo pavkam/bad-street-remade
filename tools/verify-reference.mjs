@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -67,6 +67,27 @@ if (resolved !== evidenceCommit) {
 }
 
 const temporary = mkdtempSync(join(tmpdir(), 'badstr-reference-'));
+
+// `finally` below removes the directory on success and on failure, but a signal does not run it while a
+// blocking child is executing and a kill cannot be handled at all, so the directories (about 300 MB each)
+// used to leak. A detached sentinel outlives this process and removes the directory once it is gone.
+// No signal handlers: the blocking children would delay them, and a plain kill must still end the run.
+function removeTemporary() {
+  rmSync(temporary, { recursive: true, force: true });
+}
+
+spawn(
+  '/bin/sh',
+  [
+    '-c',
+    'while kill -0 "$1" 2>/dev/null; do sleep 2; done; sleep 5; rm -rf "$2"; sleep 30; rm -rf "$2"',
+    'sentinel',
+    String(process.pid),
+    temporary,
+  ],
+  { detached: true, stdio: 'ignore' },
+).unref();
+
 const reference = join(temporary, 'reference');
 const candidate = join(temporary, 'candidate');
 const install = ['ci', '--no-audit', '--no-fund'];
@@ -157,5 +178,5 @@ try {
 
   run('npm', ['run', 'test:original'], reference);
 } finally {
-  rmSync(temporary, { recursive: true, force: true });
+  removeTemporary();
 }

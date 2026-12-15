@@ -66,6 +66,15 @@ export const landmarks = {
     1164: { level: 10, lives: 5 },
     1165: { level: 6, checkpoint: 0, lives: 5 },
   },
+  // Complete Level 8 clear from the opening: checkpoint transitions and the successor, no life lost.
+  'clear-8': {
+    353: { level: 8, checkpoint: 0, lives: 5 },
+    354: { level: 8, checkpoint: 1, lives: 5 },
+    1213: { level: 8, checkpoint: 1, lives: 5 },
+    1214: { level: 8, checkpoint: 2, lives: 5 },
+    1706: { level: 8, lives: 5 },
+    1707: { level: 10, checkpoint: 0, lives: 5 },
+  },
   // Input-only run to a lost life: five lives before the fatal frame, four after, same street and checkpoint.
   'death-1': {
     413: { level: 1, checkpoint: 0, lives: 5 },
