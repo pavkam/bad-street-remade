@@ -29,12 +29,10 @@ import { BasketballActor } from './basket-baller/ball-actor.js';
 import { ball as basketBallerBall, spawn as basketBallerSpawn } from './basket-baller/spawn.js';
 import { hits as basketBallerHits } from './basket-baller/hits.js';
 import { GrannyActor } from './granny/actor.js';
-import {
-  BombActor,
-  FlyingHeartActor,
-  GrannyPurseActor,
-  InvisibleProjectileActor,
-} from './props/thrown-object-actor.js';
+import { GrannyPurseActor } from './granny/purse-actor.js';
+import { BombActor } from './props/bomb-actor.js';
+import { FlyingHeartActor } from './props/flying-heart-actor.js';
+import { InvisibleProjectileActor } from './props/invisible-projectile-actor.js';
 import {
   fromLeft as grannyFromLeft,
   fromRight as grannyFromRight,

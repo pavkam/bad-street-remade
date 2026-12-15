@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
-import { legacyMoveName } from '../adapters/legacy-names.mjs';
+import { legacyMoveName, thrownObjectMoves } from '../adapters/legacy-names.mjs';
 
 // Names for the original instrument slots belong to the historical correspondence.
 const originalPatchOrder = [
@@ -164,7 +164,14 @@ export async function catalog(root) {
 
   for (const family of actors) {
     const movesModule = MOVES_MODULE[family] ?? `data/actor-animations/${family}.js`;
-    const { ANIMATION_CONTENT, ...exports } = await module(movesModule);
+    const { ANIMATION_CONTENT, ...exports } =
+      family === 'thrown-object'
+        ? {
+            THROWN_OBJECT_MOVES: await thrownObjectMoves(
+              async (name) => (await module(`game/actors/props/${name}.js`)).moves,
+            ),
+          }
+        : await module(movesModule);
 
     // Moves authored as named parts (e.g. PLAYER_MOVES) name each cue request `<name>Cue`;
     // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.

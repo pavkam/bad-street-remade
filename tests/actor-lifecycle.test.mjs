@@ -12,8 +12,22 @@ const recorded = JSON.parse(
 );
 const actual = captureActorLifecycle();
 
+// Scenarios recorded with a start the game cannot give. The capture places a thrown object alone with
+// the default start, which flew every one of them like a purse; a bomb is only ever started to fuse
+// and a heart only to be collected (the scalper's drop), so on the real classes the two play
+// something else. Their recorded values stay in the fixture, untouched, and the real starts are covered
+// by the fights that include a scalper. See "The thrown objects' shared death, signal and timeout" in
+// docs/removed-actor-routines.md (#715).
+const IMPOSSIBLE_START =
+  'a bomb has only the fuse start and a heart only the pickup start, the capture gave it the default flight';
+const NOT_PLAYED = Object.fromEntries(
+  ['Bomb', 'FlyingHeart'].flatMap((kind) =>
+    [3, 8, 21].map((seed) => [`effect ${kind} seed ${String(seed)}`, IMPOSSIBLE_START]),
+  ),
+);
+
 for (const [name, expected] of Object.entries(recorded)) {
-  test(`actor lifecycle: ${name}`, () => {
+  test(`actor lifecycle: ${name}`, { skip: NOT_PLAYED[name] }, () => {
     const seen = actual[name];
 
     assert.ok(seen, 'the scenario is no longer captured');
@@ -34,4 +48,12 @@ for (const [name, expected] of Object.entries(recorded)) {
 
 test('actor lifecycle: every scenario is pinned', () => {
   assert.deepEqual(Object.keys(actual), Object.keys(recorded));
+});
+
+test('actor lifecycle: every scenario left out names a recorded scenario and gives its reason', () => {
+  for (const [name, reason] of Object.entries(NOT_PLAYED)) {
+    assert.ok(name in recorded, `${name} is not in the fixture`);
+    assert.ok(name in actual, `${name} is no longer captured`);
+    assert.ok(reason.length > 0);
+  }
 });

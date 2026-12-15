@@ -246,11 +246,11 @@ async function withRecordedTuning(module, moves) {
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
-  const { moves: authored } = await import(`../../dist/game/actors/${module}.js`);
-  const moves = await withRecordedTuning(
-    module,
-    module === 'props/thrown-object-moves' ? withFinishTravelingImpact(authored) : authored,
-  );
+  const authored =
+    module === 'props/thrown-object-moves'
+      ? await thrownObjectMoves()
+      : (await import(`../../dist/game/actors/${module}.js`)).moves;
+  const moves = await withRecordedTuning(module, authored);
 
   return [
     exportName,
@@ -262,13 +262,26 @@ export async function legacyMoves(module) {
 }
 
 /**
- * The projectile move carries its own expiry cue now (props/projectile-actor.ts); the pins hash it as
- * the separate finishTravelingImpact move it was.
+ * The thrown objects' one recorded table (THROWN_OBJECT_MOVES), as it was before the bomb, the heart
+ * and the projectiles each took their own moves: the bomb's, the heart's and the projectile's moves
+ * in the recorded order, and the projectile's expiry cue as the separate finishTravelingImpact move.
  */
-function withFinishTravelingImpact(moves) {
-  const { expireCue, ...travelingImpact } = moves.travelingImpact;
+export async function thrownObjectMoves(
+  load = async (name) => (await import(`../../dist/game/actors/props/${name}.js`)).moves,
+) {
+  const [bomb, heart, projectile] = await Promise.all([
+    load('bomb-moves'),
+    load('heart-moves'),
+    load('projectile-moves'),
+  ]);
+  const { expireCue, ...travelingImpact } = projectile.travelingImpact;
 
-  return { ...moves, travelingImpact, finishTravelingImpact: { expireCue } };
+  return {
+    ...bomb,
+    ...heart,
+    travelingImpact,
+    finishTravelingImpact: { expireCue },
+  };
 }
 
 /** An enum object (InteractionId) with its members under the recorded names, in value order. */
