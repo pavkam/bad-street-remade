@@ -1,4 +1,4 @@
-import type { BackgroundLayoutId } from '../../data/backgrounds.js';
+import type { BackgroundLayoutId } from '../world/street-cues.js';
 import type { ScriptSequence } from '../scripting.js';
 import type { StreetPalette } from './appearance.js';
 import type { EncounterScene } from './encounter.js';

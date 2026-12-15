@@ -1,5 +1,5 @@
 import { Screen } from '../screen.js';
-import type { StreetPicture } from '../../../data/street-pictures.js';
+import type { StreetPicture } from './street-pictures.js';
 import { requiredAt } from '../../encoding.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
