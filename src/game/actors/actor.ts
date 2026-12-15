@@ -204,7 +204,7 @@ export abstract class Actor {
       this.state.motionPhase = MotionPhase.Inactive;
     } else if (frame.motion !== 'preserve') {
       this.state.motionRate = toSubpixels(frame.motion.speed);
-      this.state.movingLeft = this.state.direction === ActorDirection.Left;
+      this.state.motionHeading = this.state.direction;
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
@@ -338,7 +338,7 @@ export abstract class Actor {
     this.game.entities.linkTo(created, this.state);
     created.motionPhase = this.state.motionPhase;
     created.motionRate = this.state.motionRate;
-    created.movingLeft = this.state.movingLeft;
+    created.motionHeading = this.state.motionHeading;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 
     created.facing = facing;

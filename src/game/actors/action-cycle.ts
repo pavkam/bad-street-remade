@@ -1,6 +1,7 @@
 import { ActionMode, type ActionSelection, LinkedState, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
 import {
+  ActorDirection,
   BoundaryMode,
   Facing,
   FramePhase,
@@ -90,7 +91,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
 
   actor.state.actionMode = ActionMode.Interruptible;
   actor.state.motionRate = 0;
-  actor.state.movingLeft = false;
+  actor.state.motionHeading = ActorDirection.Right;
   actor.state.linkedState = LinkedState.Idle;
   actor.state.boundaryMode = BoundaryMode.Offscreen;
   actor.state.motionPhase = MotionPhase.Inactive;
