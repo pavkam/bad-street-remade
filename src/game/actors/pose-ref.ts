@@ -40,7 +40,7 @@ export function poseOf(ref: PoseRef, kind: EntityKind, sheets: ActorSheets): Pos
 
   if (sheets.sheetOfPose.get(ref) !== kind && !CURLED.has(ref)) {
     throw new RangeError(
-      `Kind ${kind} cannot show ${ref.image ?? 'a pose'}: it is a pose of another sheet, so the move needs a reaction role`,
+      `Kind ${kind} cannot show a pose of kind ${String(sheets.sheetOfPose.get(ref))}: the move needs a reaction role`,
     );
   }
 
