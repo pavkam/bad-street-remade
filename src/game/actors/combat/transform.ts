@@ -115,9 +115,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
 }
 
 function* leaveTransformedHit(actor: CombatantActor): ActorSequence {
-  actor.react('always', () => actor.clearBoundaryModeAndCheckExitBand(), {
-    create: () => restoreTransformedAsset(actor),
-  });
+  actor.leaveAtScreenEdge(() => restoreTransformedAsset(actor));
 
   for (;;) {
     yield* actor.presentFrames(COMBAT_MOVES.leaveTransformedHit.spin);

@@ -99,9 +99,12 @@ export class BulldogActor extends CombatantActor {
     const move = moves.leapAttack;
 
     yield this.presentFrame(move.takeoff);
-    this.react('interruptible', () => this.setAsideAction(), {
-      create: () => this.linkedAttack(),
-    });
+    this.react(
+      'interruptible',
+      () => true,
+      { create: () => this.linkedAttack() },
+      { setAside: true },
+    );
 
     yield* this.presentFrames(move.flight);
 
@@ -114,9 +117,12 @@ export class BulldogActor extends CombatantActor {
     const move = moves.linkedAttack;
 
     if (!this.strike(move.hit)) {
-      this.react('interruptible', () => this.setAsideAction(), {
-        create: () => this.linkedAttack(),
-      });
+      this.react(
+        'interruptible',
+        () => true,
+        { create: () => this.linkedAttack() },
+        { setAside: true },
+      );
       yield this.resume();
 
       return;

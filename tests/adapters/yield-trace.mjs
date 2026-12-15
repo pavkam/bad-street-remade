@@ -52,6 +52,8 @@ const INLINED_HELPERS = new Set([
   'assignCurrentAssetAction',
   'snapshotFacingAndSuppressBoundaryMode',
   'playerFacesRight',
+  // Installs the same reaction the scripts used to install with react.
+  'leaveAtScreenEdge',
 ]);
 
 /**
@@ -256,6 +258,11 @@ export function traceBehavior({
 
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
 function recordedArguments(name, args) {
+  if (name === 'react') {
+    // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
+    return args.slice(0, 3);
+  }
+
   if (name === 'sharedCountLeft') {
     // The pins recorded the stored count; the call now states the passes a reader sees (two more).
     return args.map((passes) => passes - 2);

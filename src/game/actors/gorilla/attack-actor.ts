@@ -40,9 +40,7 @@ export class GorillaAttackActor extends EffectActor {
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeParticle(),
-    });
+    this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {
       if (!this.isAboveHighRowLimit()) {
