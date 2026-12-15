@@ -43,6 +43,8 @@ const TO_BYTE = {
   boundaryState: (side) => lookup(BOUNDARY_SIDE_BYTES, side, 'boundary side'),
   // The motion's heading was a flag: moving left.
   movingLeft: (heading) => heading === -1,
+  // The original held one byte: 0 to 127 moved the actor (127 for good), 128 and up held it still.
+  motionPhase: (phase) => (phase === undefined ? 255 : phase === 'continuous' ? 127 : phase),
   // The original marked "no frame yet" with the byte 255.
   framePhase: (phase) => (phase === undefined ? 255 : phase),
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
@@ -76,6 +78,7 @@ const FROM_BYTE = {
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   movingLeft: (left) => (left ? -1 : 1),
   framePhase: (byte) => (byte === 255 ? undefined : byte),
+  motionPhase: (byte) => (byte >= 128 ? undefined : byte === 127 ? 'continuous' : byte),
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),

@@ -201,7 +201,7 @@ export abstract class Actor {
 
   presentFrame(frame: ActorFrame): ScriptSignal {
     if (frame.motion === 'stop') {
-      this.state.motionPhase = MotionPhase.Inactive;
+      this.state.motionPhase = undefined;
     } else if (frame.motion !== 'preserve') {
       this.state.motionRate = toSubpixels(frame.motion.speed);
       this.state.motionHeading = this.state.direction;

@@ -39,6 +39,33 @@ function frame(random) {
   return random(8) === 0 ? 255 : random(FRAME_COUNT);
 }
 
+/**
+ * The idle bytes (128 and up) this capture drew for an entity's motion phase. The game holds every
+ * idle motion as undefined, which the recorded form reads as 255, but the recorded run kept the byte
+ * it was given while the actor stood still, so the capture reports it again until the entity moves.
+ */
+const IDLE_BYTES = new WeakMap();
+
+function drawMotionPhase(actor, random) {
+  const byte = pick(random, [0, 1, 5, 127, 128, 255, random(256)]);
+
+  setRecorded(actor, 'motionPhase', byte);
+
+  if (byte >= 128) {
+    IDLE_BYTES.set(actor, byte);
+  } else {
+    IDLE_BYTES.delete(actor);
+  }
+}
+
+function recordedWithIdleByte(actor) {
+  const recorded = recordedEntity(actor);
+
+  return recorded.motionPhase === 255 && IDLE_BYTES.has(actor)
+    ? { ...recorded, motionPhase: IDLE_BYTES.get(actor) }
+    : recorded;
+}
+
 function randomizeEntities(game, random) {
   const entities = game.entities;
 
@@ -84,7 +111,7 @@ function randomizeEntities(game, random) {
     actor.facing = random(2);
     actor.artwork = variantAt(random(10));
     actor.animationFrame = pick(random, [0, 3, 12, 36, random(40)]);
-    actor.motionPhase = pick(random, [0, 1, 5, 127, 128, 255, random(256)]);
+    drawMotionPhase(actor, random);
     actor.motionRate = random(3000);
     setRecorded(actor, 'movingLeft', random(2) === 1);
     // A frame's duration is set together with its copy and only counts down from there, so the
@@ -127,7 +154,7 @@ function state(game) {
   const { renderer, entities } = game;
 
   return JSON.stringify([
-    entities.items.map(recordedEntity),
+    entities.items.map(recordedWithIdleByte),
     entities.framesPending,
     recordedInteractionNear(entities),
     recordedInteractionFar(entities),

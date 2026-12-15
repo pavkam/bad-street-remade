@@ -6,7 +6,6 @@ import {
   Facing,
   FramePhase,
   headingOf,
-  MotionPhase,
 } from '../entities/motion-rules.js';
 import { ControlButton } from '../input/control-button.js';
 
@@ -94,7 +93,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   actor.state.motionHeading = ActorDirection.Right;
   actor.state.linkedState = LinkedState.Idle;
   actor.state.boundaryMode = BoundaryMode.Offscreen;
-  actor.state.motionPhase = MotionPhase.Inactive;
+  actor.state.motionPhase = undefined;
   actor.beginBehavior(selection.behavior);
 
   return true;
