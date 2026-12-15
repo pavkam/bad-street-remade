@@ -1,4 +1,4 @@
-import type { BackgroundLayoutId } from '../world/street-cues.js';
+import type { StreetScenery } from '../streets/scenery.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import { GameBoundary } from '../boundary.js';
@@ -86,7 +86,7 @@ export class StagePlay {
 
     const definition = this.resetStageState();
 
-    if (await this.setUpStageScene(definition.backgroundLayout, definition.colors.backdrop)) {
+    if (await this.setUpStageScene(definition.scenery, definition.colors.backdrop)) {
       return false;
     }
 
@@ -142,16 +142,16 @@ export class StagePlay {
     return definition;
   }
 
-  async setUpStageScene(layout: BackgroundLayoutId, color: SceneColor): Promise<boolean> {
+  async setUpStageScene(scenery: StreetScenery, color: SceneColor): Promise<boolean> {
     const state = this.game.components;
 
     state.stage.encounter.scrollGate = 'background-held';
-    state.camera.stepPixels = 0;
+    state.camera.stepUnits = 0;
     state.scenes.loadSceneResourceAndResetViewport(
       SCENE_BACKGROUND_COLOR,
       this.game.invalidateTiles,
     );
-    const entryColumn = state.background.enterStreet(layout);
+    const entryColumn = state.background.enterStreet(scenery);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
     state.renderer.primaryTiles.fill(EDGE_MASK.glyph, EDGE_MASK.firstCell);
@@ -164,14 +164,14 @@ export class StagePlay {
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
     do {
-      state.background.updateStreetCues();
+      state.background.holdAtStreetEnd();
 
       if ((await this.game.waitWithSceneUpdates(0)) || (await this.game.handleAttractDemoExit())) {
         return true;
       }
     } while (state.camera.worldColumn < firstPlayableColumn);
 
-    state.camera.stepPixels = 0;
+    state.camera.stepUnits = 0;
 
     return false;
   }
@@ -222,7 +222,7 @@ export class StagePlay {
       state.hud.drawActivePlayerScore(this.game.invalidateTiles);
     }
 
-    state.background.updateStreetCues();
+    state.background.holdAtStreetEnd();
     const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
 
     state.camera.followPlayer(player.x);

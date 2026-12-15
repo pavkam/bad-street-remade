@@ -157,8 +157,7 @@ export class BadstrGame {
     this.components.scene.renderEntityScene(this.sprites, this.buffers);
 
     // A requested shake runs once, with its noise burst (or, with the sound off, one tick).
-    if (this.components.renderer.response.pending) {
-      this.components.renderer.response.clear();
+    if (this.components.renderer.response.takeShake()) {
       this.components.scene.beginShake(this.buffers, this.frameEnvironment);
 
       if (this.components.audio.soundEnabled) {

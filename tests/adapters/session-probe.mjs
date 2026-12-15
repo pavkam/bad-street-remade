@@ -2,6 +2,7 @@
 import { fontTiles } from '../../dist/game/ui/font.js';
 import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
 import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
+import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
@@ -208,5 +209,11 @@ export function propDoubledLinesOf(renderer) {
 
 /** The renderer's hit response as the original's byte recorded it: the updates left, or 255 for none. */
 export function responseCountOf(renderer) {
-  return renderer.response.updates ?? 255;
+  const { count } = hitResponseOf(renderer);
+
+  if (Number.isNaN(count)) {
+    throw new Error('The count of this request was not recorded');
+  }
+
+  return count ?? 255;
 }

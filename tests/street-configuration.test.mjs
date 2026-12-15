@@ -19,7 +19,7 @@ test('level lookup returns authored definitions and preserves startup metadata',
       definition.colors,
       [3, 8].includes(definition.id) ? GREEN_STREET_PALETTE : DEFAULT_STREET_PALETTE,
     );
-    assert.equal(definition.backgroundLayout, (definition.id - 1) % 5);
+    assert.equal(recordedStreet(definition).backgroundLayout, (definition.id - 1) % 5);
   }
 
   assert.deepEqual(recordedStreet(ORIGINAL_STREETS.definition(0)), {

@@ -1,4 +1,5 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
@@ -26,7 +27,7 @@ export const firstStreet = {
   // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
   enemyReach: 54,
   fastMomentum: false,
-  backgroundLayout: 0,
+  scenery: GREY_STOOPS,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 

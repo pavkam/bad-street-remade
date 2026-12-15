@@ -1,10 +1,10 @@
-import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, type BoundaryMode, Facing } from './motion-rules.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
-import { wrapRows } from './coordinates.js';
+import { wrapPage } from '../world/projection.js';
 import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
@@ -96,15 +96,15 @@ export interface Entity {
   shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `EntityPool.linkTo`, which also keeps `encounters` as the original did.
+   * only through `EntityPool.linkTo`, which also keeps `linkCount` as the original did.
    */
   linked: Entity;
   /**
-   * A scalper's count of encounters with the player. The original keeps it in the same byte as the
-   * link, so every link written into an actor also sets this to the slot linked to (see linkTo).
-   * Nothing but the scalper reads it.
+   * The link's count: the original keeps a scalper's count of encounters with the player in the same
+   * byte as the link, so every link written into an actor also sets this to the slot linked to (see
+   * linkTo), and a count of one or more means "has met the player". Nothing but the scalper reads it.
    */
-  encounters: number;
+  linkCount: number;
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
@@ -183,7 +183,7 @@ export class EntityPool {
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined as never,
-    encounters: 0,
+    linkCount: 0,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
@@ -224,12 +224,12 @@ export class EntityPool {
 
   /** The ground line of an actor standing in `lane`: a band below the lane's baseline. */
   laneGroundRow(lane: number): number {
-    return wrapRows(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
+    return wrapPage(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
   }
 
   /** The row an actor of `lane` starts on (lane 0 is the highest; the last stands on the row itself). */
-  spawnRow(lane: number): number {
-    return lane === NO_LANE
+  spawnRow(lane: number | undefined): number {
+    return lane === undefined
       ? FLOOR_ROW
       : STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
   }
@@ -251,7 +251,7 @@ export class EntityPool {
    */
   linkTo(actor: Entity, to: Entity): void {
     actor.linked = to;
-    actor.encounters = to.slot;
+    actor.linkCount = to.slot;
   }
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */

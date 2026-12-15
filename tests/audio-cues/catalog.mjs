@@ -1,8 +1,8 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
-import { legacyMoveName, thrownObjectMoves } from '../adapters/recorded/legacy-names.mjs';
 import { installUnreachableCues } from '../adapters/audio-cue.mjs';
+import { legacyMoveName, thrownObjectMoves } from '../adapters/recorded/legacy-names.mjs';
 
 // Names for the original instrument slots belong to the historical correspondence.
 const originalPatchOrder = [

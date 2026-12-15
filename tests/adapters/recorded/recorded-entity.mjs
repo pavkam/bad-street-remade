@@ -85,7 +85,7 @@ const REMOVED_FIELDS = [
   // The entity's own slot number is new; the fixtures never recorded it.
   'slot',
   // The scalper's count of encounters had no field of its own; it shared the link's byte.
-  'encounters',
+  'linkCount',
   'actionAuxiliary',
   'actionParameter',
   'actionCounter',

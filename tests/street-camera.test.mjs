@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -7,6 +8,8 @@ import { GameComponents } from '../dist/game/components.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
+import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
+import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
 const { records } = JSON.parse(
@@ -45,9 +48,9 @@ function cameraSample(game) {
 
   return [
     camera.worldColumn,
-    camera.phasePixels,
-    camera.stepPixels,
-    camera.requestedPixelsPerUpdate,
+    camera.phaseUnits,
+    camera.stepUnits,
+    camera.requestedUnitsPerUpdate,
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.entities.items.map((actor) =>
@@ -73,11 +76,11 @@ for (const level of [1, 6]) {
           game.keyboard.press('Digit4', '4');
         } else if (name === 'stage.setup') {
           assignPlayerState(game.components.session.active, entryState(scenario));
-        } else if (name === 'frame.after' && game.components.camera.stepPixels === 8) {
+        } else if (name === 'frame.after' && game.components.camera.stepUnits === 8) {
           const sample = cameraSample(game.components);
 
           seen.push(sample[0]);
-          assert.equal(game.components.camera.viewportLeftPixels, (sample[0] - 40) * 8);
+          assert.equal(game.components.camera.viewportLeftUnits, (sample[0] - 40) * 8);
           writeSample(hash, sample);
         }
 
@@ -147,7 +150,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
   for (const x of [187, 188, 189, 190, 190, 204, 205, 205, 203, 202, 188, 187, 255, 256, 0, 0]) {
     player.x = x;
     game.camera.followPlayer(player.x);
-    observed.push([game.camera.requestedPixelsPerUpdate, game.camera.stepPixels]);
+    observed.push([game.camera.requestedUnitsPerUpdate, game.camera.stepUnits]);
   }
 
   assert.deepEqual(observed, [
@@ -172,22 +175,24 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
-  const game = new GameComponents((limit) => {
-    bounds.push(limit);
+  const game = withSceneryDraws(
+    new GameComponents((limit) => {
+      bounds.push(limit);
 
-    return (bounds.length * 7 + 9) % limit;
-  });
+      return (bounds.length * 7 + 9) % limit;
+    }),
+  );
 
   game.session.active.streetId = 1;
-  game.background.enterStreet(0);
-  game.renderer.response.request(3);
+  game.background.enterStreet(GREY_STOOPS);
+  hitResponseOf(game.renderer).request(3);
   game.randomInteger(17);
-  game.background.updateStreetCues();
+  game.background.holdAtStreetEnd();
   game.randomInteger(5);
   game.background.advanceCamera();
   assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
   game.renderer.response.clear();
-  game.background.updateStreetCues();
+  game.background.holdAtStreetEnd();
   assert.equal(bounds.length, 22);
 });
 
@@ -195,7 +200,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
   const game = new GameComponents();
   const world = game.background;
 
-  game.camera.phasePixels = 7;
+  game.camera.phaseUnits = 7;
   game.renderer.response.clear();
 
   for (const [slot, x, anchor] of [
@@ -233,11 +238,11 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [0, 'scrolling'],
   ]) {
     game.stage.encounter.scrollGate = gate;
-    game.camera.stepPixels = step;
+    game.camera.stepUnits = step;
     world.advanceCamera();
     events.push([
       game.camera.worldColumn,
-      game.camera.phasePixels,
+      game.camera.phaseUnits,
       game.entities.items.slice(0, 4).map((actor) => [actor.x, actor.linkedAnchorX]),
     ]);
   }

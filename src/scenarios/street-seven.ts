@@ -1,4 +1,5 @@
 import { fatty } from '../game/actors/fatty/spawn.js';
+import { BRICK_ROWHOUSES } from './sceneries.js';
 import { gorilla } from '../game/actors/gorilla/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
@@ -28,7 +29,7 @@ export const seventhStreet = {
   // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: true,
-  backgroundLayout: 1,
+  scenery: BRICK_ROWHOUSES,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 

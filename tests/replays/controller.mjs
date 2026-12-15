@@ -3,6 +3,7 @@ import { assignPlayerState } from '../adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
+import { withSceneryDraws } from '../adapters/recorded/dos-scenery-draws.mjs';
 
 import { replayClock } from './clock.mjs';
 import { assertTapeInput } from './tape-input.mjs';
@@ -155,6 +156,8 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
       }
     },
   });
+
+  withSceneryDraws(game.components);
 
   try {
     await game.run();

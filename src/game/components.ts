@@ -218,7 +218,6 @@ export class GameComponents {
     this.background = new BackgroundWorld({
       camera: this.camera,
       motion: this.motion,
-      randomInteger: this.randomInteger,
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
