@@ -19,6 +19,7 @@ import type { ActorRoster } from '../actors/registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { Entity, EntityPool } from './pool.js';
 import { EntityKind } from './kinds.js';
+import type { SpawnPreset } from './spawn-presets.js';
 
 interface AssetAvailability {
   available: boolean;
@@ -208,7 +209,7 @@ export class EntityAssets {
 
   initializeEntityFromDescriptor(
     entity: number,
-    preset: number,
+    preset: SpawnPreset,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
     const definition = this.spawns[preset];

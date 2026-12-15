@@ -3,7 +3,8 @@ import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, type BoundaryMode, Facing } from './motion-rules.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
-import { BYTE_MASK, requiredAt } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
+import { SpawnPreset } from './spawn-presets.js';
 import { wrapRows } from './coordinates.js';
 import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
@@ -74,7 +75,7 @@ export interface Entity {
   artwork: AssetVariantDefinition | undefined;
   animationFrame: number;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
-  spawnPreset: number;
+  spawnPreset: SpawnPreset;
   /** The fractional part of x, in subpixels (256ths of a world unit). */
   xFraction: number;
   /** Snapshot of x at the start of the update (see snapshotEntityGeometryAndFacing); hits and drawing read it. */
@@ -168,7 +169,7 @@ export class EntityPool {
     groundRow: 0,
     artwork: ArtworkVariant.TallLeft,
     animationFrame: 0,
-    spawnPreset: 0,
+    spawnPreset: SpawnPreset.Player,
     xFraction: 0,
     projectedX: 0,
     geometryPose: INITIAL_POSE,
@@ -345,7 +346,7 @@ export class EntityPool {
     return count;
   }
 
-  countActiveEntitiesAndPresetMatches(preset: number): {
+  countActiveEntitiesAndPresetMatches(preset: SpawnPreset): {
     active: number;
     matching: number;
   } {
@@ -359,7 +360,7 @@ export class EntityPool {
 
       active++;
 
-      if (this.slot(slot).spawnPreset === (preset & BYTE_MASK)) {
+      if (this.slot(slot).spawnPreset === preset) {
         matching++;
       }
     }

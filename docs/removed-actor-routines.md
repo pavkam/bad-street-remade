@@ -343,3 +343,16 @@ the gauge has ten segments, so the value is never negative and never above the g
 instead of "leave the gauge as it was"; nothing produces one.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/ui/hud-view.ts`.
+
+## Spawn-preset byte mask (`EntityPool.countActiveEntitiesAndPresetMatches`)
+
+Removed from `src/game/entities/pool.ts` in the commit that adds this entry: `spawnPreset === (preset & BYTE_MASK)` is
+`spawnPreset === preset`, and both the argument and the `spawnPreset` field are typed `SpawnPreset` (they were `number`).
+
+Writers traced, not observed. `spawnPreset` is written in `entities/assets.ts` (the spawn: a `SpawnPreset`) and by the
+pool's initial value and reset (`SpawnPreset.Player`, 0). The argument comes from `streets/encounter.ts` (`presetOf`),
+which returns a `SpawnPreset`; no other caller exists (`git grep countActiveEntitiesAndPresetMatches src`). The enum runs
+from 0 to 21, so the mask never changed a value. Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 28
+sampled calls. `tsc` now rejects a plain number where a preset is expected.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts`.
