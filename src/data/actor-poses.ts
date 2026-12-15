@@ -5,7 +5,7 @@ import { basketBallerPoses } from '../game/actors/basket-baller/poses.js';
 import { grannyPoses } from '../game/actors/granny/poses.js';
 import { gorillaPoses } from '../game/actors/gorilla/poses.js';
 import { bulldogPoses } from '../game/actors/bulldog/poses.js';
-import { karatePoses } from './poses/karate.js';
+import { karatePoses } from '../game/actors/karate/poses.js';
 import { fattyPoses } from './poses/fatty.js';
 import { motorcyclistPoses } from './poses/motorcyclist.js';
 import { scalperPoses } from './poses/scalper.js';

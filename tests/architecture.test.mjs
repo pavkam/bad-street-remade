@@ -95,7 +95,10 @@ test('production functions and browser dependencies contain no CPU execution sca
 
     assert.ok(
       inputs.some(
-        (file) => file.startsWith('src/game/actors/') && squash(file).includes(squash(name)),
+        (file) =>
+          file.startsWith('src/game/actors/') &&
+          (squash(file).includes(squash(name)) ||
+            file.startsWith(`src/game/actors/${name.split('-')[0]}/`)),
       ),
       name,
     );
