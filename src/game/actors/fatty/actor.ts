@@ -1,4 +1,3 @@
-import { passesFor } from '../shared/frames.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
@@ -44,7 +43,7 @@ export class FattyActor extends CombatantActor {
     do {
       yield this.presentFrame(move.bump);
       this.strike(move.hit);
-    } while (this.sharedCountLeft(passesFor(move.extraBumps)));
+    } while (this.sharedCountLeft(move.bumps));
 
     this.state.actionMode = ActionMode.Interruptible;
     this.face('linked');

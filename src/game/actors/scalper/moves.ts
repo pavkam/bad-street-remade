@@ -8,10 +8,10 @@ export const moves = {
   patrol: {
     pause: step('stance', { hold: 4, stop: true }),
     lookAround: step('stance', { hold: 4 }),
-    extraWalks: 1,
+    walks: 3,
   },
   playerEncounter: {
-    extraRuns: 1,
+    runs: 3,
     openCoat: step('openCoat', { hold: 2, stop: true }),
     /** Shown when the bomb attempt failed and no heart is offered either. */
     emptyHanded: step('openCoat', { hold: 4, stop: true }),

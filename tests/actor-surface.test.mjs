@@ -53,6 +53,7 @@ test('the four verb groups of the guide are the verbs of Actor', () => {
 
 test('the guide lists what CombatantActor and EffectActor add', () => {
   const paragraph = DOC.split('\n').find((line) => line.startsWith('`CombatantActor` ('));
+
   assert.ok(paragraph, 'the guide has the paragraph');
 
   const [combatant, effect] = paragraph.split('`EffectActor` (');

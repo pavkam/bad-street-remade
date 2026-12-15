@@ -42,7 +42,7 @@ function speechBubble(behavior: SpawnBehavior): {
 /** Granny moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {
   patrol: {
-    patrolLaps: 4,
+    patrolLaps: 6,
   },
   /**
    * Shakes her purse in front of the player. Each lap first checks whether the player has earned a
@@ -59,7 +59,7 @@ export const moves = {
     exclamationBubble: speechBubble(SpawnBehavior.ExclamationBubble),
     quickenShake: [...purseSwing(3), ...purseSwing(2)],
     shakeFast: purseSwing(1),
-    extraFastShakes: 1,
+    fastShakes: 3,
     liftOffVariant: AssetVariantId.Narrow,
     restoreVariant: 'previous',
     /** The purse rises, accelerating sideways as it goes. */
@@ -73,7 +73,7 @@ export const moves = {
       ),
     ],
     hover: [step(poses.PurseRaised), step(poses.PurseDrawn)],
-    extraHovers: 10,
+    hovers: 12,
     /** The purse settles back down, slowing and stopping. */
     descent: [
       step(poses.PurseRaised, { shift: 5, speed: 3.0 }),
@@ -95,7 +95,7 @@ export const moves = {
     raise: step(poses.PurseRaised, { hold: 2 }),
     turnCue: SoundCueId.GrannyTurn,
     turn: [step(poses.PurseDrawn, { hold: 2 }), step(poses.PurseRaised, { hold: 2 })],
-    extraTurns: 1,
+    turns: 3,
   },
   projectileAttack: {
     aim: step(poses.PurseDrawn),

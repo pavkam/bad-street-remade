@@ -35,7 +35,7 @@ const LEAP_FLIGHT = {
 export const moves = {
   nearAttack: {
     windUp: step(poses.KnuckleStand, { hold: 2 }),
-    retreatWalks: 1,
+    retreatWalks: 3,
   },
   boundaryApproach: {
     beforeProjectile: step(poses.KnuckleStand),
@@ -52,7 +52,7 @@ export const moves = {
       step(poses.ArmDrawn, { hold: 3 }),
       step(poses.ArmExtended, { hold: 3 }),
     ],
-    extraThrows: 1,
+    throws: 3,
     recover: step(poses.KnuckleStand),
     attack: {
       preset: SpawnPreset.GorillaAttack,

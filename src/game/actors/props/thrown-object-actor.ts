@@ -1,4 +1,3 @@
-import { passesFor } from '../shared/frames.js';
 import { moves } from './thrown-object-moves.js';
 import { requiredAt } from '../../encoding.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
@@ -49,7 +48,7 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     do {
       yield* this.presentFrames(move.sputter);
-    } while (this.sharedCountLeft(passesFor(move.extraSputters)));
+    } while (this.sharedCountLeft(move.sputters));
 
     this.setPlayerAttackerHeading();
     this.sound(move.blastCue);
@@ -87,7 +86,7 @@ export abstract class ThrownObjectActor extends EffectActor {
         yield this.presentFrame(move.bobDown);
         collected = this.strike(move.pickup);
       }
-    } while (!collected && this.sharedCountLeft(passesFor(move.extraBobs)));
+    } while (!collected && this.sharedCountLeft(move.bobs));
 
     return collected;
   }
@@ -103,7 +102,7 @@ export abstract class ThrownObjectActor extends EffectActor {
       yield this.presentFrame(move.hover);
 
       if (!this.strike(move.pickup)) {
-        if (this.sharedCountLeft(passesFor(move.extraHovers))) {
+        if (this.sharedCountLeft(move.hovers)) {
           continue;
         }
 

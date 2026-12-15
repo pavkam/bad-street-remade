@@ -88,6 +88,38 @@ export function recordedSheet(sheet) {
 }
 
 /**
+ * The pass counts of a move as they were recorded: the number of passes less the two the original
+ * adds, under the names that said "extra" (new name -> recorded name).
+ */
+const RECORDED_COUNTS = {
+  throwUpdates: 'extraThrowUpdates',
+  barks: 'extraBarks',
+  fastShakes: 'extraFastShakes',
+  hovers: 'extraHovers',
+  turns: 'extraTurns',
+  walks: 'extraWalks',
+  runs: 'extraRuns',
+  fourthStrikes: 'fourthStrikeRepeats',
+  bumps: 'extraBumps',
+  sputters: 'extraSputters',
+  bobs: 'extraBobs',
+  throws: 'extraThrows',
+  rests: 'extraRests',
+  deathHoldCycles: 'deathHoldCycles',
+  lieDownCycles: 'lieDownCycles',
+  patrolLaps: 'patrolLaps',
+  retreatWalks: 'retreatWalks',
+  slamCycles: 'slamCycles',
+  cycles: 'cycles',
+};
+
+function recordedCount(key, value) {
+  return typeof value === 'number' && key in RECORDED_COUNTS
+    ? [RECORDED_COUNTS[key], value - 2]
+    : null;
+}
+
+/**
  * The value with every step's `pose` replaced by the recorded `image` number: the pose's number in
  * its sheet when an actor of `ownerKind` (or any of them, if a list) shows it, else its absolute
  * selector.
@@ -111,7 +143,13 @@ export function recordedSelectors(value, ownerKind) {
     // The pose the pushed victim lines up with is new; the pose that aligns a held one was a number.
     .filter(([key]) => key !== 'awayPose')
     // The pins recorded a frame's hold as `duration`.
-    .map(([key, inner]) => [key === 'hold' && typeof inner === 'number' ? 'duration' : key, inner])
+    .map(
+      ([key, inner]) =>
+        recordedCount(key, inner) ?? [
+          key === 'hold' && typeof inner === 'number' ? 'duration' : key,
+          inner,
+        ],
+    )
     .map(([key, inner]) =>
       key === 'alignPose'
         ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]

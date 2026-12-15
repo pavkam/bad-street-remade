@@ -1,4 +1,3 @@
-import { passesFor } from '../shared/frames.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
@@ -71,7 +70,7 @@ export class BasketBallerActor extends CombatantActor {
       if (this.launch(move.ball)) {
         do {
           yield this.presentFrame(move.throwBall);
-        } while (this.sharedCountLeft(passesFor(move.extraThrowUpdates)));
+        } while (this.sharedCountLeft(move.throwUpdates));
       }
 
       this.face('reverse');
