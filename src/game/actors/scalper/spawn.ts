@@ -1,5 +1,10 @@
 import { EntityKind } from '../../entities/kinds.js';
-import { type ActorSpawn, ENTER_FROM_LEFT, enterFacingLeftAt } from '../../entities/entry.js';
+import {
+  type ActorSpawn,
+  type EnemyCast,
+  ENTER_FROM_LEFT,
+  enterFacingLeftAt,
+} from '../../entities/entry.js';
 
 export const invisible = {
   role: EntityKind.InvisibleScalper,
@@ -13,3 +18,8 @@ export const spawn = {
   entry: enterFacingLeftAt(340),
   timeoutSteps: 8,
 } as const satisfies ActorSpawn;
+
+/** How the scalper enters a street. */
+export const scalper: EnemyCast = {
+  entries: { right: spawn },
+};
