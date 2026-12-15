@@ -48,6 +48,7 @@
   "player: held linked strike misses": "a27e3653f788385c071b817d16c7daa38e0e8c3095dfc97778e248f7731ceed1",
   "player: held linked strike lifts and throws": "b09729308dc274607fbec70284916a0d3cddb753bb10f2180e55199c36d08d5a",
   "player: held linked strike strains against a fatty": "59e931d0a80511d20845e61d8cb57d4a2d59e80599081417d1148652a87579fe",
+  "transformed hit: restored after a real curl, the original artwork returns": "dc3d8205a242daec20ad1029dfb886b35122bc034e31ae1c92a52bffc4a32f2e",
   "recovery: a fixed recovery begins, waits twice and appears": "77baaec7a6628599c4c63a190a986f5134b1c5a9ebedadd80c58ca11a6cb9c75",
   "recovery: a change of facing saves the action and takes a new snapshot": "eff701430ee8a1a1faedd0e222f82659615efc316ccdccbcd0b98e7d20bb52dc"
 }
