@@ -3,6 +3,7 @@ import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
@@ -21,16 +22,16 @@ export const thirdStreet = {
 export type ThirdStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  scalperPair: { name: 'Scalper pair', afterWorldColumn: 50 },
-  grannyPatrol: { name: 'Granny patrol', afterWorldColumn: 60 },
-  returningGranny: { name: 'Returning granny', afterWorldColumn: 70 },
-  checkpointGuards: { name: 'Checkpoint guards', afterWorldColumn: 80 },
-  bulldogPatrol: { name: 'Bulldog patrol', afterWorldColumn: 100 },
-  rushingMafioso: { name: 'Rushing mafioso', afterWorldColumn: 110 },
-  grannyPair: { name: 'Granny pair', afterWorldColumn: 120 },
-  scalperAndBulldog: { name: 'Scalper and bulldog', afterWorldColumn: 130 },
-  karateFight: { name: 'Karate fight', afterWorldColumn: 140 },
-  finalKarateGuy: { name: 'Final karate guy', afterWorldColumn: 160 },
+  scalperPair: { name: 'Scalper pair', at: percent(28.74) },
+  grannyPatrol: { name: 'Granny patrol', at: percent(34.48) },
+  returningGranny: { name: 'Returning granny', at: percent(40.23) },
+  checkpointGuards: { name: 'Checkpoint guards', at: percent(45.98) },
+  bulldogPatrol: { name: 'Bulldog patrol', at: percent(57.47) },
+  rushingMafioso: { name: 'Rushing mafioso', at: percent(63.22) },
+  grannyPair: { name: 'Granny pair', at: percent(68.97) },
+  scalperAndBulldog: { name: 'Scalper and bulldog', at: percent(74.71) },
+  karateFight: { name: 'Karate fight', at: percent(80.46) },
+  finalKarateGuy: { name: 'Final karate guy', at: percent(91.95) },
 } as const satisfies Record<string, StreetLandmark>;
 
 export function* playThirdStreet(
