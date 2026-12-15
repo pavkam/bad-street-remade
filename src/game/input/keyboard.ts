@@ -2,6 +2,7 @@ import { ControlButton } from './control-button.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { GameInput } from './controls.js';
 import type { GameKey } from './key-codes.js';
+import { isMenuKey } from '../ui/menu-options.js';
 
 const KEY_BUFFER_CAPACITY = 15;
 const LAST_MENU_CHARACTER = 255;
@@ -96,7 +97,7 @@ export class GameKeyboard {
 
     if (
       key &&
-      /^[1-4]$/.test(key) &&
+      isMenuKey(key) &&
       this.lastChange?.pressed &&
       SUPPRESS_MENU_NUMBERS.has(this.lastChange.key)
     ) {

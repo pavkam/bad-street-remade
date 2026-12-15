@@ -3,6 +3,8 @@
  * affects a result: wrapping at 256, testing the sign bit, and splitting BCD nibbles. Callers
  * with a domain type (artwork variants, actor slots, controls) use that type instead.
  */
+/** The base of the score, the stage counter and the clock digits. */
+export const DECIMAL_BASE = 10;
 export const BYTE_MASK = 0xff;
 /** The sign bit of a byte: free slots, "no lane" and negative scene steps set it. */
 export const BYTE_HIGH_BIT = 0x80;

@@ -2,6 +2,7 @@ import type { GameHud } from '../session/hud.js';
 import type { PlayerSession } from '../session/players.js';
 import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
+import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
 import { TileGrid } from '../rendering/video-format.js';
 
 /** What the live glyphs read of the game: the menu choices and the HUD labels. */
@@ -61,42 +62,34 @@ const initial =
 
 // ---- The title menu ----------------------------------------------------------------------------
 
-/** The menu's options are numbered from one and stacked, two rows apart, from row 10. */
+/** The menu's options are stacked, two rows apart, from row 10, numbered in `MENU_OPTIONS_IN_ORDER`. */
 const MENU_OPTIONS = { firstRow: 10, rowStep: 2, keyColumn: 13, labelColumn: 17 } as const;
 
 /**
- * Hands out the menu's option rows in the order they are asked for. An option is its number
- * ("1 ") and its label; a choice is one option whose label depends on a setting.
+ * Lays out the menu's option rows. An option is its number ("1 ") and its label; a choice is one option whose label depends on a setting.
  */
 function menuOptions(): {
-  option(...label: TextPart[]): ScreenLine[];
-  choice<Name extends string>(labels: Record<Name, TextPart[]>): Record<Name, ScreenLine[]>;
+  option(name: MenuOptionName, ...label: TextPart[]): ScreenLine[];
+  choice<Name extends string>(
+    name: MenuOptionName,
+    labels: Record<Name, TextPart[]>,
+  ): Record<Name, ScreenLine[]>;
 } {
-  let taken = 0;
+  const lines = (name: MenuOptionName, label: TextPart[]): ScreenLine[] => {
+    const row = MENU_OPTIONS.firstRow + MENU_OPTIONS_IN_ORDER.indexOf(name) * MENU_OPTIONS.rowStep;
 
-  const rowOfNext = (): { number: number; row: number } => {
-    const number = ++taken;
-
-    return { number, row: MENU_OPTIONS.firstRow + (number - 1) * MENU_OPTIONS.rowStep };
+    return [
+      line(MENU_OPTIONS.keyColumn, row, `${menuKey(name)} `),
+      line(MENU_OPTIONS.labelColumn, row, ...label),
+    ];
   };
 
-  const lines = (
-    { number, row }: { number: number; row: number },
-    label: TextPart[],
-  ): ScreenLine[] => [
-    line(MENU_OPTIONS.keyColumn, row, `${String(number)} `),
-    line(MENU_OPTIONS.labelColumn, row, ...label),
-  ];
-
   return {
-    option: (...label) => lines(rowOfNext(), label),
-    choice: (labels) => {
-      const slot = rowOfNext();
-
-      return Object.fromEntries(
-        Object.entries<TextPart[]>(labels).map(([name, label]) => [name, lines(slot, label)]),
-      ) as Record<keyof typeof labels, ScreenLine[]>;
-    },
+    option: (name, ...label) => lines(name, label),
+    choice: (name, labels) =>
+      Object.fromEntries(
+        Object.entries<TextPart[]>(labels).map(([choice, label]) => [choice, lines(name, label)]),
+      ) as Record<keyof typeof labels, ScreenLine[]>,
   };
 }
 
@@ -127,12 +120,22 @@ function footer(...texts: string[]): ScreenLine[] {
   return texts.map((text, index) => line(centred(width(text)), firstRow + index, text));
 }
 
+/** Where the stage banners start, in glyph cells (authored by column, not centred). */
+const STAGE_BANNER = {
+  complete: { column: 12, row: 10 },
+  timeBonus: { column: 9, row: 12 },
+  start: { column: 15, row: 10 },
+} as const;
+
 const options = menuOptions();
-const stageOption = options.option('STAGE ', street);
-const playersOption = options.option(playerCount, ' PLAYER', plural);
+const stageOption = options.option('stage', 'STAGE ', street);
+const playersOption = options.option('players', playerCount, ' PLAYER', plural);
 // Trailing blanks erase the longer word when the device changes.
-const controlsOption = options.choice({ keyboard: ['KEYBOARD   '], joystick: ['JOYSTICK'] });
-const startOption = options.option('START');
+const controlsOption = options.choice('controls', {
+  keyboard: ['KEYBOARD   '],
+  joystick: ['JOYSTICK'],
+});
+const startOption = options.option('start', 'START');
 
 // ---- The high-score screen ---------------------------------------------------------------------
 
@@ -170,9 +173,18 @@ export const screenText = {
   blankPlayerTurn: [line(0, 0, ' '.repeat(7))],
   playerTurn: [line(0, 0, activePlayer, 'UP  S', GlyphTile.scoreLabelEnd)],
   // Exceptions: the stage-complete lines were authored by column, not centred.
-  stageComplete: [line(12, 10, 'STAGE COMPLETE')],
-  timeBonus: [line(9, 12, 'TIME BONUS 10 ', GlyphTile.timesSign)],
-  stageStart: [line(15, 10, 'STAGE ', stageDigit(0), stageDigit(1))],
+  stageComplete: [line(STAGE_BANNER.complete.column, STAGE_BANNER.complete.row, 'STAGE COMPLETE')],
+  timeBonus: [
+    line(
+      STAGE_BANNER.timeBonus.column,
+      STAGE_BANNER.timeBonus.row,
+      'TIME BONUS 10 ',
+      GlyphTile.timesSign,
+    ),
+  ],
+  stageStart: [
+    line(STAGE_BANNER.start.column, STAGE_BANNER.start.row, 'STAGE ', stageDigit(0), stageDigit(1)),
+  ],
   // The title sits three rows above the table, centred (rounding a half cell left); the column
   // heads start at the name column on the row above the table.
   highScoreTitle: [
