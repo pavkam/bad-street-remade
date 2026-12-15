@@ -3,13 +3,13 @@ import type { PoseRef } from './pose-sheet.js';
 
 /** How a step of a move holds, shifts and moves its pose. */
 export interface StepOptions {
-  /** Updates the pose stays up (1 if omitted). */
+  /** Game updates the pose stays up (1 if omitted); see src/game/units.ts. */
   readonly hold?: number;
   /** Rows the actor is raised by (negative: lowered) while the pose shows. */
   readonly shift?: number;
   /** Drop the actor back to ground level. */
   readonly ground?: true;
-  /** Set the actor's sideways speed. */
+  /** Set the actor's sideways speed, in world units per update. */
   readonly speed?: number;
   /** Halt the actor. Without `speed` or `stop` it keeps the speed it has. */
   readonly stop?: true;
