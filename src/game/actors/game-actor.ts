@@ -18,7 +18,6 @@ import {
 import { Facing } from '../entities/motion-rules.js';
 import { refreshAction } from './action-cycle.js';
 import { restoreTransformedAsset } from './combat/transform.js';
-import { ControlButton } from '../input/control-button.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
@@ -339,31 +338,11 @@ export abstract class GameActor extends ActorWorld {
     return false;
   }
 
-  repeatWhileHeld(count: number): boolean {
-    this.repetition ??= { remaining: count };
-
-    if (this.commandUnchanged() && this.repetition.remaining > 0) {
-      this.repetition.remaining--;
-
-      return true;
-    }
-
-    this.repetition = null;
-
-    return false;
-  }
-
   commandUnchanged(): boolean {
     return sameIdentity(
       this.readSelection(this.services.controls).identity,
       this.control.lastSelection?.identity,
     );
-  }
-
-  attackHeld(): boolean {
-    const identity = this.readSelection(this.services.controls).identity;
-
-    return identity.kind === 'input' && Boolean(identity.buttons & ControlButton.Attack);
   }
 
   linkedActionActive(): boolean {
