@@ -245,11 +245,7 @@ export abstract class ActorWorld extends Actor {
   interact(interaction: ActorInteraction): boolean {
     const definition = requiredAt(this.game.interactions, interaction.definition);
 
-    const found = this.game.geometry.findEntityForDescriptor(
-      this.slot,
-      interaction.definition,
-      definition.action,
-    );
+    const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
 
     if (!found.found) {
       return false;
@@ -269,7 +265,7 @@ export abstract class ActorWorld extends Actor {
     linked.linkedAnchorDelta = interaction.anchor;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
-    linked.interactionDescriptor = interaction.definition;
+    linked.struckBy = definition;
     linked.linkedSlot = this.slot;
     this.state.linkedState = LinkedState.Selected;
     this.state.targetSlot = found.slot;

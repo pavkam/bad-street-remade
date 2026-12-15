@@ -36,7 +36,7 @@ export interface ActorContext {
   /** Anchors, frames and finding the entity an interaction reaches. */
   readonly geometry: Pick<
     EntityGeometry,
-    | 'findEntityForDescriptor'
+    | 'findEntityForInteraction'
     | 'measureFarAnchor'
     | 'measureNearAnchor'
     | 'updateEntityFrameFromHeight'

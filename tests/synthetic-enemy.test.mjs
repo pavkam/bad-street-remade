@@ -115,7 +115,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
     game.frames.updateEntitySpriteFrames();
     walked = Math.min(walked, game.entities.items[1].x);
 
-    if (game.entities.items[0].interactionDescriptor === BRAWLER_HIT) {
+    if (game.entities.items[0].struckBy === game.actorContext.interactions[BRAWLER_HIT]) {
       struck.push(tick);
     }
   }
