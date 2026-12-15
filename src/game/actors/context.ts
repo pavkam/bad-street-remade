@@ -45,10 +45,7 @@ export interface ActorContext {
     | 'updateEntityFrameFromHeight'
   >;
   /** Sound requests and their priorities. */
-  readonly audio: Pick<
-    ScorePlayer,
-    'initializedSoundSequence' | 'sequencePriorities' | 'soundSequence'
-  >;
+  readonly audio: Pick<ScorePlayer, 'play' | 'playMusic' | 'playing'>;
   /** The grannies' purse counters of the player whose turn it is. */
   readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
   /** Awarding score. */

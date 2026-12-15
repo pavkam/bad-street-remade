@@ -69,7 +69,7 @@ function timeBonusMatrix() {
             seconds,
             scoreOf(game.session.active),
             game.session.active.lives,
-            game.audio.soundSequence,
+            game.audio.playing,
             redraws,
           ]);
         }
@@ -103,7 +103,7 @@ function awardMatrix() {
           scoreOf(game.session.active),
           result.bonusLife,
           result.lives,
-          game.audio.soundSequence,
+          game.audio.playing,
           redraws,
         ]);
       }

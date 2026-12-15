@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
+import { startCue } from '../adapters/audio-cue.mjs';
 import { placesOfPacked } from '../adapters/bcd-score.mjs';
 
 // The output encodes one call per token. Repeated tones and repeated silence survive.
@@ -33,7 +34,7 @@ export async function cueRecorder(root) {
 
     // Enter just after the title's timer installation, using the shipped startup track cursors.
     game.soundTimerActive = true;
-    game.components.audio.soundSequence = cue;
+    startCue(game.components.audio, cue);
     const ticks = [];
 
     for (tick = 1; tick <= length; tick++) {

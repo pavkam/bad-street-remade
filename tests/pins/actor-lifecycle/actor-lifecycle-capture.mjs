@@ -105,7 +105,7 @@ function record(stage, { updates, seed, interventions = [] }) {
         [
           events.join(' '),
           slots.join(' | '),
-          stage.game.audio.soundSequence,
+          stage.game.audio.playing,
           stage.game.entities.jumpMomentum,
         ].join(' // '),
       );

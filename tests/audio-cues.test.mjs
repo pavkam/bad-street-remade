@@ -7,6 +7,7 @@ import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/clock.js';
 import { SCORE_INSTRUMENTS, soundCue } from '../dist/game/audio/music.js';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
+import { startCue } from './adapters/audio-cue.mjs';
 import { capture, cueRecorder, hertzPerUnit } from './audio-cues/capture.mjs';
 import { captureOverlaps } from './audio-cues/overlaps.mjs';
 import { catalog, nativePatchesFromArchive } from './audio-cues/catalog.mjs';
@@ -78,7 +79,7 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
 
     if (cue !== previous) {
       game = new GameComponents();
-      game.audio.soundSequence = cue;
+      startCue(game.audio, cue);
       previous = cue;
     }
 
