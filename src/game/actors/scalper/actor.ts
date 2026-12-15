@@ -158,7 +158,7 @@ export abstract class ScalperBaseActor extends Actor {
   clearLinkCount(): boolean {
     const hadEncounter = this.linkCount >= 1;
 
-    this.linkedTo(this.game.entities.unlinked);
+    this.linkedTo(this.game.entities.player);
 
     return hadEncounter;
   }
@@ -193,7 +193,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
-    this.linkedTo(this.game.entities.unlinked);
+    this.linkedTo(this.game.entities.player);
     const leftOfCenter = this.game.entities.player.projectedX < CENTER_SIDE_X;
 
     if (!leftOfCenter) {
