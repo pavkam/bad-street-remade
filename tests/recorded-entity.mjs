@@ -39,6 +39,7 @@ const REMOVED_FIELDS = [
   'actionCounter',
   'callbackParameter',
   'renderMode',
+  'workspaceCell',
 ];
 
 // Fields that were renamed: the recorded name and the record's current name.
