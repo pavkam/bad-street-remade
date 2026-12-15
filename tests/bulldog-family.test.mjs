@@ -1,4 +1,4 @@
-import { recordedSpawn } from './adapters/recorded-spawns.mjs';
+import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -6,8 +6,8 @@ import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { legacyMoves } from './adapters/legacy-names.mjs';
-import { recordedSheet } from './adapters/recorded-selectors.mjs';
+import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
+import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 
 // The bulldog's authored values as its consumers see them, in key order. Pinned before the family
 // moved into src/game/actors/bulldog/ and rebuilt as declarations; the values must not change.

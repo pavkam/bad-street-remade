@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { poseOf } from '../dist/game/actors/pose-ref.js';
-import { FIRST_ABSOLUTE_SELECTOR, localNumber, selectorOfPose } from './adapters/pose-numbers.mjs';
+import {
+  FIRST_ABSOLUTE_SELECTOR,
+  localNumber,
+  selectorOfPose,
+} from './adapters/recorded/pose-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 
 // Every sheet that takes part in the shared hit reactions (data/actor-animations/combat.ts) must

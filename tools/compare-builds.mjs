@@ -494,10 +494,78 @@ function runOn(build, scenario, keepRows) {
   return scenario.run(build, keepRows);
 }
 
-const all = [
+const everything = [
   ...scenarios(seeds),
   ...(options.includes('--skip-spawns') ? [] : spawnScenarios(oldBuild)),
 ];
+
+/**
+ * Scenarios of starts the game never makes, left out of the comparison, each class by name. The old
+ * ThrownObjectActor served the bomb, the heart, the granny's purse and the invisible projectile alike;
+ * each is now its own class that accepts only the one start the game gives it (the scalper's drop, the
+ * granny's throw), and a death response the game never reaches was removed. Provenance, the writer
+ * traces and the pin of the real plays (tests/props-play.test.mjs): the entry "The thrown objects'
+ * shared death, signal and timeout" in docs/removed-actor-routines.md.
+ */
+const THROWN_OBJECT_STARTS = {
+  Bomb: 'bomb',
+  FlyingHeart: 'collectable',
+  GrannyPurse: 'default',
+  InvisibleProjectile: 'default',
+};
+/** The updates at which the forced death of the four objects in their own start differs: one while they exist. */
+const FORCED_DEATH_UPDATES = {
+  Bomb: [0, 1, 4, 12, 40],
+  FlyingHeart: [0],
+  GrannyPurse: [0],
+  InvisibleProjectile: [0],
+};
+
+function notPlayedNames(spawnsIncluded) {
+  const names = [];
+
+  // A bomb or a heart started by the stage as Default: only the scalper's drop starts them.
+  for (const name of ['Bomb', 'FlyingHeart']) {
+    for (let seed = 1; seed <= seeds; seed++) {
+      names.push(`effect ${name} seed ${seed}`);
+    }
+  }
+
+  if (!spawnsIncluded) {
+    return names;
+  }
+
+  const spawn = (preset, behavior, kill, [hold, playerX]) =>
+    `spawn ${preset} ${String(behavior)} killed at ${kill} holding ${hold} player ${playerX}`;
+
+  for (const [preset, own] of Object.entries(THROWN_OBJECT_STARTS)) {
+    for (const behavior of oldBuild.behaviors) {
+      for (const kill of KILL_UPDATES) {
+        for (const input of SPAWN_INPUTS) {
+          // Any other start than its own; or its own start with the death forced while it exists.
+          if (String(behavior) !== own || FORCED_DEATH_UPDATES[preset].includes(kill)) {
+            names.push(spawn(preset, behavior, kill, input));
+          }
+        }
+      }
+    }
+  }
+
+  return names;
+}
+
+const notPlayed = new Set(notPlayedNames(!options.includes('--skip-spawns')));
+const known = new Set(everything.map((scenario) => scenario.id));
+const missing = [...notPlayed].filter((name) => !known.has(name));
+
+if (missing.length > 0) {
+  console.error(
+    `The list of scenarios that are not played names ${missing.length} that no longer exist, e.g. ${missing[0]}`,
+  );
+  process.exit(2);
+}
+
+const all = everything.filter((scenario) => !notPlayed.has(scenario.id));
 const differing = [];
 
 for (const scenario of all) {
@@ -515,5 +583,6 @@ for (const scenario of differing.slice(0, REPORTED)) {
   );
 }
 
+console.log(`not played: ${notPlayed.size}`);
 console.log(`${all.length} scenarios, ${differing.length} differ`);
 process.exitCode = differing.length > 0 ? 1 : 0;
