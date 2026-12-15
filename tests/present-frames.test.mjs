@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { presentFrameScenarios } from './present-frames-scenarios.mjs';
+import { presentFrameScenarios } from './pins/present-frames/present-frames-scenarios.mjs';
 
 // Every picture handed to the presenter, as displayed RGBA, for the title, menu, streets, shake,
 // stage complete, high-score entry and attract demo in both profiles. Captured from the code

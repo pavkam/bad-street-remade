@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { sessionRuleScenarios } from './session-rules-scenarios.mjs';
+import { sessionRuleScenarios } from './pins/session-rules/session-rules-scenarios.mjs';
 
 // Captured from the unmodified session code before score, clock and lifecycle values were
 // given domain types. The expectations name outcomes, not storage, so they must not change

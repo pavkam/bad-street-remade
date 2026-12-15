@@ -1,8 +1,9 @@
+// Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
 import { createHash } from 'node:crypto';
-import { hasShortActionBank } from '../dist/data/artwork-rules.js';
-import { GameComponents } from '../dist/game/components.js';
-import { recordedEntity, setRecorded } from './recorded-entity.mjs';
-import { directionConflictOf } from './session-probe.mjs';
+import { hasShortActionBank } from '../../../dist/data/artwork-rules.js';
+import { GameComponents } from '../../../dist/game/components.js';
+import { recordedEntity, setRecorded } from '../../adapters/recorded-entity.mjs';
+import { directionConflictOf } from '../../adapters/session-probe.mjs';
 
 // Records the entity pool's starting state, the short action bank of every artwork
 // variant, and the slot, timeout and counting rules over a fixed pseudo-random pool, so the

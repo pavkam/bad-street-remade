@@ -5,7 +5,7 @@ import { getLevelDefinition, LEVEL_DEFINITIONS } from '../dist/game/levels/regis
 import { DEFAULT_LEVEL_PALETTE, GREEN_LEVEL_PALETTE } from '../dist/game/levels/appearance.js';
 import { SceneColor } from '../dist/game/rendering/scene/colors.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
-import { ORIGINAL_EGA_PALETTE } from './ega-registers.mjs';
+import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 
 test('level lookup returns authored definitions and preserves startup metadata', () => {
   const game = new GameComponents();

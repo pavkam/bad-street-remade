@@ -135,7 +135,7 @@ export const ORIGINAL_SCENARIOS: readonly LevelScenario[] = [
 ];
 ```
 
-To add a street to the game: write `src/scenarios/level-eleven.ts` exporting the definition and `play` generator, append it to `ORIGINAL_SCENARIOS` (rename the list if it stops being the original ten), point the street that should lead to it at its id (`nextId`) and, for a loop, point it back. The street is then reachable by progression and from the stage-select menu. The menu only offers streets up to the furthest one reached, and the game remembers that record for variants below 8 only (`FIRST_UNTRACKED_VARIANT` in `src/game/session/players.ts`, an original rule), so a street numbered 8 or more is never added to the menu's range.
+To add a street to the game: write a new file in `src/scenarios/` (named like the others, for example `level-eleven`) exporting the definition and `play` generator, append it to `ORIGINAL_SCENARIOS` (rename the list if it stops being the original ten), point the street that should lead to it at its id (`nextId`) and, for a loop, point it back. The street is then reachable by progression and from the stage-select menu. The menu only offers streets up to the furthest one reached, and the game remembers that record for variants below 8 only (`FIRST_UNTRACKED_VARIANT` in `src/game/session/players.ts`, an original rule), so a street numbered 8 or more is never added to the menu's range.
 
 A registry can also be built in a test and given to a game without changing the original ten:
 

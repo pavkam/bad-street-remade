@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { loadRuntimeArtwork } from './artwork.mjs';
+import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 
 const artwork = loadRuntimeArtwork();
 
