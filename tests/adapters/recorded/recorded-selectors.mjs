@@ -7,6 +7,8 @@ import {
   selectorOfPose,
 } from './pose-numbers.mjs';
 import { recordedHurt } from './recorded-hurt.mjs';
+import { RECORDED_POSE_ORDER } from './pose-order.mjs';
+import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { formerImage } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as
@@ -71,6 +73,13 @@ function recordedSelector(pose, ownerKind) {
   return selectorOfPose(shownBy ?? owners[0], identity);
 }
 
+/** Each pose of a shipped sheet with its number in the sheet, as recorded. */
+export function framesOf(sheet) {
+  const kind = Object.keys(actorPoses).find((key) => actorPoses[key] === sheet);
+
+  return Object.fromEntries(RECORDED_POSE_ORDER[kind].map((name, index) => [name, index]));
+}
+
 /**
  * A pose sheet as it was recorded, before sheets declared their reaction roles and before poses
  * that look alike shared a picture: each pose names its own file.
@@ -83,7 +92,7 @@ export function recordedSheet(sheet) {
         recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
       ]),
     ),
-    frames: Object.fromEntries(Object.keys(sheet.poses).map((name, index) => [name, index])),
+    frames: framesOf(sheet),
   };
 }
 

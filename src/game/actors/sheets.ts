@@ -1,5 +1,4 @@
 import { EntityKind } from '../entities/kinds.js';
-import { requiredAt } from '../encoding.js';
 import { poses as playerPoses } from './player/poses.js';
 import { poses as mafiosoPoses } from './mafioso/poses.js';
 import { poses as basketBallerPoses } from './basket-baller/poses.js';
@@ -62,11 +61,8 @@ export interface ActorSheets {
 /** The sheets of the shipped game: what a game with no family of its own plays. */
 export const SHIPPED_SHEETS: ActorSheets = { poses: actorPoses, sheetOfPose };
 
-/** What a new entity shows before any pose is selected for it (the player's first pose). */
-export const INITIAL_POSE: Pose = requiredAt(
-  Object.values<Pose>(actorPoses[EntityKind.Player].poses),
-  0,
-);
+/** What a new entity shows before any pose is selected for it: the player's wide walk. */
+export const INITIAL_POSE: Pose = actorPoses[EntityKind.Player].poses.WalkWide;
 
 /** Every pose's bitmap. */
 export const spriteFiles: readonly string[] = spritePoses.map((pose) => pose.image);

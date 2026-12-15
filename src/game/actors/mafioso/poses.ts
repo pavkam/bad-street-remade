@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span, UNTOUCHABLE } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
-/** The Mafioso's poses, in the order its sprite sheet holds them (never sort it). */
+/** The Mafioso's poses. */
 export const sheet = poseSheet(
   'mafioso',
   {
@@ -56,7 +56,7 @@ export const sheet = poseSheet(
   },
 );
 
-/** The MafiosoBlade's poses, in the order its sprite sheet holds them (never sort it). */
+/** The MafiosoBlade's poses. */
 export const bladeSheet = poseSheet('mafioso-blade', {
   Horizontal: {
     anchor: 24,
