@@ -199,3 +199,11 @@ Pins: `geometry.json` and `asset-allocation.json` were re-recorded from the code
 change with captures that no longer read the fields; `entity-residue.json` lost only the keys
 (`tests/recorded-entity.mjs` leaves the removed fields out of every record). The code after the
 change reproduces all three exactly. Never record them from the changed code.
+
+## workspaceCell
+
+Removed: `Entity.workspaceCell`. Writers: the pool reset and the player's preparation, both `= 0`
+(`assets.ts`); the one reader added it to the frame-cell offset of an edge-mask tile
+(`render-geometry.ts`), so every tile was `FRAME_CELL_OFFSETS[cell] + 0`. The tile now is the offset.
+Pins: `geometry.json` re-recorded from the previous code without the field, `entity-residue.json`
+lost the key; the new code reproduces both. Never record them from this code.

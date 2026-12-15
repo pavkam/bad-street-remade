@@ -191,7 +191,6 @@ export class EntityAssets {
       actor.assetVariant = NO_ARTWORK_VARIANT;
       actor.xFraction = 0;
       actor.x = 0;
-      actor.workspaceCell = 0;
     }
 
     this.game.entities.playerEntitySlot = 0;
@@ -261,7 +260,6 @@ export class EntityAssets {
     }
 
     actor.animationFrame = 0;
-    actor.workspaceCell = 0;
     actor.horizontalDelta = 0;
     actor.boundaryState = 'unset';
     actor.boundaryMode = BoundaryMode.Offscreen;
