@@ -176,13 +176,16 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
   height grows downward, so above the ground is negative**. It is one height, or a range
   `{ top: -80, bottom: -20 }` that lands on any target whose hurt box it overlaps (one height is the
-  range whose ends meet). Every distance and height is a multiple of two world units, one art
-  pixel; the registry rejects the rest. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
+  range whose ends meet). Positions move on the rule grid of two world units (`RULE_GRID_UNITS`), so a
+  horizontal boundary between two grid lines acts like the next grid line to the right: facing right a reach
+  from 15 acts as from 16 and one to 51 as to 52, facing left (distances run leftwards) 15 acts as 14 and
+  51 as 50. Write even distances and the question does not arise (`tests/strike-ranges.test.mjs` pins it);
+  heights are rows and may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
   `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
   step over its window; the attacker may be any entity, a thrown object included.
-- Write the numbers signed, as above. `interactionsOf(families)` turns them into the engine's byte form
-  (`InteractionDefinition`, `height: -40 & 255` halved to art pixels) and the built-in `HITS` table in `src/game/actors/interactions.ts` goes the same way
-  through `INTERACTION_TABLE`; never write the byte form yourself.
+- Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
+  the same signed world units; the sums they enter wrap where they are made, so `-10` and `502` are the same reach) and the built-in `HITS`
+  table in `src/game/actors/interactions.ts` goes the same way through `INTERACTION_TABLE`.
 - A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's id; an optional `anchor` names the
   linked entity's anchor the reach is measured from instead of the actor's own.
 - The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as

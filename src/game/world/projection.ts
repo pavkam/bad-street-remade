@@ -13,6 +13,14 @@ import { Screen } from '../rendering/screen.js';
 
 /** World units across one scene column (an actor's "pixel"); picture pixels per column are `Screen.pixelsPerColumn`. */
 export const SCENE_UNITS_PER_PIXEL = 2;
+/**
+ * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of
+ * these units before any rule compares it (the original counted whole scene columns). This is a
+ * game rule, not a property of the artwork: a picture drawn at a finer resolution is still placed,
+ * hit and compared on this grid. A hit boundary between two grid lines acts like the next line to
+ * the right (see `interactionTable`).
+ */
+export const RULE_GRID_UNITS = 2;
 /** The world wraps after this many units. */
 export const WORLD_WIDTH = 512;
 /** A page, and every byte-sized position, wraps after this many units. */

@@ -1,6 +1,7 @@
 // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
+import { pixelsFromProjected } from './projected.mjs';
 import { recordedFrame, recordedSelectorOf } from './recorded-poses.mjs';
 import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
 import { FAMILIES, interactionsOf } from '../../dist/game/actors/families.js';
@@ -45,6 +46,8 @@ const TO_BYTE = {
   side: (heading) => (heading === -1 ? 255 : 0),
   // A pending horizontal step is a signed byte; the original stored its bits.
   horizontalDelta: (step) => (step < 0 ? step + 256 : step),
+  // The original counted a position in screen pixels, a byte; the game counts world units.
+  projectedX: pixelsFromProjected,
   // The original marked "the hit set no anchor" with the byte 128.
   linkedAnchorDelta: (anchor) => (anchor === null ? 128 : anchor),
   // The original marked "no timer" with the byte 255.

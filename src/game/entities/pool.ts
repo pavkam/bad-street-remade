@@ -79,7 +79,11 @@ export interface Entity {
   spawnPreset: number;
   /** The fractional part of x, in subpixels (256ths of a world unit). */
   xFraction: number;
-  /** Snapshot of x at the start of the update (see snapshotEntityGeometryAndFacing); hits and drawing read it. */
+  /**
+   * Where the actor's origin lies for the rules, in world units on the rule grid (0 to 511): x cut
+   * down to the grid, plus the mirror offset while it faces left. A snapshot of the start of the
+   * update; hits and the rules that compare positions read it.
+   */
   projectedX: number;
   /** Snapshot of shownPose at the start of the update; hits and placement read it. */
   geometryPose: Pose | undefined;

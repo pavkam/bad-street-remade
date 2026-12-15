@@ -1,3 +1,4 @@
+import { projectedFromPixels, recordedInteraction } from '../../adapters/projected.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { ActorDirection, Facing } from '../../../dist/game/entities/motion-rules.js';
@@ -55,10 +56,10 @@ export function captureActorFacing() {
                 state.attackerHeading = attackerHeading;
                 state.direction = direction;
                 state.facing = facing;
-                state.projectedX = own;
+                state.projectedX = projectedFromPixels(own);
                 state.framePhase = undefined;
                 linked.facing = linkedFacing;
-                linked.projectedX = other;
+                linked.projectedX = projectedFromPixels(other);
                 game.entities.interactionFar = -1;
                 actor.face(mode);
                 hash.update(
@@ -66,7 +67,7 @@ export function captureActorFacing() {
                     state.facing,
                     state.direction,
                     String(state.framePhase),
-                    game.entities.interactionFar,
+                    recordedInteraction(game.entities.interactionFar),
                   ]),
                 );
                 rows++;
