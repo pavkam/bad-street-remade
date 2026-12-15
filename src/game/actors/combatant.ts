@@ -142,7 +142,8 @@ export abstract class CombatantActor extends Actor {
   /**
    * Whether the actor has cleared its side limit. The world is two pages: on the left page (x
    * below 256) the actor must be left of the street's left edge; on the right page it must be more
-   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the page (x wrapped to a byte).
+   * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
+   * page (x wrapped to a byte).
    */
   passesEntryLimit(): boolean {
     const pageX = wrapPage(this.state.x);

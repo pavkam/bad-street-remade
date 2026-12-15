@@ -1,7 +1,102 @@
 // Test adapter: the fixtures recorded an artwork variant as a number (0 to 9, 255 for a free slot);
 // the game refers to the variant's definition, undefined for a free slot.
 import { firstPoseName, numberOfPose } from './pose-numbers.mjs';
-import { ASSET_VARIANTS } from '../../../dist/game/entities/artwork-rules.js';
+import { ArtworkVariant, TILE_COLUMN_UNITS } from '../../../dist/game/entities/artwork-rules.js';
+
+const SHARED = { name: 'shared', firstCell: 10, tilesPerRow: 4 };
+const PLAYER = { name: 'player', firstCell: 1, tilesPerRow: 3 };
+const PROP = { name: 'prop', firstCell: 0, tilesPerRow: 1 };
+
+/** The recorded rectangle of tiles each variant claimed (rows and columns in tiles of its budget). */
+const rectangle = (budget, row, column, rows, columns) => ({ budget, row, column, rows, columns });
+
+/**
+ * The ten variants in the order the fixtures numbered them, with the tile rectangle each laid its
+ * picture over, as the original stored them (first cell, rows, columns, stride). Two of them no kind
+ * selected, so the game no longer has them; the fixtures still index them (the entity-residue and
+ * artwork-layout pins), so they are built here: the lower band, and the three-column variant. The
+ * game's variants are footprints (halves and parts of the field); this table is the frozen tile
+ * layout they must reproduce, and tests/artwork-layout.test.mjs compares the two.
+ */
+const LOWER_BAND = {
+  footprint: { halves: 'both', parts: 'lower' },
+  shared: true,
+  width: 4 * TILE_COLUMN_UNITS,
+  heightLane: 3,
+  spawnLane: 3,
+  twin: undefined,
+};
+const THREE_COLUMNS = {
+  // Three of four tile columns: it conflicts with every other variant, as the whole field does.
+  footprint: { halves: 'both', parts: 'both' },
+  shared: true,
+  width: 3 * TILE_COLUMN_UNITS,
+  heightLane: 3,
+  spawnLane: 3,
+  twin: undefined,
+};
+
+export const ASSET_VARIANTS = [
+  ArtworkVariant.TallLeft,
+  ArtworkVariant.TallRight,
+  ArtworkVariant.UpperBand,
+  LOWER_BAND,
+  ArtworkVariant.LowerLeft,
+  ArtworkVariant.LowerRight,
+  THREE_COLUMNS,
+  ArtworkVariant.FullField,
+  ArtworkVariant.Player,
+  ArtworkVariant.Prop,
+];
+
+const RECORDED_REGIONS = [
+  rectangle(SHARED, 0, 0, 4, 2),
+  rectangle(SHARED, 0, 2, 4, 2),
+  rectangle(SHARED, 0, 0, 2, 4),
+  rectangle(SHARED, 2, 0, 2, 4),
+  rectangle(SHARED, 2, 0, 2, 2),
+  rectangle(SHARED, 2, 2, 2, 2),
+  rectangle(SHARED, 0, 0, 4, 3),
+  rectangle(SHARED, 0, 0, 4, 4),
+  rectangle(PLAYER, 0, 0, 3, 3),
+  rectangle(PROP, 0, 0, 1, 1),
+];
+
+/** The recorded tile rectangle of a variant. */
+export function recordedRegion(variant) {
+  return RECORDED_REGIONS[ASSET_VARIANTS.indexOf(variant)];
+}
+
+/** The tile cells of a variant's recorded rectangle, row by row, with each column offset. */
+export function recordedCells(variant) {
+  const { budget, row, column, rows, columns } = recordedRegion(variant);
+  const cells = [];
+
+  for (let y = row; y < row + rows; y++) {
+    for (let x = column; x < column + columns; x++) {
+      cells.push({
+        cell: budget.firstCell + y * budget.tilesPerRow + x,
+        columnOffset: (x - column) * TILE_COLUMN_UNITS,
+      });
+    }
+  }
+
+  return cells;
+}
+
+/** Whether two variants' recorded rectangles of the same budget share a tile. */
+export function recordedRegionsOverlap(first, second) {
+  const a = recordedRegion(first);
+  const b = recordedRegion(second);
+
+  return (
+    a.budget === b.budget &&
+    a.row < b.row + b.rows &&
+    b.row < a.row + a.rows &&
+    a.column < b.column + b.columns &&
+    b.column < a.column + a.columns
+  );
+}
 
 const FREE_SLOT = 255;
 
@@ -30,8 +125,8 @@ export function variantNumber(variant) {
 export function recordedVariantTable() {
   // A variant holds its width in world units; the original recorded it in pixels, and the linked
   // anchor's width (scene units) was that width in world units.
-  return ASSET_VARIANTS.map(({ region, width, heightLane, spawnLane }) => ({
-    region,
+  return ASSET_VARIANTS.map(({ width, heightLane, spawnLane }, number) => ({
+    region: RECORDED_REGIONS[number],
     width: width / 2,
     // The original's byte for "no lane" is 255.
     heightLane: heightLane ?? 255,

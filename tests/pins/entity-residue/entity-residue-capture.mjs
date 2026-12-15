@@ -1,7 +1,7 @@
 // Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
-import { hasShortActionBank } from '../../../dist/game/entities/artwork-rules.js';
+import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
 import { GameComponents } from '../../../dist/game/components.js';
 import {
   recordedEntity,
@@ -104,10 +104,11 @@ export function captureEntityResidue() {
   }
 
   // Whether each artwork variant's sprite channels end in the short action bank, the one result of
-  // the original channel assignment that gameplay reads. Recorded from that assignment before it
-  // was removed.
-  const shortBanks = Array.from({ length: 10 }, (_, variant) =>
-    hasShortActionBank(variantAt(variant)),
+  // the original channel assignment that gameplay reads. In the original channel table only the
+  // full-field variant lists channels 4 to 7; the others end at a terminator or reach channels 8 to 15.
+  const shortBanks = Array.from(
+    { length: 10 },
+    (_, variant) => variantAt(variant) === ArtworkVariant.FullField,
   );
 
   return {
