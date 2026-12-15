@@ -2,6 +2,7 @@ import { placeTitlePicture } from './rendering/opening-picture.js';
 import { NO_SCORE } from './session/score-value.js';
 import { STAGE_HELD_COUNTDOWN, stagePhase } from './session/stage-completion.js';
 import { hudInk, hudLayout } from '../data/hud-layout.js';
+import { otherInputDevice } from './input/controls.js';
 import { screenText } from '../data/screen-text.js';
 import { SoundCueId } from '../data/sound-cues.js';
 import { type RandomInteger, randomInteger } from './random.js';
@@ -359,7 +360,7 @@ export class BadstrGame {
     drawScreenText(state, screenText.menu, this.invalidateTiles);
     drawScreenText(
       state,
-      state.input.inputDeviceChoice === 0
+      state.input.inputDevice === 'keyboard'
         ? screenText.keyboardControls
         : screenText.joystickControls,
       this.invalidateTiles,
@@ -398,15 +399,11 @@ export class BadstrGame {
       if (key === '2') {
         state.session.playerCount = state.session.playerCount === 1 ? 2 : 1;
 
-        if (state.input.inputDeviceChoice > 1) {
-          state.input.inputDeviceChoice = 1;
-        }
-
         return 'changed';
       }
 
       if (key === '3') {
-        state.input.inputDeviceChoice ^= 1;
+        state.input.inputDevice = otherInputDevice(state.input.inputDevice);
 
         return 'changed';
       }

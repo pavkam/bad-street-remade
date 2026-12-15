@@ -8,10 +8,17 @@ import type {
 } from '../../data/music.js';
 import { sameRefreshOffset, sweepFrequency } from './frequency.js';
 
+/** Octaves the original's frequency table covers; a transposition outside them is silent. */
+const OCTAVE_COUNT = 16;
+
+function isTabulatedOctave(octave: number): boolean {
+  return octave >= 0 && octave < OCTAVE_COUNT;
+}
+
 function atOctave(frequencyHz: number, octave: number): number {
   // Out-of-range transpositions in the octave sweeps collapse to zero. In-range
   // sweeps fold at the measured upper edge and can become audible again.
-  return octave < 0 || octave >= 16 ? 0 : sweepFrequency(frequencyHz * 2 ** octave);
+  return isTabulatedOctave(octave) ? sweepFrequency(frequencyHz * 2 ** octave) : 0;
 }
 
 export interface VoiceSignal {
@@ -194,10 +201,9 @@ export class PlayingPart {
       if (event.kind === 'tone') {
         this.note = event.name;
         this.octave = event.octave + this.instrument.transpose;
-        this.targetHz =
-          this.octave < 0 || this.octave >= 16
-            ? 0
-            : sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose);
+        this.targetHz = isTabulatedOctave(this.octave)
+          ? sweepFrequency(event.frequencyHz * 2 ** this.instrument.transpose)
+          : 0;
         this.gateOpen = true;
       } else {
         this.note = 'hold';
