@@ -266,42 +266,52 @@ export class PlayerAttackMoves {
       this.player.state.actionMode = ActionMode.Interruptible;
 
       if (this.player.reactionMoves.targetRoleIsFatty()) {
-        yield this.player.presentFrame(move.fattyStrain);
-        this.player.hurt(move.fattyHealthCost);
-        this.player.sound(move.fattyHurtCue);
-
-        yield* this.player.presentFrames(move.fattyCollapse);
-
-        yield this.player.refresh();
+        yield* this.strainAgainstFatty(move);
 
         return;
       }
 
-      yield* this.player.presentFrames(move.heave);
-
-      for (;;) {
-        this.player.sound(move.liftCue);
-        yield this.player.presentFrame(move.hold);
-
-        if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
-          break;
-        }
-
-        yield this.player.presentFrame(move.holdLifted);
-
-        if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
-          break;
-        }
-      }
-
-      this.player.sound(move.throwCue);
-      this.player.state.linkedState = LinkedState.Released;
-      this.player.nudge(move.throwShift);
-      yield this.player.presentFrame(move.throwPose);
-      this.player.nudge(move.recoverShift);
+      yield* this.holdAndThrow(move);
     }
 
     yield* this.player.reactionMoves.settle(move.settle);
+  }
+
+  /** A fatty is too heavy to lift: the strain costs the player health and he collapses. */
+  private *strainAgainstFatty(move: typeof moves.heldLinkedStrike): ActorSequence {
+    yield this.player.presentFrame(move.fattyStrain);
+    this.player.hurt(move.fattyHealthCost);
+    this.player.sound(move.fattyHurtCue);
+
+    yield* this.player.presentFrames(move.fattyCollapse);
+
+    yield this.player.refresh();
+  }
+
+  /** The target is heaved up and held for as long as the command is held, then thrown. */
+  private *holdAndThrow(move: typeof moves.heldLinkedStrike): ActorSequence {
+    yield* this.player.presentFrames(move.heave);
+
+    for (;;) {
+      this.player.sound(move.liftCue);
+      yield this.player.presentFrame(move.hold);
+
+      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
+        break;
+      }
+
+      yield this.player.presentFrame(move.holdLifted);
+
+      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
+        break;
+      }
+    }
+
+    this.player.sound(move.throwCue);
+    this.player.state.linkedState = LinkedState.Released;
+    this.player.nudge(move.throwShift);
+    yield this.player.presentFrame(move.throwPose);
+    this.player.nudge(move.recoverShift);
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */

@@ -3,6 +3,7 @@ import { requiredAt } from '../../encoding.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
+import type { ScriptSequence } from '../../scripting.js';
 
 /** The row past which a thrown pickup turns. */
 const PICKUP_TURN_HEIGHT = 70;
@@ -75,6 +76,25 @@ export abstract class ThrownObjectActor extends EffectActor {
     }
   }
 
+  /** The pickup bobs up and down until the player touches it (true) or the bobbing runs out. */
+  private *bobUntilCollected(
+    move: typeof moves.collectableApproach,
+  ): ScriptSequence<void, boolean> {
+    let collected: boolean;
+
+    do {
+      yield this.presentFrame(move.bobUp);
+      collected = this.interact(move.pickup);
+
+      if (!collected) {
+        yield this.presentFrame(move.bobDown);
+        collected = this.interact(move.pickup);
+      }
+    } while (!collected && this.repeat(move.extraBobs));
+
+    return collected;
+  }
+
   protected *collectableApproach(): ActorSequence {
     const move = moves.collectableApproach;
 
@@ -92,18 +112,7 @@ export abstract class ThrownObjectActor extends EffectActor {
           continue;
         }
 
-        // The pickup bobs up and down until the player touches it or the bobbing runs out.
-        let collected: boolean;
-
-        do {
-          yield this.presentFrame(move.bobUp);
-          collected = this.interact(move.pickup);
-
-          if (!collected) {
-            yield this.presentFrame(move.bobDown);
-            collected = this.interact(move.pickup);
-          }
-        } while (!collected && this.repeat(move.extraBobs));
+        const collected = yield* this.bobUntilCollected(move);
 
         if (!collected) {
           if (this.isPastPickupTurnHeight()) {
