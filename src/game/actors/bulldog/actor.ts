@@ -1,3 +1,4 @@
+import { passesFor } from '../shared/frames.js';
 import { knockedBack } from '../combat/knockback.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
@@ -91,7 +92,7 @@ export class BulldogActor extends CombatantActor {
       this.sound(move.barkCue);
       yield this.presentFrame(move.sit);
       yield this.presentFrame(move.bark);
-    } while (this.repeat(move.extraBarks));
+    } while (this.sharedCountLeft(passesFor(move.extraBarks)));
   }
 
   protected *leapAttack(): ActorSequence {

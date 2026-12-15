@@ -1,3 +1,4 @@
+import { passesFor } from '../shared/frames.js';
 import { moves } from './moves.js';
 import { toByte } from '../../encoding.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
@@ -57,7 +58,7 @@ export abstract class ScalperBaseActor extends Actor {
 
       do {
         yield* this.walk();
-      } while (this.repeat(moves.patrol.extraWalks));
+      } while (this.sharedCountLeft(passesFor(moves.patrol.extraWalks)));
     }
   }
 
@@ -69,7 +70,7 @@ export abstract class ScalperBaseActor extends Actor {
 
     do {
       yield* this.walk();
-    } while (this.repeat(moves.patrol.extraWalks));
+    } while (this.sharedCountLeft(passesFor(moves.patrol.extraWalks)));
 
     yield* this.pauseAndPatrol();
   }
@@ -95,7 +96,7 @@ export abstract class ScalperBaseActor extends Actor {
           this.face('linked');
           this.face('reverse');
           yield* this.run();
-        } while (this.repeat(move.extraRuns));
+        } while (this.sharedCountLeft(passesFor(move.extraRuns)));
 
         this.watchForPlayer();
         this.face('linked');

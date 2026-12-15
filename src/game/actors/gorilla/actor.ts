@@ -1,3 +1,4 @@
+import { passesFor } from '../shared/frames.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -56,7 +57,7 @@ export class GorillaActor extends CombatantActor {
 
     do {
       yield* this.walk();
-    } while (this.repeat(move.retreatWalks));
+    } while (this.sharedCountLeft(passesFor(move.retreatWalks)));
 
     yield this.refresh();
   }
@@ -126,7 +127,7 @@ export class GorillaActor extends CombatantActor {
     while (this.spawn(move.attack)) {
       yield* this.presentFrames(move.throwSequence);
 
-      if (!this.repeat(move.extraThrows)) {
+      if (!this.sharedCountLeft(passesFor(move.extraThrows))) {
         break;
       }
     }

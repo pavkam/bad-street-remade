@@ -461,9 +461,20 @@ export abstract class Actor {
     this.reactions[phase] = null;
   }
 
-  repeat(count: number): boolean {
+  /**
+   * Whether another pass of a counted stretch follows, after `passes` passes in all. The count is one
+   * per actor, shared by every stretch it runs, and only a new selection (beginBehavior) starts it
+   * again: a reaction that replaces the action in the middle of a count does not, so the next
+   * stretch carries on with what is left. The original does the same, and the shipped moves depend
+   * on it: the granny's patrol laps are used up by the shakes, hovers and turns inside its reward
+   * check; the gorilla's throws leave their count to its retreat walks; the scalper's player
+   * encounter, which a reaction starts, finishes the walks its patrol had begun. A new enemy
+   * should count its own passes with an ordinary `for` loop and not use this.
+   */
+  sharedCountLeft(passes: number): boolean {
+    // The count is stored as the passes after the first two (the first call sets it, true).
     if (!this.repetition) {
-      this.repetition = { remaining: count };
+      this.repetition = { remaining: passes - 2 };
 
       return true;
     }

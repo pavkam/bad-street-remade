@@ -1,4 +1,4 @@
-import { step } from '../shared/frames.js';
+import { passesFor, step } from '../shared/frames.js';
 import { ActionMode } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
@@ -23,7 +23,7 @@ export function* timedRemoval(actor: CombatantActor): ActorSequence {
 
   do {
     yield actor.presentFrame(move.lieStill);
-  } while (actor.repeat(move.extraRests));
+  } while (actor.sharedCountLeft(passesFor(move.extraRests)));
 
   yield actor.remove();
 }

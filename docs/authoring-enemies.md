@@ -218,9 +218,11 @@ An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and c
 All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in three parts: the hooks a family writes, the verbs its moves call, and the engine side (marked internal) with which the roster runs the script. A family never calls or overrides the engine side. The first two parts are exactly:
 
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
-- **Verbs:** `presentFrame`, `presentFrames`, `nudge`, `face`, `spawn`, `interact`, `broadcast`, `sound`, `award`, `hurt`, `replaceAsset`, `select`, `react`, `stopReaction`, `repeat`, `saveCurrentAction`, `randomAtLeast`, `horizontalPlayerDistance`, `setPlayerAttackerHeading`, `linkedCommandMatches`, `clearBoundaryModeAndCheckExitBand`, `restoreAssetAndRefresh`, `refresh`, `resume`, `remove`.
+- **Verbs:** `presentFrame`, `presentFrames`, `nudge`, `face`, `spawn`, `interact`, `broadcast`, `sound`, `award`, `hurt`, `replaceAsset`, `select`, `react`, `stopReaction`, `sharedCountLeft`, `saveCurrentAction`, `randomAtLeast`, `horizontalPlayerDistance`, `setPlayerAttackerHeading`, `linkedCommandMatches`, `clearBoundaryModeAndCheckExitBand`, `restoreAssetAndRefresh`, `refresh`, `resume`, `remove`.
 
 `tests/actor-surface.test.mjs` keeps these two lists and the class in step.
+
+Count your own passes (a bark three times, a walk twice) with an ordinary `for` loop in the generator. `sharedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
 
 ## 6. Registering
 
