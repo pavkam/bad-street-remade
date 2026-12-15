@@ -70,7 +70,12 @@ import { hits as propsHits } from './props/hits.js';
 export interface ActorKind {
   readonly actor: ActorClass;
   readonly artwork: AssetVariantDefinition;
-  /** The global sprite image pose 0 of this kind's sheet shows; the built-in kinds' sheets know it. */
+  /**
+   * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
+   * mafioso's pictures names `EntityKind.Mafioso` and gets its poses, reaction poses and first frame.
+   */
+  readonly sheet?: number;
+  /** The global sprite image pose 0 of this kind's sheet shows, when it is not the sheet's own. */
   readonly firstFrame?: number;
 }
 
@@ -241,6 +246,8 @@ export const FAMILIES: readonly ActorFamily[] = [
 /** What the artwork and action code know about a kind: its artwork and where its sprites start. */
 export interface EntityRoleDefinition {
   readonly artwork: AssetVariantDefinition;
+  /** The kind whose pose sheet this role shows (its own kind unless it wears another's pictures). */
+  readonly sheet: number;
   /** The global sprite image a pose number 0 of this role's sprite sheet shows. */
   readonly firstFrame: number;
 }
@@ -259,15 +266,33 @@ export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDe
   const roles: EntityRoleDefinition[] = [];
 
   for (const { kinds } of families) {
-    for (const [kind, { artwork, firstFrame }] of Object.entries(kinds)) {
+    for (const [kind, { artwork, firstFrame, sheet }] of Object.entries(kinds)) {
+      const poses = sheet ?? Number(kind);
+
       roles[Number(kind)] = {
         artwork,
-        firstFrame: firstFrame ?? firstSpriteImage(Number(kind)),
+        sheet: poses,
+        firstFrame: firstFrame ?? firstSpriteImage(poses),
       };
     }
   }
 
   return roles;
+}
+
+/** The next entity kind a family can claim: the kinds are numbered without a gap. */
+export function nextKind(families: readonly ActorFamily[]): number {
+  return rolesOf(families).length;
+}
+
+/** The next spawn preset number a family can claim. */
+export function nextPreset(families: readonly ActorFamily[]): number {
+  return Math.max(-1, ...Object.keys(spawnsOf(families)).map(Number)) + 1;
+}
+
+/** The next interaction id a family's hit can claim. */
+export function nextHit(families: readonly ActorFamily[]): number {
+  return interactionsOf(families).length;
 }
 
 /** Every spawn preset of `families`, by preset number. */

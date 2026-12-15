@@ -1,3 +1,4 @@
+import type { ActorFamily } from './actors/families.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
@@ -25,6 +26,8 @@ import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
   readonly streets?: StreetRegistry;
+  /** The families of actors to play; the original's when absent. */
+  readonly families?: readonly ActorFamily[] | undefined;
   randomInteger?: RandomInteger;
   graphics?: DisplayProfile;
   clock: GameClock;
@@ -69,6 +72,7 @@ export class BadstrGame {
     this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
     this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
       streets: environment.streets,
+      families: environment.families,
     });
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({

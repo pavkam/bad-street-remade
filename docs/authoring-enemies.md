@@ -39,10 +39,9 @@ A sheet that takes part in the shared hit reactions declares which of its poses 
 `flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseSelector`
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
 sheet pose by its number (`frames.WalkWide`), a role (`'recoil'`) or a pose borrowed from another sheet
-(`{ borrowed: { sheet, pose } }`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
-the mafioso's role (`firstFrame` and artwork of `rolesOf(FAMILIES)[EntityKind.Mafioso]`).
+(`{ borrowed: { sheet, pose } }`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses, reaction poses and first frame.
 
-A role (`EntityRoleDefinition`) is `{ artwork, firstFrame }`: the artwork variant that decides the
+A role (`EntityRoleDefinition`) is `{ artwork, sheet, firstFrame }`: the artwork variant that decides the
 sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the global image number of pose 0.
 A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
 `assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
@@ -91,7 +90,7 @@ A hit is what an attack reaches and does. The registered form is `InteractionDef
   (`-20 & 255`). The built-in `HITS` table in `src/game/actors/interactions.ts` is written signed and converted by
   `INTERACTION_TABLE`; a family's `hits` are written signed like the built-in ones, and `interactionsOf(families)` converts them.
 - The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
-  the hit that struck it. The test takes the next free id: `interactionsOf(FAMILIES).length`.
+  the hit that struck it. The next free id is `nextHit(FAMILIES)` (`src/game/actors/families.ts`).
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
   `damage` is the health it costs the player. Both must be set; a hit without damage is a
   missing-data error when the player reacts to it.
@@ -101,11 +100,10 @@ A hit is what an attack reaches and does. The registered form is `InteractionDef
 ## 4. Reaction slots
 
 An actor holds at most two reactions, one per phase, installed with
-`react(phase, test, { name, create })`:
+`react(phase, test, { create })`:
 
 ```ts
 this.react('interruptible', () => this.horizontalPlayerDistance() < 22, {
-  name: 'strike',
   create: () => this.strike(),
 });
 ```
@@ -132,7 +130,6 @@ class BrawlerActor extends CombatantActor {
   *approach() {
     this.face('linked');
     this.react('interruptible', () => this.horizontalPlayerDistance() < 22, {
-      name: 'strike',
       create: () => this.strike(),
     });
     for (;;) {
@@ -193,13 +190,16 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are indexed by kind number. The next free
-  kind is the number of kinds in `FAMILIES`; the family's `kinds` entry holds the actor class, the
-  artwork variant and (for a sheet of its own) where its poses start (`firstFrame`).
+  kind is `nextKind(FAMILIES)`; the family's `kinds` entry holds the actor class, the artwork
+  variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset number; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors with a
-  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.
-- **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`. The defaults are the
-  shipped game, so existing callers are unaffected.
+  timer. The next free preset is `nextPreset(FAMILIES)`. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow.
+- **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
+- **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
+  takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
+  the shipped game, so existing callers are unaffected. `tests/authoring-trial.test.mjs` plays a
+  family and a street registered this way through `BadstrGame`.
 
 ## 7. Spawning from a scenario
 

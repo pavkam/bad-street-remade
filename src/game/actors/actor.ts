@@ -1,3 +1,4 @@
+import { requiredAt } from '../encoding.js';
 import { NO_LANE } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { poseSelector } from './pose-selector.js';
@@ -118,7 +119,7 @@ export abstract class Actor {
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
-    const selector = poseSelector(frame.pose, this.state.role);
+    const selector = poseSelector(frame.pose, requiredAt(this.game.roles, this.state.role).sheet);
 
     if (this.state.frameSelector !== selector) {
       this.state.frameSelector = selector;

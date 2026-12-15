@@ -1,4 +1,3 @@
-import { standardExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -34,12 +33,6 @@ export class GorillaActor extends CombatantActor {
       default:
         return super.impactResponse(impact);
     }
-  }
-
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => standardExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
   }
 
   protected *approach(): ActorSequence {

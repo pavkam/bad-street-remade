@@ -102,18 +102,15 @@ export class Encounter extends Script<boolean> {
   }
 
   /** The engine's preset number of the spawn that `cast` enters by (recorded fixtures name it). */
-  private presetOf(cast: EnemyCast, from?: EntrySide): SpawnPreset {
+  private presetOf(cast: EnemyCast, from?: EntrySide): number {
     const spawn = castEntry(cast, from);
-    const found = Object.values(SpawnPreset).find(
-      (preset): preset is SpawnPreset =>
-        typeof preset === 'number' && this.game.spawns[preset] === spawn,
-    );
+    const found = Object.entries(this.game.spawns).find(([, registered]) => registered === spawn);
 
     if (found === undefined) {
       throw new RangeError('The enemy cast is not registered with the game');
     }
 
-    return found;
+    return Number(found[0]);
   }
 
   /** The original level's timeout request excludes the player and the transient body variant. */

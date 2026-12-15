@@ -1,4 +1,4 @@
-import { standardExit, standardWalk } from '../combat/locomotion.js';
+import { standardWalk } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
@@ -53,12 +53,6 @@ export class MafiosoActor extends CombatantActor {
       default:
         return super.signalResponse(signal);
     }
-  }
-
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => standardExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
   }
 
   protected *staggerReaction(): ActorSequence {

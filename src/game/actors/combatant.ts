@@ -1,3 +1,4 @@
+import { heldGuard, standardExit, timedRemoval } from './combat/locomotion.js';
 import { transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
 import { heldStrikeReaction } from './combat/held-strike.js';
@@ -11,7 +12,6 @@ import {
   stoppedHitReaction,
   upperHitReaction,
 } from './combat/knockback.js';
-import { heldGuard, timedRemoval } from './combat/locomotion.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { MoveStep } from './shared/types.js';
 import { wrapPixels } from '../entities/coordinates.js';
@@ -73,6 +73,11 @@ export abstract class CombatantActor extends GameActor {
       case Impact.Transform:
         return this.select(() => transformedHitReaction(this), 'impact:Transform');
     }
+  }
+
+  /** What an enemy does when the street's timer runs out on it: walks off to the left and leaves. */
+  override timeoutResponse(): ActionSelection {
+    return this.select(() => standardExit(this), 'timeout', { facingOnRefresh: Facing.Left });
   }
 
   override deathResponse(): ActionSelection {

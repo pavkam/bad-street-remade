@@ -1,5 +1,4 @@
 import { knockedBack } from '../combat/knockback.js';
-import { standardExit } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -29,12 +28,6 @@ export class BulldogActor extends CombatantActor {
       default:
         return super.impactResponse(impact);
     }
-  }
-
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => standardExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
   }
 
   protected *timeoutKnockback(): ActorSequence {
