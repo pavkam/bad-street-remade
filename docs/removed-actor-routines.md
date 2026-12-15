@@ -356,3 +356,16 @@ from 0 to 21, so the mask never changed a value. Measured on the 144 tape replay
 sampled calls. `tsc` now rejects a plain number where a preset is expected.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts`.
+
+## Height-frame byte mask (`EntityGeometry.updateEntityFrameFromHeight`)
+
+Removed from `src/game/entities/geometry.ts` in the commit that adds this entry: the two `toByte(...)` around the
+`animationFrame` the lane height selects. The frame is `(min(distance, 41) >>> 1) * 3` (0 to 60) while the actor is
+above its lane baseline, otherwise 12 (the player standing on the floor row) or 0.
+
+No wrap is possible, by the constants in the file (`MAX_JUMP_HEIGHT_STEP = 41`, `HEIGHT_FRAMES_PER_STEP = 3`,
+`PLAYER_FLOOR_ANIMATION_FRAME = 12`): the largest value is 20 * 3 = 60. Writers of `animationFrame` elsewhere are
+untouched. Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 149 sampled calls. The comment in
+`entities/coordinates.ts` that said play reaches "the frames past 127" is reworded in the next commit.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/geometry.ts`.
