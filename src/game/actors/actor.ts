@@ -204,7 +204,11 @@ export abstract class Actor {
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
-    const pose = poseOf(frame.pose, requiredAt(this.game.roles, this.state.role).sheet);
+    const pose = poseOf(
+      frame.pose,
+      requiredAt(this.game.roles, this.state.role).sheet,
+      this.game.sheets,
+    );
 
     if (this.state.selectedPose !== pose) {
       this.state.selectedPose = pose;

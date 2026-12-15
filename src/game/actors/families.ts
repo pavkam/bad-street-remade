@@ -3,7 +3,8 @@ import type { ActorSpawn } from '../entities/entry.js';
 import { EntityKind } from '../entities/kinds.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { CombatantActor } from './combatant.js';
-import { actorPoses } from './sheets.js';
+import { actorPoses, type ActorSheets, SHIPPED_SHEETS, spriteFiles } from './sheets.js';
+import { BLANK_PICTURE, type PoseSheet } from './shared/pose-sheet.js';
 import {
   type HitDefinition,
   type InteractionDefinition,
@@ -76,6 +77,11 @@ export interface ActorKind {
    * mafioso's pictures names `EntityKind.Mafioso` and gets its poses and reaction poses.
    */
   readonly sheet?: number;
+  /**
+   * The pose sheet this kind brings itself (`poseSheet(folder, poses, reactions, pictures)`); its
+   * pictures are the family's `pictures`. A kind has this or `sheet`, not both.
+   */
+  readonly poses?: PoseSheet<string>;
 }
 
 /**
@@ -87,6 +93,11 @@ export interface ActorFamily {
   readonly kinds: Readonly<Record<number, ActorKind>>;
   readonly spawns: Readonly<Record<number, ActorSpawn>>;
   readonly hits?: Readonly<Record<number, HitDefinition>>;
+  /**
+   * The bitmaps of the sheets the family's kinds bring, by the pose's `image` name
+   * (`hopper/walk.bmp`): exactly the pictures its poses name, no more and no fewer.
+   */
+  readonly pictures?: Readonly<Record<string, Uint8Array>>;
 }
 
 function family(declaration: ActorFamily): ActorFamily {
@@ -270,13 +281,12 @@ const STANDARD_WALK_ROLES = ['stance', 'walkSecond', 'walkThird'] as const;
  * An actor that does not choose its own timeout response walks off with the standard exit, which
  * plays the stride of the stance and the two walk poses of the sheet it wears.
  */
-function checkStandardExit(kind: number, { actor, sheet }: ActorKind): void {
+function checkStandardExit(kind: number, { actor, sheet }: ActorKind, sheets: ActorSheets): void {
   const walksOff =
     actor.prototype instanceof CombatantActor &&
     actor.prototype.timeoutResponse === CombatantActor.prototype.timeoutResponse;
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
-  const wearing = actorPoses[(sheet ?? kind) as keyof typeof actorPoses] as
-    (typeof actorPoses)[keyof typeof actorPoses] | undefined;
+  const wearing = sheets.poses[sheet ?? kind];
   const declared: Readonly<Partial<Record<string, unknown>>> = wearing?.reactions ?? {};
   const missing = STANDARD_WALK_ROLES.filter((role) => declared[role] === undefined);
 
@@ -288,12 +298,15 @@ function checkStandardExit(kind: number, { actor, sheet }: ActorKind): void {
 }
 
 export function checkFamilies(families: readonly ActorFamily[]): void {
+  const sheets = sheetsOf(families);
   const kinds = new Set<number>();
   const presets = new Map<number, ActorSpawn>();
   const presetOfSpawn = new Map<ActorSpawn, number>();
   const hits = new Set<number>();
 
-  for (const { kinds: own, spawns, hits: ownHits = {} } of families) {
+  for (const { kinds: own, spawns, hits: ownHits = {}, pictures = {} } of families) {
+    checkPictures(own, pictures);
+
     for (const [key, entry] of Object.entries(own)) {
       const kind = Number(key);
 
@@ -301,7 +314,8 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
         throw new RangeError(`Entity kind ${String(kind)} is registered by two families`);
       }
 
-      checkStandardExit(kind, entry);
+      checkOwnSheet(kind, entry);
+      checkStandardExit(kind, entry, sheets);
 
       kinds.add(kind);
     }
@@ -342,18 +356,92 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
   }
 }
 
+/** A kind wears a sheet or brings one. */
+function checkOwnSheet(kind: number, { poses, sheet }: ActorKind): void {
+  if (poses !== undefined && sheet !== undefined) {
+    throw new RangeError(
+      `Entity kind ${String(kind)} brings its own sheet and also wears the sheet of kind ${String(sheet)}: choose one`,
+    );
+  }
+}
+
+/**
+ * The pictures a family brings are exactly the ones its own sheets name: a pose whose picture is
+ * missing, a picture no pose names, and a name a shipped picture already has are errors that say
+ * which sheet and which file.
+ */
+function checkPictures(
+  kinds: Readonly<Record<number, ActorKind>>,
+  pictures: Readonly<Record<string, Uint8Array>>,
+): void {
+  const named = new Map<string, string>();
+
+  for (const { poses } of Object.values(kinds)) {
+    for (const { image } of Object.values<{ image: string }>(poses?.poses ?? {})) {
+      if (image !== BLANK_PICTURE) {
+        named.set(image, poses?.folder ?? '');
+      }
+    }
+  }
+
+  for (const [image, folder] of named) {
+    if (!(image in pictures)) {
+      throw new RangeError(
+        `Family sheet "${folder}" names the picture ${image}, which the family does not bring`,
+      );
+    }
+  }
+
+  for (const image of Object.keys(pictures)) {
+    if (!named.has(image)) {
+      throw new RangeError(
+        `The family brings the picture ${image}, which no pose of its sheets names`,
+      );
+    }
+
+    if (spriteFiles.includes(image)) {
+      throw new RangeError(`The family's picture ${image} has the name of a shipped picture`);
+    }
+  }
+}
+
+/**
+ * The pose sheet of every kind of `families`, by kind, and which kind each pose belongs to: the
+ * shipped sheets (the same objects as ever) and the sheets the families' kinds bring.
+ */
+export function sheetsOf(families: readonly ActorFamily[]): ActorSheets {
+  const brought = families.flatMap(({ kinds }) =>
+    Object.entries(kinds).flatMap(([kind, { poses }]) =>
+      poses === undefined ? [] : [[Number(kind), poses] as const],
+    ),
+  );
+
+  if (brought.length === 0) {
+    return SHIPPED_SHEETS;
+  }
+
+  const poses: Record<number, PoseSheet<string>> = {
+    ...actorPoses,
+    ...Object.fromEntries(brought),
+  };
+
+  return {
+    poses,
+    sheetOfPose: new Map(
+      Object.entries(poses).flatMap(([kind, sheet]) =>
+        Object.values(sheet.poses).map((pose) => [pose, Number(kind)] as const),
+      ),
+    ),
+  };
+}
+
 /** The roles of `families` in kind order (the kinds must be numbered without a gap). */
 export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDefinition[] {
   const roles: EntityRoleDefinition[] = [];
 
   for (const { kinds } of families) {
     for (const [kind, { artwork, sheet }] of Object.entries(kinds)) {
-      const poses = sheet ?? Number(kind);
-
-      roles[Number(kind)] = {
-        artwork,
-        sheet: poses,
-      };
+      roles[Number(kind)] = { artwork, sheet: sheet ?? Number(kind) };
     }
   }
 

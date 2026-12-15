@@ -1,4 +1,5 @@
 import spriteArtwork from 'badstr:actor-artwork';
+import type { ActorFamily } from './game/actors/families.js';
 import { spriteFiles } from './game/actors/sheets.js';
 import {
   FONT_GLYPH_COUNT,
@@ -288,6 +289,49 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
       ega: titlePicture(assets.title.ega, 'ega'),
     },
   };
+}
+
+/**
+ * The sprite pictures a game draws: the shipped ones and the bitmaps each family brings, decoded the
+ * same way. A picture that does not decode, has another palette or is named like another is an
+ * error naming the file.
+ */
+export function spritesWithPictures(
+  shipped: ReadonlyMap<string, IndexedBitmap>,
+  families: readonly ActorFamily[],
+): ReadonlyMap<string, IndexedBitmap> {
+  const brought = families.flatMap(({ pictures = {} }) => Object.entries(pictures));
+
+  if (brought.length === 0) {
+    return shipped;
+  }
+
+  const sprites = new Map(shipped);
+
+  for (const [name, bytes] of brought) {
+    if (sprites.has(name)) {
+      throw new Error(`The picture ${name} is brought twice`);
+    }
+
+    const bitmap = decodeIndexedBitmap(bytes);
+
+    if (bitmap.palette.length !== SPRITE_PALETTE_COLORS) {
+      throw new Error(`The picture ${name} has a different sprite palette`);
+    }
+
+    sprites.set(name, bitmap);
+  }
+
+  return sprites;
+}
+
+/** The bitmaps of a family's folder as the page embeds them (data URLs by image name). */
+export function embeddedPictures(
+  sources: Readonly<Record<string, string>>,
+): Readonly<Record<string, Uint8Array>> {
+  return Object.fromEntries(
+    Object.entries(sources).map(([name, url]) => [name, decodeBitmapDataUrl(url)]),
+  );
 }
 
 export function decodeEmbeddedArtwork(sources: EmbeddedArtwork): GameArtwork {

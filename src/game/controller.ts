@@ -1,10 +1,10 @@
-import type { ActorFamily } from './actors/families.js';
+import { type ActorFamily, FAMILIES } from './actors/families.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
-import type { GameArtwork } from '../resources.js';
+import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 
 import { SoundSequence } from './audio/sound-cues.js';
 import type { StreetRegistry } from './streets/registry.js';
@@ -54,6 +54,8 @@ export class BadstrGame {
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
+  /** Every pose's picture: the shipped ones and those the game's families bring. */
+  private readonly sprites: ReadonlyMap<string, IndexedBitmap>;
   constructor(
     readonly assets: GameArtwork,
     readonly environment: GameEnvironment,
@@ -63,6 +65,7 @@ export class BadstrGame {
       streets: environment.streets,
       families: environment.families,
     });
+    this.sprites = spritesWithPictures(assets.sprites, environment.families ?? FAMILIES);
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
@@ -150,7 +153,7 @@ export class BadstrGame {
     this.serviceSoundTimer();
     this.boundary('frame.before');
     await this.components.scene.renderEntitySceneAndPaceFrame(
-      this.assets.sprites,
+      this.sprites,
       this.buffers,
       this.frameEnvironment,
     );
