@@ -12,7 +12,7 @@ import { GRANNY_MOVES as granny } from '../dist/game/actors/granny/moves.js';
 import { GORILLA_MOVES as gorilla } from '../dist/game/actors/gorilla/moves.js';
 import { KARATE_GUY_MOVES as karateGuy } from '../dist/game/actors/karate/moves.js';
 import { MAFIOSO_MOVES as mafioso } from '../dist/game/actors/mafioso/moves.js';
-import { SCALPER_MOVES as scalper } from '../dist/data/actor-animations/scalper.js';
+import { SCALPER_MOVES as scalper } from '../dist/game/actors/scalper/moves.js';
 import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';

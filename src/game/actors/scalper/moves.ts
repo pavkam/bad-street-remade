@@ -1,25 +1,24 @@
-import { actorPoses } from '../actor-poses.js';
-import { EntityKind } from '../../game/entities/kinds.js';
-import { SpawnPreset } from '../../game/entities/spawn-presets.js';
-import { SpawnBehavior } from '../../game/actors/action.js';
-import { pose } from './frames.js';
+import { SpawnPreset } from '../../entities/spawn-presets.js';
+import { SpawnBehavior } from '../action.js';
+import { step } from '../../../data/actor-animations/frames.js';
+import { scalperSheet } from './poses.js';
 
-const poses = actorPoses[EntityKind.Scalper].frames;
+const poses = scalperSheet.frames;
 
 /** Scalper moves as named, timed poses. Decisions stay in the actor's methods. */
 export const SCALPER_MOVES = {
   scalperPatrol: {
-    pause: pose(poses.WalkUpright, 4, 'stop'),
-    lookAround: pose(poses.WalkUpright, 4),
+    pause: step(poses.WalkUpright, { hold: 4, stop: true }),
+    lookAround: step(poses.WalkUpright, { hold: 4 }),
     extraWalks: 1,
   },
   scalperPlayerEncounter: {
     extraRuns: 1,
-    openCoat: pose(poses.OpenCoat, 2, 'stop'),
+    openCoat: step(poses.OpenCoat, { hold: 2, stop: true }),
     /** Shown when the bomb attempt failed and no heart is offered either. */
-    emptyHanded: pose(poses.OpenCoat, 4, 'stop'),
+    emptyHanded: step(poses.OpenCoat, { hold: 4, stop: true }),
     /** Shown after a drop has been offered. */
-    offered: pose(poses.OpenCoat, 4, 'stop'),
+    offered: step(poses.OpenCoat, { hold: 4, stop: true }),
     /** A roll at least this skips the bomb attempt; the bomb and the heart are never both offered. */
     skipBombThreshold: 150,
     bomb: {
@@ -39,16 +38,16 @@ export const SCALPER_MOVES = {
   },
   scalperWalk: {
     stride: [
-      pose(poses.WalkUpright, 2, { speed: 3.0 }),
-      pose(poses.WalkWide, 2),
-      pose(poses.WalkForward, 2),
+      step(poses.WalkUpright, { hold: 2, speed: 3.0 }),
+      step(poses.WalkWide, { hold: 2 }),
+      step(poses.WalkForward, { hold: 2 }),
     ],
   },
   scalperRun: {
     stride: [
-      pose(poses.WalkUpright, 1, { speed: 6.0 }),
-      pose(poses.WalkWide, 1),
-      pose(poses.WalkForward, 1),
+      step(poses.WalkUpright, { speed: 6.0 }),
+      step(poses.WalkWide),
+      step(poses.WalkForward),
     ],
   },
 } as const;
