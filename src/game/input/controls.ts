@@ -15,11 +15,6 @@ export function otherInputDevice(device: InputDevice): InputDevice {
 export interface ControlSource {
   readActiveLowControls(device: InputDevice): number;
 }
-export interface ControlReading {
-  mask: number;
-  firePressed: boolean;
-  previousFireBit: boolean;
-}
 /** GameInput owns this subsystem's values and operations. */
 /** Composite PlayerControls state; original encodings are decoded at the format boundary. */
 export interface PlayerControls {
@@ -28,14 +23,9 @@ export interface PlayerControls {
 }
 /** Each player keeps the last eight fire samples in a byte: the newest enters at the top bit. */
 const NEWEST_FIRE_SAMPLE = 0x80;
-const PLAYER_ONE = 0;
-const OLDEST_FIRE_SAMPLE = 0x01;
 
-/** The original's conflict table holds this byte for a mask whose directions cancel. */
-const DIRECTIONS_OPPOSED = 255;
-
-/** Up with down, or left with right, held together. */
-function opposesDirection(mask: number): boolean {
+/** Whether up and down, or left and right, are held together; the player then keeps its last move. */
+export function opposingDirectionsHeld(mask: number): boolean {
   const both = (pair: number): boolean => (mask & pair) === pair;
 
   return (
@@ -55,13 +45,6 @@ export class GameInput {
   private heldDemoButtons = 0;
   players: PlayerControls[] = Array.from({ length: 2 }, () => ({ fireHistory: 0, controls: 0 }));
 
-  /** Per direction mask, 255 where opposite directions are held together, else 0. */
-  directionConflicts: number[] = Array.from({ length: ControlButton.Direction + 1 }, (_, mask) =>
-    opposesDirection(mask) ? DIRECTIONS_OPPOSED : 0,
-  );
-
-  pollingParameterA = 0;
-  pollingParameterB = 0;
   constructor(readonly game: GameComponents) {}
 
   /** Drop the chosen device, any buffered key, the demo controls and each player's held buttons. */
@@ -95,21 +78,21 @@ export class GameInput {
     return this.heldDemoButtons;
   }
 
-  /** The history byte shifts independently from the current positive control mask. */
-  readActiveControls(source: ControlSource): ControlReading {
+  /**
+   * Poll the chosen device: every player's held buttons become the new positive mask, and each
+   * fire history shifts in whether Attack is down (independently of the mask).
+   */
+  readActiveControls(source: ControlSource): void {
     const activeLow = source.readActiveLowControls(this.inputDevice);
 
     this.activeLowControls = activeLow;
     const mask = ~activeLow & ControlButton.All;
     const fire = (mask & ControlButton.Attack) !== 0;
-    const previousFireBit = (this.playerOne.fireHistory & OLDEST_FIRE_SAMPLE) !== 0;
 
     for (const player of this.players) {
       player.controls = mask;
       player.fireHistory = shiftFireHistory(player.fireHistory, fire);
     }
-
-    return { mask, firePressed: fire, previousFireBit };
   }
 
   readFireHistory(source: ControlSource): {
@@ -125,10 +108,6 @@ export class GameInput {
   /** Whether the newest fire sample of either player is down, without polling again. */
   isFireHeld(): boolean {
     return (this.combinedFireHistory() & NEWEST_FIRE_SAMPLE) !== 0;
-  }
-
-  private get playerOne(): PlayerControls {
-    return requiredAt(this.players, PLAYER_ONE);
   }
 
   /** Both players' fire samples together: a button held by either counts. */

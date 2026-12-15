@@ -3,7 +3,6 @@ import { EntityKind } from './kinds.js';
 import {
   ActionMode,
   ActorDirection,
-  ControlButton,
   ENTITY_CAPACITY,
   ENTITY_TIMEOUT_PRESCALER,
   Facing,
@@ -302,17 +301,5 @@ export class EntityPool {
     }
 
     return { available: false, occupiedAssets };
-  }
-
-  classifyDirectionConflict(controls: number): {
-    value: number;
-    conflicting: boolean;
-  } {
-    const value = requiredAt(
-      this.game.input.directionConflicts,
-      controls & ControlButton.Direction,
-    );
-
-    return { value, conflicting: value !== 0 };
   }
 }
