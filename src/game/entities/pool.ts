@@ -126,7 +126,8 @@ export interface Entity {
   /**
    * The record of the slot this actor last struck, whoever occupies that slot now (a slot number
    * kept as a reference: if the struck actor leaves and another takes the slot, this is the other).
-   * Every record starts on `EntityPool.unlinked` and a spawned actor has none until it strikes; reading it then is an error.
+   * Every record starts on the player's record and a spawned actor has none until it strikes;
+   * reading it then is an error.
    */
   target: Entity | undefined;
   /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
@@ -180,20 +181,12 @@ export function linkedOf(entity: Entity): Entity {
 /** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
   constructor() {
+    // Every record starts linked to, and targeting, the player's place: the first slot, where the
+    // player always spawns in play (each stage resets the pool and spawns the player into it first).
     for (const entity of this.items) {
-      entity.target = this.unlinked;
-      entity.linked = this.unlinked;
+      entity.target = this.player;
+      entity.linked = this.player;
     }
-  }
-
-  /**
-   * The record every entity is linked to (and has as its last target) until something links it: the
-   * first slot. It is not the player: the player takes the first free slot of a stage, which is
-   * this one only while nothing else holds it. A scalper counts its encounters in the slot number
-   * it is linked to, so linking it here clears the count.
-   */
-  get unlinked(): Entity {
-    return this.slot(0);
   }
 
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
@@ -275,8 +268,12 @@ export class EntityPool {
   framesPending = 0;
   playerAnchorCorrection = 0;
   verticalPhase = 0;
-  /** The chance in percent that a granny throws her purse each time she looks; none until she picks one. */
-  rewardChancePercent = 0;
+  /**
+   * The chance in percent that a granny throws her purse each time she looks. One chance for all
+   * grannies: the latest to start her patrol sets it, and every granny rolls against it, so a second
+   * granny's patrol can change the odds the first is still rolling. None until a granny sets it.
+   */
+  grannyThrowChancePercent = 0;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
 

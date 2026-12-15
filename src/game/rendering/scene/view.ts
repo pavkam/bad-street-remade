@@ -14,7 +14,7 @@ export const PAGE_UNITS = 256;
 /** Row addresses snap to even rows by clearing the lowest bit of the byte. */
 export const EVEN_ROW_MASK = 254;
 
-/** Entity slots in the order their sprites are drawn: the player's slot (4) is on top. */
+/** Entity slots in the order their sprites are drawn: slot 4, where launched things go first, is drawn last and so on top. */
 export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 
 /** The box of a view with nothing drawn: its left and top are past the picture, so any real box merges over it. */
