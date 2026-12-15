@@ -199,8 +199,11 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
+        // `chance(percent)` is the one call `randomAtLeast(200 - 2 * percent)` it makes: the pins record
+        // that call, with its threshold, and the scripted rolls answer it.
         if (
           CYCLE_STEPS.has(name) ||
+          name === 'chance' ||
           (detailed && (INLINED_HELPERS.has(name) || PLUMBING.has(name)))
         ) {
           return value.apply(receiver, args);
