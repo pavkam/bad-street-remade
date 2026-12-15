@@ -5,6 +5,7 @@ import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
 import { type Entity, FLOOR_ROW, heldArtwork, linkedOf } from '../entities/pool.js';
+import { ActionScript } from './action-script.js';
 import { type ReactionPhase, Reactions } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
 import {
@@ -18,7 +19,7 @@ import {
   oppositeFacing,
 } from '../entities/motion-rules.js';
 import type { ControlSource } from '../input/controls.js';
-import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
+import { type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn-presets.js';
 import {
@@ -111,22 +112,6 @@ export type ActorFacing =
 export type { ActorBehavior } from './action.js';
 export type BehaviorFactory = () => ActorSequence;
 
-class BehaviorScript extends Script {
-  constructor(private readonly create: BehaviorFactory) {
-    super();
-  }
-
-  protected override execute(): ActorSequence {
-    return this.create();
-  }
-}
-
-interface SuspendedAction {
-  readonly sequence: Script;
-  readonly frames: number;
-  readonly lastFrame: ActorFrame | null;
-}
-
 /**
  * One actor drives one entity record (its slot in the pool) with a running script. A family extends it
  * (through CombatantActor, EffectActor or ScalperBaseActor) and writes the hooks; its moves call the
@@ -134,17 +119,10 @@ interface SuspendedAction {
  */
 export abstract class Actor {
   readonly control: ActorControl = createActorControl();
-  protected sequence: Script | undefined;
   protected servicesValue: ActorServices | undefined;
-  framesPresented = 0;
-  removed = false;
-  lastFrame: ActorFrame | null = null;
   protected readonly reactions = new Reactions();
 
-  private behaviorValue: ActorBehavior | null = null;
-  private replacement: ActorBehavior | null = null;
-  protected suspended: SuspendedAction | ActorBehavior | null = null;
-  private repetition: { remaining: number } | null = null;
+  protected readonly script = new ActionScript();
 
   constructor(
     readonly game: ActorContext,
@@ -153,7 +131,19 @@ export abstract class Actor {
   ) {}
 
   get running(): boolean {
-    return this.sequence !== undefined;
+    return this.script.running;
+  }
+
+  get removed(): boolean {
+    return this.script.removed;
+  }
+
+  set removed(removed: boolean) {
+    this.script.removed = removed;
+  }
+
+  get framesPresented(): number {
+    return this.script.framesPresented;
   }
 
   // ---- The hooks a family writes ---------------------------------------------------------------
@@ -222,8 +212,7 @@ export abstract class Actor {
         (((this.state.y + frame.verticalStep) % HEIGHT_PERIOD) + HEIGHT_PERIOD) % HEIGHT_PERIOD;
     }
 
-    this.lastFrame = frame;
-    this.framesPresented++;
+    this.script.notePresented(frame);
 
     return ScriptSignal.Pause;
   }
@@ -447,45 +436,13 @@ export abstract class Actor {
     this.reactions.remove(phase);
   }
 
-  /**
-   * Whether another pass of a counted stretch follows, after `passes` passes in all. The count is one
-   * per actor, shared by every stretch it runs, and only a new selection (beginBehavior) starts it
-   * again: a reaction that replaces the action in the middle of a count does not, so the next
-   * stretch carries on with what is left. The original does the same, and the shipped moves depend
-   * on it: the granny's patrol laps are used up by the shakes, hovers and turns inside its reward
-   * check; the gorilla's throws leave their count to its retreat walks; the scalper's player
-   * encounter, which a reaction starts, finishes the walks its patrol had begun. A new enemy
-   * should count its own passes with an ordinary `for` loop and not use this.
-   */
+  /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
   sharedCountLeft(passes: number): boolean {
-    // The count is stored as the passes after the first two (the first call sets it, true).
-    if (!this.repetition) {
-      this.repetition = { remaining: passes - 2 };
-
-      return true;
-    }
-
-    if (this.repetition.remaining > 0) {
-      this.repetition.remaining--;
-
-      return true;
-    }
-
-    this.repetition = null;
-
-    return false;
+    return this.script.sharedCountLeft(passes);
   }
 
   setAsideAction(): boolean {
-    if (this.replacement) {
-      this.suspended = this.replacement;
-    } else if (this.sequence) {
-      this.suspended = {
-        sequence: this.sequence,
-        frames: this.framesPresented,
-        lastFrame: this.lastFrame,
-      };
-    }
+    this.script.setAside();
 
     return true;
   }
@@ -539,24 +496,10 @@ export abstract class Actor {
 
   /** Goes back to the action that was set aside and carries on where it left off. */
   resume(): ScriptSignal {
-    const suspended = this.suspended;
+    const setAside = this.script.takeSetAside();
 
-    if (!suspended) {
-      throw new Error('Actor has no suspended action');
-    }
-
-    this.suspended = null;
     this.control.lastSelection = this.control.resumeSelection;
-
-    if ('sequence' in suspended) {
-      this.stop();
-      this.sequence = suspended.sequence;
-      this.framesPresented = suspended.frames;
-      this.lastFrame = suspended.lastFrame;
-    } else {
-      this.replaceBehavior(suspended);
-    }
-
+    this.script.restore(setAside);
     this.removed = this.advance(this.services).removed;
 
     return ScriptSignal.Pause;
@@ -606,45 +549,13 @@ export abstract class Actor {
   }
 
   beginBehavior(behavior: ActorBehavior): void {
-    this.repetition = null;
     this.reactions.remove('always');
-    this.replaceBehavior(behavior);
-  }
-
-  private replaceBehavior(behavior: ActorBehavior): void {
-    if (
-      this.suspended &&
-      'sequence' in this.suspended &&
-      this.sequence === this.suspended.sequence
-    ) {
-      this.sequence = undefined;
-    }
-
-    this.behaviorValue = behavior;
-    this.start();
-  }
-
-  start(): void {
-    this.stop();
-    this.framesPresented = 0;
-    this.removed = false;
-    this.lastFrame = null;
-
-    if (!this.behaviorValue) {
-      throw new Error('Actor has no behavior');
-    }
-
-    this.sequence = new BehaviorScript(this.behaviorValue.create);
-  }
-
-  stop(): void {
-    this.sequence?.cancel();
-    this.sequence = undefined;
+    this.script.begin(behavior);
   }
 
   beforeFrame(services: ActorServices): void {
     this.servicesValue = services;
-    this.replacement = null;
+    this.script.replacement = null;
     const always = this.reactions.fire('always');
 
     if (always) {
@@ -652,7 +563,7 @@ export abstract class Actor {
         this.setAsideAction();
       }
 
-      this.replacement = always.respond;
+      this.script.replacement = always.respond;
     }
 
     const interruptible =
@@ -663,21 +574,21 @@ export abstract class Actor {
         this.setAsideAction();
       }
 
-      this.replacement = interruptible.respond;
+      this.script.replacement = interruptible.respond;
     }
 
-    if (this.replacement) {
-      this.replaceBehavior(this.replacement);
+    if (this.script.replacement) {
+      this.script.replace(this.script.replacement);
     }
   }
 
   advance(services: ActorServices): ActorUpdate {
-    if (!this.sequence) {
+    if (!this.script.running) {
       throw new Error('Actor has no active animation');
     }
 
     this.servicesValue = services;
-    this.sequence.tick();
+    this.script.tick();
 
     return { kind: 'actor', removed: this.removed };
   }
@@ -691,13 +602,7 @@ export abstract class Actor {
   }
 
   dispose(): void {
-    this.stop();
-
-    if (this.suspended && 'sequence' in this.suspended) {
-      this.suspended.sequence.cancel();
-    }
-
-    this.suspended = null;
+    this.script.dispose();
     this.reactions.removeAll();
   }
 
