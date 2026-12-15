@@ -571,7 +571,7 @@ export abstract class GameActor extends ActorWorld {
   protected *restoreTransformedAsset(): ActorSequence {
     const move = COMBAT_MOVES.restoreTransformedAsset;
 
-    this.restoreEntityInterruptedAssetVariant();
+    this.restoreAssetVariant();
 
     if (!this.replaceAsset(move.restoreVariant)) {
       yield this.remove();

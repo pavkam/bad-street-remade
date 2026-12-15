@@ -136,7 +136,7 @@ export class EntityPool {
   playerEntitySlot = 0;
   timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
   jumpMomentum = 0;
-  linkedCommandBypass = 0;
+  linkedCommandBypass = false;
   laneBaselines: number[] = Array.from({ length: 4 }, () => 0);
 
   framesPending = 0;
