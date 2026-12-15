@@ -156,8 +156,7 @@ export class StagePlay {
     state.renderer.backgroundColor = color;
     state.stage.advanceEncounters();
     state.actionFrames.advanceEntityActionFrames(this.game.actions);
-    state.frames.updateEntitySpriteFrames();
-    state.frames.settlePoseChanges();
+    state.frames.showSelectedPoses();
     state.entities.framesPending++;
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
@@ -246,8 +245,7 @@ export class StagePlay {
     const state = this.game.components;
 
     state.actionFrames.advanceEntityActionFrames(this.game.actions);
-    state.frames.updateEntitySpriteFrames();
-    state.frames.settlePoseChanges();
+    state.frames.showSelectedPoses();
     state.entities.framesPending++;
     state.actors.prepareActions();
   }

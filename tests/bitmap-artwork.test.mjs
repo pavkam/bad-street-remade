@@ -122,15 +122,15 @@ test('animation selection updates image IDs without packed entity tile caches', 
   const { CurledForward } = actorPoses[EntityKind.Mafioso].poses;
 
   Object.assign(actor, { role: EntityKind.Player, poseChanged: true, selectedPose: second });
-  game.frames.updateEntitySpriteFrames();
+  game.frames.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = false;
   actor.selectedPose = third;
-  game.frames.updateEntitySpriteFrames();
+  game.frames.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = true;
   actor.selectedPose = CurledForward;
-  game.frames.updateEntitySpriteFrames();
+  game.frames.showSelectedPoses();
   assert.equal(actor.shownPose, CurledForward);
   assert.equal('copyEntityFrameTilesForward' in game.frames, false);
 });
