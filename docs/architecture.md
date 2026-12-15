@@ -57,14 +57,9 @@ Frames outside play (the title, the high-score entry, the attract demo, the stag
 
 ## The playfield
 
-Positions run along x in world units on a ring of 512 that wraps (two pages of 256); the street is on the first page and the rest of the ring is off-screen, where opponents leave and re-enter. [`world/playfield.ts`](../src/game/world/playfield.ts) names every landmark once, with the picture; `isLeftOf` in [`world/projection.ts`](../src/game/world/projection.ts) is the one "left of" on a ring, cut open at the split between the two off-screen sides.
+Positions run along x in world units on a ring of 512 that wraps (two pages of 256); the street is on the first page and the rest of the ring is off-screen, where opponents leave and re-enter. [`world/playfield.ts`](../src/game/world/playfield.ts) names every landmark once, with the picture; `isLeftOf` there is the one "left of" on a ring, cut open at the split between the two off-screen sides.
 
-```
-   0      24                    292   336 346        364      390       432 434   460      512
-   |       |<===== the street =====>|    |   |          |        |         |   |       |        |
-          left edge     player's right  opponent's  re-entry   player's   split   opponent's  re-entry  player's
-                        edge            right edge  from right wrap limit         wrapped-left from left start
-```
+The picture, with every landmark numbered, is the header of that file.
 
 ## Where content lives
 
