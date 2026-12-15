@@ -128,8 +128,8 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
 - Write the numbers signed, as above. `interactionsOf(families)` turns them into the engine's byte form
   (`InteractionDefinition`, `height: -40 & 255` halved to art pixels) and the built-in `HITS` table in `src/game/actors/interactions.ts` goes the same way
   through `INTERACTION_TABLE`; never write the byte form yourself.
-- A behaviour strikes with `this.interact({ definition: BRAWLER_HIT, anchor: null })`: `definition` is the hit's id and `anchor`
-  (required by the type) the linked entity's anchor the reach is measured from, or `null` for the actor's own.
+- A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's id; an optional `anchor` names the
+  linked entity's anchor the reach is measured from instead of the actor's own.
 - The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
   the hit that struck it. The next free id is `nextHit(FAMILIES)` (`src/game/actors/families.ts`).
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
@@ -186,14 +186,14 @@ class BrawlerActor extends CombatantActor {
 
   *strike() {
     yield this.presentFrame(LUNGE);
-    this.interact({ definition: BRAWLER_HIT, anchor: null });
+    this.strike({ definition: BRAWLER_HIT });
     yield this.presentFrame(RECOVER);
     yield this.remove();
   }
 }
 ```
 
-A behaviour is a generator. Effects (`presentFrame`, `interact`, `hurt`, `award`, `face`,
+A behaviour is a generator. Effects (`presentFrame`, `strike`, `loseStamina`, `award`, `face`,
 `alignLinkedAnchor`) are method calls, and the generator yields a scheduling signal: `presentFrame(frame)`
 shows a pose for its duration, `refresh()` hands control back to action selection, `remove()` frees the
 slot. `this.select(method, 'label', options)` builds an `ActionSelection`. The options are
@@ -206,7 +206,7 @@ injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
 
-An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.spawn(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the thrown thing's artwork cannot share the screen, and the throw then does not happen, so branch on it as the mafioso does. A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
+An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.launch(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the thrown thing's artwork cannot share the screen, and the throw then does not happen, so branch on it as the mafioso does. A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
 
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
@@ -215,12 +215,54 @@ An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and c
 
 ### What `Actor` offers
 
-All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in three parts: the hooks a family writes, the verbs its moves call, and the engine side (marked internal) with which the roster runs the script. A family never calls or overrides the engine side. The first two parts are exactly:
+All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in three parts: the hooks a family writes, the verbs its moves call, and the engine side (marked internal) with which the roster runs the script. A family never calls or overrides the engine side.
+
+**Hooks** (you write them; only `initialBehavior` is required):
 
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
-- **Verbs:** `presentFrame`, `presentFrames`, `nudge`, `face`, `spawn`, `interact`, `broadcast`, `sound`, `award`, `hurt`, `replaceAsset`, `select`, `react`, `stopReaction`, `repeat`, `saveCurrentAction`, `randomAtLeast`, `horizontalPlayerDistance`, `setPlayerAttackerHeading`, `linkedCommandMatches`, `clearBoundaryModeAndCheckExitBand`, `restoreAssetAndRefresh`, `refresh`, `resume`, `remove`.
 
-`tests/actor-surface.test.mjs` keeps these two lists and the class in step.
+`initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves one out silently lands and refreshes when it happens, so a family that can be hit must write `impactResponse`.
+
+**Verbs** (you call them from a behaviour; one line each, grouped by what they do). A verb returns nothing, or a flag, unless it says it returns a scheduling signal to `yield`.
+
+_Show and move_
+
+- `presentFrame(frame)`: show a frame's pose for its duration and set its speed and height; yields a signal.
+- `presentFrames(frames)`: `yield*` it to show a list of frames, one after the other.
+- `nudge(distance)`: shift the actor along its heading just before the next frame (positive is forward).
+- `face(mode)`: turn the actor; each `mode` is one way of choosing the side (toward or away from its heading, the attacker, the linked actor, or fixed left); the type documents them.
+
+_Act on others and on the world_
+
+- `strike(hit)`: test the hit's reach from this actor and, if it lands, tell the target which hit struck it; returns whether it did.
+- `launch(thrown)`: put a linked thing into play (a blade, a purse, a ball) from a `LinkedSpawn`; returns `false` when it could not.
+- `broadcast(signal)`: send a signal to every other actor on screen.
+- `loseStamina(damage)`: take health from this actor, never below zero.
+- `award(points)`: add to the player's score.
+- `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its priority is higher than the one playing.
+- `replaceAsset(variant)`: borrow another artwork variant, or give it back with `'previous'`; returns `false` when the artwork cannot be had.
+- `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
+
+_Decide and react_
+
+- `select(behavior, label, policy)`: build the action a hook returns (see section 5).
+- `react(phase, test, { create })` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything.
+- `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
+- `randomAtLeast(threshold)`: the injected random draw against a threshold (never `Math.random`).
+- `horizontalPlayerDistance()`: how far the player is along the street, in world units.
+- `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
+- A move that repeats a count of times is an ordinary `for` loop in the generator; its counter is a local, so it survives a suspension and a resume.
+
+_End the action_
+
+- `refresh()`: end this action and let selection start the next one; yields a signal.
+- `resume()`: go back to an action that was set aside and carry on where it left off; yields a signal.
+- `remove()`: free the slot and its artwork; yields a signal.
+- `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
+
+`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `linkedRecoveryReady()` and `linkedRecoveryIdle()` (tests for a linked follow-up), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()` and `linkedActionActive()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests (`removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `saveFixedAction`, `saveWhenFacingChanges`, `snapshotFacing`, ...).
+
+`tests/actor-surface.test.mjs` keeps the hook and verb lists above and the class in step.
 
 ## 6. Registering
 
@@ -325,7 +367,7 @@ These come from the original and are covered by replays and the reference. They 
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
   only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the
   original's one-byte wrap.
-- **Suspension.** A reaction that interrupts an action may save it (`saveCurrentAction`), and the saved
+- **Suspension.** A reaction that interrupts an action may set it aside (`setAsideAction`), and the saved
   generator resumes later with its local variables and its pose count intact. So keep progress in
   generator locals or in fields the action owns, never in a field that a different action can overwrite,
   and do not yield between a state change and the effect that depends on it. A generator must yield a
