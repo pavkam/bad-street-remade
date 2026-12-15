@@ -32,7 +32,7 @@ import {
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
-import { SoundSequence } from '../audio/sound-cues.js';
+import { type SoundCueId, SoundSequence } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { sceneCoordinate, toWorldUnits, worldCoordinate } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
@@ -87,9 +87,6 @@ const PAGE_COMPARISON_ORIGIN = 195;
 export function isDepleted(health: number): boolean {
   return health === 0 || isNegativeByte(toByte(health));
 }
-
-/** A sound selection with this bit set is ignored while the same sound is already playing. */
-const SOUND_NO_RESTART_FLAG = 128;
 
 export interface LinkedSpawn {
   readonly preset: SpawnPreset;
@@ -408,16 +405,15 @@ export abstract class Actor {
     this.state.linkedState = LinkedState.Active;
   }
 
-  sound(selection: number): void {
-    const selected = selection % SOUND_NO_RESTART_FLAG;
+  /** Asks for a cue: it plays only if its priority is higher than the one playing, so a cue already playing is not restarted. */
+  sound(cue: SoundCueId): void {
     const current = this.game.audio.soundSequence;
-    const oldPriority = requiredAt(this.game.audio.sequencePriorities, current);
 
     if (
-      !(selection >= SOUND_NO_RESTART_FLAG && selected === current) &&
-      requiredAt(this.game.audio.sequencePriorities, selected) > oldPriority
+      requiredAt(this.game.audio.sequencePriorities, cue) >
+      requiredAt(this.game.audio.sequencePriorities, current)
     ) {
-      this.game.audio.soundSequence = selected;
+      this.game.audio.soundSequence = cue;
       this.game.audio.initializedSoundSequence = SoundSequence.None;
     }
   }
