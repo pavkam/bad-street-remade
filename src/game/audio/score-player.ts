@@ -76,18 +76,24 @@ const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
   },
 };
 
-function openingParts(instruments: ScoreInstruments): PlayingPart[] {
-  const music = soundCue(SoundSequence.Music);
+function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
+  const instrument = instruments[patch];
 
-  function voice(patch: string): PlayingPart {
-    const instrument = instruments[patch];
-
-    if (!instrument) {
-      throw new Error(`Missing title instrument ${patch}`);
-    }
-
-    return new PlayingPart(instrument);
+  if (!instrument) {
+    throw new Error(`Missing title instrument ${patch}`);
   }
+
+  return new PlayingPart(instrument);
+}
+
+function openingParts(instruments: ScoreInstruments): PlayingPart[] {
+  return [...titleParts(instruments), ...parkedVoices(instruments)];
+}
+
+/** The music's own parts, each started at its authored entrance into the final refrain. */
+function titleParts(instruments: ScoreInstruments): PlayingPart[] {
+  const music = soundCue(SoundSequence.Music);
+  const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
   // The shipped title resumes partway through the final refrain. Locate
   // that performance by the authored track, phrase and visit within the form.
@@ -114,9 +120,14 @@ function openingParts(instruments: ScoreInstruments): PlayingPart[] {
     return Object.assign(player, start.state);
   });
 
-  // A first effect beginning with a hold inherits these three distinct parked voices.
+  return parts;
+}
+
+/** A first effect beginning with a hold inherits these three distinct parked voices. */
+function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
+  const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
+
   return [
-    ...parts,
     Object.assign(voice('knockdown-vibrato'), {
       note: 'C',
       octave: 4,

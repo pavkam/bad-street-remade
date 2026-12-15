@@ -6,8 +6,7 @@ import type { ActorSequence } from './actor.js';
  *
  * Decision (kept): the numbers are the original's event ids (ids 1 to 6, 8 and 9 are unused here). Every consumer matches by identity (`case Impact.Lift`, `hit(Impact.Light, ...)`);
  * nothing orders, indexes or does arithmetic on them, so names would work as well. They stay numeric
- * because both enums are exported from `src/index.ts` for authors of enemies, and a changed value
- * would silently change which reaction a game-supplied hit table selects. New events take the next
+ * because a changed value would silently change which reaction a game-supplied hit table selects. New events take the next
  * free number.
  */
 export const Impact = {
