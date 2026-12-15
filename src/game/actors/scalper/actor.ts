@@ -3,6 +3,7 @@ import { tuning } from './tuning.js';
 import { toByte } from '../../encoding.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
+import type { Entity } from '../../entities/pool.js';
 import { Actor, type ActorSequence } from '../actor.js';
 import {
   CARRIER_RIGHT_ENTRY_X,
@@ -131,6 +132,17 @@ export abstract class ScalperBaseActor extends Actor {
     yield* this.presentFrames(moves.run.stride);
   }
 
+  /**
+   * RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs, traced on #526): the link
+   * and a scalper's encounter count are one byte there, so linking a scalper to a slot above 0 leaves
+   * it counting as having had an encounter (a bomb's blast, for one), and linking it to slot 0 (the
+   * player) clears the count. Every writer of a link goes through here.
+   */
+  override linkedTo(other: Entity): void {
+    super.linkedTo(other);
+    this.state.linkCount = other.slot;
+  }
+
   /** The count of encounters with the player: every scalper has one from its spawn on. */
   private get linkCount(): number {
     const { linkCount } = this.state;
@@ -146,7 +158,7 @@ export abstract class ScalperBaseActor extends Actor {
   clearLinkCount(): boolean {
     const hadEncounter = this.linkCount >= 1;
 
-    this.game.entities.linkTo(this.state, this.game.entities.slot(0));
+    this.linkedTo(this.game.entities.slot(0));
 
     return hadEncounter;
   }
@@ -181,7 +193,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
-    this.game.entities.linkTo(this.state, this.game.entities.slot(0));
+    this.linkedTo(this.game.entities.slot(0));
     const leftOfCenter = this.game.entities.player.projectedX < CENTER_SIDE_X;
 
     if (!leftOfCenter) {

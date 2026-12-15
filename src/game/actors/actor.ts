@@ -325,7 +325,7 @@ export abstract class Actor {
     created.actionMode = ActionMode.Locked;
     created.actionLockTicks = NEW_ACTOR_LOCK_TICKS;
     created.direction = this.state.direction;
-    this.game.entities.linkTo(created, this.state);
+    this.game.actors.create(free.slot).linkedTo(this.state);
     created.motionPhase = this.state.motionPhase;
     created.motionRate = this.state.motionRate;
     created.motionHeading = this.state.motionHeading;
@@ -371,13 +371,18 @@ export abstract class Actor {
     linked.linkedAnchorX = wrapPage(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
-    this.game.entities.linkTo(linked, this.state);
+    this.game.actors.create(found.slot).linkedTo(this.state);
     this.state.linkedState = LinkedState.Selected;
     this.state.target = linked;
     this.game.actors.create(found.slot).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
     return true;
+  }
+
+  /** This actor is now linked to `other`: its attacker, spawner or last broadcaster, or the player. */
+  linkedTo(other: Entity): void {
+    this.state.linked = other;
   }
 
   broadcast(signal: ActorSignal): void {
@@ -387,7 +392,7 @@ export abstract class Actor {
       }
 
       this.game.actors.create(slot).requestSignal(signal);
-      this.game.entities.linkTo(other, this.state);
+      this.game.actors.create(slot).linkedTo(this.state);
     }
 
     this.state.linkedState = LinkedState.Active;
