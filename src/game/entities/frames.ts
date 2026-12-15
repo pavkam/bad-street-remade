@@ -1,5 +1,4 @@
 import { ENTITY_CAPACITY } from './entity-slots.js';
-import { FramePhase } from './motion-rules.js';
 
 import type { EntityPool } from './pool.js';
 
@@ -10,16 +9,16 @@ export class EntityFrames {
   /** Show the selected pose; the browser renders its bitmap's pixels directly. */
   updateEntitySpriteFrames(): void {
     for (const { entity } of this.entities.inUse()) {
-      if (entity.framePhase === FramePhase.Pending) {
+      if (entity.poseChanged) {
         entity.shownPose = entity.selectedPose;
       }
     }
   }
 
-  settlePendingFramePhases(): void {
+  settlePoseChanges(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      if (this.entities.slot(entity).framePhase === FramePhase.Pending) {
-        this.entities.slot(entity).framePhase = FramePhase.Resolved;
+      if (this.entities.slot(entity).poseChanged) {
+        this.entities.slot(entity).poseChanged = false;
       }
     }
   }

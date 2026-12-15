@@ -1,13 +1,7 @@
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
-import {
-  ActorDirection,
-  BoundaryMode,
-  Facing,
-  FramePhase,
-  type MotionUpdates,
-} from './motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { wrapPage } from '../world/projection.js';
@@ -148,8 +142,12 @@ export interface Entity {
   motionHeading: ActorDirection;
   motionRate: number;
   selectedPose: Pose | undefined;
-  /** Undefined until the entity presents its first pose. */
-  framePhase: FramePhase | undefined;
+  /**
+   * The selected pose changed since the shown one was taken: the next update shows the selected pose
+   * once, and then the change is settled. Anything that changes the picture (a new pose, a new facing,
+   * a height-lane artwork) sets it.
+   */
+  poseChanged: boolean;
   /** Updates left of the shown frame. */
   frameDuration: number;
   /**
@@ -234,7 +232,7 @@ export class EntityPool {
     motionHeading: ActorDirection.Right,
     motionRate: 0,
     selectedPose: INITIAL_POSE,
-    framePhase: FramePhase.Pending,
+    poseChanged: true,
     frameDuration: 0,
     frameStarted: false,
     previousArtwork: ArtworkVariant.TallLeft,

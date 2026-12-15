@@ -1,7 +1,7 @@
 import { ActionMode, type Impact } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
-import { Facing, FramePhase } from './motion-rules.js';
+import { Facing } from './motion-rules.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
@@ -226,7 +226,7 @@ export class EntityGeometry {
     const lane = variant.heightLane;
 
     if (lane !== undefined) {
-      actor.framePhase = FramePhase.Pending;
+      actor.poseChanged = true;
       const baseline = this.entities.laneGroundRow(lane);
       const y = actor.y;
 

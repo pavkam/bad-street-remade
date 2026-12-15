@@ -14,7 +14,6 @@ import {
   BoundaryMode,
   Facing,
   facingOf,
-  FramePhase,
   headingOf,
   MotionUpdates,
   oppositeFacing,
@@ -189,7 +188,7 @@ export abstract class Actor {
 
     if (this.state.selectedPose !== pose) {
       this.state.selectedPose = pose;
-      this.state.framePhase = FramePhase.Pending;
+      this.state.poseChanged = true;
     }
 
     this.state.frameDuration = frame.hold;
@@ -225,7 +224,7 @@ export abstract class Actor {
     this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
-    this.state.framePhase = FramePhase.Pending;
+    this.state.poseChanged = true;
   }
 
   face(mode: ActorFacing): void {
@@ -277,7 +276,7 @@ export abstract class Actor {
       }
     }
 
-    state.framePhase = FramePhase.Pending;
+    state.poseChanged = true;
   }
 
   launch(spawn: LinkedSpawn): boolean {
