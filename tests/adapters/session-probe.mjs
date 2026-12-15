@@ -1,15 +1,21 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { fontTiles } from '../../dist/game/ui/font.js';
 import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
+import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
 export function scoreOf(player) {
-  return player.score;
+  return packedFromPlaces(player.score);
 }
 
 export function setScore(player, score) {
-  player.score = score;
+  player.score = placesOfPacked(score);
+}
+
+/** The addend for two packed decimal bytes, as the places an award adds. */
+export function additionOf({ low, middle }) {
+  return placesOfPacked((middle << 8) | low);
 }
 
 export function secondsOf(session) {
@@ -21,7 +27,7 @@ export function setSeconds(session, seconds) {
 }
 
 export function entryScoreOf(entry) {
-  return entry.score;
+  return packedFromPlaces(entry.score);
 }
 
 // A stage number counts the stages passed; the panel shows it as two decimal digits.
