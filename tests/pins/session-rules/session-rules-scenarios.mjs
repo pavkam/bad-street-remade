@@ -114,16 +114,16 @@ function stageClockStart() {
   const rows = [];
 
   for (let variant = 1; variant <= 10; variant++) {
-    for (let difficulty = 0; difficulty <= 3; difficulty++) {
+    for (let checkpoint = 0; checkpoint <= 3; checkpoint++) {
       const game = new GameComponents();
       const calls = [];
 
-      Object.assign(game.session.active, { streetId: variant, difficulty });
+      Object.assign(game.session.active, { streetId: variant, checkpoint });
       game.session.initializeStageTimerDigits(
         () => calls.push('dirty'),
         () => calls.push('draw'),
       );
-      rows.push([variant, difficulty, secondsOf(game.session), calls.join()]);
+      rows.push([variant, checkpoint, secondsOf(game.session), calls.join()]);
     }
   }
 
@@ -177,7 +177,7 @@ function playerAlternation() {
           lives: 4,
           passedStageDigit: passedStageDigitOf(6),
           streetId: 3,
-          difficulty: 1,
+          checkpoint: 1,
         });
         setScore(session.active, 0x1_234);
         Object.assign(session.alternate, {
@@ -241,7 +241,7 @@ function lifecycle() {
       session.active.lives = script.lives;
       session.alternate.lives = script.alternateLives;
       session.active.completionCountdown = script.countdown;
-      session.active.difficulty = 2;
+      session.active.checkpoint = 2;
       entities.items[entities.playerEntitySlot].role = script.playing ? EntityRole.Player : 255;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
@@ -262,7 +262,7 @@ function lifecycle() {
         session.alternate.lives,
         session.activePlayerOrdinal,
         session.active.completionCountdown,
-        session.active.difficulty,
+        session.active.checkpoint,
         boundaryResponseHeldOf(renderer),
         renderer.rendererResponseCount,
       ]);

@@ -67,10 +67,10 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
   for (const [variant, seconds] of timeLimits.entries()) {
     assert.equal(ORIGINAL_STREETS.definition(variant).timeLimitSeconds, seconds);
 
-    for (const [difficulty, penalty] of [0, 30, 40, 60].entries()) {
+    for (const [checkpoint, penalty] of [0, 30, 40, 60].entries()) {
       const game = new GameComponents();
 
-      Object.assign(game.session.active, { streetId: variant, difficulty, stageNumber: 9 });
+      Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
       const events = [];
 
       game.session.initializeStageTimerDigits(

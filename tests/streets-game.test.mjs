@@ -29,7 +29,7 @@ for (const graphics of ['cga', 'ega']) {
 
             Object.assign(session.active, {
               streetId: level,
-              difficulty: checkpoint,
+              checkpoint,
               completionCountdown: 250,
               stageNumber: displayed,
             });
@@ -41,7 +41,7 @@ for (const graphics of ['cga', 'ega']) {
 
             assert.equal(session.active.streetId, variant);
             assert.equal(stage.activeEncounter.definition.id, variant);
-            assert.equal(session.active.difficulty, checkpoint);
+            assert.equal(session.active.checkpoint, checkpoint);
 
             return entries === 2;
           }
