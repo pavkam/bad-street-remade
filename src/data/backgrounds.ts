@@ -20,7 +20,7 @@ export interface StreetCues {
 // additional groups when a new column releases work. A retry in the same column draws the base group.
 //
 // Decision (kept): the per-column tables stay as measured data, one table per street and one extra
-// for the last Level 5 checkpoint, keyed by world column. Their only observable effect is how many
+// for the last Encounter 5 checkpoint, keyed by world column. Their only observable effect is how many
 // random draws a scenery check consumes, which the replays pin through the sequence of random
 // bounds; the original draws them in the conditional response randomization at 1FE7h while it
 // interprets the layout stream, which is not reproduced, so the counts cannot be derived from

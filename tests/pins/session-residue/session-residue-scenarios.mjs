@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
-import { runSession } from '../../adapters/level-game-fixture.mjs';
+import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
   boundaryResponseHeldOf,
@@ -46,18 +46,18 @@ function stageNumbers() {
       const game = new GameComponents();
       const { active } = game.session;
 
-      active.variant = variant;
+      active.streetId = variant;
       setStageNumber(active, number);
       const result = game.session.advanceStageState();
 
       rows.push([
         number,
         variant,
-        result.variant,
+        result.streetId,
         stageNumberOf(active),
         displayedDigitsOf(active),
         progressOf(active),
-        game.session.furthestVariant,
+        game.session.furthestStreetId,
       ]);
     }
   }
@@ -120,14 +120,14 @@ async function menuSelections() {
 
       if (name === 'stage.enter') {
         record = [
-          session.active.variant,
-          session.alternate.variant,
+          session.active.streetId,
+          session.alternate.streetId,
           stageNumberOf(session.active),
           stageNumberOf(session.alternate),
           menuStageOf(session),
           session.playerCount,
           deviceIndexOf(input),
-          session.furthestVariant,
+          session.furthestStreetId,
           menuPlayerMarkerOf(session),
           menuDeviceMarkerOf(session),
         ];
@@ -244,7 +244,7 @@ function workspaceReset() {
   for (const player of [session.active, session.alternate]) {
     Object.assign(player, {
       lives: 4,
-      variant: 6,
+      streetId: 6,
       passedStageDigit: passedStageDigitOf(5),
       difficulty: 2,
       completionCountdown: 77,
@@ -261,7 +261,7 @@ function workspaceReset() {
     savedPlayerCountBeforeDemo: 2,
     stageSecondsRemaining: 88,
     stageTimerTickCountdown: 9,
-    furthestVariant: 7,
+    furthestStreetId: 7,
     attractCountdown: 44,
   });
   session.playerCount = 2;
@@ -304,7 +304,7 @@ function workspaceReset() {
       session.savedPlayerCountBeforeDemo,
       session.stageSecondsRemaining,
       session.stageTimerTickCountdown,
-      session.furthestVariant,
+      session.furthestStreetId,
       session.attractCountdown,
       session.playerCount,
     ],
@@ -350,7 +350,7 @@ function workspaceReset() {
 function observePlayer(player, showsStage) {
   return [
     player.lives,
-    player.variant,
+    player.streetId,
     progressOf(player),
     player.difficulty,
     player.completionCountdown,

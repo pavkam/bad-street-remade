@@ -1,5 +1,5 @@
 {
-  "levels": [1, 6],
+  "streetIds": [1, 6],
   "origin": { "x": 0, "y": 32 },
   "size": { "width": 928, "height": 168 },
   "viewport": { "width": 320, "height": 168 },

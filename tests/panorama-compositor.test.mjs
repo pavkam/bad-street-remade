@@ -6,7 +6,7 @@ import test from 'node:test';
 import { rgb } from '../tools/artwork/street-one.mjs';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { runSession } from './adapters/street-game-fixture.mjs';
 import { entryState } from './replays/scenarios.mjs';
 
 const originals = JSON.parse(

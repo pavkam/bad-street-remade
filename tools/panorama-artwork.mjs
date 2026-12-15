@@ -14,7 +14,7 @@ function packPixels(pixels) {
 /**
  * Compiles each street's authored pictures into the module the game loads: the opening panorama
  * and the rectangle every checkpoint redraws over it, each as palette indices for both display
- * profiles. A street that serves several levels is stored once, under all of its levels.
+ * profiles. A street that serves several streets is stored once, under all of its street ids.
  */
 export function compileStreetPictures() {
   const claimed = new Set();
@@ -26,9 +26,9 @@ export function compileStreetPictures() {
       const street = JSON.parse(readFileSync(new URL(filename, directory)));
       const { width, height } = street.size;
 
-      for (const level of street.levels) {
-        assert.ok(!claimed.has(level), `Duplicate street for level ${level}`);
-        claimed.add(level);
+      for (const streetId of street.streetIds) {
+        assert.ok(!claimed.has(streetId), `Duplicate street for street ${streetId}`);
+        claimed.add(streetId);
       }
 
       // The entries are the street's checkpoints in order; one without a patch redraws nothing.
@@ -60,7 +60,7 @@ export function compileStreetPictures() {
       });
 
       return {
-        levels: street.levels,
+        streetIds: street.streetIds,
         width,
         height,
         opening: Object.fromEntries(
