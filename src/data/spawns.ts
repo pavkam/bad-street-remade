@@ -4,11 +4,11 @@ import {
   type ActorSpawn,
   ENTER_AT_OWNER,
   ENTER_FROM_LEFT,
-  ENTER_FROM_RIGHT,
   enterFacingLeftAt,
   enterFacingRightAt,
 } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import { FATTY_SPAWN } from '../game/actors/fatty/spawn.js';
 import { KARATE_GUY_SPAWN, KARATE_HANDS_SPAWN } from '../game/actors/karate/spawn.js';
 import { BASKET_BALLER_SPAWN, BASKETBALL_SPAWN } from '../game/actors/basket-baller/spawn.js';
 import {
@@ -50,7 +50,7 @@ export const actorSpawns = {
   [SpawnPreset.Basketball]: BASKETBALL_SPAWN,
   [SpawnPreset.MafiosoFromLeft]: MAFIOSO_FROM_LEFT_SPAWN,
   [SpawnPreset.GrannyFromLeft]: GRANNY_FROM_LEFT_SPAWN,
-  [SpawnPreset.Fatty]: { role: EntityKind.Fatty, health: 5, entry: ENTER_FROM_RIGHT },
+  [SpawnPreset.Fatty]: FATTY_SPAWN,
   [SpawnPreset.SpeechBubble]: {
     role: EntityKind.SpeechBubble,
     health: 3,
