@@ -2,6 +2,28 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
+import {
+  finishComboReaction,
+  finishLiftReaction,
+  heldComboReaction,
+  heldLiftReaction,
+  restoreLiftAsset,
+} from '../dist/game/actors/combat/lift.js';
+import {
+  finishHeldStrikeReaction,
+  heldStrikeReaction,
+} from '../dist/game/actors/combat/held-strike.js';
+import {
+  airborneHitReaction,
+  forwardHitReaction,
+  groundAndRefresh,
+  linkedHitReaction,
+  linkedKnockback,
+  lowHitReaction,
+  smallHitReaction,
+  stoppedHitReaction,
+  upperHitReaction,
+} from '../dist/game/actors/combat/knockback.js';
 import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
 import {
   fourFrameExit,
@@ -52,22 +74,22 @@ const SCENARIOS = {
   },
   'lift: slammed': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'heldLiftReaction',
+    script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, true], linkedCommandMatches: [true, true, true] },
   },
   'lift: a fatty struggles free': {
     preset: SpawnPreset.Fatty,
-    method: 'heldLiftReaction',
+    script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, true] },
   },
   'lift: a fatty cannot restore': {
     preset: SpawnPreset.Fatty,
-    method: 'heldLiftReaction',
+    script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [true, false] },
   },
   'lift: no held variant free': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'heldLiftReaction',
+    script: (actor) => heldLiftReaction(actor),
     scripted: { replaceAsset: [false] },
   },
   'collectable: picked up at once': {
@@ -146,66 +168,66 @@ const SCENARIOS = {
   },
   'lift: the held lift ends when the grab is released': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'finishLiftReaction',
+    script: (actor) => finishLiftReaction(actor),
   },
   'lift: the lift asset is restored': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'restoreLiftAsset',
+    script: (actor) => restoreLiftAsset(actor),
   },
   'combo: held until the link is ready, then pulled and pushed': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'heldComboReaction',
+    script: (actor) => heldComboReaction(actor),
     scripted: { repeat: [true, false, true, true, false], isStaminaDepleted: [true, false] },
   },
   'combo: finishes interruptible': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'finishComboReaction',
+    script: (actor) => finishComboReaction(actor),
   },
   'held strike: sways and lunges while stamina lasts': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'heldStrikeReaction',
+    script: (actor) => heldStrikeReaction(actor),
     scripted: { isStaminaDepleted: [true, false, false] },
   },
   'held strike: finishes with a skid': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'finishHeldStrikeReaction',
+    script: (actor) => finishHeldStrikeReaction(actor),
   },
   'knockback: linked knockback slides while the link is active': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'linkedKnockback',
+    script: (actor) => linkedKnockback(actor),
     scripted: { linkedActionActive: [true, true, false] },
   },
   'hit: low': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'lowHitReaction',
+    script: (actor) => lowHitReaction(actor),
   },
   'hit: upper': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'upperHitReaction',
+    script: (actor) => upperHitReaction(actor),
   },
   'hit: forward': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'forwardHitReaction',
+    script: (actor) => forwardHitReaction(actor),
   },
   'hit: stopped': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'stoppedHitReaction',
+    script: (actor) => stoppedHitReaction(actor),
   },
   'hit: small': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'smallHitReaction',
+    script: (actor) => smallHitReaction(actor),
   },
   'hit: airborne': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'airborneHitReaction',
+    script: (actor) => airborneHitReaction(actor),
   },
   'hit: linked': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'linkedHitReaction',
+    script: (actor) => linkedHitReaction(actor),
   },
   'hit: grounded and refreshed': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'groundAndRefresh',
+    script: (actor) => groundAndRefresh(actor),
   },
   'knockback: bulldog times out': {
     preset: SpawnPreset.Bulldog,

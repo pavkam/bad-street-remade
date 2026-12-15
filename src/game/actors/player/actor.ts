@@ -1,3 +1,4 @@
+import { forwardHitReaction } from '../combat/knockback.js';
 import { requiredAt } from '../../encoding.js';
 import { type ControlSource, opposingDirectionsHeld } from '../../input/controls.js';
 import { ControlButton } from '../../input/control-button.js';
@@ -179,7 +180,7 @@ export class PlayerActor extends CombatantActor {
 
     if (level === null) {
       return {
-        primary: this.forwardHitReaction.bind(this),
+        primary: () => forwardHitReaction(this),
         secondary: this.restoreAssetAndRefresh.bind(this),
         sweep: false,
         risingKick: false,

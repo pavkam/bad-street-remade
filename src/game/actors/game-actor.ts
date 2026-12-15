@@ -549,7 +549,8 @@ export abstract class GameActor extends ActorWorld {
     return this.playerFacesRight();
   }
 
-  protected *restoreAssetAndRefresh(): ActorSequence {
+  /** Lands, gives back the borrowed artwork and refreshes: the recovery of an actor that cannot be hit this way. */
+  *restoreAssetAndRefresh(): ActorSequence {
     const move = COMBAT_MOVES.restoreAssetAndRefresh;
 
     yield this.presentFrame(move.landing);
