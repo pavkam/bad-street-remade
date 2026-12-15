@@ -96,15 +96,15 @@ export interface Entity {
   shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `EntityPool.linkTo`, which also keeps `encounters` as the original did.
+   * only through `EntityPool.linkTo`, which also keeps `linkCount` as the original did.
    */
   linked: Entity;
   /**
-   * A scalper's count of encounters with the player. The original keeps it in the same byte as the
-   * link, so every link written into an actor also sets this to the slot linked to (see linkTo).
-   * Nothing but the scalper reads it.
+   * The link's count: the original keeps a scalper's count of encounters with the player in the same
+   * byte as the link, so every link written into an actor also sets this to the slot linked to (see
+   * linkTo), and a count of one or more means "has met the player". Nothing but the scalper reads it.
    */
-  encounters: number;
+  linkCount: number;
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
@@ -183,7 +183,7 @@ export class EntityPool {
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined as never,
-    encounters: 0,
+    linkCount: 0,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
@@ -251,7 +251,7 @@ export class EntityPool {
    */
   linkTo(actor: Entity, to: Entity): void {
     actor.linked = to;
-    actor.encounters = to.slot;
+    actor.linkCount = to.slot;
   }
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */

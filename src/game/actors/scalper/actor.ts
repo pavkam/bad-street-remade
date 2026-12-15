@@ -134,7 +134,7 @@ export abstract class ScalperBaseActor extends Actor {
 
   /** Clears the link count and says whether it had counted at least one near-player encounter. */
   clearLinkCount(): boolean {
-    const hadEncounter = this.state.encounters >= 1;
+    const hadEncounter = this.state.linkCount >= 1;
 
     this.game.entities.linkTo(this.state, this.game.entities.slot(0));
 
@@ -164,7 +164,7 @@ export abstract class ScalperBaseActor extends Actor {
     const near = this.horizontalPlayerDistance() < CLOSE_PLAYER_DISTANCE;
 
     if (near) {
-      this.state.encounters = toByte(this.state.encounters + 1);
+      this.state.linkCount = toByte(this.state.linkCount + 1);
     }
 
     return near;
