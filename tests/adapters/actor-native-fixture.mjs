@@ -13,7 +13,6 @@ export function actorFixture(preset, random) {
   game.session.active.streetId = 1;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
   assert.equal(
     game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player).initialized,
     true,

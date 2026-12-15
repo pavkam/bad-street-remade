@@ -86,7 +86,7 @@ function createPlayerState(): PlayerState {
 export interface PlayerSessionContext {
   readonly entities: Pick<
     EntityPool,
-    'slot' | 'player' | 'playerEntitySlot' | 'resetHeightLanes' | 'countActiveNonplayerEntities'
+    'slot' | 'player' | 'playerEntitySlot' | 'countActiveNonplayerEntities'
   >;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly renderer: Pick<SceneRenderer, 'response'>;
@@ -179,10 +179,6 @@ export class PlayerSession {
     this.alternate.hasPassedStage = incomingPassedStage;
 
     return true;
-  }
-
-  initializeEntityHeightLanes(): void {
-    this.game.entities.resetHeightLanes();
   }
 
   advanceStageState(): { streetId: number } {

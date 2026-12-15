@@ -15,7 +15,8 @@ import {
   setRecorded,
   setRecordedFrameDuration,
 } from '../../adapters/recorded/recorded-entity.mjs';
-import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
+import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
+import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/entities/pool.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -74,7 +75,14 @@ function randomizeEntities(game, random) {
   entities.framesPending = random(2);
   entities.playerEntitySlot = random(5);
   entities.playerAnchorCorrection = pick(random, [0, 24]);
-  entities.laneBaselines = [random(256), random(256), random(256), random(256)];
+  // The pin gives the original's four lane baselines random values; a variant's ground row is then
+  // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).
+  const laneBaselines = [random(256), random(256), random(256), random(256)];
+
+  entities.groundRowOf = (artwork) =>
+    artwork.hangsAbove === undefined
+      ? FLOOR_ROW
+      : (laneBaselines[recordedLane(artwork)] + LANE_BAND_HEIGHT) & 255;
 
   for (const actor of entities.items) {
     setRecorded(actor, 'role', random(4) === 0 ? 255 : random(20));

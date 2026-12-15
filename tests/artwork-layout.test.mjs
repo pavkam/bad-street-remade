@@ -4,6 +4,7 @@ import { artworkCells, artworkRegionsOverlap } from '../dist/game/entities/artwo
 import {
   ASSET_VARIANTS,
   recordedCells,
+  recordedLane,
   recordedRegionsOverlap,
 } from './adapters/recorded/recorded-variants.mjs';
 
@@ -90,11 +91,11 @@ test('each artwork variant keeps its sprite size, lanes and linked-anchor width'
   assert.deepEqual(
     // The variants hold their width in world units; the original held it in pixels, and the
     // linked anchor was that width in scene units: what the variant's width is now.
-    ASSET_VARIANTS.map(({ width, heightLane, spawnLane }) => ({
-      width: width / 2,
-      heightLane: heightLane ?? 255,
-      spawnLane: spawnLane ?? 255,
-      linkedAnchorWidth: width,
+    ASSET_VARIANTS.map((variant) => ({
+      width: variant.width / 2,
+      heightLane: recordedLane(variant),
+      spawnLane: recordedLane(variant),
+      linkedAnchorWidth: variant.width,
     })),
     VARIANTS,
   );

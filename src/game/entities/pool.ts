@@ -10,18 +10,14 @@ import {
 } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
-import { wrapPage } from '../world/projection.js';
 import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 
-/** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
-const HEIGHT_LANE_COUNT = 4;
-
-/** Rows between two height lanes. */
+/** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
 export const LANE_BAND_HEIGHT = 42;
-/** The row on which an actor of the lowest height lane starts; higher lanes start above it. */
-const STANDING_ROW = 227;
+/** The street line: the row an actor standing on the street has its feet on. */
+export const STREET_LINE_ROW = 227;
 
 /** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
 export const FLOOR_ROW = 236;
@@ -241,28 +237,10 @@ export class EntityPool {
   timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
   jumpMomentum = 0;
   linkedCommandBypass = false;
-  laneBaselines: number[] = Array.from({ length: HEIGHT_LANE_COUNT }, () => 0);
 
-  /** Sets each lane's baseline: the lowest lane's is a band above the standing row. */
-  resetHeightLanes(): void {
-    let height = STANDING_ROW;
-
-    for (let lane = HEIGHT_LANE_COUNT - 1; lane >= 0; lane--) {
-      height -= LANE_BAND_HEIGHT;
-      this.laneBaselines[lane] = height;
-    }
-  }
-
-  /** The ground line of an actor standing in `lane`: a band below the lane's baseline. */
-  laneGroundRow(lane: number): number {
-    return wrapPage(requiredAt(this.laneBaselines, lane) + LANE_BAND_HEIGHT);
-  }
-
-  /** The row an actor of `lane` starts on (lane 0 is the highest; the last stands on the row itself). */
-  spawnRow(lane: number | undefined): number {
-    return lane === undefined
-      ? FLOOR_ROW
-      : STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
+  /** The row an actor holding `artwork` stands on: the street line less what its picture hangs above it, or the floor line. */
+  groundRowOf(artwork: AssetVariantDefinition): number {
+    return artwork.hangsAbove === undefined ? FLOOR_ROW : STREET_LINE_ROW - artwork.hangsAbove;
   }
 
   framesPending = 0;

@@ -201,6 +201,11 @@ export function recordedPool(pool) {
 
     recorded[field] = field === 'linkedCommandBypass' ? Number(value) : value;
 
+    // The original's lane baselines were a table the session filled; the recordings hold it empty.
+    if (field === 'linkedCommandBypass') {
+      recorded.laneBaselines = [0, 0, 0, 0];
+    }
+
     if (field === 'framesPending') {
       recorded.interactionNear = recordedInteractionNear(pool);
       recorded.interactionFar = recordedInteractionFar(pool);
