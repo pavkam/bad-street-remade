@@ -288,10 +288,13 @@ export async function thrownObjectMoves(
   };
 }
 
+/** The recorded members of the two hits the game no longer has. */
+const UNREQUESTED_HITS = { unreferenced: 'Unreferenced', guard: 'Guard' };
+
 /** The hits' enum as it was recorded: members under the recorded names, in value order, numbered. */
 export function legacyHitIds(ids) {
   const memberOf = (hit) =>
-    hit === 'unreferenced' ? 'Unreferenced' : Object.keys(ids).find((name) => ids[name] === hit);
+    UNREQUESTED_HITS[hit] ?? Object.keys(ids).find((name) => ids[name] === hit);
 
   return Object.fromEntries(
     RECORDED_HITS.map((hit, number) => {

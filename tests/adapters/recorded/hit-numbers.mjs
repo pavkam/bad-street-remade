@@ -1,7 +1,7 @@
 // The numbers the recordings hold for hits. The original kept its hits in one table and a struck
-// actor remembered its index; the game names them. The order below is that table, with the one entry
-// no move requests (the recordings index past it, the geometry pin draws over all of them), which the
-// game does not have: its definition is here.
+// actor remembered its index; the game names them. The order below is that table, with the two entries
+// no move requests (the recordings index past them, the geometry pin draws over all of them), which
+// the game does not have: their definitions are here.
 import { FAMILIES, interactionsOf } from '../../../dist/game/actors/families.js';
 import { Impact } from '../../../dist/game/actors/action.js';
 import { InteractionId } from '../../../dist/game/actors/interactions.js';
@@ -19,7 +19,7 @@ export const RECORDED_HITS = [
   InteractionId.Upper,
   InteractionId.HeldStrike,
   InteractionId.Low,
-  InteractionId.Guard,
+  'guard',
   InteractionId.Transform,
   InteractionId.BladeUpperCut,
   InteractionId.BladeLowerCut,
@@ -38,7 +38,16 @@ export const RECORDED_HITS = [
   InteractionId.RidingMotorcyclist,
 ];
 
-/** The hit no move requests, as the geometry code reads a hit (world units). */
+/** The two hits no move requests, as the geometry code reads a hit (world units). */
+const GUARD = {
+  height: -30,
+  heightBottom: -30,
+  near: 26,
+  far: 66,
+  action: Impact.Guard,
+  damage: 0,
+};
+
 const UNREFERENCED = {
   height: -30,
   heightBottom: -30,
@@ -52,7 +61,7 @@ const OWN = interactionsOf(FAMILIES);
 
 /** Every recorded hit's definition in recorded order: the game's own, and the one it lacks. */
 export const RECORDED_INTERACTIONS = RECORDED_HITS.map((name) =>
-  name === 'unreferenced' ? UNREFERENCED : OWN[name],
+  name === 'unreferenced' ? UNREFERENCED : name === 'guard' ? GUARD : OWN[name],
 );
 
 /** The number a recording holds for a hit's name. */

@@ -522,3 +522,9 @@ Writers traced, not observed:
    maps that one request (`outcome` in `asset-allocation-capture.mjs`).
 
 Restore with `git show <the commit before this one>:src/game/entities/assets.ts`.
+
+## The `guard` hit (`InteractionId.Guard`, recorded hit 12) (#846)
+
+Removed from `src/game/actors/player/hits.ts` and `interactions.ts`: the player's hit that delivers an `Impact.Guard` (height -30, near 26, far 66, no damage). Trace in TypeScript (`rg "InteractionId.Guard|'guard'" src tests tools` at the parent commit): only its definition; no move or actor names it as `definition`. Trace in the original at tag `dos-verification-v1`: the same single caller of the hit lookup as for the unreferenced hit above (0000:486b, entity opcode 0x76), and neither the 54 `linkSelectedEntity` records of `action-programs.ts` nor the 52 of `data-scripts.ts` nor the `definition:` literals under `src/data/` at the tag carry descriptor 12. Same limits as there: the extractions the tag retained, not a fresh decode of `game/badstr.exe`. `Impact.Guard` itself stays: the impact responses handle it and tests and `compare-builds` request it directly; no hit delivers it any more. The definition lives on in `tests/adapters/recorded/hit-numbers.mjs` so the recorded numbering and the geometry pin keep their 29 entries.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/actors/player/hits.ts`.
