@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/data/font.js';
-import { EGA_SPRITE_INKS } from '../dist/data/palettes.js';
+import { EGA_SPRITE_INKS } from '../dist/game/rendering/raster/sprite-colours.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 import {
