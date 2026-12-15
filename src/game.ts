@@ -1,6 +1,7 @@
 import { BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
 import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
-import { type GameClock, MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/clock.js';
+import { type GameClock, MILLISECONDS_PER_SECOND } from './game/clock.js';
+import { NOMINAL_TICKS_PER_SECOND } from './game/units.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { decodeVideoFrame } from './game/rendering/display.js';
 import { fitViewport, type ScaleMode } from './game/rendering/viewport.js';
