@@ -95,7 +95,7 @@ const install = ['ci', '--no-audit', '--no-fund'];
 try {
   run(
     'git',
-    ['clone', '--quiet', '--local', '--branch', tag, '--single-branch', root, reference],
+    ['clone', '--quiet', '--no-hardlinks', '--branch', tag, '--single-branch', root, reference],
     root,
   );
   // Check the checkout itself as well: another Git process may have moved the tag during clone.
