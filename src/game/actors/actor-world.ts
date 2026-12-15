@@ -31,9 +31,7 @@ const EXIT_BAND_END = 221;
 /** The range of the random draw behind every "at least this threshold" decision. */
 export const RANDOM_RANGE = 200;
 /** The granny's bonus counter grows by this much for each interaction with her... */
-const INTERACTION_BONUS = 3;
 /** ...up to this ceiling. */
-const MAXIMUM_BONUS = 27;
 /** Updates a newly linked actor stays locked before it acts. */
 const NEW_ACTOR_LOCK_TICKS = 2;
 
@@ -264,10 +262,7 @@ export abstract class ActorWorld extends Actor {
     }
 
     if (linked.role === EntityKind.Granny) {
-      this.game.session.active.bonusCounter = Math.min(
-        this.game.session.active.bonusCounter + INTERACTION_BONUS,
-        MAXIMUM_BONUS,
-      );
+      this.game.purse.grow();
     }
 
     linked.attackerHeading = this.state.direction;
