@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { legacyMoves } from './adapters/legacy-names.mjs';
+import { recordedSheet } from './adapters/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -14,8 +15,8 @@ const PINNED = 'b5a8d3b0c6afeb65e5d0139212742c5c7a6d735fbcf297605ddb4d23982cd511
 test('the granny family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      Granny: actorPoses[EntityKind.Granny],
-      GrannyPurse: actorPoses[EntityKind.GrannyPurse],
+      Granny: recordedSheet(actorPoses[EntityKind.Granny]),
+      GrannyPurse: recordedSheet(actorPoses[EntityKind.GrannyPurse]),
     },
     moves: Object.fromEntries([await legacyMoves('granny/moves')]),
     spawns: {

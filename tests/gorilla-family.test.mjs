@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { legacyMoves } from './adapters/legacy-names.mjs';
+import { recordedSheet } from './adapters/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from '../dist/game/actors/families.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -14,8 +15,8 @@ const PINNED = '697cdae2bd41f1209a6ff55dfe93e922c215a03298727a9bba7b0f271fed934f
 test('the gorilla family assembles to exactly the values it had as separate tables', async () => {
   const assembled = JSON.stringify({
     sheets: {
-      Gorilla: actorPoses[EntityKind.Gorilla],
-      GorillaAttack: actorPoses[EntityKind.GorillaAttack],
+      Gorilla: recordedSheet(actorPoses[EntityKind.Gorilla]),
+      GorillaAttack: recordedSheet(actorPoses[EntityKind.GorillaAttack]),
     },
     moves: Object.fromEntries([
       await legacyMoves('gorilla/moves'),

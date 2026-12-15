@@ -1,13 +1,16 @@
-import { absoluteSelector, actorPoses, ReactionSlot } from '../sheets.js';
+import { actorPoses } from '../sheets.js';
+import type { BorrowedPose } from './pose-sheet.js';
 import { EntityKind } from '../../entities/kinds.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
-const slot = ReactionSlot;
 const player = actorPoses[EntityKind.Player].frames;
-const curled = (name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow'): number =>
-  absoluteSelector(EntityKind.Mafioso, name);
+const curled = (
+  name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow',
+): BorrowedPose => ({
+  borrowed: { sheet: EntityKind.Mafioso, pose: name },
+});
 
 /** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {
@@ -20,11 +23,11 @@ const PREVIOUS_VARIANT = 'previous';
 
 /** A fatty is too heavy to be lifted or curled: it shakes the attacker off in this sequence. */
 const FATTY_STRUGGLE = [
-  step(slot.recoil),
-  step(slot.reel),
-  step(slot.recoil, { hold: 2 }),
-  step(slot.reel, { hold: 2 }),
-  step(slot.recoil, { hold: 3 }),
+  step('recoil'),
+  step('reel'),
+  step('recoil', { hold: 2 }),
+  step('reel', { hold: 2 }),
+  step('recoil', { hold: 3 }),
 ] as const;
 
 /** The player's fall to the ground: vertical steps (negative is up) of each update of the arc. */
@@ -35,10 +38,10 @@ const FALL_SEATED_ARC = [-3, -1, 0, 1, 3, 5, 8, 16] as const;
 const KNOCKBACK = {
   backShift: -2,
   awayShift: 6,
-  knockedBack: step(slot.reel, { hold: 2, ground: true }),
-  landing: step(slot.grounded, { hold: 3 }),
-  slide: step(slot.grounded, { hold: 3 }),
-  getUp: step(slot.grounded, { hold: 4 }),
+  knockedBack: step('reel', { hold: 2, ground: true }),
+  landing: step('grounded', { hold: 3 }),
+  slide: step('grounded', { hold: 3 }),
+  getUp: step('grounded', { hold: 4 }),
 } as const;
 
 /**
@@ -46,10 +49,10 @@ const KNOCKBACK = {
  * second and third step and the shifts happen before each pose (the original order).
  */
 const SKID = {
-  launch: { frame: step(slot.reel, { hold: 2 }), shiftBefore: 67 },
-  glide: { frame: step(slot.reel, { hold: 2 }), shiftBefore: 25 },
-  stop: { frame: step(slot.reel, { hold: 2 }), shiftBefore: 7 },
-  recover: step(slot.stance, { ground: true }),
+  launch: { frame: step('reel', { hold: 2 }), shiftBefore: 67 },
+  glide: { frame: step('reel', { hold: 2 }), shiftBefore: 25 },
+  stop: { frame: step('reel', { hold: 2 }), shiftBefore: 7 },
+  recover: step('stance', { ground: true }),
 } as const;
 
 /** The reactions shared by every fighter that can be hit, in the order they were authored. */
@@ -87,15 +90,15 @@ export const COMBAT_MOVES = {
     hitCue: SoundCueId.LowHit,
     healthCost: 2,
     scoreAward: 175,
-    struck: step(slot.stance, { ground: true }),
-    flinch: step(slot.reel, { hold: 2 }),
+    struck: step('stance', { ground: true }),
+    flinch: step('reel', { hold: 2 }),
     skid: SKID,
   },
   upperHitReaction: {
     healthCost: 2,
     scoreAward: 150,
     alignShift: 6,
-    struck: step(slot.reel, { ground: true }),
+    struck: step('reel', { ground: true }),
     skid: SKID,
   },
   /** The victim is lifted and slammed; a fatty is too heavy and breaks free instead. */
@@ -105,27 +108,27 @@ export const COMBAT_MOVES = {
     alignShift: 4,
     heldVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
-    grabbed: step(slot.recoil, { ground: true }),
+    grabbed: step('recoil', { ground: true }),
     lift: [
-      { frame: step(slot.recoil, { hold: 2, shift: -12 }), shiftBefore: -16 },
-      { frame: step(slot.recoil, { hold: 2, shift: -29 }), shiftBefore: -32 },
-      { frame: step(slot.recoil, { hold: 2 }) },
-      { frame: step(slot.recoil, { hold: 2, shift: 9 }), shiftBefore: 10 },
+      { frame: step('recoil', { hold: 2, shift: -12 }), shiftBefore: -16 },
+      { frame: step('recoil', { hold: 2, shift: -29 }), shiftBefore: -32 },
+      { frame: step('recoil', { hold: 2 }) },
+      { frame: step('recoil', { hold: 2, shift: 9 }), shiftBefore: 10 },
     ],
     /** A fatty shakes the lifter off instead of being slammed. */
     fattyStruggle: FATTY_STRUGGLE,
     slamShift: 21,
-    slamDrop: step(slot.flinch, { shift: 31 }),
-    slam: step(slot.head, { hold: 4 }),
+    slamDrop: step('flinch', { shift: 31 }),
+    slam: step('head', { hold: 4 }),
     slamCycles: 10,
-    released: step(slot.walkSecond, { ground: true }),
+    released: step('walkSecond', { ground: true }),
   },
   restoreLiftAsset: {
     restoreVariant: PREVIOUS_VARIANT,
-    released: step(slot.walkSecond, { ground: true }),
+    released: step('walkSecond', { ground: true }),
   },
   finishLiftReaction: {
-    released: step(slot.walkSecond, { ground: true }),
+    released: step('walkSecond', { ground: true }),
   },
   heldComboReaction: {
     healthCost: 1,
@@ -133,8 +136,8 @@ export const COMBAT_MOVES = {
     pullShift: 13,
     alignShift: 4,
     pushShift: -13,
-    pulled: step(slot.recoil, { hold: 2, ground: true }),
-    pushed: step(slot.reel, { hold: 2 }),
+    pulled: step('recoil', { hold: 2, ground: true }),
+    pushed: step('reel', { hold: 2 }),
     cycles: 2,
   },
   airborneHitReaction: {
@@ -145,36 +148,36 @@ export const COMBAT_MOVES = {
     knockbackShift: -33,
     airborneVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
-    crouch: step(slot.recoil, { ground: true }),
-    liftOff: step(slot.recoil, { shift: -10 }),
-    apex: step(slot.recoil, { hold: 3, shift: 10 }),
+    crouch: step('recoil', { ground: true }),
+    liftOff: step('recoil', { shift: -10 }),
+    apex: step('recoil', { hold: 3, shift: 10 }),
     tumble: [
-      step(slot.recoil, { shift: -10 }),
-      step(slot.recoil, { shift: -10, speed: 15.0 }),
-      step(slot.recoil, { shift: -5 }),
-      step(slot.reel, { shift: -1 }),
-      step(slot.reel, { shift: 6 }),
-      step(slot.reel, { shift: 10 }),
+      step('recoil', { shift: -10 }),
+      step('recoil', { shift: -10, speed: 15.0 }),
+      step('recoil', { shift: -5 }),
+      step('reel', { shift: -1 }),
+      step('reel', { shift: 6 }),
+      step('reel', { shift: 10 }),
     ],
-    landing: step(slot.stance, { ground: true, stop: true }),
+    landing: step('stance', { ground: true, stop: true }),
   },
   restoreAssetAndRefresh: {
     restoreVariant: PREVIOUS_VARIANT,
-    landing: step(slot.stance, { ground: true, stop: true }),
+    landing: step('stance', { ground: true, stop: true }),
   },
   linkedHitReaction: {
     healthCost: 1,
     scoreAward: 225,
     alignShift: 4,
     knockbackShift: -33,
-    struck: step(slot.recoil, { ground: true }),
-    flinch: step(slot.recoil, { hold: 2, shift: -10 }),
-    drop: step(slot.recoil, { hold: 3, shift: 10 }),
-    reeling: step(slot.reel, { hold: 3 }),
+    struck: step('recoil', { ground: true }),
+    flinch: step('recoil', { hold: 2, shift: -10 }),
+    drop: step('recoil', { hold: 3, shift: 10 }),
+    reeling: step('reel', { hold: 3 }),
     skid: SKID,
   },
   groundAndRefresh: {
-    grounded: step(slot.stance, { ground: true }),
+    grounded: step('stance', { ground: true }),
   },
   /** Player only: the player is spun round by a blow, then falls. */
   spinningHitReaction: {
@@ -219,36 +222,36 @@ export const COMBAT_MOVES = {
     healthCost: 2,
     scoreAward: 350,
     alignShift: 6,
-    struck: step(slot.reel, { ground: true }),
+    struck: step('reel', { ground: true }),
     steps: [
-      { frame: step(slot.reel, { shift: -6 }), shiftBefore: 12 },
-      { frame: step(slot.reel, { hold: 2, shift: 6 }), shiftBefore: 28 },
-      { frame: step(slot.reel), shiftBefore: 20 },
-      { frame: step(slot.reel), shiftBefore: 10 },
-      { frame: step(slot.reel), shiftBefore: 5 },
+      { frame: step('reel', { shift: -6 }), shiftBefore: 12 },
+      { frame: step('reel', { hold: 2, shift: 6 }), shiftBefore: 28 },
+      { frame: step('reel'), shiftBefore: 20 },
+      { frame: step('reel'), shiftBefore: 10 },
+      { frame: step('reel'), shiftBefore: 5 },
     ],
   },
   staggerReaction: {
     healthCost: 2,
     scoreAward: 150,
     alignShift: 9,
-    struck: step(slot.flinch, { ground: true }),
+    struck: step('flinch', { ground: true }),
     steps: [
-      { frame: step(slot.stance, { hold: 2 }), shiftBefore: 14 },
-      { frame: step(slot.flinch, { hold: 3 }), shiftBefore: -14 },
-      { frame: step(slot.stance, { hold: 3 }), shiftBefore: 14 },
-      { frame: step(slot.stance, { hold: 3 }), shiftBefore: 5 },
+      { frame: step('stance', { hold: 2 }), shiftBefore: 14 },
+      { frame: step('flinch', { hold: 3 }), shiftBefore: -14 },
+      { frame: step('stance', { hold: 3 }), shiftBefore: 14 },
+      { frame: step('stance', { hold: 3 }), shiftBefore: 5 },
     ],
   },
   stoppedHitReaction: {
     healthCost: 2,
     scoreAward: 150,
     alignShift: 6,
-    struck: step(slot.reel, { ground: true, stop: true }),
+    struck: step('reel', { ground: true, stop: true }),
     steps: [
-      { frame: step(slot.reel, { hold: 2 }), shiftBefore: 20 },
-      { frame: step(slot.reel, { hold: 3 }), shiftBefore: 14 },
-      { frame: step(slot.reel, { hold: 3 }), shiftBefore: 5 },
+      { frame: step('reel', { hold: 2 }), shiftBefore: 20 },
+      { frame: step('reel', { hold: 3 }), shiftBefore: 14 },
+      { frame: step('reel', { hold: 3 }), shiftBefore: 5 },
     ],
   },
   smallHitReaction: {
@@ -263,12 +266,12 @@ export const COMBAT_MOVES = {
     alignShift: 4,
     swayShift: -28,
     lungeShift: 56,
-    hit: step(slot.recoil, { hold: 3, ground: true }),
-    sway: step(slot.stance, { hold: 4 }),
-    lean: step(slot.recoil, { hold: 4 }),
-    swayBackLean: step(slot.recoil, { hold: 3 }),
-    swayBackUpright: step(slot.stance, { hold: 3 }),
-    swayBackReturn: step(slot.recoil, { hold: 3 }),
+    hit: step('recoil', { hold: 3, ground: true }),
+    sway: step('stance', { hold: 4 }),
+    lean: step('recoil', { hold: 4 }),
+    swayBackLean: step('recoil', { hold: 3 }),
+    swayBackUpright: step('stance', { hold: 3 }),
+    swayBackReturn: step('recoil', { hold: 3 }),
   },
   finishHeldStrikeReaction: {
     healthCost: 3,
@@ -285,11 +288,11 @@ export const COMBAT_MOVES = {
     transformVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
     curledVariant: AssetVariantId.Wide,
-    flinch: step(slot.recoil),
-    crouch: step(slot.recoil, { ground: true }),
-    rise: step(slot.recoil),
-    launch: step(slot.stance, { hold: 2, shift: -31 }),
-    landing: step(slot.walkSecond, { ground: true }),
+    flinch: step('recoil'),
+    crouch: step('recoil', { ground: true }),
+    rise: step('recoil'),
+    launch: step('stance', { hold: 2, shift: -31 }),
+    landing: step('walkSecond', { ground: true }),
     fattyStruggle: FATTY_STRUGGLE,
     curlUp: step(curled('CurledForward'), { shift: -8 }),
     curlSpin: [
@@ -298,7 +301,7 @@ export const COMBAT_MOVES = {
       step(curled('CurledBack'), { hold: 2 }),
       step(curled('CurledLow'), { hold: 2 }),
     ],
-    recover: step(slot.stance, { ground: true, stop: true }),
+    recover: step('stance', { ground: true, stop: true }),
   },
   leaveTransformedHit: {
     spin: [
@@ -310,6 +313,6 @@ export const COMBAT_MOVES = {
   },
   restoreTransformedAsset: {
     restoreVariant: PREVIOUS_VARIANT,
-    recover: step(slot.stance, { ground: true, stop: true }),
+    recover: step('stance', { ground: true, stop: true }),
   },
 } as const;

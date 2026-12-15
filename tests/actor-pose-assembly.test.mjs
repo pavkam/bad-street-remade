@@ -3,9 +3,11 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import {
   ABSOLUTE_SELECTOR_OFFSET,
-  actorPoses,
   FIRST_ABSOLUTE_SELECTOR,
-  ReactionSlot,
+} from '../dist/game/actors/pose-selector.js';
+import { RECORDED_REACTION_SLOTS } from './adapters/recorded-selectors.mjs';
+import {
+  actorPoses,
   spriteFiles,
   spritePoses,
   UNINITIALIZED_POSE_GEOMETRY,
@@ -18,11 +20,14 @@ const DIGEST_BEFORE_SPLIT = '88473ff3b5e145334d6eb536e69df90879ba0826fea9c7d5e97
 
 test('the per-family pose sheets assemble the table that was authored as one', () => {
   const assembled = JSON.stringify({
-    actorPoses,
+    // The sheets as recorded: the declared reaction roles (reactionFrames) came later.
+    actorPoses: Object.fromEntries(
+      Object.entries(actorPoses).map(([kind, { poses, frames }]) => [kind, { poses, frames }]),
+    ),
     spritePoses,
     spriteFiles,
     ABSOLUTE_SELECTOR_OFFSET,
-    ReactionSlot,
+    ReactionSlot: RECORDED_REACTION_SLOTS,
     FIRST_ABSOLUTE_SELECTOR,
     UNINITIALIZED_POSE_GEOMETRY,
     keys: Object.keys(actorPoses),

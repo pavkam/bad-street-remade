@@ -2,17 +2,29 @@ import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The KarateGuy's poses, in the order its sprite sheet holds them (never sort it). */
-export const sheet = poseSheet('karate-guy', {
-  RollSide: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-  RollTucked: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-  RollFront: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-  Blank: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 }, blank: true },
-  Standing: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 1 },
-  Grounded: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
-  Followup: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bottomInset: 16 },
-  Block: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
-  Strike: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 4 },
-});
+export const sheet = poseSheet(
+  'karate-guy',
+  {
+    RollSide: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
+    RollTucked: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
+    RollFront: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
+    Blank: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 }, blank: true },
+    Standing: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 1 },
+    Grounded: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 20 } },
+    Followup: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bottomInset: 16 },
+    Block: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 } },
+    Strike: { anchor: 24, hurt: { near: 5, far: 17, floor: 12, ceiling: 40 }, bearing: 4 },
+  },
+  {
+    stance: 'RollSide',
+    walkSecond: 'RollTucked',
+    walkThird: 'RollFront',
+    recoil: 'Standing',
+    grounded: 'Grounded',
+    reel: 'Followup',
+    head: 'Strike',
+  },
+);
 
 /** The KarateHands's poses, in the order its sprite sheet holds them (never sort it). */
 export const handsSheet = poseSheet('karate-hands', {

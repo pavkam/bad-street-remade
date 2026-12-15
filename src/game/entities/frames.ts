@@ -1,4 +1,4 @@
-import { ABSOLUTE_SELECTOR_OFFSET, FIRST_ABSOLUTE_SELECTOR } from '../actors/sheets.js';
+import { selectedImage } from '../actors/pose-selector.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 import { FramePhase } from './motion-rules.js';
 import { requiredAt } from '../encoding.js';
@@ -20,10 +20,10 @@ export class EntityFrames {
         continue;
       }
 
-      actor.renderedFrame =
-        actor.frameSelector < FIRST_ABSOLUTE_SELECTOR
-          ? requiredAt(this.roles, actor.role).firstFrame + actor.frameSelector
-          : actor.frameSelector - ABSOLUTE_SELECTOR_OFFSET;
+      actor.renderedFrame = selectedImage(
+        actor.frameSelector,
+        requiredAt(this.roles, actor.role).firstFrame,
+      );
     }
   }
 

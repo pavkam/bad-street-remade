@@ -1,4 +1,4 @@
-import { EntityKind } from '../entities/kinds.js';
+import type { EntityKind } from '../entities/kinds.js';
 import { poses as playerPoses } from './player/poses.js';
 import { poses as mafiosoPoses } from './mafioso/poses.js';
 import { poses as basketBallerPoses } from './basket-baller/poses.js';
@@ -10,19 +10,9 @@ import { poses as fattyPoses } from './fatty/poses.js';
 import { poses as motorcyclistPoses } from './motorcyclist/poses.js';
 import { poses as scalperPoses } from './scalper/poses.js';
 import { poses as propsPoses } from './props/poses.js';
-import {
-  FIRST_ABSOLUTE_SELECTOR,
-  type Pose,
-  type PoseGeometry,
-  type PoseSheet,
-} from './shared/pose-sheet.js';
+import type { Pose, PoseGeometry, PoseSheet } from './shared/pose-sheet.js';
 
-export {
-  FIRST_ABSOLUTE_SELECTOR,
-  ReactionSlot,
-  type Pose,
-  type PoseGeometry,
-} from './shared/pose-sheet.js';
+export type { Pose, PoseGeometry } from './shared/pose-sheet.js';
 
 /** Every actor's pose sheet by entity kind; each family's sheets are authored in `./poses/`. */
 export const actorPoses = {
@@ -83,31 +73,4 @@ export function firstSpriteImage(kind: number): number {
   }
 
   return first;
-}
-
-/** The global sprite image number of a kind's pose; moves use the pose number local to the sheet. */
-function spriteImageNumber<Kind extends keyof typeof actorPoses>(
-  kind: Kind,
-  pose: keyof (typeof actorPoses)[Kind]['frames'],
-): number {
-  const local = (actorPoses[kind].frames as Record<string, number>)[pose as string];
-
-  return firstSpriteImage(kind) + (local ?? 0);
-}
-
-/**
- * An absolute selector is the drawing's global image number plus this offset. The absolute range
- * starts at the first mafioso curl (`CurledForward`, the first drawing any actor borrows from
- * another sheet), so that drawing's selector is `FIRST_ABSOLUTE_SELECTOR`; this is 44 with the
- * sheets as they are.
- */
-export const ABSOLUTE_SELECTOR_OFFSET =
-  FIRST_ABSOLUTE_SELECTOR - spriteImageNumber(EntityKind.Mafioso, 'CurledForward');
-
-/** The selector that shows `pose` of any sheet on any actor (for poses outside the actor's own sheet). */
-export function absoluteSelector<Kind extends keyof typeof actorPoses>(
-  kind: Kind,
-  pose: keyof (typeof actorPoses)[Kind]['frames'],
-): number {
-  return spriteImageNumber(kind, pose) + ABSOLUTE_SELECTOR_OFFSET;
 }

@@ -1,4 +1,5 @@
 import type { ActorFrame, ActorMotion } from '../actor.js';
+import type { PoseRef } from './pose-sheet.js';
 
 /** How a step of a move holds, shifts and moves its pose. */
 export interface StepOptions {
@@ -14,13 +15,13 @@ export interface StepOptions {
   readonly stop?: true;
 }
 
-/** One step of a move: show `image`, holding, shifting and moving it as the options say. */
-export function step(image: number, options: StepOptions = {}): ActorFrame {
+/** One step of a move: show `pose`, holding, shifting and moving it as the options say. */
+export function step(pose: PoseRef, options: StepOptions = {}): ActorFrame {
   const { hold = 1, shift = 0, ground, speed, stop } = options;
   const motion: ActorMotion =
     speed !== undefined ? { speed } : stop === undefined ? 'preserve' : 'stop';
 
-  return { image, duration: hold, verticalStep: ground === undefined ? shift : 'ground', motion };
+  return { pose, duration: hold, verticalStep: ground === undefined ? shift : 'ground', motion };
 }
 
 /** The `speed`/`stop` options that give a step the same motion as `motion`. */

@@ -47,35 +47,44 @@ export interface PoseSheet<Name extends string> {
   readonly poses: Readonly<Record<Name, Pose>>;
   /** Each pose's number local to the sheet: its position in `poses`, which is the order authored. */
   readonly frames: Readonly<Record<Name, number>>;
+  /** The number of the pose that plays each reaction role, for the sheets that take part. */
+  readonly reactionFrames: Readonly<Partial<Record<ReactionRole, number>>>;
 }
 
 /**
- * Every actor sheet that takes part in the shared hit reactions (mafioso, basket baller, granny,
- * gorilla, bulldog, karate guy, fatty) must place its reaction poses at these slots. The shared
- * reactions in actor-animations/combat.ts name a slot by the part it plays in the reaction; the
- * sheet decides which drawing that is (tests/reaction-slots.test.mjs lists them per sheet).
+ * The parts a pose can play in the reactions every fighter shares (mafioso, basket baller, granny,
+ * gorilla, bulldog, karate guy, fatty). The shared moves name a part; each sheet declares which of
+ * its poses plays it (`poseSheet`'s third argument, listed per sheet in tests/reaction-slots.test.mjs).
  */
-export const ReactionSlot = {
+export type ReactionRole =
   /** Upright pose the actor starts from and returns to; also the first pose of the walk. */
-  stance: 0,
-  walkSecond: 1,
-  walkThird: 2,
+  | 'stance'
+  | 'walkSecond'
+  | 'walkThird'
   /** Only the sheets that walk off with four poses (granny, basket baller) draw this one. */
-  walkFourth: 3,
+  | 'walkFourth'
   /** Leaning back from a blow, ready to be knocked further. */
-  recoil: 4,
+  | 'recoil'
   /** Lying flat on the ground. */
-  grounded: 5,
+  | 'grounded'
   /** Reeling backwards while being pushed. */
-  reel: 6,
+  | 'reel'
   /** The head drawn alone, shown while an actor is thrown overhead. */
-  head: 8,
+  | 'head'
   /** Doubling over from a body blow. */
-  flinch: 9,
-} as const;
+  | 'flinch';
 
-/** Frame selectors from here up name a drawing on any sheet instead of one relative to the actor. */
-export const FIRST_ABSOLUTE_SELECTOR = 90;
+/** A drawing of another sheet, shown on an actor that has none like it (the curled poses). */
+export interface BorrowedPose {
+  readonly borrowed: { readonly sheet: number; readonly pose: string };
+}
+
+/**
+ * Which pose a step shows: a pose of the actor's own sheet by its number (family moves name it
+ * through the sheet's `frames`), the part it plays in a shared reaction, or one borrowed from
+ * another sheet. `poseSelector` turns it into the number the entity keeps.
+ */
+export type PoseRef = number | ReactionRole | BorrowedPose;
 
 /**
  * One pose as it is authored: where its body is and where its picture sits. The picture's width and
@@ -102,6 +111,7 @@ export interface PoseDraft {
 export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
+  reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
 ): PoseSheet<Name> {
   const names = Object.keys(poses) as Name[];
   const frames = Object.fromEntries(names.map((name, index) => [name, index])) as Record<
@@ -116,7 +126,11 @@ export function poseSheet<const Name extends string>(
     }),
   ) as Record<Name, Pose>;
 
-  return { poses: records, frames };
+  const reactionFrames = Object.fromEntries(
+    Object.entries(reactions).map(([role, pose]) => [role, frames[pose]]),
+  ) as Partial<Record<ReactionRole, number>>;
+
+  return { poses: records, frames, reactionFrames };
 }
 
 /** The pose's full geometry: authored as is, or completed from its bitmap's size. */
