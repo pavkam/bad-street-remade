@@ -43,7 +43,6 @@ export interface SpawnOptions extends EnemyFilter {
 }
 
 export interface EncounterState {
-  initialPlayerPending: boolean;
   unavailableSpawn: 'retry' | 'skip';
   scrollGate: ScrollGate;
   finished: boolean;
@@ -79,7 +78,6 @@ export class Encounter extends Script<boolean> {
     super();
     this.definition = scenario.definition;
     this.encounter = {
-      initialPlayerPending: true,
       unavailableSpawn: 'retry',
       scrollGate,
       finished: false,
@@ -149,8 +147,6 @@ export class Encounter extends Script<boolean> {
       if (!result.accepted) {
         return ScriptSignal.Wait;
       }
-
-      this.encounter.initialPlayerPending = false;
 
       // The first player spawn consumes this update even when allocation accepts without creating.
       return ScriptSignal.Pause;
