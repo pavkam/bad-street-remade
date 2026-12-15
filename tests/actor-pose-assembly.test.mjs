@@ -19,6 +19,7 @@ import {
   recordedHurt,
 } from './adapters/recorded/recorded-hurt.mjs';
 import { formerImage } from './adapters/recorded/pose-pictures.mjs';
+import { recordedPoseName } from './adapters/recorded/pose-order.mjs';
 
 // The sheets are authored per cast family in src/game/actors/<family>/poses.ts and assembled in src/game/actors/sheets.ts.
 // This digest was taken of the single 927-line table before the split: it covers every sheet's
@@ -33,7 +34,7 @@ test('the per-family pose sheets assemble the table that was authored as one', (
       {
         poses: Object.fromEntries(
           recordedPoseEntries(kindName, sheet).map(([name, pose]) => [
-            name,
+            recordedPoseName(sheet.folder, name),
             recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
           ]),
         ),
