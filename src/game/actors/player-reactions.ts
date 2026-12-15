@@ -3,7 +3,7 @@ import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { requiredAt } from '../encoding.js';
 import { ActionMode, LinkedState, sameIdentity } from './action.js';
 import { ActorDirection, Facing } from '../entities/motion-rules.js';
-import { ControlButton } from '../input/controls.js';
+import { ControlButton } from '../input/control-button.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { PlayerActor } from './player.js';

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorSignal, Impact } from '../dist/game/actors/action.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { ControlButton } from '../dist/game/input/controls.js';
+import { ControlButton } from '../dist/game/input/control-button.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('an actor owns isolated action state and disposes it when its slot is reused', () => {

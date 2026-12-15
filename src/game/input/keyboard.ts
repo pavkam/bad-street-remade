@@ -1,4 +1,4 @@
-import { ControlButton } from './controls.js';
+import { ControlButton } from './control-button.js';
 import { BYTE_MASK } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import type { GameKey } from './key-codes.js';

@@ -22,7 +22,8 @@ import {
   FramePhase,
   MotionPhase,
 } from '../entities/motion-rules.js';
-import { ControlButton, type ControlSource } from '../input/controls.js';
+import { ControlButton } from '../input/control-button.js';
+import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
 import { ActorWorld, isDepleted, RULES } from './actor-world.js';
