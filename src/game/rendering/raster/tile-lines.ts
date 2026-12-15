@@ -51,7 +51,7 @@ export function renderTileRectangleLines(
   tilePixel: TilePixel,
 ): void {
   const { renderer } = game;
-  const width = renderer.rectangleWidth;
+  const width = renderer.cursor.rectangleWidth;
   const fromCache = renderer.backgroundSource === 'cache';
   // The rectangle starts on an even pair of columns.
   const left = Math.floor(renderer.clipLeft / TileGrid.SceneTileWidth) * TILE_WIDTH;
@@ -64,11 +64,11 @@ export function renderTileRectangleLines(
       renderer.restoreBackgroundLine(buffers, line, left, width * TILE_WIDTH);
     } else {
       for (let cell = 0; cell < width; cell++) {
-        const column = toByte(renderer.firstTileColumn + cell);
-        const glyph = requiredAt(renderer.primaryTiles, renderer.tileRow + column);
-        const mask = glyph === 0 ? 0 : renderer.readGlyphRow(glyph, renderer.tileLine);
+        const column = toByte(renderer.cursor.firstTileColumn + cell);
+        const glyph = requiredAt(renderer.primaryTiles, renderer.cursor.tileRow + column);
+        const mask = glyph === 0 ? 0 : renderer.readGlyphRow(glyph, renderer.cursor.tileLine);
         const fourColors = requiredAt(renderer.tileColorModes, column) !== 0;
-        const palette = renderer.paletteRow + cell * PALETTE_ENTRIES;
+        const palette = renderer.cursor.paletteRow + cell * PALETTE_ENTRIES;
         const target = destination + cell * TILE_WIDTH;
 
         for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
@@ -90,13 +90,13 @@ export function renderTileRectangleLines(
     }
 
     renderer.clipTop = nextLine;
-    renderer.tileLine = nextLine & 7;
+    renderer.cursor.tileLine = nextLine & 7;
 
     if (nextLine & 7) {
       continue;
     }
 
-    renderer.tileRow += TileGrid.Columns;
+    renderer.cursor.tileRow += TileGrid.Columns;
 
     if (!fromCache) {
       refreshForegroundsOfNextTileRow(game, width);
@@ -111,12 +111,12 @@ export function renderTileRectangleLines(
  */
 function refreshForegroundsOfNextTileRow(game: GameComponents, width: number): void {
   const { renderer } = game;
-  const colors = renderer.colorRow;
+  const colors = renderer.cursor.colorRow;
 
-  renderer.colorRow = colors + TileGrid.Columns;
+  renderer.cursor.colorRow = colors + TileGrid.Columns;
 
   for (let cell = 0; cell < width; cell++) {
-    const column = renderer.firstTileColumn + cell;
+    const column = renderer.cursor.firstTileColumn + cell;
     const source = colors + column;
     const color = requiredAt(renderer.overlayTiles, source + TileGrid.Columns);
 
@@ -124,7 +124,7 @@ function refreshForegroundsOfNextTileRow(game: GameComponents, width: number): v
       const special = SPECIAL_TILE_COLOR_BIT & color;
 
       renderer.tileColorModes[column] = special;
-      renderer.palettes[renderer.paletteRow + cell * PALETTE_ENTRIES + FOREGROUND_ENTRY] =
+      renderer.palettes[renderer.cursor.paletteRow + cell * PALETTE_ENTRIES + FOREGROUND_ENTRY] =
         color & (special ^ LOW_NIBBLE_MASK);
     }
   }
