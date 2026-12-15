@@ -1,0 +1,47 @@
+import { expect, test } from 'playwright/test';
+import { openGame, readFrame } from './page.mjs';
+
+// The page gives the canvas whatever room the window leaves, in whole device pixels, centred. The
+// picture itself is the same whatever the window (readFrame reads the canvas's own pixels).
+const windows = [
+  { name: 'a small window', viewport: { width: 700, height: 560 }, ratio: 1 },
+  { name: 'a wide window', viewport: { width: 1600, height: 900 }, ratio: 1 },
+  { name: 'a dense display', viewport: { width: 900, height: 800 }, ratio: 2 },
+];
+
+for (const { name, viewport, ratio } of windows) {
+  test.describe(name, () => {
+    test.use({ viewport, deviceScaleFactor: ratio });
+
+    test('the canvas keeps 4:3, whole device pixels, inside the page, and the picture is unchanged', async ({
+      page,
+    }) => {
+      const canvas = await openGame(page, 'cga');
+      const box = await canvas.boundingBox();
+      const stage = await page.locator('main').boundingBox();
+
+      expect(box.width).toBeGreaterThan(0);
+      expect(box.width / box.height).toBeCloseTo(4 / 3, 1);
+      expect(box.width * ratio).toBeCloseTo(Math.round(box.width * ratio), 3);
+      expect(box.x).toBeGreaterThanOrEqual(stage.x - 0.5);
+      expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height + 0.5);
+      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+      // Straight after Play the picture is the monochrome publisher splash, twice as wide.
+      expect(await readFrame(canvas)).toMatchObject({ width: 640, height: 200 });
+    });
+  });
+}
+
+test.describe('resizing the window', () => {
+  test.use({ viewport: { width: 1280, height: 1100 }, deviceScaleFactor: 1 });
+
+  test('refits the canvas to the new room', async ({ page }) => {
+    const canvas = await openGame(page, 'ega');
+    const before = await canvas.boundingBox();
+
+    await page.setViewportSize({ width: 700, height: 560 });
+    await expect.poll(async () => (await canvas.boundingBox()).width).toBeLessThan(before.width);
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    await expect.poll(async () => (await canvas.boundingBox()).width).toBe(before.width);
+  });
+});

@@ -1,0 +1,46 @@
+import { Screen } from '../rendering/screen.js';
+
+/*
+ * The one bridge between world space and screen space.
+ *
+ * World space is where actors live: `x` lies in a world 512 units wide that wraps, and a scene
+ * column (two picture pixels, see `Screen`) is two units. Page space is the visible stretch of it:
+ * positions relative to the page wrap at 256 (`sceneCoordinate`). Rows count scene lines downward
+ * from the top of the playfield and are byte-sized (`wrapRows` in entities/coordinates.ts).
+ * Screen space is the 320 × 200 picture (rendering/screen.ts). Nothing else converts between
+ * them: a sprite reaches the picture only through `spriteOrigin` and the column scale below.
+ */
+
+/** World units across one scene column (an actor's "pixel"); picture pixels per column are `Screen.pixelsPerColumn`. */
+export const SCENE_UNITS_PER_PIXEL = 2;
+/** The world wraps after this many units. */
+export const WORLD_WIDTH = 512;
+/** A page, and every byte-sized position, wraps after this many units. */
+export const PAGE_WIDTH = 256;
+
+/** World units to scene columns or the other way round, before any byte wrap. */
+export function toWorldUnits(pixels: number): number {
+  return pixels * SCENE_UNITS_PER_PIXEL;
+}
+
+/** A position reduced to its page, also for negative values. */
+export function sceneCoordinate(value: number): number {
+  return ((value % PAGE_WIDTH) + PAGE_WIDTH) % PAGE_WIDTH;
+}
+
+/** A position reduced to the world, also for negative values. */
+export function worldCoordinate(value: number): number {
+  return ((value % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
+}
+
+/**
+ * Where a sprite's anchor lies inside its image: the artwork is drawn this far left of and above
+ * the entity's position. A sprite's extent is therefore offset by these margins in scene columns
+ * and rows (the entity views keep their boxes in that offset space).
+ */
+export const SPRITE_ORIGIN = { columns: 12, rows: 50 } as const;
+
+/** Picture pixels across a scene column. */
+export function columnToPicture(columns: number): number {
+  return columns * Screen.pixelsPerColumn;
+}

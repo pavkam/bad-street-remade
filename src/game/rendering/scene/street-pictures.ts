@@ -1,5 +1,5 @@
-import { requiredAt } from '../game/encoding.js';
-import type { DisplayProfile } from '../game/rendering/video-format.js';
+import { requiredAt } from '../../encoding.js';
+import type { DisplayProfile } from '../video-format.js';
 import streetArt, { type CompiledStreet } from './compiled-street-art.js';
 
 /** A rectangle of a street picture that a checkpoint redraws. */

@@ -15,7 +15,7 @@ const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const GENERATED = {
   score: inRoot('dist/game/audio/compiled-score.js'),
   shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
-  streetPictures: inRoot('dist/data/compiled-street-art.js'),
+  streetPictures: inRoot('dist/game/rendering/scene/compiled-street-art.js'),
 };
 
 /** Compiles the sources to dist/ so the generators can load the content definitions from there. */

@@ -1,5 +1,5 @@
-import { CGA_SPRITE_DITHER } from '../../../data/palettes.js';
 import { requiredAt } from '../../encoding.js';
+import { CGA_SPRITE_DITHER } from './sprite-colours.js';
 import { lineOffset } from '../video-buffers.js';
 import { spanPictureLine, type SpriteSpan, type SpriteSpanLayout } from '../sprites/spans.js';
 
