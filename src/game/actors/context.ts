@@ -10,6 +10,7 @@ import type { PlayerScore } from '../session/score.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { ActorRoster } from './registry.js';
+import type { PurseBonus } from './granny/purse-bonus.js';
 import type { AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { InteractionDefinition } from './interactions.js';
 
@@ -45,6 +46,8 @@ export interface ActorContext {
     ScorePlayer,
     'initializedSoundSequence' | 'sequencePriorities' | 'soundSequence'
   >;
+  /** The grannies' purse counters of the player whose turn it is. */
+  readonly purse: Pick<PurseBonus, 'grow' | 'spend' | 'chanceSteps' | 'noteGrowth'>;
   /** Awarding score. */
   readonly score: Pick<PlayerScore, 'award'>;
   /** Which player and street are active, and the session mode. */

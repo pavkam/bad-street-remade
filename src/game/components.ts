@@ -1,5 +1,6 @@
 import { type ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
+import { PurseBonus } from './actors/granny/purse-bonus.js';
 import {
   actorClassesOf,
   type ActorFamily,
@@ -76,6 +77,7 @@ export class GameComponents {
   readonly background = new BackgroundWorld(this);
   readonly renderer: SceneRenderer = new SceneRenderer(this);
   readonly session: PlayerSession = new PlayerSession(this);
+  readonly purse = new PurseBonus(() => this.session.activePlayerOrdinal);
   readonly audio: ScorePlayer = new ScorePlayer(this);
   readonly input: GameInput = new GameInput(this);
   readonly hud: GameHud = new GameHud(this);
@@ -122,6 +124,7 @@ export class GameComponents {
       audio: this.audio,
       score: this.score,
       session: this.session,
+      purse: this.purse,
       streets: this.streets,
       input: this.input,
       hud: this.hud,
