@@ -44,7 +44,7 @@ export class AttractDemo {
 
     state.session.active.score = NO_SCORE;
 
-    if ((await state.highScores.insertHighScoreAndRequestName(this.game.highScores)).returnToMenu) {
+    if ((await state.highScores.runHighScoreScreen(this.game.highScores)).returnToMenu) {
       return true;
     }
 
