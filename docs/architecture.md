@@ -55,6 +55,17 @@ flowchart TD
 
 Frames outside play (the title, the high-score entry, the attract demo, the stage cards) use the same loop through [`waitWithSceneUpdates`](../src/game/controller.ts) and the other flows in [`src/game/flow`](../src/game/flow).
 
+## The playfield
+
+Positions run along x in world units on a ring of 512 that wraps (two pages of 256); the street is on the first page and the rest of the ring is off-screen, where opponents leave and re-enter. [`world/playfield.ts`](../src/game/world/playfield.ts) names every landmark once, with the picture; `isLeftOf` in [`world/projection.ts`](../src/game/world/projection.ts) is the one "left of" on a ring, cut open at the split between the two off-screen sides.
+
+```
+   0      24                    292   336 346        364      390       432 434   460      512
+   |       |<===== the street =====>|    |   |          |        |         |   |       |        |
+          left edge     player's right  opponent's  re-entry   player's   split   opponent's  re-entry  player's
+                        edge            right edge  from right wrap limit         wrapped-left from left start
+```
+
 ## Where content lives
 
 | Kind of content                             | Where                                                                                                                                                                                                                                                        | What to touch to add one                                                                                                                               |
