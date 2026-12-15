@@ -59,3 +59,12 @@ export function step(image: number, options: StepOptions = {}): ActorFrame {
 
   return { image, duration: hold, verticalStep: ground === undefined ? shift : 'ground', motion };
 }
+
+/** The `speed`/`stop` options that give a step the same motion as `motion`. */
+export function motionOptions(motion: ActorMotion): Pick<StepOptions, 'speed' | 'stop'> {
+  if (motion === 'stop') {
+    return { stop: true };
+  }
+
+  return typeof motion === 'object' ? { speed: motion.speed } : {};
+}

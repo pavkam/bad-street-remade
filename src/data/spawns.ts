@@ -9,6 +9,11 @@ import {
   enterFacingRightAt,
 } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import {
+  GRANNY_FROM_LEFT_SPAWN,
+  GRANNY_FROM_RIGHT_SPAWN,
+  GRANNY_PURSE_SPAWN,
+} from '../game/actors/granny/spawn.js';
 
 export type { ActorSpawn };
 
@@ -41,12 +46,7 @@ export const actorSpawns = {
     entry: ENTER_AT_OWNER,
   },
   [SpawnPreset.GorillaAttack]: { role: EntityKind.GorillaAttack, health: 3, entry: ENTER_AT_OWNER },
-  [SpawnPreset.GrannyFromRight]: {
-    role: EntityKind.Granny,
-    health: 4,
-    entry: ENTER_FROM_RIGHT,
-    timeoutSteps: 15,
-  },
+  [SpawnPreset.GrannyFromRight]: GRANNY_FROM_RIGHT_SPAWN,
   [SpawnPreset.Gorilla]: {
     role: EntityKind.Gorilla,
     health: 5,
@@ -60,7 +60,7 @@ export const actorSpawns = {
     entry: ENTER_FROM_RIGHT,
     timeoutSteps: 80,
   },
-  [SpawnPreset.GrannyPurse]: { role: EntityKind.GrannyPurse, health: 3, entry: ENTER_AT_OWNER },
+  [SpawnPreset.GrannyPurse]: GRANNY_PURSE_SPAWN,
   [SpawnPreset.KarateHands]: { role: EntityKind.KarateHands, health: 3, entry: ENTER_AT_OWNER },
   [SpawnPreset.Basketball]: { role: EntityKind.Basketball, health: 3, entry: ENTER_AT_OWNER },
   [SpawnPreset.MafiosoFromLeft]: {
@@ -69,12 +69,7 @@ export const actorSpawns = {
     entry: ENTER_FROM_LEFT,
     timeoutSteps: 30,
   },
-  [SpawnPreset.GrannyFromLeft]: {
-    role: EntityKind.Granny,
-    health: 3,
-    entry: ENTER_FROM_LEFT,
-    timeoutSteps: 20,
-  },
+  [SpawnPreset.GrannyFromLeft]: GRANNY_FROM_LEFT_SPAWN,
   [SpawnPreset.Fatty]: { role: EntityKind.Fatty, health: 5, entry: ENTER_FROM_RIGHT },
   [SpawnPreset.SpeechBubble]: {
     role: EntityKind.SpeechBubble,

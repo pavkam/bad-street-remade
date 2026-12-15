@@ -1,23 +1,25 @@
-import { actorPoses } from '../actor-poses.js';
-import { EntityKind } from '../../game/entities/kinds.js';
-import { SpawnPreset } from '../../game/entities/spawn-presets.js';
-import { SpawnBehavior } from '../../game/actors/action.js';
-import { SoundCueId } from '../sound-cues.js';
-import { AssetVariantId } from './combat.js';
-import { aloft, displaced, pose } from './frames.js';
-import type { ActorFrame, ActorMotion } from '../../game/actors/actor.js';
+import { SpawnPreset } from '../../entities/spawn-presets.js';
+import { SpawnBehavior } from '../action.js';
+import { SoundCueId } from '../../../data/sound-cues.js';
+import { AssetVariantId } from '../../../data/actor-animations/combat.js';
+import { motionOptions, step } from '../../../data/actor-animations/frames.js';
+import { grannySheet } from './poses.js';
+import type { ActorFrame, ActorMotion } from '../actor.js';
 
-const poses = actorPoses[EntityKind.Granny].frames;
+const poses = grannySheet.frames;
 
 /** The purse swings between drawn and raised; `duration` sets how fast. */
 function purseSwing(duration: number): readonly ActorFrame[] {
-  return [pose(poses.PurseDrawn, duration), pose(poses.PurseRaised, duration)];
+  return [step(poses.PurseDrawn, { hold: duration }), step(poses.PurseRaised, { hold: duration })];
 }
 
 /** Purse swings that rise or sink one update at a time; `motions` gives each update's horizontal speed. */
 function purseRun(verticalStep: number, motions: readonly ActorMotion[]): readonly ActorFrame[] {
   return motions.map((motion, index) =>
-    displaced(index % 2 === 0 ? poses.PurseDrawn : poses.PurseRaised, 1, verticalStep, motion),
+    step(index % 2 === 0 ? poses.PurseDrawn : poses.PurseRaised, {
+      shift: verticalStep,
+      ...motionOptions(motion),
+    }),
   );
 }
 
@@ -50,7 +52,10 @@ export const GRANNY_MOVES = {
     earnedBonusBubble: speechBubble(SpawnBehavior.Default),
     /** Two successive rolls at least this decline the show; otherwise it plays. */
     showOffThreshold: 198,
-    shakeSlowly: [pose(poses.PurseDrawn, 4, 'stop'), pose(poses.PurseRaised, 4)],
+    shakeSlowly: [
+      step(poses.PurseDrawn, { hold: 4, stop: true }),
+      step(poses.PurseRaised, { hold: 4 }),
+    ],
     exclamationBubble: speechBubble(SpawnBehavior.ExclamationBubble),
     quickenShake: [...purseSwing(3), ...purseSwing(2)],
     shakeFast: purseSwing(1),
@@ -61,37 +66,40 @@ export const GRANNY_MOVES = {
     lift: [
       ...purseRun(-5, ['preserve', 'preserve', 'preserve', 'preserve']),
       ...[{ speed: 1.5 }, { speed: 3.0 }, { speed: 6.0 }].map((motion, index) =>
-        aloft(index % 2 === 0 ? poses.PurseDrawn : poses.PurseRaised, -5, motion),
+        step(index % 2 === 0 ? poses.PurseDrawn : poses.PurseRaised, {
+          shift: -5,
+          ...motionOptions(motion),
+        }),
       ),
     ],
-    hover: [pose(poses.PurseRaised, 1), pose(poses.PurseDrawn, 1)],
+    hover: [step(poses.PurseRaised), step(poses.PurseDrawn)],
     extraHovers: 10,
     /** The purse settles back down, slowing and stopping. */
     descent: [
-      aloft(poses.PurseRaised, 5, { speed: 3.0 }),
-      aloft(poses.PurseDrawn, 5, { speed: 1.5 }),
-      aloft(poses.PurseRaised, 5, 'stop'),
-      aloft(poses.PurseDrawn, 5),
-      aloft(poses.PurseRaised, 5),
-      aloft(poses.PurseDrawn, 5),
-      aloft(poses.PurseRaised, 5),
+      step(poses.PurseRaised, { shift: 5, speed: 3.0 }),
+      step(poses.PurseDrawn, { shift: 5, speed: 1.5 }),
+      step(poses.PurseRaised, { shift: 5, stop: true }),
+      step(poses.PurseDrawn, { shift: 5 }),
+      step(poses.PurseRaised, { shift: 5 }),
+      step(poses.PurseDrawn, { shift: 5 }),
+      step(poses.PurseRaised, { shift: 5 }),
     ],
-    walkStep: pose(poses.WalkWide, 4),
+    walkStep: step(poses.WalkWide, { hold: 4 }),
     shakeDown: [...purseSwing(2), ...purseSwing(3), ...purseSwing(4)],
   },
   grannyWalk: {
-    stride: [pose(poses.WalkWide, 2, { speed: 3.0 }), pose(poses.WalkUpright, 2)],
+    stride: [step(poses.WalkWide, { hold: 2, speed: 3.0 }), step(poses.WalkUpright, { hold: 2 })],
   },
   grannyTurn: {
-    windUp: pose(poses.PurseDrawn, 1, 'stop'),
-    raise: pose(poses.PurseRaised, 2),
+    windUp: step(poses.PurseDrawn, { stop: true }),
+    raise: step(poses.PurseRaised, { hold: 2 }),
     turnCue: SoundCueId.GrannyTurn,
-    turn: [pose(poses.PurseDrawn, 2), pose(poses.PurseRaised, 2)],
+    turn: [step(poses.PurseDrawn, { hold: 2 }), step(poses.PurseRaised, { hold: 2 })],
     extraTurns: 1,
   },
   grannyProjectileAttack: {
-    aim: pose(poses.PurseDrawn, 1),
-    follow: pose(poses.PurseDrawn, 1),
+    aim: step(poses.PurseDrawn),
+    follow: step(poses.PurseDrawn),
     throwCue: SoundCueId.GrannyProjectile,
     purse: {
       preset: SpawnPreset.GrannyPurse,

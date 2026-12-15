@@ -1,8 +1,8 @@
-import { GRANNY_MOVES, purseThrowThreshold } from '../../data/actor-animations/granny.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from './action.js';
-import { Facing } from '../entities/motion-rules.js';
-import type { ActorSequence } from './actor.js';
-import { CombatantActor } from './combatant.js';
+import { GRANNY_MOVES, purseThrowThreshold } from './moves.js';
+import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { Facing } from '../../entities/motion-rules.js';
+import type { ActorSequence } from '../actor.js';
+import { CombatantActor } from '../combatant.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class GrannyActor extends CombatantActor {
