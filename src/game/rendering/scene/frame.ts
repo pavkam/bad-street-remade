@@ -246,6 +246,9 @@ export class SceneFrames {
       left = toByte(origin + bearing);
       right = toByte(left + width);
     } else {
+      // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
+      // width from the origin, less the bearing. The original keeps this as a per-variant table of
+      // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
       right = toByte(origin + requiredAt(ASSET_VARIANTS, actor.assetVariant).width - bearing);
       left = toByte(right - width);
     }
