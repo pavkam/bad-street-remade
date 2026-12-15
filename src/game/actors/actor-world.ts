@@ -391,7 +391,7 @@ export abstract class ActorWorld extends Actor<string> {
   isPlayerWithinStageReach(): boolean {
     return (
       this.horizontalPlayerDistance() <
-      this.game.levels.definition(this.game.session.active.variant).enemyReach
+      this.game.streets.definition(this.game.session.active.streetId).enemyReach
     );
   }
 

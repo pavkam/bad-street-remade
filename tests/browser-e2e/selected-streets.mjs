@@ -1,7 +1,7 @@
 import { replayClock } from '../replays/clock.mjs';
 import { openGame } from './page.mjs';
 
-export async function replaySelectedLevel(page, profile, level, observe, url) {
+export async function replaySelectedStreet(page, profile, level, observe, url) {
   const clock = replayClock();
   const advance = (ticks) => page.clock.runFor(clock.advanceBrowser(ticks));
   const canvas = await openGame(page, profile, url);

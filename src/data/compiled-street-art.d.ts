@@ -14,7 +14,7 @@ interface CompiledCheckpointPatch {
 
 export interface CompiledStreet {
   /** The levels played on this street. */
-  readonly levels: readonly number[];
+  readonly streetIds: readonly number[];
   readonly width: number;
   readonly height: number;
   readonly opening: PackedPixels;

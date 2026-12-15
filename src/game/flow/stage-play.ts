@@ -1,5 +1,5 @@
 import type { BackgroundLayoutId } from '../../data/backgrounds.js';
-import type { LevelRegistry } from '../levels/registry.js';
+import type { StreetRegistry } from '../streets/registry.js';
 import type { BadstrGame } from '../controller.js';
 import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
@@ -95,7 +95,7 @@ export class StagePlay {
   }
 
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
-  private resetStageState(): ReturnType<LevelRegistry['definition']> {
+  private resetStageState(): ReturnType<StreetRegistry['definition']> {
     const state = this.game.components;
 
     if (state.session.mode.kind !== 'attract') {
@@ -108,7 +108,7 @@ export class StagePlay {
     state.entityAssets.resetEntityPool();
     state.scenes.resetStageAttackProgress();
     state.session.initializeStageSpawnStream();
-    const definition = state.levels.definition(state.session.active.variant);
+    const definition = state.streets.definition(state.session.active.streetId);
 
     state.renderer.foregroundColorA = definition.colors.primary;
     state.renderer.foregroundColorB = definition.colors.secondary;

@@ -6,7 +6,7 @@ import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
 
 import { SoundSequence } from '../data/sound-cues.js';
-import type { LevelRegistry } from './levels/registry.js';
+import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
@@ -14,7 +14,7 @@ import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import { RESPONSE_IDLE } from './rendering/scene/view.js';
-import { INITIAL_FURTHEST_VARIANT } from './session/players.js';
+import { INITIAL_FURTHEST_STREET } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -22,7 +22,7 @@ import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
-  readonly levels?: LevelRegistry;
+  readonly streets?: StreetRegistry;
   randomInteger?: RandomInteger;
   graphics?: DisplayProfile;
   clock: GameClock;
@@ -69,7 +69,7 @@ export class BadstrGame {
   ) {
     this.buffers = createVideoBuffers(environment.graphics ?? 'cga');
     this.components = new GameComponents(undefined, environment.randomInteger ?? randomInteger, {
-      levels: environment.levels,
+      streets: environment.streets,
     });
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
@@ -228,7 +228,7 @@ export class BadstrGame {
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
     state.renderer.holdBoundaryResponse();
-    state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
+    state.session.furthestStreetId = INITIAL_FURTHEST_STREET;
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);

@@ -1,8 +1,9 @@
 import { cast } from './cast.js';
 import { SpawnBehavior } from '../game/actors/action.js';
-import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
-import type { LevelDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 /** The progression visits variant 9 before variant 8, as the original stage order does. */
@@ -15,16 +16,16 @@ export const seventhStreet = {
   enemyReach: 32,
   fastMomentum: true,
   backgroundLayout: 1,
-  colors: DEFAULT_LEVEL_PALETTE,
-} as const satisfies LevelDefinition;
+  colors: DEFAULT_STREET_PALETTE,
+} as const satisfies StreetDefinition;
 
 export type SeventhStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  openingMafiosoWave: { name: 'Opening mafioso wave', afterWorldColumn: 60 },
-  gorillaFight: { name: 'Gorilla fight', afterWorldColumn: 102 },
-  secondMafiosoWave: { name: 'Second mafioso wave', afterWorldColumn: 120 },
-  closingGorilla: { name: 'Closing gorilla', afterWorldColumn: 144 },
+  openingMafiosoWave: { name: 'Opening mafioso wave', at: percent(40.54) },
+  gorillaFight: { name: 'Gorilla fight', at: percent(68.92) },
+  secondMafiosoWave: { name: 'Second mafioso wave', at: percent(81.08) },
+  closingGorilla: { name: 'Closing gorilla', at: percent(97.3) },
 } as const satisfies Record<string, StreetLandmark>;
 
 export function* playSeventhStreet(

@@ -6903,5 +6903,218 @@
     "pane_name": "Claude Code",
     "parent": 430,
     "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T08:18:33.352Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Alex 2026-12-15: src/data is decompiled constants. Move each table into the module that uses it, as classes and DSL declarations. Values are pinned by snapshot tests before conversion. Owners: actors (poses, animations, hits, entity rules and roles, spawns, artwork rules, definitions), render (palettes, backgrounds, street pictures), session (screen text, HUD layout, high scores, sound cues, music, attract demo, font). Each pilots one area, the lead reviews the DSL shape, then the rest follows. Done when src/data no longer exists."
+      ],
+      "id": [
+        null,
+        439
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Dissolve src/data into owning modules as classes and DSLs"
+      ]
+    },
+    "id": 2799,
+    "item": 439,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T08:18:33.353Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2800,
+    "item": 439,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T08:18:33.353Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "done",
+        "open"
+      ],
+      "satisfied": [
+        1,
+        0
+      ],
+      "total": [
+        17,
+        18
+      ]
+    },
+    "id": 2801,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T08:18:33.353Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "completed": [
+        6,
+        5
+      ]
+    },
+    "id": 2802,
+    "item": 194,
+    "kind": "project",
+    "lane": null,
+    "pane_name": "Claude Code",
+    "parent": null,
+    "project": 194
+  },
+  {
+    "action": "created",
+    "agent": "shell",
+    "at": "2026-12-15T08:18:33.971Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "agent": [
+        null,
+        "shell"
+      ],
+      "block_id": [
+        null,
+        "block:01a270aa-a135-77bc-a799-b0bdda69f2c9"
+      ],
+      "description": [
+        null,
+        "Alex 2026-12-15: code that relies on coordinates and a fixed resolution must be redone. The logical picture stays 320x200 for pixel faithfulness. No literal screen coordinates: named layout regions instead. World space stays separate from screen space with one projection. The presenter scales to any window or devicePixelRatio. Owners: render (Screen and Layout types, presenter, scene and raster), actors (world units), session (HUD, text and menus)."
+      ],
+      "id": [
+        null,
+        440
+      ],
+      "kind": [
+        null,
+        "task"
+      ],
+      "lane": [
+        null,
+        220
+      ],
+      "parent": [
+        null,
+        220
+      ],
+      "project": [
+        null,
+        194
+      ],
+      "status": [
+        null,
+        "todo"
+      ],
+      "title": [
+        null,
+        "Remove fixed-resolution and literal-coordinate code"
+      ]
+    },
+    "id": 2803,
+    "item": 440,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T08:18:33.972Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "effective_status": [
+        "",
+        "todo"
+      ]
+    },
+    "id": 2804,
+    "item": 440,
+    "kind": "task",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 220,
+    "project": 194
+  },
+  {
+    "action": "state",
+    "agent": "shell",
+    "at": "2026-12-15T08:18:33.972Z",
+    "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+    "changes": {
+      "total": [
+        18,
+        19
+      ]
+    },
+    "id": 2805,
+    "item": 220,
+    "kind": "lane",
+    "lane": 220,
+    "pane_name": "Claude Code",
+    "parent": 194,
+    "project": 194
   }
 ]

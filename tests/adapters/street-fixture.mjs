@@ -7,7 +7,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
 
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();
-  game.session.active.variant = variant;
+  game.session.active.streetId = variant;
   game.session.active.difficulty = checkpoint;
 
   game.session.initializeStageSpawnStream();

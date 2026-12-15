@@ -5,15 +5,16 @@ import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import type {
-  LevelCheckpoint,
-  LevelDefinition,
-  LevelScenario,
-  LevelScrollGate,
+  ScrollGate,
+  StreetCheckpoint,
+  StreetDefinition,
   StreetLandmark,
+  StreetScenario,
 } from './definition.js';
+import { columnAt } from './progress.js';
 
 export type EncounterScene = Pick<
-  Level,
+  Encounter,
   | 'spawnPlayer'
   | 'spawn'
   | 'repeatThrough'
@@ -27,24 +28,24 @@ export type EncounterScene = Pick<
   | 'resumeAtNextCheckpoint'
 >;
 
-export interface LevelEncounterState {
+export interface EncounterState {
   initialPlayerPending: boolean;
   unavailableSpawn: 'retry' | 'skip';
-  scrollGate: LevelScrollGate;
+  scrollGate: ScrollGate;
   finished: boolean;
 }
 
 /** Owns encounter execution. Actor allocation, drawing and audio remain in the verified engine. */
-export class Level extends Script<boolean> {
-  readonly definition: LevelDefinition;
-  readonly encounter: LevelEncounterState;
+export class Encounter extends Script<boolean> {
+  readonly definition: StreetDefinition;
+  readonly encounter: EncounterState;
   private spawnedThisTick = 0;
 
   constructor(
     protected readonly game: GameComponents,
-    private readonly scenario: LevelScenario,
-    readonly entryCheckpoint: LevelCheckpoint,
-    scrollGate: LevelScrollGate,
+    private readonly scenario: StreetScenario,
+    readonly entryCheckpoint: StreetCheckpoint,
+    scrollGate: ScrollGate,
   ) {
     super();
     this.definition = scenario.definition;
@@ -157,7 +158,7 @@ export class Level extends Script<boolean> {
   }
 
   waitPast(landmark: StreetLandmark): ScriptSignal {
-    return this.absoluteProgressWait(landmark.afterWorldColumn, landmark.name);
+    return this.absoluteProgressWait(columnAt(this.definition, landmark.at), landmark.name);
   }
 
   pauseScrolling(): void {
@@ -196,7 +197,7 @@ export class Level extends Script<boolean> {
   }
 
   repeatThrough(landmark: StreetLandmark): ScriptSignal {
-    return this.repeatUntilProgress(landmark.afterWorldColumn, landmark.name);
+    return this.repeatUntilProgress(columnAt(this.definition, landmark.at), landmark.name);
   }
 
   protected repeatUntilProgress(column: number, label: string): ScriptSignal {

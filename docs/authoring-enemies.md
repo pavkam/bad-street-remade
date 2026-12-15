@@ -191,13 +191,13 @@ new GameComponents(definitions, random, {
 - **Preset.** `definitions.spawns` is keyed by preset number; `ActorSpawn` has the kind, starting
   health, entry position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors
   with a timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.
-- **Constructor.** `GameComponents(definitions?, randomInteger?, { levels?, actorClasses? })`. The defaults
+- **Constructor.** `GameComponents(definitions?, randomInteger?, { streets?, actorClasses? })`. The defaults
   are the shipped game, so existing callers are unaffected.
 
 ## 7. Spawning from a scenario
 
-Streets are authored as stage generators in `src/scenarios/` and registered through `LevelRegistry`
-(see `tests/synthetic-level.test.mjs`). A scenario asks for a preset, and the pool initializes the
+Streets are authored as stage generators in `src/scenarios/` and registered through `StreetRegistry`
+(see `tests/synthetic-street.test.mjs`). A scenario asks for a preset, and the pool initializes the
 entity from `definitions.spawns`, which in turn builds the actor from `actorClasses`. A test can skip the
 street and initialize the slot directly:
 

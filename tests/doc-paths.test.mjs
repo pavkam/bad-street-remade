@@ -10,7 +10,7 @@ const docs = [
   'README.md',
   'AGENTS.md',
   'docs/architecture.md',
-  'docs/authoring-levels.md',
+  'docs/authoring-streets.md',
   'docs/authoring-enemies.md',
   'docs/compatibility.md',
 ];

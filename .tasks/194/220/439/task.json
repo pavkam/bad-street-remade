@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Alex 2026-12-15: src/data is decompiled constants. Move each table into the module that uses it, as classes and DSL declarations. Values are pinned by snapshot tests before conversion. Owners: actors (poses, animations, hits, entity rules and roles, spawns, artwork rules, definitions), render (palettes, backgrounds, street pictures), session (screen text, HUD layout, high scores, sound cues, music, attract demo, font). Each pilots one area, the lead reviews the DSL shape, then the rest follows. Done when src/data no longer exists.",
+  "effective_status": "todo",
+  "pane_name": "Claude Code",
+  "status": "todo",
+  "title": "Dissolve src/data into owning modules as classes and DSLs",
+  "version": 2800
+}

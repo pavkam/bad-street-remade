@@ -1,9 +1,10 @@
 import { cast } from './cast.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
-import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
-import type { LevelDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 export const secondStreet = {
@@ -15,21 +16,21 @@ export const secondStreet = {
   enemyReach: 30,
   fastMomentum: false,
   backgroundLayout: 1,
-  colors: DEFAULT_LEVEL_PALETTE,
-} as const satisfies LevelDefinition;
+  colors: DEFAULT_STREET_PALETTE,
+} as const satisfies StreetDefinition;
 
 export type SecondStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  patrolWave: { name: 'Patrol wave', afterWorldColumn: 50 },
-  rushingMafioso: { name: 'Rushing mafioso', afterWorldColumn: 60 },
-  scalperPatrol: { name: 'Scalper patrol', afterWorldColumn: 70 },
-  returningPatrol: { name: 'Returning patrol', afterWorldColumn: 80 },
-  checkpointApproach: { name: 'Checkpoint approach', afterWorldColumn: 90 },
-  gorillaFight: { name: 'Gorilla fight', afterWorldColumn: 102 },
-  crossingPair: { name: 'Crossing pair', afterWorldColumn: 110 },
-  scalperWave: { name: 'Scalper wave', afterWorldColumn: 125 },
-  lastGorilla: { name: 'Last gorilla', afterWorldColumn: 140 },
+  patrolWave: { name: 'Patrol wave', at: percent(33.78) },
+  rushingMafioso: { name: 'Rushing mafioso', at: percent(40.54) },
+  scalperPatrol: { name: 'Scalper patrol', at: percent(47.3) },
+  returningPatrol: { name: 'Returning patrol', at: percent(54.05) },
+  checkpointApproach: { name: 'Checkpoint approach', at: percent(60.81) },
+  gorillaFight: { name: 'Gorilla fight', at: percent(68.92) },
+  crossingPair: { name: 'Crossing pair', at: percent(74.32) },
+  scalperWave: { name: 'Scalper wave', at: percent(84.46) },
+  lastGorilla: { name: 'Last gorilla', at: percent(94.59) },
 } as const satisfies Record<string, StreetLandmark>;
 
 export function* playSecondStreet(
