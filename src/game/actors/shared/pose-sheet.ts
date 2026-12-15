@@ -133,8 +133,8 @@ export interface PoseDraft {
   readonly height?: number;
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
-   * sheet that looks the same (both draw that pose's bitmap), or `BLANK_PICTURE` for a transparent
-   * frame, which draws nothing. Each pose keeps its own number and geometry.
+   * sheet that looks the same (both draw that pose's bitmap), the file of another family's picture
+   * (`karate-hands/diagonal.bmp`), or `BLANK_PICTURE` for a transparent frame, which draws nothing. Each pose keeps its own number and geometry.
    */
   readonly picture?: string;
 }
@@ -201,6 +201,11 @@ function pictureOf(
 
   if (picture === BLANK_PICTURE) {
     return BLANK_PICTURE;
+  }
+
+  // A picture of another family, named by its file (`karate-hands/diagonal.bmp`).
+  if (picture.includes('/')) {
+    return picture;
   }
 
   if (!(picture in poses) || picture === name) {

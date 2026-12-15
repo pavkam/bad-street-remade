@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import {
@@ -27,11 +28,11 @@ const DIGEST_BEFORE_SPLIT = '88473ff3b5e145334d6eb536e69df90879ba0826fea9c7d5e97
 test('the per-family pose sheets assemble the table that was authored as one', () => {
   // Poses that look alike now share a picture file; the digest still names every pose's own file.
   const sheets = Object.fromEntries(
-    RECORDED_SHEETS.map(([kind, , sheet]) => [
+    RECORDED_SHEETS.map(([kind, kindName, sheet]) => [
       kind,
       {
         poses: Object.fromEntries(
-          Object.entries(sheet.poses).map(([name, pose]) => [
+          recordedPoseEntries(kindName, sheet).map(([name, pose]) => [
             name,
             recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
           ]),

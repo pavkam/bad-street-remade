@@ -3,11 +3,21 @@ import { UNTOUCHABLE } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
 /** The SpeechBubble's poses. */
-export const speechBubbleSheet = poseSheet('speech-bubble', {
-  Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
-  NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
-  Brute: { anchor: 48, hurt: UNTOUCHABLE },
-});
+export const speechBubbleSheet = poseSheet(
+  'speech-bubble',
+  {
+    Exclamation: { anchor: 48, hurt: UNTOUCHABLE },
+    NiceDog: { anchor: 48, hurt: UNTOUCHABLE },
+    Brute: { anchor: 48, hurt: UNTOUCHABLE },
+    // The bubble hides the rider by showing the crouched rider's picture where it appears.
+    RiderCrouched: {
+      anchor: 96,
+      hurt: { near: 70, far: 80, floor: 40, ceiling: 110 },
+      picture: 'motorcyclist/ride-crouched.bmp',
+    },
+  },
+  { recoveryHidden: 'RiderCrouched', recoveryRide: 'Exclamation', recoveryCrouched: 'NiceDog' },
+);
 
 /** The FlyingHeart's poses. */
 export const flyingHeartSheet = poseSheet(
@@ -25,8 +35,14 @@ export const flyingHeartSheet = poseSheet(
       bottomInset: 22,
       height: 10,
     },
+    // The heart's blast draws nothing.
+    Burst: {
+      anchor: 24,
+      hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
+      picture: BLANK_PICTURE,
+    },
   },
-  { thrownFirst: 'Winged', thrownSecond: 'Heart' },
+  { thrownFirst: 'Winged', thrownSecond: 'Heart', fuseBlast: 'Burst' },
 );
 
 /** The InvisibleProjectile's poses. */
@@ -38,8 +54,20 @@ export const invisibleProjectileSheet = poseSheet(
       hurt: { near: 6, far: 42, floor: 6, ceiling: 36 },
       picture: BLANK_PICTURE,
     },
+    // The second and blast drawings are the scalper's walking pictures.
+    ScalperUpright: {
+      anchor: 48,
+      hurt: { near: 14, far: 32, floor: 76, ceiling: 116 },
+      bearing: 4,
+      picture: 'scalper/walk-upright.bmp',
+    },
+    ScalperWide: {
+      anchor: 48,
+      hurt: { near: 8, far: 26, floor: 74, ceiling: 122 },
+      picture: 'scalper/walk-wide.bmp',
+    },
   },
-  { thrownFirst: 'Blank' },
+  { thrownFirst: 'Blank', thrownSecond: 'ScalperUpright', fuseBlast: 'ScalperWide' },
 );
 
 /** The Bomb's poses. */
