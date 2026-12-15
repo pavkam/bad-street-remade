@@ -1,6 +1,6 @@
 import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
-import { InteractionId } from '../../../data/hits.js';
+import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from '../shared/frames.js';
 import { playerSheet } from './poses.js';

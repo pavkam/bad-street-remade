@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { InteractionId } from '../dist/data/hits.js';
+import { InteractionId } from '../dist/game/actors/interactions.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 

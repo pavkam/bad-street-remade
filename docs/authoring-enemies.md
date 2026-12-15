@@ -13,7 +13,7 @@ once with a new hit and leaves. Every snippet below is from the real code or fro
 | Moves (timed poses, sounds, scores) | `src/game/actors/<family>/moves.ts`; shared reactions in `src/data/actor-animations/` (`combat.ts`, `movement.ts`, `effects.ts`, `recovery.ts`) | authored content |
 | Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/data/spawns.ts`, `src/game/entities/entry.ts`                                                         | authored content |
 | Which artwork region it uses        | `src/data/artwork-rules.ts`, `entity-roles.ts`                                                                                                  | engine rule      |
-| What its attacks hit                | `src/data/hits.ts`                                                                                                                              | engine rule      |
+| What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                              | engine rule      |
 | Its behaviour                       | `src/game/actors/<family>/actor.ts`, registered in `actors/registry.ts`                                                                         | code             |
 
 ## 1. Poses
@@ -75,7 +75,7 @@ Moves hold data. Decisions stay in the behaviour class.
 ## 3. Hits
 
 A hit is what an attack reaches and does. The registered form is `InteractionDefinition`
-(`src/data/hits.ts`):
+(`src/game/actors/interactions.ts`):
 
 ```ts
 { height: -20 & 255, near: 12, far: 25, action: Impact.Combination, damage: 1 }
@@ -86,7 +86,7 @@ A hit is what an attack reaches and does. The registered form is `InteractionDef
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
   height grows downward, so above the ground is negative**.
 - The game stores them as bytes, so a registered definition writes a negative value as a byte
-  (`-20 & 255`). The built-in `HITS` table in `src/data/hits.ts` is written signed and converted by
+  (`-20 & 255`). The built-in `HITS` table in `src/game/actors/interactions.ts` is written signed and converted by
   `INTERACTION_TABLE`; a new enemy pushes the byte form onto `definitions.interactions`.
 - The hit's id is its index in `definitions.interactions`. It is also what the struck actor remembers as
   the hit that struck it. The test takes the next free id: `GAME_DEFINITIONS.interactions.length`.

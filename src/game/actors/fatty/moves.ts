@@ -1,4 +1,4 @@
-import { InteractionId } from '../../../data/hits.js';
+import { InteractionId } from '../interactions.js';
 import { step } from '../shared/frames.js';
 import { fattySheet } from './poses.js';
 

@@ -1,5 +1,5 @@
 import { actorPoses } from '../../../data/actor-poses.js';
-import { InteractionId } from '../../../data/hits.js';
+import { InteractionId } from '../interactions.js';
 import { EntityKind } from '../../entities/kinds.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
