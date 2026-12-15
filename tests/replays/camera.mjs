@@ -7,6 +7,7 @@ import { replayClock } from './clock.mjs';
 import { entryState } from './scenarios.mjs';
 import { replayCanvas } from './visible.mjs';
 import { recordedStreet } from '../adapters/recorded-streets.mjs';
+import { withSceneryDraws } from '../adapters/dos-scenery-draws.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
 
@@ -84,6 +85,8 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
     },
   });
+
+  withSceneryDraws(game.components);
   const { background, camera, stage, renderer } = game.components;
 
   function observe() {

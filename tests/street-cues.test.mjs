@@ -5,6 +5,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { recordedStreet } from './adapters/recorded-streets.mjs';
+import { withSceneryDraws } from './adapters/dos-scenery-draws.mjs';
 
 const original = JSON.parse(
   readFileSync(new URL('./fixtures/street-hit-cues.json', import.meta.url)),
@@ -17,12 +18,14 @@ for (let level = 1; level <= 10; level++) {
   for (const [checkpoint, expected] of original[layout].entries()) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
       let draws = 0;
-      const game = new GameComponents((bound) => {
-        assert.equal(bound, 100);
-        draws++;
+      const game = withSceneryDraws(
+        new GameComponents((bound) => {
+          assert.equal(bound, 100);
+          draws++;
 
-        return draws % bound;
-      });
+          return draws % bound;
+        }),
+      );
 
       Object.assign(game.session.active, { streetId: level, checkpoint });
       const origin = game.background.enterStreet(scenery);

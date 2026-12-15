@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { STREET_CUES } from '../dist/game/world/street-cues.js';
+import { STREET_CUES } from './adapters/dos-street-cues.mjs';
 import {
   BRICK_ROWHOUSES,
   BRICK_SHOPFRONTS,

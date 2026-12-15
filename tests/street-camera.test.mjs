@@ -8,6 +8,7 @@ import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
+import { withSceneryDraws } from './adapters/dos-scenery-draws.mjs';
 
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)));
 const { records } = JSON.parse(
@@ -173,11 +174,13 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
-  const game = new GameComponents((limit) => {
-    bounds.push(limit);
+  const game = withSceneryDraws(
+    new GameComponents((limit) => {
+      bounds.push(limit);
 
-    return (bounds.length * 7 + 9) % limit;
-  });
+      return (bounds.length * 7 + 9) % limit;
+    }),
+  );
 
   game.session.active.streetId = 1;
   game.background.enterStreet(GREY_STOOPS);

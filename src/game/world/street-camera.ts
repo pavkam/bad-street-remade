@@ -1,6 +1,5 @@
 import { Screen } from '../rendering/screen.js';
 import type { ScrollGate } from '../streets/definition.js';
-import type { RandomInteger } from '../random.js';
 
 /** Units across one street column: the camera scrolls whole columns of scenery. */
 const COLUMN_UNITS = Screen.tileSize;
@@ -27,8 +26,6 @@ const RUN_STARTS_AT_X = 205;
 const RUN_STOPS_BELOW_X = 203;
 /** A player in the second page of the world (x of 256 or more) is always followed at running speed. */
 const PLAYER_IN_SECOND_PAGE_X = 256;
-const HIT_OFFSET_DRAWS = 4;
-const HIT_OFFSET_DRAW_RANGE = 100;
 
 /** World columns include the 40-column entry prefill. Steps and phases are measured in world units. */
 export class StreetCamera {
@@ -105,17 +102,5 @@ export class StreetCamera {
     }
 
     return distance;
-  }
-
-  /**
-   * Every visited scenery command consumes four shared draws, even a wait or a full painter bank.
-   * The original turned them into a sub-column shake offset; that offset reached no displayed
-   * pixel (the street crops on whole columns, the shake is a row displacement), so only the draws
-   * remain, to keep the shared random sequence of combat in order.
-   */
-  consumeHitOffsetDraws(draw: RandomInteger): void {
-    for (let slot = HIT_OFFSET_DRAWS; slot > 0; slot--) {
-      draw(HIT_OFFSET_DRAW_RANGE);
-    }
   }
 }
