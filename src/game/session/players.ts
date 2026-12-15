@@ -85,7 +85,7 @@ function createPlayerState(): PlayerState {
 
 /** What the players need of the game: the entity pool, streets, stage director and renderer responses. */
 export interface PlayerSessionContext {
-  readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot' | 'resetHeightLanes'>;
+  readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'resetHeightLanes'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
   readonly renderer: Pick<SceneRenderer, 'rendererResponseCount' | 'holdBoundaryResponse'>;
@@ -204,11 +204,10 @@ export class PlayerSession {
       if (this.stageSecondsRemaining !== 0) {
         this.stageSecondsRemaining--;
       } else {
-        const player = this.game.entities.playerEntitySlot;
-        const stamina = requiredAt(this.game.entities.items, player).health;
+        const { player } = this.game.entities;
 
-        if (stamina > 0 && stamina < FIRST_NEGATIVE_HEALTH) {
-          requiredAt(this.game.entities.items, player).health = stamina - 1;
+        if (player.health > 0 && player.health < FIRST_NEGATIVE_HEALTH) {
+          player.health--;
         }
       }
     }
@@ -220,6 +219,7 @@ export class PlayerSession {
     const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
     // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
     const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
+    // Kept: the checkpoint wraps in its mask exactly as the original's table index does.
     const penalty = requiredAt(
       GameParameters.stage.checkpointTimePenaltySeconds,
       this.active.checkpoint & CHECKPOINT_WRAP_MASK,
@@ -236,9 +236,7 @@ export class PlayerSession {
       return 'attract';
     }
 
-    const player = this.game.entities.playerEntitySlot;
-
-    if (requiredAt(this.game.entities.items, player).role !== EntityRole.Player) {
+    if (this.game.entities.player.role !== EntityRole.Player) {
       if (this.playerCount === 0) {
         return 'end-demo';
       }
@@ -303,7 +301,7 @@ export class PlayerSession {
 
   private leaveStage(services: LifecycleServices): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      requiredAt(this.game.entities.items, entity).motionPhase = 0;
+      this.game.entities.slot(entity).motionPhase = 0;
     }
 
     this.game.renderer.rendererResponseCount = RESPONSE_IDLE;
@@ -317,7 +315,7 @@ export class PlayerSession {
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       if (
-        !isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role) &&
+        !isUnusedEntityRole(this.game.entities.slot(entity).role) &&
         entity !== this.game.entities.playerEntitySlot
       ) {
         count++;
