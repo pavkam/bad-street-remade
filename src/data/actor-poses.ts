@@ -6,7 +6,7 @@ import { grannyPoses } from '../game/actors/granny/poses.js';
 import { gorillaPoses } from '../game/actors/gorilla/poses.js';
 import { bulldogPoses } from '../game/actors/bulldog/poses.js';
 import { karatePoses } from '../game/actors/karate/poses.js';
-import { fattyPoses } from './poses/fatty.js';
+import { fattyPoses } from '../game/actors/fatty/poses.js';
 import { motorcyclistPoses } from './poses/motorcyclist.js';
 import { scalperPoses } from './poses/scalper.js';
 import { effectsPoses } from './poses/effects.js';
