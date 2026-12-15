@@ -1,4 +1,5 @@
 import type { Facing } from '../../entities/motion-rules.js';
+import type { TileRectangle } from '../tiles.js';
 
 /** An entity view keeps sprite columns and rows offset by these margins, as the original did. */
 export const SPRITE_MARGIN_COLUMNS = 12;
@@ -25,19 +26,24 @@ export interface AssetTileOwner {
 /** What was last drawn for an entity slot, and the box that must be repainted around it. */
 export interface EntityRenderView {
   originCorrection: number;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
+  /** Where the sprite was drawn, in byte columns and rows; `EMPTY_BOX` while nothing is drawn. */
+  box: TileRectangle;
   previousRole: number;
   previousProjectedX: number;
   previousY: number;
   previousFacing: Facing;
   frame: number;
   dirty: boolean;
-  dirtyLeft: number;
-  dirtyRight: number;
-  dirtyTop: number;
-  dirtyBottom: number;
+  /** The area to repaint when the view changed: its old and new extents widened by the margins. */
+  dirtyBox: TileRectangle;
+}
+/** The position of the tile walk over the current rectangle. */
+export interface TileCursor {
+  tileLine: number;
+  tileRow: number;
+  colorRow: number;
+  firstTileColumn: number;
+  rectangleWidth: number;
+  paletteRow: number;
 }
 export type BackgroundSource = 'tiles' | 'cache';
