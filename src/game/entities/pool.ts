@@ -106,6 +106,8 @@ export interface Entity {
   /**
    * The pose the entity draws now, resolved from `selectedPose` when its frame phase is pending, or
    * undefined while nothing is selected. The drawing compares it by identity: a pose is one object.
+   * A new actor wears the pose its slot's last occupant showed until its own first pose is shown, so
+   * the change mark cannot be replaced by always copying the selected pose.
    */
   shownPose: Pose | undefined;
   /**
