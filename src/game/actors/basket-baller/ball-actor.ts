@@ -1,7 +1,7 @@
-import { BASKETBALL_MOVES } from '../../data/actor-animations/basketball.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from './action.js';
-import type { ActorSequence } from './actor.js';
-import { EffectActor } from './effect.js';
+import { BASKETBALL_MOVES } from './ball-moves.js';
+import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class BasketballActor extends EffectActor {
