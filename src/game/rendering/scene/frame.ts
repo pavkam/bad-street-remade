@@ -20,6 +20,7 @@ import { composeEntitySprites, repaintEntityFromCache } from './sprite-compositi
 import {
   EMPTY_BOX,
   type EntityRenderView,
+  EVEN_ROW_MASK,
   SPRITE_DRAW_ORDER,
   SPRITE_MARGIN_COLUMNS,
   SPRITE_MARGIN_ROWS,
@@ -56,7 +57,6 @@ const UPDATES_PER_FRAME = 3;
 /** Palette entries the scene starts each update with (background, then the two foregrounds). */
 const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
-const EVEN_ROW_MASK = 254;
 
 /** An entity x of eight scene units is four byte columns of the playfield. */
 const SCENE_UNITS_PER_COLUMN = 8;

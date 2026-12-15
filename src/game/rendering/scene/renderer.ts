@@ -28,6 +28,8 @@ import {
   type BackgroundSource,
   EMPTY_BOX,
   type EntityRenderView,
+  EVEN_ROW_MASK,
+  PAGE_UNITS,
   SPRITE_DRAW_ORDER,
   type TileCursor,
 } from './view.js';
@@ -42,14 +44,10 @@ export const HUD_REPAINT_EXTRA_UNITS = Screen.tileSize;
 
 /** A camera step reveals four byte columns at the right edge. */
 const REVEALED_COLUMNS = 4;
-/** The prop's anchor row snaps to even rows. */
-const REGION_Y_ALIGNMENT = 254;
 
 /** The frames a boundary response holds off the next one for, once it has started the frame shake. */
 const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
 
-/** The world is two pages of 256 scene units. */
-const PAGE_UNITS = 256;
 const PLAYER_ORIGIN_CORRECTION = 6;
 
 /**
@@ -207,7 +205,7 @@ export class SceneRenderer {
   propAnchorY(): number {
     const placed = this.firstBandX !== 0 || this.firstBandPastPage;
 
-    return placed ? this.firstBandY & REGION_Y_ALIGNMENT : this.firstBandY;
+    return placed ? this.firstBandY & EVEN_ROW_MASK : this.firstBandY;
   }
 
   holdBoundaryResponse(): void {
