@@ -289,7 +289,7 @@ function workspaceReset() {
     opponentPanelStatus: 255,
     warningCountdown: 3,
   });
-  Object.assign(input, { inputDevice: 'joystick', cachedKey: 'x' });
+  Object.assign(input, { inputDevice: 'joystick' });
   setFireByte(input, 200);
   input.controls = buttonsOf(31);
   entities.items.forEach((actor, index) =>
@@ -308,7 +308,6 @@ function workspaceReset() {
     }),
   );
   entities.playerEntitySlot = 3;
-  entities.currentEntitySlot = 2;
   hitResponseOf(renderer).request(9);
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
@@ -330,7 +329,8 @@ function workspaceReset() {
     hud: opponentPanelOf(hud),
     input: [
       deviceIndexOf(input),
-      input.cachedKey ?? null,
+      // The last key the original read; nothing in the game keeps it, and a new session clears it.
+      null,
       playerControlsOf(input).map(({ fire, controls }) => [fire, controls]),
     ],
     entities: entities.items.map(
@@ -360,7 +360,8 @@ function workspaceReset() {
         actionMode,
       ],
     ),
-    slots: [entities.playerEntitySlot, entities.currentEntitySlot],
+    // The second is the original's register of the entity being advanced, 0 after a reset.
+    slots: [entities.playerEntitySlot, 0],
     timing: recordedWaitAfterReset(),
     renderer: [responseCountOf(renderer), boundaryResponseHeldOf(renderer)],
   };

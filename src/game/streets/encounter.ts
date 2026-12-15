@@ -43,7 +43,6 @@ export interface SpawnOptions extends EnemyFilter {
 }
 
 export interface EncounterState {
-  initialPlayerPending: boolean;
   unavailableSpawn: 'retry' | 'skip';
   scrollGate: ScrollGate;
   finished: boolean;
@@ -69,7 +68,6 @@ export interface EncounterContext {
 export class Encounter extends Script<boolean> {
   readonly definition: StreetDefinition;
   readonly encounter: EncounterState;
-  private spawnedThisTick = 0;
 
   constructor(
     protected readonly game: EncounterContext,
@@ -80,7 +78,6 @@ export class Encounter extends Script<boolean> {
     super();
     this.definition = scenario.definition;
     this.encounter = {
-      initialPlayerPending: true,
       unavailableSpawn: 'retry',
       scrollGate,
       finished: false,
@@ -91,15 +88,12 @@ export class Encounter extends Script<boolean> {
     return this.scenario.play(this, this.entryCheckpoint);
   }
 
-  advance(): { spawned: number } {
+  advance(): void {
     if (this.encounter.finished) {
-      return { spawned: 0 };
+      return;
     }
 
-    this.spawnedThisTick = 0;
     this.encounter.finished = this.tick().finished;
-
-    return { spawned: this.spawnedThisTick };
   }
 
   /** The name of the preset of the spawn that `cast` enters by. */
@@ -154,9 +148,6 @@ export class Encounter extends Script<boolean> {
         return ScriptSignal.Wait;
       }
 
-      this.spawnedThisTick += Number(result.initialized);
-      this.encounter.initialPlayerPending = false;
-
       // The first player spawn consumes this update even when allocation accepts without creating.
       return ScriptSignal.Pause;
     });
@@ -181,7 +172,6 @@ export class Encounter extends Script<boolean> {
         );
 
         accepted = result.accepted;
-        this.spawnedThisTick += Number(result.initialized);
 
         if (accepted && this.game.entities.items[free.slot]?.role === EntityKind.Player) {
           return ScriptSignal.Pause;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
+import { selectorOfCue } from './adapters/recorded/cue-numbers.mjs';
 import compiled from '../dist/game/audio/compiled-score.js';
 
 // The whole compiled score (cues, phrases, instruments, frequency unit) as the build produced it
@@ -8,17 +9,19 @@ import compiled from '../dist/game/audio/compiled-score.js';
 // is not meant to change the sound must leave this digest alone.
 const COMPILED_SCORE_DIGEST = '40b0255350c511231e55fe4287177557314f4c6428879ffd7bf48147b9d28944';
 
-// Each cue now also names the selector the game requests it by; the digest was taken without it.
-const withoutSelectors = {
+// The digest was taken with the cues in the order of their recorded selectors; the build lists them by
+// name now, so they are put back in the recorded order before hashing. (The cues once also carried
+// their selector; the game no longer needs it.)
+const inRecordedOrder = {
   ...compiled,
   cues: Object.fromEntries(
-    Object.entries(compiled.cues).map(([name, cue]) => [name, { ...cue, selector: undefined }]),
+    Object.entries(compiled.cues).sort(([a], [b]) => selectorOfCue(a) - selectorOfCue(b)),
   ),
 };
 
 test('the compiled score is unchanged', () => {
   assert.equal(
-    createHash('sha256').update(JSON.stringify(withoutSelectors)).digest('hex'),
+    createHash('sha256').update(JSON.stringify(inRecordedOrder)).digest('hex'),
     COMPILED_SCORE_DIGEST,
   );
 });

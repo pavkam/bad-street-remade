@@ -3,13 +3,8 @@ import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
-import {
-  ACTOR_CLASSES,
-  actorSpawns,
-  FAMILIES,
-  interactionsOf,
-  rolesOf,
-} from '../dist/game/actors/families.js';
+import { FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
+import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';

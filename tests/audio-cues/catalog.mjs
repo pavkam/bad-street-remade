@@ -84,17 +84,16 @@ export async function originalScoreRecords(root) {
     pathToFileURL(resolve(root, 'dist/game/audio/sound-cues.js'))
   );
   const unreachableDirectory = resolve(root, 'tests/audio-cues/unreachable-cues');
-  // The cues are numbered as the recordings number them, whatever the build calls them.
-  const selectors = recordedCueSelectors();
-  // A build from before the cues had names reads its score by their numbers.
-  const { cues } = await (codec.cueNames === undefined
-    ? codec.readScore(resolve(root, 'assets/music'), selectors, unreachableDirectory)
+  // A build from before the cues had names reads its score by their selectors; the cues are listed in
+  // the order of the recorded selectors whatever the build calls them.
+  const { cues: read } = await (codec.cueNames === undefined
+    ? codec.readScore(resolve(root, 'assets/music'), recordedCueSelectors(), unreachableDirectory)
     : codec.readScore(
         resolve(root, 'assets/music'),
         codec.cueNames(SoundCueId),
         unreachableDirectory,
-        selectors,
       ));
+  const cues = [...read].sort((a, b) => selectorOfCue(a.name) - selectorOfCue(b.name));
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const durationCode = new Map([
     [3, 0],

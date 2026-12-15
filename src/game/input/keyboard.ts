@@ -75,10 +75,6 @@ export class GameKeyboard {
     }
   }
 
-  get pending(): number {
-    return this.queued.length;
-  }
-
   readHeldButtons(): ButtonSet {
     return this.game.input.heldButtons;
   }

@@ -7,6 +7,7 @@ import { resetSessionWorkspace } from '../dist/game/session/reset.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { MotionPhase } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
+import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
 function fixture(behavior = SpawnBehavior.Default) {
   const game = new GameComponents(() => 0);
@@ -53,7 +54,7 @@ for (const [behavior, totalFrames] of [
     const actor = after.game.actors.get(1);
 
     assert.ok(actor);
-    assert.equal(actor.framesPresented, totalFrames);
+    assert.equal(framesPresented(actor), totalFrames);
     assert.equal(actor.removed, true);
     assert.deepEqual(after.releases, [1]);
   });
@@ -76,7 +77,7 @@ test('native actor instances are discarded when a slot is reused or the pool is 
     SpawnBehavior.NiceDogBubble,
   );
   assert.notEqual(game.actors.get(1), first);
-  assert.equal(first.running, false);
+  assert.equal(isRunning(first), false);
   game.actionFrames.advanceEntityActionFrames(services);
   assert.notEqual(game.actors.get(1), first);
   game.entityAssets.resetEntityPool();
@@ -89,7 +90,7 @@ test('shared recovery starts a native sequence and session reset disposes it', (
   game.actionFrames.advanceEntityActionFrames(services);
   const actor = game.actors.get(1);
 
-  assert.ok(actor.running);
+  assert.ok(isRunning(actor));
   const native = game.actors.get(1);
   const result = beginAction(
     native,
@@ -98,7 +99,7 @@ test('shared recovery starts a native sequence and session reset disposes it', (
   );
 
   assert.equal(result.kind, 'actor');
-  assert.equal(actor.running, true);
+  assert.equal(isRunning(actor), true);
   assert.equal(native.control.lastSelection.identity.name, 'recovery');
   resetSessionWorkspace(game);
   assert.equal(game.actors.get(1), undefined);

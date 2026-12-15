@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
+import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
+import { activeEncounter } from './adapters/engine-views.mjs';
 
 const selected = process.env.BADSTR_TEST_STREET ? Number(process.env.BADSTR_TEST_STREET) : null;
 const names = [
@@ -32,8 +33,8 @@ for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === 
       game.session.active.streetId = definition.id;
       game.session.active.checkpoint = checkpoint;
       game.stage.startActiveStreet();
-      assert.equal(game.stage.activeEncounter.definition, definition);
-      assert.equal(game.stage.activeEncounter.entryCheckpoint, entry);
+      assert.equal(activeEncounter(game.stage).definition, definition);
+      assert.equal(activeEncounter(game.stage).entryCheckpoint, entry);
     }
 
     const source = readFileSync(`src/scenarios/street-${names[definition.id]}.ts`, 'utf8');
@@ -87,6 +88,6 @@ test('native stage progression preserves the original variant order and rejects 
     assert.throws(() => game.stage.startActiveStreet(), /Unsupported stage/);
   }
 
-  assert.equal(game.stage.activeEncounter, null);
+  assert.equal(activeEncounter(game.stage), null);
   assert.throws(() => game.stage.advanceEncounters(), /No encounter/);
 });

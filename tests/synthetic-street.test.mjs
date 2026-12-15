@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
-import { ORIGINAL_SCENARIOS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
+import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { GameComponents } from '../dist/game/components.js';
 import { granny } from '../dist/game/actors/granny/spawn.js';
 import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
@@ -12,6 +13,7 @@ import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
+import { activeEncounter } from './adapters/engine-views.mjs';
 
 // A street authored from a definition and a scenario alone. It borrows the sixth street's
 // panorama and cast, follows the tenth street and hands on to the sixth.
@@ -92,7 +94,7 @@ for (const graphics of ['cga', 'ega']) {
             const variant = entries === 2 && advance ? 6 : 11;
 
             assert.equal(session.active.streetId, variant);
-            assert.equal(stage.activeEncounter.definition.id, variant);
+            assert.equal(activeEncounter(stage).definition.id, variant);
             assert.equal(session.active.checkpoint, checkpoint);
 
             return entries === 2;

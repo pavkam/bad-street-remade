@@ -13,7 +13,8 @@ import { Screen } from '../rendering/screen.js';
  */
 
 /** World units across one scene column (an actor's "pixel"); picture pixels per column are `Screen.pixelsPerColumn`. */
-export const SCENE_UNITS_PER_PIXEL = 2;
+const SCENE_UNITS_PER_PIXEL = 2;
+
 /**
  * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of
  * these units before any rule compares it (the DOS game counted whole scene columns). This is a
@@ -27,12 +28,7 @@ export const WORLD_WIDTH = 512;
 /** A page, and every position and row measured on it, wraps around after this many units. */
 export const PAGE_WIDTH = 256;
 
-/** Scene columns to world units, before any page wrap. */
-export function toWorldUnits(pixels: number): number {
-  return pixels * SCENE_UNITS_PER_PIXEL;
-}
-
-/** Scene columns from world units (the inverse of `toWorldUnits`). */
+/** Scene columns from world units. */
 export function toPixels(units: number): number {
   return units / SCENE_UNITS_PER_PIXEL;
 }

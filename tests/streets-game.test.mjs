@@ -2,6 +2,7 @@ import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { activeEncounter } from './adapters/engine-views.mjs';
 
 // The displayed eighth and ninth stages use content variants nine and eight.
 const successors = [2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
@@ -41,7 +42,7 @@ for (const graphics of ['cga', 'ega']) {
             const variant = entries === 2 && advance ? next : level;
 
             assert.equal(session.active.streetId, variant);
-            assert.equal(stage.activeEncounter.definition.id, variant);
+            assert.equal(activeEncounter(stage).definition.id, variant);
             assert.equal(session.active.checkpoint, checkpoint);
 
             return entries === 2;

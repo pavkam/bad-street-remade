@@ -458,9 +458,3 @@ export function interactionsOf(
     ),
   );
 }
-
-/** The built-in actor of every entity kind. */
-export const ACTOR_CLASSES: ActorClasses = actorClassesOf(FAMILIES);
-
-/** The built-in spawn presets, by preset name. */
-export const actorSpawns: Readonly<Record<string, ActorSpawn>> = spawnsOf(FAMILIES);

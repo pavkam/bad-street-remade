@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
 import { progressOf, setProgress } from './adapters/session-probe.mjs';
+import { pendingKeys } from './adapters/engine-views.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = new GameComponents();
@@ -80,7 +81,7 @@ test('keyboard buffering retains held controls on overflow and queued keys after
 
   keyboard.press('ArrowLeft', '3');
   keyboard.press('F2');
-  assert.equal(keyboard.pending, 15);
+  assert.equal(pendingKeys(keyboard), 15);
   assert.equal(maskOf(keyboard.readHeldButtons()), 4);
   assert.deepEqual(poll(), { exited: false, key: 'F1' });
   assert.equal(silences, 15);
@@ -92,7 +93,7 @@ test('keyboard buffering retains held controls on overflow and queued keys after
   keyboard.press('KeyX', '\x18');
   keyboard.press('F2');
   assert.deepEqual(poll(), { exited: true });
-  assert.equal(keyboard.pending, 1);
+  assert.equal(pendingKeys(keyboard), 1);
   assert.deepEqual(poll(), { exited: false, key: 'F2' });
   assert.equal(silences, 16);
 });

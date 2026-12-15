@@ -1,6 +1,7 @@
 // Serves street-composition.json: the composed street picture per entry and scroll column.
 import { createHash } from 'node:crypto';
 import { getPanorama } from '../../../dist/game/rendering/scene/panorama.js';
+import { pixelAt } from '../../adapters/engine-views.mjs';
 
 /** Every pixel of a street picture, left to right and top to bottom, however it is stored. */
 export function composedPixels(picture) {
@@ -8,7 +9,7 @@ export function composedPixels(picture) {
 
   for (let y = 0; y < picture.height; y++) {
     for (let x = 0; x < picture.width; x++) {
-      pixels[y * picture.width + x] = picture.pixelAt(x, y);
+      pixels[y * picture.width + x] = pixelAt(picture, x, y);
     }
   }
 

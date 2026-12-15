@@ -160,7 +160,6 @@ export function advanceAnimation(actor: Actor, services: ActorServices): void {
     }
   }
 
-  actor.game.entities.currentEntitySlot = actor.slot;
   requestLifecycleAction(actor);
   let result: ActorUpdate;
 
