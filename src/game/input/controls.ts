@@ -80,11 +80,6 @@ export class GameInput {
   pollFire(source: ControlSource): boolean {
     this.readActiveControls(source);
 
-    return this.isFireHeld();
-  }
-
-  /** Whether fire was down at the last poll, without polling again. */
-  isFireHeld(): boolean {
     return this.controls.attack;
   }
 }
