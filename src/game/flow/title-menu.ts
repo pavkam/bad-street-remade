@@ -65,6 +65,7 @@ export class TitleMenu {
     drawScreenText(state, screenText.menu, this.game.invalidateTiles);
     drawScreenText(
       state,
+      // The JOYSTICK choice is the original's menu; the browser game reads the keyboard for both.
       state.input.inputDevice === 'keyboard'
         ? screenText.keyboardControls
         : screenText.joystickControls,

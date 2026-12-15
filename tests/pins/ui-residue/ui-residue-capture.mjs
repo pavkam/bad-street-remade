@@ -8,6 +8,7 @@ import {
   directionConflictTable,
   entryScoreOf,
   entryTimeoutOf,
+  fireByteOf,
   menuStageOf,
   nameTilesOf,
   pollControls,
@@ -75,7 +76,7 @@ function controls() {
         device,
         raw,
         reading,
-        game.input.players.map(({ fireHistory, controls: held }) => [fireHistory, held]),
+        game.input.players.map((player) => [fireByteOf(player), player.controls]),
         game.input.isFireHeld(),
         source.activeLow(),
       ]);
