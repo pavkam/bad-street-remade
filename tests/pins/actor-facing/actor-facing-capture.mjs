@@ -1,5 +1,8 @@
-import { projectedFromPixels } from '../../adapters/projected.mjs';
-import { recordedInteractionFar, setInteractionFar } from '../../adapters/recorded-interaction.mjs';
+import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
+import {
+  recordedInteractionFar,
+  setInteractionFar,
+} from '../../adapters/recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { ActorDirection, Facing } from '../../../dist/game/entities/motion-rules.js';

@@ -4,11 +4,11 @@
 // them, so this shadows them from the same results: after a hit test, the hurt extent the geometry
 // states; after a facing towards the linked actor, the comparison face() makes (a comparison origin
 // of 390 and a bearing of 66 world units, as actors/actor.ts).
-import { Actor } from '../../dist/game/actors/actor.js';
-import { EntityGeometry } from '../../dist/game/entities/geometry.js';
-import { EntityPool } from '../../dist/game/entities/pool.js';
-import { Facing } from '../../dist/game/entities/motion-rules.js';
-import { worldCoordinate } from '../../dist/game/world/projection.js';
+import { Actor } from '../../../dist/game/actors/actor.js';
+import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
+import { EntityPool } from '../../../dist/game/entities/pool.js';
+import { Facing } from '../../../dist/game/entities/motion-rules.js';
+import { worldCoordinate } from '../../../dist/game/world/projection.js';
 import { recordedInteraction } from './projected.mjs';
 
 const COMPARISON_ORIGIN = 390;

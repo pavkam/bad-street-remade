@@ -1,8 +1,8 @@
 // Test adapter: the fixtures recorded an artwork variant as a number (0 to 9, 255 for a free slot);
 // the game refers to the variant's definition, undefined for a free slot.
 import { numberOfPose } from './pose-numbers.mjs';
-import { actorPoses } from '../../dist/game/actors/sheets.js';
-import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
+import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { ASSET_VARIANTS } from '../../../dist/game/entities/artwork-rules.js';
 
 const FREE_SLOT = 255;
 
