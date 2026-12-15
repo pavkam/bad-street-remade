@@ -44,7 +44,7 @@ export class MotorcyclistActor extends EffectActor {
   protected *finishMotorcyclistImpact(): ActorSequence {
     const move = moves.finishImpact;
 
-    this.hurt(move.healthCost);
+    this.loseStamina(move.healthCost);
     this.sound(move.finishCue);
     yield this.presentFrame(move.crash);
     this.award(move.scoreAward);

@@ -311,7 +311,7 @@ export abstract class Actor {
     state.framePhase = FramePhase.Pending;
   }
 
-  spawn(spawn: LinkedSpawn): boolean {
+  launch(spawn: LinkedSpawn): boolean {
     const free = this.game.entities.findFreeEntitySlot();
 
     if (
@@ -356,7 +356,7 @@ export abstract class Actor {
     return true;
   }
 
-  interact(interaction: ActorInteraction): boolean {
+  strike(interaction: ActorInteraction): boolean {
     const definition = requiredAt(this.game.interactions, interaction.definition);
 
     const found = this.game.geometry.findEntityForInteraction(this.slot, definition);
@@ -426,7 +426,7 @@ export abstract class Actor {
     this.game.score.award(additionForPoints(points), () => this.services.redrawLives());
   }
 
-  hurt(damage: number): void {
+  loseStamina(damage: number): void {
     this.state.health = Math.max(0, this.state.health - damage);
   }
 
@@ -490,7 +490,7 @@ export abstract class Actor {
     return false;
   }
 
-  saveCurrentAction(): boolean {
+  setAsideAction(): boolean {
     if (this.replacement) {
       this.suspended = this.replacement;
     } else if (this.sequence) {

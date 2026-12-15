@@ -35,7 +35,7 @@ export class BulldogActor extends CombatantActor {
     const move = COMBAT_MOVES.timeoutKnockback;
 
     this.triggerEntityTimeoutAction();
-    this.hurt(move.healthCost);
+    this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
@@ -99,7 +99,7 @@ export class BulldogActor extends CombatantActor {
     const move = moves.leapAttack;
 
     yield this.presentFrame(move.takeoff);
-    this.react('interruptible', () => this.saveCurrentAction(), {
+    this.react('interruptible', () => this.setAsideAction(), {
       create: () => this.linkedAttack(),
     });
 
@@ -113,8 +113,8 @@ export class BulldogActor extends CombatantActor {
   protected *linkedAttack(): ActorSequence {
     const move = moves.linkedAttack;
 
-    if (!this.interact(move.hit)) {
-      this.react('interruptible', () => this.saveCurrentAction(), {
+    if (!this.strike(move.hit)) {
+      this.react('interruptible', () => this.setAsideAction(), {
         create: () => this.linkedAttack(),
       });
       yield this.resume();

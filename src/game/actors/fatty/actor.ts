@@ -27,7 +27,7 @@ export class FattyActor extends CombatantActor {
   protected *approach(): ActorSequence {
     this.face('linked');
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.strike(),
+      create: () => this.bump(),
     });
 
     for (;;) {
@@ -35,7 +35,7 @@ export class FattyActor extends CombatantActor {
     }
   }
 
-  protected *strike(): ActorSequence {
+  protected *bump(): ActorSequence {
     const move = moves.strike;
 
     yield this.presentFrame(move.charge);
@@ -43,7 +43,7 @@ export class FattyActor extends CombatantActor {
 
     do {
       yield this.presentFrame(move.bump);
-      this.interact(move.hit);
+      this.strike(move.hit);
     } while (this.sharedCountLeft(passesFor(move.extraBumps)));
 
     this.state.actionMode = ActionMode.Interruptible;

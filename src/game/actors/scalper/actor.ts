@@ -108,14 +108,14 @@ export abstract class ScalperBaseActor extends Actor {
       yield this.presentFrame(move.openCoat);
 
       // Preserve both attempts and the allocation gate: it makes the bomb/life drops exclusive.
-      if (!this.randomAtLeast(move.skipBombThreshold) && !this.spawn(move.bomb)) {
+      if (!this.randomAtLeast(move.skipBombThreshold) && !this.launch(move.bomb)) {
         yield this.presentFrame(move.emptyHanded);
         yield* this.leaveScene();
 
         return;
       }
 
-      this.spawn(move.heart);
+      this.launch(move.heart);
       yield this.presentFrame(move.offered);
     }
 

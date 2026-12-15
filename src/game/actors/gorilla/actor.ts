@@ -124,7 +124,7 @@ export class GorillaActor extends CombatantActor {
     this.enableLinkedCommandBypass();
     yield this.presentFrame(move.windUp);
 
-    while (this.spawn(move.attack)) {
+    while (this.launch(move.attack)) {
       yield* this.presentFrames(move.throwSequence);
 
       if (!this.sharedCountLeft(passesFor(move.extraThrows))) {
@@ -148,7 +148,7 @@ export class GorillaActor extends CombatantActor {
 
       yield* this.presentFrames(move.ascent);
 
-      this.spawn(move.shockwave);
+      this.launch(move.shockwave);
 
       yield* this.presentFrames(move.descent);
 

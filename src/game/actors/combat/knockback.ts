@@ -55,7 +55,7 @@ export function* lowHitReaction(actor: CombatantActor): ActorSequence {
   actor.face('attacker');
   actor.sound(move.hitCue);
   yield actor.presentFrame(move.struck);
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield actor.presentFrame(move.flinch);
   yield* skidAway(actor, move.skid);
@@ -69,7 +69,7 @@ export function* upperHitReaction(actor: CombatantActor): ActorSequence {
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield* skidAway(actor, move.skid);
   yield actor.refresh();
@@ -93,7 +93,7 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
 
   yield* actor.presentFrames(move.tumble);
 
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield actor.presentFrame(move.landing);
   actor.replaceAsset(move.restoreVariant);
@@ -114,7 +114,7 @@ export function* linkedHitReaction(actor: CombatantActor): ActorSequence {
   actor.nudge(move.knockbackShift);
   yield actor.presentFrame(move.drop);
   yield actor.presentFrame(move.reeling);
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield* skidAway(actor, move.skid);
   yield actor.refresh();
@@ -132,7 +132,7 @@ export function* forwardHitReaction(actor: CombatantActor): ActorSequence {
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield* actor.playSteps(move.steps);
   yield actor.refresh();
@@ -145,7 +145,7 @@ export function* stoppedHitReaction(actor: CombatantActor): ActorSequence {
   actor.face('attacker');
   actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield* actor.playSteps(move.steps);
   yield actor.refresh();
@@ -156,7 +156,7 @@ export function* smallHitReaction(actor: CombatantActor): ActorSequence {
 
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
   yield* skidAway(actor, move.skid);
   yield actor.refresh();
