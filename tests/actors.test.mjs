@@ -7,7 +7,7 @@ import { MotionPhase } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 
 function fixture(behavior = SpawnBehavior.Default) {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();

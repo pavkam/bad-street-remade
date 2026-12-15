@@ -154,10 +154,8 @@ export class PlayerReactionMoves {
   }
 
   selectInteractionDamage(): number {
-    return requiredAt(
-      this.player.game.definitions.interactions,
-      this.player.state.interactionDescriptor,
-    ).damage;
+    return requiredAt(this.player.game.interactions, this.player.state.interactionDescriptor)
+      .damage;
   }
 
   targetRoleIsFatty(): boolean {

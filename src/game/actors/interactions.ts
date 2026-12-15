@@ -112,10 +112,14 @@ const BYTE_MASK = 255;
 
 /** The hits in index order with their reach as the bytes the geometry code reads. */
 export function interactionTable(
-  hits: Readonly<Record<InteractionId, HitDefinition>>,
+  hits: Readonly<Record<number, HitDefinition>>,
 ): readonly InteractionDefinition[] {
   return Array.from({ length: Object.keys(hits).length }, (_, id) => {
-    const definition = hits[id as InteractionId];
+    const definition = hits[id];
+
+    if (definition === undefined) {
+      throw new RangeError(`Missing hit ${String(id)}`);
+    }
 
     return {
       height: definition.height & BYTE_MASK,

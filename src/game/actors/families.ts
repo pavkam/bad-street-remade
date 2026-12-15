@@ -1,13 +1,8 @@
-import { SCORE_INSTRUMENTS, type ScoreInstruments } from '../audio/music.js';
-import {
-  ArtworkVariant,
-  ASSET_VARIANTS,
-  type AssetVariantDefinition,
-} from '../entities/artwork-rules.js';
+import { ArtworkVariant } from '../entities/artwork-rules.js';
 import type { ActorSpawn } from '../entities/entry.js';
 import { EntityKind } from '../entities/kinds.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
-import { firstSpriteImage, type Pose, spritePoses } from './sheets.js';
+import { firstSpriteImage } from './sheets.js';
 import {
   type HitDefinition,
   type InteractionDefinition,
@@ -15,7 +10,7 @@ import {
   interactionTable,
   UNREFERENCED_HIT,
 } from './interactions.js';
-import type { ActorClass } from './registry.js';
+import type { ActorClass, ActorClasses } from './registry.js';
 import { PlayerActor } from './player/actor.js';
 import { spawn as playerSpawn } from './player/spawn.js';
 import { hits as playerHits } from './player/hits.js';
@@ -72,21 +67,25 @@ import {
 import { hits as propsHits } from './props/hits.js';
 
 /** One kind of actor: the class that plays it and the artwork variant its pictures occupy. */
-interface ActorKind {
+export interface ActorKind {
   readonly actor: ActorClass;
   readonly artwork: number;
+  /** The global sprite image pose 0 of this kind's sheet shows; the built-in kinds' sheets know it. */
+  readonly firstFrame?: number;
 }
 
-/** What one family of actors brings to the game: its kinds, the presets it spawns and its hits. */
-interface ActorFamily<Kinds extends number, Presets extends number, Hits extends number> {
-  readonly kinds: Readonly<Record<Kinds, ActorKind>>;
-  readonly spawns: Readonly<Record<Presets, ActorSpawn>>;
-  readonly hits?: Readonly<Record<Hits, HitDefinition>>;
+/**
+ * What one family of actors brings to the game: its kinds (by entity kind), the presets it spawns
+ * (by preset number) and its hits (by interaction id). A game or test adds an enemy by passing a
+ * family beside the built-in ones (`GameComponentsOptions.families`).
+ */
+export interface ActorFamily {
+  readonly kinds: Readonly<Record<number, ActorKind>>;
+  readonly spawns: Readonly<Record<number, ActorSpawn>>;
+  readonly hits?: Readonly<Record<number, HitDefinition>>;
 }
 
-function family<Kinds extends number, Presets extends number, Hits extends number = never>(
-  declaration: ActorFamily<Kinds, Presets, Hits>,
-): ActorFamily<Kinds, Presets, Hits> {
+function family(declaration: ActorFamily): ActorFamily {
   return declaration;
 }
 
@@ -224,54 +223,20 @@ const props = family({
   hits: propsHits,
 });
 
-/** Every kind of actor; the compiler checks that none is missing. */
-const KINDS: Readonly<Record<EntityKind, ActorKind>> = {
-  ...player.kinds,
-  ...mafioso.kinds,
-  ...basketBaller.kinds,
-  ...granny.kinds,
-  ...gorilla.kinds,
-  ...bulldog.kinds,
-  ...karate.kinds,
-  ...fatty.kinds,
-  ...motorcyclist.kinds,
-  ...scalper.kinds,
-  ...props.kinds,
-};
-
-/** Every spawn preset; the compiler checks that none is missing. */
-export const actorSpawns: Readonly<Record<SpawnPreset, ActorSpawn>> = {
-  ...player.spawns,
-  ...mafioso.spawns,
-  ...basketBaller.spawns,
-  ...granny.spawns,
-  ...gorilla.spawns,
-  ...bulldog.spawns,
-  ...karate.spawns,
-  ...fatty.spawns,
-  ...motorcyclist.spawns,
-  ...scalper.spawns,
-  ...props.spawns,
-};
-
-/** Every hit by id; the compiler checks coverage. */
-const HITS: Readonly<Record<InteractionId, HitDefinition>> = {
-  ...playerHits,
-  ...mafiosoHits,
-  ...basketBallerHits,
-  ...gorillaHits,
-  ...bulldogHits,
-  ...karateHits,
-  ...fattyHits,
-  ...motorcyclistHits,
-  ...propsHits,
-  [InteractionId.Unreferenced]: UNREFERENCED_HIT,
-};
-
-/** The built-in actor of every entity kind. */
-export const ACTOR_CLASSES: Readonly<Record<EntityKind, ActorClass>> = Object.fromEntries(
-  Object.entries(KINDS).map(([kind, { actor }]) => [kind, actor]),
-) as Record<EntityKind, ActorClass>;
+/** The families the original game has, in the order of their kinds. */
+export const FAMILIES: readonly ActorFamily[] = [
+  player,
+  mafioso,
+  basketBaller,
+  granny,
+  gorilla,
+  bulldog,
+  karate,
+  fatty,
+  motorcyclist,
+  scalper,
+  props,
+];
 
 /** What the artwork and action code know about a kind: its artwork and where its sprites start. */
 export interface EntityRoleDefinition {
@@ -280,28 +245,55 @@ export interface EntityRoleDefinition {
   readonly firstFrame: number;
 }
 
-/** The roles in kind order. */
-const ENTITY_ROLES: readonly EntityRoleDefinition[] = Object.values(EntityKind).map((kind) => ({
-  assetVariant: KINDS[kind].artwork,
-  firstFrame: firstSpriteImage(kind),
-}));
-
-/** Immutable source definitions are shared; per-game state is never stored here. */
-export interface GameDefinitions {
-  readonly variants: readonly AssetVariantDefinition[];
-  /** Spawn presets by preset number; a game may register presets beside the built-in ones. */
-  readonly spawns: Readonly<Record<number, ActorSpawn>>;
-  readonly roles: readonly EntityRoleDefinition[];
-  readonly frames: readonly Pose[];
-  readonly interactions: readonly InteractionDefinition[];
-  readonly instruments: ScoreInstruments;
+/** The actor class of every entity kind of `families`, by kind. */
+export function actorClassesOf(families: readonly ActorFamily[]): ActorClasses {
+  return Object.fromEntries(
+    families.flatMap(({ kinds }) =>
+      Object.entries(kinds).map(([kind, { actor }]) => [kind, actor] as const),
+    ),
+  );
 }
 
-export const GAME_DEFINITIONS: GameDefinitions = {
-  variants: ASSET_VARIANTS,
-  spawns: actorSpawns,
-  roles: ENTITY_ROLES,
-  frames: spritePoses,
-  interactions: interactionTable(HITS),
-  instruments: SCORE_INSTRUMENTS,
-};
+/** The roles of `families` in kind order (the kinds must be numbered without a gap). */
+export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDefinition[] {
+  const roles: EntityRoleDefinition[] = [];
+
+  for (const { kinds } of families) {
+    for (const [kind, { artwork, firstFrame }] of Object.entries(kinds)) {
+      roles[Number(kind)] = {
+        assetVariant: artwork,
+        firstFrame: firstFrame ?? firstSpriteImage(Number(kind)),
+      };
+    }
+  }
+
+  return roles;
+}
+
+/** Every spawn preset of `families`, by preset number. */
+export function spawnsOf(families: readonly ActorFamily[]): Readonly<Record<number, ActorSpawn>> {
+  return families.reduce<Record<number, ActorSpawn>>(
+    (all, { spawns }) => Object.assign(all, spawns),
+    {},
+  );
+}
+
+/**
+ * Every hit of `families` as the geometry code reads it, by interaction id. The hit no move
+ * requests (`UNREFERENCED_HIT`) fills its place, which the recorded fixtures index past.
+ */
+export function interactionsOf(families: readonly ActorFamily[]): readonly InteractionDefinition[] {
+  return interactionTable({
+    [InteractionId.Unreferenced]: UNREFERENCED_HIT,
+    ...families.reduce<Record<number, HitDefinition>>(
+      (all, { hits }) => Object.assign(all, hits),
+      {},
+    ),
+  });
+}
+
+/** The built-in actor of every entity kind. */
+export const ACTOR_CLASSES: ActorClasses = actorClassesOf(FAMILIES);
+
+/** The built-in spawn presets, by preset number. */
+export const actorSpawns: Readonly<Record<number, ActorSpawn>> = spawnsOf(FAMILIES);

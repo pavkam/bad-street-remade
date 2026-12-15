@@ -1,5 +1,5 @@
 import { ActionMode, type Impact } from '../actors/action.js';
-import { ArtworkVariant, NO_LANE } from './artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing, FramePhase, FrameState } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
@@ -7,7 +7,8 @@ import { LANE_BAND_HEIGHT } from './entity-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
 
-import type { GameDefinitions } from '../actors/families.js';
+import type { InteractionDefinition } from '../actors/interactions.js';
+import type { Pose } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
 import type { EntityPool, SlotSearch } from './pool.js';
 
@@ -79,7 +80,9 @@ function horizontalExtent(
 /** Measures where each entity is, what it touches and what it overlaps. */
 export class EntityGeometry {
   constructor(
-    private readonly definitions: GameDefinitions,
+    private readonly frames: readonly Pose[],
+    private readonly variants: readonly AssetVariantDefinition[],
+    private readonly interactions: readonly InteractionDefinition[],
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
   ) {}
@@ -92,12 +95,12 @@ export class EntityGeometry {
   frameDefinition(frame: number): PoseGeometry {
     return frame === FrameState.Uninitialized
       ? UNINITIALIZED_POSE_GEOMETRY
-      : requiredAt(this.definitions.frames, frame);
+      : requiredAt(this.frames, frame);
   }
 
   /** Pixels between a pose's two origins: facing right at its anchor, facing left at the far edge. */
   mirrorOffsetPixels(variant: number, frame: number): number {
-    return requiredAt(this.definitions.variants, variant).width - this.frameAnchor(frame);
+    return requiredAt(this.variants, variant).width - this.frameAnchor(frame);
   }
 
   /** The same offset in scene units, wrapped to a byte as the original stores it. */
@@ -118,7 +121,7 @@ export class EntityGeometry {
   measureFarAnchor(entity: number, selector: number): number {
     const actor = this.entities.slot(entity);
     const width = actor.geometryFacing
-      ? requiredAt(this.definitions.variants, actor.assetVariant).width
+      ? requiredAt(this.variants, actor.assetVariant).width
       : this.frameAnchor(selector);
 
     return wrapPixels(toWorldUnits(width));
@@ -135,7 +138,7 @@ export class EntityGeometry {
   ): boolean {
     const actor = this.entities.slot(entity);
     const target = this.entities.slot(candidate);
-    const reach = requiredAt(this.definitions.interactions, interactionIndex(descriptor));
+    const reach = requiredAt(this.interactions, interactionIndex(descriptor));
     const reachExtent = horizontalExtent(
       actor.projectedX,
       actor.geometryFacing !== Facing.Right,
@@ -173,7 +176,7 @@ export class EntityGeometry {
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const reachHeight = wrapRows(
-      wrapRows(toWorldUnits(requiredAt(this.definitions.interactions, descriptor).height)) +
+      wrapRows(toWorldUnits(requiredAt(this.interactions, descriptor).height)) +
         this.entities.slot(entity).groundRow,
     );
 
@@ -231,7 +234,7 @@ export class EntityGeometry {
     const actor = this.entities.slot(entity);
 
     const variant = actor.assetVariant;
-    const lane = requiredAt(this.definitions.variants, variant).heightLane;
+    const lane = requiredAt(this.variants, variant).heightLane;
 
     if (lane !== NO_LANE) {
       actor.framePhase = FramePhase.Pending;

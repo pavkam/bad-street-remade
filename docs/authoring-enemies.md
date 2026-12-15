@@ -38,7 +38,7 @@ A sheet that takes part in the shared hit reactions must put its reaction poses 
 numbers: `stance` 0, `walkSecond` 1, `walkThird` 2, `recoil` 4, `grounded` 5, `reel` 6, `head` 8, `flinch` 9
 (`tests/reaction-slots.test.mjs` lists them per sheet). A sheet that does not use the shared reactions
 is free of this. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
-the mafioso's role: `roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }]`.
+the mafioso's role (`firstFrame` and artwork of `rolesOf(FAMILIES)[EntityKind.Mafioso]`).
 
 A role (`EntityRoleDefinition`) is `{ assetVariant, firstFrame }`: the artwork variant that decides the
 sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the global image number of pose 0.
@@ -87,9 +87,9 @@ A hit is what an attack reaches and does. The registered form is `InteractionDef
   height grows downward, so above the ground is negative**.
 - The game stores them as bytes, so a registered definition writes a negative value as a byte
   (`-20 & 255`). The built-in `HITS` table in `src/game/actors/interactions.ts` is written signed and converted by
-  `INTERACTION_TABLE`; a new enemy pushes the byte form onto `definitions.interactions`.
-- The hit's id is its index in `definitions.interactions`. It is also what the struck actor remembers as
-  the hit that struck it. The test takes the next free id: `GAME_DEFINITIONS.interactions.length`.
+  `INTERACTION_TABLE`; a family's `hits` are written signed like the built-in ones, and `interactionsOf(families)` converts them.
+- The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
+  the hit that struck it. The test takes the next free id: `interactionsOf(FAMILIES).length`.
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
   `damage` is the health it costs the player. Both must be set; a hit without damage is a
   missing-data error when the player reacts to it.
@@ -162,41 +162,48 @@ injects its random source and the replays rely on the order of draws.
 
 ## 6. Registering
 
-A game is built from three things, all injectable. Nothing global is edited:
+A game is built from its families of actors (and its streets), both injectable. Nothing global is
+edited. A family (`ActorFamily` in `src/game/actors/families.ts`) brings its kinds, the presets it
+spawns and its hits; the game derives its roles, spawn presets, hit table and actor classes from the
+list it is given:
 
 ```js
-const definitions = {
-  ...GAME_DEFINITIONS,
-  roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }],
+const BRAWLER = {
+  kinds: {
+    [BRAWLER_KIND]: {
+      actor: BrawlerActor,
+      artwork: MAFIOSO.assetVariant,
+      firstFrame: MAFIOSO.firstFrame,
+    },
+  },
   spawns: {
-    ...GAME_DEFINITIONS.spawns,
     [BRAWLER_PRESET]: {
       role: BRAWLER_KIND,
       health: 2,
       entry: { sceneX: 380, facing: Facing.Left },
     },
   },
-  interactions: [...GAME_DEFINITIONS.interactions, BRAWLER_HIT_DEFINITION],
+  hits: {
+    [BRAWLER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 },
+  },
 };
-new GameComponents(definitions, random, {
-  actorClasses: { ...ACTOR_CLASSES, [BRAWLER_KIND]: BrawlerActor },
-});
+new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Kind.** `Entity.role`, `ActorSpawn.role` and `definitions.roles` are indexed by kind number. The next
-  free kind is the length of `roles`, and `actorClasses` must hold the class under the same key (the
-  roster reads `actorClasses[role]`; `ACTOR_CLASSES` is a `Record` keyed by `EntityKind`, so a built-in kind cannot be left out).
-- **Preset.** `definitions.spawns` is keyed by preset number; `ActorSpawn` has the kind, starting
-  health, entry position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors
-  with a timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.
-- **Constructor.** `GameComponents(definitions?, randomInteger?, { streets?, actorClasses? })`. The defaults
-  are the shipped game, so existing callers are unaffected.
+- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are indexed by kind number. The next free
+  kind is the number of kinds in `FAMILIES`; the family's `kinds` entry holds the actor class, the
+  artwork variant and (for a sheet of its own) where its poses start (`firstFrame`).
+- **Preset.** `spawns` is keyed by preset number; `ActorSpawn` has the kind, starting health, entry
+  position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors with a
+  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.
+- **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`. The defaults are the
+  shipped game, so existing callers are unaffected.
 
 ## 7. Spawning from a scenario
 
 Streets are authored as stage generators in `src/scenarios/` and registered through `StreetRegistry`
-(see `tests/synthetic-street.test.mjs`). A scenario asks for a preset, and the pool initializes the
-entity from `definitions.spawns`, which in turn builds the actor from `actorClasses`. A test can skip the
+(see `tests/synthetic-street.test.mjs`). A scenario asks for a family (`scene.spawn(mafioso, label, { from: 'left' })`), and the pool initializes the
+entity from the game's spawns, which in turn builds the actor from its kind's class. A test can skip the
 street and initialize the slot directly:
 
 ```js
@@ -222,7 +229,7 @@ game.frames.updateEntitySpriteFrames();
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
 health fell, the role became `EntityRole.Unused`, the drawn frame is `firstFrame + frameSelector`. Positions
 and `projectedX` only advance when the geometry step runs, so leave it in the loop. Also assert that the
-shipped definitions and class list are unchanged. For anything that reaches the picture or sound, run
+shipped families are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs
 `npm run verify:reference` as well.
 

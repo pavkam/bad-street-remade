@@ -223,7 +223,7 @@ function demoGestures() {
   const rows = [];
 
   for (const draw of [0, 3, 7, 15]) {
-    const game = new GameComponents(undefined, () => draw);
+    const game = new GameComponents(() => draw);
     const input = game.input;
     const held = [];
 

@@ -33,7 +33,7 @@ function digest(parts) {
 }
 
 function newGame() {
-  return new GameComponents(undefined, () => 0);
+  return new GameComponents(() => 0);
 }
 
 export function captureEntityResidue() {

@@ -224,9 +224,9 @@ export abstract class ActorWorld extends Actor {
       facing === Facing.Right
         ? spawn.xOffset
         : sceneCoordinate(
-            requiredAt(this.game.definitions.variants, this.state.assetVariant).linkedAnchorWidth -
+            requiredAt(this.game.variants, this.state.assetVariant).linkedAnchorWidth -
               spawn.xOffset -
-              requiredAt(this.game.definitions.variants, created.assetVariant).linkedAnchorWidth,
+              requiredAt(this.game.variants, created.assetVariant).linkedAnchorWidth,
           );
     const signed = signedByte(offset);
 
@@ -239,7 +239,7 @@ export abstract class ActorWorld extends Actor {
   }
 
   interact(interaction: ActorInteraction): boolean {
-    const definition = requiredAt(this.game.definitions.interactions, interaction.definition);
+    const definition = requiredAt(this.game.interactions, interaction.definition);
 
     const found = this.game.geometry.findEntityForDescriptor(
       this.slot,
@@ -292,7 +292,7 @@ export abstract class ActorWorld extends Actor {
           this.game.geometry.measureNearAnchor(this.slot, frame) -
           ownX
         : this.state.linkedAnchorX +
-          requiredAt(this.game.definitions.variants, linked.assetVariant).linkedAnchorWidth -
+          requiredAt(this.game.variants, linked.assetVariant).linkedAnchorWidth -
           this.state.linkedAnchorDelta -
           this.game.geometry.measureFarAnchor(this.slot, frame) -
           ownX;

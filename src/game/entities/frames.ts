@@ -3,14 +3,14 @@ import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 import { FramePhase } from './motion-rules.js';
 import { requiredAt } from '../encoding.js';
 
-import type { GameDefinitions } from '../actors/families.js';
+import type { EntityRoleDefinition } from '../actors/families.js';
 import type { EntityPool } from './pool.js';
 
 /** Resolves each entity's frame selector to the picture it draws. */
 export class EntityFrames {
   constructor(
     private readonly entities: EntityPool,
-    private readonly roles: GameDefinitions['roles'],
+    private readonly roles: readonly EntityRoleDefinition[],
   ) {}
 
   /** Select an animation image; the browser renders sprite pixels directly. */

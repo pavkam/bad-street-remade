@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GAME_DEFINITIONS } from '../dist/game/actors/families.js';
+import { FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
 import { purseThrowThreshold } from '../dist/game/actors/granny/moves.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw
@@ -53,26 +53,21 @@ const REWARD_THRESHOLDS = [
 
 test('hit definitions keep their original bytes', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.interactions.map(({ height, near, far, action }) => [
-      height,
-      near,
-      far,
-      action,
-    ]),
+    interactionsOf(FAMILIES).map(({ height, near, far, action }) => [height, near, far, action]),
     INTERACTIONS,
   );
 });
 
 test('entity roles keep their artwork variant', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.roles.map(({ assetVariant }) => assetVariant),
+    rolesOf(FAMILIES).map(({ assetVariant }) => assetVariant),
     ROLES,
   );
 });
 
 test('hit damage matches the original table', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.interactions.map(({ damage }) => damage),
+    interactionsOf(FAMILIES).map(({ damage }) => damage),
     DAMAGE,
   );
 });

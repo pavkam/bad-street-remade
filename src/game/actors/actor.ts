@@ -133,7 +133,7 @@ export abstract class Actor {
     this.state.frameDurationCopy = frame.duration;
 
     if (frame.verticalStep === 'ground') {
-      const variant = this.game.definitions.variants[this.state.assetVariant];
+      const variant = this.game.variants[this.state.assetVariant];
 
       if (!variant) {
         throw new Error('Actor has no artwork variant');

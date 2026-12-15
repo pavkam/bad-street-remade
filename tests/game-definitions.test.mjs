@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { GAME_DEFINITIONS } from '../dist/game/actors/families.js';
+import { actorSpawns, FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
+import { ASSET_VARIANTS } from '../dist/game/entities/artwork-rules.js';
+import { spritePoses } from '../dist/game/actors/sheets.js';
 import { legacyHitIds } from './adapters/legacy-names.mjs';
 import { InteractionId } from '../dist/game/actors/interactions.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
@@ -13,7 +15,11 @@ import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 const PINNED = '6fd48639d77e3219cb109400d983dfa29cfbbf96c641ce35575964a9e7b2f13d';
 
 test('the assembled game definitions and their numbering are unchanged', () => {
-  const { variants, spawns, roles, frames, interactions } = GAME_DEFINITIONS;
+  const variants = ASSET_VARIANTS;
+  const spawns = actorSpawns;
+  const roles = rolesOf(FAMILIES);
+  const frames = spritePoses;
+  const interactions = interactionsOf(FAMILIES);
   const assembled = JSON.stringify({
     kinds: EntityKind,
     presets: SpawnPreset,
