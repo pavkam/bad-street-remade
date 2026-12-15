@@ -52,7 +52,7 @@ only groups the classes.
 | Menu-started clears                           | `victory` (Level 2), `ending-1`, `ending-3`                                                                                | Tag recorder                                                                                                                |
 | Checkpoint-started clears                     | `ending-4` to `ending-10` (Levels 6, 8 and 9 mark the spawn schedule finished at a recorded frame in both implementations) | Tag recorder                                                                                                                |
 | Level 6 karate follow-up and restart          | `karate-followup`                                                                                                          | Tag recorder                                                                                                                |
-| Input-only clears from the opening            | `clear-4`, `clear-5`, `clear-6`, `clear-7`, `clear-10`                                                                     | Original, through [`extra.mjs`](../tools/reference/observations/extra.mjs); keys from a beam search that drove the original |
+| Input-only clears from the opening            | `clear-4`, `clear-5`, `clear-6`, `clear-7`, `clear-8`, `clear-10`                                                          | Original, through [`extra.mjs`](../tools/reference/observations/extra.mjs); keys from a beam search that drove the original |
 | Lost life and continue from the opening       | `death-1`, `-2`, `-3`, `-5`, `-7`, `-8`, `-9`, `-10`                                                                       | Original, through `extra.mjs`; keys from [`death.mjs`](../tools/reference/route-search/death.mjs)                           |
 | Lost life after a checkpoint, restart from it | `death-4-cp1`, `death-5-cp1`, `death-6-cp1`, `death-10-cp2`                                                                | Original, through `extra.mjs`; clear prefix then released keys                                                              |
 | Deep death, Levels 8 and 9                    | `death-8-deep` (world column 174, checkpoints 1 and 2 earned), `death-9-deep` (column 236, checkpoints 1 and 2 earned)     | Original, through `extra.mjs`; best failed beam run, then `death.mjs` with `PREFIX_TAPE`                                    |
@@ -88,7 +88,7 @@ the same way.
 
 ## Known gaps
 
-- **No input-only clear for Levels 8 and 9.** Their endings are covered only by the checkpoint-started tapes `ending-8` and `ending-9`, which mark the spawn schedule finished at a recorded frame. Searches (dozens of beam configurations over several hours, in two rounds) did not find a winning tape, so the board item stays open. Their opening, ending, death/continue and checkpoint-earned are covered, and the deep death tapes `death-8-deep` and `death-9-deep` replay the longest searched routes (frames 1,141 and 2,335 of the street, ending in a lost life at world column 174 and 236) on the original and the candidate, in CGA and EGA, with every 32-frame state and pixel digest equal. Level 9's tape reaches column 236, past the 233 columns of the art.
+- **Level 8 has an input-only clear (`clear-8`), Level 9 has none.** `clear-8` (1,960 key edges, successor at stage frame 1,707, checkpoints at frames 354 and 1,214, no life lost) was found by the segment-wise search `tools/reference/route-search/beam-segment.mjs`: the earlier whole-street beams died at the first karate/mafioso fights or in the final karate trio with 2 stamina, so the search kept stamina high through the fights and timed the final scalper. Level 9's ending is covered only by the checkpoint-started tape `ending-9`, which marks the spawn schedule finished at a recorded frame. Searches for Level 9 (dozens of beam configurations over several hours, in two rounds) did not find a winning tape, so its board item stays open. Their opening, ending, death/continue and checkpoint-earned are covered, and the deep death tapes `death-8-deep` and `death-9-deep` replay the longest searched routes (frames 1,141 and 2,335 of the street, ending in a lost life at world column 174 and 236) on the original and the candidate, in CGA and EGA, with every 32-frame state and pixel digest equal. Level 9's tape reaches column 236, past the 233 columns of the art.
 - **No death after a checkpoint for Levels 1, 2, 3 and 7** (Levels 8 and 9 have one deep in the street, after checkpoint 2). Level 7 was tried: standing still after checkpoint 1 only ends the run after the stage clock drains stamina, 2,359 frames, so no cheap route exists.
 - **No checkpoint-entry tape for Levels 1 to 3.** Their checkpoints are covered only as earned during the menu clears.
 - **Level 5 checkpoint-2 street patch**: the `clear-5` search found that the candidate painted beyond the street picture at the checkpoint-2 patch. It was fixed (board #375: the street scenery repeats past the art) and `clear-5` now matches the original in both profiles.
@@ -110,6 +110,28 @@ regenerated. A test adapter reads the current domain value and rebuilds the stor
 compares the same bytes: shared adapters are in `tests/adapters/` and each fixture's capture module in
 `tests/pins/<fixture>/` (see [tests/README.md](../tests/README.md)). A fixture that fails after a change
 means behaviour changed, not that the fixture is stale.
+
+### Session rules kept as the original computed them
+
+These rules look odd but are verified; each is a named rule in `src/game/session` and is pinned.
+
+- **Stage completion byte.** A street's end is one byte (250 while played, 25 down to 0 once the last
+  opponent is gone, the wrap past 0 ends it); `session/stage-completion.ts` is its only reader and
+  keeps the pinned unreachable values (1, 0x80, 0xff) behaving as in the original.
+- **Player turn.** Ordinals 1 and 2 trade places on a lost life. The original swapped them with an
+  exclusive-or of 3, which also maps 0 to 3; ordinal 0 (no game) never reaches the swap
+  (`tests/player-ordinal.test.mjs`).
+- **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit counts from whole tens of
+  seconds minus the checkpoint penalty (0, 30, 40, 60), at least 30 seconds
+  (`GameParameters.stage`).
+- **Time bonus and lives bar.** The lives-bar redraw feeds its cell into the tens addition, so player two
+  with five lives ends 49,999 points / 2 lives / 1 s at 57,304 and player one at 55,004
+  (`tests/pins/time-bonus/time-bonus-cases.mjs`).
+- **Player spawn record.** The 20 spawn bytes per player the original keeps (`g_0000_7860`, `g_0000_7874`)
+  are only swapped and cleared, never read; the game no longer holds them and the pins keep them (see
+  [removed-actor-routines](removed-actor-routines.md)).
+- **Sound.** Cue selectors, priorities and the compiled score are pinned by digest; a cue replaces the
+  playing one only with a higher priority.
 
 ## Reproduce
 

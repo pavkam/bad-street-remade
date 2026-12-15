@@ -2,7 +2,7 @@ import { requiredAt } from '../encoding.js';
 import { AUDIBLE_FLOOR_HZ, refreshBand, sameRefreshOffset } from './frequency.js';
 import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
 import type { VoiceSignal } from './part.js';
-import type { GameComponents } from '../components.js';
+import type { ScorePlayer } from './score-player.js';
 
 export interface GameSpeaker {
   playTone(frequencyHz: number): void;
@@ -47,10 +47,15 @@ class VoiceEnvelope {
 /** The speaker alternates between the music's outer voices; the inner voice never drives it. */
 const OUTER_VOICES = { first: 0, last: 2 } as const;
 
+/** What the speaker mixer reads of the game: the score player's voices and sound switch. */
+export interface SpeakerMixerContext {
+  readonly audio: Pick<ScorePlayer, 'soundEnabled' | 'signals' | 'speakerVoiceCursor'>;
+}
+
 export class SpeakerMixer {
   private readonly first = new VoiceEnvelope();
   private readonly last = new VoiceEnvelope();
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: SpeakerMixerContext) {}
   playNoiseBurst(speaker: GameSpeaker): number {
     if (!this.game.audio.soundEnabled) {
       return 0;

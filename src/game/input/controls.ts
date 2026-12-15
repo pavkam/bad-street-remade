@@ -1,7 +1,7 @@
 import { drawAttractGesture } from './attract-demo.js';
 import { ControlButton } from './control-button.js';
 
-import type { GameComponents } from '../components.js';
+import type { RandomInteger } from '../random.js';
 
 /** The controls the player chose in the menu. */
 export type InputDevice = 'keyboard' | 'joystick';
@@ -37,6 +37,11 @@ function shiftFireHistory(history: number, fire: boolean): number {
   return (history >>> 1) | (fire ? NEWEST_FIRE_SAMPLE : 0);
 }
 
+/** What the controls need of the game: the random source of the attract demo's gestures. */
+export interface GameInputContext {
+  readonly randomInteger: RandomInteger;
+}
+
 /** Reads the controls each update, and keeps each player's fire history and the demo's held buttons. */
 export class GameInput {
   inputDevice: InputDevice = 'keyboard';
@@ -47,7 +52,7 @@ export class GameInput {
   private heldDemoButtons = 0;
   players: PlayerControls[] = Array.from({ length: 2 }, () => ({ fireHistory: 0, controls: 0 }));
 
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: GameInputContext) {}
 
   /** Drop the chosen device, any buffered key, the demo controls and each player's held buttons. */
   resetForNewSession(): void {

@@ -1,4 +1,7 @@
-import { cast } from './cast.js';
+import { gorilla } from '../game/actors/gorilla/spawn.js';
+import { granny } from '../game/actors/granny/spawn.js';
+import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
@@ -40,29 +43,41 @@ export function* playSecondStreet(
   yield scene.spawnPlayer('Enter the second street');
 
   if (entry === 'opening') {
-    yield scene.spawn(cast.leftFacingMafioso, 'First mafioso');
-    yield scene.spawn(cast.leftFacingGranny, 'Opening granny');
+    yield scene.spawn(mafioso, 'First mafioso', { from: 'right' });
+    yield scene.spawn(granny, 'Opening granny', { from: 'right' });
     yield scene.waitPast(landmarks.patrolWave);
     scene.triggerEnemyTimeouts();
     do {
-      yield scene.spawn(cast.leftFacingMafioso, 'Patrol wave', SpawnBehavior.Patrol);
+      yield scene.spawn(mafioso, 'Patrol wave', { from: 'right', behavior: SpawnBehavior.Patrol });
     } while (yield scene.repeatThrough(landmarks.rushingMafioso));
 
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.leftFacingMafioso, 'Rushing mafioso', SpawnBehavior.FastApproach);
+    yield scene.spawn(mafioso, 'Rushing mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
     yield scene.waitPast(landmarks.scalperPatrol);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.leftFacingMafioso, 'Scalper escort', SpawnBehavior.FastApproach);
-    yield scene.spawn(cast.scalper, 'Scalper patrol', SpawnBehavior.Patrol);
+    yield scene.spawn(mafioso, 'Scalper escort', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
+    yield scene.spawn(scalper, 'Scalper patrol', { behavior: SpawnBehavior.Patrol });
     yield scene.waitPast(landmarks.returningPatrol);
-    scene.triggerEnemyTimeouts(cast.leftFacingMafioso);
-    yield scene.spawn(cast.leftFacingMafioso, 'Returning patrol', SpawnBehavior.Patrol);
+    scene.triggerEnemyTimeouts(mafioso, { from: 'right' });
+    yield scene.spawn(mafioso, 'Returning patrol', {
+      from: 'right',
+      behavior: SpawnBehavior.Patrol,
+    });
     yield scene.waitPast(landmarks.checkpointApproach);
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.leftFacingMafioso, 'Checkpoint approach', SpawnBehavior.FastApproach);
+    yield scene.spawn(mafioso, 'Checkpoint approach', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
     yield scene.waitPast(landmarks.gorillaFight);
     scene.triggerEnemyTimeouts();
-    yield* fightCheckpointGuard(scene, cast.gorilla, {
+    yield* fightCheckpointGuard(scene, gorilla, {
       guard: 'Checkpoint gorilla',
       cleared: 'Clear the gorilla',
     });
@@ -70,22 +85,31 @@ export function* playSecondStreet(
   }
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.leftFacingMafioso, 'Opening rush', SpawnBehavior.FastApproach);
-  yield scene.spawn(cast.rightFacingMafioso, 'Crossing patrol', SpawnBehavior.Patrol);
+  yield scene.spawn(mafioso, 'Opening rush', {
+    from: 'right',
+    behavior: SpawnBehavior.FastApproach,
+  });
+  yield scene.spawn(mafioso, 'Crossing patrol', { from: 'left', behavior: SpawnBehavior.Patrol });
   yield scene.waitPast(landmarks.crossingPair);
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.rightFacingMafioso, 'Returning mafioso');
-  yield scene.spawn(cast.leftFacingMafioso, 'Second rush', SpawnBehavior.FastApproach);
+  yield scene.spawn(mafioso, 'Returning mafioso', { from: 'left' });
+  yield scene.spawn(mafioso, 'Second rush', {
+    from: 'right',
+    behavior: SpawnBehavior.FastApproach,
+  });
   yield scene.waitPast(landmarks.scalperWave);
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.scalper, 'Scalper');
+  yield scene.spawn(scalper, 'Scalper');
   do {
-    yield scene.spawn(cast.leftFacingMafioso, 'Mafioso wave', SpawnBehavior.FastApproach);
+    yield scene.spawn(mafioso, 'Mafioso wave', {
+      from: 'right',
+      behavior: SpawnBehavior.FastApproach,
+    });
   } while (yield scene.repeatThrough(landmarks.lastGorilla));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.leftFacingMafioso, 'Final rush', SpawnBehavior.FastApproach);
-  yield scene.spawn(cast.gorilla, 'Last gorilla');
-  yield scene.waitForEnemies(cast.gorilla, 'Clear the gorilla');
+  yield scene.spawn(mafioso, 'Final rush', { from: 'right', behavior: SpawnBehavior.FastApproach });
+  yield scene.spawn(gorilla, 'Last gorilla');
+  yield scene.waitForEnemies(gorilla, 'Clear the gorilla');
   scene.triggerEnemyTimeouts();
 }

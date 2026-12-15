@@ -1,4 +1,4 @@
-import { hasShortActionBank } from '../../data/artwork-rules.js';
+import { hasShortActionBank } from '../entities/artwork-rules.js';
 import {
   type ActionIdentity,
   ActionMode,
@@ -26,7 +26,7 @@ import { ControlButton } from '../input/control-button.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script } from '../scripting.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
-import { ActorWorld, isDepleted, RULES } from './actor-world.js';
+import { ActorWorld, isDepleted, RANDOM_RANGE } from './actor-world.js';
 
 export type { ActorFacing, ActorInteraction, LinkedSpawn } from './actor-world.js';
 
@@ -50,14 +50,13 @@ class BehaviorScript extends Script {
 }
 interface SuspendedAction {
   readonly sequence: Script;
-  readonly name: string | null;
   readonly frames: number;
   readonly lastFrame: ActorWorld['lastFrame'];
 }
 
 /** Action ownership: reactions select methods, and suspended generators retain local progress. */
 
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
+import { COMBAT_MOVES } from './shared/combat-moves.js';
 
 export abstract class GameActor extends ActorWorld {
   private readonly reactions: Record<ReactionPhase, ActorReaction | null> = {
@@ -139,7 +138,7 @@ export abstract class GameActor extends ActorWorld {
     }
 
     this.behaviorValue = behavior;
-    this.start(behavior.name);
+    this.start();
   }
 
   beforeFrame(services: ActorServices): void {
@@ -183,7 +182,6 @@ export abstract class GameActor extends ActorWorld {
     if ('sequence' in suspended) {
       this.stop();
       this.sequence = suspended.sequence;
-      this.animationValue = suspended.name;
       this.framesPresented = suspended.frames;
       this.lastFrame = suspended.lastFrame;
     } else {
@@ -207,7 +205,6 @@ export abstract class GameActor extends ActorWorld {
     } else if (this.sequence) {
       this.suspended = {
         sequence: this.sequence,
-        name: this.animation,
         frames: this.framesPresented,
         lastFrame: this.lastFrame,
       };
@@ -217,7 +214,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   saveFixedAction(create: BehaviorFactory): void {
-    this.suspended = { name: 'fallingRecovery', create };
+    this.suspended = { create };
   }
 
   saveWhenFacingChanges(): boolean {
@@ -244,7 +241,6 @@ export abstract class GameActor extends ActorWorld {
 
     if (ready && reaction) {
       reaction.respond = {
-        name: 'refreshInput',
         create: () => this.refreshSelection(),
       };
     }
@@ -262,7 +258,6 @@ export abstract class GameActor extends ActorWorld {
 
     if (linked === LinkedState.Idle && reaction) {
       reaction.respond = {
-        name: 'restoreTransformedAsset',
         create: () => this.restoreTransformed(),
       };
     }
@@ -279,7 +274,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   select(
-    routine: BehaviorFactory,
+    behavior: BehaviorFactory,
     identity: string | ActionIdentity,
     policy: ActionPolicy = {},
   ): ActionSelection {
@@ -288,10 +283,7 @@ export abstract class GameActor extends ActorWorld {
       allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
-        name: routine.name
-          .replace(/^bound /, '')
-          .replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
-        create: routine,
+        create: behavior,
         acceptsRequest: policy.acceptsRequest ?? true,
       },
     };
@@ -541,7 +533,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   randomAtLeast(threshold: number): boolean {
-    return this.game.randomInteger(RULES.randomRange) >= threshold;
+    return this.game.randomInteger(RANDOM_RANGE) >= threshold;
   }
 
   /**

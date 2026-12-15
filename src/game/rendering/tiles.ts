@@ -1,12 +1,17 @@
 import { GlyphTile } from '../ui/font.js';
-import { hudInk, hudLayout } from '../../data/hud-layout.js';
-import type { ScreenLine } from '../ui/screen-text.js';
-import { MAX_PLAYER_LIVES } from '../session/players.js';
+import { hudInk, hudLayout } from '../ui/hud-layout.js';
+import type { ScreenLine, ScreenTextContext } from '../ui/screen-text.js';
+import { GameParameters } from '../parameters.js';
 import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
-import type { GameComponents } from '../components.js';
+import type { SceneRenderer } from './scene/renderer.js';
 import type { Score } from '../session/score-value.js';
+
+/** What drawing tiles needs of the game: the two tile layers. */
+export interface TileContext {
+  readonly renderer: Pick<SceneRenderer, 'primaryTiles' | 'overlayTiles'>;
+}
 
 export interface TileRectangle {
   left: number;
@@ -30,7 +35,7 @@ function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): vo
 }
 
 export function writePrimaryTile(
-  state: GameComponents,
+  state: TileContext,
   index: number,
   tile: number,
   invalidate: InvalidateTiles,
@@ -48,7 +53,7 @@ export function writePrimaryTile(
 }
 
 function writeOverlayTile(
-  state: GameComponents,
+  state: TileContext,
   index: number,
   color: number,
   invalidate: InvalidateTiles,
@@ -66,7 +71,7 @@ function writeOverlayTile(
 }
 
 export function drawScreenText(
-  state: GameComponents,
+  state: TileContext & ScreenTextContext,
   lines: readonly ScreenLine[],
   invalidate: InvalidateTiles,
   origin = 0,
@@ -88,7 +93,7 @@ export function drawScreenText(
 }
 
 export function drawScore(
-  state: GameComponents,
+  state: TileContext,
   destination: number,
   score: Score,
   invalidate: InvalidateTiles,
@@ -107,7 +112,7 @@ export function drawScore(
 }
 
 export function drawStaminaBarFrame(
-  state: GameComponents,
+  state: TileContext,
   destination: number,
   invalidate: InvalidateTiles,
 ): void {
@@ -123,7 +128,7 @@ export function drawStaminaBarFrame(
 }
 
 export function drawStaminaBarFill(
-  state: GameComponents,
+  state: TileContext,
   destination: number,
   stamina: number,
   invalidate: InvalidateTiles,
@@ -148,7 +153,7 @@ export interface DrawnLivesBar {
 }
 
 export function drawLivesBar(
-  state: GameComponents,
+  state: TileContext,
   rightCell: number,
   lives: number,
   invalidate: InvalidateTiles,
@@ -156,7 +161,7 @@ export function drawLivesBar(
   const { primaryTiles, overlayTiles } = state.renderer;
   const hasLives = lives > 0;
   // An empty bar has no end cap and clears one fewer cell on the left.
-  const leftCell = rightCell - MAX_PLAYER_LIVES - Number(hasLives);
+  const leftCell = rightCell - GameParameters.player.maxLives - Number(hasLives);
 
   primaryTiles.fill(0, leftCell, rightCell + 1);
 

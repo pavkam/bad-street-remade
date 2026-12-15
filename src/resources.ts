@@ -1,5 +1,5 @@
 import spriteArtwork from 'badstr:actor-artwork';
-import { spriteFiles } from './data/actor-poses.js';
+import { spriteFiles } from './game/actors/sheets.js';
 import {
   FONT_GLYPH_COUNT,
   FONT_SHEET_COLUMNS,
@@ -34,6 +34,7 @@ const BITMAP_MAGIC = 0x4d42;
 const RGB_MASK = 0xffffff;
 /** Byte offsets of the fields read from a Windows bitmap file and its 40-byte info header. */
 const BMP = {
+  signature: 0,
   fileSize: 2,
   pixelOffset: 10,
   headerSize: 14,
@@ -49,6 +50,9 @@ const FILE_HEADER_BYTES = 14;
 const INFO_HEADER_BYTES = 40;
 const PALETTE_ENTRY_BYTES = 4;
 const BITS_PER_PIXEL = 8;
+/** An indexed bitmap holds one colour plane, uncompressed. */
+const COLOR_PLANES = 1;
+const NO_COMPRESSION = 0;
 
 /** Read our uncompressed indexed BMP assets without color conversion losing palette indices. */
 export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
@@ -67,12 +71,12 @@ export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
   const paletteEnd = FILE_HEADER_BYTES + headerSize + colorCount * PALETTE_ENTRY_BYTES;
 
   if (
-    view.getUint16(0, true) !== BITMAP_MAGIC ||
+    view.getUint16(BMP.signature, true) !== BITMAP_MAGIC ||
     view.getUint32(BMP.fileSize, true) !== bytes.length ||
     headerSize !== INFO_HEADER_BYTES ||
-    view.getUint16(BMP.planes, true) !== 1 ||
+    view.getUint16(BMP.planes, true) !== COLOR_PLANES ||
     view.getUint16(BMP.bitsPerPixel, true) !== BITS_PER_PIXEL ||
-    view.getUint32(BMP.compression, true) !== 0 ||
+    view.getUint32(BMP.compression, true) !== NO_COMPRESSION ||
     width <= 0 ||
     height === 0 ||
     colorCount === 0 ||
@@ -110,13 +114,14 @@ export function decodeIndexedBitmap(bytes: Uint8Array): IndexedBitmap {
 
 /** Bundler imports are data URLs, so startup needs no separate image fetch. */
 export function decodeBitmapDataUrl(url: string): Uint8Array<ArrayBuffer> {
-  const match = /^data:image\/(?:bmp|x-ms-bmp);base64,([A-Za-z0-9+/=]+)$/.exec(url);
+  const match = /^data:image\/(?:bmp|x-ms-bmp);base64,(?<base64>[A-Za-z0-9+/=]+)$/.exec(url)?.groups
+    ?.base64;
 
-  if (!match) {
+  if (match === undefined) {
     throw new Error('Expected an embedded BMP asset');
   }
 
-  return Uint8Array.from(atob(requiredAt(match, 1)), (character) => character.charCodeAt(0));
+  return Uint8Array.from(atob(match), (character) => character.charCodeAt(0));
 }
 
 /** Shared character, interface and sprite pictures in their visible pixel order. */

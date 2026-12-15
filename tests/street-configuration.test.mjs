@@ -10,7 +10,7 @@ import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 test('level lookup returns authored definitions and preserves startup metadata', () => {
   const game = new GameComponents();
 
-  assert.equal('stages' in game.definitions, false);
+  assert.equal('stages' in game, false);
 
   for (const definition of STREET_DEFINITIONS) {
     assert.equal(ORIGINAL_STREETS.definition(definition.id), definition);
@@ -67,10 +67,10 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
   for (const [variant, seconds] of timeLimits.entries()) {
     assert.equal(ORIGINAL_STREETS.definition(variant).timeLimitSeconds, seconds);
 
-    for (const [difficulty, penalty] of [0, 30, 40, 60].entries()) {
+    for (const [checkpoint, penalty] of [0, 30, 40, 60].entries()) {
       const game = new GameComponents();
 
-      Object.assign(game.session.active, { streetId: variant, difficulty, stageNumber: 9 });
+      Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
       const events = [];
 
       game.session.initializeStageTimerDigits(

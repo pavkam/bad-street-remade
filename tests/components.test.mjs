@@ -31,13 +31,13 @@ test('player switching exchanges complete records and preserves the original pro
     lives: 4,
     passedStageDigit: passedStageDigitOf(7),
     streetId: 2,
-    difficulty: 3,
+    checkpoint: 3,
   });
   Object.assign(session.alternate, {
     lives: 2,
     passedStageDigit: passedStageDigitOf(9),
     streetId: 8,
-    difficulty: 1,
+    checkpoint: 1,
   });
   const outgoing = session.active;
   const incoming = session.alternate;

@@ -12,8 +12,7 @@
  * sprites of one rectangle.
  */
 import { Screen } from '../screen.js';
-import { ArtworkVariant } from '../../../data/artwork-rules.js';
-import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
+import { ArtworkVariant, ASSET_VARIANTS } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
@@ -245,7 +244,10 @@ export class SceneFrames {
       left = toByte(origin + bearing);
       right = toByte(left + width);
     } else {
-      right = toByte(origin + requiredAt(VARIANT_FRAME_BOTTOMS, actor.assetVariant) - bearing);
+      // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
+      // width from the origin, less the bearing. The original keeps this as a per-variant table of
+      // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
+      right = toByte(origin + requiredAt(ASSET_VARIANTS, actor.assetVariant).width - bearing);
       left = toByte(right - width);
     }
 

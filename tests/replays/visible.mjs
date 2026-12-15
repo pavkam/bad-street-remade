@@ -11,7 +11,7 @@ export function gameObservation({ session, entities, camera }) {
 
   return {
     level: active.streetId,
-    checkpoint: active.difficulty,
+    checkpoint: active.checkpoint,
     lives: active.lives,
     clearFramesRemaining: active.completionCountdown < 128 ? active.completionCountdown : null,
     activePlayer: session.activePlayerOrdinal,

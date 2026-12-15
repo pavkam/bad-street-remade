@@ -5,7 +5,12 @@ export enum ScriptSignal {
   Wait,
 }
 
-export type ScriptSequence<Reply = void> = Generator<ScriptSignal, void, Reply | undefined>;
+/** A script's steps: what a wave reply may answer (`Reply`), and what the sequence itself hands back (`Result`). */
+export type ScriptSequence<Reply = void, Result = void> = Generator<
+  ScriptSignal,
+  Result,
+  Reply | undefined
+>;
 export type ScriptStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
 export interface ScriptUpdate {
   readonly finished: boolean;

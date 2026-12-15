@@ -3,12 +3,12 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../dist/game/components.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();
   game.session.active.streetId = variant;
-  game.session.active.difficulty = checkpoint;
+  game.session.active.checkpoint = checkpoint;
 
   game.session.initializeStageSpawnStream();
   let stalled = false;
@@ -110,7 +110,7 @@ export function scheduleDigest(level, entry, path) {
         count,
         game.camera.worldColumn,
         result.spawned,
-        game.session.active.difficulty,
+        game.session.active.checkpoint,
         encounter.scrollGate,
         encounter.initialPlayerPending,
         encounter.unavailableSpawn,

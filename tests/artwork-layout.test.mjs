@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { artworkCells, artworkRegionsOverlap } from '../dist/data/artwork-rules.js';
+import {
+  artworkCells,
+  artworkRegionsOverlap,
+  ASSET_VARIANTS,
+} from '../dist/game/entities/artwork-rules.js';
 
 // Pins the ten artwork variants' sizes, lanes, tile cells and conflicts, recorded from the layout
 // as the original stores it (first cell, rows, columns, stride) before it was restated as regions.
@@ -84,7 +87,7 @@ const CONFLICTS = [
 
 test('each artwork variant keeps its sprite size, lanes and linked-anchor width', () => {
   assert.deepEqual(
-    GAME_DEFINITIONS.variants.map(({ width, heightLane, spawnLane, linkedAnchorWidth }) => ({
+    ASSET_VARIANTS.map(({ width, heightLane, spawnLane, linkedAnchorWidth }) => ({
       width,
       heightLane,
       spawnLane,
@@ -118,4 +121,15 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
   }
 
   assert.deepEqual(actual, CONFLICTS);
+});
+
+// The original's per-variant "frame bottom" table, which the mirrored drawing reads. Its ten values
+// are the variants' pixel widths, so the drawing reads the width (src/game/rendering/scene/frame.ts).
+const ORIGINAL_FRAME_BOTTOMS = [24, 24, 48, 48, 24, 24, 36, 48, 36, 12];
+
+test("the original frame-bottom table is the variants' widths", () => {
+  assert.deepEqual(
+    ASSET_VARIANTS.map(({ width }) => width),
+    ORIGINAL_FRAME_BOTTOMS,
+  );
 });

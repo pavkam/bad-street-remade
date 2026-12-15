@@ -49,7 +49,7 @@ function cameraSample(game) {
     camera.stepPixels,
     camera.requestedPixelsPerUpdate,
     game.stage.encounter.scrollGate,
-    game.session.active.difficulty,
+    game.session.active.checkpoint,
     game.entities.items.map((actor) =>
       actor.role === 255 ? null : [actor.role, actor.x, actor.linkedAnchorX],
     ),
@@ -172,7 +172,7 @@ test('camera speed requests retain both hysteresis bands and apply whole-column 
 
 test('a pending hit draws four samples on each scenery command, in shared combat RNG order', () => {
   const bounds = [];
-  const game = new GameComponents(undefined, (limit) => {
+  const game = new GameComponents((limit) => {
     bounds.push(limit);
 
     return (bounds.length * 7 + 9) % limit;
