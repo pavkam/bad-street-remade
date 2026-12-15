@@ -148,6 +148,7 @@ async function highScores() {
       const services = {
         invalidate() {},
         async renderFrame() {},
+        loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color, () => {}),
         async waitWithSceneUpdates() {
           return false;
         },

@@ -120,8 +120,8 @@ export function renderTileRectangleLines(
 
 /**
  * Entering the next tile row, a cell whose overlay colour differs from the row above gets a new
- * foreground: colours with the special bit draw in four colours and keep the rest of the nibble
- * out of the foreground.
+ * foreground: a colour with the special bit draws in four colours, and its low four bits, apart
+ * from that bit, are the foreground.
  */
 function refreshForegroundsOfNextTileRow(renderer: SceneRenderer, width: number): void {
   const colors = renderer.cursor.colorRow;

@@ -1,5 +1,5 @@
 import { GameParameters } from '../parameters.js';
-import { SCENE_BACKGROUND_COLOR, type SceneSetup } from '../rendering/scene/setup.js';
+import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import { fontTiles, GlyphTile, isTypedNameCharacter } from '../ui/font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
@@ -37,6 +37,8 @@ const HIGHLIGHT_INK = 7;
 export interface HighScoreServices {
   invalidate: InvalidateTiles;
   renderFrame(): Promise<void>;
+  /** Loads the plain scene the table is drawn on: the colour, and the tiles to redraw. */
+  loadScene(color: number): void;
   waitWithSceneUpdates(delay: number): Promise<boolean>;
   checkAttractExit(): Promise<boolean>;
   pollKey(): string | undefined;
@@ -86,12 +88,11 @@ function withCharacter(name: string, position: number, character: string): strin
   return name.slice(0, position) + character + name.slice(position + 1);
 }
 
-/** What the high-score table needs of the game: the players, input, scene loading and the overlay tiles. */
+/** What the high-score table needs of the game: the players, input and the overlay tiles. */
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
     readonly session: Pick<PlayerSession, 'mode' | 'active'>;
     readonly input: Pick<GameInput, 'cachedKey' | 'controls'>;
-    readonly scenes: Pick<SceneSetup, 'loadSceneResourceAndResetViewport'>;
   };
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
@@ -174,7 +175,7 @@ export class HighScores {
       for (;;) {
         this.idlePolls++;
 
-        // The original's 16-bit timer counts up from 57,568 until it wraps to zero; any key restarts it.
+        // The name is taken as typed once the player has been idle this long; any key restarts the wait.
         if (this.idlePolls === GameParameters.highScores.nameEntryIdlePolls) {
           this.game.input.cachedKey = TIMED_OUT_KEY;
           finished = true;
@@ -265,7 +266,7 @@ export class HighScores {
     returnToMenu: boolean;
     inserted: boolean;
   }> {
-    this.game.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR, services.invalidate);
+    services.loadScene(SCENE_BACKGROUND_COLOR);
     const playerScore = this.game.session.active.score;
 
     this.highlightCell =

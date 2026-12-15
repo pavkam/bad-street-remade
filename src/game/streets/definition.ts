@@ -25,9 +25,9 @@ export interface StreetDefinition {
 }
 
 /**
- * One street's encounter: its definition (whose scenery lists the checkpoints the original game
- * can restart from) and the generator that plays them. Method syntax keeps `play` assignable from a street whose
- * entry type is narrower than `StreetCheckpoint`; the registry only plays a listed entry.
+ * One street's encounter: its definition (whose scenery lists the checkpoints a stage can restart
+ * from) and the generator that plays them. Method syntax keeps `play` assignable from a street
+ * whose entry type is narrower than `StreetCheckpoint`; the registry only plays a listed entry.
  */
 export interface StreetScenario {
   readonly definition: StreetDefinition;

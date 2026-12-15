@@ -16,7 +16,7 @@ export function streetLengthColumns(street: StreetDefinition): number {
 
 /**
  * The world column of a position. Percentages carry two decimals, so rounding to the nearest column
- * (`round(length * percent / 100)`) reproduces every original column: the error of a two-decimal
+ * (`round(length * percent / 100)`) reproduces every authored column: the error of a two-decimal
  * percentage is at most 0.005% of a street, about a hundredth of a column.
  */
 export function columnAt(street: StreetDefinition, position: StreetPosition): number {

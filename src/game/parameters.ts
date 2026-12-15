@@ -105,16 +105,16 @@ const parameters = {
   },
 
   highScores: {
-    /** Name entry ends after this many polls without a key. */
+    /** Name entry ends on its own after this many polls without a key. */
     nameEntryIdlePolls: 7968,
     /** The table stays up this long after a score that made it into the table. */
     rankedScoreWaits: 89,
     /** ...and after one that did not. */
     unrankedScoreWaits: 70,
     /**
-     * Each wait of the table lasts this many scene updates. The original's table loop waits the
-     * same length after name entry (session/high-scores.ts) and after the demo (flow/attract-demo.ts),
-     * checking for a key or fire between waits.
+     * Each wait of the table lasts this many scene updates; a key or fire is checked between waits.
+     * The table waits this length after name entry (session/high-scores.ts) and after the demo
+     * (flow/attract-demo.ts).
      */
     waitUpdates: 3,
   },
@@ -128,8 +128,8 @@ const parameters = {
 
   attractDemo: {
     /**
-     * The demo ends after this many polls. The original counts it down from where the menu's idle
-     * count stopped, which is `menu.idlePollsBeforeDemo`.
+     * The demo ends after this many polls: it carries on from the menu's idle count, which stopped
+     * at `menu.idlePollsBeforeDemo`.
      */
     durationPolls: 160,
     /**
