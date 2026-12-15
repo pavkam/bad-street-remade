@@ -245,9 +245,10 @@ export class SceneFrames {
 
     // The renderer draws a picture at the shipped resolution only; a sheet that states a larger
     // artScale needs the drawing side of it (the rules already play it identically).
-    if (pose !== undefined && pose.artScale !== 1) {
+    // A pose without a picture has nothing to scale.
+    if (pose?.image !== undefined && pose.artScale !== 1) {
       throw new RangeError(
-        `The renderer cannot draw ${pose.image ?? 'a pose'} at artScale ${String(pose.artScale)} yet; only artScale 1 is drawn`,
+        `The renderer cannot draw ${pose.image} at artScale ${String(pose.artScale)} yet; only artScale 1 is drawn`,
       );
     }
 
