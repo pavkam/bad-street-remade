@@ -2,6 +2,7 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { formerImage } from './adapters/pose-pictures.mjs';
+import { RECORDED_GUARD_SLOTS } from './adapters/recorded-selectors.mjs';
 import { recordedHurt } from './adapters/recorded-hurt.mjs';
 import test from 'node:test';
 import { ABSOLUTE_SELECTOR_OFFSET, absoluteSelector } from '../dist/game/actors/pose-selector.js';
@@ -40,6 +41,13 @@ test('the adapter numbers every pose as the game did on de5dd57', () => {
   });
 
   assert.equal(createHash('sha256').update(JSON.stringify(rows)).digest('hex'), NUMBER_TABLE);
+});
+
+test("the guard slots are the player's GuardBent and Ready numbers", () => {
+  const { frames } = actorPoses[EntityKind.Player];
+
+  assert.equal(RECORDED_GUARD_SLOTS.guardDuck, frames.GuardBent);
+  assert.equal(RECORDED_GUARD_SLOTS.guardReady, frames.Ready);
 });
 
 test('every global image number round-trips through its pose, and 255 is no pose', () => {
