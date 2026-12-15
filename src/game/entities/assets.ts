@@ -181,7 +181,7 @@ export class EntityAssets {
 
     actor.direction = ActorDirection.Right;
     actor.actionMode = ActionMode.Interruptible;
-    actor.timeoutTrigger = 0;
+    actor.timedOut = false;
     actor.frameDuration = 0;
     actor.frameStarted = false;
     actor.selectedPose = undefined;
@@ -267,8 +267,8 @@ export class EntityAssets {
     const { x, facing } = definition.entry;
     const row = this.entities.groundRowOf(variant);
 
-    actor.timeout =
-      definition.timeoutSeconds === undefined ? null : timeoutSteps(definition.timeoutSeconds);
+    actor.timeoutStepsLeft =
+      definition.timeoutSeconds === undefined ? undefined : timeoutSteps(definition.timeoutSeconds);
     actor.x = x;
     actor.facing = facing;
     actor.committedFacing = facing;
