@@ -285,3 +285,97 @@ generator, move table or `ACTOR_CLASSES` entry names them, and no original callb
 original's repeat routines that the shipped behaviors use are `repeat` and `commandUnchanged`, which stay).
 Their only other reader was `ControlButton`, imported for `attackHeld`. The lifecycle pin
 (`tests/fixtures/actor-lifecycle.json`) is unchanged.
+
+## Stamina drain upper bound (`FIRST_NEGATIVE_HEALTH`, session)
+
+Removed from `src/game/session/players.ts` in the commit that adds this entry: the constant `FIRST_NEGATIVE_HEALTH = 128`
+and the test `player.health < FIRST_NEGATIVE_HEALTH` in `tickStageTimeOrDrainStamina`. The original held health as a signed
+byte, where 128 and up is below zero, and stopped the clock drain there. The drain now runs while `player.health > 0`.
+
+Writers traced, not observed. Every write to the player's health at 1796537 (`git grep -n "health *=\|health--\|health -"
+src`):
+
+1. `entities/assets.ts` (spawn): `definition.health`; every spawn definition in `src/game/actors/*/spawn.ts` holds 3 to 10.
+2. `actors/actor-world.ts` `hurt`: `Math.max(0, health - damage)`, so never below zero.
+3. `actors/props/thrown-object-actor.ts`: the heart sets `MAXIMUM_PLAYER_HEALTH` (10).
+4. `session/players.ts`: this drain, `health--` only while `health > 0`.
+5. `entities/pool.ts` reset: 0.
+
+No writer stores 128 or more or a negative value, so `health < 128` is true whenever `health > 0`. Measured on the 144
+tape replays (an instrumented copy, #649): 0 wraps in 230 sampled health reads. Limit: a street that spawned an actor
+with 128 or more health would need the byte rule back (`entry.ts` takes any number); none exists. The same dead
+byte rule remains in `isDepleted` (`actors/actor-world.ts`), which is outside this commit's scope (see #653).
+
+Restore with `git show <parent of the commit adding this entry>:src/game/session/players.ts`.
+
+## Timeout prescaler byte mask (`EntityPool.advanceEntityTimeouts`)
+
+Removed from `src/game/entities/pool.ts` in the commit that adds this entry: the `& BYTE_MASK` in
+`this.timeoutPrescaler = (this.timeoutPrescaler - 1) & BYTE_MASK`. The original decremented a byte and tested it for zero.
+The count is now a plain decrement. `ENTITY_TIMEOUT_PRESCALER` moved to `GameParameters.entities.timeoutStepUpdates` (16).
+
+Writers traced, not observed. `git grep -n timeoutPrescaler src` at 1796537 finds three writes: the field's initial
+value (16), the reset to 16 when the count reaches zero, and this decrement. The decrement runs once per update and
+returns early unless the result is zero, which resets it to 16 in the same call; so the stored value is always 1 to 16
+before the decrement and the result is 0 to 15, never negative. No other module writes it (`resetForNewSession` does not
+touch it). Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 106 sampled calls.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts`.
+
+## Attract-demo countdown byte mask (`AttractDemo.checkExit`)
+
+Replaced in `src/game/flow/attract-demo.ts` in the commit that adds this entry: `attractCountdown = (attractCountdown - 1) & BYTE_MASK`
+became an explicit rule, `attractCountdown = attractCountdown === 0 ? 255 : attractCountdown - 1`, with the demo's length
+(160, the menu's idle count it used to inherit) and the reload value (255) named in `GameParameters.attractDemo`. Behaviour is
+unchanged: the countdown never leaves 0 to 255.
+
+Trace of the writers, not observed. `git grep -n attractCountdown src` at 1796537: initial and new-session reset (0),
+`drawMenu` (0), the menu poll loop (`++`; the demo starts at `menu.idlePollsBeforeDemo`, 160, now stored explicitly in
+`title-menu.ts`, the same value), and this decrement. When the countdown reaches 0 the demo finishes and its high-score table
+polls `checkExit` again, so 0 is decremented: the wrap to 255 is REACHED in play (once the demo has expired), not at the
+start. Evidence: `tests/score-display-waits.test.mjs` scenarios "demo expires inside the table" and "menu key inside
+nested exit" fail if 0 does not become 255; an instrumented copy counted 2 such wraps in the attract tests and none in the 43
+gameplay tapes (no tape starts a demo). A first attempt in this series removed the mask outright; those four tests caught
+it. `#649` item 3 said the wrap occurs on the first poll of a demo: that was wrong, it occurs after expiry.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/flow/attract-demo.ts`.
+
+## Stamina gauge byte mask (`HudView.showStamina`)
+
+Removed from `src/game/ui/hud-view.ts` in the commit that adds this entry: `(stamina & BYTE_MASK) > segments` is now
+`stamina > segments`. The mask only mattered for a negative or 256-and-up stamina, which the gauge is never given.
+
+Writers traced, not observed. The two callers (`session/hud.ts`: the player's health at line 137, the opponent slot's
+health at line 221) pass an entity's `health`. By the health trace of the entry on `FIRST_NEGATIVE_HEALTH` above, every
+write stores 0 to 10 (spawn definitions 3 to 10, `hurt` clamps at 0, the heart sets 10, the clock drain stops at 0), and
+the gauge has ten segments, so the value is never negative and never above the gauge. Measured on the 144 tape replays
+(instrumented copy, #649): 0 wraps in 160 sampled calls. A negative value would now fall through to "no segment filled"
+instead of "leave the gauge as it was"; nothing produces one.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/ui/hud-view.ts`.
+
+## Spawn-preset byte mask (`EntityPool.countActiveEntitiesAndPresetMatches`)
+
+Removed from `src/game/entities/pool.ts` in the commit that adds this entry: `spawnPreset === (preset & BYTE_MASK)` is
+`spawnPreset === preset`. Both stay `number`: a game may register presets beyond the shipped `SpawnPreset` enum.
+
+Writers traced, not observed. `spawnPreset` is written in `entities/assets.ts` (the spawn: a registered preset number) and by the
+pool's initial value and reset (0, the player's). The argument comes from `streets/encounter.ts` (`presetOf`),
+which looks the preset number up in the spawn registry (a game may register presets beyond the shipped enum); no other caller exists (`git grep countActiveEntitiesAndPresetMatches src`). The enum runs
+from 0 to 21, so the mask never changed a value. Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 28
+sampled calls.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts`.
+
+## Height-frame byte mask (`EntityGeometry.updateEntityFrameFromHeight`)
+
+Removed from `src/game/entities/geometry.ts` in the commit that adds this entry: the two `toByte(...)` around the
+`animationFrame` the lane height selects. The frame is `(min(distance, 41) >>> 1) * 3` (0 to 60) while the actor is
+above its lane baseline, otherwise 12 (the player standing on the floor row) or 0.
+
+No wrap is possible, by the constants in the file (`MAX_JUMP_HEIGHT_STEP = 41`, `HEIGHT_FRAMES_PER_STEP = 3`,
+`PLAYER_FLOOR_ANIMATION_FRAME = 12`): the largest value is 20 * 3 = 60. Writers of `animationFrame` elsewhere are
+untouched. Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 149 sampled calls. The comment in
+`entities/coordinates.ts` that said play reaches "the frames past 127" is reworded in the next commit.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/geometry.ts`.

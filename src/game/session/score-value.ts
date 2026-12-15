@@ -9,6 +9,12 @@ declare const scoreBrand: unique symbol;
  * can end on a value from 10 to 15. That is observable: the panel draws the tile of whatever value
  * the place holds, and later additions continue from it. Places hold the original's values rather
  * than the decimal digits a plain integer would normalise them to.
+ *
+ * Reach (measured, #649): no recorded tape produces a place above nine (300 time-bonus additions across the
+ * tapes were all decimal). The alias fires in real play only when an extra life is awarded inside the time-bonus
+ * loop with fewer than five lives, which hands the lives-bar tile to the tens addition; that needs a score near
+ * 50,000 or 100,000 at a stage end, which no tape reaches. Only tests/score-places.test.mjs (through
+ * tests/adapters/bcd-score.mjs) exercises it, against the original's byte-wise form.
  */
 export type Score = readonly number[] & { readonly [scoreBrand]: never };
 
