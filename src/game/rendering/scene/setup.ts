@@ -1,3 +1,4 @@
+import { Screen } from '../screen.js';
 import { digitTile } from '../../ui/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
@@ -14,10 +15,6 @@ import { EDGE_MASK_GLYPH } from './view.js';
 /** The colour slot the HUD rows and an empty scene use as background. */
 const SCENE_BACKGROUND_COLOR = 6;
 /** The playfield in byte columns and rows. */
-const PLAYFIELD_COLUMNS = 160;
-const PLAYFIELD_ROWS = 200;
-/** The tile rows are 40 cells wide; the street's tiles start on the fifth row (cell 160). */
-const STREET_TILES_FIRST_CELL = 160;
 /**
  * The last 24 cells of the plane are not tiles: the glyph-255 edge mask reads its eight bytes
  * from them, so clearing the street stops short.
@@ -71,8 +68,8 @@ export class SceneSetup {
   }
 
   clearSceneTileViewport(invalidate: InvalidateTiles): void {
-    this.game.renderer.primaryTiles.fill(0, STREET_TILES_FIRST_CELL, STREET_TILES_END_CELL);
-    invalidate({ left: 0, right: PLAYFIELD_COLUMNS, top: 0, bottom: PLAYFIELD_ROWS });
+    this.game.renderer.primaryTiles.fill(0, Screen.streetFirstTile, STREET_TILES_END_CELL);
+    invalidate({ ...Screen.bounds });
   }
 
   resetViewportAndSceneTiles(invalidate: InvalidateTiles): void {

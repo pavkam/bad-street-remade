@@ -1,5 +1,5 @@
-import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from '../../data/backgrounds.js';
-import { getStreetPicture } from '../../data/street-pictures.js';
+import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from './street-cues.js';
+import { getStreetPicture } from '../rendering/scene/street-pictures.js';
 import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
 import type { GameComponents } from '../components.js';

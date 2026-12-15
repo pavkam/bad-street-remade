@@ -1,0 +1,59 @@
+/** One line of a dither: the CGA colour (0 to 3) of each pixel column, by column mod 4. */
+export type DitherRow = readonly [number, number, number, number];
+
+/** A dither: its even screen lines, then its odd ones. */
+export type Dither = readonly [DitherRow, DitherRow];
+
+/** One colour everywhere. */
+export function solid(color: number): Dither {
+  return [
+    [color, color, color, color],
+    [color, color, color, color],
+  ];
+}
+
+/** Two colours in a checkerboard: `first` on the even columns of even lines, swapped on odd lines. */
+export function checker(first: number, second: number): Dither {
+  return [
+    [first, second, first, second],
+    [second, first, second, first],
+  ];
+}
+
+/**
+ * A single `dot` on a `ground` colour in each four columns: at `column` on even lines and two
+ * columns along on odd ones, so the dots form a diagonal lattice.
+ */
+export function speckle(dot: number, ground: number, column: 0 | 1): Dither {
+  const line = (at: number): DitherRow => {
+    const row: [number, number, number, number] = [ground, ground, ground, ground];
+
+    row[at] = dot;
+
+    return row;
+  };
+
+  return [line(column), line(column + 2)];
+}
+
+/**
+ * Two colours on a `ground`, one at `column` and the other two columns along, each swapping with
+ * the other on odd lines.
+ */
+export function stripes(first: number, second: number, ground: number, column: 0 | 1): Dither {
+  const line = (a: number, b: number): DitherRow => {
+    const row: [number, number, number, number] = [ground, ground, ground, ground];
+
+    row[column] = a;
+    row[column + 2] = b;
+
+    return row;
+  };
+
+  return [line(first, second), line(second, first)];
+}
+
+/** A different pattern on even lines (`even`, by column) and odd lines (`odd`). */
+export function lines(even: DitherRow, odd: DitherRow): Dither {
+  return [even, odd];
+}

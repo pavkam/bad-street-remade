@@ -6,6 +6,7 @@
  * visible picture, optionally displaced down for a shake. `frame.ts` decides which rectangles to
  * repaint each update.
  */
+import { Screen } from '../screen.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../../data/entity-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
@@ -26,19 +27,15 @@ import {
   type TileCursor,
 } from './view.js';
 
-const TILE_SIDE = 8;
+const TILE_SIDE = Screen.tileSize;
 
-/** The first line of the street; the lines above it hold the HUD. */
-export const STREET_FIRST_LINE = 32;
 /**
  * A repaint that reaches into the HUD rows is widened by one tile (eight units) on its right, so
  * the live edge-mask glyph on the last HUD tile row is redrawn with it.
  */
-export const HUD_REPAINT_EXTRA_UNITS = 8;
+export const HUD_REPAINT_EXTRA_UNITS = Screen.tileSize;
 
 /** The playfield in the byte columns and rows of the original. */
-const PLAYFIELD_COLUMNS = 160;
-const PLAYFIELD_ROWS = 200;
 /** A camera step reveals four byte columns at the right edge. */
 const REVEALED_COLUMNS = 4;
 /** The prop's anchor row snaps to even rows. */
@@ -76,7 +73,7 @@ export class SceneRenderer {
   }
 
   /** The whole playfield is pending until the first frame has been drawn. */
-  pendingBounds = { left: 0, right: PLAYFIELD_COLUMNS, top: 0, bottom: PLAYFIELD_ROWS };
+  pendingBounds = { ...Screen.bounds };
   flushBounds = { left: 0, right: 0, top: 0, bottom: 0 };
   profile: DisplayProfile | null = null;
   clipLeft = 0;
@@ -225,13 +222,13 @@ export class SceneRenderer {
 
     const street = this.street;
 
-    if (street && this.backgroundSource === 'tiles' && this.clipBottom > STREET_FIRST_LINE) {
+    if (street && this.backgroundSource === 'tiles' && this.clipBottom > Screen.street.top) {
       const bottom = this.clipBottom;
-      const top = Math.max(STREET_FIRST_LINE, this.clipTop);
+      const top = Math.max(Screen.street.top, this.clipTop);
 
       // HUD and the live glyph-255 band finish on row 31.
-      if (this.clipTop < STREET_FIRST_LINE) {
-        this.clipBottom = STREET_FIRST_LINE;
+      if (this.clipTop < Screen.street.top) {
+        this.clipBottom = Screen.street.top;
         this.renderTileRectangle(buffers);
       }
 
@@ -297,7 +294,7 @@ export class SceneRenderer {
 
   /** Restore `count` pixels of a line of the work layer from the background: the street where there is one. */
   restoreBackgroundLine(buffers: VideoBuffers, line: number, left: number, count: number): void {
-    if (this.street && line >= STREET_FIRST_LINE) {
+    if (this.street && line >= Screen.street.top) {
       paintStreetLine(
         this.street,
         this.game.camera.viewportLeftPixels,
@@ -320,8 +317,8 @@ export class SceneRenderer {
       return;
     }
 
-    this.clipRight = Math.min(PLAYFIELD_COLUMNS, this.clipRight);
-    this.clipBottom = Math.min(PLAYFIELD_ROWS, this.clipBottom);
+    this.clipRight = Math.min(Screen.columns, this.clipRight);
+    this.clipBottom = Math.min(Screen.height, this.clipBottom);
 
     if (this.clipLeft >= this.clipRight || this.clipTop >= this.clipBottom) {
       return;
@@ -355,13 +352,13 @@ export class SceneRenderer {
 
     // The whole street is shown again; the column the scroll revealed (the last four) is pending.
     this.flushBounds.left = 0;
-    this.flushBounds.right = PLAYFIELD_COLUMNS;
-    this.flushBounds.top = STREET_FIRST_LINE;
-    this.flushBounds.bottom = PLAYFIELD_ROWS;
-    this.pendingBounds.left = PLAYFIELD_COLUMNS - REVEALED_COLUMNS;
-    this.pendingBounds.right = PLAYFIELD_COLUMNS;
-    this.pendingBounds.top = Math.min(STREET_FIRST_LINE, this.pendingBounds.top);
-    this.pendingBounds.bottom = PLAYFIELD_ROWS;
+    this.flushBounds.right = Screen.columns;
+    this.flushBounds.top = Screen.street.top;
+    this.flushBounds.bottom = Screen.height;
+    this.pendingBounds.left = Screen.columns - REVEALED_COLUMNS;
+    this.pendingBounds.right = Screen.columns;
+    this.pendingBounds.top = Math.min(Screen.street.top, this.pendingBounds.top);
+    this.pendingBounds.bottom = Screen.height;
   }
 
   /**

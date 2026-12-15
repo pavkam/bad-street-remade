@@ -1,3 +1,4 @@
+import { Screen } from './screen.js';
 import { type DisplayProfile, Picture, TileGrid } from './video-format.js';
 
 /**
@@ -22,9 +23,6 @@ export function createVideoBuffers(kind: DisplayProfile): VideoBuffers {
   };
 }
 
-/** The first line that scrolls with the street; the lines above it hold the HUD. */
-const FIRST_STREET_LINE = 32;
-
 /** Where a screen line starts in the work and underlay layers. */
 export function lineOffset(line: number): number {
   return line * Picture.Width;
@@ -39,7 +37,7 @@ export function lineOffset(line: number): number {
 export function scrollStreetLines(buffers: VideoBuffers): void {
   const kept = Picture.Width - TileGrid.PixelTileWidth;
 
-  for (let line = FIRST_STREET_LINE; line < Picture.Height; line++) {
+  for (let line = Screen.street.top; line < Picture.Height; line++) {
     const start = lineOffset(line);
 
     const from = start + TileGrid.PixelTileWidth;

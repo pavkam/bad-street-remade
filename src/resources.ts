@@ -7,7 +7,8 @@ import fontSheet from '../assets/graphics/font.bmp';
 import splash0 from '../assets/graphics/splash.bmp';
 import titleCga from '../assets/graphics/title-cga.bmp';
 import titleEga from '../assets/graphics/title-ega.bmp';
-import { CGA_RGB, type DisplayProfile, EGA_RGB } from './game/rendering/video-format.js';
+import { Screen } from './game/rendering/screen.js';
+import { CGA_RGB, type DisplayProfile, EGA_RGB, Picture } from './game/rendering/video-format.js';
 
 export const BUNDLED_ARTWORK = {
   font: fontSheet,
@@ -136,15 +137,15 @@ export interface ArtworkBitmaps {
   readonly splash: Uint8Array;
   readonly title: Readonly<Record<DisplayProfile, Uint8Array>>;
 }
-const TILE_SIZE = 8;
+const TILE_SIZE = Screen.tileSize;
 /** The authored picture sizes the decoder checks. */
-const TITLE_PICTURE = { width: 320, height: 200 } as const;
-const SPLASH_PICTURE = { width: 640, height: 200 } as const;
+const TITLE_PICTURE = { width: Picture.Width, height: Picture.Height } as const;
+const SPLASH_PICTURE = { width: Picture.MonochromeWidth, height: Picture.Height } as const;
 const SPRITE_PALETTE_COLORS = 16;
 /** The four CGA colours the title picture's palette may use, as indices into the 16-colour table. */
 const CGA_TITLE_COLORS = [0, 3, 5, 7] as const;
 
-/** The monochrome splash as 640 × 200 pixels that are 0 (black) or 1 (white). */
+/** The monochrome splash as double-width pixels that are 0 (black) or 1 (white). */
 function splashPixels(bitmap: IndexedBitmap): Uint8Array {
   if (bitmap.pixels.some((color) => color > 1)) {
     throw new Error('Splash artwork must be monochrome');
@@ -157,7 +158,9 @@ function titlePicture(source: Uint8Array, profile: DisplayProfile): IndexedBitma
   const picture = decodeIndexedBitmap(source);
 
   if (picture.width !== TITLE_PICTURE.width || picture.height !== TITLE_PICTURE.height) {
-    throw new Error('The title picture must be 320 × 200');
+    throw new Error(
+      `The title picture must be ${String(TITLE_PICTURE.width)} × ${String(TITLE_PICTURE.height)}`,
+    );
   }
 
   const palette =
@@ -274,7 +277,9 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
   const splash = decodeIndexedBitmap(assets.splash);
 
   if (splash.width !== SPLASH_PICTURE.width || splash.height !== SPLASH_PICTURE.height) {
-    throw new Error('The publisher splash must be 640 × 200');
+    throw new Error(
+      `The publisher splash must be ${String(SPLASH_PICTURE.width)} × ${String(SPLASH_PICTURE.height)}`,
+    );
   }
 
   return {

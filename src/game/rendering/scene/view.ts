@@ -1,9 +1,11 @@
 import type { Facing } from '../../entities/motion-rules.js';
 import type { TileRectangle } from '../tiles.js';
+import { SPRITE_ORIGIN } from '../../world/projection.js';
 
-/** An entity view keeps sprite columns and rows offset by these margins, as the original did. */
-export const SPRITE_MARGIN_COLUMNS = 12;
-export const SPRITE_MARGIN_ROWS = 50;
+/** An entity view keeps sprite columns and rows offset by the sprite origin, as the original did. */
+export const SPRITE_MARGIN_COLUMNS = SPRITE_ORIGIN.columns;
+export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
+
 /** Entity slots in the order their sprites are drawn: the player's slot (4) is on top. */
 export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 

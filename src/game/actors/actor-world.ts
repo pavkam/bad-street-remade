@@ -17,7 +17,8 @@ import { isUnusedEntityRole } from '../entities/entity-slots.js';
 import { SoundSequence } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
 import { Actor } from './actor.js';
-import { sceneCoordinate, worldCoordinate, wrapStep } from '../entities/coordinates.js';
+import { wrapStep } from '../entities/coordinates.js';
+import { sceneCoordinate, worldCoordinate } from '../world/projection.js';
 
 /** What each jump-momentum increase adds (the total saturates at a byte). */
 const JUMP_MOMENTUM_STEP = 65;
