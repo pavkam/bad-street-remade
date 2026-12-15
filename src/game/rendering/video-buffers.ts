@@ -1,5 +1,4 @@
-import type { DisplayProfile } from './video-format.js';
-import { Picture, TileGrid } from './video-format.js';
+import { type DisplayProfile, Picture, TileGrid } from './video-format.js';
 
 /**
  * The layers of a profile's picture, one palette index per entry. `work` holds the scene being

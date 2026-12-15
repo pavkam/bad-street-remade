@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorSignal, Impact } from '../dist/game/actors/action.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { ControlButton } from '../dist/game/game-rules.js';
+import { ControlButton } from '../dist/game/input/control-button.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('an actor owns isolated action state and disposes it when its slot is reused', () => {
@@ -32,7 +32,7 @@ test('projectile follow-ups use the linked target recovery policy for physical i
   for (let buttons = 0; buttons <= ControlButton.All; buttons++) {
     player.control.lastSelection = player.control.defaultSelection;
     player.control.lastSelection = player.readSelection({
-      readActiveLowControls: () => 255 ^ buttons,
+      readHeldButtons: () => buttons,
     });
     assert.equal(
       actor.linkedActorAllowsFollowup(),

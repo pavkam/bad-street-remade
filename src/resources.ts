@@ -7,8 +7,7 @@ import fontSheet from '../assets/graphics/font.bmp';
 import splash0 from '../assets/graphics/splash.bmp';
 import titleCga from '../assets/graphics/title-cga.bmp';
 import titleEga from '../assets/graphics/title-ega.bmp';
-import { CGA_RGB, EGA_RGB } from './game/rendering/video-format.js';
-import type { DisplayProfile } from './game/rendering/video-format.js';
+import { CGA_RGB, type DisplayProfile, EGA_RGB } from './game/rendering/video-format.js';
 
 export const BUNDLED_ARTWORK = {
   font: fontSheet,

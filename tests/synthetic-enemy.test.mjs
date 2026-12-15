@@ -8,7 +8,8 @@ import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 import { MAFIOSO_MOVES } from '../dist/data/actor-animations/mafioso.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { EntityRole, Facing } from '../dist/game/game-rules.js';
+import { EntityRole } from '../dist/game/entities/entity-slots.js';
+import { Facing } from '../dist/game/entities/motion-rules.js';
 
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is
@@ -66,7 +67,7 @@ const definitions = {
 
 function scenario() {
   const game = new GameComponents(definitions, () => 0, {
-    actorClasses: [...ACTOR_CLASSES, BrawlerActor],
+    actorClasses: { ...ACTOR_CLASSES, [BRAWLER_KIND]: BrawlerActor },
   });
 
   game.session.mode = { kind: 'players', count: 1 };
@@ -82,7 +83,7 @@ function scenario() {
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 300;
   const services = game.actionFrames.createEntityActionServices({
-    controls: { readActiveLowControls: () => 31 },
+    controls: { readHeldButtons: () => 0 },
     redrawLives() {},
   });
 
@@ -133,7 +134,7 @@ test('the brawler is drawn from the mafioso sprite set', () => {
 
 test('registering the brawler leaves the shipped definitions and classes untouched', () => {
   assert.equal(GAME_DEFINITIONS.roles.length, BRAWLER_KIND);
-  assert.equal(ACTOR_CLASSES.length, BRAWLER_KIND);
+  assert.equal(Object.keys(ACTOR_CLASSES).length, BRAWLER_KIND);
   assert.equal(GAME_DEFINITIONS.spawns[BRAWLER_PRESET], undefined);
   assert.equal(GAME_DEFINITIONS.interactions.length, BRAWLER_HIT);
 });

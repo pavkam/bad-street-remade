@@ -1,5 +1,6 @@
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
-import { EntityRole, Facing, FrameState } from '../../game-rules.js';
+import { EntityRole } from '../../entities/entity-slots.js';
+import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';

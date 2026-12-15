@@ -2,7 +2,8 @@ import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import { toSubpixels } from '../entities/coordinates.js';
 import type { Entity } from '../entities/pool.js';
-import { ActorDirection, EntityRole, FramePhase, MotionPhase } from '../game-rules.js';
+import { ActorDirection, FramePhase, MotionPhase } from '../entities/motion-rules.js';
+import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
