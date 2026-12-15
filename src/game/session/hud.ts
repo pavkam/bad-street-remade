@@ -3,7 +3,6 @@ import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
-import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { isNoScore, NO_SCORE } from './score-value.js';
 import { GameParameters } from '../parameters.js';
@@ -27,8 +26,8 @@ export type GameHudContext = TileContext &
       | 'playerCount'
       | 'stageSecondsRemaining'
     >;
-    readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot'>;
-    readonly highScores: Pick<HighScores, 'entries'>;
+    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot'>;
+    readonly highScores: Pick<HighScores, 'leader'>;
     /** A game starts every player's purse counters from nothing. */
     readonly purse: Pick<PurseBonus, 'reset'>;
   };
@@ -135,11 +134,7 @@ export class GameHud {
   }
 
   drawPlayerStamina(invalidate: InvalidateTiles): void {
-    this.view.showStamina(
-      hudLayout.stamina.player,
-      requiredAt(this.game.entities.items, this.game.entities.playerEntitySlot).health,
-      invalidate,
-    );
+    this.view.showStamina(hudLayout.stamina.player, this.game.entities.player.health, invalidate);
   }
 
   clearOpponentStaminaPanel(invalidate: InvalidateTiles): void {
@@ -156,7 +151,7 @@ export class GameHud {
     if (
       slot === undefined ||
       slot >= ENTITY_CAPACITY ||
-      isUnusedEntityRole(requiredAt(this.game.entities.items, slot).role)
+      isUnusedEntityRole(this.game.entities.slot(slot).role)
     ) {
       return undefined;
     }
@@ -175,10 +170,10 @@ export class GameHud {
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const variant = requiredAt(this.game.entities.items, entity).artwork;
+      const variant = this.game.entities.slot(entity).artwork;
 
       if (
-        isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role) ||
+        isUnusedEntityRole(this.game.entities.slot(entity).role) ||
         entity === this.game.entities.playerEntitySlot ||
         variant === ArtworkVariant.Prop ||
         variant === ArtworkVariant.UpperBand
@@ -225,7 +220,7 @@ export class GameHud {
 
     this.view.showStamina(
       hudLayout.stamina.opponent,
-      requiredAt(this.game.entities.items, entity).health,
+      this.game.entities.slot(entity).health,
       invalidate,
     );
   }
@@ -235,7 +230,7 @@ export class GameHud {
       return;
     }
 
-    const leader = requiredAt(this.game.highScores.entries, 0);
+    const leader = this.game.highScores.leader;
 
     this.view.showScore(hudLayout.playerTwo.score, leader.score, invalidate);
 

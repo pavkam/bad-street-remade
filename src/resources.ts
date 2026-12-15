@@ -173,6 +173,7 @@ function titlePicture(source: Uint8Array, profile: DisplayProfile): IndexedBitma
     );
   }
 
+  // The palettes are looked up by colour index, which the picture's pixels are.
   const palette =
     profile === 'cga' ? CGA_TITLE_COLORS.map((index) => requiredAt(CGA_RGB, index)) : [...EGA_RGB];
   const inks = picture.palette.map((rgb, index) => {
@@ -226,9 +227,10 @@ function fontGlyphs(sheet: IndexedBitmap): IndexedBitmap[] {
     const ruleRows = RULE_GLYPH_ROWS.get(tile);
 
     if (ruleRows) {
-      for (let y = 0; y < TILE_SIZE; y++) {
+      // One byte per row, the leftmost pixel in the top bit.
+      for (const [y, row] of ruleRows.entries()) {
         for (let x = 0; x < TILE_SIZE; x++) {
-          pixels[y * TILE_SIZE + x] = (requiredAt(ruleRows, y) >>> (TILE_SIZE - 1 - x)) & 1;
+          pixels[y * TILE_SIZE + x] = (row >>> (TILE_SIZE - 1 - x)) & 1;
         }
       }
     }

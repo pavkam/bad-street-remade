@@ -166,6 +166,12 @@ export class ScorePlayer {
   readonly sequencePriorities: readonly number[] = CUE_PRIORITIES_BY_SELECTOR;
 
   readonly tracks = openingParts(SCORE_INSTRUMENTS);
+
+  /** The music's lead voice, whose pitch the other voices' parts follow. */
+  private get leadTrack(): PlayingPart {
+    return requiredAt(this.tracks, MUSIC_LEAD_TRACK);
+  }
+
   readonly signals: VoiceSignal[] = Array.from({ length: VOICES }, () => ({
     frequencyHz: 0,
     triggered: false,
@@ -230,7 +236,7 @@ export class ScorePlayer {
     }
 
     const first = music ? 0 : FIRST_EFFECT_TRACK;
-    const lead = requiredAt(this.tracks, MUSIC_LEAD_TRACK);
+    const { leadTrack } = this;
     let hadActivePart = false;
     let stillPlaying = false;
 
@@ -238,7 +244,7 @@ export class ScorePlayer {
       const part = requiredAt(this.tracks, first + voice);
 
       hadActivePart ||= part.active;
-      part.advance(SCORE_INSTRUMENTS, lead, requiredAt(this.signals, voice));
+      part.advance(SCORE_INSTRUMENTS, leadTrack, requiredAt(this.signals, voice));
       stillPlaying ||= part.active;
     }
 
