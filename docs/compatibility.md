@@ -3,8 +3,9 @@
 This page states what is verified against the DOS original, by which check, and how to reproduce it.
 It claims only the paths listed here. "Original" means the DOS executable and data files recorded in the
 Git tag `dos-verification-v1` (commit `30da342def0e045a49adff4ea7f76b03e1b8fe8d`); the tag is never
-modified. "Candidate" means this checkout's TypeScript game. The gates below (`npm run verify`,
-`npm run test:e2e:browser` and the locked reference run) are run on every head before it is accepted.
+modified. "Candidate" means this checkout's TypeScript game. `npm run verify` runs on every head, `npm run test:e2e:browser` on every head that lands on main,
+and the locked reference run on every head that changes the game (`src/` or `assets/`); a head that
+only changes tests, docs or tools lands without it.
 
 ## Summary
 
