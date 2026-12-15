@@ -89,12 +89,12 @@ presentations (`++presented < 2500`), a guard against a runaway loop. The deep d
 frames than that (`death-9-deep` alone replays 2,335 street frames, plus the menu and stage-start
 presentations). Since commit `59d7671` the reader (`tools/reference/observations/reader.mjs`) registers a
 module load hook that, for that one file, replaces the literal `++presented < 2500` with
-`++presented < 4000` in the copy it loads. It asserts first that the literal is present, so a changed tag
+`++presented < 4000` in the copy it loads (raised to 6,000 for `clear-9`, which presents about 4,230 frames; the candidate harness `tests/replays/controller.mjs` carries the same bound). It asserts first that the literal is present, so a changed tag
 fails loudly instead of running unbounded. Nothing else changes: the tag checkout and its suite are
 untouched, no recorded value of the 23 tagged tapes is edited, and a tape that ends under 2,500
 presentations behaves exactly as before, because the bound only decides when a replay gives up. This is
 the evidence revision of every recording made after `59d7671`; recordings made before it never reached the
-bound. A tape that needs more than 4,000 presentations must raise the bound again and record that change
+bound. A tape that needs more than 6,000 presentations must raise the bound again and record that change
 the same way.
 
 ## Candidate-side tapes (opening clears)
@@ -124,6 +124,15 @@ lives, checkpoints earned at frames 354 and 1,214 (tape 1,715 frames). Found by
 `tools/reference/route-search/beam-segment.mjs` driving the original in three segments from the opening, so its random
 stream is continuous: the opening to the final karate trio, a re-search from frame 440 that keeps stamina high through the
 karate pair (column 141) and the final scalper, and a re-search from the trio at stamina 7.
+
+**`clear-9` clears Level 9 with one life lost.** It is not a no-death clear. Entry variant 7 (the writes of `opening-9`),
+4,222 controller edges, checkpoints earned at frames 810 and 1,838, the life lost at frame 2,300 (the player idles after
+checkpoint 2 until the stamina bar empties), after which the street restarts at checkpoint 2 with full stamina and a fresh
+stage clock; successor (variant 8) at stage frame 4,224 with four lives, tape 4,232 frames. Found by
+`tools/reference/route-search/beam-segment.mjs` (`ALLOWLOSS=1` continues a search after a respawn) in segments from the
+opening: a draw-count reward (`DRAWW`) made the first scalper offer a heart (stamina 4 to 10 at frame 1,134), the fatty and
+gorilla fights at column 195 earned checkpoint 2, and the final stretch was searched from the respawn. The recording reader
+raises the tag controller's presentation bound to 6,000 because this tape presents about 4,200 frames.
 
 Capture it with the same command as above (`node tools/reference/observations/capture.mjs "$TAG_ROOT" clear-4`).
 The tagged tapes' limit of fewer than 2,500 presentations per replay is not reached (1,294 frames).

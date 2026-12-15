@@ -41,7 +41,9 @@ export function registeredTapes() {
 
 function provenance(tape) {
   if (tape.start === 'opening') {
-    return 'candidate-side route searched on the original';
+    const lost = tape.livesLost ? `, loses ${tape.livesLost} life (not a no-death clear)` : '';
+
+    return `candidate-side route searched on the original${lost}`;
   }
 
   return 'tag tape';
