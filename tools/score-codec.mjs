@@ -1,23 +1,28 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-// Base-octave frequencies measured by the independent cue recordings.
-const baseHertz = {
-  C: 16.38364734761377,
-  'C#': 17.36177554747131,
-  D: 18.401036759819945,
-  'D#': 19.44029797216858,
-  E: 20.601825209499406,
-  F: 21.88561847181243,
-  'F#': 23.169411734125447,
-  G: 24.514338008929563,
-  'G#': 25.981530308715868,
-  A: 27.57098863348437,
-  'A#': 29.16044695825287,
-  B: 30.93330432049466,
-};
-const stepLengths = new Set([1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48, 72]);
+// The speaker's smallest pitch step, in hertz at octave zero. Every pitch the speaker can make, and
+// every glide and vibrato rate, is a whole number of these units.
 const frequencyStepHz = 0.061133012491096164;
+// Base-octave pitches in frequency units, as measured by the independent cue recordings.
+const baseUnits = {
+  C: 268,
+  'C#': 284,
+  D: 301,
+  'D#': 318,
+  E: 337,
+  F: 358,
+  'F#': 379,
+  G: 401,
+  'G#': 425,
+  A: 451,
+  'A#': 477,
+  B: 506,
+};
+const baseHertz = Object.fromEntries(
+  Object.entries(baseUnits).map(([spelling, units]) => [spelling, units * frequencyStepHz]),
+);
+const stepLengths = new Set([1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48, 72]);
 const identifier = /^[a-z][a-z0-9-]*$/;
 
 function* lines(file, text) {
@@ -52,11 +57,18 @@ function name(value, fail) {
   return value;
 }
 
+/** A pitch change as `4units` (whole frequency units, the speaker's smallest step) or `0.5Hz`. */
 function hertz(value, fail) {
+  const units = /^(\d+)units$/.exec(value);
+
+  if (units) {
+    return Number(units[1]) * frequencyStepHz;
+  }
+
   const match = /^(\d+(?:\.\d+)?)Hz$/.exec(value);
 
   if (!match || !Number.isFinite(Number(match[1]))) {
-    fail(`expected a frequency in Hz, got ${value}`);
+    fail(`expected a frequency in units or Hz, got ${value}`);
   }
 
   return Number(match[1]);
