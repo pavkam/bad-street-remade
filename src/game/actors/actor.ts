@@ -12,7 +12,7 @@ import {
   FramePhase,
   MotionPhase,
 } from '../entities/motion-rules.js';
-import { EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
+import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -393,14 +393,8 @@ export abstract class Actor {
   }
 
   broadcast(signal: ActorSignal): void {
-    for (let slot = this.game.entities.items.length - 1; slot >= 0; slot--) {
-      const other = this.game.entities.slot(slot);
-
-      if (
-        slot === this.slot ||
-        isUnusedEntityRole(other.role) ||
-        other.artwork === ArtworkVariant.Prop
-      ) {
+    for (const { slot, entity: other } of this.game.entities.inUse()) {
+      if (slot === this.slot || other.artwork === ArtworkVariant.Prop) {
         continue;
       }
 

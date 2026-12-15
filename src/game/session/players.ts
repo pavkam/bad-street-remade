@@ -1,6 +1,6 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { requiredAt } from '../encoding.js';
-import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
+import { ENTITY_CAPACITY, EntityRole } from '../entities/entity-slots.js';
 
 import type { EntityPool } from '../entities/pool.js';
 import type { StreetRegistry } from '../streets/registry.js';
@@ -85,7 +85,10 @@ function createPlayerState(): PlayerState {
 
 /** What the players need of the game: the entity pool, streets, stage director and renderer responses. */
 export interface PlayerSessionContext {
-  readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'resetHeightLanes'>;
+  readonly entities: Pick<
+    EntityPool,
+    'slot' | 'player' | 'playerEntitySlot' | 'resetHeightLanes' | 'countActiveNonplayerEntities'
+  >;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
   readonly renderer: Pick<SceneRenderer, 'clearResponse' | 'holdBoundaryResponse'>;
@@ -290,7 +293,7 @@ export class PlayerSession {
       if (
         this.game.stage.encounter.scrollGate === 'background-held' &&
         this.game.stage.encounter.finished &&
-        this.countNonplayers() === 0
+        this.game.entities.countActiveNonplayerEntities() === 0
       ) {
         this.active.completion = startClearing();
       }
@@ -318,20 +321,5 @@ export class PlayerSession {
     this.game.renderer.holdBoundaryResponse();
     this.active.completion = afterLeavingStage(this.active.completion);
     services.markTimerTilesDirty();
-  }
-
-  countNonplayers(): number {
-    let count = 0;
-
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      if (
-        !isUnusedEntityRole(this.game.entities.slot(entity).role) &&
-        entity !== this.game.entities.playerEntitySlot
-      ) {
-        count++;
-      }
-    }
-
-    return count;
   }
 }

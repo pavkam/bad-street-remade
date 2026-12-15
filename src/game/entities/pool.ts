@@ -295,6 +295,30 @@ export class EntityPool {
     return this.slot(this.playerEntitySlot);
   }
 
+  /**
+   * The slots that hold an entity, in the original's order: the highest slot first. A slot is looked
+   * at when the loop reaches it, so one that a body of the loop frees or fills further down is seen as
+   * it then is.
+   */
+  *inUse(): Generator<{ slot: number; entity: Entity }> {
+    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
+      const entity = this.slot(slot);
+
+      if (!isUnusedEntityRole(entity.role)) {
+        yield { slot, entity };
+      }
+    }
+  }
+
+  /** The entities in use that are not the player, in the same order. */
+  *enemies(): Generator<{ slot: number; entity: Entity }> {
+    for (const occupied of this.inUse()) {
+      if (occupied.slot !== this.playerEntitySlot) {
+        yield occupied;
+      }
+    }
+  }
+
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
@@ -316,12 +340,8 @@ export class EntityPool {
 
     this.timeoutPrescaler = GameParameters.entities.timeoutStepUpdates;
 
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (isUnusedEntityRole(this.slot(slot).role) || slot === this.playerEntitySlot) {
-        continue;
-      }
-
-      const timeout = this.slot(slot).timeout;
+    for (const { entity } of this.enemies()) {
+      const timeout = entity.timeout;
 
       if (timeout === null) {
         continue;
@@ -331,24 +351,16 @@ export class EntityPool {
       // reserved for "no timer" (255), and from then on is disabled.
       const remaining = timeout === 0 ? null : timeout - 1;
 
-      this.slot(slot).timeout = remaining;
+      entity.timeout = remaining;
 
       if (remaining === 0) {
-        this.slot(slot).timeoutTrigger = 1;
+        entity.timeoutTrigger = 1;
       }
     }
   }
 
   countActiveNonplayerEntities(): number {
-    let count = 0;
-
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (!isUnusedEntityRole(this.slot(slot).role) && slot !== this.playerEntitySlot) {
-        count++;
-      }
-    }
-
-    return count;
+    return [...this.enemies()].length;
   }
 
   countActiveEntitiesAndPresetMatches(preset: number): {
@@ -358,14 +370,10 @@ export class EntityPool {
     let active = 0;
     let matching = 0;
 
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (isUnusedEntityRole(this.slot(slot).role) || slot === this.playerEntitySlot) {
-        continue;
-      }
-
+    for (const { entity } of this.enemies()) {
       active++;
 
-      if (this.slot(slot).spawnPreset === preset) {
+      if (entity.spawnPreset === preset) {
         matching++;
       }
     }

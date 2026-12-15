@@ -6,7 +6,6 @@ import {
   isMotionRunning,
   MotionPhase,
 } from './motion-rules.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
 
 import { fromSubpixels, pendingStepDistance, toSubpixels, wrapRows } from './coordinates.js';
 import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
@@ -36,13 +35,7 @@ export class EntityMotion {
   ) {}
 
   scrollActorsLeft(distancePixels: number): void {
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      const actor = this.entities.slot(slot);
-
-      if (isUnusedEntityRole(actor.role)) {
-        continue;
-      }
-
+    for (const { entity: actor } of this.entities.inUse()) {
       // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
       actor.linkedAnchorX =
         (actor.linkedAnchorX - distancePixels + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
@@ -68,13 +61,7 @@ export class EntityMotion {
 
   /** The fixed-point movement and edge decisions retain their original order. */
   advanceEntityHorizontalMotionAndFacing(): void {
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.entities.slot(entity);
-
-      if (isUnusedEntityRole(actor.role)) {
-        continue;
-      }
-
+    for (const { slot: entity, entity: actor } of this.entities.inUse()) {
       const previousHalf = Math.floor(actor.x / HALF_WORLD_WIDTH);
       const isPlayer = entity === this.entities.playerEntitySlot;
 
@@ -210,13 +197,7 @@ export class EntityMotion {
 
   /** First phase of render preparation: snapshot geometry and correct the sprite origin when facing changes. */
   snapshotEntityGeometryAndFacing(): void {
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.entities.slot(entity);
-
-      if (isUnusedEntityRole(actor.role)) {
-        continue;
-      }
-
+    for (const { entity: actor } of this.entities.inUse()) {
       const height = actor.y;
 
       actor.heightSnapshot = height;
@@ -247,13 +228,7 @@ export class EntityMotion {
   }
 
   updateProjectedEntityPositions(): void {
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.entities.slot(entity);
-
-      if (isUnusedEntityRole(actor.role)) {
-        continue;
-      }
-
+    for (const { entity: actor } of this.entities.inUse()) {
       let x = RULE_GRID_UNITS * Math.floor(actor.x / RULE_GRID_UNITS);
 
       if (actor.geometryFacing === Facing.Left) {
