@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { edgeOwnerState } from './owner-cells.mjs';
 import { propDoubledLinesOf } from './session-probe.mjs';
@@ -68,10 +68,10 @@ function ownerSnapshot(game) {
 }
 
 function actorSnapshot(game, slot) {
-  const { role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, descriptorKind } =
+  const { role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, spawnPreset } =
     game.entities.items[slot];
 
-  return [role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, descriptorKind].join(
+  return [role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, spawnPreset].join(
     ',',
   );
 }

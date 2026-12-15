@@ -1,4 +1,4 @@
-import type { SpawnPreset } from './spawn_presets.js';
+import type { SpawnPreset } from './spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import {
   ALTERNATE_ARTWORK,
@@ -245,7 +245,7 @@ export class EntityAssets {
     const variant = allocation.variant;
 
     this.assignAssetVariantStorageOwner(variant, entity);
-    actor.descriptorKind = preset;
+    actor.spawnPreset = preset;
     actor.role = role;
 
     if (role === EntityKind.Player) {

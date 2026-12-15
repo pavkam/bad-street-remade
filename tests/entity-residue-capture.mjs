@@ -61,7 +61,7 @@ export function captureEntityResidue() {
       actor.role = recorded >= 128 ? 255 : recorded;
       setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
       actor.timeoutTrigger = random(2);
-      actor.descriptorKind = random(22);
+      actor.spawnPreset = random(22);
     }
 
     const free = pool.entities.findFreeEntitySlot();
@@ -74,7 +74,7 @@ export function captureEntityResidue() {
     rules.counts.push(
       JSON.stringify([
         pool.entities.countActiveNonplayerEntities(),
-        pool.entities.countActiveEntitiesAndKindMatches(random(300)),
+        pool.entities.countActiveEntitiesAndPresetMatches(random(300)),
       ]),
     );
     pool.entities.advanceEntityTimeouts();

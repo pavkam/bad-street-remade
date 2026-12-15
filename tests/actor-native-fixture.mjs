@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 
 export function actorFixture(preset) {
   let randomCalls = 0;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorSignal, Impact } from '../dist/game/actors/action.js';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { ControlButton } from '../dist/game/game-rules.js';
 import { actorFixture } from './actor-native-fixture.mjs';
 

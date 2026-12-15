@@ -16,7 +16,7 @@ export { BrowserGame } from './game.js';
 export { Script, type ScriptSequence, ScriptSignal } from './game/scripting.js';
 export { Level, type LevelDefinition, type LevelCheckpoint } from './game/levels/level.js';
 export { EntityKind } from './game/entities/kinds.js';
-export { SpawnPreset } from './game/entities/spawn_presets.js';
+export { SpawnPreset } from './game/entities/spawn-presets.js';
 export { LEVEL_DEFINITIONS, createLevel, getLevelDefinition } from './game/levels/registry.js';
 export {
   Actor,

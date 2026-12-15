@@ -1,7 +1,7 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { LINKED_BEARING_DISTANCE, VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SpawnPreset } from '../entities/spawn_presets.js';
+import type { SpawnPreset } from '../entities/spawn-presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
 import {
   ActionMode,

@@ -1,7 +1,7 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.js';
-import { SpawnPreset } from '../entities/spawn_presets.js';
+import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, ScriptSignal } from '../scripting.js';
 import type { BackgroundLayoutId } from '../../data/backgrounds.js';
@@ -106,7 +106,7 @@ export class Level extends Script<boolean> {
 
   /** The original level's timeout request excludes the player and the transient body variant. */
   triggerEnemyTimeouts(preset?: SpawnPreset): void {
-    const requestedId = preset as number | undefined;
+    const requestedPreset = preset as number | undefined;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const actor = this.game.entities.items[slot];
@@ -120,7 +120,7 @@ export class Level extends Script<boolean> {
         continue;
       }
 
-      if (requestedId === undefined || actor.descriptorKind === requestedId) {
+      if (requestedPreset === undefined || actor.spawnPreset === requestedPreset) {
         actor.timeoutTrigger = 1;
       }
     }
@@ -220,7 +220,7 @@ export class Level extends Script<boolean> {
     this.currentLabel = label;
 
     return this.retry(() => {
-      const waiting = this.game.entities.countActiveEntitiesAndKindMatches(preset).matching !== 0;
+      const waiting = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
@@ -241,7 +241,7 @@ export class Level extends Script<boolean> {
 
   repeatWhileEnemiesRemain(preset: SpawnPreset, label: string): ScriptSignal {
     this.currentLabel = label;
-    const repeat = this.game.entities.countActiveEntitiesAndKindMatches(preset).matching !== 0;
+    const repeat = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
 
     return this.repeatWave(repeat);
   }
