@@ -1,71 +1,68 @@
-import { Impact } from './action.js';
+import type { Impact } from './action.js';
 
 /**
- * Hit definitions, named by the move that delivers them. The number is the hit's index in the
- * original table: it is also what a struck actor remembers as the hit that struck it. Entries 0 to
- * 13 are the player's hits (one per impact); the rest belong to one attacker each.
+ * Hit definitions, named by the move that delivers them. The first fourteen are the player's hits
+ * (one per impact); the rest belong to one attacker each. A family brings the names of its own.
  */
 export const InteractionId = {
   /** The player's hit that delivers a Knockdown impact. */
-  Knockdown: 0,
+  Knockdown: 'knockdown',
   /** The player's hit that delivers a Linked impact. */
-  Linked: 1,
+  Linked: 'linked',
   /** The player's hit that delivers a Airborne impact. */
-  Airborne: 2,
+  Airborne: 'airborne',
   /** The player's hit that delivers a Lift impact. */
-  Lift: 3,
+  Lift: 'lift',
   /** The player's hit that delivers a Combination impact. */
-  Combination: 4,
+  Combination: 'combination',
   /** The player's hit that delivers a Light impact. */
-  Light: 5,
+  Light: 'light',
   /** The player's hit that delivers a Stagger impact. */
-  Stagger: 6,
+  Stagger: 'stagger',
   /** The player's hit that delivers a Knockback impact. */
-  Knockback: 7,
+  Knockback: 'knockback',
   /** The player's hit that delivers a Forward impact. */
-  Forward: 8,
+  Forward: 'forward',
   /** The player's hit that delivers a Upper impact. */
-  Upper: 9,
+  Upper: 'upper',
   /** The player's hit that delivers a HeldStrike impact. */
-  HeldStrike: 10,
+  HeldStrike: 'held-strike',
   /** The player's hit that delivers a Low impact. */
-  Low: 11,
+  Low: 'low',
   /** The player's hit that delivers a Guard impact. */
-  Guard: 12,
+  Guard: 'guard',
   /** The player's hit that delivers a Transform impact. */
-  Transform: 13,
+  Transform: 'transform',
   /** The mafioso blade's horizontal (upper) cut. */
-  BladeUpperCut: 14,
+  BladeUpperCut: 'blade-upper-cut',
   /** The mafioso blade's diagonal (lower) cut. */
-  BladeLowerCut: 15,
+  BladeLowerCut: 'blade-lower-cut',
   /** Hit by the mafioso's first and fourth strikes; no other attacker uses it. */
-  OuterStrike: 16,
+  OuterStrike: 'outer-strike',
   /** Hit by the thrown banana (the gorilla's attack effect, spinBanana). */
-  Banana: 17,
+  Banana: 'banana',
   /** Hit by a thrown object in flight (travelingImpact: the granny's purse, a heart or a bomb). */
-  ThrownObjectHit: 18,
+  ThrownObjectHit: 'thrown-object-hit',
   /** Bumped by the karate fighter's rolling walk (walk). */
-  Roll: 19,
+  Roll: 'roll',
   /** Struck by the karate fighter's first (diagonal) hand-blast. */
-  DiagonalBlast: 20,
+  DiagonalBlast: 'diagonal-blast',
   /** Struck by the karate fighter's second (horizontal) hand-blast. */
-  HorizontalBlast: 21,
+  HorizontalBlast: 'horizontal-blast',
   /** Hit by the thrown basketball (throwBasketball). */
-  Basketball: 22,
+  Basketball: 'basketball',
   /** Bitten by the leaping bulldog (linkedAttack). */
-  Bite: 23,
+  Bite: 'bite',
   /** Hit by the gorilla's swinging arms (swingArms). */
-  Arms: 24,
-  /** No move requests this hit; the original table has it, so it is kept. */
-  Unreferenced: 25,
+  Arms: 'arms',
   /** Collected by the player (the bonus heart, collectableApproach). */
-  Pickup: 26,
+  Pickup: 'pickup',
   /** Struck by the fatty's belly bump (strike). */
-  Belly: 27,
+  Belly: 'belly',
   /** Struck by the motorcyclist as he rides through (fallingRecovery); the hit is anchored at 40. */
-  RidingMotorcyclist: 28,
+  RidingMotorcyclist: 'riding-motorcyclist',
 } as const;
-export type InteractionId = (typeof InteractionId)[keyof typeof InteractionId];
+export type InteractionId = string;
 
 /**
  * What a hit reaches and does. Measured from the attacker in world units, the unit of the target's
@@ -113,12 +110,6 @@ export function hit(
   return { impact, ...reach, damage };
 }
 
-/**
- * The hit no move requests: kept for the recorded fixtures only (the geometry pin in
- * tests/pins/geometry draws hit indices over all 29 entries, so a hole would break it).
- */
-export const UNREFERENCED_HIT = hit(Impact.Combination, { height: -30, near: 0, far: 32 }, 2);
-
 /** A hit as the geometry code reads it: signed world units; the sums they enter wrap where they are made. */
 export interface InteractionDefinition {
   /** The top of the vertical reach, in rows from the attacker's ground (negative is above it). */
@@ -132,33 +123,32 @@ export interface InteractionDefinition {
   readonly damage: number;
 }
 
-/** The hits in index order with their reach and heights as signed world units. */
+/** The hits with their reach and heights as signed world units, by name. */
 export function interactionTable(
-  hits: Readonly<Record<number, HitDefinition>>,
-): readonly InteractionDefinition[] {
-  return Array.from({ length: Object.keys(hits).length }, (_, id) => {
-    const definition = hits[id];
+  hits: Readonly<Record<InteractionId, HitDefinition>>,
+): Readonly<Record<InteractionId, InteractionDefinition>> {
+  return Object.fromEntries(
+    Object.entries(hits).map(([name, definition]) => {
+      const { top, bottom } =
+        typeof definition.height === 'number'
+          ? { top: definition.height, bottom: definition.height }
+          : definition.height;
 
-    if (definition === undefined) {
-      throw new RangeError(`Missing hit ${String(id)}`);
-    }
+      if (top > bottom) {
+        throw new RangeError(`Hit ${name}: the top of a height range lies below its bottom`);
+      }
 
-    const { top, bottom } =
-      typeof definition.height === 'number'
-        ? { top: definition.height, bottom: definition.height }
-        : definition.height;
-
-    if (top > bottom) {
-      throw new RangeError(`Hit ${String(id)}: the top of a height range lies below its bottom`);
-    }
-
-    return {
-      height: top,
-      heightBottom: bottom,
-      near: definition.near,
-      far: definition.far,
-      action: definition.impact,
-      damage: definition.damage,
-    };
-  });
+      return [
+        name,
+        {
+          height: top,
+          heightBottom: bottom,
+          near: definition.near,
+          far: definition.far,
+          action: definition.impact,
+          damage: definition.damage,
+        },
+      ];
+    }),
+  );
 }

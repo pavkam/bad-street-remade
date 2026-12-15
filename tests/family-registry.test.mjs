@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { MafiosoActor } from '../dist/game/actors/mafioso/actor.js';
-import { checkFamilies, claimIds, FAMILIES, nextHit } from '../dist/game/actors/families.js';
+import { checkFamilies, FAMILIES } from '../dist/game/actors/families.js';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
@@ -39,7 +39,7 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
     kinds: { [kind]: kindEntry },
     spawns: { extra: spawn(kind) },
     hits: {
-      [nextHit(FAMILIES)]: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
+      spark: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
     },
   };
 
@@ -59,23 +59,6 @@ test('a spawn object shared by two presets is rejected, because a scenario finds
     /One spawn object is registered as presets/,
   );
   assert.throws(() => new GameComponents(() => 0, { families: [...FAMILIES, extra] }), RangeError);
-});
-
-test('claimIds numbers the hits of a family by name after the families before it', () => {
-  const first = claimIds(FAMILIES, { hits: ['a'] });
-
-  assert.deepEqual(first.hits, { a: nextHit(FAMILIES) });
-
-  const held = {
-    kinds: { held: kindEntry },
-    spawns: { held: spawn('held') },
-    hits: {
-      [first.hits.a]: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
-    },
-  };
-  const second = claimIds([...FAMILIES, held], { hits: ['b'] });
-
-  assert.equal(second.hits.b, first.hits.a + 1);
 });
 
 test('two families that bring the same kind name collide with an error, not silently', () => {
@@ -108,9 +91,11 @@ test('a kind, a preset or a hit claimed by two families is rejected', () => {
         ...FAMILIES,
         {
           ...own,
-          hits: { 0: { impact: Impact.Combination, height: 0, near: 0, far: 2, damage: 1 } },
+          hits: {
+            knockdown: { impact: Impact.Combination, height: 0, near: 0, far: 2, damage: 1 },
+          },
         },
       ]),
-    /Hit 0 is registered by two families/,
+    /Hit knockdown is registered by two families/,
   );
 });

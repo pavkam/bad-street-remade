@@ -22,7 +22,7 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 // registered through the definitions and the actor class list a game is constructed with.
 const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
-const BRAWLER_HIT = interactionsOf(FAMILIES).length;
+const BRAWLER_HIT = 'brawler-strike';
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
 const poses = sheet.poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
@@ -127,5 +127,5 @@ test('registering the brawler leaves the shipped families untouched', () => {
   assert.equal(rolesOf(FAMILIES)[BRAWLER_KIND], undefined);
   assert.equal(ACTOR_CLASSES[BRAWLER_KIND], undefined);
   assert.equal(actorSpawns[BRAWLER_PRESET], undefined);
-  assert.equal(interactionsOf(FAMILIES).length, BRAWLER_HIT);
+  assert.equal(interactionsOf(FAMILIES)[BRAWLER_HIT], undefined);
 });

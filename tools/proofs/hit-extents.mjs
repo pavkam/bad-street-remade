@@ -12,7 +12,7 @@ for (const sheet of Object.values(actorPoses)) {
 }
 
 const distinct = (list, key) => [...new Map(list.map((item) => [key(item), item])).values()];
-const hits = interactionsOf(FAMILIES);
+const hits = Object.values(interactionsOf(FAMILIES));
 const BYTE = 255;
 const WORLD = 512;
 const MARGIN_UNITS = 128;

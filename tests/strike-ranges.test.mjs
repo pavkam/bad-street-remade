@@ -8,13 +8,15 @@ import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs
 
 const STAND = sheet.poses.WalkUpright;
 
-/** A game whose hit 0 is `reach`, so the probe measures it on the mafioso's standing pose. */
+/** A game whose hit `probe` is `reach`, so the probe measures it on the mafioso's standing pose. */
 function windowOf(reach) {
   const game = new GameComponents(() => 0);
 
-  game.actorContext.interactions[0] = interactionTable({ 0: hit(Impact.Combination, reach, 1) })[0];
+  game.actorContext.interactions.probe = interactionTable({
+    probe: hit(Impact.Combination, reach, 1),
+  }).probe;
 
-  return strikeWindow(0, { attackerPose: STAND, targetPose: STAND, game });
+  return strikeWindow('probe', { attackerPose: STAND, targetPose: STAND, game });
 }
 
 test('a strike at one height is the range whose ends meet', () => {
@@ -86,9 +88,9 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
   const sweep = (near, far, facing) => {
     const game = new GameComponents(() => 0);
 
-    game.actorContext.interactions[0] = interactionTable({
-      0: hit(Impact.Combination, { height: -40, near, far }, 1),
-    })[0];
+    game.actorContext.interactions.probe = interactionTable({
+      probe: hit(Impact.Combination, { height: -40, near, far }, 1),
+    }).probe;
     const [attacker, target] = game.entities.items;
 
     for (const entity of [attacker, target]) {
@@ -104,7 +106,11 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
       target.projectedX = 200 + offset;
 
       if (
-        game.geometry.overlapsEntityInteractionHorizontally(0, 1, game.actorContext.interactions[0])
+        game.geometry.overlapsEntityInteractionHorizontally(
+          0,
+          1,
+          game.actorContext.interactions.probe,
+        )
       ) {
         across.push(offset);
       }

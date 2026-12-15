@@ -10,7 +10,6 @@ import {
   ACTOR_CLASSES,
   actorSpawns,
   checkFamilies,
-  claimIds,
   FAMILIES,
   rolesOf,
   sheetsOf,
@@ -39,7 +38,7 @@ import { HOPPER_PICTURES, pictures, pictures2x } from './adapters/hopper-family.
 const ids = {
   kinds: { hopper: 'hopper', spark: 'spark' },
   presets: { hopper: 'hopper', spark: 'spark' },
-  ...claimIds(FAMILIES, { hits: ['spark'] }),
+  hits: { spark: 'spark' },
 };
 // World units: twice the pixels the numbers were first written in.
 const BODY = { near: 8, far: 30, floor: 24, ceiling: 80 };

@@ -1,3 +1,4 @@
+import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
@@ -175,13 +176,13 @@ const ACTIONS = {
     game.geometry.overlapsEntityInteractionHorizontally(
       random(5),
       random(5),
-      game.actorContext.interactions[random(INTERACTIONS)],
+      RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   verticalOverlap: (game, random) =>
     game.geometry.overlapsEntityInteractionVertically(
       random(5),
       random(5),
-      game.actorContext.interactions[random(INTERACTIONS)],
+      RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   nearAnchor: (game, random) =>
     game.geometry.measureNearAnchor(random(5), poseOfRecordedFrame(frame(random))),
@@ -212,7 +213,7 @@ function extents(game) {
     const horizontal = game.geometry.overlapsEntityInteractionHorizontally(
       0,
       1,
-      game.actorContext.interactions[0],
+      RECORDED_INTERACTIONS[0],
     );
 
     actor.groundRow = 100;
@@ -222,9 +223,7 @@ function extents(game) {
     for (let height = 0; height < 256; height++) {
       actor.groundRow = height;
 
-      if (
-        game.geometry.overlapsEntityInteractionVertically(0, 1, game.actorContext.interactions[0])
-      ) {
+      if (game.geometry.overlapsEntityInteractionVertically(0, 1, RECORDED_INTERACTIONS[0])) {
         edges.push(height);
       }
     }

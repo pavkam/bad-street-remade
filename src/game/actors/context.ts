@@ -13,7 +13,7 @@ import type { StreetRegistry } from '../streets/registry.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
 import type { EntityRoleDefinition } from './families.js';
-import type { InteractionDefinition } from './interactions.js';
+import type { InteractionDefinition, InteractionId } from './interactions.js';
 import type { ActorSheets } from './sheets.js';
 
 /**
@@ -27,7 +27,7 @@ export interface ActorContext {
   /** The pose sheet of every kind, and which kind each pose belongs to. */
   readonly sheets: ActorSheets;
   /** Hit reach, by interaction id. */
-  readonly interactions: readonly InteractionDefinition[];
+  readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The five entity slots and the counters actors share (jump momentum, reward threshold, …). */
   readonly entities: EntityPool;
   /** The other actors, by entity slot. */

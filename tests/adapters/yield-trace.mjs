@@ -14,7 +14,7 @@ import {
   RECORDED_THROWN_SLOTS,
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
-import { kindNumber, recordedPresets, roleByte } from './recorded/kind-numbers.mjs';
+import { kindNumber, recordedNames, roleByte } from './recorded/kind-numbers.mjs';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import { GameComponents } from '../../dist/game/components.js';
@@ -222,9 +222,9 @@ export function traceBehavior({
         log.push([
           recordedName,
           JSON.stringify(
-            recordedPresets(recordedVariants(recordedPoses(recordedArguments(name, args), kind))),
+            recordedNames(recordedVariants(recordedPoses(recordedArguments(name, args), kind))),
           ),
-          JSON.stringify(recordedPresets(recordedVariants(recordedPoses(recorded, kind)))) ??
+          JSON.stringify(recordedNames(recordedVariants(recordedPoses(recorded, kind)))) ??
             'undefined',
         ]);
 

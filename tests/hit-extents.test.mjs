@@ -63,7 +63,7 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
   ];
   let cases = 0;
 
-  for (const reach of game.actorContext.interactions) {
+  for (const reach of Object.values(game.actorContext.interactions)) {
     for (const mirrored of [false, true]) {
       for (const pose of attackerPoses) {
         const recordedAttacker = inRecordedUnits(pose);
