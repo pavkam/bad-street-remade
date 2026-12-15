@@ -1,6 +1,6 @@
 import { Screen } from '../screen.js';
 import { digitTile } from '../../ui/font.js';
-import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
+import { hudInk, hudLayout, playerPanel } from '../../ui/hud-layout.js';
 import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
 import { screenText } from '../../ui/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
