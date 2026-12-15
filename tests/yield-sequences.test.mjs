@@ -135,6 +135,44 @@ const SCENARIOS = {
       isPlayerWithinLeapRange: [true],
     },
   },
+  'walk: the standard walk': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'standardWalk',
+  },
+  'walk: the four-frame walk': {
+    preset: SpawnPreset.GrannyFromRight,
+    method: 'fourFrameWalk',
+  },
+  'exit: the standard exit walks until clear of the screen': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'standardExit',
+    scripted: { clearBoundaryModeAndCheckExitBand: [false, false, true] },
+  },
+  'exit: the standard exit when already clear': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'standardExit',
+    scripted: { clearBoundaryModeAndCheckExitBand: [true] },
+  },
+  'exit: the four-frame exit': {
+    preset: SpawnPreset.GrannyFromRight,
+    method: 'fourFrameExit',
+    scripted: { clearBoundaryModeAndCheckExitBand: [false, true] },
+  },
+  'removal: a dead actor lies still, then is removed': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'timedRemoval',
+    scripted: { repeat: [true, true, false] },
+  },
+  'guard: held while the command is unchanged': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'heldGuard',
+    scripted: { commandUnchanged: [true, true, false] },
+  },
+  'guard: released at once': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'heldGuard',
+    scripted: { commandUnchanged: [false] },
+  },
   'player: held linked strike misses': {
     preset: SpawnPreset.Player,
     slot: 0,
@@ -211,6 +249,18 @@ const PINNED = {
     '8a3de01b10a44b477c7cfd165960632d1b0c8ccef942d773e60c658d7d75a5ed',
   'gorilla: jumps again before leaping':
     '4e2b3060b3c6610c79e38a1d2995568ed726b45c4051245c8bc4c981707474f0',
+  'walk: the standard walk': 'f1915a6163a4eb1bb7083f5e557e4c0214924d0055f6e2ca4075fd50af0c8659',
+  'walk: the four-frame walk': '84ca9c92b58ae4128a9f5fc1eb15e3f16cd26ae0abc6d9faf1386cdae6f446f3',
+  'exit: the standard exit walks until clear of the screen':
+    'beade23ca9a68c24538028f0991a83f5a81ed050cf6af6de8cd7d71d10deac48',
+  'exit: the standard exit when already clear':
+    '73f2ac755415ca401ad1d5328552aee504f3f0d6ca296f79d70824750c5d3f2d',
+  'exit: the four-frame exit': '126724385080c0f8e66070cd034560f5c10adec405aba292878af747d4c404e7',
+  'removal: a dead actor lies still, then is removed':
+    'cb8710c26042072027ba87464a96b399ba26c342baa6f06813b94e8d02ff45a0',
+  'guard: held while the command is unchanged':
+    'a1c076a2bf3e21b002994cbed12ee26c474615b57c8220521a48c497d91cea0b',
+  'guard: released at once': 'ad3e078876f176d3e7e8c708c1b59b7f770da5e8df5e2b2b61d70b430313f11f',
   'player: held linked strike misses':
     '8cec0418303d9caff3ca9954924c885110dcc8478c6d130b6c090a2d3e6fd9b6',
   'player: held linked strike lifts and throws':

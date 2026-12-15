@@ -19,6 +19,7 @@ export function traceBehavior({
   method,
   slot = 1,
   via,
+  script,
   scripted = {},
   occupy = [],
   random,
@@ -85,7 +86,7 @@ export function traceBehavior({
     helper.player = proxy;
   }
 
-  const generator = helper[method].call(via ? helper : proxy);
+  const generator = script ? script(proxy) : helper[method].call(via ? helper : proxy);
   const steps = [];
 
   for (let count = 0; count < MAX_YIELDS; count++) {
