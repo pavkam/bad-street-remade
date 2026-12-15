@@ -133,6 +133,7 @@ export class TitleMenu {
         state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
         state.session.playerCount = 0;
         state.session.active.streetId = 0;
+        state.session.attractCountdown = GameParameters.attractDemo.durationPolls;
 
         return 'demo';
       }
