@@ -14,7 +14,8 @@ export async function actorArtwork(root, files) {
   const imports = files.map(
     (file, index) => `import image${index} from ${JSON.stringify(`./${file}`)};`,
   );
-  const images = files.map((_, index) => `image${index}`);
+  // The module maps each sprite's file name (the pose's `image`) to its embedded picture.
+  const entries = files.map((file, index) => `${JSON.stringify(file)}: image${index}`);
 
   return {
     name: 'actor-artwork',
@@ -24,7 +25,7 @@ export async function actorArtwork(root, files) {
         namespace: 'actor-artwork',
       }));
       builder.onLoad({ filter: /^poses$/, namespace: 'actor-artwork' }, () => ({
-        contents: [...imports, `export default [${images.join(',')}];`].join('\n'),
+        contents: [...imports, `export default {${entries.join(',')}};`].join('\n'),
         resolveDir: directory,
       }));
     },

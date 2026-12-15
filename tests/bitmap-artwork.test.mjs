@@ -15,7 +15,13 @@ import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/data/font.js';
 import { EGA_SPRITE_INKS } from '../dist/data/palettes.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
 import { ORIGINAL_EGA_PALETTE } from './ega-registers.mjs';
-import { embeddedBitmapFile, loadRuntimeArtwork, loadRuntimeBitmaps } from './artwork.mjs';
+import {
+  embeddedBitmapFile,
+  inPoseOrder,
+  loadRuntimeArtwork,
+  loadRuntimeBitmaps,
+} from './artwork.mjs';
+import { spriteFiles } from '../dist/data/actor-poses.js';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
@@ -26,10 +32,10 @@ test('each sprite is an independent image with original dimensions and pixels', 
     return CGA_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
-  assert.equal(artwork.sprites.length, 142);
+  assert.equal(artwork.sprites.size, 142);
 
   // Dimensions and decoded pixels from the archived RLE bank, in content order.
-  for (const image of artwork.sprites) {
+  for (const image of inPoseOrder(artwork.sprites)) {
     frames.update(`${image.width}x${image.height}\n`).update(image.pixels);
     assert.deepEqual(image.palette, palette);
   }
@@ -130,11 +136,11 @@ test('BMP decoding handles scanline orientation and refuses malformed files', ()
   const bitmaps = loadRuntimeBitmaps();
 
   assert.throws(
-    () => decodeGameArtwork({ ...bitmaps, font: bitmaps.sprites[0] }),
+    () => decodeGameArtwork({ ...bitmaps, font: inPoseOrder(bitmaps.sprites)[0] }),
     /Font sheet dimensions\/palette differ/,
   );
   assert.throws(
-    () => decodeGameArtwork({ ...loadRuntimeBitmaps(), sprites: [] }),
+    () => decodeGameArtwork({ ...loadRuntimeBitmaps(), sprites: {} }),
     /missing an image/,
   );
 });
@@ -146,7 +152,7 @@ test('every individual image is embedded and no atlas or bank is reconstructed',
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
   const sources = [
     BUNDLED_ARTWORK.font,
-    ...BUNDLED_ARTWORK.sprites,
+    ...Object.values(BUNDLED_ARTWORK.sprites),
     BUNDLED_ARTWORK.splash,
     ...Object.values(BUNDLED_ARTWORK.title),
   ];
@@ -197,13 +203,20 @@ test('a sprite bitmap is painted directly, including transparency, scaling and m
   );
   assert.deepEqual(mirrored[1], [{ leftPixel: 0, rightPixel: 2, paletteIndex: 3 }]);
   const bitmaps = loadRuntimeBitmaps();
-  const changed = bitmaps.sprites[0].slice();
+  const [firstName] = spriteFiles;
+  const changed = bitmaps.sprites[firstName].slice();
   const offset = new DataView(changed.buffer).getUint32(10, true);
 
   changed[offset] = changed[offset] === 0 ? 12 : 0;
-  const edited = decodeGameArtwork({ ...bitmaps, sprites: [changed, ...bitmaps.sprites.slice(1)] });
+  const edited = decodeGameArtwork({
+    ...bitmaps,
+    sprites: { ...bitmaps.sprites, [firstName]: changed },
+  });
 
-  assert.notDeepEqual(edited.sprites[0].pixels, loadRuntimeArtwork().sprites[0].pixels);
+  assert.notDeepEqual(
+    edited.sprites.get(firstName).pixels,
+    loadRuntimeArtwork().sprites.get(firstName).pixels,
+  );
 });
 
 test('animation selection updates image IDs without packed entity tile caches', () => {
