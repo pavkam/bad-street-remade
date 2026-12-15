@@ -1,3 +1,4 @@
+import { passesFor } from '../shared/frames.js';
 import { standardWalk } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
@@ -125,7 +126,7 @@ export class MafiosoActor extends CombatantActor {
         if (!this.randomAtLeast(move.skipSecondStrikeThreshold)) {
           yield* this.secondStrike();
         }
-      } else if (!this.repeat(move.patrolLaps)) {
+      } else if (!this.sharedCountLeft(passesFor(move.patrolLaps))) {
         yield this.refresh();
 
         return;
@@ -166,7 +167,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fourthStrike();
-    } while (this.repeat(move.fourthStrikeRepeats));
+    } while (this.sharedCountLeft(passesFor(move.fourthStrikeRepeats)));
 
     yield this.refresh();
   }
@@ -198,7 +199,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fastWalk();
-    } while (this.repeat(move.retreatWalks));
+    } while (this.sharedCountLeft(passesFor(move.retreatWalks)));
 
     yield this.refresh();
   }
@@ -227,7 +228,7 @@ export class MafiosoActor extends CombatantActor {
     if (!this.randomAtLeast(move.skipRepeatsThreshold)) {
       do {
         yield* this.fourthStrike();
-      } while (this.repeat(move.fourthStrikeRepeats));
+      } while (this.sharedCountLeft(passesFor(move.fourthStrikeRepeats)));
     }
 
     this.face('linked');
@@ -235,7 +236,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fastWalk();
-    } while (this.repeat(move.retreatWalks));
+    } while (this.sharedCountLeft(passesFor(move.retreatWalks)));
 
     yield this.refresh();
   }
@@ -264,7 +265,7 @@ export class MafiosoActor extends CombatantActor {
 
     do {
       yield* this.fourthStrike();
-    } while (this.repeat(move.fourthStrikeRepeats));
+    } while (this.sharedCountLeft(passesFor(move.fourthStrikeRepeats)));
 
     yield this.refresh();
   }

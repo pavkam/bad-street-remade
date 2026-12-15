@@ -1,3 +1,4 @@
+import { passesFor } from '../shared/frames.js';
 import { ActionMode } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
@@ -17,7 +18,7 @@ function* slamDown(
 
   do {
     yield actor.presentFrame(move.slam);
-  } while (actor.repeat(move.slamCycles));
+  } while (actor.sharedCountLeft(passesFor(move.slamCycles)));
 
   actor.replaceAsset(move.restoreVariant);
 }
@@ -87,7 +88,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
       yield actor.presentFrame(move.pulled);
       actor.nudge(move.pushShift);
       yield actor.presentFrame(move.pushed);
-    } while (actor.repeat(move.cycles) || actor.isStaminaDepleted());
+    } while (actor.sharedCountLeft(passesFor(move.cycles)) || actor.isStaminaDepleted());
   }
 }
 

@@ -59,6 +59,9 @@ const INLINED_HELPERS = new Set([
  * createAnimation -> stop, and refresh -> transition). The plumbing trace does not name these, so the
  * classes that implement them can be merged; the whole records around them still show what they did.
  */
+/** The names the pins recorded for actor methods that have since been renamed. */
+const RECORDED_NAMES = { sharedCountLeft: 'repeat' };
+
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
 
 /** The actor's whole record, the player's, and the counters shared between entities. */
@@ -187,7 +190,8 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
-        const queue = queues[name];
+        const recordedName = RECORDED_NAMES[name] ?? name;
+        const queue = queues[recordedName];
         const kind = actor.game.roles[actor.state.role].sheet;
         const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
 
@@ -195,7 +199,7 @@ export function traceBehavior({
         const recorded = name === 'horizontalPlayerDistance' ? result / 2 : result;
 
         log.push([
-          name,
+          recordedName,
           JSON.stringify(recordedVariants(recordedPoses(recordedArguments(name, args), kind))),
           JSON.stringify(recordedVariants(recordedPoses(recorded, kind))) ?? 'undefined',
         ]);
@@ -246,6 +250,11 @@ export function traceBehavior({
 
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
 function recordedArguments(name, args) {
+  if (name === 'sharedCountLeft') {
+    // The pins recorded the stored count; the call now states the passes a reader sees (two more).
+    return args.map((passes) => passes - 2);
+  }
+
   return name === 'alignLinkedAnchor'
     ? args.map((pose) => localNumber(EntityKind.Player, identityOfPose(pose).name))
     : args;

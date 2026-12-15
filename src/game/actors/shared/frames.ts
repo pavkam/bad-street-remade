@@ -24,6 +24,15 @@ export function step(pose: PoseRef, options: StepOptions = {}): ActorFrame {
   return { pose, duration: hold, verticalStep: ground === undefined ? shift : 'ground', motion };
 }
 
+/**
+ * How many passes a counted stretch of a move runs for the `extra` of the move's data (see
+ * `Actor.sharedCountLeft`): the original counts once more as the count is set, so a stretch with
+ * `extra` of 0 runs twice.
+ */
+export function passesFor(extra: number): number {
+  return extra + 2;
+}
+
 /** The `speed`/`stop` options that give a step the same motion as `motion`. */
 export function motionOptions(motion: ActorMotion): Pick<StepOptions, 'speed' | 'stop'> {
   if (motion === 'stop') {
