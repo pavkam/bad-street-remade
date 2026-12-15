@@ -10,7 +10,7 @@ import { Screen } from '../screen.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../../data/entity-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
-import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
+import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './panorama.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
