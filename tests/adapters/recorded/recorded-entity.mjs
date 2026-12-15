@@ -70,7 +70,8 @@ const TO_BYTE = {
   // The original marked "the hit set no anchor" with the byte 128.
   linkedAnchorDelta: (shift) => (shift === undefined ? 128 : shift),
   // The original marked "no timer" with the byte 255.
-  timeout: (steps) => (steps === null ? 255 : steps),
+  timeout: (steps) => (steps === undefined ? 255 : steps),
+  timeoutTrigger: (timedOut) => (timedOut ? 1 : 0),
   // The original compared the linked state's byte by order: 0, 1, 254, 255.
   linkedState: (state) => lookup(LINKED_STATE_BYTES, state, 'linked state'),
   // The hit that struck the actor was recorded as its index in the hit table, 0 before any. The
@@ -97,7 +98,8 @@ const FROM_BYTE = {
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),
   linkedAnchorDelta: (byte) => (byte === 128 ? undefined : byte),
-  timeout: (byte) => (byte === 255 ? null : byte),
+  timeout: (byte) => (byte === 255 ? undefined : byte),
+  timeoutTrigger: (byte) => byte !== 0,
   linkedState: (byte) => lookup(LINKED_STATE_NAMES, byte, 'linked state byte'),
   interactionDescriptor: (index) => ORIGINAL_HITS[index],
 };
@@ -127,6 +129,8 @@ const RENAMED = {
   assetVariant: 'artwork',
   previousAssetVariant: 'previousArtwork',
   retainedAssetVariant: 'untransformedArtwork',
+  timeout: 'timeoutStepsLeft',
+  timeoutTrigger: 'timedOut',
   linkedAnchorDelta: 'anchorShift',
   linkedAnchorX: 'strikerAnchorX',
   interactionDescriptor: 'struckBy',
@@ -235,6 +239,11 @@ export function recordedError(message) {
 /** The cue a build holds as playing, as the recordings number it. */
 export function recordedCue(cue) {
   return selectorOfCue(cue);
+}
+
+/** Makes an actor time out, as the original did by setting its timeout trigger. */
+export function triggerTimeout(entity) {
+  setRecorded(entity, 'timeoutTrigger', 1);
 }
 
 /** Frees an entity slot, as the original did with the role byte 255 and a build holds it now. */

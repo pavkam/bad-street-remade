@@ -147,6 +147,6 @@ export class BulldogActor extends CombatantActor {
   }
 
   triggerEntityTimeoutAction(): void {
-    this.state.timeoutTrigger = 1;
+    this.state.timedOut = true;
   }
 }

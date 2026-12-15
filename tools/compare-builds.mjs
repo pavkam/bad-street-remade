@@ -210,6 +210,7 @@ async function load(directory) {
     freeRecordedSlot: recorded?.freeRecordedSlot,
     recordedError: recorded?.recordedError,
     recordedCue: recorded?.recordedCue,
+    triggerTimeout: recorded?.triggerTimeout,
   };
 }
 
@@ -273,7 +274,12 @@ function interventionsFor(build, seed, cast) {
         if (kind === 0) {
           entity.health = 0;
         } else if (kind === 1) {
-          entity.timeoutTrigger = 1;
+          // A build whose adapter does not bring triggerTimeout sets the field the original had.
+          if (build.triggerTimeout) {
+            build.triggerTimeout(entity);
+          } else {
+            entity.timeoutTrigger = 1;
+          }
         } else if (kind === 2) {
           freeSlot(build, stage, slot);
         } else if (kind === 3) {

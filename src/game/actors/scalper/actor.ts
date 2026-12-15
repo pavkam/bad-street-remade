@@ -164,7 +164,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   hasTimeoutEvent(): boolean {
-    return this.state.timeoutTrigger !== 0;
+    return this.state.timedOut;
   }
 
   /**

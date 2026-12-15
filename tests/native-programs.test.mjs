@@ -55,7 +55,7 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
     [0, 1, 255, 1, 1],
   );
   assert.deepEqual(
-    entities.items.map((actor) => actor.timeoutTrigger),
+    entities.items.map((actor) => recordedEntity(actor).timeoutTrigger),
     [1, 0, 0, 0, 0],
   );
 
@@ -68,7 +68,7 @@ test('every sixteenth pass expires opponents and exempts the player, free slots 
     [255, 1, 255, 1, 0],
   );
   assert.deepEqual(
-    entities.items.map((actor) => actor.timeoutTrigger),
+    entities.items.map((actor) => recordedEntity(actor).timeoutTrigger),
     [1, 0, 0, 0, 1],
   );
 });
