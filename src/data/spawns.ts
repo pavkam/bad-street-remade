@@ -1,13 +1,8 @@
 import { EntityKind } from '../game/entities/kinds.js';
 import { SpawnPreset } from '../game/entities/spawn-presets.js';
-import {
-  type ActorSpawn,
-  ENTER_AT_OWNER,
-  ENTER_FROM_LEFT,
-  enterFacingLeftAt,
-  enterFacingRightAt,
-} from '../game/entities/entry.js';
+import { type ActorSpawn, ENTER_AT_OWNER, enterFacingRightAt } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import { INVISIBLE_SCALPER_SPAWN, SCALPER_SPAWN } from '../game/actors/scalper/spawn.js';
 import { MOTORCYCLIST_SPAWN } from '../game/actors/motorcyclist/spawn.js';
 import { FATTY_SPAWN } from '../game/actors/fatty/spawn.js';
 import { KARATE_GUY_SPAWN, KARATE_HANDS_SPAWN } from '../game/actors/karate/spawn.js';
@@ -59,22 +54,13 @@ export const actorSpawns = {
     timeoutSteps: 3,
   },
   [SpawnPreset.Motorcyclist]: MOTORCYCLIST_SPAWN,
-  [SpawnPreset.InvisibleScalper]: {
-    role: EntityKind.InvisibleScalper,
-    health: 3,
-    entry: ENTER_FROM_LEFT,
-  },
+  [SpawnPreset.InvisibleScalper]: INVISIBLE_SCALPER_SPAWN,
   [SpawnPreset.FlyingHeart]: { role: EntityKind.FlyingHeart, health: 3, entry: ENTER_AT_OWNER },
   [SpawnPreset.InvisibleProjectile]: {
     role: EntityKind.InvisibleProjectile,
     health: 3,
     entry: ENTER_AT_OWNER,
   },
-  [SpawnPreset.Scalper]: {
-    role: EntityKind.Scalper,
-    health: 10,
-    entry: enterFacingLeftAt(340),
-    timeoutSteps: 8,
-  },
+  [SpawnPreset.Scalper]: SCALPER_SPAWN,
   [SpawnPreset.Bomb]: { role: EntityKind.Bomb, health: 3, entry: ENTER_AT_OWNER },
 } as const satisfies Readonly<Record<SpawnPreset, ActorSpawn>>;

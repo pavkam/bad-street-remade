@@ -8,7 +8,7 @@ import { bulldogPoses } from '../game/actors/bulldog/poses.js';
 import { karatePoses } from '../game/actors/karate/poses.js';
 import { fattyPoses } from '../game/actors/fatty/poses.js';
 import { motorcyclistPoses } from '../game/actors/motorcyclist/poses.js';
-import { scalperPoses } from './poses/scalper.js';
+import { scalperPoses } from '../game/actors/scalper/poses.js';
 import { effectsPoses } from './poses/effects.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
