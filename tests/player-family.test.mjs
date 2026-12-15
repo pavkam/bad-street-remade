@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -16,7 +17,7 @@ test('the player family assembles to exactly the values it had as separate table
   const assembled = JSON.stringify({
     sheets: { Player: recordedSheet(actorPoses[EntityKind.Player]) },
     moves: Object.fromEntries([await legacyMoves('player/moves')]),
-    spawns: { Player: actorSpawns[SpawnPreset.Player] },
+    spawns: { Player: recordedSpawn(actorSpawns[SpawnPreset.Player]) },
   });
 
   assert.equal(createHash('sha256').update(assembled).digest('hex'), PINNED);

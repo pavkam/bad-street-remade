@@ -11,7 +11,7 @@ export const fromRight = {
   role: EntityKind.Mafioso,
   health: 3,
   entry: ENTER_FROM_RIGHT,
-  timeoutSteps: 40,
+  timeoutSeconds: 12.8,
 } as const satisfies ActorSpawn;
 
 export const blade = {
@@ -24,7 +24,7 @@ export const fromLeft = {
   role: EntityKind.Mafioso,
   health: 4,
   entry: ENTER_FROM_LEFT,
-  timeoutSteps: 30,
+  timeoutSeconds: 9.6,
 } as const satisfies ActorSpawn;
 
 /** How the mafioso enters a street. */

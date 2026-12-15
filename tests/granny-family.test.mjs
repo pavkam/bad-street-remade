@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -20,9 +21,9 @@ test('the granny family assembles to exactly the values it had as separate table
     },
     moves: Object.fromEntries([await legacyMoves('granny/moves')]),
     spawns: {
-      GrannyFromRight: actorSpawns[SpawnPreset.GrannyFromRight],
-      GrannyFromLeft: actorSpawns[SpawnPreset.GrannyFromLeft],
-      GrannyPurse: actorSpawns[SpawnPreset.GrannyPurse],
+      GrannyFromRight: recordedSpawn(actorSpawns[SpawnPreset.GrannyFromRight]),
+      GrannyFromLeft: recordedSpawn(actorSpawns[SpawnPreset.GrannyFromLeft]),
+      GrannyPurse: recordedSpawn(actorSpawns[SpawnPreset.GrannyPurse]),
     },
   });
 

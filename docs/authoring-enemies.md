@@ -179,7 +179,7 @@ const BRAWLER = {
     [BRAWLER_PRESET]: {
       role: BRAWLER_KIND,
       health: 2,
-      entry: { sceneX: 380, facing: Facing.Left },
+      entry: ENTER_FROM_RIGHT,
     },
   },
   hits: {
@@ -193,7 +193,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
   kind is `nextKind(FAMILIES)`; the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset number; `ActorSpawn` has the kind, starting health, entry
-  position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors with a
+  position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
   timer. The next free preset is `nextPreset(FAMILIES)`. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow.
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`

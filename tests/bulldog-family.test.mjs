@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -16,7 +17,7 @@ test('the bulldog family assembles to exactly the values it had as separate tabl
   const assembled = JSON.stringify({
     sheet: recordedSheet(actorPoses[EntityKind.Bulldog]),
     moves: (await legacyMoves('bulldog/moves'))[1],
-    spawn: actorSpawns[SpawnPreset.Bulldog],
+    spawn: recordedSpawn(actorSpawns[SpawnPreset.Bulldog]),
   });
 
   assert.equal(createHash('sha256').update(assembled).digest('hex'), PINNED);

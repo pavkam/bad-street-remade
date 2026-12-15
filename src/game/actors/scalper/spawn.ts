@@ -16,7 +16,7 @@ export const spawn = {
   role: EntityKind.Scalper,
   health: 10,
   entry: enterFacingLeftAt(340),
-  timeoutSteps: 8,
+  timeoutSeconds: 2.56,
 } as const satisfies ActorSpawn;
 
 /** How the scalper enters a street. */

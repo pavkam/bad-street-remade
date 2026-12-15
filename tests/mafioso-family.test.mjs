@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -23,9 +24,9 @@ test('the mafioso family assembles to exactly the values it had as separate tabl
       await legacyMoves('mafioso/blade-moves'),
     ]),
     spawns: {
-      MafiosoFromRight: actorSpawns[SpawnPreset.MafiosoFromRight],
-      MafiosoBlade: actorSpawns[SpawnPreset.MafiosoBlade],
-      MafiosoFromLeft: actorSpawns[SpawnPreset.MafiosoFromLeft],
+      MafiosoFromRight: recordedSpawn(actorSpawns[SpawnPreset.MafiosoFromRight]),
+      MafiosoBlade: recordedSpawn(actorSpawns[SpawnPreset.MafiosoBlade]),
+      MafiosoFromLeft: recordedSpawn(actorSpawns[SpawnPreset.MafiosoFromLeft]),
     },
   });
 

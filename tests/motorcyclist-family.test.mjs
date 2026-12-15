@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -16,7 +17,7 @@ test('the motorcyclist family assembles to exactly the values it had as separate
   const assembled = JSON.stringify({
     sheets: { Motorcyclist: recordedSheet(actorPoses[EntityKind.Motorcyclist]) },
     moves: Object.fromEntries([await legacyMoves('motorcyclist/moves')]),
-    spawns: { Motorcyclist: actorSpawns[SpawnPreset.Motorcyclist] },
+    spawns: { Motorcyclist: recordedSpawn(actorSpawns[SpawnPreset.Motorcyclist]) },
   });
 
   assert.equal(createHash('sha256').update(assembled).digest('hex'), PINNED);

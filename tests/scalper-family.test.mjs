@@ -1,3 +1,4 @@
+import { recordedSpawn } from './adapters/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -20,8 +21,8 @@ test('the scalper family assembles to exactly the values it had as separate tabl
     },
     moves: Object.fromEntries([await legacyMoves('scalper/moves')]),
     spawns: {
-      InvisibleScalper: actorSpawns[SpawnPreset.InvisibleScalper],
-      Scalper: actorSpawns[SpawnPreset.Scalper],
+      InvisibleScalper: recordedSpawn(actorSpawns[SpawnPreset.InvisibleScalper]),
+      Scalper: recordedSpawn(actorSpawns[SpawnPreset.Scalper]),
     },
   });
 

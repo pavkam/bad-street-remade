@@ -1,3 +1,4 @@
+import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
@@ -12,9 +13,8 @@ import {
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
-import { Facing } from '../dist/game/entities/motion-rules.js';
 
-const spawn = (kind) => ({ role: kind, health: 1, entry: { sceneX: 380, facing: Facing.Left } });
+const spawn = (kind) => ({ role: kind, health: 1, entry: ENTER_FROM_RIGHT });
 const kindEntry = {
   actor: MafiosoActor,
   artwork: ArtworkVariant.LowerLeft,
