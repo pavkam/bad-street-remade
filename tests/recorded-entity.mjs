@@ -61,6 +61,11 @@ export function recordedEntity(entity) {
   return copy;
 }
 
+/** A copy of the pool with the migrated pool fields in their recorded byte form. */
+export function recordedPool(pool) {
+  return { ...pool, linkedCommandBypass: Number(pool.linkedCommandBypass) };
+}
+
 /** Sets a migrated field on a record from its recorded byte form. */
 export function setRecorded(entity, field, byte) {
   entity[RENAMED[field] ?? field] = FROM_BYTE[field](byte);

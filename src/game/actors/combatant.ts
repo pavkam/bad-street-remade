@@ -387,7 +387,7 @@ export abstract class CombatantActor extends GameActor {
     yield this.presentFrame(move.rise);
 
     if (this.replaceAsset(move.transformVariant)) {
-      this.saveEntityInterruptedAssetVariant();
+      this.saveAssetVariant();
       this.nudge(move.launchShift);
       yield this.presentFrame(move.launch);
 
@@ -437,7 +437,7 @@ export abstract class CombatantActor extends GameActor {
         }
       }
 
-      this.restoreEntityInterruptedAssetVariant();
+      this.restoreAssetVariant();
 
       if (!this.replaceAsset(move.restoreVariant)) {
         yield this.remove();
@@ -549,10 +549,6 @@ export abstract class CombatantActor extends GameActor {
     if (this.game.audio.soundSequence === ACTOR_RULES.impactSoundSequence) {
       this.game.audio.soundSequence = SoundSequence.Music;
     }
-  }
-
-  saveEntityInterruptedAssetVariant(): void {
-    this.state.retainedAssetVariant = this.state.previousAssetVariant;
   }
 
   /**

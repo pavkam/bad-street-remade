@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { hasShortActionBank } from '../dist/data/artwork-rules.js';
 import { GameComponents } from '../dist/game/components.js';
-import { recordedEntity, setRecorded } from './recorded-entity.mjs';
+import { recordedEntity, recordedPool, setRecorded } from './recorded-entity.mjs';
 
 // Records the entity pool's starting state, the short action bank of every artwork
 // variant, and the slot, timeout and counting rules over a fixed pseudo-random pool, so the
@@ -36,7 +36,10 @@ function newGame() {
 
 export function captureEntityResidue() {
   const game = newGame();
-  const start = plain({ ...game.entities, items: game.entities.items.map(recordedEntity) });
+  const start = plain({
+    ...recordedPool(game.entities),
+    items: game.entities.items.map(recordedEntity),
+  });
 
   // Pool rules over pseudo-random pools.
   const random = lcg(371);

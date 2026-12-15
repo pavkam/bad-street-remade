@@ -195,11 +195,11 @@ export class GorillaActor extends CombatantActor {
   }
 
   enableLinkedCommandBypass(): void {
-    this.game.entities.linkedCommandBypass = 1;
+    this.game.entities.linkedCommandBypass = true;
   }
 
   disableLinkedCommandBypass(): void {
-    this.game.entities.linkedCommandBypass = 0;
+    this.game.entities.linkedCommandBypass = false;
   }
 
   shortenRendererResponse(): void {
