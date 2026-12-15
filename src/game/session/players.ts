@@ -31,6 +31,8 @@ const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
 /** A street's time limit counts down from a whole number of tens of seconds. */
 const TIME_LIMIT_STEP_SECONDS = 10;
 
+/** What a step of the game's flow decides: carry on, or leave for the title menu. */
+export type FlowStep = 'continue' | 'to-menu';
 export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 export interface LifecycleServices {
   pollKey(): string | undefined;
@@ -114,12 +116,14 @@ export class PlayerSession {
     return this.players[this.turn === 0 ? 1 : 0];
   }
 
+  /** Whether the demo or a game of one or two players is on; the one truth `playerCount` is read from. */
   mode: SessionMode = { kind: 'attract' };
   /** Whether both players are in the game (not one player, and not the demo). */
   get isTwoPlayerGame(): boolean {
     return this.playerCount === 2;
   }
 
+  /** The number of players in the game: 0 while the demo runs. */
   get playerCount(): number {
     return this.mode.kind === 'attract' ? 0 : this.mode.count;
   }
@@ -134,8 +138,14 @@ export class PlayerSession {
   stageSecondsRemaining = 0;
   stageTimerTickCountdown = 0;
   furthestStreetId = 0;
-  /** Idle polls counted up by the menu; once the demo starts, the demo's polls left, counted down. */
-  attractCountdown = 0;
+  /** Polls the title menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
+  menuIdlePolls = 0;
+  /**
+   * Polls the demo has left, set by the demo's start and counted down by each exit check. The high-score
+   * table the demo ends on keeps counting the same value: from what is left when the demo's player died,
+   * or, from 0, reloaded to `attractDemo.repeatDurationPolls`.
+   */
+  demoPollsLeft = 0;
   /** The street the menu offers to start on, counted from zero. */
   menuStreet = 0;
   /** The player count the menu last showed; "PLAYER" takes an S unless it is one. */
@@ -150,7 +160,8 @@ export class PlayerSession {
     this.stageSecondsRemaining = 0;
     this.stageTimerTickCountdown = 0;
     this.furthestStreetId = 0;
-    this.attractCountdown = 0;
+    this.menuIdlePolls = 0;
+    this.demoPollsLeft = 0;
 
     for (const player of this.players) {
       player.streetId = 0;
@@ -218,7 +229,7 @@ export class PlayerSession {
   }
 
   tickStageClock(finishTick: () => void): void {
-    if (this.playerCount === 0) {
+    if (this.mode.kind === 'attract') {
       return;
     }
 
@@ -259,7 +270,7 @@ export class PlayerSession {
     }
 
     if (this.game.entities.player.role !== EntityKind.Player) {
-      if (this.playerCount === 0) {
+      if (this.mode.kind === 'attract') {
         return 'end-demo';
       }
 

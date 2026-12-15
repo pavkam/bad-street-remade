@@ -27,6 +27,14 @@ import {
   waitTimerTickChanges,
 } from './clock.js';
 
+/**
+ * The game's loop. `BadstrGame` runs the title, the menu, the stages and the demo on a `GameEnvironment`
+ * (clock, speaker, picture, waits) that the host provides: `BrowserGame` in src/game.ts in the page, a
+ * scripted one in tests. The flow classes in ./flow/ play one part each (menu, stage, demo); the state they
+ * share is in `GameComponents`. Each flow class takes `BadstrGame` as a `Pick` of the members it uses (its
+ * `...Context` type), so what it needs of the game is listed at the top of its file; the list is a
+ * statement of need, not a second interface to implement.
+ */
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
   readonly streets?: StreetRegistry;
@@ -58,7 +66,7 @@ export class BadstrGame {
   readonly highScores: HighScoreServices;
   private readonly menu = new TitleMenu(this);
   private readonly stagePlay = new StagePlay(this);
-  private readonly attract = new AttractDemo(this);
+  readonly attract = new AttractDemo(this);
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
@@ -88,7 +96,7 @@ export class BadstrGame {
       loadScene: (color) =>
         this.components.scenes.loadSceneResourceAndResetViewport(color, this.invalidateTiles),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
-      checkAttractExit: () => this.handleAttractDemoExit(),
+      checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
       readNameKey: () => {
         this.boundary(GameBoundary.HighScoreKey);
@@ -265,15 +273,5 @@ export class BadstrGame {
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);
     state.renderer.renderingEnabled = true;
     state.hud.initializePlayerSessionState(this.invalidateTiles);
-  }
-
-  /** Whether the attract demo should end now (a key, fire, or its countdown); see `AttractDemo`. */
-  handleAttractDemoExit(): Promise<boolean> {
-    return this.attract.checkExit();
-  }
-
-  /** End the demo: show the high-score table and wait for a key. */
-  finishAttractDemo(): Promise<boolean> {
-    return this.attract.finish();
   }
 }

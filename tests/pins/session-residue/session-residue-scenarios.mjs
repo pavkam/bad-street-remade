@@ -280,7 +280,7 @@ function workspaceReset() {
     stageSecondsRemaining: 88,
     stageTimerTickCountdown: 9,
     furthestStreetId: 7,
-    attractCountdown: 44,
+    demoPollsLeft: 44,
   });
   session.playerCount = 2;
   Object.assign(hud, {
@@ -323,7 +323,7 @@ function workspaceReset() {
       session.stageSecondsRemaining,
       session.stageTimerTickCountdown,
       session.furthestStreetId,
-      session.attractCountdown,
+      session.demoPollsLeft,
       session.playerCount,
     ],
     hud: opponentPanelOf(hud),
