@@ -65,8 +65,8 @@ function* curlUp(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
-  // The player faces right (the original also reassigned the actor's draw action here).
-  if (actor.game.entities.player.facing >= Facing.Left) {
+  // The curled enemy is shifted along when the player faces left.
+  if (actor.game.entities.player.facing === Facing.Left) {
     actor.nudge(move.curlShift);
   }
 
