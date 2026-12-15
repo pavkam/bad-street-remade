@@ -2,7 +2,7 @@ import { EntityKind } from '../game/entities/kinds.js';
 import { playerPoses } from './poses/player.js';
 import { mafiosoPoses } from './poses/mafioso.js';
 import { basketBallerPoses } from './poses/basket-baller.js';
-import { grannyPoses } from './poses/granny.js';
+import { grannyPoses } from '../game/actors/granny/poses.js';
 import { gorillaPoses } from './poses/gorilla.js';
 import { bulldogPoses } from '../game/actors/bulldog/poses.js';
 import { karatePoses } from './poses/karate.js';

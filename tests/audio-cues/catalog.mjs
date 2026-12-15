@@ -115,7 +115,10 @@ export async function originalScoreRecords(root) {
 }
 
 /** Families whose moves moved beside their actor class. */
-const MOVES_MODULE = { bulldog: 'game/actors/bulldog/moves.js' };
+const MOVES_MODULE = {
+  granny: 'game/actors/granny/moves.js',
+  bulldog: 'game/actors/bulldog/moves.js',
+};
 
 export async function catalog(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));

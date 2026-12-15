@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { purseThrowThreshold } from '../dist/data/actor-animations/granny.js';
+import { purseThrowThreshold } from '../dist/game/actors/granny/moves.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw
 // bytes the game reads: [height, near, far, impact], a signed byte stored as 0..255 (so 246 is -10).

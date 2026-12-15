@@ -10,7 +10,7 @@ export type ActorClass = new (game: GameComponents, slot: number, state: Entity)
 import { MafiosoActor } from './mafioso.js';
 import { BasketBallerActor } from './basket-baller.js';
 import { MafiosoBladeActor } from './mafioso-blade.js';
-import { GrannyActor } from './granny.js';
+import { GrannyActor } from './granny/actor.js';
 import { GorillaActor } from './gorilla.js';
 import { BulldogActor } from './bulldog/actor.js';
 import { KarateGuyActor } from './karate-guy.js';
