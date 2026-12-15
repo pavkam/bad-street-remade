@@ -185,7 +185,7 @@ new GameComponents(definitions, random, {
 
 ## 7. Spawning from a scenario
 
-Streets are authored as stage generators in `src/scenarios/` and registered through `LevelRegistry`
+Streets are authored as stage generators in `src/scenarios/` and registered through `StreetRegistry`
 (see `tests/synthetic-level.test.mjs`). A scenario asks for a preset, and the pool initializes the
 entity from `definitions.spawns`, which in turn builds the actor from `actorClasses`. A test can skip the
 street and initialize the slot directly:

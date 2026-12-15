@@ -6,7 +6,7 @@ A street (a "level" or "variant" in the code) is three things: a **definition** 
 
 ```ts
 // src/game/levels/level.ts
-export interface LevelDefinition {
+export interface StreetDefinition {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
@@ -17,7 +17,7 @@ export interface LevelDefinition {
   /** The street whose panorama this one draws, when it is not its own. */
   readonly artVariant?: number;
   readonly backgroundLayout: BackgroundLayoutId;
-  readonly colors: LevelPalette;
+  readonly colors: StreetPalette;
 }
 ```
 
@@ -40,7 +40,7 @@ const syntheticStreet = {
 - **nextId** is the whole of progression. Street 10 has `nextId: 6`, which is the loop; the order 7 → 9 → 8 → 10 is data too. The displayed stage number only counts streets played (it wraps at 100), so the eighth street shown is variant 9. [tests/stage-display.test.mjs](../tests/stage-display.test.mjs) pins both sequences.
 - **timeLimitSeconds** starts the countdown shown in the HUD when the street is entered. The original values are 160 for street 1 and 120 for street 6, for example; see each `src/scenarios/level-*.ts`.
 - **enemyReach** and **fastMomentum** are the original per-variant rules: the original streets use 27, 30, 30 and then 32 for reach, and fast momentum from street 6 on (pinned in [tests/level-configuration.test.mjs](../tests/level-configuration.test.mjs)).
-- **colors** is a `LevelPalette` of three scene colors (`primary` and `secondary` foreground slots and the `backdrop`), in [src/game/levels/appearance.ts](../src/game/levels/appearance.ts). `DEFAULT_LEVEL_PALETTE` serves eight streets; `GREEN_LEVEL_PALETTE` changes only the primary slot. These are scene color indices; each graphics profile maps them to its own colors, so one definition serves CGA and EGA.
+- **colors** is a `StreetPalette` of three scene colors (`primary` and `secondary` foreground slots and the `backdrop`), in [src/game/levels/appearance.ts](../src/game/levels/appearance.ts). `DEFAULT_STREET_PALETTE` serves eight streets; `GREEN_STREET_PALETTE` changes only the primary slot. These are scene color indices; each graphics profile maps them to its own colors, so one definition serves CGA and EGA.
 - **backgroundLayout** selects the street's row of `STREET_CUES` in [src/data/backgrounds.ts](../src/data/backgrounds.ts): per checkpoint, the first and end columns of the camera and the random "hit" draws that scenery causes. Layouts 0 to 4 exist (`(id - 1) % 5` for the originals). A new layout means a new row there, and its draws must match what the art implies, so prefer an existing layout of the same length.
 
 ## 2. The scenario
@@ -124,11 +124,11 @@ The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/pan
 
 ## 4. Registering the street
 
-Streets are a `LevelRegistry` ([src/game/levels/registry.ts](../src/game/levels/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario lists the checkpoints it supports:
+Streets are a `StreetRegistry` ([src/game/levels/registry.ts](../src/game/levels/registry.ts)); the shipped ten are listed in [src/scenarios/original-streets.ts](../src/scenarios/original-streets.ts), where a scenario lists the checkpoints it supports:
 
 ```ts
 const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
-export const ORIGINAL_SCENARIOS: readonly LevelScenario[] = [
+export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [
   { definition: firstStreet, entries: TWO_ENTRIES, play: playFirstStreet },
   // ...
   { definition: tenthStreet, entries: ALL_ENTRIES, play: playTenthStreet },
@@ -140,7 +140,7 @@ To add a street to the game: write a new file in `src/scenarios/` (named like th
 A registry can also be built in a test and given to a game without changing the original ten:
 
 ```js
-const levels = new LevelRegistry([
+const levels = new StreetRegistry([
   ...ORIGINAL_SCENARIOS.map((scenario) =>
     scenario.definition === tenthStreet
       ? { ...scenario, definition: { ...tenthStreet, nextId: 11 } }

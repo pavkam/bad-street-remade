@@ -1,16 +1,16 @@
 import type { GameComponents } from '../components.js';
 import {
-  LEVEL_CHECKPOINTS,
-  type LevelCheckpoint,
-  type LevelDefinition,
-  type LevelScenario,
-  type LevelScrollGate,
+  type ScrollGate,
+  STREET_CHECKPOINTS,
+  type StreetCheckpoint,
+  type StreetDefinition,
+  type StreetScenario,
 } from './definition.js';
-import { Level } from './level.js';
+import { Encounter } from './level.js';
 import { SceneColor } from '../rendering/scene/colors.js';
 
 /** Variant zero precedes the first playable level; it has no encounter script. */
-const STARTUP_LEVEL_DEFINITION = {
+const STARTUP_STREET_DEFINITION = {
   id: 0,
   nextId: 1,
   timeLimitSeconds: 0,
@@ -22,24 +22,24 @@ const STARTUP_LEVEL_DEFINITION = {
     secondary: SceneColor.LightGray,
     backdrop: SceneColor.BrightCyan,
   },
-} as const satisfies LevelDefinition;
+} as const satisfies StreetDefinition;
 
 /**
  * The streets a game can play and how they follow one another. Progression is the `nextId` of
  * each definition, so a registry with one more scenario (and an earlier street pointing at it)
  * has one more level.
  */
-export class LevelRegistry {
-  constructor(private readonly scenarios: readonly LevelScenario[]) {}
+export class StreetRegistry {
+  constructor(private readonly scenarios: readonly StreetScenario[]) {}
 
-  get definitions(): readonly LevelDefinition[] {
+  get definitions(): readonly StreetDefinition[] {
     return this.scenarios.map((scenario) => scenario.definition);
   }
 
   /** Return the authored definition itself, without a second configuration table. */
-  definition(streetId: number): LevelDefinition {
-    if (streetId === STARTUP_LEVEL_DEFINITION.id) {
-      return STARTUP_LEVEL_DEFINITION;
+  definition(streetId: number): StreetDefinition {
+    if (streetId === STARTUP_STREET_DEFINITION.id) {
+      return STARTUP_STREET_DEFINITION;
     }
 
     const found = this.definitions.find((level) => level.id === streetId);
@@ -56,15 +56,15 @@ export class LevelRegistry {
     game: GameComponents,
     streetId: number,
     difficulty: number,
-    scrollGate: LevelScrollGate,
-  ): Level | null {
-    const checkpoint: LevelCheckpoint | undefined = LEVEL_CHECKPOINTS[difficulty];
+    scrollGate: ScrollGate,
+  ): Encounter | null {
+    const checkpoint: StreetCheckpoint | undefined = STREET_CHECKPOINTS[difficulty];
     const scenario = this.scenarios.find(({ definition }) => definition.id === streetId);
 
     if (!checkpoint || !scenario?.entries.includes(checkpoint)) {
       return null;
     }
 
-    return new Level(game, scenario, checkpoint, scrollGate);
+    return new Encounter(game, scenario, checkpoint, scrollGate);
   }
 }

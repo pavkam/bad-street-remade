@@ -19,12 +19,12 @@ interface PixelRectangle {
 const PLAYFIELD_TOP = 32;
 const COLUMN_PIXELS = TileGrid.PixelTileWidth;
 /**
- * The camera can scroll one column past the artwork: Level 5 played from the opening earns its
+ * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
  * second checkpoint after the last drawn column, releases the scroll gate and shows column 233
  * before the end hold applies. The original's EGA frame there (clear-5, stage frame 1560) shows
  * the scenery repeating with a period of 230 columns: its new right-hand column equals artwork
- * column 3. The repeat is a rule of the scroll, not of Level 5: every street reads a column at or
- * beyond its art as the column 230 earlier, and none fails. Level 5 is the only street whose
+ * column 3. The repeat is a rule of the scroll, not of Encounter 5: every street reads a column at or
+ * beyond its art as the column 230 earlier, and none fails. Encounter 5 is the only street whose
  * original frame pins the period; no other street's camera has been seen to read past its art, so
  * the same period there is the same rule applied without a frame of its own.
  */

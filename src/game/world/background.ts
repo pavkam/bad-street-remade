@@ -15,7 +15,7 @@ export class BackgroundWorld {
     const { streetId, difficulty } = this.game.session.active;
     const profile = this.game.renderer.profile === 'ega' ? 'ega' : 'cga';
     const picture = getStreetPicture(
-      this.game.levels.definition(streetId).artVariant ?? streetId,
+      this.game.streets.definition(streetId).artVariant ?? streetId,
       difficulty,
       profile,
     );

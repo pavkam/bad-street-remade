@@ -24,7 +24,7 @@ const LANE_SPACING = LANE_BAND_HEIGHT;
 
 /** Each player record keeps one spawn byte per spawnable actor kind. */
 export const SPAWN_MEMORY_SLOTS = 20;
-/** The menu only remembers streets before the Level 8 content as reached; later ones loop. */
+/** The menu only remembers streets before the Encounter 8 content as reached; later ones loop. */
 /**
  * The menu offers a street only up to the furthest one reached, and the original keeps that
  * record for the first eight streets; later streets never raise it. Streets added beyond the
@@ -177,7 +177,7 @@ export class PlayerSession {
   advanceStageState(): { streetId: number } {
     this.active.passedStageDigit = stageNumberDigits(this.active.stageNumber).ones;
     this.active.stageNumber = nextStageNumber(this.active.stageNumber);
-    const streetId = this.game.levels.definition(this.active.streetId).nextId;
+    const streetId = this.game.streets.definition(this.active.streetId).nextId;
 
     this.active.streetId = streetId;
 
@@ -197,7 +197,7 @@ export class PlayerSession {
   }
 
   initializeStageSpawnStream(): void {
-    if (!this.game.stage.initializeLevel(this.active.streetId, this.active.difficulty)) {
+    if (!this.game.stage.startEncounter(this.active.streetId, this.active.difficulty)) {
       throw new RangeError(
         `Unsupported stage ${String(this.active.streetId)} checkpoint ${String(this.active.difficulty)}`,
       );
@@ -228,7 +228,7 @@ export class PlayerSession {
   }
 
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {
-    const { timeLimitSeconds } = this.game.levels.definition(this.active.streetId);
+    const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
     // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
     const limit = Math.floor(timeLimitSeconds / SECONDS_PER_TEN) * SECONDS_PER_TEN;
     const penalty = requiredAt(

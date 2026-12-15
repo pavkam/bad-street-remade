@@ -1,16 +1,16 @@
 import type { BackgroundLayoutId } from '../../data/backgrounds.js';
 import type { ScriptSequence } from '../scripting.js';
-import type { LevelPalette } from './appearance.js';
+import type { StreetPalette } from './appearance.js';
 import type { EncounterScene } from './level.js';
 
 /** The restart points of a street, in the order the player earns them. */
-export const LEVEL_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
+export const STREET_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
 
-export type LevelCheckpoint = (typeof LEVEL_CHECKPOINTS)[number];
+export type StreetCheckpoint = (typeof STREET_CHECKPOINTS)[number];
 
-export type LevelScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
+export type ScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
 
-export interface LevelDefinition {
+export interface StreetDefinition {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
@@ -21,18 +21,18 @@ export interface LevelDefinition {
   /** The street whose panorama this one draws, when it is not its own. */
   readonly artVariant?: number;
   readonly backgroundLayout: BackgroundLayoutId;
-  readonly colors: LevelPalette;
+  readonly colors: StreetPalette;
 }
 
 /**
  * One street's encounter: its definition, the checkpoints the original game can restart from
  * and the generator that plays them. Method syntax keeps `play` assignable from a street whose
- * entry type is narrower than `LevelCheckpoint`; the registry only plays a listed entry.
+ * entry type is narrower than `StreetCheckpoint`; the registry only plays a listed entry.
  */
-export interface LevelScenario {
-  readonly definition: LevelDefinition;
-  readonly entries: readonly LevelCheckpoint[];
-  play(scene: EncounterScene, entry: LevelCheckpoint): ScriptSequence<boolean>;
+export interface StreetScenario {
+  readonly definition: StreetDefinition;
+  readonly entries: readonly StreetCheckpoint[];
+  play(scene: EncounterScene, entry: StreetCheckpoint): ScriptSequence<boolean>;
 }
 
 export interface StreetLandmark {

@@ -1,5 +1,5 @@
-import { LevelRegistry } from '../game/levels/registry.js';
-import { LEVEL_CHECKPOINTS, type LevelScenario } from '../game/levels/definition.js';
+import { StreetRegistry } from '../game/levels/registry.js';
+import { STREET_CHECKPOINTS, type StreetScenario } from '../game/levels/definition.js';
 import { firstStreet, playFirstStreet } from './level-one.js';
 import { playSecondStreet, secondStreet } from './level-two.js';
 import { playThirdStreet, thirdStreet } from './level-three.js';
@@ -11,7 +11,7 @@ import { eighthStreet, playEighthStreet } from './level-eight.js';
 import { ninthStreet, playNinthStreet } from './level-nine.js';
 import { playTenthStreet, tenthStreet } from './level-ten.js';
 
-const ALL_ENTRIES = LEVEL_CHECKPOINTS;
+const ALL_ENTRIES = STREET_CHECKPOINTS;
 /** Streets 1, 2, 6 and 7 end at their second encounter; the original has no third restart point. */
 const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
 
@@ -19,7 +19,7 @@ const TWO_ENTRIES = ['opening', 'second-encounter'] as const;
  * Every playable street by original variant. IDs identify original content variants; the
  * displayed stage number advances independently, following each definition's `nextId`.
  */
-export const ORIGINAL_SCENARIOS: readonly LevelScenario[] = [
+export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [
   { definition: firstStreet, entries: TWO_ENTRIES, play: playFirstStreet },
   { definition: secondStreet, entries: TWO_ENTRIES, play: playSecondStreet },
   { definition: thirdStreet, entries: ALL_ENTRIES, play: playThirdStreet },
@@ -32,7 +32,7 @@ export const ORIGINAL_SCENARIOS: readonly LevelScenario[] = [
   { definition: tenthStreet, entries: ALL_ENTRIES, play: playTenthStreet },
 ];
 
-export const LEVEL_DEFINITIONS = ORIGINAL_SCENARIOS.map((scenario) => scenario.definition);
+export const STREET_DEFINITIONS = ORIGINAL_SCENARIOS.map((scenario) => scenario.definition);
 
 /** The ten streets of the original game. */
-export const ORIGINAL_LEVELS = new LevelRegistry(ORIGINAL_SCENARIOS);
+export const ORIGINAL_STREETS = new StreetRegistry(ORIGINAL_SCENARIOS);
