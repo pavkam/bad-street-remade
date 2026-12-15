@@ -142,10 +142,10 @@ export const RECORDED_POSE_ORDER = {
     'Hidden',
   ],
   [EntityKind.InvisibleScalper]: [
-    'BlankA',
-    'BlankB',
-    'BlankC',
-    'BlankD',
+    'WalkUpright',
+    'WalkWide',
+    'WalkForward',
+    'OpenCoat',
     'BlankE',
     'BlankF',
     'BlankG',
@@ -157,3 +157,18 @@ export const RECORDED_POSE_ORDER = {
   [EntityKind.Scalper]: ['WalkUpright', 'WalkWide', 'WalkForward', 'OpenCoat'],
   [EntityKind.Bomb]: ['FuseFirst', 'FuseSecond', 'Explosion'],
 };
+
+// The recordings name the invisible scalper's first four poses by their place in its sheet; the game
+// names them for the visible scalper's poses they stand for (tests/fixtures/actor-poses.json keeps
+// the recorded names).
+const RECORDED_POSE_NAMES = {
+  [`${EntityKind.InvisibleScalper}/WalkUpright`]: 'BlankA',
+  [`${EntityKind.InvisibleScalper}/WalkWide`]: 'BlankB',
+  [`${EntityKind.InvisibleScalper}/WalkForward`]: 'BlankC',
+  [`${EntityKind.InvisibleScalper}/OpenCoat`]: 'BlankD',
+};
+
+/** The name a pose has in the recordings and their pins. */
+export function recordedPoseName(kind, name) {
+  return RECORDED_POSE_NAMES[`${String(kind)}/${name}`] ?? name;
+}
