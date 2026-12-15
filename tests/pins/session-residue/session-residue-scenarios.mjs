@@ -1,7 +1,7 @@
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
-import { resetSessionWorkspace } from '../../../dist/game/session-reset.js';
+import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
 import { runSession } from '../../adapters/level-game-fixture.mjs';
 import {
   boundaryResponseHeldOf,
