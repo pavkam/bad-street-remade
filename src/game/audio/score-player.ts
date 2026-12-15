@@ -2,7 +2,7 @@ import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
 import { CUE_PRIORITIES_BY_SELECTOR, SoundSequence } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
-import type { GameSpeaker, SpeakerMixer } from './speaker.js';
+import { type GameSpeaker, SpeakerMixer } from './speaker.js';
 
 /** Music tracks come first, then the effect tracks; each group has one track per voice. */
 const VOICES = 3;
@@ -155,16 +155,13 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
   ];
 }
 
-/** What the score player reads of the game: the speaker mixer. */
-export interface ScorePlayerContext {
-  readonly speaker: Pick<SpeakerMixer, 'renderTick'>;
-}
-
 export class ScorePlayer {
   soundSequence = 0;
   initializedSoundSequence = 0;
   soundEnabled = true;
   musicEnabled = true;
+  /** Renders the voices as the speaker hears them; it reads this player's signals and switches. */
+  readonly speaker: SpeakerMixer = new SpeakerMixer(this);
   speakerVoiceCursor = 0;
   readonly sequencePriorities: readonly number[] = CUE_PRIORITIES_BY_SELECTOR;
 
@@ -176,7 +173,6 @@ export class ScorePlayer {
 
   private resumeDelay = EFFECT_RELEASE_STEPS;
   private fadeSteps = 0;
-  constructor(private readonly game: ScorePlayerContext) {}
 
   private quietVoices(): void {
     for (const signal of this.signals) {
@@ -268,6 +264,6 @@ export class ScorePlayer {
       this.advanceStep();
     }
 
-    this.game.speaker.renderTick(speaker);
+    this.speaker.renderTick(speaker);
   }
 }

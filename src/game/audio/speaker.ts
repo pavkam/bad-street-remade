@@ -47,17 +47,18 @@ class VoiceEnvelope {
 /** The speaker alternates between the music's outer voices; the inner voice never drives it. */
 const OUTER_VOICES = { first: 0, last: 2 } as const;
 
-/** What the speaker mixer reads of the game: the score player's voices and sound switch. */
-export interface SpeakerMixerContext {
-  readonly audio: Pick<ScorePlayer, 'soundEnabled' | 'signals' | 'speakerVoiceCursor'>;
-}
+/** What the speaker mixer reads of the score player that owns it: its voices and sound switch. */
+export type SpeakerMixerAudio = Pick<
+  ScorePlayer,
+  'soundEnabled' | 'signals' | 'speakerVoiceCursor'
+>;
 
 export class SpeakerMixer {
   private readonly first = new VoiceEnvelope();
   private readonly last = new VoiceEnvelope();
-  constructor(private readonly game: SpeakerMixerContext) {}
+  constructor(private readonly audio: SpeakerMixerAudio) {}
   playNoiseBurst(speaker: GameSpeaker): number {
-    if (!this.game.audio.soundEnabled) {
+    if (!this.audio.soundEnabled) {
       return 0;
     }
 
@@ -67,7 +68,7 @@ export class SpeakerMixer {
   }
 
   renderTick(speaker: GameSpeaker): { voice: number | null; frequencyHz: number | null } {
-    const audio = this.game.audio;
+    const audio = this.audio;
     // The inner part advances in the score but never drives a speaker refresh.
     // Both outer envelopes refresh before the alternating choice is made.
     const firstHz = this.first.offer(requiredAt(audio.signals, OUTER_VOICES.first));
