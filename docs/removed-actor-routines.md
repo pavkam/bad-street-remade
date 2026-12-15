@@ -275,3 +275,13 @@ mode byte at 0x7831 store the immediates 0, 1 and 2 only (see the section above)
 callback or table entry selects 3; the TypeScript writers likewise set None, Offscreen or EdgeBound
 (`git grep boundaryMode` in `src`). The geometry pin has drawn only 0, 1 and 2 since `c143fde`, so
 `geometry.json` passes untouched. `stopEntityHorizontalMotion` keeps its other caller.
+
+## GameActor.repeatWhileHeld and GameActor.attackHeld
+
+Removed in the base-class work (#597 step 1); both were methods of `game-actor.ts` that nothing calls.
+Trace: `repeatWhileHeld` repeated a behavior while the player's command was unchanged, `attackHeld`
+asked whether the attack button was in the command. No TypeScript caller (`git grep -nE "repeatWhileHeld|attackHeld" 1796537 -- src tests docs` finds only the two definitions), no behavior
+generator, move table or `ACTOR_CLASSES` entry names them, and no original callback selects them (the
+original's repeat routines that the shipped behaviors use are `repeat` and `commandUnchanged`, which stay).
+Their only other reader was `ControlButton`, imported for `attackHeld`. The lifecycle pin
+(`tests/fixtures/actor-lifecycle.json`) is unchanged.
