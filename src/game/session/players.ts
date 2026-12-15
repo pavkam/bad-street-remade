@@ -116,12 +116,14 @@ export class PlayerSession {
     return this.players[this.turn === 0 ? 1 : 0];
   }
 
+  /** Whether the demo or a game of one or two players is on; the one truth `playerCount` is read from. */
   mode: SessionMode = { kind: 'attract' };
   /** Whether both players are in the game (not one player, and not the demo). */
   get isTwoPlayerGame(): boolean {
     return this.playerCount === 2;
   }
 
+  /** The number of players in the game: 0 while the demo runs. */
   get playerCount(): number {
     return this.mode.kind === 'attract' ? 0 : this.mode.count;
   }
@@ -231,7 +233,7 @@ export class PlayerSession {
   }
 
   tickStageClock(finishTick: () => void): void {
-    if (this.playerCount === 0) {
+    if (this.mode.kind === 'attract') {
       return;
     }
 
@@ -272,7 +274,7 @@ export class PlayerSession {
     }
 
     if (this.game.entities.player.role !== EntityKind.Player) {
-      if (this.playerCount === 0) {
+      if (this.mode.kind === 'attract') {
         return 'end-demo';
       }
 
