@@ -19,6 +19,7 @@
     "test:e2e": "npm run test:scenes && playwright test --config tests/browser-e2e/playwright.config.mjs",
     "test:original": "node tools/verify-reference.mjs --original-only",
     "verify": "node tools/verify.mjs",
+    "verify:candidate": "node tools/verify-candidate.mjs",
     "verify:reference": "node tools/verify-reference.mjs"
   },
   "devDependencies": {
