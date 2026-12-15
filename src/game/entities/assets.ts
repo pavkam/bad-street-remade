@@ -249,7 +249,7 @@ export class EntityAssets {
       this.entities.playerEntitySlot = entity;
     }
 
-    actor.linkedSlot = this.entities.playerEntitySlot;
+    this.entities.linkTo(actor, this.entities.slot(this.entities.playerEntitySlot));
     actor.artwork = variant;
     actor.previousArtwork = variant;
 

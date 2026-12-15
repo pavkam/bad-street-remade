@@ -136,9 +136,9 @@ export abstract class ScalperBaseActor extends GameActor {
 
   /** Clears the link count and says whether it had counted at least one near-player encounter. */
   clearLinkCount(): boolean {
-    const hadEncounter = this.state.linkedSlot >= 1;
+    const hadEncounter = this.state.encounters >= 1;
 
-    this.state.linkedSlot = 0;
+    this.game.entities.linkTo(this.state, this.game.entities.slot(0));
 
     return hadEncounter;
   }
@@ -166,14 +166,14 @@ export abstract class ScalperBaseActor extends GameActor {
     const near = this.horizontalPlayerDistance() < CLOSE_PLAYER_DISTANCE;
 
     if (near) {
-      this.state.linkedSlot = toByte(this.state.linkedSlot + 1);
+      this.state.encounters = toByte(this.state.encounters + 1);
     }
 
     return near;
   }
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
-    this.state.linkedSlot = 0;
+    this.game.entities.linkTo(this.state, this.game.entities.slot(0));
     const leftOfCenter = this.game.entities.player.projectedX < CENTER_SIDE_THRESHOLD;
 
     if (!leftOfCenter) {

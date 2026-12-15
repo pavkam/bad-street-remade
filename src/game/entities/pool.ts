@@ -87,7 +87,17 @@ export interface Entity {
   /** Snapshot of facing at the start of the update. */
   geometryFacing: Facing;
   renderedFrame: number;
-  linkedSlot: number;
+  /**
+   * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
+   * only through `EntityPool.linkTo`, which also keeps `encounters` as the original did.
+   */
+  linked: Entity;
+  /**
+   * A scalper's count of encounters with the player. The original keeps it in the same byte as the
+   * link, so every link written into an actor also sets this to the slot linked to (see linkTo).
+   * Nothing but the scalper reads it.
+   */
+  encounters: number;
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
@@ -127,8 +137,11 @@ export type BoundarySide = 'unset' | 'left' | 'right';
 /** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
 export class EntityPool {
   constructor() {
+    const first = this.slot(0);
+
     for (const entity of this.items) {
-      entity.target = this.items[0];
+      entity.target = first;
+      entity.linked = first;
     }
   }
 
@@ -154,7 +167,9 @@ export class EntityPool {
     geometryFrame: 0,
     geometryFacing: Facing.Right,
     renderedFrame: 0,
-    linkedSlot: 0,
+    // Set to the first slot's record in the constructor, once all five exist.
+    linked: undefined as never,
+    encounters: 0,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
@@ -215,6 +230,17 @@ export class EntityPool {
   recovery = { x: 0, ticksRemaining: 0 };
 
   /** The actor record of a slot, which must exist. */
+  /**
+   * Links an actor to another. RULE (the original's aliasing, pinned by tests/scalper-link.test.mjs,
+   * traced on #526): the link and a scalper's encounter count are one byte there, so linking an
+   * actor to a slot above 0 leaves it counting as having had an encounter (a bomb's blast, for one),
+   * and linking it to slot 0 (the player) clears the count. Every writer of a link goes through here.
+   */
+  linkTo(actor: Entity, to: Entity): void {
+    actor.linked = to;
+    actor.encounters = to.slot;
+  }
+
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
   resetForNewSession(): void {
     for (const actor of this.items.slice(0, ENTITY_CAPACITY)) {

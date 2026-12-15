@@ -70,7 +70,7 @@ function ownerSnapshot(game) {
 }
 
 function actorSnapshot(game, slot) {
-  const { role, artwork, previousArtwork, x, y, health, linkedSlot, spawnPreset } =
+  const { role, artwork, previousArtwork, x, y, health, linked, spawnPreset } =
     game.entities.items[slot];
 
   return [
@@ -80,7 +80,7 @@ function actorSnapshot(game, slot) {
     x,
     y,
     health,
-    linkedSlot,
+    linked.slot,
     spawnPreset,
   ].join(',');
 }
