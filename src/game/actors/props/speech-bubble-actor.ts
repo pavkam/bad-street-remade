@@ -1,7 +1,7 @@
-import { SPEECH_BUBBLE_MOVES } from '../../data/actor-animations/speech-bubble.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from './action.js';
-import type { ActorSequence } from './actor.js';
-import { EffectActor } from './effect.js';
+import { SPEECH_BUBBLE_MOVES } from './speech-bubble-moves.js';
+import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { EffectActor } from '../effect.js';
 
 /** The row a speech bubble is drawn at. */
 const BUBBLE_START_HEIGHT = 143;

@@ -1,8 +1,8 @@
-import { THROWN_OBJECT_MOVES } from '../../data/actor-animations/thrown-object.js';
-import { requiredAt } from '../encoding.js';
-import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
-import type { ActorSequence } from './actor.js';
-import { EffectActor } from './effect.js';
+import { THROWN_OBJECT_MOVES } from './thrown-object-moves.js';
+import { requiredAt } from '../../encoding.js';
+import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { EffectActor } from '../effect.js';
 
 /** The row past which a thrown pickup turns. */
 const PICKUP_TURN_HEIGHT = 70;

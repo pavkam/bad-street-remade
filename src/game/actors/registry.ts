@@ -18,7 +18,7 @@ import { GorillaAttackActor } from './gorilla/attack-actor.js';
 import { KarateHandsActor } from './karate/hands-actor.js';
 import { BasketballActor } from './basket-baller/ball-actor.js';
 import { FattyActor } from './fatty/actor.js';
-import { SpeechBubbleActor } from './speech-bubble.js';
+import { SpeechBubbleActor } from './props/speech-bubble-actor.js';
 import { MotorcyclistActor } from './motorcyclist/actor.js';
 import { InvisibleScalperActor, ScalperActor } from './scalper/actor.js';
 import {
@@ -26,7 +26,7 @@ import {
   FlyingHeartActor,
   GrannyPurseActor,
   InvisibleProjectileActor,
-} from './thrown-object.js';
+} from './props/thrown-object-actor.js';
 import { PlayerActor } from './player.js';
 
 /** The actors a game is built from: the class that plays each entity kind, keyed by kind. */
