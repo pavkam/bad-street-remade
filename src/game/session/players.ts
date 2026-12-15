@@ -216,6 +216,11 @@ export class PlayerSession {
     }
   }
 
+  /** Updates pass: the countdown to the next stage-clock second runs down, to zero and no further. */
+  advanceStageClock(updates: number): void {
+    this.stageTimerTickCountdown = Math.max(0, this.stageTimerTickCountdown - updates);
+  }
+
   tickStageClock(finishTick: () => void): void {
     if (this.playerCount === 0) {
       return;

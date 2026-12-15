@@ -231,8 +231,6 @@ export class GameComponents {
       entities: this.entities,
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
-      session: this.session,
-      timing: this.timing,
     });
     this.actorContext = {
       roles,

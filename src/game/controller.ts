@@ -19,7 +19,7 @@ import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
-import { type GameClock, waitNominalSecondsOrKey } from './clock.js';
+import { type GameClock, UPDATES_PER_FRAME, waitNominalSecondsOrKey } from './clock.js';
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
@@ -154,11 +154,15 @@ export class BadstrGame {
 
     this.serviceSoundTimer();
     this.boundary(GameBoundary.FrameBefore);
-    await this.components.scene.renderEntitySceneAndPaceFrame(
+    await this.components.scene.renderEntityScene(
       this.sprites,
       this.buffers,
       this.frameEnvironment,
     );
+    // The frame is paced, then the updates it stood for pass on the game's two countdowns.
+    await this.components.timing.paceGameFrame(this.environment.clock);
+    this.components.session.advanceStageClock(UPDATES_PER_FRAME);
+    this.components.timing.advanceWait(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
     this.environment.present(this.buffers.video, this.components.renderer.profile);
     this.boundary(GameBoundary.FrameAfter);
