@@ -1,3 +1,4 @@
+import { knockedBack } from '../combat/knockback.js';
 import { standardExit } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
@@ -44,7 +45,7 @@ export class BulldogActor extends CombatantActor {
     this.award(move.scoreAward);
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
-    yield* this.knockedBack(move);
+    yield* knockedBack(this, move);
   }
 
   protected *approach(): ActorSequence {
