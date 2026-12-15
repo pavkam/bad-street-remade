@@ -128,8 +128,8 @@ const parameters = {
 
   attractDemo: {
     /**
-     * The demo ends after this many polls: it carries on from the menu's idle count, which stopped
-     * at `menu.idlePollsBeforeDemo`.
+     * The demo ends after this many polls (the same number as the menu's `idlePollsBeforeDemo`: the
+     * original went on counting where the menu's count stopped).
      */
     durationPolls: 160,
     /**

@@ -147,9 +147,9 @@ for (const graphics of ['cga', 'ega']) {
           }
         },
       });
-      const finish = game.finishAttractDemo.bind(game);
+      const finish = game.attract.finish.bind(game.attract);
 
-      t.mock.method(game, 'finishAttractDemo', () => {
+      t.mock.method(game.attract, 'finish', () => {
         expiries++;
 
         return finish();

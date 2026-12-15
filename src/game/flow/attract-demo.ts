@@ -1,12 +1,13 @@
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
+import type { FlowStep } from '../session/players.js';
 import { NO_SCORE } from '../session/score-value.js';
 
 /** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
 export type AttractDemoContext = Pick<
   BadstrGame,
-  'readFire' | 'waitWithSceneUpdates' | 'pollKey' | 'highScores' | 'finishAttractDemo'
+  'readFire' | 'waitWithSceneUpdates' | 'pollKey' | 'highScores'
 > & {
   readonly components: Pick<GameComponents, 'session' | 'highScores'>;
 };
@@ -15,37 +16,44 @@ export type AttractDemoContext = Pick<
 export class AttractDemo {
   constructor(private readonly game: AttractDemoContext) {}
 
-  async checkExit(): Promise<boolean> {
+  /**
+   * One poll of the demo (or of its table): 'to-menu' once a key or fire has left it or its polls ran
+   * out and the table was shown. Outside the demo it does nothing.
+   */
+  async checkExit(): Promise<FlowStep> {
     const state = this.game.components;
 
     if (state.session.mode.kind !== 'attract') {
-      return false;
+      return 'continue';
     }
 
     if (this.game.pollKey() !== undefined) {
-      return true;
+      return 'to-menu';
     }
 
-    // Once the countdown has expired the high-score table keeps polling: it reloads and counts down again.
-    state.session.attractCountdown =
-      state.session.attractCountdown === 0
+    // Once the polls have run out the high-score table keeps polling: it reloads and counts down again.
+    state.session.demoPollsLeft =
+      state.session.demoPollsLeft === 0
         ? GameParameters.attractDemo.repeatDurationPolls
-        : state.session.attractCountdown - 1;
+        : state.session.demoPollsLeft - 1;
 
-    if (state.session.attractCountdown === 0) {
-      return this.game.finishAttractDemo();
+    if (state.session.demoPollsLeft === 0) {
+      await this.finish();
+
+      return 'to-menu';
     }
 
-    return this.game.readFire();
+    return this.game.readFire() ? 'to-menu' : 'continue';
   }
 
-  async finish(): Promise<boolean> {
+  /** End the demo: show the high-score table and wait for a key. */
+  async finish(): Promise<void> {
     const state = this.game.components;
 
     state.session.active.score = NO_SCORE;
 
     if ((await state.highScores.runHighScoreScreen(this.game.highScores)).returnToMenu) {
-      return true;
+      return;
     }
 
     for (let remaining = GameParameters.attractDemo.exitWaits; remaining > 0; remaining--) {
@@ -53,10 +61,8 @@ export class AttractDemo {
         (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
         this.game.readFire()
       ) {
-        return true;
+        return;
       }
     }
-
-    return true;
   }
 }

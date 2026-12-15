@@ -57,7 +57,8 @@ function dirtyGame() {
   game.session.active.score = 1234;
   game.session.alternate.lives = 3;
   game.session.furthestStreetId = 4;
-  game.session.attractCountdown = 9;
+  game.session.demoPollsLeft = 9;
+  game.session.menuIdlePolls = 7;
   game.purse.grow();
   game.camera.worldColumn = 40;
   game.camera.requestedUnitsPerUpdate = 2;

@@ -60,7 +60,7 @@ export class TitleMenu {
   private drawMenu(): void {
     const state = this.game.components;
 
-    state.session.attractCountdown = 0;
+    state.session.menuIdlePolls = 0;
     state.session.menuPlayers = state.session.playerCount;
     drawScreenText(state, screenText.menu, this.game.invalidateTiles);
     drawScreenText(
@@ -127,13 +127,13 @@ export class TitleMenu {
 
       await this.game.renderFramesFor(GameParameters.menu.pollUpdates);
 
-      state.session.attractCountdown++;
+      state.session.menuIdlePolls++;
 
-      if (state.session.attractCountdown === GameParameters.menu.idlePollsBeforeDemo) {
+      if (state.session.menuIdlePolls === GameParameters.menu.idlePollsBeforeDemo) {
         state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
         state.session.playerCount = 0;
         state.session.active.streetId = 0;
-        state.session.attractCountdown = GameParameters.attractDemo.durationPolls;
+        state.session.demoPollsLeft = GameParameters.attractDemo.durationPolls;
 
         return 'demo';
       }

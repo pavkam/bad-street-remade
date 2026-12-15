@@ -4,7 +4,7 @@ import type { StreetRegistry } from '../streets/registry.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
-import type { LifecycleOutcome } from '../session/players.js';
+import type { FlowStep, LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/raster/sprite-colours.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
@@ -21,11 +21,10 @@ export type StagePlayContext = Pick<
   | 'boundary'
   | 'invalidateTiles'
   | 'waitWithSceneUpdates'
-  | 'handleAttractDemoExit'
   | 'renderFrame'
   | 'pollKey'
   | 'highScores'
-  | 'finishAttractDemo'
+  | 'attract'
 > & {
   readonly components: Pick<
     GameComponents,
@@ -58,7 +57,7 @@ export class StagePlay {
     let outcome: LifecycleOutcome = 'restart-stage';
 
     while (outcome === 'restart-stage') {
-      if (!(await this.enterStage())) {
+      if ((await this.enterStage()) === 'to-menu') {
         return;
       }
 
@@ -66,29 +65,31 @@ export class StagePlay {
     }
   }
 
-  /** Show the stage's cards and prepare its scene; false when a key or the demo's end leaves for the menu. */
-  private async enterStage(): Promise<boolean> {
+  /** Show the stage's cards and prepare its scene; 'to-menu' when a key or the demo's end leaves. */
+  private async enterStage(): Promise<FlowStep> {
     const state = this.game.components;
 
     this.game.boundary(GameBoundary.StageSetup);
     state.hud.drawPlayerTurnLabel(this.game.invalidateTiles);
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
 
-    if (await this.leaveClearedStage()) {
-      return false;
+    if ((await this.leaveClearedStage()) === 'to-menu') {
+      return 'to-menu';
     }
 
     if (
       state.scenes.prepareStageStartMessage(this.game.invalidateTiles) &&
       (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates))
     ) {
-      return false;
+      return 'to-menu';
     }
 
     const definition = this.resetStageState();
 
-    if (await this.setUpStageScene(definition.scenery, definition.colors.backdrop)) {
-      return false;
+    if (
+      (await this.setUpStageScene(definition.scenery, definition.colors.backdrop)) === 'to-menu'
+    ) {
+      return 'to-menu';
     }
 
     if (state.audio.playing === SoundCueId.Knockdown) {
@@ -98,24 +99,27 @@ export class StagePlay {
     state.session.active.completion = STAGE_HELD;
     this.game.boundary(GameBoundary.StageEnter);
 
-    return true;
+    return 'continue';
   }
 
-  /** After a cleared stage, show its time bonus and advance the stage state; true when a key leaves. */
-  private async leaveClearedStage(): Promise<boolean> {
+  /** After a cleared stage, show its time bonus and advance the stage state; 'to-menu' when a key leaves. */
+  private async leaveClearedStage(): Promise<FlowStep> {
     const state = this.game.components;
 
     if (state.session.active.completion.kind !== 'clearing') {
-      return false;
+      return 'continue';
     }
 
-    if (state.session.active.hasPassedStage && (await this.awardRemainingTimeBonus())) {
-      return true;
+    if (
+      state.session.active.hasPassedStage &&
+      (await this.awardRemainingTimeBonus()) === 'to-menu'
+    ) {
+      return 'to-menu';
     }
 
     state.session.advanceStageState();
 
-    return false;
+    return 'continue';
   }
 
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
@@ -140,7 +144,8 @@ export class StagePlay {
     return definition;
   }
 
-  async setUpStageScene(scenery: StreetScenery, color: SceneColor): Promise<boolean> {
+  /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
+  private async setUpStageScene(scenery: StreetScenery, color: SceneColor): Promise<FlowStep> {
     const state = this.game.components;
 
     state.stage.encounter.scrollGate = 'background-held';
@@ -164,23 +169,26 @@ export class StagePlay {
     do {
       state.background.holdAtStreetEnd();
 
-      if ((await this.game.waitWithSceneUpdates(0)) || (await this.game.handleAttractDemoExit())) {
-        return true;
+      if (
+        (await this.game.waitWithSceneUpdates(0)) ||
+        (await this.game.attract.checkExit()) === 'to-menu'
+      ) {
+        return 'to-menu';
       }
     } while (state.camera.worldColumn < firstPlayableColumn);
 
     state.camera.stepUnits = 0;
 
-    return false;
+    return 'continue';
   }
 
-  async runStageFrames(): Promise<LifecycleOutcome> {
+  private async runStageFrames(): Promise<LifecycleOutcome> {
     const state = this.game.components;
 
     for (;;) {
       this.followPlayer();
 
-      if (await this.game.handleAttractDemoExit()) {
+      if ((await this.game.attract.checkExit()) === 'to-menu') {
         return 'attract';
       }
 
@@ -193,7 +201,7 @@ export class StagePlay {
       });
 
       if (outcome === 'end-demo') {
-        await this.game.finishAttractDemo();
+        await this.game.attract.finish();
 
         return 'attract';
       }
@@ -252,7 +260,8 @@ export class StagePlay {
     state.actors.prepareActions();
   }
 
-  async awardRemainingTimeBonus(): Promise<boolean> {
+  /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
+  private async awardRemainingTimeBonus(): Promise<FlowStep> {
     const state = this.game.components;
 
     drawScreenText(state, screenText.stageComplete, this.game.invalidateTiles);
@@ -268,7 +277,7 @@ export class StagePlay {
     state.hud.drawActivePlayerScore(this.game.invalidateTiles);
 
     if (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) {
-      return true;
+      return 'to-menu';
     }
 
     state.scenes.loadSceneResourceAndResetViewport(
@@ -276,6 +285,6 @@ export class StagePlay {
       this.game.invalidateTiles,
     );
 
-    return false;
+    return 'continue';
   }
 }
