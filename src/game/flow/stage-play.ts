@@ -170,7 +170,7 @@ export class StagePlay {
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
     do {
-      state.background.updateStreetCues();
+      state.background.holdAtStreetEnd();
 
       if ((await this.game.waitWithSceneUpdates(0)) || (await this.game.handleAttractDemoExit())) {
         return true;
@@ -230,7 +230,7 @@ export class StagePlay {
       state.hud.drawActivePlayerScore(this.game.invalidateTiles);
     }
 
-    state.background.updateStreetCues();
+    state.background.holdAtStreetEnd();
     const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
 
     state.camera.followPlayer(player.x);

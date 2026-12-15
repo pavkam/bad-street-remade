@@ -49,7 +49,7 @@ export class BackgroundWorld {
   }
 
   /** The end gate: once the camera reaches the street's last column the background is held. */
-  updateStreetCues(): void {
+  holdAtStreetEnd(): void {
     if (this.endColumn === undefined) {
       throw new Error('Street progress checked before entry');
     }
