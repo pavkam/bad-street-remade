@@ -106,7 +106,6 @@ function state(game) {
     entities.interactionNear,
     entities.interactionFar,
     entities.playerAnchorCorrection,
-    entities.boundaryMeasurement,
     edgeOwnerState(game),
     renderer.firstBandX,
     renderer.firstBandY,

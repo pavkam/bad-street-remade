@@ -26,9 +26,23 @@ const FROM_BYTE = {
   linkedState: (byte) => LINKED_STATE_NAMES[byte],
 };
 
+// Storage that nothing read and that was removed; the fixtures were recorded without it (see
+// docs/removed-actor-routines.md), so the adapter leaves it out of every record it presents.
+const REMOVED_FIELDS = [
+  'actionAuxiliary',
+  'actionParameter',
+  'actionCounter',
+  'callbackParameter',
+  'renderMode',
+];
+
 /** A copy of the record with every migrated field in its recorded byte form. */
 export function recordedEntity(entity) {
   const copy = { ...entity };
+
+  for (const field of REMOVED_FIELDS) {
+    delete copy[field];
+  }
 
   for (const [field, convert] of Object.entries(TO_BYTE)) {
     copy[field] = convert(entity[field]);
