@@ -515,42 +515,49 @@ Writers traced, not observed:
 
 Restore with `git show <the commit before this one>:src/game/entities/assets.ts`.
 
-## Player moves kept only for research: `shortPunch` and `alternatePunch`
+## Player moves kept only for research: `shortPunch`, `alternatePunch` and `shortStrike`
 
-Removed from `src/game/actors/player/attacks.ts` (two routines of `PlayerAttackMoves`) and
-`src/game/actors/player/moves.ts` (their two move tables) in the commit that adds this entry (branch
-`work/dead-moves`). Each carried "Recovered interior entry; retained for original-program correspondence".
-The poses `ShortPunch` and `AlternatePunch` stay: `combinationStrike` shows them.
+Removed from `src/game/actors/player/attacks.ts` (three routines of `PlayerAttackMoves`) and
+`src/game/actors/player/moves.ts` (their three move tables) on branch `work/dead-moves` (two commits: the first removed
+`shortPunch` and `alternatePunch`, the second `shortStrike`). Each carried "Recovered interior entry; retained for
+original-program correspondence". The poses `ShortPunch`, `AlternatePunch`, `StrikeExtended` and `StrikeRecoil` stay: other
+moves show them.
 
 Writers traced:
 
 1. **TypeScript writers.** A player routine starts only through `PlayerActor.attackMove(name)`, `movementMove` or
    `reactionMove`, which index the move classes by a typed name. Attack names come from `FAMILY_STRIKES` and the
-   literals `'forwardThrow'`, `'sweep'`, `'jumpKick'` in `player/actor.ts`; neither name is among them. At the
-   parent commit `git grep` for the names found the definitions and `tests/audio-cues/catalog.json` only (below);
-   no string-keyed dispatch reaches `PlayerAttackMoves`.
-2. **Original, at tag `dos-verification-v1`.** `tools/verification/actors/native-correspondence.json` gives the
-   routines' script entries: `shortPunch` 353, `alternatePunch` 358. The original picks a script as
-   `ACTION_SCRIPTS[action & 127]` (`commands-reference.ts`, `assets-reference.ts`), where the action number is
-   `actionForCommand`: the bank cell `COMMAND_ACTIONS[set].commands[command & 127]`, the bank's `fallback`, or for
-   the player's attack commands 16 to 31 the stage row `STAGE_ATTACK_ACTIONS`
-   (`tools/verification/actors/action-programs.ts`, `command-actions.ts`, `actor-profiles.json`). Entry 353 is
-   `ACTION_SCRIPTS[2]` and 358 is `ACTION_SCRIPTS[3]`; they occur once each in that table. Action numbers 2 and 3 occur in
-   none of the 17 command banks, none of the 17 fallbacks and none of the 11 stage attack rows (enumerated by
-   script). The death restart (`beginRequestedEntityAction(entity, 3)`) passes _command_ 3, which goes through the
-   bank like any other. No script step jumps to entries 353 or 358 (`return actionStep353/358` does not occur);
-   `analysis/typescript-call-graph.json` lists `original_entries: []` for both methods, and
-   `analysis/script-callbacks.json` (63 callback targets, 0 of them these routines) selects scripts by no other route.
+   literals `'forwardThrow'`, `'sweep'`, `'jumpKick'` in `player/actor.ts`; none of the three is among them. At the parent
+   commit `git grep` for the names found the definitions and `tests/audio-cues/catalog.json` only (below); no string-keyed
+   dispatch reaches `PlayerAttackMoves`.
+2. **Original, at tag `dos-verification-v1`.** The original picks a script as `ACTION_SCRIPTS[action & 127]`
+   (`tools/verification/actors/commands-reference.ts`, `assets-reference.ts`); the action number is `actionForCommand`: the
+   bank cell `COMMAND_ACTIONS[set].commands[command & 127]`, the bank's `fallback`, or for the player's attack commands 16 to 31
+   the stage row (`command-actions.ts`, `actor-profiles.json`). `native-correspondence.json` gives the entries: `shortPunch`
+   353 (= `ACTION_SCRIPTS[2]`), `alternatePunch` 358 (= `[3]`), `shortStrike` 579 (= `[9]`, `[13]` and `[20]`). No script step jumps
+   to 353 or 358; `typescript-call-graph.json` lists `original_entries: []` for all three and `script-callbacks.json` selects
+   none.
+   - Actions 2 and 3 occur in none of the 17 command banks, 17 fallbacks or 11 stage rows (enumerated by script): dead.
+     The death restart passes _command_ 3, which goes through the bank like any other.
+   - Action 9 occurs nowhere either. Actions 13 and 20 occur in banks 9 to 16, the sets of GrannyPurse, FlyingHeart,
+     InvisibleProjectile and Bomb (9), KarateHands (10), Basketball (11), Fatty (12), SpeechBubble (13), Motorcyclist (14),
+     InvisibleScalper (15) and Scalper (16). The commands that select them are 104 and 111 (set 9), 72, 79, 96 (10), 70, 77, 94
+     (11), 69, 76, 93 (12), 41, 48, 65 (13), 38, 45, 62 (14) and 10, 17, 34 (15 and 16).
+   - Commands an entity can be sent: the descriptor base commands (255, 40, 15, 90, 30, 80, 3, 20, 8: none of them above),
+     the timeout and death commands (3, 7, 131, 135), the opcode-73 broadcasts (10, 11, 25: from the player's jump, the
+     bomb's blast and the throw release) and the Impact numbers of the interaction table (7, 12 to 24). Only two meet a cell:
+     the jump broadcast 10 and the Stagger impact 17, both at InvisibleScalper and Scalper (cells 10 and 17 of sets 15, 16).
+   - Neither is accepted. `updateEntityRequestedActions` accepts a broadcast (an interrupt request) only while the receiver's
+     action mode is Interruptible, and `candidateAcceptsInteractionAction` refuses a Locked candidate; both scalpers set the
+     Locked mode as the first act of their script (`patrol`), and nothing in their moves sets it back. The TypeScript
+     scalper has no response to either, which is the same refusal (`unsupportedResponse`, `acceptsRequest: false`).
+   - Limit: the start of a scalper's life, between its creation and its script's first update. Entities update in descending
+     slot order and the scalper is created above the player, so it locks before the player's update can broadcast; this
+     is reasoning from update order, not an observed run.
 
-Evidence kept: `tests/audio-cues/catalog.json` lists "player.shortPunch" and "player.alternatePunch" among the
-requesters of cue 15. The catalog is generated from the move tables, so `tests/adapters/recorded/legacy-names.mjs`
-exports `removedMoves` (built from the game's own pieces) and `tests/audio-cues/catalog.mjs` and the player-family pin
-add them back in their old place; the committed catalog and pin are unchanged.
-
-**Not removed: `shortStrike`.** Its script (entry 579) is `ACTION_SCRIPTS[9]`, `[13]` and `[20]`. Actions 13 and 20 sit in
-command banks 9 to 16 (the banks of the later entity sets, which are shifted windows of one table; commands 104 and 111
-in bank 9, 72/79/96 in bank 10 and so on), so the original can select the script for those sets when they receive such a
-command. No TypeScript routine selects it either, and whether any entity is ever sent those commands is not traced
-yet; it stays until that is settled.
+Evidence kept: `tests/audio-cues/catalog.json` lists "player.shortPunch" and "player.alternatePunch" among the requesters of
+cue 15. The catalog and the player-family pin are generated from the move tables, so
+`tests/adapters/recorded/legacy-names.mjs` exports `removedMoves` (built from the game's own pieces) and the catalog and the
+pin add the three tables back in their old place; the committed catalog and pin are unchanged.
 
 Restore with `git show <the commit before this one>:src/game/actors/player/attacks.ts` (and `moves.ts`).

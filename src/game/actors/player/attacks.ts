@@ -313,21 +313,4 @@ export class PlayerAttackMoves {
     yield this.player.presentFrame(move.throwPose);
     this.player.nudge(move.recoverShift);
   }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  *shortStrike(): ActorSequence {
-    const move = moves.shortStrike;
-
-    this.player.nudge(move.lungeShift);
-    yield this.player.presentFrame(move.lunge);
-    this.player.nudge(move.recoilShift);
-    yield this.player.presentFrame(move.recoil);
-    this.player.nudge(move.recoverShift);
-
-    do {
-      yield this.player.presentFrame(move.recover);
-    } while (this.player.commandUnchanged());
-
-    yield this.player.refresh();
-  }
 }
