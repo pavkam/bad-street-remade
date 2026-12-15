@@ -1,4 +1,5 @@
 import { cast } from './cast.js';
+import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
 import type { EncounterScene, LevelDefinition, StreetLandmark } from '../game/levels/level.js';
@@ -62,9 +63,10 @@ export function* playFourthStreet(
     yield scene.spawn(cast.gorilla, 'Last gorilla before the karate guy');
     yield scene.waitPast(landmarks.karateFight);
     scene.triggerEnemyTimeouts();
-    scene.pauseScrolling();
-    yield scene.spawn(cast.karateGuy, 'Karate checkpoint guard');
-    yield scene.waitForEnemies(cast.karateGuy, 'Clear the karate guy');
+    yield* fightCheckpointGuard(scene, cast.karateGuy, {
+      guard: 'Karate checkpoint guard',
+      cleared: 'Clear the karate guy',
+    });
     // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
     scene.resumeScrolling();
     yield scene.spawn(cast.scalper, 'Checkpoint scalper', SpawnBehavior.Patrol);

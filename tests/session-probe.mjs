@@ -96,6 +96,11 @@ export function deviceIndexOf(input) {
   return DEVICES.indexOf(input.inputDevice);
 }
 
+// The name-entry timer was a 16-bit word counting up from 57568 to its wrap at zero.
+export function entryTimeoutOf(highScores) {
+  return highScores.idlePolls === undefined ? 0 : (57568 + highScores.idlePolls) & 0xffff;
+}
+
 // High-score initials were font tile numbers; blanks are 0.
 export function nameTilesOf(name) {
   return fontTiles(name);

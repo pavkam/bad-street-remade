@@ -1,4 +1,5 @@
 import { cast } from './cast.js';
+import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
 import type { EncounterScene, LevelDefinition, StreetLandmark } from '../game/levels/level.js';
@@ -48,9 +49,10 @@ export function* playTenthStreet(
       );
     } while (yield scene.repeatThrough(landmarks.motorcyclistFight));
 
-    scene.pauseScrolling();
-    yield scene.spawn(cast.motorcyclist, 'Checkpoint motorcyclist');
-    yield scene.waitForEnemies(cast.motorcyclist, 'Clear the motorcyclist');
+    yield* fightCheckpointGuard(scene, cast.motorcyclist, {
+      guard: 'Checkpoint motorcyclist',
+      cleared: 'Clear the motorcyclist',
+    });
     // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
     scene.resumeScrolling();
     yield scene.spawn(cast.scalper, 'Checkpoint scalper');

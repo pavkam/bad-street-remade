@@ -1,4 +1,5 @@
 import { cast } from './cast.js';
+import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
 import type { EncounterScene, LevelDefinition, StreetLandmark } from '../game/levels/level.js';
@@ -73,9 +74,10 @@ export function* playFifthStreet(
       );
     } while (yield scene.repeatThrough(landmarks.basketBallerFight));
 
-    scene.pauseScrolling();
-    yield scene.spawn(cast.basketBaller, 'Basket baller checkpoint guard');
-    yield scene.waitForEnemies(cast.basketBaller, 'Clear the basket baller');
+    yield* fightCheckpointGuard(scene, cast.basketBaller, {
+      guard: 'Basket baller checkpoint guard',
+      cleared: 'Clear the basket baller',
+    });
     // Stragglers time out and a scalper follows before the checkpoint is earned.
     scene.resumeScrolling();
     scene.triggerEnemyTimeouts();

@@ -1,4 +1,5 @@
 import { cast } from './cast.js';
+import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
 import type { EncounterScene, LevelDefinition, StreetLandmark } from '../game/levels/level.js';
@@ -57,9 +58,10 @@ export function* playSecondStreet(
     yield scene.spawn(cast.leftFacingMafioso, 'Checkpoint approach', SpawnBehavior.FastApproach);
     yield scene.waitPast(landmarks.gorillaFight);
     scene.triggerEnemyTimeouts();
-    scene.pauseScrolling();
-    yield scene.spawn(cast.gorilla, 'Checkpoint gorilla');
-    yield scene.waitForEnemies(cast.gorilla, 'Clear the gorilla');
+    yield* fightCheckpointGuard(scene, cast.gorilla, {
+      guard: 'Checkpoint gorilla',
+      cleared: 'Clear the gorilla',
+    });
     scene.resumeAtNextCheckpoint();
   }
 
