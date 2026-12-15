@@ -19,7 +19,12 @@ import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
-import { type GameClock, UPDATES_PER_FRAME, waitNominalSecondsOrKey } from './clock.js';
+import {
+  type GameClock,
+  UPDATES_PER_FRAME,
+  updatesLeftAfterFrame,
+  waitNominalSecondsOrKey,
+} from './clock.js';
 
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
@@ -162,21 +167,33 @@ export class BadstrGame {
     // The frame is paced, then the updates it stood for pass on the game's two countdowns.
     await this.components.timing.paceGameFrame(this.environment.clock);
     this.components.session.advanceStageClock(UPDATES_PER_FRAME);
-    this.components.timing.advanceWait(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
     this.environment.present(this.buffers.video, this.components.renderer.profile);
     this.boundary(GameBoundary.FrameAfter);
   }
 
+  /** Draw frames until the updates are covered (at least one frame, even for none). */
+  async renderFramesFor(updates: number): Promise<void> {
+    let remaining = updates;
+
+    do {
+      await this.renderFrame();
+      remaining = updatesLeftAfterFrame(remaining);
+    } while (remaining !== 0);
+  }
+
+  /** Draw frames for the updates, polling for the key that skips the wait; whether it was pressed. */
   async waitWithSceneUpdates(delay: number): Promise<boolean> {
-    this.components.timing.waitCountdown = delay;
+    let remaining = delay;
+
     do {
       if (this.pollKey() === '1') {
         return true;
       }
 
       await this.renderFrame();
-    } while (this.components.timing.waitCountdown !== 0);
+      remaining = updatesLeftAfterFrame(remaining);
+    } while (remaining !== 0);
 
     return false;
   }

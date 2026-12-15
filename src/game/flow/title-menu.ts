@@ -10,12 +10,9 @@ import { screenText } from '../ui/screen-text.js';
 /** What the title menu needs of the game: its polling, drawing and the session components. */
 export type TitleMenuContext = Pick<
   BadstrGame,
-  'boundary' | 'invalidateTiles' | 'pollKey' | 'readFire' | 'renderFrame'
+  'boundary' | 'invalidateTiles' | 'pollKey' | 'readFire' | 'renderFramesFor'
 > & {
-  readonly components: Pick<
-    GameComponents,
-    'session' | 'input' | 'timing' | 'scenes' | 'renderer' | 'hud'
-  >;
+  readonly components: Pick<GameComponents, 'session' | 'input' | 'scenes' | 'renderer' | 'hud'>;
 };
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
@@ -112,7 +109,6 @@ export class TitleMenu {
     const state = this.game.components;
 
     for (;;) {
-      state.timing.waitCountdown = GameParameters.menu.pollUpdates;
       const fire = this.game.readFire();
       const key = fire ? undefined : this.game.pollKey();
 
@@ -124,9 +120,7 @@ export class TitleMenu {
         return 'changed';
       }
 
-      do {
-        await this.game.renderFrame();
-      } while (state.timing.waitCountdown !== 0);
+      await this.game.renderFramesFor(GameParameters.menu.pollUpdates);
 
       state.session.attractCountdown++;
 
