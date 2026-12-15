@@ -1,6 +1,6 @@
 // Serves street-composition.json: the composed street picture per entry and scroll column.
 import { createHash } from 'node:crypto';
-import { getStreetPicture } from '../../../dist/game/rendering/scene/street-pictures.js';
+import { getPanorama } from '../../../dist/game/rendering/scene/panorama.js';
 
 /** Every pixel of a street picture, left to right and top to bottom, however it is stored. */
 export function composedPixels(picture) {
@@ -21,7 +21,7 @@ export function streetHashes() {
   for (let level = 1; level <= 10; level++) {
     for (const profile of ['cga', 'ega']) {
       for (let checkpoint = 0; checkpoint < 3; checkpoint++) {
-        const picture = getStreetPicture(level, checkpoint, profile);
+        const picture = getPanorama(level, checkpoint, profile);
 
         if (picture) {
           hashes[`${level}/${profile}/${checkpoint}`] = [
