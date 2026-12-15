@@ -2,7 +2,7 @@ import { fontTiles, GlyphTile, isTypedNameCharacter } from '../../data/font.js';
 import { initialHighScoreTable } from '../../data/high-score-table.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { highScoreTable, screenText } from '../../data/screen-text.js';
-import { requiredAt, WORD_MASK } from '../encoding.js';
+import { requiredAt } from '../encoding.js';
 import type { GameComponents } from '../components.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 import {
@@ -16,10 +16,10 @@ import {
 const NAME_LENGTH = 3;
 const BLANK_NAME = ' '.repeat(NAME_LENGTH);
 /**
- * The name-entry timer counts up through a 16-bit word from this value and ends the entry when it
- * wraps to zero: 7,968 polls without a key. Any key restarts it.
+ * Name entry ends after this many polls without a key (the original's 16-bit timer counts up from
+ * 57,568 until it wraps to zero). Any key restarts the count.
  */
-const NAME_ENTRY_TIMEOUT_START = 57568;
+const NAME_ENTRY_IDLE_POLL_LIMIT = 7968;
 /** The finished name's row is highlighted across this many tiles after its first one, in ink 7. */
 const HIGHLIGHT_LAST_TILE = 20;
 const HIGHLIGHT_INK = 7;
@@ -61,7 +61,8 @@ export class HighScores {
   /** The name cell being typed into; undefined unless a name is being entered. */
   nameCursor: NameCursor | undefined;
 
-  highScoreEntryTimeout = 0;
+  /** Polls since the last key during name entry; undefined until a name is entered. */
+  idlePolls: number | undefined;
   entries: HighScoreEntry[] = initialHighScoreTable();
 
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
@@ -117,7 +118,7 @@ export class HighScores {
     let position = 0;
 
     this.highScoreNameCursor = 0;
-    this.highScoreEntryTimeout = NAME_ENTRY_TIMEOUT_START;
+    this.idlePolls = 0;
     let finished = false;
 
     while (!finished) {
@@ -128,9 +129,9 @@ export class HighScores {
       } while (services.pollKey() !== undefined);
 
       for (;;) {
-        this.highScoreEntryTimeout = (this.highScoreEntryTimeout + 1) & WORD_MASK;
+        this.idlePolls++;
 
-        if (this.highScoreEntryTimeout === 0) {
+        if (this.idlePolls === NAME_ENTRY_IDLE_POLL_LIMIT) {
           this.game.input.cachedKey = 'timeout';
           finished = true;
           break;
@@ -150,7 +151,7 @@ export class HighScores {
           continue;
         }
 
-        this.highScoreEntryTimeout = NAME_ENTRY_TIMEOUT_START;
+        this.idlePolls = 0;
 
         if (key === '\b') {
           const count = this.highScoreNameCursor;
@@ -217,7 +218,7 @@ export class HighScores {
       (highScoreTable.firstRow + highScoreTable.ranks) * TileGrid.Columns +
       highScoreTable.rankColumn;
 
-    this.highlightCell = highlight & WORD_MASK;
+    this.highlightCell = highlight;
     this.drawHighScoreTable(services.invalidate);
     // The new score starts in the spare entry below the table and moves up past lower scores.
     let rank: number = highScoreTable.ranks;
@@ -231,7 +232,7 @@ export class HighScores {
 
       this.entries[rank] = { score: previousEntry.score, name: previousEntry.name };
       rank--;
-      highlight = (highlight - TileGrid.Columns) & WORD_MASK;
+      highlight -= TileGrid.Columns;
       this.highlightCell = highlight;
     }
 
