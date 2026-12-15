@@ -94,6 +94,7 @@ const SPAWN_INPUTS = [
   [0, 20],
   [16, 100],
 ];
+/** The role byte of a free slot in the original; a build that holds a free slot another way says so in its adapter. */
 const UNUSED_ROLE = 0xff;
 const SPAWN_UPDATES = 160;
 
@@ -167,7 +168,39 @@ async function load(directory) {
     GameComponents: components.GameComponents,
     MotionPhase: motion.MotionPhase,
     recordedEntity: recorded?.recordedEntity,
+    freeRecordedSlot: recorded?.freeRecordedSlot,
   };
+}
+
+/** Whether the build itself counts the slot as in use: it asks its own pool, not a constant of the tool. */
+function slotInUse(stage, slot) {
+  for (const occupied of stage.game.entities.inUse()) {
+    if (occupied.slot === slot) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Free a slot the way the original does, in the build's own representation: a build whose adapter
+ * has `freeRecordedSlot` frees it its own way; one without holds the original's role byte as it is. The
+ * run stops when the build still counts the slot as in use afterwards, so the comparison cannot
+ * silently go on with an intervention that did not happen.
+ */
+function freeSlot(build, stage, slot) {
+  const entity = stage.entities[slot];
+
+  if (build.freeRecordedSlot) {
+    build.freeRecordedSlot(entity);
+  } else {
+    entity.role = UNUSED_ROLE;
+  }
+
+  if (slotInUse(stage, slot)) {
+    throw new Error(`Freeing slot ${String(slot)} did not free it in this build`);
+  }
 }
 
 /** Seven things that happen to the entities of a run at random updates. */
@@ -187,7 +220,7 @@ function interventionsFor(build, seed, cast) {
         const entity = stage.entities[slot];
         const actor = stage.game.actors.get(slot);
 
-        if (!entity || entity.role === UNUSED_ROLE) {
+        if (!entity || !slotInUse(stage, slot)) {
           return;
         }
 
@@ -196,7 +229,7 @@ function interventionsFor(build, seed, cast) {
         } else if (kind === 1) {
           entity.timeoutTrigger = 1;
         } else if (kind === 2) {
-          entity.role = UNUSED_ROLE;
+          freeSlot(build, stage, slot);
         } else if (kind === 3) {
           stage.entities[0].health = 0;
         } else if (kind === 5 || kind === 6) {
