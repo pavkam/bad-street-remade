@@ -22,6 +22,7 @@ export type GameHudContext = TileContext &
       | 'mode'
       | 'active'
       | 'alternate'
+      | 'players'
       | 'activePlayerOrdinal'
       | 'playerCount'
       | 'stageSecondsRemaining'
@@ -248,7 +249,7 @@ export class GameHud {
 
     this.game.purse.reset();
 
-    for (const player of [this.game.session.active, this.game.session.alternate]) {
+    for (const player of this.game.session.players) {
       player.score = NO_SCORE;
       player.checkpoint = 0;
       player.completion = STAGE_CLEARED;
