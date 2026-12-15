@@ -300,6 +300,7 @@ async function highScoreInsertion() {
         const result = await highScores.runHighScoreScreen({
           invalidate: noRedraw,
           renderFrame: async () => {},
+          loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color, noRedraw),
           waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
           checkAttractExit: async () => false,
           pollKey: () => undefined,
