@@ -19,27 +19,27 @@ export const sheet = poseSheet(
     KnifeRetracted: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } },
     BladeOverhead: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } },
     StrikeRecover: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing }, bearing: 4 },
-    CurledForward: {
+    FightCloudLimbLeft: {
       anchor: 72,
-      hurt: body(Span.broad, Band.curled),
+      hurt: body(Span.broad, Band.fightCloud),
       bearing: 2,
       bottomInset: 2,
     },
-    CurledSide: {
+    FightCloudLimbBelow: {
       anchor: 72,
-      hurt: body(Span.broad, Band.curled),
+      hurt: body(Span.broad, Band.fightCloud),
       bearing: 8,
       bottomInset: 2,
     },
-    CurledBack: {
+    FightCloudLimbRight: {
       anchor: 72,
-      hurt: body(Span.broad, Band.curled),
+      hurt: body(Span.broad, Band.fightCloud),
       bearing: 14,
       bottomInset: 2,
     },
-    CurledLow: {
+    FightCloudLimbTop: {
       anchor: 72,
-      hurt: body(Span.broad, Band.curled),
+      hurt: body(Span.broad, Band.fightCloud),
       bearing: 4,
       bottomInset: 2,
     },

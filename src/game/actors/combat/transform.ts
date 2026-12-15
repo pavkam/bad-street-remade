@@ -26,7 +26,7 @@ export function* struggleFree(actor: CombatantActor, frames: readonly ActorFrame
   yield actor.refresh();
 }
 
-/** The curled victim spins, hurt and scoring on each round, until a reaction ends the move. */
+/** The victim spins in the fight cloud, hurt and scoring on each round, until a reaction ends the move. */
 function* curlSpin(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
@@ -63,7 +63,7 @@ function* curlUp(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
-  // The curled enemy is shifted along when the player faces left.
+  // The fight cloud is shifted along when the player faces left.
   if (actor.game.entities.player.facing === Facing.Left) {
     actor.nudge(move.curlShift);
   }

@@ -71,7 +71,7 @@ const reactionPoses = {
     walkThird: 'RollFront',
     recoil: 'Standing',
     grounded: 'Grounded',
-    reel: 'Followup',
+    reel: 'ThrowCrouch',
     head: 'Strike',
   },
   [EntityKind.Fatty]: {
@@ -123,10 +123,10 @@ test('a sheet without a reaction role refuses it', () => {
   );
 });
 
-test('the curled poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledForward' }), 90);
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledSide' }), 91);
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledBack' }), 92);
-  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'CurledLow' }), 93);
+test('the fight cloud poses the transformed hit shows are mafioso sheet poses above the absolute threshold', () => {
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' }), 90);
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbBelow' }), 91);
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbRight' }), 92);
+  assert.equal(selectorOfPose(-1, { kind: EntityKind.Mafioso, name: 'FightCloudLimbTop' }), 93);
   assert.equal(FIRST_ABSOLUTE_SELECTOR, 90);
 });
