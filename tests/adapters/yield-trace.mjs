@@ -113,7 +113,10 @@ function recordedPoses(value, kind) {
   const stride = mafiosoMoves.walk.stride.indexOf(value);
   // The pins recorded a frame's hold as `duration`.
   const recorded = Object.fromEntries(
-    Object.entries(value).map(([key, inner]) => [key === 'hold' ? 'duration' : key, inner]),
+    Object.entries(value).map(([key, inner]) => [
+      key === 'hold' && typeof inner === 'number' ? 'duration' : key,
+      inner,
+    ]),
   );
 
   if (stride >= 0) {

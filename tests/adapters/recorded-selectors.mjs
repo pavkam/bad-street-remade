@@ -111,7 +111,7 @@ export function recordedSelectors(value, ownerKind) {
     // The pose the pushed victim lines up with is new; the pose that aligns a held one was a number.
     .filter(([key]) => key !== 'awayPose')
     // The pins recorded a frame's hold as `duration`.
-    .map(([key, inner]) => [key === 'hold' ? 'duration' : key, inner])
+    .map(([key, inner]) => [key === 'hold' && typeof inner === 'number' ? 'duration' : key, inner])
     .map(([key, inner]) =>
       key === 'alignPose'
         ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]
