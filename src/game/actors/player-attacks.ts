@@ -13,7 +13,7 @@ export class PlayerAttackMoves {
 
     yield this.player.presentFrame(move.windUp);
     yield* this.player.playSteps(move.arc, move.hit);
-    yield* this.player.reactionsMoves.settle(move.landing);
+    yield* this.player.reactionMoves.settle(move.landing);
   }
 
   *forwardThrow(): ActorSequence {
@@ -32,7 +32,7 @@ export class PlayerAttackMoves {
       return;
     }
 
-    if (this.player.reactionsMoves.playerTargetIsBulldog()) {
+    if (this.player.reactionMoves.playerTargetIsBulldog()) {
       this.player.spawn(move.dogBubble);
     }
 
@@ -69,7 +69,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.recover);
     } while (this.player.commandUnchanged());
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   *raisedStrike(): ActorSequence {
@@ -80,7 +80,7 @@ export class PlayerAttackMoves {
     if (this.player.interact(move.hit)) {
       yield* this.player.playSteps(move.follow);
 
-      if (this.player.reactionsMoves.targetRoleIsFatty()) {
+      if (this.player.reactionMoves.targetRoleIsFatty()) {
         yield this.player.presentFrame(move.fattyStrain);
         this.player.hurt(move.fattyHealthCost);
         this.player.sound(move.fattyHurtCue);
@@ -98,7 +98,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.drop);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   *liftStrike(): ActorSequence {
@@ -109,7 +109,7 @@ export class PlayerAttackMoves {
 
     if (!this.player.interact(move.hit)) {
       this.player.nudge(move.pullBackShift);
-      yield* this.player.reactionsMoves.settle(move.missSettle);
+      yield* this.player.reactionMoves.settle(move.missSettle);
 
       return;
     }
@@ -138,7 +138,7 @@ export class PlayerAttackMoves {
       this.player.nudge(move.missShift);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   *forwardStrike(): ActorSequence {
@@ -161,7 +161,7 @@ export class PlayerAttackMoves {
       this.player.nudge(move.pullBackShift);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   *extendedStrike(): ActorSequence {
@@ -178,7 +178,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.followThrough);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   *combinationStrike(): ActorSequence {
@@ -192,7 +192,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(frame);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   *jumpKick(): ActorSequence {
@@ -220,7 +220,7 @@ export class PlayerAttackMoves {
     }
 
     yield this.player.presentFrame(move.landing);
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   *repeatedStrike(): ActorSequence {
@@ -230,7 +230,7 @@ export class PlayerAttackMoves {
     yield this.player.presentFrame(move.strike);
 
     if (!this.player.interact(move.hit)) {
-      yield* this.player.reactionsMoves.settle(move.missSettle);
+      yield* this.player.reactionMoves.settle(move.missSettle);
 
       return;
     }
@@ -241,13 +241,13 @@ export class PlayerAttackMoves {
       this.player.face('forward');
       yield this.player.presentFrame(move.readyBetweenSwings);
 
-      if (!this.player.reactionsMoves.compareFacingAdjustedPlayerCommand()) {
+      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
         break;
       }
 
       yield* this.player.movementMoves.swing(move, move.nextSwing);
 
-      if (!this.player.reactionsMoves.compareFacingAdjustedPlayerCommand()) {
+      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
         break;
       }
 
@@ -278,7 +278,7 @@ export class PlayerAttackMoves {
       this.player.nudge(move.liftShift);
       this.player.state.actionMode = ActionMode.Interruptible;
 
-      if (this.player.reactionsMoves.targetRoleIsFatty()) {
+      if (this.player.reactionMoves.targetRoleIsFatty()) {
         yield this.player.presentFrame(move.fattyStrain);
         this.player.hurt(move.fattyHealthCost);
         this.player.sound(move.fattyHurtCue);
@@ -300,13 +300,13 @@ export class PlayerAttackMoves {
         this.player.sound(move.liftCue);
         yield this.player.presentFrame(move.hold);
 
-        if (!this.player.reactionsMoves.compareFacingAdjustedPlayerCommand()) {
+        if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
           break;
         }
 
         yield this.player.presentFrame(move.holdLifted);
 
-        if (!this.player.reactionsMoves.compareFacingAdjustedPlayerCommand()) {
+        if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
           break;
         }
       }
@@ -318,7 +318,7 @@ export class PlayerAttackMoves {
       this.player.nudge(move.recoverShift);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */
@@ -332,7 +332,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.followThrough);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */
@@ -346,7 +346,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.followThrough);
     }
 
-    yield* this.player.reactionsMoves.settle(move.settle);
+    yield* this.player.reactionMoves.settle(move.settle);
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */
