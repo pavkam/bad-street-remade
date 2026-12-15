@@ -5,6 +5,7 @@ import { Impact } from '../dist/game/actors/action.js';
 import { MafiosoActor } from '../dist/game/actors/mafioso/actor.js';
 import {
   checkFamilies,
+  claimIds,
   FAMILIES,
   nextHit,
   nextKind,
@@ -65,6 +66,41 @@ test('a spawn object shared by two presets is rejected, because a scenario finds
     /One spawn object is registered as presets/,
   );
   assert.throws(() => new GameComponents(() => 0, { families: [...FAMILIES, extra] }), RangeError);
+});
+
+test('claimIds numbers a family by name after the families before it', () => {
+  const first = claimIds(FAMILIES, { kinds: ['a', 'b'], presets: ['a', 'b'], hits: ['a'] });
+
+  assert.deepEqual(first.kinds, { a: nextKind(FAMILIES), b: nextKind(FAMILIES) + 1 });
+  assert.deepEqual(first.presets, { a: nextPreset(FAMILIES), b: nextPreset(FAMILIES) + 1 });
+  assert.deepEqual(first.hits, { a: nextHit(FAMILIES) });
+
+  const held = {
+    kinds: { [first.kinds.a]: kindEntry, [first.kinds.b]: kindEntry },
+    spawns: { [first.presets.a]: spawn(first.kinds.a), [first.presets.b]: spawn(first.kinds.b) },
+    hits: {
+      [first.hits.a]: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
+    },
+  };
+  const second = claimIds([...FAMILIES, held], { kinds: ['c'], presets: ['c'], hits: ['b'] });
+
+  assert.equal(second.kinds.c, first.kinds.b + 1);
+  assert.equal(second.presets.c, first.presets.b + 1);
+  assert.equal(second.hits.b, first.hits.a + 1);
+});
+
+test('two families that claimed from the same base collide with an error, not silently', () => {
+  const one = claimIds(FAMILIES, { kinds: ['x'], presets: ['x'] });
+  const two = claimIds(FAMILIES, { kinds: ['y'], presets: ['y'] });
+  const make = ({ kinds, presets }, name) => ({
+    kinds: { [kinds[name]]: kindEntry },
+    spawns: { [presets[name]]: spawn(kinds[name]) },
+  });
+
+  assert.throws(
+    () => checkFamilies([...FAMILIES, make(one, 'x'), make(two, 'y')]),
+    /registered by two families/,
+  );
 });
 
 test('a gap in the kind numbers is rejected', () => {
