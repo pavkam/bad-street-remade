@@ -154,41 +154,43 @@ export function setProgress(player, progress) {
   passedDigits.set(player, progress - 49);
 }
 
-// The original kept each player's last eight fire samples in a byte, the newest at the top bit
-// (g_0000_756f and g_0000_7570, shifted right once per poll). The game keeps whether fire is down;
-// this adapter watches the polls and keeps the byte itself, for the pins that record it.
+// The original kept a positive mask and a byte of the last eight fire samples for each player
+// (g_0000_7571/7572 and g_0000_756f/7570, shifted right once per poll). Both copies always held the
+// same values, so the game keeps one mask and whether fire is down; this adapter watches the polls
+// and keeps the byte itself, for the pins that record it, and shows the one set as two players.
 const fireBytes = new WeakMap();
 const { readActiveControls, resetForNewSession } = GameInput.prototype;
 
 GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
-  readActiveControls.call(this, source);
+  const previous = fireByteOf(this);
 
-  for (const player of this.players) {
-    fireBytes.set(player, (fireByteOf(player) >> 1) | (player.fireHeld ? 0x80 : 0));
-  }
+  readActiveControls.call(this, source);
+  fireBytes.set(this, (previous >> 1) | (this.fireHeld ? 0x80 : 0));
 };
 
 GameInput.prototype.resetForNewSession = function resetAndForgetFire() {
   resetForNewSession.call(this);
-
-  for (const player of this.players) {
-    fireBytes.set(player, 0);
-  }
+  fireBytes.set(this, 0);
 };
 
-export function fireByteOf(player) {
-  return fireBytes.get(player) ?? 0;
+export function fireByteOf(input) {
+  return fireBytes.get(input) ?? 0;
 }
 
-export function setFireByte(player, byte) {
-  fireBytes.set(player, byte);
-  player.fireHeld = (byte & 0x80) !== 0;
+export function setFireByte(input, byte) {
+  fireBytes.set(input, byte);
+  input.fireHeld = (byte & 0x80) !== 0;
+}
+
+/** The two players' controls as the original stored them: the same mask and fire byte twice. */
+export function playerControlsOf(input) {
+  return [0, 1].map(() => ({ controls: input.controls, fire: fireByteOf(input) }));
 }
 
 // Polling used to return both players' history bytes together (a button held by either counts).
 export function readFireHistoryOf(input, source) {
   input.readActiveControls(source);
-  const history = input.players.reduce((bytes, player) => bytes | fireByteOf(player), 0);
+  const history = fireByteOf(input);
 
   return { history, pressed: (history & 0x80) !== 0 };
 }
@@ -196,10 +198,10 @@ export function readFireHistoryOf(input, source) {
 // readActiveControls used to return the mask with whether Attack is down and the fire sample
 // being shifted out of player one's history; the captures still record that triple.
 export function pollControls(input, source) {
-  const previousFireBit = (fireByteOf(input.players[0]) & 1) !== 0;
+  const previousFireBit = (fireByteOf(input) & 1) !== 0;
 
   input.readActiveControls(source);
-  const mask = input.players[0].controls;
+  const mask = input.controls;
 
   return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
 }
