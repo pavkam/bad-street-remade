@@ -16,7 +16,7 @@ import {
   stagePhase,
   stepClearCountdown,
 } from './stage-completion.js';
-import { nextStageNumber, stageNumberDigits } from './stage-number.js';
+import { nextStageNumber, stageNumberDigits } from './digits.js';
 
 /** Seconds the original takes off a street's time limit for each difficulty, which wraps after three. */
 const DIFFICULTY_TIME_PENALTY_SECONDS = [0, 30, 40, 60] as const;

@@ -7,7 +7,7 @@ import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '.
 
 import { ControlButton, SoundSequence } from './game-rules.js';
 import type { LevelRegistry } from './levels/registry.js';
-import { resetSessionWorkspace } from './session-reset.js';
+import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';

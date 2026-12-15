@@ -4,7 +4,7 @@ import { screenText } from '../../data/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
 import { NO_SCORE } from './score-value.js';
-import { clockDigits } from './stage-clock.js';
+import { clockDigits } from './digits.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
 /** Updates the panel waits before it looks for another opponent once it has none. */

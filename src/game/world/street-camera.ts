@@ -1,4 +1,4 @@
-import type { LevelScrollGate } from '../levels/level.js';
+import type { LevelScrollGate } from '../levels/definition.js';
 import type { RandomInteger } from '../random.js';
 
 const COLUMN_PIXELS = 8;

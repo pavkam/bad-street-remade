@@ -1,5 +1,5 @@
 import type { GameComponents } from '../game/components.js';
-import { stageNumberDigits } from '../game/session/stage-number.js';
+import { stageNumberDigits } from '../game/session/digits.js';
 import { characterTile, digitTile, fontTiles, GlyphTile } from './font.js';
 
 type LiveGlyph = (game: GameComponents) => number;
