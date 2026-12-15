@@ -425,3 +425,17 @@ Original (tag `dos-verification-v1`, `docs/globals.md`, the byte `0000:7626`): w
 The countdown lives on in the tests, where the pins record it: `tests/adapters/recorded/dos-hit-response.mjs` wraps one game's hit response and the camera step and keeps the byte as the original did (pending for the scenery draws, its count for `responseCountOf`). `tests/frame-shake.test.mjs` fails if one request gives two shakes or none, or a new session shakes. The present comparison and the random sequences on all 88 recordings are the proof on play.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/rendering/scene/renderer.ts` (and `background.ts`, `actors/actor.ts`, `actors/gorilla/actor.ts`, `entities/motion.ts`, `rendering/scene/frame.ts`).
+
+## The eight fire samples of each player (`FireHistory`, #786)
+
+Removed from `src/game/input/controls.ts`: each player's byte of the last eight fire samples (newest at the top bit, shifted right once per poll) and `readFireHistory`'s OR of the two bytes. The game keeps `fireHeld`, whether Attack is down.
+
+Writer trace (ours): `GameInput.readActiveControls` shifted in the same sample for both players, and `resetForNewSession` cleared both; nothing else wrote the byte. Reader trace: `readFireHistory` and `isFireHeld` looked at the top bit only (`pressed` / `isFireHeld`); `controller.readFire`, the high-score wait and the name entry were the only callers, and none read another bit.
+
+Original (tag `dos-verification-v1`): the bytes are `g_0000_756f` and `g_0000_7570` (docs/globals.md), written by `readActiveControls` (rotate through carry, bit 7 gets the current fire; the carry out is the history's old bit 0) and read by `readFireHistory` at `0000:2704`, which ORs the two and whose callers (`0000:0724`, `0732`, `0e89`, `2412`, `243a`, `2652`) test only the sign flag, i.e. the current fire (docs/semantics.md, docs/analysis/input.md). The older seven samples were never read.
+
+Two players, one set (`GameInput.players[2]`, same commit series): the writers of a player's mask or fire sample were `readActiveControls` (the same values to both) and `resetForNewSession` (both to zero); the readers were the player actor (`players[activePlayerOrdinal - 1].controls`, whose `^= Horizontal` changes a local copy, not the stored mask), `isFireHeld` and the tests. Nothing wrote one player's copy alone, so `GameInput.controls` and `fireHeld` are one set; in the original the two copies sit at `7571`/`7572` and `756f`/`7570` (docs/analysis/input.md: 'identical positive masks').
+
+Pins: `tests/adapters/session-probe.mjs` watches `readActiveControls` and `resetForNewSession` and keeps the byte itself (`fireByteOf`, `setFireByte`, `readFireHistoryOf`), so every recorded value is unchanged.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/input/controls.ts` and `fire-history.ts` from the parent of #786's first commit.
