@@ -21,7 +21,7 @@ export const AssetVariantId = {
 } as const;
 const PREVIOUS_VARIANT = 'previous';
 
-/** A fatty is too heavy to be lifted or curled: it shakes the attacker off in this sequence. */
+/** A fatty is too heavy to be lifted or taken into the fight cloud: it shakes the attacker off in this sequence. */
 const FATTY_STRUGGLE = [
   step('recoil'),
   step('reel'),
@@ -277,18 +277,18 @@ export const COMBAT_MOVES = {
     alignPose: player.Ready,
     riseShift: -25,
     launchShift: -40,
-    curlShift: 50,
+    fightCloudShift: 50,
     transformVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
-    curledVariant: AssetVariantId.Wide,
+    fightCloudVariant: AssetVariantId.Wide,
     flinch: step('recoil'),
     crouch: step('recoil', { ground: true }),
     rise: step('recoil'),
     launch: step('stance', { hold: 2, shift: -31 }),
     landing: step('walkSecond', { ground: true }),
     fattyStruggle: FATTY_STRUGGLE,
-    curlUp: step(fightCloud('FightCloudLimbLeft'), { shift: -8 }),
-    curlSpin: [
+    enterFightCloud: step(fightCloud('FightCloudLimbLeft'), { shift: -8 }),
+    spinInFightCloud: [
       step(fightCloud('FightCloudLimbLeft'), { hold: 2 }),
       step(fightCloud('FightCloudLimbBelow'), { hold: 2 }),
       step(fightCloud('FightCloudLimbRight'), { hold: 2 }),

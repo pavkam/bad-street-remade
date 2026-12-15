@@ -391,3 +391,25 @@ export function legacyMoveName(modulePath, key) {
 
   return LEGACY_MOVES[module]?.keys[key] ?? key;
 }
+
+// The shared transformed-hit table named its fight cloud parts "curl" things before the cloud was
+// named; the pin hashes them under those names, in their places.
+const RECORDED_FIGHT_CLOUD_KEYS = {
+  fightCloudShift: 'curlShift',
+  fightCloudVariant: 'curledVariant',
+  enterFightCloud: 'curlUp',
+  spinInFightCloud: 'curlSpin',
+};
+
+/** The shared combat moves with the transformed hit's fight cloud keys under their recorded names. */
+export function recordedCombatMoves(combat) {
+  return {
+    ...combat,
+    transformedHitReaction: Object.fromEntries(
+      Object.entries(combat.transformedHitReaction).map(([key, value]) => [
+        RECORDED_FIGHT_CLOUD_KEYS[key] ?? key,
+        value,
+      ]),
+    ),
+  };
+}
