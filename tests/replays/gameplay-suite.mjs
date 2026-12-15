@@ -1,0 +1,192 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { replay } from './controller.mjs';
+import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
+import { scenarios } from './scenarios.mjs';
+
+// Independent original-game pixels and state, frozen browser timing, and original RNG requests.
+const { records } = JSON.parse(readFileSync(new URL('./observations.json', import.meta.url)));
+const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
+
+function checkEnding(scenario, frame, { session, entities, stage, camera }, where) {
+  const player = session.active;
+  const { arrival, successor, display } = scenario.ending;
+  // The successor opens one gameplay frame after the last countdown tick.
+  const remaining = arrival - frame - 1;
+
+  assert.equal(
+    player.variant,
+    frame < arrival ? scenario.level : successor,
+    `${where}: content variant`,
+  );
+
+  if (frame === scenario.finishSpawnSchedule?.afterFrame) {
+    assert.equal(stage.encounter.finished, false, where);
+    assert.equal(player.completionCountdown, 250, where);
+    assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
+    assert.deepEqual(
+      entities.items
+        .filter((e) => e.role !== 255 && e.role !== 0)
+        .map(({ role, health }) => [role, health]),
+      scenario.finishSpawnSchedule.actors,
+      where,
+    );
+  }
+
+  if (remaining >= 0 && remaining <= 25) {
+    assert.equal(player.completionCountdown, remaining, `${where}: level-clear countdown`);
+    assert.equal(stage.encounter.finished, true, where);
+    assert.equal(stage.encounter.scrollGate, 'background-held', where);
+    assert.deepEqual(
+      entities.items.filter((e) => e.role !== 255).map((e) => e.role),
+      [0],
+      where,
+    );
+  }
+
+  if (frame === arrival) {
+    assert.equal(player.difficulty, 0, `${where}: successor opening checkpoint`);
+    assert.equal(player.stageNumber, display, `${where}: displayed stage`);
+  }
+}
+
+function checkFrame(scenario, frame, components, where) {
+  const { session, entities, camera } = components;
+
+  if (scenario.ending) {
+    checkEnding(scenario, frame, components, where);
+  }
+
+  const player = session.active;
+  const mark = landmarks[scenario.id]?.[frame];
+  const checkDrops = scenario.id === 'checkpoint-death' || scenario.id === 'bomb';
+
+  if (frame === 1) {
+    assert.equal(player.variant, scenario.level, `${where}: entered level`);
+    assert.equal(player.difficulty, scenario.checkpoint, `${where}: entered checkpoint`);
+  }
+
+  if (!mark && !checkDrops) {
+    return;
+  }
+
+  const actors = entities.items.filter((actor) => actor.role !== 255);
+  const drops = actors
+    .filter((actor) => actor.role === FLYING_HEART || actor.role === BOMB)
+    .map((actor) => actor.role);
+
+  if (checkDrops) {
+    assert.ok(drops.length <= 1, `${where}: simultaneous carrier drops ${drops.join(', ')}`);
+  }
+
+  if (mark) {
+    const actual = {
+      level: player.variant,
+      checkpoint: player.difficulty,
+      lives: player.lives,
+      worldColumn: camera.worldColumn,
+      health: entities.items[entities.playerEntitySlot].health,
+      // The marks below list the score as low, middle and high packed-decimal bytes.
+      score: [player.score & 255, (player.score >> 8) & 255, (player.score >> 16) & 255],
+      actors: actors.map(({ role, health }) => [role, health]),
+      drops,
+    };
+
+    for (const [field, value] of Object.entries(mark)) {
+      assert.deepEqual(actual[field], value, `${where}: ${field}`);
+    }
+  }
+}
+
+/** The scenarios and profiles one shard replays; shards balance by recording length. */
+function shardOf(shard, shards) {
+  const entries = scenarios.flatMap((scenario) =>
+    ['cga', 'ega'].map((graphics) => ({
+      scenario,
+      graphics,
+      weight: records[`${scenario.id}/${graphics}`].intervals.at(-1).frame,
+    })),
+  );
+  const loads = Array.from({ length: shards }, () => 0);
+  const owner = new Map();
+
+  // Longest first, each onto the lightest shard: the same split in every process.
+  for (const entry of [...entries].sort((a, b) => b.weight - a.weight)) {
+    const lightest = loads.indexOf(Math.min(...loads));
+
+    loads[lightest] += entry.weight;
+    owner.set(entry, lightest);
+  }
+
+  return entries.filter((entry) => owner.get(entry) === shard);
+}
+
+/** Register the replay tests of one shard of the full set (the shards together are every tape and profile). */
+export function defineGameplayReplays(shard, shards) {
+  if (shard === 0) {
+    test('a portable ending tape covers each of the ten content variants', () => {
+      const levels = scenarios
+        .filter((scenario) => scenario.ending && scenario.start !== 'opening')
+        .map((scenario) => scenario.level)
+        .sort((a, b) => a - b);
+
+      assert.deepEqual(levels, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    });
+
+    test('complete opening-to-successor clears are listed separately', () => {
+      assert.deepEqual(
+        scenarios
+          .filter((scenario) => scenario.start === 'opening' && scenario.ending)
+          .map(({ id }) => id),
+        ['clear-4', 'clear-5', 'clear-7', 'clear-6', 'clear-10'],
+      );
+    });
+  }
+
+  for (const { scenario, graphics } of shardOf(shard, shards)) {
+    test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
+      const fixture = records[`${scenario.id}/${graphics}`];
+      const tape = random[scenario.id];
+      let draws = 0;
+      let intervals = 0;
+
+      await replay(
+        scenario,
+        graphics,
+        (frame, limit, where) => {
+          const next = tape[draws++];
+
+          assert.ok(next, `${where}: unexpected random request ${draws}, bound ${limit}`);
+          assert.deepEqual(
+            [frame, limit],
+            next.slice(0, 2),
+            `${where}: random request ${draws} frame and bound`,
+          );
+
+          return next[2];
+        },
+        (actual, where) => {
+          const interval = fixture.intervals[intervals++];
+          const firstFrame = intervals === 1 ? 1 : fixture.intervals[intervals - 2].frame + 1;
+          const label = `${where}, interval ${firstFrame}–${actual.frame}`;
+
+          assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
+          assert.equal(actual.tick, interval.tick, `${label}: clock`);
+          assert.equal(actual.state, interval.state, `${label}: session and live actors`);
+          assert.equal(actual.pixels, interval.pixels, `${label}: gameplay pixels`);
+          assert.equal(
+            actual.presentations,
+            interval.presentations,
+            `${label}: timed video presentations`,
+          );
+          assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
+        },
+        (frame, components, where) => checkFrame(scenario, frame, components, where),
+      );
+
+      assert.equal(draws, tape.length, 'Consumed the complete random tape');
+      assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
+    });
+  }
+}
