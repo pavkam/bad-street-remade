@@ -1,22 +1,25 @@
 import { ArtworkVariant } from './artwork-rules.js';
 import { ActorDirection, BoundaryMode, Facing, headingOf, MotionPhase } from './motion-rules.js';
 
-import { fromSubpixels, pendingStepDistance, toSubpixels, wrapRows } from './coordinates.js';
-import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
+import type { HitResponse } from '../rendering/scene/hit-response.js';
+import { fromSubpixels, pendingStepDistance, toSubpixels } from './coordinates.js';
+import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { EntityGeometry } from './geometry.js';
 import { type Entity, type EntityPool, heldArtwork } from './pool.js';
+import {
+  OFFSCREEN_SPLIT_X,
+  OPPONENT_RIGHT_EDGE,
+  OPPONENT_WRAPPED_LEFT_FROM,
+  PLAYER_RIGHT_EDGE,
+  PLAYER_WRAPPED_LEFT_FROM,
+  REENTRY_FROM_LEFT_X,
+  REENTRY_FROM_RIGHT_X,
+  STREET_LEFT_EDGE,
+} from '../world/playfield.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
-const PLAYER_LEFT_LIMIT = 24;
-const PLAYER_RIGHT_LIMIT = 292;
-const PLAYER_WRAP_LIMIT = 364;
-const OPPONENT_LEFT_LIMIT = 432;
-const OPPONENT_RIGHT_LIMIT = 336;
-const OFFSCREEN_TURN_THRESHOLD = 390;
-const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
-const OFFSCREEN_REENTRY_FROM_LEFT = 434;
 /** The player's feet are 9 rows above its drawn row in every frame but the first (standing). */
 const PLAYER_MOVING_GROUND_OFFSET = 9;
 
@@ -25,15 +28,14 @@ export class EntityMotion {
   constructor(
     private readonly entities: EntityPool,
     private readonly geometry: EntityGeometry,
-    private readonly boundary: { requestBoundaryResponse(): void },
+    private readonly screen: { readonly response: Pick<HitResponse, 'requestShakeAtStreetEdge'> },
   ) {}
 
-  scrollActorsLeft(distancePixels: number): void {
+  scrollActorsLeft(distance: number): void {
     for (const { entity: actor } of this.entities.inUse()) {
       // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
-      actor.linkedAnchorX =
-        (actor.linkedAnchorX - distancePixels + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
-      actor.x = worldCoordinate(actor.x - distancePixels);
+      actor.linkedAnchorX = (actor.linkedAnchorX - distance + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
+      actor.x = worldCoordinate(actor.x - distance);
     }
   }
 
@@ -117,10 +119,10 @@ export class EntityMotion {
     const anchor = this.entities.playerAnchorCorrection;
     const position = worldCoordinate(actor.x + anchor);
 
-    if (position < PLAYER_LEFT_LIMIT || position > PLAYER_WRAP_LIMIT) {
-      actor.x = anchor === 0 ? PLAYER_LEFT_LIMIT : 0;
-    } else if (position > PLAYER_RIGHT_LIMIT) {
-      actor.x = anchor === 0 ? PLAYER_RIGHT_LIMIT : PLAYER_RIGHT_LIMIT - anchor;
+    if (position < STREET_LEFT_EDGE || position > PLAYER_WRAPPED_LEFT_FROM) {
+      actor.x = anchor === 0 ? STREET_LEFT_EDGE : 0;
+    } else if (position > PLAYER_RIGHT_EDGE) {
+      actor.x = anchor === 0 ? PLAYER_RIGHT_EDGE : PLAYER_RIGHT_EDGE - anchor;
     }
   }
 
@@ -136,7 +138,7 @@ export class EntityMotion {
       actor.x + this.geometry.measureNearAnchor(entity, actor.committedPose),
     );
 
-    const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
+    const outsideLeft = near < STREET_LEFT_EDGE || near >= OPPONENT_WRAPPED_LEFT_FROM;
     let outsideRight = false;
 
     if (!outsideLeft) {
@@ -144,14 +146,14 @@ export class EntityMotion {
         actor.x + this.geometry.measureFarAnchor(entity, actor.committedPose),
       );
 
-      outsideRight = far >= OPPONENT_RIGHT_LIMIT;
+      outsideRight = far >= OPPONENT_RIGHT_EDGE;
     }
 
     if (!outsideLeft && !outsideRight) {
       return;
     }
 
-    this.boundary.requestBoundaryResponse();
+    this.screen.response.requestShakeAtStreetEdge();
     this.setFacing(entity, outsideRight);
   }
 
@@ -166,7 +168,7 @@ export class EntityMotion {
       return;
     }
 
-    const right = actor.x >= OFFSCREEN_TURN_THRESHOLD;
+    const right = actor.x >= OFFSCREEN_SPLIT_X;
     const side = right ? 'right' : 'left';
 
     if (actor.boundaryState === 'unset') {
@@ -179,7 +181,7 @@ export class EntityMotion {
       return;
     }
 
-    actor.x = right ? OFFSCREEN_REENTRY_FROM_RIGHT : OFFSCREEN_REENTRY_FROM_LEFT;
+    actor.x = right ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
     this.setFacing(entity, right);
 
     if (actor.boundaryMode === BoundaryMode.None) {
@@ -197,7 +199,7 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.heightSnapshot = height;
-      actor.groundRow = wrapRows(
+      actor.groundRow = wrapPage(
         height -
           (actor.artwork === ArtworkVariant.Player && actor.animationFrame !== 0
             ? PLAYER_MOVING_GROUND_OFFSET
@@ -220,7 +222,7 @@ export class EntityMotion {
     this.entities.playerAnchorCorrection =
       this.entities.slot(this.entities.playerEntitySlot).committedFacing === Facing.Right
         ? 0
-        : PLAYER_LEFT_LIMIT;
+        : STREET_LEFT_EDGE;
   }
 
   updateProjectedEntityPositions(): void {

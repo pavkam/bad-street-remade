@@ -7,5 +7,7 @@ are kept because the independent recordings of the original (`tests/audio-cues/`
 selectors, so the comparison plays them. The build compiles them into `dist/game/audio/compiled-score.js`
 for Node tools and tests; the browser bundle uses `dist/game/audio/compiled-score.shipped.js`, which leaves them out.
 
+`cues.json` is the only place that knows them: their selectors and priority rungs (on the scale of `CuePriority` in `src/game/audio/sound-cues.ts`). The game's cue table has no entry for them; `tools/score-codec.mjs` (`cueSelectors`) adds them to the selectors the build uses, each compiled cue carries its selector, and the tests that request all 23 selectors add the priorities with `installUnreachableCues` (`tests/adapters/audio-cue.mjs`).
+
 Provenance: transcribed from the original's sound table like the other cues; the recordings in
 `tests/audio-cues/original.tsv` are the evidence for each.

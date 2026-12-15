@@ -12,9 +12,6 @@ const CuePriority = {
   /** The mafioso's strikes. */
   ArmedStrike: 3,
   Leap: 4,
-  /** Unused cues, placed between the leap and the combat cues as in the original. */
-  UnusedSlide: 5,
-  UnusedSweep: 6,
   /** Combat: the extra-life fanfare and projectile, then the bulldog, then heavy hits. */
   Fanfare: 7,
   BulldogAttack: 8,
@@ -32,10 +29,8 @@ const CuePriority = {
  * `assets/music/extra-life.score`). The priority decides whether a request replaces the cue that
  * is playing (see `CuePriority`).
  *
- * The three `Unused` cues are in the original's table but no actor, move or session rule
- * requests them (every request in the game names an id below). Their scores sit in
- * `tests/audio-cues/unreachable-cues/` (test evidence, not an asset), are compiled for the comparison with the recordings of the
- * original, and are not part of the browser bundle.
+ * The original's table also holds three cues nothing requests (selectors 5, 13 and 19); they are test
+ * evidence only (`tests/audio-cues/unreachable-cues/`).
  */
 const SOUND_CUES = {
   /** Selector 0 has priority 0, so a request for it never replaces the cue that is playing. */
@@ -44,7 +39,6 @@ const SOUND_CUES = {
   HeldStrikeFinale: { selector: 2, priority: CuePriority.Override },
   BulldogAttack: { selector: 3, priority: CuePriority.BulldogAttack },
   ExtraLife: { selector: 4, priority: CuePriority.Fanfare },
-  UnusedRisingSlide: { selector: 5, priority: CuePriority.UnusedSlide },
   GrannyTurn: { selector: 6, priority: CuePriority.Footfall },
   ForwardStrike: { selector: 7, priority: CuePriority.Background },
   LowHit: { selector: 8, priority: CuePriority.HeavyHit },
@@ -52,13 +46,11 @@ const SOUND_CUES = {
   MafiosoMiddleStrike: { selector: 10, priority: CuePriority.ArmedStrike },
   Jump: { selector: 11, priority: CuePriority.Leap },
   Landing: { selector: 12, priority: CuePriority.Footfall },
-  UnusedOctaveSweep: { selector: 13, priority: CuePriority.UnusedSweep },
   LiftStrike: { selector: 14, priority: CuePriority.LiftStrike },
   Punch: { selector: 15, priority: CuePriority.Background },
   MafiosoOuterStrike: { selector: 16, priority: CuePriority.ArmedStrike },
   Knockback: { selector: 17, priority: CuePriority.Background },
   GrannyProjectile: { selector: 18, priority: CuePriority.Fanfare },
-  UnusedSustainedFifth: { selector: 19, priority: CuePriority.Background },
   HeldStrike: { selector: 20, priority: CuePriority.HeldStrike },
   FuseImpact: { selector: 21, priority: CuePriority.Impact },
   Recovery: { selector: 22, priority: CuePriority.Impact },
@@ -70,21 +62,6 @@ export const SoundCueId = Object.fromEntries(
   Object.entries(SOUND_CUES).map(([key, cue]) => [key, cue.selector]),
 ) as { readonly [Key in keyof typeof SOUND_CUES]: (typeof SOUND_CUES)[Key]['selector'] };
 export type SoundCueId = (typeof SoundCueId)[keyof typeof SoundCueId];
-
-const kebabCase = (name: string): string =>
-  name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-
-/** Each cue's score name, by selector. Silence has no score. */
-export const SOUND_CUE_NAMES: Readonly<Record<number, string>> = Object.fromEntries(
-  Object.entries(SoundCueId)
-    .filter(([, selector]) => selector !== SoundCueId.Silence)
-    .map(([key, selector]) => [selector, kebabCase(key)]),
-);
-
-/** The selector of each score name; the build reads the scores through it. */
-export const SOUND_CUE_SELECTORS: Readonly<Record<string, number>> = Object.fromEntries(
-  Object.entries(SOUND_CUE_NAMES).map(([selector, name]) => [name, Number(selector)]),
-);
 
 /** The priority of each cue, indexed by selector, for actors comparing a request with the playing cue. */
 export const CUE_PRIORITIES_BY_SELECTOR: readonly number[] = Object.values(SOUND_CUES).reduce<

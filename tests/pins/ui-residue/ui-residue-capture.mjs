@@ -1,6 +1,6 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
-import { startCue, startedCue } from '../../adapters/audio-cue.mjs';
+import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
 import { CUE_PRIORITIES_BY_SELECTOR } from '../../../dist/game/audio/sound-cues.js';
 import {
   activeLowSource,
@@ -10,6 +10,7 @@ import {
   entryTimeoutOf,
   menuStageOf,
   nameTilesOf,
+  playerControlsOf,
   pollControls,
   progressOf,
 } from '../../adapters/session-probe.mjs';
@@ -34,6 +35,7 @@ function lcg(seed) {
 }
 
 function audio() {
+  installUnreachableCues(CUE_PRIORITIES_BY_SELECTOR);
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
@@ -74,7 +76,7 @@ function controls() {
         device,
         raw,
         reading,
-        game.input.players.map(({ fireHistory, controls: held }) => [fireHistory, held]),
+        playerControlsOf(game.input).map(({ fire, controls }) => [fire, controls]),
         game.input.isFireHeld(),
         source.activeLow(),
       ]);
@@ -160,7 +162,7 @@ async function highScores() {
 
       game.session.playerCount = 1;
       game.session.active.score = scoreFromPoints(points);
-      const result = await game.highScores.insertHighScoreAndRequestName(services);
+      const result = await game.highScores.runHighScoreScreen(services);
 
       outcomes.push([
         points,

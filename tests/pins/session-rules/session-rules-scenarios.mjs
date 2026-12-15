@@ -1,4 +1,5 @@
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
+import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
@@ -10,11 +11,11 @@ import {
   entryScoreOf,
   leaderCharactersOf,
   nameTilesOf,
-  passedStageDigitOf,
   progressOf,
   responseCountOf,
   scoreOf,
   secondsOf,
+  setProgress,
   setScore,
   setSeconds,
 } from '../../adapters/session-probe.mjs';
@@ -150,7 +151,7 @@ function stageClockTicks() {
         player.health = health;
 
         for (let tick = 0; tick < 50 * 3 + 7; tick++) {
-          session.tickStageTimeOrDrainStamina(() => finished++);
+          session.tickStageClock(() => finished++);
 
           if (tick % 25 === 0) {
             trace.push([secondsOf(session), session.stageTimerTickCountdown, player.health]);
@@ -178,16 +179,16 @@ function playerAlternation() {
         session.activePlayerOrdinal = ordinal;
         Object.assign(session.active, {
           lives: 4,
-          passedStageDigit: passedStageDigitOf(6),
           streetId: 3,
           checkpoint: 1,
         });
+        setProgress(session.active, 6);
         setScore(session.active, 0x1_234);
         Object.assign(session.alternate, {
           lives: alternateLives,
-          passedStageDigit: passedStageDigitOf(9),
           streetId: 5,
         });
+        setProgress(session.alternate, 9);
         setScore(session.alternate, 0x77_700);
         const switched = session.switchPlayerState();
 
@@ -236,6 +237,8 @@ function lifecycle() {
   return (async () => {
     for (const script of scripts) {
       const game = new GameComponents();
+
+      trackHitResponse(game);
       const { session, entities, stage, renderer } = game;
       const calls = [];
 
@@ -251,7 +254,7 @@ function lifecycle() {
         : undefined;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
-      const outcome = await session.handlePlayerDeathOrStageCompletion({
+      const outcome = await session.stageOutcome({
         pollKey: () => script.key,
         redrawLives: () => calls.push('lives'),
         markTimerTilesDirty: () => calls.push('timer'),
@@ -293,7 +296,7 @@ async function highScoreInsertion() {
 
         session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
-        const result = await highScores.insertHighScoreAndRequestName({
+        const result = await highScores.runHighScoreScreen({
           invalidate: noRedraw,
           renderFrame: async () => {},
           waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,

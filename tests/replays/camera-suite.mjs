@@ -45,8 +45,8 @@ export function defineCameraReplays(shard, shards) {
       assert.deepEqual(
         {
           x: player.x,
-          request: game.camera.requestedPixelsPerUpdate,
-          step: game.camera.stepPixels,
+          request: game.camera.requestedUnitsPerUpdate,
+          step: game.camera.stepUnits,
         },
         expected,
         `player x ${player.x}: scroll request and applied step`,

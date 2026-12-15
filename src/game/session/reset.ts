@@ -1,5 +1,4 @@
 import type { ActorRoster } from '../actors/registry.js';
-import type { GameTiming } from '../clock.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
@@ -18,7 +17,6 @@ export interface SessionOwners {
   readonly renderer: Pick<SceneRenderer, 'resetForNewSession'>;
   readonly stage: Pick<StageDirector, 'resetForNewSession'>;
   readonly hud: Pick<GameHud, 'resetForNewSession'>;
-  readonly timing: Pick<GameTiming, 'resetForNewSession'>;
 }
 
 /** Return every owner of session state to its start-of-session values. */
@@ -31,5 +29,4 @@ export function resetSessionWorkspace(game: SessionOwners): void {
   game.renderer.resetForNewSession();
   game.stage.resetForNewSession();
   game.hud.resetForNewSession();
-  game.timing.resetForNewSession();
 }

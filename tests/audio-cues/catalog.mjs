@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
+import { installUnreachableCues } from '../adapters/audio-cue.mjs';
 import { legacyMoveName, thrownObjectMoves } from '../adapters/recorded/legacy-names.mjs';
 
 // Names for the original instrument slots belong to the historical correspondence.
@@ -69,14 +70,20 @@ export function nativePatchesFromArchive(instruments) {
 // The original-content hashes use byte-era note and duration codes. The browser only
 // receives named pitches, hertz, gate lengths and arranged bars from the build.
 export async function originalScoreRecords(root) {
-  const { readScore } = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
-  const { SOUND_CUE_SELECTORS } = await import(
+  const codec = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
+  const { SOUND_CUE_SELECTORS, SoundCueId } = await import(
     pathToFileURL(resolve(root, 'dist/game/audio/sound-cues.js'))
   );
-  const { cues } = await readScore(
+  const unreachableDirectory = resolve(root, 'tests/audio-cues/unreachable-cues');
+  // Builds from before the unused cues left the game's table still carry the selectors themselves.
+  const selectors =
+    codec.cueSelectors === undefined
+      ? SOUND_CUE_SELECTORS
+      : await codec.cueSelectors(SoundCueId, unreachableDirectory);
+  const { cues } = await codec.readScore(
     resolve(root, 'assets/music'),
-    SOUND_CUE_SELECTORS,
-    resolve(root, 'tests/audio-cues/unreachable-cues'),
+    selectors,
+    unreachableDirectory,
   );
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const durationCode = new Map([
@@ -191,6 +198,8 @@ export async function catalog(root) {
   }
 
   const { CUE_PRIORITIES_BY_SELECTOR: priorities } = await module('game/audio/sound-cues.js');
+
+  installUnreachableCues(priorities);
   const patterns = NOTE_PATTERNS.map((events, pattern) => ({
     pattern,
     steps: events.reduce(

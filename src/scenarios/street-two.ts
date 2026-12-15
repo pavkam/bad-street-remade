@@ -1,4 +1,5 @@
 import { gorilla } from '../game/actors/gorilla/spawn.js';
+import { BRICK_ROWHOUSES } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
@@ -28,7 +29,7 @@ export const secondStreet = {
   // The second and third streets engage from 60 units.
   enemyReach: 60,
   fastMomentum: false,
-  backgroundLayout: 1,
+  scenery: BRICK_ROWHOUSES,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 

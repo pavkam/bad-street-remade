@@ -6,10 +6,10 @@
  * column, row, facing and frame) is compared with what was drawn last time. An actor that changed
  * gets a repaint box around its old and new pictures, and boxes that touch merge. Each band is then
  * repainted: the background for the box comes from the cache or the tiles, the sprites are drawn
- * over it back to front, and the box is copied to the visible picture. A boundary response shakes
- * the street down a few rows for one frame with a noise burst. The frame ends by waiting for the
- * game clock. `renderer.ts` keeps the state these steps share; `sprite-composition.ts` draws the
- * sprites of one rectangle.
+ * over it back to front, and the box is copied to the visible picture. The shake of a hit response
+ * (`beginShake`, `endShake`) moves the street down a few rows; when to shake, the noise and the
+ * pacing of the frame belong to the frame loop (controller.ts). `renderer.ts` keeps the state these
+ * steps share; `sprite-composition.ts` draws the sprites of one rectangle.
  */
 import { Screen } from '../screen.js';
 import { toPixels } from '../../world/projection.js';
@@ -31,8 +31,6 @@ import type { TileRectangle } from '../tiles.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
-import type { ScorePlayer } from '../../audio/score-player.js';
-import type { GameTiming } from '../../clock.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../actors/sheets.js';
 import {
   type Entity,
@@ -40,21 +38,17 @@ import {
   heldArtwork,
   LANE_BAND_HEIGHT,
 } from '../../entities/pool.js';
-import type { PlayerSession } from '../../session/players.js';
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { RenderPreparation } from './render-preparation.js';
 import type { SceneRenderer } from './renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import { type GameClock, waitTimerTickChanges } from '../../clock.js';
 
 /** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;
 /** A camera step moves the scene by four byte columns. */
 const SCROLL_COLUMNS = 4;
-/** The scene advances three updates per paced frame. */
-const UPDATES_PER_FRAME = 3;
 /** Palette entries the scene starts each update with (background, then the two foregrounds). */
 const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
@@ -119,20 +113,15 @@ function dirtyBoxesTouch(first: EntityRenderView, second: EntityRenderView): boo
 }
 
 export interface SceneFrameEnvironment {
-  clock: GameClock;
-  playNoise(): Promise<void>;
   present(): void;
 }
-/** What the scene frames read of the game: the renderer, the render preparation, the timing and the session's stage clock, the camera and its background, the geometry and the sound switch. */
+/** What the scene frames read of the game: the renderer, the render preparation, the camera and its background, the geometry. */
 export interface SceneFramesContext {
-  readonly audio: Pick<ScorePlayer, 'soundEnabled'>;
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
   readonly camera: Pick<StreetCamera, 'worldColumn'>;
   readonly entities: Pick<EntityPool, 'items'>;
   readonly renderer: SceneRenderer;
   readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
-  readonly session: Pick<PlayerSession, 'stageTimerTickCountdown'>;
-  readonly timing: Pick<GameTiming, 'waitCountdown' | 'paceGameFrame'>;
 }
 
 /** Draws one update of the scene: finds which entity views changed, repaints their boxes, scrolls with the camera, shakes on a boundary response and paces the frame. */
@@ -307,27 +296,23 @@ export class SceneFrames {
     view.dirtyBox.bottom = bottom < 0 || bottom >= Screen.height ? Screen.height : bottom;
   }
 
-  async shakeSceneAndPlayNoise(
-    buffers: VideoBuffers,
-    rows: number,
-    environment: SceneFrameEnvironment,
-  ): Promise<void> {
+  /** Shake the frame: the street's rows are drawn shifted and shown. The sound follows, then `endShake`. */
+  beginShake(buffers: VideoBuffers, environment: SceneFrameEnvironment): void {
     const { renderer } = this.game;
 
     renderer.setCurrentRectangle({
       left: 0,
       right: Screen.columns,
       top: Screen.hud.bottom,
-      bottom: toByte(Screen.height - rows),
+      bottom: toByte(Screen.height - SHAKE_ROWS),
     });
-    renderer.flushCurrentRectangle(buffers, rows);
+    renderer.flushCurrentRectangle(buffers, SHAKE_ROWS);
     environment.present();
+  }
 
-    if (this.game.audio.soundEnabled) {
-      await environment.playNoise();
-    } else {
-      await waitTimerTickChanges(environment.clock, 1);
-    }
+  /** Put the street back where it was after the shake. */
+  endShake(buffers: VideoBuffers): void {
+    const { renderer } = this.game;
 
     renderer.clipTop = Screen.hud.bottom;
     renderer.clipBottom = Screen.height;
@@ -362,11 +347,7 @@ export class SceneFrames {
     renderer.paletteForegroundB = renderer.foregroundColorB;
   }
 
-  async renderEntitySceneAndPaceFrame(
-    sprites: ReadonlyMap<string, IndexedBitmap>,
-    buffers: VideoBuffers,
-    environment: SceneFrameEnvironment,
-  ): Promise<void> {
+  renderEntityScene(sprites: ReadonlyMap<string, IndexedBitmap>, buffers: VideoBuffers): void {
     const { renderer } = this.game;
     const pending = renderer.pendingBounds;
 
@@ -418,22 +399,6 @@ export class SceneFrames {
 
     this.resetDirtyRectangleToEmpty(pending);
     renderer.flushAccumulatedSceneRectangle(buffers);
-
-    // A requested shake runs once.
-    if (renderer.responsePending) {
-      renderer.clearResponse();
-      await this.shakeSceneAndPlayNoise(buffers, SHAKE_ROWS, environment);
-    }
-
-    await this.game.timing.paceGameFrame(environment.clock);
-    this.game.session.stageTimerTickCountdown = Math.max(
-      0,
-      this.game.session.stageTimerTickCountdown - UPDATES_PER_FRAME,
-    );
-    this.game.timing.waitCountdown = Math.max(
-      0,
-      this.game.timing.waitCountdown - UPDATES_PER_FRAME,
-    );
   }
 
   /** When the camera has moved right, shift every cached view and the work buffer's rows with it. */

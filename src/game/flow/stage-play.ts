@@ -1,10 +1,11 @@
-import type { BackgroundLayoutId } from '../world/street-cues.js';
+import type { StreetScenery } from '../streets/scenery.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import type { StreetRegistry } from '../streets/registry.js';
+import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { LifecycleOutcome } from '../session/players.js';
-import type { SceneColor } from '../rendering/scene/colors.js';
+import type { SceneColor } from '../rendering/raster/sprite-colours.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
@@ -12,9 +13,6 @@ import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
-
-/** Scene updates between stage polls. */
-const STAGE_STEP_UPDATES = 3;
 
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 export type StagePlayContext = Pick<
@@ -42,7 +40,6 @@ export type StagePlayContext = Pick<
     | 'background'
     | 'audio'
     | 'actionFrames'
-    | 'timing'
     | 'streets'
     | 'score'
     | 'highScores'
@@ -72,7 +69,7 @@ export class StagePlay {
   private async enterStage(): Promise<boolean> {
     const state = this.game.components;
 
-    this.game.boundary('stage.setup');
+    this.game.boundary(GameBoundary.StageSetup);
     state.hud.drawPlayerTurnLabel(this.game.invalidateTiles);
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
 
@@ -89,12 +86,7 @@ export class StagePlay {
 
     const definition = this.resetStageState();
 
-    if (
-      await this.initializeAndPrefillStageScene(
-        definition.backgroundLayout,
-        definition.colors.backdrop,
-      )
-    ) {
+    if (await this.setUpStageScene(definition.scenery, definition.colors.backdrop)) {
       return false;
     }
 
@@ -103,7 +95,7 @@ export class StagePlay {
     }
 
     state.session.active.completion = STAGE_HELD;
-    this.game.boundary('stage.enter');
+    this.game.boundary(GameBoundary.StageEnter);
 
     return true;
   }
@@ -116,10 +108,7 @@ export class StagePlay {
       return false;
     }
 
-    if (
-      state.session.active.passedStageDigit !== undefined &&
-      (await this.awardRemainingTimeBonus())
-    ) {
+    if (state.session.active.hasPassedStage && (await this.awardRemainingTimeBonus())) {
       return true;
     }
 
@@ -150,19 +139,16 @@ export class StagePlay {
     return definition;
   }
 
-  async initializeAndPrefillStageScene(
-    layout: BackgroundLayoutId,
-    color: SceneColor,
-  ): Promise<boolean> {
+  async setUpStageScene(scenery: StreetScenery, color: SceneColor): Promise<boolean> {
     const state = this.game.components;
 
     state.stage.encounter.scrollGate = 'background-held';
-    state.camera.stepPixels = 0;
+    state.camera.stepUnits = 0;
     state.scenes.loadSceneResourceAndResetViewport(
       SCENE_BACKGROUND_COLOR,
       this.game.invalidateTiles,
     );
-    const entryColumn = state.background.enterStreet(layout);
+    const entryColumn = state.background.enterStreet(scenery);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
     state.renderer.primaryTiles.fill(EDGE_MASK.glyph, EDGE_MASK.firstCell);
@@ -175,14 +161,14 @@ export class StagePlay {
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
     do {
-      state.background.updateStreetCues();
+      state.background.holdAtStreetEnd();
 
       if ((await this.game.waitWithSceneUpdates(0)) || (await this.game.handleAttractDemoExit())) {
         return true;
       }
     } while (state.camera.worldColumn < firstPlayableColumn);
 
-    state.camera.stepPixels = 0;
+    state.camera.stepUnits = 0;
 
     return false;
   }
@@ -197,11 +183,11 @@ export class StagePlay {
         return 'attract';
       }
 
-      const outcome = await state.session.handlePlayerDeathOrStageCompletion({
+      const outcome = await state.session.stageOutcome({
         pollKey: () => this.game.pollKey(),
         redrawLives: () => state.hud.drawActivePlayerLives(this.game.invalidateTiles),
         markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
-        enterHighScore: () => state.highScores.insertHighScoreAndRequestName(this.game.highScores),
+        enterHighScore: () => state.highScores.runHighScoreScreen(this.game.highScores),
       });
 
       if (outcome === 'end-demo') {
@@ -218,7 +204,7 @@ export class StagePlay {
 
       do {
         await this.game.renderFrame();
-        this.game.boundary('stage.frame.after');
+        this.game.boundary(GameBoundary.StageFrameAfter);
       } while (state.entities.framesPending !== 0);
 
       this.prepareNextFrame();
@@ -229,13 +215,11 @@ export class StagePlay {
   private followPlayer(): void {
     const state = this.game.components;
 
-    state.timing.waitCountdown = STAGE_STEP_UPDATES;
-
     if (state.session.mode.kind !== 'attract') {
       state.hud.drawActivePlayerScore(this.game.invalidateTiles);
     }
 
-    state.background.updateStreetCues();
+    state.background.holdAtStreetEnd();
     const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
 
     state.camera.followPlayer(player.x);
@@ -246,9 +230,7 @@ export class StagePlay {
   private updateStatusPanels(): void {
     const state = this.game.components;
 
-    state.session.tickStageTimeOrDrainStamina(() =>
-      state.hud.updateStageTimerTiles(this.game.invalidateTiles),
-    );
+    state.session.tickStageClock(() => state.hud.updateStageTimerTiles(this.game.invalidateTiles));
     state.hud.blinkLowTimeWarning(this.game.invalidateTiles);
 
     if (state.session.mode.kind !== 'attract') {

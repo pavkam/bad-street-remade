@@ -4,13 +4,17 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { getPanorama } from '../dist/game/rendering/scene/panorama.js';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/png-image.mjs';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 
 for (const profile of ['cga', 'ega']) {
   for (const [checkpoint, entry] of [street.entries.opening, street.entries.checkpoint].entries()) {
     test(`level 1 and 6 share the authored ${profile} panorama at entry ${checkpoint}`, () => {
-      const picture = getPanorama(1, checkpoint, profile);
+      const picture = getPanorama('grey-stoops', checkpoint, profile);
 
-      assert.equal(getPanorama(6, checkpoint, profile), picture);
+      assert.equal(
+        getPanorama(ORIGINAL_STREETS.definition(6).scenery.panorama, checkpoint, profile),
+        picture,
+      );
       assert.deepEqual([picture.width, picture.height], [928, 168]);
       assert.deepEqual(Buffer.from(composedPixels(picture)), readStreet(profile, entry));
     });
@@ -18,14 +22,15 @@ for (const profile of ['cga', 'ega']) {
 }
 
 test('only mapped level and checkpoint combinations select a panorama', () => {
-  assert.equal(getPanorama(11, 0, 'ega'), undefined);
-  assert.equal(getPanorama(1, 2, 'cga'), undefined);
+  assert.equal(getPanorama('no-such-street', 0, 'ega'), undefined);
+  assert.equal(getPanorama('grey-stoops', 2, 'cga'), undefined);
 });
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 
 for (const filename of readdirSync(directory).filter((file) => file.endsWith('.json'))) {
   const layout = JSON.parse(readFileSync(new URL(filename, directory)));
+  const name = filename.replace(/\.json$/, '');
 
   for (const profile of ['cga', 'ega']) {
     test(`every ${filename} ${profile} checkpoint uses the authored pixels over its full reachable street`, () => {
@@ -48,14 +53,13 @@ for (const filename of readdirSync(directory).filter((file) => file.endsWith('.j
           }
         }
 
-        const picture = getPanorama(layout.streetIds[0], checkpoint, profile);
+        const picture = getPanorama(name, checkpoint, profile);
 
         assert.deepEqual([picture.width, picture.height], [layout.size.width, layout.size.height]);
         assert.ok(Buffer.from(composedPixels(picture)).equals(expected));
-        assert.equal(getPanorama(layout.streetIds[1], checkpoint, profile), picture);
 
         if (!entry.patch) {
-          assert.equal(getPanorama(layout.streetIds[0], 0, profile), picture);
+          assert.equal(getPanorama(name, 0, profile), picture);
         }
       }
     });

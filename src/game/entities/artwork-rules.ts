@@ -21,8 +21,9 @@ export interface AssetVariantDefinition {
   readonly region: SpriteRegion;
   /** The variant's width in world units: the tile columns it claims. */
   readonly width: number;
-  readonly heightLane: number;
-  readonly spawnLane: number;
+  /** The lane its height frame follows; undefined for the direct variants, placed from the actor's own height. */
+  readonly heightLane: number | undefined;
+  readonly spawnLane: number | undefined;
   /** Whether the variant lays its picture over the shared tile pool (the player and props do not). */
   readonly shared: boolean;
   /** The variant tried instead when this one is taken; shared variants of a pair have one. */
@@ -39,8 +40,6 @@ export interface AssetVariantDefinition {
 /** A sprite tile is 12 pixels wide; scene units are two per pixel. */
 const TILE_WIDTH_PIXELS = 12;
 
-/** Direct variants have no height lane; their pictures are placed from the actor's own height. */
-export const NO_LANE = 255;
 /** Width of one tile column in scene units; a cell's column offset counts these. */
 export const TILE_COLUMN_UNITS = TILE_WIDTH_PIXELS * SCENE_UNITS_PER_PIXEL;
 
@@ -87,7 +86,11 @@ const PROP_SPRITE: SpriteRegion = { budget: PROP_BUDGET, row: 0, column: 0, rows
 type VariantMeasures = Omit<AssetVariantDefinition, 'twin'>;
 
 /** A variant is as wide, in world units, as the tile columns it claims. */
-function measures(region: SpriteRegion, lane: number, shared: boolean): VariantMeasures {
+function measures(
+  region: SpriteRegion,
+  lane: number | undefined,
+  shared: boolean,
+): VariantMeasures {
   const width = region.columns * TILE_COLUMN_UNITS;
 
   return {
@@ -100,7 +103,11 @@ function measures(region: SpriteRegion, lane: number, shared: boolean): VariantM
 }
 
 /** A variant with no alternative. */
-function variant(region: SpriteRegion, lane: number, shared: boolean): AssetVariantDefinition {
+function variant(
+  region: SpriteRegion,
+  lane: number | undefined,
+  shared: boolean,
+): AssetVariantDefinition {
   return { ...measures(region, lane, shared), twin: undefined };
 }
 
@@ -160,13 +167,13 @@ export const ArtworkVariant = {
   /** Covers the whole large-sprite area; the motorcyclist uses it. */
   FullField: variant(FULL_FIELD, 3, true),
   /** The player's own sprite. At most one actor can hold it. */
-  Player: variant(PLAYER_SPRITE, NO_LANE, false),
+  Player: variant(PLAYER_SPRITE, undefined, false),
   /**
    * Thrown or attached prop: bomb, extra-life heart, mafioso blade, granny purse, karate hands,
    * gorilla arm or banana, basketball and the invisible projectile. At most one actor can hold
    * it, so a bomb and a heart (or any two props) can never exist together.
    */
-  Prop: variant(PROP_SPRITE, NO_LANE, false),
+  Prop: variant(PROP_SPRITE, undefined, false),
 } as const;
 
 /**
@@ -187,7 +194,6 @@ export const ASSET_VARIANTS: readonly AssetVariantDefinition[] = [
 ];
 
 /** Artwork cells belonging to no actor hold this owner. */
-export const NO_OWNER = 255;
 /** A shared variant's cells in the order they are assigned, with each cell's column offset. */
 interface ArtworkCell {
   readonly cell: number;

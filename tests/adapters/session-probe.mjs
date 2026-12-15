@@ -1,7 +1,9 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { fontTiles } from '../../dist/game/ui/font.js';
-import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
+import { PlayerSession } from '../../dist/game/session/players.js';
+import { GameInput, opposingDirectionsHeld } from '../../dist/game/input/controls.js';
 import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
+import { hitResponseOf } from './recorded/dos-hit-response.mjs';
 import { completionOfByte } from './stage-completion.mjs';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
@@ -74,7 +76,7 @@ export function assignPlayerState(
   }
 
   if (progress !== undefined) {
-    player.passedStageDigit = passedStageDigitOf(progress);
+    setProgress(player, progress);
   }
 
   if (stageTens !== undefined || stageOnes !== undefined) {
@@ -115,21 +117,92 @@ export function menuDeviceMarkerOf(session) {
 
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
 // else the ASCII digit after the passed stage's ones digit (49 + digit).
+// The game keeps only whether a stage was passed; the digit is rebuilt here, following the three
+// ways the original wrote it: a stage passed (the ones digit of the stage number just completed), a
+// player switch (the incoming player's value is copied to both records) and a test setting it.
+const passedDigits = new WeakMap();
+const { advanceStageState, switchPlayerState } = PlayerSession.prototype;
+
+PlayerSession.prototype.advanceStageState = function advanceAndRememberDigit() {
+  const player = this.active;
+  const digit = player.stageNumber % 10;
+  const result = advanceStageState.call(this);
+
+  passedDigits.set(player, digit);
+
+  return result;
+};
+
+PlayerSession.prototype.switchPlayerState = function switchAndCopyDigit() {
+  const digit = passedDigits.get(this.alternate);
+  const switched = switchPlayerState.call(this);
+
+  if (switched) {
+    passedDigits.set(this.active, digit);
+    passedDigits.set(this.alternate, digit);
+  }
+
+  return switched;
+};
+
 export function progressOf(player) {
-  return player.passedStageDigit === undefined ? 0 : 49 + player.passedStageDigit;
+  return player.hasPassedStage ? 49 + (passedDigits.get(player) ?? 0) : 0;
 }
 
-export function passedStageDigitOf(progress) {
-  return progress === 0 ? undefined : progress - 49;
+/** Sets the recorded progress byte: 0 for no stage passed, else 49 + the passed stage's ones digit. */
+export function setProgress(player, progress) {
+  player.hasPassedStage = progress !== 0;
+  passedDigits.set(player, progress - 49);
+}
+
+// The original kept a positive mask and a byte of the last eight fire samples for each player
+// (g_0000_7571/7572 and g_0000_756f/7570, shifted right once per poll). Both copies always held the
+// same values, so the game keeps one mask and whether fire is down; this adapter watches the polls
+// and keeps the byte itself, for the pins that record it, and shows the one set as two players.
+const fireBytes = new WeakMap();
+const { readActiveControls, resetForNewSession } = GameInput.prototype;
+
+GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
+  const previous = fireByteOf(this);
+
+  readActiveControls.call(this, source);
+  fireBytes.set(this, (previous >> 1) | (this.fireHeld ? 0x80 : 0));
+};
+
+GameInput.prototype.resetForNewSession = function resetAndForgetFire() {
+  resetForNewSession.call(this);
+  fireBytes.set(this, 0);
+};
+
+export function fireByteOf(input) {
+  return fireBytes.get(input) ?? 0;
+}
+
+export function setFireByte(input, byte) {
+  fireBytes.set(input, byte);
+  input.fireHeld = (byte & 0x80) !== 0;
+}
+
+/** The two players' controls as the original stored them: the same mask and fire byte twice. */
+export function playerControlsOf(input) {
+  return [0, 1].map(() => ({ controls: input.controls, fire: fireByteOf(input) }));
+}
+
+// Polling used to return both players' history bytes together (a button held by either counts).
+export function readFireHistoryOf(input, source) {
+  input.readActiveControls(source);
+  const history = fireByteOf(input);
+
+  return { history, pressed: (history & 0x80) !== 0 };
 }
 
 // readActiveControls used to return the mask with whether Attack is down and the fire sample
 // being shifted out of player one's history; the captures still record that triple.
 export function pollControls(input, source) {
-  const previousFireBit = (input.players[0].fireHistory & 1) !== 0;
+  const previousFireBit = (fireByteOf(input) & 1) !== 0;
 
   input.readActiveControls(source);
-  const mask = input.players[0].controls;
+  const mask = input.controls;
 
   return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
 }
@@ -195,11 +268,11 @@ export function displayedDigitsOf(player) {
 // How the renderer holds its boundary-response latch and the prop's line count. The captures speak
 // in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
 export function boundaryResponseHeldOf(renderer) {
-  return Number(renderer.boundaryResponseHeld);
+  return Number(renderer.response.streetEdgeHeld);
 }
 
 export function holdBoundaryResponse(renderer) {
-  renderer.boundaryResponseHeld = true;
+  renderer.response.holdStreetEdge();
 }
 
 export function propDoubledLinesOf(renderer) {
@@ -208,5 +281,11 @@ export function propDoubledLinesOf(renderer) {
 
 /** The renderer's hit response as the original's byte recorded it: the updates left, or 255 for none. */
 export function responseCountOf(renderer) {
-  return renderer.responseUpdates ?? 255;
+  const { count } = hitResponseOf(renderer);
+
+  if (Number.isNaN(count)) {
+    throw new Error('The count of this request was not recorded');
+  }
+
+  return count ?? 255;
 }

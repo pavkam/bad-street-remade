@@ -5,6 +5,7 @@ import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { ProjectileActor } from '../dist/game/actors/props/projectile-actor.js';
+import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 import {
   ACTOR_CLASSES,
   actorSpawns,
@@ -423,8 +424,7 @@ const hopperStreet = {
   timeLimitSeconds: 60,
   enemyReach: 60,
   fastMomentum: true,
-  artVariant: 6,
-  backgroundLayout: 0,
+  scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
 

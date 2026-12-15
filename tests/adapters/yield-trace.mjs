@@ -14,7 +14,7 @@ import {
   RECORDED_THROWN_SLOTS,
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
-import { kindNumber, presetNumber, roleByte } from './recorded/kind-numbers.mjs';
+import { kindNumber, recordedPresets, roleByte } from './recorded/kind-numbers.mjs';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import { GameComponents } from '../../dist/game/components.js';
@@ -70,6 +70,7 @@ const RECORDED_NAMES = {
   launch: 'spawn',
   loseStamina: 'hurt',
   setAsideAction: 'saveCurrentAction',
+  requestBlowResponse: 'shortenRendererResponse',
 };
 
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
@@ -279,28 +280,6 @@ export function traceBehavior({
  */
 function recordedIdentity(identity) {
   return identity?.name === 'spawn:Collectable' ? { ...identity, name: 'spawn:default' } : identity;
-}
-
-/** The value with every `preset` it holds as the number the recordings gave that preset. */
-function recordedPresets(value) {
-  if (Array.isArray(value)) {
-    return value.map(recordedPresets);
-  }
-
-  if (
-    value === null ||
-    typeof value !== 'object' ||
-    Object.getPrototypeOf(value) !== Object.prototype
-  ) {
-    return value;
-  }
-
-  return Object.fromEntries(
-    Object.entries(value).map(([key, inner]) => [
-      key,
-      key === 'preset' && typeof inner === 'string' ? presetNumber(inner) : recordedPresets(inner),
-    ]),
-  );
 }
 
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */

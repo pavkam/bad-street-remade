@@ -1,13 +1,7 @@
 import type { EncounterContext } from './encounter.js';
-import {
-  type ScrollGate,
-  STREET_CHECKPOINTS,
-  type StreetCheckpoint,
-  type StreetDefinition,
-  type StreetScenario,
-} from './definition.js';
+import type { ScrollGate, StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
-import { SceneColor } from '../rendering/scene/colors.js';
+import { Ink } from '../rendering/raster/sprite-colours.js';
 
 /** Variant zero precedes the first playable level; it has no encounter script. */
 const STARTUP_STREET_DEFINITION = {
@@ -16,11 +10,16 @@ const STARTUP_STREET_DEFINITION = {
   timeLimitSeconds: 0,
   enemyReach: 0,
   fastMomentum: false,
-  backgroundLayout: 0,
+  // Never entered: the street before the first has no picture of its own, so it names the first's.
+  scenery: {
+    panorama: 'grey-stoops',
+    endColumn: 116,
+    checkpoints: [{ name: 'opening', firstColumn: 0 }],
+  },
   colors: {
-    primary: SceneColor.Magenta,
-    secondary: SceneColor.LightGray,
-    backdrop: SceneColor.BrightCyan,
+    primary: Ink.magenta,
+    secondary: Ink.lightGrey,
+    backdrop: Ink.lightCyan,
   },
 } as const satisfies StreetDefinition;
 
@@ -58,13 +57,13 @@ export class StreetRegistry {
     checkpointIndex: number,
     scrollGate: ScrollGate,
   ): Encounter | null {
-    const checkpoint: StreetCheckpoint | undefined = STREET_CHECKPOINTS[checkpointIndex];
     const scenario = this.scenarios.find(({ definition }) => definition.id === streetId);
+    const checkpoint = scenario?.definition.scenery.checkpoints[checkpointIndex];
 
-    if (!checkpoint || !scenario?.entries.includes(checkpoint)) {
+    if (!scenario || !checkpoint) {
       return null;
     }
 
-    return new Encounter(game, scenario, checkpoint, scrollGate);
+    return new Encounter(game, scenario, checkpoint.name, scrollGate);
   }
 }
