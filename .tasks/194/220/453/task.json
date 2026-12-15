@@ -1,0 +1,13 @@
+{
+  "agent": "agent-session",
+  "block_id": "block:01a27612-d02a-7dc7-9580-eddac6e48e9f",
+  "description": "Alex 2026-12-15: designer-tunable constants (TIME_BONUS_ROUNDS, lives, health, timers, scores) in src/game/parameters.ts; implementation constants stay local. Owner agent-session; others contribute.",
+  "effective_status": "in progress",
+  "owner_agent": "agent-session",
+  "owner_block": "block:01a27612-d02a-7dc7-9580-eddac6e48e9f",
+  "owner_pane_name": "agent-session",
+  "pane_name": "agent-session",
+  "status": "in progress",
+  "title": "Game parameters file for tunable values",
+  "version": 2870
+}
