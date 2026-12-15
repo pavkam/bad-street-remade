@@ -89,7 +89,12 @@ export interface HitDefinition {
   readonly damage: number;
 }
 
-/** A vertical reach: the rows from `top` (the higher end, the smaller number) down to `bottom`. */
+/**
+ * A vertical reach: the rows from `top` (the higher end, the smaller number) down to `bottom`.
+ * Rows are a byte, so a range whose ends fall either side of row 0 or 255 (an attacker standing
+ * near the top or bottom of the picture) wraps with them; the geometry reads such a range as
+ * covering both ends of the row space.
+ */
 export interface HeightRange {
   readonly top: number;
   readonly bottom: number;
@@ -158,7 +163,7 @@ export function interactionTable(
         : definition.height;
 
     if (top > bottom) {
-      throw new RangeError(`Hit ${String(id)}: the top of a height range is not below its bottom`);
+      throw new RangeError(`Hit ${String(id)}: the top of a height range lies below its bottom`);
     }
 
     return {
