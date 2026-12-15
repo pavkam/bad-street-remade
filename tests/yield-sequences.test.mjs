@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
+import {
+  fourFrameExit,
+  fourFrameWalk,
+  heldGuard,
+  standardExit,
+  standardWalk,
+  timedRemoval,
+} from '../dist/game/actors/combat/locomotion.js';
 
 // The long behavior generators, traced as they were before they were split into named
 // sub-generators: every yielded signal with the entity's record after it, and every call to the
@@ -137,40 +145,40 @@ const SCENARIOS = {
   },
   'walk: the standard walk': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'standardWalk',
+    script: (actor) => standardWalk(actor),
   },
   'walk: the four-frame walk': {
     preset: SpawnPreset.GrannyFromRight,
-    method: 'fourFrameWalk',
+    script: (actor) => fourFrameWalk(actor),
   },
   'exit: the standard exit walks until clear of the screen': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'standardExit',
+    script: (actor) => standardExit(actor),
     scripted: { clearBoundaryModeAndCheckExitBand: [false, false, true] },
   },
   'exit: the standard exit when already clear': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'standardExit',
+    script: (actor) => standardExit(actor),
     scripted: { clearBoundaryModeAndCheckExitBand: [true] },
   },
   'exit: the four-frame exit': {
     preset: SpawnPreset.GrannyFromRight,
-    method: 'fourFrameExit',
+    script: (actor) => fourFrameExit(actor),
     scripted: { clearBoundaryModeAndCheckExitBand: [false, true] },
   },
   'removal: a dead actor lies still, then is removed': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'timedRemoval',
+    script: (actor) => timedRemoval(actor),
     scripted: { repeat: [true, true, false] },
   },
   'guard: held while the command is unchanged': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'heldGuard',
+    script: (actor) => heldGuard(actor),
     scripted: { commandUnchanged: [true, true, false] },
   },
   'guard: released at once': {
     preset: SpawnPreset.MafiosoFromRight,
-    method: 'heldGuard',
+    script: (actor) => heldGuard(actor),
     scripted: { commandUnchanged: [false] },
   },
   'player: held linked strike misses': {
