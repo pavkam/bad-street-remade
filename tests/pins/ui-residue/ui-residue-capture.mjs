@@ -16,6 +16,7 @@ import {
   progressOf,
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
+import { GameParameters } from '../../../dist/game/parameters.js';
 import { scoreFromPoints } from '../../../dist/game/session/score-value.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { inPoseOrder } from '../../adapters/artwork.mjs';
@@ -146,6 +147,7 @@ async function highScores() {
       const game = new GameComponents(() => 0);
       const queue = [...keys];
       let polls = 0;
+      let lastKey;
       const services = {
         invalidate() {},
         async renderFrame() {},
@@ -157,7 +159,11 @@ async function highScores() {
           return false;
         },
         pollKey: () => undefined,
-        readNameKey: () => (polls++ > 4000 ? undefined : queue.shift()),
+        readNameKey: () => {
+          lastKey = polls++ > 4000 ? undefined : queue.shift();
+
+          return lastKey;
+        },
         readFire: () => false,
         async yieldInput() {},
       };
@@ -177,7 +183,10 @@ async function highScores() {
         game.highScores.highlightCell,
         entryTimeoutOf(game.highScores),
         game.highScores.highScoreNameCursor,
-        game.input.cachedKey ?? null,
+        // The last key the original read: the one the entry took last, or the timeout it ran out on.
+        game.highScores.idlePolls === GameParameters.highScores.nameEntryIdlePolls
+          ? 'timeout'
+          : (lastKey ?? null),
       ]);
     }
   }

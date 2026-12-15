@@ -30,7 +30,6 @@ export class GameInput {
    * can change between two polls. `controls` is what the last poll found.
    */
   heldButtons = ButtonSet.none;
-  cachedKey: string | undefined;
   private demoPollsRemaining = 0;
   private heldDemoButtons = ButtonSet.none;
   /**
@@ -42,10 +41,9 @@ export class GameInput {
 
   constructor(private readonly game: GameInputContext) {}
 
-  /** Drop the chosen device, any buffered key, the demo controls and each player's held buttons. */
+  /** Drop the chosen device, the demo controls and each player's held buttons. */
   resetForNewSession(): void {
     this.inputDevice = 'keyboard';
-    this.cachedKey = undefined;
     this.resetDemoControls();
 
     this.controls = ButtonSet.none;

@@ -65,7 +65,6 @@ function dirtyGame() {
   game.renderer.foregroundColorA = 2;
   game.renderer.response.shakeRequested = true;
   game.input.inputDevice = 'joystick';
-  game.input.cachedKey = 'x';
   game.hud.opponentSlot = 2;
   game.hud.opponentPanel = 'blank';
   game.stage.encounter.scrollGate = 'background-held';
