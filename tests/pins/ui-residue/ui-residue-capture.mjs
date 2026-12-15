@@ -10,6 +10,7 @@ import {
   entryTimeoutOf,
   menuStageOf,
   nameTilesOf,
+  playerControlsOf,
   pollControls,
   progressOf,
 } from '../../adapters/session-probe.mjs';
@@ -75,7 +76,7 @@ function controls() {
         device,
         raw,
         reading,
-        game.input.players.map(({ fireHistory, controls: held }) => [fireHistory, held]),
+        playerControlsOf(game.input).map(({ fire, controls }) => [fire, controls]),
         game.input.isFireHeld(),
         source.activeLow(),
       ]);

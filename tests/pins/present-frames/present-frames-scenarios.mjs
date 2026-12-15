@@ -1,4 +1,5 @@
 import { completionOfByte } from '../../adapters/stage-completion.mjs';
+import { hitResponseOf } from '../../adapters/recorded/dos-hit-response.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
 // Serves present-frames.json: the frames presented and the sounds requested per scenario.
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { BadstrGame } from '../../../dist/game/controller.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { replayCanvas } from '../../replays/visible.mjs';
-import { passedStageDigitOf, setScore } from '../../adapters/session-probe.mjs';
+import { setProgress, setScore } from '../../adapters/session-probe.mjs';
 
 const artwork = BUNDLED_ARTWORK;
 const PRESENT_BUDGET = 9000;
@@ -205,7 +206,7 @@ export const createScenarios = () => ({
       walkAndFight(game, context.frame);
 
       if (context.frame === 12 || context.frame === 20) {
-        game.components.renderer.requestResponse(0);
+        hitResponseOf(game.components.renderer).request(0);
       }
 
       if (context.frame >= 32) {
@@ -220,8 +221,8 @@ export const createScenarios = () => ({
     if (name === 'stage.frame.after' && context.frame === 5) {
       Object.assign(game.components.session.active, {
         completion: completionOfByte(0),
-        passedStageDigit: passedStageDigitOf(1),
       });
+      setProgress(game.components.session.active, 1);
     }
 
     if (name === 'stage.enter' && context.stages === 2) {

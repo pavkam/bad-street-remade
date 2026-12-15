@@ -1,6 +1,8 @@
 import { byteOfCompletion, completionOfByte } from '../../adapters/stage-completion.mjs';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
+import { hitResponseOf, trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
+import { recordedWaitAfterReset } from '../../adapters/recorded/recorded-waits.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
@@ -16,12 +18,15 @@ import {
   menuPlayerMarkerOf,
   menuStageOf,
   opponentPanelOf,
-  passedStageDigitOf,
+  playerControlsOf,
   pollControls,
   progressOf,
+  readFireHistoryOf,
   responseCountOf,
   scoreOf,
+  setFireByte,
   setOpponentPanel,
+  setProgress,
   setScore,
   setStageNumber,
   stageNumberOf,
@@ -213,11 +218,11 @@ function controls() {
         trace.push([
           reading,
           source.activeLow(),
-          input.players.map((p) => [p.controls, p.fireHistory]),
+          playerControlsOf(input).map(({ controls, fire }) => [controls, fire]),
         ]);
       }
 
-      rows.push([device, activeLow, trace, input.readFireHistory(source)]);
+      rows.push([device, activeLow, trace, readFireHistoryOf(input, source)]);
     }
   }
 
@@ -244,7 +249,9 @@ function demoGestures() {
 
 function workspaceReset() {
   const game = new GameComponents();
-  const { session, hud, input, entities, timing, renderer } = game;
+
+  trackHitResponse(game);
+  const { session, hud, input, entities, renderer } = game;
 
   // The purse counters are the grannies' state now, kept apart from the player records.
   for (const ordinal of [1, 2]) {
@@ -255,10 +262,10 @@ function workspaceReset() {
     Object.assign(player, {
       lives: 4,
       streetId: 6,
-      passedStageDigit: passedStageDigitOf(5),
       checkpoint: 2,
       completion: completionOfByte(77),
     });
+    setProgress(player, 5);
     setStageNumber(player, 37);
     setScore(player, 0x12_3456);
     spawnMemories.set(player, '9'.repeat(ORIGINAL_SPAWN_BYTES));
@@ -280,7 +287,8 @@ function workspaceReset() {
     warningCountdown: 3,
   });
   Object.assign(input, { inputDevice: 'joystick', cachedKey: 'x' });
-  input.players.forEach((player) => Object.assign(player, { fireHistory: 200, controls: 31 }));
+  setFireByte(input, 200);
+  input.controls = 31;
   entities.items.forEach((actor, index) =>
     Object.assign(actor, {
       role: index,
@@ -298,8 +306,7 @@ function workspaceReset() {
   );
   entities.playerEntitySlot = 3;
   entities.currentEntitySlot = 2;
-  Object.assign(timing, { waitCountdown: 3 });
-  renderer.requestResponse(9);
+  hitResponseOf(renderer).request(9);
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
   purseOwner = game;
@@ -321,7 +328,7 @@ function workspaceReset() {
     input: [
       deviceIndexOf(input),
       input.cachedKey ?? null,
-      input.players.map((p) => [p.fireHistory, p.controls]),
+      playerControlsOf(input).map(({ fire, controls }) => [fire, controls]),
     ],
     entities: entities.items.map(
       ({
@@ -351,7 +358,7 @@ function workspaceReset() {
       ],
     ),
     slots: [entities.playerEntitySlot, entities.currentEntitySlot],
-    timing: timing.waitCountdown,
+    timing: recordedWaitAfterReset(),
     renderer: [responseCountOf(renderer), boundaryResponseHeldOf(renderer)],
   };
 }

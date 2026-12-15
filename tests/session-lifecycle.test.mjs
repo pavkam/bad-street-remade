@@ -2,7 +2,7 @@ import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
-import { nameTilesOf, passedStageDigitOf, scoreOf, setScore } from './adapters/session-probe.mjs';
+import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
@@ -168,9 +168,9 @@ for (const graphics of ['cga', 'ega']) {
         if (frames === 5) {
           Object.assign(session.active, {
             completion: completionOfByte(0),
-            passedStageDigit: passedStageDigitOf(1),
             lives: bonus.lives,
           });
+          setProgress(session.active, 1);
           setScore(session.active, packedScore(bonus.score));
           session.activePlayerOrdinal = bonus.player;
           session.stageSecondsRemaining = bonus.seconds;

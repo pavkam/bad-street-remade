@@ -67,9 +67,6 @@ export interface ActorUpdate {
   readonly removed: boolean;
 }
 
-/** The renderer's response count after the player's attacker heading is set from an actor. */
-const SIDE_RESPONSE_RENDERER_COUNT = 20;
-
 /** The range of the random draw behind every "at least this threshold" decision. */
 export const RANDOM_RANGE = 200;
 /** Updates a newly linked actor stays locked before it acts. */
@@ -527,7 +524,6 @@ export abstract class Actor {
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
-    this.game.renderer.requestResponse(SIDE_RESPONSE_RENDERER_COUNT);
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */

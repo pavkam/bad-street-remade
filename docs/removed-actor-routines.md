@@ -414,6 +414,32 @@ Reader trace in the original (`game/badstr.exe`, `dos-verification-v1`): the dat
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts` (and `geometry.ts`, `actors/actor.ts`).
 
+## The hit-response countdown (`SceneRenderer.responseUpdates`, #783)
+
+Removed from `src/game/rendering/scene/renderer.ts`: the countdown (`requestResponse(updates)`, `advanceResponse`, `responsePending`) and its three request lengths (20 for a blast or a break-free, 5 for the gorilla's blow, 10 for the street edge). `HitResponse` (`src/game/rendering/scene/hit-response.ts`) holds whether the next frame shakes, with the street-edge latch.
+
+Writer trace in our code before the change (`rg` over `src`): `requestResponse` was called from `Actor.setPlayerAttackerHeading` (20; its two callers, the bomb's blast and the break-free, are the only places the heading is set), the gorilla's blow (5), the street edge (10, once, behind the latch), and the reset (0); `clearResponse` from the shake itself and the stage start; `advanceResponse` from `BackgroundWorld.advanceCamera`, once in every frame's scene update. Readers: the shake (`frame.ts`, pending is "not none") and the scenery draws (`updateStreetCues`, now the test adapter `tests/adapters/recorded/dos-scenery-draws.mjs`), nothing else; the original's further readers (the phase mix in `bands.ts` and `render-geometry.ts`, tag `dos-verification-v1`) were removed with the phase bytes earlier.
+
+Original (tag `dos-verification-v1`, `docs/globals.md`, the byte `0000:7626`): written by the component initialisation (0), `game-actor.ts` (20), `gorilla.ts` (5), `motion.ts` (10) and the controller (255, none); read by the scene update (decrement, 0 becomes none) and the shake (any value without the high bit shakes). The shake runs after the update in the same frame, so a request of any length from 1 up is one shake at the next frame, and the 0 a new session starts with is pending until that frame and does not shake. Every request is made between frames (the actors' update, the motion step) or inside the update before the shake; none is made after the shake in a frame. The lengths therefore have no effect on the game: one request is one shake, two requests before a frame are one.
+
+The countdown lives on in the tests, where the pins record it: `tests/adapters/recorded/dos-hit-response.mjs` wraps one game's hit response and the camera step and keeps the byte as the original did (pending for the scenery draws, its count for `responseCountOf`). `tests/frame-shake.test.mjs` fails if one request gives two shakes or none, or a new session shakes. The present comparison and the random sequences on all 88 recordings are the proof on play.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/rendering/scene/renderer.ts` (and `background.ts`, `actors/actor.ts`, `actors/gorilla/actor.ts`, `entities/motion.ts`, `rendering/scene/frame.ts`).
+
+## The eight fire samples of each player (`FireHistory`, #786)
+
+Removed from `src/game/input/controls.ts`: each player's byte of the last eight fire samples (newest at the top bit, shifted right once per poll) and `readFireHistory`'s OR of the two bytes. The game keeps `fireHeld`, whether Attack is down.
+
+Writer trace (ours): `GameInput.readActiveControls` shifted in the same sample for both players, and `resetForNewSession` cleared both; nothing else wrote the byte. Reader trace: `readFireHistory` and `isFireHeld` looked at the top bit only (`pressed` / `isFireHeld`); `controller.readFire`, the high-score wait and the name entry were the only callers, and none read another bit.
+
+Original (tag `dos-verification-v1`): the bytes are `g_0000_756f` and `g_0000_7570` (docs/globals.md), written by `readActiveControls` (rotate through carry, bit 7 gets the current fire; the carry out is the history's old bit 0) and read by `readFireHistory` at `0000:2704`, which ORs the two and whose callers (`0000:0724`, `0732`, `0e89`, `2412`, `243a`, `2652`) test only the sign flag, i.e. the current fire (docs/semantics.md, docs/analysis/input.md). The older seven samples were never read.
+
+Two players, one set (`GameInput.players[2]`, same commit series): the writers of a player's mask or fire sample were `readActiveControls` (the same values to both) and `resetForNewSession` (both to zero); the readers were the player actor (`players[activePlayerOrdinal - 1].controls`, whose `^= Horizontal` changes a local copy, not the stored mask), `isFireHeld` and the tests. Nothing wrote one player's copy alone, so `GameInput.controls` and `fireHeld` are one set; in the original the two copies sit at `7571`/`7572` and `756f`/`7570` (docs/analysis/input.md: 'identical positive masks').
+
+Pins: `tests/adapters/session-probe.mjs` watches `readActiveControls` and `resetForNewSession` and keeps the byte itself (`fireByteOf`, `setFireByte`, `readFireHistoryOf`), so every recorded value is unchanged.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/input/controls.ts` and `fire-history.ts` from the parent of #786's first commit.
+
 ## `FrameState.Uninitialized` (#739)
 
 Removed from `src/game/entities/motion-rules.ts`: the constant `FrameState = { Uninitialized: 255 }`. Writer and reader trace (`rg FrameState` over `src`, `tests` and `tools` at the parent commit): no TypeScript writer stores it and no reader compares with it; no selector, callback table or recorded fixture names it (the entity record's frame bytes are `framePhase`, written with `FramePhase`, and `animationFrame`). It was a name for a byte of the original that the browser game never holds.

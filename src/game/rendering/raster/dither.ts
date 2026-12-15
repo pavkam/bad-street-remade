@@ -65,5 +65,7 @@ export function lines(even: DitherRow, odd: DitherRow): Dither {
 
 /** The colour a dither gives the pixel at `pixel` on screen line `line`: odd lines take the second row. */
 export function ditherPixel(dither: Dither, line: number, pixel: number): number {
-  return requiredAt((line & 1) === 0 ? dither[0] : dither[1], pixel & DITHER_COLUMN_MASK);
+  const [evenLine, oddLine] = dither;
+
+  return requiredAt((line & 1) === 0 ? evenLine : oddLine, pixel & DITHER_COLUMN_MASK);
 }

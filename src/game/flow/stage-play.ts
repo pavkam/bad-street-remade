@@ -5,7 +5,7 @@ import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { LifecycleOutcome } from '../session/players.js';
-import type { SceneColor } from '../rendering/scene/colors.js';
+import type { SceneColor } from '../rendering/raster/sprite-colours.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
@@ -13,9 +13,6 @@ import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
-
-/** Scene updates between stage polls. */
-const STAGE_STEP_UPDATES = 3;
 
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 export type StagePlayContext = Pick<
@@ -43,7 +40,6 @@ export type StagePlayContext = Pick<
     | 'background'
     | 'audio'
     | 'actionFrames'
-    | 'timing'
     | 'streets'
     | 'score'
     | 'highScores'
@@ -112,10 +108,7 @@ export class StagePlay {
       return false;
     }
 
-    if (
-      state.session.active.passedStageDigit !== undefined &&
-      (await this.awardRemainingTimeBonus())
-    ) {
+    if (state.session.active.hasPassedStage && (await this.awardRemainingTimeBonus())) {
       return true;
     }
 
@@ -221,8 +214,6 @@ export class StagePlay {
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
   private followPlayer(): void {
     const state = this.game.components;
-
-    state.timing.waitCountdown = STAGE_STEP_UPDATES;
 
     if (state.session.mode.kind !== 'attract') {
       state.hud.drawActivePlayerScore(this.game.invalidateTiles);

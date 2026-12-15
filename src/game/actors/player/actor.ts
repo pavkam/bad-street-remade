@@ -1,5 +1,4 @@
 import { forwardHitReaction } from '../combat/knockback.js';
-import { requiredAt } from '../../encoding.js';
 import { type ControlSource, opposingDirectionsHeld } from '../../input/controls.js';
 import { ControlButton } from '../../input/control-button.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -286,10 +285,7 @@ export class PlayerActor extends CombatantActor {
       buttons = this.game.input.readDemoButtons();
     } else {
       this.game.input.readActiveControls(controls);
-      buttons = requiredAt(
-        this.game.input.players,
-        this.game.session.activePlayerOrdinal - 1,
-      ).controls;
+      buttons = this.game.input.controls;
 
       if (opposingDirectionsHeld(buttons)) {
         return this.control.lastSelection ?? this.defaultSelection;
