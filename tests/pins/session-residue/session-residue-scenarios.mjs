@@ -13,17 +13,20 @@ import {
   deviceIndexOf,
   deviceNamed,
   displayedDigitsOf,
+  fireByteOf,
   holdBoundaryResponse,
   menuDeviceMarkerOf,
   menuPlayerMarkerOf,
   menuStageOf,
   opponentPanelOf,
-  passedStageDigitOf,
   pollControls,
   progressOf,
+  readFireHistoryOf,
   responseCountOf,
   scoreOf,
+  setFireByte,
   setOpponentPanel,
+  setProgress,
   setScore,
   setStageNumber,
   stageNumberOf,
@@ -215,11 +218,11 @@ function controls() {
         trace.push([
           reading,
           source.activeLow(),
-          input.players.map((p) => [p.controls, p.fireHistory]),
+          input.players.map((p) => [p.controls, fireByteOf(p)]),
         ]);
       }
 
-      rows.push([device, activeLow, trace, input.readFireHistory(source)]);
+      rows.push([device, activeLow, trace, readFireHistoryOf(input, source)]);
     }
   }
 
@@ -259,10 +262,10 @@ function workspaceReset() {
     Object.assign(player, {
       lives: 4,
       streetId: 6,
-      passedStageDigit: passedStageDigitOf(5),
       checkpoint: 2,
       completion: completionOfByte(77),
     });
+    setProgress(player, 5);
     setStageNumber(player, 37);
     setScore(player, 0x12_3456);
     spawnMemories.set(player, '9'.repeat(ORIGINAL_SPAWN_BYTES));
@@ -284,7 +287,10 @@ function workspaceReset() {
     warningCountdown: 3,
   });
   Object.assign(input, { inputDevice: 'joystick', cachedKey: 'x' });
-  input.players.forEach((player) => Object.assign(player, { fireHistory: 200, controls: 31 }));
+  input.players.forEach((player) => {
+    setFireByte(player, 200);
+    player.controls = 31;
+  });
   entities.items.forEach((actor, index) =>
     Object.assign(actor, {
       role: index,
@@ -324,7 +330,7 @@ function workspaceReset() {
     input: [
       deviceIndexOf(input),
       input.cachedKey ?? null,
-      input.players.map((p) => [p.fireHistory, p.controls]),
+      input.players.map((p) => [fireByteOf(p), p.controls]),
     ],
     entities: entities.items.map(
       ({
