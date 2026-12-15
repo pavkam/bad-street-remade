@@ -9,7 +9,6 @@ export type ScriptSequence<Reply = void> = Generator<ScriptSignal, void, Reply |
 export type ScriptStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
 export interface ScriptUpdate {
   readonly finished: boolean;
-  readonly attemptedSteps: number;
 }
 
 /** Drives ordinary generator code. It knows nothing about spawning, poses or other game actions. */
@@ -42,22 +41,19 @@ export abstract class Script<Reply = void> {
 
   tick(): ScriptUpdate {
     if (this.statusValue === 'finished' || this.statusValue === 'cancelled') {
-      return { finished: true, attemptedSteps: 0 };
+      return { finished: true };
     }
 
     this.sequence ??= this.execute();
     this.statusValue = 'running';
-    let attemptedSteps = 0;
 
     if (this.pendingWork) {
       const signal = this.pendingWork();
 
-      attemptedSteps++;
-
       if (signal === ScriptSignal.Wait) {
         this.statusValue = 'waiting';
 
-        return { finished: false, attemptedSteps };
+        return { finished: false };
       }
 
       this.pendingWork = undefined;
@@ -65,7 +61,7 @@ export abstract class Script<Reply = void> {
       if (signal === ScriptSignal.Pause) {
         this.statusValue = 'yielded';
 
-        return { finished: false, attemptedSteps };
+        return { finished: false };
       }
     }
 
@@ -87,17 +83,15 @@ export abstract class Script<Reply = void> {
       if (this.isCancelled()) {
         this.sequence.return();
 
-        return { finished: true, attemptedSteps };
+        return { finished: true };
       }
 
       if (next.done) {
         this.statusValue = 'finished';
         this.currentLabel = null;
 
-        return { finished: true, attemptedSteps };
+        return { finished: true };
       }
-
-      attemptedSteps++;
 
       if (next.value === ScriptSignal.Continue) {
         continue;
@@ -105,13 +99,15 @@ export abstract class Script<Reply = void> {
 
       this.suspend(next.value);
 
-      return { finished: false, attemptedSteps };
+      return { finished: false };
     }
   }
 
   private suspend(signal: ScriptSignal): void {
     if (signal === ScriptSignal.Wait && !this.pendingWork) {
-      throw new Error('A blocked script must supply its own retry operation');
+      throw new Error(
+        `A blocked script must supply its own retry operation (after ${this.currentLabel ?? 'its start'})`,
+      );
     }
 
     this.statusValue = signal === ScriptSignal.Wait ? 'waiting' : 'yielded';
