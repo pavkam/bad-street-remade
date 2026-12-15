@@ -35,7 +35,8 @@ export const actorPoses = {
  */
 export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   anchor: 192,
-  hurt: { near: 12, far: 20, floor: 25, ceiling: 30 },
+  // The box the game hits it by: frame FF doubles to the table's pose 127, whose box this is.
+  hurt: { near: 5, far: 17, floor: 12, ceiling: 40 },
   drawn: { bearing: 24, width: 0, bottomInset: 38, height: 25 },
 };
 

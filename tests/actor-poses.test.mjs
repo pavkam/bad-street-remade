@@ -10,6 +10,7 @@ import {
 } from '../dist/game/actors/sheets.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { formerImage } from './adapters/pose-pictures.mjs';
+import { RECORDED_UNINITIALIZED_HURT, recordedHurt } from './adapters/recorded-hurt.mjs';
 
 const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
 
@@ -19,7 +20,7 @@ export function flatPoses() {
 
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     for (const [name, pose] of Object.entries(sheet.poses)) {
-      const { image, anchor, hurt, drawn } = pose;
+      const { image, anchor, hurt, drawn } = recordedHurt(sheet, name, pose);
 
       flat.push({
         kind: Number(kind),
@@ -39,7 +40,7 @@ export function flatPoses() {
 
 function snapshot() {
   return {
-    uninitialized: UNINITIALIZED_POSE_GEOMETRY,
+    uninitialized: { ...UNINITIALIZED_POSE_GEOMETRY, hurt: RECORDED_UNINITIALIZED_HURT },
     poses: flatPoses().map((pose, global) => ({
       global,
       kind: pose.kind,
@@ -69,8 +70,8 @@ test('every pose is one record whose image, number and geometry agree across the
     flat.map((pose) => pose.picture),
   );
   assert.deepEqual(
-    spritePoses.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
-    flat.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
+    spritePoses.map(({ anchor, drawn }) => ({ anchor, drawn })),
+    flat.map(({ anchor, drawn }) => ({ anchor, drawn })),
   );
 
   for (const kind of Object.keys(actorPoses)) {

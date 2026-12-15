@@ -1,5 +1,6 @@
 import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
 import { identityOfPose, selectorOfPose } from './pose-numbers.mjs';
+import { recordedHurt } from './recorded-hurt.mjs';
 import { formerImage } from './pose-pictures.mjs';
 
 // A pin hashes the move tables as they were recorded: every step carried the selector number as
@@ -48,7 +49,7 @@ export function recordedSheet(sheet) {
     poses: Object.fromEntries(
       Object.entries(sheet.poses).map(([name, pose]) => [
         name,
-        { ...pose, image: formerImage(sheet, name) },
+        recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
       ]),
     ),
     frames: sheet.frames,

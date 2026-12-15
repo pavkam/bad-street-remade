@@ -14,13 +14,13 @@ export const flyingHeartSheet = poseSheet(
   {
     Winged: {
       anchor: 12,
-      hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
+      hurt: { near: 9, far: 16, floor: 14, ceiling: 40 },
       bottomInset: 20,
       height: 14,
     },
     Heart: {
       anchor: 12,
-      hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
+      hurt: { near: 9, far: 17, floor: 14, ceiling: 39 },
       bottomInset: 22,
       height: 10,
     },
@@ -34,7 +34,7 @@ export const invisibleProjectileSheet = poseSheet(
   {
     Blank: {
       anchor: 12,
-      hurt: { near: 128, far: 128, floor: 127, ceiling: 127 },
+      hurt: { near: 3, far: 21, floor: 3, ceiling: 18 },
       picture: BLANK_PICTURE,
     },
   },
@@ -47,19 +47,19 @@ export const bombSheet = poseSheet(
   {
     FuseFirst: {
       anchor: 12,
-      hurt: { near: 6, far: 6, floor: 0, ceiling: 20 },
+      hurt: { near: 7, far: 14, floor: 14, ceiling: 39 },
       bottomInset: 20,
       height: 22,
     },
     FuseSecond: {
       anchor: 12,
-      hurt: { near: 6, far: 6, floor: 0, ceiling: 20 },
+      hurt: { near: 5, far: 12, floor: 14, ceiling: 39 },
       bottomInset: 20,
       height: 22,
     },
     Explosion: {
       anchor: 12,
-      hurt: { near: 6, far: 6, floor: 0, ceiling: 20 },
+      hurt: { near: 5, far: 12, floor: 14, ceiling: 39 },
       bottomInset: 22,
       height: 22,
     },
