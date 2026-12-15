@@ -1,4 +1,4 @@
-import { projectedFromPixels } from './adapters/projected.mjs';
+import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ActorSignal, SpawnBehavior } from '../dist/game/actors/action.js';

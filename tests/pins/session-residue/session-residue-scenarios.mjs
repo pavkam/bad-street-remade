@@ -1,6 +1,6 @@
 import { byteOfCompletion, completionOfByte } from '../../adapters/stage-completion.mjs';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
-import { variantAt, variantNumber } from '../../adapters/recorded-variants.mjs';
+import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';

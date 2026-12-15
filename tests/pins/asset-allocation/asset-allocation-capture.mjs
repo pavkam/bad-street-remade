@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
-import { variantAt, variantNumber } from '../../adapters/recorded-variants.mjs';
+import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
 import { edgeOwnerState } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
 

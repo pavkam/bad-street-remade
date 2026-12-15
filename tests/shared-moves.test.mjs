@@ -6,7 +6,7 @@ import * as movement from '../dist/game/actors/shared/movement-moves.js';
 import * as effects from '../dist/game/actors/shared/effect-moves.js';
 import * as recovery from '../dist/game/actors/shared/recovery-moves.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { recordedSelectors } from './adapters/recorded-selectors.mjs';
+import { recordedSelectors } from './adapters/recorded/recorded-selectors.mjs';
 
 // The moves every combatant shares (reactions, walking, removal, the motorcyclist's recovery), as
 // consumers saw them before they moved out of src/data/actor-animations/ and onto step().
