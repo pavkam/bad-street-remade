@@ -144,7 +144,7 @@ A wave is a run of spawns with no wait, repeat or timeout between them, and it s
 
 ## 3. Art
 
-The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `street-NN.json` and one PNG per graphics profile. Excerpt of `street-05.json`:
+The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/panoramas): one manifest `<name>.json` and one PNG per graphics profile, named for what the picture shows (`grey-stoops`, `brick-rowhouses`, `park-fence`, `brick-shopfronts`, `poster-walls`). The shipped ten streets use five pictures: a street and the one five places later share it (`"streetIds": [1, 6]`), which is how the original reuses its scenery. Excerpt of `poster-walls.json`:
 
 ```json
 {
@@ -153,7 +153,7 @@ The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/pan
   "size": { "width": 1864, "height": 168 },
   "columnWidth": 8,
   "endColumn": 233,
-  "images": { "cga": "street-05-cga.png", "ega": "street-05-ega.png" },
+  "images": { "cga": "poster-walls-cga.png", "ega": "poster-walls-ega.png" },
   "entries": {
     "opening": { "firstColumn": 0, "playableColumn": 40 },
     "checkpoint": { "firstColumn": 54, "playableColumn": 94 },
@@ -166,7 +166,10 @@ The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/pan
         "y": 0,
         "width": 728,
         "height": 112,
-        "images": { "cga": "street-05-checkpoint2-cga.png", "ega": "street-05-checkpoint2-ega.png" }
+        "images": {
+          "cga": "poster-walls-checkpoint2-cga.png",
+          "ega": "poster-walls-checkpoint2-ega.png"
+        }
       }
     }
   }
