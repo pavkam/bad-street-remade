@@ -135,8 +135,6 @@ export class BadstrGame {
       throw new GameExit();
     }
 
-    this.components.input.cachedKey = result.key;
-
     return result.key;
   }
 

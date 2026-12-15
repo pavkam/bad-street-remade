@@ -22,11 +22,6 @@ const ERASE_KEY = '\b';
  * original's key test also accepts here).
  */
 const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', '1']);
-/**
- * What a name entry that ran out of time leaves as the last key read. Nothing in the game reads it
- * back; the pins record it.
- */
-const TIMED_OUT_KEY = 'timeout';
 /** Characters in a high-score name. */
 const NAME_LENGTH = 3;
 const BLANK_NAME = ' '.repeat(NAME_LENGTH);
@@ -92,7 +87,7 @@ function withCharacter(name: string, position: number, character: string): strin
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
     readonly session: Pick<PlayerSession, 'mode' | 'active'>;
-    readonly input: Pick<GameInput, 'cachedKey' | 'controls'>;
+    readonly input: Pick<GameInput, 'controls'>;
   };
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
@@ -177,7 +172,6 @@ export class HighScores {
 
         // The name is taken as typed once the player has been idle this long; any key restarts the wait.
         if (this.idlePolls === GameParameters.highScores.nameEntryIdlePolls) {
-          this.game.input.cachedKey = TIMED_OUT_KEY;
           finished = true;
           break;
         }
@@ -189,8 +183,6 @@ export class HighScores {
 
         await this.blinkHighScoreNameEntry(services);
         const key = services.readNameKey();
-
-        this.game.input.cachedKey = key;
 
         if (key === undefined) {
           continue;
