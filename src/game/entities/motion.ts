@@ -159,8 +159,9 @@ export class EntityMotion {
   }
 
   /**
-   * An opponent in the off-screen half remembers which side it left by (`offscreenSide`, kept apart from the mode: it survives a change of mode while the actor stays off screen) and
-   * re-enters from the opposite side once it has come back through the far edge.
+   * An opponent in the off-screen half remembers which side it left by (`offscreenSide`) and
+   * re-enters from the opposite side once it has come back through the far edge. The side is kept
+   * apart from the boundary mode: it survives a change of mode while the actor stays off screen.
    */
   private trackOpponentOffscreen(entity: number, actor: Entity): void {
     if (actor.x < HALF_WORLD_WIDTH) {

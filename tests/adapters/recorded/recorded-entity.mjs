@@ -58,7 +58,8 @@ const TO_BYTE = {
   // The original numbered the spawn presets; a free slot recorded the first, 0.
   descriptorKind: (preset) => (preset === undefined ? 0 : presetNumber(preset)),
   // The original marked "no frame yet" with the byte 255.
-  framePhase: (phase) => (phase === undefined ? 255 : phase),
+  // A record that has selected no pose yet was recorded with the byte 255 instead of Resolved (1).
+  framePhase: (changed, entity) => (changed ? 0 : entity.selectedPose === undefined ? 255 : 1),
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
   direction: (heading) => (heading === -1 ? 255 : 0),
   // The side an attacker struck from, as the heading it was moving in.
@@ -92,7 +93,7 @@ const FROM_BYTE = {
   movingLeft: (left) => (left ? -1 : 1),
   role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
   descriptorKind: (byte) => presetOfNumber(byte),
-  framePhase: (byte) => (byte === 255 ? undefined : byte),
+  framePhase: (byte) => byte === 0,
   motionPhase: (byte) => (byte >= 128 ? undefined : byte === 127 ? 'continuous' : byte),
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
@@ -130,6 +131,7 @@ const RENAMED = {
   previousAssetVariant: 'previousArtwork',
   retainedAssetVariant: 'untransformedArtwork',
   motionPhase: 'motionUpdatesLeft',
+  framePhase: 'poseChanged',
   boundaryState: 'offscreenSide',
   timeout: 'timeoutStepsLeft',
   timeoutTrigger: 'timedOut',
@@ -171,7 +173,7 @@ export function recordedEntity(entity) {
 
     const field = Object.keys(RENAMED).find((recorded) => RENAMED[recorded] === key) ?? key;
 
-    copy[field] = field in TO_BYTE ? TO_BYTE[field](value) : value;
+    copy[field] = field in TO_BYTE ? TO_BYTE[field](value, entity) : value;
   }
 
   return copy;

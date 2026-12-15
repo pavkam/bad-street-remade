@@ -1,12 +1,6 @@
 import { ActionMode, type ActionSelection, LinkedState, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
-import {
-  ActorDirection,
-  BoundaryMode,
-  Facing,
-  FramePhase,
-  headingOf,
-} from '../entities/motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, headingOf } from '../entities/motion-rules.js';
 
 /**
  * The cycle every actor runs once per update: prepare the request, then advance the animation,
@@ -135,7 +129,7 @@ export function refreshAction(actor: Actor, services: ActorServices): ActorUpdat
 
   if (facing !== undefined && facing !== actor.state.facing) {
     actor.state.facing = facing;
-    actor.state.framePhase = FramePhase.Pending;
+    actor.state.poseChanged = true;
   }
 
   selectFacing(actor, selection);

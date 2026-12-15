@@ -206,7 +206,7 @@ test('all 142 named poses select their individual source image on the rendered f
     assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
 
     for (const pose of Object.keys(sheet.poses)) {
-      Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], framePhase: 0 });
+      Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], poseChanged: true });
       game.frames.updateEntitySpriteFrames();
       const where = `${name}.${pose}`;
 

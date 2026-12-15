@@ -61,7 +61,7 @@ export function captureActorFacing() {
                 state.direction = direction;
                 state.facing = facing;
                 state.projectedX = projectedFromPixels(own);
-                state.framePhase = undefined;
+                state.poseChanged = false;
                 linked.facing = linkedFacing;
                 linked.projectedX = projectedFromPixels(other);
                 setInteractionFar(game.entities, -1);
@@ -70,7 +70,8 @@ export function captureActorFacing() {
                   JSON.stringify([
                     state.facing,
                     state.direction,
-                    String(state.framePhase),
+                    // The recording held the frame phase: 0 when the facing change marked it, else none.
+                    state.poseChanged ? '0' : 'undefined',
                     recordedInteractionFar(game.entities),
                   ]),
                 );

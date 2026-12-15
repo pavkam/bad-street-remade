@@ -49,11 +49,3 @@ export function oppositeFacing(facing: Facing): Facing {
  */
 export const MotionUpdates = { Continuous: 'continuous' } as const;
 export type MotionUpdates = number | typeof MotionUpdates.Continuous | undefined;
-
-/**
- * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up
- * once at the next update; `Resolved`: that lookup is done and the frame is kept. An entity that has
- * presented no pose yet has no phase (undefined).
- */
-export const FramePhase = { Pending: 0, Resolved: 1 } as const;
-export type FramePhase = (typeof FramePhase)[keyof typeof FramePhase];
