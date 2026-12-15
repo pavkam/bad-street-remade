@@ -62,15 +62,15 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
       for (const pose of attackerPoses) {
         const recordedAttacker = inRecordedUnits(pose);
 
-        attacker.geometryPose = pose;
-        attacker.geometryFacing = Number(mirrored);
+        attacker.committedPose = pose;
+        attacker.committedFacing = Number(mirrored);
 
         for (const body of bodies) {
           for (const bodyMirrored of [false, true]) {
             const recordedBody = inRecordedUnits(body);
 
-            target.geometryPose = body;
-            target.geometryFacing = Number(bodyMirrored);
+            target.committedPose = body;
+            target.committedFacing = Number(bodyMirrored);
 
             for (const ax of positions) {
               attacker.projectedX = projectedFromPixels(ax);

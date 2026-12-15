@@ -86,9 +86,9 @@ export interface Entity {
    */
   projectedX: number;
   /** Snapshot of shownPose at the start of the update; hits and placement read it. */
-  geometryPose: Pose | undefined;
+  committedPose: Pose | undefined;
   /** Snapshot of facing at the start of the update. */
-  geometryFacing: Facing;
+  committedFacing: Facing;
   /**
    * The pose the entity draws now, resolved from `selectedPose` when its frame phase is pending, or
    * undefined while nothing is selected. The drawing compares it by identity: a pose is one object.
@@ -177,8 +177,8 @@ export class EntityPool {
     spawnPreset: 0,
     xFraction: 0,
     projectedX: 0,
-    geometryPose: INITIAL_POSE,
-    geometryFacing: Facing.Right,
+    committedPose: INITIAL_POSE,
+    committedFacing: Facing.Right,
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
@@ -270,7 +270,7 @@ export class EntityPool {
       actor.animationFrame = 0;
       actor.xFraction = 0;
       actor.projectedX = 0;
-      actor.geometryPose = INITIAL_POSE;
+      actor.committedPose = INITIAL_POSE;
       actor.motionPhase = 0;
       actor.movingLeft = false;
       actor.motionRate = 0;

@@ -341,7 +341,7 @@ export abstract class Actor {
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 
     created.facing = facing;
-    created.geometryFacing = facing;
+    created.committedFacing = facing;
     const offset =
       facing === Facing.Right
         ? spawn.xOffset

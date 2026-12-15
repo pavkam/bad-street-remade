@@ -99,7 +99,7 @@ export class EntityGeometry {
   measureNearAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
 
-    if (actor.geometryFacing === Facing.Right) {
+    if (actor.committedFacing === Facing.Right) {
       return 0;
     }
 
@@ -108,7 +108,7 @@ export class EntityGeometry {
 
   measureFarAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
-    const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
+    const width = actor.committedFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
 
     return wrapPixels(width);
   }
@@ -116,12 +116,12 @@ export class EntityGeometry {
   /** Where `candidate` can be hit along x, in world units wrapped to the world. */
   hurtExtentOf(candidate: number): HorizontalExtent {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(target.geometryPose).hurt;
+    const hurt = this.frameDefinition(target.committedPose).hurt;
 
     return horizontalExtent(
       target.projectedX,
-      target.geometryFacing !== Facing.Right,
-      this.frameAnchor(target.geometryPose),
+      target.committedFacing !== Facing.Right,
+      this.frameAnchor(target.committedPose),
       hurt.near,
       hurt.far,
     );
@@ -140,8 +140,8 @@ export class EntityGeometry {
     const target = this.entities.slot(candidate);
     const reachExtent = horizontalExtent(
       actor.projectedX,
-      actor.geometryFacing !== Facing.Right,
-      this.frameAnchor(actor.geometryPose),
+      actor.committedFacing !== Facing.Right,
+      this.frameAnchor(actor.committedPose),
       reach.near,
       reach.far,
     );
@@ -158,7 +158,7 @@ export class EntityGeometry {
     reach: InteractionDefinition,
   ): boolean {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(target.geometryPose).hurt;
+    const hurt = this.frameDefinition(target.committedPose).hurt;
     const floorDistance = wrapRows(hurt.floor);
     const ceilingDistance = wrapRows(hurt.ceiling);
     const ground = target.groundRow;

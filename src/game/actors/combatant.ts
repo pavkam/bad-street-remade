@@ -166,7 +166,7 @@ export abstract class CombatantActor extends Actor {
     const linked = this.state.linked;
     const ownX = sceneCoordinate(this.state.x);
     const correction =
-      linked.geometryFacing === Facing.Right
+      linked.committedFacing === Facing.Right
         ? this.state.linkedAnchorX +
           this.state.linkedAnchorDelta -
           this.game.geometry.measureNearAnchor(this.slot, pose) -
