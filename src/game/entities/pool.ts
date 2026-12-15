@@ -1,7 +1,7 @@
 import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
-import { ActorDirection, type BoundaryMode, Facing } from './motion-rules.js';
+import { ActorDirection, type BoundaryMode, Facing, type FramePhase } from './motion-rules.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
@@ -137,7 +137,8 @@ export interface Entity {
   motionHeading: ActorDirection;
   motionRate: number;
   selectedPose: Pose | undefined;
-  framePhase: number;
+  /** Undefined until the entity presents its first pose. */
+  framePhase: FramePhase | undefined;
   /** Updates left of the shown frame. */
   frameDuration: number;
   /**
@@ -209,7 +210,7 @@ export class EntityPool {
     motionHeading: ActorDirection.Right,
     motionRate: 0,
     selectedPose: INITIAL_POSE,
-    framePhase: 0,
+    framePhase: 0 satisfies FramePhase,
     frameDuration: 0,
     frameStarted: false,
     previousArtwork: ArtworkVariant.TallLeft,

@@ -206,7 +206,7 @@ export class EntityAssets {
     actor.frameDuration = 0;
     actor.frameStarted = false;
     actor.selectedPose = undefined;
-    actor.framePhase = FramePhase.Unused;
+    actor.framePhase = undefined;
     const created = this.actors.create(entity);
 
     created.initializeBehavior(behavior);
