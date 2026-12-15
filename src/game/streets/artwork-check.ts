@@ -46,7 +46,7 @@ interface WaveSpawn {
   readonly artwork: AssetVariantDefinition;
 }
 
-/** The name of an entity kind in messages: the original kinds by name, others by number. */
+/** The name of an entity kind in messages: the kind's own name. */
 function kindName(kind: EntityKind): string {
   const found = Object.entries(EntityKind).find(([, value]) => value === kind);
 
