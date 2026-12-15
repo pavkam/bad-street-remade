@@ -9,17 +9,10 @@ import {
   type AssetVariantDefinition,
   holdsArtwork,
   NO_ARTWORK_VARIANT,
-  NO_LANE,
   NO_OWNER,
+  ownerRecordSlot,
   SHARED_ARTWORK_VARIANT_COUNT,
 } from './artwork-rules.js';
-import {
-  HEIGHT_LANE_COUNT,
-  LANE_BAND_HEIGHT,
-  ownerRecordSlot,
-  SCENE_BASE_HEIGHT,
-  STANDING_ROW,
-} from './entity-rules.js';
 import {
   ActorDirection,
   BoundaryMode,
@@ -31,7 +24,6 @@ import {
 import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
 
 import { BYTE_MASK, requiredAt } from '../encoding.js';
-import { wrapRows } from './coordinates.js';
 
 import type { EntityRoleDefinition } from '../actors/families.js';
 import type { ActorRoster } from '../actors/registry.js';
@@ -133,7 +125,7 @@ export class EntityAssets {
     actor.assetVariant = allocation.variant;
     const lane = requiredAt(this.variants, allocation.variant).spawnLane;
 
-    actor.y = wrapRows(requiredAt(this.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
+    actor.y = this.entities.laneGroundRow(lane);
     actor.framePhase = FramePhase.Pending;
     actor.animationFrame = 0;
 
@@ -290,12 +282,7 @@ export class EntityAssets {
     actor.direction =
       definition.entry.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
     const lane = requiredAt(this.variants, variant).heightLane;
-    let height = SCENE_BASE_HEIGHT;
-
-    if (lane !== NO_LANE) {
-      // Lane 0 is the highest lane, the last one stands on the row itself.
-      height = STANDING_ROW - (HEIGHT_LANE_COUNT - 1 - lane) * LANE_BAND_HEIGHT;
-    }
+    const height = this.entities.spawnRow(lane);
 
     actor.y = height;
     actor.groundRow = height;

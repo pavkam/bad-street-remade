@@ -1,8 +1,15 @@
-import { EDGE_MASK_ARTWORK_CELLS, FRAME_CELL_OFFSETS } from '../../entities/entity-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { isNegativeByte, requiredAt, toByte } from '../../encoding.js';
 
 import type { GameComponents } from '../../components.js';
 
+/**
+ * The tile each artwork cell of the pool shows in the edge mask, indexed by cell (the tiles run
+ * down the columns of the sprite area, not along its rows).
+ */
+const FRAME_CELL_OFFSETS = [
+  0, 1, 4, 7, 2, 5, 8, 3, 6, 9, 10, 14, 18, 22, 11, 15, 19, 23, 12, 16, 20, 24, 13, 17, 21, 25,
+] as const;
 /** The first owner record (artwork cell 0) is the street band's lead sprite: its owner places the prop's anchor. */
 const LEAD_SLOT = 0;
 /** One band of the street is as tall as a height lane. */

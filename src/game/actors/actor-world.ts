@@ -1,5 +1,5 @@
 import { ArtworkVariant } from '../entities/artwork-rules.js';
-import { LINKED_BEARING_DISTANCE, VERTICAL_MOTION_STEPS } from '../entities/entity-rules.js';
+import { VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn-presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
@@ -37,6 +37,12 @@ export const RULES = {
 } as const;
 
 /** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
+/**
+ * How far a linked actor's bearing point lies from its projected x: 33 pixels ahead when facing
+ * right and 33 behind when facing left (the original stores the latter as 223, which is -33 on a
+ * page of 256).
+ */
+const LINKED_BEARING_DISTANCE = 33;
 /** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
 const PAGE_COMPARISON_ORIGIN = 195;
 

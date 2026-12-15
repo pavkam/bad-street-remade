@@ -11,8 +11,7 @@
  * game clock. `renderer.ts` keeps the state these steps share; `sprite-composition.ts` draws the
  * sprites of one rectangle.
  */
-import { ArtworkVariant } from '../../entities/artwork-rules.js';
-import { VARIANT_FRAME_BOTTOMS } from '../../entities/entity-rules.js';
+import { ArtworkVariant, ASSET_VARIANTS } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
@@ -247,7 +246,7 @@ export class SceneFrames {
       left = toByte(origin + bearing);
       right = toByte(left + width);
     } else {
-      right = toByte(origin + requiredAt(VARIANT_FRAME_BOTTOMS, actor.assetVariant) - bearing);
+      right = toByte(origin + requiredAt(ASSET_VARIANTS, actor.assetVariant).width - bearing);
       left = toByte(right - width);
     }
 
