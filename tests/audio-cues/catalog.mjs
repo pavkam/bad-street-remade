@@ -3,6 +3,11 @@ import { resolve } from 'node:path';
 import { hertzPerUnit } from './capture.mjs';
 import { installUnreachableCues } from '../adapters/audio-cue.mjs';
 import {
+  recordedCueSelectors,
+  recordedPriorities,
+  selectorOfCue,
+} from '../adapters/recorded/cue-numbers.mjs';
+import {
   legacyMoveName,
   removedMoves,
   thrownObjectMoves,
@@ -75,20 +80,21 @@ export function nativePatchesFromArchive(instruments) {
 // receives named pitches, hertz, gate lengths and arranged bars from the build.
 export async function originalScoreRecords(root) {
   const codec = await import(pathToFileURL(resolve(root, 'tools/score-codec.mjs')));
-  const { SOUND_CUE_SELECTORS, SoundCueId } = await import(
+  const { SoundCueId } = await import(
     pathToFileURL(resolve(root, 'dist/game/audio/sound-cues.js'))
   );
   const unreachableDirectory = resolve(root, 'tests/audio-cues/unreachable-cues');
-  // Builds from before the unused cues left the game's table still carry the selectors themselves.
-  const selectors =
-    codec.cueSelectors === undefined
-      ? SOUND_CUE_SELECTORS
-      : await codec.cueSelectors(SoundCueId, unreachableDirectory);
-  const { cues } = await codec.readScore(
-    resolve(root, 'assets/music'),
-    selectors,
-    unreachableDirectory,
-  );
+  // The cues are numbered as the recordings number them, whatever the build calls them.
+  const selectors = recordedCueSelectors();
+  // A build from before the cues had names reads its score by their numbers.
+  const { cues } = await (codec.cueNames === undefined
+    ? codec.readScore(resolve(root, 'assets/music'), selectors, unreachableDirectory)
+    : codec.readScore(
+        resolve(root, 'assets/music'),
+        codec.cueNames(SoundCueId),
+        unreachableDirectory,
+        selectors,
+      ));
   const spellings = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const durationCode = new Map([
     [3, 0],
@@ -194,8 +200,8 @@ export async function catalog(root) {
       const selections = [
         ...(animation.sounds ?? []),
         ...Object.entries(animation)
-          .filter(([key, value]) => key.endsWith('Cue') && typeof value === 'number')
-          .map(([, value]) => value),
+          .filter(([key, value]) => key.endsWith('Cue') && typeof value !== 'object')
+          .map(([, value]) => selectorOfCue(value)),
       ];
 
       for (const selection of new Set(selections)) {
@@ -204,9 +210,10 @@ export async function catalog(root) {
     }
   }
 
-  const { CUE_PRIORITIES_BY_SELECTOR: priorities } = await module('game/audio/sound-cues.js');
+  const soundCues = await module('game/audio/sound-cues.js');
 
-  installUnreachableCues(priorities);
+  installUnreachableCues(soundCues);
+  const priorities = recordedPriorities(soundCues);
   const patterns = NOTE_PATTERNS.map((events, pattern) => ({
     pattern,
     steps: events.reduce(

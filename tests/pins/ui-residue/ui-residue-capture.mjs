@@ -1,7 +1,8 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
 import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
-import { CUE_PRIORITIES_BY_SELECTOR } from '../../../dist/game/audio/sound-cues.js';
+import * as soundCues from '../../../dist/game/audio/sound-cues.js';
+import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 import {
   activeLowSource,
   deviceNamed,
@@ -35,7 +36,7 @@ function lcg(seed) {
 }
 
 function audio() {
-  installUnreachableCues(CUE_PRIORITIES_BY_SELECTOR);
+  installUnreachableCues(soundCues);
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
@@ -47,8 +48,8 @@ function audio() {
     for (let step = 0; step < 160; step++) {
       fresh.audio.advanceStep();
       rows.push([
-        fresh.audio.playing,
-        startedCue(fresh.audio),
+        selectorOfCue(fresh.audio.playing),
+        selectorOfCue(startedCue(fresh.audio)),
         fresh.audio.signals.map(({ frequencyHz, triggered }) => [frequencyHz, triggered]),
       ]);
     }
@@ -56,7 +57,7 @@ function audio() {
     traces[cue] = sha(rows);
   }
 
-  return { priorities: [...CUE_PRIORITIES_BY_SELECTOR], traces };
+  return { priorities: recordedPriorities(soundCues), traces };
 }
 
 function controls() {
