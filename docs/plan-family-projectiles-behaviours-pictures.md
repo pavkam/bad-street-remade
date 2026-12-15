@@ -12,7 +12,7 @@ until its hit lands, sounds the hit cue and leaves. The granny purse and the inv
 The ball (random height each update, stops above row 20), the banana (alternating faces) and the blade (a short strike, no flight)
 differ in the loop and stay as they are.
 
-Proposal, after #670: `ProjectileActor extends EffectActor` in `actors/effect.ts` (or `shared/projectile.ts`) with one authored move
+Proposal, after #670: `ProjectileActor extends EffectActor` in `actors/effect.ts` (or a file of its own beside it) with one authored move
 `{ flight: MoveStep, hit: StrikeRequest, hitCue?, expireCue? }` and the hooks `initialBehavior` = fly. `ThrownObjectActor` stops
 writing `travelingImpact`/`finishTravelingImpact` itself and delegates to the base (it keeps collectables, bombs, bounce). A family writes
 `kinds: { [id]: { actor: ProjectileActor, projectile: moves.spark } }` or a two-line subclass. The Hopper's `SparkActor` shrinks to that.
