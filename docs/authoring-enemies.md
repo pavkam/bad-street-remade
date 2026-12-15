@@ -49,6 +49,8 @@ screen with it. That part belongs to the asset pipeline.
 
 ## 2. Moves
 
+Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates. Pose anchors, hurt boxes and drawn sizes describe the bitmap and stay in its pixels.
+
 A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
 `src/game/actors/mafioso/moves.ts`:
 

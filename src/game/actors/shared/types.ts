@@ -3,7 +3,7 @@ import type { ActorFrame } from '../actor.js';
 /** One timed pose of a move, optionally preceded by a horizontal shift in the actor's facing. */
 export interface MoveStep {
   readonly frame: ActorFrame;
-  /** Nudge applied just before the pose is shown; positive is forward. Absent means no nudge. */
+  /** Nudge in world units applied just before the pose is shown; positive is forward. Absent means no nudge. */
   readonly shiftBefore?: number;
 }
 
