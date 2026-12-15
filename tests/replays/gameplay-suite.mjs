@@ -2,6 +2,8 @@ import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { EntityKind } from '../../dist/game/entities/kinds.js';
+import { kindNumber, kindOfNumber } from '../adapters/recorded/kind-numbers.mjs';
 import { scoreOf } from '../adapters/session-probe.mjs';
 import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
@@ -29,8 +31,8 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
       entities.items
-        .filter((e) => e.role !== undefined && e.role !== 0)
-        .map(({ role, health }) => [role, health]),
+        .filter((e) => e.role !== undefined && e.role !== EntityKind.Player)
+        .map(({ role, health }) => [kindNumber(role), health]),
       scenario.finishSpawnSchedule.actors,
       where,
     );
@@ -42,7 +44,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
     assert.equal(stage.encounter.scrollGate, 'background-held', where);
     assert.deepEqual(
       entities.items.filter((e) => e.role !== undefined).map((e) => e.role),
-      [0],
+      [EntityKind.Player],
       where,
     );
   }
@@ -75,8 +77,10 @@ function checkFrame(scenario, frame, components, where) {
 
   const actors = entities.items.filter((actor) => actor.role !== undefined);
   const drops = actors
-    .filter((actor) => actor.role === FLYING_HEART || actor.role === BOMB)
-    .map((actor) => actor.role);
+    .filter(
+      (actor) => actor.role === kindOfNumber(FLYING_HEART) || actor.role === kindOfNumber(BOMB),
+    )
+    .map((actor) => kindNumber(actor.role));
 
   if (checkDrops) {
     assert.ok(drops.length <= 1, `${where}: simultaneous carrier drops ${drops.join(', ')}`);
@@ -91,7 +95,7 @@ function checkFrame(scenario, frame, components, where) {
       health: entities.items[entities.playerEntitySlot].health,
       // The marks below list the score as low, middle and high packed-decimal bytes.
       score: [scoreOf(player) & 255, (scoreOf(player) >> 8) & 255, (scoreOf(player) >> 16) & 255],
-      actors: actors.map(({ role, health }) => [role, health]),
+      actors: actors.map(({ role, health }) => [kindNumber(role), health]),
       drops,
     };
 

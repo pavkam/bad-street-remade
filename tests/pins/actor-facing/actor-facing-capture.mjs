@@ -44,7 +44,7 @@ export function captureActorFacing() {
   const state = game.entities.items[1];
   const linked = game.entities.items[2];
 
-  game.entities.linkTo(state, linked);
+  actor.linkedTo(linked);
   const result = {};
 
   for (const mode of MODES) {

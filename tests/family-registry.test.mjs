@@ -3,14 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { MafiosoActor } from '../dist/game/actors/mafioso/actor.js';
-import {
-  checkFamilies,
-  claimIds,
-  FAMILIES,
-  nextHit,
-  nextKind,
-  nextPreset,
-} from '../dist/game/actors/families.js';
+import { checkFamilies, claimIds, FAMILIES, nextHit } from '../dist/game/actors/families.js';
 import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { ArtworkVariant } from '../dist/game/entities/artwork-rules.js';
@@ -27,11 +20,11 @@ test('the shipped families pass the registry check', () => {
 });
 
 test('a family whose fighters leave by the standard exit needs the walk poses in its sheet', () => {
-  const kind = nextKind(FAMILIES);
+  const kind = 'extra';
   // The mafioso's actor, on a sheet that declares no stance or walk poses.
   const bare = {
     kinds: { [kind]: { ...kindEntry, sheet: EntityKind.GorillaAttack } },
-    spawns: { [nextPreset(FAMILIES)]: spawn(kind) },
+    spawns: { extra: spawn(kind) },
   };
 
   assert.throws(
@@ -41,10 +34,10 @@ test('a family whose fighters leave by the standard exit needs the walk poses in
 });
 
 test('a family that brings the next kind, preset and hit is accepted', () => {
-  const kind = nextKind(FAMILIES);
+  const kind = 'extra';
   const extra = {
     kinds: { [kind]: kindEntry },
-    spawns: { [nextPreset(FAMILIES)]: spawn(kind) },
+    spawns: { extra: spawn(kind) },
     hits: {
       [nextHit(FAMILIES)]: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
     },
@@ -54,11 +47,11 @@ test('a family that brings the next kind, preset and hit is accepted', () => {
 });
 
 test('a spawn object shared by two presets is rejected, because a scenario finds the preset by it', () => {
-  const kind = nextKind(FAMILIES);
+  const kind = 'extra';
   const shared = spawn(kind);
   const extra = {
     kinds: { [kind]: kindEntry },
-    spawns: { [nextPreset(FAMILIES)]: shared, [nextPreset(FAMILIES) + 1]: shared },
+    spawns: { first: shared, second: shared },
   };
 
   assert.throws(
@@ -68,64 +61,46 @@ test('a spawn object shared by two presets is rejected, because a scenario finds
   assert.throws(() => new GameComponents(() => 0, { families: [...FAMILIES, extra] }), RangeError);
 });
 
-test('claimIds numbers a family by name after the families before it', () => {
-  const first = claimIds(FAMILIES, { kinds: ['a', 'b'], presets: ['a', 'b'], hits: ['a'] });
+test('claimIds numbers the hits of a family by name after the families before it', () => {
+  const first = claimIds(FAMILIES, { hits: ['a'] });
 
-  assert.deepEqual(first.kinds, { a: nextKind(FAMILIES), b: nextKind(FAMILIES) + 1 });
-  assert.deepEqual(first.presets, { a: nextPreset(FAMILIES), b: nextPreset(FAMILIES) + 1 });
   assert.deepEqual(first.hits, { a: nextHit(FAMILIES) });
 
   const held = {
-    kinds: { [first.kinds.a]: kindEntry, [first.kinds.b]: kindEntry },
-    spawns: { [first.presets.a]: spawn(first.kinds.a), [first.presets.b]: spawn(first.kinds.b) },
+    kinds: { held: kindEntry },
+    spawns: { held: spawn('held') },
     hits: {
       [first.hits.a]: { impact: Impact.Combination, height: -40, near: 0, far: 40, damage: 1 },
     },
   };
-  const second = claimIds([...FAMILIES, held], { kinds: ['c'], presets: ['c'], hits: ['b'] });
+  const second = claimIds([...FAMILIES, held], { hits: ['b'] });
 
-  assert.equal(second.kinds.c, first.kinds.b + 1);
-  assert.equal(second.presets.c, first.presets.b + 1);
   assert.equal(second.hits.b, first.hits.a + 1);
 });
 
-test('two families that claimed from the same base collide with an error, not silently', () => {
-  const one = claimIds(FAMILIES, { kinds: ['x'], presets: ['x'] });
-  const two = claimIds(FAMILIES, { kinds: ['y'], presets: ['y'] });
-  const make = ({ kinds, presets }, name) => ({
-    kinds: { [kinds[name]]: kindEntry },
-    spawns: { [presets[name]]: spawn(kinds[name]) },
+test('two families that bring the same kind name collide with an error, not silently', () => {
+  const make = (preset) => ({
+    kinds: { charger: kindEntry },
+    spawns: { [preset]: spawn('charger') },
   });
 
   assert.throws(
-    () => checkFamilies([...FAMILIES, make(one, 'x'), make(two, 'y')]),
+    () => checkFamilies([...FAMILIES, make('one'), make('two')]),
     /registered by two families/,
   );
 });
 
-test('a gap in the kind numbers is rejected', () => {
-  const kind = nextKind(FAMILIES) + 1;
-  const extra = { kinds: { [kind]: kindEntry }, spawns: { [nextPreset(FAMILIES)]: spawn(kind) } };
-
-  assert.throws(() => checkFamilies([...FAMILIES, extra]), /without a gap: kind \d+ is missing/);
-});
-
 test('a kind, a preset or a hit claimed by two families is rejected', () => {
-  const kind = nextKind(FAMILIES);
-  const own = { kinds: { [kind]: kindEntry }, spawns: { [nextPreset(FAMILIES)]: spawn(kind) } };
+  const kind = 'extra';
+  const own = { kinds: { [kind]: kindEntry }, spawns: { extra: spawn(kind) } };
 
   assert.throws(
     () => checkFamilies([...FAMILIES, own, { kinds: { [kind]: kindEntry }, spawns: {} }]),
-    /kind \d+ is registered by two families/,
+    /kind extra is registered by two families/,
   );
   assert.throws(
-    () =>
-      checkFamilies([
-        ...FAMILIES,
-        own,
-        { kinds: {}, spawns: { [nextPreset(FAMILIES)]: spawn(kind) } },
-      ]),
-    /preset \d+ is registered by two families/,
+    () => checkFamilies([...FAMILIES, own, { kinds: {}, spawns: { extra: spawn(kind) } }]),
+    /preset extra is registered by two families/,
   );
   assert.throws(
     () =>

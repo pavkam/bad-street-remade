@@ -16,6 +16,7 @@ import {
   selectorOfPose,
   UNINITIALIZED_NUMBER,
 } from './adapters/recorded/pose-numbers.mjs';
+import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './adapters/recorded/pose-order.mjs';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 
@@ -32,7 +33,7 @@ test('the adapter numbers every pose as the game did on de5dd57', () => {
 
     return {
       number,
-      kind,
+      kind: kindNumber(kind),
       name,
       local: localNumber(kind, name),
       image: formerImage(sheet, name),
@@ -65,7 +66,7 @@ test('the order is the one the game builds: sheets follow each other by kind', (
   let next = 0;
 
   for (const [kind, names] of Object.entries(RECORDED_POSE_ORDER)) {
-    assert.equal(numberOfPose({ kind: Number(kind), name: names[0] }), next);
+    assert.equal(numberOfPose({ kind, name: names[0] }), next);
     next += names.length;
   }
 
@@ -75,8 +76,8 @@ test('the order is the one the game builds: sheets follow each other by kind', (
 test('every pose of a sheet round-trips through the selector an entity of that kind keeps', () => {
   for (const [kind, names] of Object.entries(RECORDED_POSE_ORDER)) {
     for (const [local, name] of names.entries()) {
-      assert.equal(selectorOfPose(Number(kind), { kind: Number(kind), name }), local);
-      assert.deepEqual(poseOfSelector(Number(kind), local), { kind: Number(kind), name });
+      assert.equal(selectorOfPose(kind, { kind, name }), local);
+      assert.deepEqual(poseOfSelector(kind, local), { kind, name });
     }
   }
 });
@@ -89,7 +90,7 @@ test('a drawing borrowed from another sheet round-trips through the absolute sel
 
   for (const [kind, names] of Object.entries(RECORDED_POSE_ORDER)) {
     for (const name of names) {
-      const pose = { kind: Number(kind), name };
+      const pose = { kind, name };
       const selector = selectorOfPose(-1, pose);
 
       if (selector < FIRST_ABSOLUTE_SELECTOR) {

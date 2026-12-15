@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorSpawns } from '../dist/game/actors/families.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
-  for (const [preset, descriptor] of Object.values(actorSpawns).entries()) {
-    if (Object.values(actorSpawns).findIndex(({ role }) => role === descriptor.role) !== preset) {
+  for (const [preset, descriptor] of Object.entries(actorSpawns)) {
+    if (Object.values(actorSpawns).find(({ role }) => role === descriptor.role) !== descriptor) {
       continue;
     }
 
@@ -27,7 +28,7 @@ for (const graphics of ['cga', 'ega']) {
         const player = state.entities.playerEntitySlot;
 
         if (frame === 10) {
-          if (preset === 0) {
+          if (preset === SpawnPreset.Player) {
             actor = state.actors.get(player);
           } else {
             for (const [slot, entity] of state.entities.items.entries()) {

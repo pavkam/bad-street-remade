@@ -19,6 +19,7 @@ import {
   RECORDED_THROWN_SLOTS,
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
+import { kindNumber, recordedPresets, roleByte } from './recorded/kind-numbers.mjs';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import { GameComponents } from '../../dist/game/components.js';
@@ -147,7 +148,7 @@ function recordedPoses(value, kind) {
         selectorOfPose(EntityKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR
       )
         ? selectorOfPose(kind, identity)
-        : { borrowed: { sheet: identity.kind, pose: identity.name } },
+        : { borrowed: { sheet: kindNumber(identity.kind), pose: identity.name } },
   };
 }
 
@@ -226,10 +227,13 @@ export function traceBehavior({
         log.push([
           recordedName,
           JSON.stringify(
-            recordedVariants(recordedPoses(recordedArguments(name, buttonsAsBytes(args)), kind)),
+            recordedPresets(
+              recordedVariants(recordedPoses(recordedArguments(name, buttonsAsBytes(args)), kind)),
+            ),
           ),
-          JSON.stringify(recordedVariants(recordedPoses(buttonsAsBytes(recorded), kind))) ??
-            'undefined',
+          JSON.stringify(
+            recordedPresets(recordedVariants(recordedPoses(buttonsAsBytes(recorded), kind))),
+          ) ?? 'undefined',
         ]);
 
         return result;
@@ -261,7 +265,7 @@ export function traceBehavior({
       state.facing,
       state.direction,
       JSON.stringify(recordedIdentity(actor.control.lastSelection?.identity)),
-      state.role ?? 255,
+      roleByte(state.role),
       player.health,
       draws,
       log.splice(0),

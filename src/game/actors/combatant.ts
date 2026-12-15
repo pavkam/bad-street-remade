@@ -200,12 +200,11 @@ export abstract class CombatantActor extends Actor {
   linkedRecoveryReady(): boolean {
     const linked = linkedOf(this.state).linkedState;
     const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
-    const reaction = this.reactions.always;
 
-    if (ready && reaction) {
-      reaction.respond = {
+    if (ready) {
+      this.reactions.respondWith('always', {
         create: () => this.refreshSelection(),
-      };
+      });
     }
 
     return canRecoverFromLinkedAttack(linked);
@@ -217,12 +216,11 @@ export abstract class CombatantActor extends Actor {
 
   linkedRecoveryIdle(): boolean {
     const linked = linkedOf(this.state).linkedState;
-    const reaction = this.reactions.always;
 
-    if (linked === LinkedState.Idle && reaction) {
-      reaction.respond = {
+    if (linked === LinkedState.Idle) {
+      this.reactions.respondWith('always', {
         create: () => restoreTransformedAsset(this),
-      };
+      });
     }
 
     return isLinkedAttackOver(linked);

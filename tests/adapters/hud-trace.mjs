@@ -1,6 +1,7 @@
 // Drives the HUD through its draws and records, after each call, the tile layers and the rectangles
 // it asked to redraw, in order. Serves hud-trace.json, which pins what the HUD shows and when.
 import { createHash } from 'node:crypto';
+import { kindOfNumber } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 
 const sha = (bytes) =>
@@ -88,7 +89,7 @@ export function traceHud() {
     [1, 2],
     [2, 3],
   ]) {
-    entities.items[slot].role = role;
+    entities.items[slot].role = kindOfNumber(role);
     entities.items[slot].assetVariant = 0;
   }
 

@@ -1,6 +1,6 @@
 // Maps the pose-name keyed sprites back to the global image numbering the pinned fixtures (actor-poses, asset-allocation) use.
 import { readFileSync } from 'node:fs';
-import { spriteFiles } from '../../dist/game/actors/sheets.js';
+import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { decodeIndexedBitmap } from '../../tools/bitmap.mjs';
 
@@ -11,7 +11,7 @@ import { decodeIndexedBitmap } from '../../tools/bitmap.mjs';
 export function inPoseOrder(sprites) {
   const get = (name) => (sprites instanceof Map ? sprites.get(name) : sprites[name]);
 
-  return spriteFiles.map(get);
+  return RECORDED_SPRITE_FILES.map(get);
 }
 
 export function loadRuntimeArtwork() {

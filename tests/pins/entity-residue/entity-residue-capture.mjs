@@ -2,6 +2,7 @@
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
+import { kindOfNumber, presetOfNumber } from '../../adapters/recorded/kind-numbers.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import {
   recordedEntity,
@@ -66,10 +67,10 @@ export function captureEntityResidue() {
       const recorded = random(3) === 0 ? 255 : [128, 200, random(20)][random(3)];
 
       recordedRoles.push(recorded);
-      actor.role = recorded >= 128 ? undefined : recorded;
+      actor.role = recorded >= 128 ? undefined : kindOfNumber(recorded);
       setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
       actor.timeoutTrigger = random(2);
-      actor.spawnPreset = random(22);
+      actor.spawnPreset = presetOfNumber(random(22));
     }
 
     const free = pool.entities.findFreeEntitySlot();
@@ -83,7 +84,7 @@ export function captureEntityResidue() {
     rules.counts.push(
       JSON.stringify([
         pool.entities.countActiveNonplayerEntities(),
-        pool.entities.countActiveEntitiesAndPresetMatches(random(22)),
+        pool.entities.countActiveEntitiesAndPresetMatches(presetOfNumber(random(22))),
       ]),
     );
     pool.entities.advanceEntityTimeouts();
