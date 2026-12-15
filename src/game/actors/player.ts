@@ -1,8 +1,14 @@
 import { requiredAt } from '../encoding.js';
-import { ControlButton } from '../input/control-button.js';
 import { type ControlSource, opposingDirectionsHeld } from '../input/controls.js';
+import { ControlButton } from '../input/control-button.js';
 import { Facing } from '../entities/motion-rules.js';
-import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
+import {
+  type ActionIdentity,
+  type ActionSelection,
+  ActorSignal,
+  Impact,
+  SpawnBehavior,
+} from './action.js';
 import type { ActorSequence } from './actor.js';
 import { PlayerAttackMoves } from './player-attacks.js';
 import { PlayerMovementMoves } from './player-movement.js';
@@ -17,6 +23,37 @@ type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jump
  * sweep; levels 6 to 10 repeat the same families without the sweep. The intro stage has no strikes
  * of its own (its attacks only recover or react). The rising kick is a jump kick family's.
  */
+type AttackMoveName = {
+  [Name in keyof PlayerAttackMoves]: PlayerAttackMoves[Name] extends () => ActorSequence
+    ? Name
+    : never;
+}[keyof PlayerAttackMoves];
+
+type MovementMoveName = 'idle' | 'heldCrouch' | 'runningJump' | 'standingJump' | 'walkWhileHeld';
+
+type ReactionMoveName =
+  | 'heavyKnockdown'
+  | 'slidingKnockdown'
+  | 'deathAnimation'
+  | 'spinningHitReaction'
+  | 'impactReaction';
+
+interface HeldDirections {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
+/** The primary and the forward-plus-attack strike of each strike family. */
+const FAMILY_STRIKES = {
+  combination: { primary: 'combinationStrike', secondary: 'forwardStrike' },
+  repeated: { primary: 'repeatedStrike', secondary: 'liftStrike' },
+  rising: { primary: 'risingStrike', secondary: 'turningStrike' },
+  heldLinked: { primary: 'heldLinkedStrike', secondary: 'extendedStrike' },
+  jumpKick: { primary: 'jumpKick', secondary: 'raisedStrike' },
+} as const satisfies Record<StrikeFamily, { primary: AttackMoveName; secondary: AttackMoveName }>;
+
 const LEVEL_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
   null,
   { family: 'combination', sweep: true },
@@ -32,9 +69,9 @@ const LEVEL_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[
 ];
 
 export class PlayerActor extends CombatantActor {
-  readonly attacksMoves = new PlayerAttackMoves(this);
+  readonly attackMoves = new PlayerAttackMoves(this);
   readonly movementMoves = new PlayerMovementMoves(this);
-  readonly reactionsMoves = new PlayerReactionMoves(this);
+  readonly reactionMoves = new PlayerReactionMoves(this);
 
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
@@ -48,41 +85,17 @@ export class PlayerActor extends CombatantActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Knockdown:
-        return this.select(
-          this.reactionsMoves.slidingKnockdown.bind(this.reactionsMoves),
-          'impact:Knockdown',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('slidingKnockdown', 'impact:Knockdown');
       case Impact.Linked:
-        return this.select(
-          this.reactionsMoves.heavyKnockdown.bind(this.reactionsMoves),
-          'impact:Linked',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('heavyKnockdown', 'impact:Linked');
       case Impact.Airborne:
         return this.unsupportedResponse('impact:Airborne', {
           facingOnRefresh: Facing.Left,
         });
       case Impact.Lift:
-        return this.select(
-          this.reactionsMoves.spinningHitReaction.bind(this.reactionsMoves),
-          'impact:Lift',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('spinningHitReaction', 'impact:Lift');
       case Impact.Combination:
-        return this.select(
-          this.reactionsMoves.impactReaction.bind(this.reactionsMoves),
-          'impact:Combination',
-          {
-            facingOnRefresh: Facing.Left,
-          },
-        );
+        return this.struckBy('impactReaction', 'impact:Combination');
       case Impact.Light:
         return this.inputSelection(ControlButton.Attack);
       case Impact.Stagger:
@@ -114,7 +127,7 @@ export class PlayerActor extends CombatantActor {
         });
       case ActorSignal.Blast:
         return this.select(
-          this.reactionsMoves.heavyKnockdown.bind(this.reactionsMoves),
+          this.reactionMoves.heavyKnockdown.bind(this.reactionMoves),
           'signal:Blast',
           {
             facingOnRefresh: Facing.Right,
@@ -126,13 +139,30 @@ export class PlayerActor extends CombatantActor {
   }
 
   protected override deathResponse(): ActionSelection {
-    return this.select(this.reactionsMoves.deathAnimation.bind(this.reactionsMoves), 'death');
+    return this.select(this.reactionMoves.deathAnimation.bind(this.reactionMoves), 'death');
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.reactionsMoves.slidingKnockdown.bind(this.reactionsMoves), 'timeout', {
+    return this.select(this.reactionMoves.slidingKnockdown.bind(this.reactionMoves), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
+  }
+
+  /** A reaction to a blow: the player is turned left when the move ends. */
+  private struckBy(name: ReactionMoveName, identity: string): ActionSelection {
+    return this.select(this.reactionMove(name), identity, { facingOnRefresh: Facing.Left });
+  }
+
+  private attackMove(name: AttackMoveName): () => ActorSequence {
+    return this.attackMoves[name].bind(this.attackMoves);
+  }
+
+  private movementMove(name: MovementMoveName): () => ActorSequence {
+    return this.movementMoves[name].bind(this.movementMoves);
+  }
+
+  private reactionMove(name: ReactionMoveName): () => ActorSequence {
+    return this.reactionMoves[name].bind(this.reactionMoves);
   }
 
   private attackMoveset(): {
@@ -157,45 +187,14 @@ export class PlayerActor extends CombatantActor {
     }
 
     const { family, sweep } = level;
-    const risingKick = family === 'jumpKick';
+    const strikes = FAMILY_STRIKES[family];
 
-    switch (family) {
-      case 'combination':
-        return {
-          primary: this.attacksMoves.combinationStrike.bind(this.attacksMoves),
-          secondary: this.attacksMoves.forwardStrike.bind(this.attacksMoves),
-          sweep,
-          risingKick,
-        };
-      case 'repeated':
-        return {
-          primary: this.attacksMoves.repeatedStrike.bind(this.attacksMoves),
-          secondary: this.attacksMoves.liftStrike.bind(this.attacksMoves),
-          sweep,
-          risingKick,
-        };
-      case 'rising':
-        return {
-          primary: this.attacksMoves.risingStrike.bind(this.attacksMoves),
-          secondary: this.attacksMoves.turningStrike.bind(this.attacksMoves),
-          sweep,
-          risingKick,
-        };
-      case 'heldLinked':
-        return {
-          primary: this.attacksMoves.heldLinkedStrike.bind(this.attacksMoves),
-          secondary: this.attacksMoves.extendedStrike.bind(this.attacksMoves),
-          sweep,
-          risingKick,
-        };
-      case 'jumpKick':
-        return {
-          primary: this.attacksMoves.jumpKick.bind(this.attacksMoves),
-          secondary: this.attacksMoves.raisedStrike.bind(this.attacksMoves),
-          sweep,
-          risingKick,
-        };
-    }
+    return {
+      primary: this.attackMove(strikes.primary),
+      secondary: this.attackMove(strikes.secondary),
+      sweep,
+      risingKick: family === 'jumpKick',
+    };
   }
 
   private inputSelection(buttons: number): ActionSelection {
@@ -204,84 +203,79 @@ export class PlayerActor extends CombatantActor {
       this.select(method, identity, {
         allowsLinkedFollowup: buttons !== ControlButton.Down,
       });
-    const up = Boolean(buttons & ControlButton.Up);
-    const down = Boolean(buttons & ControlButton.Down);
-    const left = Boolean(buttons & ControlButton.Left);
-    const right = Boolean(buttons & ControlButton.Right);
+    const directions = {
+      up: Boolean(buttons & ControlButton.Up),
+      down: Boolean(buttons & ControlButton.Down),
+      left: Boolean(buttons & ControlButton.Left),
+      right: Boolean(buttons & ControlButton.Right),
+    };
 
     if (buttons & ControlButton.Attack) {
-      const moveset = this.attackMoveset();
-
-      if ((up && down) || (left && right)) {
-        return this.unsupportedResponse(identity);
-      }
-
-      if (down) {
-        return move(this.attacksMoves.forwardThrow.bind(this.attacksMoves));
-      }
-
-      if (up) {
-        if (left) {
-          return move(this.movementMoves.idle.bind(this.movementMoves));
-        }
-
-        if (right) {
-          return move(
-            moveset.risingKick
-              ? this.attacksMoves.jumpKick.bind(this.attacksMoves)
-              : this.movementMoves.idle.bind(this.movementMoves),
-          );
-        }
-
-        return move(moveset.primary);
-      }
-
-      if (left) {
-        return move(
-          moveset.sweep
-            ? this.attacksMoves.sweep.bind(this.attacksMoves)
-            : this.movementMoves.idle.bind(this.movementMoves),
-        );
-      }
-
-      if (right) {
-        return this.stageVariant === 0
-          ? this.unsupportedResponse(identity)
-          : move(moveset.secondary);
-      }
-
-      return move(this.movementMoves.idle.bind(this.movementMoves));
+      return this.attackSelection(directions, identity, move);
     }
 
-    if (left && right) {
-      return move(this.reactionsMoves.heavyKnockdown.bind(this.reactionsMoves));
-    }
+    return move(this.movementChoice(directions));
+  }
 
-    if (up && down) {
-      return move(
-        left
-          ? this.reactionsMoves.slidingKnockdown.bind(this.reactionsMoves)
-          : this.reactionsMoves.deathAnimation.bind(this.reactionsMoves),
-      );
+  /** What the attack button does with the held directions on this stage. */
+  private attackSelection(
+    { up, down, left, right }: HeldDirections,
+    identity: ActionIdentity,
+    move: (method: () => ActorSequence) => ActionSelection,
+  ): ActionSelection {
+    const moveset = this.attackMoveset();
+    const idle = this.movementMove('idle');
+
+    if ((up && down) || (left && right)) {
+      return this.unsupportedResponse(identity);
     }
 
     if (down) {
-      return move(this.movementMoves.heldCrouch.bind(this.movementMoves));
+      return move(this.attackMove('forwardThrow'));
     }
 
     if (up) {
-      return move(
-        left || right
-          ? this.movementMoves.runningJump.bind(this.movementMoves)
-          : this.movementMoves.standingJump.bind(this.movementMoves),
-      );
+      if (left) {
+        return move(idle);
+      }
+
+      if (right) {
+        return move(moveset.risingKick ? this.attackMove('jumpKick') : idle);
+      }
+
+      return move(moveset.primary);
     }
 
-    return move(
-      left || right
-        ? this.movementMoves.walkWhileHeld.bind(this.movementMoves)
-        : this.movementMoves.idle.bind(this.movementMoves),
-    );
+    if (left) {
+      return move(moveset.sweep ? this.attackMove('sweep') : idle);
+    }
+
+    if (right) {
+      return this.stageVariant === 0 ? this.unsupportedResponse(identity) : move(moveset.secondary);
+    }
+
+    return move(idle);
+  }
+
+  /** What the held directions alone do. */
+  private movementChoice({ up, down, left, right }: HeldDirections): () => ActorSequence {
+    if (left && right) {
+      return this.reactionMove('heavyKnockdown');
+    }
+
+    if (up && down) {
+      return left ? this.reactionMove('slidingKnockdown') : this.reactionMove('deathAnimation');
+    }
+
+    if (down) {
+      return this.movementMove('heldCrouch');
+    }
+
+    if (up) {
+      return left || right ? this.movementMove('runningJump') : this.movementMove('standingJump');
+    }
+
+    return left || right ? this.movementMove('walkWhileHeld') : this.movementMove('idle');
   }
 
   override readSelection(controls: ControlSource): ActionSelection {

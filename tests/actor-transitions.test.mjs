@@ -50,7 +50,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 }
 
 test('a jump signal interrupts the active Mafioso routine on the next update', () => {
-  const { game, services } = actorFixture(SpawnPreset.MafiosoA);
+  const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
   const actor = game.actors.get(1);
 
   for (let tick = 0; tick < 5; tick++) {

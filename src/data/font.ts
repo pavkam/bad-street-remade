@@ -1,7 +1,9 @@
 /**
  * The screen font. The scene's tile plane stores one byte per 8 × 8 cell, and each byte selects a
- * glyph from `assets/graphics/font.bmp`. That sheet holds every glyph the game can display, in
- * tile-code order, `SHEET_COLUMNS` cells to a row.
+ * glyph from `assets/graphics/font.bmp`. That sheet holds the drawn glyphs (letters, digits, the
+ * copyright sign and the small marks), in tile-code order, `FONT_SHEET_COLUMNS` cells to a row; the
+ * stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and their sheet
+ * cells are blank.
  *
  * Tile codes follow the original character set: for the codes the game can type or compute, a
  * tile code is the ASCII code minus `ASCII_TILE_OFFSET`, so `'0'` is tile 1 and `'Z'` is tile 43.
@@ -34,6 +36,44 @@ export const GlyphTile = {
   /** Closing mark of the player's score label (`1UP  S` plus this cell). */
   scoreLabelEnd: 46,
 } as const;
+
+/** The ink and gap columns of the interface bars, as the row masks of an eight-pixel cell (bit 7 is the left pixel). */
+const BAR_EDGE = 0b10000000;
+const BAR_DOTTED_EDGE = 0b10101010;
+const BAR_FILLED = 0b10111111;
+/** The underscore is a line one pixel in from the left, on the seventh row. */
+const UNDERSCORE_ROW = 6;
+const UNDERSCORE_MASK = 0b01111111;
+const GLYPH_ROWS = 8;
+
+/** A cell's eight row masks, with `masks` placed from row `first` and the rest blank. */
+function rowsFrom(first: number, masks: readonly number[]): readonly number[] {
+  return Array.from({ length: GLYPH_ROWS }, (_, row) => masks[row - first] ?? 0);
+}
+
+/** `count` copies of one row mask. */
+function repeated(mask: number, count: number): number[] {
+  return Array.from({ length: count }, () => mask);
+}
+
+/**
+ * The interface marks drawn by rule rather than from `font.bmp`: the stamina and lives bars (a
+ * dotted top and bottom edge around a filled body, then a one-pixel cap) and the underscore. Each
+ * entry holds the eight row masks of its cell; the sheet's cells for these tiles are blank.
+ */
+export const RULE_GLYPH_ROWS: ReadonlyMap<number, readonly number[]> = new Map([
+  [
+    GlyphTile.staminaSegment,
+    rowsFrom(0, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 5), BAR_DOTTED_EDGE]),
+  ],
+  [GlyphTile.staminaEnd, rowsFrom(0, repeated(BAR_EDGE, 7))],
+  [
+    GlyphTile.lifeSegment,
+    rowsFrom(2, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 3), BAR_DOTTED_EDGE]),
+  ],
+  [GlyphTile.livesEnd, rowsFrom(2, repeated(BAR_EDGE, 5))],
+  [GlyphTile.underscore, rowsFrom(UNDERSCORE_ROW, [UNDERSCORE_MASK])],
+]);
 
 /** Number of glyphs on the sheet, which is also the first tile code the font does not define. */
 export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
