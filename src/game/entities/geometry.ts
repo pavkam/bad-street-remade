@@ -173,7 +173,12 @@ export class EntityGeometry {
     const reachBottom = wrapRows(wrapRows(toWorldUnits(reach.heightBottom)) + attackerGround);
 
     // A strike at one height has its top and bottom meet, which is the original's single test.
-    return reachBottom >= highEdge && reachTop <= lowEdge;
+    if (reachTop <= reachBottom) {
+      return reachBottom >= highEdge && reachTop <= lowEdge;
+    }
+
+    // The range crosses the wrap of the 256 rows: it covers both ends of the row space.
+    return reachTop <= lowEdge || reachBottom >= highEdge;
   }
 
   candidateAcceptsInteractionAction(candidate: number, interactionAction: Impact): boolean {

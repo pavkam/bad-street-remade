@@ -39,6 +39,35 @@ test('a range of heights lands wherever the point of any height in it lands', ()
   assert.deepEqual(span.across, top.across);
 });
 
+test('a range that crosses the wrap of the rows lands wherever either end lands', () => {
+  const game = new GameComponents(() => 0);
+  const reachOf = (height) =>
+    interactionTable({ 0: hit(Impact.Combination, { height, near: 0, far: 60 }, 1) })[0];
+  const crossing = reachOf({ top: -40, bottom: 80 });
+  const [attacker, target] = game.entities.items;
+
+  for (const entity of [attacker, target]) {
+    entity.geometryFrame = STAND;
+    entity.geometryFacing = 0;
+  }
+
+  attacker.groundRow = 20;
+  let landed = 0;
+
+  for (let ground = 0; ground < 256; ground++) {
+    target.groundRow = ground;
+    const ends = [reachOf(-40), reachOf(80)].some((end) =>
+      game.geometry.overlapsEntityInteractionVertically(0, 1, end),
+    );
+    const range = game.geometry.overlapsEntityInteractionVertically(0, 1, crossing);
+
+    assert.ok(!ends || range, `row ${String(ground)}: an end lands but the range does not`);
+    landed += Number(range);
+  }
+
+  assert.ok(landed > 0);
+});
+
 test('a distance or height between two art pixels, or an upside-down range, is rejected', () => {
   assert.throws(
     () => interactionTable({ 0: hit(Impact.Combination, { height: -41, near: 0, far: 60 }) }),
@@ -53,7 +82,7 @@ test('a distance or height between two art pixels, or an upside-down range, is r
       interactionTable({
         0: hit(Impact.Combination, { height: { top: -20, bottom: -40 }, near: 0, far: 60 }),
       }),
-    /top of a height range/,
+    /top of a height range lies below its bottom/,
   );
 });
 
