@@ -1,6 +1,6 @@
 import type { TileRectangle } from '../game/rendering/tiles.js';
 import { TileGrid } from '../game/rendering/video-format.js';
-import { fontTiles } from './font.js';
+import { fontTiles } from '../game/ui/font.js';
 
 function cell(column: number, row: number): number {
   return row * TileGrid.Columns + column;

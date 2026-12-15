@@ -1,4 +1,4 @@
-import { digitTile } from '../../../data/font.js';
+import { digitTile } from '../../ui/font.js';
 import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
 import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
 import { screenText } from '../../ui/screen-text.js';

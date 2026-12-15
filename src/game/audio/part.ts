@@ -5,7 +5,7 @@ import type {
   ScorePart,
   SoundCue,
   Vibrato,
-} from '../../data/music.js';
+} from './music.js';
 import { sameRefreshOffset, sweepFrequency } from './frequency.js';
 
 /** Octaves the original's frequency table covers; a transposition outside them is silent. */

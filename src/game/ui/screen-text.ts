@@ -1,5 +1,5 @@
 import type { GameComponents } from '../components.js';
-import { characterTile, digitTile, fontTiles, GlyphTile } from '../../data/font.js';
+import { characterTile, digitTile, fontTiles, GlyphTile } from './font.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { stageNumberDigits } from '../session/digits.js';
 

@@ -3,7 +3,7 @@ import { EntityKind } from '../../game/entities/kinds.js';
 import { SpawnPreset } from '../../game/entities/spawn-presets.js';
 import { SpawnBehavior } from '../../game/actors/action.js';
 import { InteractionId } from '../hits.js';
-import { SoundCueId } from '../sound-cues.js';
+import { SoundCueId } from '../../game/audio/sound-cues.js';
 import { aloft, groundedPose, pose } from './frames.js';
 import type { ActorFrame, ActorMotion } from '../../game/actors/actor.js';
 import type { JumpArcs } from './types.js';
