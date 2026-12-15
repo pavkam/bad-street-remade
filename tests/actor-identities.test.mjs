@@ -110,7 +110,6 @@ test('all spawn presets enter with their original position, facing, health and e
     const game = new GameComponents();
 
     game.entityAssets.resetEntityPool();
-    game.session.initializeEntityHeightLanes();
     assert.ok(game.entityAssets.initializeEntityFromDescriptor(0, preset).initialized);
     const { role, health, timeout, x, y, facing, geometryFacing, direction } = recordedEntity(
       game.entities.items[0],

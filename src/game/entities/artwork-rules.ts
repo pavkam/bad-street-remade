@@ -14,9 +14,12 @@ export interface AssetVariantDefinition {
   readonly footprint: Footprint | undefined;
   /** The variant's width in world units. */
   readonly width: number;
-  /** The lane its height frame follows; undefined for the direct variants, placed from the actor's own height. */
-  readonly heightLane: number | undefined;
-  readonly spawnLane: number | undefined;
+  /**
+   * How far above the street line the picture's feet are, in world units: 0 for an actor standing on
+   * the street, more for one that hangs in the air (the speech bubble). Undefined for the direct
+   * variants (the player's and the prop's), which stand on the floor line or where their actor puts them.
+   */
+  readonly hangsAbove: number | undefined;
   /** Whether the variant lays its picture over the shared field (the player and props do not). */
   readonly shared: boolean;
   /** The variant tried instead when this one is taken; shared variants of a pair have one. */
@@ -42,19 +45,22 @@ const PROP_CELL = 0;
 /** The measures of a variant besides its twin. */
 type VariantMeasures = Omit<AssetVariantDefinition, 'twin'>;
 
-function sharedMeasures(footprint: Footprint, lane: number): VariantMeasures {
+/** Hanging above the street line: nothing for an actor on the street, the speech bubble's height otherwise. */
+const ON_THE_STREET = 0;
+const SPEECH_BUBBLE_HANGS_ABOVE = 84;
+
+function sharedMeasures(footprint: Footprint, hangsAbove: number): VariantMeasures {
   return {
     footprint,
     width: footprint.halves === 'both' ? FIELD_WIDTH : HALF_WIDTH,
-    heightLane: lane,
-    spawnLane: lane,
+    hangsAbove,
     shared: true,
   };
 }
 
 /** A variant with no alternative. */
-function variant(footprint: Footprint, lane: number): AssetVariantDefinition {
-  return { ...sharedMeasures(footprint, lane), twin: undefined };
+function variant(footprint: Footprint, hangsAbove: number): AssetVariantDefinition {
+  return { ...sharedMeasures(footprint, hangsAbove), twin: undefined };
 }
 
 /** A variant drawn directly: it shares nothing, and at most one actor holds it. */
@@ -62,8 +68,7 @@ function direct(width: number): AssetVariantDefinition {
   return {
     footprint: undefined,
     width,
-    heightLane: undefined,
-    spawnLane: undefined,
+    hangsAbove: undefined,
     shared: false,
     twin: undefined,
   };
@@ -76,16 +81,16 @@ function direct(width: number): AssetVariantDefinition {
 function twinVariants(
   firstFootprint: Footprint,
   secondFootprint: Footprint,
-  lane: number,
+  hangsAbove: number,
 ): readonly [AssetVariantDefinition, AssetVariantDefinition] {
   const first: AssetVariantDefinition = {
-    ...sharedMeasures(firstFootprint, lane),
+    ...sharedMeasures(firstFootprint, hangsAbove),
     get twin(): AssetVariantDefinition {
       return second;
     },
   };
   const second: AssetVariantDefinition = {
-    ...sharedMeasures(secondFootprint, lane),
+    ...sharedMeasures(secondFootprint, hangsAbove),
     get twin(): AssetVariantDefinition {
       return first;
     },
@@ -98,12 +103,12 @@ function twinVariants(
 const [TALL_LEFT, TALL_RIGHT] = twinVariants(
   { halves: 'left', parts: 'both' },
   { halves: 'right', parts: 'both' },
-  3,
+  ON_THE_STREET,
 );
 const [LOWER_LEFT, LOWER_RIGHT] = twinVariants(
   { halves: 'left', parts: 'lower' },
   { halves: 'right', parts: 'lower' },
-  3,
+  ON_THE_STREET,
 );
 
 /**
@@ -119,13 +124,13 @@ export const ArtworkVariant = {
   /** Right twin of `TallLeft`: the allocator falls back to it when `TallLeft` is taken. */
   TallRight: TALL_RIGHT,
   /** Wide sprite across the upper part; speech bubbles use it. */
-  UpperBand: variant({ halves: 'both', parts: 'upper' }, 1),
+  UpperBand: variant({ halves: 'both', parts: 'upper' }, SPEECH_BUBBLE_HANGS_ABOVE),
   /** Ordinary enemy sprite on the lower left. Pairs with `LowerRight`. */
   LowerLeft: LOWER_LEFT,
   /** Right twin of `LowerLeft`; see `TallRight`. */
   LowerRight: LOWER_RIGHT,
   /** Covers the whole field; the motorcyclist uses it. */
-  FullField: variant({ halves: 'both', parts: 'both' }, 3),
+  FullField: variant({ halves: 'both', parts: 'both' }, ON_THE_STREET),
   /** The player's own sprite. At most one actor can hold it. */
   Player: direct(PLAYER_WIDTH),
   /**

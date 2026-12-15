@@ -93,13 +93,12 @@ export class EntityAssets {
     this.releaseEntityAssetStorage(entity);
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
     actor.artwork = allocation.variant;
-    const lane = allocation.variant.spawnLane;
 
-    if (lane === undefined) {
-      throw new Error('A shared artwork variant has a lane');
+    if (allocation.variant.hangsAbove === undefined) {
+      throw new Error('A shared artwork variant hangs a set height above the street line');
     }
 
-    actor.y = this.entities.laneGroundRow(lane);
+    actor.y = this.entities.groundRowOf(allocation.variant);
     actor.framePhase = FramePhase.Pending;
     actor.animationFrame = 0;
 
@@ -266,7 +265,7 @@ export class EntityAssets {
     variant: AssetVariantDefinition,
   ): void {
     const { x, facing } = definition.entry;
-    const row = this.entities.spawnRow(variant.heightLane);
+    const row = this.entities.groundRowOf(variant);
 
     actor.timeout =
       definition.timeoutSeconds === undefined ? null : timeoutSteps(definition.timeoutSeconds);

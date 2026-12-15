@@ -456,7 +456,8 @@ function spawnScenarios(oldBuild) {
               const game = new build.GameComponents(() => 0);
 
               game.entityAssets.resetEntityPool();
-              game.session.initializeEntityHeightLanes();
+              // Builds before the street line was named still keep their height lanes in a table to fill.
+              game.session.initializeEntityHeightLanes?.();
               game.entities.items[0].x = playerX;
 
               try {

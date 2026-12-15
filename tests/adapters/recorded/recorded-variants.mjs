@@ -22,8 +22,7 @@ const LOWER_BAND = {
   footprint: { halves: 'both', parts: 'lower' },
   shared: true,
   width: 4 * TILE_COLUMN_UNITS,
-  heightLane: 3,
-  spawnLane: 3,
+  hangsAbove: 0,
   twin: undefined,
 };
 const THREE_COLUMNS = {
@@ -31,8 +30,7 @@ const THREE_COLUMNS = {
   footprint: { halves: 'both', parts: 'both' },
   shared: true,
   width: 3 * TILE_COLUMN_UNITS,
-  heightLane: 3,
-  spawnLane: 3,
+  hangsAbove: 0,
   twin: undefined,
 };
 
@@ -121,17 +119,33 @@ export function variantNumber(variant) {
   return number;
 }
 
+/** The distance between two of the original's height lanes, in world units. */
+const RECORDED_LANE_BAND = 42;
+
+/**
+ * The height lane the original recorded for a variant: lane 3 is the street line and each lane below
+ * the number hangs one band higher; the byte for "no lane" is 255. The game keeps how far the
+ * picture hangs above the street line instead.
+ */
+export function recordedLane({ hangsAbove }) {
+  return hangsAbove === undefined ? 255 : 3 - hangsAbove / RECORDED_LANE_BAND;
+}
+
+/** The original's table of lane baselines once the lanes were filled: a band above each lane's ground row. */
+export function recordedLaneBaselines(streetLineRow) {
+  return [0, 1, 2, 3].map((lane) => streetLineRow - (4 - lane) * RECORDED_LANE_BAND);
+}
+
 /** The variant table as it was recorded: one record of the five measures per variant. */
 export function recordedVariantTable() {
   // A variant holds its width in world units; the original recorded it in pixels, and the linked
   // anchor's width (scene units) was that width in world units.
-  return ASSET_VARIANTS.map(({ width, heightLane, spawnLane }, number) => ({
+  return ASSET_VARIANTS.map((variant, number) => ({
     region: RECORDED_REGIONS[number],
-    width: width / 2,
-    // The original's byte for "no lane" is 255.
-    heightLane: heightLane ?? 255,
-    spawnLane: spawnLane ?? 255,
-    linkedAnchorWidth: width,
+    width: variant.width / 2,
+    heightLane: recordedLane(variant),
+    spawnLane: recordedLane(variant),
+    linkedAnchorWidth: variant.width,
   }));
 }
 

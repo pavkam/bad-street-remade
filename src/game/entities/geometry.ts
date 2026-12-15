@@ -223,11 +223,10 @@ export class EntityGeometry {
     const actor = this.entities.slot(entity);
 
     const variant = heldArtwork(actor);
-    const lane = variant.heightLane;
 
-    if (lane !== undefined) {
+    if (variant.hangsAbove !== undefined) {
       actor.framePhase = FramePhase.Pending;
-      const baseline = this.entities.laneGroundRow(lane);
+      const baseline = this.entities.groundRowOf(variant);
       const y = actor.y;
 
       if (baseline >= y) {

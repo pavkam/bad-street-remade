@@ -175,7 +175,6 @@ export function traceBehavior({
   game.session.active.streetId = 1;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
   game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
   game.entityAssets.initializeEntityFromDescriptor(1, preset);
   occupy.forEach((other, index) => {

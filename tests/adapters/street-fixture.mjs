@@ -7,7 +7,6 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
   game.session.active.streetId = variant;
   game.session.active.checkpoint = checkpoint;
 

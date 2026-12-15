@@ -36,7 +36,6 @@ export function captureActorFacing() {
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
   game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
   game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
   game.entityAssets.initializeEntityFromDescriptor(1, SpawnPreset.MafiosoFromRight);
   game.entityAssets.initializeEntityFromDescriptor(2, SpawnPreset.MafiosoFromRight);

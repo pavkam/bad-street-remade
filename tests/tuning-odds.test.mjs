@@ -49,7 +49,6 @@ test('chance(percent) is the draw being at least 200 - 2 * percent, one draw eac
       });
 
       game.entityAssets.resetEntityPool();
-      game.session.initializeEntityHeightLanes();
       game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
       game.entityAssets.initializeEntityFromDescriptor(1, SpawnPreset.MafiosoFromRight);
 

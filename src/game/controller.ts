@@ -265,7 +265,6 @@ export class BadstrGame {
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);
-    state.session.initializeEntityHeightLanes();
     state.renderer.renderingEnabled = true;
     state.hud.initializePlayerSessionState(this.invalidateTiles);
   }

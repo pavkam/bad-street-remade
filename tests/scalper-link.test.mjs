@@ -26,7 +26,6 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   game.session.active.streetId = 1;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
   const spawn = (slot, preset) => game.entityAssets.initializeEntityFromDescriptor(slot, preset);
 
   spawn(0, SpawnPreset.Player);

@@ -12,7 +12,6 @@ function fixture(behavior = SpawnBehavior.Default) {
   const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
   game.entities.items[0].x = 500;
   const result = game.entityAssets.initializeEntityFromDescriptor(
     1,

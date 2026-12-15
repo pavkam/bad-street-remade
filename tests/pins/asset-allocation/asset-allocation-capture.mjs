@@ -24,7 +24,6 @@ function newGame() {
   const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
 
   return game;
 }
@@ -281,10 +280,10 @@ export function captureAssetAllocation() {
         try {
           ok = fresh.entityAssets.replaceEntityAssetVariant(1, variantAt(request));
         } catch (error) {
-          // A direct variant has no lane; the recorded run failed reading the lane table at its
+          // A direct variant hangs at no height; the recorded run failed reading the lane table at its
           // "no lane" byte, which is this error now.
           ok =
-            error.message === 'A shared artwork variant has a lane'
+            error.message === 'A shared artwork variant hangs a set height above the street line'
               ? 'RangeError: Missing data at index 255'
               : String(error);
         }

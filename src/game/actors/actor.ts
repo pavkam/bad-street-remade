@@ -5,7 +5,7 @@ import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toSubpixels, wrapStep } from '../entities/coordinates.js';
-import { type Entity, FLOOR_ROW, heldArtwork, linkedOf } from '../entities/pool.js';
+import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
 import { ActionScript } from './action-script.js';
 import { type ReactionPhase, Reactions } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
@@ -202,9 +202,7 @@ export abstract class Actor {
         throw new Error('Actor has no artwork variant');
       }
 
-      const lane = variant.spawnLane;
-
-      this.state.y = lane === undefined ? FLOOR_ROW : this.game.entities.laneGroundRow(lane);
+      this.state.y = this.game.entities.groundRowOf(variant);
     } else {
       this.state.y = wrapPage(this.state.y + frame.verticalStep);
     }
