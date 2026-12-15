@@ -1,13 +1,14 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { LINKED_BEARING_DISTANCE, VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SpawnPreset } from '../entities/spawn_presets.js';
+import type { SpawnPreset } from '../entities/spawn-presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
 import {
   ActionMode,
   ActorDirection,
   BoundaryMode,
   Facing,
+  FramePhase,
   isUnusedEntityRole,
   LinkedState,
   SoundSequence,
@@ -22,7 +23,14 @@ import {
 } from './action.js';
 import { Actor } from './actor.js';
 import { sceneCoordinate, worldCoordinate, wrapStep } from '../entities/coordinates.js';
-import { ACTOR_RULES } from './rule-values.js';
+
+/** What each jump-momentum increase adds (the total saturates at a byte). */
+const JUMP_MOMENTUM_STEP = 65;
+/** The renderer's response count after the player's attacker heading is set from an actor. */
+const SIDE_RESPONSE_RENDERER_COUNT = 20;
+/** Pixels of the screen an actor must be strictly between to count as in its exit band. */
+const EXIT_BAND_START = 169;
+const EXIT_BAND_END = 221;
 
 export const RULES = {
   coordinatePeriod: 256,
@@ -107,15 +115,16 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
-    this.state.framePhase = 0;
+    this.state.framePhase = FramePhase.Pending;
   }
 
   face(mode: ActorFacing): void {
     if (mode === 'attacker-direction' || mode === 'attacker') {
-      this.state.direction = this.state.side;
+      this.state.direction = this.state.attackerHeading;
 
       if (mode === 'attacker') {
-        this.state.facing = this.state.side === ActorDirection.Left ? Facing.Right : Facing.Left;
+        this.state.facing =
+          this.state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
       }
     } else if (mode === 'forward' || mode === 'backward') {
       const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
@@ -153,7 +162,7 @@ export abstract class ActorWorld extends Actor<string> {
         this.state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
     }
 
-    this.state.framePhase = 0;
+    this.state.framePhase = FramePhase.Pending;
   }
 
   broadcast(signal: ActorSignal): void {
@@ -246,7 +255,7 @@ export abstract class ActorWorld extends Actor<string> {
       );
     }
 
-    linked.side = this.state.direction;
+    linked.attackerHeading = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
@@ -290,7 +299,7 @@ export abstract class ActorWorld extends Actor<string> {
    * can never be taken.
    */
   increaseJumpMomentum(): number {
-    const total = this.game.entities.jumpMomentum + ACTOR_RULES.jumpMomentumStep;
+    const total = this.game.entities.jumpMomentum + JUMP_MOMENTUM_STEP;
     // Saturating, so the stored momentum is already 0 to 255: its writers are this, the scheduler's
     // decay (floored at 0) and the pool's reset to 0.
     const progress = Math.min(total, BYTE_MASK);
@@ -300,14 +309,14 @@ export abstract class ActorWorld extends Actor<string> {
     return progress;
   }
 
-  setPlayerSideFromEntityProjectedX(): void {
+  setPlayerAttackerHeading(): void {
     const player = this.game.entities.playerEntitySlot;
 
-    this.game.entities.slot(player).side =
+    this.game.entities.slot(player).attackerHeading =
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
-    this.game.renderer.rendererResponseCount = ACTOR_RULES.sideResponseRendererCount;
+    this.game.renderer.rendererResponseCount = SIDE_RESPONSE_RENDERER_COUNT;
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */
@@ -318,9 +327,17 @@ export abstract class ActorWorld extends Actor<string> {
     );
   }
 
-  restoreEntityInterruptedAssetVariant(): void {
+  /**
+   * A transformation keeps the artwork the actor had before it (`previousAssetVariant`) so the
+   * actor can return to it once the interruption ends; see restoreAssetVariant.
+   */
+  saveAssetVariant(): void {
+    this.state.retainedAssetVariant = this.state.previousAssetVariant;
+  }
+
+  restoreAssetVariant(): void {
     // Every writer of an artwork variant stores a byte (a variant constant, NO_ARTWORK_VARIANT
-    // or an allocation result), so the swap between the two records needs no wrap.
+    // or an allocation result), so the copy between the two records needs no wrap.
     this.state.previousAssetVariant = this.state.retainedAssetVariant;
   }
 
@@ -373,7 +390,7 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.boundaryMode = BoundaryMode.None;
     const x = this.state.projectedX;
 
-    return x > ACTOR_RULES.despawnBandStart && x < ACTOR_RULES.despawnBandEnd;
+    return x > EXIT_BAND_START && x < EXIT_BAND_END;
   }
 
   /** Whether the player faces right. */

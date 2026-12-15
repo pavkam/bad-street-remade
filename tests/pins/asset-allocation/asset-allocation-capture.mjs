@@ -1,7 +1,7 @@
 // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
-import { SpawnPreset } from '../../../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { edgeOwnerState } from './owner-cells.mjs';
 import { propDoubledLinesOf } from '../../adapters/session-probe.mjs';
@@ -69,10 +69,10 @@ function ownerSnapshot(game) {
 }
 
 function actorSnapshot(game, slot) {
-  const { role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, descriptorKind } =
+  const { role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, spawnPreset } =
     game.entities.items[slot];
 
-  return [role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, descriptorKind].join(
+  return [role, assetVariant, previousAssetVariant, x, y, health, linkedSlot, spawnPreset].join(
     ',',
   );
 }
@@ -118,7 +118,6 @@ export function captureAssetAllocation() {
       const fresh = shared;
 
       fresh.entityAssets.resetEntityPool();
-      fresh.entities.requestedAssetVariant = 0;
       const releasedBefore = ownerSnapshot(fresh);
 
       for (const [slot, [variant, role]] of states.entries()) {
@@ -132,7 +131,6 @@ export function captureAssetAllocation() {
         [
           outcome(result),
           fresh.entities.items.map((actor) => `${actor.role}:${actor.assetVariant}`).join(' '),
-          fresh.entities.requestedAssetVariant,
           ownerSnapshot(fresh) === releasedBefore,
         ].join('|'),
       );
@@ -239,14 +237,7 @@ export function captureAssetAllocation() {
           ok = String(error);
         }
 
-        replace.push(
-          [
-            ok,
-            actorSnapshot(fresh, 1),
-            fresh.entities.requestedAssetVariant,
-            ownerSnapshot(fresh),
-          ].join('|'),
-        );
+        replace.push([ok, actorSnapshot(fresh, 1), ownerSnapshot(fresh)].join('|'));
       }
     }
   }

@@ -1,4 +1,4 @@
-import type { SpawnPreset } from './spawn_presets.js';
+import type { SpawnPreset } from './spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import {
   ALTERNATE_ARTWORK,
@@ -24,6 +24,7 @@ import {
   ENTITY_CAPACITY,
   EntityRole,
   Facing,
+  FramePhase,
   FrameState,
   LANE_BAND_HEIGHT,
   MotionPhase,
@@ -65,8 +66,6 @@ export class EntityAssets {
   findEntityUsingAssetVariantOrGroup(inputVariant: number): AssetAvailability {
     const variant = inputVariant & BYTE_MASK;
 
-    this.game.entities.requestedAssetVariant = variant;
-
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const current = this.game.entities.slot(entity).assetVariant;
 
@@ -99,7 +98,6 @@ export class EntityAssets {
   releaseEntityAssetStorage(entity: number): void {
     const variant = this.game.entities.slot(entity).assetVariant;
 
-    this.game.entities.requestedAssetVariant = variant;
     this.assignAssetVariantStorageOwner(variant, NO_OWNER);
   }
 
@@ -120,13 +118,12 @@ export class EntityAssets {
     }
 
     this.releaseEntityAssetStorage(entity);
-    this.game.entities.requestedAssetVariant = allocation.variant;
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
     actor.assetVariant = allocation.variant;
     const lane = requiredAt(this.game.definitions.variants, allocation.variant).spawnLane;
 
     actor.y = wrapRows(requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
-    actor.framePhase = 0;
+    actor.framePhase = FramePhase.Pending;
     actor.animationFrame = 0;
 
     return true;
@@ -194,9 +191,6 @@ export class EntityAssets {
       actor.assetVariant = NO_ARTWORK_VARIANT;
       actor.xFraction = 0;
       actor.x = 0;
-      actor.actionAuxiliary = 0;
-      actor.workspaceCell = 0;
-      actor.actionCounter = 1;
     }
 
     this.game.entities.playerEntitySlot = 0;
@@ -212,7 +206,7 @@ export class EntityAssets {
     actor.timeoutTrigger = 0;
     actor.frameDuration = 0;
     actor.frameSelector = FrameState.Uninitialized;
-    actor.framePhase = 255;
+    actor.framePhase = FramePhase.Unused;
     const native = this.game.actors.create(entity);
 
     native.initializeBehavior(behavior);
@@ -250,7 +244,7 @@ export class EntityAssets {
     const variant = allocation.variant;
 
     this.assignAssetVariantStorageOwner(variant, entity);
-    actor.descriptorKind = preset;
+    actor.spawnPreset = preset;
     actor.role = role;
 
     if (role === EntityKind.Player) {
@@ -266,13 +260,11 @@ export class EntityAssets {
     }
 
     actor.animationFrame = 0;
-    actor.workspaceCell = 0;
     actor.horizontalDelta = 0;
-    actor.boundaryState = 0;
+    actor.boundaryState = 'unset';
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.actionLockTicks = 1;
-    actor.framePhase = 1;
-    actor.renderMode = 4;
+    actor.framePhase = FramePhase.Resolved;
     actor.frameSelector = FrameState.Uninitialized;
     actor.motionPhase = MotionPhase.Inactive;
     actor.targetSlot = 255;
@@ -297,7 +289,7 @@ export class EntityAssets {
     }
 
     actor.y = height;
-    actor.initialYOrYCopy = height;
+    actor.groundRow = height;
 
     return { initialized: true, accepted: true, entity };
   }

@@ -4,7 +4,16 @@ import { ActionMode, Facing } from '../game-rules.js';
 import { type ActionSelection, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { GameActor } from './game-actor.js';
-import { ACTOR_RULES } from './rule-values.js';
+
+/** Screen pixels from CENTER_BAND_START up to (not including) CENTER_BAND_END count as the center. */
+const CENTER_BAND_START = 40;
+const CENTER_BAND_END = 121;
+/** Pixels within which the player is close enough to count as near. */
+const CLOSE_PLAYER_DISTANCE = 30;
+/** The player is left of center when its screen x is below this. */
+const CENTER_SIDE_THRESHOLD = 79;
+/** Where the carrier re-enters on the right (world units). */
+const RIGHT_ENTRY_POSITION = 479;
 
 /** Shared behavior for this actor family. */
 export abstract class ScalperBaseActor extends GameActor {
@@ -156,11 +165,11 @@ export abstract class ScalperBaseActor extends GameActor {
 
     const x = this.state.projectedX;
 
-    if (x >= ACTOR_RULES.centerBandStart && x < ACTOR_RULES.centerBandEnd) {
+    if (x >= CENTER_BAND_START && x < CENTER_BAND_END) {
       return true;
     }
 
-    const near = this.horizontalPlayerDistance() < ACTOR_RULES.closePlayerDistance;
+    const near = this.horizontalPlayerDistance() < CLOSE_PLAYER_DISTANCE;
 
     if (near) {
       this.state.linkedSlot = toByte(this.state.linkedSlot + 1);
@@ -171,12 +180,18 @@ export abstract class ScalperBaseActor extends GameActor {
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
     this.state.linkedSlot = 0;
-    const leftOfCenter = this.game.entities.player.projectedX < ACTOR_RULES.centerSideThreshold;
+    const leftOfCenter = this.game.entities.player.projectedX < CENTER_SIDE_THRESHOLD;
 
     if (!leftOfCenter) {
-      this.state.x = ACTOR_RULES.rightEntryPosition;
+      this.state.x = RIGHT_ENTRY_POSITION;
     }
 
     return leftOfCenter;
   }
 }
+
+/** The visible ticket scalper; the carrier behavior is shared in ScalperBaseActor. */
+export class ScalperActor extends ScalperBaseActor {}
+
+/** The scalper carrier with no visible picture, which still drops a bomb or heart. */
+export class InvisibleScalperActor extends ScalperBaseActor {}

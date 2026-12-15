@@ -48,12 +48,12 @@ export class GorillaAttackActor extends EffectActor {
     });
 
     for (;;) {
-      if (!this.isBelowRowTwenty()) {
+      if (!this.isAboveHighRowLimit()) {
         this.applyRandomHeightOffsetAndResetMotionPhase();
         this.face('forward');
         yield this.presentFrame(move.forwardSpin);
 
-        if (!this.interact(move.hit) && !this.isBelowRowTwenty()) {
+        if (!this.interact(move.hit) && !this.isAboveHighRowLimit()) {
           this.applyRandomHeightOffsetAndResetMotionPhase();
           this.face('backward');
           yield this.presentFrame(move.backwardSpin);
@@ -71,6 +71,6 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   compareLinkedCommandUnlessBypassed(): boolean {
-    return this.game.entities.linkedCommandBypass >= 1 || this.linkedCommandMatches();
+    return this.game.entities.linkedCommandBypass || this.linkedCommandMatches();
   }
 }

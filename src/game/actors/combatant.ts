@@ -5,14 +5,22 @@ import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
 import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { wrapPixels } from '../entities/coordinates.js';
+import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, BoundaryMode, Facing, SoundSequence } from '../game-rules.js';
 import { type ActionSelection, Impact } from './action.js';
 import type { ActorSequence } from './actor.js';
 import type { ActorInteraction } from './game-actor.js';
 import { GameActor } from './game-actor.js';
 import { isDepleted } from './actor-world.js';
-import { ACTOR_RULES } from './rule-values.js';
+
+/** The sound sequence number an impact response plays; music resumes after it. */
+const IMPACT_SOUND_SEQUENCE = 20;
+/** Pixels added to a stage's enemy reach to decide whether the player is within marginal reach. */
+const REACH_MARGIN = 8;
+/** On the second page the actor has cleared its side once it is more than this many pixels in. */
+const SECOND_PAGE_ENTRY_LIMIT = 37;
+/** On the first page the actor has cleared its side once it is left of this pixel. */
+const FIRST_PAGE_ENTRY_LIMIT = 24;
 
 /** Shared behavior for this actor family. */
 export abstract class CombatantActor extends GameActor {
@@ -62,7 +70,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  protected *playSteps(steps: readonly MoveStep[], hit?: ActorInteraction): ActorSequence {
+  *playSteps(steps: readonly MoveStep[], hit?: ActorInteraction): ActorSequence {
     for (const step of steps) {
       if (step.shiftBefore !== undefined) {
         this.nudge(step.shiftBefore);
@@ -164,10 +172,10 @@ export abstract class CombatantActor extends GameActor {
       yield* this.playSteps(move.lift);
 
       if (this.currentRoleIsFatty()) {
-        this.restoreMusicAfterSequenceTwenty();
+        this.restoreMusicAfterImpactSound();
 
         if (this.replaceAsset(move.restoreVariant)) {
-          this.setPlayerSideFromEntityProjectedX();
+          this.setPlayerAttackerHeading();
 
           for (const frame of move.fattyStruggle) {
             yield this.presentFrame(frame);
@@ -387,12 +395,12 @@ export abstract class CombatantActor extends GameActor {
     yield this.presentFrame(move.rise);
 
     if (this.replaceAsset(move.transformVariant)) {
-      this.saveEntityInterruptedAssetVariant();
+      this.saveAssetVariant();
       this.nudge(move.launchShift);
       yield this.presentFrame(move.launch);
 
       if (this.currentRoleIsFatty()) {
-        this.restoreMusicAfterSequenceTwenty();
+        this.restoreMusicAfterImpactSound();
 
         if (!this.replaceAsset(move.restoreVariant)) {
           yield this.presentFrame(move.landing);
@@ -401,7 +409,7 @@ export abstract class CombatantActor extends GameActor {
           return;
         }
 
-        this.setPlayerSideFromEntityProjectedX();
+        this.setPlayerAttackerHeading();
 
         for (const frame of move.fattyStruggle) {
           yield this.presentFrame(frame);
@@ -437,7 +445,7 @@ export abstract class CombatantActor extends GameActor {
         }
       }
 
-      this.restoreEntityInterruptedAssetVariant();
+      this.restoreAssetVariant();
 
       if (!this.replaceAsset(move.restoreVariant)) {
         yield this.remove();
@@ -545,14 +553,10 @@ export abstract class CombatantActor extends GameActor {
   }
 
   /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */
-  restoreMusicAfterSequenceTwenty(): void {
-    if (this.game.audio.soundSequence === ACTOR_RULES.impactSoundSequence) {
+  restoreMusicAfterImpactSound(): void {
+    if (this.game.audio.soundSequence === IMPACT_SOUND_SEQUENCE) {
       this.game.audio.soundSequence = SoundSequence.Music;
     }
-  }
-
-  saveEntityInterruptedAssetVariant(): void {
-    this.state.retainedAssetVariant = this.state.previousAssetVariant;
   }
 
   /**
@@ -561,8 +565,7 @@ export abstract class CombatantActor extends GameActor {
    */
   isPlayerWithinMarginalReach(): boolean {
     const threshold = wrapPixels(
-      this.game.levels.definition(this.game.session.active.variant).enemyReach +
-        ACTOR_RULES.variantDistanceMargin,
+      this.game.levels.definition(this.game.session.active.variant).enemyReach + REACH_MARGIN,
     );
 
     return this.horizontalPlayerDistance() < threshold;
@@ -576,10 +579,10 @@ export abstract class CombatantActor extends GameActor {
   passesEntryLimit(): boolean {
     const pageX = wrapPixels(this.state.x);
 
-    if (this.state.x >= ACTOR_RULES.worldHalf) {
-      return ACTOR_RULES.wrapExitLimit < pageX;
+    if (this.state.x >= PAGE_WIDTH) {
+      return SECOND_PAGE_ENTRY_LIMIT < pageX;
     }
 
-    return pageX < ACTOR_RULES.leftEntryLimit;
+    return pageX < FIRST_PAGE_ENTRY_LIMIT;
   }
 }

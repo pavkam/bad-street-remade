@@ -85,17 +85,11 @@ test('production functions and browser dependencies contain no CPU execution sca
     'bulldog',
     'karate-guy',
     'gorilla-attack',
-    'granny-purse',
     'karate-hands',
     'basketball',
     'fatty',
     'speech-bubble',
     'motorcyclist',
-    'invisible-scalper',
-    'flying-heart',
-    'invisible-projectile',
-    'scalper',
-    'bomb',
   ]) {
     assert.ok(inputs.includes(`src/game/actors/${name}.ts`));
   }

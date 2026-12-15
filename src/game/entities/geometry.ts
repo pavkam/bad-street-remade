@@ -4,6 +4,7 @@ import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../../data/actor
 import {
   ActionMode,
   Facing,
+  FramePhase,
   FrameState,
   isUnusedEntityRole,
   LANE_BAND_HEIGHT,
@@ -167,12 +168,12 @@ export class EntityGeometry {
     const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
     const floorDistance = wrapRows(toWorldUnits(hurt.floor));
     const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
-    const ground = target.initialYOrYCopy;
+    const ground = target.groundRow;
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const reachHeight = wrapRows(
       wrapRows(toWorldUnits(requiredAt(this.game.definitions.interactions, descriptor).height)) +
-        this.game.entities.slot(entity).initialYOrYCopy,
+        this.game.entities.slot(entity).groundRow,
     );
 
     return reachHeight >= highEdge && reachHeight <= lowEdge;
@@ -233,7 +234,7 @@ export class EntityGeometry {
     const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
 
     if (lane !== NO_LANE) {
-      actor.framePhase = 0;
+      actor.framePhase = FramePhase.Pending;
       const baseline = wrapRows(
         requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT,
       );
