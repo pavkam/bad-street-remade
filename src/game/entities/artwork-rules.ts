@@ -36,13 +36,20 @@ export interface AssetVariantDefinition {
 export const ArtworkVariant = {
   /** Tall narrow sprite on the left half of the large-sprite area. Pairs with `TallRight`. */
   TallLeft: 0,
+  /** Right twin of `TallLeft`: the allocator falls back to it when `TallLeft` is taken (ALTERNATE_ARTWORK). */
   TallRight: 1,
   /** Wide sprite across the upper rows; speech bubbles use it. */
   UpperBand: 2,
+  /**
+   * No kind selects it. Kept because the layout pin (tests/artwork-layout.test.mjs: size, lanes, cells,
+   * conflicts) and the entity-residue fixture cover variants 0 to 9, so the numbering has no hole.
+   */
   LowerBand: 3,
   /** Ordinary enemy sprite on the lower left. Pairs with `LowerRight`. */
   LowerLeft: 4,
+  /** Right twin of `LowerLeft`; see `TallRight`. */
   LowerRight: 5,
+  /** No kind selects it; kept for the same reason as `LowerBand`. */
   ThreeColumns: 6,
   /** Covers the whole large-sprite area; the motorcyclist uses it. */
   FullField: 7,
