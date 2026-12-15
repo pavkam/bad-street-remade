@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
-import { EntityRole } from '../../../dist/game/game-rules.js';
+import { EntityRole } from '../../../dist/game/entities/entity-slots.js';
 import {
   boundaryResponseHeldOf,
   entryScoreOf,

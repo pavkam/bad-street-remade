@@ -98,6 +98,22 @@ export function pollControls(input, source) {
   return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
 }
 
+// A control source that speaks the old stored form: each read returns the raw active-low byte the
+// original's port gave (a clear bit is a pressed button). The game now sees the pressed mask; the
+// adapter keeps the last raw byte, which the fixtures recorded as `activeLowControls`.
+export function activeLowSource(readRaw) {
+  let last = 0;
+
+  return {
+    readHeldButtons: (device) => {
+      last = readRaw(device);
+
+      return ~last & 0xff;
+    },
+    activeLow: () => last,
+  };
+}
+
 // The conflict table the original kept: 255 where opposite directions are held together, else 0.
 export function directionConflictOf(controls) {
   const value = opposingDirectionsHeld(controls & 15) ? 255 : 0;

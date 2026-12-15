@@ -6,11 +6,11 @@ import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
-import { ActionMode, BoundaryMode, Facing, SoundSequence } from '../game-rules.js';
-import { type ActionSelection, Impact } from './action.js';
+import { ActionMode, type ActionSelection, Impact } from './action.js';
+import { BoundaryMode, Facing } from '../entities/motion-rules.js';
+import { SoundSequence } from '../../data/sound-cues.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
-import type { ActorInteraction } from './game-actor.js';
-import { GameActor } from './game-actor.js';
+import { type ActorInteraction, GameActor } from './game-actor.js';
 import { isDepleted } from './actor-world.js';
 
 /** The sound sequence number an impact response plays; music resumes after it. */

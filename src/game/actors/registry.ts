@@ -1,11 +1,11 @@
 import type { GameComponents } from '../components.js';
-import { requiredAt } from '../encoding.js';
+import { EntityKind } from '../entities/kinds.js';
 import type { Entity } from '../entities/pool.js';
-import { isUnusedEntityRole } from '../game-rules.js';
+import { isUnusedEntityRole } from '../entities/entity-slots.js';
 import type { ActorServices, ActorUpdate } from './actor.js';
 import type { GameActor } from './game-actor.js';
 
-/** What the roster constructs for an entity: a native class per kind. */
+/** What the roster constructs for an entity of one kind. */
 export type ActorClass = new (game: GameComponents, slot: number, state: Entity) => GameActor;
 import { MafiosoActor } from './mafioso.js';
 import { BasketBallerActor } from './basket-baller.js';
@@ -29,31 +29,34 @@ import {
 } from './thrown-object.js';
 import { PlayerActor } from './player.js';
 
-/** The actor class of every entity kind, indexed by kind. */
-export const ACTOR_CLASSES: readonly ActorClass[] = [
-  PlayerActor,
-  MafiosoActor,
-  BasketBallerActor,
-  MafiosoBladeActor,
-  GrannyActor,
-  GorillaActor,
-  BulldogActor,
-  KarateGuyActor,
-  GorillaAttackActor,
-  GrannyPurseActor,
-  KarateHandsActor,
-  BasketballActor,
-  FattyActor,
-  SpeechBubbleActor,
-  MotorcyclistActor,
-  InvisibleScalperActor,
-  FlyingHeartActor,
-  InvisibleProjectileActor,
-  ScalperActor,
-  BombActor,
-];
+/** The actors a game is built from: the class that plays each entity kind, keyed by kind. */
+export type ActorClasses = Readonly<Record<number, ActorClass>>;
 
-/** Assembles one native class per actor identity and owns each live instance. */
+/** The built-in actor of every entity kind; the compiler checks that none is missing. */
+export const ACTOR_CLASSES: Readonly<Record<EntityKind, ActorClass>> = {
+  [EntityKind.Player]: PlayerActor,
+  [EntityKind.Mafioso]: MafiosoActor,
+  [EntityKind.BasketBaller]: BasketBallerActor,
+  [EntityKind.MafiosoBlade]: MafiosoBladeActor,
+  [EntityKind.Granny]: GrannyActor,
+  [EntityKind.Gorilla]: GorillaActor,
+  [EntityKind.Bulldog]: BulldogActor,
+  [EntityKind.KarateGuy]: KarateGuyActor,
+  [EntityKind.GorillaAttack]: GorillaAttackActor,
+  [EntityKind.GrannyPurse]: GrannyPurseActor,
+  [EntityKind.KarateHands]: KarateHandsActor,
+  [EntityKind.Basketball]: BasketballActor,
+  [EntityKind.Fatty]: FattyActor,
+  [EntityKind.SpeechBubble]: SpeechBubbleActor,
+  [EntityKind.Motorcyclist]: MotorcyclistActor,
+  [EntityKind.InvisibleScalper]: InvisibleScalperActor,
+  [EntityKind.FlyingHeart]: FlyingHeartActor,
+  [EntityKind.InvisibleProjectile]: InvisibleProjectileActor,
+  [EntityKind.Scalper]: ScalperActor,
+  [EntityKind.Bomb]: BombActor,
+};
+
+/** Builds the actor for each occupied entity slot from its kind's class and owns each live instance. */
 export class ActorRoster {
   private readonly instances = new Map<number, GameActor>();
 
@@ -84,7 +87,12 @@ export class ActorRoster {
     }
 
     const state = this.game.entities.slot(slot);
-    const ActorClass = requiredAt(this.game.actorClasses, state.role);
+    const ActorClass = this.game.actorClasses[state.role];
+
+    if (!ActorClass) {
+      throw new RangeError(`No actor class is registered for entity kind ${String(state.role)}`);
+    }
+
     const actor = new ActorClass(this.game, slot, state);
 
     this.instances.set(slot, actor);

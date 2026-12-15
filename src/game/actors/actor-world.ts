@@ -5,22 +5,17 @@ import type { SpawnPreset } from '../entities/spawn-presets.js';
 import { BYTE_MASK, isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
 import {
   ActionMode,
-  ActorDirection,
-  BoundaryMode,
-  Facing,
-  FramePhase,
-  isUnusedEntityRole,
-  LinkedState,
-  SoundSequence,
-} from '../game-rules.js';
-import { additionForPoints } from '../session/score-value.js';
-import {
   type ActorControl,
   type ActorSignal,
   createActorControl,
+  LinkedState,
   sameIdentity,
   type SpawnBehavior,
 } from './action.js';
+import { ActorDirection, BoundaryMode, Facing, FramePhase } from '../entities/motion-rules.js';
+import { isUnusedEntityRole } from '../entities/entity-slots.js';
+import { SoundSequence } from '../../data/sound-cues.js';
+import { additionForPoints } from '../session/score-value.js';
 import { Actor } from './actor.js';
 import { sceneCoordinate, worldCoordinate, wrapStep } from '../entities/coordinates.js';
 

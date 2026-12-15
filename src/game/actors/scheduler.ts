@@ -1,5 +1,5 @@
 import type { GameComponents } from '../components.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
+import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import type { ActorServices } from './actor.js';
 

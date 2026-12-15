@@ -24,7 +24,7 @@ export function actorFixture(preset) {
 
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 150;
-  const controls = { readActiveLowControls: () => 31 };
+  const controls = { readHeldButtons: () => 0 };
   const services = game.actionFrames.createEntityActionServices({ controls, redrawLives() {} });
 
   return { game, services };
