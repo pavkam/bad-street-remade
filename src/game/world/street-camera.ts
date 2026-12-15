@@ -1,4 +1,4 @@
-import type { LevelScrollGate } from '../levels/definition.js';
+import type { ScrollGate } from '../streets/definition.js';
 import type { RandomInteger } from '../random.js';
 
 const COLUMN_PIXELS = 8;
@@ -70,7 +70,7 @@ export class StreetCamera {
     }
   }
 
-  advance(gate: LevelScrollGate): number {
+  advance(gate: ScrollGate): number {
     const distancePixels = gate === 'scrolling' ? this.stepPixels : 0;
 
     if (distancePixels === 0) {

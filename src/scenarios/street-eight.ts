@@ -1,8 +1,8 @@
 import { cast } from './cast.js';
 import { SpawnBehavior } from '../game/actors/action.js';
-import { GREEN_LEVEL_PALETTE } from '../game/levels/appearance.js';
-import type { LevelDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 /** The progression visits variant 8 after variant 9, as the original stage order does. */
@@ -15,8 +15,8 @@ export const eighthStreet = {
   enemyReach: 32,
   fastMomentum: true,
   backgroundLayout: 2,
-  colors: GREEN_LEVEL_PALETTE,
-} as const satisfies LevelDefinition;
+  colors: GREEN_STREET_PALETTE,
+} as const satisfies StreetDefinition;
 
 export type EighthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
