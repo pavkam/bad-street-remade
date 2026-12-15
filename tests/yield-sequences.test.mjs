@@ -144,6 +144,74 @@ const SCENARIOS = {
       isPlayerWithinLeapRange: [true],
     },
   },
+  'lift: the held lift ends when the grab is released': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'finishLiftReaction',
+  },
+  'lift: the lift asset is restored': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'restoreLiftAsset',
+  },
+  'combo: held until the link is ready, then pulled and pushed': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'heldComboReaction',
+    scripted: { repeat: [true, false, true, true, false], isStaminaDepleted: [true, false] },
+  },
+  'combo: finishes interruptible': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'finishComboReaction',
+  },
+  'held strike: sways and lunges while stamina lasts': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'heldStrikeReaction',
+    scripted: { isStaminaDepleted: [true, false, false] },
+  },
+  'held strike: finishes with a skid': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'finishHeldStrikeReaction',
+  },
+  'knockback: linked knockback slides while the link is active': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'linkedKnockback',
+    scripted: { linkedActionActive: [true, true, false] },
+  },
+  'hit: low': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'lowHitReaction',
+  },
+  'hit: upper': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'upperHitReaction',
+  },
+  'hit: forward': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'forwardHitReaction',
+  },
+  'hit: stopped': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'stoppedHitReaction',
+  },
+  'hit: small': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'smallHitReaction',
+  },
+  'hit: airborne': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'airborneHitReaction',
+  },
+  'hit: linked': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'linkedHitReaction',
+  },
+  'hit: grounded and refreshed': {
+    preset: SpawnPreset.MafiosoFromRight,
+    method: 'groundAndRefresh',
+  },
+  'knockback: bulldog times out': {
+    preset: SpawnPreset.Bulldog,
+    method: 'timeoutKnockback',
+    scripted: { linkedActionActive: [true, false] },
+  },
   'walk: the standard walk': {
     preset: SpawnPreset.MafiosoFromRight,
     script: (actor) => standardWalk(actor),
@@ -218,6 +286,30 @@ const SCENARIOS = {
 
 // Recorded on the generators before they were split.
 const PINNED = {
+  'lift: the held lift ends when the grab is released':
+    'e3e89f6bc5056eb2cd2122e8a32381f10747535b34a788e4c8bdedf9d05c41d8',
+  'lift: the lift asset is restored':
+    '86bf3c1d839a92b57ac055efb50bb63eb574182ce5216b74a0466c9dde378ff0',
+  'combo: held until the link is ready, then pulled and pushed':
+    'ee5e460cb6ddb6647f2326c14bc6f4ae54dc19f63e9ace17bbbacb11294ed186',
+  'combo: finishes interruptible':
+    'd16ed6f3f0b563caf8c77b22a7c6b2a783e806a71d6bdb4e2a081aa55538922c',
+  'held strike: sways and lunges while stamina lasts':
+    'f421379a6e344dcacca2a929689ca2c31f07499ba7d5faa28e432d8f610bc7f1',
+  'held strike: finishes with a skid':
+    'f3d5c61a0b767961c30a58f46e6798c784ffdc83d928d1a595ba81932fe83c5e',
+  'knockback: linked knockback slides while the link is active':
+    'aa257521b6457d486257f7866acc4afb341948a5c16a35efad4308353e344b3b',
+  'hit: low': '6487fe84a7ce34213618bc076bb27a1f0d2bfeb3528730c55175352540670b45',
+  'hit: upper': 'd504d9f33fbe81f32c9b173ed282afe4ab959617bf888b837f2b0616d1b755d3',
+  'hit: forward': 'ac985dd4622ccf3b5c956a32c5105966d6a3db6fcda76e90c4705a673e27e27a',
+  'hit: stopped': '6e6723088f08823e55e75f0654661489b67f71f75ff52e1fec27f2526232c742',
+  'hit: small': '3e8b0e0b4e29a698f9ef796965fb91301d2bc281ba8de1cdfca80ea6e59354d7',
+  'hit: airborne': '51ecd4846ffbf537e5a1f4f6db0ea91073e398977fdc3b9ceadee0ee9e728f84',
+  'hit: linked': 'b5a5b68f57bdb0eab426b8ce79624969b85afb6e3013d2684a800c2321badc8e',
+  'hit: grounded and refreshed': 'e25abec06b75fcec6e0e72f1874b12f22ccc433592f44cc1c79adc3ad402aa6f',
+  'knockback: bulldog times out':
+    'f7649cd7f8debde34be566103693915d387dbf13c2033695a9e1943c7c7fc1de',
   'transformed hit: curls, spins and gets up':
     '52f2ffe96a52ea6ae4a74d19f8fef344c1174b333264540acff2a2c3caabb153',
   'transformed hit: spins until stamina is gone':
