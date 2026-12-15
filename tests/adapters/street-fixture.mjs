@@ -50,12 +50,12 @@ export function scheduleFixture(variant, checkpoint, scenario) {
     for (let slot = 0; slot < game.entities.items.length; slot++) {
       const actor = game.entities.items[slot];
 
-      if (slot === game.entities.playerEntitySlot || actor.role === 255) {
+      if (slot === game.entities.playerEntitySlot || actor.role === undefined) {
         continue;
       }
 
       game.entityAssets.releaseEntityAssetStorage(slot);
-      actor.role = 255;
+      actor.role = undefined;
       actor.artwork = undefined;
     }
   }
@@ -98,7 +98,7 @@ export function scheduleDigest(level, entry, path) {
     const result = advance(count);
     const encounter = game.stage.encounter;
     const actors = game.entities.items.map(({ role, health, timeoutTrigger, x, y }) => [
-      role,
+      role ?? 255,
       health,
       timeoutTrigger,
       x,

@@ -2,7 +2,6 @@ import { ActionMode, type Impact } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing, FramePhase } from './motion-rules.js';
-import { isUnusedEntityRole } from './entity-slots.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
@@ -98,7 +97,7 @@ export class EntityGeometry {
   measureNearAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
 
-    if (actor.geometryFacing === Facing.Right) {
+    if (actor.committedFacing === Facing.Right) {
       return 0;
     }
 
@@ -107,7 +106,7 @@ export class EntityGeometry {
 
   measureFarAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
-    const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
+    const width = actor.committedFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
 
     return wrapPage(width);
   }
@@ -115,12 +114,12 @@ export class EntityGeometry {
   /** Where `candidate` can be hit along x, in world units wrapped to the world. */
   hurtExtentOf(candidate: number): HorizontalExtent {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(target.geometryPose).hurt;
+    const hurt = this.frameDefinition(target.committedPose).hurt;
 
     return horizontalExtent(
       target.projectedX,
-      target.geometryFacing !== Facing.Right,
-      this.frameAnchor(target.geometryPose),
+      target.committedFacing !== Facing.Right,
+      this.frameAnchor(target.committedPose),
       hurt.near,
       hurt.far,
     );
@@ -139,8 +138,8 @@ export class EntityGeometry {
     const target = this.entities.slot(candidate);
     const reachExtent = horizontalExtent(
       actor.projectedX,
-      actor.geometryFacing !== Facing.Right,
-      this.frameAnchor(actor.geometryPose),
+      actor.committedFacing !== Facing.Right,
+      this.frameAnchor(actor.committedPose),
       reach.near,
       reach.far,
     );
@@ -157,7 +156,7 @@ export class EntityGeometry {
     reach: InteractionDefinition,
   ): boolean {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(target.geometryPose).hurt;
+    const hurt = this.frameDefinition(target.committedPose).hurt;
     const floorDistance = wrapPage(hurt.floor);
     const ceilingDistance = wrapPage(hurt.ceiling);
     const ground = target.groundRow;
@@ -201,7 +200,7 @@ export class EntityGeometry {
 
     for (let candidate = 4; candidate >= 0; candidate--) {
       if (
-        isUnusedEntityRole(this.entities.slot(candidate).role) ||
+        this.entities.slot(candidate).role === undefined ||
         candidate === player ||
         !this.candidateAcceptsInteractionAction(candidate, interaction.action)
       ) {

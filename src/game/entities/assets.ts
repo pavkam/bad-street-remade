@@ -8,8 +8,8 @@ import {
   type AssetVariantDefinition,
   ownerRecordSlot,
 } from './artwork-rules.js';
-import { ActorDirection, BoundaryMode, Facing, FramePhase, MotionPhase } from './motion-rules.js';
-import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
+import { ActorDirection, BoundaryMode, FramePhase, headingOf } from './motion-rules.js';
+import { ENTITY_CAPACITY } from './entity-slots.js';
 
 import { requiredAt } from '../encoding.js';
 
@@ -148,7 +148,7 @@ export class EntityAssets {
       }
 
       this.releaseEntityAssetStorage(entity);
-      actor.role = EntityRole.Unused;
+      actor.role = undefined;
       actor.artwork = undefined;
       break;
     }
@@ -182,8 +182,8 @@ export class EntityAssets {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = this.entities.slot(entity);
 
-      actor.motionPhase = MotionPhase.Inactive;
-      actor.role = EntityRole.Unused;
+      actor.motionPhase = undefined;
+      actor.role = undefined;
       actor.artwork = undefined;
       actor.xFraction = 0;
       actor.x = 0;
@@ -203,7 +203,7 @@ export class EntityAssets {
     actor.frameDuration = 0;
     actor.frameStarted = false;
     actor.selectedPose = undefined;
-    actor.framePhase = FramePhase.Unused;
+    actor.framePhase = undefined;
     const created = this.actors.create(entity);
 
     created.initializeBehavior(behavior);
@@ -269,7 +269,7 @@ export class EntityAssets {
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.framePhase = FramePhase.Resolved;
     actor.selectedPose = undefined;
-    actor.motionPhase = MotionPhase.Inactive;
+    actor.motionPhase = undefined;
     actor.target = undefined;
     actor.actionLockTicks =
       variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;
@@ -288,8 +288,8 @@ export class EntityAssets {
       definition.timeoutSeconds === undefined ? null : timeoutSteps(definition.timeoutSeconds);
     actor.x = x;
     actor.facing = facing;
-    actor.geometryFacing = facing;
-    actor.direction = facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+    actor.committedFacing = facing;
+    actor.direction = headingOf(facing);
     actor.y = row;
     actor.groundRow = row;
   }

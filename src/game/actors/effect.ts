@@ -3,7 +3,7 @@ import { VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { requiredAt } from '../encoding.js';
 import { wrapPage } from '../world/projection.js';
 import { Actor, type ActorSequence, type BehaviorFactory } from './actor.js';
-import { BoundaryMode, Facing } from '../entities/motion-rules.js';
+import { BoundaryMode, headingOf } from '../entities/motion-rules.js';
 
 /** Rows: an actor above this one is "below row twenty" (rows count down the screen). */
 const HIGH_ROW_LIMIT = 20;
@@ -115,16 +115,9 @@ export abstract class EffectActor extends Actor {
     return { ticksRemaining: recovery.ticksRemaining, finished: recovery.ticksRemaining === 0 };
   }
 
-  /**
-   * Copies whether the linked actor faces left The decision it hands the script is
-   * always "clear", whichever way the linked actor faces.
-   */
-  copyLinkedMovementFacing(): boolean {
-    const linked = this.state.linked;
-
-    this.state.movingLeft = linked.facing === Facing.Left;
-
-    return this.state.movingLeft;
+  /** The motion heads the way the linked actor faces. */
+  copyLinkedMovementFacing(): void {
+    this.state.motionHeading = headingOf(this.state.linked.facing);
   }
 
   /**

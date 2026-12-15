@@ -5,7 +5,7 @@ import {
   BoundaryMode,
   Facing,
   FramePhase,
-  MotionPhase,
+  headingOf,
 } from '../entities/motion-rules.js';
 import { ControlButton } from '../input/control-button.js';
 
@@ -72,8 +72,7 @@ function requestLifecycleAction(actor: Actor): void {
 }
 
 function selectFacing(actor: Actor, selection: ActionSelection): void {
-  actor.state.direction =
-    actor.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+  actor.state.direction = headingOf(actor.state.facing);
   actor.control.lastSelection = selection;
 }
 
@@ -91,10 +90,10 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
 
   actor.state.actionMode = ActionMode.Interruptible;
   actor.state.motionRate = 0;
-  actor.state.movingLeft = false;
+  actor.state.motionHeading = ActorDirection.Right;
   actor.state.linkedState = LinkedState.Idle;
   actor.state.boundaryMode = BoundaryMode.Offscreen;
-  actor.state.motionPhase = MotionPhase.Inactive;
+  actor.state.motionPhase = undefined;
   actor.beginBehavior(selection.behavior);
 
   return true;
