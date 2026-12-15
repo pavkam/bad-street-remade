@@ -34,10 +34,10 @@ export interface ActorUpdate {
 }
 
 /** One actor drives one entity record (its slot in the pool) with a running script. */
-export abstract class Actor<Animation extends string> {
+export abstract class Actor {
   protected sequence: Script | undefined;
   protected servicesValue: ActorServices | undefined;
-  protected animationValue: Animation | null = null;
+  protected animationValue: string | null = null;
   framesPresented = 0;
   removed = false;
   lastFrame: ActorFrame | null = null;
@@ -48,9 +48,9 @@ export abstract class Actor<Animation extends string> {
     readonly state: Entity,
   ) {}
 
-  protected abstract createAnimation(animation: Animation): Script;
+  protected abstract createAnimation(animation: string): Script;
 
-  get animation(): Animation | null {
+  get animation(): string | null {
     return this.animationValue;
   }
 
@@ -58,7 +58,7 @@ export abstract class Actor<Animation extends string> {
     return this.sequence !== undefined;
   }
 
-  start(animation: Animation): void {
+  start(animation: string): void {
     this.stop();
     this.animationValue = animation;
     this.framesPresented = 0;

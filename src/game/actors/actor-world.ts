@@ -74,7 +74,7 @@ export type ActorFacing =
  * actors, striking others and measuring against the player. The action machinery that decides
  * when these happen lives in GameActor.
  */
-export abstract class ActorWorld extends Actor<string> {
+export abstract class ActorWorld extends Actor {
   readonly control: ActorControl = createActorControl();
 
   sound(selection: number): void {
@@ -301,11 +301,9 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   /**
-   * Original 0000:5609 (an action-script callback; its carry flag is the script's decision).
-   * It adds 0x41 to the momentum byte at 0x759f, saturating at 0xff, and every path reaches the
-   * single `CLC; RET` at 5615 (the only jump into 5612 is the `JNC` at 560e, and nothing jumps
-   * to 5615), so its decision is always "clear": the decision the tucked jump arc once hung on
-   * can never be taken.
+   * Adds one step of jump momentum, saturating at the maximum (original 0000:5609). Whatever it
+   * returns, the script's decision after it is always "clear", so the tucked jump arc that once
+   * hung on that decision can never be taken (verified at 5609 to 5615).
    */
   increaseJumpMomentum(): number {
     const total = this.game.entities.jumpMomentum + JUMP_MOMENTUM_STEP;
@@ -355,10 +353,8 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   /**
-   * Original 0000:5a52 (script callback): copies whether the linked entity faces left. Its last
-   * flag-setting instruction is `OR AL,AL` at 5a5c, which clears carry, and the `MOV`s after it
-   * leave flags alone, so the decision it hands the script is always "clear" (the only jump into
-   * its tail is the `JZ` at 5a5e; nothing jumps to its `RET`).
+   * Copies whether the linked actor faces left (original 0000:5a52). The decision it hands the
+   * script is always "clear", whichever way the linked actor faces (verified at 5a52 to 5a67).
    */
   copyLinkedMovementFacing(): boolean {
     const linked = this.game.entities.slot(this.state.linkedSlot);
@@ -369,10 +365,8 @@ export abstract class ActorWorld extends Actor<string> {
   }
 
   /**
-   * Original 0000:5a67 (script callback): stores a random 0 to 3 as the vertical phase. The random
-   * routine at 0061 can only return by falling through its `JNC 0061` at 0080, which means carry is
-   * set, and the stores after the call leave flags alone, so the decision it hands the script is
-   * always "set".
+   * Stores a random 0 to 3 as the vertical phase (original 0000:5a67). The decision it hands the
+   * script is always "set" (verified at 5a67 and the random routine at 0061).
    */
   chooseRandomHeightPhase(): number {
     const index = this.game.randomInteger(VERTICAL_MOTION_STEPS.length);
