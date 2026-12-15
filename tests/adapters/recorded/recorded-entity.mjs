@@ -194,6 +194,11 @@ export function recordedPool(pool) {
     // The granny's chance was recorded as the threshold a draw of 200 must reach: 200 minus twice
     // the percent. The recordings only hold the starting 200 (no chance); a table threshold of 200
     // or more, which can never be reached, is stored as no chance and does not come back.
+    // The original's register for the entity whose script is running; an actor holds its own slot now.
+    if (field === 'playerEntitySlot') {
+      recorded.currentEntitySlot = 0;
+    }
+
     if (field === 'grannyThrowChancePercent') {
       recorded.rewardThreshold = 200 - 2 * value;
       continue;

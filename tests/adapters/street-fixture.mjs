@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import { presetNumber, roleByte } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
+import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents(() => 0);
@@ -74,7 +75,7 @@ export function scheduleFixture(variant, checkpoint, scenario) {
         removeOpponents();
       }
 
-      return game.stage.advanceEncounters();
+      game.stage.advanceEncounters();
     },
   };
 }
@@ -84,10 +85,21 @@ export function scheduleDigest(level, entry, path) {
   const { game, advance } = scheduleFixture(level, entry, path);
   const digest = createHash('sha256');
   let count = 0;
+  // The entities the encounter brought into the pool during the update it is advanced in.
+  let spawned = 0;
+  // Whether the street's own player spawn is still to come: the original held this as a flag until the
+  // player spawn was accepted.
+  let playerPending = true;
   const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
 
   game.entityAssets.initializeEntityFromDescriptor = (...args) => {
     const result = allocate(...args);
+
+    spawned += Number(result.initialized);
+
+    if (args[1] === SpawnPreset.Player && result.accepted) {
+      playerPending = false;
+    }
 
     digest.update(
       JSON.stringify([
@@ -102,7 +114,8 @@ export function scheduleDigest(level, entry, path) {
   };
 
   for (; count < 960 && !game.stage.encounter.finished; count++) {
-    const result = advance(count);
+    spawned = 0;
+    advance(count);
     const encounter = game.stage.encounter;
     const actors = game.entities.items.map(({ role, health, timeoutTrigger, x, y }) => [
       roleByte(role),
@@ -116,10 +129,10 @@ export function scheduleDigest(level, entry, path) {
       JSON.stringify([
         count,
         game.camera.worldColumn,
-        result.spawned,
+        spawned,
         game.session.active.checkpoint,
         encounter.scrollGate,
-        encounter.initialPlayerPending,
+        playerPending,
         encounter.unavailableSpawn,
         encounter.finished,
         actors,

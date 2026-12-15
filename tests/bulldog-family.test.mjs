@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
-import { actorSpawns } from '../dist/game/actors/families.js';
+import { actorSpawns } from './adapters/shipped.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { legacyMoves } from './adapters/recorded/legacy-names.mjs';

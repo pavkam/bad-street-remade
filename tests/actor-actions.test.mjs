@@ -4,6 +4,7 @@ import { ActorSignal, Impact } from '../dist/game/actors/action.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { buttonsOf, ControlButton } from './adapters/buttons.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
+import { isRunning } from './adapters/engine-views.mjs';
 
 test('an actor owns isolated action state and disposes it when its slot is reused', () => {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
@@ -19,7 +20,7 @@ test('an actor owns isolated action state and disposes it when its slot is reuse
 
   assert.notEqual(replacement, actor);
   assert.equal(replacement.control.pending, null);
-  assert.equal(actor.running, false);
+  assert.equal(isRunning(actor), false);
 });
 
 test('projectile follow-ups use the linked target recovery policy for physical input and impacts', () => {

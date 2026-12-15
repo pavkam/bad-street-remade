@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { BrowserGame } from '../dist/game.js';
 import { BadstrGame, GameExit } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK as embedded } from '../dist/resources.js';
+import { pendingKeys } from './adapters/engine-views.mjs';
 
 /** Native browser services are mocked at the boundary; the real game components are assembled. */
 function harness(t) {
@@ -415,7 +416,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
 
   send('keydown', 'F1', 'F1');
   send('keydown', 'F1', 'F1', { repeat: true });
-  assert.equal(active.keyboard.pending, 2);
+  assert.equal(pendingKeys(active.keyboard), 2);
   assert.equal(active.pollKey(), 'F1');
   assert.equal(active.components.audio.soundEnabled, sound);
   send('keydown', 'ArrowLeft', 'ArrowLeft');

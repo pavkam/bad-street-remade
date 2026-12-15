@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { panoramaColumns } from '../dist/game/rendering/scene/panorama.js';
 import { endColumnOf } from '../dist/game/streets/scenery.js';
-import { ORIGINAL_STREETS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
 const manifests = new Map(

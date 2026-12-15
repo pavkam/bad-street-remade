@@ -2,7 +2,7 @@ import { prepareAction } from './action-cycle.js';
 import type { ActorContext } from './context.js';
 import type { EntityKind } from '../entities/kinds.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
-import type { Actor, ActorServices, ActorUpdate } from './actor.js';
+import type { Actor } from './actor.js';
 
 /** What the roster constructs for an entity of one kind. */
 export type ActorClass = new (game: ActorContext, slot: number, state: Entity) => Actor;
@@ -78,15 +78,5 @@ export class ActorRoster {
     for (const { slot } of this.game.entities.inUse()) {
       prepareAction(this.create(slot));
     }
-  }
-
-  advanceFrame(slot: number, services: ActorServices): ActorUpdate {
-    const actor = this.instances.get(slot);
-
-    if (!actor) {
-      throw new Error(`Actor slot ${String(slot)} has not been initialized`);
-    }
-
-    return actor.advance(services);
   }
 }

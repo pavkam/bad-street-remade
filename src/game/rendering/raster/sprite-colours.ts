@@ -43,7 +43,7 @@ export interface SpriteColour {
  * index 0. Two pairs of entries look alike: `blackAlt` repeats black, and `lightRed` and
  * `lightRedAlt` are the same red with their own inks and dithers.
  */
-export const SPRITE_COLOURS = {
+const SPRITE_COLOURS = {
   black: { ega: Ink.black, cga: solid(0) },
   blue: { ega: Ink.blue, cga: stripes(2, 1, 0, 0) }, // magenta and cyan streaks
   green: { ega: Ink.green, cga: speckle(0, 1, 0) }, // cyan with sparse background

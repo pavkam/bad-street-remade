@@ -356,12 +356,11 @@ export function cueNames(soundCueId) {
 
 /**
  * Reads every cue of a score directory. `names` are the cues the game requests (`cueNames`), so a
- * file is known only by its cue; `recorded` optionally numbers cues the way the recordings do (the
- * tests', see tests/adapters/recorded/cue-numbers.mjs), which the game itself never needs. Cues in the
+ * file is known only by its cue. Cues in the
  * `unreachableDirectory` are ones no actor requests; they are test evidence, read so the recordings
  * of the original can still be compared, and flagged so the browser build leaves them out.
  */
-export async function readScore(directory, names, unreachableDirectory, recorded = {}) {
+export async function readScore(directory, names, unreachableDirectory) {
   const library = 'instruments.patches';
   const patches = parseInstruments(library, await readFile(join(directory, library), 'utf8'));
   const cues = [];
@@ -378,7 +377,7 @@ export async function readScore(directory, names, unreachableDirectory, recorded
         lines(file, source).next().value.fail('no sound cue has this name');
       }
 
-      cues.push({ ...cue, id: recorded[cue.name], shipped });
+      cues.push({ ...cue, shipped });
     }
   }
 
@@ -389,7 +388,7 @@ export async function readScore(directory, names, unreachableDirectory, recorded
   }
 
   return {
-    cues: cues.sort((a, b) => (a.id ?? 0) - (b.id ?? 0) || a.name.localeCompare(b.name)),
+    cues: cues.sort((a, b) => a.name.localeCompare(b.name)),
     patches: Object.fromEntries(patches),
   };
 }

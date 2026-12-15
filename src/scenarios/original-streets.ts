@@ -28,7 +28,5 @@ export const ORIGINAL_SCENARIOS: readonly StreetScenario[] = [
   { definition: tenthStreet, play: playTenthStreet },
 ];
 
-export const STREET_DEFINITIONS = ORIGINAL_SCENARIOS.map((scenario) => scenario.definition);
-
 /** The ten streets of the original game. */
 export const ORIGINAL_STREETS = new StreetRegistry(ORIGINAL_SCENARIOS);

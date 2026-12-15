@@ -14,7 +14,7 @@ import { BYTE_MASK, signedByte } from '../encoding.js';
  */
 
 /** Speeds and the fractional part of x are kept in 256ths of a world unit. */
-export const SUBPIXELS_PER_UNIT = 256;
+const SUBPIXELS_PER_UNIT = 256;
 
 /** A speed in world units per tick as stored on an entity (`motionRate`). */
 export function toSubpixels(units: number): number {
