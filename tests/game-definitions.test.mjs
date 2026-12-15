@@ -32,10 +32,12 @@ test('the assembled game definitions and their numbering are unchanged', () => {
 
   assert.equal(frames.length, spritePoses.length);
   // A hit once had one height; its bottom (equal to it for every shipped hit) was added after.
+  // The game holds a reach as signed world units; the original held a byte of pixels.
+  const recordedByte = (units) => (units / 2) & 255;
   const interactions = interactionsOf(FAMILIES).map(({ height, near, far, action, damage }) => ({
-    height,
-    near,
-    far,
+    height: recordedByte(height),
+    near: recordedByte(near),
+    far: recordedByte(far),
     action,
     damage,
   }));

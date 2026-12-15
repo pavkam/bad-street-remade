@@ -3,6 +3,7 @@ import test from 'node:test';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { GameComponents } from '../dist/game/components.js';
 import { projectedFromPixels } from './adapters/projected.mjs';
+import { inRecordedUnits } from './adapters/recorded-hurt.mjs';
 
 // The game's hit tests, run on the real geometry, against the original's byte arithmetic written out
 // here in screen pixels (a margin of 64, every sum wrapped at 256). The whole domain is proved by
@@ -59,11 +60,15 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
   for (const reach of game.actorContext.interactions) {
     for (const mirrored of [false, true]) {
       for (const pose of attackerPoses) {
+        const recordedAttacker = inRecordedUnits(pose);
+
         attacker.geometryPose = pose;
         attacker.geometryFacing = Number(mirrored);
 
         for (const body of bodies) {
           for (const bodyMirrored of [false, true]) {
+            const recordedBody = inRecordedUnits(body);
+
             target.geometryPose = body;
             target.geometryFacing = Number(bodyMirrored);
 
@@ -73,8 +78,8 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
               for (let tx = 0; tx < 256; tx++) {
                 target.projectedX = projectedFromPixels(tx);
                 const expected = overlapsAsRecorded(
-                  { x: ax, mirrored, pose },
-                  { x: tx, mirrored: bodyMirrored, pose: body },
+                  { x: ax, mirrored, pose: recordedAttacker },
+                  { x: tx, mirrored: bodyMirrored, pose: recordedBody },
                   reach,
                 );
 

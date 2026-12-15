@@ -172,7 +172,7 @@ export abstract class CombatantActor extends Actor {
           this.game.geometry.measureNearAnchor(this.slot, pose) -
           ownX
         : this.state.linkedAnchorX +
-          heldArtwork(linked).linkedAnchorWidth -
+          heldArtwork(linked).width -
           this.state.linkedAnchorDelta -
           this.game.geometry.measureFarAnchor(this.slot, pose) -
           ownX;

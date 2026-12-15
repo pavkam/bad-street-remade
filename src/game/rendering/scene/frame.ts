@@ -12,6 +12,7 @@
  * sprites of one rectangle.
  */
 import { Screen } from '../screen.js';
+import { toPixels } from '../../world/projection.js';
 import { EDGE_MASK } from './edge-mask.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
@@ -253,7 +254,18 @@ export class SceneFrames {
     const pose = actor.shownPose;
     const origin = view.previousProjectedX;
     const { drawn } = pose ?? UNINITIALIZED_POSE_GEOMETRY;
-    const { bearing, width } = drawn;
+
+    // The renderer draws a picture at the shipped resolution only; a sheet that states a larger
+    // artScale needs the drawing side of it (the rules already play it identically).
+    if (pose !== undefined && pose.artScale !== 1) {
+      throw new RangeError(
+        `The renderer cannot draw ${pose.image} at artScale ${String(pose.artScale)} yet; only artScale 1 is drawn`,
+      );
+    }
+
+    // The rules hold the picture's measures in world units; the picture is placed in scene columns.
+    const bearing = toPixels(drawn.bearing);
+    const width = toPixels(drawn.width);
     let left: number;
     let right: number;
 
@@ -264,7 +276,7 @@ export class SceneFrames {
       // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
       // width from the origin, less the bearing. The original keeps this as a per-variant table of
       // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-      right = toByte(origin + heldArtwork(actor).width - bearing);
+      right = toByte(origin + toPixels(heldArtwork(actor).width) - bearing);
       left = toByte(right - width);
     }
 
