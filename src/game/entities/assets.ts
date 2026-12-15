@@ -9,7 +9,13 @@ import {
   NO_OWNER,
   ownerRecordSlot,
 } from './artwork-rules.js';
-import { ActorDirection, BoundaryMode, Facing, FramePhase, MotionPhase } from './motion-rules.js';
+import {
+  ActorDirection,
+  BoundaryMode,
+  FramePhase,
+  headingOf,
+  MotionPhase,
+} from './motion-rules.js';
 import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
 
 import { requiredAt } from '../encoding.js';
@@ -286,7 +292,7 @@ export class EntityAssets {
     actor.x = x;
     actor.facing = facing;
     actor.committedFacing = facing;
-    actor.direction = facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+    actor.direction = headingOf(facing);
     actor.y = row;
     actor.groundRow = row;
   }

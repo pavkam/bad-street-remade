@@ -1,10 +1,10 @@
 import { ActionMode, type ActionSelection, LinkedState, sameIdentity } from './action.js';
 import { type Actor, type ActorServices, type ActorUpdate, isDepleted } from './actor.js';
 import {
-  ActorDirection,
   BoundaryMode,
   Facing,
   FramePhase,
+  headingOf,
   MotionPhase,
 } from '../entities/motion-rules.js';
 import { ControlButton } from '../input/control-button.js';
@@ -72,8 +72,7 @@ function requestLifecycleAction(actor: Actor): void {
 }
 
 function selectFacing(actor: Actor, selection: ActionSelection): void {
-  actor.state.direction =
-    actor.state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+  actor.state.direction = headingOf(actor.state.facing);
   actor.control.lastSelection = selection;
 }
 
