@@ -1,3 +1,16 @@
+/*
+ * One frame of the scene, as it appears on screen.
+ *
+ * The picture has two bands: the HUD rows at the top (score, lives, stamina, timer) and the street
+ * below them. Each update the street scrolls with the camera, then every actor's drawn state (its
+ * column, row, facing and frame) is compared with what was drawn last time. An actor that changed
+ * gets a repaint box around its old and new pictures, and boxes that touch merge. Each band is then
+ * repainted: the background for the box comes from the cache or the tiles, the sprites are drawn
+ * over it back to front, and the box is copied to the visible picture. A boundary response shakes
+ * the street down a few rows for one frame with a noise burst. The frame ends by waiting for the
+ * game clock. `renderer.ts` keeps the state these steps share; `sprite-composition.ts` draws the
+ * sprites of one rectangle.
+ */
 import { ArtworkVariant } from '../../../data/artwork-rules.js';
 import { VARIANT_FRAME_BOTTOMS } from '../../../data/entity-rules.js';
 import {
@@ -48,12 +61,15 @@ function isShakePending(responseCount: number): boolean {
 
 /** One band of the street (a height lane) separates the prop's anchor from its drawn row. */
 const PROP_BAND_OFFSET = 42;
-/** The prop's column keeps four-unit steps; its page bit (the world's second 256) is the top bit. */
-const COLUMN_MASK = 252;
-const PAGE_COLUMN_BIT = 128;
 /** An entity x of eight scene units is four byte columns of the playfield. */
 const SCENE_UNITS_PER_COLUMN = 8;
 const COLUMN_UNITS = 4;
+
+/** The entity-view column of a world x: four-unit byte columns, counted across both pages. */
+function viewColumn(worldX: number): number {
+  return Math.floor(worldX / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS;
+}
+
 /** The camera column is a byte: the street's scroll position repeats every 256 columns. */
 const CAMERA_COLUMN_PERIOD = 256;
 /**
@@ -86,13 +102,21 @@ function storeDrawnState(view: EntityRenderView, next: Partial<DrawnState>): boo
   return changed;
 }
 
+/** Grow `box` to cover `other` too. */
+function includeBox(box: TileRectangle, other: TileRectangle): void {
+  box.left = Math.min(box.left, other.left);
+  box.top = Math.min(box.top, other.top);
+  box.right = Math.max(box.right, other.right);
+  box.bottom = Math.max(box.bottom, other.bottom);
+}
+
 /** Two repaint boxes overlap, or touch on the left or top edge, as the original compared them. */
 function dirtyBoxesTouch(first: EntityRenderView, second: EntityRenderView): boolean {
   return !(
-    first.dirtyLeft >= second.dirtyRight ||
-    second.dirtyLeft > first.dirtyRight ||
-    first.dirtyTop >= second.dirtyBottom ||
-    second.dirtyTop > first.dirtyBottom
+    first.dirtyBox.left >= second.dirtyBox.right ||
+    second.dirtyBox.left > first.dirtyBox.right ||
+    first.dirtyBox.top >= second.dirtyBox.bottom ||
+    second.dirtyBox.top > first.dirtyBox.bottom
   );
 }
 
@@ -101,7 +125,7 @@ export interface SceneFrameEnvironment {
   playNoise(): Promise<void>;
   present(): void;
 }
-/** SceneFrames owns this subsystem's values and operations. */
+/** Draws one update of the scene: finds which entity views changed, repaints their boxes, scrolls with the camera, shakes on a boundary response and paces the frame. */
 export class SceneFrames {
   constructor(readonly game: GameComponents) {}
   resetDirtyRectangleToEmpty(bounds: TileRectangle): void {
@@ -140,15 +164,12 @@ export class SceneFrames {
       }
 
       // The old extent is repainted, so the dirty box starts as the view's previous extent.
-      view.dirtyLeft = view.left;
-      view.dirtyRight = view.right;
-      view.dirtyTop = view.top;
-      view.dirtyBottom = view.bottom;
+      Object.assign(view.dirtyBox, view.box);
 
       if (isUnusedEntityRole(view.previousRole)) {
         actor.renderedFrame = FrameState.Uninitialized;
         view.frame = FrameState.Uninitialized;
-        Object.assign(view, EMPTY_BOX);
+        Object.assign(view.box, EMPTY_BOX);
       } else {
         this.placeEntityView(view, actor);
       }
@@ -170,11 +191,9 @@ export class SceneFrames {
     if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
       const anchorY = renderer.propAnchorY();
 
-      // The prop stands where the first artwork cell's owner is: its x in four-unit columns, with
-      // the page bit as the top bit, and a row one band below the anchor.
-      const pageBit = renderer.firstBandPastPage ? PAGE_COLUMN_BIT : 0;
+      // The prop stands where the first artwork cell's owner is, a row one band below the anchor.
       const changed = storeDrawnState(view, {
-        previousProjectedX: ((renderer.firstBandX >>> 1) | pageBit) & COLUMN_MASK,
+        previousProjectedX: viewColumn(renderer.firstBandWorldX),
         previousY: toByte(anchorY + PROP_BAND_OFFSET),
         frame: actor.renderedFrame,
       });
@@ -188,7 +207,7 @@ export class SceneFrames {
     const oldFrame = view.frame;
     const changed = storeDrawnState(view, {
       previousRole: actor.role,
-      previousProjectedX: Math.floor(actor.x / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS,
+      previousProjectedX: viewColumn(actor.x),
       previousY: actor.y & EVEN_ROW_MASK,
       previousFacing: actor.facing,
       frame: actor.renderedFrame,
@@ -215,10 +234,7 @@ export class SceneFrames {
         continue;
       }
 
-      view.dirtyLeft = Math.min(view.dirtyLeft, neighbour.dirtyLeft);
-      view.dirtyTop = Math.min(view.dirtyTop, neighbour.dirtyTop);
-      view.dirtyRight = Math.max(view.dirtyRight, neighbour.dirtyRight);
-      view.dirtyBottom = Math.max(view.dirtyBottom, neighbour.dirtyBottom);
+      includeBox(view.dirtyBox, neighbour.dirtyBox);
       neighbour.dirty = false;
     }
   }
@@ -244,25 +260,28 @@ export class SceneFrames {
       left = 0;
     }
 
-    view.left = left;
-    view.right = right;
+    view.box.left = left;
+    view.box.right = right;
     const bottom = toByte(view.previousY - drawn.bottomInset - view.originCorrection);
 
-    view.bottom = bottom;
-    view.top = toByte(bottom - drawn.height);
+    view.box.bottom = bottom;
+    view.box.top = toByte(bottom - drawn.height);
   }
 
   /** Grow the repaint box by the sprite margins and clamp it to the playfield. */
   private widenDirtyBox(view: EntityRenderView): void {
-    view.dirtyLeft = Math.max(0, Math.min(view.dirtyLeft, view.left) - SPRITE_MARGIN_COLUMNS);
-    view.dirtyRight = Math.min(
-      PLAYFIELD_COLUMNS,
-      Math.max(0, Math.max(view.dirtyRight, view.right) - SPRITE_MARGIN_COLUMNS),
+    view.dirtyBox.left = Math.max(
+      0,
+      Math.min(view.dirtyBox.left, view.box.left) - SPRITE_MARGIN_COLUMNS,
     );
-    view.dirtyTop = Math.max(0, Math.min(view.dirtyTop, view.top) - SPRITE_MARGIN_ROWS);
-    const bottom = Math.max(view.dirtyBottom, view.bottom) - SPRITE_MARGIN_ROWS;
+    view.dirtyBox.right = Math.min(
+      PLAYFIELD_COLUMNS,
+      Math.max(0, Math.max(view.dirtyBox.right, view.box.right) - SPRITE_MARGIN_COLUMNS),
+    );
+    view.dirtyBox.top = Math.max(0, Math.min(view.dirtyBox.top, view.box.top) - SPRITE_MARGIN_ROWS);
+    const bottom = Math.max(view.dirtyBox.bottom, view.box.bottom) - SPRITE_MARGIN_ROWS;
 
-    view.dirtyBottom = bottom < 0 || bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
+    view.dirtyBox.bottom = bottom < 0 || bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
   }
 
   async shakeSceneAndPlayNoise(
@@ -304,7 +323,7 @@ export class SceneFrames {
     renderer.paletteBackground = SCENE_BACKGROUND_COLOR;
     renderer.paletteForegroundA = SCENE_FOREGROUND_A_COLOR;
     renderer.paletteForegroundB = SCENE_FOREGROUND_B_COLOR;
-    this.game.renderGeometry.prepareEntitiesForRendering();
+    this.game.renderPreparation.prepareEntitiesForRendering();
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
     for (const [slot, record] of renderer.ownerCells.entries()) {
@@ -413,12 +432,12 @@ export class SceneFrames {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const view = requiredAt(renderer.entityViews, slot);
 
-      if (view.left === EMPTY_BOX.left) {
+      if (view.box.left === EMPTY_BOX.left) {
         continue;
       }
 
-      view.left = Math.max(0, view.left - SCROLL_COLUMNS);
-      view.right = toByte(view.right - SCROLL_COLUMNS);
+      view.box.left = Math.max(0, view.box.left - SCROLL_COLUMNS);
+      view.box.right = toByte(view.box.right - SCROLL_COLUMNS);
       view.previousProjectedX = toByte(view.previousProjectedX - SCROLL_COLUMNS);
     }
 
