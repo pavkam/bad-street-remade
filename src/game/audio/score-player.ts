@@ -1,4 +1,4 @@
-import { SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
+import { FREQUENCY_STEP_HZ, SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
 import { CUE_PRIORITIES_BY_SELECTOR, SoundCueId } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
@@ -16,6 +16,12 @@ const STEPS_PER_TICK = 2;
 const STEPS_PER_MUSIC_FADE = 8;
 const EFFECT_RELEASE_STEPS = 15;
 
+/**
+ * A frequency of the saved title performance, in the units the original's tone table counts in
+ * (every frequency a voice sounds is a whole number of them, `sweepFrequency` snaps to them).
+ */
+const units = (count: number): number => count * FREQUENCY_STEP_HZ;
+
 interface TitleEntrance {
   readonly patch: string;
   readonly phrase: string;
@@ -24,7 +30,9 @@ interface TitleEntrance {
   readonly state: VoiceState;
 }
 
-// The saved title performance includes each voice's release and vibrato phase.
+// The saved title performance includes each voice's release and vibrato phase. It is not the state a
+// silent run of the parts would reach at these bars (the notes are mid-hold and the vibrato mid-swing),
+// so it stays a saved state; its frequencies are exact multiples of the tone-table unit.
 const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
   arpeggio: {
     patch: 'street-arpeggio',
@@ -34,8 +42,8 @@ const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
     state: {
       note: 'C',
       octave: 2,
-      targetHz: 65.53458939045508,
-      frequencyHz: 65.53458939045508,
+      targetHz: units(1072),
+      frequencyHz: units(1072),
       remainingSteps: 1,
       restartVibrato: true,
     },
@@ -48,12 +56,12 @@ const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
     state: {
       note: 'C',
       octave: 3,
-      targetHz: 131.06917878091016,
-      frequencyHz: 131.06917878091016,
+      targetHz: units(2144),
+      frequencyHz: units(2144),
       remainingSteps: 1,
-      vibratoHz: 131.06917878091016,
+      vibratoHz: units(2144),
       vibratoSteps: 4,
-      previousVibratoTargetHz: 5.868769199145232,
+      previousVibratoTargetHz: units(96),
     },
   },
   melody: {
@@ -64,10 +72,10 @@ const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
     state: {
       note: 'C',
       octave: 5,
-      targetHz: 524.2767151236407,
-      frequencyHz: 496.03326335275426,
+      targetHz: units(8576),
+      frequencyHz: units(8114),
       remainingSteps: 1,
-      vibratoHz: 496.03326335275426,
+      vibratoHz: units(8114),
       vibratoSteps: 2,
       vibratoRising: true,
     },
@@ -129,28 +137,28 @@ function parkedVoices(instruments: ScoreInstruments): PlayingPart[] {
     voice('knockdown-vibrato').resume({
       note: 'C',
       octave: 4,
-      targetHz: 262.1383575618203,
-      frequencyHz: 277.78840875954097,
-      vibratoHz: 277.78840875954097,
+      targetHz: units(4288),
+      frequencyHz: units(4544),
+      vibratoHz: units(4544),
       vibratoSteps: 2,
-      previousVibratoTargetHz: 11.737538398290464,
+      previousVibratoTargetHz: units(192),
     }),
     voice('knockdown-vibrato').resume({
       note: 'A',
       octave: 4,
-      targetHz: 441.1358181357499,
-      frequencyHz: 441.1358181357499,
-      vibratoHz: 441.1358181357499,
+      targetHz: units(7216),
+      frequencyHz: units(7216),
+      vibratoHz: units(7216),
       vibratoSteps: 1,
       vibratoRising: true,
-      previousVibratoTargetHz: 2.934384599572616,
+      previousVibratoTargetHz: units(48),
     }),
     voice('knockdown-vibrato').resume({
       octave: 4,
-      targetHz: 311.0447675546973,
-      frequencyHz: 305.17599835555205,
-      vibratoHz: 305.17599835555205,
-      previousVibratoTargetHz: 13.693794798005541,
+      targetHz: units(5088),
+      frequencyHz: units(4992),
+      vibratoHz: units(4992),
+      previousVibratoTargetHz: units(224),
     }),
   ];
 }
