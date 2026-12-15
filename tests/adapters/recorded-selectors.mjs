@@ -20,10 +20,10 @@ export const RECORDED_REACTION_SLOTS = {
 };
 
 // The two drawings thrown objects alternate between were poses 0 and 1 of their own sheets.
-const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1 };
+export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1 };
 
 // The guard played the player's pose numbers 22 and 4 on every enemy's sheet.
-const RECORDED_GUARD_SLOTS = { guardDuck: 22, guardReady: 4 };
+export const RECORDED_GUARD_SLOTS = { guardDuck: 22, guardReady: 4 };
 
 function recordedSelector(pose, ownerKind) {
   if (typeof pose === 'string') {

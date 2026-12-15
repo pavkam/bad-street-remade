@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { recordedVariants, variantNumber } from './recorded-variants.mjs';
 import { FIRST_ABSOLUTE_SELECTOR, identityOfPose, selectorOfPose } from './pose-numbers.mjs';
+import { RECORDED_GUARD_SLOTS, RECORDED_THROWN_SLOTS } from './recorded-selectors.mjs';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 
-const RECORDED_SLOTS = { thrownFirst: 0, thrownSecond: 1, guardDuck: 22, guardReady: 4 };
+const RECORDED_SLOTS = { ...RECORDED_THROWN_SLOTS, ...RECORDED_GUARD_SLOTS };
 
 const MAX_YIELDS = 400;
 
