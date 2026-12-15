@@ -4,10 +4,9 @@ import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
-import { type GameArtwork, type IndexedBitmap, spriteImagesInPoseOrder } from '../resources.js';
+import type { GameArtwork } from '../resources.js';
 
 import { SoundSequence } from './audio/sound-cues.js';
-import { spritePoses } from './actors/sheets.js';
 import type { StreetRegistry } from './streets/registry.js';
 import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
@@ -44,15 +43,6 @@ export class GameExit extends Error {
 }
 export class BadstrGame {
   readonly components: GameComponents;
-  private spriteImages: readonly IndexedBitmap[] | undefined;
-
-  /** The sprite pictures by pose number, resolved from their names the first time they are drawn. */
-  get sprites(): readonly IndexedBitmap[] {
-    this.spriteImages ??= spriteImagesInPoseOrder(this.assets.sprites, spritePoses);
-
-    return this.spriteImages;
-  }
-
   readonly buffers: VideoBuffers;
   readonly keyboard: GameKeyboard;
   readonly actions;
@@ -160,7 +150,7 @@ export class BadstrGame {
     this.serviceSoundTimer();
     this.boundary('frame.before');
     await this.components.scene.renderEntitySceneAndPaceFrame(
-      this.sprites,
+      this.assets.sprites,
       this.buffers,
       this.frameEnvironment,
     );

@@ -1,6 +1,6 @@
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { EntityRole } from '../../entities/entity-slots.js';
-import { Facing, FrameState } from '../../entities/motion-rules.js';
+import { Facing } from '../../entities/motion-rules.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
@@ -16,7 +16,7 @@ const DOUBLED_LINE = 2;
 /** Draw the background of the current rectangle, then every visible entity sprite over it, and copy it to the picture. */
 export function composeEntitySprites(
   renderer: SceneRenderer,
-  sprites: readonly IndexedBitmap[],
+  sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
   if (renderer.clipLeft >= renderer.clipRight || renderer.clipTop >= renderer.clipBottom) {
@@ -32,7 +32,7 @@ export function composeEntitySprites(
     const view = requiredAt(renderer.entityViews, slot);
     const entity = requiredAt(renderer.parts.entities.items, slot);
 
-    if (view.previousRole === EntityRole.Unused || view.frame === FrameState.Uninitialized) {
+    if (view.previousRole === EntityRole.Unused || view.pose === undefined) {
       continue;
     }
 
@@ -50,16 +50,27 @@ export function composeEntitySprites(
       continue;
     }
 
-    const frame = entity.renderedFrame;
+    const pose = entity.shownPose;
+
+    if (pose === undefined) {
+      throw new RangeError('An entity with a picture to draw has no pose');
+    }
+
+    const bitmap = sprites.get(pose.image);
+
+    if (bitmap === undefined) {
+      throw new RangeError(`No picture for sprite ${pose.image}`);
+    }
+
     const rowCount =
       entity.artwork === ArtworkVariant.Prop && !renderer.propDoubledLines
         ? SINGLE_LINE
         : DOUBLED_LINE;
 
     renderer.parts.spriteRenderer.paintSprite(
-      requiredAt(sprites, frame),
+      bitmap,
       {
-        x: view.box.right - renderer.parts.geometry.frameDefinition(frame).drawn.width,
+        x: view.box.right - pose.drawn.width,
         y: view.box.top,
         mirrored: entity.facing !== Facing.Right,
         rowCount,
@@ -86,7 +97,7 @@ export function composeEntitySprites(
 /** Repaint an entity's dirty box from the background cache, with every sprite over it. */
 export function repaintEntityFromCache(
   renderer: SceneRenderer,
-  sprites: readonly IndexedBitmap[],
+  sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
   entity: number,
 ): void {

@@ -64,6 +64,9 @@ const REMOVED_FIELDS = [
   'callbackParameter',
   'renderMode',
   'workspaceCell',
+  // The pose objects mirror the recorded frame numbers; the fixtures hold the numbers.
+  'shownPose',
+  'geometryPose',
 ];
 
 // Fields that were renamed: the recorded name and the record's current name.

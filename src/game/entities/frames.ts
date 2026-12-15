@@ -1,10 +1,16 @@
 import { selectedImage } from '../actors/pose-selector.js';
+import { type Pose, spritePoses } from '../actors/sheets.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from './entity-slots.js';
-import { FramePhase } from './motion-rules.js';
+import { FramePhase, FrameState } from './motion-rules.js';
 import { requiredAt } from '../encoding.js';
 
 import type { EntityRoleDefinition } from '../actors/families.js';
 import type { EntityPool } from './pool.js';
+
+/** The pose a frame number names, or none while the frame is uninitialized. */
+function poseOfFrame(frame: number): Pose | undefined {
+  return frame === FrameState.Uninitialized ? undefined : requiredAt(spritePoses, frame);
+}
 
 /** Resolves each entity's frame selector to the picture it draws. */
 export class EntityFrames {
@@ -24,6 +30,7 @@ export class EntityFrames {
         actor.frameSelector,
         requiredAt(this.roles, actor.role).firstFrame,
       );
+      actor.shownPose = poseOfFrame(actor.renderedFrame);
     }
   }
 

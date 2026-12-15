@@ -1,3 +1,4 @@
+import { spritePoses } from '../dist/game/actors/sheets.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -32,6 +33,10 @@ test('a new renderer starts with the recorded values', () => {
   // A view's repaint flag was a count of changed fields; it is now whether any changed.
   for (const view of recorded.entityViews) {
     view.dirty = view.dirty !== 0;
+
+    // The view remembered the frame number it drew; it remembers that pose.
+    view.pose = spritePoses[view.frame];
+    delete view.frame;
 
     // The sprite box and the repaint box were four fields each; each is now one rectangle.
     view.box = { left: view.left, right: view.right, top: view.top, bottom: view.bottom };
