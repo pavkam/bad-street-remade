@@ -165,7 +165,7 @@ export class EntityAssets {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = this.entities.slot(entity);
 
-      actor.motionPhase = undefined;
+      actor.motionUpdatesLeft = undefined;
       actor.role = undefined;
       actor.artwork = undefined;
       actor.xFraction = 0;
@@ -253,7 +253,7 @@ export class EntityAssets {
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.framePhase = FramePhase.Resolved;
     actor.selectedPose = undefined;
-    actor.motionPhase = undefined;
+    actor.motionUpdatesLeft = undefined;
     actor.target = undefined;
     actor.actionLockTicks =
       variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;

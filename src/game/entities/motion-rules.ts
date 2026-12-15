@@ -47,8 +47,8 @@ export function oppositeFacing(facing: Facing): Facing {
  * one lower than one of those, so no value from 128 to 254 occurs (the trace is in
  * docs/removed-actor-routines.md).
  */
-export const MotionPhase = { Continuous: 'continuous' } as const;
-export type MotionPhase = number | typeof MotionPhase.Continuous | undefined;
+export const MotionUpdates = { Continuous: 'continuous' } as const;
+export type MotionUpdates = number | typeof MotionUpdates.Continuous | undefined;
 
 /**
  * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up
