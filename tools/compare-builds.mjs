@@ -1,6 +1,11 @@
 // Compares two builds of the game under injected impacts and signals.
 //
-//   node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns]
+//   node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]...
+//
+// --new-unit field=N: the new build holds that entity field N times larger than the old one (a change of
+// unit, such as projectedX in world units instead of pixels). Its value is divided by N before it is
+// compared, so the field stays in the comparison: a position that is wrong, or not a whole multiple of N,
+// still differs. Repeat the option for several fields.
 //
 // A build is a checkout whose `npm run build` has been run (it holds `dist/` and
 // `tests/adapters/play-stage.mjs`). Both builds play the same scenarios with the same random
@@ -103,6 +108,9 @@ function lcg(seed) {
   };
 }
 
+/** The unit factors of the build being run (see --new-unit): field name to its factor. */
+let unitFactors = new Map();
+
 /** Every field of an entity record, and the picture of a pose, as one line. */
 function rowOf(entity) {
   const fields = [];
@@ -117,7 +125,9 @@ function rowOf(entity) {
         fields.push(`linked=${value.slot}`);
       }
     } else {
-      fields.push(`${key}=${String(value)}`);
+      const factor = unitFactors.get(key);
+
+      fields.push(`${key}=${String(factor === undefined ? value : value / factor)}`);
     }
   }
 
@@ -452,14 +462,38 @@ const [oldDirectory, newDirectory, ...options] = process.argv.slice(2);
 
 if (!oldDirectory || !newDirectory) {
   console.error(
-    'Usage: node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns]',
+    'Usage: node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]',
   );
   process.exit(2);
 }
 
 const seedsAt = options.indexOf('--seeds');
 const seeds = seedsAt >= 0 ? Number(options[seedsAt + 1]) : DEFAULT_SEEDS;
+const newUnits = new Map(
+  options.flatMap((option, at) => {
+    if (option !== '--new-unit') {
+      return [];
+    }
+
+    const [field, factor] = String(options[at + 1]).split('=');
+
+    if (!field || !(Number(factor) > 0)) {
+      console.error(`--new-unit needs field=N with N above zero, not ${options[at + 1]}`);
+      process.exit(2);
+    }
+
+    return [[field, Number(factor)]];
+  }),
+);
 const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDirectory)]);
+
+/** Run a scenario on a build; the new build's unit factors apply to what it reports. */
+function runOn(build, scenario, keepRows) {
+  unitFactors = build === newBuild ? newUnits : new Map();
+
+  return scenario.run(build, keepRows);
+}
+
 const all = [
   ...scenarios(seeds),
   ...(options.includes('--skip-spawns') ? [] : spawnScenarios(oldBuild)),
@@ -468,7 +502,8 @@ const differing = [];
 
 for (const scenario of all) {
   if (
-    JSON.stringify(scenario.run(oldBuild, false)) !== JSON.stringify(scenario.run(newBuild, false))
+    JSON.stringify(runOn(oldBuild, scenario, false)) !==
+    JSON.stringify(runOn(newBuild, scenario, false))
   ) {
     differing.push(scenario);
   }
@@ -476,7 +511,7 @@ for (const scenario of all) {
 
 for (const scenario of differing.slice(0, REPORTED)) {
   console.log(
-    `${scenario.id}: ${firstDifference(scenario.run(oldBuild, true), scenario.run(newBuild, true))}`,
+    `${scenario.id}: ${firstDifference(runOn(oldBuild, scenario, true), runOn(newBuild, scenario, true))}`,
   );
 }
 
