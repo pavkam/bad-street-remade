@@ -1,4 +1,4 @@
-import type { BackgroundLayoutId } from '../../data/backgrounds.js';
+import type { BackgroundLayoutId } from '../world/street-cues.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { BadstrGame } from '../controller.js';
 import type { LifecycleOutcome } from '../session/players.js';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
-import { getStreetPicture } from '../dist/data/street-pictures.js';
+import { getStreetPicture } from '../dist/game/rendering/scene/street-pictures.js';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/street-one.mjs';
 
