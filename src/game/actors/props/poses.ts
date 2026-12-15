@@ -20,7 +20,7 @@ export const speechBubbleSheet = poseSheet(
 );
 
 /** The FlyingHeart's poses. */
-export const flyingHeartSheet = poseSheet(
+const flyingHeartSheet = poseSheet(
   'flying-heart',
   {
     Winged: {
@@ -46,7 +46,7 @@ export const flyingHeartSheet = poseSheet(
 );
 
 /** The InvisibleProjectile's poses. */
-export const invisibleProjectileSheet = poseSheet(
+const invisibleProjectileSheet = poseSheet(
   'invisible-projectile',
   {
     Blank: {
@@ -71,7 +71,7 @@ export const invisibleProjectileSheet = poseSheet(
 );
 
 /** The Bomb's poses. */
-export const bombSheet = poseSheet(
+const bombSheet = poseSheet(
   'bomb',
   {
     FuseFirst: {
