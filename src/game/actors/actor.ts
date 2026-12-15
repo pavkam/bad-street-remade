@@ -261,10 +261,10 @@ export abstract class Actor {
       case 'attacker-direction':
       case 'attacker':
         // Takes the heading of the attacker, and 'attacker' also faces it.
-        state.direction = state.attackerHeading;
+        state.direction = state.blowDirection;
 
         if (mode === 'attacker') {
-          state.facing = state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
+          state.facing = state.blowDirection === ActorDirection.Left ? Facing.Right : Facing.Left;
         }
 
         break;
@@ -377,7 +377,7 @@ export abstract class Actor {
       this.game.purse.grow();
     }
 
-    linked.attackerHeading = this.state.direction;
+    linked.blowDirection = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor ?? null;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
@@ -526,7 +526,7 @@ export abstract class Actor {
   setPlayerAttackerHeading(): void {
     const player = this.game.entities.playerEntitySlot;
 
-    this.game.entities.slot(player).attackerHeading =
+    this.game.entities.slot(player).blowDirection =
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
