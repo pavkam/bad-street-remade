@@ -8,8 +8,6 @@ import { COMBAT_MOVES } from '../shared/combat-moves.js';
 export function* restoreTransformedAsset(actor: Actor): ActorSequence {
   const move = COMBAT_MOVES.restoreTransformedAsset;
 
-  actor.state.previousArtwork = actor.state.savedArtwork;
-
   if (!actor.replaceAsset(move.restoreVariant)) {
     yield actor.remove();
   } else {
@@ -92,7 +90,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
 
   if (actor.replaceAsset(move.transformVariant)) {
     // The transformation keeps the artwork the actor had before it, to return to when the interruption ends.
-    actor.state.savedArtwork = actor.state.previousArtwork;
+    actor.state.untransformedArtwork = actor.state.previousArtwork;
     actor.nudge(move.launchShift);
     yield actor.presentFrame(move.launch);
 

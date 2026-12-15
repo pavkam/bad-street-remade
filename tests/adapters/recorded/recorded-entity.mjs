@@ -126,7 +126,7 @@ const RENAMED = {
   descriptorKind: 'spawnPreset',
   assetVariant: 'artwork',
   previousAssetVariant: 'previousArtwork',
-  retainedAssetVariant: 'savedArtwork',
+  retainedAssetVariant: 'untransformedArtwork',
   interactionDescriptor: 'struckBy',
   targetSlot: 'target',
   linkedSlot: 'linked',
