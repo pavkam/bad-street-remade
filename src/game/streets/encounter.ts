@@ -87,7 +87,7 @@ export class Encounter extends Script<boolean> {
     const spawn = castEntry(cast, from);
     const found = Object.values(SpawnPreset).find(
       (preset): preset is SpawnPreset =>
-        typeof preset === 'number' && this.game.definitions.spawns[preset] === spawn,
+        typeof preset === 'number' && this.game.spawns[preset] === spawn,
     );
 
     if (found === undefined) {

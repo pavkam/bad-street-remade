@@ -5,7 +5,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { firstStreet } from '../dist/scenarios/street-one.js';
-import { actorSpawns, GAME_DEFINITIONS } from '../dist/game/actors/families.js';
+import { actorSpawns, FAMILIES } from '../dist/game/actors/families.js';
 
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {
   const kinds = Object.values(EntityKind).filter((value) => typeof value === 'number');
@@ -48,7 +48,7 @@ test('stage identities and reachable checkpoints select the authored street scen
   assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
   assert.equal(game.stage.activeEncounter, null);
 
-  const custom = new GameComponents({ ...GAME_DEFINITIONS });
+  const custom = new GameComponents(undefined, { families: [...FAMILIES] });
 
   custom.session.active.streetId = 1;
   custom.session.initializeStageSpawnStream();

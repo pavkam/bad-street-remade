@@ -238,7 +238,7 @@ export class ScorePlayer {
       const part = requiredAt(this.tracks, first + voice);
 
       hadActivePart ||= part.active;
-      part.advance(this.game.definitions.instruments, lead, requiredAt(this.signals, voice));
+      part.advance(SCORE_INSTRUMENTS, lead, requiredAt(this.signals, voice));
       stillPlaying ||= part.active;
     }
 

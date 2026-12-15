@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../dist/game/components.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
   game.session.initializeEntityHeightLanes();

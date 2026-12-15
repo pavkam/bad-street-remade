@@ -1,3 +1,4 @@
+import type { ActorSpawn } from './entry.js';
 import type { SpawnPreset } from './spawn-presets.js';
 import { ActionMode, SpawnBehavior } from '../actors/action.js';
 import {
@@ -5,6 +6,7 @@ import {
   artworkCells,
   artworkRegionsOverlap,
   ArtworkVariant,
+  type AssetVariantDefinition,
   holdsArtwork,
   NO_ARTWORK_VARIANT,
   NO_LANE,
@@ -31,7 +33,7 @@ import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
 
-import type { GameDefinitions } from '../actors/families.js';
+import type { EntityRoleDefinition } from '../actors/families.js';
 import type { ActorRoster } from '../actors/registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { EntityPool } from './pool.js';
@@ -60,7 +62,9 @@ export class EntityAssets {
   constructor(
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
-    private readonly definitions: GameDefinitions,
+    private readonly variants: readonly AssetVariantDefinition[],
+    private readonly roles: readonly EntityRoleDefinition[],
+    private readonly spawns: Readonly<Record<number, ActorSpawn>>,
     private readonly renderer: Pick<SceneRenderer, 'ownerCells' | 'drawPropWithDoubledLines'>,
   ) {}
 
@@ -127,7 +131,7 @@ export class EntityAssets {
     this.releaseEntityAssetStorage(entity);
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
     actor.assetVariant = allocation.variant;
-    const lane = requiredAt(this.definitions.variants, allocation.variant).spawnLane;
+    const lane = requiredAt(this.variants, allocation.variant).spawnLane;
 
     actor.y = wrapRows(requiredAt(this.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
     actor.framePhase = FramePhase.Pending;
@@ -224,7 +228,7 @@ export class EntityAssets {
     preset: SpawnPreset,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
-    const definition = this.definitions.spawns[preset];
+    const definition = this.spawns[preset];
 
     if (definition === undefined) {
       throw new RangeError(`Missing spawn preset ${String(preset)}`);
@@ -240,9 +244,7 @@ export class EntityAssets {
       return { initialized: false, accepted: true, entity };
     }
 
-    const allocation = this.selectAvailableAssetVariant(
-      requiredAt(this.definitions.roles, role).assetVariant,
-    );
+    const allocation = this.selectAvailableAssetVariant(requiredAt(this.roles, role).assetVariant);
 
     if (!allocation.available) {
       return { initialized: false, accepted: !allocation.retryLater, entity };
@@ -287,7 +289,7 @@ export class EntityAssets {
     actor.geometryFacing = definition.entry.facing;
     actor.direction =
       definition.entry.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
-    const lane = requiredAt(this.definitions.variants, variant).heightLane;
+    const lane = requiredAt(this.variants, variant).heightLane;
     let height = SCENE_BASE_HEIGHT;
 
     if (lane !== NO_LANE) {

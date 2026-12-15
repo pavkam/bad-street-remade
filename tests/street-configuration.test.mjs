@@ -10,7 +10,7 @@ import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 test('level lookup returns authored definitions and preserves startup metadata', () => {
   const game = new GameComponents();
 
-  assert.equal('stages' in game.definitions, false);
+  assert.equal('stages' in game, false);
 
   for (const definition of STREET_DEFINITIONS) {
     assert.equal(ORIGINAL_STREETS.definition(definition.id), definition);

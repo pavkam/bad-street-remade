@@ -1,6 +1,16 @@
 import { type ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
-import { ACTOR_CLASSES, GAME_DEFINITIONS, type GameDefinitions } from './actors/families.js';
+import {
+  actorClassesOf,
+  type ActorFamily,
+  FAMILIES,
+  interactionsOf,
+  rolesOf,
+  spawnsOf,
+} from './actors/families.js';
+import { spritePoses } from './actors/sheets.js';
+import { ASSET_VARIANTS } from './entities/artwork-rules.js';
+import type { ActorSpawn } from './entities/entry.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -30,19 +40,20 @@ import { SpriteRenderer } from './rendering/sprites/renderer.js';
 import type { StreetRegistry } from './streets/registry.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
-/** What a game is built from besides its definitions: its streets and its actor classes. */
+/** What a game is built from: its streets and its families of actors. */
 export interface GameComponentsOptions {
   /** The playable streets; the original ten by default. */
   readonly streets?: StreetRegistry | undefined;
-  /** The actor class of every entity kind, indexed by kind; the built-in actors by default. */
-  readonly actorClasses?: ActorClasses;
+  /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
+  readonly families?: readonly ActorFamily[];
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
-  readonly definitions: GameDefinitions;
   readonly streets: StreetRegistry;
   readonly actorClasses: ActorClasses;
+  /** The spawn presets of the game's families, by preset number. */
+  readonly spawns: Readonly<Record<number, ActorSpawn>>;
   readonly spriteRenderer = new SpriteRenderer(this);
   readonly ega = new EgaRenderer(this);
   readonly cga = new CgaRenderer(this);
@@ -72,21 +83,38 @@ export class GameComponents {
   readonly timing = new GameTiming(this);
   readonly highScores = new HighScores(this);
   constructor(
-    definitions: GameDefinitions = GAME_DEFINITIONS,
     readonly randomInteger: RandomInteger = sampleRandomInteger,
     options: GameComponentsOptions = {},
   ) {
-    this.definitions = definitions;
     this.streets = options.streets ?? ORIGINAL_STREETS;
-    this.actorClasses = options.actorClasses ?? ACTOR_CLASSES;
+    const families = options.families ?? FAMILIES;
+    const roles = rolesOf(families);
+    const interactions = interactionsOf(families);
+
+    this.actorClasses = actorClassesOf(families);
+    this.spawns = spawnsOf(families);
     this.entities = new EntityPool();
     this.actors = new ActorRoster(this);
-    this.frames = new EntityFrames(this.entities, definitions.roles);
-    this.geometry = new EntityGeometry(definitions, this.entities, this.actors);
+    this.frames = new EntityFrames(this.entities, roles);
+    this.geometry = new EntityGeometry(
+      spritePoses,
+      ASSET_VARIANTS,
+      interactions,
+      this.entities,
+      this.actors,
+    );
     this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
-    this.entityAssets = new EntityAssets(this.entities, this.actors, definitions, this.renderer);
+    this.entityAssets = new EntityAssets(
+      this.entities,
+      this.actors,
+      ASSET_VARIANTS,
+      roles,
+      this.spawns,
+      this.renderer,
+    );
     this.actorContext = {
-      definitions,
+      interactions,
+      variants: ASSET_VARIANTS,
       entities: this.entities,
       actors: this.actors,
       entityAssets: this.entityAssets,
