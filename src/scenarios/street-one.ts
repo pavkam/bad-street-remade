@@ -1,8 +1,8 @@
 import { SpawnBehavior } from '../game/actors/action.js';
 import { cast } from './cast.js';
-import { DEFAULT_LEVEL_PALETTE } from '../game/levels/appearance.js';
-import type { LevelDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 export const firstStreet = {
@@ -14,8 +14,8 @@ export const firstStreet = {
   enemyReach: 27,
   fastMomentum: false,
   backgroundLayout: 0,
-  colors: DEFAULT_LEVEL_PALETTE,
-} as const satisfies LevelDefinition;
+  colors: DEFAULT_STREET_PALETTE,
+} as const satisfies StreetDefinition;
 
 export type FirstStreetEntry = 'opening' | 'second-encounter';
 

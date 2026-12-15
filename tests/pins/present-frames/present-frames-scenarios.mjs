@@ -179,7 +179,7 @@ export const createScenarios = () => ({
 
     if (name === 'stage.setup' && context.stages === 0) {
       Object.assign(game.components.session.active, {
-        variant: 5,
+        streetId: 5,
         stageNumber: 5,
         completionCountdown: 250,
       });

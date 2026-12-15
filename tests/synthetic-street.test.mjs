@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
-import { LevelRegistry } from '../dist/game/levels/registry.js';
-import { LEVEL_DEFINITIONS, ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
+import { StreetRegistry } from '../dist/game/streets/registry.js';
+import { ORIGINAL_SCENARIOS, STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
 import { GameComponents } from '../dist/game/components.js';
 import { cast } from '../dist/scenarios/cast.js';
-import { sixthStreet } from '../dist/scenarios/level-six.js';
-import { tenthStreet } from '../dist/scenarios/level-ten.js';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { sixthStreet } from '../dist/scenarios/street-six.js';
+import { tenthStreet } from '../dist/scenarios/street-ten.js';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
 // A street authored from a definition and a scenario alone. It borrows the sixth street's
 // panorama and cast, follows the tenth street and hands on to the sixth.
@@ -30,7 +30,7 @@ function* playSyntheticStreet(scene) {
   scene.triggerEnemyTimeouts();
 }
 
-const levels = new LevelRegistry([
+const streets = new StreetRegistry([
   ...ORIGINAL_SCENARIOS.map((scenario) =>
     scenario.definition === tenthStreet
       ? { ...scenario, definition: { ...tenthStreet, nextId: 11 } }
@@ -44,10 +44,10 @@ const levels = new LevelRegistry([
 ]);
 
 test('the original registry is unchanged by adding a street to another one', () => {
-  assert.equal(LEVEL_DEFINITIONS.length, 10);
-  assert.equal(levels.definitions.length, 11);
-  assert.equal(levels.definition(11), syntheticStreet);
-  assert.equal(levels.definition(10).nextId, 11);
+  assert.equal(STREET_DEFINITIONS.length, 10);
+  assert.equal(streets.definitions.length, 11);
+  assert.equal(streets.definition(11), syntheticStreet);
+  assert.equal(streets.definition(10).nextId, 11);
 });
 
 for (const graphics of ['cga', 'ega']) {
@@ -71,7 +71,7 @@ for (const graphics of ['cga', 'ega']) {
 
           if (name === 'stage.setup' && entries === 0) {
             Object.assign(session.active, {
-              variant: 11,
+              streetId: 11,
               difficulty: checkpoint,
               completionCountdown: 250,
               stageNumber: 10,
@@ -82,8 +82,8 @@ for (const graphics of ['cga', 'ega']) {
             entries++;
             const variant = entries === 2 && advance ? 6 : 11;
 
-            assert.equal(session.active.variant, variant);
-            assert.equal(stage.level.definition.id, variant);
+            assert.equal(session.active.streetId, variant);
+            assert.equal(stage.activeEncounter.definition.id, variant);
             assert.equal(session.active.difficulty, checkpoint);
 
             return entries === 2;
@@ -104,16 +104,16 @@ for (const graphics of ['cga', 'ega']) {
             }
           }
         },
-        { levels },
+        { streets },
       );
     });
   }
 }
 
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
-  const game = new GameComponents(undefined, () => 0, { levels });
+  const game = new GameComponents(undefined, () => 0, { streets });
 
-  game.session.active.variant = 10;
-  assert.deepEqual(game.session.advanceStageState(), { variant: 11 });
-  assert.deepEqual(game.session.advanceStageState(), { variant: 6 });
+  game.session.active.streetId = 10;
+  assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });
+  assert.deepEqual(game.session.advanceStageState(), { streetId: 6 });
 });

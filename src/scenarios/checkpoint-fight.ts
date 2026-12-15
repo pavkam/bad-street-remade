@@ -1,5 +1,5 @@
 import type { SpawnPreset } from '../game/entities/spawn-presets.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 /**

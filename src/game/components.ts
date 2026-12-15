@@ -25,14 +25,14 @@ import { SpeakerMixer } from './audio/speaker.js';
 import { CgaRenderer } from './rendering/raster/cga.js';
 import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
-import type { LevelRegistry } from './levels/registry.js';
-import { ORIGINAL_LEVELS } from '../scenarios/original-streets.js';
+import type { StreetRegistry } from './streets/registry.js';
+import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 
 /** What a game is built from besides its definitions: its streets and its actor classes. */
 export interface GameComponentsOptions {
   /** The playable streets; the original ten by default. */
-  readonly levels?: LevelRegistry | undefined;
+  readonly streets?: StreetRegistry | undefined;
   /** The actor class of every entity kind, indexed by kind; the built-in actors by default. */
   readonly actorClasses?: ActorClasses;
 }
@@ -40,7 +40,7 @@ export interface GameComponentsOptions {
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
   readonly definitions: GameDefinitions;
-  readonly levels: LevelRegistry;
+  readonly streets: StreetRegistry;
   readonly actorClasses: ActorClasses;
   readonly spriteRenderer = new SpriteRenderer(this);
   readonly ega = new EgaRenderer(this);
@@ -74,7 +74,7 @@ export class GameComponents {
     options: GameComponentsOptions = {},
   ) {
     this.definitions = definitions;
-    this.levels = options.levels ?? ORIGINAL_LEVELS;
+    this.streets = options.streets ?? ORIGINAL_STREETS;
     this.actorClasses = options.actorClasses ?? ACTOR_CLASSES;
   }
 }

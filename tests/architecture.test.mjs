@@ -64,7 +64,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     'nine',
     'ten',
   ]) {
-    assert.ok(inputs.includes(`src/scenarios/level-${name}.ts`));
+    assert.ok(inputs.includes(`src/scenarios/street-${name}.ts`));
   }
 
   const stages = readFileSync('src/game/world/stage.ts', 'utf8');
@@ -114,7 +114,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     /ScriptResponse|ScriptDecision|currentStep/,
   );
   assert.doesNotMatch(
-    readFileSync('src/game/levels/level.ts', 'utf8'),
+    readFileSync('src/game/streets/encounter.ts', 'utf8'),
     /LevelStep|private perform|export function spawn/,
   );
 
