@@ -1,4 +1,4 @@
-import { STREET_CUES } from '../../data/backgrounds.js';
+import { STREET_CUES } from '../world/street-cues.js';
 import type { StreetDefinition } from './definition.js';
 
 /** A place along a street, as a percentage of its length (0 is where the street starts, 100 its end gate). */

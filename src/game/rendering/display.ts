@@ -9,8 +9,33 @@ export interface DisplayFrame {
 const OPAQUE_ALPHA = 255;
 const CGA_PALETTE_BRIGHT = 16;
 const CGA_PALETTE_SELECTION = 1;
-const RGBA_COLORS = CGA_RGB.map((rgb) => [rgb >>> 16, (rgb >>> 8) & 255, rgb & 255, OPAQUE_ALPHA]);
-const EGA_COLORS = EGA_RGB.map((rgb) => [rgb >>> 16, (rgb >>> 8) & 255, rgb & 255, OPAQUE_ALPHA]);
+/** The palette entries that hold black and white in both profiles. */
+const BLACK_ENTRY = 0;
+const WHITE_ENTRY = 15;
+/** The bit that selects the intense half of the sixteen-colour palette. */
+const INTENSE_OFFSET = 8;
+const BITS_PER_CHANNEL = 8;
+const CHANNEL_MASK = 0xff;
+
+/** A packed 0xRRGGBB colour as red, green, blue and an opaque alpha. */
+function rgbaOf(rgb: number): number[] {
+  return [
+    rgb >>> (2 * BITS_PER_CHANNEL),
+    (rgb >>> BITS_PER_CHANNEL) & CHANNEL_MASK,
+    rgb & CHANNEL_MASK,
+    OPAQUE_ALPHA,
+  ];
+}
+
+const RGBA_COLORS = CGA_RGB.map(rgbaOf);
+const EGA_COLORS = EGA_RGB.map(rgbaOf);
+
+/**
+ * The entries of the sixteen-colour table that the three non-background CGA colours show in each
+ * palette selection; the intense bit moves all three up by eight.
+ */
+const CGA_PALETTE_ONE_ENTRIES = [3, 5, 7] as const;
+const CGA_PALETTE_ZERO_ENTRIES = [2, 4, 6] as const;
 
 /** Map every palette index of a picture to its colour. */
 function paintPicture(
@@ -39,7 +64,7 @@ export function decodeMonochromeFrame(
 ): DisplayFrame {
   return paintPicture(
     indices,
-    [requiredAt(RGBA_COLORS, 0), requiredAt(RGBA_COLORS, 15)],
+    [requiredAt(RGBA_COLORS, BLACK_ENTRY), requiredAt(RGBA_COLORS, WHITE_ENTRY)],
     Picture.MonochromeWidth,
     reuse,
   );
@@ -55,12 +80,13 @@ export function decodeCgaFrame(
   background = 0,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
-  const bright = palette & CGA_PALETTE_BRIGHT ? 8 : 0;
-  const colors = (
-    palette & CGA_PALETTE_SELECTION
-      ? [background, 3 + bright, 5 + bright, 7 + bright]
-      : [background, 2 + bright, 4 + bright, 6 + bright]
-  ).map((index) => requiredAt(RGBA_COLORS, index));
+  const bright = palette & CGA_PALETTE_BRIGHT ? INTENSE_OFFSET : 0;
+  const colors = [
+    background,
+    ...(palette & CGA_PALETTE_SELECTION ? CGA_PALETTE_ONE_ENTRIES : CGA_PALETTE_ZERO_ENTRIES).map(
+      (entry) => entry + bright,
+    ),
+  ].map((index) => requiredAt(RGBA_COLORS, index));
 
   return paintPicture(indices, colors, Picture.Width, reuse);
 }

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { scoreOf } from '../adapters/session-probe.mjs';
 import { BrowserGame } from '../../dist/game.js';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 
@@ -6,7 +7,7 @@ const actorNames = new Map(Object.entries(EntityKind).map(([name, id]) => [id, n
 
 export function gameObservation({ session, entities, camera }) {
   const { active } = session;
-  const scorePoints = Number(active.score.toString(16));
+  const scorePoints = Number(scoreOf(active).toString(16));
 
   return {
     level: active.streetId,

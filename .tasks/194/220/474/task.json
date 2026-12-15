@@ -1,0 +1,10 @@
+{
+  "agent": "shell",
+  "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+  "description": "Audit src/game/audio and assets/music: how cues, instruments and scores are stored (compiled byte streams, numeric operands, frequency tables). Propose and implement a readable form, e.g. a note/duration DSL per tune with named instruments and sound effects as small named functions of frequency/noise/silence requests. Pin first: the audio-cue catalog, the sound-request order and timing fixtures, and the tapes, all unchanged. Owner agent-session.",
+  "effective_status": "todo",
+  "pane_name": "Claude Code",
+  "status": "todo",
+  "title": "Music and sound effects as readable code",
+  "version": 2902
+}

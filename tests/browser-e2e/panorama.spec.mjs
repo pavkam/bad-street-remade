@@ -57,6 +57,11 @@ for (const profile of ['cga', 'ega']) {
     const advance = (ticks) => page.clock.runFor(clock.advanceBrowser(ticks));
     const canvas = await openGame(page, profile);
 
+    // Give the page's stage the 960 × 720 the picture is sampled at (the page itself fits the
+    // canvas to whatever stage the window leaves).
+    await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
+    await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
+
     await advance(117);
     await page.keyboard.press('Digit4');
     await advance(108);

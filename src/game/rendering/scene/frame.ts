@@ -11,6 +11,7 @@
  * game clock. `renderer.ts` keeps the state these steps share; `sprite-composition.ts` draws the
  * sprites of one rectangle.
  */
+import { Screen } from '../screen.js';
 import { ArtworkVariant, ASSET_VARIANTS } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
@@ -34,10 +35,7 @@ import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { type GameClock, waitTimerTickChanges } from '../../clock.js';
 
-const PLAYFIELD_COLUMNS = 160;
-const PLAYFIELD_ROWS = 200;
-/** The rows above the street, drawn with the HUD, and the rows the frame shake displaces. */
-const HUD_ROWS = 32;
+/** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;
 /** A camera step moves the scene by four byte columns. */
 const SCROLL_COLUMNS = 4;
@@ -272,13 +270,13 @@ export class SceneFrames {
       Math.min(view.dirtyBox.left, view.box.left) - SPRITE_MARGIN_COLUMNS,
     );
     view.dirtyBox.right = Math.min(
-      PLAYFIELD_COLUMNS,
+      Screen.columns,
       Math.max(0, Math.max(view.dirtyBox.right, view.box.right) - SPRITE_MARGIN_COLUMNS),
     );
     view.dirtyBox.top = Math.max(0, Math.min(view.dirtyBox.top, view.box.top) - SPRITE_MARGIN_ROWS);
     const bottom = Math.max(view.dirtyBox.bottom, view.box.bottom) - SPRITE_MARGIN_ROWS;
 
-    view.dirtyBox.bottom = bottom < 0 || bottom >= PLAYFIELD_ROWS ? PLAYFIELD_ROWS : bottom;
+    view.dirtyBox.bottom = bottom < 0 || bottom >= Screen.height ? Screen.height : bottom;
   }
 
   async shakeSceneAndPlayNoise(
@@ -290,9 +288,9 @@ export class SceneFrames {
 
     renderer.setCurrentRectangle({
       left: 0,
-      right: PLAYFIELD_COLUMNS,
-      top: HUD_ROWS,
-      bottom: toByte(PLAYFIELD_ROWS - rows),
+      right: Screen.columns,
+      top: Screen.hud.bottom,
+      bottom: toByte(Screen.height - rows),
     });
     renderer.flushCurrentRectangle(buffers, rows);
     environment.present();
@@ -303,8 +301,8 @@ export class SceneFrames {
       await waitTimerTickChanges(environment.clock, 1);
     }
 
-    renderer.clipTop = HUD_ROWS;
-    renderer.clipBottom = PLAYFIELD_ROWS;
+    renderer.clipTop = Screen.hud.bottom;
+    renderer.clipBottom = Screen.height;
     renderer.flushCurrentRectangle(buffers, 0);
   }
 
@@ -347,7 +345,7 @@ export class SceneFrames {
     this.updateScene();
 
     // Changes that stay inside the HUD rows are drawn before the street is scrolled.
-    if (pending.top < HUD_ROWS && pending.bottom <= HUD_ROWS) {
+    if (pending.top < Screen.hud.bottom && pending.bottom <= Screen.hud.bottom) {
       renderer.setCurrentRectangle(pending);
       renderer.repaintRectangle(buffers);
       this.resetDirtyRectangleToEmpty(pending);
@@ -360,7 +358,7 @@ export class SceneFrames {
 
     // The frame is drawn in two bands, the HUD rows and then the street: each pass clips every
     // entity's repaint box to its band. The street band uses the stage's own palette.
-    for (const bottom of [HUD_ROWS, PLAYFIELD_ROWS]) {
+    for (const bottom of [Screen.hud.bottom, Screen.height]) {
       renderer.copyBottom = bottom;
 
       for (const slot of SPRITE_DRAW_ORDER) {
@@ -383,7 +381,7 @@ export class SceneFrames {
         composeEntitySprites(renderer, sprites, buffers);
       }
 
-      if (bottom === HUD_ROWS) {
+      if (bottom === Screen.hud.bottom) {
         this.useStagePalette();
       }
 

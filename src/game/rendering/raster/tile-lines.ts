@@ -8,6 +8,14 @@ import type { GameComponents } from '../../components.js';
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 const PALETTE_ENTRIES = TileGrid.PaletteEntries;
 const FOREGROUND_ENTRY = 3;
+/** A four-colour tile byte holds four two-bit pixels, high pair first. */
+const BITS_PER_FOUR_COLOR_PIXEL = 2;
+const FOUR_COLOR_PIXEL_MASK = 3;
+const FIRST_FOUR_COLOR_SHIFT = 6;
+/** A two-colour tile byte holds one bit per pixel, the leftmost in the high bit. */
+const FIRST_PIXEL_BIT = 0x80;
+/** A tile line number within its tile. */
+const TILE_LINE_MASK = TileGrid.TileHeight - 1;
 
 /** The picture value of a tile colour at a pixel of a screen line; each profile has its own rule. */
 export type TilePixel = (color: number, line: number, pixel: number) => number;
@@ -27,12 +35,12 @@ function tileColor(
   if (mask !== 0) {
     if (fourColors) {
       // A four-colour tile packs four two-bit pixels in a byte, each shown across two screen pixels.
-      const shift = 6 - (pixel >> 1) * 2;
+      const shift = FIRST_FOUR_COLOR_SHIFT - (pixel >> 1) * BITS_PER_FOUR_COLOR_PIXEL;
 
-      return requiredAt(palettes, palette + ((mask >>> shift) & 3));
+      return requiredAt(palettes, palette + ((mask >>> shift) & FOUR_COLOR_PIXEL_MASK));
     }
 
-    if (mask & (0x80 >>> pixel)) {
+    if (mask & (FIRST_PIXEL_BIT >>> pixel)) {
       return requiredAt(palettes, palette + FOREGROUND_ENTRY);
     }
   }
@@ -90,9 +98,9 @@ export function renderTileRectangleLines(
     }
 
     renderer.clipTop = nextLine;
-    renderer.cursor.tileLine = nextLine & 7;
+    renderer.cursor.tileLine = nextLine & TILE_LINE_MASK;
 
-    if (nextLine & 7) {
+    if (nextLine & TILE_LINE_MASK) {
       continue;
     }
 

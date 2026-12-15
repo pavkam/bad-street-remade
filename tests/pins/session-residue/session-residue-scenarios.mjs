@@ -17,7 +17,9 @@ import {
   passedStageDigitOf,
   pollControls,
   progressOf,
+  scoreOf,
   setOpponentPanel,
+  setScore,
   setStageNumber,
   stageNumberOf,
 } from '../../adapters/session-probe.mjs';
@@ -252,7 +254,7 @@ function workspaceReset() {
       rewardCounter: 2,
     });
     setStageNumber(player, 37);
-    player.score = 0x12_3456;
+    setScore(player, 0x12_3456);
     player.spawnMemory.fill(9);
   }
 
@@ -356,7 +358,7 @@ function observePlayer(player, showsStage) {
     player.completionCountdown,
     player.bonusCounter,
     player.rewardCounter,
-    player.score,
+    scoreOf(player),
     [...player.spawnMemory].join(''),
     showsStage ? stageNumberOf(player) : null,
   ];
