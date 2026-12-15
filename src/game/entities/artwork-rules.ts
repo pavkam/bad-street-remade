@@ -18,6 +18,8 @@ interface SpriteRegion {
 }
 
 export interface AssetVariantDefinition {
+  /** The variant's name, as `ArtworkVariant` lists it. */
+  readonly name: string;
   readonly region: SpriteRegion;
   /** Sprite width in pixels. */
   readonly width: number;
@@ -25,43 +27,11 @@ export interface AssetVariantDefinition {
   readonly spawnLane: number;
   /** Twice the width: linked anchors are measured in scene units. */
   readonly linkedAnchorWidth: number;
+  /** Whether the variant lays its picture over the shared tile pool (the player and props do not). */
+  readonly shared: boolean;
+  /** The variant tried instead when this one is taken; shared variants of a pair have one. */
+  readonly twin: AssetVariantDefinition | undefined;
 }
-
-/**
- * Actor artwork is drawn from a shared pool of 26 tile cells (cells 10 to 25 hold the large
- * enemy sprites). An actor holds one artwork variant for as long as it exists. Variants 0 to 7
- * lay their pictures out over fixed rectangles of that pool, so two actors can coexist only when
- * their rectangles do not overlap. Variants 8 and 9 are drawn directly and use no shared cells.
- */
-export const ArtworkVariant = {
-  /** Tall narrow sprite on the left half of the large-sprite area. Pairs with `TallRight`. */
-  TallLeft: 0,
-  /** Right twin of `TallLeft`: the allocator falls back to it when `TallLeft` is taken (ALTERNATE_ARTWORK). */
-  TallRight: 1,
-  /** Wide sprite across the upper rows; speech bubbles use it. */
-  UpperBand: 2,
-  /**
-   * No kind selects it: kept for the recorded fixtures only (tests/artwork-layout.test.mjs and the
-   * entity-residue fixture cover variants 0 to 9, so the numbering has no hole).
-   */
-  LowerBand: 3,
-  /** Ordinary enemy sprite on the lower left. Pairs with `LowerRight`. */
-  LowerLeft: 4,
-  /** Right twin of `LowerLeft`; see `TallRight`. */
-  LowerRight: 5,
-  /** No kind selects it; kept for the recorded fixtures only, like `LowerBand`. */
-  ThreeColumns: 6,
-  /** Covers the whole large-sprite area; the motorcyclist uses it. */
-  FullField: 7,
-  /** The player's own sprite. At most one actor can hold it. */
-  Player: 8,
-  /**
-   * Thrown or attached prop: bomb, extra-life heart, mafioso blade, granny purse, karate hands,
-   * gorilla arm or banana, basketball and the invisible projectile. At most one actor can hold
-   * it, so a bomb and a heart (or any two props) can never exist together.
-   */
-  Prop: 9,
-} as const;
 
 /**
  * How each artwork variant claims the sprite budget. A budget is a grid of tiles; a variant claims a
@@ -118,56 +88,93 @@ const PLAYER_SPRITE: SpriteRegion = {
 const PROP_SPRITE: SpriteRegion = { budget: PROP_BUDGET, row: 0, column: 0, rows: 1, columns: 1 };
 
 /** A variant's sprite is as wide as its tile columns; its linked anchor is measured in scene units. */
-function variant(region: SpriteRegion, lane: number): AssetVariantDefinition {
+function variant(
+  name: string,
+  region: SpriteRegion,
+  lane: number,
+  shared: boolean,
+): AssetVariantDefinition {
   const width = region.columns * TILE_WIDTH_PIXELS;
 
   return {
+    name,
     region,
     width,
     heightLane: lane,
     spawnLane: lane,
     linkedAnchorWidth: region.columns * TILE_COLUMN_UNITS,
+    shared,
+    twin: undefined,
   };
 }
 
-/** Indexed by ArtworkVariant. */
-export const ASSET_VARIANTS: readonly AssetVariantDefinition[] = [
-  variant(tallPair(0), 3),
-  variant(tallPair(2), 3),
-  variant(widePair(0), 1),
-  variant(widePair(2), 3),
-  variant(lowerQuad(0), 3),
-  variant(lowerQuad(2), 3),
-  variant(THREE_COLUMNS, 3),
-  variant(FULL_FIELD, 3),
-  variant(PLAYER_SPRITE, NO_LANE),
-  variant(PROP_SPRITE, NO_LANE),
-];
-
-/** Variants below this number share the tile-cell pool. */
-export const SHARED_ARTWORK_VARIANT_COUNT = 8;
-/** A free actor slot holds this value instead of a variant. */
-export const NO_ARTWORK_VARIANT = 255;
-/** Artwork cells belonging to no actor hold this owner. */
-export const NO_OWNER = 255;
-
-/** Variants are bytes and a free slot sets the high bit, so any value below 128 is a real variant. */
-export function holdsArtwork(variant: number): boolean {
-  return variant < 128;
-}
+/**
+ * Actor artwork is drawn from a shared pool of 26 tile cells (cells 10 to 25 hold the large
+ * enemy sprites). An actor holds one artwork variant for as long as it exists. Variants 0 to 7
+ * lay their pictures out over fixed rectangles of that pool, so two actors can coexist only when
+ * their rectangles do not overlap. Variants 8 and 9 are drawn directly and use no shared cells.
+ */
+export const ArtworkVariant = {
+  /** Tall narrow sprite on the left half of the large-sprite area. Pairs with `TallRight`. */
+  TallLeft: variant('TallLeft', tallPair(0), 3, true),
+  /** Right twin of `TallLeft`: the allocator falls back to it when `TallLeft` is taken. */
+  TallRight: variant('TallRight', tallPair(2), 3, true),
+  /** Wide sprite across the upper rows; speech bubbles use it. */
+  UpperBand: variant('UpperBand', widePair(0), 1, true),
+  /**
+   * No kind selects it: kept for the recorded fixtures only (tests/artwork-layout.test.mjs and the
+   * entity-residue fixture cover variants 0 to 9, so the numbering has no hole).
+   */
+  LowerBand: variant('LowerBand', widePair(2), 3, true),
+  /** Ordinary enemy sprite on the lower left. Pairs with `LowerRight`. */
+  LowerLeft: variant('LowerLeft', lowerQuad(0), 3, true),
+  /** Right twin of `LowerLeft`; see `TallRight`. */
+  LowerRight: variant('LowerRight', lowerQuad(2), 3, true),
+  /** No kind selects it; kept for the recorded fixtures only, like `LowerBand`. */
+  ThreeColumns: variant('ThreeColumns', THREE_COLUMNS, 3, true),
+  /** Covers the whole large-sprite area; the motorcyclist uses it. */
+  FullField: variant('FullField', FULL_FIELD, 3, true),
+  /** The player's own sprite. At most one actor can hold it. */
+  Player: variant('Player', PLAYER_SPRITE, NO_LANE, false),
+  /**
+   * Thrown or attached prop: bomb, extra-life heart, mafioso blade, granny purse, karate hands,
+   * gorilla arm or banana, basketball and the invisible projectile. At most one actor can hold
+   * it, so a bomb and a heart (or any two props) can never exist together.
+   */
+  Prop: variant('Prop', PROP_SPRITE, NO_LANE, false),
+} as const;
 
 /**
- * When a shared variant is taken, its twin is tried instead. The twin of `TallLeft` is
- * `TallRight` and the reverse, and likewise for the two ordinary enemy positions. Other
- * variants have no alternative.
+ * When a shared variant is taken, its twin is tried instead: the two tall columns, and the two
+ * ordinary enemy positions, are each other's twin. Other variants have no alternative.
  */
-export const ALTERNATE_ARTWORK: Readonly<Partial<Record<number, number>>> = {
-  [ArtworkVariant.TallLeft]: ArtworkVariant.TallRight,
-  [ArtworkVariant.TallRight]: ArtworkVariant.TallLeft,
-  [ArtworkVariant.LowerLeft]: ArtworkVariant.LowerRight,
-  [ArtworkVariant.LowerRight]: ArtworkVariant.LowerLeft,
-};
+function pairUp(first: AssetVariantDefinition, second: AssetVariantDefinition): void {
+  Object.assign(first, { twin: second });
+  Object.assign(second, { twin: first });
+}
 
+pairUp(ArtworkVariant.TallLeft, ArtworkVariant.TallRight);
+pairUp(ArtworkVariant.LowerLeft, ArtworkVariant.LowerRight);
+
+/**
+ * Every variant in the original's numbering (the order the recorded fixtures index them by; the
+ * game itself refers to a variant by its definition).
+ */
+export const ASSET_VARIANTS: readonly AssetVariantDefinition[] = [
+  ArtworkVariant.TallLeft,
+  ArtworkVariant.TallRight,
+  ArtworkVariant.UpperBand,
+  ArtworkVariant.LowerBand,
+  ArtworkVariant.LowerLeft,
+  ArtworkVariant.LowerRight,
+  ArtworkVariant.ThreeColumns,
+  ArtworkVariant.FullField,
+  ArtworkVariant.Player,
+  ArtworkVariant.Prop,
+];
+
+/** Artwork cells belonging to no actor hold this owner. */
+export const NO_OWNER = 255;
 /** A shared variant's cells in the order they are assigned, with each cell's column offset. */
 interface ArtworkCell {
   readonly cell: number;
@@ -176,14 +183,8 @@ interface ArtworkCell {
 }
 
 /** The tile cells a variant's rectangle covers, row by row, with each cell's column offset. */
-export function artworkCells(variant: number): ArtworkCell[] {
-  const definition = ASSET_VARIANTS[variant];
-
-  if (!definition) {
-    throw new RangeError(`Missing data at index ${String(variant)}`);
-  }
-
-  const { budget, row, column, rows, columns } = definition.region;
+export function artworkCells(variant: AssetVariantDefinition): ArtworkCell[] {
+  const { budget, row, column, rows, columns } = variant.region;
   const cells: ArtworkCell[] = [];
 
   for (let y = row; y < row + rows; y++) {
@@ -209,15 +210,11 @@ function regionsIntersect(first: SpriteRegion, second: SpriteRegion): boolean {
 }
 
 /** Whether two shared variants claim any of the same tiles, so cannot both be in use. */
-export function artworkRegionsOverlap(first: number, second: number): boolean {
-  const firstRegion = ASSET_VARIANTS[first]?.region;
-  const secondRegion = ASSET_VARIANTS[second]?.region;
-
-  return (
-    firstRegion !== undefined &&
-    secondRegion !== undefined &&
-    regionsIntersect(firstRegion, secondRegion)
-  );
+export function artworkRegionsOverlap(
+  first: AssetVariantDefinition,
+  second: AssetVariantDefinition,
+): boolean {
+  return regionsIntersect(first.region, second.region);
 }
 
 /**
@@ -225,7 +222,7 @@ export function artworkRegionsOverlap(first: number, second: number): boolean {
  * In the original channel table only the full-field variant lists channels 4 to 7; the others
  * end at a terminator or reach channels 8 to 15. The entity residue fixture pins variants 0 to 9.
  */
-export function hasShortActionBank(variant: number): boolean {
+export function hasShortActionBank(variant: AssetVariantDefinition | undefined): boolean {
   return variant === ArtworkVariant.FullField;
 }
 

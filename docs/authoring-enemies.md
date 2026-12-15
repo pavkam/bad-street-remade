@@ -42,7 +42,7 @@ sheet pose by its number (`frames.WalkWide`), a role (`'recoil'`) or a pose borr
 (`{ borrowed: { sheet, pose } }`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
 the mafioso's role (`firstFrame` and artwork of `rolesOf(FAMILIES)[EntityKind.Mafioso]`).
 
-A role (`EntityRoleDefinition`) is `{ assetVariant, firstFrame }`: the artwork variant that decides the
+A role (`EntityRoleDefinition`) is `{ artwork, firstFrame }`: the artwork variant that decides the
 sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the global image number of pose 0.
 A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
 `assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
@@ -174,7 +174,7 @@ const BRAWLER = {
   kinds: {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
-      artwork: MAFIOSO.assetVariant,
+      artwork: MAFIOSO.artwork,
       firstFrame: MAFIOSO.firstFrame,
     },
   },

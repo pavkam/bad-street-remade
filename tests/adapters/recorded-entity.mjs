@@ -1,6 +1,7 @@
 // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
+import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
 import { FAMILIES, interactionsOf } from '../../dist/game/actors/families.js';
 
 const ORIGINAL_HITS = interactionsOf(FAMILIES);
@@ -9,6 +10,9 @@ const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'sele
 const BOUNDARY_SIDE_BYTES = { unset: 0, left: 1, right: 255 };
 const BOUNDARY_SIDE_NAMES = { 0: 'unset', 1: 'left', 255: 'right' };
 const TO_BYTE = {
+  assetVariant: variantNumber,
+  previousAssetVariant: variantNumber,
+  retainedAssetVariant: variantNumber,
   // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
   boundaryState: (side) => BOUNDARY_SIDE_BYTES[side],
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
@@ -27,6 +31,9 @@ const TO_BYTE = {
   interactionDescriptor: (hit) => (hit === undefined ? 0 : ORIGINAL_HITS.indexOf(hit)),
 };
 const FROM_BYTE = {
+  assetVariant: variantOf,
+  previousAssetVariant: variantOf,
+  retainedAssetVariant: variantOf,
   boundaryState: (byte) => BOUNDARY_SIDE_NAMES[byte],
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
@@ -53,7 +60,9 @@ const RENAMED = {
   side: 'attackerHeading',
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
-  retainedAssetVariant: 'savedAssetVariant',
+  assetVariant: 'artwork',
+  previousAssetVariant: 'previousArtwork',
+  retainedAssetVariant: 'savedArtwork',
   interactionDescriptor: 'struckBy',
 };
 

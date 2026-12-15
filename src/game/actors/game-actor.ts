@@ -544,7 +544,7 @@ export abstract class GameActor extends ActorWorld {
   assignCurrentAssetEffect(): boolean {
     this.game.renderer.drawPropWithSingleLines();
 
-    return hasShortActionBank(this.state.assetVariant);
+    return hasShortActionBank(this.state.artwork);
   }
 
   /** Whether the player faces right (the original also reassigned the actor's draw action). */

@@ -19,7 +19,7 @@ import {
 import { SCENE_UNITS_PER_PIXEL, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
 
 import type { EntityGeometry } from './geometry.js';
-import type { Entity, EntityPool } from './pool.js';
+import { type Entity, type EntityPool, heldArtwork } from './pool.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
@@ -156,7 +156,7 @@ export class EntityMotion {
     if (
       mode & BYTE_HIGH_BIT ||
       mode < BoundaryMode.EdgeBound ||
-      actor.assetVariant === ArtworkVariant.Prop
+      actor.artwork === ArtworkVariant.Prop
     ) {
       return;
     }
@@ -242,7 +242,7 @@ export class EntityMotion {
       actor.heightSnapshot = height;
       actor.groundRow = wrapRows(
         height -
-          (actor.assetVariant === ArtworkVariant.Player && actor.animationFrame !== 0
+          (actor.artwork === ArtworkVariant.Player && actor.animationFrame !== 0
             ? PLAYER_MOVING_GROUND_OFFSET
             : 0),
       );
@@ -255,7 +255,7 @@ export class EntityMotion {
 
       actor.geometryFacing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.geometry.mirrorShift(actor.assetVariant, actor.geometryFrame);
+      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.geometryFrame);
 
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
@@ -277,7 +277,7 @@ export class EntityMotion {
       let x = Math.floor(actor.x / SCENE_UNITS_PER_PIXEL);
 
       if (actor.geometryFacing === Facing.Left) {
-        x += this.geometry.mirrorOffsetPixels(actor.assetVariant, actor.geometryFrame);
+        x += this.geometry.mirrorOffsetPixels(heldArtwork(actor), actor.geometryFrame);
       }
 
       actor.projectedX = wrapPixels(x);

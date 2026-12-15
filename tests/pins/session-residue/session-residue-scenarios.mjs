@@ -1,4 +1,5 @@
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
+import { variantAt, variantNumber } from '../../adapters/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
@@ -162,7 +163,7 @@ function opponentPanel() {
               const live = (liveMask >> index) & 1;
 
               actor.role = live ? 3 : 255;
-              actor.assetVariant = variants[index];
+              actor.artwork = variantAt(variants[index]);
               actor.health = 6;
             }
 
@@ -285,7 +286,7 @@ function workspaceReset() {
       x: 70 + index,
       y: 80,
       facing: 1,
-      assetVariant: 3,
+      artwork: variantAt(3),
       animationFrame: 6,
       motionPhase: 4,
       movingLeft: true,
@@ -327,7 +328,7 @@ function workspaceReset() {
         x,
         y,
         facing,
-        assetVariant,
+        artwork,
         animationFrame,
         motionPhase,
         movingLeft,
@@ -339,7 +340,7 @@ function workspaceReset() {
         x,
         y,
         facing,
-        assetVariant,
+        variantNumber(artwork),
         animationFrame,
         motionPhase,
         movingLeft,

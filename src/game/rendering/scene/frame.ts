@@ -12,7 +12,7 @@
  * sprites of one rectangle.
  */
 import { Screen } from '../screen.js';
-import { ArtworkVariant, ASSET_VARIANTS } from '../../entities/artwork-rules.js';
+import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
@@ -32,7 +32,7 @@ import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 import type { ScorePlayer } from '../../audio/score-player.js';
 import type { GameTiming } from '../../clock.js';
 import type { EntityGeometry } from '../../entities/geometry.js';
-import type { Entity, EntityPool } from '../../entities/pool.js';
+import { type Entity, type EntityPool, heldArtwork } from '../../entities/pool.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -200,7 +200,7 @@ export class SceneFrames {
   private updateDrawnState(view: EntityRenderView, actor: Entity, slot: number): boolean {
     const { renderer } = this.game;
 
-    if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
+    if (slot === PROP_SLOT && actor.artwork === ArtworkVariant.Prop) {
       const anchorY = renderer.propAnchorY();
 
       // The prop stands where the first artwork cell's owner is, a row one band below the anchor.
@@ -267,7 +267,7 @@ export class SceneFrames {
       // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
       // width from the origin, less the bearing. The original keeps this as a per-variant table of
       // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-      right = toByte(origin + requiredAt(ASSET_VARIANTS, actor.assetVariant).width - bearing);
+      right = toByte(origin + heldArtwork(actor).width - bearing);
       left = toByte(right - width);
     }
 

@@ -205,7 +205,7 @@ export class GameHud {
     }
 
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const variant = requiredAt(this.game.entities.items, entity).assetVariant;
+      const variant = requiredAt(this.game.entities.items, entity).artwork;
 
       if (
         isUnusedEntityRole(requiredAt(this.game.entities.items, entity).role) ||

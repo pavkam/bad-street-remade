@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { recordedVariants, variantNumber } from './recorded-variants.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 
@@ -68,7 +69,11 @@ export function traceBehavior({
         const queue = queues[name];
         const result = queue && queue.length > 0 ? queue.shift() : value.apply(receiver, args);
 
-        log.push([name, JSON.stringify(args), JSON.stringify(result) ?? 'undefined']);
+        log.push([
+          name,
+          JSON.stringify(recordedVariants(args)),
+          JSON.stringify(recordedVariants(result)) ?? 'undefined',
+        ]);
 
         return result;
       };
@@ -94,7 +99,7 @@ export function traceBehavior({
       state.frameDuration,
       state.actionMode,
       state.y,
-      state.assetVariant,
+      variantNumber(state.artwork),
       state.health,
       state.facing,
       state.role,

@@ -100,7 +100,7 @@ test('each artwork variant keeps its sprite size, lanes and linked-anchor width'
 test('each artwork variant owns the same tile cells with the same column offsets', () => {
   for (const [variant, expected] of Object.entries(CELLS)) {
     assert.equal(
-      artworkCells(Number(variant))
+      artworkCells(ASSET_VARIANTS[Number(variant)])
         .map(({ cell, columnOffset }) => `${cell}:${columnOffset}`)
         .join(' '),
       expected,
@@ -114,7 +114,7 @@ test('the shared variants conflict exactly where their tile cells overlap', () =
 
   for (let first = 0; first < 8; first++) {
     for (let second = 0; second < 8; second++) {
-      if (artworkRegionsOverlap(first, second)) {
+      if (artworkRegionsOverlap(ASSET_VARIANTS[first], ASSET_VARIANTS[second])) {
         actual.push([first, second]);
       }
     }

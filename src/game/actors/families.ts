@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../entities/artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { ActorSpawn } from '../entities/entry.js';
 import { EntityKind } from '../entities/kinds.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
@@ -69,7 +69,7 @@ import { hits as propsHits } from './props/hits.js';
 /** One kind of actor: the class that plays it and the artwork variant its pictures occupy. */
 export interface ActorKind {
   readonly actor: ActorClass;
-  readonly artwork: number;
+  readonly artwork: AssetVariantDefinition;
   /** The global sprite image pose 0 of this kind's sheet shows; the built-in kinds' sheets know it. */
   readonly firstFrame?: number;
 }
@@ -240,7 +240,7 @@ export const FAMILIES: readonly ActorFamily[] = [
 
 /** What the artwork and action code know about a kind: its artwork and where its sprites start. */
 export interface EntityRoleDefinition {
-  readonly assetVariant: number;
+  readonly artwork: AssetVariantDefinition;
   /** The global sprite image a pose number 0 of this role's sprite sheet shows. */
   readonly firstFrame: number;
 }
@@ -261,7 +261,7 @@ export function rolesOf(families: readonly ActorFamily[]): readonly EntityRoleDe
   for (const { kinds } of families) {
     for (const [kind, { artwork, firstFrame }] of Object.entries(kinds)) {
       roles[Number(kind)] = {
-        assetVariant: artwork,
+        artwork,
         firstFrame: firstFrame ?? firstSpriteImage(Number(kind)),
       };
     }

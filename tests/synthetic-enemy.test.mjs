@@ -56,7 +56,7 @@ const BRAWLER = {
   kinds: {
     [BRAWLER_KIND]: {
       actor: BrawlerActor,
-      artwork: MAFIOSO.assetVariant,
+      artwork: MAFIOSO.artwork,
       firstFrame: MAFIOSO.firstFrame,
     },
   },
@@ -101,7 +101,7 @@ test('a brawler authored from poses, moves, a hit and one class walks, strikes a
 
   assert.equal(brawler.role, BRAWLER_KIND);
   assert.ok(game.actors.get(1) instanceof BrawlerActor);
-  assert.equal(brawler.assetVariant, MAFIOSO.assetVariant);
+  assert.equal(brawler.artwork, MAFIOSO.artwork);
 
   const startX = brawler.x;
   let walked = startX;

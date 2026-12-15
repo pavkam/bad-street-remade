@@ -37,7 +37,7 @@ for (const graphics of ['cga', 'ega']) {
 
               state.entityAssets.releaseEntityAssetStorage(slot);
               entity.role = 255;
-              entity.assetVariant = 255;
+              entity.artwork = undefined;
               state.actors.release(slot);
             }
 

@@ -52,7 +52,7 @@ export function composeEntitySprites(
 
     const frame = entity.renderedFrame;
     const rowCount =
-      entity.assetVariant === ArtworkVariant.Prop && !renderer.propDoubledLines
+      entity.artwork === ArtworkVariant.Prop && !renderer.propDoubledLines
         ? SINGLE_LINE
         : DOUBLED_LINE;
 

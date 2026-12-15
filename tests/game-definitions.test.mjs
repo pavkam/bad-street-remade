@@ -1,8 +1,8 @@
+import { recordedRoles, recordedVariantTable } from './adapters/recorded-variants.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { actorSpawns, FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
-import { ASSET_VARIANTS } from '../dist/game/entities/artwork-rules.js';
 import { actorPoses, spritePoses } from '../dist/game/actors/sheets.js';
 import { formerImage } from './adapters/pose-pictures.mjs';
 import { legacyHitIds } from './adapters/legacy-names.mjs';
@@ -16,9 +16,9 @@ import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 const PINNED = '6fd48639d77e3219cb109400d983dfa29cfbbf96c641ce35575964a9e7b2f13d';
 
 test('the assembled game definitions and their numbering are unchanged', () => {
-  const variants = ASSET_VARIANTS;
+  const variants = recordedVariantTable();
   const spawns = actorSpawns;
-  const roles = rolesOf(FAMILIES);
+  const roles = recordedRoles(rolesOf(FAMILIES));
   // Every pose in global order, each naming its own picture as it did before poses shared files.
   const frames = Object.values(actorPoses).flatMap((sheet) =>
     Object.entries(sheet.poses).map(([name, pose]) => ({

@@ -1,4 +1,4 @@
-import { NO_LANE, SHARED_ARTWORK_VARIANT_COUNT } from './artwork-rules.js';
+import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, Facing } from './motion-rules.js';
@@ -26,6 +26,15 @@ export const NO_TARGET = 255;
 
 /** The rows the vertical motion phase (0 to 3) moves an actor by. */
 export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
+
+/** The artwork an actor holds; an actor in a free slot has none and cannot be measured. */
+export function heldArtwork(actor: Entity): AssetVariantDefinition {
+  if (actor.artwork === undefined) {
+    throw new RangeError('The actor holds no artwork');
+  }
+
+  return actor.artwork;
+}
 
 export type SlotSearch =
   | {
@@ -64,7 +73,8 @@ export interface Entity {
   facing: Facing;
   /** The row the actor stands on, as hits measure it: its row, less the player's moving offset. */
   groundRow: number;
-  assetVariant: number;
+  /** The artwork the actor holds; undefined for a free slot. */
+  artwork: AssetVariantDefinition | undefined;
   animationFrame: number;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: number;
@@ -91,14 +101,14 @@ export interface Entity {
   frameDuration: number;
   frameDurationCopy: number;
   /** The artwork variant held before the last replacement; replaceAsset('previous') returns to it. */
-  previousAssetVariant: number;
+  previousArtwork: AssetVariantDefinition | undefined;
   /** The hit that last struck this actor; undefined until one has. */
   struckBy: InteractionDefinition | undefined;
   /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
-  /** previousAssetVariant as saved across a transformation (saveAssetVariant, restoreAssetVariant). */
-  savedAssetVariant: number;
+  /** previousArtwork as saved across a transformation (saveAssetVariant, restoreAssetVariant). */
+  savedArtwork: AssetVariantDefinition | undefined;
   /**
    * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
    * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
@@ -123,7 +133,7 @@ export class EntityPool {
     y: 0,
     facing: Facing.Right,
     groundRow: 0,
-    assetVariant: 0,
+    artwork: ArtworkVariant.TallLeft,
     animationFrame: 0,
     spawnPreset: 0,
     xFraction: 0,
@@ -144,11 +154,11 @@ export class EntityPool {
     framePhase: 0,
     frameDuration: 0,
     frameDurationCopy: 0,
-    previousAssetVariant: 0,
+    previousArtwork: ArtworkVariant.TallLeft,
     struckBy: undefined,
     linkedAnchorDelta: 0,
     linkedAnchorX: 0,
-    savedAssetVariant: 0,
+    savedArtwork: ArtworkVariant.TallLeft,
     heightSnapshot: 0,
   }));
 
@@ -204,7 +214,7 @@ export class EntityPool {
       actor.y = 0;
       actor.facing = Facing.Right;
       actor.groundRow = 0;
-      actor.assetVariant = 0;
+      actor.artwork = ArtworkVariant.TallLeft;
       actor.animationFrame = 0;
       actor.xFraction = 0;
       actor.projectedX = 0;
@@ -318,7 +328,7 @@ export class EntityPool {
     let occupiedAssets = 0;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (this.slot(slot).assetVariant < SHARED_ARTWORK_VARIANT_COUNT) {
+      if (this.slot(slot).artwork?.shared === true) {
         occupiedAssets++;
       }
     }

@@ -126,7 +126,7 @@ export class Encounter extends Script<boolean> {
       if (
         !actor ||
         isUnusedEntityRole(actor.role) ||
-        actor.assetVariant === ArtworkVariant.Prop ||
+        actor.artwork === ArtworkVariant.Prop ||
         slot === this.game.entities.playerEntitySlot
       ) {
         continue;
