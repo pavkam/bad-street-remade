@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Facing } from '../dist/game/entities/motion-rules.js';
+import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import {
@@ -26,7 +27,10 @@ import {
   stoppedHitReaction,
   upperHitReaction,
 } from '../dist/game/actors/combat/knockback.js';
-import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
+import {
+  restoreTransformedAsset,
+  transformedHitReaction,
+} from '../dist/game/actors/combat/transform.js';
 import {
   fourFrameExit,
   fourFrameWalk,
@@ -318,6 +322,21 @@ const SCENARIOS = {
 // behavior above reaches. The motorcyclist recovers through beginFixedRecovery; a change of facing
 // after the snapshot saves the action and takes a new snapshot.
 const DETAILED_EXTRA = {
+  // The restore of the transformed artwork is read afterwards: the actor really takes the transform
+  // variant, saves the artwork it had, really takes the curled one, and is restored to 'previous'.
+  // Without the restore it would go back to the transform variant instead of the artwork it began with.
+  'transformed hit: restored after a real curl, the original artwork returns': {
+    preset: SpawnPreset.MafiosoFromRight,
+    script: (actor) =>
+      (function* () {
+        const move = COMBAT_MOVES.transformedHitReaction;
+
+        actor.replaceAsset(move.transformVariant);
+        actor.state.savedArtwork = actor.state.previousArtwork;
+        actor.replaceAsset(move.curledVariant);
+        yield* restoreTransformedAsset(actor);
+      })(),
+  },
   'recovery: a fixed recovery begins, waits twice and appears': {
     preset: SpawnPreset.Motorcyclist,
     method: 'beginFixedRecovery',
