@@ -25,6 +25,6 @@ test('the game parameters keep their original values', () => {
       waitUpdates: 3,
     },
     startup: { splashSeconds: 3, titleSeconds: 3 },
-    attractDemo: { exitWaits: 100 },
+    attractDemo: { durationPolls: 160, repeatDurationPolls: 255, exitWaits: 100 },
   });
 });

@@ -110,6 +110,7 @@ export class PlayerSession {
   stageSecondsRemaining = 0;
   stageTimerTickCountdown = 0;
   furthestStreetId = 0;
+  /** Idle polls counted up by the menu; once the demo starts, the demo's polls left, counted down. */
   attractCountdown = 0;
   /** The street the menu offers to start on, counted from zero. */
   menuStreet = 0;

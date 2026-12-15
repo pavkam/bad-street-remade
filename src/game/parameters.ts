@@ -80,6 +80,16 @@ const parameters = {
   },
 
   attractDemo: {
+    /**
+     * The demo ends after this many polls. The original counts it down from where the menu's idle
+     * count stopped, which is `menu.idlePollsBeforeDemo`.
+     */
+    durationPolls: 160,
+    /**
+     * The table shown when the demo ends polls for a key too. Its countdown, already at zero, then
+     * reloads with this and runs down again, so a table left up ends the demo again after this many polls.
+     */
+    repeatDurationPolls: 255,
     /** The demo's score table checks for a key this many times before the demo restarts. */
     exitWaits: 100,
   },

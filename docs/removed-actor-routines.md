@@ -311,3 +311,21 @@ before the decrement and the result is 0 to 15, never negative. No other module 
 touch it). Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 106 sampled calls.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts`.
+
+## Attract-demo countdown byte mask (`AttractDemo.checkExit`)
+
+Replaced in `src/game/flow/attract-demo.ts` in the commit that adds this entry: `attractCountdown = (attractCountdown - 1) & BYTE_MASK`
+became an explicit rule, `attractCountdown = attractCountdown === 0 ? 255 : attractCountdown - 1`, with the demo's length
+(160, the menu's idle count it used to inherit) and the reload value (255) named in `GameParameters.attractDemo`. Behaviour is
+unchanged: the countdown never leaves 0 to 255.
+
+Trace of the writers, not observed. `git grep -n attractCountdown src` at 1796537: initial and new-session reset (0),
+`drawMenu` (0), the menu poll loop (`++`; the demo starts at `menu.idlePollsBeforeDemo`, 160, now stored explicitly in
+`title-menu.ts`, the same value), and this decrement. When the countdown reaches 0 the demo finishes and its high-score table
+polls `checkExit` again, so 0 is decremented: the wrap to 255 is REACHED in play (once the demo has expired), not at the
+start. Evidence: `tests/score-display-waits.test.mjs` scenarios "demo expires inside the table" and "menu key inside
+nested exit" fail if 0 does not become 255; an instrumented copy counted 2 such wraps in the attract tests and none in the 43
+gameplay tapes (no tape starts a demo). A first attempt in this series removed the mask outright; those four tests caught
+it. `#649` item 3 said the wrap occurs on the first poll of a demo: that was wrong, it occurs after expiry.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/flow/attract-demo.ts`.
