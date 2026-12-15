@@ -1,10 +1,9 @@
-import { actorPoses } from '../actor-poses.js';
-import { InteractionId } from '../hits.js';
-import { EntityKind } from '../../game/entities/kinds.js';
-import { SoundCueId } from '../sound-cues.js';
-import { aloft, displaced, groundedPose, pose } from './frames.js';
+import { InteractionId } from '../../../data/hits.js';
+import { SoundCueId } from '../../../data/sound-cues.js';
+import { aloft, displaced, groundedPose, pose } from '../../../data/actor-animations/frames.js';
+import { bulldogSheet } from './poses.js';
 
-const poses = actorPoses[EntityKind.Bulldog].frames;
+const poses = bulldogSheet.frames;
 
 /** Bulldog moves as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const BULLDOG_MOVES = {

@@ -1,0 +1,10 @@
+import { EntityKind } from '../../entities/kinds.js';
+import { type ActorSpawn, ENTER_FROM_LEFT } from '../../entities/entry.js';
+
+/** The bulldog trots in from the left edge, and gives up after a while. */
+export const BULLDOG_SPAWN = {
+  role: EntityKind.Bulldog,
+  health: 5,
+  entry: ENTER_FROM_LEFT,
+  timeoutSteps: 30,
+} as const satisfies ActorSpawn;

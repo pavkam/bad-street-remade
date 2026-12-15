@@ -91,7 +91,10 @@ test('production functions and browser dependencies contain no CPU execution sca
     'speech-bubble',
     'motorcyclist',
   ]) {
-    assert.ok(inputs.includes(`src/game/actors/${name}.ts`));
+    assert.ok(
+      inputs.includes(`src/game/actors/${name}.ts`) ||
+        inputs.includes(`src/game/actors/${name}/actor.ts`),
+    );
   }
 
   for (const file of files('src/game').filter((file) => file.endsWith('.ts'))) {

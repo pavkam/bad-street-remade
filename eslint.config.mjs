@@ -60,6 +60,15 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // A family's authored declarations (poses, moves, spawn) are numbers by nature, like src/data.
+    files: [
+      'src/game/actors/*/poses.ts',
+      'src/game/actors/*/moves.ts',
+      'src/game/actors/*/spawn.ts',
+    ],
+    rules: { '@typescript-eslint/no-magic-numbers': 'off' },
+  },
   prettier,
   {
     files: maintainedFiles,
