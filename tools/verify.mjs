@@ -4,6 +4,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+/** Two test files at a time: one per core would take over the whole machine for minutes. */
+const TEST_FILES_AT_ONCE = '--test-concurrency=2';
+
 // The checks `npm run verify` makes, run together: the build comes first because the tests import
 // dist, and then the type check, lint, format check and test files run side by side. Each check's
 // output is shown whole, in the order below, and the exit code is nonzero when any check failed.
@@ -15,7 +18,7 @@ const checks = [
   { name: 'types', command: 'npx', args: ['tsc', '-p', 'tsconfig.json', '--noEmit'] },
   { name: 'lint', command: 'npx', args: ['eslint', '.', '--max-warnings', '0'] },
   { name: 'format', command: 'npx', args: ['prettier', '--check', '.'] },
-  { name: 'tests', command: 'node', args: ['--test', 'tests/*.test.mjs'] },
+  { name: 'tests', command: 'node', args: ['--test', TEST_FILES_AT_ONCE, 'tests/*.test.mjs'] },
 ];
 
 /** Run one command to the end and collect its output. */
