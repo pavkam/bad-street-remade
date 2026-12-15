@@ -10,7 +10,7 @@ export class BulldogActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.bulldogApproach.bind(this), 'spawn:default');
+        return this.select(this.approach.bind(this), 'spawn:default');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -30,7 +30,7 @@ export class BulldogActor extends CombatantActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.mafiosoExit.bind(this), 'timeout', {
+    return this.select(this.standardExit.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
@@ -46,33 +46,33 @@ export class BulldogActor extends CombatantActor {
     yield* this.knockedBack(move);
   }
 
-  protected *bulldogApproach(): ActorSequence {
+  protected *approach(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.bulldogNearAttack(),
+      create: () => this.nearAttack(),
     });
 
     for (;;) {
-      yield* this.bulldogHop();
+      yield* this.hop();
       this.face('linked');
     }
   }
 
-  protected *bulldogNearAttack(): ActorSequence {
+  protected *nearAttack(): ActorSequence {
     const move = moves.nearAttack;
 
     yield this.presentFrame(move.crouch);
-    yield* this.bulldogLeapAttack();
+    yield* this.leapAttack();
 
     if (!this.randomAtLeast(move.skipBarkThreshold)) {
-      yield* this.bulldogSoundAttack();
-      yield* this.bulldogStandingAttack();
-      yield* this.bulldogStandingAttack();
+      yield* this.soundAttack();
+      yield* this.standingAttack();
+      yield* this.standingAttack();
     }
 
     yield this.refresh();
   }
 
-  protected *bulldogStandingAttack(): ActorSequence {
+  protected *standingAttack(): ActorSequence {
     const move = moves.standingAttack;
 
     yield this.presentFrame(move.turn);
@@ -89,7 +89,7 @@ export class BulldogActor extends CombatantActor {
     this.face('reverse');
   }
 
-  protected *bulldogSoundAttack(): ActorSequence {
+  protected *soundAttack(): ActorSequence {
     const move = moves.soundAttack;
 
     do {
@@ -99,12 +99,12 @@ export class BulldogActor extends CombatantActor {
     } while (this.repeat(move.extraBarks));
   }
 
-  protected *bulldogLeapAttack(): ActorSequence {
+  protected *leapAttack(): ActorSequence {
     const move = moves.leapAttack;
 
     yield this.presentFrame(move.takeoff);
     this.react('interruptible', () => this.saveCurrentAction(), {
-      create: () => this.bulldogLinkedAttack(),
+      create: () => this.linkedAttack(),
     });
 
     yield* this.presentFrames(move.flight);
@@ -114,12 +114,12 @@ export class BulldogActor extends CombatantActor {
     yield this.presentFrame(move.settle);
   }
 
-  protected *bulldogLinkedAttack(): ActorSequence {
+  protected *linkedAttack(): ActorSequence {
     const move = moves.linkedAttack;
 
     if (!this.interact(move.hit)) {
       this.react('interruptible', () => this.saveCurrentAction(), {
-        create: () => this.bulldogLinkedAttack(),
+        create: () => this.linkedAttack(),
       });
       yield this.resume();
 
@@ -128,12 +128,12 @@ export class BulldogActor extends CombatantActor {
 
     yield this.presentFrame(move.bite);
     this.face('reverse');
-    yield* this.bulldogHop();
-    yield* this.bulldogHop();
+    yield* this.hop();
+    yield* this.hop();
     yield this.refresh();
   }
 
-  protected *bulldogHop(): ActorSequence {
+  protected *hop(): ActorSequence {
     const move = moves.hop;
 
     this.face('forward');

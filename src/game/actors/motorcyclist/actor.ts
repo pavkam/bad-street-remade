@@ -17,13 +17,13 @@ export class MotorcyclistActor extends EffectActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Light:
-        return this.select(this.motorcyclistImpact.bind(this), 'impact:Light');
+        return this.select(this.impact.bind(this), 'impact:Light');
       default:
         return super.impactResponse(impact);
     }
   }
 
-  protected *motorcyclistImpact(): ActorSequence {
+  protected *impact(): ActorSequence {
     const move = moves.impact;
 
     this.state.actionMode = ActionMode.Locked;

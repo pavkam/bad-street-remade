@@ -10,9 +10,9 @@ export class KarateGuyActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.karateGuyApproach.bind(this), 'spawn:default');
+        return this.select(this.approach.bind(this), 'spawn:default');
       case SpawnBehavior.Patrol:
-        return this.select(this.karateGuyPatrol.bind(this), 'spawn:Patrol');
+        return this.select(this.patrol.bind(this), 'spawn:Patrol');
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -34,26 +34,26 @@ export class KarateGuyActor extends CombatantActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.karateGuyExit.bind(this), 'timeout', {
+    return this.select(this.exit.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
 
-  protected *karateGuyApproach(): ActorSequence {
+  protected *approach(): ActorSequence {
     this.react('always', () => this.isPlayerWithinMarginalReach(), {
-      create: () => this.karateGuyNearAttack(),
+      create: () => this.nearAttack(),
     });
 
     for (;;) {
-      yield* this.karateGuyWalk();
+      yield* this.walk();
     }
   }
 
-  protected *karateGuyNearAttack(): ActorSequence {
+  protected *nearAttack(): ActorSequence {
     const move = moves.nearAttack;
 
     if (this.randomAtLeast(move.rollInsteadThreshold)) {
-      yield* this.karateGuyPatrol();
+      yield* this.patrol();
 
       return;
     }
@@ -62,54 +62,54 @@ export class KarateGuyActor extends CombatantActor {
     yield this.presentFrame(move.stanceUp);
     yield this.presentFrame(move.steady);
     yield this.presentFrame(move.ready);
-    yield* this.karateGuyFirstProjectile();
-    yield* this.karateGuySecondProjectile();
+    yield* this.firstProjectile();
+    yield* this.secondProjectile();
     yield this.presentFrame(move.pauseBetweenVolleys);
-    yield* this.karateGuyFirstProjectile();
-    yield* this.karateGuySecondProjectile();
+    yield* this.firstProjectile();
+    yield* this.secondProjectile();
     yield this.presentFrame(move.settle);
     yield this.presentFrame(move.finish);
-    yield* this.karateGuyWalk();
-    yield* this.karateGuyWalk();
+    yield* this.walk();
+    yield* this.walk();
     yield this.refresh();
   }
 
-  protected *karateGuyPatrol(): ActorSequence {
+  protected *patrol(): ActorSequence {
     for (;;) {
       this.face('linked');
-      yield* this.karateGuyWalk();
-      yield* this.karateGuyWalk();
-      yield* this.karateGuyWalk();
+      yield* this.walk();
+      yield* this.walk();
+      yield* this.walk();
       this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        create: () => this.karateGuyLinkedAttack(),
+        create: () => this.linkedAttack(),
       });
     }
   }
 
-  protected *karateGuyLinkedAttack(): ActorSequence {
+  protected *linkedAttack(): ActorSequence {
     const move = moves.linkedAttack;
 
     if (this.linkedActorAllowsFollowup()) {
       this.face('forward');
       yield this.presentFrame(move.stanceUp);
       yield this.presentFrame(move.steady);
-      yield* this.karateGuyFirstProjectile();
-      yield* this.karateGuySecondProjectile();
-      yield* this.karateGuyFirstProjectile();
-      yield* this.karateGuySecondProjectile();
+      yield* this.firstProjectile();
+      yield* this.secondProjectile();
+      yield* this.firstProjectile();
+      yield* this.secondProjectile();
       yield this.presentFrame(move.ready);
       yield this.presentFrame(move.finish);
       this.face('reverse');
     }
 
     this.face('linked');
-    yield* this.karateGuyWalk();
+    yield* this.walk();
     this.face('linked');
-    yield* this.karateGuyWalk();
+    yield* this.walk();
     yield this.refresh();
   }
 
-  protected *karateGuyWalk(): ActorSequence {
+  protected *walk(): ActorSequence {
     const move = moves.walk;
 
     this.face('forward');
@@ -123,14 +123,14 @@ export class KarateGuyActor extends CombatantActor {
     this.interact(move.bump);
   }
 
-  protected *karateGuyFirstProjectile(): ActorSequence {
+  protected *firstProjectile(): ActorSequence {
     const move = moves.firstProjectile;
 
     yield this.presentFrame(move.aim);
     yield* this.fireBlast(move.blast, move.release, move.followThrough);
   }
 
-  protected *karateGuySecondProjectile(): ActorSequence {
+  protected *secondProjectile(): ActorSequence {
     const move = moves.secondProjectile;
 
     yield this.presentFrame(move.aim);
@@ -145,11 +145,11 @@ export class KarateGuyActor extends CombatantActor {
   ): ActorSequence {
     if (!this.spawn(blast)) {
       this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        create: () => this.karateGuyNearAttack(),
+        create: () => this.nearAttack(),
       });
 
       for (;;) {
-        yield* this.karateGuyWalk();
+        yield* this.walk();
       }
     }
 
@@ -157,7 +157,7 @@ export class KarateGuyActor extends CombatantActor {
     yield this.presentFrame(followThrough);
   }
 
-  protected *karateGuyExit(): ActorSequence {
+  protected *exit(): ActorSequence {
     for (;;) {
       this.state.actionMode = ActionMode.Locked;
       this.face('left');
@@ -168,7 +168,7 @@ export class KarateGuyActor extends CombatantActor {
         return;
       }
 
-      yield* this.karateGuyWalk();
+      yield* this.walk();
     }
   }
 

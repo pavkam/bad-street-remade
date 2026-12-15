@@ -16,7 +16,7 @@ export class GorillaActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.gorillaApproach.bind(this), 'spawn:default');
+        return this.select(this.approach.bind(this), 'spawn:default');
       case SpawnBehavior.Patrol:
         return this.select(this.boundaryApproach.bind(this), 'spawn:Patrol');
       default:
@@ -36,32 +36,32 @@ export class GorillaActor extends CombatantActor {
   }
 
   protected override timeoutResponse(): ActionSelection {
-    return this.select(this.mafiosoExit.bind(this), 'timeout', {
+    return this.select(this.standardExit.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
 
-  protected *gorillaApproach(): ActorSequence {
+  protected *approach(): ActorSequence {
     for (;;) {
       this.disableLinkedCommandBypass();
       this.state.actionMode = ActionMode.ForcedOnly;
       this.face('linked');
-      yield* this.gorillaWalk();
+      yield* this.walk();
       this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
-        create: () => this.gorillaNearAttack(),
+        create: () => this.nearAttack(),
       });
     }
   }
 
-  protected *gorillaNearAttack(): ActorSequence {
+  protected *nearAttack(): ActorSequence {
     const move = moves.nearAttack;
 
     yield this.presentFrame(move.windUp);
-    yield* this.gorillaProjectileAttack();
+    yield* this.projectileAttack();
     this.face('reverse');
 
     do {
-      yield* this.gorillaWalk();
+      yield* this.walk();
     } while (this.repeat(move.retreatWalks));
 
     yield this.refresh();
@@ -75,14 +75,14 @@ export class GorillaActor extends CombatantActor {
     this.state.actionMode = ActionMode.ForcedOnly;
 
     if (this.passesEntryLimit()) {
-      yield* this.gorillaWalk();
+      yield* this.walk();
       yield this.refresh();
 
       return;
     }
 
     for (;;) {
-      yield* this.gorillaJumpAttack();
+      yield* this.jumpAttack();
 
       if (this.randomAtLeast(move.jumpAgainThreshold)) {
         continue;
@@ -93,20 +93,20 @@ export class GorillaActor extends CombatantActor {
       });
 
       while (!this.isPlayerWithinLeapRange()) {
-        yield* this.gorillaWalk();
+        yield* this.walk();
       }
 
-      yield* this.gorillaLeap();
+      yield* this.leap();
 
       // Once he has leapt at the player he stalks them until a reaction takes over.
       for (;;) {
         if (this.isPlayerWithinMarginalReach()) {
           yield this.presentFrame(move.beforeProjectile);
-          yield* this.gorillaProjectileAttack();
+          yield* this.projectileAttack();
           this.face('reverse');
         }
 
-        yield* this.gorillaWalk();
+        yield* this.walk();
       }
     }
   }
@@ -117,7 +117,7 @@ export class GorillaActor extends CombatantActor {
     yield this.refresh();
   }
 
-  protected *gorillaProjectileAttack(): ActorSequence {
+  protected *projectileAttack(): ActorSequence {
     const move = moves.projectileAttack;
 
     this.state.actionMode = ActionMode.ForcedOnly;
@@ -137,7 +137,7 @@ export class GorillaActor extends CombatantActor {
     yield this.presentFrame(move.recover);
   }
 
-  protected *gorillaJumpAttack(): ActorSequence {
+  protected *jumpAttack(): ActorSequence {
     const move = moves.jumpAttack;
 
     yield this.presentFrame(move.windUp);
@@ -163,11 +163,11 @@ export class GorillaActor extends CombatantActor {
     yield this.presentFrame(move.recover);
   }
 
-  protected *gorillaWalk(): ActorSequence {
+  protected *walk(): ActorSequence {
     yield* this.presentFrames(moves.walk.stride);
   }
 
-  protected *gorillaLeap(): ActorSequence {
+  protected *leap(): ActorSequence {
     const move = moves.leap;
 
     yield this.presentFrame(move.windUp);
