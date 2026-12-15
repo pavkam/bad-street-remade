@@ -118,5 +118,12 @@ requests, identical in CGA and EGA). The keys were found by a beam search that d
 itself (not the candidate) through a state snapshot, so that the original's own random stream decided
 every encounter; see the commit that added the tape for the recorded search parameters.
 
+**`clear-8`.** A complete Level 8 clear from the opening to Level 10 (the progression's successor): entry variant 9
+(the writes of `opening-8`), 1,960 controller edges, successor at stage frame 1,707 in both profiles with all five
+lives, checkpoints earned at frames 354 and 1,214 (tape 1,715 frames). Found by
+`tools/reference/route-search/beam-segment.mjs` driving the original in three segments from the opening, so its random
+stream is continuous: the opening to the final karate trio, a re-search from frame 440 that keeps stamina high through the
+karate pair (column 141) and the final scalper, and a re-search from the trio at stamina 7.
+
 Capture it with the same command as above (`node tools/reference/observations/capture.mjs "$TAG_ROOT" clear-4`).
 The tagged tapes' limit of fewer than 2,500 presentations per replay is not reached (1,294 frames).

@@ -139,7 +139,7 @@ export function defineGameplayReplays(shard, shards) {
         scenarios
           .filter((scenario) => scenario.start === 'opening' && scenario.ending)
           .map(({ id }) => id),
-        ['clear-4', 'clear-5', 'clear-7', 'clear-6', 'clear-10'],
+        ['clear-4', 'clear-5', 'clear-7', 'clear-6', 'clear-10', 'clear-8'],
       );
     });
   }
