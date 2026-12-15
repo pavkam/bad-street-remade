@@ -65,3 +65,26 @@ for (const filename of readdirSync(directory).filter((file) => file.endsWith('.j
     });
   }
 }
+
+test('every picture a panorama manifest names exists, and every panorama picture is named by a manifest', () => {
+  const named = new Set();
+
+  for (const filename of readdirSync(directory).filter((file) => file.endsWith('.json'))) {
+    const layout = JSON.parse(readFileSync(new URL(filename, directory)));
+
+    for (const images of [
+      layout.images,
+      ...Object.values(layout.entries).flatMap((entry) =>
+        entry.patch ? [entry.patch.images] : [],
+      ),
+    ]) {
+      for (const picture of Object.values(images)) {
+        named.add(picture);
+      }
+    }
+  }
+
+  const pictures = readdirSync(directory).filter((file) => file.endsWith('.png'));
+
+  assert.deepEqual(pictures.sort(), [...named].sort());
+});

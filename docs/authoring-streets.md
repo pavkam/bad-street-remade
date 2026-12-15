@@ -169,8 +169,8 @@ The art of a street lives in [assets/graphics/panoramas/](../assets/graphics/pan
         "width": 728,
         "height": 112,
         "images": {
-          "cga": "poster-walls-checkpoint2-cga.png",
-          "ega": "poster-walls-checkpoint2-ega.png"
+          "cga": "poster-walls-second-checkpoint-cga.png",
+          "ega": "poster-walls-second-checkpoint-ega.png"
         }
       }
     }
