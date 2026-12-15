@@ -38,7 +38,7 @@ The sources are listed below; tests import the same modules from the built `dist
 | `step`                                                                 | `src/game/actors/shared/frames.ts`     |
 | `EntityKind`                                                           | `src/game/entities/kinds.ts`           |
 | `Facing`                                                               | `src/game/entities/motion-rules.ts`    |
-| `EntityRole`, `ENTITY_CAPACITY`                                        | `src/game/entities/entity-slots.ts`    |
+| `ENTITY_CAPACITY`                                                      | `src/game/entities/entity-slots.ts`    |
 | `GameComponents`                                                       | `src/game/components.ts`               |
 | `BadstrGame`, `GameEnvironment`                                        | `src/game/controller.ts`               |
 
@@ -432,7 +432,7 @@ examples above are used as written by the two worked tests. To play a whole game
 give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (set `game.components.session.active` to `{ streetId, checkpoint, completionCountdown: 250, stageNumber }`: without a countdown the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
-health fell, the role became `EntityRole.Unused`, the pose it shows (`shownPose`) is the one its step named. Positions
+health fell, the role became undefined (a free slot has none), the pose it shows (`shownPose`) is the one its step named. Positions
 and `projectedX` only advance when the geometry step runs; `update` includes it. Also assert that the
 shipped families are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs

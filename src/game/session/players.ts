@@ -1,6 +1,7 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { requiredAt } from '../encoding.js';
-import { ENTITY_CAPACITY, EntityRole } from '../entities/entity-slots.js';
+import { ENTITY_CAPACITY } from '../entities/entity-slots.js';
+import { EntityKind } from '../entities/kinds.js';
 
 import type { EntityPool } from '../entities/pool.js';
 import type { StreetRegistry } from '../streets/registry.js';
@@ -259,7 +260,7 @@ export class PlayerSession {
       return 'attract';
     }
 
-    if (this.game.entities.player.role !== EntityRole.Player) {
+    if (this.game.entities.player.role !== EntityKind.Player) {
       if (this.playerCount === 0) {
         return 'end-demo';
       }

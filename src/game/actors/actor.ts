@@ -9,10 +9,12 @@ import {
   ActorDirection,
   BoundaryMode,
   Facing,
+  facingOf,
   FramePhase,
+  headingOf,
   MotionPhase,
+  oppositeFacing,
 } from '../entities/motion-rules.js';
-import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -198,18 +200,20 @@ export abstract class Actor {
 
   presentFrame(frame: ActorFrame): ScriptSignal {
     if (frame.motion === 'stop') {
-      this.state.motionPhase = MotionPhase.Inactive;
+      this.state.motionPhase = undefined;
     } else if (frame.motion !== 'preserve') {
       this.state.motionRate = toSubpixels(frame.motion.speed);
-      this.state.movingLeft = this.state.direction === ActorDirection.Left;
+      this.state.motionHeading = this.state.direction;
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
-    const pose = poseOf(
-      frame.pose,
-      requiredAt(this.game.roles, this.state.role).sheet,
-      this.game.sheets,
-    );
+    const { role } = this.state;
+
+    if (role === undefined) {
+      throw new Error('A freed slot presents no frame');
+    }
+
+    const pose = poseOf(frame.pose, requiredAt(this.game.roles, role).sheet, this.game.sheets);
 
     if (this.state.selectedPose !== pose) {
       this.state.selectedPose = pose;
@@ -261,20 +265,19 @@ export abstract class Actor {
       case 'attacker-direction':
       case 'attacker':
         // Takes the heading of the attacker, and 'attacker' also faces it.
-        state.direction = state.attackerHeading;
+        state.direction = state.blowDirection;
 
         if (mode === 'attacker') {
-          state.facing = state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
+          state.facing = oppositeFacing(facingOf(state.blowDirection));
         }
 
         break;
       case 'forward':
       case 'backward': {
         // Faces along the heading, or against it.
-        const forward = state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
+        const forward = facingOf(state.direction);
 
-        state.facing =
-          mode === 'backward' ? (forward === Facing.Right ? Facing.Left : Facing.Right) : forward;
+        state.facing = mode === 'backward' ? oppositeFacing(forward) : forward;
         break;
       }
 
@@ -283,8 +286,7 @@ export abstract class Actor {
         // Faces left, or (reversing) against the current heading, and takes that facing as the heading.
         state.facing =
           mode === 'left' || state.direction === ActorDirection.Right ? Facing.Left : Facing.Right;
-        state.direction =
-          state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+        state.direction = headingOf(state.facing);
         break;
       case 'linked':
       case 'linked-bearing': {
@@ -307,7 +309,7 @@ export abstract class Actor {
           worldCoordinate(state.projectedX - origin) >= worldCoordinate(targetX - origin)
             ? Facing.Left
             : Facing.Right;
-        state.direction = state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+        state.direction = headingOf(state.facing);
         break;
       }
     }
@@ -337,11 +339,11 @@ export abstract class Actor {
     this.game.entities.linkTo(created, this.state);
     created.motionPhase = this.state.motionPhase;
     created.motionRate = this.state.motionRate;
-    created.movingLeft = this.state.movingLeft;
+    created.motionHeading = this.state.motionHeading;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 
     created.facing = facing;
-    created.geometryFacing = facing;
+    created.committedFacing = facing;
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
@@ -375,7 +377,7 @@ export abstract class Actor {
       this.game.purse.grow();
     }
 
-    linked.attackerHeading = this.state.direction;
+    linked.blowDirection = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor ?? null;
     linked.linkedAnchorX = wrapPage(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
@@ -524,7 +526,7 @@ export abstract class Actor {
   setPlayerAttackerHeading(): void {
     const player = this.game.entities.playerEntitySlot;
 
-    this.game.entities.slot(player).attackerHeading =
+    this.game.entities.slot(player).blowDirection =
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
@@ -574,7 +576,7 @@ export abstract class Actor {
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
     this.state.artwork = undefined;
-    this.state.role = EntityRole.Unused;
+    this.state.role = undefined;
     this.removed = true;
 
     return ScriptSignal.Continue;

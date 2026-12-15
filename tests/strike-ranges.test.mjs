@@ -47,8 +47,8 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   const [attacker, target] = game.entities.items;
 
   for (const entity of [attacker, target]) {
-    entity.geometryPose = STAND;
-    entity.geometryFacing = 0;
+    entity.committedPose = STAND;
+    entity.committedFacing = 0;
   }
 
   attacker.groundRow = 20;
@@ -92,8 +92,8 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
     const [attacker, target] = game.entities.items;
 
     for (const entity of [attacker, target]) {
-      entity.geometryPose = STAND;
-      entity.geometryFacing = facing;
+      entity.committedPose = STAND;
+      entity.committedFacing = facing;
       entity.groundRow = 128;
     }
 

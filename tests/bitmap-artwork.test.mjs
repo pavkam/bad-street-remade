@@ -114,7 +114,7 @@ test('animation selection updates image IDs without packed entity tile caches', 
   const game = new GameComponents();
 
   game.entities.items.forEach((actor) => {
-    actor.role = 255;
+    actor.role = undefined;
   });
   const actor = game.entities.items[0];
 

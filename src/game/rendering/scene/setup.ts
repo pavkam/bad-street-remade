@@ -4,7 +4,7 @@ import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud
 import { screenText } from '../../ui/screen-text.js';
 import { requiredAt } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
-import { ENTITY_CAPACITY, EntityRole } from '../../entities/entity-slots.js';
+import { ENTITY_CAPACITY } from '../../entities/entity-slots.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
@@ -61,7 +61,7 @@ export class SceneSetup {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const actor = requiredAt(this.game.entities.items, entity);
 
-      actor.role = EntityRole.Unused;
+      actor.role = undefined;
       actor.artwork = undefined;
     }
 

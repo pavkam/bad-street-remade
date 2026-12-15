@@ -68,7 +68,7 @@ test('native actor instances are discarded when a slot is reused or the pool is 
   assert.ok(first);
   assert.equal(first.state, game.entities.items[1]);
   game.entityAssets.releaseEntityAssetStorage(1);
-  game.entities.items[1].role = 255;
+  game.entities.items[1].role = undefined;
   game.entities.items[1].artwork = undefined;
   game.entityAssets.initializeEntityFromDescriptor(
     1,
