@@ -41,16 +41,21 @@ const REMOVED_FIELDS = [
   'renderMode',
 ];
 
-/** A copy of the record with every migrated field in its recorded byte form. */
+// Fields that were renamed: the recorded name and the record's current name.
+const RENAMED = { side: 'attackerHeading' };
+
+/** A copy of the record with every migrated field in its recorded byte form and name, in order. */
 export function recordedEntity(entity) {
-  const copy = { ...entity };
+  const copy = {};
 
-  for (const field of REMOVED_FIELDS) {
-    delete copy[field];
-  }
+  for (const [key, value] of Object.entries(entity)) {
+    if (REMOVED_FIELDS.includes(key)) {
+      continue;
+    }
 
-  for (const [field, convert] of Object.entries(TO_BYTE)) {
-    copy[field] = convert(entity[field]);
+    const field = Object.keys(RENAMED).find((recorded) => RENAMED[recorded] === key) ?? key;
+
+    copy[field] = field in TO_BYTE ? TO_BYTE[field](value) : value;
   }
 
   return copy;
@@ -58,5 +63,5 @@ export function recordedEntity(entity) {
 
 /** Sets a migrated field on a record from its recorded byte form. */
 export function setRecorded(entity, field, byte) {
-  entity[field] = FROM_BYTE[field](byte);
+  entity[RENAMED[field] ?? field] = FROM_BYTE[field](byte);
 }
