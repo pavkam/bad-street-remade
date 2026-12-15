@@ -1,7 +1,5 @@
 import { GlyphTile } from '../ui/font.js';
-import { hudInk, hudLayout } from '../ui/hud-layout.js';
 import type { ScreenLine, ScreenTextContext } from '../ui/screen-text.js';
-import { GameParameters } from '../parameters.js';
 import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
@@ -52,7 +50,7 @@ export function writePrimaryTile(
   return true;
 }
 
-function writeOverlayTile(
+export function writeOverlayTile(
   state: TileContext,
   index: number,
   color: number,
@@ -109,71 +107,4 @@ export function drawScore(
       invalidate,
     );
   }
-}
-
-export function drawStaminaBarFrame(
-  state: TileContext,
-  destination: number,
-  invalidate: InvalidateTiles,
-): void {
-  for (let cell: number = hudLayout.stamina.segments; cell >= 0; cell--) {
-    writePrimaryTile(
-      state,
-      destination + cell,
-      cell === hudLayout.stamina.segments ? GlyphTile.staminaEnd : GlyphTile.staminaSegment,
-      invalidate,
-    );
-    state.renderer.overlayTiles[destination + cell] = hudInk.filled;
-  }
-}
-
-export function drawStaminaBarFill(
-  state: TileContext,
-  destination: number,
-  stamina: number,
-  invalidate: InvalidateTiles,
-): void {
-  if ((stamina & BYTE_MASK) > hudLayout.stamina.segments) {
-    return;
-  }
-
-  for (let cell = 0; cell < hudLayout.stamina.segments; cell++) {
-    writeOverlayTile(
-      state,
-      destination + cell,
-      cell < stamina ? hudInk.filled : hudInk.depleted,
-      invalidate,
-    );
-  }
-}
-
-export interface DrawnLivesBar {
-  lives: number;
-  nextCell: number;
-}
-
-export function drawLivesBar(
-  state: TileContext,
-  rightCell: number,
-  lives: number,
-  invalidate: InvalidateTiles,
-): DrawnLivesBar {
-  const { primaryTiles, overlayTiles } = state.renderer;
-  const hasLives = lives > 0;
-  // An empty bar has no end cap and clears one fewer cell on the left.
-  const leftCell = rightCell - GameParameters.player.maxLives - Number(hasLives);
-
-  primaryTiles.fill(0, leftCell, rightCell + 1);
-
-  if (hasLives) {
-    primaryTiles.fill(GlyphTile.lifeSegment, rightCell - lives, rightCell);
-    primaryTiles[rightCell] = GlyphTile.livesEnd;
-    overlayTiles.fill(hudInk.filled, rightCell - lives, rightCell + 1);
-  }
-
-  for (const area of hudLayout.livesRedraw) {
-    invalidate(area);
-  }
-
-  return { lives, nextCell: leftCell - 1 };
 }

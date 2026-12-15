@@ -2,7 +2,7 @@ import { GameParameters } from '../parameters.js';
 import { SoundSequence } from '../audio/sound-cues.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { PlayerSession } from './players.js';
-import type { DrawnLivesBar } from '../rendering/tiles.js';
+import type { DrawnLivesBar } from '../ui/hud-view.js';
 import {
   additionForHundreds,
   additionForOnes,
@@ -33,7 +33,7 @@ const LivesBarRedrawRule = {
   /** The operand when no bar was redrawn during the addition. */
   noRedrawCell: 0,
   roundsAfterRedraw: (bar: DrawnLivesBar): number => bar.lives,
-  cellOperandAfterRedraw: (bar: DrawnLivesBar): number => bar.nextCell,
+  cellOperandAfterRedraw: (bar: DrawnLivesBar): number => bar.cellBeforeBar,
 } as const;
 
 export interface ScoreResult {
