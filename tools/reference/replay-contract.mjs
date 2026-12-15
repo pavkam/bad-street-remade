@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { assertTapeInput } from '../../tests/replays/tape-input.mjs';
 
 const contractVersion = 2;
 const profiles = ['cga', 'ega'];
@@ -20,6 +21,7 @@ export function validateReplayContract(contract) {
       'Missing or duplicate tape ID',
     );
     ids.add(input.id);
+    assertTapeInput(input, { exact: true });
     assert.ok(Number.isSafeInteger(input.frames) && input.frames > 0, `${input.id}: frame count`);
     assert.ok(Array.isArray(input.menuKeys) && input.menuKeys.length > 0, `${input.id}: menu keys`);
     assert.ok(

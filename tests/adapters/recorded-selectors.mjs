@@ -1,6 +1,11 @@
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
-import { identityOfPose, localNumber, selectorOfPose } from './pose-numbers.mjs';
+import {
+  FIRST_ABSOLUTE_SELECTOR,
+  identityOfPose,
+  localNumber,
+  selectorOfPose,
+} from './pose-numbers.mjs';
 import { recordedHurt } from './recorded-hurt.mjs';
 import { formerImage } from './pose-pictures.mjs';
 
@@ -35,20 +40,35 @@ export const RECORDED_GUARD_SLOTS = { guardDuck: 22, guardReady: 4 };
 
 function recordedSelector(pose, ownerKind) {
   if (typeof pose === 'string') {
-    return (
-      RECORDED_REACTION_SLOTS[pose] ??
-      RECORDED_THROWN_SLOTS[pose] ??
-      RECORDED_GUARD_SLOTS[pose] ??
-      RECORDED_RECOVERY_SLOTS[pose]
-    );
+    const slots = {
+      ...RECORDED_REACTION_SLOTS,
+      ...RECORDED_THROWN_SLOTS,
+      ...RECORDED_GUARD_SLOTS,
+      ...RECORDED_RECOVERY_SLOTS,
+    };
+
+    // A role the tables do not name would otherwise record as undefined, which hashes as a value.
+    if (!(pose in slots)) {
+      throw new RangeError(`No recorded slot for the reaction role ${pose}`);
+    }
+
+    return slots[pose];
   }
 
   const identity = identityOfPose(pose);
   const owners = Array.isArray(ownerKind) ? ownerKind : [ownerKind];
   // A pose of any owner's sheet was recorded by its number in the sheet.
-  const shownBy = owners.find((kind) => kind === identity.kind) ?? owners[0];
+  const shownBy = owners.find((kind) => kind === identity.kind);
 
-  return selectorOfPose(shownBy, identity);
+  // A drawing of another sheet was recorded by its absolute selector, the same for any owner; a
+  // pose that has none and belongs to no owner was never shown, and guessing would hide that.
+  if (shownBy === undefined && selectorOfPose(owners[0], identity) < FIRST_ABSOLUTE_SELECTOR) {
+    throw new RangeError(
+      `Pose ${identity.name} of sheet ${String(identity.kind)} is shown by none of ${owners.join(', ')}`,
+    );
+  }
+
+  return selectorOfPose(shownBy ?? owners[0], identity);
 }
 
 /**

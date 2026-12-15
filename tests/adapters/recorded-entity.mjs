@@ -10,12 +10,35 @@ const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
 const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
 const BOUNDARY_SIDE_BYTES = { unset: 0, left: 1, right: 255 };
 const BOUNDARY_SIDE_NAMES = { 0: 'unset', 1: 'left', 255: 'right' };
+
+// A table lookup that fails on a name it does not hold: an unknown state, side or hit would
+// otherwise be recorded as undefined or -1 and still hash as a value.
+function lookup(table, name, what) {
+  if (!Object.hasOwn(table, name)) {
+    throw new RangeError(`The recorded ${what} has no entry for ${String(name)}`);
+  }
+
+  return table[name];
+}
+
+// Every game builds its own interaction objects from the families, so a struck hit is found by value.
+function recordedHitIndex(hit) {
+  const key = JSON.stringify(hit);
+  const index = ORIGINAL_HITS.findIndex((original) => JSON.stringify(original) === key);
+
+  if (index < 0) {
+    throw new RangeError("The hit is not one of the built-in families' hits");
+  }
+
+  return index;
+}
+
 const TO_BYTE = {
   assetVariant: variantNumber,
   previousAssetVariant: variantNumber,
   retainedAssetVariant: variantNumber,
   // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
-  boundaryState: (side) => BOUNDARY_SIDE_BYTES[side],
+  boundaryState: (side) => lookup(BOUNDARY_SIDE_BYTES, side, 'boundary side'),
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
   direction: (heading) => (heading === -1 ? 255 : 0),
   // The side an attacker struck from, as the heading it was moving in.
@@ -27,12 +50,12 @@ const TO_BYTE = {
   // The original marked "no timer" with the byte 255.
   timeout: (steps) => (steps === null ? 255 : steps),
   // The original compared the linked state's byte by order: 0, 1, 254, 255.
-  linkedState: (state) => LINKED_STATE_BYTES[state],
+  linkedState: (state) => lookup(LINKED_STATE_BYTES, state, 'linked state'),
   // The hit that struck the actor was recorded as its index in the hit table, 0 before any. The
   // round trip is not the identity for 0: FROM_BYTE gives the first hit, not 'none', so a record
   // restored from a fixture reads as struck by hit 0 (nothing reads it before a strike sets it).
   // The table is the built-in FAMILIES' in their order; a game with other families is not mapped.
-  interactionDescriptor: (hit) => (hit === undefined ? 0 : ORIGINAL_HITS.indexOf(hit)),
+  interactionDescriptor: (hit) => (hit === undefined ? 0 : recordedHitIndex(hit)),
   // The target was recorded as its slot number, 255 for none.
   targetSlot: (target) => (target === undefined ? 255 : target.slot),
   // The link was recorded as a slot number (a scalper's count shared the byte; see linkTo).
@@ -42,13 +65,13 @@ const FROM_BYTE = {
   assetVariant: variantOf,
   previousAssetVariant: variantOf,
   retainedAssetVariant: variantOf,
-  boundaryState: (byte) => BOUNDARY_SIDE_NAMES[byte],
+  boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   direction: (byte) => (byte === 255 ? -1 : 1),
   side: (byte) => (byte === 255 ? -1 : 1),
   horizontalDelta: (byte) => (byte >= 128 ? byte - 256 : byte),
   linkedAnchorDelta: (byte) => (byte === 128 ? null : byte),
   timeout: (byte) => (byte === 255 ? null : byte),
-  linkedState: (byte) => LINKED_STATE_NAMES[byte],
+  linkedState: (byte) => lookup(LINKED_STATE_NAMES, byte, 'linked state byte'),
   interactionDescriptor: (index) => ORIGINAL_HITS[index],
 };
 

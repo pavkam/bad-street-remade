@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { writeOriginalEntry } from '../../../tests/replays/original-entry.mjs';
 
 const EVR = process.env.TAG_ROOT;
 if (!EVR) {
@@ -40,17 +41,6 @@ const P = {
   afterStageFrame: 0x658,
 };
 const DS = 0x1000;
-function setEntry(game, entry) {
-  const s = game.state;
-  if (entry.variant !== undefined) s.stageVariant.value = entry.variant;
-  if (entry.progress !== undefined) s.stageProgress.value = entry.progress;
-  if (entry.completionCountdown !== undefined)
-    s.stageCompletionCountdown.value = entry.completionCountdown;
-  if (entry.difficulty !== undefined) game.memory.write8(DS, 0x7620, entry.difficulty);
-  if (entry.stageTens !== undefined) game.memory.write8(DS, 0x1028, entry.stageTens);
-  if (entry.stageOnes !== undefined) game.memory.write8(DS, 0x1029, entry.stageOnes);
-}
-
 // Generic in-place snapshot of an object graph's data (typed arrays, arrays, maps, primitives).
 function capture(root) {
   const seen = new Map();
@@ -178,7 +168,7 @@ export class Sim {
         case P.stageSetup:
           if (!this.initialized) {
             this.initialized = true;
-            setEntry(g, this.entry);
+            writeOriginalEntry(g, this.entry);
           }
           break;
         case P.randomAccepted:
