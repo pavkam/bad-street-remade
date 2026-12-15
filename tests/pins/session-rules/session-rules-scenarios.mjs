@@ -150,7 +150,7 @@ function stageClockTicks() {
         player.health = health;
 
         for (let tick = 0; tick < 50 * 3 + 7; tick++) {
-          session.tickStageTimeOrDrainStamina(() => finished++);
+          session.tickStageClock(() => finished++);
 
           if (tick % 25 === 0) {
             trace.push([secondsOf(session), session.stageTimerTickCountdown, player.health]);
@@ -249,7 +249,7 @@ function lifecycle() {
       entities.items[entities.playerEntitySlot].role = script.playing ? EntityRole.Player : 255;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
-      const outcome = await session.handlePlayerDeathOrStageCompletion({
+      const outcome = await session.stageOutcome({
         pollKey: () => script.key,
         redrawLives: () => calls.push('lives'),
         markTimerTilesDirty: () => calls.push('timer'),
@@ -291,7 +291,7 @@ async function highScoreInsertion() {
 
         session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
-        const result = await highScores.insertHighScoreAndRequestName({
+        const result = await highScores.runHighScoreScreen({
           invalidate: noRedraw,
           renderFrame: async () => {},
           waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,

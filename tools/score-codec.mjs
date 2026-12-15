@@ -349,6 +349,27 @@ export function parseCue(file, text, patches) {
   };
 }
 
+const kebabCase = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+/**
+ * The selector of each cue by its score name: the game's `SoundCueId` names in kebab case (silence has
+ * no score), and the cues nothing requests, which `unreachableDirectory/cues.json` lists.
+ */
+export async function cueSelectors(soundCueId, unreachableDirectory) {
+  const unreachable = JSON.parse(await readFile(join(unreachableDirectory, 'cues.json'), 'utf8'));
+
+  return {
+    ...Object.fromEntries(
+      Object.entries(soundCueId)
+        .filter(([, selector]) => selector !== soundCueId.Silence)
+        .map(([name, selector]) => [kebabCase(name), selector]),
+    ),
+    ...Object.fromEntries(
+      Object.entries(unreachable).map(([name, { selector }]) => [name, selector]),
+    ),
+  };
+}
+
 /**
  * Reads every cue of a score directory. `selectors` maps each cue name to the selector the game
  * requests it by (the SoundCueId of the same name), so a file is known only by its cue. Cues in the
@@ -454,10 +475,11 @@ export async function compileScore(directory, selectors, unreachableDirectory, {
     cues: Object.fromEntries(
       cues
         .filter(({ shipped }) => shipped || !shippedOnly)
-        .map(({ name, phraseNames, trackNames, definition }) => [
+        .map(({ name, id, phraseNames, trackNames, definition }) => [
           name,
           {
             name,
+            selector: id,
             phrases: Object.fromEntries(
               definition.patterns.map((events, index) => [
                 phraseNames[index],
