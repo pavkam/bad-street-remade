@@ -279,7 +279,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   select(
-    routine: BehaviorFactory,
+    behavior: BehaviorFactory,
     identity: string | ActionIdentity,
     policy: ActionPolicy = {},
   ): ActionSelection {
@@ -288,10 +288,10 @@ export abstract class GameActor extends ActorWorld {
       allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
-        name: routine.name
+        name: behavior.name
           .replace(/^bound /, '')
           .replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
-        create: routine,
+        create: behavior,
         acceptsRequest: policy.acceptsRequest ?? true,
       },
     };
