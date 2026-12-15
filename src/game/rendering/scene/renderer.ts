@@ -10,6 +10,16 @@ import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawCgaSpans } from '../raster/cga-spans.js';
 import type { TileRectangle } from '../tiles.js';
+import {
+  type AssetTileOwner,
+  type BackgroundSource,
+  EDGE_MASK_CELL,
+  EDGE_MASK_GLYPH,
+  type EntityRenderView,
+  SPRITE_DRAW_ORDER,
+  SPRITE_MARGIN_COLUMNS,
+  SPRITE_MARGIN_ROWS,
+} from './view.js';
 
 const TILE_SIDE = 8;
 /** The first line of the street; the lines above it hold the HUD. */
@@ -20,11 +30,6 @@ const STREET_FIRST_LINE = 32;
  */
 const HUD_REPAINT_EXTRA_UNITS = 8;
 
-/** An entity view keeps sprite columns and rows offset by these margins, as the original did. */
-export const SPRITE_MARGIN_COLUMNS = 12;
-export const SPRITE_MARGIN_ROWS = 50;
-/** Entity slots in the order their sprites are drawn: the player's slot (4) is on top. */
-export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 /** The playfield in the byte columns and rows of the original. */
 const PLAYFIELD_COLUMNS = 160;
 const PLAYFIELD_ROWS = 200;
@@ -33,45 +38,11 @@ const REVEALED_COLUMNS = 4;
 /** The prop's anchor row snaps to even rows. */
 const REGION_Y_ALIGNMENT = 254;
 
-/** A `rendererResponseCount` with its high bit set: no response is pending. */
-export const RESPONSE_IDLE = 255;
 /** The frames a boundary response holds off the next one for, once it has started the frame shake. */
 const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
 const TILE_LAYER_CELLS = 1024;
 
-/** The tile glyph whose eight bytes are the live edge mask (see `EDGE_MASK_CELL`). */
-export const EDGE_MASK_GLYPH = 255;
-/** The box of a view with nothing drawn: its left and top are past the picture, so any real box merges over it. */
-export const EMPTY_BOX = { left: 255, right: 0, top: 255, bottom: 0 } as const;
-
-export const EDGE_MASK_CELL = 1016;
 const PLAYER_ORIGIN_CORRECTION = 6;
-
-/** The owner of one artwork cell and the tile it shows. */
-export interface AssetTileOwner {
-  savedOwner: number;
-  owner: number;
-  tile: number;
-}
-/** What was last drawn for an entity slot, and the box that must be repainted around it. */
-export interface EntityRenderView {
-  originCorrection: number;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-  previousRole: number;
-  previousProjectedX: number;
-  previousY: number;
-  previousFacing: Facing;
-  frame: number;
-  dirty: boolean;
-  dirtyLeft: number;
-  dirtyRight: number;
-  dirtyTop: number;
-  dirtyBottom: number;
-}
-export type BackgroundSource = 'tiles' | 'cache';
 
 /** SceneRenderer owns the tile planes, repaint bookkeeping and the draw into the work layers. */
 export class SceneRenderer {
@@ -229,7 +200,7 @@ export class SceneRenderer {
     this.clipBottom = rectangle.bottom;
   }
 
-  prepareAndRenderTileRectangle(buffers: VideoBuffers): void {
+  drawBackgroundRectangle(buffers: VideoBuffers): void {
     this.clipRight = Math.min(this.clipRight, TileGrid.Columns * TileGrid.SceneTileWidth);
     this.clipBottom = Math.min(this.clipBottom, TileGrid.Rows * TileGrid.TileHeight);
 
@@ -329,7 +300,7 @@ export class SceneRenderer {
     copyPixels(buffers.underlay, buffers.work, offset, offset, count);
   }
 
-  renderAndFlushEnabledRectangle(buffers: VideoBuffers): void {
+  repaintRectangle(buffers: VideoBuffers): void {
     if (!this.renderingEnabled) {
       return;
     }
@@ -343,7 +314,7 @@ export class SceneRenderer {
 
     const top = this.clipTop;
 
-    this.prepareAndRenderTileRectangle(buffers);
+    this.drawBackgroundRectangle(buffers);
     this.clipTop = top;
     this.copyVideoRectangle(buffers, 0);
   }
@@ -374,7 +345,7 @@ export class SceneRenderer {
 
     const top = this.clipTop;
 
-    this.prepareAndRenderTileRectangle(buffers);
+    this.drawBackgroundRectangle(buffers);
     this.clipTop = top;
 
     for (const slot of SPRITE_DRAW_ORDER) {
@@ -464,15 +435,15 @@ export class SceneRenderer {
   }
 
   /**
-   * A486: copy the rectangle's work rows into the visible picture, optionally displaced down for
+   * Copy the rectangle's work rows into the visible picture, optionally displaced down for
    * a shake. The rectangle covers whole eight-pixel columns; rows displaced off the bottom of the
    * picture are not shown.
    */
   copyVideoRectangle(buffers: VideoBuffers, verticalOffset: number): void {
-    const firstUnit = this.clipLeft >>> 2;
-    const left = firstUnit * TileGrid.PixelTileWidth;
-    const width =
-      ((this.clipRight >>> 2) - firstUnit + (this.clipRight & 3 ? 1 : 0)) * TileGrid.PixelTileWidth;
+    const firstTile = Math.floor(this.clipLeft / TileGrid.SceneTileWidth);
+    const lastTileEnd = Math.ceil(this.clipRight / TileGrid.SceneTileWidth);
+    const left = firstTile * TileGrid.PixelTileWidth;
+    const width = (lastTileEnd - firstTile) * TileGrid.PixelTileWidth;
 
     for (let line = this.clipTop; line < this.clipBottom; line++) {
       const shown = line + verticalOffset;
