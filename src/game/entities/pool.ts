@@ -58,9 +58,13 @@ export interface Entity {
   animationFrame: number;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: number;
+  /** The fractional part of x, in subpixels (256ths of a world unit). */
   xFraction: number;
+  /** Snapshot of x at the start of the update (see snapshotEntityGeometryAndFacing); hits and drawing read it. */
   projectedX: number;
+  /** Snapshot of renderedFrame at the start of the update. */
   geometryFrame: number;
+  /** Snapshot of facing at the start of the update. */
   geometryFacing: Facing;
   renderedFrame: number;
   linkedSlot: number;
@@ -76,12 +80,14 @@ export interface Entity {
   framePhase: number;
   frameDuration: number;
   frameDurationCopy: number;
+  /** The artwork variant held before the last replacement; replaceAsset('previous') returns to it. */
   previousAssetVariant: number;
   interactionDescriptor: number;
   /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
   linkedAnchorDelta: number | null;
   linkedAnchorX: number;
-  retainedAssetVariant: number;
+  /** previousAssetVariant as saved across a transformation (saveAssetVariant, restoreAssetVariant). */
+  savedAssetVariant: number;
   /**
    * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
    * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
@@ -130,7 +136,7 @@ export class EntityPool {
     interactionDescriptor: 0,
     linkedAnchorDelta: 0,
     linkedAnchorX: 0,
-    retainedAssetVariant: 0,
+    savedAssetVariant: 0,
     heightSnapshot: 0,
   }));
 
