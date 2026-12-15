@@ -1,7 +1,8 @@
+// Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../dist/game/components.js';
-import { resetSessionWorkspace } from '../dist/game/session-reset.js';
-import { runSession } from './level-game-fixture.mjs';
+import { GameComponents } from '../../../dist/game/components.js';
+import { resetSessionWorkspace } from '../../../dist/game/session-reset.js';
+import { runSession } from '../../adapters/level-game-fixture.mjs';
 import {
   boundaryResponseHeldOf,
   deviceIndexOf,
@@ -13,11 +14,12 @@ import {
   menuStageOf,
   opponentPanelOf,
   passedStageDigitOf,
+  pollControls,
   progressOf,
   setOpponentPanel,
   setStageNumber,
   stageNumberOf,
-} from './session-probe.mjs';
+} from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const noRedraw = () => {};
@@ -200,7 +202,7 @@ function controls() {
       const trace = [];
 
       for (let poll = 0; poll < 3; poll++) {
-        const reading = input.readActiveControls(source);
+        const reading = pollControls(input, source);
 
         trace.push([
           reading,

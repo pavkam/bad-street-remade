@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { sessionResidueScenarios } from './session-residue-scenarios.mjs';
+import { sessionResidueScenarios } from './pins/session-residue/session-residue-scenarios.mjs';
 
 // Captured from the unmodified session and controller code before the stage number, the
 // opponent panel and the byte idioms were retyped. Expectations name outcomes, not storage;

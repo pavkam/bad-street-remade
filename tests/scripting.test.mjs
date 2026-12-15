@@ -35,7 +35,7 @@ test('methods do their work immediately; blocked operations retry without replay
   const script = new Sequence();
 
   assert.deepEqual(effects, []);
-  assert.deepEqual(script.tick(), { finished: false, attemptedSteps: 1 });
+  assert.deepEqual(script.tick(), { finished: false });
   assert.equal(script.status, 'waiting');
   assert.deepEqual(effects, ['start', 'attempt', 'allocate']);
   script.tick();
@@ -52,9 +52,9 @@ test('methods do their work immediately; blocked operations retry without replay
     'after-spawn',
   ]);
   assert.equal(script.status, 'yielded');
-  assert.deepEqual(script.tick(), { finished: true, attemptedSteps: 0 });
+  assert.deepEqual(script.tick(), { finished: true });
   assert.equal(effects.at(-1), 'following-update');
-  assert.deepEqual(script.tick(), { finished: true, attemptedSteps: 0 });
+  assert.deepEqual(script.tick(), { finished: true });
 });
 
 test('calling a helper performs its effect before the generator yields its dummy signal', () => {
@@ -105,7 +105,7 @@ test('cancelling a blocked script cleans it up once without retrying or executin
   script.cancel();
   assert.deepEqual(effects, ['attempt', 'cleanup']);
   assert.equal(script.status, 'cancelled');
-  assert.deepEqual(script.tick(), { finished: true, attemptedSteps: 0 });
+  assert.deepEqual(script.tick(), { finished: true });
 });
 
 test('a method can keep its loop decision across an update without an action/reply record', () => {

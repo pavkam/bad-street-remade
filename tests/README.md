@@ -1,0 +1,11 @@
+# Tests
+
+`*.test.mjs` files are the suites. Everything else is support, grouped by what it serves:
+
+- `adapters/`: shared test adapters. Each maps current game state back to the representation the pinned fixtures were recorded in (`session-probe.mjs`, `recorded-entity.mjs`, `artwork.mjs`, `ega-registers.mjs`), or is a harness several suites share (`level-fixture.mjs`, `level-game-fixture.mjs`, `actor-native-fixture.mjs`).
+- `pins/<fixture>/`: the capture and scenario modules for one pinned fixture in `fixtures/`. The `*-capture-record.mjs` files print the current behaviour; the fixtures were recorded from earlier code, so never re-record one to make a test pass.
+- `fixtures/`: pinned expectation data. Never edited or regenerated.
+- `replays/`: controller replay tapes and their recorded observations.
+- `audio-cues/`, `browser-e2e/`: the cue comparison and the Chromium suite.
+
+Each support module starts with a comment naming the fixture it serves.

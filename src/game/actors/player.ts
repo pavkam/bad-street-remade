@@ -1,4 +1,5 @@
 import { requiredAt } from '../encoding.js';
+import { opposingDirectionsHeld } from '../input/controls.js';
 import { ControlButton, Facing } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
@@ -295,7 +296,7 @@ export class PlayerActor extends CombatantActor {
         this.game.session.activePlayerOrdinal - 1,
       ).controls;
 
-      if (this.game.entities.classifyDirectionConflict(buttons).conflicting) {
+      if (opposingDirectionsHeld(buttons)) {
         return this.control.lastSelection ?? this.defaultSelection;
       }
 

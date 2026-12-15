@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorFixture } from './actor-native-fixture.mjs';
+import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { ActorSignal } from '../dist/game/actors/action.js';
 

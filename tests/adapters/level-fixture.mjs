@@ -1,5 +1,6 @@
+// Serves encounter-schedules.json: drives a street scenario on artificial columns and reports its spawn schedule.
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../dist/game/components.js';
+import { GameComponents } from '../../dist/game/components.js';
 
 export function scheduleFixture(variant, checkpoint, scenario) {
   const game = new GameComponents(undefined, () => 0);

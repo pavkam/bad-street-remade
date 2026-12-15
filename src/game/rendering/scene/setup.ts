@@ -35,8 +35,6 @@ export class SceneSetup {
   constructor(readonly game: GameComponents) {}
   /** The renderer's state before the first scene: the polling parameters and the prop's line count. */
   resetSceneRendererState(): void {
-    this.game.input.pollingParameterA = 0;
-    this.game.input.pollingParameterB = 0;
     this.game.renderer.drawPropWithDoubledLines();
   }
 
