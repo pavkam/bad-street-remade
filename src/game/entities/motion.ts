@@ -10,13 +10,19 @@ import {
 } from '../game-rules.js';
 
 import { BYTE_HIGH_BIT } from '../encoding.js';
-import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels, wrapRows } from './coordinates.js';
+import {
+  fromSubpixels,
+  pendingStepDistance,
+  SCENE_UNITS_PER_PIXEL,
+  toSubpixels,
+  wrapPixels,
+  wrapRows,
+} from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
 import type { Entity } from './pool.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
-const SUBPIXEL_UNITS = 256;
 const WORLD_WIDTH = 512;
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
 const PLAYER_LEFT_LIMIT = 24;
@@ -36,7 +42,7 @@ function wrapSceneX(position: number): number {
   return ((position % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
 }
 
-/** EntityMotion owns this subsystem's values and operations. */
+/** Moves every entity each update and keeps it inside the street. */
 export class EntityMotion {
   constructor(readonly game: GameComponents) {}
   scrollActorsLeft(distancePixels: number): void {
@@ -118,15 +124,15 @@ export class EntityMotion {
 
       const displacement =
         actor.frameDurationCopy === actor.frameDuration
-          ? (actor.motionRate * actor.frameDurationCopy) % (SUBPIXEL_UNITS * HALF_WORLD_WIDTH)
+          ? (actor.motionRate * actor.frameDurationCopy) % toSubpixels(HALF_WORLD_WIDTH)
           : 0;
-      const distance = displacement / SUBPIXEL_UNITS;
+      const distance = fromSubpixels(displacement);
       const position = wrapSceneX(
-        actor.x + actor.xFraction / SUBPIXEL_UNITS + (actor.movingLeft ? -distance : distance),
+        actor.x + fromSubpixels(actor.xFraction) + (actor.movingLeft ? -distance : distance),
       );
 
       actor.x = Math.floor(position);
-      actor.xFraction = (position - actor.x) * SUBPIXEL_UNITS;
+      actor.xFraction = toSubpixels(position - actor.x);
     } else if (isPlayer) {
       return false;
     }

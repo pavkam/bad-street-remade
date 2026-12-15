@@ -80,7 +80,7 @@ function horizontalExtent(
     : { low: wrapPixels(origin + near), high: wrapPixels(origin + far) };
 }
 
-/** EntityGeometry owns this subsystem's values and operations. */
+/** Measures where each entity is, what it touches and what it overlaps. */
 export class EntityGeometry {
   constructor(readonly game: GameComponents) {}
   /** Frame FF is a real original overread used while changing an entity's asset. */

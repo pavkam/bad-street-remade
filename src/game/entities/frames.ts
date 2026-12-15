@@ -4,7 +4,7 @@ import { requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
 
-/** EntityFrames owns this subsystem's values and operations. */
+/** Resolves each entity's frame selector to the picture it draws. */
 export class EntityFrames {
   constructor(readonly game: GameComponents) {}
   /** Select an animation image; the browser renders sprite pixels directly. */

@@ -55,7 +55,7 @@ interface SuspendedAction {
   readonly lastFrame: ActorWorld['lastFrame'];
 }
 
-/** Native action ownership: reactions select methods, and suspended generators retain local progress. */
+/** Action ownership: reactions select methods, and suspended generators retain local progress. */
 
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 

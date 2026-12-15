@@ -47,6 +47,7 @@ const RENAMED = {
   side: 'attackerHeading',
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
+  retainedAssetVariant: 'savedAssetVariant',
 };
 
 /** A copy of the record with every migrated field in its recorded byte form and name, in order. */
