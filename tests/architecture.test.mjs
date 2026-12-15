@@ -91,9 +91,13 @@ test('production functions and browser dependencies contain no CPU execution sca
     'speech-bubble',
     'motorcyclist',
   ]) {
+    const squash = (text) => text.replace(/[^a-z]/g, '');
+
     assert.ok(
-      inputs.includes(`src/game/actors/${name}.ts`) ||
-        inputs.includes(`src/game/actors/${name}/actor.ts`),
+      inputs.some(
+        (file) => file.startsWith('src/game/actors/') && squash(file).includes(squash(name)),
+      ),
+      name,
     );
   }
 

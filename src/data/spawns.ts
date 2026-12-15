@@ -9,6 +9,7 @@ import {
   enterFacingRightAt,
 } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import { GORILLA_ATTACK_SPAWN, GORILLA_SPAWN } from '../game/actors/gorilla/spawn.js';
 import {
   GRANNY_FROM_LEFT_SPAWN,
   GRANNY_FROM_RIGHT_SPAWN,
@@ -45,14 +46,9 @@ export const actorSpawns = {
     health: 3,
     entry: ENTER_AT_OWNER,
   },
-  [SpawnPreset.GorillaAttack]: { role: EntityKind.GorillaAttack, health: 3, entry: ENTER_AT_OWNER },
+  [SpawnPreset.GorillaAttack]: GORILLA_ATTACK_SPAWN,
   [SpawnPreset.GrannyFromRight]: GRANNY_FROM_RIGHT_SPAWN,
-  [SpawnPreset.Gorilla]: {
-    role: EntityKind.Gorilla,
-    health: 5,
-    entry: enterFacingLeftAt(360),
-    timeoutSteps: 90,
-  },
+  [SpawnPreset.Gorilla]: GORILLA_SPAWN,
   [SpawnPreset.Bulldog]: BULLDOG_SPAWN,
   [SpawnPreset.KarateGuy]: {
     role: EntityKind.KarateGuy,
