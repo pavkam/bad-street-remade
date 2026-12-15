@@ -57,7 +57,7 @@ export abstract class ScalperBaseActor extends Actor {
 
       do {
         yield* this.walk();
-      } while (this.repeat(moves.patrol.extraWalks));
+      } while (this.sharedCountLeft(moves.patrol.walks));
     }
   }
 
@@ -69,15 +69,13 @@ export abstract class ScalperBaseActor extends Actor {
 
     do {
       yield* this.walk();
-    } while (this.repeat(moves.patrol.extraWalks));
+    } while (this.sharedCountLeft(moves.patrol.walks));
 
     yield* this.pauseAndPatrol();
   }
 
   protected *leaveScene(): ActorSequence {
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.exit(),
-    });
+    this.leaveAtScreenEdge(() => this.exit());
 
     for (;;) {
       this.face('linked');
@@ -95,7 +93,7 @@ export abstract class ScalperBaseActor extends Actor {
           this.face('linked');
           this.face('reverse');
           yield* this.run();
-        } while (this.repeat(move.extraRuns));
+        } while (this.sharedCountLeft(move.runs));
 
         this.watchForPlayer();
         this.face('linked');
@@ -107,14 +105,14 @@ export abstract class ScalperBaseActor extends Actor {
       yield this.presentFrame(move.openCoat);
 
       // Preserve both attempts and the allocation gate: it makes the bomb/life drops exclusive.
-      if (!this.randomAtLeast(move.skipBombThreshold) && !this.spawn(move.bomb)) {
+      if (!this.randomAtLeast(move.skipBombThreshold) && !this.launch(move.bomb)) {
         yield this.presentFrame(move.emptyHanded);
         yield* this.leaveScene();
 
         return;
       }
 
-      this.spawn(move.heart);
+      this.launch(move.heart);
       yield this.presentFrame(move.offered);
     }
 

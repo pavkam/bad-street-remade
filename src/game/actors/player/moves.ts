@@ -312,7 +312,7 @@ export const moves = {
     healthCost: 5,
     knockdownCue: SoundCueId.Knockdown,
     deathPose: step(poses.Grounded, { hold: 2 }),
-    deathHoldCycles: 20,
+    deathHoldCycles: 22,
     getUp: [
       step(poses.Grounded, { hold: 4 }),
       step(poses.Grounded, { hold: 4 }),

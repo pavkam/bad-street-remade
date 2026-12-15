@@ -9,7 +9,7 @@ export const moves = {
   strike: {
     charge: step(poses.StrikeReady, { hold: 4, speed: 6.0 }),
     bump: step(poses.BellyStrike),
-    extraBumps: 1,
+    bumps: 3,
     hit: { definition: InteractionId.Belly, anchor: null },
   },
   walk: {

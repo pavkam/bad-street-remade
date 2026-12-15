@@ -33,7 +33,7 @@ function* curlSpin(
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
   for (;;) {
-    actor.hurt(move.healthCost);
+    actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
 
     do {
@@ -115,9 +115,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
 }
 
 function* leaveTransformedHit(actor: CombatantActor): ActorSequence {
-  actor.react('always', () => actor.clearBoundaryModeAndCheckExitBand(), {
-    create: () => restoreTransformedAsset(actor),
-  });
+  actor.leaveAtScreenEdge(() => restoreTransformedAsset(actor));
 
   for (;;) {
     yield* actor.presentFrames(COMBAT_MOVES.leaveTransformedHit.spin);

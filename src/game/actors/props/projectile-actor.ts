@@ -19,13 +19,11 @@ export interface ProjectileMove {
 export abstract class ProjectileActor extends EffectActor {
   protected *flyUntilHit(move: ProjectileMove): ActorSequence {
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.expire(move),
-    });
+    this.leaveAtScreenEdge(() => this.expire(move));
 
     do {
       yield this.presentFrame(move.flight);
-    } while (!this.interact(move.hit));
+    } while (!this.strike(move.hit));
 
     this.sound(move.hitCue);
     yield this.remove();

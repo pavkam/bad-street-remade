@@ -25,10 +25,10 @@ export class GorillaAttackActor extends EffectActor {
       create: () => this.removeParticle(),
     });
     yield this.presentFrame(move.reachFirst);
-    this.interact(move.hit);
+    this.strike(move.hit);
     yield this.presentFrame(move.holdFirst);
     yield this.presentFrame(move.reachSecond);
-    this.interact(move.hit);
+    this.strike(move.hit);
     yield this.presentFrame(move.holdSecond);
     yield this.remove();
   }
@@ -40,9 +40,7 @@ export class GorillaAttackActor extends EffectActor {
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeParticle(),
-    });
+    this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {
       if (!this.isAboveHighRowLimit()) {
@@ -50,12 +48,12 @@ export class GorillaAttackActor extends EffectActor {
         this.face('forward');
         yield this.presentFrame(move.forwardSpin);
 
-        if (!this.interact(move.hit) && !this.isAboveHighRowLimit()) {
+        if (!this.strike(move.hit) && !this.isAboveHighRowLimit()) {
           this.applyRandomHeightOffsetAndResetMotionPhase();
           this.face('backward');
           yield this.presentFrame(move.backwardSpin);
 
-          if (!this.interact(move.hit)) {
+          if (!this.strike(move.hit)) {
             continue;
           }
         }

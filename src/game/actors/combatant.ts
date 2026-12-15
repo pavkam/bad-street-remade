@@ -13,7 +13,7 @@ import {
   upperHitReaction,
 } from './combat/knockback.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { MoveStep } from './shared/types.js';
+import type { ShiftedFrame } from './shared/types.js';
 import { wrapPixels, wrapStep } from '../entities/coordinates.js';
 import { PAGE_WIDTH, sceneCoordinate, toPixels, toWorldUnits } from '../world/projection.js';
 import {
@@ -93,7 +93,7 @@ export abstract class CombatantActor extends Actor {
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */
-  *playSteps(steps: readonly MoveStep[], hit?: ActorInteraction): ActorSequence {
+  *playSteps(steps: readonly ShiftedFrame[], hit?: ActorInteraction): ActorSequence {
     for (const step of steps) {
       if (step.shiftBefore !== undefined) {
         this.nudge(step.shiftBefore);
@@ -102,7 +102,7 @@ export abstract class CombatantActor extends Actor {
       yield this.presentFrame(step.frame);
 
       if (hit !== undefined) {
-        this.interact(hit);
+        this.strike(hit);
       }
     }
   }

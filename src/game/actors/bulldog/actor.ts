@@ -34,7 +34,7 @@ export class BulldogActor extends CombatantActor {
     const move = COMBAT_MOVES.timeoutKnockback;
 
     this.triggerEntityTimeoutAction();
-    this.hurt(move.healthCost);
+    this.loseStamina(move.healthCost);
     this.award(move.scoreAward);
     this.state.actionMode = ActionMode.Locked;
     this.face('attacker');
@@ -91,16 +91,19 @@ export class BulldogActor extends CombatantActor {
       this.sound(move.barkCue);
       yield this.presentFrame(move.sit);
       yield this.presentFrame(move.bark);
-    } while (this.repeat(move.extraBarks));
+    } while (this.sharedCountLeft(move.barks));
   }
 
   protected *leapAttack(): ActorSequence {
     const move = moves.leapAttack;
 
     yield this.presentFrame(move.takeoff);
-    this.react('interruptible', () => this.saveCurrentAction(), {
-      create: () => this.linkedAttack(),
-    });
+    this.react(
+      'interruptible',
+      () => true,
+      { create: () => this.linkedAttack() },
+      { setAside: true },
+    );
 
     yield* this.presentFrames(move.flight);
 
@@ -112,10 +115,13 @@ export class BulldogActor extends CombatantActor {
   protected *linkedAttack(): ActorSequence {
     const move = moves.linkedAttack;
 
-    if (!this.interact(move.hit)) {
-      this.react('interruptible', () => this.saveCurrentAction(), {
-        create: () => this.linkedAttack(),
-      });
+    if (!this.strike(move.hit)) {
+      this.react(
+        'interruptible',
+        () => true,
+        { create: () => this.linkedAttack() },
+        { setAside: true },
+      );
       yield this.resume();
 
       return;

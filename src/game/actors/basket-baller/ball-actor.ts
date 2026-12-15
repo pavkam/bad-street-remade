@@ -20,9 +20,7 @@ export class BasketballActor extends EffectActor {
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      create: () => this.removeParticle(),
-    });
+    this.leaveAtScreenEdge(() => this.removeParticle());
 
     // The ball keeps flying until it drops below the floor line or hits something.
     do {
@@ -32,7 +30,7 @@ export class BasketballActor extends EffectActor {
 
       this.applyRandomHeightOffsetAndResetMotionPhase();
       yield this.presentFrame(move.flight);
-    } while (!this.interact(move.hit));
+    } while (!this.strike(move.hit));
 
     yield this.remove();
   }

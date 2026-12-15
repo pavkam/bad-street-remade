@@ -3,6 +3,7 @@ import type { JumpArc, JumpArcs } from '../shared/types.js';
 import { BYTE_MASK } from '../../encoding.js';
 import { wrapRows } from '../../entities/coordinates.js';
 import { ActorSignal } from '../action.js';
+import type { SoundCueId } from '../../audio/sound-cues.js';
 import type { ActorSequence } from '../actor.js';
 import type { PlayerActor } from './actor.js';
 
@@ -35,7 +36,7 @@ export class PlayerMovementMoves {
   }
 
   /** Flies the arc, sounds the landing just before the landing pose, then hands back control. */
-  *flyJump(jump: JumpArc, landingCue: number): ActorSequence {
+  *flyJump(jump: JumpArc, landingCue: SoundCueId): ActorSequence {
     yield* this.player.presentFrames(jump.arc);
 
     this.player.sound(landingCue);
