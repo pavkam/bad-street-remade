@@ -31,6 +31,7 @@ export type StagePlayContext = Pick<
     GameComponents,
     | 'session'
     | 'hud'
+    | 'labels'
     | 'scenes'
     | 'renderer'
     | 'entities'

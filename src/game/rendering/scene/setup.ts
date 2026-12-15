@@ -9,7 +9,7 @@ import { ENTITY_CAPACITY } from '../../entities/entity-slots.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
 import type { EntityPool } from '../../entities/pool.js';
-import type { GameHud } from '../../session/hud.js';
+import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
@@ -31,7 +31,7 @@ const STREET_OVERLAY_FIRST_CELL = 184;
 export interface SceneSetupContext {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'jumpMomentum'>;
-  readonly hud: Pick<GameHud, 'labelledStageNumber' | 'turnPlayer' | 'leaderName'>;
+  readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
   readonly session: Pick<
     PlayerSession,
@@ -147,7 +147,7 @@ export class SceneSetup {
     }
 
     this.updateStageNumberPanels();
-    this.game.hud.labelledStageNumber = this.game.session.active.stageNumber;
+    this.game.labels.labelledStageNumber = this.game.session.active.stageNumber;
     drawScreenText(this.game, screenText.stageStart, invalidate);
 
     return true;

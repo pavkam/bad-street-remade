@@ -28,6 +28,7 @@ import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
 import { GameHud } from './session/hud.js';
+import { ScreenLabels } from './ui/screen-labels.js';
 import { PlayerSession } from './session/players.js';
 import { PlayerScore } from './session/score.js';
 import { HighScores } from './session/high-scores.js';
@@ -74,6 +75,7 @@ export class GameComponents {
   readonly entityAssets: EntityAssets;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
+  readonly labels = new ScreenLabels();
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer;
   readonly session: PlayerSession;
@@ -148,7 +150,6 @@ export class GameComponents {
     // The session's own parts: each takes only what it uses, built in dependency order. The tables
     // and the HUD read each other's labels, so each is handed the other through a getter that
     // resolves once both exist.
-    const hud = (): GameHud => this.hud;
     const stage = (): StageDirector => this.stage;
 
     this.audio = new ScorePlayer();
@@ -168,11 +169,9 @@ export class GameComponents {
     this.scenes = new SceneSetup({
       camera: this.camera,
       entities: this.entities,
+      labels: this.labels,
       renderer: this.renderer,
       session: this.session,
-      get hud(): GameHud {
-        return hud();
-      },
       get stage(): StageDirector {
         return stage();
       },
@@ -183,9 +182,7 @@ export class GameComponents {
       input: this.input,
       scenes: this.scenes,
       renderer: this.renderer,
-      get hud(): GameHud {
-        return hud();
-      },
+      labels: this.labels,
     });
     this.hud = new GameHud({
       purse: this.purse,
@@ -193,9 +190,7 @@ export class GameComponents {
       entities: this.entities,
       renderer: this.renderer,
       highScores: this.highScores,
-      get hud(): GameHud {
-        return hud();
-      },
+      labels: this.labels,
     });
     this.actionFrames = new ActorScheduler({
       actors: this.actors,
