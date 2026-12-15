@@ -4,9 +4,13 @@ import { requiredAt } from '../encoding.js';
 import { ActionMode, ActorDirection, Facing, LinkedState } from '../game-rules.js';
 import { sameIdentity } from './action.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
-import { ACTOR_RULES } from './rule-values.js';
 import { EntityKind } from '../entities/kinds.js';
 import { CombatantActor } from './combatant.js';
+
+/** Control masks from this value up include an attack button. */
+const ATTACK_BUTTON = 16;
+/** The left and right control bits (4 and 8), swapped when the player is hit from behind. */
+const HORIZONTAL_CONTROLS = 12;
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
@@ -54,7 +58,7 @@ export abstract class PlayerReactions extends CombatantActor {
   protected *spinningHitReaction(): ActorSequence {
     const move = COMBAT_MOVES.spinningHitReaction;
 
-    this.restoreMusicAfterSequenceTwenty();
+    this.restoreMusicAfterImpactSound();
     this.state.actionMode = ActionMode.Locked;
     this.face('backward');
     this.alignLinkedAnchor(move.alignShift);
@@ -86,7 +90,7 @@ export abstract class PlayerReactions extends CombatantActor {
   protected *impactReaction(): ActorSequence {
     const move = COMBAT_MOVES.impactReaction;
 
-    this.restoreMusicAfterSequenceTwenty();
+    this.restoreMusicAfterImpactSound();
     this.state.actionMode = ActionMode.Locked;
     this.alignLinkedAnchor(move.alignShift);
     yield this.presentFrame(move.struck);
@@ -104,7 +108,7 @@ export abstract class PlayerReactions extends CombatantActor {
   protected *deathAnimation(): ActorSequence {
     const move = COMBAT_MOVES.deathAnimation;
 
-    this.restoreMusicAfterSequenceTwenty();
+    this.restoreMusicAfterImpactSound();
     this.state.actionMode = ActionMode.Locked;
 
     for (const frame of move.fall) {
@@ -187,11 +191,11 @@ export abstract class PlayerReactions extends CombatantActor {
 
     let expected = identity.buttons;
 
-    if (expected >= ACTOR_RULES.attackButton) {
+    if (expected >= ATTACK_BUTTON) {
       const reversed = headingOpposesFacing(this.state.direction, this.state.facing);
 
-      if (reversed && expected & ACTOR_RULES.horizontalControls) {
-        expected ^= ACTOR_RULES.horizontalControls;
+      if (reversed && expected & HORIZONTAL_CONTROLS) {
+        expected ^= HORIZONTAL_CONTROLS;
       }
     }
 

@@ -4,7 +4,13 @@ import { requiredAt } from '../encoding.js';
 import { wrapRows } from '../entities/coordinates.js';
 import type { ActorSequence } from './actor.js';
 import { GameActor } from './game-actor.js';
-import { ACTOR_RULES, RECOVERY_RETRY_TICKS, RECOVERY_START_TICKS } from './rule-values.js';
+
+/** Rows: an actor above this one is "below row twenty" (rows count down the screen). */
+const HIGH_ROW_LIMIT = 20;
+/** What a vertical motion step restarts the actor's motion phase at. */
+const RESTARTED_MOTION_PHASE = 20;
+const RECOVERY_START_TICKS = 31;
+const RECOVERY_RETRY_TICKS = 11;
 
 /** Shared behavior for this actor family. */
 export abstract class EffectActor extends GameActor {
@@ -79,8 +85,8 @@ export abstract class EffectActor extends GameActor {
   }
 
   /** Whether the actor is above row 20 (rows count down the screen, so smaller is higher). */
-  isBelowRowTwenty(): boolean {
-    return this.state.y < ACTOR_RULES.highRowLimit;
+  isAboveHighRowLimit(): boolean {
+    return this.state.y < HIGH_ROW_LIMIT;
   }
 
   /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
@@ -90,7 +96,7 @@ export abstract class EffectActor extends GameActor {
     actor.y = wrapRows(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.entities.verticalPhase) + actor.y,
     );
-    actor.motionPhase = ACTOR_RULES.restartedMotionPhase;
+    actor.motionPhase = RESTARTED_MOTION_PHASE;
   }
 
   beginRecovery(): void {
