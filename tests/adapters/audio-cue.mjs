@@ -1,3 +1,19 @@
+import { readFileSync } from 'node:fs';
+
+const UNREACHABLE = JSON.parse(
+  readFileSync(new URL('../audio-cues/unreachable-cues/cues.json', import.meta.url), 'utf8'),
+);
+
+/**
+ * Adds the three cues nothing requests (selectors 5, 13 and 19) to a build's priority table, which
+ * the game's table leaves without them, so the recordings that play all 23 selectors can request them.
+ */
+export function installUnreachableCues(priorities) {
+  for (const { selector, priority } of Object.values(UNREACHABLE)) {
+    priorities[selector] = priority;
+  }
+}
+
 // Tests start a cue directly, whatever its priority, and read which cue the player has started; the
 // game itself only asks (play, playMusic, playExtraLife), so these reach into the player's two fields.
 // A build from before the player hid them (the archived checkouts the recordings also drive) keeps the

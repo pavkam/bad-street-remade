@@ -1,6 +1,6 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
-import { startCue, startedCue } from '../../adapters/audio-cue.mjs';
+import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
 import { CUE_PRIORITIES_BY_SELECTOR } from '../../../dist/game/audio/sound-cues.js';
 import {
   activeLowSource,
@@ -34,6 +34,7 @@ function lcg(seed) {
 }
 
 function audio() {
+  installUnreachableCues(CUE_PRIORITIES_BY_SELECTOR);
   const traces = {};
 
   for (let cue = 1; cue <= 23; cue++) {
