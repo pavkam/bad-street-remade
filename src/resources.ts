@@ -264,7 +264,7 @@ export function decodeGameArtwork(assets: ArtworkBitmaps): GameArtwork {
 
   const glyphs = fontGlyphs(decodeIndexedBitmap(assets.font));
   const sprites = new Map(
-    spriteFiles.map((name) => {
+    [...new Set(spriteFiles)].map((name) => {
       const bitmap = decodeIndexedBitmap(spriteBytes(assets, name));
 
       if (bitmap.palette.length !== SPRITE_PALETTE_COLORS) {

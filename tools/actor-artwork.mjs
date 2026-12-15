@@ -9,13 +9,15 @@ export async function actorArtwork(root, files) {
     .filter((file) => file.endsWith('.bmp'))
     .map((file) => file.split(sep).join('/'));
 
-  assert.equal(new Set(files).size, files.length, 'Two poses refer to the same sprite file');
-  assert.deepEqual([...files].sort(), actual.sort(), 'Every sprite must belong to a named pose');
-  const imports = files.map(
+  // Poses that look alike name one shared picture, so a file may be named by several poses.
+  const pictures = [...new Set(files)];
+
+  assert.deepEqual(pictures.sort(), actual.sort(), 'Every sprite must belong to a named pose');
+  const imports = pictures.map(
     (file, index) => `import image${index} from ${JSON.stringify(`./${file}`)};`,
   );
   // The module maps each sprite's file name (the pose's `image`) to its embedded picture.
-  const entries = files.map((file, index) => `${JSON.stringify(file)}: image${index}`);
+  const entries = pictures.map((file, index) => `${JSON.stringify(file)}: image${index}`);
 
   return {
     name: 'actor-artwork',

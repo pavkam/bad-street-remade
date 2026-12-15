@@ -183,14 +183,8 @@ test('player filenames are local and all blank lifecycle images remain present',
     assert.deepEqual([...image.pixels], [0], `frame ${frame} blank`);
   }
 
-  assert.equal(
-    inPoseOrder(BUNDLED_ARTWORK.sprites)[122],
-    embeddedBitmapFile('sprites/motorcyclist/hidden.bmp'),
-  );
-  assert.equal(
-    inPoseOrder(BUNDLED_ARTWORK.sprites)[134],
-    embeddedBitmapFile('sprites/invisible-projectile/blank.bmp'),
-  );
+  assert.equal(inPoseOrder(BUNDLED_ARTWORK.sprites)[122], embeddedBitmapFile('sprites/blank.bmp'));
+  assert.equal(inPoseOrder(BUNDLED_ARTWORK.sprites)[134], embeddedBitmapFile('sprites/blank.bmp'));
 });
 
 test('all 142 named poses select their individual source image on the rendered frame', () => {
@@ -230,11 +224,8 @@ test('all 142 named poses select their individual source image on the rendered f
   assert.deepEqual(blanks, [72, 91, 95, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 134]);
 });
 
-test('the artwork build rejects duplicate, missing and dangling pose images', async () => {
-  const duplicate = [...spriteFiles];
-
-  duplicate[1] = duplicate[0];
-  await assert.rejects(actorArtwork('.', duplicate), /Two poses/);
+test('the artwork build accepts a shared picture and rejects missing and dangling pose images', async () => {
+  await actorArtwork('.', spriteFiles);
   await assert.rejects(actorArtwork('.', spriteFiles.slice(1)), /Every sprite/);
   const unknown = [...spriteFiles];
 
