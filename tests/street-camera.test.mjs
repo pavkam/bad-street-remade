@@ -186,12 +186,12 @@ test('a pending hit draws four samples on each scenery command, in shared combat
   game.background.enterStreet(GREY_STOOPS);
   game.renderer.requestResponse(3);
   game.randomInteger(17);
-  game.background.updateStreetCues();
+  game.background.holdAtStreetEnd();
   game.randomInteger(5);
   game.background.advanceCamera();
   assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
   game.renderer.clearResponse();
-  game.background.updateStreetCues();
+  game.background.holdAtStreetEnd();
   assert.equal(bounds.length, 22);
 });
 

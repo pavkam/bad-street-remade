@@ -152,7 +152,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
         renderer.requestResponse(3);
       }
 
-      background.updateStreetCues();
+      background.holdAtStreetEnd();
       await game.waitWithSceneUpdates(0);
     }
 

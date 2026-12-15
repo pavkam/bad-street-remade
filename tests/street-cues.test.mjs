@@ -40,7 +40,7 @@ for (let level = 1; level <= 10; level++) {
         game.renderer.requestResponse(3);
         const column = game.camera.worldColumn;
 
-        game.background.updateStreetCues();
+        game.background.holdAtStreetEnd();
         game.renderer.clearResponse();
         const end = game.stage.encounter.scrollGate === 'background-held';
 

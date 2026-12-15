@@ -3,10 +3,10 @@
 //
 // The browser game takes no part: it draws nothing for scenery. The original consumes four draws of
 // bound 100 (a group) at every check of the scenery while a hit is on screen, and more groups at the
-// first check of a new column. The draws sit at one place: inside `BackgroundWorld.updateStreetCues`,
+// first check of a new column. The draws sit at one place: inside `BackgroundWorld.holdAtStreetEnd`,
 // before the end-gate rule, which runs once per stage update (and once per prefill step). A runner
 // that compares random sequences calls `withSceneryDraws(game.components)` (or the components
-// themselves) right after building the game: the game's own `enterStreet` and `updateStreetCues` are
+// themselves) right after building the game: the game's own `enterStreet` and `holdAtStreetEnd` are
 // wrapped on that one instance, so the draws are made on the game's random source at the same moment,
 // then the game's own method runs. A runner that forgets shows at once: the recorded bound sequence
 // no longer matches.
@@ -25,20 +25,30 @@ export function withSceneryDraws(components) {
   }
 
   const enterStreet = background.enterStreet.bind(background);
-  const updateStreetCues = background.updateStreetCues.bind(background);
+  const holdAtStreetEnd = background.holdAtStreetEnd.bind(background);
   let cues;
   let lastChecked;
 
   background.enterStreet = (scenery) => {
     const column = enterStreet(scenery);
 
-    cues = STREET_CUES[scenery.panorama]?.[session.active.checkpoint] ?? NO_CUES;
+    const rows = STREET_CUES[scenery.panorama];
+
+    // A new picture draws only the base group; a shipped one must have its row.
+    cues = rows === undefined ? NO_CUES : rows[session.active.checkpoint];
+
+    if (cues === undefined) {
+      throw new RangeError(
+        `No scenery checks for checkpoint ${String(session.active.checkpoint)} of '${scenery.panorama}'`,
+      );
+    }
+
     lastChecked = undefined;
 
     return column;
   };
 
-  background.updateStreetCues = () => {
+  background.holdAtStreetEnd = () => {
     if (cues) {
       const column = camera.worldColumn;
 
@@ -61,7 +71,7 @@ export function withSceneryDraws(components) {
       lastChecked = column;
     }
 
-    updateStreetCues();
+    holdAtStreetEnd();
   };
 
   background.sceneryDrawsRestored = true;

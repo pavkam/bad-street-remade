@@ -75,7 +75,7 @@ for (const level of [1, 6]) {
         game.components.camera.stepUnits = 1;
 
         while (held < 2 && frames < original.frames) {
-          game.components.background.updateStreetCues();
+          game.components.background.holdAtStreetEnd();
           await game.waitWithSceneUpdates(0);
         }
 
