@@ -1,4 +1,4 @@
-import { ControlButton } from '../game/input/controls.js';
+import { ControlButton } from '../game/input/control-button.js';
 
 const { Up, Down, Left, Right, Attack } = ControlButton;
 

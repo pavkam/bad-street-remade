@@ -1,5 +1,6 @@
 import { requiredAt } from '../encoding.js';
-import { ControlButton, type ControlSource, opposingDirectionsHeld } from '../input/controls.js';
+import { ControlButton } from '../input/control-button.js';
+import { type ControlSource, opposingDirectionsHeld } from '../input/controls.js';
 import { Facing } from '../entities/motion-rules.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
