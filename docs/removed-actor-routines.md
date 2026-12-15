@@ -297,3 +297,17 @@ with 128 or more health would need the byte rule back (`entry.ts` takes any numb
 byte rule remains in `isDepleted` (`actors/actor-world.ts`), which is outside this commit's scope (see #653).
 
 Restore with `git show <parent of the commit adding this entry>:src/game/session/players.ts`.
+
+## Timeout prescaler byte mask (`EntityPool.advanceEntityTimeouts`)
+
+Removed from `src/game/entities/pool.ts` in the commit that adds this entry: the `& BYTE_MASK` in
+`this.timeoutPrescaler = (this.timeoutPrescaler - 1) & BYTE_MASK`. The original decremented a byte and tested it for zero.
+The count is now a plain decrement. `ENTITY_TIMEOUT_PRESCALER` moved to `GameParameters.entities.timeoutStepUpdates` (16).
+
+Writers traced, not observed. `git grep -n timeoutPrescaler src` at 1796537 finds three writes: the field's initial
+value (16), the reset to 16 when the count reaches zero, and this decrement. The decrement runs once per update and
+returns early unless the result is zero, which resets it to 16 in the same call; so the stored value is always 1 to 16
+before the decrement and the result is 0 to 15, never negative. No other module writes it (`resetForNewSession` does not
+touch it). Measured on the 144 tape replays (instrumented copy, #649): 0 wraps in 106 sampled calls.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts`.

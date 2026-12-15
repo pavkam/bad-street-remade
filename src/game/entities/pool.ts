@@ -2,14 +2,10 @@ import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-
 import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import { ActorDirection, type BoundaryMode, Facing } from './motion-rules.js';
-import {
-  ENTITY_CAPACITY,
-  ENTITY_TIMEOUT_PRESCALER,
-  isUnusedEntityRole,
-  MAX_SHARED_ASSET_OWNERS,
-} from './entity-slots.js';
+import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
+import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 
@@ -204,7 +200,8 @@ export class EntityPool {
 
   currentEntitySlot = 0;
   playerEntitySlot = 0;
-  timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
+  /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
+  timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
   jumpMomentum = 0;
   linkedCommandBypass = false;
   laneBaselines: number[] = Array.from({ length: HEIGHT_LANE_COUNT }, () => 0);
@@ -303,15 +300,15 @@ export class EntityPool {
     return { found: false };
   }
 
-  /** Decrement inactive-opponent timeouts every sixteenth pass; a null timer is disabled. */
+  /** Decrement inactive-opponent timeouts every `timeoutStepUpdates`th pass; a null timer is disabled. */
   advanceEntityTimeouts(): void {
-    this.timeoutPrescaler = (this.timeoutPrescaler - 1) & BYTE_MASK;
+    this.timeoutPrescaler--;
 
     if (this.timeoutPrescaler !== 0) {
       return;
     }
 
-    this.timeoutPrescaler = ENTITY_TIMEOUT_PRESCALER;
+    this.timeoutPrescaler = GameParameters.entities.timeoutStepUpdates;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       if (isUnusedEntityRole(this.slot(slot).role) || slot === this.playerEntitySlot) {

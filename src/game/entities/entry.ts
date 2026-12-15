@@ -1,4 +1,4 @@
-import { ENTITY_TIMEOUT_PRESCALER } from './entity-slots.js';
+import { GameParameters } from '../parameters.js';
 import { Facing } from './motion-rules.js';
 import { seconds } from '../units.js';
 
@@ -27,11 +27,11 @@ export interface ActorSpawn {
 
 /** The timeout steps of a spawn's timeout in seconds, which must be a whole number of steps. */
 export function timeoutSteps(timeoutSeconds: number): number {
-  const steps = seconds(timeoutSeconds) / ENTITY_TIMEOUT_PRESCALER;
+  const steps = seconds(timeoutSeconds) / GameParameters.entities.timeoutStepUpdates;
 
   if (!Number.isInteger(steps)) {
     throw new RangeError(
-      `A timeout of ${String(timeoutSeconds)} seconds is not a whole number of ${String(ENTITY_TIMEOUT_PRESCALER)}-update steps`,
+      `A timeout of ${String(timeoutSeconds)} seconds is not a whole number of ${String(GameParameters.entities.timeoutStepUpdates)}-update steps`,
     );
   }
 
