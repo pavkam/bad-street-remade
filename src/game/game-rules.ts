@@ -68,6 +68,13 @@ export function isMotionRunning(phase: number): boolean {
 export const FrameState = { Uninitialized: 255 } as const;
 
 /**
+ * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up
+ * once at the next update; `Resolved`: that lookup is done and the frame is kept; `Unused`: the
+ * slot holds no actor.
+ */
+export const FramePhase = { Pending: 0, Resolved: 1, Unused: 255 } as const;
+
+/**
  * Where the attack that holds a linked actor stands. Every writer stores one of these four (the
  * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
  */

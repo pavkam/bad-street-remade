@@ -1,7 +1,7 @@
 import { NO_ARTWORK_VARIANT, NO_LANE } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import type { Entity } from '../entities/pool.js';
-import { ActorDirection, EntityRole, MotionPhase } from '../game-rules.js';
+import { ActorDirection, EntityRole, FramePhase, MotionPhase } from '../game-rules.js';
 import type { ControlSource } from '../input/controls.js';
 import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 
@@ -125,7 +125,7 @@ export abstract class Actor<Animation extends string> {
 
     if (this.state.frameSelector !== frame.image) {
       this.state.frameSelector = frame.image;
-      this.state.framePhase = 0;
+      this.state.framePhase = FramePhase.Pending;
     }
 
     this.state.frameDuration = frame.duration;
