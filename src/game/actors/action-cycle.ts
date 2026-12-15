@@ -92,7 +92,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   actor.state.motionHeading = ActorDirection.Right;
   actor.state.linkedState = LinkedState.Idle;
   actor.state.boundaryMode = BoundaryMode.Offscreen;
-  actor.state.motionPhase = undefined;
+  actor.state.motionUpdatesLeft = undefined;
   actor.beginBehavior(selection.behavior);
 
   return true;

@@ -129,6 +129,7 @@ const RENAMED = {
   assetVariant: 'artwork',
   previousAssetVariant: 'previousArtwork',
   retainedAssetVariant: 'untransformedArtwork',
+  motionPhase: 'motionUpdatesLeft',
   timeout: 'timeoutStepsLeft',
   timeoutTrigger: 'timedOut',
   linkedAnchorDelta: 'anchorShift',

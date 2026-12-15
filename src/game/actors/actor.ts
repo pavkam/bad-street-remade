@@ -16,7 +16,7 @@ import {
   facingOf,
   FramePhase,
   headingOf,
-  MotionPhase,
+  MotionUpdates,
   oppositeFacing,
 } from '../entities/motion-rules.js';
 import type { ControlSource } from '../input/controls.js';
@@ -172,11 +172,11 @@ export abstract class Actor {
 
   presentFrame(frame: ActorFrame): ScriptSignal {
     if (frame.motion === 'stop') {
-      this.state.motionPhase = undefined;
+      this.state.motionUpdatesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
       this.state.motionRate = toSubpixels(frame.motion.speed);
       this.state.motionHeading = this.state.direction;
-      this.state.motionPhase = MotionPhase.Continuous;
+      this.state.motionUpdatesLeft = MotionUpdates.Continuous;
     }
 
     const { role } = this.state;
@@ -300,7 +300,7 @@ export abstract class Actor {
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
     this.game.actors.create(free.slot).linkedTo(this.state);
-    created.motionPhase = this.state.motionPhase;
+    created.motionUpdatesLeft = this.state.motionUpdatesLeft;
     created.motionRate = this.state.motionRate;
     created.motionHeading = this.state.motionHeading;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;

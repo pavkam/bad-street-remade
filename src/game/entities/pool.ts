@@ -6,7 +6,7 @@ import {
   type BoundaryMode,
   Facing,
   FramePhase,
-  type MotionPhase,
+  type MotionUpdates,
 } from './motion-rules.js';
 import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
@@ -137,7 +137,8 @@ export interface Entity {
   /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
   boundaryMode: BoundaryMode;
   boundaryState: BoundarySide;
-  motionPhase: MotionPhase;
+  /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
+  motionUpdatesLeft: MotionUpdates;
   /**
    * The heading of the horizontal motion in progress: the direction when the last speed frame was
    * presented, right at every selection, turned by a street-edge turn. A launched actor copies it
@@ -228,7 +229,7 @@ export class EntityPool {
     target: undefined,
     boundaryMode: 0,
     boundaryState: 'unset',
-    motionPhase: 0,
+    motionUpdatesLeft: 0,
     motionHeading: ActorDirection.Right,
     motionRate: 0,
     selectedPose: INITIAL_POSE,
@@ -302,7 +303,7 @@ export class EntityPool {
       actor.xFraction = 0;
       actor.projectedX = 0;
       actor.committedPose = INITIAL_POSE;
-      actor.motionPhase = 0;
+      actor.motionUpdatesLeft = 0;
       actor.motionHeading = ActorDirection.Right;
       actor.motionRate = 0;
     }

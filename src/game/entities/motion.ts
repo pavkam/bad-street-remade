@@ -1,5 +1,5 @@
 import { ArtworkVariant } from './artwork-rules.js';
-import { ActorDirection, BoundaryMode, Facing, headingOf, MotionPhase } from './motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
 import type { HitResponse } from '../rendering/scene/hit-response.js';
 import { fromSubpixels, pendingStepDistance, toSubpixels } from './coordinates.js';
@@ -43,7 +43,7 @@ export class EntityMotion {
   stopEntityHorizontalMotion(entity: number): void {
     const actor = this.entities.slot(entity);
 
-    actor.motionPhase = 0;
+    actor.motionUpdatesLeft = 0;
     actor.xFraction = 0;
     actor.motionRate = 0;
   }
@@ -86,14 +86,14 @@ export class EntityMotion {
    */
   private advanceHorizontalPosition(actor: Entity, isPlayer: boolean): boolean {
     const delta = actor.horizontalDelta;
-    const phase = actor.motionPhase;
+    const phase = actor.motionUpdatesLeft;
 
     if (this.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
     } else if (phase !== undefined) {
-      if (phase !== MotionPhase.Continuous) {
-        actor.motionPhase = phase === 0 ? undefined : phase - 1;
+      if (phase !== MotionUpdates.Continuous) {
+        actor.motionUpdatesLeft = phase === 0 ? undefined : phase - 1;
       }
 
       const displacement = actor.frameStarted
