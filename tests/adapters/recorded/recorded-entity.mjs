@@ -18,8 +18,8 @@ import { RECORDED_INTERACTIONS } from './hit-numbers.mjs';
 const ORIGINAL_HITS = RECORDED_INTERACTIONS;
 const LINKED_STATE_BYTES = { released: 0, idle: 1, active: 254, selected: 255 };
 const LINKED_STATE_NAMES = { 0: 'released', 1: 'idle', 254: 'active', 255: 'selected' };
-const BOUNDARY_SIDE_BYTES = { unset: 0, left: 1, right: 255 };
-const BOUNDARY_SIDE_NAMES = { 0: 'unset', 1: 'left', 255: 'right' };
+const BOUNDARY_SIDE_BYTES = { undefined: 0, left: 1, right: 255 };
+const BOUNDARY_SIDE_NAMES = { 0: undefined, 1: 'left', 255: 'right' };
 
 // A table lookup that fails on a name it does not hold: an unknown state, side or hit would
 // otherwise be recorded as undefined or -1 and still hash as a value.
@@ -130,6 +130,7 @@ const RENAMED = {
   previousAssetVariant: 'previousArtwork',
   retainedAssetVariant: 'untransformedArtwork',
   motionPhase: 'motionUpdatesLeft',
+  boundaryState: 'offscreenSide',
   timeout: 'timeoutStepsLeft',
   timeoutTrigger: 'timedOut',
   linkedAnchorDelta: 'anchorShift',

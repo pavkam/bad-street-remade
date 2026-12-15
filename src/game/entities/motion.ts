@@ -86,14 +86,14 @@ export class EntityMotion {
    */
   private advanceHorizontalPosition(actor: Entity, isPlayer: boolean): boolean {
     const delta = actor.horizontalDelta;
-    const phase = actor.motionUpdatesLeft;
+    const updatesLeft = actor.motionUpdatesLeft;
 
     if (this.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
-    } else if (phase !== undefined) {
-      if (phase !== MotionUpdates.Continuous) {
-        actor.motionUpdatesLeft = phase === 0 ? undefined : phase - 1;
+    } else if (updatesLeft !== undefined) {
+      if (updatesLeft !== MotionUpdates.Continuous) {
+        actor.motionUpdatesLeft = updatesLeft === 0 ? undefined : updatesLeft - 1;
       }
 
       const displacement = actor.frameStarted
@@ -159,12 +159,12 @@ export class EntityMotion {
   }
 
   /**
-   * An opponent in the off-screen half remembers which side it left by (`boundaryState`) and
+   * An opponent in the off-screen half remembers which side it left by (`offscreenSide`, kept apart from the mode: it survives a change of mode while the actor stays off screen) and
    * re-enters from the opposite side once it has come back through the far edge.
    */
   private trackOpponentOffscreen(entity: number, actor: Entity): void {
     if (actor.x < HALF_WORLD_WIDTH) {
-      actor.boundaryState = 'unset';
+      actor.offscreenSide = undefined;
 
       return;
     }
@@ -172,13 +172,13 @@ export class EntityMotion {
     const right = actor.x >= OFFSCREEN_SPLIT_X;
     const side = right ? 'right' : 'left';
 
-    if (actor.boundaryState === 'unset') {
-      actor.boundaryState = side;
+    if (actor.offscreenSide === undefined) {
+      actor.offscreenSide = side;
 
       return;
     }
 
-    if (actor.boundaryState === side) {
+    if (actor.offscreenSide === side) {
       return;
     }
 
@@ -190,7 +190,7 @@ export class EntityMotion {
     }
 
     if (right && actor.boundaryMode !== BoundaryMode.None) {
-      actor.boundaryState = 'left';
+      actor.offscreenSide = 'left';
     }
   }
 

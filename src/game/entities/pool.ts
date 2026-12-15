@@ -3,7 +3,7 @@ import { EntityKind } from './kinds.js';
 import { ActionMode, LinkedState } from '../actors/action.js';
 import {
   ActorDirection,
-  type BoundaryMode,
+  BoundaryMode,
   Facing,
   FramePhase,
   type MotionUpdates,
@@ -136,7 +136,8 @@ export interface Entity {
   target: Entity | undefined;
   /** How the actor is kept in the playfield; every writer in the game sets one of the named modes. */
   boundaryMode: BoundaryMode;
-  boundaryState: BoundarySide;
+  /** The side of the street the actor left through while off screen; undefined while it is on screen. */
+  offscreenSide: OffscreenSide | undefined;
   /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
   motionUpdatesLeft: MotionUpdates;
   /**
@@ -175,8 +176,8 @@ export interface Entity {
    */
   heightSnapshot: number;
 }
-/** The side of the street an opponent left through while off screen ('unset' while it is on screen). */
-export type BoundarySide = 'unset' | 'left' | 'right';
+/** A side of the street. */
+export type OffscreenSide = 'left' | 'right';
 
 /** The actor an entity is linked to; every record has one from the pool's construction on. */
 export function linkedOf(entity: Entity): Entity {
@@ -227,8 +228,8 @@ export class EntityPool {
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
-    boundaryMode: 0,
-    boundaryState: 'unset',
+    boundaryMode: BoundaryMode.None,
+    offscreenSide: undefined,
     motionUpdatesLeft: 0,
     motionHeading: ActorDirection.Right,
     motionRate: 0,
