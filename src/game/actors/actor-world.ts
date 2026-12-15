@@ -318,7 +318,7 @@ export abstract class ActorWorld extends Actor {
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
-    this.game.renderer.rendererResponseCount = SIDE_RESPONSE_RENDERER_COUNT;
+    this.game.renderer.requestResponse(SIDE_RESPONSE_RENDERER_COUNT);
   }
 
   /** Whether the linked actor is still doing the action this one was linked to (no input counts as none). */

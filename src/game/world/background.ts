@@ -1,7 +1,6 @@
 import { type BackgroundLayoutId, STREET_CUES, type StreetCues } from './street-cues.js';
 import { getPanorama } from '../rendering/scene/panorama.js';
-import { BYTE_HIGH_BIT, requiredAt } from '../encoding.js';
-import { RESPONSE_IDLE } from '../rendering/scene/view.js';
+import { requiredAt } from '../encoding.js';
 import type { StreetCamera } from './street-camera.js';
 import type { EntityMotion } from '../entities/motion.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
@@ -15,7 +14,10 @@ export interface BackgroundWorldContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'consumeHitOffsetDraws' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
   readonly randomInteger: RandomInteger;
-  readonly renderer: Pick<SceneRenderer, 'profile' | 'rendererResponseCount' | 'street'>;
+  readonly renderer: Pick<
+    SceneRenderer,
+    'profile' | 'responsePending' | 'advanceResponse' | 'street'
+  >;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
@@ -61,7 +63,7 @@ export class BackgroundWorld {
 
     const column = this.game.camera.worldColumn;
 
-    if (!(this.game.renderer.rendererResponseCount & BYTE_HIGH_BIT)) {
+    if (this.game.renderer.responsePending) {
       // Even a repeated stop or an end hold samples once. Additional samples
       // occur only on the first check of a column, including the entry itself.
       let groups = 1;
@@ -91,10 +93,6 @@ export class BackgroundWorld {
       this.game.motion.scrollActorsLeft(distance);
     }
 
-    const response = this.game.renderer.rendererResponseCount;
-
-    if (!(response & BYTE_HIGH_BIT)) {
-      this.game.renderer.rendererResponseCount = response === 0 ? RESPONSE_IDLE : response - 1;
-    }
+    this.game.renderer.advanceResponse();
   }
 }

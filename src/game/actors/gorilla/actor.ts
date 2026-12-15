@@ -195,7 +195,7 @@ export class GorillaActor extends CombatantActor {
   }
 
   shortenRendererResponse(): void {
-    this.game.renderer.rendererResponseCount = SHORT_RENDERER_RESPONSE;
+    this.game.renderer.requestResponse(SHORT_RENDERER_RESPONSE);
   }
 
   /** Whether the player is within 33 pixels, close enough for the projectile attack. */

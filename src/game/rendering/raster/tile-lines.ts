@@ -8,14 +8,24 @@ import type { SceneRenderer } from '../scene/renderer.js';
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 const PALETTE_ENTRIES = TileGrid.PaletteEntries;
 const FOREGROUND_ENTRY = 3;
-/** A four-colour tile byte holds four two-bit pixels, high pair first. */
-const BITS_PER_FOUR_COLOR_PIXEL = 2;
-const FOUR_COLOR_PIXEL_MASK = 3;
-const FIRST_FOUR_COLOR_SHIFT = 6;
-/** A two-colour tile byte holds one bit per pixel, the leftmost in the high bit. */
-const FIRST_PIXEL_BIT = 0x80;
+/** A four-colour glyph row holds four two-bit fields, the leftmost pair of pixels in the high bits. */
+const FIELD_BITS = 2;
+const FIELD_MASK = 3;
+const LAST_FIELD = 3;
+/** A two-colour glyph row holds one bit per pixel, the leftmost in the high bit. */
+const LEFTMOST_BIT = 7;
 /** A tile line number within its tile. */
 const TILE_LINE_MASK = TileGrid.TileHeight - 1;
+
+/** The palette entry (0 to 3) a four-colour glyph row names for a pixel: each field covers two pixels. */
+function fourColourEntry(mask: number, pixel: number): number {
+  return (mask >>> ((LAST_FIELD - (pixel >> 1)) * FIELD_BITS)) & FIELD_MASK;
+}
+
+/** Whether a two-colour glyph row has its bit set at a pixel. */
+function glyphBitSet(mask: number, pixel: number): boolean {
+  return ((mask >>> (LEFTMOST_BIT - pixel)) & 1) !== 0;
+}
 
 /** The picture value of a tile colour at a pixel of a screen line; each profile has its own rule. */
 export type TilePixel = (color: number, line: number, pixel: number) => number;
@@ -34,13 +44,10 @@ function tileColor(
 ): number {
   if (mask !== 0) {
     if (fourColors) {
-      // A four-colour tile packs four two-bit pixels in a byte, each shown across two screen pixels.
-      const shift = FIRST_FOUR_COLOR_SHIFT - (pixel >> 1) * BITS_PER_FOUR_COLOR_PIXEL;
-
-      return requiredAt(palettes, palette + ((mask >>> shift) & FOUR_COLOR_PIXEL_MASK));
+      return requiredAt(palettes, palette + fourColourEntry(mask, pixel));
     }
 
-    if (mask & (FIRST_PIXEL_BIT >>> pixel)) {
+    if (glyphBitSet(mask, pixel)) {
       return requiredAt(palettes, palette + FOREGROUND_ENTRY);
     }
   }

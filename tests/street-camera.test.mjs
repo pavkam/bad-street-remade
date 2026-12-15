@@ -180,13 +180,13 @@ test('a pending hit draws four samples on each scenery command, in shared combat
 
   game.session.active.streetId = 1;
   game.background.enterStreet(0);
-  game.renderer.rendererResponseCount = 3;
+  game.renderer.requestResponse(3);
   game.randomInteger(17);
   game.background.updateStreetCues();
   game.randomInteger(5);
   game.background.advanceCamera();
   assert.deepEqual(bounds, [17, ...Array(20).fill(100), 5]);
-  game.renderer.rendererResponseCount = 255;
+  game.renderer.clearResponse();
   game.background.updateStreetCues();
   assert.equal(bounds.length, 22);
 });
@@ -196,7 +196,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
   const world = game.background;
 
   game.camera.phasePixels = 7;
-  game.renderer.rendererResponseCount = 255;
+  game.renderer.clearResponse();
 
   for (const [slot, x, anchor] of [
     [0, 0, 0],

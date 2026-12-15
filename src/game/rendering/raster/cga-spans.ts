@@ -1,5 +1,5 @@
 import { requiredAt } from '../../encoding.js';
-import { DITHER_COLUMN_MASK } from './dither.js';
+import { ditherPixel } from './dither.js';
 import { CGA_SPRITE_DITHER } from './sprite-colours.js';
 import { lineOffset } from '../video-buffers.js';
 import { spanPictureLine, type SpriteSpan, type SpriteSpanLayout } from '../sprites/spans.js';
@@ -18,10 +18,10 @@ export function drawCgaSpans(
 
     for (let row = 0; row < layout.rowCount; row++) {
       const offset = lineOffset(spanPictureLine(layout, row));
-      const pattern = requiredAt(dither, (layout.bottomLine + row) & 1);
+      const line = layout.bottomLine + row;
 
       for (let x = span.leftPixel; x < span.rightPixel; x++) {
-        destination[offset + x] = requiredAt(pattern, x & DITHER_COLUMN_MASK);
+        destination[offset + x] = ditherPixel(dither, line, x);
       }
     }
   }
