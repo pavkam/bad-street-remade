@@ -26,6 +26,12 @@ import { GameParameters } from './parameters.js';
  * changes a value: it names what the values already are.)
  */
 
+/** The game's clock runs at 18 ticks a second; every wait and cue duration is counted in them. */
+export const NOMINAL_TICKS_PER_SECOND = 18;
+
+/** The updates one paced frame stands for: a third of a frame is one update. */
+export const UPDATES_PER_FRAME = 3;
+
 /** Game updates in one second of play. */
 export const UPDATES_PER_SECOND = GameParameters.stage.updatesPerClockSecond;
 

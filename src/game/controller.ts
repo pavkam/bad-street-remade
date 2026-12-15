@@ -5,6 +5,7 @@ import { TitleMenu } from './flow/title-menu.js';
 import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
+import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 
 import type { StreetRegistry } from './streets/registry.js';
@@ -20,7 +21,6 @@ import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
 import {
   type GameClock,
-  UPDATES_PER_FRAME,
   updatesLeftAfterFrame,
   waitNominalSecondsOrKey,
   waitTimerTickChanges,
