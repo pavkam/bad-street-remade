@@ -1,7 +1,7 @@
 /** Named immutable rules used directly by their subsystem. */
 
 /** One line of a dither pattern: the CGA colour (0 to 3) of each pixel column, by column mod 4. */
-export type DitherRow = readonly [number, number, number, number];
+type DitherRow = readonly [number, number, number, number];
 
 /**
  * The EGA ink (0 to 15) each sprite palette index paints. The original stored each as a byte with
