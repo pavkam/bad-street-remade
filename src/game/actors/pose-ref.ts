@@ -15,43 +15,15 @@ function pose(kind: EntityKind, name: string): Pose {
 
 /**
  * Parts the original plays by the player's (or the motorcyclist's) own pose numbers on whatever
- * sheet the actor wears, so each shows the pose that number reached, often on another sheet. A
- * fighter hit by the player's guard ducks and holds; the purse and the invisible projectile bounce
- * between two drawings but own one; the speech bubble recovers as the motorcyclist does. These are
+ * sheet the actor wears, so each shows the pose that number reached, often on another sheet. The
+ * purse and the invisible projectile bounce between two drawings but own one; the speech bubble
+ * recovers as the motorcyclist does. These are
  * verified original behaviour (the lifecycle and yield pins record them), stated once here by the
  * names of the poses they reached.
  */
 const BORROWED_POSES: Readonly<
   Partial<Record<EntityKind, Readonly<Partial<Record<ReactionRole, Pose>>>>>
 > = {
-  [EntityKind.Mafioso]: {
-    guardDuck: pose(EntityKind.BasketBaller, 'Grounded'),
-    guardReady: pose(EntityKind.Mafioso, 'KneeRaised'),
-  },
-  [EntityKind.BasketBaller]: {
-    guardDuck: pose(EntityKind.Granny, 'Blank'),
-    guardReady: pose(EntityKind.BasketBaller, 'Upright'),
-  },
-  [EntityKind.Granny]: {
-    guardDuck: pose(EntityKind.Bulldog, 'CrouchWide'),
-    guardReady: pose(EntityKind.Granny, 'LeanForward'),
-  },
-  [EntityKind.Gorilla]: {
-    guardDuck: pose(EntityKind.KarateGuy, 'Blank'),
-    guardReady: pose(EntityKind.Gorilla, 'LeapExtended'),
-  },
-  [EntityKind.Bulldog]: {
-    guardDuck: pose(EntityKind.GrannyPurse, 'Purse'),
-    guardReady: pose(EntityKind.Bulldog, 'Leap'),
-  },
-  [EntityKind.KarateGuy]: {
-    guardDuck: pose(EntityKind.Fatty, 'BellyStrike'),
-    guardReady: pose(EntityKind.KarateGuy, 'Standing'),
-  },
-  [EntityKind.Fatty]: {
-    guardDuck: pose(EntityKind.InvisibleScalper, 'BlankH'),
-    guardReady: pose(EntityKind.Fatty, 'StrikeReady'),
-  },
   [EntityKind.FlyingHeart]: { fuseBlast: pose(EntityKind.InvisibleProjectile, 'Blank') },
   [EntityKind.GrannyPurse]: {
     thrownSecond: pose(EntityKind.KarateHands, 'Diagonal'),

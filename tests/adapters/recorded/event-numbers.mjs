@@ -15,7 +15,8 @@ const IMPACT_NUMBERS = {
   [Impact.Upper]: 20,
   [Impact.HeldStrike]: 21,
   [Impact.Low]: 22,
-  [Impact.Guard]: 23,
+  // The impact no hit delivers (docs/removed-actor-routines.md): the game has no member for it.
+  guard: 23,
   [Impact.Transform]: 24,
 };
 

@@ -529,6 +529,34 @@ Removed from `src/game/actors/player/hits.ts` and `interactions.ts`: the player'
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/player/hits.ts`.
 
+## The `Impact.Guard` impact and the held guard (#861)
+
+Removed from `src/game/actors/action.ts` (`Impact.Guard`), `combatant.ts` (its response), `combat/locomotion.ts`
+(`heldGuard` and the two frames `guardDuck` and `guardReady`), `player/actor.ts` (the player's response to the impact, a
+press of attack, up, down and left; the button combination itself is the player's input and stays), `player/moves.ts` (the
+`heldGuard` move table), `shared/pose-sheet.ts` (the roles `guardDuck` and `guardReady`) and `pose-ref.ts` (the seven
+fighters' borrowed poses for those roles).
+
+Writers traced:
+
+1. **TypeScript writers.** An actor receives an impact only through `requestImpact`, called with the impact a hit's
+   definition names (`InteractionId` hits), by `tools/compare-builds.mjs` (a random member of the build's impact list) and by
+   tests. The only hit that named `Impact.Guard` was removed with the entry "The `guard` hit" above (no move or actor named it;
+   its trace there). `rg "Impact.Guard|heldGuard|guardDuck|guardReady" src tools tests` at the parent commit finds the members
+   removed here, the test adapters, and `tests/yield-sequences.test.mjs` (two pins that run `heldGuard`).
+2. **Original, at tag `dos-verification-v1`.** Impact 23 is delivered by one descriptor, hit 12; agent-actors' trace on #847
+   (the Guard impact and the hit's entry) found no action program, data script or `definition:` literal that selects descriptor 12,
+   and no other writer of impact 23. Same limits as the hit's entry: the extractions the tag retained, not a fresh decode of
+   `game/badstr.exe`.
+3. **Players' side.** The player's response to the impact would have been selected only by an impact delivered to the player;
+   nothing delivers one.
+
+`compare-builds` leaves the member out of the impact list it draws from, so a build that still has it indexes the same list. The
+recorded numbering keeps the impact (`tests/adapters/recorded/event-numbers.mjs`), and the routine, with the roles it used and the
+poses they reached, lives on in `tests/adapters/recorded/held-guard.mjs` for the yield pins.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/actors/combat/locomotion.ts` (and the files above).
+
 ## Player moves kept only for research: `shortPunch`, `alternatePunch` and `shortStrike`
 
 Removed from `src/game/actors/player/attacks.ts` (three routines of `PlayerAttackMoves`) and

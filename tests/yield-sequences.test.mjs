@@ -32,10 +32,10 @@ import {
   restoreTransformedAsset,
   transformedHitReaction,
 } from '../dist/game/actors/combat/transform.js';
+import { heldGuard } from './adapters/recorded/held-guard.mjs';
 import {
   fourFrameExit,
   fourFrameWalk,
-  heldGuard,
   standardExit,
   standardWalk,
   timedRemoval,

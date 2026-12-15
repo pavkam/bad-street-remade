@@ -115,11 +115,12 @@ let unitFactors = new Map();
 /**
  * The members of an enum object in their written order, by name: the value is a number in a build
  * from before impacts and signals had names, a name since, and the same member sits at the same place
- * in both. (A numeric enum's reverse entries, keyed by number, are left out.)
+ * in both. (A numeric enum's reverse entries, keyed by number, are left out, and so are the members
+ * named in `omitted`.)
  */
-function valuesByName(members) {
+function valuesByName(members, omitted = []) {
   return Object.entries(members)
-    .filter(([key]) => Number.isNaN(Number(key)))
+    .filter(([key]) => Number.isNaN(Number(key)) && !omitted.includes(key))
     .map(([, value]) => value);
 }
 
@@ -197,7 +198,8 @@ async function load(directory) {
 
   return {
     presets: spawnPresets.SpawnPreset,
-    impacts: valuesByName(action.Impact),
+    // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
+    impacts: valuesByName(action.Impact, ['Guard']),
     signals: valuesByName(action.ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     streets: streets.ORIGINAL_STREETS,
