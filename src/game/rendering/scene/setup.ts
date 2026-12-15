@@ -11,8 +11,7 @@ import type { GameComponents } from '../../components.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 import { EDGE_MASK_GLYPH } from './view.js';
 
-/** The colour slot the HUD rows and an empty scene use as background. */
-/** The colour behind the scene and the stage, score and table screens. */
+/** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
 /** The playfield in byte columns and rows. */
 /**

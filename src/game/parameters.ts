@@ -56,7 +56,11 @@ const parameters = {
     rankedScoreWaits: 89,
     /** ...and after one that did not. */
     unrankedScoreWaits: 70,
-    /** Each wait of the table lasts this many scene updates (the attract demo's table too). */
+    /**
+     * Each wait of the table lasts this many scene updates. The original's table loop waits the
+     * same length after name entry (session/high-scores.ts) and after the demo (flow/attract-demo.ts),
+     * checking for a key or fire between waits.
+     */
     waitUpdates: 3,
   },
 
