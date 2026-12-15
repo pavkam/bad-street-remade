@@ -2,6 +2,7 @@ import type { BackgroundLayoutId } from '../world/street-cues.js';
 import type { ScriptSequence } from '../scripting.js';
 import type { StreetPalette } from './appearance.js';
 import type { EncounterScene } from './encounter.js';
+import type { StreetPosition } from './progress.js';
 
 /** The restart points of a street, in the order the player earns them. */
 export const STREET_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
@@ -37,5 +38,6 @@ export interface StreetScenario {
 
 export interface StreetLandmark {
   readonly name: string;
-  readonly afterWorldColumn: number;
+  /** Where along the street the camera must have passed for the landmark to be reached. */
+  readonly at: StreetPosition;
 }

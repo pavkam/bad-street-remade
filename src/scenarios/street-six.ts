@@ -2,6 +2,7 @@ import { cast } from './cast.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
@@ -24,10 +25,10 @@ export const sixthStreet = {
 export type SixthStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  grannyAndSlowMafiosi: { name: 'Granny and slow mafiosi', afterWorldColumn: 55 },
-  repeatedMafioso: { name: 'Repeated mafioso', afterWorldColumn: 80 },
-  marginMafiosoWave: { name: 'Margin mafioso wave', afterWorldColumn: 90 },
-  karateGuy: { name: 'Karate guy', afterWorldColumn: 114 },
+  grannyAndSlowMafiosi: { name: 'Granny and slow mafiosi', at: percent(47.41) },
+  repeatedMafioso: { name: 'Repeated mafioso', at: percent(68.97) },
+  marginMafiosoWave: { name: 'Margin mafioso wave', at: percent(77.59) },
+  karateGuy: { name: 'Karate guy', at: percent(98.28) },
 } as const satisfies Record<string, StreetLandmark>;
 
 export function* playSixthStreet(

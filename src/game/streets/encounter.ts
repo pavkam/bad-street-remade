@@ -11,6 +11,7 @@ import type {
   StreetLandmark,
   StreetScenario,
 } from './definition.js';
+import { columnAt } from './progress.js';
 
 export type EncounterScene = Pick<
   Encounter,
@@ -157,7 +158,7 @@ export class Encounter extends Script<boolean> {
   }
 
   waitPast(landmark: StreetLandmark): ScriptSignal {
-    return this.absoluteProgressWait(landmark.afterWorldColumn, landmark.name);
+    return this.absoluteProgressWait(columnAt(this.definition, landmark.at), landmark.name);
   }
 
   pauseScrolling(): void {
@@ -196,7 +197,7 @@ export class Encounter extends Script<boolean> {
   }
 
   repeatThrough(landmark: StreetLandmark): ScriptSignal {
-    return this.repeatUntilProgress(landmark.afterWorldColumn, landmark.name);
+    return this.repeatUntilProgress(columnAt(this.definition, landmark.at), landmark.name);
   }
 
   protected repeatUntilProgress(column: number, label: string): ScriptSignal {

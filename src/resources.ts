@@ -1,6 +1,6 @@
 import spriteArtwork from 'badstr:actor-artwork';
 import { spriteFiles } from './data/actor-poses.js';
-import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS, RULE_GLYPH_ROWS } from './data/font.js';
+import { FONT_GLYPH_COUNT, FONT_SHEET_COLUMNS, RULE_GLYPH_ROWS } from './game/ui/font.js';
 import { requiredAt } from './game/encoding.js';
 
 import fontSheet from '../assets/graphics/font.bmp';
