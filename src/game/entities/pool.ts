@@ -118,11 +118,10 @@ export interface Entity {
   /** Updates left of the shown frame. */
   frameDuration: number;
   /**
-   * The duration the frame was given. Only its equality with `frameDuration` is read (motion moves
-   * the actor by the whole frame's distance in the frame's first update), so it is a flag in a
-   * number's clothes; the geometry pin sets the two independently, so it stays until that changes.
+   * Whether the shown frame is on its first update: set when a frame is presented, cleared by the
+   * first countdown or a reset. Motion moves the actor by the whole frame's distance then.
    */
-  frameDurationCopy: number;
+  frameStarted: boolean;
   /** The artwork variant held before the last replacement; replaceAsset('previous') returns to it. */
   previousArtwork: AssetVariantDefinition | undefined;
   /** The hit that last struck this actor; undefined until one has. */
@@ -188,7 +187,7 @@ export class EntityPool {
     frameSelector: 0,
     framePhase: 0,
     frameDuration: 0,
-    frameDurationCopy: 0,
+    frameStarted: false,
     previousArtwork: ArtworkVariant.TallLeft,
     struckBy: undefined,
     linkedAnchorDelta: 0,
