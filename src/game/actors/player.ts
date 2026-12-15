@@ -141,7 +141,7 @@ export class PlayerActor extends CombatantActor {
     sweep: boolean;
     risingKick: boolean;
   } {
-    const level = LEVEL_STRIKES[this.stageVariant];
+    const level = LEVEL_STRIKES[this.streetId];
 
     if (level === undefined) {
       throw new Error('Player has no level moveset');
@@ -245,9 +245,7 @@ export class PlayerActor extends CombatantActor {
       }
 
       if (right) {
-        return this.stageVariant === 0
-          ? this.unsupportedResponse(identity)
-          : move(moveset.secondary);
+        return this.streetId === 0 ? this.unsupportedResponse(identity) : move(moveset.secondary);
       }
 
       return move(this.movementMoves.idle.bind(this.movementMoves));

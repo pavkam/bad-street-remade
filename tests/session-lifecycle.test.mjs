@@ -155,7 +155,7 @@ for (const graphics of ['cga', 'ega']) {
 
         frames++;
 
-        if (session.active.variant === 2) {
+        if (session.active.streetId === 2) {
           assert.equal(session.active.lives, bonus.finalLives);
           assert.deepEqual(session.active.score, packedScore(bonus.finalScore));
 

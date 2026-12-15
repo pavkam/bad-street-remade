@@ -118,7 +118,7 @@ function stageClockStart() {
       const game = new GameComponents();
       const calls = [];
 
-      Object.assign(game.session.active, { variant, difficulty });
+      Object.assign(game.session.active, { streetId: variant, difficulty });
       game.session.initializeStageTimerDigits(
         () => calls.push('dirty'),
         () => calls.push('draw'),
@@ -196,11 +196,11 @@ function playerAlternation() {
           session.activePlayerOrdinal,
           session.active.lives,
           progressOf(session.active),
-          session.active.variant,
+          session.active.streetId,
           scoreOf(session.active),
           session.alternate.lives,
           progressOf(session.alternate),
-          session.alternate.variant,
+          session.alternate.streetId,
           scoreOf(session.alternate),
         ]);
       }

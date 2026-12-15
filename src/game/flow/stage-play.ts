@@ -108,7 +108,7 @@ export class StagePlay {
     state.entityAssets.resetEntityPool();
     state.scenes.resetStageAttackProgress();
     state.session.initializeStageSpawnStream();
-    const definition = state.levels.definition(state.session.active.variant);
+    const definition = state.levels.definition(state.session.active.streetId);
 
     state.renderer.foregroundColorA = definition.colors.primary;
     state.renderer.foregroundColorB = definition.colors.secondary;

@@ -14,7 +14,7 @@ import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import { RESPONSE_IDLE } from './rendering/scene/view.js';
-import { INITIAL_FURTHEST_VARIANT } from './session/players.js';
+import { INITIAL_FURTHEST_STREET } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -228,7 +228,7 @@ export class BadstrGame {
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
     state.renderer.holdBoundaryResponse();
-    state.session.furthestVariant = INITIAL_FURTHEST_VARIANT;
+    state.session.furthestStreetId = INITIAL_FURTHEST_STREET;
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);

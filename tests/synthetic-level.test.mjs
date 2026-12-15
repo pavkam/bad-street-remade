@@ -71,7 +71,7 @@ for (const graphics of ['cga', 'ega']) {
 
           if (name === 'stage.setup' && entries === 0) {
             Object.assign(session.active, {
-              variant: 11,
+              streetId: 11,
               difficulty: checkpoint,
               completionCountdown: 250,
               stageNumber: 10,
@@ -82,7 +82,7 @@ for (const graphics of ['cga', 'ega']) {
             entries++;
             const variant = entries === 2 && advance ? 6 : 11;
 
-            assert.equal(session.active.variant, variant);
+            assert.equal(session.active.streetId, variant);
             assert.equal(stage.level.definition.id, variant);
             assert.equal(session.active.difficulty, checkpoint);
 
@@ -113,7 +113,7 @@ for (const graphics of ['cga', 'ega']) {
 test('finishing street 10 enters the synthetic street, which loops to street 6', () => {
   const game = new GameComponents(undefined, () => 0, { levels });
 
-  game.session.active.variant = 10;
-  assert.deepEqual(game.session.advanceStageState(), { variant: 11 });
-  assert.deepEqual(game.session.advanceStageState(), { variant: 6 });
+  game.session.active.streetId = 10;
+  assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });
+  assert.deepEqual(game.session.advanceStageState(), { streetId: 6 });
 });

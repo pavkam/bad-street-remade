@@ -274,8 +274,8 @@ export abstract class GameActor extends ActorWorld {
     return this.restoreTransformedAsset();
   }
 
-  get stageVariant(): number {
-    return this.game.session.active.variant;
+  get streetId(): number {
+    return this.game.session.active.streetId;
   }
 
   select(

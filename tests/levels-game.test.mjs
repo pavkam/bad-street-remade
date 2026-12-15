@@ -28,7 +28,7 @@ for (const graphics of ['cga', 'ega']) {
             const displayed = level === 9 ? 8 : level === 8 ? 9 : level;
 
             Object.assign(session.active, {
-              variant: level,
+              streetId: level,
               difficulty: checkpoint,
               completionCountdown: 250,
               stageNumber: displayed,
@@ -39,7 +39,7 @@ for (const graphics of ['cga', 'ega']) {
             entries++;
             const variant = entries === 2 && advance ? next : level;
 
-            assert.equal(session.active.variant, variant);
+            assert.equal(session.active.streetId, variant);
             assert.equal(stage.level.definition.id, variant);
             assert.equal(session.active.difficulty, checkpoint);
 
