@@ -54,6 +54,13 @@ const INLINED_HELPERS = new Set([
   'playerFacesRight',
 ]);
 
+/**
+ * The plumbing between choosing a behavior and running it (beginBehavior -> replaceBehavior -> start ->
+ * createAnimation -> stop, and refresh -> transition). The plumbing trace does not name these, so the
+ * classes that implement them can be merged; the whole records around them still show what they did.
+ */
+const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
+
 /** The actor's whole record, the player's, and the counters shared between entities. */
 function wholeRecord(game, slot) {
   const { entities } = game;
@@ -173,7 +180,11 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
-        if (CYCLE_STEPS.has(name) || (detailed && INLINED_HELPERS.has(name))) {
+        if (
+          CYCLE_STEPS.has(name) ||
+          (detailed && INLINED_HELPERS.has(name)) ||
+          (detailed === 'plumbing' && PLUMBING.has(name))
+        ) {
           return value.apply(receiver, args);
         }
 

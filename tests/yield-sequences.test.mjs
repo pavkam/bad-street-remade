@@ -363,6 +363,12 @@ const DETAILED_EXTRA = {
 };
 const ALL_DETAILED = { ...SCENARIOS, ...DETAILED_EXTRA };
 
+// The plumbing trace: the same, with the five plumbing steps of the actor's lifecycle left out too
+// (see PLUMBING in the adapter). Recorded on the same code as the table above, ebc3a1c's src.
+const PLUMBING_TABLE = JSON.parse(
+  readFileSync(new URL('./fixtures/yield-sequences-plumbing.json', import.meta.url), 'utf8'),
+);
+
 const DETAILED = JSON.parse(
   readFileSync(new URL('./fixtures/yield-sequences-detailed.json', import.meta.url), 'utf8'),
 );
@@ -375,6 +381,14 @@ if (process.env.DETAILED_RECORDING) {
   }
 
   console.log(`DETAILED_TABLE ${JSON.stringify(table)}`);
+
+  const plumbing = {};
+
+  for (const [name, scenario] of Object.entries(ALL_DETAILED)) {
+    plumbing[name] = traceDigest(traceBehavior({ ...scenario, detailed: 'plumbing' }));
+  }
+
+  console.log(`PLUMBING_TABLE ${JSON.stringify(plumbing)}`);
 }
 
 for (const [name, scenario] of Object.entries(ALL_DETAILED)) {
@@ -383,6 +397,17 @@ for (const [name, scenario] of Object.entries(ALL_DETAILED)) {
   });
 }
 
+for (const [name, scenario] of Object.entries(ALL_DETAILED)) {
+  test(`plumbing yield sequence: ${name}`, () => {
+    assert.equal(
+      traceDigest(traceBehavior({ ...scenario, detailed: 'plumbing' })),
+      PLUMBING_TABLE[name],
+      name,
+    );
+  });
+}
+
 test('detailed yield sequences: every scenario is pinned', () => {
   assert.deepEqual(Object.keys(DETAILED), Object.keys(ALL_DETAILED));
+  assert.deepEqual(Object.keys(PLUMBING_TABLE), Object.keys(ALL_DETAILED));
 });
