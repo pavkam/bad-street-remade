@@ -28,7 +28,14 @@ export function trackHitResponse(components) {
     get pending() {
       return shadow.count !== undefined;
     },
+    // The original's request: a count above zero shakes the next frame, as the game's own request
+    // does; zero is pending for the scenery draws and does not shake. Every harness that requests a
+    // response through the counter gets the shake with it.
     request(count) {
+      if (count > 0) {
+        response.requestShake();
+      }
+
       shadow.count = count;
     },
   };

@@ -150,8 +150,6 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput) {
       }
 
       if (input.impact) {
-        // The impact shakes the next frame, and the original's counter is three updates.
-        renderer.response.requestShake();
         hitResponseOf(renderer).request(3);
       }
 
