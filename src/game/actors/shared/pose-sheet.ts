@@ -77,6 +77,15 @@ export type ReactionRole =
   | 'head'
   /** Doubling over from a body blow. */
   | 'flinch'
+  /**
+   * The drawing the recovery waits behind, and the one it appears in. The original plays the
+   * motorcyclist's own pose numbers on whichever sheet recovers (the speech bubble's included), so
+   * they are the numbers' poses of that sheet.
+   */
+  | 'recoveryHidden'
+  | 'recoveryRide'
+  /** The scalper's coat held open to offer a drop (the invisible scalper's is a blank). */
+  | 'openCoat'
   /** The first of the two drawings a thrown object alternates between in flight and bounce. */
   | 'thrownFirst'
   /** The second of those drawings. */
