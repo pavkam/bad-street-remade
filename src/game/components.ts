@@ -45,7 +45,7 @@ export interface GameComponentsOptions {
   /** The playable streets; the original ten by default. */
   readonly streets?: StreetRegistry | undefined;
   /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
-  readonly families?: readonly ActorFamily[];
+  readonly families?: readonly ActorFamily[] | undefined;
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
@@ -233,6 +233,7 @@ export class GameComponents {
       timing: this.timing,
     });
     this.actorContext = {
+      roles,
       interactions,
       entities: this.entities,
       actors: this.actors,

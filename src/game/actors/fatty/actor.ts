@@ -1,7 +1,5 @@
-import { standardExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
 import { ActionMode, type ActionSelection, ActorSignal, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -23,12 +21,6 @@ export class FattyActor extends CombatantActor {
       default:
         return super.signalResponse(signal);
     }
-  }
-
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => standardExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
   }
 
   protected *approach(): ActorSequence {

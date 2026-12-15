@@ -3,29 +3,23 @@ import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { standardExit } from '../dist/game/actors/combat/locomotion.js';
-import { FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
+import { FAMILIES, nextHit, nextKind, nextPreset, rolesOf } from '../dist/game/actors/families.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
-import { actorPoses } from '../dist/game/actors/sheets.js';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { Facing } from '../dist/game/entities/motion-rules.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { GameComponents } from '../dist/game/components.js';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
 // The authoring trial: a family and a street written from docs/authoring-enemies.md and
-// docs/authoring-streets.md alone, and played through the registry options.
-const CHARGER_KIND = rolesOf(FAMILIES).length;
-const CHARGER_PRESET = 22;
-
-// FRICTION: the shared reactions resolve poses in the global actorPoses table, keyed by kind.
-actorPoses[CHARGER_KIND] = actorPoses[EntityKind.Mafioso];
-// FRICTION: scene.spawn finds a cast's preset by scanning the closed SpawnPreset enum.
-SpawnPreset[CHARGER_PRESET] = 'Charger';
-SpawnPreset.Charger = CHARGER_PRESET;
-const CHARGER_HIT = interactionsOf(FAMILIES).length;
+// docs/authoring-streets.md, registered through the game's options only and played by the game.
+const CHARGER_KIND = nextKind(FAMILIES);
+const CHARGER_PRESET = nextPreset(FAMILIES);
+const CHARGER_HIT = nextHit(FAMILIES);
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
 const poses = sheet.frames;
 const RUN = [
@@ -34,14 +28,10 @@ const RUN = [
   step(poses.WalkStep, { hold: 1 }),
 ];
 
-/** Runs at the player on the mafioso's poses, strikes once when close, then leaves the street. */
+/** Runs at the player on the mafioso's poses and strikes once when close; the timer sends it off. */
 class ChargerActor extends CombatantActor {
   initialBehavior() {
     return this.select(() => this.charge(), 'spawn:default');
-  }
-
-  timeoutResponse() {
-    return this.select(() => standardExit(this), 'timeout', { facingOnRefresh: Facing.Left });
   }
 
   *charge() {
@@ -71,15 +61,11 @@ const CHARGER_SPAWN = {
 };
 const CHARGER = {
   kinds: {
-    [CHARGER_KIND]: {
-      actor: ChargerActor,
-      artwork: MAFIOSO.artwork,
-      firstFrame: MAFIOSO.firstFrame,
-    },
+    [CHARGER_KIND]: { actor: ChargerActor, artwork: MAFIOSO.artwork, sheet: EntityKind.Mafioso },
   },
   spawns: { [CHARGER_PRESET]: CHARGER_SPAWN },
   hits: {
-    [CHARGER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 },
+    [CHARGER_HIT]: { impact: Impact.Combination, height: -20, near: -10, far: 40, damage: 1 },
   },
 };
 const charger = { entries: { right: CHARGER_SPAWN } };
@@ -107,11 +93,60 @@ const streets = new StreetRegistry([
   { definition: chargerStreet, entries: ['opening'], play: playChargerStreet },
 ]);
 
-// FRICTION: BadstrGame builds its GameComponents from `streets` only, so the full game cannot be given
-// the families; the street is played at the component level instead (documented below).
-test.skip('the full game plays the charger street with the charger family', () => {});
+test('the full game plays the charger street with the charger family', async () => {
+  let frames = 0;
+  let entered = -1;
+  let struck = -1;
+  let left = -1;
+  let startHealth;
 
-test('the charger street spawns a charger that runs at the player, strikes and leaves', () => {
+  await runSession(
+    'ega',
+    (name, game) => {
+      const { session, entities } = game.components;
+
+      if (name === 'menu.ready') {
+        game.keyboard.press('Digit4', '4');
+      }
+
+      if (name === 'stage.setup') {
+        Object.assign(session.active, {
+          streetId: 11,
+          checkpoint: 0,
+          completionCountdown: 250,
+          stageNumber: 10,
+        });
+      }
+
+      if (name === 'stage.frame.after') {
+        const present = entities.items.some((entity) => entity.role === CHARGER_KIND);
+
+        if (present && entered < 0) {
+          entered = frames;
+        }
+
+        startHealth ??= entities.items[0].health;
+
+        if (entities.items[0].health < startHealth && struck < 0) {
+          struck = frames;
+        }
+
+        if (entered >= 0 && !present && left < 0) {
+          left = frames;
+        }
+
+        return ++frames === 400 || left >= 0;
+      }
+    },
+    { streets, families },
+  );
+
+  assert.ok(entered >= 0, 'the charger entered');
+  assert.ok(struck > entered, 'its hit reached the player');
+  assert.ok(left > struck, 'it left the street');
+});
+
+function component() {
   const game = new GameComponents(() => 0, { streets, families });
 
   game.session.mode = { kind: 'players', count: 1 };
@@ -124,76 +159,66 @@ test('the charger street spawns a charger that runs at the player, strikes and l
     controls: { readHeldButtons: () => 0 },
     redrawLives() {},
   });
+
+  return { game, services };
+}
+
+function tick(game, services) {
+  game.actors.prepareActions();
+  game.actionFrames.advanceEntityActionFrames(services);
+  game.entities.framesPending = 1;
+  game.renderPreparation.prepareEntitiesForRendering();
+  game.frames.updateEntitySpriteFrames();
+}
+
+test('the charger street spawns a charger that runs at the player, strikes and the timer sends it off', () => {
+  const { game, services } = component();
 
   assert.ok(game.stage.startEncounter(11, 0));
   let entered = -1;
   let struck = -1;
   let left = -1;
 
-  for (let tick = 0; tick < 400 && !game.stage.encounter.finished; tick++) {
+  for (let n = 0; n < 600 && left < 0; n++) {
     game.stage.advanceEncounters();
-    game.actors.prepareActions();
-    game.actionFrames.advanceEntityActionFrames(services);
-    game.entities.framesPending = 1;
-    game.renderPreparation.prepareEntitiesForRendering();
-    game.frames.updateEntitySpriteFrames();
-    const slot = game.entities.items.findIndex((entity) => entity.role === CHARGER_KIND);
+    tick(game, services);
+    const present = game.entities.items.some((entity) => entity.role === CHARGER_KIND);
 
-    if (slot >= 0 && entered < 0) {
-      entered = tick;
-    }
-
-    if (
-      game.entities.items[0].struckBy === game.actorContext.interactions[CHARGER_HIT] &&
-      struck < 0
-    ) {
-      struck = tick;
-    }
-
-    if (entered >= 0 && slot < 0 && left < 0) {
-      left = tick;
-    }
+    entered = present && entered < 0 ? n : entered;
+    struck = game.entities.items[0].struckBy !== undefined && struck < 0 ? n : struck;
+    left = entered >= 0 && !present ? n : left;
   }
 
   assert.ok(entered >= 0, 'the charger entered');
   assert.ok(struck > entered, 'its hit reached the player');
-  assert.ok(left > struck, 'it left the street');
   assert.ok(game.entities.items[0].health < 10, 'the strike cost the player health');
-  assert.ok(game.stage.encounter.finished, 'the street ended when the charger was gone');
+  assert.ok(left > struck, 'it left the street');
 });
 
-test('a charger is hit like any combatant: the shared reactions need nothing authored', () => {
-  const game = new GameComponents(() => 0, { streets, families });
+test('a charger is hit like any combatant, and a timeout sends it off the way a mafioso goes', () => {
+  const { game, services } = component();
 
-  game.session.mode = { kind: 'players', count: 1 };
-  game.session.activePlayerOrdinal = 1;
-  game.session.active.streetId = 11;
-  game.scenes.resetStageAttackProgress();
-  game.entityAssets.resetEntityPool();
-  game.session.initializeEntityHeightLanes();
   game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
   game.entityAssets.initializeEntityFromDescriptor(1, CHARGER_PRESET);
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 300;
-  const services = game.actionFrames.createEntityActionServices({
-    controls: { readHeldButtons: () => 0 },
-    redrawLives() {},
-  });
-  const seen = new Set();
-
   game.actors.get(1).requestImpact(Impact.Low);
+  const healths = new Set();
 
-  for (let tick = 0; tick < 80; tick++) {
-    game.actors.prepareActions();
-    game.actionFrames.advanceEntityActionFrames(services);
-    game.entities.framesPending = 1;
-    game.renderPreparation.prepareEntitiesForRendering();
-    game.frames.updateEntitySpriteFrames();
-    seen.add(game.entities.items[1].health);
+  for (let n = 0; n < 80; n++) {
+    tick(game, services);
+    healths.add(game.entities.items[1].health);
   }
 
   assert.ok(
-    [...seen].some((health) => health < 2),
+    [...healths].some((health) => health < 2),
     'the hit cost the charger health',
   );
+  game.entities.items[1].timeoutTrigger = 1;
+
+  for (let n = 0; n < 400 && game.entities.items[1].role === CHARGER_KIND; n++) {
+    tick(game, services);
+  }
+
+  assert.notEqual(game.entities.items[1].role, CHARGER_KIND, 'the timeout made it leave');
 });

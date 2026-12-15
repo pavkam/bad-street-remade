@@ -11,6 +11,7 @@ import type { PlayerSession } from '../session/players.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
+import type { EntityRoleDefinition } from './families.js';
 import type { InteractionDefinition } from './interactions.js';
 
 /**
@@ -19,6 +20,8 @@ import type { InteractionDefinition } from './interactions.js';
  * keeps it as `game`. Each member is the narrowest slice of its subsystem that actors reach.
  */
 export interface ActorContext {
+  /** The artwork and pose sheet of every entity kind, by kind. */
+  readonly roles: readonly EntityRoleDefinition[];
   /** Hit reach, by interaction id. */
   readonly interactions: readonly InteractionDefinition[];
   /** The five entity slots and the counters actors share (jump momentum, reward threshold, …). */

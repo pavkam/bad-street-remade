@@ -1,5 +1,4 @@
 import type { ActorSpawn } from './entry.js';
-import type { SpawnPreset } from './spawn-presets.js';
 import { ActionMode, SpawnBehavior } from '../actors/action.js';
 import {
   artworkCells,
@@ -214,7 +213,7 @@ export class EntityAssets {
 
   initializeEntityFromDescriptor(
     entity: number,
-    preset: SpawnPreset,
+    preset: number,
     behavior: SpawnBehavior = SpawnBehavior.Default,
   ): SpawnResult {
     const definition = this.spawns[preset];
