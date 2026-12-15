@@ -34,6 +34,8 @@ const TO_BYTE = {
   interactionDescriptor: (hit) => (hit === undefined ? 0 : ORIGINAL_HITS.indexOf(hit)),
   // The target was recorded as its slot number, 255 for none.
   targetSlot: (target) => (target === undefined ? 255 : target.slot),
+  // The link was recorded as a slot number (a scalper's count shared the byte; see linkTo).
+  linkedSlot: (linked) => linked.slot,
 };
 const FROM_BYTE = {
   assetVariant: variantOf,
@@ -54,6 +56,8 @@ const FROM_BYTE = {
 const REMOVED_FIELDS = [
   // The entity's own slot number is new; the fixtures never recorded it.
   'slot',
+  // The scalper's count of encounters had no field of its own; it shared the link's byte.
+  'encounters',
   'actionAuxiliary',
   'actionParameter',
   'actionCounter',
@@ -72,6 +76,7 @@ const RENAMED = {
   retainedAssetVariant: 'savedArtwork',
   interactionDescriptor: 'struckBy',
   targetSlot: 'target',
+  linkedSlot: 'linked',
 };
 
 /** A copy of the record with every migrated field in its recorded byte form and name, in order. */

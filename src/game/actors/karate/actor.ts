@@ -175,7 +175,7 @@ export class KarateGuyActor extends CombatantActor {
   /** Use the target’s last selected action, even while a new request is pending. */
   linkedActorAllowsFollowup(): boolean {
     return (
-      this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.allowsLinkedFollowup ??
+      this.game.actors.get(this.state.linked.slot)?.control.lastSelection?.allowsLinkedFollowup ??
       true
     );
   }

@@ -235,7 +235,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedRecoveryReady(): boolean {
-    const linked = this.game.entities.slot(this.state.linkedSlot).linkedState;
+    const linked = this.state.linked.linkedState;
     const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
     const reaction = this.reactions.always;
 
@@ -253,7 +253,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedRecoveryIdle(): boolean {
-    const linked = this.game.entities.slot(this.state.linkedSlot).linkedState;
+    const linked = this.state.linked.linkedState;
     const reaction = this.reactions.always;
 
     if (linked === LinkedState.Idle && reaction) {
@@ -529,7 +529,7 @@ export abstract class GameActor extends ActorWorld {
   }
 
   linkedActionActive(): boolean {
-    return isLinkedAttackInProgress(this.game.entities.slot(this.state.linkedSlot).linkedState);
+    return isLinkedAttackInProgress(this.state.linked.linkedState);
   }
 
   randomAtLeast(threshold: number): boolean {

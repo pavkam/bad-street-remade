@@ -247,7 +247,7 @@ These come from the original and are covered by replays and the reference. They 
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.initialBehavior`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
-  to it through `linkedSlot`, and its next selection waits for the linked state to be idle
+  to it through `linked` (always set with `EntityPool.linkTo`, which also keeps a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
   (`linkedRecoveryReady`, `linkedRecoveryIdle`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
   only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the

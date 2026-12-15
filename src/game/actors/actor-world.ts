@@ -156,7 +156,7 @@ export abstract class ActorWorld extends Actor {
 
   /** Faces the linked actor, or the point a fixed distance ahead of it (its bearing). */
   private faceLinkedActor(bearing: boolean): void {
-    const linked = this.game.entities.slot(this.state.linkedSlot);
+    const linked = this.state.linked;
     // Both positions are measured from this point of the page before they are compared, so the
     // comparison turns at the page's wrap point at x = 195 rather than at 0.
     const origin = PAGE_COMPARISON_ORIGIN;
@@ -189,7 +189,7 @@ export abstract class ActorWorld extends Actor {
       }
 
       this.game.actors.create(slot).requestSignal(signal);
-      other.linkedSlot = this.slot;
+      this.game.entities.linkTo(other, this.state);
     }
 
     this.state.linkedState = LinkedState.Active;
@@ -214,7 +214,7 @@ export abstract class ActorWorld extends Actor {
     created.actionMode = ActionMode.Locked;
     created.actionLockTicks = NEW_ACTOR_LOCK_TICKS;
     created.direction = this.state.direction;
-    created.linkedSlot = this.slot;
+    this.game.entities.linkTo(created, this.state);
     created.motionPhase = this.state.motionPhase;
     created.motionRate = this.state.motionRate;
     created.movingLeft = this.state.movingLeft;
@@ -264,7 +264,7 @@ export abstract class ActorWorld extends Actor {
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
-    linked.linkedSlot = this.slot;
+    this.game.entities.linkTo(linked, this.state);
     this.state.linkedState = LinkedState.Selected;
     this.state.target = linked;
     this.game.actors.create(found.slot).control.linkedIdentity =
@@ -278,7 +278,7 @@ export abstract class ActorWorld extends Actor {
       return;
     }
 
-    const linked = this.game.entities.slot(this.state.linkedSlot);
+    const linked = this.state.linked;
     const ownX = sceneCoordinate(this.state.x);
     const correction =
       linked.geometryFacing === Facing.Right
@@ -325,7 +325,7 @@ export abstract class ActorWorld extends Actor {
   linkedCommandMatches(): boolean {
     return sameIdentity(
       this.control.linkedIdentity ?? { kind: 'input', buttons: 0 },
-      this.game.actors.get(this.state.linkedSlot)?.control.lastSelection?.identity,
+      this.game.actors.get(this.state.linked.slot)?.control.lastSelection?.identity,
     );
   }
 
@@ -350,7 +350,7 @@ export abstract class ActorWorld extends Actor {
    * always "clear", whichever way the linked actor faces.
    */
   copyLinkedMovementFacing(): boolean {
-    const linked = this.game.entities.slot(this.state.linkedSlot);
+    const linked = this.state.linked;
 
     this.state.movingLeft = linked.facing === Facing.Left;
 
