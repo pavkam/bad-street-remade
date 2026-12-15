@@ -19,7 +19,7 @@ import { BackgroundWorld } from './world/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
-import { GameSession } from './session/game-session.js';
+import { Match } from './session/match.js';
 import type { GameHud } from './session/hud.js';
 import type { ScreenLabels } from './ui/screen-labels.js';
 import type { PlayerSession } from './session/players.js';
@@ -73,8 +73,8 @@ export class GameComponents {
   readonly labels: ScreenLabels;
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer;
-  /** The players, score, purse, high scores and HUD; see GameSession. */
-  readonly gameSession: GameSession;
+  /** The players, score, purse, high scores and HUD; see Match. */
+  readonly match: Match;
   readonly session: PlayerSession;
   readonly purse: PurseBonus;
   readonly audio: ScorePlayer;
@@ -131,19 +131,19 @@ export class GameComponents {
     this.speaker = this.audio.speaker;
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
-    this.gameSession = new GameSession({
+    this.match = new Match({
       entities: this.entities,
       streets: this.streets,
       renderer: this.renderer,
       audio: this.audio,
       input: this.input,
     });
-    this.session = this.gameSession.players;
-    this.labels = this.gameSession.labels;
-    this.purse = this.gameSession.purse;
-    this.score = this.gameSession.score;
-    this.highScores = this.gameSession.highScores;
-    this.hud = this.gameSession.hud;
+    this.session = this.match.players;
+    this.labels = this.match.labels;
+    this.purse = this.match.purse;
+    this.score = this.match.score;
+    this.highScores = this.match.highScores;
+    this.hud = this.match.hud;
     this.stage = new StageDirector({
       entities: this.entities,
       streets: this.streets,
