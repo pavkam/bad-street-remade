@@ -1,5 +1,7 @@
 // A spawn as it was recorded: the timeout was a count of 16-update steps (now seconds, as
 // timeoutSeconds) and the entry's world position was named sceneX (now x).
+import assert from 'node:assert/strict';
+
 const UPDATES_PER_SECOND = 50;
 const UPDATES_PER_STEP = 16;
 
@@ -12,8 +14,9 @@ export function recordedSpawn(spawn) {
     return recorded;
   }
 
-  return {
-    ...recorded,
-    timeoutSteps: Math.round((timeoutSeconds * UPDATES_PER_SECOND) / UPDATES_PER_STEP),
-  };
+  const steps = (timeoutSeconds * UPDATES_PER_SECOND) / UPDATES_PER_STEP;
+
+  assert.ok(Number.isInteger(steps), `${timeoutSeconds} s is not a whole number of steps`);
+
+  return { ...recorded, timeoutSteps: steps };
 }
