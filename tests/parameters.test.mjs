@@ -14,6 +14,7 @@ test('the game parameters keep their original values', () => {
       completeBannerUpdates: 150,
       clearDelayUpdates: 25,
     },
+    jump: { momentumCap: 255 },
     entities: { timeoutStepUpdates: 16 },
     timeBonus: { rounds: 10 },
     hud: { lowTimeSeconds: 10, lowTimeFlashUpdates: 3, opponentSearchDelayUpdates: 9 },
