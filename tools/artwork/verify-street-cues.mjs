@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { writeOriginalEntry } from '../../tests/replays/original-entry.mjs';
 import { openArchive } from './original-street.mjs';
 
 const { values } = parseArgs({ options: { archive: { type: 'string' } } });
@@ -47,24 +48,7 @@ function capture(level, checkpoint, graphics) {
         bios.keys.push(menuSteps-- > 0 ? 0x0231 : 0x0534);
         break;
       case 0x5b9:
-        for (const [key, field] of [
-          ['variant', 'stageVariant'],
-          ['progress', 'stageProgress'],
-          ['completionCountdown', 'stageCompletionCountdown'],
-        ]) {
-          if (entry[key] !== undefined) {
-            state[field].value = entry[key];
-          }
-        }
-        for (const [key, address] of [
-          ['difficulty', 0x7620],
-          ['stageTens', 0x1028],
-          ['stageOnes', 0x1029],
-        ]) {
-          if (entry[key] !== undefined) {
-            memory.write8(0x1000, address, entry[key]);
-          }
-        }
+        writeOriginalEntry(game, entry);
         break;
       case 0x1da6:
         // Arm a hit only for this call to the original scenery interpreter.
