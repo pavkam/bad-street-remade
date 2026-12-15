@@ -248,7 +248,7 @@ export function traceBehavior({
       state.health,
       state.facing,
       state.direction,
-      JSON.stringify(actor.control.lastSelection?.identity),
+      JSON.stringify(recordedIdentity(actor.control.lastSelection?.identity)),
       state.role,
       player.health,
       draws,
@@ -262,6 +262,16 @@ export function traceBehavior({
   }
 
   return steps;
+}
+
+/**
+ * The heart's selection was labelled by the start the pins gave it: they placed it with the default start,
+ * which flew it like a purse, and drove its pickup by hand. The game starts a heart only by `Collectable`
+ * (nothing else can reach it, docs/removed-actor-routines.md), and the heart has no other start now, so
+ * its label is the one name; the recorded value is the old one.
+ */
+function recordedIdentity(identity) {
+  return identity?.name === 'spawn:Collectable' ? { ...identity, name: 'spawn:default' } : identity;
 }
 
 /** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
