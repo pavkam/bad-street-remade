@@ -54,7 +54,6 @@ export enum SpawnBehavior {
   Bomb = 'bomb',
 }
 export interface ActorBehavior {
-  readonly name: string;
   readonly create: () => ActorSequence;
 }
 interface ActorActionBehavior extends ActorBehavior {

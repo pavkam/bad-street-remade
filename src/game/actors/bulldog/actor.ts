@@ -48,7 +48,6 @@ export class BulldogActor extends CombatantActor {
 
   protected *bulldogApproach(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'nearAttack',
       create: () => this.bulldogNearAttack(),
     });
 
@@ -105,7 +104,6 @@ export class BulldogActor extends CombatantActor {
 
     yield this.presentFrame(move.takeoff);
     this.react('interruptible', () => this.saveCurrentAction(), {
-      name: 'linkedAttack',
       create: () => this.bulldogLinkedAttack(),
     });
 
@@ -121,7 +119,6 @@ export class BulldogActor extends CombatantActor {
 
     if (!this.interact(move.hit)) {
       this.react('interruptible', () => this.saveCurrentAction(), {
-        name: 'linkedAttack',
         create: () => this.bulldogLinkedAttack(),
       });
       yield this.resume();

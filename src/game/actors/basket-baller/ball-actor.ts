@@ -21,7 +21,6 @@ export class BasketballActor extends EffectActor {
     this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'removeParticle',
       create: () => this.removeParticle(),
     });
 

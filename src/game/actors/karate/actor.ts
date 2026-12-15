@@ -41,7 +41,6 @@ export class KarateGuyActor extends CombatantActor {
 
   protected *karateGuyApproach(): ActorSequence {
     this.react('always', () => this.isPlayerWithinMarginalReach(), {
-      name: 'nearAttack',
       create: () => this.karateGuyNearAttack(),
     });
 
@@ -82,7 +81,6 @@ export class KarateGuyActor extends CombatantActor {
       yield* this.karateGuyWalk();
       yield* this.karateGuyWalk();
       this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        name: 'linkedAttack',
         create: () => this.karateGuyLinkedAttack(),
       });
     }
@@ -147,7 +145,6 @@ export class KarateGuyActor extends CombatantActor {
   ): ActorSequence {
     if (!this.spawn(blast)) {
       this.react('always', () => this.isPlayerWithinMarginalReach(), {
-        name: 'nearAttack',
         create: () => this.karateGuyNearAttack(),
       });
 

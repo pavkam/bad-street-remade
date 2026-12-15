@@ -33,7 +33,6 @@ export class FattyActor extends CombatantActor {
   protected *fattyApproach(): ActorSequence {
     this.face('linked');
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'strike',
       create: () => this.fattyStrike(),
     });
 

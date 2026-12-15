@@ -33,7 +33,6 @@ export abstract class EffectActor extends GameActor {
 
     yield this.presentFrame(move.appear);
     this.react('interruptible', () => this.saveWhenFacingChanges(), {
-      name: 'restartFacingRecovery',
       create: () => this.restartFacingRecovery(),
     });
     yield this.resume();
@@ -57,7 +56,6 @@ export abstract class EffectActor extends GameActor {
 
     yield this.presentFrame(move.appear);
     this.react('interruptible', () => this.saveWhenFacingChanges(), {
-      name: 'restartFacingRecovery',
       create: () => this.restartFacingRecovery(),
     });
     yield this.resume();

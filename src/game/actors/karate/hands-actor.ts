@@ -21,7 +21,6 @@ export class KarateHandsActor extends EffectActor {
 
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'finishLinkedImpact',
       create: () => this.finishLinkedImpact(),
     });
     yield this.presentFrame(move.reach);
@@ -40,7 +39,6 @@ export class KarateHandsActor extends EffectActor {
 
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'finishLinkedImpact',
       create: () => this.finishLinkedImpact(),
     });
     yield this.presentFrame(move.reach);

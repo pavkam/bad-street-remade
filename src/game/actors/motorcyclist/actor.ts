@@ -29,7 +29,6 @@ export class MotorcyclistActor extends EffectActor {
     this.state.actionMode = ActionMode.Locked;
     this.sound(move.impactCue);
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'finishImpact',
       create: () => this.finishMotorcyclistImpact(),
     });
     yield this.presentFrame(move.flungFirst);
