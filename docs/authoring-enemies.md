@@ -326,12 +326,13 @@ _Act on others and on the world_
 - `award(points)`: add to the player's score.
 - `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its priority is higher than the one playing.
 - `replaceAsset(variant)`: borrow another artwork variant, or give it back with `'previous'`; returns `false` when the artwork cannot be had.
+- `linkedTo(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
 
 _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
-- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
+- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
 - `randomAtLeast(threshold)`: the same draw against a threshold of its range, for odds that are not whole percents (the granny's reward threshold).
@@ -450,7 +451,7 @@ These come from the original and are covered by replays and the reference. They 
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.initialBehavior`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
-  to it through `linked` (always set with `EntityPool.linkTo`, which also keeps a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
+  to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
   (`linkedRecoveryReady`, `linkedRecoveryIdle`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
   only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the
