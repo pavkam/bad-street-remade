@@ -10,7 +10,7 @@ import { renderTileRectangleLines, type TilePixel } from './tile-lines.js';
 /** An EGA tile colour is its own ink. */
 const egaTilePixel: TilePixel = (color) => color;
 
-/** EgaRenderer owns this subsystem's values and operations. */
+/** The EGA profile's picture setup, tile walk (a tile colour is its own palette index) and sprite ink spans. */
 export class EgaRenderer {
   constructor(readonly game: GameComponents) {}
   /** Select the EGA profile and start the work rows at their unscrolled positions. */

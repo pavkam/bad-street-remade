@@ -1,3 +1,11 @@
+/*
+ * The scene renderer's state: the tile planes (glyph, colour and edge-mask cells), the clip
+ * rectangle a repaint works inside, each actor's drawn view, and the work, underlay and video
+ * layers the tiles and sprites are painted into. A rectangle is first given a background, either
+ * the street picture or tiles walked line by line (`raster/tile-lines.ts`), then copied to the
+ * visible picture, optionally displaced down for a shake. `frame.ts` decides which rectangles to
+ * repaint each update.
+ */
 import { EDGE_MASK_ARTWORK_CELLS } from '../../../data/entity-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
