@@ -1,9 +1,7 @@
-/** The scenery checks of one checkpoint of a street (its columns are the street's own: `StreetScenery`). */
-export interface StreetCues {
-  readonly extraHitGroupsOnEntry: number;
-  readonly extraHitGroupsByColumn: Readonly<Partial<Record<number, number>>>;
-}
-
+// The scenery checks of the original, as test data. The browser game keeps no such table: the
+// original draws random numbers while it interprets a street's scenery stream, and only the
+// replays and the comparison against the original see them.
+//
 // Every scenery check during a hit draws one group of four offsets. These are the
 // additional groups when a new column releases work. A retry in the same column draws the base group.
 //
@@ -19,19 +17,17 @@ export interface StreetCues {
 // hash-verified originals (evidence commit 30da342def0e045a49adff4ea7f76b03e1b8fe8d) matched all
 // 3,996 tile IDs, 42 motif dimensions and pointers, 234 placement/wait/finish commands and the 26
 // reachable checkpoint start pairs, and found no command that chooses a random building. These are
-// the only original addresses left under src/, kept as that provenance pointer.
+// the only original addresses left in the repository outside the evidence tag, kept as that
+// provenance pointer.
 
-/** The columns from `first` to `last` at every `step`th column, where a street's scenery repeats. */
-function every(step: number, first: number, last: number): readonly number[] {
+// The columns from `first` to `last` at every `step`th column, where a street's scenery repeats.
+function every(step, first, last) {
   return Array.from({ length: Math.floor((last - first) / step) + 1 }, (_, i) => first + i * step);
 }
 
-/** The extra groups by world column: `multiple` names the columns that draw more than one, `single` those that draw one. */
-function groupsAt(
-  multiple: Readonly<Record<number, number>>,
-  single: readonly number[],
-): Readonly<Record<number, number>> {
-  const groups: Record<number, number> = { ...multiple };
+// The extra groups by world column: `multiple` names the columns that draw more than one, `single` those that draw one.
+function groupsAt(multiple, single) {
+  const groups = { ...multiple };
 
   for (const column of single) {
     groups[column] = 1;
@@ -40,21 +36,12 @@ function groupsAt(
   return groups;
 }
 
-/** A checkpoint of a street: the groups drawn on entry, and what differs from its street. */
-interface Checkpoint {
-  readonly extraHitGroupsOnEntry: number;
-  readonly own: { readonly hitGroups?: Readonly<Record<number, number>> };
-}
-
-function checkpoint(extraHitGroupsOnEntry: number, own: Checkpoint['own'] = {}): Checkpoint {
+function checkpoint(extraHitGroupsOnEntry, own = {}) {
   return { extraHitGroupsOnEntry, own };
 }
 
-/** A street's checkpoints, which use `hitGroups` unless they say otherwise. */
-function street(
-  hitGroups: Readonly<Record<number, number>>,
-  checkpoints: readonly Checkpoint[],
-): readonly StreetCues[] {
+// A street's checkpoints, which use `hitGroups` unless they say otherwise.
+function street(hitGroups, checkpoints) {
   return checkpoints.map(({ extraHitGroupsOnEntry, own }) => ({
     extraHitGroupsOnEntry,
     extraHitGroupsByColumn: own.hitGroups ?? hitGroups,
@@ -109,11 +96,11 @@ const fifthStreetHitGroups = groupsAt(
 
 const fifthStreetFinalHitGroups = groupsAt({}, [136, 140, 150, 154, 158, 162, 163, 173, 183, 203]);
 
-/**
- * The scenery checks by the picture a street draws (`StreetScenery.panorama`): a street and the one
- * five places later share a picture and so their checks. A picture without a row has no extra checks.
- */
-export const STREET_CUES: Readonly<Record<string, readonly StreetCues[]>> = {
+// The scenery checks by the picture a street draws (its scenery's `panorama`): a street and the one
+// five places later share a picture and so their checks. Each checkpoint lists the extra groups on
+// entry and by world column. A picture without a row draws only the base group.
+
+export const STREET_CUES = {
   'grey-stoops': street(firstStreetHitGroups, [checkpoint(4), checkpoint(2)]),
   'brick-rowhouses': street(secondStreetHitGroups, [checkpoint(5), checkpoint(5)]),
   'park-fence': street(thirdStreetHitGroups, [checkpoint(4), checkpoint(5), checkpoint(3)]),

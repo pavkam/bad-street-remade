@@ -1,4 +1,3 @@
-import { STREET_CUES, type StreetCues } from './street-cues.js';
 import { getPanorama, panoramaColumns } from '../rendering/scene/panorama.js';
 import { endColumnOf, type StreetScenery } from '../streets/scenery.js';
 import type { StreetCamera } from './street-camera.js';
@@ -7,28 +6,19 @@ import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetRegistry } from '../streets/registry.js';
 import type { StageDirector } from './stage.js';
-import type { RandomInteger } from '../random.js';
 
 /** What the background reads of the game: the camera, the scrolling actors, the renderer's response counters and the stage. */
 export interface BackgroundWorldContext {
-  readonly camera: Pick<StreetCamera, 'advance' | 'consumeHitOffsetDraws' | 'worldColumn'>;
+  readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
-  readonly randomInteger: RandomInteger;
-  readonly renderer: Pick<
-    SceneRenderer,
-    'profile' | 'responsePending' | 'advanceResponse' | 'street'
-  >;
+  readonly renderer: Pick<SceneRenderer, 'profile' | 'advanceResponse' | 'street'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
 }
 
-/** A picture without a row of scenery checks draws only the base group. */
-const NO_CUES: StreetCues = { extraHitGroupsOnEntry: 0, extraHitGroupsByColumn: {} };
-
 export class BackgroundWorld {
-  private entry: { readonly cues: StreetCues; readonly endColumn: number } | undefined;
-  private lastCheckedColumn: number | undefined;
+  private endColumn: number | undefined;
 
   constructor(private readonly game: BackgroundWorldContext) {}
 
@@ -52,44 +42,19 @@ export class BackgroundWorld {
       );
     }
 
-    this.entry = {
-      cues: STREET_CUES[scenery.panorama]?.[checkpoint] ?? NO_CUES,
-      endColumn: endColumnOf(scenery, checkpoint),
-    };
-    this.lastCheckedColumn = undefined;
+    this.endColumn = endColumnOf(scenery, checkpoint);
     this.game.renderer.street = { panorama, firstColumn: opens.firstColumn };
 
     return opens.firstColumn;
   }
 
+  /** The end gate: once the camera reaches the street's last column the background is held. */
   updateStreetCues(): void {
-    const entry = this.entry;
-
-    if (!entry) {
+    if (this.endColumn === undefined) {
       throw new Error('Street progress checked before entry');
     }
 
-    const column = this.game.camera.worldColumn;
-
-    if (this.game.renderer.responsePending) {
-      // Even a repeated stop or an end hold samples once. Additional samples
-      // occur only on the first check of a column, including the entry itself.
-      let groups = 1;
-
-      if (this.lastCheckedColumn === undefined) {
-        groups += entry.cues.extraHitGroupsOnEntry;
-      } else if (column !== this.lastCheckedColumn) {
-        groups += entry.cues.extraHitGroupsByColumn[column] ?? 0;
-      }
-
-      for (let i = 0; i < groups; i++) {
-        this.game.camera.consumeHitOffsetDraws(this.game.randomInteger);
-      }
-    }
-
-    this.lastCheckedColumn = column;
-
-    if (column >= entry.endColumn) {
+    if (this.game.camera.worldColumn >= this.endColumn) {
       this.game.stage.encounter.scrollGate = 'background-held';
     }
   }
