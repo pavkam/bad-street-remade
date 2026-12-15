@@ -1,8 +1,9 @@
 import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
 import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
 import { requiredAt } from '../encoding.js';
-import { ActionMode, ActorDirection, ControlButton, Facing, LinkedState } from '../game-rules.js';
-import { sameIdentity } from './action.js';
+import { ActionMode, LinkedState, sameIdentity } from './action.js';
+import { ActorDirection, Facing } from '../entities/motion-rules.js';
+import { ControlButton } from '../input/control-button.js';
 import type { ActorFrame, ActorSequence } from './actor.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { PlayerActor } from './player.js';

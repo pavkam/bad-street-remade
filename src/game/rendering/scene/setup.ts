@@ -4,7 +4,7 @@ import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
 import { screenText } from '../../../data/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
-import { ENTITY_CAPACITY, EntityRole } from '../../game-rules.js';
+import { ENTITY_CAPACITY, EntityRole } from '../../entities/entity-slots.js';
 
 import type { GameComponents } from '../../components.js';
 import { stageNumberDigits } from '../../session/digits.js';

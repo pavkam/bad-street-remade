@@ -1,10 +1,9 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
-import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.js';
+import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
-import { Script, ScriptSignal } from '../scripting.js';
-import type { ScriptSequence } from '../scripting.js';
+import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import type {
   LevelCheckpoint,
   LevelDefinition,

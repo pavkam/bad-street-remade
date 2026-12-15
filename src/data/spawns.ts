@@ -1,6 +1,6 @@
 import { EntityKind } from '../game/entities/kinds.js';
 import { SpawnPreset } from '../game/entities/spawn-presets.js';
-import { Facing } from '../game/game-rules.js';
+import { Facing } from '../game/entities/motion-rules.js';
 
 interface EntryPosition {
   readonly sceneX: number;

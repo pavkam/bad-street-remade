@@ -1,30 +1,30 @@
 import { hasShortActionBank } from '../../data/artwork-rules.js';
 import {
+  type ActionIdentity,
   ActionMode,
-  ActorDirection,
-  BoundaryMode,
+  type ActionPolicy,
+  type ActionSelection,
+  type ActorBehavior,
+  type ActorSignal,
   canRecoverFromLinkedAttack,
-  ControlButton,
-  Facing,
-  FramePhase,
+  type Impact,
   isLinkedAttackInProgress,
   isLinkedAttackOver,
   LinkedState,
-  MotionPhase,
-} from '../game-rules.js';
-import type { ControlSource } from '../input/controls.js';
-import { Script } from '../scripting.js';
-import type { ActorBehavior } from './action.js';
-import {
-  type ActionIdentity,
-  type ActionPolicy,
-  type ActionSelection,
-  type ActorSignal,
-  type Impact,
   type RequestPolicy,
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
+import {
+  ActorDirection,
+  BoundaryMode,
+  Facing,
+  FramePhase,
+  MotionPhase,
+} from '../entities/motion-rules.js';
+import { ControlButton } from '../input/control-button.js';
+import type { ControlSource } from '../input/controls.js';
+import { Script } from '../scripting.js';
 import type { ActorSequence, ActorServices, ActorUpdate } from './actor.js';
 import { ActorWorld, isDepleted, RULES } from './actor-world.js';
 

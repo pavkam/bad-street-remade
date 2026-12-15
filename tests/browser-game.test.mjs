@@ -220,9 +220,9 @@ test('sessions own input, native audio and timers, then release everything befor
 
     h.elements.canvas.dispatchEvent(down);
     assert.equal(down.defaultPrevented, true);
-    assert.equal(active.keyboard.readActiveLowControls() & 4, 0);
+    assert.equal(active.keyboard.readHeldButtons() & 4, 4);
     h.window.dispatchEvent(new Event('blur'));
-    assert.equal(active.keyboard.readActiveLowControls() & 4, 4);
+    assert.equal(active.keyboard.readHeldButtons() & 4, 0);
     assert.equal(active.pollKey(), 'ArrowLeft');
     end();
     await session;
@@ -358,7 +358,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   ]);
 
   // run() is paused above; use the idle controls it sets at startup.
-  active.components.input.activeLowControls = 31;
+  active.components.input.heldButtons = 0;
   const buttons = { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, Numpad5: 16, Enter: 16 };
 
   const keys = [
@@ -393,10 +393,10 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   for (const code of keys) {
     assert.equal(send('keydown', code, '!'), true, code);
     assert.equal(active.pollKey(), modifiers.has(code) ? undefined : '!', code);
-    assert.equal(active.keyboard.readActiveLowControls() & 31, 31 & ~(buttons[code] ?? 0), code);
+    assert.equal(active.keyboard.readHeldButtons() & 31, buttons[code] ?? 0, code);
     assert.equal(send('keyup', code, '!'), true, code);
     assert.equal(send('keyup', code, '!'), false, 'duplicate keyup');
-    assert.equal(active.keyboard.readActiveLowControls() & 31, 31, code);
+    assert.equal(active.keyboard.readHeldButtons() & 31, 0, code);
   }
 
   assert.equal(send('keydown', 'NumpadEnter', 'Enter'), false);
@@ -427,7 +427,7 @@ test('DOM physical keys, characters, modifiers, repeat and blur reach the game',
   send('keydown', 'ArrowLeft', 'ArrowLeft');
   send('keydown', 'ArrowDown', 'ArrowDown');
   h.window.dispatchEvent(new Event('blur'));
-  assert.equal(active.keyboard.readActiveLowControls() & 31, 31);
+  assert.equal(active.keyboard.readHeldButtons() & 31, 0);
   assert.equal(send('keyup', 'ArrowDown', 'ArrowDown'), false);
   assert.equal(active.pollKey(), 'ArrowDown');
   send('keydown', 'KeyX', 'x', { ctrlKey: true });
