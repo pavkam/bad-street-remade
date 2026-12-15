@@ -3,7 +3,8 @@ import { type ActorSpawn, actorSpawns } from './spawns.js';
 import { type Pose, spritePoses } from './actor-poses.js';
 import { ASSET_VARIANTS, type AssetVariantDefinition } from './artwork-rules.js';
 import { ENTITY_ROLES, type EntityRoleDefinition } from './entity-roles.js';
-import { INTERACTION_TABLE, type InteractionDefinition } from './hits.js';
+import type { InteractionDefinition } from '../game/actors/interactions.js';
+import { INTERACTION_TABLE } from '../game/actors/families.js';
 
 /** Immutable source definitions are shared; per-game state is never stored here. */
 export interface GameDefinitions {

@@ -66,6 +66,8 @@ export default tseslint.config(
       'src/game/actors/*/poses.ts',
       'src/game/actors/*/*moves.ts',
       'src/game/actors/*/spawn.ts',
+      'src/game/actors/*/hits.ts',
+      'src/game/actors/interactions.ts',
     ],
     rules: { '@typescript-eslint/no-magic-numbers': 'off' },
   },

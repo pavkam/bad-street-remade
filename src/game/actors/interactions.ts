@@ -1,4 +1,4 @@
-import { Impact } from '../game/actors/action.js';
+import { Impact } from './action.js';
 
 /**
  * Hit definitions, named by the move that delivers them. The number is the hit's index in the
@@ -74,9 +74,9 @@ export type InteractionId = (typeof InteractionId)[keyof typeof InteractionId];
  * - `height` is the vertical reach from the attacker's ground position. Screen height grows
  *   downward, so a negative height is above the ground.
  * - `impact` is what the struck actor is asked to do, `damage` the health it costs the player.
- * The game stores each as a byte (-10 is 246); {@link INTERACTION_TABLE} converts them.
+ * The game stores each as a byte (-10 is 246); {@link interactionTable} converts them.
  */
-interface HitDefinition {
+export interface HitDefinition {
   readonly impact: Impact;
   readonly height: number;
   readonly near: number;
@@ -84,7 +84,7 @@ interface HitDefinition {
   readonly damage: number;
 }
 
-function hit(
+export function hit(
   impact: Impact,
   reach: { readonly height: number; readonly near: number; readonly far: number },
   damage = 0,
@@ -92,49 +92,8 @@ function hit(
   return { impact, ...reach, damage };
 }
 
-const HITS: Readonly<Record<InteractionId, HitDefinition>> = {
-  [InteractionId.Knockdown]: hit(Impact.Knockdown, { height: -28, near: 24, far: 44 }),
-  [InteractionId.Linked]: hit(Impact.Linked, { height: -31, near: 25, far: 45 }),
-  [InteractionId.Airborne]: hit(Impact.Airborne, { height: -31, near: 25, far: 45 }),
-  [InteractionId.Lift]: hit(Impact.Lift, { height: -31, near: 25, far: 45 }),
-  [InteractionId.Combination]: hit(Impact.Combination, { height: -31, near: 25, far: 45 }),
-  [InteractionId.Light]: hit(Impact.Light, { height: -35, near: 15, far: 50 }),
-  [InteractionId.Stagger]: hit(Impact.Stagger, { height: -28, near: 24, far: 44 }),
-  [InteractionId.Knockback]: hit(Impact.Knockback, { height: -13, near: 15, far: 40 }),
-  [InteractionId.Forward]: hit(Impact.Forward, { height: -28, near: 23, far: 43 }),
-  [InteractionId.Upper]: hit(Impact.Upper, { height: -24, near: 23, far: 43 }),
-  [InteractionId.HeldStrike]: hit(Impact.HeldStrike, { height: -31, near: 25, far: 45 }),
-  [InteractionId.Low]: hit(Impact.Low, { height: -27, near: 16, far: 30 }),
-  [InteractionId.Guard]: hit(Impact.Guard, { height: -15, near: 13, far: 33 }),
-  [InteractionId.Transform]: hit(Impact.Transform, { height: -31, near: 25, far: 45 }),
-  [InteractionId.BladeUpperCut]: hit(Impact.Combination, { height: -20, near: -10, far: 15 }, 1),
-  [InteractionId.BladeLowerCut]: hit(Impact.Combination, { height: -16, near: -10, far: 15 }, 2),
-  [InteractionId.MafiosoOuterStrike]: hit(
-    Impact.Combination,
-    { height: -43, near: 15, far: 30 },
-    1,
-  ),
-  [InteractionId.GorillaBanana]: hit(Impact.Combination, { height: -16, near: 0, far: 12 }, 2),
-  [InteractionId.ThrownObjectHit]: hit(Impact.Combination, { height: -16, near: 5, far: 20 }, 2),
-  [InteractionId.KarateRoll]: hit(Impact.Lift, { height: -15, near: 5, far: 20 }, 2),
-  [InteractionId.KarateDiagonalBlast]: hit(
-    Impact.Combination,
-    { height: -16, near: 0, far: 16 },
-    2,
-  ),
-  [InteractionId.KarateHorizontalBlast]: hit(
-    Impact.Combination,
-    { height: -16, near: 0, far: 16 },
-    1,
-  ),
-  [InteractionId.Basketball]: hit(Impact.Combination, { height: -15, near: 0, far: 16 }, 4),
-  [InteractionId.BulldogBite]: hit(Impact.Combination, { height: -13, near: 7, far: 20 }, 3),
-  [InteractionId.GorillaArms]: hit(Impact.Combination, { height: -15, near: 0, far: 17 }, 3),
-  [InteractionId.Unreferenced]: hit(Impact.Combination, { height: -15, near: 0, far: 16 }, 2),
-  [InteractionId.Pickup]: hit(Impact.Airborne, { height: -10, near: 0, far: 16 }),
-  [InteractionId.FattyBelly]: hit(Impact.Linked, { height: -20, near: 12, far: 25 }),
-  [InteractionId.RidingMotorcyclist]: hit(Impact.Knockdown, { height: -16, near: 30, far: 58 }),
-};
+/** The hit no move requests; the original table has it, so it is kept. */
+export const UNREFERENCED_HIT = hit(Impact.Combination, { height: -15, near: 0, far: 16 }, 2);
 
 /** A hit as the geometry code reads it: reach and height as bytes (a negative one wraps). */
 export interface InteractionDefinition {
@@ -147,13 +106,13 @@ export interface InteractionDefinition {
 }
 
 const BYTE_MASK = 255;
-const HIT_COUNT = Object.keys(HITS).length;
 
 /** The hits in index order with their reach as the bytes the geometry code reads. */
-export const INTERACTION_TABLE: readonly InteractionDefinition[] = Array.from(
-  { length: HIT_COUNT },
-  (_, id) => {
-    const definition = HITS[id as InteractionId];
+export function interactionTable(
+  hits: Readonly<Record<InteractionId, HitDefinition>>,
+): readonly InteractionDefinition[] {
+  return Array.from({ length: Object.keys(hits).length }, (_, id) => {
+    const definition = hits[id as InteractionId];
 
     return {
       height: definition.height & BYTE_MASK,
@@ -162,5 +121,5 @@ export const INTERACTION_TABLE: readonly InteractionDefinition[] = Array.from(
       action: definition.impact,
       damage: definition.damage,
     };
-  },
-);
+  });
+}

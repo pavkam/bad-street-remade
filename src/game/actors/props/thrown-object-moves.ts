@@ -1,4 +1,4 @@
-import { InteractionId } from '../../../data/hits.js';
+import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from '../shared/frames.js';
 import { bombSheet } from './poses.js';
