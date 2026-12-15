@@ -44,6 +44,16 @@ export function wrapPage(value: number): number {
   return ((value % PAGE_WIDTH) + PAGE_WIDTH) % PAGE_WIDTH;
 }
 
+/**
+ * Whether place `a` is left of place `b`. On a ring there is no global left and right, so both are
+ * measured from the point `cut` where the ring is cut open, and compared there; the original cuts it
+ * at `OFFSCREEN_SPLIT_X`, between the street's two off-screen sides, so an actor leaving by one side
+ * is never seen to jump to the other. Equal places are not left of each other.
+ */
+export function isLeftOf(a: number, b: number, cut: number): boolean {
+  return worldCoordinate(a - cut) < worldCoordinate(b - cut);
+}
+
 /** A position reduced to the world, also for negative values. */
 export function worldCoordinate(value: number): number {
   return ((value % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;

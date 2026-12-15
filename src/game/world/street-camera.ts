@@ -1,5 +1,12 @@
 import { Screen } from '../rendering/screen.js';
 import type { ScrollGate } from '../streets/definition.js';
+import {
+  RUN_FOLLOW_STARTS_AT_X,
+  RUN_FOLLOW_STOPS_BELOW_X,
+  SECOND_PAGE_STARTS_AT_X,
+  WALK_FOLLOW_STARTS_AT_X,
+  WALK_FOLLOW_STOPS_BELOW_X,
+} from './playfield.js';
 
 /** Units across one street column: the camera scrolls whole columns of scenery. */
 const COLUMN_UNITS = Screen.tileSize;
@@ -11,21 +18,6 @@ const LANDMARK_PERIOD_COLUMNS = 256;
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
 
 type FollowSpeed = (typeof Follow)[keyof typeof Follow];
-
-/*
- * Where the player is on the page (x) decides how fast the camera follows. Each speed starts at one
- * x and stops a little below it, so the camera does not flicker between two speeds at the edge.
- */
-/** The camera starts to follow at walking speed when the player reaches this x. */
-const WALK_STARTS_AT_X = 190;
-/** ...and stops when the player falls back below this one. */
-const WALK_STOPS_BELOW_X = 188;
-/** It follows at running speed from this x. */
-const RUN_STARTS_AT_X = 205;
-/** ...and drops back to walking below this one. */
-const RUN_STOPS_BELOW_X = 203;
-/** A player in the second page of the world (x of 256 or more) is always followed at running speed. */
-const PLAYER_IN_SECOND_PAGE_X = 256;
 
 /** World columns include the 40-column entry prefill. Steps and phases are measured in world units. */
 export class StreetCamera {
@@ -64,17 +56,18 @@ export class StreetCamera {
   }
 
   followPlayer(playerX: number): void {
-    if (playerX >= PLAYER_IN_SECOND_PAGE_X) {
+    if (playerX >= SECOND_PAGE_STARTS_AT_X) {
       this.requestedUnitsPerUpdate = Follow.Run;
     } else if (this.requestedUnitsPerUpdate === Follow.Still) {
-      this.requestedUnitsPerUpdate = playerX >= WALK_STARTS_AT_X ? Follow.Walk : Follow.Still;
+      this.requestedUnitsPerUpdate =
+        playerX >= WALK_FOLLOW_STARTS_AT_X ? Follow.Walk : Follow.Still;
     } else if (this.requestedUnitsPerUpdate === Follow.Walk) {
-      if (playerX >= RUN_STARTS_AT_X) {
+      if (playerX >= RUN_FOLLOW_STARTS_AT_X) {
         this.requestedUnitsPerUpdate = Follow.Run;
-      } else if (playerX < WALK_STOPS_BELOW_X) {
+      } else if (playerX < WALK_FOLLOW_STOPS_BELOW_X) {
         this.requestedUnitsPerUpdate = Follow.Still;
       }
-    } else if (playerX < RUN_STOPS_BELOW_X) {
+    } else if (playerX < RUN_FOLLOW_STOPS_BELOW_X) {
       this.requestedUnitsPerUpdate = Follow.Walk;
     }
 
