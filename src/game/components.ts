@@ -158,7 +158,6 @@ export class GameComponents {
     this.highScores = new HighScores({
       session: this.session,
       input: this.input,
-      scenes: this.scenes,
       renderer: this.renderer,
       labels: this.labels,
     });

@@ -85,6 +85,8 @@ export class BadstrGame {
     this.highScores = {
       invalidate: this.invalidateTiles,
       renderFrame: () => this.renderFrame(),
+      loadScene: (color) =>
+        this.components.scenes.loadSceneResourceAndResetViewport(color, this.invalidateTiles),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.handleAttractDemoExit(),
       pollKey: () => this.pollKey(),
