@@ -3,7 +3,7 @@ import { checker, type Dither, DITHER_COLUMN_MASK, lines, solid } from './dither
 import type { VideoBuffers } from '../video-buffers.js';
 import { renderTileRectangleLines } from './tile-lines.js';
 
-import type { GameComponents } from '../../components.js';
+import type { SceneRenderer } from '../scene/renderer.js';
 
 /**
  * The CGA dither of each scene tile colour (0 to 15). The original's lookup had the odd-line half
@@ -37,14 +37,15 @@ function cgaTilePixel(color: number, line: number, pixel: number): number {
 
 /** The CGA profile's picture setup and tile walk: tile colours are drawn as their dither patterns. */
 export class CgaRenderer {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly renderer: SceneRenderer) {}
+
   initializeCgaVideoWorkBuffers(): void {
-    this.game.renderer.profile = 'cga';
-    this.game.renderer.backgroundSource = 'tiles';
+    this.renderer.profile = 'cga';
+    this.renderer.backgroundSource = 'tiles';
   }
 
   /** Tile expansion, palette changes, and background caching. */
   renderCgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
-    renderTileRectangleLines(this.game, buffers, cgaTilePixel);
+    renderTileRectangleLines(this.renderer, buffers, cgaTilePixel);
   }
 }

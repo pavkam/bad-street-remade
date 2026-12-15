@@ -2,7 +2,7 @@ import { requiredAt } from '../../encoding.js';
 import { EGA_SPRITE_INKS } from './sprite-colours.js';
 
 import { spanPictureLine, type SpriteSpan, type SpriteSpanLayout } from '../sprites/spans.js';
-import type { GameComponents } from '../../components.js';
+import type { SceneRenderer } from '../scene/renderer.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { fillPixels } from '../pixels.js';
 import { renderTileRectangleLines, type TilePixel } from './tile-lines.js';
@@ -12,10 +12,11 @@ const egaTilePixel: TilePixel = (color) => color;
 
 /** The EGA profile's picture setup, tile walk (a tile colour is its own palette index) and sprite ink spans. */
 export class EgaRenderer {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly renderer: SceneRenderer) {}
+
   /** Select the EGA profile and start the work rows at their unscrolled positions. */
   initializeEgaVideoWorkBuffers(buffers: VideoBuffers): void {
-    this.game.renderer.profile = 'ega';
+    this.renderer.profile = 'ega';
     buffers.work.fill(0);
     buffers.underlay.fill(0);
     buffers.video.fill(0);
@@ -23,7 +24,7 @@ export class EgaRenderer {
 
   /** Expand tile data directly into the work rows and remember it in the background cache. */
   renderEgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
-    renderTileRectangleLines(this.game, buffers, egaTilePixel);
+    renderTileRectangleLines(this.renderer, buffers, egaTilePixel);
   }
 
   /** Fill each clipped span with the original EGA colour for its palette index. */

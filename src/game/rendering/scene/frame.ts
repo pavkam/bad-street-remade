@@ -25,12 +25,19 @@ import {
   SPRITE_MARGIN_COLUMNS,
   SPRITE_MARGIN_ROWS,
 } from './view.js';
-import type { Entity } from '../../entities/pool.js';
 
 import type { TileRectangle } from '../tiles.js';
 import { BYTE_HIGH_BIT, requiredAt, toByte } from '../../encoding.js';
 
-import type { GameComponents } from '../../components.js';
+import type { ScorePlayer } from '../../audio/score-player.js';
+import type { GameTiming } from '../../clock.js';
+import type { EntityGeometry } from '../../entities/geometry.js';
+import type { Entity, EntityPool } from '../../entities/pool.js';
+import type { PlayerSession } from '../../session/players.js';
+import type { BackgroundWorld } from '../../world/background.js';
+import type { StreetCamera } from '../../world/street-camera.js';
+import type { RenderPreparation } from './render-preparation.js';
+import type { SceneRenderer } from './renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { type GameClock, waitTimerTickChanges } from '../../clock.js';
@@ -117,9 +124,22 @@ export interface SceneFrameEnvironment {
   playNoise(): Promise<void>;
   present(): void;
 }
+/** What the scene frames read of the game: the renderer, the render preparation, the timing and the session's stage clock, the camera and its background, the geometry and the sound switch. */
+export interface SceneFramesContext {
+  readonly audio: Pick<ScorePlayer, 'soundEnabled'>;
+  readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
+  readonly camera: Pick<StreetCamera, 'worldColumn'>;
+  readonly entities: Pick<EntityPool, 'items'>;
+  readonly geometry: Pick<EntityGeometry, 'frameDefinition'>;
+  readonly renderer: SceneRenderer;
+  readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
+  readonly session: Pick<PlayerSession, 'stageTimerTickCountdown'>;
+  readonly timing: Pick<GameTiming, 'waitCountdown' | 'paceGameFrame'>;
+}
+
 /** Draws one update of the scene: finds which entity views changed, repaints their boxes, scrolls with the camera, shakes on a boundary response and paces the frame. */
 export class SceneFrames {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: SceneFramesContext) {}
   resetDirtyRectangleToEmpty(bounds: TileRectangle): void {
     Object.assign(bounds, EMPTY_BOX);
   }

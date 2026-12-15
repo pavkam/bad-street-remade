@@ -30,7 +30,7 @@ export function composeEntitySprites(
 
   for (const slot of SPRITE_DRAW_ORDER) {
     const view = requiredAt(renderer.entityViews, slot);
-    const entity = requiredAt(renderer.game.entities.items, slot);
+    const entity = requiredAt(renderer.parts.entities.items, slot);
 
     if (view.previousRole === EntityRole.Unused || view.frame === FrameState.Uninitialized) {
       continue;
@@ -56,17 +56,17 @@ export function composeEntitySprites(
         ? SINGLE_LINE
         : DOUBLED_LINE;
 
-    renderer.game.spriteRenderer.paintSprite(
+    renderer.parts.spriteRenderer.paintSprite(
       requiredAt(sprites, frame),
       {
-        x: view.box.right - renderer.game.geometry.frameDefinition(frame).drawn.width,
+        x: view.box.right - renderer.parts.geometry.frameDefinition(frame).drawn.width,
         y: view.box.top,
         mirrored: entity.facing !== Facing.Right,
         rowCount,
       },
       (spans, layout) => {
         if (buffers.kind === 'ega') {
-          renderer.game.ega.drawEgaSpans(buffers.work, spans, layout);
+          renderer.parts.ega.drawEgaSpans(buffers.work, spans, layout);
 
           return;
         }
