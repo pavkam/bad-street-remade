@@ -4,6 +4,6 @@ import { step } from './frames.js';
 export const EFFECT_MOVES = {
   timedRemoval: {
     lieStill: step('grounded', { hold: 4 }),
-    extraRests: 1,
+    rests: 3,
   },
 } as const;

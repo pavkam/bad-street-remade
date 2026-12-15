@@ -37,7 +37,7 @@ class ChargerActor extends CombatantActor {
   *charge() {
     this.face('linked');
     this.react('interruptible', () => this.horizontalPlayerDistance() < 60, {
-      create: () => this.strike(),
+      create: () => this.lunge(),
     });
 
     for (;;) {
@@ -45,9 +45,9 @@ class ChargerActor extends CombatantActor {
     }
   }
 
-  *strike() {
+  *lunge() {
     yield this.presentFrame(RUN[1]);
-    this.interact({ definition: CHARGER_HIT });
+    this.strike({ definition: CHARGER_HIT });
     yield this.presentFrame(RUN[2]);
     yield* standardExit(this);
   }

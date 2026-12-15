@@ -24,9 +24,9 @@ export class KarateHandsActor extends EffectActor {
       create: () => this.finishLinkedImpact(),
     });
     yield this.presentFrame(move.reach);
-    this.interact(move.hit);
+    this.strike(move.hit);
     yield this.presentFrame(move.extended);
-    this.interact(move.hit);
+    this.strike(move.hit);
     yield this.remove();
   }
 
@@ -42,10 +42,10 @@ export class KarateHandsActor extends EffectActor {
       create: () => this.finishLinkedImpact(),
     });
     yield this.presentFrame(move.reach);
-    this.interact(move.hit);
+    this.strike(move.hit);
     yield this.presentFrame(move.extended);
     // The second blast's hit result no longer matters: the blast ends either way.
-    this.interact(move.hit);
+    this.strike(move.hit);
     yield this.remove();
   }
 }

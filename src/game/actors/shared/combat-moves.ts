@@ -72,9 +72,9 @@ export const COMBAT_MOVES = {
     ],
     knockdownCue: SoundCueId.Knockdown,
     deathHold: step(player.Grounded, { hold: 2 }),
-    deathHoldCycles: 20,
+    deathHoldCycles: 22,
     lieDown: step(player.Grounded, { hold: 4 }),
-    lieDownCycles: 10,
+    lieDownCycles: 12,
   },
   timeoutKnockback: {
     ...KNOCKBACK,
@@ -120,7 +120,7 @@ export const COMBAT_MOVES = {
     slamShift: 21,
     slamDrop: step('flinch', { shift: 31 }),
     slam: step('head', { hold: 4 }),
-    slamCycles: 10,
+    slamCycles: 12,
     released: step('walkSecond', { ground: true }),
   },
   restoreLiftAsset: {
@@ -138,7 +138,7 @@ export const COMBAT_MOVES = {
     pushShift: -13,
     pulled: step('recoil', { hold: 2, ground: true }),
     pushed: step('reel', { hold: 2 }),
-    cycles: 2,
+    cycles: 4,
   },
   airborneHitReaction: {
     hitCue: SoundCueId.LowHit,
@@ -216,7 +216,7 @@ export const COMBAT_MOVES = {
     ],
     knockdownCue: SoundCueId.Knockdown,
     lieDown: step(player.Grounded, { hold: 2 }),
-    lieDownCycles: 20,
+    lieDownCycles: 22,
   },
   forwardHitReaction: {
     healthCost: 2,

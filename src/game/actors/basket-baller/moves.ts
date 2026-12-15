@@ -13,7 +13,7 @@ export const moves = {
     windUp: step(poses.DribbleAtHip, { hold: 2, stop: true }),
     raiseBall: step(poses.BallRaised, { hold: 3 }),
     throwBall: step(poses.RaisedKnee),
-    extraThrowUpdates: 5,
+    throwUpdates: 7,
     ball: {
       preset: SpawnPreset.Basketball,
       behavior: SpawnBehavior.Default,

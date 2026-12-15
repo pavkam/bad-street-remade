@@ -110,7 +110,7 @@ export function beginAction(
   actor.control.lastSelection = selection;
 
   if (actor.control.requestPolicy === 'interrupt') {
-    actor.saveCurrentAction();
+    actor.setAsideAction();
     actor.control.resumeSelection = selection;
   }
 

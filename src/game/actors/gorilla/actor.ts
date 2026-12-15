@@ -56,7 +56,7 @@ export class GorillaActor extends CombatantActor {
 
     do {
       yield* this.walk();
-    } while (this.repeat(move.retreatWalks));
+    } while (this.sharedCountLeft(move.retreatWalks));
 
     yield this.refresh();
   }
@@ -123,10 +123,10 @@ export class GorillaActor extends CombatantActor {
     this.enableLinkedCommandBypass();
     yield this.presentFrame(move.windUp);
 
-    while (this.spawn(move.attack)) {
+    while (this.launch(move.attack)) {
       yield* this.presentFrames(move.throwSequence);
 
-      if (!this.repeat(move.extraThrows)) {
+      if (!this.sharedCountLeft(move.throws)) {
         break;
       }
     }
@@ -147,7 +147,7 @@ export class GorillaActor extends CombatantActor {
 
       yield* this.presentFrames(move.ascent);
 
-      this.spawn(move.shockwave);
+      this.launch(move.shockwave);
 
       yield* this.presentFrames(move.descent);
 

@@ -44,7 +44,7 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.walk();
-    } while (this.repeat(moves.patrol.patrolLaps));
+    } while (this.sharedCountLeft(moves.patrol.patrolLaps));
 
     yield this.refresh();
   }
@@ -53,7 +53,7 @@ export class GrannyActor extends CombatantActor {
     const move = moves.rewardCheck;
 
     if (this.recordBonusProgress()) {
-      this.spawn(move.earnedBonusBubble);
+      this.launch(move.earnedBonusBubble);
 
       return;
     }
@@ -73,14 +73,14 @@ export class GrannyActor extends CombatantActor {
     yield* this.presentFrames(move.shakeSlowly);
 
     if (!this.passesEntryLimit()) {
-      this.spawn(move.exclamationBubble);
+      this.launch(move.exclamationBubble);
     }
 
     yield* this.presentFrames(move.quickenShake);
 
     do {
       yield* this.presentFrames(move.shakeFast);
-    } while (this.repeat(move.extraFastShakes));
+    } while (this.sharedCountLeft(move.fastShakes));
 
     this.state.actionMode = ActionMode.Locked;
 
@@ -99,7 +99,7 @@ export class GrannyActor extends CombatantActor {
 
     do {
       yield* this.presentFrames(move.hover);
-    } while (this.repeat(move.extraHovers));
+    } while (this.sharedCountLeft(move.hovers));
 
     yield* this.presentFrames(move.descent);
 
@@ -121,7 +121,7 @@ export class GrannyActor extends CombatantActor {
       this.face('linked');
 
       yield* this.presentFrames(move.turn);
-    } while (this.repeat(move.extraTurns));
+    } while (this.sharedCountLeft(move.turns));
   }
 
   protected *projectileAttack(): ActorSequence {
@@ -129,7 +129,7 @@ export class GrannyActor extends CombatantActor {
 
     yield this.presentFrame(move.aim);
 
-    if (this.spawn(move.purse)) {
+    if (this.launch(move.purse)) {
       this.sound(move.throwCue);
       this.spendBonusProgress();
     }
