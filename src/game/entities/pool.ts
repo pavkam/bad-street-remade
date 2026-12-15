@@ -39,7 +39,8 @@ type SpawnCapacity =
 /** EntityPool owns this subsystem's values and operations. */
 /** Composite Entity state; original encodings are decoded at the format boundary. */
 export interface Entity {
-  side: number;
+  /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
+  attackerHeading: number;
   /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
   role: number;
   /** Timer steps left before the actor times out; null for an actor without a timer. */
@@ -88,7 +89,7 @@ export type BoundarySide = 'unset' | 'left' | 'right';
 
 export class EntityPool {
   items: Entity[] = Array.from({ length: 5 }, () => ({
-    side: ActorDirection.Right,
+    attackerHeading: ActorDirection.Right,
     role: EntityKind.Player,
     timeout: 0,
     timeoutTrigger: 0,

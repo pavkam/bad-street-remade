@@ -113,10 +113,11 @@ export abstract class ActorWorld extends Actor<string> {
 
   face(mode: ActorFacing): void {
     if (mode === 'attacker-direction' || mode === 'attacker') {
-      this.state.direction = this.state.side;
+      this.state.direction = this.state.attackerHeading;
 
       if (mode === 'attacker') {
-        this.state.facing = this.state.side === ActorDirection.Left ? Facing.Right : Facing.Left;
+        this.state.facing =
+          this.state.attackerHeading === ActorDirection.Left ? Facing.Right : Facing.Left;
       }
     } else if (mode === 'forward' || mode === 'backward') {
       const forward = this.state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
@@ -247,7 +248,7 @@ export abstract class ActorWorld extends Actor<string> {
       );
     }
 
-    linked.side = this.state.direction;
+    linked.attackerHeading = this.state.direction;
     linked.linkedAnchorDelta = interaction.anchor;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
@@ -304,7 +305,7 @@ export abstract class ActorWorld extends Actor<string> {
   setPlayerSideFromEntityProjectedX(): void {
     const player = this.game.entities.playerEntitySlot;
 
-    this.game.entities.slot(player).side =
+    this.game.entities.slot(player).attackerHeading =
       this.state.projectedX < this.game.entities.slot(player).projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
