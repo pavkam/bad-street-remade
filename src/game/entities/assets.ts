@@ -189,6 +189,8 @@ export class EntityAssets {
     actor.framePhase = undefined;
     const created = this.actors.create(entity);
 
+    // A new actor starts linked to the player.
+    created.linkedTo(this.entities.slot(this.entities.playerEntitySlot));
     created.initializeBehavior(behavior);
   }
 
@@ -229,7 +231,6 @@ export class EntityAssets {
       this.entities.playerEntitySlot = entity;
     }
 
-    this.entities.linkTo(actor, this.entities.slot(this.entities.playerEntitySlot));
     actor.artwork = variant;
     actor.previousArtwork = variant;
 
