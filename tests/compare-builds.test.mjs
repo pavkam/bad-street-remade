@@ -17,10 +17,18 @@ function copyOfBuild(directory) {
   cpSync(join(root, 'tests/adapters'), join(directory, 'tests/adapters'), { recursive: true });
 }
 
-function compare(oldBuild, newBuild) {
+function compare(oldBuild, newBuild, ...more) {
   return spawnSync(
     'node',
-    [join(root, 'tools/compare-builds.mjs'), oldBuild, newBuild, '--seeds', '10', '--skip-spawns'],
+    [
+      join(root, 'tools/compare-builds.mjs'),
+      oldBuild,
+      newBuild,
+      '--seeds',
+      '10',
+      '--skip-spawns',
+      ...more,
+    ],
     { encoding: 'utf8' },
   );
 }
@@ -77,3 +85,24 @@ for (const [name, pattern] of [
     }
   });
 }
+
+test('compare-builds divides a field of the new build by its --new-unit factor and still compares it', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'compare-builds-'));
+
+  try {
+    copyOfBuild(join(directory, 'old'));
+    copyOfBuild(join(directory, 'new'));
+    // Two copies of one build do not hold projectedX twice as large, so the converted field differs.
+    const result = compare(
+      join(directory, 'old'),
+      join(directory, 'new'),
+      '--new-unit',
+      'projectedX=2',
+    );
+
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stdout, /projectedX: /);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
