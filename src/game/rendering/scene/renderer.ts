@@ -65,7 +65,7 @@ export interface EntityRenderView {
   previousY: number;
   previousFacing: Facing;
   frame: number;
-  dirty: number;
+  dirty: boolean;
   dirtyLeft: number;
   dirtyRight: number;
   dirtyTop: number;
@@ -142,7 +142,7 @@ export class SceneRenderer {
     previousY: 0,
     previousFacing: Facing.Right,
     frame: 0,
-    dirty: 0,
+    dirty: false,
     dirtyLeft: 0,
     dirtyRight: 0,
     dirtyTop: 0,

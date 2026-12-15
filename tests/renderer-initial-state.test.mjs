@@ -28,5 +28,9 @@ test('a new renderer starts with the recorded values', () => {
   delete recorded.lastTileColumn;
   assert.ok(recorded.palettes.slice(160).every((entry) => entry === 0));
   recorded.palettes = recorded.palettes.slice(0, 160);
+  // A view's repaint flag was a count of changed fields; it is now whether any changed.
+  for (const view of recorded.entityViews) {
+    view.dirty = view.dirty !== 0;
+  }
   assert.deepEqual(initial(), recorded);
 });
