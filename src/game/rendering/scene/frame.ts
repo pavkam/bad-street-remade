@@ -65,6 +65,26 @@ const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 /** The last entity slot is the street prop, which is placed from a background region. */
 const PROP_SLOT = 4;
 
+/** What a view remembers of the entity it last drew. */
+type DrawnState = Pick<
+  EntityRenderView,
+  'frame' | 'previousFacing' | 'previousProjectedX' | 'previousRole' | 'previousY'
+>;
+
+/** Store the given fields in the view; true when any of them differed. */
+function storeDrawnState(view: EntityRenderView, next: Partial<DrawnState>): boolean {
+  let changed = false;
+
+  for (const field of Object.keys(next) as (keyof DrawnState)[]) {
+    if (view[field] !== next[field]) {
+      Object.assign(view, { [field]: next[field] });
+      changed = true;
+    }
+  }
+
+  return changed;
+}
+
 /** Two repaint boxes overlap, or touch on the left or top edge, as the original compared them. */
 function dirtyBoxesTouch(first: EntityRenderView, second: EntityRenderView): boolean {
   return !(
@@ -111,49 +131,10 @@ export class SceneFrames {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const view = requiredAt(renderer.entityViews, slot);
       const actor = requiredAt(entities.items, slot);
-      let changed = 0;
-      const record = <Field extends keyof typeof view>(
-        field: Field,
-        value: (typeof view)[Field],
-      ): void => {
-        if (view[field] !== value) {
-          view[field] = value;
-          changed++;
-        }
-      };
 
-      if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
-        const anchorY = renderer.propAnchorY();
+      view.dirty = this.updateDrawnState(view, actor, slot);
 
-        // The prop stands where the first artwork cell's owner is: its x in four-unit columns, with
-        // the page bit as the top bit, and a row one band below the anchor.
-        const pageBit = renderer.firstBandPastPage ? PAGE_COLUMN_BIT : 0;
-
-        record('previousProjectedX', ((renderer.firstBandX >>> 1) | pageBit) & COLUMN_MASK);
-        record('previousY', toByte(anchorY + PROP_BAND_OFFSET));
-        record('frame', actor.renderedFrame);
-        view.previousRole =
-          view.previousProjectedX === 0 || anchorY === 0 ? EntityRole.Unused : actor.role;
-      } else {
-        record('previousRole', actor.role);
-        record('previousProjectedX', Math.floor(actor.x / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS);
-        record('previousY', actor.y & EVEN_ROW_MASK);
-        record('previousFacing', actor.facing);
-        const oldFrame = view.frame;
-
-        record('frame', actor.renderedFrame);
-
-        if (slot === 0 && oldFrame !== actor.renderedFrame) {
-          view.originCorrection =
-            actor.animationFrame === PLAYER_POSE_WITH_OWN_ORIGIN
-              ? PLAYER_POSE_ORIGIN_CORRECTION
-              : actor.animationFrame;
-        }
-      }
-
-      view.dirty = changed;
-
-      if (changed === 0) {
+      if (!view.dirty) {
         continue;
       }
 
@@ -172,20 +153,72 @@ export class SceneFrames {
       }
 
       this.widenDirtyBox(view);
+      this.mergeTouchingDirtyBoxes(view, slot);
+    }
+  }
 
-      for (let other = slot + 1; other < ENTITY_CAPACITY; other++) {
-        const neighbour = requiredAt(renderer.entityViews, other);
+  /**
+   * Store what the slot would draw now (its column, row, facing and frame) in its view and report
+   * whether any of it changed. The street prop's view takes its column and row from the first
+   * artwork cell's owner and leaves its role and facing to the later check; the player's view also
+   * takes a new origin correction when its frame changes.
+   */
+  private updateDrawnState(view: EntityRenderView, actor: Entity, slot: number): boolean {
+    const { renderer } = this.game;
 
-        if (neighbour.dirty === 0 || !dirtyBoxesTouch(view, neighbour)) {
-          continue;
-        }
+    if (slot === PROP_SLOT && actor.assetVariant === ArtworkVariant.Prop) {
+      const anchorY = renderer.propAnchorY();
 
-        view.dirtyLeft = Math.min(view.dirtyLeft, neighbour.dirtyLeft);
-        view.dirtyTop = Math.min(view.dirtyTop, neighbour.dirtyTop);
-        view.dirtyRight = Math.max(view.dirtyRight, neighbour.dirtyRight);
-        view.dirtyBottom = Math.max(view.dirtyBottom, neighbour.dirtyBottom);
-        neighbour.dirty = 0;
+      // The prop stands where the first artwork cell's owner is: its x in four-unit columns, with
+      // the page bit as the top bit, and a row one band below the anchor.
+      const pageBit = renderer.firstBandPastPage ? PAGE_COLUMN_BIT : 0;
+      const changed = storeDrawnState(view, {
+        previousProjectedX: ((renderer.firstBandX >>> 1) | pageBit) & COLUMN_MASK,
+        previousY: toByte(anchorY + PROP_BAND_OFFSET),
+        frame: actor.renderedFrame,
+      });
+
+      view.previousRole =
+        view.previousProjectedX === 0 || anchorY === 0 ? EntityRole.Unused : actor.role;
+
+      return changed;
+    }
+
+    const oldFrame = view.frame;
+    const changed = storeDrawnState(view, {
+      previousRole: actor.role,
+      previousProjectedX: Math.floor(actor.x / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS,
+      previousY: actor.y & EVEN_ROW_MASK,
+      previousFacing: actor.facing,
+      frame: actor.renderedFrame,
+    });
+
+    if (slot === 0 && oldFrame !== actor.renderedFrame) {
+      view.originCorrection =
+        actor.animationFrame === PLAYER_POSE_WITH_OWN_ORIGIN
+          ? PLAYER_POSE_ORIGIN_CORRECTION
+          : actor.animationFrame;
+    }
+
+    return changed;
+  }
+
+  /** A changed view takes in the dirty box of each later changed view it touches, and clears it. */
+  private mergeTouchingDirtyBoxes(view: EntityRenderView, slot: number): void {
+    const { renderer } = this.game;
+
+    for (let other = slot + 1; other < ENTITY_CAPACITY; other++) {
+      const neighbour = requiredAt(renderer.entityViews, other);
+
+      if (!neighbour.dirty || !dirtyBoxesTouch(view, neighbour)) {
+        continue;
       }
+
+      view.dirtyLeft = Math.min(view.dirtyLeft, neighbour.dirtyLeft);
+      view.dirtyTop = Math.min(view.dirtyTop, neighbour.dirtyTop);
+      view.dirtyRight = Math.max(view.dirtyRight, neighbour.dirtyRight);
+      view.dirtyBottom = Math.max(view.dirtyBottom, neighbour.dirtyBottom);
+      neighbour.dirty = false;
     }
   }
 
@@ -314,7 +347,7 @@ export class SceneFrames {
       renderer.copyBottom = bottom;
 
       for (const slot of SPRITE_DRAW_ORDER) {
-        if (requiredAt(renderer.entityViews, slot).dirty !== 0) {
+        if (requiredAt(renderer.entityViews, slot).dirty) {
           renderer.renderClippedEntityBackgroundRectangle(sprites, buffers, slot);
         }
       }
