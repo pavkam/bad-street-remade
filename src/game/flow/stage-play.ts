@@ -7,7 +7,7 @@ import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
-import { SoundCueId, SoundSequence } from '../audio/sound-cues.js';
+import { SoundCueId } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
@@ -99,7 +99,7 @@ export class StagePlay {
     }
 
     if (state.audio.soundSequence === SoundCueId.Knockdown) {
-      state.audio.soundSequence = SoundSequence.Music;
+      state.audio.soundSequence = SoundCueId.StreetTheme;
     }
 
     state.session.active.completion = STAGE_HELD;
