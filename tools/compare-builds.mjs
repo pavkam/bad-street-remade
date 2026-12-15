@@ -1,0 +1,484 @@
+// Compares two builds of the game under injected impacts and signals.
+//
+//   node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns]
+//
+// A build is a checkout whose `npm run build` has been run (it holds `dist/` and
+// `tests/adapters/play-stage.mjs`). Both builds play the same scenarios with the same random
+// numbers and the same input; after every update a hash of every field of the five entity records and
+// the shared counters is compared. A refactoring of the actors is correct when no scenario differs.
+//
+// The scenarios: every fighter alone beside the player at two distances, crowds, the thrown objects
+// and effects, and five street openings, each with a random input script (walking, striking, jumping,
+// ducking) and seven random interventions: an entity loses its stamina, its timer runs out, its slot
+// is freed in the middle of its script, the player dies, an entity is hit by any impact or any signal
+// (lifts, knockbacks, transformations, links), with the player moved beside it half the time. Then
+// every spawn preset with every behavior, killed at several updates. Exit code 1 when anything
+// differs, with the first differing update and fields of the first differing scenarios.
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const DEFAULT_SEEDS = 40;
+const STREET_SEEDS = 6;
+const REPORTED = 5;
+const BUTTONS = { up: 1, down: 2, left: 4, right: 8, attack: 16 };
+const HOLDS = [
+  0,
+  BUTTONS.right,
+  BUTTONS.left,
+  BUTTONS.attack,
+  BUTTONS.right | BUTTONS.attack,
+  BUTTONS.left | BUTTONS.attack,
+  BUTTONS.up,
+  BUTTONS.up | BUTTONS.right,
+  BUTTONS.up | BUTTONS.left,
+  BUTTONS.up | BUTTONS.attack,
+  BUTTONS.down | BUTTONS.attack,
+  BUTTONS.down,
+  BUTTONS.attack | BUTTONS.right | BUTTONS.up,
+  BUTTONS.attack | BUTTONS.left | BUTTONS.up,
+  BUTTONS.down | BUTTONS.right,
+];
+const FIGHTERS = [
+  'MafiosoFromRight',
+  'MafiosoFromLeft',
+  'BasketBaller',
+  'GrannyFromRight',
+  'GrannyFromLeft',
+  'Gorilla',
+  'Bulldog',
+  'KarateGuy',
+  'Fatty',
+  'Scalper',
+  'InvisibleScalper',
+  'Motorcyclist',
+];
+const CROWDS = [
+  ['Bulldog', 'MafiosoFromRight'],
+  ['Gorilla', 'KarateGuy'],
+  ['BasketBaller', 'Fatty'],
+  ['GrannyFromRight', 'KarateGuy'],
+  ['GrannyFromLeft', 'GrannyFromRight'],
+  ['Bulldog', 'Gorilla'],
+  ['Bulldog', 'Motorcyclist', 'Scalper'],
+  ['Gorilla', 'Motorcyclist', 'Scalper'],
+  ['MafiosoFromLeft', 'MafiosoFromRight'],
+  ['KarateGuy', 'Fatty'],
+];
+const EFFECTS = [
+  'MafiosoBlade',
+  'GorillaAttack',
+  'GrannyPurse',
+  'KarateHands',
+  'Basketball',
+  'SpeechBubble',
+  'FlyingHeart',
+  'InvisibleProjectile',
+  'Bomb',
+];
+const STREET_ENTRIES = [
+  [1, 0],
+  [4, 0],
+  [6, 1],
+  [8, 0],
+  [9, 0],
+];
+const KILL_UPDATES = [-1, 0, 1, 4, 12, 40];
+const SPAWN_INPUTS = [
+  [0, 500],
+  [0, 20],
+  [16, 100],
+];
+const UNUSED_ROLE = 0xff;
+const SPAWN_UPDATES = 160;
+
+/** A small deterministic random source: `random(limit)` is an integer below `limit`. */
+function lcg(seed) {
+  let state = seed >>> 0;
+
+  return (limit) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+
+    return Math.floor((state / 2 ** 32) * limit);
+  };
+}
+
+/** Every field of an entity record, and the picture of a pose, as one line. */
+function rowOf(entity) {
+  const fields = [];
+
+  for (const [key, value] of Object.entries(entity)) {
+    if (value === undefined) {
+      fields.push(`${key}=unset`);
+    } else if (value !== null && typeof value === 'object') {
+      if ('image' in value) {
+        fields.push(`${key}=${value.image}`);
+      } else if (key === 'linked') {
+        fields.push(`linked=${value.slot}`);
+      }
+    } else {
+      fields.push(`${key}=${String(value)}`);
+    }
+  }
+
+  return fields.join(',');
+}
+
+async function load(directory) {
+  const root = resolve(directory);
+  const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
+  const [spawnPresets, action, streets, stage, components, motion] = await Promise.all([
+    here('dist/game/entities/spawn-presets.js'),
+    here('dist/game/actors/action.js'),
+    here('dist/scenarios/original-streets.js'),
+    here('tests/adapters/play-stage.mjs'),
+    here('dist/game/components.js'),
+    here('dist/game/entities/motion-rules.js'),
+  ]);
+
+  return {
+    presets: spawnPresets.SpawnPreset,
+    impacts: Object.values(action.Impact).filter((value) => typeof value === 'number'),
+    signals: Object.values(action.ActorSignal).filter((value) => typeof value === 'number'),
+    behaviors: Object.values(action.SpawnBehavior),
+    streets: streets.ORIGINAL_STREETS,
+    startCast: stage.startCast,
+    startStreet: stage.startStreet,
+    GameComponents: components.GameComponents,
+    MotionPhase: motion.MotionPhase,
+  };
+}
+
+/** Seven things that happen to the entities of a run at random updates. */
+function interventionsFor(build, seed, cast) {
+  const random = lcg(seed * 31 + 7);
+  const interventions = [];
+
+  for (let n = 0; n < 7; n++) {
+    const at = 10 + random(220);
+    const kind = random(9);
+    const slot = 1 + random(Math.max(1, cast));
+
+    interventions.push({
+      at,
+      // What an intervention picks (the impact, the signal, the side) is drawn when it happens.
+      apply(stage) {
+        const entity = stage.entities[slot];
+        const actor = stage.game.actors.get(slot);
+
+        if (!entity || entity.role === UNUSED_ROLE) {
+          return;
+        }
+
+        if (kind === 0) {
+          entity.health = 0;
+        } else if (kind === 1) {
+          entity.timeoutTrigger = 1;
+        } else if (kind === 2) {
+          entity.role = UNUSED_ROLE;
+        } else if (kind === 3) {
+          stage.entities[0].health = 0;
+        } else if (kind === 5 || kind === 6) {
+          actor?.requestImpact(build.impacts[random(build.impacts.length)]);
+        } else if (kind === 7) {
+          actor?.requestSignal(build.signals[random(build.signals.length)]);
+        } else if (kind === 8) {
+          if (actor) {
+            actor.requestImpact(build.impacts[random(build.impacts.length)]);
+            stage.entities[0].x = entity.x + (random(2) ? 12 : -12);
+          }
+        } else {
+          entity.x = Math.max(0, stage.entities[0].x + (random(2) ? 20 : -20));
+        }
+      },
+    });
+  }
+
+  return interventions;
+}
+
+/** Play a stage under a random input script and report one hash per update (or the rows, when asked). */
+function play(stage, seed, updates, interventions, keepRows) {
+  const pick = lcg(seed * 7919 + 13);
+  let held = 0;
+  let holdFor = 3;
+  const records = [];
+
+  stage.services.controls.readHeldButtons = () => held;
+
+  for (let update = 0; update < updates; update++) {
+    if (update % holdFor === 0) {
+      held = HOLDS[pick(HOLDS.length)];
+      holdFor = 2 + pick(5);
+    }
+
+    for (const intervention of interventions) {
+      if (intervention.at === update) {
+        intervention.apply(stage);
+      }
+    }
+
+    try {
+      stage.update();
+    } catch (error) {
+      records.push(`THROW ${error.message.slice(0, 80)}`);
+      break;
+    }
+
+    const rows = stage.entities.map(rowOf);
+    const shared = [
+      stage.game.audio.soundSequence,
+      stage.game.entities.jumpMomentum,
+      stage.game.entities.recovery?.ticksRemaining,
+    ].join('#');
+
+    records.push(
+      keepRows
+        ? { rows, shared }
+        : createHash('sha1')
+            .update(`${rows.join('|')}#${shared}`)
+            .digest('hex')
+            .slice(0, 10),
+    );
+  }
+
+  return records;
+}
+
+/** The scenarios, as named functions of a loaded build (so that both builds get the same ones). */
+function scenarios(seeds) {
+  const list = [];
+
+  for (let seed = 1; seed <= seeds; seed++) {
+    const playerX = [100, 70, 140][seed % 3];
+    const side = seed % 2 ? 1 : -1;
+
+    for (const name of FIGHTERS) {
+      for (const distance of [30, 60]) {
+        list.push({
+          id: `fight ${name} seed ${seed} distance ${distance}`,
+          run: (build, keepRows) =>
+            play(
+              build.startCast({
+                cast: [{ preset: build.presets[name], x: playerX + side * distance }],
+                playerX,
+                random: lcg(seed),
+              }),
+              seed,
+              360,
+              interventionsFor(build, seed, 1),
+              keepRows,
+            ),
+        });
+      }
+    }
+
+    for (const names of CROWDS) {
+      list.push({
+        id: `crowd ${names.join('+')} seed ${seed}`,
+        run: (build, keepRows) =>
+          play(
+            build.startCast({
+              cast: names.map((name, at) => ({
+                preset: build.presets[name],
+                x: playerX + 30 + 35 * at * side,
+              })),
+              playerX,
+              random: lcg(seed + 100),
+            }),
+            seed,
+            400,
+            interventionsFor(build, seed, names.length),
+            keepRows,
+          ),
+      });
+    }
+
+    for (const name of EFFECTS) {
+      list.push({
+        id: `effect ${name} seed ${seed}`,
+        run: (build, keepRows) =>
+          play(
+            build.startCast({
+              cast: [{ preset: build.presets[name], x: playerX + 40 }],
+              playerX,
+              random: lcg(seed + 200),
+            }),
+            seed,
+            200,
+            interventionsFor(build, seed, 1),
+            keepRows,
+          ),
+      });
+    }
+
+    if (seed <= STREET_SEEDS) {
+      for (const [streetId, checkpoint] of STREET_ENTRIES) {
+        list.push({
+          id: `street ${streetId} entry ${checkpoint} seed ${seed}`,
+          run: (build, keepRows) =>
+            play(
+              build.startStreet({
+                streets: build.streets,
+                streetId,
+                checkpoint,
+                random: lcg(seed + 400),
+              }),
+              seed,
+              700,
+              interventionsFor(build, seed, 3),
+              keepRows,
+            ),
+        });
+      }
+    }
+  }
+
+  return list;
+}
+
+/** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
+function spawnScenarios(oldBuild) {
+  const list = [];
+  const presets = Object.entries(oldBuild.presets).filter(([, value]) => typeof value === 'number');
+
+  for (const [presetName] of presets) {
+    for (const behavior of oldBuild.behaviors) {
+      for (const kill of KILL_UPDATES) {
+        for (const [hold, playerX] of SPAWN_INPUTS) {
+          list.push({
+            id: `spawn ${presetName} ${String(behavior)} killed at ${kill} holding ${hold} player ${playerX}`,
+            run(build, keepRows) {
+              const game = new build.GameComponents(() => 0);
+
+              game.entityAssets.resetEntityPool();
+              game.session.initializeEntityHeightLanes();
+              game.entities.items[0].x = playerX;
+
+              try {
+                const spawned = game.entityAssets.initializeEntityFromDescriptor(
+                  1,
+                  build.presets[presetName],
+                  behavior,
+                );
+
+                if (!spawned.initialized) {
+                  return ['not initialized'];
+                }
+              } catch (error) {
+                return [`THROW ${error.message.slice(0, 80)}`];
+              }
+
+              game.entities.items[1].motionPhase = build.MotionPhase.Continuous;
+              const services = game.actionFrames.createEntityActionServices({
+                controls: { readHeldButtons: () => hold },
+                redrawLives() {},
+              });
+              const records = [];
+
+              for (let update = 0; update < SPAWN_UPDATES; update++) {
+                if (update === kill) {
+                  game.entities.items[1].health = 0;
+                }
+
+                try {
+                  game.actionFrames.advanceEntityActionFrames(services);
+                } catch (error) {
+                  records.push(`THROW ${error.message.slice(0, 80)}`);
+                  break;
+                }
+
+                const rows = [rowOf(game.entities.items[1])];
+
+                records.push(
+                  keepRows
+                    ? { rows, shared: '' }
+                    : createHash('sha1').update(rows.join('|')).digest('hex').slice(0, 10),
+                );
+              }
+
+              return records;
+            },
+          });
+        }
+      }
+    }
+  }
+
+  return list;
+}
+
+/** The first update at which two recorded runs differ, with the fields that differ in it. */
+function firstDifference(oldRecords, newRecords) {
+  const length = Math.max(oldRecords.length, newRecords.length);
+
+  for (let update = 0; update < length; update++) {
+    const before = oldRecords[update];
+    const after = newRecords[update];
+
+    if (JSON.stringify(before) === JSON.stringify(after)) {
+      continue;
+    }
+
+    if (typeof before === 'string' || typeof after === 'string' || !before || !after) {
+      return `update ${update}: ${JSON.stringify(before)} against ${JSON.stringify(after)}`;
+    }
+
+    const changes = [];
+
+    before.rows.forEach((row, slot) => {
+      const now = new Map(after.rows[slot]?.split(',').map((field) => field.split('=')));
+
+      for (const field of row.split(',')) {
+        const [name, value] = field.split('=');
+
+        if (now.get(name) !== value) {
+          changes.push(`slot ${slot} ${name}: ${value} against ${now.get(name)}`);
+        }
+      }
+    });
+
+    if (before.shared !== after.shared) {
+      changes.push(`shared counters: ${before.shared} against ${after.shared}`);
+    }
+
+    return `update ${update}: ${changes.slice(0, 6).join('; ')}`;
+  }
+
+  return 'no difference';
+}
+
+const [oldDirectory, newDirectory, ...options] = process.argv.slice(2);
+
+if (!oldDirectory || !newDirectory) {
+  console.error(
+    'Usage: node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns]',
+  );
+  process.exit(2);
+}
+
+const seedsAt = options.indexOf('--seeds');
+const seeds = seedsAt >= 0 ? Number(options[seedsAt + 1]) : DEFAULT_SEEDS;
+const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDirectory)]);
+const all = [
+  ...scenarios(seeds),
+  ...(options.includes('--skip-spawns') ? [] : spawnScenarios(oldBuild)),
+];
+const differing = [];
+
+for (const scenario of all) {
+  if (
+    JSON.stringify(scenario.run(oldBuild, false)) !== JSON.stringify(scenario.run(newBuild, false))
+  ) {
+    differing.push(scenario);
+  }
+}
+
+for (const scenario of differing.slice(0, REPORTED)) {
+  console.log(
+    `${scenario.id}: ${firstDifference(scenario.run(oldBuild, true), scenario.run(newBuild, true))}`,
+  );
+}
+
+console.log(`${all.length} scenarios, ${differing.length} differ`);
+process.exitCode = differing.length > 0 ? 1 : 0;
