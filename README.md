@@ -54,6 +54,8 @@ This command builds two temporary copies with their own lockfiles. One contains 
 
 ## Runtime
 
+For a guided tour of `src/` (how a frame is produced and where each kind of content lives), read the [architecture guide](docs/architecture.md).
+
 [BrowserGame](src/game.ts) owns keyboard events, Canvas and timing, and hands sound to a [Web Audio speaker](src/game/audio/web-audio-speaker.ts). [BadstrGame](src/game/controller.ts) runs the session loop, the clock and key polling; the title menu, the stage loop and the attract demo are separate flows in [src/game/flow](src/game/flow). [Session state](src/game/session) holds players, scores, the HUD and the high-score table. [Levels](src/game/levels) own progression and select the street, cast and encounters; a [level registry](src/game/levels/registry.ts) holds the ten streets and a game or test can be given a registry with another street, and likewise a list of actor classes with another enemy. [Actors](src/game/actors) own movement choices, reactions and lifecycle. The [bundled artwork](assets/graphics) includes individual sprites, the one-sheet [screen font](assets/graphics/font.bmp), the 640 × 200 publisher splash, and editable 320 × 200 title pictures for both graphics modes.
 
 Entity records keep the original's byte arithmetic as explicit rules: `x` wraps in a 512-unit world, pixel and row quantities wrap at 256, and health and pending steps are signed ([coordinates](src/game/entities/coordinates.ts)). Each enemy is data plus one behaviour class; the [enemy guide](docs/authoring-enemies.md) walks through a worked example, and [artwork variants](src/data/artwork-rules.ts) claim the sprite budget regions that decide which enemies can share a screen.
