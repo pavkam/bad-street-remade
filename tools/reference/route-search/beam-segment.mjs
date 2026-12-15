@@ -15,6 +15,8 @@
 // Usage: TAG_ROOT=<built tag checkout> node tools/reference/route-search/beam-segment.mjs LEVEL SEED WIDTH HOLD MAXF
 import { Sim } from './sim.mjs';
 import { writeFileSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const level = +process.argv[2] || 4,
   seed = +process.argv[3] || 1,
   B = +process.argv[4] || 6,
@@ -70,10 +72,24 @@ function fitness(f, start) {
     40 * col +
     score * 0.2 -
     (+process.env.ENW || 0) * en +
+    (+process.env.CPW || 0) * f[1] +
+    drawBonus() +
     heartBonus(f) +
     scal +
     rand() * 3
   );
+}
+// DRAWW: the original's bound-200 random results follow a doubling chain that only depends on how many
+// requests came before, so a scalper's heart (a roll of at least 150) needs a given number of requests
+// first. Rewards each bound-200 request since the start of the search, up to DRAWMAX.
+let drawsStart = 0;
+function drawBonus() {
+  const weight = +process.env.DRAWW || 0;
+  if (!weight) {
+    return 0;
+  }
+  const n = sim.random.slice(drawsStart).filter((r) => r[1] === 200).length;
+  return weight * Math.min(n, +process.env.DRAWMAX || 4);
 }
 // Stamina pick-ups: while hurt, being close to a flying heart (role 16) is worth HEARTW per unit.
 function heartBonus(f) {
@@ -165,6 +181,7 @@ function run(node, act) {
   }
   return { dead, f, held, rec: edges.map(([k, p]) => [frame0, k, p]) };
 }
+drawsStart = sim.random.length;
 const t0 = Date.now();
 let best = null;
 const baseFrame = beam[0].frame;
@@ -257,7 +274,7 @@ for (let step = 0; sim.frame < maxF; step++) {
 }
 if (best) {
   writeFileSync(
-    process.env.OUT || `beam-${level}-${seed}.json`,
+    process.env.OUT || join(tmpdir(), `beam-${level}-${seed}.json`),
     JSON.stringify({ level, seed, B, K, frames: best.frame, inputs: best.inputs }),
   );
   console.log(
