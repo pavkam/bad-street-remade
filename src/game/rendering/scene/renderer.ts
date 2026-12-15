@@ -4,7 +4,7 @@ import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';
 import { Facing } from '../../game-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
-import { BYTE_MASK, LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
+import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import type { GameComponents } from '../../components.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../tiles.js';
@@ -13,7 +13,9 @@ import {
   type BackgroundSource,
   EDGE_MASK_CELL,
   EDGE_MASK_GLYPH,
+  EMPTY_BOX,
   type EntityRenderView,
+  type TileCursor,
 } from './view.js';
 
 const TILE_SIDE = 8;
@@ -38,6 +40,8 @@ const REGION_Y_ALIGNMENT = 254;
 const BOUNDARY_RESPONSE_SHAKE_COUNT = 10;
 const TILE_LAYER_CELLS = 1024;
 
+/** The world is two pages of 256 scene units. */
+const PAGE_UNITS = 256;
 const PLAYER_ORIGIN_CORRECTION = 6;
 
 /** SceneRenderer owns the tile planes, repaint bookkeeping and the draw into the work layers. */
@@ -100,20 +104,14 @@ export class SceneRenderer {
   /** An empty view has its box inverted (left > right, top > bottom) so any real box widens it. */
   entityViews: EntityRenderView[] = Array.from({ length: 5 }, (_, slot) => ({
     originCorrection: slot === 0 ? PLAYER_ORIGIN_CORRECTION : 0,
-    left: BYTE_MASK,
-    right: 0,
-    top: BYTE_MASK,
-    bottom: 0,
+    box: { ...EMPTY_BOX },
     previousRole: 0,
     previousProjectedX: 0,
     previousY: 0,
     previousFacing: Facing.Right,
     frame: 0,
     dirty: false,
-    dirtyLeft: 0,
-    dirtyRight: 0,
-    dirtyTop: 0,
-    dirtyBottom: 0,
+    dirtyBox: { left: 0, right: 0, top: 0, bottom: 0 },
   }));
 
   /** Where each line is in the work buffers; replaced when a profile initialises its buffers. */
@@ -125,8 +123,6 @@ export class SceneRenderer {
   paletteBackground = 0;
   paletteForegroundA = 0;
   paletteForegroundB = 0;
-  tileLine = 0;
-  firstTileColumn = 0;
   /**
    * Where the next rectangle gets its background: freshly drawn from the tile planes (and then
    * remembered in the cache), or restored from the cache of the last tile draw.
@@ -135,14 +131,29 @@ export class SceneRenderer {
   /** Whether the first artwork cell's owner lies beyond the first 256 units of the world. */
   firstBandPastPage = false;
   firstBandX = 0;
+  /** The first artwork cell's owner x across both pages of the world (0 to 511). */
+  get firstBandWorldX(): number {
+    return this.firstBandX + (this.firstBandPastPage ? PAGE_UNITS : 0);
+  }
+
   firstBandY = 0;
   framePulse = 0;
   copyBottom = 0;
   copyTop = 0;
-  colorRow = 0;
-  tileRow = 0;
-  rectangleWidth = 0;
-  paletteRow = 0;
+  /**
+   * Where the tile walk of the current rectangle stands: the tile and colour rows and line it is on,
+   * its first column and width, and its palette row. A cached redraw reuses the palette row of the
+   * last tile draw.
+   */
+  cursor: TileCursor = {
+    tileLine: 0,
+    tileRow: 0,
+    colorRow: 0,
+    firstTileColumn: 0,
+    rectangleWidth: 0,
+    paletteRow: 0,
+  };
+
   constructor(readonly game: GameComponents) {}
 
   /**
@@ -236,23 +247,23 @@ export class SceneRenderer {
   private renderTileRectangle(buffers: VideoBuffers): void {
     const row = Math.floor(this.clipTop / TileGrid.TileHeight) * TileGrid.Columns;
 
-    this.tileLine = this.clipTop % 8;
-    this.tileRow = row;
+    this.cursor.tileLine = this.clipTop % 8;
+    this.cursor.tileRow = row;
 
-    this.colorRow = row;
+    this.cursor.colorRow = row;
     const first = Math.floor(this.clipLeft / TileGrid.SceneTileWidth);
     const last = Math.floor((this.clipRight - 1) / TileGrid.SceneTileWidth);
     const width = last - first + 1;
 
     this.clipLeft = first * TileGrid.SceneTileWidth;
     this.clipRight = Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-    this.firstTileColumn = first;
-    this.rectangleWidth = width;
+    this.cursor.firstTileColumn = first;
+    this.cursor.rectangleWidth = width;
 
     if (this.backgroundSource === 'tiles') {
       const palettes = first * TileGrid.PaletteEntries;
 
-      this.paletteRow = palettes;
+      this.cursor.paletteRow = palettes;
 
       for (let cell = 0; cell < width; cell++) {
         const color = requiredAt(this.overlayTiles, row + first + cell);

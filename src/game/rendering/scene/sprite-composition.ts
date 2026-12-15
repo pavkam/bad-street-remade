@@ -31,15 +31,15 @@ export function composeEntitySprites(
     }
 
     if (
-      Math.max(0, view.left - SPRITE_MARGIN_COLUMNS) >= renderer.clipRight ||
-      toByte(view.right - SPRITE_MARGIN_COLUMNS) <= renderer.clipLeft
+      Math.max(0, view.box.left - SPRITE_MARGIN_COLUMNS) >= renderer.clipRight ||
+      toByte(view.box.right - SPRITE_MARGIN_COLUMNS) <= renderer.clipLeft
     ) {
       continue;
     }
 
     if (
-      toByte(view.top - SPRITE_MARGIN_ROWS) >= renderer.clipBottom ||
-      toByte(view.bottom - SPRITE_MARGIN_ROWS) <= renderer.clipTop
+      toByte(view.box.top - SPRITE_MARGIN_ROWS) >= renderer.clipBottom ||
+      toByte(view.box.bottom - SPRITE_MARGIN_ROWS) <= renderer.clipTop
     ) {
       continue;
     }
@@ -51,8 +51,8 @@ export function composeEntitySprites(
     renderer.game.spriteRenderer.paintSprite(
       requiredAt(sprites, frame),
       {
-        x: view.right - renderer.game.geometry.frameDefinition(frame).drawn.width,
-        y: view.top,
+        x: view.box.right - renderer.game.geometry.frameDefinition(frame).drawn.width,
+        y: view.box.top,
         mirrored: entity.facing !== Facing.Right,
         rowCount,
       },
@@ -83,13 +83,13 @@ export function repaintEntityFromCache(
   entity: number,
 ): void {
   const view = requiredAt(renderer.entityViews, entity);
-  const top = Math.max(view.dirtyTop, renderer.copyTop);
+  const top = Math.max(view.dirtyBox.top, renderer.copyTop);
 
   renderer.setCurrentRectangle({
-    left: view.dirtyLeft,
-    right: toByte(view.dirtyRight + (top < STREET_FIRST_LINE ? HUD_REPAINT_EXTRA_UNITS : 0)),
+    left: view.dirtyBox.left,
+    right: toByte(view.dirtyBox.right + (top < STREET_FIRST_LINE ? HUD_REPAINT_EXTRA_UNITS : 0)),
     top,
-    bottom: Math.min(view.dirtyBottom, renderer.copyBottom),
+    bottom: Math.min(view.dirtyBox.bottom, renderer.copyBottom),
   });
   renderer.backgroundSource = 'cache';
   composeEntitySprites(renderer, sprites, buffers);
