@@ -129,7 +129,7 @@ Look at [src/scenarios/street-five.ts](../src/scenarios/street-five.ts) for a st
 
 ### Checking the artwork budget and the entity cap
 
-Two limits are invisible in the script. Only five entities fit (the player takes one), and two kinds whose artwork claims the same tiles cannot be on screen together (the lower-left and lower-right enemy positions are each other's twin, so two ordinary enemies fit, a third does not; the tall basket baller, the full-field motorcyclist and the speech bubble claim more). When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
+Three limits are invisible in the script. Only two enemies (a speech bubble counts as one) can be on screen at once, so a third waits; only five entities fit (the player takes one); and the full-field motorcyclist fits only when no other enemy is on screen (any two ordinary or tall enemies fit side by side). When a spawn finds no room the engine retries it on the next update, or skips it in a repeating wave, and nothing says so. [`checkStreetArtwork`](../src/game/streets/artwork-check.ts) runs the scenario against a recording scene and names the street, the entry, the wave (the label of its first spawn), the spawn and the spawns holding what it needs:
 
 ```js
 import { checkStreetArtwork } from './dist/game/streets/artwork-check.js';
