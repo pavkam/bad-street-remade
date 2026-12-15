@@ -1,8 +1,8 @@
-import { GORILLA_MOVES } from '../../data/actor-animations/gorilla.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from './action.js';
-import { Facing } from '../entities/motion-rules.js';
-import type { ActorSequence } from './actor.js';
-import { CombatantActor } from './combatant.js';
+import { GORILLA_MOVES } from './moves.js';
+import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { Facing } from '../../entities/motion-rules.js';
+import type { ActorSequence } from '../actor.js';
+import { CombatantActor } from '../combatant.js';
 
 /** The renderer's response count after the gorilla's throw. */
 const SHORT_RENDERER_RESPONSE = 5;

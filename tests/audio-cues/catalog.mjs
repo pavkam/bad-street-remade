@@ -116,6 +116,8 @@ export async function originalScoreRecords(root) {
 
 /** Families whose moves moved beside their actor class. */
 const MOVES_MODULE = {
+  gorilla: 'game/actors/gorilla/moves.js',
+  'gorilla-attack': 'game/actors/gorilla/attack-moves.js',
   granny: 'game/actors/granny/moves.js',
   bulldog: 'game/actors/bulldog/moves.js',
 };

@@ -3,7 +3,7 @@ import { playerPoses } from './poses/player.js';
 import { mafiosoPoses } from './poses/mafioso.js';
 import { basketBallerPoses } from './poses/basket-baller.js';
 import { grannyPoses } from '../game/actors/granny/poses.js';
-import { gorillaPoses } from './poses/gorilla.js';
+import { gorillaPoses } from '../game/actors/gorilla/poses.js';
 import { bulldogPoses } from '../game/actors/bulldog/poses.js';
 import { karatePoses } from './poses/karate.js';
 import { fattyPoses } from './poses/fatty.js';
