@@ -391,3 +391,11 @@ Turning every counted stretch into a plain `for` loop was tried and is wrong, so
 ## The sound no-restart flag (`Actor.sound`, #670 item 1)
 
 Removed: `SOUND_NO_RESTART_FLAG = 128` and the `selection % 128` it needed. Writer trace: every cue an actor requests is a `SoundCueId` (23 cues, largest selector 23), taken from authored move data; the only request that ever carried the bit was the audio-cues capture's `21: [6, 139]` (128 + 11), which is now sent as 11. The flag could not change a result: it ignored a request for the cue already playing, and a request for the cue already playing has equal priority and is ignored by the strictly-greater test anyway.
+
+## The scratch bytes `EntityPool.interactionNear` and `interactionFar` (#721)
+
+Removed from `src/game/entities/pool.ts`, with their two writers: the hurt extent's edges in `EntityGeometry.overlapsEntityInteractionHorizontally` (now `hurtExtentOf(candidate)`, a result) and the facing comparison in `Actor.face` ('linked' and 'linked-bearing', a local).
+
+Reader trace in the original (`game/badstr.exe`, `dos-verification-v1`): the data offsets 30101 (near) and 30102 (far), 0x7595 and 0x7596, appear as direct operands only in the routine bodies that write them. Near: writes at file offsets 0x37b8 and 0x37dd, one read at 0x37f6, all in the hit-test routine. Far: writes at 0x37ad, 0x37c2, 0x37d3, one read at 0x37ba, 0x37f0 in the same routine, and a write at 0x4c50 with its read at 0x4c5e (the facing comparison, `cmp al,[7596]`). Eleven occurrences in all, every read follows its own routine's write; no other code touches the bytes. They are scratch registers of two routines. TypeScript: no reader in `src/` (the full-source search of #721). Tests keep recording the two values through `tests/adapters/recorded-interaction.mjs`, which shadows them from `hurtExtentOf` and the facing comparison; the pins are unchanged.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts` (and `geometry.ts`, `actors/actor.ts`).

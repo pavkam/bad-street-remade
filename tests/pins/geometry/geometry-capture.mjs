@@ -1,5 +1,9 @@
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
-import { projectedFromPixels, recordedInteraction } from '../../adapters/projected.mjs';
+import { projectedFromPixels } from '../../adapters/projected.mjs';
+import {
+  recordedInteractionFar,
+  recordedInteractionNear,
+} from '../../adapters/recorded-interaction.mjs';
 import { poseOfRecordedFrame, setRecordedFrames } from '../../adapters/recorded-poses.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
@@ -125,8 +129,8 @@ function state(game) {
   return JSON.stringify([
     entities.items.map(recordedEntity),
     entities.framesPending,
-    recordedInteraction(entities.interactionNear),
-    recordedInteraction(entities.interactionFar),
+    recordedInteractionNear(entities),
+    recordedInteractionFar(entities),
     entities.playerAnchorCorrection,
     edgeOwnerState(game),
     renderer.firstBandX,
@@ -198,8 +202,8 @@ function extents(game) {
 
     table[candidateFrame] = {
       horizontal,
-      near: recordedInteraction(game.entities.interactionNear),
-      far: recordedInteraction(game.entities.interactionFar),
+      near: recordedInteractionNear(game.entities),
+      far: recordedInteractionFar(game.entities),
       vertical: edges.length === 0 ? [] : [edges[0], edges[edges.length - 1], edges.length],
     };
   }
