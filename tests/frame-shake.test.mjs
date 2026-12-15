@@ -81,10 +81,6 @@ test('the recorded countdown agrees: any count above zero shakes once at the nex
     assert.equal(
       await shakesOf((response, hit) => {
         hit.request(count);
-
-        if (count > 0) {
-          response.requestShake();
-        }
       }, 4),
       shakes,
       `count ${String(count)}`,
