@@ -1,6 +1,7 @@
 // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
+import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import {
@@ -108,14 +109,14 @@ function actorSnapshot(game, slot) {
     game.entities.items[slot];
 
   return [
-    role ?? 255,
+    roleByte(role),
     variantNumber(artwork),
     variantNumber(previousArtwork),
     x,
     y,
     health,
     linked.slot,
-    spawnPreset,
+    presetNumber(spawnPreset ?? SpawnPreset.Player),
   ].join(',');
 }
 
@@ -175,7 +176,7 @@ export function captureAssetAllocation() {
         [
           outcome(result, request),
           fresh.entities.items
-            .map((actor) => `${actor.role ?? 255}:${variantNumber(actor.artwork)}`)
+            .map((actor) => `${roleByte(actor.role)}:${variantNumber(actor.artwork)}`)
             .join(' '),
           ownerSnapshot(fresh) === releasedBefore,
         ].join('|'),
@@ -201,7 +202,7 @@ export function captureAssetAllocation() {
   const spawn = [];
 
   for (const [first, second] of configurations(2, VARIANTS)) {
-    for (const preset of Object.values(SpawnPreset).filter((value) => typeof value === 'number')) {
+    for (const preset of RECORDED_PRESETS) {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
@@ -209,7 +210,7 @@ export function captureAssetAllocation() {
 
       spawn.push(
         [
-          preset,
+          presetNumber(preset),
           result.initialized,
           result.accepted,
           result.entity,
@@ -260,7 +261,7 @@ export function captureAssetAllocation() {
     fresh.entities.items[1].role = undefined;
     const c = fresh.entityAssets.initializeEntityFromDescriptor(3, second);
 
-    props[`${first}>${second}`] = [a, b, c].map(
+    props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
       (result) => `${result.initialized}/${result.accepted}`,
     );
   }

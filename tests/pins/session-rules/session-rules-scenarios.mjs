@@ -249,7 +249,9 @@ function lifecycle() {
       const recorded = trackCompletion(session, script.countdown);
 
       session.active.checkpoint = 2;
-      entities.items[entities.playerEntitySlot].role = script.playing ? EntityKind.Player : 255;
+      entities.items[entities.playerEntitySlot].role = script.playing
+        ? EntityKind.Player
+        : undefined;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
       const outcome = await session.stageOutcome({

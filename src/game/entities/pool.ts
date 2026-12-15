@@ -65,7 +65,7 @@ export interface Entity {
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
   blowDirection: ActorDirection;
   /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
-  role: number | undefined;
+  role: EntityKind | undefined;
   /** Timer steps left before the actor times out; null for an actor without a timer. */
   timeout: number | null;
   timeoutTrigger: number;
@@ -86,7 +86,7 @@ export interface Entity {
   artwork: AssetVariantDefinition | undefined;
   animationFrame: number;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
-  spawnPreset: number;
+  spawnPreset: string | undefined;
   /** The fractional part of x, in subpixels (256ths of a world unit). */
   xFraction: number;
   /**
@@ -206,7 +206,7 @@ export class EntityPool {
     groundRow: 0,
     artwork: ArtworkVariant.TallLeft,
     animationFrame: 0,
-    spawnPreset: 0,
+    spawnPreset: undefined,
     xFraction: 0,
     projectedX: 0,
     committedPose: INITIAL_POSE,
@@ -277,7 +277,7 @@ export class EntityPool {
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
   resetForNewSession(): void {
     for (const actor of this.items.slice(0, ENTITY_CAPACITY)) {
-      actor.role = 0;
+      actor.role = EntityKind.Player;
       actor.health = 0;
       actor.direction = ActorDirection.Right;
       actor.horizontalDelta = 0;
@@ -379,7 +379,7 @@ export class EntityPool {
     return [...this.enemies()].length;
   }
 
-  countActiveEntitiesAndPresetMatches(preset: number): {
+  countActiveEntitiesAndPresetMatches(preset: string): {
     active: number;
     matching: number;
   } {

@@ -1,5 +1,7 @@
 import { buttonsOf, maskOf } from '../../adapters/buttons.mjs';
 import { byteOfCompletion, completionOfByte } from '../../adapters/stage-completion.mjs';
+import { kindOfNumber, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
+import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { hitResponseOf, trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
@@ -170,7 +172,7 @@ function opponentPanel() {
               const actor = entities.items[index];
               const live = (liveMask >> index) & 1;
 
-              actor.role = live ? 3 : undefined;
+              actor.role = live ? EntityKind.MafiosoBlade : undefined;
               actor.artwork = variantAt(variants[index]);
               actor.health = 6;
             }
@@ -292,7 +294,7 @@ function workspaceReset() {
   input.controls = buttonsOf(31);
   entities.items.forEach((actor, index) =>
     Object.assign(actor, {
-      role: index,
+      role: kindOfNumber(index),
       health: 5 + index,
       x: 70 + index,
       y: 80,
@@ -345,7 +347,7 @@ function workspaceReset() {
         motionRate,
         actionMode,
       }) => [
-        role ?? 255,
+        roleByte(role),
         health,
         x,
         y,

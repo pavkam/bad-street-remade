@@ -11,7 +11,6 @@ import {
   rolesOf,
 } from '../dist/game/actors/families.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { startCast } from './adapters/play-stage.mjs';
 import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { sheet } from '../dist/game/actors/mafioso/poses.js';
@@ -21,8 +20,8 @@ import { EntityKind } from '../dist/game/entities/kinds.js';
 // Proves a new enemy can be authored from a sprite set, moves, a hit and one behaviour class,
 // and spawned by a scenario, without editing the engine, renderer or pool: every piece is
 // registered through the definitions and the actor class list a game is constructed with.
-const BRAWLER_KIND = Object.keys(EntityKind).length;
-const BRAWLER_PRESET = Object.keys(SpawnPreset).length / 2;
+const BRAWLER_KIND = 'brawler';
+const BRAWLER_PRESET = 'brawler';
 const BRAWLER_HIT = interactionsOf(FAMILIES).length;
 const MAFIOSO = rolesOf(FAMILIES)[EntityKind.Mafioso];
 const poses = sheet.poses;
@@ -125,8 +124,8 @@ test('the brawler is drawn from the mafioso sprite set', () => {
 });
 
 test('registering the brawler leaves the shipped families untouched', () => {
-  assert.equal(rolesOf(FAMILIES).length, BRAWLER_KIND);
-  assert.equal(Object.keys(ACTOR_CLASSES).length, BRAWLER_KIND);
+  assert.equal(rolesOf(FAMILIES)[BRAWLER_KIND], undefined);
+  assert.equal(ACTOR_CLASSES[BRAWLER_KIND], undefined);
   assert.equal(actorSpawns[BRAWLER_PRESET], undefined);
   assert.equal(interactionsOf(FAMILIES).length, BRAWLER_HIT);
 });
