@@ -194,6 +194,15 @@ Move decisions that depend on the player or on chance go through `this` helpers
 (`horizontalPlayerDistance()`, `randomAtLeast(threshold)`). Never call `Math.random` in an actor; the game
 injects its random source and the replays rely on the order of draws.
 
+### Throwing something
+
+An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.spawn(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the thrown thing's artwork cannot share the screen, and the throw then does not happen, so branch on it as the mafioso does. A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
+
+- `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
+- `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
+
+`xOffset` and `yOffset` are in scene units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A new projectile needs its own kind and class (`EffectActor` in `src/game/actors/effect.ts` is the base the ball uses), which this guide does not cover yet.
+
 ## 6. Registering
 
 A game is built from its families of actors (and its streets), both injectable. Nothing global is
