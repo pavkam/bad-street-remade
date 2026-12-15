@@ -34,13 +34,13 @@ const SUPPRESS_MENU_NUMBERS: ReadonlySet<GameKey> = new Set([
 export type KeyPollResult =
   { exited: true; exitCode: number } | { exited: false; key: string | undefined };
 
-/** A key can change a held control immediately and leave a separate buffered menu press. */
 /** What the keyboard needs of the game: the held buttons and the sound switches. */
 export interface GameKeyboardContext {
   readonly input: Pick<GameInput, 'heldButtons'>;
   readonly audio: Pick<ScorePlayer, 'soundEnabled' | 'musicEnabled'>;
 }
 
+/** A key can change a held control immediately and leave a separate buffered menu press. */
 export class GameKeyboard {
   private readonly queued: string[] = [];
   lastChange: { key: GameKey; pressed: boolean } | undefined;
