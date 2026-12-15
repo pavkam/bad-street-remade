@@ -140,7 +140,7 @@ function randomizeEntities(game, random) {
     // Every writer of the mode (in the game and in the original) stores 0, 1 or 2.
     actor.boundaryMode = pick(random, [0, 1, 2]);
     setRecorded(actor, 'boundaryState', pick(random, [0, 1, 255]));
-    actor.linkedAnchorX = random(256);
+    actor.strikerAnchorX = random(256);
     actor.actionMode = random(3);
     actor.actionLockTicks = random(2);
     setRecorded(actor, 'direction', random(2) ? 255 : 0);

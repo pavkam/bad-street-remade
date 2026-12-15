@@ -333,7 +333,7 @@ const DETAILED_EXTRA = {
         const move = COMBAT_MOVES.transformedHitReaction;
 
         actor.replaceAsset(move.transformVariant);
-        actor.state.savedArtwork = actor.state.previousArtwork;
+        actor.state.untransformedArtwork = actor.state.previousArtwork;
         actor.replaceAsset(move.curledVariant);
         yield* restoreTransformedAsset(actor);
       })(),

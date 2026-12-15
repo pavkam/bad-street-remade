@@ -331,8 +331,8 @@ export abstract class Actor {
     }
 
     linked.blowDirection = this.state.direction;
-    linked.linkedAnchorDelta = interaction.anchor ?? null;
-    linked.linkedAnchorX = wrapPage(this.state.x);
+    linked.anchorShift = interaction.anchor ?? undefined;
+    linked.strikerAnchorX = wrapPage(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
     this.game.actors.create(found.slot).linkedTo(this.state);
@@ -375,10 +375,19 @@ export abstract class Actor {
     this.state.health = Math.max(0, this.state.health - damage);
   }
 
-  replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
+  /**
+   * Takes the artwork `variant`, or goes back to the one held before the last replacement
+   * (`'previous'`) or before the transformation (`'untransformed'`).
+   */
+  replaceAsset(variant: AssetVariantDefinition | 'previous' | 'untransformed'): boolean {
+    const wanted = {
+      previous: this.state.previousArtwork,
+      untransformed: this.state.untransformedArtwork,
+    };
+
     return this.game.entityAssets.replaceEntityAssetVariant(
       this.slot,
-      variant === 'previous' ? this.state.previousArtwork : variant,
+      typeof variant === 'string' ? wanted[variant] : variant,
     );
   }
 

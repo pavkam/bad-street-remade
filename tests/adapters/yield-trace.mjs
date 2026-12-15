@@ -307,6 +307,12 @@ function recordedArguments(name, args) {
     return args.map((passes) => passes - 2);
   }
 
+  if (name === 'replaceAsset') {
+    // The way back to the artwork before a transformation was recorded as the previous one, which the
+    // transformation had set to it just before.
+    return args.map((variant) => (variant === 'untransformed' ? 'previous' : variant));
+  }
+
   if (name === 'sound') {
     return args.map(selectorOfCue);
   }
