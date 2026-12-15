@@ -305,6 +305,21 @@ function withRemovedMoves(authored, removed) {
   );
 }
 
+/** The player's table ends with the held guard, which the game no longer has (held-guard.mjs). */
+async function withHeldGuard(moves) {
+  const { step } = await import('../../../dist/game/actors/shared/frames.js');
+  const { actorPoses } = await import('../../../dist/game/actors/sheets.js');
+  const poses = actorPoses[EntityKind.Player].poses;
+
+  return {
+    ...moves,
+    heldGuard: {
+      duck: { frame: step(poses.GuardBent, { hold: 2 }), shiftBefore: -20 },
+      ready: { frame: step(poses.Ready), shiftBefore: 20 },
+    },
+  };
+}
+
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
@@ -315,7 +330,7 @@ export async function legacyMoves(module) {
   const moves = await withRecordedTuning(
     module,
     module === 'player/moves'
-      ? withRemovedMoves(authored, (await removedMoves()).player)
+      ? await withHeldGuard(withRemovedMoves(authored, (await removedMoves()).player))
       : authored,
   );
 

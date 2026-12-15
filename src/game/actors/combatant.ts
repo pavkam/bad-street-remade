@@ -1,4 +1,4 @@
-import { heldGuard, standardExit, timedRemoval } from './combat/locomotion.js';
+import { standardExit, timedRemoval } from './combat/locomotion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { restoreTransformedAsset, transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
@@ -73,8 +73,6 @@ export abstract class CombatantActor extends Actor {
         return this.select(() => heldStrikeReaction(this), 'impact:HeldStrike');
       case Impact.Low:
         return this.select(() => lowHitReaction(this), 'impact:Low');
-      case Impact.Guard:
-        return this.select(() => heldGuard(this), 'impact:Guard');
       case Impact.Transform:
         return this.select(() => transformedHitReaction(this), 'impact:Transform');
     }

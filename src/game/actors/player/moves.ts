@@ -14,9 +14,6 @@ const poses = sheet.poses;
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
 
-/** How far the guard ducks back from the strike line before standing ready again. */
-const GUARD_SHIFT = 20;
-
 const rising = (verticalStep: number): ActorFrame => step(poses.Rising, { shift: verticalStep });
 
 /** Vertical displacement of each update of a jump; the first update may set the horizontal speed. */
@@ -296,10 +293,5 @@ export const moves = {
       step(poses.Grounded, { hold: 4 }),
       step(poses.FallingSeated, { hold: 2 }),
     ],
-  },
-  /** Ducks back out of the strike line, then holds the ready pose until the command changes. */
-  heldGuard: {
-    duck: { frame: step(poses.GuardBent, { hold: 2 }), shiftBefore: -GUARD_SHIFT },
-    ready: { frame: step(poses.Ready), shiftBefore: GUARD_SHIFT },
   },
 } as const;

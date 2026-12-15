@@ -106,14 +106,7 @@ export type ReactionRole =
   /** The third drawing of a thrown object: the blast of a bomb, which every thrown object plays when it dies. */
   | 'fuseBlast'
   /** The crouched drawing of the falling recovery (the motorcyclist's own, a bubble's number reaches its own pose). */
-  | 'recoveryCrouched'
-  /**
-   * The pose an enemy shows ducking from the player's guard, and the one it holds. The original
-   * plays the player's own pose numbers on whatever sheet the enemy wears, so each shows the pose
-   * that number reached, often on another sheet; `poseOf` names it.
-   */
-  | 'guardDuck'
-  | 'guardReady';
+  | 'recoveryCrouched';
 
 /**
  * Which pose a step shows: a pose object, or the part it plays in a reaction, which `poseOf`
