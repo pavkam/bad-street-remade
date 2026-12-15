@@ -3,9 +3,9 @@ import { GameParameters } from '../parameters.js';
 /**
  * How a street ends, as a player sees it: it is played (`held`) until the last opponent is gone, then
  * its clear delay counts down to zero (`clearing`), and when the count runs out the street is
- * `finished` and the game leaves it. The state replaces the original's one byte whose high bit meant
- * "the street is not finished" (250 while played, 25 down to 0 while clearing, the wrap to 255 at the
- * end); the pins that record that byte read it through tests/adapters/stage-completion.mjs.
+ * `finished` and the game leaves it. The recorded runs store this as one number (250 while played, 25
+ * down to 0 while clearing, 255 once finished); the pins that record it read it through
+ * tests/adapters/stage-completion.mjs.
  */
 export type StageCompletion =
   | { readonly kind: 'held' }
@@ -33,8 +33,8 @@ export function stepClearing(remaining: number): StageCompletion {
 
 /**
  * The state after the street is left, by a lost life or the end of the count: a street still held is
- * replayed, a count in progress goes on from one more (the original adds one to its byte), and a
- * finished street is left cleared so the next setup moves on.
+ * replayed, a count in progress goes on from one more (leaving mid-count gives the street one extra
+ * update of delay), and a finished street is left cleared so the next setup moves on.
  */
 export function afterLeavingStage(completion: StageCompletion): StageCompletion {
   switch (completion.kind) {
