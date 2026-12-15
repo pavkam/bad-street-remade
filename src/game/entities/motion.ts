@@ -159,7 +159,6 @@ export class EntityMotion {
       actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
     );
 
-    this.game.entities.boundaryMeasurement = near % HALF_WORLD_WIDTH;
     const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
     let outsideRight = false;
 
@@ -168,7 +167,6 @@ export class EntityMotion {
         actor.x + this.game.geometry.measureFarAnchor(entity, actor.geometryFrame),
       );
 
-      this.game.entities.boundaryMeasurement = far % HALF_WORLD_WIDTH;
       outsideRight = far >= OPPONENT_RIGHT_LIMIT;
     }
 

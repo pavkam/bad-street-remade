@@ -65,8 +65,6 @@ export class EntityAssets {
   findEntityUsingAssetVariantOrGroup(inputVariant: number): AssetAvailability {
     const variant = inputVariant & BYTE_MASK;
 
-    this.game.entities.requestedAssetVariant = variant;
-
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
       const current = this.game.entities.slot(entity).assetVariant;
 
@@ -99,7 +97,6 @@ export class EntityAssets {
   releaseEntityAssetStorage(entity: number): void {
     const variant = this.game.entities.slot(entity).assetVariant;
 
-    this.game.entities.requestedAssetVariant = variant;
     this.assignAssetVariantStorageOwner(variant, NO_OWNER);
   }
 
@@ -120,7 +117,6 @@ export class EntityAssets {
     }
 
     this.releaseEntityAssetStorage(entity);
-    this.game.entities.requestedAssetVariant = allocation.variant;
     this.assignAssetVariantStorageOwner(allocation.variant, entity);
     actor.assetVariant = allocation.variant;
     const lane = requiredAt(this.game.definitions.variants, allocation.variant).spawnLane;
@@ -194,9 +190,7 @@ export class EntityAssets {
       actor.assetVariant = NO_ARTWORK_VARIANT;
       actor.xFraction = 0;
       actor.x = 0;
-      actor.actionAuxiliary = 0;
       actor.workspaceCell = 0;
-      actor.actionCounter = 1;
     }
 
     this.game.entities.playerEntitySlot = 0;
@@ -272,7 +266,6 @@ export class EntityAssets {
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.actionLockTicks = 1;
     actor.framePhase = 1;
-    actor.renderMode = 4;
     actor.frameSelector = FrameState.Uninitialized;
     actor.motionPhase = MotionPhase.Inactive;
     actor.targetSlot = 255;
