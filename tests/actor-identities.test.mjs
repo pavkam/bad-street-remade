@@ -213,7 +213,7 @@ test('all 142 named poses select their individual source image on the rendered f
       assert.equal(recordedFrame(actor.shownPose), frame, where);
       assert.deepEqual(
         inPoseOrder(BUNDLED_ARTWORK.sprites)[frame],
-        bitmapFile(`sprites/${sheet.poses[pose].image}`),
+        bitmapFile(`sprites/${sheet.poses[pose].image ?? 'blank.bmp'}`),
         where,
       );
       const { width, height, pixels } = images[frame];

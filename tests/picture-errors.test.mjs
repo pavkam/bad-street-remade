@@ -99,7 +99,7 @@ test('a pixel that names a colour the palette does not have is refused with its 
 
 test('a sprite picture with a palette of the wrong size is refused with its name', () =>
   refuses(
-    'sprites/blank.bmp',
+    FIRST_SPRITE,
     (bytes) => {
       const bitmap = decodeIndexedBitmap(bytes, 'x');
 
