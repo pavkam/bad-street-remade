@@ -1,7 +1,7 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
-/** The Player's poses, in the order its sprite sheet holds them (never sort it). */
+/** The Player's poses. */
 export const sheet = poseSheet('player', {
   WalkWide: { anchor: 44, hurt: { near: 8, far: 26, floor: 28, ceiling: 80 } },
   WalkUpright: { anchor: 44, hurt: { near: 16, far: 28, floor: 28, ceiling: 80 }, bearing: 8 },

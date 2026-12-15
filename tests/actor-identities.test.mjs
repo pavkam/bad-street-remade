@@ -18,7 +18,7 @@ import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
 import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
-import { localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
+import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
 const SpeechBubblePoses = actorPoses[EntityKind.SpeechBubble].poses;
 const localOf = (kind, name) => localNumber(kind, name);
@@ -195,7 +195,7 @@ test('all 142 named poses select their individual source image on the rendered f
   for (const [kind, name] of identities.entries()) {
     const sheet = actorPoses[kind];
 
-    assert.equal(numberOfPose({ kind, name: Object.keys(sheet.poses)[0] }), frame, name);
+    assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);
 
     for (const pose of Object.keys(sheet.poses)) {
       Object.assign(actor, { role: kind, selectedPose: sheet.poses[pose], framePhase: 0 });

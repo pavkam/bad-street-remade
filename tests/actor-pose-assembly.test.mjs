@@ -6,7 +6,7 @@ import { FIRST_ABSOLUTE_SELECTOR } from './adapters/recorded/pose-numbers.mjs';
 // The offset the absolute selectors were laid out with (see adapters/pose-numbers.mjs).
 const ABSOLUTE_SELECTOR_OFFSET = 44;
 
-import { RECORDED_REACTION_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
+import { framesOf, RECORDED_REACTION_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
 import {
   actorPoses,
   spritePoses,
@@ -36,7 +36,7 @@ test('the per-family pose sheets assemble the table that was authored as one', (
             recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
           ]),
         ),
-        frames: Object.fromEntries(Object.keys(sheet.poses).map((name, index) => [name, index])),
+        frames: framesOf(sheet),
       },
     ]),
   );

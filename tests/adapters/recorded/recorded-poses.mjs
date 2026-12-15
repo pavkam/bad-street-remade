@@ -8,6 +8,7 @@ import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { FAMILIES, rolesOf } from '../../../dist/game/actors/families.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
+  firstPoseName,
   identityOfPose,
   numberOfPose,
   poseOfNumber,
@@ -18,7 +19,7 @@ import {
 const ROLES = rolesOf(FAMILIES);
 
 function firstNumberOfSheet(kind) {
-  return numberOfPose({ kind, name: Object.keys(actorPoses[kind].poses)[0] });
+  return numberOfPose({ kind, name: firstPoseName(kind) });
 }
 
 function poseObject({ kind, name }) {
@@ -44,10 +45,7 @@ export function recordedSelectorOf(pose, role) {
   }
 
   // A new entity has selected nothing: selector 0, whatever sheet it wears.
-  if (
-    pose ===
-    actorPoses[EntityKind.Player].poses[Object.keys(actorPoses[EntityKind.Player].poses)[0]]
-  ) {
+  if (pose === actorPoses[EntityKind.Player].poses[firstPoseName(EntityKind.Player)]) {
     return 0;
   }
 

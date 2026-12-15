@@ -6,12 +6,13 @@
 // named by its sheet's entity kind and its name, `{ kind, name }`.
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { RECORDED_POSE_ORDER } from './pose-order.mjs';
 
 export const UNINITIALIZED_NUMBER = 255;
 export const FIRST_ABSOLUTE_SELECTOR = 90;
 
-const IN_ORDER = Object.entries(actorPoses).flatMap(([kind, sheet]) =>
-  Object.keys(sheet.poses).map((name) => ({ kind: Number(kind), name })),
+const IN_ORDER = Object.entries(RECORDED_POSE_ORDER).flatMap(([kind, names]) =>
+  names.map((name) => ({ kind: Number(kind), name })),
 );
 const NUMBERS = new Map(
   IN_ORDER.map(({ kind, name }, number) => [`${String(kind)}/${name}`, number]),
@@ -26,7 +27,12 @@ export const POSE_COUNT = IN_ORDER.length;
 
 /** A pose's number in its own sheet: its position in the sheet. */
 export function localNumber(kind, name) {
-  return Object.keys(actorPoses[kind].poses).indexOf(name);
+  return RECORDED_POSE_ORDER[kind].indexOf(name);
+}
+
+/** The first pose of a sheet in the recorded order. */
+export function firstPoseName(kind) {
+  return RECORDED_POSE_ORDER[kind][0];
 }
 
 /** The `{ kind, name }` of a pose object, found on the sheets by identity. */
@@ -83,7 +89,7 @@ export function poseOfSelector(kind, selector) {
     return poseOfNumber(selector - ABSOLUTE_OFFSET);
   }
 
-  const name = Object.keys(actorPoses[kind].poses)[selector];
+  const name = RECORDED_POSE_ORDER[kind][selector];
 
   if (name === undefined) {
     throw new RangeError(`Kind ${String(kind)} has no pose ${String(selector)}`);

@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span } from '../shared/bodies.js';
 import { poseSheet } from '../shared/pose-sheet.js';
 
-/** The Fatty's poses, in the order its sprite sheet holds them (never sort it). */
+/** The Fatty's poses. */
 export const sheet = poseSheet(
   'fatty',
   {

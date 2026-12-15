@@ -2,7 +2,7 @@ import { EntityKind } from '../../entities/kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
 import { BLANK_PICTURE, poseSheet } from '../shared/pose-sheet.js';
 
-/** The Motorcyclist's poses, in the order its sprite sheet holds them (never sort it). */
+/** The Motorcyclist's poses. */
 export const sheet = poseSheet('motorcyclist', {
   RideForward: { anchor: 96, hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
   RideCrouched: { anchor: 96, hurt: { near: 70, far: 80, floor: 40, ceiling: 110 } },
