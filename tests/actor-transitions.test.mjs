@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { SpawnPreset } from '../dist/game/entities/spawn_presets.js';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { ActorSignal } from '../dist/game/actors/action.js';
 
 for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {

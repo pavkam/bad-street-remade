@@ -4,12 +4,13 @@ import {
   BoundaryMode,
   ENTITY_CAPACITY,
   Facing,
+  isMotionRunning,
   isUnusedEntityRole,
   MotionPhase,
 } from '../game-rules.js';
 
 import { BYTE_HIGH_BIT } from '../encoding.js';
-import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels } from './coordinates.js';
+import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels, wrapRows } from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
 import type { Entity } from './pool.js';
@@ -26,6 +27,8 @@ const OPPONENT_RIGHT_LIMIT = 336;
 const OFFSCREEN_TURN_THRESHOLD = 390;
 const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
 const OFFSCREEN_REENTRY_FROM_LEFT = 434;
+/** The player's feet are 9 rows above its drawn row in every frame but the first (standing). */
+const PLAYER_MOVING_GROUND_OFFSET = 9;
 
 /** Scene units per screen pixel; positions in pixels are half the scene coordinate. */
 
@@ -108,7 +111,7 @@ export class EntityMotion {
     if (this.game.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = wrapSceneX(actor.x + pendingStepDistance(delta));
-    } else if (phase < 128) {
+    } else if (isMotionRunning(phase)) {
       if (phase !== MotionPhase.Continuous) {
         actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
       }
@@ -159,7 +162,6 @@ export class EntityMotion {
       actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
     );
 
-    this.game.entities.boundaryMeasurement = near % HALF_WORLD_WIDTH;
     const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
     let outsideRight = false;
 
@@ -168,7 +170,6 @@ export class EntityMotion {
         actor.x + this.game.geometry.measureFarAnchor(entity, actor.geometryFrame),
       );
 
-      this.game.entities.boundaryMeasurement = far % HALF_WORLD_WIDTH;
       outsideRight = far >= OPPONENT_RIGHT_LIMIT;
     }
 
@@ -185,12 +186,12 @@ export class EntityMotion {
   }
 
   /**
-   * An opponent in the off-screen half remembers which side it left by (`boundaryState`: 1 left,
-   * 255 right) and re-enters from the opposite side once it has come back through the far edge.
+   * An opponent in the off-screen half remembers which side it left by (`boundaryState`) and
+   * re-enters from the opposite side once it has come back through the far edge.
    */
   private trackOpponentOffscreen(entity: number, actor: Entity): void {
     if (actor.x < HALF_WORLD_WIDTH) {
-      actor.boundaryState = 0;
+      actor.boundaryState = 'unset';
 
       return;
     }
@@ -199,16 +200,16 @@ export class EntityMotion {
       return;
     }
 
-    const boundary = actor.boundaryState;
     const right = actor.x >= OFFSCREEN_TURN_THRESHOLD;
+    const side = right ? 'right' : 'left';
 
-    if (boundary === 0) {
-      actor.boundaryState = right ? 255 : 1;
+    if (actor.boundaryState === 'unset') {
+      actor.boundaryState = side;
 
       return;
     }
 
-    if (right ? Boolean(boundary & BYTE_HIGH_BIT) : !(boundary & BYTE_HIGH_BIT)) {
+    if (actor.boundaryState === side) {
       return;
     }
 
@@ -220,7 +221,7 @@ export class EntityMotion {
     }
 
     if (right && actor.boundaryMode !== BoundaryMode.None) {
-      actor.boundaryState = 1;
+      actor.boundaryState = 'left';
     }
   }
 
@@ -236,10 +237,12 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.heightSnapshot = height;
-      actor.initialYOrYCopy =
-        (height -
-          (actor.assetVariant === ArtworkVariant.Player && actor.animationFrame !== 0 ? 9 : 0)) &
-        255;
+      actor.groundRow = wrapRows(
+        height -
+          (actor.assetVariant === ArtworkVariant.Player && actor.animationFrame !== 0
+            ? PLAYER_MOVING_GROUND_OFFSET
+            : 0),
+      );
       actor.geometryFrame = actor.renderedFrame;
       const facing = actor.facing;
 

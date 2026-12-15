@@ -177,3 +177,33 @@ before this change with the same projection (`sceneCallbackFlag !== 0`, `rendere
 `session-rules.json` and `session-residue.json` did not change; `renderer-initial-state.json` lost
 the two keys and gained `boundaryResponseHeld` and `propDoubledLines` (both false). Frames: all 84
 recordings present identical pictures.
+
+## Entity storage with no reader (actionAuxiliary, actionParameter, actionCounter, callbackParameter, renderMode, boundaryMeasurement, requestedAssetVariant)
+
+Removed: the entity fields `actionAuxiliary`, `actionParameter`, `actionCounter`, `callbackParameter` and
+`renderMode`, and the pool fields `boundaryMeasurement` and `requestedAssetVariant`.
+
+Writer and reader trace (`git grep` in `src`, `tests`, `tools`, `docs`):
+
+- `actionParameter` and `callbackParameter`: initialised to 0 in the pool; no other writer, no reader.
+- `actionAuxiliary` (reset to 0) and `actionCounter` (reset to 1) were written only by the pool
+  reset in `assets.ts`; no reader.
+- `renderMode`: written 4 when the player's entity is prepared (`assets.ts`); no reader.
+- `boundaryMeasurement`: written by both anchor measurements in the boundary check
+  (`motion.ts`); the only reader was `tests/geometry-capture.mjs`. The measured positions are
+  still used locally (`outsideLeft`, `outsideRight`).
+- `requestedAssetVariant`: written by the allocation search, the release and the replacement
+  (`assets.ts`); the only readers were the allocation capture. The variants are passed as arguments.
+
+Pins: `geometry.json` and `asset-allocation.json` were re-recorded from the code before this
+change with captures that no longer read the fields; `entity-residue.json` lost only the keys
+(`tests/recorded-entity.mjs` leaves the removed fields out of every record). The code after the
+change reproduces all three exactly. Never record them from the changed code.
+
+## workspaceCell
+
+Removed: `Entity.workspaceCell`. Writers: the pool reset and the player's preparation, both `= 0`
+(`assets.ts`); the one reader added it to the frame-cell offset of an edge-mask tile
+(`render-geometry.ts`), so every tile was `FRAME_CELL_OFFSETS[cell] + 0`. The tile now is the offset.
+Pins: `geometry.json` re-recorded from the previous code without the field, `entity-residue.json`
+lost the key; the new code reproduces both. Never record them from this code.

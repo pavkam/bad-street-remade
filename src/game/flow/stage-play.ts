@@ -134,7 +134,7 @@ export class StagePlay {
     state.stage.advanceEncounters();
     state.actionFrames.advanceEntityActionFrames(this.game.actions);
     state.frames.updateEntitySpriteFrames();
-    state.frames.primeZeroEntityFramePhases();
+    state.frames.settlePendingFramePhases();
     state.entities.framesPending++;
     const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
 
@@ -236,7 +236,7 @@ export class StagePlay {
 
     state.actionFrames.advanceEntityActionFrames(this.game.actions);
     state.frames.updateEntitySpriteFrames();
-    state.frames.primeZeroEntityFramePhases();
+    state.frames.settlePendingFramePhases();
     state.entities.framesPending++;
     state.actors.prepareActions();
   }

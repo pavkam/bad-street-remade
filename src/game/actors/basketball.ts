@@ -28,7 +28,7 @@ export class BasketballActor extends EffectActor {
 
     // The ball keeps flying until it drops below the floor line or hits something.
     do {
-      if (this.isBelowRowTwenty()) {
+      if (this.isAboveHighRowLimit()) {
         break;
       }
 
