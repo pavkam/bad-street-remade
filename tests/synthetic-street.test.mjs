@@ -1,3 +1,4 @@
+import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
@@ -80,7 +81,7 @@ for (const graphics of ['cga', 'ega']) {
             Object.assign(session.active, {
               streetId: 11,
               checkpoint,
-              completionCountdown: 250,
+              completion: completionOfByte(250),
               stageNumber: 10,
             });
           }
@@ -104,7 +105,7 @@ for (const graphics of ['cga', 'ega']) {
               assert.ok(enemies > 0, 'the synthetic street spawned its cast');
 
               if (advance) {
-                session.active.completionCountdown = 0;
+                session.active.completion = completionOfByte(0);
               } else {
                 entities.items[entities.playerEntitySlot].health = 0;
               }

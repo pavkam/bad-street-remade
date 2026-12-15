@@ -1,3 +1,4 @@
+import { completionOfByte } from './adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runSession } from './adapters/street-game-fixture.mjs';
@@ -30,7 +31,7 @@ for (const graphics of ['cga', 'ega']) {
             Object.assign(session.active, {
               streetId: level,
               checkpoint,
-              completionCountdown: 250,
+              completion: completionOfByte(250),
               stageNumber: displayed,
             });
           }
@@ -48,7 +49,7 @@ for (const graphics of ['cga', 'ega']) {
 
           if (name === 'stage.frame.after' && ++frame === 5) {
             if (advance) {
-              session.active.completionCountdown = 0;
+              session.active.completion = completionOfByte(0);
             } else {
               entities.items[entities.playerEntitySlot].health = 0;
             }
