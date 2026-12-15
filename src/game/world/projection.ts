@@ -13,7 +13,8 @@ import { Screen } from '../rendering/screen.js';
  */
 
 /** World units across one scene column (an actor's "pixel"); picture pixels per column are `Screen.pixelsPerColumn`. */
-export const SCENE_UNITS_PER_PIXEL = 2;
+const SCENE_UNITS_PER_PIXEL = 2;
+
 /**
  * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of
  * these units before any rule compares it (the DOS game counted whole scene columns). This is a

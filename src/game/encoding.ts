@@ -9,14 +9,15 @@
 export const DECIMAL_BASE = 10;
 export const BYTE_MASK = 0xff;
 /** The number from which a byte counts as negative: 128 and up are the negative half of a signed step. */
-export const BYTE_HIGH_BIT = 0x80;
+const BYTE_HIGH_BIT = 0x80;
+
 /** Wrap a count or position to 0 to 255, as a sum that overflows starts again from zero. */
 export function toByte(value: number): number {
   return value & BYTE_MASK;
 }
 
 /** Whether a stored 0 to 255 value stands for a negative number (128 and up). */
-export function isNegativeByte(value: number): boolean {
+function isNegativeByte(value: number): boolean {
   return value >= BYTE_HIGH_BIT;
 }
 

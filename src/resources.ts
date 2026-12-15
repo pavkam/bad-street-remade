@@ -49,7 +49,7 @@ export interface BuiltFamilyPictures extends BuiltPictures {
 }
 
 /** A picture of a built module, its pixels a view of the module's blob. */
-export function pictureOf(module: BuiltPictures, entry: PictureEntry): IndexedBitmap {
+function pictureOf(module: BuiltPictures, entry: PictureEntry): IndexedBitmap {
   return {
     width: entry.width,
     height: entry.height,

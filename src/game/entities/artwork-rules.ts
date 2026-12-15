@@ -137,7 +137,7 @@ export const ArtworkVariant = {
 } as const;
 
 /** Whether two shared variants claim any of the same part of the field, so cannot both be in use. */
-export function footprintsOverlap(first: Footprint, second: Footprint): boolean {
+function footprintsOverlap(first: Footprint, second: Footprint): boolean {
   return (
     (first.halves === 'both' || second.halves === 'both' || first.halves === second.halves) &&
     (first.parts === 'both' || second.parts === 'both' || first.parts === second.parts)
