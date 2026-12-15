@@ -10,9 +10,6 @@ export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
 /** Entity slots in the order their sprites are drawn: the player's slot (4) is on top. */
 export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 
-/** A `rendererResponseCount` with its high bit set: no response is pending. */
-export const RESPONSE_IDLE = 255;
-
 /** The box of a view with nothing drawn: its left and top are past the picture, so any real box merges over it. */
 export const EMPTY_BOX = { left: BYTE_MASK, right: 0, top: BYTE_MASK, bottom: 0 } as const;
 

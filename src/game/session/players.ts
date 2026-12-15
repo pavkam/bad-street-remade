@@ -1,5 +1,4 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
-import { RESPONSE_IDLE } from '../rendering/scene/view.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 
@@ -90,7 +89,7 @@ export interface PlayerSessionContext {
   readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'resetHeightLanes'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly stage: Pick<StageDirector, 'encounter' | 'startEncounter'>;
-  readonly renderer: Pick<SceneRenderer, 'rendererResponseCount' | 'holdBoundaryResponse'>;
+  readonly renderer: Pick<SceneRenderer, 'clearResponse' | 'holdBoundaryResponse'>;
   /** The grannies' purse counters start every session from nothing. */
   readonly purse: Pick<PurseBonus, 'reset'>;
 }
@@ -304,7 +303,7 @@ export class PlayerSession {
       this.game.entities.slot(entity).motionPhase = 0;
     }
 
-    this.game.renderer.rendererResponseCount = RESPONSE_IDLE;
+    this.game.renderer.clearResponse();
     this.game.renderer.holdBoundaryResponse();
     this.active.completion = afterLeavingStage(this.active.completion);
     services.markTimerTilesDirty();
