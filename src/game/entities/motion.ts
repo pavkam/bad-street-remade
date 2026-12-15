@@ -12,17 +12,16 @@ import { BYTE_HIGH_BIT } from '../encoding.js';
 import {
   fromSubpixels,
   pendingStepDistance,
-  SCENE_UNITS_PER_PIXEL,
   toSubpixels,
   wrapPixels,
   wrapRows,
 } from './coordinates.js';
+import { SCENE_UNITS_PER_PIXEL, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
 
 import type { GameComponents } from '../components.js';
 import type { Entity } from './pool.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
-const WORLD_WIDTH = 512;
 const HALF_WORLD_WIDTH = WORLD_WIDTH / 2;
 const PLAYER_LEFT_LIMIT = 24;
 const PLAYER_RIGHT_LIMIT = 292;
@@ -34,12 +33,6 @@ const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
 const OFFSCREEN_REENTRY_FROM_LEFT = 434;
 /** The player's feet are 9 rows above its drawn row in every frame but the first (standing). */
 const PLAYER_MOVING_GROUND_OFFSET = 9;
-
-/** Scene units per screen pixel; positions in pixels are half the scene coordinate. */
-
-function wrapSceneX(position: number): number {
-  return ((position % WORLD_WIDTH) + WORLD_WIDTH) % WORLD_WIDTH;
-}
 
 /** Moves every entity each update and keeps it inside the street. */
 export class EntityMotion {
@@ -55,7 +48,7 @@ export class EntityMotion {
       // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
       actor.linkedAnchorX =
         (actor.linkedAnchorX - distancePixels + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
-      actor.x = wrapSceneX(actor.x - distancePixels);
+      actor.x = worldCoordinate(actor.x - distancePixels);
     }
   }
 
@@ -115,7 +108,7 @@ export class EntityMotion {
 
     if (this.game.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
-      actor.x = wrapSceneX(actor.x + pendingStepDistance(delta));
+      actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
     } else if (isMotionRunning(phase)) {
       if (phase !== MotionPhase.Continuous) {
         actor.motionPhase = phase === 0 ? MotionPhase.Inactive : phase - 1;
@@ -126,7 +119,7 @@ export class EntityMotion {
           ? (actor.motionRate * actor.frameDurationCopy) % toSubpixels(HALF_WORLD_WIDTH)
           : 0;
       const distance = fromSubpixels(displacement);
-      const position = wrapSceneX(
+      const position = worldCoordinate(
         actor.x + fromSubpixels(actor.xFraction) + (actor.movingLeft ? -distance : distance),
       );
 
@@ -142,7 +135,7 @@ export class EntityMotion {
   /** The player stays between the street's left limit and its right limit (or wraps back to the start). */
   private keepPlayerInsideStreet(actor: Entity): void {
     const anchor = this.game.entities.playerAnchorCorrection;
-    const position = wrapSceneX(actor.x + anchor);
+    const position = worldCoordinate(actor.x + anchor);
 
     if (position < PLAYER_LEFT_LIMIT || position > PLAYER_WRAP_LIMIT) {
       actor.x = anchor === 0 ? PLAYER_LEFT_LIMIT : 0;
@@ -163,7 +156,7 @@ export class EntityMotion {
       return;
     }
 
-    const near = wrapSceneX(
+    const near = worldCoordinate(
       actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
     );
 
@@ -171,7 +164,7 @@ export class EntityMotion {
     let outsideRight = false;
 
     if (!outsideLeft) {
-      const far = wrapSceneX(
+      const far = worldCoordinate(
         actor.x + this.game.geometry.measureFarAnchor(entity, actor.geometryFrame),
       );
 
@@ -259,7 +252,7 @@ export class EntityMotion {
       // Turning around moves the origin to the other side of the picture.
       const correction = this.game.geometry.mirrorShift(actor.assetVariant, actor.geometryFrame);
 
-      actor.x = wrapSceneX(actor.x + (facing === Facing.Left ? -correction : correction));
+      actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
     this.game.entities.playerAnchorCorrection =
