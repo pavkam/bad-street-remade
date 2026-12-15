@@ -7,7 +7,9 @@ import type { GameComponents } from '../../components.js';
 
 /** A tile colour is a dither: each pixel is the pattern's entry for its column and line parity. */
 function cgaTilePixel(color: number, line: number, pixel: number): number {
-  return requiredAt(requiredAt(requiredAt(CGA_TILE_DITHER, color), line & 1), pixel & 3);
+  const [even, odd] = requiredAt(CGA_TILE_DITHER, color);
+
+  return requiredAt(line & 1 ? odd : even, pixel & 3);
 }
 
 /** CgaRenderer owns this subsystem's values and operations. */
