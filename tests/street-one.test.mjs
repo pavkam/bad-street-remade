@@ -6,20 +6,12 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { firstStreet } from '../dist/scenarios/street-one.js';
+import { RECORDED_KINDS, RECORDED_PRESETS } from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns, FAMILIES } from '../dist/game/actors/families.js';
 
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {
-  const kinds = Object.values(EntityKind).filter((value) => typeof value === 'number');
-  const presets = Object.values(SpawnPreset).filter((value) => typeof value === 'number');
-
-  assert.deepEqual(
-    kinds,
-    Array.from({ length: 20 }, (_, index) => index),
-  );
-  assert.deepEqual(
-    [...presets].sort((left, right) => left - right),
-    Array.from({ length: 22 }, (_, index) => index),
-  );
+  assert.deepEqual(Object.values(EntityKind).sort(), [...RECORDED_KINDS].sort());
+  assert.deepEqual(Object.values(SpawnPreset).sort(), [...RECORDED_PRESETS].sort());
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].role, EntityKind.Mafioso);
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromLeft].role, EntityKind.Mafioso);
   assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].health, 3);

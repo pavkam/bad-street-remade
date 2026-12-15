@@ -15,9 +15,9 @@ from the real code or from them:
   (`ENTITY_CAPACITY` in `src/game/entities/entity-slots.ts`); slot 0 is the player. The five are all there is:
   the player, the enemies on screen and the things they throw (a blade, a purse, a bubble) share them, so a
   scenario can only have four others alive at once, and a spawn that finds no free slot waits (see the streets guide).
-- **Kind.** The number of an entity's class of thing (`EntityKind`: mafioso, granny, a blade, ...). `Entity.role` holds it.
+- **Kind.** The name of an entity's class of thing (`EntityKind`: `'mafioso'`, `'granny'`, a blade, ...). `Entity.role` holds it, undefined for a free slot.
 - **Family.** What a game registers: the kinds, spawn presets and hits that belong together (`ActorFamily`).
-- **Preset.** A numbered way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
+- **Preset.** A named way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
 - **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`).
@@ -105,14 +105,14 @@ const pictures = await readPictureFolder('tests/assets/hopper'); // tools/pictur
 const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, pictures);
 
 const HOPPER = {
-  kinds: { [ids.kinds.hopper]: { actor: HopperActor, artwork: ArtworkVariant.LowerLeft, poses: hopperSheet } },
+  kinds: { hopper: { actor: HopperActor, artwork: ArtworkVariant.LowerLeft, poses: hopperSheet } },
   spawns: { ... },
   pictures, // exactly the bitmaps its poses name
 };
 ```
 
 - `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.bmp`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a transparent frame is `BLANK_PICTURE`.
-- A kind has `poses` (its own sheet) **or** `sheet` (the number of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
+- A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
 - Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
@@ -335,12 +335,13 @@ _Act on others and on the world_
 - `award(points)`: add to the player's score.
 - `sound(cue)`: ask for a cue (`SoundCueId`); it plays only if its priority is higher than the one playing.
 - `replaceAsset(variant)`: borrow another artwork variant, or give it back with `'previous'`; returns `false` when the artwork cannot be had.
+- `linkedTo(other)`: record that this actor is linked to `other` (its attacker, spawner or last broadcaster, or the player). Every write of a link goes through it; the scalper overrides it to keep its encounter count, which the original holds in the same byte.
 - `setPlayerAttackerHeading()`: make the player react as if hit from this actor's side.
 
 _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
-- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` only asks, it never changes anything. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
+- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
 - `randomAtLeast(threshold)`: the same draw against a threshold of its range, for odds that are not whole percents (the granny's reward threshold).
@@ -391,12 +392,12 @@ const BRAWLER = {
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Numbers.** A family never counts. `const ids = claimIds(FAMILIES, { kinds: ['hopper', 'spark'], presets: ['hopper', 'spark'], hits: ['spark'] })` numbers its kinds, presets and hits in the order named, after the families before it (pass every family the game will have before this one, in registration order); the code then says `ids.kinds.spark`, `ids.presets.spark`, `ids.hits.spark`. A number two families both claimed is an error naming it when the game is built, never a silent clash.
-- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are indexed by kind number (`ids.kinds`); the family's `kinds` entry holds the actor class, the artwork
+- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. Only a hit is a number (an index into the interaction table the recordings number): `const ids = claimIds(FAMILIES, { hits: ['spark'] })` numbers it after the families before it (pass every family the game will have before this one, in registration order); the code then says `ids.hits.spark`.
+- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
-- **Preset.** `spawns` is keyed by preset number; `ActorSpawn` has the kind, starting health, entry
+- **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
-  timer. The preset number is `ids.presets.<name>`. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow.
+  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow.
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
@@ -459,7 +460,7 @@ These come from the original and are covered by replays and the reference. They 
   `facingOnRefresh: Facing.Left` (see `MafiosoActor.initialBehavior`), and `face(...)` is the only way to
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
-  to it through `linked` (always set with `EntityPool.linkTo`, which also keeps a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
+  to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
   (`linkedRecoveryReady`, `linkedRecoveryIdle`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
   only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the

@@ -361,7 +361,7 @@ Restore with `git show <parent of the commit adding this entry>:src/game/ui/hud-
 ## Spawn-preset byte mask (`EntityPool.countActiveEntitiesAndPresetMatches`)
 
 Removed from `src/game/entities/pool.ts` in the commit that adds this entry: `spawnPreset === (preset & BYTE_MASK)` is
-`spawnPreset === preset`. Both stay `number`: a game may register presets beyond the shipped `SpawnPreset` enum.
+`spawnPreset === preset`. Both stay open: a game may register presets beyond the shipped `SpawnPreset` enum (since the kinds-as-names change they are preset names, and a fresh slot's `spawnPreset` is undefined, the recordings' 0).
 
 Writers traced, not observed. `spawnPreset` is written in `entities/assets.ts` (the spawn: a registered preset number) and by the
 pool's initial value and reset (0, the player's). The argument comes from `streets/encounter.ts` (`presetOf`),

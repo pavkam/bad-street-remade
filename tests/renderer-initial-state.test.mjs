@@ -1,4 +1,5 @@
-import { spritePoses } from '../dist/game/actors/sheets.js';
+import { kindOfNumber } from './adapters/recorded/kind-numbers.mjs';
+import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -35,7 +36,9 @@ test('a new renderer starts with the recorded values', () => {
     view.dirty = view.dirty !== 0;
 
     // The view remembered the frame number it drew; it remembers that pose.
-    view.pose = spritePoses[view.frame];
+    view.pose = RECORDED_SPRITE_POSES[view.frame];
+    view.previousRole =
+      view.previousRole === undefined ? undefined : kindOfNumber(view.previousRole);
     delete view.frame;
 
     // The sprite box and the repaint box were four fields each; each is now one rectangle.

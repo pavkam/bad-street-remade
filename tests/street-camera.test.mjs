@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
+import { EntityKind } from '../dist/game/entities/kinds.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
@@ -54,7 +56,7 @@ function cameraSample(game) {
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.entities.items.map((actor) =>
-      actor.role === undefined ? null : [actor.role, actor.x, actor.linkedAnchorX],
+      actor.role === undefined ? null : [kindNumber(actor.role), actor.x, actor.linkedAnchorX],
     ),
   ];
 }
@@ -210,7 +212,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [3, 17, 19],
   ]) {
     Object.assign(game.entities.items[slot], {
-      role: slot === 3 ? undefined : 0,
+      role: slot === 3 ? undefined : EntityKind.Player,
       x,
       linkedAnchorX: anchor,
     });

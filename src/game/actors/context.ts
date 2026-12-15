@@ -1,5 +1,6 @@
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { EntityAssets } from '../entities/assets.js';
+import type { EntityKind } from '../entities/kinds.js';
 import type { EntityGeometry } from '../entities/geometry.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { RandomInteger } from '../random.js';
@@ -22,7 +23,7 @@ import type { ActorSheets } from './sheets.js';
  */
 export interface ActorContext {
   /** The artwork and pose sheet of every entity kind, by kind. */
-  readonly roles: readonly EntityRoleDefinition[];
+  readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>;
   /** The pose sheet of every kind, and which kind each pose belongs to. */
   readonly sheets: ActorSheets;
   /** Hit reach, by interaction id. */

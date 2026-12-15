@@ -1,13 +1,13 @@
 import { EntityKind } from '../entities/kinds.js';
-import { actorPoses, type ActorSheets } from './sheets.js';
+import { type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
 import type { Pose, PoseRef, ReactionRole } from './shared/pose-sheet.js';
 
 /** One pose of a sheet, by kind and name. */
 function pose(kind: EntityKind, name: string): Pose {
-  const found = (actorPoses[kind].poses as Record<string, Pose>)[name];
+  const found = SHIPPED_SHEETS.poses[kind]?.poses[name];
 
   if (found === undefined) {
-    throw new RangeError(`Kind ${String(kind)} has no pose ${name}`);
+    throw new RangeError(`Kind ${kind} has no pose ${name}`);
   }
 
   return found;
@@ -21,7 +21,7 @@ function pose(kind: EntityKind, name: string): Pose {
  * verified original behaviour (the lifecycle and yield pins record them), stated once here by the
  * names of the poses they reached.
  */
-const SHOWN_BY_NUMBER: Readonly<
+const BORROWED_POSES: Readonly<
   Partial<Record<EntityKind, Readonly<Partial<Record<ReactionRole, Pose>>>>>
 > = {
   [EntityKind.Mafioso]: {
@@ -87,12 +87,12 @@ const CURLED = new Set<Pose>([
  * must name parts, so a pose object of another sheet (except the mafioso's curled poses, borrowed
  * on purpose) is refused: it would show another kind's picture and hurt box.
  */
-export function poseOf(ref: PoseRef, kind: number, sheets: ActorSheets): Pose {
+export function poseOf(ref: PoseRef, kind: EntityKind, sheets: ActorSheets): Pose {
   if (typeof ref === 'string') {
-    const found = SHOWN_BY_NUMBER[kind as EntityKind]?.[ref] ?? sheets.poses[kind]?.reactions[ref];
+    const found = BORROWED_POSES[kind]?.[ref] ?? sheets.poses[kind]?.reactions[ref];
 
     if (found === undefined) {
-      throw new RangeError(`Kind ${String(kind)} has no ${ref} pose`);
+      throw new RangeError(`Kind ${kind} has no ${ref} pose`);
     }
 
     return found;
@@ -100,7 +100,7 @@ export function poseOf(ref: PoseRef, kind: number, sheets: ActorSheets): Pose {
 
   if (sheets.sheetOfPose.get(ref) !== kind && !CURLED.has(ref)) {
     throw new RangeError(
-      `Kind ${String(kind)} cannot show ${ref.image}: it is a pose of another sheet, so the move needs a reaction role`,
+      `Kind ${kind} cannot show ${ref.image}: it is a pose of another sheet, so the move needs a reaction role`,
     );
   }
 
