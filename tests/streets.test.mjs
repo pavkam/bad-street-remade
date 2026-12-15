@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { LEVEL_DEFINITIONS } from '../dist/scenarios/original-streets.js';
-import { scheduleFixture } from './adapters/level-fixture.mjs';
+import { STREET_DEFINITIONS } from '../dist/scenarios/original-streets.js';
+import { scheduleFixture } from './adapters/street-fixture.mjs';
 
-const selected = process.env.BADSTR_TEST_LEVEL ? Number(process.env.BADSTR_TEST_LEVEL) : null;
+const selected = process.env.BADSTR_TEST_STREET ? Number(process.env.BADSTR_TEST_STREET) : null;
 const names = [
   'zero',
   'one',
@@ -20,7 +20,7 @@ const names = [
   'ten',
 ];
 
-for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === selected)) {
+for (const definition of STREET_DEFINITIONS.filter((d) => !selected || d.id === selected)) {
   const entries = [1, 2, 6, 7].includes(definition.id)
     ? ['opening', 'second-encounter']
     : ['opening', 'second-encounter', 'final-encounter'];
@@ -29,14 +29,14 @@ for (const definition of LEVEL_DEFINITIONS.filter((d) => !selected || d.id === s
     for (const [difficulty, entry] of entries.entries()) {
       const game = new GameComponents();
 
-      game.session.active.variant = definition.id;
+      game.session.active.streetId = definition.id;
       game.session.active.difficulty = difficulty;
       game.session.initializeStageSpawnStream();
-      assert.equal(game.stage.level.definition, definition);
-      assert.equal(game.stage.level.entryCheckpoint, entry);
+      assert.equal(game.stage.activeEncounter.definition, definition);
+      assert.equal(game.stage.activeEncounter.entryCheckpoint, entry);
     }
 
-    const source = readFileSync(`src/scenarios/level-${names[definition.id]}.ts`, 'utf8');
+    const source = readFileSync(`src/scenarios/street-${names[definition.id]}.ts`, 'utf8');
 
     assert.doesNotMatch(source, /STAGE_STEPS|STAGE_SCRIPTS|stageStep\d|stage-scripts/);
     assert.match(source, /yield (?:this|scene)\.spawnPlayer/);
@@ -68,8 +68,8 @@ test('native stage progression preserves the original variant order and rejects 
   const game = new GameComponents();
 
   while (order.length < 11) {
-    game.session.active.variant = order.at(-1);
-    order.push(game.session.advanceStageState().variant);
+    game.session.active.streetId = order.at(-1);
+    order.push(game.session.advanceStageState().streetId);
   }
 
   assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 9, 8, 10, 6]);
@@ -82,11 +82,11 @@ test('native stage progression preserves the original variant order and rejects 
     [3, 3],
     [10, 3],
   ]) {
-    game.session.active.variant = variant;
+    game.session.active.streetId = variant;
     game.session.active.difficulty = difficulty;
     assert.throws(() => game.session.initializeStageSpawnStream(), /Unsupported stage/);
   }
 
-  assert.equal(game.stage.level, null);
-  assert.throws(() => game.stage.advanceEncounters(), /No level/);
+  assert.equal(game.stage.activeEncounter, null);
+  assert.throws(() => game.stage.advanceEncounters(), /No encounter/);
 });

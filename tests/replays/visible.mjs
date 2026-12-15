@@ -9,7 +9,7 @@ export function gameObservation({ session, entities, camera }) {
   const scorePoints = Number(active.score.toString(16));
 
   return {
-    level: active.variant,
+    level: active.streetId,
     checkpoint: active.difficulty,
     lives: active.lives,
     clearFramesRemaining: active.completionCountdown < 128 ? active.completionCountdown : null,

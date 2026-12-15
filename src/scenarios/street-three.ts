@@ -1,9 +1,9 @@
 import { cast } from './cast.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
-import { GREEN_LEVEL_PALETTE } from '../game/levels/appearance.js';
-import type { LevelDefinition, StreetLandmark } from '../game/levels/definition.js';
-import type { EncounterScene } from '../game/levels/level.js';
+import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
+import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
 export const thirdStreet = {
@@ -15,8 +15,8 @@ export const thirdStreet = {
   enemyReach: 30,
   fastMomentum: false,
   backgroundLayout: 2,
-  colors: GREEN_LEVEL_PALETTE,
-} as const satisfies LevelDefinition;
+  colors: GREEN_STREET_PALETTE,
+} as const satisfies StreetDefinition;
 
 export type ThirdStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 

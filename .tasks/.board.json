@@ -2387,7 +2387,7 @@
       ""
     ],
     "194": [
-      "4ec0967c7626afdc43a90a98ff69dbe181fa932499e4e9cd0f35d9b98af4404f",
+      "b63fb7bc1e263d6b63679080436248afd2fe9bc4fa78c9e5bd3351062464882e",
       "project",
       194,
       null,
@@ -2515,7 +2515,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "fd3b144a665b901f1046bf764121e7cc7b288bfd725cb2ae46ae82fdc231b183",
+      "d3186256ab5c5463f90717ab3570b6c7e0b05b05e2adaec777d369d2a2908e3b",
       "lane",
       194,
       220,
@@ -4233,6 +4233,22 @@
       213,
       430,
       ""
+    ],
+    "439": [
+      "85b80af5a184daff2f4e0e32fbb4175eaacc5e59662ac63b1631f198e45769d6",
+      "task",
+      194,
+      220,
+      220,
+      "Dissolve src/data into owning modules as classes and DSLs"
+    ],
+    "440": [
+      "9d2c5af7500b8f8389a71f1de716e2869f72afd596be51a2a87c1974879751a6",
+      "task",
+      194,
+      220,
+      220,
+      "Remove fixed-resolution and literal-coordinate code"
     ],
     "68": [
       "1a5df32d7090ddb2de4c561e2e46d0a71d6a2853894a869cfe8f70738a48f12c",

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { scheduleDigest } from './adapters/level-fixture.mjs';
+import { scheduleDigest } from './adapters/street-fixture.mjs';
 
 // Captured on fbd470e for Stage 1, a68318c for Stages 2–3 and 4f4d045 for Stages 4–10. Keep
 // retry and skip attempts as well as successful spawns; either can advance a generator incorrectly.

@@ -34,8 +34,13 @@ export function stageNumberOf(player) {
 }
 
 // Recorded entry states hold the displayed ASCII digits, as the original kept them.
-export function assignPlayerState(player, { stageTens, stageOnes, progress, ...rest }) {
+// Recorded entry states and fixtures name the street `variant` (and `level`); the player calls it streetId.
+export function assignPlayerState(player, { stageTens, stageOnes, progress, variant, ...rest }) {
   Object.assign(player, rest);
+
+  if (variant !== undefined) {
+    player.streetId = variant;
+  }
 
   if (progress !== undefined) {
     player.passedStageDigit = passedStageDigitOf(progress);
@@ -66,7 +71,7 @@ export function opponentPanelOf(hud) {
 // The menu's stored characters: ASCII "1" (49) is the first street, 48 + count the player digit,
 // and 47 (blank) or 83 ("S") the plural marker.
 export function menuStageOf(session) {
-  return 49 + session.menuStage;
+  return 49 + session.menuStreet;
 }
 
 export function menuPlayerMarkerOf(session) {

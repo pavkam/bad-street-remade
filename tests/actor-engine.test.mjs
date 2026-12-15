@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorSpawns } from '../dist/data/spawns.js';
-import { runSession } from './adapters/level-game-fixture.mjs';
+import { runSession } from './adapters/street-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
   for (const [preset, descriptor] of Object.values(actorSpawns).entries()) {
