@@ -1,9 +1,9 @@
 import { ActionMode, type Impact } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
-import { Facing, FramePhase, FrameState } from './motion-rules.js';
+import { Facing, FramePhase } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
-import { requiredAt, toByte } from '../encoding.js';
+import { toByte } from '../encoding.js';
 import { wrapPixels, wrapRows } from './coordinates.js';
 import { toWorldUnits } from '../world/projection.js';
 
@@ -68,45 +68,42 @@ function horizontalExtent(
 /** Measures where each entity is, what it touches and what it overlaps. */
 export class EntityGeometry {
   constructor(
-    private readonly frames: readonly Pose[],
     private readonly entities: EntityPool,
     private readonly actors: ActorRoster,
   ) {}
 
-  /** Frame FF is a real original overread used while changing an entity's asset. */
-  frameAnchor(frame: number): number {
-    return this.frameDefinition(frame).anchor;
+  /** No pose is the original's frame FF, a real overread used while an entity's asset changes. */
+  frameAnchor(pose: Pose | undefined): number {
+    return this.frameDefinition(pose).anchor;
   }
 
-  frameDefinition(frame: number): PoseGeometry {
-    return frame === FrameState.Uninitialized
-      ? UNINITIALIZED_POSE_GEOMETRY
-      : requiredAt(this.frames, frame);
+  frameDefinition(pose: Pose | undefined): PoseGeometry {
+    return pose ?? UNINITIALIZED_POSE_GEOMETRY;
   }
 
   /** Pixels between a pose's two origins: facing right at its anchor, facing left at the far edge. */
-  mirrorOffsetPixels(variant: AssetVariantDefinition, frame: number): number {
-    return variant.width - this.frameAnchor(frame);
+  mirrorOffsetPixels(variant: AssetVariantDefinition, pose: Pose | undefined): number {
+    return variant.width - this.frameAnchor(pose);
   }
 
   /** The same offset in scene units, wrapped to a byte as the original stores it. */
-  mirrorShift(variant: AssetVariantDefinition, frame: number): number {
-    return wrapPixels(toWorldUnits(this.mirrorOffsetPixels(variant, frame)));
+  mirrorShift(variant: AssetVariantDefinition, pose: Pose | undefined): number {
+    return wrapPixels(toWorldUnits(this.mirrorOffsetPixels(variant, pose)));
   }
 
-  measureNearAnchor(entity: number, selector: number): number {
+  measureNearAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
 
     if (actor.geometryFacing === Facing.Right) {
       return 0;
     }
 
-    return this.mirrorShift(heldArtwork(actor), selector);
+    return this.mirrorShift(heldArtwork(actor), pose);
   }
 
-  measureFarAnchor(entity: number, selector: number): number {
+  measureFarAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
-    const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(selector);
+    const width = actor.geometryFacing ? heldArtwork(actor).width : this.frameAnchor(pose);
 
     return wrapPixels(toWorldUnits(width));
   }
@@ -125,15 +122,15 @@ export class EntityGeometry {
     const reachExtent = horizontalExtent(
       actor.projectedX,
       actor.geometryFacing !== Facing.Right,
-      this.frameAnchor(actor.geometryFrame),
+      this.frameAnchor(actor.geometryPose),
       reach.near,
       reach.far,
     );
-    const hurt = this.frameDefinition(target.geometryFrame).hurt;
+    const hurt = this.frameDefinition(target.geometryPose).hurt;
     const hurtExtent = horizontalExtent(
       target.projectedX,
       target.geometryFacing !== Facing.Right,
-      this.frameAnchor(target.geometryFrame),
+      this.frameAnchor(target.geometryPose),
       hurt.near,
       hurt.far,
     );
@@ -152,7 +149,7 @@ export class EntityGeometry {
     reach: InteractionDefinition,
   ): boolean {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(target.geometryFrame).hurt;
+    const hurt = this.frameDefinition(target.geometryPose).hurt;
     const floorDistance = wrapRows(toWorldUnits(hurt.floor));
     const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
     const ground = target.groundRow;

@@ -1,3 +1,4 @@
+import type { Pose } from './sheets.js';
 import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import { heldArtwork, VERTICAL_MOTION_STEPS } from '../entities/pool.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -273,7 +274,8 @@ export abstract class ActorWorld extends Actor {
     return true;
   }
 
-  alignLinkedAnchor(frame: number): void {
+  /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */
+  alignLinkedAnchor(pose: Pose): void {
     if (this.state.linkedAnchorDelta === null) {
       return;
     }
@@ -284,12 +286,12 @@ export abstract class ActorWorld extends Actor {
       linked.geometryFacing === Facing.Right
         ? this.state.linkedAnchorX +
           this.state.linkedAnchorDelta -
-          this.game.geometry.measureNearAnchor(this.slot, frame) -
+          this.game.geometry.measureNearAnchor(this.slot, pose) -
           ownX
         : this.state.linkedAnchorX +
           heldArtwork(linked).linkedAnchorWidth -
           this.state.linkedAnchorDelta -
-          this.game.geometry.measureFarAnchor(this.slot, frame) -
+          this.game.geometry.measureFarAnchor(this.slot, pose) -
           ownX;
 
     this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);

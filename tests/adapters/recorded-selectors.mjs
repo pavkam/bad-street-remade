@@ -1,7 +1,6 @@
-import { actorPoses } from '../../dist/game/actors/sheets.js';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { ASSET_VARIANTS } from '../../dist/game/entities/artwork-rules.js';
-import { identityOfPose, selectorOfPose } from './pose-numbers.mjs';
+import { identityOfPose, localNumber, selectorOfPose } from './pose-numbers.mjs';
 import { recordedHurt } from './recorded-hurt.mjs';
 import { formerImage } from './pose-pictures.mjs';
 
@@ -22,12 +21,13 @@ export const RECORDED_REACTION_SLOTS = {
 };
 
 // The two drawings thrown objects alternate between were poses 0 and 1 of their own sheets.
-export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1, openCoat: 3 };
+export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1, fuseBlast: 2, openCoat: 3 };
 
 // The recovery played the motorcyclist's own pose numbers on whichever sheet recovered.
 export const RECORDED_RECOVERY_SLOTS = {
-  recoveryHidden: actorPoses[EntityKind.Motorcyclist].frames.Hidden,
-  recoveryRide: actorPoses[EntityKind.Motorcyclist].frames.RideForward,
+  recoveryHidden: localNumber(EntityKind.Motorcyclist, 'Hidden'),
+  recoveryRide: localNumber(EntityKind.Motorcyclist, 'RideForward'),
+  recoveryCrouched: localNumber(EntityKind.Motorcyclist, 'RideCrouched'),
 };
 
 // The guard played the player's pose numbers 22 and 4 on every enemy's sheet.
@@ -63,7 +63,7 @@ export function recordedSheet(sheet) {
         recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
       ]),
     ),
-    frames: sheet.frames,
+    frames: Object.fromEntries(Object.keys(sheet.poses).map((name, index) => [name, index])),
   };
 }
 
@@ -87,11 +87,16 @@ export function recordedSelectors(value, ownerKind) {
     return value;
   }
 
-  const entries = Object.entries(value).map(([key, inner]) =>
-    key === 'pose' && 'duration' in value
-      ? ['image', recordedSelector(inner, ownerKind)]
-      : [key, recordedSelectors(inner, ownerKind)],
-  );
+  const entries = Object.entries(value)
+    // The pose the pushed victim lines up with is new; the pose that aligns a held one was a number.
+    .filter(([key]) => key !== 'awayPose')
+    .map(([key, inner]) =>
+      key === 'alignPose'
+        ? ['alignShift', localNumber(EntityKind.Player, identityOfPose(inner).name)]
+        : key === 'pose' && 'duration' in value
+          ? ['image', recordedSelector(inner, ownerKind)]
+          : [key, recordedSelectors(inner, ownerKind)],
+    );
 
   return Object.fromEntries(entries);
 }

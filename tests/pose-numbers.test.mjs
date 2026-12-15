@@ -5,10 +5,10 @@ import { formerImage } from './adapters/pose-pictures.mjs';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded-selectors.mjs';
 import { recordedHurt } from './adapters/recorded-hurt.mjs';
 import test from 'node:test';
-import { ABSOLUTE_SELECTOR_OFFSET, absoluteSelector } from '../dist/game/actors/pose-selector.js';
-import { actorPoses, firstSpriteImage, spritePoses } from '../dist/game/actors/sheets.js';
+import { actorPoses, spritePoses } from '../dist/game/actors/sheets.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
+  localNumber,
   numberOfPose,
   POSE_COUNT,
   poseOfNumber,
@@ -32,7 +32,7 @@ test('the adapter numbers every pose as the game did on de5dd57', () => {
       number,
       kind,
       name,
-      local: sheet.frames[name],
+      local: localNumber(kind, name),
       image: formerImage(sheet, name),
       anchor,
       hurt,
@@ -44,10 +44,8 @@ test('the adapter numbers every pose as the game did on de5dd57', () => {
 });
 
 test("the guard slots are the player's GuardBent and Ready numbers", () => {
-  const { frames } = actorPoses[EntityKind.Player];
-
-  assert.equal(RECORDED_GUARD_SLOTS.guardDuck, frames.GuardBent);
-  assert.equal(RECORDED_GUARD_SLOTS.guardReady, frames.Ready);
+  assert.equal(RECORDED_GUARD_SLOTS.guardDuck, localNumber(EntityKind.Player, 'GuardBent'));
+  assert.equal(RECORDED_GUARD_SLOTS.guardReady, localNumber(EntityKind.Player, 'Ready'));
 });
 
 test('every global image number round-trips through its pose, and 255 is no pose', () => {
@@ -61,17 +59,22 @@ test('every global image number round-trips through its pose, and 255 is no pose
   assert.throws(() => poseOfNumber(POSE_COUNT), /No pose numbered/);
 });
 
-test('the order is the one the game builds: a sheet starts at its first sprite image', () => {
+test('the order is the one the game builds: sheets follow each other by kind', () => {
+  let next = 0;
+
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     const [first] = Object.keys(sheet.poses);
 
-    assert.equal(numberOfPose({ kind: Number(kind), name: first }), firstSpriteImage(Number(kind)));
+    assert.equal(numberOfPose({ kind: Number(kind), name: first }), next);
+    next += Object.keys(sheet.poses).length;
   }
+
+  assert.equal(next, spritePoses.length);
 });
 
 test('every pose of a sheet round-trips through the selector an entity of that kind keeps', () => {
   for (const [kind, sheet] of Object.entries(actorPoses)) {
-    for (const [name, local] of Object.entries(sheet.frames)) {
+    for (const [local, name] of Object.keys(sheet.poses).entries()) {
       assert.equal(selectorOfPose(Number(kind), { kind: Number(kind), name }), local);
       assert.deepEqual(poseOfSelector(Number(kind), local), { kind: Number(kind), name });
     }
@@ -81,13 +84,13 @@ test('every pose of a sheet round-trips through the selector an entity of that k
 test('a drawing borrowed from another sheet round-trips through the absolute selectors', () => {
   assert.equal(
     FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' }),
-    ABSOLUTE_SELECTOR_OFFSET,
+    44,
   );
 
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     for (const name of Object.keys(sheet.poses)) {
       const pose = { kind: Number(kind), name };
-      const selector = absoluteSelector(Number(kind), name);
+      const selector = selectorOfPose(-1, pose);
 
       if (selector < FIRST_ABSOLUTE_SELECTOR) {
         continue;

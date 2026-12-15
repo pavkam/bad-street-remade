@@ -28,7 +28,7 @@ export function* knockedBack(
   move: typeof COMBAT_MOVES.linkedKnockback | typeof COMBAT_MOVES.timeoutKnockback,
 ): ActorSequence {
   actor.nudge(move.backShift);
-  actor.alignLinkedAnchor(move.awayShift);
+  actor.alignLinkedAnchor(move.awayPose);
   yield actor.presentFrame(move.knockedBack);
   actor.sound(move.hitCue);
   actor.nudge(move.awayShift);
@@ -67,7 +67,7 @@ export function* upperHitReaction(actor: CombatantActor): ActorSequence {
 
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   actor.hurt(move.healthCost);
   actor.award(move.scoreAward);
@@ -84,7 +84,7 @@ export function* airborneHitReaction(actor: CombatantActor): ActorSequence {
   });
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.crouch);
   yield actor.presentFrame(move.liftOff);
   actor.nudge(move.knockbackShift);
@@ -108,7 +108,7 @@ export function* linkedHitReaction(actor: CombatantActor): ActorSequence {
   });
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   yield actor.presentFrame(move.flinch);
   actor.nudge(move.knockbackShift);
@@ -130,7 +130,7 @@ export function* forwardHitReaction(actor: CombatantActor): ActorSequence {
 
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   actor.hurt(move.healthCost);
   actor.award(move.scoreAward);
@@ -143,7 +143,7 @@ export function* stoppedHitReaction(actor: CombatantActor): ActorSequence {
 
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.struck);
   actor.hurt(move.healthCost);
   actor.award(move.scoreAward);

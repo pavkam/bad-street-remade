@@ -16,6 +16,7 @@ const DOUBLED_LINE = 2;
 /** Draw the background of the current rectangle, then every visible entity sprite over it, and copy it to the picture. */
 export function composeEntitySprites(
   renderer: SceneRenderer,
+  /** Every pose's bitmap, keyed by `pose.image`. */
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {

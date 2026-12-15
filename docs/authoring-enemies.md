@@ -70,12 +70,12 @@ A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, 
 
 A sheet that takes part in the shared hit reactions declares which of its poses plays each
 `ReactionRole` (`stance`, `walkSecond`, `walkThird`, `walkFourth`, `recoil`, `grounded`, `reel`, `head`,
-`flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseSelector`
+`flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseOf`
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
-pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the curled drawings are the mafioso's). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses, reaction poses and first frame.
+pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the curled drawings are the mafioso's). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
-A role (`EntityRoleDefinition`) is `{ artwork, sheet, firstFrame }`: the artwork variant that decides the
-sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the global image number of pose 0.
+A role (`EntityRoleDefinition`) is `{ artwork, sheet }`: the artwork variant that decides the
+sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the kind whose sheet it wears.
 A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
 `assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
 screen with it. That part belongs to the asset pipeline.
@@ -293,7 +293,7 @@ examples above are used as written by the two worked tests. To play a whole game
 give `BadstrGame` `{ streets, families }`; `runSession(graphics, onBoundary, { streets, families })` in `tests/adapters/street-game-fixture.mjs` runs it on a bounded clock and calls `onBoundary(name, game)` at `menu.ready` (press `Digit4`, `'4'` to start), `stage.setup` (set `game.components.session.active` to `{ streetId, checkpoint, completionCountdown: 250, stageNumber }`: without a countdown the game replaces your street with street 6), `stage.enter` and `stage.frame.after` (once per frame; return `true` to end the session).
 
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
-health fell, the role became `EntityRole.Unused`, the drawn frame is `firstFrame + frameSelector`. Positions
+health fell, the role became `EntityRole.Unused`, the pose it shows (`shownPose`) is the one its step named. Positions
 and `projectedX` only advance when the geometry step runs; `update` includes it. Also assert that the
 shipped families are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs

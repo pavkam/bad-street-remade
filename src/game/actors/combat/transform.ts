@@ -83,7 +83,7 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
   yield actor.presentFrame(move.flinch);
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.crouch);
   actor.nudge(move.riseShift);
   yield actor.presentFrame(move.rise);

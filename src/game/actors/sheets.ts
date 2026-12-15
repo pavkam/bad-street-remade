@@ -1,4 +1,5 @@
-import type { EntityKind } from '../entities/kinds.js';
+import { EntityKind } from '../entities/kinds.js';
+import { requiredAt } from '../encoding.js';
 import { poses as playerPoses } from './player/poses.js';
 import { poses as mafiosoPoses } from './mafioso/poses.js';
 import { poses as basketBallerPoses } from './basket-baller/poses.js';
@@ -40,58 +41,23 @@ export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   drawn: { bearing: 24, width: 0, bottomInset: 38, height: 25 },
 };
 
-/**
- * Every pose of every sheet in global image order: sheets follow one another in ascending entity
- * kind (the order object keys that are integers enumerate in, whatever order the sheets above
- * are written in), and a sheet's poses follow in pose number. The position of a pose in this list
- * is its global sprite image number, which is what the renderer is given.
- */
+/** Every pose of every sheet (sheets in ascending entity kind, a sheet's poses as authored). */
 export const spritePoses: readonly Pose[] = Object.values(actorPoses).flatMap((sheet) =>
   Object.values<Pose>(sheet.poses),
 );
 
-/**
- * Where each pose stands in the numbering the entity still keeps (removed with it): its sheet's
- * kind, its number in the sheet and its global image number.
- */
-export const poseNumbers: ReadonlyMap<
-  Pose,
-  { readonly kind: number; readonly local: number; readonly global: number }
-> = (() => {
-  const numbers = new Map<Pose, { kind: number; local: number; global: number }>();
-  let global = 0;
+/** The kind whose sheet holds each pose: a pose is one shared object, so this finds its owner. */
+export const sheetOfPose: ReadonlyMap<Pose, number> = new Map(
+  Object.entries(actorPoses).flatMap(([kind, sheet]) =>
+    Object.values<Pose>(sheet.poses).map((pose) => [pose, Number(kind)] as const),
+  ),
+);
 
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
-    Object.values<Pose>(sheet.poses).forEach((pose, local) => {
-      numbers.set(pose, { kind: Number(kind), local, global: global++ });
-    });
-  }
+/** What a new entity shows before any pose is selected for it (the player's first pose). */
+export const INITIAL_POSE: Pose = requiredAt(
+  Object.values<Pose>(actorPoses[EntityKind.Player].poses),
+  0,
+);
 
-  return numbers;
-})();
-
-/** The bitmaps in global image order. */
+/** Every pose's bitmap. */
 export const spriteFiles: readonly string[] = spritePoses.map((pose) => pose.image);
-
-const firstSpriteImages: Readonly<Record<number, number>> = (() => {
-  const first: Record<number, number> = {};
-  let next = 0;
-
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
-    first[Number(kind)] = next;
-    next += Object.keys(sheet.poses).length;
-  }
-
-  return first;
-})();
-
-/** The global sprite image number of pose 0 of a kind's sheet. */
-export function firstSpriteImage(kind: number): number {
-  const first = firstSpriteImages[kind];
-
-  if (first === undefined) {
-    throw new RangeError(`No sprite sheet for kind ${String(kind)}`);
-  }
-
-  return first;
-}

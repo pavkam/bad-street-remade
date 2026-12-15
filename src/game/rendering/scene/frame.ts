@@ -15,7 +15,7 @@ import { Screen } from '../screen.js';
 import { EDGE_MASK } from './edge-mask.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../../entities/entity-slots.js';
-import { Facing, FrameState } from '../../entities/motion-rules.js';
+import { Facing } from '../../entities/motion-rules.js';
 import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
 import {
   EMPTY_BOX,
@@ -173,7 +173,6 @@ export class SceneFrames {
       Object.assign(view.dirtyBox, view.box);
 
       if (isUnusedEntityRole(view.previousRole)) {
-        actor.renderedFrame = FrameState.Uninitialized;
         actor.shownPose = undefined;
         view.pose = undefined;
         Object.assign(view.box, EMPTY_BOX);

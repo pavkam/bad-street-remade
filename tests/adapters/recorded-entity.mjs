@@ -1,6 +1,7 @@
 // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
+import { recordedFrame, recordedSelectorOf } from './recorded-poses.mjs';
 import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
 import { FAMILIES, interactionsOf } from '../../dist/game/actors/families.js';
 
@@ -64,9 +65,6 @@ const REMOVED_FIELDS = [
   'callbackParameter',
   'renderMode',
   'workspaceCell',
-  // The pose objects mirror the recorded frame numbers; the fixtures hold the numbers.
-  'shownPose',
-  'geometryPose',
 ];
 
 // Fields that were renamed: the recorded name and the record's current name.
@@ -93,6 +91,21 @@ export function recordedEntity(entity) {
 
     if (key === 'frameStarted') {
       copy.frameDurationCopy = recordedFrameDurationCopy(entity);
+      continue;
+    }
+
+    if (key === 'selectedPose') {
+      copy.frameSelector = recordedSelectorOf(value, entity.role);
+      continue;
+    }
+
+    if (key === 'shownPose') {
+      copy.renderedFrame = recordedFrame(value);
+      continue;
+    }
+
+    if (key === 'geometryPose') {
+      copy.geometryFrame = recordedFrame(value);
       continue;
     }
 
