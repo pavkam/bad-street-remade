@@ -24,6 +24,7 @@ import {
   ENTITY_CAPACITY,
   EntityRole,
   Facing,
+  FramePhase,
   FrameState,
   LANE_BAND_HEIGHT,
   MotionPhase,
@@ -122,7 +123,7 @@ export class EntityAssets {
     const lane = requiredAt(this.game.definitions.variants, allocation.variant).spawnLane;
 
     actor.y = wrapRows(requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
-    actor.framePhase = 0;
+    actor.framePhase = FramePhase.Pending;
     actor.animationFrame = 0;
 
     return true;
@@ -206,7 +207,7 @@ export class EntityAssets {
     actor.timeoutTrigger = 0;
     actor.frameDuration = 0;
     actor.frameSelector = FrameState.Uninitialized;
-    actor.framePhase = 255;
+    actor.framePhase = FramePhase.Unused;
     const native = this.game.actors.create(entity);
 
     native.initializeBehavior(behavior);
@@ -265,7 +266,7 @@ export class EntityAssets {
     actor.boundaryState = 'unset';
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.actionLockTicks = 1;
-    actor.framePhase = 1;
+    actor.framePhase = FramePhase.Resolved;
     actor.frameSelector = FrameState.Uninitialized;
     actor.motionPhase = MotionPhase.Inactive;
     actor.targetSlot = 255;

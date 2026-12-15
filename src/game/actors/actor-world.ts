@@ -8,6 +8,7 @@ import {
   ActorDirection,
   BoundaryMode,
   Facing,
+  FramePhase,
   isUnusedEntityRole,
   LinkedState,
   SoundSequence,
@@ -107,7 +108,7 @@ export abstract class ActorWorld extends Actor<string> {
     this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
-    this.state.framePhase = 0;
+    this.state.framePhase = FramePhase.Pending;
   }
 
   face(mode: ActorFacing): void {
@@ -153,7 +154,7 @@ export abstract class ActorWorld extends Actor<string> {
         this.state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
     }
 
-    this.state.framePhase = 0;
+    this.state.framePhase = FramePhase.Pending;
   }
 
   broadcast(signal: ActorSignal): void {

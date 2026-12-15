@@ -1,7 +1,13 @@
 import type { Impact } from '../actors/action.js';
 import { ArtworkVariant, NO_LANE } from '../../data/artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../../data/actor-poses.js';
-import { ActionMode, Facing, isUnusedEntityRole, LANE_BAND_HEIGHT } from '../game-rules.js';
+import {
+  ActionMode,
+  Facing,
+  FramePhase,
+  isUnusedEntityRole,
+  LANE_BAND_HEIGHT,
+} from '../game-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
 
@@ -227,7 +233,7 @@ export class EntityGeometry {
     const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
 
     if (lane !== NO_LANE) {
-      actor.framePhase = 0;
+      actor.framePhase = FramePhase.Pending;
       const baseline = wrapRows(
         requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT,
       );

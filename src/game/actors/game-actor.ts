@@ -6,6 +6,7 @@ import {
   canRecoverFromLinkedAttack,
   ControlButton,
   Facing,
+  FramePhase,
   isLinkedAttackInProgress,
   isLinkedAttackOver,
   LinkedState,
@@ -453,7 +454,7 @@ export abstract class GameActor extends ActorWorld {
 
     if (facing !== undefined && facing !== this.state.facing) {
       this.state.facing = facing;
-      this.state.framePhase = 0;
+      this.state.framePhase = FramePhase.Pending;
     }
 
     this.selectFacing(selection);
