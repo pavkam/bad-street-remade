@@ -23,9 +23,7 @@ export class PlayerAttackMoves {
     yield this.player.presentFrame(move.grab);
 
     if (!this.player.interact(move.hit)) {
-      for (const frame of move.whiff) {
-        yield this.player.presentFrame(frame);
-      }
+      yield* this.player.presentFrames(move.whiff);
 
       yield this.player.refresh();
 
@@ -85,9 +83,7 @@ export class PlayerAttackMoves {
         this.player.hurt(move.fattyHealthCost);
         this.player.sound(move.fattyHurtCue);
 
-        for (const frame of move.fattyCollapse) {
-          yield this.player.presentFrame(frame);
-        }
+        yield* this.player.presentFrames(move.fattyCollapse);
 
         yield this.player.refresh();
 
@@ -188,9 +184,7 @@ export class PlayerAttackMoves {
     yield this.player.presentFrame(move.strike);
     this.player.interact(move.hit);
 
-    for (const frame of move.followThrough) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.followThrough);
 
     yield* this.player.reactionMoves.settle(move.settle);
   }
@@ -201,9 +195,7 @@ export class PlayerAttackMoves {
     this.player.sound(move.takeoffCue);
     this.player.broadcast(ActorSignal.ThrowRelease);
 
-    for (const frame of move.launch) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.launch);
 
     // The player's vertical position is raised by a fixed height step while the kick can hit.
     this.player.movementMoves.riseForKick();
@@ -215,9 +207,7 @@ export class PlayerAttackMoves {
 
     this.player.movementMoves.descendFromKick();
 
-    for (const frame of move.descent) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.descent);
 
     yield this.player.presentFrame(move.landing);
     yield* this.player.reactionMoves.settle(move.settle);
@@ -256,9 +246,7 @@ export class PlayerAttackMoves {
 
     this.player.state.linkedState = LinkedState.Released;
 
-    for (const frame of move.finish) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(move.finish);
 
     yield this.player.refresh();
   }
@@ -283,18 +271,14 @@ export class PlayerAttackMoves {
         this.player.hurt(move.fattyHealthCost);
         this.player.sound(move.fattyHurtCue);
 
-        for (const frame of move.fattyCollapse) {
-          yield this.player.presentFrame(frame);
-        }
+        yield* this.player.presentFrames(move.fattyCollapse);
 
         yield this.player.refresh();
 
         return;
       }
 
-      for (const frame of move.heave) {
-        yield this.player.presentFrame(frame);
-      }
+      yield* this.player.presentFrames(move.heave);
 
       for (;;) {
         this.player.sound(move.liftCue);

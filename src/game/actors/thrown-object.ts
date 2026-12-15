@@ -50,18 +50,14 @@ export abstract class ThrownObjectActor extends EffectActor {
     yield this.presentFrame(move.drop);
 
     do {
-      for (const frame of move.sputter) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.sputter);
     } while (this.repeat(move.extraSputters));
 
     this.setPlayerAttackerHeading();
     this.sound(move.blastCue);
     this.broadcast(ActorSignal.Blast);
 
-    for (const frame of move.blast) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.blast);
 
     yield this.remove();
   }
@@ -78,9 +74,7 @@ export abstract class ThrownObjectActor extends EffectActor {
     });
 
     for (;;) {
-      for (const frame of move.bounce) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.bounce);
     }
   }
 

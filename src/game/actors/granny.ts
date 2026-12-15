@@ -64,40 +64,28 @@ export class GrannyActor extends CombatantActor {
 
     this.face('linked');
 
-    for (const frame of move.shakeSlowly) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.shakeSlowly);
 
     if (!this.passesEntryLimit()) {
       this.spawn(move.exclamationBubble);
     }
 
-    for (const frame of move.quickenShake) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.quickenShake);
 
     do {
-      for (const frame of move.shakeFast) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.shakeFast);
     } while (this.repeat(move.extraFastShakes));
 
     this.state.actionMode = ActionMode.Locked;
 
     if (this.replaceAsset(move.liftOffVariant)) {
-      for (const frame of move.lift) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.lift);
 
       do {
-        for (const frame of move.hover) {
-          yield this.presentFrame(frame);
-        }
+        yield* this.presentFrames(move.hover);
       } while (this.repeat(move.extraHovers));
 
-      for (const frame of move.descent) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.descent);
 
       this.replaceAsset(move.restoreVariant);
     }
@@ -105,15 +93,11 @@ export class GrannyActor extends CombatantActor {
     this.state.actionMode = ActionMode.Interruptible;
     yield this.presentFrame(move.walkStep);
 
-    for (const frame of move.shakeDown) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(move.shakeDown);
   }
 
   protected *grannyWalk(): ActorSequence {
-    for (const frame of GRANNY_MOVES.grannyWalk.stride) {
-      yield this.presentFrame(frame);
-    }
+    yield* this.presentFrames(GRANNY_MOVES.grannyWalk.stride);
   }
 
   protected *grannyTurn(): ActorSequence {
@@ -126,9 +110,7 @@ export class GrannyActor extends CombatantActor {
       this.sound(move.turnCue);
       this.face('linked');
 
-      for (const frame of move.turn) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.turn);
     } while (this.repeat(move.extraTurns));
   }
 

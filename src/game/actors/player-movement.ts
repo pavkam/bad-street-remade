@@ -28,9 +28,7 @@ export class PlayerMovementMoves {
 
   /** Flies the arc, sounds the landing just before the landing pose, then hands back control. */
   *flyJump(jump: JumpArc, landingCue: number): ActorSequence {
-    for (const frame of jump.arc) {
-      yield this.player.presentFrame(frame);
-    }
+    yield* this.player.presentFrames(jump.arc);
 
     this.player.sound(landingCue);
     yield this.player.presentFrame(jump.landing);
