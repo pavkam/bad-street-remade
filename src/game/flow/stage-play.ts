@@ -10,7 +10,6 @@ import { STAGE_HELD_COUNTDOWN, stagePhase } from '../session/stage-completion.js
 import { SoundCueId, SoundSequence } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { EDGE_MASK_CELL, EDGE_MASK_GLYPH } from '../rendering/scene/view.js';
-import { hudLayout } from '../ui/hud-layout.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
 
@@ -284,16 +283,7 @@ export class StagePlay {
     drawScreenText(state, screenText.stageComplete, this.game.invalidateTiles);
 
     if (state.session.stageSecondsRemaining !== 0) {
-      const { primaryTiles } = state.renderer;
-
-      for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-        primaryTiles[hudLayout.timeBonusDigits.at + digit] = requiredAt(
-          primaryTiles,
-          hudLayout.timer.at + digit,
-        );
-      }
-
-      this.game.invalidateTiles(hudLayout.timeBonusDigits.dirty);
+      state.hud.view.copyClockToTimeBonus(this.game.invalidateTiles);
       drawScreenText(state, screenText.timeBonus, this.game.invalidateTiles);
     }
 
