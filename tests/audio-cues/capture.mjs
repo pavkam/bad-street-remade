@@ -8,7 +8,7 @@ export const hertzPerUnit = 1193181.6666666667 / 19517796;
 export async function cueRecorder(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
   const { BadstrGame } = await module('game/controller.js');
-  const { PlayerActor } = await module('game/actors/player.js');
+  const { PlayerActor } = await module('game/actors/player/actor.js');
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;

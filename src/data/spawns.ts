@@ -1,7 +1,7 @@
-import { EntityKind } from '../game/entities/kinds.js';
 import { SpawnPreset } from '../game/entities/spawn-presets.js';
-import { type ActorSpawn, enterFacingRightAt } from '../game/entities/entry.js';
+import type { ActorSpawn } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import { PLAYER_SPAWN } from '../game/actors/player/spawn.js';
 import {
   BOMB_SPAWN,
   FLYING_HEART_SPAWN,
@@ -27,18 +27,8 @@ import {
 
 export type { ActorSpawn };
 
-/**
- * The player's record starts beyond the wrap limit of the player's range (364), so its first
- * motion step places it at the street's left limit (24).
- */
-const PLAYER_START_X = 460;
-
 export const actorSpawns = {
-  [SpawnPreset.Player]: {
-    role: EntityKind.Player,
-    health: 10,
-    entry: enterFacingRightAt(PLAYER_START_X),
-  },
+  [SpawnPreset.Player]: PLAYER_SPAWN,
   [SpawnPreset.MafiosoFromRight]: MAFIOSO_FROM_RIGHT_SPAWN,
   [SpawnPreset.BasketBaller]: BASKET_BALLER_SPAWN,
   [SpawnPreset.MafiosoBlade]: MAFIOSO_BLADE_SPAWN,

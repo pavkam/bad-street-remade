@@ -5,7 +5,7 @@ import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
 import { GameComponents } from '../dist/game/components.js';
 import { resetSessionWorkspace } from '../dist/game/session/reset.js';
-import { PlayerActor } from '../dist/game/actors/player.js';
+import { PlayerActor } from '../dist/game/actors/player/actor.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { replayCanvas } from './replays/visible.mjs';
 

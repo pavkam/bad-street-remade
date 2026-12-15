@@ -74,7 +74,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
   assert.ok(inputs.includes('src/game/scripting.ts'));
-  assert.ok(inputs.includes('src/game/actors/player.ts'));
+  assert.ok(inputs.includes('src/game/actors/player/actor.ts'));
 
   for (const name of [
     'mafioso',

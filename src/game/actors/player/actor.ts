@@ -1,19 +1,19 @@
-import { requiredAt } from '../encoding.js';
-import { type ControlSource, opposingDirectionsHeld } from '../input/controls.js';
-import { ControlButton } from '../input/control-button.js';
-import { Facing } from '../entities/motion-rules.js';
+import { requiredAt } from '../../encoding.js';
+import { type ControlSource, opposingDirectionsHeld } from '../../input/controls.js';
+import { ControlButton } from '../../input/control-button.js';
+import { Facing } from '../../entities/motion-rules.js';
 import {
   type ActionIdentity,
   type ActionSelection,
   ActorSignal,
   Impact,
   SpawnBehavior,
-} from './action.js';
-import type { ActorSequence } from './actor.js';
-import { PlayerAttackMoves } from './player-attacks.js';
-import { PlayerMovementMoves } from './player-movement.js';
-import { PlayerReactionMoves } from './player-reactions.js';
-import { CombatantActor } from './combatant.js';
+} from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import { PlayerAttackMoves } from './attacks.js';
+import { PlayerMovementMoves } from './movement.js';
+import { PlayerReactionMoves } from './reactions.js';
+import { CombatantActor } from '../combatant.js';
 
 /** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
 type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';

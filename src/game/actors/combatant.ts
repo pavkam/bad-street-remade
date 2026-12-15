@@ -4,7 +4,7 @@ import type { MoveStep } from '../../data/actor-animations/types.js';
 import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
 import { MAFIOSO_MOVES } from './mafioso/moves.js';
 import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
-import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
+import { PLAYER_MOVES } from './player/moves.js';
 import { PAGE_WIDTH, wrapPixels } from '../entities/coordinates.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
