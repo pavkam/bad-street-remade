@@ -24,6 +24,21 @@ export type BoundaryMode = (typeof BoundaryMode)[keyof typeof BoundaryMode];
 export const ActorDirection = { Right: 1, Left: -1 } as const;
 export type ActorDirection = (typeof ActorDirection)[keyof typeof ActorDirection];
 
+/** The heading an actor that faces `facing` walks in. */
+export function headingOf(facing: Facing): ActorDirection {
+  return facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+}
+
+/** The facing of an actor that walks in `heading`. */
+export function facingOf(heading: ActorDirection): Facing {
+  return heading === ActorDirection.Right ? Facing.Right : Facing.Left;
+}
+
+/** The facing the other way round. */
+export function oppositeFacing(facing: Facing): Facing {
+  return facing === Facing.Right ? Facing.Left : Facing.Right;
+}
+
 export const MotionPhase = { Continuous: 127, Inactive: 255 } as const;
 
 /** Phases from 0 to 127 move the actor (counting down, 127 never does); 128 and up hold it still. */

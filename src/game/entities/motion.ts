@@ -1,11 +1,5 @@
 import { ArtworkVariant } from './artwork-rules.js';
-import {
-  ActorDirection,
-  BoundaryMode,
-  Facing,
-  isMotionRunning,
-  MotionPhase,
-} from './motion-rules.js';
+import { BoundaryMode, Facing, headingOf, isMotionRunning, MotionPhase } from './motion-rules.js';
 
 import { fromSubpixels, pendingStepDistance, toSubpixels, wrapRows } from './coordinates.js';
 import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate } from '../world/projection.js';
@@ -55,7 +49,7 @@ export class EntityMotion {
     const actor = this.entities.slot(entity);
 
     actor.facing = mirrored ? Facing.Left : Facing.Right;
-    actor.direction = mirrored ? ActorDirection.Left : ActorDirection.Right;
+    actor.direction = headingOf(actor.facing);
     actor.movingLeft = mirrored;
   }
 

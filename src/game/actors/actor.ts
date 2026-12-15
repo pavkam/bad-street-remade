@@ -9,8 +9,11 @@ import {
   ActorDirection,
   BoundaryMode,
   Facing,
+  facingOf,
   FramePhase,
+  headingOf,
   MotionPhase,
+  oppositeFacing,
 } from '../entities/motion-rules.js';
 import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
@@ -264,17 +267,16 @@ export abstract class Actor {
         state.direction = state.blowDirection;
 
         if (mode === 'attacker') {
-          state.facing = state.blowDirection === ActorDirection.Left ? Facing.Right : Facing.Left;
+          state.facing = oppositeFacing(facingOf(state.blowDirection));
         }
 
         break;
       case 'forward':
       case 'backward': {
         // Faces along the heading, or against it.
-        const forward = state.direction === ActorDirection.Right ? Facing.Right : Facing.Left;
+        const forward = facingOf(state.direction);
 
-        state.facing =
-          mode === 'backward' ? (forward === Facing.Right ? Facing.Left : Facing.Right) : forward;
+        state.facing = mode === 'backward' ? oppositeFacing(forward) : forward;
         break;
       }
 
@@ -283,8 +285,7 @@ export abstract class Actor {
         // Faces left, or (reversing) against the current heading, and takes that facing as the heading.
         state.facing =
           mode === 'left' || state.direction === ActorDirection.Right ? Facing.Left : Facing.Right;
-        state.direction =
-          state.facing === Facing.Right ? ActorDirection.Right : ActorDirection.Left;
+        state.direction = headingOf(state.facing);
         break;
       case 'linked':
       case 'linked-bearing': {
@@ -307,7 +308,7 @@ export abstract class Actor {
           worldCoordinate(state.projectedX - origin) >= worldCoordinate(targetX - origin)
             ? Facing.Left
             : Facing.Right;
-        state.direction = state.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+        state.direction = headingOf(state.facing);
         break;
       }
     }
