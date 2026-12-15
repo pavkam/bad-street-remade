@@ -1,4 +1,5 @@
 import { completionOfByte } from './adapters/stage-completion.mjs';
+import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
@@ -99,7 +100,12 @@ for (const graphics of ['cga', 'ega']) {
 
           if (name === 'stage.frame.after') {
             frame++;
-            enemies = Math.max(enemies, entities.items.filter((actor) => actor.role > 1).length);
+            enemies = Math.max(
+              enemies,
+              entities.items.filter(
+                (actor) => actor.role !== undefined && kindNumber(actor.role) > 1,
+              ).length,
+            );
 
             if (frame === 60) {
               assert.ok(enemies > 0, 'the synthetic street spawned its cast');

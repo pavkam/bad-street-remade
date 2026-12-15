@@ -1,5 +1,6 @@
 import { prepareAction } from './action-cycle.js';
 import type { ActorContext } from './context.js';
+import type { EntityKind } from '../entities/kinds.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { Actor, ActorServices, ActorUpdate } from './actor.js';
 
@@ -7,7 +8,7 @@ import type { Actor, ActorServices, ActorUpdate } from './actor.js';
 export type ActorClass = new (game: ActorContext, slot: number, state: Entity) => Actor;
 
 /** The actors a game is built from: the class that plays each entity kind, keyed by kind. */
-export type ActorClasses = Readonly<Record<number, ActorClass>>;
+export type ActorClasses = Readonly<Record<EntityKind, ActorClass>>;
 
 /** Builds the actor for each occupied entity slot from its kind's class and owns each live instance. */
 /**

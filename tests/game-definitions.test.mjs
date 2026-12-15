@@ -4,13 +4,18 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { actorSpawns, FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
-import { actorPoses, spritePoses } from '../dist/game/actors/sheets.js';
+import { RECORDED_SHEETS, RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
+import {
+  presetNumber,
+  RECORDED_KINDS,
+  RECORDED_PRESETS,
+  recordedKindEnum,
+  recordedPresetEnum,
+} from './adapters/recorded/kind-numbers.mjs';
 import { recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
 import { formerImage } from './adapters/recorded/pose-pictures.mjs';
 import { legacyHitIds } from './adapters/recorded/legacy-names.mjs';
 import { InteractionId } from '../dist/game/actors/interactions.js';
-import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 
 // Everything the game is assembled from, as the engine reads it: artwork variants, spawn presets,
 // roles, every pose in global image order, the interaction table, and the numbering of kinds,
@@ -20,17 +25,17 @@ const PINNED = '6fd48639d77e3219cb109400d983dfa29cfbbf96c641ce35575964a9e7b2f13d
 test('the assembled game definitions and their numbering are unchanged', () => {
   const variants = recordedVariantTable();
   const spawns = Object.fromEntries(
-    Object.entries(actorSpawns).map(([preset, spawn]) => [preset, recordedSpawn(spawn)]),
+    RECORDED_PRESETS.map((preset) => [presetNumber(preset), recordedSpawn(actorSpawns[preset])]),
   );
-  const roles = recordedRoles(rolesOf(FAMILIES));
+  const roles = recordedRoles(RECORDED_KINDS.map((kind) => rolesOf(FAMILIES)[kind]));
   // Every pose in global order, each naming its own picture as it did before poses shared files.
-  const frames = Object.values(actorPoses).flatMap((sheet) =>
+  const frames = RECORDED_SHEETS.flatMap(([, , sheet]) =>
     Object.entries(sheet.poses).map(([name, pose]) =>
       recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
     ),
   );
 
-  assert.equal(frames.length, spritePoses.length);
+  assert.equal(frames.length, RECORDED_SPRITE_POSES.length);
   // A hit once had one height; its bottom (equal to it for every shipped hit) was added after.
   // The game holds a reach as signed world units; the original held a byte of pixels.
   const recordedByte = (units) => (units / 2) & 255;
@@ -42,8 +47,8 @@ test('the assembled game definitions and their numbering are unchanged', () => {
     damage,
   }));
   const assembled = JSON.stringify({
-    kinds: EntityKind,
-    presets: SpawnPreset,
+    kinds: recordedKindEnum(),
+    presets: recordedPresetEnum(),
     hits: legacyHitIds(InteractionId),
     variants,
     spawns,

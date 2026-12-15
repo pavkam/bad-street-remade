@@ -428,7 +428,7 @@ function scenarios(seeds) {
 /** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
 function spawnScenarios(oldBuild) {
   const list = [];
-  const presets = Object.entries(oldBuild.presets).filter(([, value]) => typeof value === 'number');
+  const presets = Object.entries(oldBuild.presets).filter(([name]) => Number.isNaN(Number(name)));
 
   for (const [presetName] of presets) {
     for (const behavior of oldBuild.behaviors) {

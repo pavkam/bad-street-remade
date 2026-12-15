@@ -110,8 +110,8 @@ test('each reacting sheet declares the named pose for every reaction role it has
 
     for (const [role, poseName] of Object.entries(expected)) {
       assert.equal(reactions[role], poses[poseName], `${kind}: ${role} is ${poseName}`);
-      assert.equal(poseOf(role, Number(kind), SHIPPED_SHEETS), poses[poseName], `${kind}: ${role}`);
-      assert.equal(localNumber(Number(kind), poseName), RECORDED_SLOTS[role], `${kind}: ${role}`);
+      assert.equal(poseOf(role, kind, SHIPPED_SHEETS), poses[poseName], `${kind}: ${role}`);
+      assert.equal(localNumber(kind, poseName), RECORDED_SLOTS[role], `${kind}: ${role}`);
     }
   }
 });

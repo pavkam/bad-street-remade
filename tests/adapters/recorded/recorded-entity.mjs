@@ -5,6 +5,7 @@ import { recordedInteractionFar, recordedInteractionNear } from './recorded-inte
 import { pixelsFromProjected } from './projected.mjs';
 import { recordedFrame, recordedSelectorOf } from './recorded-poses.mjs';
 import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
+import { kindNumber, kindOfNumber, presetNumber, presetOfNumber } from './kind-numbers.mjs';
 import { FAMILIES, interactionsOf } from '../../../dist/game/actors/families.js';
 
 const ORIGINAL_HITS = interactionsOf(FAMILIES);
@@ -46,7 +47,9 @@ const TO_BYTE = {
   // The original held one byte: 0 to 127 moved the actor (127 for good), 128 and up held it still.
   motionPhase: (phase) => (phase === undefined ? 255 : phase === 'continuous' ? 127 : phase),
   // The original marked a free slot with the role byte 255.
-  role: (role) => (role === undefined ? 255 : role),
+  role: (role) => (role === undefined ? 255 : kindNumber(role)),
+  // The original numbered the spawn presets; a free slot recorded the first, 0.
+  descriptorKind: (preset) => (preset === undefined ? 0 : presetNumber(preset)),
   // The original marked "no frame yet" with the byte 255.
   framePhase: (phase) => (phase === undefined ? 255 : phase),
   // A heading is +1 (right) or -1 (left); the original stored 0 and 255.
@@ -79,7 +82,8 @@ const FROM_BYTE = {
   retainedAssetVariant: variantOf,
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   movingLeft: (left) => (left ? -1 : 1),
-  role: (byte) => (byte === 255 ? undefined : byte),
+  role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
+  descriptorKind: (byte) => presetOfNumber(byte),
   framePhase: (byte) => (byte === 255 ? undefined : byte),
   motionPhase: (byte) => (byte >= 128 ? undefined : byte === 127 ? 'continuous' : byte),
   direction: (byte) => (byte === 255 ? -1 : 1),

@@ -17,6 +17,12 @@ import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { recordedEntity } from './adapters/recorded/recorded-entity.mjs';
+import {
+  kindNumber,
+  presetNumber,
+  presetOfNumber,
+  RECORDED_PRESETS,
+} from './adapters/recorded/kind-numbers.mjs';
 import { recordedFrame } from './adapters/recorded/recorded-poses.mjs';
 import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
 
@@ -53,20 +59,20 @@ test('named actor classes retain every original content ID and spawn identity', 
   assert.deepEqual(Object.keys(EntityKind), identities);
 
   for (const [id, name] of identities.entries()) {
-    assert.equal(EntityKind[name], id);
+    assert.equal(kindNumber(EntityKind[name]), id);
     game.actors.release(1);
-    game.entities.items[1].role = id;
+    game.entities.items[1].role = EntityKind[name];
     assert.equal(game.actors.create(1).constructor.name, `${name}Actor`);
   }
 
   assert.deepEqual(
-    Object.values(actorSpawns).map(({ role }) => role),
+    RECORDED_PRESETS.map((preset) => kindNumber(actorSpawns[preset].role)),
     [0, 1, 2, 3, 8, 4, 5, 6, 7, 9, 10, 11, 1, 4, 12, 13, 14, 15, 16, 17, 18, 19],
   );
-  assert.equal(SpawnPreset.MafiosoFromRight, 1);
-  assert.equal(SpawnPreset.MafiosoFromLeft, 12);
-  assert.equal(SpawnPreset.GrannyFromRight, 5);
-  assert.equal(SpawnPreset.GrannyFromLeft, 13);
+  assert.equal(presetNumber(SpawnPreset.MafiosoFromRight), 1);
+  assert.equal(presetNumber(SpawnPreset.MafiosoFromLeft), 12);
+  assert.equal(presetNumber(SpawnPreset.GrannyFromRight), 5);
+  assert.equal(presetNumber(SpawnPreset.GrannyFromLeft), 13);
 });
 
 test('all spawn presets enter with their original position, facing, health and expiry', () => {
@@ -99,7 +105,8 @@ test('all spawn presets enter with their original position, facing, health and e
 
   assert.equal(Object.keys(actorSpawns).length, entries.length);
 
-  for (const [preset, expected] of entries.entries()) {
+  for (const [number, expected] of entries.entries()) {
+    const preset = presetOfNumber(number);
     const game = new GameComponents();
 
     game.entityAssets.resetEntityPool();
@@ -112,7 +119,7 @@ test('all spawn presets enter with their original position, facing, health and e
     assert.deepEqual(
       [role, health, timeout, x, y, facing, geometryFacing, direction],
       expected,
-      SpawnPreset[preset],
+      preset,
     );
   }
 });
@@ -192,7 +199,8 @@ test('all 142 named poses select their individual source image on the rendered f
   const blanks = [];
   let frame = 0;
 
-  for (const [kind, name] of identities.entries()) {
+  for (const name of identities) {
+    const kind = EntityKind[name];
     const sheet = actorPoses[kind];
 
     assert.equal(numberOfPose({ kind, name: firstPoseName(kind) }), frame, name);

@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import {
-  actorPoses,
-  spriteFiles,
-  spritePoses,
-  UNINITIALIZED_POSE_GEOMETRY,
-} from '../dist/game/actors/sheets.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/actors/sheets.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { firstPoseName, localNumber, numberOfPose } from './adapters/recorded/pose-numbers.mjs';
+import {
+  firstPoseName,
+  localNumber,
+  numberOfPose,
+  RECORDED_SHEETS,
+  RECORDED_SPRITE_FILES,
+  RECORDED_SPRITE_POSES,
+} from './adapters/recorded/pose-numbers.mjs';
 import { formerImage } from './adapters/recorded/pose-pictures.mjs';
 import {
   inRecordedUnits,
@@ -22,14 +24,14 @@ const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);
 export function flatPoses() {
   const flat = [];
 
-  for (const [kind, sheet] of Object.entries(actorPoses)) {
+  for (const [kind, kindName, sheet] of RECORDED_SHEETS) {
     for (const [name, pose] of Object.entries(sheet.poses)) {
       const { image, anchor, hurt, drawn } = recordedHurt(sheet, name, pose);
 
       flat.push({
-        kind: Number(kind),
+        kind,
         name,
-        local: localNumber(kind, name),
+        local: localNumber(kindName, name),
         image: formerImage(sheet, name),
         picture: image,
         anchor,
@@ -73,11 +75,11 @@ test('every pose is one record whose image, number and geometry agree across the
   const flat = flatPoses();
 
   assert.deepEqual(
-    spriteFiles,
+    RECORDED_SPRITE_FILES,
     flat.map((pose) => pose.picture),
   );
   assert.deepEqual(
-    spritePoses.map((pose) => {
+    RECORDED_SPRITE_POSES.map((pose) => {
       const { anchor, drawn } = inRecordedUnits(pose);
 
       return { anchor, drawn };
@@ -85,10 +87,10 @@ test('every pose is one record whose image, number and geometry agree across the
     flat.map(({ anchor, drawn }) => ({ anchor, drawn })),
   );
 
-  for (const kind of Object.keys(actorPoses)) {
+  for (const [kind, kindName] of RECORDED_SHEETS) {
     assert.equal(
-      numberOfPose({ kind: Number(kind), name: firstPoseName(Number(kind)) }),
-      flat.findIndex((pose) => pose.kind === Number(kind)),
+      numberOfPose({ kind: kindName, name: firstPoseName(kindName) }),
+      flat.findIndex((pose) => pose.kind === kind),
     );
   }
 });

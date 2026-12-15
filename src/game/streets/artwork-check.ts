@@ -44,15 +44,15 @@ export interface ArtworkFinding {
 
 interface WaveSpawn {
   readonly label: string;
-  readonly kind: number;
+  readonly kind: EntityKind;
   readonly artwork: AssetVariantDefinition;
 }
 
-/** The name of an entity kind in messages: the original kinds by name, others by number. */
-function kindName(kind: number): string {
+/** The name of an entity kind in messages: the kind's own name. */
+function kindName(kind: EntityKind): string {
   const found = Object.entries(EntityKind).find(([, value]) => value === kind);
 
-  return found ? found[0] : `kind ${String(kind)}`;
+  return found ? found[0] : `kind ${kind}`;
 }
 
 /** Records a scenario's calls: spawns grouped into waves, and where each wave ends. */
@@ -60,7 +60,7 @@ class RecordingScene {
   readonly waves: { spawns: WaveSpawn[]; repeats: boolean }[] = [];
   private open: { spawns: WaveSpawn[]; repeats: boolean } | undefined;
 
-  constructor(private readonly artworkOf: (kind: number) => KindArtwork | undefined) {}
+  constructor(private readonly artworkOf: (kind: EntityKind) => KindArtwork | undefined) {}
 
   private closeWave(repeats: boolean): void {
     if (this.open) {
@@ -84,7 +84,7 @@ class RecordingScene {
     const known = this.artworkOf(role);
 
     if (known === undefined) {
-      throw new RangeError(`The spawn "${label}" names kind ${String(role)}, which has no artwork`);
+      throw new RangeError(`The spawn "${label}" names kind ${role}, which has no artwork`);
     }
 
     this.open ??= { spawns: [], repeats: false };
@@ -139,7 +139,7 @@ class RecordingScene {
 function recordWaves(
   scenario: StreetScenario,
   entry: StreetCheckpoint,
-  artworkOf: (kind: number) => KindArtwork | undefined,
+  artworkOf: (kind: EntityKind) => KindArtwork | undefined,
 ): RecordingScene {
   const scene = new RecordingScene(artworkOf);
   const script: ScriptSequence<boolean> = scenario.play(scene, entry);
@@ -156,7 +156,7 @@ function recordWaves(
 export function checkStreetEntry(
   scenario: StreetScenario,
   entry: StreetCheckpoint,
-  artworkOf: (kind: number) => KindArtwork | undefined,
+  artworkOf: (kind: EntityKind) => KindArtwork | undefined,
 ): ArtworkFinding[] {
   const findings: ArtworkFinding[] = [];
   const streetId = scenario.definition.id;
@@ -233,7 +233,7 @@ export function checkStreetEntry(
 /** The findings of every entry of a street. */
 export function checkStreetArtwork(
   scenario: StreetScenario,
-  artworkOf: (kind: number) => KindArtwork | undefined,
+  artworkOf: (kind: EntityKind) => KindArtwork | undefined,
 ): ArtworkFinding[] {
   return scenario.definition.scenery.checkpoints.flatMap(({ name }) =>
     checkStreetEntry(scenario, name, artworkOf),
