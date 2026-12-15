@@ -5,6 +5,11 @@ import { BYTE_HIGH_BIT, BYTE_MASK } from '../encoding.js';
  * finished": 250 while it is played, a count of 25 down to 0 once the last opponent is gone, and
  * the wrap past 0 that ends the count. These functions are the only readers of that byte, which
  * keeps its unreachable values (the lifecycle pin starts from 1, 0x80 and 0xff) behaving as before.
+ *
+ * Rule and provenance: the original's stage-completion counter (`stageCompletionCountdown` in the
+ * replay harness, `tests/replays/original-camera.mjs`) is decremented, tested by its high bit and
+ * incremented on leaving the street. Its byte arithmetic is original behaviour the pins record, so
+ * it stays one byte here; see docs/compatibility.md, "Session rules kept as the original computed them".
  */
 export type StagePhase = 'held' | 'clearing';
 

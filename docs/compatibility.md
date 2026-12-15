@@ -111,6 +111,28 @@ compares the same bytes: shared adapters are in `tests/adapters/` and each fixtu
 `tests/pins/<fixture>/` (see [tests/README.md](../tests/README.md)). A fixture that fails after a change
 means behaviour changed, not that the fixture is stale.
 
+### Session rules kept as the original computed them
+
+These rules look odd but are verified; each is a named rule in `src/game/session` and is pinned.
+
+- **Stage completion byte.** A street's end is one byte (250 while played, 25 down to 0 once the last
+  opponent is gone, the wrap past 0 ends it); `session/stage-completion.ts` is its only reader and
+  keeps the pinned unreachable values (1, 0x80, 0xff) behaving as in the original.
+- **Player turn.** Ordinals 1 and 2 trade places on a lost life. The original swapped them with an
+  exclusive-or of 3, which also maps 0 to 3; ordinal 0 (no game) never reaches the swap
+  (`tests/player-ordinal.test.mjs`).
+- **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit counts from whole tens of
+  seconds minus the checkpoint penalty (0, 30, 40, 60), at least 30 seconds
+  (`GameParameters.stage`).
+- **Time bonus and lives bar.** The lives-bar redraw feeds its cell into the tens addition, so player two
+  with five lives ends 49,999 points / 2 lives / 1 s at 57,304 and player one at 55,004
+  (`tests/pins/time-bonus/time-bonus-cases.mjs`).
+- **Player spawn record.** The 20 spawn bytes per player the original keeps (`g_0000_7860`, `g_0000_7874`)
+  are only swapped and cleared, never read; the game no longer holds them and the pins keep them (see
+  [removed-actor-routines](removed-actor-routines.md)).
+- **Sound.** Cue selectors, priorities and the compiled score are pinned by digest; a cue replaces the
+  playing one only with a higher priority.
+
 ## Reproduce
 
 Use Node.js 22.18 or later in the 22.x series and run `npm ci` first.
