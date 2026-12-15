@@ -38,15 +38,16 @@ export { GorillaActor } from './game/actors/gorilla.js';
 export { BulldogActor } from './game/actors/bulldog.js';
 export { KarateGuyActor } from './game/actors/karate-guy.js';
 export { GorillaAttackActor } from './game/actors/gorilla-attack.js';
-export { GrannyPurseActor } from './game/actors/granny-purse.js';
 export { KarateHandsActor } from './game/actors/karate-hands.js';
 export { BasketballActor } from './game/actors/basketball.js';
 export { FattyActor } from './game/actors/fatty.js';
 export { MotorcyclistActor } from './game/actors/motorcyclist.js';
-export { InvisibleScalperActor } from './game/actors/invisible-scalper.js';
-export { FlyingHeartActor } from './game/actors/flying-heart.js';
-export { InvisibleProjectileActor } from './game/actors/invisible-projectile.js';
-export { ScalperActor } from './game/actors/scalper.js';
-export { BombActor } from './game/actors/bomb.js';
+export { InvisibleScalperActor, ScalperActor } from './game/actors/scalper-base.js';
+export {
+  BombActor,
+  FlyingHeartActor,
+  GrannyPurseActor,
+  InvisibleProjectileActor,
+} from './game/actors/thrown-object.js';
 
 export { ActorSignal, Impact, SpawnBehavior } from './game/actors/action.js';

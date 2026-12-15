@@ -189,3 +189,9 @@ export abstract class ScalperBaseActor extends GameActor {
     return leftOfCenter;
   }
 }
+
+/** The visible ticket scalper; the carrier behavior is shared in ScalperBaseActor. */
+export class ScalperActor extends ScalperBaseActor {}
+
+/** The scalper carrier with no visible picture, which still drops a bomb or heart. */
+export class InvisibleScalperActor extends ScalperBaseActor {}

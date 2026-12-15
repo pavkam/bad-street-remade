@@ -177,3 +177,15 @@ export abstract class ThrownObjectActor extends EffectActor {
     ).direction;
   }
 }
+
+/** A bomb: the fuse and explosion of the thrown-object family, with no behavior of its own. */
+export class BombActor extends ThrownObjectActor {}
+
+/** A flying heart: the collectible of the thrown-object family. */
+export class FlyingHeartActor extends ThrownObjectActor {}
+
+/** The purse a granny throws, with the thrown-object family's behavior. */
+export class GrannyPurseActor extends ThrownObjectActor {}
+
+/** The projectile with no visible picture, which still hits and expires like any thrown object. */
+export class InvisibleProjectileActor extends ThrownObjectActor {}
