@@ -26,18 +26,21 @@ from the real code or from them:
 
 The sources are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
 
-| Name                                                                                        | Module                                 |
-| ------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `FAMILIES`, `rolesOf`, `interactionsOf`, `nextKind`, `nextPreset`, `nextHit`, `ActorFamily` | `src/game/actors/families.ts`          |
-| `CombatantActor`                                                                            | `src/game/actors/combatant.ts`         |
-| `Impact`, `SpawnBehavior`, `ActionMode`, `ActionSelection`                                  | `src/game/actors/action.ts`            |
-| `standardWalk`, `standardExit`, `fourFrameExit`                                             | `src/game/actors/combat/locomotion.ts` |
-| `step`                                                                                      | `src/game/actors/shared/frames.ts`     |
-| `EntityKind`                                                                                | `src/game/entities/kinds.ts`           |
-| `Facing`                                                                                    | `src/game/entities/motion-rules.ts`    |
-| `EntityRole`, `ENTITY_CAPACITY`                                                             | `src/game/entities/entity-slots.ts`    |
-| `GameComponents`                                                                            | `src/game/components.ts`               |
-| `BadstrGame`, `GameEnvironment`                                                             | `src/game/controller.ts`               |
+| Name                                                                   | Module                                 |
+| ---------------------------------------------------------------------- | -------------------------------------- |
+| `FAMILIES`, `rolesOf`, `interactionsOf`, `claimIds`, `ActorFamily`     | `src/game/actors/families.ts`          |
+| `EffectActor` (the base of things that are not fighters: a projectile) | `src/game/actors/effect.ts`            |
+| `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`                | `src/game/entities/entry.ts`           |
+| `ArtworkVariant`                                                       | `src/game/entities/artwork-rules.ts`   |
+| `CombatantActor`                                                       | `src/game/actors/combatant.ts`         |
+| `Impact`, `SpawnBehavior`, `ActionMode`, `ActionSelection`             | `src/game/actors/action.ts`            |
+| `standardWalk`, `standardExit`, `fourFrameExit`                        | `src/game/actors/combat/locomotion.ts` |
+| `step`                                                                 | `src/game/actors/shared/frames.ts`     |
+| `EntityKind`                                                           | `src/game/entities/kinds.ts`           |
+| `Facing`                                                               | `src/game/entities/motion-rules.ts`    |
+| `EntityRole`, `ENTITY_CAPACITY`                                        | `src/game/entities/entity-slots.ts`    |
+| `GameComponents`                                                       | `src/game/components.ts`               |
+| `BadstrGame`, `GameEnvironment`                                        | `src/game/controller.ts`               |
 
 ## Files an enemy touches
 
@@ -80,6 +83,20 @@ A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps
 `assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
 screen with it. That part belongs to the asset pipeline.
 
+### Artwork and entry positions
+
+A kind's `artwork` decides which part of the sprite budget its pictures occupy and so which enemies can be on screen together; two actors whose variants overlap cannot be, and a spawn that would overlap waits (section 7). The variants a kind can choose (`ArtworkVariant`, `src/game/entities/artwork-rules.ts`):
+
+- `LowerLeft` / `LowerRight`: the ordinary enemy sprite on the lower half, in two twins so two such enemies can share the screen (the mafioso, granny, gorilla, bulldog, karate guy and fatty use them; the allocator takes the right twin when the left is taken).
+- `TallLeft` / `TallRight`: the same for tall, narrow sprites (the basket baller).
+- `UpperBand`: a wide sprite across the upper rows (the speech bubble).
+- `FullField`: the whole large-sprite area (the motorcyclist); nothing else can be drawn with it.
+- `Player`: the player's own sprite, held by at most one actor.
+- `Prop`: any thrown or attached thing (blade, purse, hands, arm, banana, ball, bomb, heart); one at a time, whatever kind.
+- `LowerBand` and `ThreeColumns` are kept for recorded fixtures only; no kind selects them.
+
+An entry says where an actor first stands and which way it faces (`src/game/entities/entry.ts`): `ENTER_FROM_RIGHT` just past the street's right edge facing left, `ENTER_FROM_LEFT` just past the left edge facing right, `ENTER_AT_OWNER` for a thrown or attached thing, whose place is its owner's plus the `LinkedSpawn` offset; `enterFacingLeftAt(x)` and `enterFacingRightAt(x)` for a fixed place.
+
 ## 2. Moves
 
 Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates. Pose anchors, hurt boxes and drawn sizes describe the bitmap and stay in its pixels.
@@ -108,6 +125,21 @@ is part of the authored move. Thresholds that the actor rolls against live in th
 
 Moves hold data. Decisions stay in the behaviour class.
 
+### Jumping and other vertical motion
+
+A jump is data too: a list of steps whose `shift` moves the actor in rows (see Units).
+
+- `shift` is the change in rows **for that step**, negative is up, and it accumulates: `shift: -14` then `-8` puts the actor 22 rows above where it began. Nothing returns it, so an arc must end on the ground: either its shifts sum to zero (the Hopper's ascent `-14, -8, -4, -2, 0` and descent `2, 4, 8, 14`), or its last step says `ground: true`, which drops the actor to the ground line whatever it has accumulated (the gorilla's `LEAP_FLIGHT` ends its descent that way).
+- `speed` is set by the step that names it and **persists** to the following steps until another step sets `speed` or says `stop`; a jump forward names it once at the take-off or on every step, as the Hopper does. A wind-up that must not slide says `stop: true`.
+- `hold` is how many updates the step lasts; the arc's time is the sum of the holds, which is what the player can react to.
+- While in the air an actor is hit where it is drawn, because hits read the pose and the row it shows. What can interrupt it is the actor's `actionMode`, which the behaviour sets (`this.state.actionMode`) and the engine reads:
+  - `ActionMode.Interruptible` (the default): a hit's reaction replaces the action at once, and the `'interruptible'` reaction test runs between steps.
+  - `ActionMode.ForcedOnly`: only a forced reaction replaces the action (a hit's `impactResponse`); the `'interruptible'` reaction test still runs.
+  - `ActionMode.Locked`: nothing replaces the action. A hit passes through the actor without landing (`geometry.ts`, `candidateAcceptsInteractionAction`), and a death waits until the lock is lifted (`action-cycle.ts`, `requestLifecycleAction`). Set it back to `Interruptible` when the arc ends.
+- The gorilla's leap (`src/game/actors/gorilla/moves.ts`, `LEAP_FLIGHT`; `gorilla/actor.ts`, `leap` and `jumpAttack`) is the worked example: it locks the actor, swaps to a narrower artwork variant for the flight (`replaceAsset`, restored after the landing: see Artwork below), plays the ascent, the descent and a landing sound, and unlocks. A jump that needs none of that needs only the steps, as the Hopper's.
+
+To see an arc, play the move alone and read the rows: `traceMove` in [`tests/adapters/move-trace.mjs`](../tests/adapters/move-trace.mjs) plays a cast for some updates and returns each update's `x`, `y`, pose and facing for one kind (the Hopper's test asserts on it).
+
 ## 3. Hits
 
 A hit is what an attack reaches and does. A family declares it signed, in `hits` (section 6):
@@ -131,7 +163,7 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
 - A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's id; an optional `anchor` names the
   linked entity's anchor the reach is measured from instead of the actor's own.
 - The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
-  the hit that struck it. The next free id is `nextHit(FAMILIES)` (`src/game/actors/families.ts`).
+  the hit that struck it. A family does not count them: it asks `claimIds` for its hit by name (section 6).
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
   `damage` is the health it costs the player. Both must be set; a hit without damage is a
   missing-data error when the player reacts to it.
@@ -211,7 +243,25 @@ An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and c
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
 
-`xOffset` and `yOffset` are in world units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A new projectile needs its own kind and class (`EffectActor` in `src/game/actors/effect.ts` is the base the ball uses), which this guide does not cover yet.
+`xOffset` and `yOffset` are in world units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A thrown thing flies on its own once spawned, so a new projectile is a kind of its own with a class of its own. The Hopper of [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs) throws a Spark:
+
+```js
+class SparkActor extends EffectActor {
+  initialBehavior() {
+    return this.select(this.fly.bind(this), 'spawn:default');
+  }
+
+  *fly() {
+    this.leaveAtScreenEdge(() => this.removeParticle());
+    do {
+      yield this.presentFrame(moves.spark.flight); // step(pose, { speed: 14 }): it flies at that speed
+    } while (!this.strike(moves.spark.hit)); // a hit of its own, reach measured from the Spark
+    yield this.remove();
+  }
+}
+```
+
+`EffectActor` (`src/game/actors/effect.ts`) is the base for things that are not fighters. The always-reaction on the screen edge removes a Spark that misses; without it the Spark would fly on for ever. The kind is registered as in section 6, with the picture sheet of a shipped kind (`sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`. Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior`; `Default` is the plain one.
 
 ### What `Actor` offers
 
@@ -294,12 +344,12 @@ const BRAWLER = {
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are indexed by kind number. The next free
-  kind is `nextKind(FAMILIES)`; the family's `kinds` entry holds the actor class, the artwork
+- **Numbers.** A family never counts. `const ids = claimIds(FAMILIES, { kinds: ['hopper', 'spark'], presets: ['hopper', 'spark'], hits: ['spark'] })` numbers its kinds, presets and hits in the order named, after the families before it (pass every family the game will have before this one, in registration order); the code then says `ids.kinds.spark`, `ids.presets.spark`, `ids.hits.spark`. A number two families both claimed is an error naming it when the game is built, never a silent clash.
+- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are indexed by kind number (`ids.kinds`); the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset number; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
-  timer. The next free preset is `nextPreset(FAMILIES)`. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow.
+  timer. The preset number is `ids.presets.<name>`. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow.
 - **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
