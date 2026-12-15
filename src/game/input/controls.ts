@@ -28,6 +28,7 @@ export interface PlayerControls {
 }
 /** Each player keeps the last eight fire samples in a byte: the newest enters at the top bit. */
 const NEWEST_FIRE_SAMPLE = 0x80;
+const PLAYER_ONE = 0;
 const OLDEST_FIRE_SAMPLE = 0x01;
 
 /** The original's conflict table holds this byte for a mask whose directions cancel. */
@@ -101,7 +102,7 @@ export class GameInput {
     this.activeLowControls = activeLow;
     const mask = ~activeLow & ControlButton.All;
     const fire = (mask & ControlButton.Attack) !== 0;
-    const previousFireBit = (requiredAt(this.players, 0).fireHistory & OLDEST_FIRE_SAMPLE) !== 0;
+    const previousFireBit = (this.playerOne.fireHistory & OLDEST_FIRE_SAMPLE) !== 0;
 
     for (const player of this.players) {
       player.controls = mask;
@@ -116,18 +117,22 @@ export class GameInput {
     pressed: boolean;
   } {
     this.readActiveControls(source);
-    const history =
-      requiredAt(this.players, 0).fireHistory | requiredAt(this.players, 1).fireHistory;
+    const history = this.combinedFireHistory();
 
     return { history, pressed: (history & NEWEST_FIRE_SAMPLE) !== 0 };
   }
 
   /** Whether the newest fire sample of either player is down, without polling again. */
   isFireHeld(): boolean {
-    return (
-      ((requiredAt(this.players, 0).fireHistory | requiredAt(this.players, 1).fireHistory) &
-        NEWEST_FIRE_SAMPLE) !==
-      0
-    );
+    return (this.combinedFireHistory() & NEWEST_FIRE_SAMPLE) !== 0;
+  }
+
+  private get playerOne(): PlayerControls {
+    return requiredAt(this.players, PLAYER_ONE);
+  }
+
+  /** Both players' fire samples together: a button held by either counts. */
+  private combinedFireHistory(): number {
+    return this.players.reduce((history, player) => history | player.fireHistory, 0);
   }
 }
