@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { recordedEntity } from './recorded-entity.mjs';
 import { recordedVariants, variantNumber } from './recorded-variants.mjs';
 import {
   FIRST_ABSOLUTE_SELECTOR,
@@ -33,6 +34,39 @@ const MAX_YIELDS = 400;
  * are recorded with this rule on the code that still had the methods.
  */
 const CYCLE_STEPS = new Set(['refreshAction', 'selectFacing', 'startSelection']);
+
+/**
+ * The one-caller helpers that #597 step 2 writes into their callers. The detailed trace does not
+ * record a call to one (it no longer exists as a method afterwards), but it records the actor's whole
+ * record after every call that remains and after every yield, so what the helper wrote, and when,
+ * still shows in the next record.
+ */
+const INLINED_HELPERS = new Set([
+  'faceAsAttacker',
+  'faceAlongHeading',
+  'faceLeftOrReverse',
+  'faceLinkedActor',
+  'saveAssetVariant',
+  'restoreAssetVariant',
+  'assignCurrentAssetEffect',
+  'assignCurrentAssetAction',
+  'snapshotFacingAndSuppressBoundaryMode',
+  'playerFacesRight',
+]);
+
+/** The actor's whole record, the player's, and the counters shared between entities. */
+function wholeRecord(game, slot) {
+  const { entities } = game;
+
+  return JSON.stringify([
+    recordedEntity(entities.items[slot]),
+    recordedEntity(entities.items[0]),
+    entities.facingSnapshot,
+    entities.jumpMomentum,
+    entities.verticalPhase,
+    entities.interactionFar,
+  ]);
+}
 
 /**
  * Runs one behavior generator of an actor by hand and records everything that makes its timing and
@@ -95,6 +129,7 @@ export function traceBehavior({
   occupy = [],
   random,
   setup,
+  detailed = false,
 }) {
   let draws = 0;
   const game = new GameComponents(random ?? ((limit) => (++draws * 37) % limit));
@@ -138,7 +173,7 @@ export function traceBehavior({
           return value.apply(receiver, args);
         }
 
-        if (CYCLE_STEPS.has(name)) {
+        if (CYCLE_STEPS.has(name) || (detailed && INLINED_HELPERS.has(name))) {
           return value.apply(receiver, args);
         }
 
@@ -188,6 +223,7 @@ export function traceBehavior({
       player.health,
       draws,
       log.splice(0),
+      ...(detailed ? [wholeRecord(game, slot)] : []),
     ]);
 
     if (done) {
