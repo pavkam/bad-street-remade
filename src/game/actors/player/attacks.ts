@@ -315,34 +315,6 @@ export class PlayerAttackMoves {
   }
 
   /** Recovered interior entry; retained for original-program correspondence. */
-  *shortPunch(): ActorSequence {
-    const move = moves.shortPunch;
-
-    this.player.sound(move.strikeCue);
-    yield this.player.presentFrame(move.strike);
-
-    if (this.player.strike(move.hit)) {
-      yield this.player.presentFrame(move.followThrough);
-    }
-
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
-  *alternatePunch(): ActorSequence {
-    const move = moves.alternatePunch;
-
-    this.player.sound(move.strikeCue);
-    yield this.player.presentFrame(move.strike);
-
-    if (this.player.strike(move.hit)) {
-      yield this.player.presentFrame(move.followThrough);
-    }
-
-    yield* this.player.reactionMoves.settle(move.settle);
-  }
-
-  /** Recovered interior entry; retained for original-program correspondence. */
   *shortStrike(): ActorSequence {
     const move = moves.shortStrike;
 
