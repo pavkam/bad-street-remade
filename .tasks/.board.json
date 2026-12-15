@@ -1501,7 +1501,14 @@
       "title": "Original comparisons and byte-identical art rebake"
     }
   ],
-  "coordinators": [],
+  "coordinators": [
+    {
+      "agent": "shell",
+      "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+      "pane_name": "Claude Code",
+      "project": 194
+    }
+  ],
   "dependencies": [
     {
       "dependent": 76,
@@ -2387,7 +2394,7 @@
       ""
     ],
     "194": [
-      "b63fb7bc1e263d6b63679080436248afd2fe9bc4fa78c9e5bd3351062464882e",
+      "2873bb227996956bff8c7d1b2309c4ec767e80a9797a06e34008e5d71da38979",
       "project",
       194,
       null,
@@ -2515,7 +2522,7 @@
       "Retire raster memory and redraw bookkeeping"
     ],
     "220": [
-      "d3186256ab5c5463f90717ab3570b6c7e0b05b05e2adaec777d369d2a2908e3b",
+      "9b1efeae63333e9a383bf58743dc9c26eb46206e01df25b6851e25e66e89d038",
       "lane",
       194,
       220,
@@ -2715,7 +2722,7 @@
       "Record a complete input-only Level 4 clear"
     ],
     "246": [
-      "afc6b59c98c6492d9d0f41a986b09472ae2c262f7b0c3da1b832ddf467257670",
+      "2141cd223587a9e55a17f2076f8dcf3e5d93e8a2517d4c9ff57930019fbc7bf8",
       "task",
       194,
       208,
@@ -4243,7 +4250,7 @@
       "Dissolve src/data into owning modules as classes and DSLs"
     ],
     "440": [
-      "9d2c5af7500b8f8389a71f1de716e2869f72afd596be51a2a87c1974879751a6",
+      "8b7abc534cd8801f509fc0432d0a81cfc831cb3fcc2727ecb7beb5db7ec1c0e2",
       "task",
       194,
       220,
@@ -4272,6 +4279,430 @@
       194,
       208,
       243,
+      ""
+    ],
+    "444": [
+      "7e846b1766f3088e77c5e7e39b3719f083bec8c51b3a054f3705b9723517f4da",
+      "task",
+      194,
+      220,
+      220,
+      "Encounter triggers as a percentage of the street"
+    ],
+    "445": [
+      "e664109822924ed4198b9c1df9a3f2e61d125d5ce240d20d5587d9620bfc98e5",
+      "task",
+      194,
+      220,
+      220,
+      "Record an input-only Level 9 clear"
+    ],
+    "446": [
+      "4f19da4831a5d2e5ab387a7bb48d4cae7480b98fe9f65a9c854083cab4fc662c",
+      "task",
+      194,
+      220,
+      220,
+      "Move animations and poses into the actor families; drop actor-name prefixes"
+    ],
+    "447": [
+      "1a47eb55966d7b6454a3964b724fcc97253aae666dab47aab1b7cdd3ae34528f",
+      "task",
+      194,
+      220,
+      220,
+      "Infer pose geometry from the bitmaps"
+    ],
+    "448": [
+      "b6561cce6a0a4b5d0a4f0f074abcb935a6763205b28e2237220455f70b16b665",
+      "task",
+      194,
+      220,
+      220,
+      "Spawn definitions belong to the street scripts; delete scenarios/cast.ts"
+    ],
+    "449": [
+      "d0387b99efbd2d4d82ef361f70387855a09cecd76f35ff933039661c535ae78c",
+      "task",
+      194,
+      220,
+      220,
+      "Remove GAME_DEFINITIONS as a concept"
+    ],
+    "450": [
+      "a31f1c15f70b82eddca2aa2ad85027b965981f401fba8a9ee8a6ea62aa4eb389",
+      "task",
+      194,
+      220,
+      220,
+      "Dissolve entity-rules.ts (and artwork-rules.ts) into their owning classes"
+    ],
+    "451": [
+      "cb659a2215ee8fe1add259955ba51cd6036d92573f9dc9c723d93026a1e1d930",
+      "task",
+      194,
+      220,
+      220,
+      "Merge street-pictures.ts into the panorama module"
+    ],
+    "452": [
+      "197030ccd4c6cdc078d564214c75c042c23d608f6eb491d6c9f999c18a8ad5ac",
+      "task",
+      194,
+      220,
+      220,
+      "Remove session/digits.ts"
+    ],
+    "453": [
+      "6201cf16e940a126dc8696426019c65f67e0f667e346d8e3f192b196d516a38c",
+      "task",
+      194,
+      220,
+      220,
+      "Game parameters file for tunable values"
+    ],
+    "454": [
+      "17d228ab1d3177f84db22f815b6ff56cfe4517fd8198c14d8e692dec01969a71",
+      "task",
+      194,
+      220,
+      220,
+      "Replace packed-BCD score-value.ts with integer points"
+    ],
+    "455": [
+      "5703af2a81c89c9db83dc17d0be55e3a969afc6ded6a34f22d3b00a0d89f20fd",
+      "comment",
+      194,
+      220,
+      445,
+      ""
+    ],
+    "456": [
+      "e91f0c6a1ed3503597c6016801367bafa5a33935fe7ad513266af20fcc31a792",
+      "comment",
+      194,
+      220,
+      440,
+      ""
+    ],
+    "457": [
+      "e7a0c6766574a5790db3a91840e89b625a36fec93d3ba1059f758a0a1d35b678",
+      "comment",
+      194,
+      220,
+      451,
+      ""
+    ],
+    "458": [
+      "c2e9b148e585383f5544218a4b1ca9af51c111442da5cda7509da43b9f03fbd7",
+      "comment",
+      194,
+      220,
+      454,
+      ""
+    ],
+    "459": [
+      "487bd5edcad479097652a57c50f33e1b740b45fb4a3b00ffa912c0b4ee072689",
+      "comment",
+      194,
+      220,
+      451,
+      ""
+    ],
+    "460": [
+      "a0cf191d186644bcf4262def4de05277517f8c83105eae8c2b9ecdd4b15e5e70",
+      "comment",
+      194,
+      220,
+      452,
+      ""
+    ],
+    "461": [
+      "ff1a13a7fd81d6e47d93181a134cd1dd05f31c9abd0185b71f1669a57822b783",
+      "comment",
+      194,
+      220,
+      440,
+      ""
+    ],
+    "462": [
+      "dd24a5e49153691c9b1873fb37dfc4590410a560cd760a530ec6bc0e26bdbfcc",
+      "comment",
+      194,
+      220,
+      453,
+      ""
+    ],
+    "463": [
+      "a0aaab08638c926a9ed9ae43980b9ce6eff97a4e782080da347180530deb8b1f",
+      "comment",
+      194,
+      220,
+      446,
+      ""
+    ],
+    "464": [
+      "c5f09786439abbb6480d06a8c22f8b94df1b4a43c1788594936ee46f1c1da268",
+      "task",
+      194,
+      220,
+      220,
+      "Explicit behaviour ids instead of method names; drop actor prefixes from actor methods"
+    ],
+    "465": [
+      "24145f070688550e663ecc02a37e6e5feeab997240912f824fa44facf134606a",
+      "comment",
+      194,
+      220,
+      447,
+      ""
+    ],
+    "466": [
+      "9278bc05a48507d9bc90233aceee5170097ae16ad7f5a1725ea5fe47e04b33bd",
+      "comment",
+      194,
+      220,
+      452,
+      ""
+    ],
+    "467": [
+      "81d1a5c6a227d2c0b026c103288ec9be32b27325fcfa79ebfaebbe420e516003",
+      "comment",
+      194,
+      220,
+      453,
+      ""
+    ],
+    "468": [
+      "2b919411f63386dd88b95338cb3a1f793d22a5288367c7b56f5de2ff23e93f9f",
+      "comment",
+      194,
+      220,
+      440,
+      ""
+    ],
+    "469": [
+      "caa4623025df235bf01a1339328979c5c22e2e787b89259fc0e15b997975cccd",
+      "task",
+      194,
+      220,
+      220,
+      "Explicit dependencies for session, flow, HUD and audio; GameComponents becomes wiring only"
+    ],
+    "470": [
+      "8c71f267cb9f4c3dd40058be81266a42ed908c176794bc907aa3e634f5e76ac9",
+      "comment",
+      194,
+      220,
+      469,
+      ""
+    ],
+    "471": [
+      "be744bd0766c823384fcfd35128d8991e01c1d1e200a72245ccac97ca6316587",
+      "comment",
+      194,
+      220,
+      469,
+      ""
+    ],
+    "472": [
+      "ccfad9e95b39acedefd5c4bb632afcf6bf6120bc65597ad99c594a6a25f6afbf",
+      "comment",
+      194,
+      220,
+      454,
+      ""
+    ],
+    "473": [
+      "54cf0c116033e6e7c80f8db34b3a87c7a33340773aa57502a032547fda263ef9",
+      "comment",
+      194,
+      220,
+      469,
+      ""
+    ],
+    "474": [
+      "5658697c0216b13b3fd04f2176d7970666ab1cde4a3874f696e8159c3c4bd3be",
+      "task",
+      194,
+      220,
+      220,
+      "Music and sound effects as readable code"
+    ],
+    "475": [
+      "098a1344d838eddd21bf89f3331e206a2e837c16aa4e5b5b04be6f315cfd5fb4",
+      "comment",
+      194,
+      220,
+      474,
+      ""
+    ],
+    "476": [
+      "8b01019b965e7d97d1599225748416ab4c7854015c8d65f991d77dbfc3954031",
+      "comment",
+      194,
+      220,
+      440,
+      ""
+    ],
+    "477": [
+      "e313a4a3960faee0e55a1208741ef53810e2f6fa8c8da8dd4c55638714c5fa1a",
+      "task",
+      194,
+      220,
+      220,
+      "Assets audit: meaningful names, no DOS-era packing"
+    ],
+    "478": [
+      "14e4bbb910d034ed3842365e0a84d4eddbe66d6b9ba88208eba117c675a72260",
+      "comment",
+      194,
+      220,
+      474,
+      ""
+    ],
+    "479": [
+      "3ebe5266cb14a37189635d811c7eb51541078e57dbc36dd9af8b6a592c8f2262",
+      "comment",
+      194,
+      220,
+      477,
+      ""
+    ],
+    "480": [
+      "dc16ebbd0703ac43eb8227bc55a3d55a758527e2df6eb6803f4ed2ea1165bd4e",
+      "comment",
+      194,
+      208,
+      243,
+      ""
+    ],
+    "481": [
+      "215a0bd858b89b1aedb033b0d51749c6ea8c825af07e3cff8c3964c9446d792d",
+      "comment",
+      194,
+      220,
+      474,
+      ""
+    ],
+    "482": [
+      "49df31ff576482f766120078eb09fbbe884788779a2183e13b81f095ce688da9",
+      "comment",
+      194,
+      220,
+      445,
+      ""
+    ],
+    "483": [
+      "b7b4ffb7294921482514724585eba43d9dbf13ab11ebf37414c78a0f30b6b48f",
+      "comment",
+      194,
+      208,
+      243,
+      ""
+    ],
+    "484": [
+      "5f39344dfb9d4898e58524bb44df25f435a37b2da0739b66a93d4d768009b305",
+      "comment",
+      194,
+      220,
+      469,
+      ""
+    ],
+    "485": [
+      "b35955235c84bf6bf393775d3992ad592123f2aedc3626895dcb1ce616f4ce7f",
+      "comment",
+      194,
+      220,
+      477,
+      ""
+    ],
+    "486": [
+      "61622e93284ce080f852762b964fe3a3da363b9de19142e77a71713035e539cf",
+      "comment",
+      194,
+      220,
+      469,
+      ""
+    ],
+    "487": [
+      "16db1bb518f8a04e8058ecb6f43fef58d0bffe91f00fc7fdea74bcfc4569918f",
+      "comment",
+      194,
+      220,
+      477,
+      ""
+    ],
+    "488": [
+      "5e7ed0e00ae5fd85352e1cd75afc6ddb8efd0db9f1314a777713bf8f8f06538c",
+      "comment",
+      194,
+      220,
+      469,
+      ""
+    ],
+    "489": [
+      "9b88fc71a8d59aa4d4475a9e4f9a7cb8b24a0f966e6226418e47f98d4f56c78f",
+      "comment",
+      194,
+      220,
+      450,
+      ""
+    ],
+    "490": [
+      "46a985f20754c3df8df6f09e4949eb68aa23415021be025e4f7e7cfdd9dc14ae",
+      "comment",
+      194,
+      220,
+      450,
+      ""
+    ],
+    "491": [
+      "6a84dd846b4d34212b25635c3443d1bfd5af482884197956db90387ef02be979",
+      "comment",
+      194,
+      220,
+      453,
+      ""
+    ],
+    "492": [
+      "fc54cd68c733a19e391e4d3c8254649b6edbfe789653450f1b56cabcd3b97248",
+      "comment",
+      194,
+      220,
+      445,
+      ""
+    ],
+    "493": [
+      "87e148ccefe6d88428fa0692fea7549a109487ee71c076efa7cbbb90562e8f47",
+      "comment",
+      194,
+      220,
+      445,
+      ""
+    ],
+    "494": [
+      "a6e494d9c1b59518e2b4b406bb8403ad8bf15c03655f531218e4987611ed173d",
+      "comment",
+      194,
+      208,
+      243,
+      ""
+    ],
+    "495": [
+      "391aa18430e7cba791b54bc536ce37e863db8cc90a612ab879d95216d1467a51",
+      "comment",
+      194,
+      220,
+      469,
+      ""
+    ],
+    "496": [
+      "a6c2b1cdce9e1ffa0abbb9f5f078260eb59ec5b2b5e89acc87f518a0c31ce54e",
+      "comment",
+      194,
+      220,
+      469,
       ""
     ],
     "68": [
@@ -7485,6 +7916,31 @@
       "acknowledged": 0,
       "block_id": "block:01a270c2-d6de-7ea6-81c1-3e428ac1df3e",
       "revision": 2
+    },
+    {
+      "acknowledged": 2927,
+      "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+      "revision": 7
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a275c6-5a80-70fa-9b62-02e5ec7ca788",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a27612-d02a-7dc7-9580-eddac6e48e9f",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a27612-cf18-74e5-950e-5c47114109ff",
+      "revision": 1
+    },
+    {
+      "acknowledged": 0,
+      "block_id": "block:01a278c9-f760-7678-8a20-2908345633c2",
+      "revision": 1
     }
   ],
   "watches": [
@@ -7607,6 +8063,36 @@
       "id": 29,
       "item": 194,
       "starts_after": 2689
+    },
+    {
+      "block_id": "block:01a270aa-a135-77bc-a799-b0bdda69f2c9",
+      "id": 30,
+      "item": 194,
+      "starts_after": 2847
+    },
+    {
+      "block_id": "block:01a275c6-5a80-70fa-9b62-02e5ec7ca788",
+      "id": 31,
+      "item": 194,
+      "starts_after": 2848
+    },
+    {
+      "block_id": "block:01a27612-d02a-7dc7-9580-eddac6e48e9f",
+      "id": 32,
+      "item": 194,
+      "starts_after": 2856
+    },
+    {
+      "block_id": "block:01a27612-cf18-74e5-950e-5c47114109ff",
+      "id": 33,
+      "item": 194,
+      "starts_after": 2866
+    },
+    {
+      "block_id": "block:01a278c9-f760-7678-8a20-2908345633c2",
+      "id": 34,
+      "item": 194,
+      "starts_after": 2873
     }
   ]
 }
