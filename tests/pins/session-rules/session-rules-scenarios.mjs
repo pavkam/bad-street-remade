@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
-import { EntityRole } from '../../../dist/game/entities/entity-slots.js';
+import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import {
   additionOf,
   boundaryResponseHeldOf,
@@ -246,7 +246,7 @@ function lifecycle() {
       const recorded = trackCompletion(session, script.countdown);
 
       session.active.checkpoint = 2;
-      entities.items[entities.playerEntitySlot].role = script.playing ? EntityRole.Player : 255;
+      entities.items[entities.playerEntitySlot].role = script.playing ? EntityKind.Player : 255;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
       const outcome = await session.handlePlayerDeathOrStageCompletion({

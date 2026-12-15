@@ -15,7 +15,6 @@ import {
   MotionPhase,
   oppositeFacing,
 } from '../entities/motion-rules.js';
-import { EntityRole } from '../entities/entity-slots.js';
 import type { ControlSource } from '../input/controls.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { EntityKind } from '../entities/kinds.js';
@@ -208,11 +207,13 @@ export abstract class Actor {
       this.state.motionPhase = MotionPhase.Continuous;
     }
 
-    const pose = poseOf(
-      frame.pose,
-      requiredAt(this.game.roles, this.state.role).sheet,
-      this.game.sheets,
-    );
+    const { role } = this.state;
+
+    if (role === undefined) {
+      throw new Error('A freed slot presents no frame');
+    }
+
+    const pose = poseOf(frame.pose, requiredAt(this.game.roles, role).sheet, this.game.sheets);
 
     if (this.state.selectedPose !== pose) {
       this.state.selectedPose = pose;
@@ -577,7 +578,7 @@ export abstract class Actor {
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
     this.state.artwork = undefined;
-    this.state.role = EntityRole.Unused;
+    this.state.role = undefined;
     this.removed = true;
 
     return ScriptSignal.Continue;

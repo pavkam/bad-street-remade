@@ -8,7 +8,7 @@ import {
   FramePhase,
   type MotionPhase,
 } from './motion-rules.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
+import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
 import { GameParameters } from '../parameters.js';
@@ -64,8 +64,8 @@ export interface Entity {
   readonly slot: number;
   /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
   blowDirection: ActorDirection;
-  /** An EntityKind, a kind registered beside the built-in ones, or EntityRole.Unused (a free slot). */
-  role: number;
+  /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
+  role: number | undefined;
   /** Timer steps left before the actor times out; null for an actor without a timer. */
   timeout: number | null;
   timeoutTrigger: number;
@@ -323,7 +323,7 @@ export class EntityPool {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const entity = this.slot(slot);
 
-      if (!isUnusedEntityRole(entity.role)) {
+      if (entity.role !== undefined) {
         yield { slot, entity };
       }
     }
@@ -341,7 +341,7 @@ export class EntityPool {
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (isUnusedEntityRole(this.slot(slot).role)) {
+      if (this.slot(slot).role === undefined) {
         return { found: true, slot };
       }
     }
@@ -419,7 +419,7 @@ export class EntityPool {
     }
 
     for (let slot = 0; slot < ENTITY_CAPACITY; slot++) {
-      if (isUnusedEntityRole(this.slot(slot).role)) {
+      if (this.slot(slot).role === undefined) {
         return { available: true, slot, occupiedAssets };
       }
     }

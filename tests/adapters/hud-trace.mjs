@@ -104,7 +104,7 @@ export function traceHud() {
   note('opponent cleared');
   const opponents = entities.items
     .map((entity, slot) => [entity, slot])
-    .filter(([entity, slot]) => entity.role !== 255 && slot !== entities.playerEntitySlot);
+    .filter(([entity, slot]) => entity.role !== undefined && slot !== entities.playerEntitySlot);
 
   for (const [index, [entity, slot]] of opponents.slice(0, 2).entries()) {
     hud.opponentSlot = slot;

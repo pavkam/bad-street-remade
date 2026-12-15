@@ -164,7 +164,7 @@ function opponentPanel() {
               const actor = entities.items[index];
               const live = (liveMask >> index) & 1;
 
-              actor.role = live ? 3 : 255;
+              actor.role = live ? 3 : undefined;
               actor.artwork = variantAt(variants[index]);
               actor.health = 6;
             }
@@ -337,7 +337,7 @@ function workspaceReset() {
         motionRate,
         actionMode,
       }) => [
-        role,
+        role ?? 255,
         health,
         x,
         y,

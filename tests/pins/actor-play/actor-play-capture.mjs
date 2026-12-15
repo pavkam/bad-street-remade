@@ -212,7 +212,7 @@ async function heldAttacksAgainstFacing(graphics, stagePresses) {
       if (frames % 25 === 2 && held.includes('Enter')) {
         const player = entities.items[entities.playerEntitySlot];
         const enemy = entities.items.find(
-          (entity, slot) => slot !== entities.playerEntitySlot && entity.role !== 255,
+          (entity, slot) => slot !== entities.playerEntitySlot && entity.role !== undefined,
         );
 
         if (enemy) {

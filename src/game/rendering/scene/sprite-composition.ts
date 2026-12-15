@@ -1,5 +1,4 @@
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
-import { EntityRole } from '../../entities/entity-slots.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
@@ -34,7 +33,7 @@ export function composeEntitySprites(
     const view = requiredAt(renderer.entityViews, slot);
     const entity = requiredAt(renderer.parts.entities.items, slot);
 
-    if (view.previousRole === EntityRole.Unused || view.pose === undefined) {
+    if (view.previousRole === undefined || view.pose === undefined) {
       continue;
     }
 

@@ -10,7 +10,7 @@ import {
   ownerRecordSlot,
 } from './artwork-rules.js';
 import { ActorDirection, BoundaryMode, FramePhase, headingOf } from './motion-rules.js';
-import { ENTITY_CAPACITY, EntityRole } from './entity-slots.js';
+import { ENTITY_CAPACITY } from './entity-slots.js';
 
 import { requiredAt } from '../encoding.js';
 
@@ -145,7 +145,7 @@ export class EntityAssets {
       }
 
       this.releaseEntityAssetStorage(entity);
-      actor.role = EntityRole.Unused;
+      actor.role = undefined;
       actor.artwork = undefined;
       break;
     }
@@ -180,7 +180,7 @@ export class EntityAssets {
       const actor = this.entities.slot(entity);
 
       actor.motionPhase = undefined;
-      actor.role = EntityRole.Unused;
+      actor.role = undefined;
       actor.artwork = undefined;
       actor.xFraction = 0;
       actor.x = 0;

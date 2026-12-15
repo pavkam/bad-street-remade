@@ -75,7 +75,7 @@ function randomizeEntities(game, random) {
   entities.laneBaselines = [random(256), random(256), random(256), random(256)];
 
   for (const actor of entities.items) {
-    actor.role = random(4) === 0 ? 255 : random(20);
+    setRecorded(actor, 'role', random(4) === 0 ? 255 : random(20));
     actor.x = pick(random, [
       0,
       1,

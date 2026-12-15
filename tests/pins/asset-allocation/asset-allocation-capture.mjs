@@ -28,7 +28,7 @@ function occupy(game, variants, role = EntityKind.Mafioso) {
     const actor = game.entities.items[slot];
 
     actor.artwork = variantAt(variant);
-    actor.role = variant === FREE ? 0xff : role;
+    actor.role = variant === FREE ? undefined : role;
   }
 }
 
@@ -74,7 +74,7 @@ function actorSnapshot(game, slot) {
     game.entities.items[slot];
 
   return [
-    role,
+    role ?? 255,
     variantNumber(artwork),
     variantNumber(previousArtwork),
     x,
@@ -130,7 +130,7 @@ export function captureAssetAllocation() {
 
       for (const [slot, [variant, role]] of states.entries()) {
         fresh.entities.items[slot].artwork = variantAt(variant);
-        fresh.entities.items[slot].role = variant === FREE ? 0xff : role;
+        fresh.entities.items[slot].role = variant === FREE ? undefined : role;
       }
 
       const result = fresh.entityAssets.selectAvailableAssetVariant(variantAt(request));
@@ -139,7 +139,7 @@ export function captureAssetAllocation() {
         [
           outcome(result),
           fresh.entities.items
-            .map((actor) => `${actor.role}:${variantNumber(actor.artwork)}`)
+            .map((actor) => `${actor.role ?? 255}:${variantNumber(actor.artwork)}`)
             .join(' '),
           ownerSnapshot(fresh) === releasedBefore,
         ].join('|'),
@@ -189,7 +189,7 @@ export function captureAssetAllocation() {
   const capacity = [];
   const pool = newGame();
   const states = [
-    [0xff, FREE],
+    [undefined, FREE],
     ...VARIANTS.slice(0, 10).map((variant) => [EntityKind.Mafioso, variant]),
     [EntityKind.Mafioso, FREE],
   ];
@@ -221,7 +221,7 @@ export function captureAssetAllocation() {
 
     fresh.entityAssets.releaseEntityAssetStorage(1);
     fresh.entities.items[1].artwork = undefined;
-    fresh.entities.items[1].role = 0xff;
+    fresh.entities.items[1].role = undefined;
     const c = fresh.entityAssets.initializeEntityFromDescriptor(3, second);
 
     props[`${first}>${second}`] = [a, b, c].map(
