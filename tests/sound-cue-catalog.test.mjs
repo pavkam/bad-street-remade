@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { priorityRanks } from './adapters/priority-ranks.mjs';
 import {
   CUE_PRIORITIES_BY_SELECTOR,
   SOUND_CUE_NAMES,
@@ -86,9 +87,10 @@ const CATALOG = {
     recovery: 22,
     knockdown: 23,
   },
-  priorities: [
+  // The original's numbers; only their order is pinned (tests/adapters/priority-ranks.mjs).
+  priorities: priorityRanks([
     0, 0, 255, 127, 126, 100, 1, 0, 129, 129, 4, 90, 1, 120, 3, 0, 4, 0, 126, 0, 130, 160, 160, 255,
-  ],
+  ]),
   sequence: { None: 0, Music: 1, ExtraLife: 4 },
 };
 
@@ -99,7 +101,7 @@ test('the cue catalog keeps every selector, score name and priority', () => {
         ids: SoundCueId,
         names: SOUND_CUE_NAMES,
         selectors: SOUND_CUE_SELECTORS,
-        priorities: CUE_PRIORITIES_BY_SELECTOR,
+        priorities: priorityRanks(CUE_PRIORITIES_BY_SELECTOR),
         sequence: SoundSequence,
       }),
     ),

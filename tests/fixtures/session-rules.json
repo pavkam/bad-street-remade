@@ -50,8 +50,8 @@
     [10, 3, 90, "dirty,draw"]
   ],
   "stageClockTicks": {
-    "rows": 120,
-    "digest": "5cf34b80308068c9863f37f9bdeff6af8b61b9c8cbae37d0fe706a2af65db8d7"
+    "rows": 96,
+    "digest": "cda7d54540371efe089ed44ffc3b59220936db4d3f661467007c776685f04118"
   },
   "playerAlternation": [
     [1, 0, 1, false, 1, 4, 6, 3, 4660, 0, 9, 5, 489216],

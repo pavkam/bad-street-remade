@@ -3,12 +3,21 @@ import { gorilla } from '../game/actors/gorilla/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
-import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
+import {
+  arriveAt,
+  fromLeft,
+  fromRight,
+  marginFromRight,
+  patrolling,
+  playFrom,
+  slowFromRight,
+  type Stretch,
+} from './street-beats.js';
 
 /** The progression visits variant 9 before variant 8, as the original stage order does. */
 export const seventhStreet = {
@@ -32,51 +41,46 @@ const landmarks = {
   closingGorilla: { name: 'Closing gorilla', at: percent(97.3) },
 } as const satisfies Record<string, StreetLandmark>;
 
+const opening: Stretch = function* (scene) {
+  yield scene.spawn(granny, 'Opening granny', fromRight);
+  yield scene.spawn(granny, 'Second opening granny', fromLeft);
+  yield* arriveAt(scene, landmarks.openingMafiosoWave);
+  do {
+    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+  } while (yield scene.repeatThrough(landmarks.gorillaFight));
+
+  scene.pauseScrolling();
+  yield scene.spawn(gorilla, 'Checkpoint gorilla', patrolling);
+  // Mafiosi keep arriving for as long as the gorilla is alive.
+  do {
+    yield scene.spawn(mafioso, 'Margin mafioso', marginFromRight);
+  } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
+
+  scene.triggerEnemyTimeouts();
+  scene.resumeAtNextCheckpoint();
+};
+
+const secondEncounter: Stretch = function* (scene) {
+  yield scene.spawn(scalper, 'Checkpoint scalper');
+  yield scene.spawn(granny, 'Checkpoint granny', fromRight);
+  yield* arriveAt(scene, landmarks.secondMafiosoWave);
+  do {
+    yield scene.spawn(mafioso, 'Slow mafioso wave', slowFromRight);
+  } while (yield scene.repeatThrough(landmarks.closingGorilla));
+
+  scene.triggerEnemyTimeouts();
+  yield scene.spawn(gorilla, 'Closing gorilla', patrolling);
+  yield scene.spawn(fatty, 'Closing fatty');
+  yield scene.spawn(granny, 'Closing granny', fromLeft);
+};
+
 export function* playSeventhStreet(
   scene: EncounterScene,
   entry: SeventhStreetEntry,
 ): ScriptSequence<boolean> {
   yield scene.spawnPlayer('Enter the seventh street');
-
-  if (entry === 'opening') {
-    yield scene.spawn(granny, 'Opening granny', { from: 'right' });
-    yield scene.spawn(granny, 'Second opening granny', { from: 'left' });
-    yield scene.waitPast(landmarks.openingMafiosoWave);
-    scene.triggerEnemyTimeouts();
-    do {
-      yield scene.spawn(mafioso, 'Slow mafioso wave', {
-        from: 'right',
-        behavior: SpawnBehavior.SlowApproach,
-      });
-    } while (yield scene.repeatThrough(landmarks.gorillaFight));
-
-    scene.pauseScrolling();
-    yield scene.spawn(gorilla, 'Checkpoint gorilla', { behavior: SpawnBehavior.Patrol });
-    // Mafiosi keep arriving for as long as the gorilla is alive.
-    do {
-      yield scene.spawn(mafioso, 'Margin mafioso', {
-        from: 'right',
-        behavior: SpawnBehavior.MarginApproach,
-      });
-    } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
-
-    scene.triggerEnemyTimeouts();
-    scene.resumeAtNextCheckpoint();
-  }
-
-  yield scene.spawn(scalper, 'Checkpoint scalper');
-  yield scene.spawn(granny, 'Checkpoint granny', { from: 'right' });
-  yield scene.waitPast(landmarks.secondMafiosoWave);
-  scene.triggerEnemyTimeouts();
-  do {
-    yield scene.spawn(mafioso, 'Slow mafioso wave', {
-      from: 'right',
-      behavior: SpawnBehavior.SlowApproach,
-    });
-  } while (yield scene.repeatThrough(landmarks.closingGorilla));
-
-  scene.triggerEnemyTimeouts();
-  yield scene.spawn(gorilla, 'Closing gorilla', { behavior: SpawnBehavior.Patrol });
-  yield scene.spawn(fatty, 'Closing fatty');
-  yield scene.spawn(granny, 'Closing granny', { from: 'left' });
+  yield* playFrom(scene, entry, {
+    opening,
+    'second-encounter': secondEncounter,
+  });
 }

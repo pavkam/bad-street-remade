@@ -51,7 +51,8 @@ export function captureEntityResidue() {
   const recordedRoles = [];
 
   for (let round = 0; round < 20000; round++) {
-    pool.entities.timeoutPrescaler = [0, 1, 2, 16, random(256)][random(5)];
+    // The prescaler is always 1 to 16 when a pass starts (it resets at zero): no other start value is fed.
+    pool.entities.timeoutPrescaler = [3, 1, 2, 16, 1 + random(16)][random(5)];
     pool.entities.playerEntitySlot = random(5);
 
     recordedRoles.length = 0;
@@ -74,10 +75,11 @@ export function captureEntityResidue() {
     rules.free.push(
       JSON.stringify(free.found ? { ...free, status: recordedRoles[free.slot] } : free),
     );
+    // Presets are 0 to 21: the match count is only asked about a preset the game spawns.
     rules.counts.push(
       JSON.stringify([
         pool.entities.countActiveNonplayerEntities(),
-        pool.entities.countActiveEntitiesAndPresetMatches(random(300)),
+        pool.entities.countActiveEntitiesAndPresetMatches(random(22)),
       ]),
     );
     pool.entities.advanceEntityTimeouts();

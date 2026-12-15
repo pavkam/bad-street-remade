@@ -14,6 +14,7 @@ test('the game parameters keep their original values', () => {
       completeBannerUpdates: 150,
       clearDelayUpdates: 25,
     },
+    entities: { timeoutStepUpdates: 16 },
     timeBonus: { rounds: 10 },
     hud: { lowTimeSeconds: 10, lowTimeFlashUpdates: 3, opponentSearchDelayUpdates: 9 },
     menu: { pollUpdates: 3, idlePollsBeforeDemo: 160 },
@@ -24,6 +25,6 @@ test('the game parameters keep their original values', () => {
       waitUpdates: 3,
     },
     startup: { splashSeconds: 3, titleSeconds: 3 },
-    attractDemo: { exitWaits: 100 },
+    attractDemo: { durationPolls: 160, repeatDurationPolls: 255, exitWaits: 100 },
   });
 });

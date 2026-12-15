@@ -28,6 +28,14 @@ const parameters = {
     clearDelayUpdates: 25,
   },
 
+  entities: {
+    /**
+     * An opponent's inactivity timeout counts down once every this many updates, so a spawn's
+     * timeout in seconds must be a whole number of these steps (multiples of 0.32 seconds).
+     */
+    timeoutStepUpdates: 16,
+  },
+
   timeBonus: {
     /** The seconds left are credited in this many rounds of ones, tens and hundreds. */
     rounds: 10,
@@ -72,6 +80,16 @@ const parameters = {
   },
 
   attractDemo: {
+    /**
+     * The demo ends after this many polls. The original counts it down from where the menu's idle
+     * count stopped, which is `menu.idlePollsBeforeDemo`.
+     */
+    durationPolls: 160,
+    /**
+     * The table shown when the demo ends polls for a key too. Its countdown, already at zero, then
+     * reloads with this and runs down again, so a table left up ends the demo again after this many polls.
+     */
+    repeatDurationPolls: 255,
     /** The demo's score table checks for a key this many times before the demo restarts. */
     exitWaits: 100,
   },

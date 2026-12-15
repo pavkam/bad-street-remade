@@ -1,4 +1,3 @@
-import { SpawnBehavior } from '../game/actors/action.js';
 import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
@@ -7,6 +6,17 @@ import type { StreetDefinition, StreetLandmark } from '../game/streets/definitio
 import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
+import {
+  arriveAt,
+  fromLeft,
+  fromRight,
+  patrolFromLeft,
+  patrolFromRight,
+  playFrom,
+  rushFromRight,
+  slowFromRight,
+  type Stretch,
+} from './street-beats.js';
 
 export const firstStreet = {
   id: 1,
@@ -32,50 +42,41 @@ const landmarks = {
   finalWave: { name: 'Bulldog wave', at: percent(86.21) },
 } as const satisfies Record<string, StreetLandmark>;
 
-function* opening(scene: EncounterScene): ScriptSequence<boolean> {
-  yield scene.spawn(mafioso, 'First opponent', { from: 'right' });
+const opening: Stretch = function* (scene) {
+  yield scene.spawn(mafioso, 'First opponent', fromRight);
   yield scene.waitPast(landmarks.reinforcements);
-  yield scene.spawn(mafioso, 'Reinforcement', { from: 'right' });
-  yield scene.waitPast(landmarks.grannyPair);
-  scene.triggerEnemyTimeouts();
-  yield scene.spawn(mafioso, 'Mafioso with granny', { from: 'right' });
-  yield scene.spawn(granny, 'Granny', { from: 'right' });
-  yield scene.waitPast(landmarks.patrol);
-  scene.triggerEnemyTimeouts();
-  yield scene.spawn(mafioso, 'Patrol', { from: 'right', behavior: SpawnBehavior.Patrol });
-  yield scene.waitPast(landmarks.checkpointFight);
-
+  yield scene.spawn(mafioso, 'Reinforcement', fromRight);
+  yield* arriveAt(scene, landmarks.grannyPair);
+  yield scene.spawn(mafioso, 'Mafioso with granny', fromRight);
+  yield scene.spawn(granny, 'Granny', fromRight);
+  yield* arriveAt(scene, landmarks.patrol);
+  yield scene.spawn(mafioso, 'Patrol', patrolFromRight);
+  yield* arriveAt(scene, landmarks.checkpointFight);
   scene.pauseScrolling();
-  scene.triggerEnemyTimeouts();
-  yield scene.spawn(mafioso, 'Checkpoint guard', {
-    from: 'right',
-    behavior: SpawnBehavior.FastApproach,
-  });
-  yield scene.waitForEnemies(mafioso, 'Clear the checkpoint', { from: 'right' });
+  yield scene.spawn(mafioso, 'Checkpoint guard', rushFromRight);
+  yield scene.waitForEnemies(mafioso, 'Clear the checkpoint', fromRight);
   scene.resumeAtNextCheckpoint();
-}
+};
+
+const secondEncounter: Stretch = function* (scene) {
+  yield scene.spawn(mafioso, 'First opponent after checkpoint', fromRight);
+  yield scene.waitPast(landmarks.returningPatrol);
+  yield scene.spawn(mafioso, 'Returning patrol', patrolFromLeft);
+  yield* arriveAt(scene, landmarks.finalWave);
+  yield scene.spawn(granny, 'Granny with bulldog', fromLeft);
+  yield scene.spawn(mafioso, 'Mafioso with bulldog', fromRight);
+  yield scene.spawn(bulldog, 'Bulldog');
+  yield scene.waitForEnemies(bulldog, 'Clear the bulldog');
+  yield scene.spawn(mafioso, 'Last opponent', slowFromRight);
+};
 
 export function* playFirstStreet(
   scene: EncounterScene,
   entry: FirstStreetEntry,
 ): ScriptSequence<boolean> {
   yield scene.spawnPlayer('Enter the first street');
-
-  if (entry === 'opening') {
-    yield* opening(scene);
-  }
-
-  yield scene.spawn(mafioso, 'First opponent after checkpoint', { from: 'right' });
-  yield scene.waitPast(landmarks.returningPatrol);
-  yield scene.spawn(mafioso, 'Returning patrol', { from: 'left', behavior: SpawnBehavior.Patrol });
-  yield scene.waitPast(landmarks.finalWave);
-  scene.triggerEnemyTimeouts();
-  yield scene.spawn(granny, 'Granny with bulldog', { from: 'left' });
-  yield scene.spawn(mafioso, 'Mafioso with bulldog', { from: 'right' });
-  yield scene.spawn(bulldog, 'Bulldog');
-  yield scene.waitForEnemies(bulldog, 'Clear the bulldog');
-  yield scene.spawn(mafioso, 'Last opponent', {
-    from: 'right',
-    behavior: SpawnBehavior.SlowApproach,
+  yield* playFrom(scene, entry, {
+    opening,
+    'second-encounter': secondEncounter,
   });
 }

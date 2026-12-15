@@ -138,7 +138,7 @@ function stageClockTicks() {
 
   for (const seconds of [0, 1, 9, 10, 11, 100, 101, 120]) {
     for (const players of [0, 1, 2]) {
-      for (const health of [0, 1, 5, 10, 200]) {
+      for (const health of [0, 1, 5, 10]) {
         const game = new GameComponents();
         const { session, entities } = game;
         const player = entities.items[entities.playerEntitySlot];

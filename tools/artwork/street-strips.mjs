@@ -7,6 +7,13 @@ const width = 320;
 const height = 168;
 const columnWidth = 8;
 const profiles = ['cga', 'ega'];
+/** The pictures of streets 2 to 5, named for what they show (street 1's is in png-image.mjs). */
+const PICTURE_NAMES = {
+  2: 'brick-rowhouses',
+  3: 'park-fence',
+  4: 'brick-shopfronts',
+  5: 'poster-walls',
+};
 
 export class StreetStrips {
   constructor(level, checkpoint, profile, origin, previous) {
@@ -94,7 +101,7 @@ function checkImage(filename, bounds, pixels, bake) {
 
 export function verifyStreetArtwork(runs, bake = false) {
   for (let level = 2; level <= 5; level++) {
-    const prefix = `street-${String(level).padStart(2, '0')}`;
+    const prefix = PICTURE_NAMES[level];
     const routes = runs.filter((route) => route.level === level);
     for (const route of routes) {
       const twin = runs.find(

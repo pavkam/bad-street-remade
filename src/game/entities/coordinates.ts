@@ -5,9 +5,11 @@ import { BYTE_MASK, signedByte } from '../encoding.js';
  * positions and interaction reaches) are stored in one byte, so any sum of them wraps at 256
  * (`wrapPixels`); the interaction tests add a margin so the original's byte arithmetic never
  * underflows. Rows (`y` and every height) also live in a byte (`wrapRows`). The wrap is the
- * original's own, and play reaches it: a mirrored pose near a page edge, a spawn at the lane edge
- * and the frames past 127, whose hurt boxes the original read at the wrapped index (the poses
- * now state the box really used). The spaces themselves, and the conversion
+ * original's own. Measured on the recorded tapes (an instrumented build over all 144 replays), play
+ * reaches it where an actor's extent or entry limit crosses a page edge, where a mirrored pose is
+ * shifted, where a hit's reach is added to a ground row, and where a thrown object's random height
+ * is added; no tape reaches it at a spawn on the lane edge or past animation frame 127 (the poses
+ * now state the hurt box the original read there). The spaces themselves, and the conversion
  * from world to picture, are in world/projection.ts.
  */
 
