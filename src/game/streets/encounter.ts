@@ -1,4 +1,8 @@
 import { ArtworkVariant } from '../entities/artwork-rules.js';
+import type { EntityAssets } from '../entities/assets.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { PlayerSession } from '../session/players.js';
+import type { StreetCamera } from '../world/street-camera.js';
 import type { GameComponents } from '../components.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
@@ -45,6 +49,21 @@ export interface EncounterState {
   finished: boolean;
 }
 
+/** What an encounter reads of the game: the camera, the actors' pool and assets, the player and the spawn presets. */
+export interface EncounterContext {
+  readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
+  readonly entities: Pick<
+    EntityPool,
+    | 'checkSpawnCapacityAndFindSlot'
+    | 'countActiveEntitiesAndPresetMatches'
+    | 'items'
+    | 'playerEntitySlot'
+  >;
+  readonly entityAssets: Pick<EntityAssets, 'initializeEntityFromDescriptor'>;
+  readonly session: Pick<PlayerSession, 'active'>;
+  readonly spawns: GameComponents['spawns'];
+}
+
 /** Owns encounter execution. Actor allocation, drawing and audio remain in the verified engine. */
 export class Encounter extends Script<boolean> {
   readonly definition: StreetDefinition;
@@ -52,7 +71,7 @@ export class Encounter extends Script<boolean> {
   private spawnedThisTick = 0;
 
   constructor(
-    protected readonly game: GameComponents,
+    protected readonly game: EncounterContext,
     private readonly scenario: StreetScenario,
     readonly entryCheckpoint: StreetCheckpoint,
     scrollGate: ScrollGate,
