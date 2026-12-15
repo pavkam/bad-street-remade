@@ -1,3 +1,4 @@
+import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -24,7 +25,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
 
   if (frame === scenario.finishSpawnSchedule?.afterFrame) {
     assert.equal(stage.encounter.finished, false, where);
-    assert.equal(player.completionCountdown, 250, where);
+    assert.equal(byteOfCompletion(player.completion), 250, where);
     assert.equal(camera.worldColumn, scenario.finishSpawnSchedule.worldColumn, where);
     assert.deepEqual(
       entities.items
@@ -36,7 +37,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
   }
 
   if (remaining >= 0 && remaining <= 25) {
-    assert.equal(player.completionCountdown, remaining, `${where}: level-clear countdown`);
+    assert.equal(byteOfCompletion(player.completion), remaining, `${where}: level-clear countdown`);
     assert.equal(stage.encounter.finished, true, where);
     assert.equal(stage.encounter.scrollGate, 'background-held', where);
     assert.deepEqual(

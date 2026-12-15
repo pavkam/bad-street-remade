@@ -1,7 +1,7 @@
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import { STAGE_HELD_COUNTDOWN } from '../session/stage-completion.js';
+import { STAGE_HELD } from '../session/stage-completion.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { otherInputDevice } from '../input/controls.js';
 import { screenText } from '../ui/screen-text.js';
@@ -32,8 +32,8 @@ export class TitleMenu {
     state.session.alternate.streetId = 0;
     state.session.active.passedStageDigit = undefined;
     state.session.alternate.passedStageDigit = undefined;
-    state.session.active.completionCountdown = STAGE_HELD_COUNTDOWN;
-    state.session.alternate.completionCountdown = STAGE_HELD_COUNTDOWN;
+    state.session.active.completion = STAGE_HELD;
+    state.session.alternate.completion = STAGE_HELD;
     state.session.selectStartingStage(state.session.menuStreet);
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
     state.hud.drawHighScoreLeader(this.game.invalidateTiles);

@@ -1,3 +1,4 @@
+import { completionOfByte } from './adapters/stage-completion.mjs';
 import { ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -112,7 +113,7 @@ test('the full game plays the charger street with the charger family', async () 
         Object.assign(session.active, {
           streetId: 11,
           checkpoint: 0,
-          completionCountdown: 250,
+          completion: completionOfByte(250),
           stageNumber: 10,
         });
       }
