@@ -47,7 +47,7 @@ for (let level = 1; level <= 10; level++) {
         }
 
         if (frame >= 40) {
-          game.camera.stepPixels = frame % 2 ? 8 : 0;
+          game.camera.stepUnits = frame % 2 ? 8 : 0;
         }
 
         game.background.advanceCamera();
