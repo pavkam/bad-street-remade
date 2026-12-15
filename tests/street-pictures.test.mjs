@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { getStreetPicture } from '../dist/data/street-pictures.js';
-import { composedPixels } from './street-composition.mjs';
+import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/street-one.mjs';
 
 for (const profile of ['cga', 'ega']) {

@@ -171,7 +171,7 @@ Writer trace (every TypeScript reference, `git grep` in `src`, `tests`, `tools`)
 - No original callback or table entry selects these writers (`analysis/script-callbacks.json` lists
   actor callbacks only).
 
-Pins: the captures read the two values through `tests/session-probe.mjs` as 0/1 outcomes.
+Pins: the captures read the two values through `tests/adapters/session-probe.mjs` as 0/1 outcomes.
 `geometry.json` (chains) and `asset-allocation.json` (hashes) were re-recorded from the code
 before this change with the same projection (`sceneCallbackFlag !== 0`, `rendererControl & 1`);
 `session-rules.json` and `session-residue.json` did not change; `renderer-initial-state.json` lost

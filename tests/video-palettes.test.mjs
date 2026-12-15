@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CGA_RGB, EGA_RGB } from '../dist/game/rendering/video-format.js';
-import { ORIGINAL_EGA_PALETTE, rgbiOfEgaRegister } from './ega-registers.mjs';
+import { ORIGINAL_EGA_PALETTE, rgbiOfEgaRegister } from './adapters/ega-registers.mjs';
 
 test('the EGA colours are the RGBI colours of the original palette registers', () => {
   assert.deepEqual(

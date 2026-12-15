@@ -1,7 +1,8 @@
+// Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../dist/game/components.js';
-import { resetSessionWorkspace } from '../dist/game/session-reset.js';
-import { EntityRole } from '../dist/game/game-rules.js';
+import { GameComponents } from '../../../dist/game/components.js';
+import { resetSessionWorkspace } from '../../../dist/game/session-reset.js';
+import { EntityRole } from '../../../dist/game/game-rules.js';
 import {
   boundaryResponseHeldOf,
   entryScoreOf,
@@ -13,7 +14,7 @@ import {
   secondsOf,
   setScore,
   setSeconds,
-} from './session-probe.mjs';
+} from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const noRedraw = () => {};

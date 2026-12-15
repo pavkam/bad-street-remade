@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GameComponents } from '../dist/game/components.js';
-import { passedStageDigitOf, progressOf } from './session-probe.mjs';
+import { passedStageDigitOf, progressOf } from './adapters/session-probe.mjs';
 
 test('components own independent entity, audio, camera and high-score records', () => {
   const first = new GameComponents();

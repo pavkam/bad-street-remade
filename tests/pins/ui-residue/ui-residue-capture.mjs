@@ -1,3 +1,4 @@
+// Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
 import {
   deviceNamed,
@@ -7,11 +8,11 @@ import {
   nameTilesOf,
   pollControls,
   progressOf,
-} from './session-probe.mjs';
-import { GameComponents } from '../dist/game/components.js';
-import { scoreFromPoints } from '../dist/game/session/score-value.js';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
-import { inPoseOrder } from './artwork.mjs';
+} from '../../adapters/session-probe.mjs';
+import { GameComponents } from '../../../dist/game/components.js';
+import { scoreFromPoints } from '../../../dist/game/session/score-value.js';
+import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../../dist/resources.js';
+import { inPoseOrder } from '../../adapters/artwork.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
 // high-score entry flow and the decoded artwork palettes, so their numeric operands can be named
