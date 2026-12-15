@@ -60,7 +60,22 @@ export enum ActionMode {
   Locked = 2,
 }
 export const MotionPhase = { Continuous: 127, Inactive: 255 } as const;
+
+/** Phases from 0 to 127 move the actor (counting down, 127 never does); 128 and up hold it still. */
+const FIRST_IDLE_MOTION_PHASE = 128;
+
+export function isMotionRunning(phase: number): boolean {
+  return phase < FIRST_IDLE_MOTION_PHASE;
+}
+
 export const FrameState = { Uninitialized: 255 } as const;
+
+/**
+ * Where an entity's drawn frame stands. `Pending`: its selector changed, so the frame is looked up
+ * once at the next update; `Resolved`: that lookup is done and the frame is kept; `Unused`: the
+ * slot holds no actor.
+ */
+export const FramePhase = { Pending: 0, Resolved: 1, Unused: 255 } as const;
 
 /**
  * Where the attack that holds a linked actor stands. Every writer stores one of these four (the

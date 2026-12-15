@@ -4,7 +4,11 @@ import { ActionMode } from '../game-rules.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
 import type { ActorSequence } from './actor.js';
 import { EffectActor } from './effect.js';
-import { ACTOR_RULES } from './rule-values.js';
+
+/** The row past which a thrown pickup turns. */
+const PICKUP_TURN_HEIGHT = 70;
+/** The player's health after collecting a heart. */
+const MAXIMUM_PLAYER_HEALTH = 10;
 
 /** Shared behavior for this actor family. */
 export abstract class ThrownObjectActor extends EffectActor {
@@ -51,7 +55,7 @@ export abstract class ThrownObjectActor extends EffectActor {
       }
     } while (this.repeat(move.extraSputters));
 
-    this.setPlayerSideFromEntityProjectedX();
+    this.setPlayerAttackerHeading();
     this.sound(move.blastCue);
     this.broadcast(ActorSignal.Blast);
 
@@ -122,7 +126,7 @@ export abstract class ThrownObjectActor extends EffectActor {
         }
       }
 
-      this.restorePlayerStaminaToTen();
+      this.restorePlayerHealth();
       this.award(move.scoreAward);
       this.sound(move.pickupCue);
       yield this.remove();
@@ -159,11 +163,11 @@ export abstract class ThrownObjectActor extends EffectActor {
 
   /** Whether the actor is past row 70, the height at which a thrown pickup turns. */
   isPastPickupTurnHeight(): boolean {
-    return this.state.y > ACTOR_RULES.pickupTurnHeight;
+    return this.state.y > PICKUP_TURN_HEIGHT;
   }
 
-  restorePlayerStaminaToTen(): void {
-    this.game.entities.player.health = ACTOR_RULES.maximumHealth;
+  restorePlayerHealth(): void {
+    this.game.entities.player.health = MAXIMUM_PLAYER_HEALTH;
   }
 
   copyPlayerMotionDirection(): void {
@@ -173,3 +177,15 @@ export abstract class ThrownObjectActor extends EffectActor {
     ).direction;
   }
 }
+
+/** A bomb: the fuse and explosion of the thrown-object family, with no behavior of its own. */
+export class BombActor extends ThrownObjectActor {}
+
+/** A flying heart: the collectible of the thrown-object family. */
+export class FlyingHeartActor extends ThrownObjectActor {}
+
+/** The purse a granny throws, with the thrown-object family's behavior. */
+export class GrannyPurseActor extends ThrownObjectActor {}
+
+/** The projectile with no visible picture, which still hits and expires like any thrown object. */
+export class InvisibleProjectileActor extends ThrownObjectActor {}

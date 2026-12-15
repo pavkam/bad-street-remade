@@ -10,7 +10,7 @@ import {
   type Score,
   type ScoreAddition,
 } from './score-value.js';
-import { clockDigits } from './stage-clock.js';
+import { clockDigits } from './digits.js';
 
 const TIME_BONUS_ROUNDS = 10;
 

@@ -1,5 +1,5 @@
 import { ABSOLUTE_SELECTOR_OFFSET, FIRST_ABSOLUTE_SELECTOR } from '../../data/actor-poses.js';
-import { ENTITY_CAPACITY, isUnusedEntityRole } from '../game-rules.js';
+import { ENTITY_CAPACITY, FramePhase, isUnusedEntityRole } from '../game-rules.js';
 import { requiredAt } from '../encoding.js';
 
 import type { GameComponents } from '../components.js';
@@ -10,7 +10,7 @@ export class EntityFrames {
   /** Select an animation image; the browser renders sprite pixels directly. */
   updateEntitySpriteFrames(): void {
     for (const actor of this.game.entities.items) {
-      if (isUnusedEntityRole(actor.role) || actor.framePhase !== 0) {
+      if (isUnusedEntityRole(actor.role) || actor.framePhase !== FramePhase.Pending) {
         continue;
       }
 
@@ -21,10 +21,10 @@ export class EntityFrames {
     }
   }
 
-  primeZeroEntityFramePhases(): void {
+  settlePendingFramePhases(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      if (this.game.entities.slot(entity).framePhase === 0) {
-        this.game.entities.slot(entity).framePhase = 1;
+      if (this.game.entities.slot(entity).framePhase === FramePhase.Pending) {
+        this.game.entities.slot(entity).framePhase = FramePhase.Resolved;
       }
     }
   }

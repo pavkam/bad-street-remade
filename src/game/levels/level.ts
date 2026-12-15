@@ -1,49 +1,17 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import type { GameComponents } from '../components.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../game-rules.js';
-import { SpawnPreset } from '../entities/spawn_presets.js';
+import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, ScriptSignal } from '../scripting.js';
-import type { BackgroundLayoutId } from '../../data/backgrounds.js';
 import type { ScriptSequence } from '../scripting.js';
-import type { LevelPalette } from './appearance.js';
-
-/** The restart points of a street, in the order the player earns them. */
-export const LEVEL_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
-
-export type LevelCheckpoint = (typeof LEVEL_CHECKPOINTS)[number];
-
-export type LevelScrollGate = 'scrolling' | 'encounter-paused' | 'background-held';
-
-export interface LevelDefinition {
-  readonly id: number;
-  readonly nextId: number;
-  readonly timeLimitSeconds: number;
-  /** How close the player must be for an enemy of this street to act on it (the stage's timer value). */
-  readonly enemyReach: number;
-  /** Whether enemies of this street move at the faster momentum of the second half. */
-  readonly fastMomentum: boolean;
-  /** The street whose panorama this one draws, when it is not its own. */
-  readonly artVariant?: number;
-  readonly backgroundLayout: BackgroundLayoutId;
-  readonly colors: LevelPalette;
-}
-
-/**
- * One street's encounter: its definition, the checkpoints the original game can restart from
- * and the generator that plays them. Method syntax keeps `play` assignable from a street whose
- * entry type is narrower than `LevelCheckpoint`; the registry only plays a listed entry.
- */
-export interface LevelScenario {
-  readonly definition: LevelDefinition;
-  readonly entries: readonly LevelCheckpoint[];
-  play(scene: EncounterScene, entry: LevelCheckpoint): ScriptSequence<boolean>;
-}
-
-export interface StreetLandmark {
-  readonly name: string;
-  readonly afterWorldColumn: number;
-}
+import type {
+  LevelCheckpoint,
+  LevelDefinition,
+  LevelScenario,
+  LevelScrollGate,
+  StreetLandmark,
+} from './definition.js';
 
 export type EncounterScene = Pick<
   Level,
@@ -106,7 +74,7 @@ export class Level extends Script<boolean> {
 
   /** The original level's timeout request excludes the player and the transient body variant. */
   triggerEnemyTimeouts(preset?: SpawnPreset): void {
-    const requestedId = preset as number | undefined;
+    const requestedPreset = preset as number | undefined;
 
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
       const actor = this.game.entities.items[slot];
@@ -120,7 +88,7 @@ export class Level extends Script<boolean> {
         continue;
       }
 
-      if (requestedId === undefined || actor.descriptorKind === requestedId) {
+      if (requestedPreset === undefined || actor.spawnPreset === requestedPreset) {
         actor.timeoutTrigger = 1;
       }
     }
@@ -220,7 +188,7 @@ export class Level extends Script<boolean> {
     this.currentLabel = label;
 
     return this.retry(() => {
-      const waiting = this.game.entities.countActiveEntitiesAndKindMatches(preset).matching !== 0;
+      const waiting = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
@@ -241,7 +209,7 @@ export class Level extends Script<boolean> {
 
   repeatWhileEnemiesRemain(preset: SpawnPreset, label: string): ScriptSignal {
     this.currentLabel = label;
-    const repeat = this.game.entities.countActiveEntitiesAndKindMatches(preset).matching !== 0;
+    const repeat = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
 
     return this.repeatWave(repeat);
   }
