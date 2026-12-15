@@ -1,4 +1,4 @@
-import { isNegativeByte, requiredAt, signedByte, toByte } from '../encoding.js';
+import { requiredAt, signedByte } from '../encoding.js';
 import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from '../entities/artwork-rules.js';
 import type { ActorContext } from './context.js';
 import { poseOf } from './pose-ref.js';
@@ -45,7 +45,8 @@ export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 export interface ActorFrame {
   /** Which pose the frame shows; the entity keeps the pose it resolves to (see poseOf). */
   readonly pose: PoseRef;
-  readonly duration: number;
+  /** Updates the frame stays on. */
+  readonly hold: number;
   readonly verticalStep: number | 'ground';
   readonly motion: ActorMotion;
 }
@@ -83,9 +84,9 @@ const LINKED_BEARING_DISTANCE = 33;
 /** Linked bearings are compared in a page whose wrap point sits at this x (see `face`). */
 const PAGE_COMPARISON_ORIGIN = 195;
 
-/** An actor's health is a signed byte: zero and negative values both mean it has no stamina left. */
+/** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
-  return health === 0 || isNegativeByte(toByte(health));
+  return health <= 0;
 }
 
 export interface LinkedSpawn {
@@ -97,7 +98,8 @@ export interface LinkedSpawn {
 }
 export interface ActorInteraction {
   readonly definition: number;
-  readonly anchor: number | null;
+  /** The linked entity's anchor to measure the reach from instead of this actor's own. */
+  readonly anchor?: number | null;
 }
 export type ActorFacing =
   | 'forward'
@@ -210,7 +212,7 @@ export abstract class Actor {
       this.state.framePhase = FramePhase.Pending;
     }
 
-    this.state.frameDuration = frame.duration;
+    this.state.frameDuration = frame.hold;
     this.state.frameStarted = true;
 
     if (frame.verticalStep === 'ground') {
@@ -375,7 +377,7 @@ export abstract class Actor {
     }
 
     linked.attackerHeading = this.state.direction;
-    linked.linkedAnchorDelta = interaction.anchor;
+    linked.linkedAnchorDelta = interaction.anchor ?? null;
     linked.linkedAnchorX = sceneCoordinate(this.state.x);
     this.game.actors.create(found.slot).requestImpact(definition.action);
     linked.struckBy = definition;
