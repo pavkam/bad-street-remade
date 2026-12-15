@@ -11,6 +11,8 @@ const VOICES = 3;
 const FIRST_EFFECT_TRACK = VOICES;
 /** Voices step from the highest so the lead voice, which the others follow, advances last. */
 const VOICE_STEP_ORDER = [2, 1, 0] as const;
+/** The music's first track is the lead the other voices follow. */
+const MUSIC_LEAD_TRACK = 0;
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
 /**
@@ -258,7 +260,7 @@ export class ScorePlayer {
     }
 
     const first = music ? 0 : FIRST_EFFECT_TRACK;
-    const lead = requiredAt(this.tracks, 0);
+    const lead = requiredAt(this.tracks, MUSIC_LEAD_TRACK);
     let hadActivePart = false;
     let stillPlaying = false;
 
