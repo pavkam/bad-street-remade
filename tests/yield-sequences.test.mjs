@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Facing } from '../dist/game/entities/motion-rules.js';
 import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
+import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import {
@@ -335,6 +336,26 @@ const DETAILED_EXTRA = {
         actor.state.savedArtwork = actor.state.previousArtwork;
         actor.replaceAsset(move.curledVariant);
         yield* restoreTransformedAsset(actor);
+      })(),
+  },
+  // A suspended action resumes with the actor's resume selection as its last selection: the command
+  // the actor reads afterwards (commandUnchanged) and the identity at each yield come from it.
+  'resume: a suspended action resumes and the resume selection becomes the last one': {
+    preset: SpawnPreset.Motorcyclist,
+    script: (actor) =>
+      (function* () {
+        const selection = actor.control.defaultSelection;
+
+        actor.control.resumeSelection = {
+          ...selection,
+          identity: { kind: 'intent', name: 'resumed' },
+        };
+        actor.saveFixedAction(function* () {
+          yield ScriptSignal.Pause;
+          yield ScriptSignal.Pause;
+        });
+        yield actor.resume();
+        yield 'resumed';
       })(),
   },
   'recovery: a fixed recovery begins, waits twice and appears': {
