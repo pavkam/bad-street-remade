@@ -22,7 +22,6 @@ export class GorillaAttackActor extends EffectActor {
 
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.compareLinkedCommandUnlessBypassed(), {
-      name: 'removeParticle',
       create: () => this.removeParticle(),
     });
     yield this.presentFrame(move.reachFirst);
@@ -42,7 +41,6 @@ export class GorillaAttackActor extends EffectActor {
     this.copyLinkedMovementFacing();
     this.state.actionMode = ActionMode.Locked;
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'removeParticle',
       create: () => this.removeParticle(),
     });
 

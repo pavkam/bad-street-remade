@@ -47,7 +47,6 @@ export abstract class ScalperBaseActor extends GameActor {
 
   protected watchForPlayer(): void {
     this.react('always', () => this.playerEncounterTriggered(), {
-      name: 'scalper-player-encounter',
       create: () => this.scalperPlayerEncounter(),
     });
   }
@@ -78,7 +77,6 @@ export abstract class ScalperBaseActor extends GameActor {
 
   protected *leaveScene(): ActorSequence {
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'scalper-exit',
       create: () => this.scalperExit(),
     });
 

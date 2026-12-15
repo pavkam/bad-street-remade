@@ -36,7 +36,6 @@ export interface ActorUpdate {
 export abstract class Actor {
   protected sequence: Script | undefined;
   protected servicesValue: ActorServices | undefined;
-  protected animationValue: string | null = null;
   framesPresented = 0;
   removed = false;
   lastFrame: ActorFrame | null = null;
@@ -47,29 +46,23 @@ export abstract class Actor {
     readonly state: Entity,
   ) {}
 
-  protected abstract createAnimation(animation: string): Script;
-
-  get animation(): string | null {
-    return this.animationValue;
-  }
+  protected abstract createAnimation(): Script;
 
   get running(): boolean {
     return this.sequence !== undefined;
   }
 
-  start(animation: string): void {
+  start(): void {
     this.stop();
-    this.animationValue = animation;
     this.framesPresented = 0;
     this.removed = false;
     this.lastFrame = null;
-    this.sequence = this.createAnimation(animation);
+    this.sequence = this.createAnimation();
   }
 
   stop(): void {
     this.sequence?.cancel();
     this.sequence = undefined;
-    this.animationValue = null;
   }
 
   get services(): ActorServices {

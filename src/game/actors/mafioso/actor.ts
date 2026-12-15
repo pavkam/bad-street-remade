@@ -64,7 +64,6 @@ export class MafiosoActor extends CombatantActor {
     const move = COMBAT_MOVES.staggerReaction;
 
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'refreshInput',
       create: () => this.refreshInput(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -87,7 +86,6 @@ export class MafiosoActor extends CombatantActor {
     yield* this.mafiosoWalk();
     yield* this.mafiosoWalk();
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'nearAttack',
       create: () => this.mafiosoNearAttack(),
     });
 
@@ -142,7 +140,6 @@ export class MafiosoActor extends CombatantActor {
 
   protected *mafiosoMarginApproach(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinMarginalReach(), {
-      name: 'marginAttack',
       create: () => this.mafiosoMarginAttack(),
     });
 
@@ -181,7 +178,6 @@ export class MafiosoActor extends CombatantActor {
 
   protected *mafiosoFastApproach(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'fastAttack',
       create: () => this.mafiosoFastAttack(),
     });
 
@@ -214,7 +210,6 @@ export class MafiosoActor extends CombatantActor {
 
   protected *mafiosoSlowApproach(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'slowAttack',
       create: () => this.mafiosoSlowAttack(),
     });
 
@@ -252,7 +247,6 @@ export class MafiosoActor extends CombatantActor {
 
   protected *mafiosoRepeatedApproach(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      name: 'repeatedAttack',
       create: () => this.mafiosoRepeatedAttack(),
     });
 

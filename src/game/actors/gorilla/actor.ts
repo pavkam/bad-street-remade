@@ -48,7 +48,6 @@ export class GorillaActor extends CombatantActor {
       this.face('linked');
       yield* this.gorillaWalk();
       this.react('interruptible', () => this.isPlayerWithinProjectileRange(), {
-        name: 'nearAttack',
         create: () => this.gorillaNearAttack(),
       });
     }
@@ -90,7 +89,6 @@ export class GorillaActor extends CombatantActor {
       }
 
       this.react('interruptible', () => this.passesEntryLimit(), {
-        name: 'boundaryTurn',
         create: () => this.boundaryTurn(),
       });
 

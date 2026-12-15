@@ -156,7 +156,6 @@ export abstract class CombatantActor extends GameActor {
     const move = COMBAT_MOVES.heldLiftReaction;
 
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'finishLiftReaction',
       create: () => this.finishLiftReaction(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -166,7 +165,6 @@ export abstract class CombatantActor extends GameActor {
 
     if (this.replaceAsset(move.heldVariant)) {
       this.react('always', () => !this.linkedCommandMatches(), {
-        name: 'restoreLiftAsset',
         create: () => this.restoreLiftAsset(),
       });
       yield* this.playSteps(move.lift);
@@ -216,7 +214,6 @@ export abstract class CombatantActor extends GameActor {
 
     for (;;) {
       this.react('always', () => this.linkedRecoveryReady(), {
-        name: 'finishComboReaction',
         create: () => this.finishComboReaction(),
       });
       this.state.actionMode = ActionMode.Locked;
@@ -244,7 +241,6 @@ export abstract class CombatantActor extends GameActor {
 
     this.replaceAsset(move.airborneVariant);
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'restoreAssetAndRefresh',
       create: () => this.restoreAssetAndRefresh(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -269,7 +265,6 @@ export abstract class CombatantActor extends GameActor {
     const move = COMBAT_MOVES.linkedHitReaction;
 
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'groundAndRefresh',
       create: () => this.groundAndRefresh(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -332,7 +327,6 @@ export abstract class CombatantActor extends GameActor {
     const move = COMBAT_MOVES.heldStrikeReaction;
 
     this.react('always', () => this.linkedRecoveryReady(), {
-      name: 'finishHeldStrikeReaction',
       create: () => this.finishHeldStrikeReaction(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -433,7 +427,6 @@ export abstract class CombatantActor extends GameActor {
         }
 
         this.react('always', () => this.linkedRecoveryIdle(), {
-          name: 'leaveTransformedHit',
           create: () => this.leaveTransformedHit(),
         });
         this.nudge(move.launchShift);
@@ -457,7 +450,6 @@ export abstract class CombatantActor extends GameActor {
 
   protected *leaveTransformedHit(): ActorSequence {
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'restoreTransformedAsset',
       create: () => this.restoreTransformedAsset(),
     });
 
