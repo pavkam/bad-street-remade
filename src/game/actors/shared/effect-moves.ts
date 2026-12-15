@@ -1,4 +1,4 @@
-import { ReactionSlot } from '../../../data/actor-poses.js';
+import { ReactionSlot } from '../sheets.js';
 import { step } from './frames.js';
 
 /** Death removal shared by every combatant: lie on the ground for a while, then vanish. */

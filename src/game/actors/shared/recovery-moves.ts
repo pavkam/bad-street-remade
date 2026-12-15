@@ -1,4 +1,4 @@
-import { actorPoses } from '../../../data/actor-poses.js';
+import { actorPoses } from '../sheets.js';
 import { InteractionId } from '../interactions.js';
 import { EntityKind } from '../../entities/kinds.js';
 import { SoundCueId } from '../../audio/sound-cues.js';

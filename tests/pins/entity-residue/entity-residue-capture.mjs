@@ -1,6 +1,6 @@
 // Serves entity-residue.json: entity byte-arithmetic outcomes, mapped through adapters/recorded-entity.mjs and adapters/session-probe.mjs.
 import { createHash } from 'node:crypto';
-import { hasShortActionBank } from '../../../dist/data/artwork-rules.js';
+import { hasShortActionBank } from '../../../dist/game/entities/artwork-rules.js';
 import { GameComponents } from '../../../dist/game/components.js';
 import { recordedEntity, recordedPool, setRecorded } from '../../adapters/recorded-entity.mjs';
 import { directionConflictOf } from '../../adapters/session-probe.mjs';

@@ -1,28 +1,28 @@
-import { EntityKind } from '../game/entities/kinds.js';
-import { playerPoses } from '../game/actors/player/poses.js';
-import { mafiosoPoses } from '../game/actors/mafioso/poses.js';
-import { basketBallerPoses } from '../game/actors/basket-baller/poses.js';
-import { grannyPoses } from '../game/actors/granny/poses.js';
-import { gorillaPoses } from '../game/actors/gorilla/poses.js';
-import { bulldogPoses } from '../game/actors/bulldog/poses.js';
-import { karatePoses } from '../game/actors/karate/poses.js';
-import { fattyPoses } from '../game/actors/fatty/poses.js';
-import { motorcyclistPoses } from '../game/actors/motorcyclist/poses.js';
-import { scalperPoses } from '../game/actors/scalper/poses.js';
-import { propsPoses } from '../game/actors/props/poses.js';
+import { EntityKind } from '../entities/kinds.js';
+import { playerPoses } from './player/poses.js';
+import { mafiosoPoses } from './mafioso/poses.js';
+import { basketBallerPoses } from './basket-baller/poses.js';
+import { grannyPoses } from './granny/poses.js';
+import { gorillaPoses } from './gorilla/poses.js';
+import { bulldogPoses } from './bulldog/poses.js';
+import { karatePoses } from './karate/poses.js';
+import { fattyPoses } from './fatty/poses.js';
+import { motorcyclistPoses } from './motorcyclist/poses.js';
+import { scalperPoses } from './scalper/poses.js';
+import { propsPoses } from './props/poses.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   type Pose,
   type PoseGeometry,
   type PoseSheet,
-} from './poses/sheet.js';
+} from './shared/pose-sheet.js';
 
 export {
   FIRST_ABSOLUTE_SELECTOR,
   ReactionSlot,
   type Pose,
   type PoseGeometry,
-} from './poses/sheet.js';
+} from './shared/pose-sheet.js';
 
 /** Every actor's pose sheet by entity kind; each family's sheets are authored in `./poses/`. */
 export const actorPoses = {

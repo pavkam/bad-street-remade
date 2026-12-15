@@ -1,4 +1,4 @@
-import { EDGE_MASK_ARTWORK_CELLS, FRAME_CELL_OFFSETS } from '../../../data/entity-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS, FRAME_CELL_OFFSETS } from '../../entities/entity-rules.js';
 import { isNegativeByte, requiredAt, toByte } from '../../encoding.js';
 
 import type { GameComponents } from '../../components.js';

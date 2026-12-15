@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../data/artwork-rules.js';
+import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
 import { screenText } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';

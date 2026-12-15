@@ -1,5 +1,5 @@
 import { RESPONSE_IDLE } from '../rendering/scene/view.js';
-import { HEIGHT_LANE_COUNT, LANE_BAND_HEIGHT, STANDING_ROW } from '../../data/entity-rules.js';
+import { HEIGHT_LANE_COUNT, LANE_BAND_HEIGHT, STANDING_ROW } from '../entities/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, EntityRole, isUnusedEntityRole } from '../entities/entity-slots.js';
 

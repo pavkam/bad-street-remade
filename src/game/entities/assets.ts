@@ -10,14 +10,14 @@ import {
   NO_LANE,
   NO_OWNER,
   SHARED_ARTWORK_VARIANT_COUNT,
-} from '../../data/artwork-rules.js';
+} from './artwork-rules.js';
 import {
   HEIGHT_LANE_COUNT,
   LANE_BAND_HEIGHT,
   ownerRecordSlot,
   SCENE_BASE_HEIGHT,
   STANDING_ROW,
-} from '../../data/entity-rules.js';
+} from './entity-rules.js';
 import {
   ActorDirection,
   BoundaryMode,

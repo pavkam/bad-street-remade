@@ -7,18 +7,18 @@ once with a new hit and leaves. Every snippet below is from the real code or fro
 
 ## Files an enemy touches
 
-| What                                | File                                                                                                                                            | Kind             |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Pictures, anchors, hit areas        | `src/game/actors/<family>/poses.ts` (assembled in `src/data/actor-poses.ts`)                                                                    | authored content |
-| Moves (timed poses, sounds, scores) | `src/game/actors/<family>/moves.ts`; shared reactions in `src/data/actor-animations/` (`combat.ts`, `movement.ts`, `effects.ts`, `recovery.ts`) | authored content |
-| Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/data/spawns.ts`, `src/game/entities/entry.ts`                                                         | authored content |
-| Which artwork region it uses        | `src/data/artwork-rules.ts`, `entity-roles.ts`                                                                                                  | engine rule      |
-| What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                              | engine rule      |
-| Its behaviour                       | `src/game/actors/<family>/actor.ts`, registered in `actors/registry.ts`                                                                         | code             |
+| What                                | File                                                                                                                                                                | Kind             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Pictures, anchors, hit areas        | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
+| Moves (timed poses, sounds, scores) | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
+| Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/game/actors/families.ts`, `src/game/entities/entry.ts`                                                                    | authored content |
+| Which artwork region it uses        | `src/game/entities/artwork-rules.ts`, `src/game/actors/families.ts`                                                                                                 | engine rule      |
+| What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
+| Its behaviour                       | `src/game/actors/<family>/actor.ts`, registered in `actors/registry.ts`                                                                                             | code             |
 
 ## 1. Poses
 
-A sprite sheet is `poseSheet(folder, poses)` (defined in `src/data/poses/sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/data/actor-poses.ts` (families not yet moved are still under `src/data/poses/`). A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
+A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
 bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
 so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 
@@ -41,7 +41,7 @@ is free of this. A new enemy that reuses an existing sheet inherits all of it; t
 the mafioso's role: `roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }]`.
 
 A role (`EntityRoleDefinition`) is `{ assetVariant, firstFrame }`: the artwork variant that decides the
-sprite budget region and lanes (`src/data/artwork-rules.ts`), and the global image number of pose 0.
+sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the global image number of pose 0.
 A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
 `assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
 screen with it. That part belongs to the asset pipeline.

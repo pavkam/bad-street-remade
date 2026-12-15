@@ -6,8 +6,8 @@ import {
   firstSpriteImage,
   spriteFiles,
   UNINITIALIZED_POSE_GEOMETRY,
-} from '../dist/data/actor-poses.js';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
+} from '../dist/game/actors/sheets.js';
+import { GAME_DEFINITIONS } from '../dist/game/actors/families.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 
 const pinFile = new URL('./fixtures/actor-poses.json', import.meta.url);

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { actorPoses } from '../dist/data/actor-poses.js';
-import { actorSpawns } from '../dist/data/spawns.js';
+import { actorPoses } from '../dist/game/actors/sheets.js';
+import { actorSpawns } from '../dist/game/actors/families.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import * as moves0 from '../dist/game/actors/basket-baller/moves.js';

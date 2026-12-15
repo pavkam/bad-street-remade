@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
+import { GAME_DEFINITIONS } from '../dist/game/actors/families.js';
 import { purseThrowThreshold } from '../dist/game/actors/granny/moves.js';
 
 // Oracle copied from the verified original tables before they were reorganised. Entries are the raw

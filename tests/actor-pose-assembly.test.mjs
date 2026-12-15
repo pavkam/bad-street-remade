@@ -9,9 +9,9 @@ import {
   spriteFiles,
   spritePoses,
   UNINITIALIZED_POSE_GEOMETRY,
-} from '../dist/data/actor-poses.js';
+} from '../dist/game/actors/sheets.js';
 
-// The sheets are authored per cast family in src/data/poses/ and assembled in src/data/actor-poses.ts.
+// The sheets are authored per cast family in src/data/poses/ and assembled in src/game/actors/sheets.ts.
 // This digest was taken of the single 927-line table before the split: it covers every sheet's
 // poses and pose numbers, their order, and the global image order the renderer is given.
 const DIGEST_BEFORE_SPLIT = '88473ff3b5e145334d6eb536e69df90879ba0826fea9c7d5e97d58f00e63e4fd';

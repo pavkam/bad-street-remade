@@ -1,6 +1,6 @@
-import { absoluteSelector, actorPoses, ReactionSlot } from '../../../data/actor-poses.js';
+import { absoluteSelector, actorPoses, ReactionSlot } from '../sheets.js';
 import { EntityKind } from '../../entities/kinds.js';
-import { ArtworkVariant } from '../../../data/artwork-rules.js';
+import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 

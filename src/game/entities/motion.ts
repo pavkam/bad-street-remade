@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../data/artwork-rules.js';
+import { ArtworkVariant } from './artwork-rules.js';
 import {
   ActorDirection,
   BoundaryMode,

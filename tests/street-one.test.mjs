@@ -5,8 +5,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { firstStreet } from '../dist/scenarios/street-one.js';
-import { actorSpawns } from '../dist/data/spawns.js';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
+import { actorSpawns, GAME_DEFINITIONS } from '../dist/game/actors/families.js';
 
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {
   const kinds = Object.values(EntityKind).filter((value) => typeof value === 'number');

@@ -1,5 +1,5 @@
 import { EntityKind } from '../../entities/kinds.js';
-import { type PoseDraft, poseSheet } from '../../../data/poses/sheet.js';
+import { type PoseDraft, poseSheet } from '../shared/pose-sheet.js';
 
 /** Every bulldog pose is hit in the same place; only the drawing differs. */
 const BODY = {

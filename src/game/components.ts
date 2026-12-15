@@ -1,4 +1,5 @@
-import { ACTOR_CLASSES, type ActorClasses, ActorRoster } from './actors/registry.js';
+import { type ActorClasses, ActorRoster } from './actors/registry.js';
+import { ACTOR_CLASSES, GAME_DEFINITIONS, type GameDefinitions } from './actors/families.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { EntityPool } from './entities/pool.js';
@@ -27,7 +28,6 @@ import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
 import type { StreetRegistry } from './streets/registry.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
-import { GAME_DEFINITIONS, type GameDefinitions } from '../data/definitions.js';
 
 /** What a game is built from besides its definitions: its streets and its actor classes. */
 export interface GameComponentsOptions {

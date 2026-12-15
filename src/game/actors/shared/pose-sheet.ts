@@ -1,4 +1,4 @@
-import spriteSizes from '../compiled-sprite-sizes.js';
+import spriteSizes from './compiled-sprite-sizes.js';
 
 /**
  * Where a pose's picture and its body are, relative to the actor. Distances are in screen

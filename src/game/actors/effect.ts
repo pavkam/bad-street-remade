@@ -1,5 +1,5 @@
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
-import { VERTICAL_MOTION_STEPS } from '../../data/entity-rules.js';
+import { VERTICAL_MOTION_STEPS } from '../entities/entity-rules.js';
 import { requiredAt } from '../encoding.js';
 import { wrapRows } from '../entities/coordinates.js';
 import type { ActorSequence } from './actor.js';

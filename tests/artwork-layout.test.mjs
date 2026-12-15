@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
-import { artworkCells, artworkRegionsOverlap } from '../dist/data/artwork-rules.js';
+import { GAME_DEFINITIONS } from '../dist/game/actors/families.js';
+import { artworkCells, artworkRegionsOverlap } from '../dist/game/entities/artwork-rules.js';
 
 // Pins the ten artwork variants' sizes, lanes, tile cells and conflicts, recorded from the layout
 // as the original stores it (first cell, rows, columns, stride) before it was restated as regions.

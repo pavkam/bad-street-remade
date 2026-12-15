@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { actorSpawns } from '../dist/data/spawns.js';
+import { actorSpawns } from '../dist/game/actors/families.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {

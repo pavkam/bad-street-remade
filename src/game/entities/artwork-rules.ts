@@ -1,4 +1,4 @@
-import { SCENE_UNITS_PER_PIXEL } from '../game/entities/coordinates.js';
+import { SCENE_UNITS_PER_PIXEL } from './coordinates.js';
 
 /** A grid of sprite tiles that variants claim rectangles of. */
 interface SpriteBudget {

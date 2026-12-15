@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
-import { ACTOR_CLASSES } from '../dist/game/actors/registry.js';
+import { ACTOR_CLASSES, GAME_DEFINITIONS } from '../dist/game/actors/families.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { GameComponents } from '../dist/game/components.js';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
 import { MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
