@@ -77,7 +77,6 @@ export interface Entity {
   framePhase: number;
   frameDuration: number;
   frameDurationCopy: number;
-  workspaceCell: number;
   previousAssetVariant: number;
   interactionDescriptor: number;
   /** Where the struck actor's anchor shifts to, in pixels; null when the hit set none (the original stored 128). */
@@ -124,7 +123,6 @@ export class EntityPool {
     framePhase: 0,
     frameDuration: 0,
     frameDurationCopy: 0,
-    workspaceCell: 0,
     previousAssetVariant: 0,
     interactionDescriptor: 0,
     linkedAnchorDelta: 0,

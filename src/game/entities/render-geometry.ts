@@ -37,8 +37,7 @@ export class RenderGeometry {
 
         if (isOwned(owner)) {
           record.tile = toByte(
-            requiredAt(entities.items, owner).workspaceCell +
-              requiredAt(FRAME_CELL_OFFSETS, requiredAt(EDGE_MASK_ARTWORK_CELLS, slot)),
+            requiredAt(FRAME_CELL_OFFSETS, requiredAt(EDGE_MASK_ARTWORK_CELLS, slot)),
           );
         }
       }
