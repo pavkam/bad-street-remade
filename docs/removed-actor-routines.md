@@ -344,6 +344,9 @@ it. `#649` item 3 said the wrap occurs on the first poll of a demo: that was wro
 
 Restore with `git show <parent of the commit adding this entry>:src/game/flow/attract-demo.ts`.
 
+The field has since been split (#886): `menuIdlePolls` counts the menu's idle polls up, `demoPollsLeft` is the demo's
+(and its table's) count described above.
+
 ## Stamina gauge byte mask (`HudView.showStamina`)
 
 Removed from `src/game/ui/hud-view.ts` in the commit that adds this entry: `(stamina & BYTE_MASK) > segments` is now

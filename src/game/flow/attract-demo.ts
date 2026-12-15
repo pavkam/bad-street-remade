@@ -27,12 +27,12 @@ export class AttractDemo {
     }
 
     // Once the countdown has expired the high-score table keeps polling: it reloads and counts down again.
-    state.session.attractCountdown =
-      state.session.attractCountdown === 0
+    state.session.demoPollsLeft =
+      state.session.demoPollsLeft === 0
         ? GameParameters.attractDemo.repeatDurationPolls
-        : state.session.attractCountdown - 1;
+        : state.session.demoPollsLeft - 1;
 
-    if (state.session.attractCountdown === 0) {
+    if (state.session.demoPollsLeft === 0) {
       return this.game.finishAttractDemo();
     }
 
