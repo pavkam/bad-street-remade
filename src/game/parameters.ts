@@ -36,6 +36,43 @@ const parameters = {
      * some starting momentum takes, so it is not a free choice.
      */
     momentumCap: 255,
+    /** What each jump's momentum increase adds, before it saturates at the cap. */
+    momentumStep: 65,
+    /** From this momentum on a jump takes the longer arc. */
+    longJumpMomentum: 195,
+    /** Rows the player rises while a jump kick can hit. */
+    kickRise: 32,
+    /** The momentum falls by this each update (the fast-momentum streets decay it faster). */
+    momentumDecay: { normal: 2, fast: 3 },
+  },
+
+  reactions: {
+    /**
+     * What each blow costs the one it hits (`healthCost`, in health points) and what it scores the
+     * attacker (`scoreAward`, in points), by the reaction it starts. The player's fatal blows
+     * (heavyKnockdown) cost health only.
+     */
+    heavyKnockdown: { healthCost: 5 },
+    timeoutKnockback: { healthCost: 3, scoreAward: 50 },
+    lowHit: { healthCost: 2, scoreAward: 175 },
+    upperHit: { healthCost: 2, scoreAward: 150 },
+    heldLift: { healthCost: 2, scoreAward: 425 },
+    heldCombo: { healthCost: 1, scoreAward: 25 },
+    airborneHit: { healthCost: 2, scoreAward: 220 },
+    linkedHit: { healthCost: 1, scoreAward: 225 },
+    forwardHit: { healthCost: 2, scoreAward: 350 },
+    stagger: { healthCost: 2, scoreAward: 150 },
+    stoppedHit: { healthCost: 2, scoreAward: 150 },
+    smallHit: { healthCost: 1, scoreAward: 25 },
+    heldStrike: { healthCost: 1, scoreAward: 25 },
+    finishHeldStrike: { healthCost: 3, scoreAward: 550 },
+    transformedHit: { healthCost: 1, scoreAward: 20 },
+    /** The shove along the ground after a blow: the shift before each of its three poses. */
+    skid: { launchShift: 67, glideShift: 25, stopShift: 7 },
+    /** The knocked-back victim flies back, and the one pushed away is pushed on: shifts per update. */
+    knockback: { backShift: -2, awayShift: 6 },
+    /** The player's fall to the ground: vertical steps (negative is up) of each update of the arc. */
+    fall: { backRise: [-16, -8, -5], seatedArc: [-3, -1, 0, 1, 3, 5, 8, 16] },
   },
 
   entities: {
