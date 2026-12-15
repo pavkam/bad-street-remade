@@ -40,7 +40,6 @@ const TILE_SIDE = Screen.tileSize;
  */
 export const HUD_REPAINT_EXTRA_UNITS = Screen.tileSize;
 
-/** The playfield in the byte columns and rows of the original. */
 /** A camera step reveals four byte columns at the right edge. */
 const REVEALED_COLUMNS = 4;
 /** The prop's anchor row snaps to even rows. */
