@@ -7,18 +7,18 @@ once with a new hit and leaves. Every snippet below is from the real code or fro
 
 ## Files an enemy touches
 
-| What                                | File                                                                                                                | Kind             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Pictures, anchors, hit areas        | `src/data/poses/<family>.ts` (assembled in `actor-poses.ts`)                                                        | authored content |
-| Moves (timed poses, sounds, scores) | `src/data/actor-animations/<enemy>.ts`; shared reactions in `combat.ts`, `movement.ts`, `effects.ts`, `recovery.ts` | authored content |
-| Where it enters, its health         | `src/data/spawns.ts`, `src/game/entities/spawn-presets.ts`                                                          | authored content |
-| Which artwork region it uses        | `src/data/artwork-rules.ts`, `entity-roles.ts`                                                                      | engine rule      |
-| What its attacks hit                | `src/data/hits.ts`                                                                                                  | engine rule      |
-| Its behaviour                       | `src/game/actors/<enemy>.ts`, registered in `actors/registry.ts`                                                    | code             |
+| What                                | File                                                                                                                                            | Kind             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Pictures, anchors, hit areas        | `src/game/actors/<family>/poses.ts` (assembled in `src/data/actor-poses.ts`)                                                                    | authored content |
+| Moves (timed poses, sounds, scores) | `src/game/actors/<family>/moves.ts`; shared reactions in `src/data/actor-animations/` (`combat.ts`, `movement.ts`, `effects.ts`, `recovery.ts`) | authored content |
+| Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/data/spawns.ts`, `src/game/entities/entry.ts`                                                         | authored content |
+| Which artwork region it uses        | `src/data/artwork-rules.ts`, `entity-roles.ts`                                                                                                  | engine rule      |
+| What its attacks hit                | `src/data/hits.ts`                                                                                                                              | engine rule      |
+| Its behaviour                       | `src/game/actors/<family>/actor.ts`, registered in `actors/registry.ts`                                                                         | code             |
 
 ## 1. Poses
 
-A sprite sheet is `poseSheet(folder, poses)` (defined in `src/data/poses/sheet.ts`), authored in the family file under `src/data/poses/` and assembled into `actorPoses` by `src/data/actor-poses.ts`. Each pose name is also its
+A sprite sheet is `poseSheet(folder, poses)` (defined in `src/data/poses/sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/data/actor-poses.ts` (families not yet moved are still under `src/data/poses/`). A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
 bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
 so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 
@@ -48,18 +48,16 @@ screen with it. That part belongs to the asset pipeline.
 
 ## 2. Moves
 
-A move is a named list of timed poses. `pose(image, duration, motion)` holds a pose for `duration`
-updates; `groundedPose` also drops the actor to ground level; `aloft` and `displaced` move it
-vertically. `motion` defaults to `'preserve'` (keep the current speed); `'stop'` halts the actor, and `{ speed }` sets it. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
-`src/data/actor-animations/mafioso.ts`:
+A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
+`src/game/actors/mafioso/moves.ts`:
 
 ```ts
 export const MAFIOSO_MOVES = {
   mafiosoWalk: {
     stride: [
-      groundedPose(poses.WalkWide, 2, { speed: 3.75 }),
-      pose(poses.WalkUpright, 2),
-      pose(poses.WalkStep, 2),
+      step(poses.WalkWide, { hold: 2, ground: true, speed: 3.75 }),
+      step(poses.WalkUpright, { hold: 2 }),
+      step(poses.WalkStep, { hold: 2 }),
     ],
   },
   ...
