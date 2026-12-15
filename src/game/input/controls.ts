@@ -1,6 +1,5 @@
 import { drawAttractGesture } from './attract-demo.js';
 import { ControlButton } from './control-button.js';
-import { FireHistory } from './fire-history.js';
 
 import type { RandomInteger } from '../random.js';
 
@@ -17,9 +16,9 @@ export interface ControlSource {
   /** The buttons held right now, as a `ControlButton` mask (a set bit is a pressed button). */
   readHeldButtons(device: InputDevice): number;
 }
-/** One player's held buttons (a `ControlButton` mask) and the last eight fire samples. */
+/** One player's held buttons (a `ControlButton` mask) and whether Attack is down. */
 export interface PlayerControls {
-  readonly fireHistory: FireHistory;
+  fireHeld: boolean;
   controls: number;
 }
 
@@ -46,7 +45,7 @@ export class GameInput {
   private demoPollsRemaining = 0;
   private heldDemoButtons = 0;
   players: PlayerControls[] = Array.from({ length: 2 }, () => ({
-    fireHistory: new FireHistory(),
+    fireHeld: false,
     controls: 0,
   }));
 
@@ -59,7 +58,7 @@ export class GameInput {
     this.resetDemoControls();
 
     for (const player of this.players) {
-      player.fireHistory.clear();
+      player.fireHeld = false;
       player.controls = 0;
     }
   }
@@ -84,7 +83,7 @@ export class GameInput {
 
   /**
    * Poll the chosen device: every player's held buttons become the new positive mask, and each
-   * fire history shifts in whether Attack is down (independently of the mask).
+   * player's fire is whether Attack is down.
    */
   readActiveControls(source: ControlSource): void {
     const mask = source.readHeldButtons(this.inputDevice) & ControlButton.All;
@@ -93,7 +92,7 @@ export class GameInput {
 
     for (const player of this.players) {
       player.controls = mask;
-      player.fireHistory.record(fire);
+      player.fireHeld = fire;
     }
   }
 
@@ -106,6 +105,6 @@ export class GameInput {
 
   /** Whether the newest fire sample of either player is down, without polling again: a button held by either counts. */
   isFireHeld(): boolean {
-    return this.players.some((player) => player.fireHistory.isDown);
+    return this.players.some((player) => player.fireHeld);
   }
 }

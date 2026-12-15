@@ -413,3 +413,15 @@ Removed from `src/game/entities/pool.ts`, with their two writers: the hurt exten
 Reader trace in the original (`game/badstr.exe`, `dos-verification-v1`): the data offsets 30101 (near) and 30102 (far), 0x7595 and 0x7596, appear as direct operands only in the routine bodies that write them. Near: writes at file offsets 0x37b8 and 0x37dd, one read at 0x37f6, all in the hit-test routine. Far: writes at 0x37ad, 0x37c2, 0x37d3, one read at 0x37ba, 0x37f0 in the same routine, and a write at 0x4c50 with its read at 0x4c5e (the facing comparison, `cmp al,[7596]`). Eleven occurrences in all, every read follows its own routine's write; no other code touches the bytes. They are scratch registers of two routines. TypeScript: no reader in `src/` (the full-source search of #721). Tests keep recording the two values through `tests/adapters/recorded-interaction.mjs`, which shadows them from `hurtExtentOf` and the facing comparison; the pins are unchanged.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/entities/pool.ts` (and `geometry.ts`, `actors/actor.ts`).
+
+## The eight fire samples of each player (`FireHistory`, #786)
+
+Removed from `src/game/input/controls.ts`: each player's byte of the last eight fire samples (newest at the top bit, shifted right once per poll) and `readFireHistory`'s OR of the two bytes. The game keeps `fireHeld`, whether Attack is down.
+
+Writer trace (ours): `GameInput.readActiveControls` shifted in the same sample for both players, and `resetForNewSession` cleared both; nothing else wrote the byte. Reader trace: `readFireHistory` and `isFireHeld` looked at the top bit only (`pressed` / `isFireHeld`); `controller.readFire`, the high-score wait and the name entry were the only callers, and none read another bit.
+
+Original (tag `dos-verification-v1`): the bytes are `g_0000_756f` and `g_0000_7570` (docs/globals.md), written by `readActiveControls` (rotate through carry, bit 7 gets the current fire; the carry out is the history's old bit 0) and read by `readFireHistory` at `0000:2704`, which ORs the two and whose callers (`0000:0724`, `0732`, `0e89`, `2412`, `243a`, `2652`) test only the sign flag, i.e. the current fire (docs/semantics.md, docs/analysis/input.md). The older seven samples were never read.
+
+Pins: `tests/adapters/session-probe.mjs` watches `readActiveControls` and `resetForNewSession` and keeps the byte itself (`fireByteOf`, `setFireByte`, `readFireHistoryOf`), so every recorded value is unchanged.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/input/controls.ts` and `fire-history.ts` from the parent of #786's first commit.
