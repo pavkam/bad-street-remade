@@ -9,6 +9,7 @@ import {
   enterFacingRightAt,
 } from '../game/entities/entry.js';
 import { BULLDOG_SPAWN } from '../game/actors/bulldog/spawn.js';
+import { BASKET_BALLER_SPAWN, BASKETBALL_SPAWN } from '../game/actors/basket-baller/spawn.js';
 import {
   MAFIOSO_BLADE_SPAWN,
   MAFIOSO_FROM_LEFT_SPAWN,
@@ -36,11 +37,7 @@ export const actorSpawns = {
     entry: enterFacingRightAt(PLAYER_START_X),
   },
   [SpawnPreset.MafiosoFromRight]: MAFIOSO_FROM_RIGHT_SPAWN,
-  [SpawnPreset.BasketBaller]: {
-    role: EntityKind.BasketBaller,
-    health: 6,
-    entry: ENTER_FROM_RIGHT,
-  },
+  [SpawnPreset.BasketBaller]: BASKET_BALLER_SPAWN,
   [SpawnPreset.MafiosoBlade]: MAFIOSO_BLADE_SPAWN,
   [SpawnPreset.GorillaAttack]: GORILLA_ATTACK_SPAWN,
   [SpawnPreset.GrannyFromRight]: GRANNY_FROM_RIGHT_SPAWN,
@@ -54,7 +51,7 @@ export const actorSpawns = {
   },
   [SpawnPreset.GrannyPurse]: GRANNY_PURSE_SPAWN,
   [SpawnPreset.KarateHands]: { role: EntityKind.KarateHands, health: 3, entry: ENTER_AT_OWNER },
-  [SpawnPreset.Basketball]: { role: EntityKind.Basketball, health: 3, entry: ENTER_AT_OWNER },
+  [SpawnPreset.Basketball]: BASKETBALL_SPAWN,
   [SpawnPreset.MafiosoFromLeft]: MAFIOSO_FROM_LEFT_SPAWN,
   [SpawnPreset.GrannyFromLeft]: GRANNY_FROM_LEFT_SPAWN,
   [SpawnPreset.Fatty]: { role: EntityKind.Fatty, health: 5, entry: ENTER_FROM_RIGHT },

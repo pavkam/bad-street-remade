@@ -7,7 +7,7 @@ import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorSpawns } from '../dist/data/spawns.js';
 import { actorPoses, firstSpriteImage, spriteFiles } from '../dist/data/actor-poses.js';
 import { actorArtwork } from '../tools/actor-artwork.mjs';
-import { BASKET_BALLER_MOVES as basketBaller } from '../dist/data/actor-animations/basket-baller.js';
+import { BASKET_BALLER_MOVES as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { GRANNY_MOVES as granny } from '../dist/game/actors/granny/moves.js';
 import { GORILLA_MOVES as gorilla } from '../dist/game/actors/gorilla/moves.js';
 import { KARATE_GUY_MOVES as karateGuy } from '../dist/data/actor-animations/karate-guy.js';

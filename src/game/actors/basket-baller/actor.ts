@@ -1,8 +1,8 @@
-import { BASKET_BALLER_MOVES } from '../../data/actor-animations/basket-baller.js';
-import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from './action.js';
-import { Facing } from '../entities/motion-rules.js';
-import type { ActorSequence } from './actor.js';
-import { CombatantActor } from './combatant.js';
+import { BASKET_BALLER_MOVES } from './moves.js';
+import { ActionMode, type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
+import { Facing } from '../../entities/motion-rules.js';
+import type { ActorSequence } from '../actor.js';
+import { CombatantActor } from '../combatant.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class BasketBallerActor extends CombatantActor {
