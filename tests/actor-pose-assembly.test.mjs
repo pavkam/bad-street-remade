@@ -11,6 +11,7 @@ import {
   spritePoses,
   UNINITIALIZED_POSE_GEOMETRY,
 } from '../dist/game/actors/sheets.js';
+import { RECORDED_UNINITIALIZED_HURT, recordedHurt } from './adapters/recorded-hurt.mjs';
 import { formerImage } from './adapters/pose-pictures.mjs';
 
 // The sheets are authored per cast family in src/game/actors/<family>/poses.ts and assembled in src/game/actors/sheets.ts.
@@ -27,7 +28,7 @@ test('the per-family pose sheets assemble the table that was authored as one', (
         poses: Object.fromEntries(
           Object.entries(sheet.poses).map(([name, pose]) => [
             name,
-            { ...pose, image: formerImage(sheet, name) },
+            recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
           ]),
         ),
         frames: sheet.frames,
@@ -44,7 +45,10 @@ test('the per-family pose sheets assemble the table that was authored as one', (
     ABSOLUTE_SELECTOR_OFFSET,
     ReactionSlot: RECORDED_REACTION_SLOTS,
     FIRST_ABSOLUTE_SELECTOR,
-    UNINITIALIZED_POSE_GEOMETRY,
+    UNINITIALIZED_POSE_GEOMETRY: {
+      ...UNINITIALIZED_POSE_GEOMETRY,
+      hurt: RECORDED_UNINITIALIZED_HURT,
+    },
     keys: Object.keys(actorPoses),
   });
 

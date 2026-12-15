@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { actorSpawns, FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
 import { actorPoses, spritePoses } from '../dist/game/actors/sheets.js';
+import { recordedHurt } from './adapters/recorded-hurt.mjs';
 import { formerImage } from './adapters/pose-pictures.mjs';
 import { legacyHitIds } from './adapters/legacy-names.mjs';
 import { InteractionId } from '../dist/game/actors/interactions.js';
@@ -24,10 +25,9 @@ test('the assembled game definitions and their numbering are unchanged', () => {
   const roles = recordedRoles(rolesOf(FAMILIES));
   // Every pose in global order, each naming its own picture as it did before poses shared files.
   const frames = Object.values(actorPoses).flatMap((sheet) =>
-    Object.entries(sheet.poses).map(([name, pose]) => ({
-      ...pose,
-      image: formerImage(sheet, name),
-    })),
+    Object.entries(sheet.poses).map(([name, pose]) =>
+      recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
+    ),
   );
 
   assert.equal(frames.length, spritePoses.length);

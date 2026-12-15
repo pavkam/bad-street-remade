@@ -5,7 +5,7 @@ import { Facing, FramePhase, FrameState } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { wrapPixels, wrapRows } from './coordinates.js';
-import { SCENE_UNITS_PER_PIXEL, toWorldUnits } from '../world/projection.js';
+import { toWorldUnits } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
@@ -34,16 +34,6 @@ const MAX_JUMP_HEIGHT_STEP = 41;
 /** Animation frames the height-driven frame advances for every two lines of height. */
 const HEIGHT_FRAMES_PER_STEP = 3;
 const PLAYER_FLOOR_ANIMATION_FRAME = 12;
-
-/**
- * The original doubles a frame number in one byte before using it as a table
- * index, so numbers from 128 up wrap onto the lower half of the table. Interaction extents
- * therefore use pose 0 for frame 128, pose 13 for frame 141 and pose 127 for the pending frame
- * 255. Drawing and mirroring still use the full frame number.
- */
-function interactionIndex(number: number): number {
-  return wrapPixels(toWorldUnits(number)) / SCENE_UNITS_PER_PIXEL;
-}
 
 interface HorizontalExtent {
   /** Lower pixel bound of the extent, wrapped to a byte. */
@@ -139,7 +129,7 @@ export class EntityGeometry {
       reach.near,
       reach.far,
     );
-    const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
+    const hurt = this.frameDefinition(target.geometryFrame).hurt;
     const hurtExtent = horizontalExtent(
       target.projectedX,
       target.geometryFacing !== Facing.Right,
@@ -162,7 +152,7 @@ export class EntityGeometry {
     reach: InteractionDefinition,
   ): boolean {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
+    const hurt = this.frameDefinition(target.geometryFrame).hurt;
     const floorDistance = wrapRows(toWorldUnits(hurt.floor));
     const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
     const ground = target.groundRow;
