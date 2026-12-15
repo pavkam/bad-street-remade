@@ -1,4 +1,5 @@
 import type { BackgroundLayoutId } from '../../data/backgrounds.js';
+import type { LevelRegistry } from '../levels/registry.js';
 import type { BadstrGame } from '../controller.js';
 import type { LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/scene/colors.js';
@@ -41,15 +42,8 @@ export class StagePlay {
     state.hud.drawPlayerTurnLabel(this.game.invalidateTiles);
     state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
 
-    if (stagePhase(state.session.active.completionCountdown) === 'clearing') {
-      if (
-        state.session.active.passedStageDigit !== undefined &&
-        (await this.awardRemainingTimeBonus())
-      ) {
-        return false;
-      }
-
-      state.session.advanceStageState();
+    if (await this.leaveClearedStage()) {
+      return false;
     }
 
     if (
@@ -59,20 +53,7 @@ export class StagePlay {
       return false;
     }
 
-    if (state.session.mode.kind !== 'attract') {
-      state.session.initializeStageTimerDigits(
-        () => state.hud.markTimerTileCellsDirty(),
-        () => state.hud.updateStageTimerTiles(this.game.invalidateTiles),
-      );
-    }
-
-    state.entityAssets.resetEntityPool();
-    state.scenes.resetStageAttackProgress();
-    state.session.initializeStageSpawnStream();
-    const definition = state.levels.definition(state.session.active.variant);
-
-    state.renderer.foregroundColorA = definition.colors.primary;
-    state.renderer.foregroundColorB = definition.colors.secondary;
+    const definition = this.resetStageState();
 
     if (
       await this.initializeAndPrefillStageScene(
@@ -91,6 +72,48 @@ export class StagePlay {
     this.game.boundary('stage.enter');
 
     return true;
+  }
+
+  /** After a cleared stage, show its time bonus and advance the stage state; true when a key leaves. */
+  private async leaveClearedStage(): Promise<boolean> {
+    const state = this.game.components;
+
+    if (stagePhase(state.session.active.completionCountdown) !== 'clearing') {
+      return false;
+    }
+
+    if (
+      state.session.active.passedStageDigit !== undefined &&
+      (await this.awardRemainingTimeBonus())
+    ) {
+      return true;
+    }
+
+    state.session.advanceStageState();
+
+    return false;
+  }
+
+  /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
+  private resetStageState(): ReturnType<LevelRegistry['definition']> {
+    const state = this.game.components;
+
+    if (state.session.mode.kind !== 'attract') {
+      state.session.initializeStageTimerDigits(
+        () => state.hud.markTimerTileCellsDirty(),
+        () => state.hud.updateStageTimerTiles(this.game.invalidateTiles),
+      );
+    }
+
+    state.entityAssets.resetEntityPool();
+    state.scenes.resetStageAttackProgress();
+    state.session.initializeStageSpawnStream();
+    const definition = state.levels.definition(state.session.active.variant);
+
+    state.renderer.foregroundColorA = definition.colors.primary;
+    state.renderer.foregroundColorB = definition.colors.secondary;
+
+    return definition;
   }
 
   async initializeAndPrefillStageScene(
@@ -131,17 +154,7 @@ export class StagePlay {
     const state = this.game.components;
 
     for (;;) {
-      state.timing.waitCountdown = STAGE_STEP_UPDATES;
-
-      if (state.session.mode.kind !== 'attract') {
-        state.hud.drawActivePlayerScore(this.game.invalidateTiles);
-      }
-
-      state.background.updateStreetCues();
-      const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
-
-      state.camera.followPlayer(player.x);
-      state.stage.advanceEncounters();
+      this.followPlayer();
 
       if (await this.game.handleAttractDemoExit()) {
         return 'attract';
@@ -173,27 +186,58 @@ export class StagePlay {
         return outcome;
       }
 
-      state.session.tickStageTimeOrDrainStamina(() =>
-        state.hud.updateStageTimerTiles(this.game.invalidateTiles),
-      );
-      state.hud.blinkLowTimeWarning(this.game.invalidateTiles);
-
-      if (state.session.mode.kind !== 'attract') {
-        state.hud.drawPlayerStamina(this.game.invalidateTiles);
-        state.hud.updateOpponentStaminaPanel(this.game.invalidateTiles);
-      }
+      this.updateStatusPanels();
 
       do {
         await this.game.renderFrame();
         this.game.boundary('stage.frame.after');
       } while (state.entities.framesPending !== 0);
 
-      state.actionFrames.advanceEntityActionFrames(this.game.actions);
-      state.frames.updateEntitySpriteFrames();
-      state.frames.primeZeroEntityFramePhases();
-      state.entities.framesPending++;
-      state.actors.prepareActions();
+      this.prepareNextFrame();
     }
+  }
+
+  /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
+  private followPlayer(): void {
+    const state = this.game.components;
+
+    state.timing.waitCountdown = STAGE_STEP_UPDATES;
+
+    if (state.session.mode.kind !== 'attract') {
+      state.hud.drawActivePlayerScore(this.game.invalidateTiles);
+    }
+
+    state.background.updateStreetCues();
+    const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
+
+    state.camera.followPlayer(player.x);
+    state.stage.advanceEncounters();
+  }
+
+  /** The timer, the low-time blink and the stamina panels. */
+  private updateStatusPanels(): void {
+    const state = this.game.components;
+
+    state.session.tickStageTimeOrDrainStamina(() =>
+      state.hud.updateStageTimerTiles(this.game.invalidateTiles),
+    );
+    state.hud.blinkLowTimeWarning(this.game.invalidateTiles);
+
+    if (state.session.mode.kind !== 'attract') {
+      state.hud.drawPlayerStamina(this.game.invalidateTiles);
+      state.hud.updateOpponentStaminaPanel(this.game.invalidateTiles);
+    }
+  }
+
+  /** After a frame is shown: advance the actions and sprite frames and choose the next actions. */
+  private prepareNextFrame(): void {
+    const state = this.game.components;
+
+    state.actionFrames.advanceEntityActionFrames(this.game.actions);
+    state.frames.updateEntitySpriteFrames();
+    state.frames.primeZeroEntityFramePhases();
+    state.entities.framesPending++;
+    state.actors.prepareActions();
   }
 
   async awardRemainingTimeBonus(): Promise<boolean> {

@@ -67,6 +67,39 @@ export class TitleMenu {
     );
   }
 
+  /** Keys 1 to 3 change the street, the player count or the controls; true when `key` did. */
+  private changeSetting(key: string): boolean {
+    const state = this.game.components;
+
+    switch (key) {
+      case '1': {
+        let selected = state.session.menuStage + 1;
+
+        if (selected === state.session.furthestVariant) {
+          selected = 0;
+        }
+
+        state.session.selectStartingStage(selected);
+        state.session.menuStage = selected;
+
+        return true;
+      }
+
+      case '2':
+        state.session.playerCount = state.session.playerCount === 1 ? 2 : 1;
+
+        return true;
+
+      case '3':
+        state.input.inputDevice = otherInputDevice(state.input.inputDevice);
+
+        return true;
+
+      default:
+        return false;
+    }
+  }
+
   /**
    * Poll the menu until a choice is made: 'changed' after a setting was picked (the menu redraws),
    * 'start' to play, or 'demo' after the idle time has passed.
@@ -83,28 +116,7 @@ export class TitleMenu {
         return 'start';
       }
 
-      if (key === '1') {
-        let selected = state.session.menuStage + 1;
-
-        if (selected === state.session.furthestVariant) {
-          selected = 0;
-        }
-
-        state.session.selectStartingStage(selected);
-        state.session.menuStage = selected;
-
-        return 'changed';
-      }
-
-      if (key === '2') {
-        state.session.playerCount = state.session.playerCount === 1 ? 2 : 1;
-
-        return 'changed';
-      }
-
-      if (key === '3') {
-        state.input.inputDevice = otherInputDevice(state.input.inputDevice);
-
+      if (key !== undefined && this.changeSetting(key)) {
         return 'changed';
       }
 

@@ -115,14 +115,13 @@ export class HighScores {
 
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<void> {
     const entry = requiredAt(this.entries, rank);
-    let position = 0;
 
     this.highScoreNameCursor = 0;
     this.idlePolls = 0;
     let finished = false;
 
     while (!finished) {
-      this.nameCursor = { rank, position, shown: 'blank' };
+      this.nameCursor = { rank, position: this.highScoreNameCursor, shown: 'blank' };
       this.drawHighScoreTable(services.invalidate);
       do {
         await this.blinkHighScoreNameEntry(services);
@@ -152,50 +151,59 @@ export class HighScores {
         }
 
         this.idlePolls = 0;
+        const typed = this.typeNameKey(entry, key);
 
-        if (key === '\b') {
-          const count = this.highScoreNameCursor;
-
-          if (count === 0) {
-            continue;
-          }
-
-          this.highScoreNameCursor--;
-
-          position--;
-          entry.name = withCharacter(entry.name, position, ' ');
-          break;
-        }
-
-        if (key === '\r' || key === '1') {
-          finished = true;
-          break;
-        }
-
-        if (key.length !== 1) {
+        if (typed === 'ignored') {
           continue;
         }
 
-        // Anything but '0' to 'Z' is ignored; lowercase is not folded to capitals.
-        if (!isTypedNameCharacter(key)) {
-          continue;
-        }
-
-        if (this.highScoreNameCursor >= NAME_LENGTH) {
-          break;
-        }
-
-        entry.name = withCharacter(entry.name, position, key);
-        position++;
-        this.highScoreNameCursor++;
+        finished = typed === 'finished';
         break;
       }
     }
 
+    this.finishName(entry, services);
+  }
+
+  /**
+   * Apply one key to the name being entered. 'edited' redraws the cursor, 'finished' ends the entry
+   * and 'ignored' keeps polling. The cursor position is the number of letters typed.
+   */
+  private typeNameKey(entry: HighScoreEntry, key: string): 'ignored' | 'edited' | 'finished' {
+    if (key === '\b') {
+      if (this.highScoreNameCursor === 0) {
+        return 'ignored';
+      }
+
+      this.highScoreNameCursor--;
+      entry.name = withCharacter(entry.name, this.highScoreNameCursor, ' ');
+
+      return 'edited';
+    }
+
+    if (key === '\r' || key === '1') {
+      return 'finished';
+    }
+
+    // Anything but '0' to 'Z' is ignored; lowercase is not folded to capitals.
+    if (key.length !== 1 || !isTypedNameCharacter(key)) {
+      return 'ignored';
+    }
+
+    if (this.highScoreNameCursor < NAME_LENGTH) {
+      entry.name = withCharacter(entry.name, this.highScoreNameCursor, key);
+      this.highScoreNameCursor++;
+    }
+
+    return 'edited';
+  }
+
+  /** Mark the end of a short name ('?' when empty), remove the cursor and highlight the row. */
+  private finishName(entry: HighScoreEntry, services: HighScoreServices): void {
     const count = this.highScoreNameCursor;
 
     if (count < NAME_LENGTH) {
-      entry.name = withCharacter(entry.name, position, count === 0 ? '?' : ' ');
+      entry.name = withCharacter(entry.name, count, count === 0 ? '?' : ' ');
     }
 
     this.nameCursor = undefined;
@@ -214,28 +222,11 @@ export class HighScores {
     this.game.scenes.loadSceneResourceAndResetViewport(6, services.invalidate);
     const playerScore = this.game.session.active.score;
 
-    let highlight =
+    this.highlightCell =
       (highScoreTable.firstRow + highScoreTable.ranks) * TileGrid.Columns +
       highScoreTable.rankColumn;
-
-    this.highlightCell = highlight;
     this.drawHighScoreTable(services.invalidate);
-    // The new score starts in the spare entry below the table and moves up past lower scores.
-    let rank: number = highScoreTable.ranks;
-
-    while (rank !== 0) {
-      const previousEntry = requiredAt(this.entries, rank - 1);
-
-      if (compareScores(playerScore, previousEntry.score) <= 0) {
-        break;
-      }
-
-      this.entries[rank] = { score: previousEntry.score, name: previousEntry.name };
-      rank--;
-      highlight -= TileGrid.Columns;
-      this.highlightCell = highlight;
-    }
-
+    const rank = this.moveUpPastLowerScores(playerScore);
     const inserted = rank !== highScoreTable.ranks;
 
     if (inserted) {
@@ -249,24 +240,51 @@ export class HighScores {
       await this.collectHighScoreName(rank, services);
     }
 
-    let returnToMenu = false;
-    const alreadyPressed = inserted && this.game.input.isFireHeld();
+    const returnToMenu = await this.showTable(inserted, services);
 
-    if (!alreadyPressed) {
-      const waits = inserted ? RANKED_SCORE_WAITS : UNRANKED_SCORE_WAITS;
+    return { returnToMenu, inserted };
+  }
 
-      for (let remaining = waits; remaining > 0; remaining--) {
-        if ((await services.waitWithSceneUpdates(3)) || (await services.checkAttractExit())) {
-          returnToMenu = true;
-          break;
-        }
+  /**
+   * The new score starts in the spare entry below the table and moves up past lower scores, taking
+   * the highlight with it. Returns its rank.
+   */
+  private moveUpPastLowerScores(playerScore: Score): number {
+    let rank: number = highScoreTable.ranks;
 
-        if (this.game.session.mode.kind !== 'attract' && services.readFire()) {
-          break;
-        }
+    while (rank !== 0) {
+      const previousEntry = requiredAt(this.entries, rank - 1);
+
+      if (compareScores(playerScore, previousEntry.score) <= 0) {
+        break;
+      }
+
+      this.entries[rank] = { score: previousEntry.score, name: previousEntry.name };
+      rank--;
+      this.highlightCell -= TileGrid.Columns;
+    }
+
+    return rank;
+  }
+
+  /** Leave the table up until a key, fire or the end of the wait; true when the demo should exit. */
+  private async showTable(inserted: boolean, services: HighScoreServices): Promise<boolean> {
+    if (inserted && this.game.input.isFireHeld()) {
+      return false;
+    }
+
+    const waits = inserted ? RANKED_SCORE_WAITS : UNRANKED_SCORE_WAITS;
+
+    for (let remaining = waits; remaining > 0; remaining--) {
+      if ((await services.waitWithSceneUpdates(3)) || (await services.checkAttractExit())) {
+        return true;
+      }
+
+      if (this.game.session.mode.kind !== 'attract' && services.readFire()) {
+        return false;
       }
     }
 
-    return { returnToMenu, inserted };
+    return false;
   }
 }
