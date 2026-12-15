@@ -164,7 +164,9 @@ const OWNER_KINDS = {
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
-  const { moves } = await import(`../../dist/game/actors/${module}.js`);
+  const { moves: authored } = await import(`../../dist/game/actors/${module}.js`);
+  const moves =
+    module === 'props/thrown-object-moves' ? withFinishTravelingImpact(authored) : authored;
 
   return [
     exportName,
@@ -173,6 +175,16 @@ export async function legacyMoves(module) {
       ownerKind,
     ),
   ];
+}
+
+/**
+ * The projectile move carries its own expiry cue now (props/projectile-actor.ts); the pins hash it as
+ * the separate finishTravelingImpact move it was.
+ */
+function withFinishTravelingImpact(moves) {
+  const { expireCue, ...travelingImpact } = moves.travelingImpact;
+
+  return { ...moves, travelingImpact, finishTravelingImpact: { expireCue } };
 }
 
 /** An enum object (InteractionId) with its members under the recorded names, in value order. */
