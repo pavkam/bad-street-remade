@@ -53,7 +53,8 @@ export interface Entity {
   x: number;
   y: number;
   facing: Facing;
-  initialYOrYCopy: number;
+  /** The row the actor stands on, as hits measure it: its row, less the player's moving offset. */
+  groundRow: number;
   assetVariant: number;
   animationFrame: number;
   descriptorKind: number;
@@ -100,7 +101,7 @@ export class EntityPool {
     x: 0,
     y: 0,
     facing: Facing.Right,
-    initialYOrYCopy: 0,
+    groundRow: 0,
     assetVariant: 0,
     animationFrame: 0,
     descriptorKind: 0,
@@ -161,7 +162,7 @@ export class EntityPool {
       actor.x = 0;
       actor.y = 0;
       actor.facing = Facing.Right;
-      actor.initialYOrYCopy = 0;
+      actor.groundRow = 0;
       actor.assetVariant = 0;
       actor.animationFrame = 0;
       actor.xFraction = 0;
