@@ -344,7 +344,7 @@ _Decide and react_
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
-- `randomAtLeast(threshold)`: the same draw against a threshold of its range, for odds that are not whole percents (the granny's reward threshold).
+  The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
 - `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
 - A move that repeats a count of times is an ordinary `for` loop in the generator; its counter is a local, so it survives a suspension and a resume. (`sharedCountLeft(passes)` is the original's one shared counter, kept for the shipped moves; see below. Do not use it.)

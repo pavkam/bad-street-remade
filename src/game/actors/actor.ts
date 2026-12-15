@@ -71,8 +71,8 @@ export interface ActorUpdate {
   readonly removed: boolean;
 }
 
-/** The range of the random draw behind every "at least this threshold" decision. */
-export const RANDOM_RANGE = 200;
+/** Every decision asks for one draw of this many equally likely values (see `chance`). */
+const DRAW_COUNT = 200;
 /** Updates a newly linked actor stays locked before it acts. */
 const NEW_ACTOR_LOCK_TICKS = 2;
 
@@ -449,15 +449,12 @@ export abstract class Actor {
   }
 
   /**
-   * True in `percent` rolls of a hundred: the draw (0 to 199) is among the top `percent` percent of
-   * its range. A decision's odds are written this way, never as the draw's threshold.
+   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, so
+   * the odds come in half percents; 0 or less is never, 100 or more is always. A decision's odds
+   * are written this way, never as a threshold on the draw.
    */
   chance(percent: number): boolean {
-    return this.randomAtLeast(RANDOM_RANGE - percent * 2);
-  }
-
-  randomAtLeast(threshold: number): boolean {
-    return this.game.randomInteger(RANDOM_RANGE) >= threshold;
+    return this.game.randomInteger(DRAW_COUNT) >= DRAW_COUNT - percent * 2;
   }
 
   /** How far the player is along the street, in world units. */
@@ -643,7 +640,7 @@ export abstract class Actor {
     return this.game.session.active.streetId;
   }
 
-  get rewardThreshold(): number {
-    return this.game.entities.rewardThreshold;
+  get rewardChancePercent(): number {
+    return this.game.entities.rewardChancePercent;
   }
 }

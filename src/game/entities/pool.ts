@@ -15,7 +15,6 @@ import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 
-const INITIAL_REWARD_THRESHOLD = 200;
 /** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
 const HEIGHT_LANE_COUNT = 4;
 
@@ -269,8 +268,8 @@ export class EntityPool {
   framesPending = 0;
   playerAnchorCorrection = 0;
   verticalPhase = 0;
-  /** Granny's reward rolls must reach this value until a reward operand replaces it. */
-  rewardThreshold = INITIAL_REWARD_THRESHOLD;
+  /** The chance in percent that a granny throws her purse each time she looks; none until she picks one. */
+  rewardChancePercent = 0;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
 

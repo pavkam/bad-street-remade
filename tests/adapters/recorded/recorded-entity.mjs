@@ -190,6 +190,14 @@ export function recordedPool(pool) {
   const recorded = {};
 
   for (const [field, value] of Object.entries(pool)) {
+    // The granny's chance was recorded as the threshold a draw of 200 must reach: 200 minus twice
+    // the percent. The recordings only hold the starting 200 (no chance); a table threshold of 200
+    // or more, which can never be reached, is stored as no chance and does not come back.
+    if (field === 'rewardChancePercent') {
+      recorded.rewardThreshold = 200 - 2 * value;
+      continue;
+    }
+
     recorded[field] = field === 'linkedCommandBypass' ? Number(value) : value;
 
     if (field === 'framesPending') {
