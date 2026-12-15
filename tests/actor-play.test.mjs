@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { captureActorPlay } from './actor-play-capture.mjs';
+import { captureActorPlay } from './pins/actor-play/actor-play-capture.mjs';
 
 test('two-player alternation and held attacks against the facing play out frame for frame', async () => {
   assert.deepEqual(

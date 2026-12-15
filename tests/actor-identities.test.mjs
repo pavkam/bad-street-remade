@@ -15,8 +15,8 @@ import { MAFIOSO_MOVES as mafioso } from '../dist/data/actor-animations/mafioso.
 import { SCALPER_MOVES as scalper } from '../dist/data/actor-animations/scalper.js';
 import { SPEECH_BUBBLE_MOVES as bubbles } from '../dist/data/actor-animations/speech-bubble.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './artwork.mjs';
-import { recordedEntity } from './recorded-entity.mjs';
+import { embeddedBitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { recordedEntity } from './adapters/recorded-entity.mjs';
 
 const SpeechBubbleImage = actorPoses[EntityKind.SpeechBubble].frames;
 const GorillaAttackImage = actorPoses[EntityKind.GorillaAttack].frames;

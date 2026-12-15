@@ -14,13 +14,13 @@ import { GameComponents } from '../dist/game/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/data/font.js';
 import { EGA_SPRITE_INKS } from '../dist/data/palettes.js';
 import { CGA_RGB } from '../dist/game/rendering/video-format.js';
-import { ORIGINAL_EGA_PALETTE } from './ega-registers.mjs';
+import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 import {
   embeddedBitmapFile,
   inPoseOrder,
   loadRuntimeArtwork,
   loadRuntimeBitmaps,
-} from './artwork.mjs';
+} from './adapters/artwork.mjs';
 import { spriteFiles } from '../dist/data/actor-poses.js';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {

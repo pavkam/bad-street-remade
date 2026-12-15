@@ -1,9 +1,10 @@
+// Serves present-frames.json: the frames presented and the sounds requested per scenario.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { BadstrGame } from '../dist/game/controller.js';
-import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
-import { replayCanvas } from './replays/visible.mjs';
-import { passedStageDigitOf } from './session-probe.mjs';
+import { BadstrGame } from '../../../dist/game/controller.js';
+import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../../../dist/resources.js';
+import { replayCanvas } from '../../replays/visible.mjs';
+import { passedStageDigitOf } from '../../adapters/session-probe.mjs';
 
 const artwork = decodeEmbeddedArtwork(BUNDLED_ARTWORK);
 const PRESENT_BUDGET = 9000;

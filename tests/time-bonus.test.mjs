@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { bonusCases, packedScore } from './time-bonus-cases.mjs';
+import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
 
 test('the remaining-time award preserves each player’s score and extra lives', () => {
   // No active HUD is a separate scoring case. The lives increase, but all ten

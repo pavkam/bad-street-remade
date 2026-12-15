@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { captureUiResidue } from './ui-residue-capture.mjs';
+import { captureUiResidue } from './pins/ui-residue/ui-residue-capture.mjs';
 
 test('audio priorities and cues, controls, player numbers, high-score entry and artwork are unchanged', async () => {
   assert.deepEqual(

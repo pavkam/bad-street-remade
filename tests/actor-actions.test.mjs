@@ -3,7 +3,7 @@ import test from 'node:test';
 import { ActorSignal, Impact } from '../dist/game/actors/action.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { ControlButton } from '../dist/game/game-rules.js';
-import { actorFixture } from './actor-native-fixture.mjs';
+import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('an actor owns isolated action state and disposes it when its slot is reused', () => {
   const { game } = actorFixture(SpawnPreset.MafiosoA);
