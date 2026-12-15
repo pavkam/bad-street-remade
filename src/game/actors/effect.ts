@@ -78,9 +78,7 @@ export abstract class EffectActor extends GameActor {
         }
       }
 
-      for (const frame of move.bounce) {
-        yield this.presentFrame(frame);
-      }
+      yield* this.presentFrames(move.bounce);
     }
   }
 

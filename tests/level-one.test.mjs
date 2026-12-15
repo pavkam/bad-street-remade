@@ -20,12 +20,12 @@ test('stable kinds distinguish an actor identity from its original spawn presets
     [...presets].sort((left, right) => left - right),
     Array.from({ length: 22 }, (_, index) => index),
   );
-  assert.equal(actorSpawns[SpawnPreset.MafiosoA].role, EntityKind.Mafioso);
-  assert.equal(actorSpawns[SpawnPreset.MafiosoB].role, EntityKind.Mafioso);
-  assert.equal(actorSpawns[SpawnPreset.MafiosoA].health, 3);
-  assert.equal(actorSpawns[SpawnPreset.MafiosoB].health, 4);
-  assert.equal(actorSpawns[SpawnPreset.GrannyA].role, EntityKind.Granny);
-  assert.equal(actorSpawns[SpawnPreset.GrannyB].role, EntityKind.Granny);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].role, EntityKind.Mafioso);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoFromLeft].role, EntityKind.Mafioso);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoFromRight].health, 3);
+  assert.equal(actorSpawns[SpawnPreset.MafiosoFromLeft].health, 4);
+  assert.equal(actorSpawns[SpawnPreset.GrannyFromRight].role, EntityKind.Granny);
+  assert.equal(actorSpawns[SpawnPreset.GrannyFromLeft].role, EntityKind.Granny);
 });
 
 test('stage identities and reachable checkpoints select the authored street scenarios', () => {

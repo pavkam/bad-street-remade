@@ -244,7 +244,7 @@ function workspaceReset() {
   for (const player of [session.active, session.alternate]) {
     Object.assign(player, {
       lives: 4,
-      variant: 6,
+      streetId: 6,
       passedStageDigit: passedStageDigitOf(5),
       difficulty: 2,
       completionCountdown: 77,

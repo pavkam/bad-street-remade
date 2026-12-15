@@ -81,7 +81,7 @@ test('level timers apply each checkpoint penalty and progression rolls the displ
 
       assert.equal(game.session.stageSecondsRemaining, remaining);
       assert.deepEqual(events, ['dirty', 'draw']);
-      assert.deepEqual(game.session.advanceStageState(), { variant: successors[variant] });
+      assert.deepEqual(game.session.advanceStageState(), { streetId: successors[variant] });
       assert.equal(game.session.active.stageNumber, 10);
     }
   }

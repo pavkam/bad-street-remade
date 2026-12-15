@@ -6,7 +6,7 @@ import { ControlButton } from '../dist/game/input/control-button.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 test('an actor owns isolated action state and disposes it when its slot is reused', () => {
-  const { game } = actorFixture(SpawnPreset.MafiosoA);
+  const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
   const actor = game.actors.get(1);
   const player = game.actors.get(0);
 

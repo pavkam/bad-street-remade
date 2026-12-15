@@ -109,7 +109,8 @@ function players() {
 
   for (let hop = 0; hop < 14; hop++) {
     chain.push([
-      game.session.advanceStageState(),
+      // The pin stores the street id under its original key, `variant`.
+      { variant: game.session.advanceStageState().streetId },
       game.session.furthestStreetId,
       progressOf(game.session.active),
       game.session.active.stageNumber,

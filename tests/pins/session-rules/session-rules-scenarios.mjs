@@ -176,14 +176,14 @@ function playerAlternation() {
         Object.assign(session.active, {
           lives: 4,
           passedStageDigit: passedStageDigitOf(6),
-          variant: 3,
+          streetId: 3,
           difficulty: 1,
         });
         setScore(session.active, 0x1_234);
         Object.assign(session.alternate, {
           lives: alternateLives,
           passedStageDigit: passedStageDigitOf(9),
-          variant: 5,
+          streetId: 5,
         });
         setScore(session.alternate, 0x77_700);
         const switched = session.switchPlayerState();
