@@ -28,7 +28,7 @@ import { BYTE_MASK, requiredAt } from '../encoding.js';
 import type { EntityRoleDefinition } from '../actors/families.js';
 import type { ActorRoster } from '../actors/registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { EntityPool } from './pool.js';
+import { type Entity, type EntityPool, NO_TARGET } from './pool.js';
 import { EntityKind } from './kinds.js';
 
 interface AssetAvailability {
@@ -260,33 +260,38 @@ export class EntityAssets {
       this.renderer.drawPropWithDoubledLines();
     }
 
+    this.resetMotionAndFrames(actor, variant);
+    this.initializeEntityActionState(entity, behavior);
+    this.placeAtEntry(actor, definition, variant);
+
+    return { initialized: true, accepted: true, entity };
+  }
+
+  /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */
+  private resetMotionAndFrames(actor: Entity, variant: number): void {
     actor.animationFrame = 0;
     actor.horizontalDelta = 0;
     actor.boundaryState = 'unset';
     actor.boundaryMode = BoundaryMode.Offscreen;
-    actor.actionLockTicks = 1;
     actor.framePhase = FramePhase.Resolved;
     actor.frameSelector = FrameState.Uninitialized;
     actor.motionPhase = MotionPhase.Inactive;
-    actor.targetSlot = 255;
+    actor.targetSlot = NO_TARGET;
+    actor.actionLockTicks =
+      variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;
+  }
 
-    if (variant !== ArtworkVariant.Prop && variant !== ArtworkVariant.UpperBand) {
-      actor.actionLockTicks = 0;
-    }
+  /** Puts the actor at its entry point, facing the way it walks in, on the row of its lane. */
+  private placeAtEntry(actor: Entity, definition: ActorSpawn, variant: number): void {
+    const { sceneX, facing } = definition.entry;
+    const row = this.entities.spawnRow(requiredAt(this.variants, variant).heightLane);
 
-    this.initializeEntityActionState(entity, behavior);
     actor.timeout = definition.timeoutSteps ?? null;
-    actor.x = definition.entry.sceneX;
-    actor.facing = definition.entry.facing;
-    actor.geometryFacing = definition.entry.facing;
-    actor.direction =
-      definition.entry.facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
-    const lane = requiredAt(this.variants, variant).heightLane;
-    const height = this.entities.spawnRow(lane);
-
-    actor.y = height;
-    actor.groundRow = height;
-
-    return { initialized: true, accepted: true, entity };
+    actor.x = sceneX;
+    actor.facing = facing;
+    actor.geometryFacing = facing;
+    actor.direction = facing === Facing.Left ? ActorDirection.Left : ActorDirection.Right;
+    actor.y = row;
+    actor.groundRow = row;
   }
 }

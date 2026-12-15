@@ -27,16 +27,15 @@ const SIDE_RESPONSE_RENDERER_COUNT = 20;
 const EXIT_BAND_START = 169;
 const EXIT_BAND_END = 221;
 
-export const RULES = {
-  coordinatePeriod: 256,
-  worldWidth: 512,
-  randomRange: 200,
-  maximumBonus: 27,
-  interactionBonus: 3,
-  lockNewActor: 2,
-} as const;
+/** The range of the random draw behind every "at least this threshold" decision. */
+export const RANDOM_RANGE = 200;
+/** The granny's bonus counter grows by this much for each interaction with her... */
+const INTERACTION_BONUS = 3;
+/** ...up to this ceiling. */
+const MAXIMUM_BONUS = 27;
+/** Updates a newly linked actor stays locked before it acts. */
+const NEW_ACTOR_LOCK_TICKS = 2;
 
-/** A struck actor's anchor shift of 128 means its hit did not set one (the shift is a signed byte). */
 /**
  * How far a linked actor's bearing point lies from its projected x: 33 pixels ahead when facing
  * right and 33 behind when facing left (the original stores the latter as 223, which is -33 on a
@@ -216,7 +215,7 @@ export abstract class ActorWorld extends Actor {
     const created = this.game.entities.slot(free.slot);
 
     created.actionMode = ActionMode.Locked;
-    created.actionLockTicks = RULES.lockNewActor;
+    created.actionLockTicks = NEW_ACTOR_LOCK_TICKS;
     created.direction = this.state.direction;
     created.linkedSlot = this.slot;
     created.motionPhase = this.state.motionPhase;
@@ -265,8 +264,8 @@ export abstract class ActorWorld extends Actor {
 
     if (linked.role === EntityKind.Granny) {
       this.game.session.active.bonusCounter = Math.min(
-        this.game.session.active.bonusCounter + RULES.interactionBonus,
-        RULES.maximumBonus,
+        this.game.session.active.bonusCounter + INTERACTION_BONUS,
+        MAXIMUM_BONUS,
       );
     }
 
@@ -307,9 +306,9 @@ export abstract class ActorWorld extends Actor {
   }
 
   /**
-   * Adds one step of jump momentum, saturating at the maximum (original 0000:5609). Whatever it
-   * returns, the script's decision after it is always "clear", so the tucked jump arc that once
-   * hung on that decision can never be taken (verified at 5609 to 5615).
+   * Adds one step of jump momentum, saturating at the maximum (the original's momentum callback).
+   * Whatever it returns, the script's decision after it is always "clear", so the tucked jump arc
+   * that once hung on that decision can never be taken.
    */
   increaseJumpMomentum(): number {
     const total = this.game.entities.jumpMomentum + JUMP_MOMENTUM_STEP;
@@ -359,8 +358,8 @@ export abstract class ActorWorld extends Actor {
   }
 
   /**
-   * Copies whether the linked actor faces left (original 0000:5a52). The decision it hands the
-   * script is always "clear", whichever way the linked actor faces (verified at 5a52 to 5a67).
+   * Copies whether the linked actor faces left The decision it hands the script is
+   * always "clear", whichever way the linked actor faces.
    */
   copyLinkedMovementFacing(): boolean {
     const linked = this.game.entities.slot(this.state.linkedSlot);
@@ -371,8 +370,8 @@ export abstract class ActorWorld extends Actor {
   }
 
   /**
-   * Stores a random 0 to 3 as the vertical phase (original 0000:5a67). The decision it hands the
-   * script is always "set" (verified at 5a67 and the random routine at 0061).
+   * Stores a random 0 to 3 as the vertical phase The decision it hands the script is
+   * always "set".
    */
   chooseRandomHeightPhase(): number {
     const index = this.game.randomInteger(VERTICAL_MOTION_STEPS.length);

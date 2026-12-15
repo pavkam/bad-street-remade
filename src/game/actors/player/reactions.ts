@@ -10,7 +10,7 @@ import type { PlayerActor } from './actor.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a
- * held attack command. Original 0000:5706: a heading to the left (direction byte 255, negative)
+ * held attack command. A heading to the left (direction byte 255, negative)
  * disagrees with facing right; any other heading (0, right) is compared with the facing byte itself
  * (right 0, left 1), so a heading to the right disagrees with facing left. The original never
  * compares with 255 there: the heading byte is 0 or 255, so the left case is the first branch.
