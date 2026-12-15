@@ -14,9 +14,6 @@ import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
 
-/** Scene updates between stage polls. */
-const STAGE_STEP_UPDATES = 3;
-
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 export type StagePlayContext = Pick<
   BadstrGame,
@@ -43,7 +40,6 @@ export type StagePlayContext = Pick<
     | 'background'
     | 'audio'
     | 'actionFrames'
-    | 'timing'
     | 'streets'
     | 'score'
     | 'highScores'
@@ -221,8 +217,6 @@ export class StagePlay {
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
   private followPlayer(): void {
     const state = this.game.components;
-
-    state.timing.waitCountdown = STAGE_STEP_UPDATES;
 
     if (state.session.mode.kind !== 'attract') {
       state.hud.drawActivePlayerScore(this.game.invalidateTiles);
