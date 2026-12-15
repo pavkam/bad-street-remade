@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 
 import { originalScoreRecords } from './audio-cues/catalog.mjs';
-import { loadRuntimeArtwork } from './artwork.mjs';
+import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 

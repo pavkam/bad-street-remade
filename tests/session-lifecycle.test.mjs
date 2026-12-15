@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { bonusCases, packedScore } from './time-bonus-cases.mjs';
-import { nameTilesOf, passedStageDigitOf } from './session-probe.mjs';
-import { runSession } from './level-game-fixture.mjs';
+import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
+import { nameTilesOf, passedStageDigitOf } from './adapters/session-probe.mjs';
+import { runSession } from './adapters/level-game-fixture.mjs';
 
 for (const graphics of ['cga', 'ega']) {
   test(`${graphics}: two-player deaths hand control back with independent remaining lives`, async () => {

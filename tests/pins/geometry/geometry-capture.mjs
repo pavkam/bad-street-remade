@@ -1,8 +1,9 @@
+// Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
 import { createHash } from 'node:crypto';
-import { GameComponents } from '../dist/game/components.js';
-import { edgeOwnerState, FULL_CELLS, ownerCell } from './owner-cells.mjs';
-import { recordedEntity, setRecorded } from './recorded-entity.mjs';
-import { boundaryResponseHeldOf } from './session-probe.mjs';
+import { GameComponents } from '../../../dist/game/components.js';
+import { edgeOwnerState, FULL_CELLS, ownerCell } from '../asset-allocation/owner-cells.mjs';
+import { recordedEntity, setRecorded } from '../../adapters/recorded-entity.mjs';
+import { boundaryResponseHeldOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
 // pseudo-random sequence of entity states, so they can be restated in game units unchanged.

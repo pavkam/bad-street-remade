@@ -1,5 +1,6 @@
+// Serves street-composition.json: the composed street picture per entry and scroll column.
 import { createHash } from 'node:crypto';
-import { getStreetPicture } from '../dist/data/street-pictures.js';
+import { getStreetPicture } from '../../../dist/data/street-pictures.js';
 
 /** Every pixel of a street picture, left to right and top to bottom, however it is stored. */
 export function composedPixels(picture) {

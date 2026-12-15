@@ -1,4 +1,6 @@
-import { fontTiles } from '../dist/data/font.js';
+// Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
+import { fontTiles } from '../../dist/data/font.js';
+import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
 
 // The only place that knows how a score and the stage clock are stored. Scenarios and
 // expectations speak in packed decimal scores (0x123456 is 123,456 points) and whole seconds.
@@ -83,6 +85,28 @@ export function progressOf(player) {
 
 export function passedStageDigitOf(progress) {
   return progress === 0 ? undefined : progress - 49;
+}
+
+// readActiveControls used to return the mask with whether Attack is down and the fire sample
+// being shifted out of player one's history; the captures still record that triple.
+export function pollControls(input, source) {
+  const previousFireBit = (input.players[0].fireHistory & 1) !== 0;
+
+  input.readActiveControls(source);
+  const mask = input.players[0].controls;
+
+  return { mask, firePressed: (mask & 16) !== 0, previousFireBit };
+}
+
+// The conflict table the original kept: 255 where opposite directions are held together, else 0.
+export function directionConflictOf(controls) {
+  const value = opposingDirectionsHeld(controls & 15) ? 255 : 0;
+
+  return { value, conflicting: value !== 0 };
+}
+
+export function directionConflictTable() {
+  return Array.from({ length: 16 }, (_, mask) => directionConflictOf(mask).value);
 }
 
 // The input device was a number: 0 keyboard, 1 joystick.

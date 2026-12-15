@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { streetHashes } from './street-composition.mjs';
+import { streetHashes } from './pins/street-composition/street-composition.mjs';
 
 // The composed picture of every entry, recorded before checkpoints became patches over one
 // shared opening panorama.

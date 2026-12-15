@@ -1,6 +1,11 @@
+// Maps the embedded BMP images and the pose-name keyed sprites back to the global image numbering the pinned fixtures (actor-poses, asset-allocation) use.
 import { readFileSync } from 'node:fs';
-import { spriteFiles } from '../dist/data/actor-poses.js';
-import { BUNDLED_ARTWORK, decodeBitmapDataUrl, decodeEmbeddedArtwork } from '../dist/resources.js';
+import { spriteFiles } from '../../dist/data/actor-poses.js';
+import {
+  BUNDLED_ARTWORK,
+  decodeBitmapDataUrl,
+  decodeEmbeddedArtwork,
+} from '../../dist/resources.js';
 
 export function loadRuntimeBitmaps() {
   return {
