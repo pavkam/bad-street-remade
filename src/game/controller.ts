@@ -14,7 +14,6 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import { INITIAL_FURTHEST_STREET } from './session/players.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -139,7 +138,7 @@ export class BadstrGame {
   }
 
   readFire(): boolean {
-    return this.components.input.readFireHistory(this.keyboard).pressed;
+    return this.components.input.pollFire(this.keyboard);
   }
 
   stop(): void {
@@ -259,7 +258,7 @@ export class BadstrGame {
     state.scenes.prepareStageBackdrop(this.invalidateTiles);
     resetSessionWorkspace(state);
     state.renderer.response.holdStreetEdge();
-    state.session.furthestStreetId = INITIAL_FURTHEST_STREET;
+    state.session.offerOpeningStreets();
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);

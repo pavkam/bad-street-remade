@@ -29,8 +29,8 @@ export class TitleMenu {
     }
 
     state.session.alternate.streetId = 0;
-    state.session.active.passedStageDigit = undefined;
-    state.session.alternate.passedStageDigit = undefined;
+    state.session.active.hasPassedStage = false;
+    state.session.alternate.hasPassedStage = false;
     state.session.active.completion = STAGE_HELD;
     state.session.alternate.completion = STAGE_HELD;
     state.session.selectStartingStage(state.session.menuStreet);
@@ -62,6 +62,7 @@ export class TitleMenu {
     drawScreenText(state, screenText.menu, this.game.invalidateTiles);
     drawScreenText(
       state,
+      // The JOYSTICK choice is the original's menu; the browser game reads the keyboard for both.
       state.input.inputDevice === 'keyboard'
         ? screenText.keyboardControls
         : screenText.joystickControls,

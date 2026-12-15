@@ -11,11 +11,11 @@ import {
   entryScoreOf,
   leaderCharactersOf,
   nameTilesOf,
-  passedStageDigitOf,
   progressOf,
   responseCountOf,
   scoreOf,
   secondsOf,
+  setProgress,
   setScore,
   setSeconds,
 } from '../../adapters/session-probe.mjs';
@@ -179,16 +179,16 @@ function playerAlternation() {
         session.activePlayerOrdinal = ordinal;
         Object.assign(session.active, {
           lives: 4,
-          passedStageDigit: passedStageDigitOf(6),
           streetId: 3,
           checkpoint: 1,
         });
+        setProgress(session.active, 6);
         setScore(session.active, 0x1_234);
         Object.assign(session.alternate, {
           lives: alternateLives,
-          passedStageDigit: passedStageDigitOf(9),
           streetId: 5,
         });
+        setProgress(session.alternate, 9);
         setScore(session.alternate, 0x77_700);
         const switched = session.switchPlayerState();
 

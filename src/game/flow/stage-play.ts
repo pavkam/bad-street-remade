@@ -5,7 +5,7 @@ import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { LifecycleOutcome } from '../session/players.js';
-import type { SceneColor } from '../rendering/scene/colors.js';
+import type { SceneColor } from '../rendering/raster/sprite-colours.js';
 import { requiredAt } from '../encoding.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
@@ -108,10 +108,7 @@ export class StagePlay {
       return false;
     }
 
-    if (
-      state.session.active.passedStageDigit !== undefined &&
-      (await this.awardRemainingTimeBonus())
-    ) {
+    if (state.session.active.hasPassedStage && (await this.awardRemainingTimeBonus())) {
       return true;
     }
 
