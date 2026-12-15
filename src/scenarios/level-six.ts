@@ -12,6 +12,8 @@ export const sixthStreet = {
   id: 6,
   nextId: 7,
   timeLimitSeconds: 120,
+  // Pixels (before the margin) within which enemies act on the player.
+  // From the fourth street on, enemies engage from 32 pixels, the longest reach.
   enemyReach: 32,
   fastMomentum: true,
   backgroundLayout: 0,

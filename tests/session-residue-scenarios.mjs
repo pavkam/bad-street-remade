@@ -13,6 +13,7 @@ import {
   menuStageOf,
   opponentPanelOf,
   passedStageDigitOf,
+  pollControls,
   progressOf,
   setOpponentPanel,
   setStageNumber,
@@ -200,7 +201,7 @@ function controls() {
       const trace = [];
 
       for (let poll = 0; poll < 3; poll++) {
-        const reading = input.readActiveControls(source);
+        const reading = pollControls(input, source);
 
         trace.push([
           reading,

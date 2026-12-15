@@ -9,6 +9,8 @@ export const secondStreet = {
   id: 2,
   nextId: 3,
   timeLimitSeconds: 150,
+  // Pixels (before the margin) within which enemies act on the player.
+  // The second and third streets engage from 30 pixels.
   enemyReach: 30,
   fastMomentum: false,
   backgroundLayout: 1,
