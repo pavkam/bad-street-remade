@@ -77,10 +77,14 @@ export function removedIdentity(pose) {
   return undefined;
 }
 
-/** The pose object a recorded `{ kind, name }` stands for: the game's, or the removed pose. */
+/** The pose object a recorded `{ kind, name }` stands for: the game's own, or the removed pose. */
 export function recordedPose({ kind, name }) {
   return (
-    REMOVED_POSES[kind]?.find(([removed]) => removed === name)?.[1] ??
-    withRecordedImage(actorPoses[kind].poses[name])
+    REMOVED_POSES[kind]?.find(([removed]) => removed === name)?.[1] ?? actorPoses[kind].poses[name]
   );
+}
+
+/** The same pose with the picture the recordings gave it (a pose that draws nothing had one). */
+export function recordedSpritePose(identity) {
+  return withRecordedImage(recordedPose(identity));
 }

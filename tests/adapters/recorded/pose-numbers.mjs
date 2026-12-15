@@ -8,7 +8,7 @@ import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { kindNumber } from './kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
-import { recordedIdentity, recordedPose, removedIdentity } from './pose-stand-ins.mjs';
+import { recordedIdentity, recordedSpritePose, removedIdentity } from './pose-stand-ins.mjs';
 
 export const UNINITIALIZED_NUMBER = 255;
 export const FIRST_ABSOLUTE_SELECTOR = 90;
@@ -32,7 +32,7 @@ export const RECORDED_SHEETS = Object.keys(RECORDED_POSE_ORDER).map((kind) => [
 ]);
 
 /** Every pose object in the global recorded order, the order the original numbered them in. */
-export const RECORDED_SPRITE_POSES = IN_ORDER.map(recordedPose);
+export const RECORDED_SPRITE_POSES = IN_ORDER.map(recordedSpritePose);
 
 /** Every pose's picture file in the global recorded order. */
 export const RECORDED_SPRITE_FILES = RECORDED_SPRITE_POSES.map((pose) => pose.image);
