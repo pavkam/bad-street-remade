@@ -71,8 +71,8 @@ export class StreetCamera {
       this.requestedUnitsPerUpdate = Follow.Walk;
     }
 
-    // The original compares the desired step to the last applied step.
-    // A steady one- or two-pixel request therefore alternates a full column and rest.
+    // The step applied is compared with the step asked for. A steady request of less than a column
+    // therefore alternates a full column and rest.
     if (this.requestedUnitsPerUpdate !== this.stepUnits) {
       this.stepUnits = this.requestedUnitsPerUpdate > this.stepUnits ? COLUMN_UNITS : 0;
     }

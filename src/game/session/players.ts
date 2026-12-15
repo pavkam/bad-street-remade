@@ -19,11 +19,9 @@ import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
 /**
- * The streets the menu remembers: it offers streets only up to the furthest one reached. A new
- * game offers the first three before any has been reached, and only the first eight streets are
- * recorded, so a street added beyond the original ten never extends the menu. Provenance:
- * `furthestVariant` in `src/game/controller.ts` (set to 3) and `src/game/session/players.ts` (raised
- * below 8) at the tag `dos-verification-v1`.
+ * The streets the menu offers: streets 1 to 3 at first, then each street reached, but progress is
+ * remembered only up to street 8, so streets beyond that never extend the menu. Provenance:
+ * `furthestVariant` at the tag `dos-verification-v1` (`controller.ts` sets 3, `players.ts` raises it below 8).
  */
 const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 /** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
@@ -247,9 +245,9 @@ export class PlayerSession {
 
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {
     const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
-    // The original keeps the limit's hundreds and tens digits only; the ones digit starts at zero.
+    // Time limits count in tens of seconds: a limit is rounded down to a multiple of ten.
     const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
-    // The last checkpoint wraps to the first (the original's table index wraps the same way).
+    // Past the last checkpoint the penalties start over from the first.
     const penalties = GameParameters.stage.checkpointTimePenaltySeconds;
     const penalty = requiredAt(penalties, this.active.checkpoint % penalties.length);
 

@@ -2,9 +2,9 @@
 export type ButtonName = 'up' | 'down' | 'left' | 'right' | 'attack';
 
 /**
- * A set of held buttons: up, down, left, right and attack, so 32 possible sets. The original kept
- * a set as the low five bits of a byte (up 1, down 2, left 4, right 8, attack 16, so 0 to 31); the
- * tests rebuild that byte (`tests/adapters/buttons.mjs`). A player action chosen by input is
+ * A set of held buttons: up, down, left, right and attack, so 32 possible sets. The recordings
+ * store a set as a number from 0 to 31 (up 1, down 2, left 4, right 8, attack 16); the tests
+ * rebuild that number (`tests/adapters/buttons.mjs`). A player action chosen by input is
  * identified by the set that chose it, and two selections are the same action when their sets are
  * equal.
  */

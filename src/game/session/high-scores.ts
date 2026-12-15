@@ -175,7 +175,7 @@ export class HighScores {
       for (;;) {
         this.idlePolls++;
 
-        // The original's 16-bit timer counts up from 57,568 until it wraps to zero; any key restarts it.
+        // The name is taken as typed once the player has been idle this long; any key restarts the wait.
         if (this.idlePolls === GameParameters.highScores.nameEntryIdlePolls) {
           this.game.input.cachedKey = TIMED_OUT_KEY;
           finished = true;
