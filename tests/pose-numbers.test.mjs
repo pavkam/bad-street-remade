@@ -1,5 +1,8 @@
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { formerImage } from './adapters/pose-pictures.mjs';
+import { recordedHurt } from './adapters/recorded-hurt.mjs';
 import test from 'node:test';
 import { ABSOLUTE_SELECTOR_OFFSET, absoluteSelector } from '../dist/game/actors/pose-selector.js';
 import { actorPoses, firstSpriteImage, spritePoses } from '../dist/game/actors/sheets.js';
@@ -12,6 +15,32 @@ import {
   selectorOfPose,
   UNINITIALIZED_NUMBER,
 } from './adapters/pose-numbers.mjs';
+
+// The table the adapter's numbers stand for, digested on de5dd57 (before poses were objects) from
+// the sheets in their order, with each pose's recorded geometry. The round trips below prove the
+// adapter consistent with itself; this proves it is the numbering the game had.
+const NUMBER_TABLE = '454993039a4b94c0905c7faec3016e53103d5ebb228957d808cb003403a95ef9';
+
+test('the adapter numbers every pose as the game did on de5dd57', () => {
+  const rows = Array.from({ length: POSE_COUNT }, (_, number) => {
+    const { kind, name } = poseOfNumber(number);
+    const sheet = actorPoses[kind];
+    const { anchor, hurt, drawn } = recordedHurt(sheet, name, sheet.poses[name]);
+
+    return {
+      number,
+      kind,
+      name,
+      local: sheet.frames[name],
+      image: formerImage(sheet, name),
+      anchor,
+      hurt,
+      drawn,
+    };
+  });
+
+  assert.equal(createHash('sha256').update(JSON.stringify(rows)).digest('hex'), NUMBER_TABLE);
+});
 
 test('every global image number round-trips through its pose, and 255 is no pose', () => {
   assert.equal(POSE_COUNT, spritePoses.length);
