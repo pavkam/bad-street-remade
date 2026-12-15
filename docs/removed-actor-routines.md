@@ -329,3 +329,17 @@ gameplay tapes (no tape starts a demo). A first attempt in this series removed t
 it. `#649` item 3 said the wrap occurs on the first poll of a demo: that was wrong, it occurs after expiry.
 
 Restore with `git show <parent of the commit adding this entry>:src/game/flow/attract-demo.ts`.
+
+## Stamina gauge byte mask (`HudView.showStamina`)
+
+Removed from `src/game/ui/hud-view.ts` in the commit that adds this entry: `(stamina & BYTE_MASK) > segments` is now
+`stamina > segments`. The mask only mattered for a negative or 256-and-up stamina, which the gauge is never given.
+
+Writers traced, not observed. The two callers (`session/hud.ts`: the player's health at line 137, the opponent slot's
+health at line 221) pass an entity's `health`. By the health trace of the entry on `FIRST_NEGATIVE_HEALTH` above, every
+write stores 0 to 10 (spawn definitions 3 to 10, `hurt` clamps at 0, the heart sets 10, the clock drain stops at 0), and
+the gauge has ten segments, so the value is never negative and never above the gauge. Measured on the 144 tape replays
+(instrumented copy, #649): 0 wraps in 160 sampled calls. A negative value would now fall through to "no segment filled"
+instead of "leave the gauge as it was"; nothing produces one.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/ui/hud-view.ts`.
