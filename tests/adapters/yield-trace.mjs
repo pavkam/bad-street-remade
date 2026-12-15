@@ -1,4 +1,4 @@
-import { recordedInteraction } from './projected.mjs';
+import { recordedInteractionFar } from './recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { recordedEntity } from './recorded-entity.mjs';
 import { recordedVariants, variantNumber } from './recorded-variants.mjs';
@@ -83,7 +83,7 @@ function wholeRecord(game, slot) {
     entities.facingSnapshot,
     entities.jumpMomentum,
     entities.verticalPhase,
-    recordedInteraction(entities.interactionFar),
+    recordedInteractionFar(entities),
   ]);
 }
 

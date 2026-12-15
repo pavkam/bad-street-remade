@@ -235,8 +235,6 @@ export class EntityPool {
   }
 
   framesPending = 0;
-  interactionNear = 0;
-  interactionFar = 0;
   playerAnchorCorrection = 0;
   verticalPhase = 0;
   /** Granny's reward rolls must reach this value until a reward operand replaces it. */
@@ -282,8 +280,6 @@ export class EntityPool {
     this.playerEntitySlot = 0;
     this.jumpMomentum = 0;
     this.framesPending = 0;
-    this.interactionNear = 0;
-    this.interactionFar = 0;
   }
 
   slot(index: number): Entity {
