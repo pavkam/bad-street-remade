@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
 import {
   deviceNamed,
+  directionConflictTable,
   entryTimeoutOf,
   menuStageOf,
   nameTilesOf,
+  pollControls,
   progressOf,
 } from './session-probe.mjs';
 import { GameComponents } from '../dist/game/components.js';
@@ -61,7 +63,7 @@ function controls() {
 
     for (let read = 0; read < 600; read++) {
       const raw = random(256);
-      const reading = game.input.readActiveControls({ readActiveLowControls: () => raw });
+      const reading = pollControls(game.input, { readActiveLowControls: () => raw });
 
       rows.push([
         device,
@@ -74,7 +76,7 @@ function controls() {
     }
   }
 
-  return { conflicts: [...game.input.directionConflicts], readings: sha(rows) };
+  return { conflicts: directionConflictTable(), readings: sha(rows) };
 }
 
 function players() {
