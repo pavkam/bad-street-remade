@@ -1,4 +1,4 @@
-import type { GameComponents } from '../components.js';
+import type { EncounterContext } from './encounter.js';
 import {
   type ScrollGate,
   STREET_CHECKPOINTS,
@@ -53,7 +53,7 @@ export class StreetRegistry {
 
   /** Build the encounter that plays street `streetId` from the restart point earned at `checkpointIndex`. */
   create(
-    game: GameComponents,
+    game: EncounterContext,
     streetId: number,
     checkpointIndex: number,
     scrollGate: ScrollGate,

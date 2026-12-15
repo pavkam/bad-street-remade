@@ -1,8 +1,16 @@
-import type { GameComponents } from '../components.js';
-import type { Encounter, EncounterState } from '../streets/encounter.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { Encounter, EncounterContext, EncounterState } from '../streets/encounter.js';
+import type { StreetRegistry } from '../streets/registry.js';
 
 export interface StageUpdate {
   readonly spawned: number;
+}
+
+/** What the stage director needs of the game: the entity timeouts, the streets and what an encounter reads. */
+export interface StageDirectorContext {
+  readonly entities: Pick<EntityPool, 'advanceEntityTimeouts'>;
+  readonly streets: Pick<StreetRegistry, 'create'>;
+  readonly encounters: EncounterContext;
 }
 
 /** Assembles the current street's encounter and exposes its encounter state to the rest of the engine. */
@@ -15,7 +23,7 @@ export class StageDirector {
     finished: false,
   };
 
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: StageDirectorContext) {}
 
   /** Drop the encounter and leave a dormant encounter that scrolls and has not finished. */
   resetForNewSession(): void {
@@ -43,7 +51,7 @@ export class StageDirector {
   startEncounter(streetId: number, checkpoint: number): boolean {
     this.reset();
     this.running = this.game.streets.create(
-      this.game,
+      this.game.encounters,
       streetId,
       checkpoint,
       this.encounter.scrollGate,
