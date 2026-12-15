@@ -358,6 +358,24 @@ const DETAILED_EXTRA = {
         yield 'resumed';
       })(),
   },
+  // The bulldog's leap is interrupted in the air by a linked attack that finds nothing to bite, so it
+  // sets the leap aside, re-arms its reaction and resumes: the identity recorded afterwards is the
+  // resume selection (found by a random comparison of two builds: a crowd, an impact, then resume).
+  'resume: a bulldog whose linked attack finds nothing resumes the leap': {
+    preset: SpawnPreset.Bulldog,
+    script: (actor) =>
+      (function* () {
+        const selection = actor.control.defaultSelection;
+
+        actor.control.resumeSelection = {
+          ...selection,
+          identity: { kind: 'intent', name: 'resumed' },
+        };
+        actor.saveCurrentAction();
+        yield* actor.linkedAttack();
+        yield 'resumed';
+      })(),
+  },
   'recovery: a fixed recovery begins, waits twice and appears': {
     preset: SpawnPreset.Motorcyclist,
     method: 'beginFixedRecovery',
