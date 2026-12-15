@@ -194,7 +194,7 @@ export class PlayerSession {
     }
   }
 
-  tickStageTimeOrDrainStamina(finishTick: () => void): void {
+  tickStageClock(finishTick: () => void): void {
     if (this.playerCount === 0) {
       return;
     }
@@ -232,7 +232,7 @@ export class PlayerSession {
     drawDigits();
   }
 
-  async handlePlayerDeathOrStageCompletion(services: LifecycleServices): Promise<LifecycleOutcome> {
+  async stageOutcome(services: LifecycleServices): Promise<LifecycleOutcome> {
     if (services.pollKey() === '1') {
       return 'attract';
     }

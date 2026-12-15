@@ -59,7 +59,7 @@ test('keyboard buffering retains held controls on overflow and queued keys after
   const { keyboard } = game;
   let silences = 0;
   const poll = () =>
-    keyboard.pollKeysAndHotkeys({
+    keyboard.pollKeys({
       silence() {
         silences++;
       },

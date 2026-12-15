@@ -74,7 +74,7 @@ export class GameKeyboard {
     return this.game.input.heldButtons;
   }
 
-  pollKeysAndHotkeys(speaker: { silence(): void }): KeyPollResult {
+  pollKeys(speaker: { silence(): void }): KeyPollResult {
     let key: string | undefined;
     let next: string | undefined;
 
