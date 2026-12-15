@@ -24,6 +24,11 @@ const ABSOLUTE_OFFSET =
 /** How many poses there are in the global order. */
 export const POSE_COUNT = IN_ORDER.length;
 
+/** A pose's number in its own sheet: its position in the sheet. */
+export function localNumber(kind, name) {
+  return Object.keys(actorPoses[kind].poses).indexOf(name);
+}
+
 /** The `{ kind, name }` of a pose object, found on the sheets by identity. */
 export function identityOfPose(pose) {
   for (const [kind, sheet] of Object.entries(actorPoses)) {
@@ -66,7 +71,7 @@ export function poseOfNumber(number) {
 /** The selector an entity of `kind` keeps for a pose: its number in its own sheet, or an absolute one. */
 export function selectorOfPose(kind, pose) {
   if (pose.kind === kind) {
-    return actorPoses[kind].frames[pose.name];
+    return localNumber(kind, pose.name);
   }
 
   return numberOfPose(pose) + ABSOLUTE_OFFSET;
@@ -78,8 +83,7 @@ export function poseOfSelector(kind, selector) {
     return poseOfNumber(selector - ABSOLUTE_OFFSET);
   }
 
-  const [name] =
-    Object.entries(actorPoses[kind].frames).find(([, local]) => local === selector) ?? [];
+  const name = Object.keys(actorPoses[kind].poses)[selector];
 
   if (name === undefined) {
     throw new RangeError(`Kind ${String(kind)} has no pose ${String(selector)}`);

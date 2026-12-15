@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   actorPoses,
-  firstSpriteImage,
   spriteFiles,
   spritePoses,
   UNINITIALIZED_POSE_GEOMETRY,
 } from '../dist/game/actors/sheets.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
+import { localNumber, numberOfPose } from './adapters/pose-numbers.mjs';
 import { formerImage } from './adapters/pose-pictures.mjs';
 import { RECORDED_UNINITIALIZED_HURT, recordedHurt } from './adapters/recorded-hurt.mjs';
 
@@ -25,7 +25,7 @@ export function flatPoses() {
       flat.push({
         kind: Number(kind),
         name,
-        local: sheet.frames[name],
+        local: localNumber(kind, name),
         image: formerImage(sheet, name),
         picture: image,
         anchor,
@@ -76,7 +76,7 @@ test('every pose is one record whose image, number and geometry agree across the
 
   for (const kind of Object.keys(actorPoses)) {
     assert.equal(
-      firstSpriteImage(Number(kind)),
+      numberOfPose({ kind: Number(kind), name: Object.keys(actorPoses[kind].poses)[0] }),
       flat.findIndex((pose) => pose.kind === Number(kind)),
     );
   }

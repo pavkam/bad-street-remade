@@ -15,7 +15,7 @@ import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './panor
 import { Facing } from '../../entities/motion-rules.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
-import { spritePoses } from '../../actors/sheets.js';
+import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { CgaRenderer } from '../raster/cga.js';
@@ -152,7 +152,8 @@ export class SceneRenderer {
     previousProjectedX: 0,
     previousY: 0,
     previousFacing: Facing.Right,
-    pose: spritePoses[0],
+    // The original's views start at frame 0, the first pose.
+    pose: INITIAL_POSE,
     dirty: false,
     dirtyBox: { left: 0, right: 0, top: 0, bottom: 0 },
   }));

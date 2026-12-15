@@ -64,7 +64,7 @@ export const bombSheet = poseSheet(
       height: 22,
     },
   },
-  { thrownFirst: 'FuseFirst', thrownSecond: 'FuseSecond' },
+  { thrownFirst: 'FuseFirst', thrownSecond: 'FuseSecond', fuseBlast: 'Explosion' },
 );
 
 export const poses = {

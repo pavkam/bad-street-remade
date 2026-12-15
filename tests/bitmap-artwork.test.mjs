@@ -1,3 +1,4 @@
+import { EntityKind } from '../dist/game/entities/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ import {
   loadRuntimeArtwork,
   loadRuntimeBitmaps,
 } from './adapters/artwork.mjs';
-import { spriteFiles } from '../dist/game/actors/sheets.js';
+import { actorPoses, spriteFiles } from '../dist/game/actors/sheets.js';
 
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
@@ -229,17 +230,20 @@ test('animation selection updates image IDs without packed entity tile caches', 
   });
   const actor = game.entities.items[0];
 
-  Object.assign(actor, { role: 0, framePhase: 0, frameSelector: 2 });
+  const [, , second, third] = Object.values(actorPoses[EntityKind.Player].poses);
+  const { CurledForward } = actorPoses[EntityKind.Mafioso].poses;
+
+  Object.assign(actor, { role: 0, framePhase: 0, selectedPose: second });
   game.frames.updateEntitySpriteFrames();
-  assert.equal(actor.renderedFrame, 2);
+  assert.equal(actor.shownPose, second);
   actor.framePhase = 1;
-  actor.frameSelector = 3;
+  actor.selectedPose = third;
   game.frames.updateEntitySpriteFrames();
-  assert.equal(actor.renderedFrame, 2);
+  assert.equal(actor.shownPose, second);
   actor.framePhase = 0;
-  actor.frameSelector = 90;
+  actor.selectedPose = CurledForward;
   game.frames.updateEntitySpriteFrames();
-  assert.equal(actor.renderedFrame, 46);
+  assert.equal(actor.shownPose, CurledForward);
   assert.equal('copyEntityFrameTilesForward' in game.frames, false);
 });
 

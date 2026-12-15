@@ -1,11 +1,17 @@
 import { createHash } from 'node:crypto';
 import { recordedVariants, variantNumber } from './recorded-variants.mjs';
-import { FIRST_ABSOLUTE_SELECTOR, identityOfPose, selectorOfPose } from './pose-numbers.mjs';
+import {
+  FIRST_ABSOLUTE_SELECTOR,
+  identityOfPose,
+  localNumber,
+  selectorOfPose,
+} from './pose-numbers.mjs';
 import {
   RECORDED_GUARD_SLOTS,
   RECORDED_RECOVERY_SLOTS,
   RECORDED_THROWN_SLOTS,
 } from './recorded-selectors.mjs';
+import { recordedSelectorOf } from './recorded-poses.mjs';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import { GameComponents } from '../../dist/game/components.js';
@@ -145,7 +151,7 @@ export function traceBehavior({
 
         log.push([
           name,
-          JSON.stringify(recordedVariants(recordedPoses(args, kind))),
+          JSON.stringify(recordedVariants(recordedPoses(recordedArguments(name, args), kind))),
           JSON.stringify(recordedVariants(recordedPoses(recorded, kind))) ?? 'undefined',
         ]);
 
@@ -169,7 +175,7 @@ export function traceBehavior({
 
     steps.push([
       value,
-      state.frameSelector,
+      recordedSelectorOf(state.selectedPose, state.role),
       state.frameDuration,
       state.actionMode,
       state.y,
@@ -190,6 +196,13 @@ export function traceBehavior({
   }
 
   return steps;
+}
+
+/** The arguments of a call as they were recorded: the pose a linked anchor lines up with was the player's pose number. */
+function recordedArguments(name, args) {
+  return name === 'alignLinkedAnchor'
+    ? args.map((pose) => localNumber(EntityKind.Player, identityOfPose(pose).name))
+    : args;
 }
 
 export function traceDigest(steps) {

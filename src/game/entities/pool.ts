@@ -11,7 +11,7 @@ import {
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 import { wrapRows } from './coordinates.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
-import { type Pose, spritePoses } from '../actors/sheets.js';
+import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 
 const INITIAL_REWARD_THRESHOLD = 200;
 /** Entities stand on one of four height lanes, each one lane band (42 rows) above the next. */
@@ -83,16 +83,13 @@ export interface Entity {
   xFraction: number;
   /** Snapshot of x at the start of the update (see snapshotEntityGeometryAndFacing); hits and drawing read it. */
   projectedX: number;
-  /** Snapshot of renderedFrame at the start of the update. */
-  geometryFrame: number;
-  /** Snapshot of shownPose at the start of the update. */
+  /** Snapshot of shownPose at the start of the update; hits and placement read it. */
   geometryPose: Pose | undefined;
   /** Snapshot of facing at the start of the update. */
   geometryFacing: Facing;
-  renderedFrame: number;
   /**
-   * The pose the entity draws now: the object `renderedFrame` numbers, or undefined while nothing
-   * is selected (frame 255). The drawing compares it by identity, so a pose is one shared object.
+   * The pose the entity draws now, resolved from `selectedPose` when its frame phase is pending, or
+   * undefined while nothing is selected. The drawing compares it by identity: a pose is one object.
    */
   shownPose: Pose | undefined;
   /**
@@ -121,7 +118,7 @@ export interface Entity {
   motionPhase: number;
   movingLeft: boolean;
   motionRate: number;
-  frameSelector: number;
+  selectedPose: Pose | undefined;
   framePhase: number;
   /** Updates left of the shown frame. */
   frameDuration: number;
@@ -178,11 +175,10 @@ export class EntityPool {
     spawnPreset: 0,
     xFraction: 0,
     projectedX: 0,
-    geometryFrame: 0,
-    geometryPose: spritePoses[0],
+    geometryPose: INITIAL_POSE,
     geometryFacing: Facing.Right,
-    renderedFrame: 0,
-    shownPose: spritePoses[0],
+    // A new entity shows frame 0, the first pose, as the original's did.
+    shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined as never,
     encounters: 0,
@@ -194,7 +190,7 @@ export class EntityPool {
     motionPhase: 0,
     movingLeft: false,
     motionRate: 0,
-    frameSelector: 0,
+    selectedPose: INITIAL_POSE,
     framePhase: 0,
     frameDuration: 0,
     frameStarted: false,
@@ -273,8 +269,7 @@ export class EntityPool {
       actor.animationFrame = 0;
       actor.xFraction = 0;
       actor.projectedX = 0;
-      actor.geometryFrame = 0;
-      actor.geometryPose = spritePoses[0];
+      actor.geometryPose = INITIAL_POSE;
       actor.motionPhase = 0;
       actor.movingLeft = false;
       actor.motionRate = 0;

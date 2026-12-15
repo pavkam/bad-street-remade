@@ -57,7 +57,7 @@ export class PlayerReactionMoves {
     this.player.restoreMusicAfterImpactSound();
     this.player.state.actionMode = ActionMode.Locked;
     this.player.face('backward');
-    this.player.alignLinkedAnchor(move.alignShift);
+    this.player.alignLinkedAnchor(move.alignPose);
     yield this.player.presentFrame(move.struck);
     yield this.player.presentFrame(move.opening);
 
@@ -86,7 +86,7 @@ export class PlayerReactionMoves {
 
     this.player.restoreMusicAfterImpactSound();
     this.player.state.actionMode = ActionMode.Locked;
-    this.player.alignLinkedAnchor(move.alignShift);
+    this.player.alignLinkedAnchor(move.alignPose);
     yield this.player.presentFrame(move.struck);
     this.player.sound(move.hitCue);
     this.player.hurt(this.selectInteractionDamage());

@@ -13,7 +13,7 @@ export function* heldStrikeReaction(actor: CombatantActor): ActorSequence {
   actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
   actor.nudge(move.pullShift);
-  actor.alignLinkedAnchor(move.alignShift);
+  actor.alignLinkedAnchor(move.alignPose);
   yield actor.presentFrame(move.hit);
   actor.nudge(move.swayShift);
   yield actor.presentFrame(move.sway);

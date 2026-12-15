@@ -6,7 +6,7 @@ import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { GameComponents } from '../dist/game/components.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
-const STAND = sheet.frames.WalkUpright;
+const STAND = sheet.poses.WalkUpright;
 
 /** A game whose hit 0 is `reach`, so the probe measures it on the mafioso's standing pose. */
 function windowOf(reach) {
@@ -14,7 +14,7 @@ function windowOf(reach) {
 
   game.actorContext.interactions[0] = interactionTable({ 0: hit(Impact.Combination, reach, 1) })[0];
 
-  return strikeWindow(0, { attackerFrame: STAND, targetFrame: STAND, game });
+  return strikeWindow(0, { attackerPose: STAND, targetPose: STAND, game });
 }
 
 test('a strike at one height is the range whose ends meet', () => {
@@ -47,7 +47,7 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   const [attacker, target] = game.entities.items;
 
   for (const entity of [attacker, target]) {
-    entity.geometryFrame = STAND;
+    entity.geometryPose = STAND;
     entity.geometryFacing = 0;
   }
 

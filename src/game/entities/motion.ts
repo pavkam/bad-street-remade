@@ -156,7 +156,7 @@ export class EntityMotion {
     }
 
     const near = worldCoordinate(
-      actor.x + this.geometry.measureNearAnchor(entity, actor.geometryFrame),
+      actor.x + this.geometry.measureNearAnchor(entity, actor.geometryPose),
     );
 
     const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
@@ -164,7 +164,7 @@ export class EntityMotion {
 
     if (!outsideLeft) {
       const far = worldCoordinate(
-        actor.x + this.geometry.measureFarAnchor(entity, actor.geometryFrame),
+        actor.x + this.geometry.measureFarAnchor(entity, actor.geometryPose),
       );
 
       outsideRight = far >= OPPONENT_RIGHT_LIMIT;
@@ -232,7 +232,6 @@ export class EntityMotion {
             ? PLAYER_MOVING_GROUND_OFFSET
             : 0),
       );
-      actor.geometryFrame = actor.renderedFrame;
       actor.geometryPose = actor.shownPose;
       const facing = actor.facing;
 
@@ -242,7 +241,7 @@ export class EntityMotion {
 
       actor.geometryFacing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.geometryFrame);
+      const correction = this.geometry.mirrorShift(heldArtwork(actor), actor.geometryPose);
 
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
@@ -264,7 +263,7 @@ export class EntityMotion {
       let x = Math.floor(actor.x / SCENE_UNITS_PER_PIXEL);
 
       if (actor.geometryFacing === Facing.Left) {
-        x += this.geometry.mirrorOffsetPixels(heldArtwork(actor), actor.geometryFrame);
+        x += this.geometry.mirrorOffsetPixels(heldArtwork(actor), actor.geometryPose);
       }
 
       actor.projectedX = wrapPixels(x);

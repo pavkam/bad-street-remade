@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { poseSelector } from '../dist/game/actors/pose-selector.js';
+import { poseOf } from '../dist/game/actors/pose-ref.js';
 import { ASSET_VARIANTS } from '../dist/game/entities/artwork-rules.js';
 
 // Several kinds play one move table (both scalpers, the thrown objects, every fighter's stride), each
 // on its own sheet. A step that names a pose object shows that sheet's pose, so it is right only for
 // the one kind that owns the sheet; a table played by more kinds must name parts (reaction roles),
-// which each kind resolves on its own sheet. poseSelector refuses a pose of another sheet except the
+// which each kind resolves on its own sheet. poseOf refuses a pose of another sheet except the
 // mafioso's curled poses, which every sheet borrows deliberately; this lists, for every move table,
 // the kinds that play it and resolves every step for each.
 const K = EntityKind;
@@ -30,7 +30,8 @@ const PLAYED_BY = {
   'props/speech-bubble-moves': [K.SpeechBubble],
   // The thrown objects play different tables of one module.
   'props/thrown-object-moves': {
-    bombFuse: [K.Bomb],
+    // A thrown object's death is the bomb's fuse and blast, whichever object it is.
+    bombFuse: [K.Bomb, K.GrannyPurse, K.FlyingHeart, K.InvisibleProjectile],
     bonusBounce: [K.GrannyPurse, K.FlyingHeart, K.InvisibleProjectile, K.Bomb],
     collectableApproach: [K.FlyingHeart],
     travelingImpact: [K.InvisibleProjectile],
@@ -71,7 +72,7 @@ for (const [module, played] of Object.entries(PLAYED_BY)) {
     for (const [table, kinds] of Object.entries(tables)) {
       for (const kind of kinds) {
         for (const { pose } of stepsOf(table === 'all' ? moves : moves[table])) {
-          assert.doesNotThrow(() => poseSelector(pose, kind), `${module} ${table} on kind ${kind}`);
+          assert.doesNotThrow(() => poseOf(pose, kind), `${module} ${table} on kind ${kind}`);
         }
       }
     }
@@ -87,7 +88,7 @@ test("the shared reactions name parts for fighters; a pose object is the player'
         if (typeof pose !== 'string') {
           const ownerOrCurled = [K.Player, K.Mafioso, K.Motorcyclist].some((kind) => {
             try {
-              poseSelector(pose, kind);
+              poseOf(pose, kind);
 
               return true;
             } catch {

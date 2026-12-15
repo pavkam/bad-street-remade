@@ -1,12 +1,7 @@
-import { actorPoses } from '../sheets.js';
 import { InteractionId } from '../interactions.js';
-import { EntityKind } from '../../entities/kinds.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 import type { ActorMotion } from '../actor.js';
-
-/** The recovery draws the motorcyclist: riding upright, crouched over the bars, or hidden. */
-const poses = actorPoses[EntityKind.Motorcyclist].poses;
 
 /** Vertical step and sideways speed of each update of the ride-through (the rider bounces along). */
 const BOUNCE: readonly (readonly [step: number, speed: ActorMotion])[] = [
@@ -40,10 +35,10 @@ export const RECOVERY_MOVES = {
   },
   fallingRecovery: {
     rideIn: step('recoveryRide', { speed: 27.0 }),
-    crouch: step(poses.RideCrouched, { speed: 27.0 }),
+    crouch: step('recoveryCrouched', { speed: 27.0 }),
     /** The two drawings alternate; the first update of the bounce is crouched. */
     bounce: BOUNCE.map(([shift, motion], index) =>
-      step(index % 2 === 0 ? poses.RideCrouched : 'recoveryRide', {
+      step(index % 2 === 0 ? 'recoveryCrouched' : 'recoveryRide', {
         shift,
         ...motionOptions(motion),
       }),
