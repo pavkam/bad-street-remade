@@ -1,3 +1,6 @@
+/** A dither line repeats every four columns: the mask that takes a pixel column to its entry. */
+export const DITHER_COLUMN_MASK = 3;
+
 /** One line of a dither: the CGA colour (0 to 3) of each pixel column, by column mod 4. */
 export type DitherRow = readonly [number, number, number, number];
 

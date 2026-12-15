@@ -6,7 +6,7 @@ import { TileGrid } from './video-format.js';
 import { BYTE_MASK, requiredAt, WORD_MASK } from '../encoding.js';
 
 import type { SceneRenderer } from './scene/renderer.js';
-import { type Score, scoreDigits } from '../session/score-value.js';
+import type { Score } from '../session/score-value.js';
 
 /** What drawing tiles needs of the game: the two tile layers. */
 export interface TileContext {
@@ -26,7 +26,12 @@ function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): vo
     ((Math.floor(index / TileGrid.Columns) & BYTE_MASK) * TileGrid.TileHeight) & BYTE_MASK;
   const left = ((index % TileGrid.Columns) * TileGrid.SceneTileWidth) & BYTE_MASK;
 
-  invalidate({ left, right: (left + 4) & BYTE_MASK, top, bottom: (top + 8) & BYTE_MASK });
+  invalidate({
+    left,
+    right: (left + TileGrid.SceneTileWidth) & BYTE_MASK,
+    top,
+    bottom: (top + TileGrid.TileHeight) & BYTE_MASK,
+  });
 }
 
 export function writePrimaryTile(
@@ -87,21 +92,20 @@ export function drawScreenText(
   }
 }
 
-export function drawBcdScore(
+export function drawScore(
   state: TileContext,
   destination: number,
   score: Score,
   invalidate: InvalidateTiles,
 ): void {
-  const digits = scoreDigits(score);
   let significant = false;
 
-  for (const [cursor, digit] of digits.entries()) {
+  for (const [cursor, digit] of score.entries()) {
     significant ||= digit !== 0;
     writePrimaryTile(
       state,
       destination + cursor,
-      significant || cursor === digits.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
+      significant || cursor === score.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
       invalidate,
     );
   }

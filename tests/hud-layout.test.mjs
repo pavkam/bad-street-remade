@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK, decodeEmbeddedArtwork } from '../dist/resources.js';
+import { setScore } from './adapters/session-probe.mjs';
 import { replayClock } from './replays/clock.mjs';
 import { replayCanvas } from './replays/visible.mjs';
 
@@ -58,7 +59,7 @@ for (const graphics of ['cga', 'ega']) {
 
       for (const player of [1, 2]) {
         session.activePlayerOrdinal = player;
-        session.active.score = player === 1 ? 0x01_2345 : 0x09;
+        setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
         session.active.stageNumber = player === 1 ? 7 : 10;
         scenes.updateStageNumberPanels();
         hud.drawPlayerTurnLabel(invalidate);
@@ -72,7 +73,7 @@ for (const graphics of ['cga', 'ega']) {
       }
 
       session.activePlayerOrdinal = 0;
-      session.active.score = 0x99_9999;
+      setScore(session.active, 0x99_9999);
       session.active.lives = 3;
       hud.drawActivePlayerScore(invalidate);
       assert.equal(hud.drawActivePlayerLives(invalidate), undefined);

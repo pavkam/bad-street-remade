@@ -7,7 +7,7 @@ import {
   additionForHundreds,
   additionForOnes,
   additionForTens,
-  addToScore,
+  addWithDecimalAdjust,
   isInExtraLifeBand,
   type Score,
   type ScoreAddition,
@@ -91,7 +91,7 @@ export class PlayerScore {
   award(addition: ScoreAddition, redrawLives: () => void): ScoreResult {
     const { active } = this.game.session;
 
-    active.score = addToScore(active.score, addition);
+    active.score = addWithDecimalAdjust(active.score, addition);
     const bonusLife =
       isInExtraLifeBand(active.score) && active.lives !== GameParameters.player.maxLives;
 
