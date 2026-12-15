@@ -36,7 +36,6 @@ const PLAYED_BY = {
     bonusBounce: [K.GrannyPurse, K.FlyingHeart, K.InvisibleProjectile, K.Bomb],
     collectableApproach: [K.FlyingHeart],
     travelingImpact: [K.InvisibleProjectile],
-    finishTravelingImpact: [K.InvisibleProjectile],
   },
 };
 // The shared reactions and walks name parts and are played by every fighter.
