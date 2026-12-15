@@ -202,7 +202,7 @@ export class StagePlay {
         pollKey: () => this.game.pollKey(),
         redrawLives: () => state.hud.drawActivePlayerLives(this.game.invalidateTiles),
         markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
-        enterHighScore: () => state.highScores.insertHighScoreAndRequestName(this.game.highScores),
+        enterHighScore: () => state.highScores.runHighScoreScreen(this.game.highScores),
       });
 
       if (outcome === 'end-demo') {

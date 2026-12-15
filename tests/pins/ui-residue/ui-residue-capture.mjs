@@ -161,7 +161,7 @@ async function highScores() {
 
       game.session.playerCount = 1;
       game.session.active.score = scoreFromPoints(points);
-      const result = await game.highScores.insertHighScoreAndRequestName(services);
+      const result = await game.highScores.runHighScoreScreen(services);
 
       outcomes.push([
         points,

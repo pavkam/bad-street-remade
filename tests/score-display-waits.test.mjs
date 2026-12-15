@@ -109,13 +109,10 @@ async function observe(graphics, scenario) {
   if (scenario.attract) {
     assert.equal(await game.finishAttractDemo(), true);
   } else {
-    assert.deepEqual(
-      await game.components.highScores.insertHighScoreAndRequestName(game.highScores),
-      {
-        returnToMenu: Boolean(scenario.keyAt),
-        inserted: Boolean(scenario.ranked),
-      },
-    );
+    assert.deepEqual(await game.components.highScores.runHighScoreScreen(game.highScores), {
+      returnToMenu: Boolean(scenario.keyAt),
+      inserted: Boolean(scenario.ranked),
+    });
   }
 
   assert.equal(waits, scenario.waits, scenario.name);

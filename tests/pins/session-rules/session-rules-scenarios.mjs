@@ -291,7 +291,7 @@ async function highScoreInsertion() {
 
         session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
-        const result = await highScores.insertHighScoreAndRequestName({
+        const result = await highScores.runHighScoreScreen({
           invalidate: noRedraw,
           renderFrame: async () => {},
           waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
