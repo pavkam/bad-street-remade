@@ -1,10 +1,10 @@
 import { ArtworkVariant } from '../../data/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
+import { numberTiles } from '../ui/font.js';
 import { screenText } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { NO_SCORE } from './score-value.js';
-import { clockDigits } from './digits.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
 /** Updates the panel waits before it looks for another opponent once it has none. */
@@ -84,14 +84,11 @@ export class GameHud {
   }
 
   updateStageTimerTiles(invalidate: InvalidateTiles): void {
-    const { hundreds, tens, ones } = clockDigits(this.game.session.stageSecondsRemaining);
-    const places = [hundreds, tens, ones];
+    // The clock is a right-aligned number: leading zeros stay blank and the ones place always shows.
+    const tiles = numberTiles(this.game.session.stageSecondsRemaining, hudLayout.timer.digits);
 
     for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-      const value = requiredAt(places, digit);
-      // Leading zeros stay blank; the ones place always shows.
-      const increment = digit === hudLayout.timer.digits - 1 || hundreds !== 0 || value >= 1;
-      const tile = value + Number(increment);
+      const tile = requiredAt(tiles, digit);
 
       if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
         continue;

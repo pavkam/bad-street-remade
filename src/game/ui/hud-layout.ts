@@ -25,6 +25,9 @@ const TURN_ROW = 0;
 const SCORE_ROW = 1;
 const LIVES_ROW = 2;
 
+/** The stage counter shows this many digits, so the count wraps back to zero after 99. */
+export const STAGE_NUMBER_CELLS = 2;
+
 /** A player's panel is this many cells wide; the first player's is at the left edge, the second's at the right. */
 const PLAYER_PANEL_WIDTH = 11;
 /** Where, within a player's panel, each readout starts. */
