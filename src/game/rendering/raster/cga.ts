@@ -7,8 +7,8 @@ import { renderTileRectangleLines } from './tile-lines.js';
 import type { SceneRenderer } from '../scene/renderer.js';
 
 /**
- * The CGA dither of each scene tile colour, by the colour's name; several colours share a pattern, as
- * the original's lookup did (it had the odd-line half as colour + 16).
+ * The CGA dither of each scene tile colour, by the colour's name; several colours share a pattern
+ * (the odd-line half of a pattern is the same colour one step on in the DOS game's lookup table).
  */
 const TILE_DITHER_BY_INK: Readonly<Record<keyof typeof Ink, Dither>> = {
   black: solid(0),

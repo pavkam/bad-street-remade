@@ -31,8 +31,8 @@ export function lineOffset(line: number): number {
 /**
  * Scroll the street one tile: every street line of the work and underlay layers moves left by
  * eight pixels. The eight pixels revealed on the right are painted by the street the same update.
- * (The original kept the lines in a ring of video memory that advanced eight pixels a step and
- * copied each line back to its start when it ran off the end; nothing it drew depended on that.)
+ * (The DOS game kept the lines in a ring of video memory instead of moving them; nothing it drew
+ * depended on that.)
  */
 export function scrollStreetLines(buffers: VideoBuffers): void {
   const kept = Picture.Width - TileGrid.PixelTileWidth;
