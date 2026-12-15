@@ -308,7 +308,6 @@ function workspaceReset() {
     }),
   );
   entities.playerEntitySlot = 3;
-  entities.currentEntitySlot = 2;
   hitResponseOf(renderer).request(9);
   holdBoundaryResponse(renderer);
   resetSessionWorkspace(game);
@@ -361,7 +360,8 @@ function workspaceReset() {
         actionMode,
       ],
     ),
-    slots: [entities.playerEntitySlot, entities.currentEntitySlot],
+    // The second is the original's register of the entity being advanced, 0 after a reset.
+    slots: [entities.playerEntitySlot, 0],
     timing: recordedWaitAfterReset(),
     renderer: [responseCountOf(renderer), boundaryResponseHeldOf(renderer)],
   };

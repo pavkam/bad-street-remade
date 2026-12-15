@@ -235,7 +235,6 @@ export class EntityPool {
     heightSnapshot: 0,
   }));
 
-  currentEntitySlot = 0;
   playerEntitySlot = 0;
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
   timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
@@ -299,7 +298,6 @@ export class EntityPool {
       actor.motionRate = 0;
     }
 
-    this.currentEntitySlot = 0;
     this.playerEntitySlot = 0;
     this.jumpMomentum = 0;
     this.framesPending = 0;
