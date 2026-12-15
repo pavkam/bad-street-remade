@@ -140,5 +140,12 @@ export function watchLifecycle(stage) {
 export function entityRow(entity) {
   const recorded = recordedEntity(entity);
 
-  return FIELDS.map((field) => recorded[field] ?? '').join(',');
+  return FIELDS.map((field) => {
+    // A field that is missing (renamed or removed) must fail here, not read as an empty value.
+    if (!(field in recorded)) {
+      throw new RangeError(`The recorded entity has no field ${field}`);
+    }
+
+    return recorded[field];
+  }).join(',');
 }
