@@ -42,7 +42,7 @@ const REMOVED_FIELDS = [
 ];
 
 // Fields that were renamed: the recorded name and the record's current name.
-const RENAMED = { side: 'attackerHeading' };
+const RENAMED = { side: 'attackerHeading', initialYOrYCopy: 'groundRow' };
 
 /** A copy of the record with every migrated field in its recorded byte form and name, in order. */
 export function recordedEntity(entity) {

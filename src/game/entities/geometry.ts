@@ -167,12 +167,12 @@ export class EntityGeometry {
     const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
     const floorDistance = wrapRows(toWorldUnits(hurt.floor));
     const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
-    const ground = target.initialYOrYCopy;
+    const ground = target.groundRow;
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const reachHeight = wrapRows(
       wrapRows(toWorldUnits(requiredAt(this.game.definitions.interactions, descriptor).height)) +
-        this.game.entities.slot(entity).initialYOrYCopy,
+        this.game.entities.slot(entity).groundRow,
     );
 
     return reachHeight >= highEdge && reachHeight <= lowEdge;

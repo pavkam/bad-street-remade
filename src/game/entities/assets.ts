@@ -291,7 +291,7 @@ export class EntityAssets {
     }
 
     actor.y = height;
-    actor.initialYOrYCopy = height;
+    actor.groundRow = height;
 
     return { initialized: true, accepted: true, entity };
   }

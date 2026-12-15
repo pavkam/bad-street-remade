@@ -10,7 +10,7 @@ import {
 } from '../game-rules.js';
 
 import { BYTE_HIGH_BIT } from '../encoding.js';
-import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels } from './coordinates.js';
+import { pendingStepDistance, SCENE_UNITS_PER_PIXEL, wrapPixels, wrapRows } from './coordinates.js';
 
 import type { GameComponents } from '../components.js';
 import type { Entity } from './pool.js';
@@ -27,6 +27,8 @@ const OPPONENT_RIGHT_LIMIT = 336;
 const OFFSCREEN_TURN_THRESHOLD = 390;
 const OFFSCREEN_REENTRY_FROM_RIGHT = 346;
 const OFFSCREEN_REENTRY_FROM_LEFT = 434;
+/** The player's feet are 9 rows above its drawn row in every frame but the first (standing). */
+const PLAYER_MOVING_GROUND_OFFSET = 9;
 
 /** Scene units per screen pixel; positions in pixels are half the scene coordinate. */
 
@@ -235,10 +237,12 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.heightSnapshot = height;
-      actor.initialYOrYCopy =
-        (height -
-          (actor.assetVariant === ArtworkVariant.Player && actor.animationFrame !== 0 ? 9 : 0)) &
-        255;
+      actor.groundRow = wrapRows(
+        height -
+          (actor.assetVariant === ArtworkVariant.Player && actor.animationFrame !== 0
+            ? PLAYER_MOVING_GROUND_OFFSET
+            : 0),
+      );
       actor.geometryFrame = actor.renderedFrame;
       const facing = actor.facing;
 

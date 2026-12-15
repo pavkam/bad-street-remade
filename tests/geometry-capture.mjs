@@ -61,7 +61,7 @@ function randomizeEntities(game, random) {
     actor.xFraction = random(256);
     actor.y = pick(random, [0, 41, 235, 236, random(256)]);
     actor.projectedX = pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]);
-    actor.initialYOrYCopy = random(256);
+    actor.groundRow = random(256);
     actor.heightSnapshot = random(256);
     actor.geometryFrame = frame(random);
     actor.renderedFrame = frame(random);
@@ -146,12 +146,12 @@ function extents(game) {
     candidate.geometryFrame = candidateFrame;
     const horizontal = game.geometry.overlapsEntityInteractionHorizontally(0, 1, 0);
 
-    actor.initialYOrYCopy = 100;
-    candidate.initialYOrYCopy = 200;
+    actor.groundRow = 100;
+    candidate.groundRow = 200;
     const edges = [];
 
     for (let height = 0; height < 256; height++) {
-      actor.initialYOrYCopy = height;
+      actor.groundRow = height;
 
       if (game.geometry.overlapsEntityInteractionVertically(0, 1, 0)) {
         edges.push(height);
