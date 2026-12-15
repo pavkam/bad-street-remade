@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { RECORDED_INTERACTIONS } from './adapters/recorded/hit-numbers.mjs';
+import { impactNumber } from './adapters/recorded/event-numbers.mjs';
 import { RECORDED_KINDS } from './adapters/recorded/kind-numbers.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import test from 'node:test';
@@ -63,7 +64,7 @@ test('hit definitions keep their original bytes', () => {
       recordedByte(height),
       recordedByte(near),
       recordedByte(far),
-      action,
+      impactNumber(action),
     ]),
     INTERACTIONS,
   );
