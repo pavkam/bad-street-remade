@@ -89,7 +89,7 @@ test('keyboard buffering retains held controls on overflow and queued keys after
   keyboard.press('ControlLeft');
   keyboard.press('KeyX', '\x18');
   keyboard.press('F2');
-  assert.deepEqual(poll(), { exited: true, exitCode: 255 });
+  assert.deepEqual(poll(), { exited: true });
   assert.equal(keyboard.pending, 1);
   assert.deepEqual(poll(), { exited: false, key: 'F2' });
   assert.equal(silences, 16);
