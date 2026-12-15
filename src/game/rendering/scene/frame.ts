@@ -32,7 +32,6 @@ import { requiredAt, toByte } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import type { ScorePlayer } from '../../audio/score-player.js';
-import type { GameTiming } from '../../clock.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../actors/sheets.js';
 import {
   type Entity,
@@ -40,7 +39,6 @@ import {
   heldArtwork,
   LANE_BAND_HEIGHT,
 } from '../../entities/pool.js';
-import type { PlayerSession } from '../../session/players.js';
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { RenderPreparation } from './render-preparation.js';
@@ -53,8 +51,6 @@ import { type GameClock, waitTimerTickChanges } from '../../clock.js';
 const SHAKE_ROWS = 4;
 /** A camera step moves the scene by four byte columns. */
 const SCROLL_COLUMNS = 4;
-/** The scene advances three updates per paced frame. */
-const UPDATES_PER_FRAME = 3;
 /** Palette entries the scene starts each update with (background, then the two foregrounds). */
 const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
@@ -123,7 +119,7 @@ export interface SceneFrameEnvironment {
   playNoise(): Promise<void>;
   present(): void;
 }
-/** What the scene frames read of the game: the renderer, the render preparation, the timing and the session's stage clock, the camera and its background, the geometry and the sound switch. */
+/** What the scene frames read of the game: the renderer, the render preparation, the camera and its background, the geometry and the sound switch. */
 export interface SceneFramesContext {
   readonly audio: Pick<ScorePlayer, 'soundEnabled'>;
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
@@ -131,8 +127,6 @@ export interface SceneFramesContext {
   readonly entities: Pick<EntityPool, 'items'>;
   readonly renderer: SceneRenderer;
   readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
-  readonly session: Pick<PlayerSession, 'stageTimerTickCountdown'>;
-  readonly timing: Pick<GameTiming, 'waitCountdown' | 'paceGameFrame'>;
 }
 
 /** Draws one update of the scene: finds which entity views changed, repaints their boxes, scrolls with the camera, shakes on a boundary response and paces the frame. */
@@ -363,7 +357,7 @@ export class SceneFrames {
     renderer.paletteForegroundB = renderer.foregroundColorB;
   }
 
-  async renderEntitySceneAndPaceFrame(
+  async renderEntityScene(
     sprites: ReadonlyMap<string, IndexedBitmap>,
     buffers: VideoBuffers,
     environment: SceneFrameEnvironment,
@@ -425,16 +419,6 @@ export class SceneFrames {
       renderer.clearResponse();
       await this.shakeSceneAndPlayNoise(buffers, SHAKE_ROWS, environment);
     }
-
-    await this.game.timing.paceGameFrame(environment.clock);
-    this.game.session.stageTimerTickCountdown = Math.max(
-      0,
-      this.game.session.stageTimerTickCountdown - UPDATES_PER_FRAME,
-    );
-    this.game.timing.waitCountdown = Math.max(
-      0,
-      this.game.timing.waitCountdown - UPDATES_PER_FRAME,
-    );
   }
 
   /** When the camera has moved right, shift every cached view and the work buffer's rows with it. */

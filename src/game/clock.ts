@@ -6,6 +6,9 @@ export const MAX_CONTIGUOUS_TICK_GAP = 9;
 /** Frames this far behind the clock are dropped (the frame counter restarts) instead of caught up. */
 export const FRAME_BACKLOG_RESET = 18;
 
+/** The game updates one paced frame stands for: the scene advances this many between two clock ticks. */
+export const UPDATES_PER_FRAME = 3;
+
 export interface GameClock {
   readTick(): number;
   waitForNextTick(previous: number): Promise<number>;
@@ -57,6 +60,11 @@ export class GameTiming {
 
   resetForNewSession(): void {
     this.waitCountdown = 0;
+  }
+
+  /** Updates pass: a wait counts down, to zero and no further. */
+  advanceWait(updates: number): void {
+    this.waitCountdown = Math.max(0, this.waitCountdown - updates);
   }
 
   async paceGameFrame(clock: GameClock): Promise<FramePacing> {
