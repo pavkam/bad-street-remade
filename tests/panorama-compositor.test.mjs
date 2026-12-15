@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { assignPlayerState } from './session-probe.mjs';
+import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { rgb } from '../tools/artwork/street-one.mjs';
-import { composedPixels } from './street-composition.mjs';
+import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
-import { runSession } from './level-game-fixture.mjs';
+import { runSession } from './adapters/level-game-fixture.mjs';
 import { entryState } from './replays/scenarios.mjs';
 
 const originals = JSON.parse(
