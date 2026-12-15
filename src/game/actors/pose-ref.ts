@@ -1,6 +1,6 @@
 import { EntityKind } from '../entities/kinds.js';
 import { type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
-import type { Pose, PoseRef, ReactionRole } from './shared/pose-sheet.js';
+import type { Pose, PoseRef } from './shared/pose-sheet.js';
 
 /** One pose of a sheet, by kind and name. */
 function pose(kind: EntityKind, name: string): Pose {
@@ -12,38 +12,6 @@ function pose(kind: EntityKind, name: string): Pose {
 
   return found;
 }
-
-/**
- * Parts the original plays by the player's (or the motorcyclist's) own pose numbers on whatever
- * sheet the actor wears, so each shows the pose that number reached, often on another sheet. The
- * purse and the invisible projectile bounce between two drawings but own one; the speech bubble
- * recovers as the motorcyclist does. These are
- * verified original behaviour (the lifecycle and yield pins record them), stated once here by the
- * names of the poses they reached.
- */
-const BORROWED_POSES: Readonly<
-  Partial<Record<EntityKind, Readonly<Partial<Record<ReactionRole, Pose>>>>>
-> = {
-  [EntityKind.FlyingHeart]: { fuseBlast: pose(EntityKind.InvisibleProjectile, 'Blank') },
-  [EntityKind.GrannyPurse]: {
-    thrownSecond: pose(EntityKind.KarateHands, 'Diagonal'),
-    fuseBlast: pose(EntityKind.KarateHands, 'Horizontal'),
-  },
-  [EntityKind.InvisibleProjectile]: {
-    thrownSecond: pose(EntityKind.Scalper, 'WalkUpright'),
-    fuseBlast: pose(EntityKind.Scalper, 'WalkWide'),
-  },
-  [EntityKind.SpeechBubble]: {
-    recoveryHidden: pose(EntityKind.Motorcyclist, 'RideCrouched'),
-    recoveryRide: pose(EntityKind.SpeechBubble, 'Exclamation'),
-    recoveryCrouched: pose(EntityKind.SpeechBubble, 'NiceDog'),
-  },
-  [EntityKind.Motorcyclist]: {
-    recoveryHidden: pose(EntityKind.Motorcyclist, 'Hidden'),
-    recoveryRide: pose(EntityKind.Motorcyclist, 'RideForward'),
-    recoveryCrouched: pose(EntityKind.Motorcyclist, 'RideCrouched'),
-  },
-};
 
 /** The curled poses of the mafioso, which every sheet borrows. */
 const CURLED = new Set<Pose>([
@@ -61,7 +29,7 @@ const CURLED = new Set<Pose>([
  */
 export function poseOf(ref: PoseRef, kind: EntityKind, sheets: ActorSheets): Pose {
   if (typeof ref === 'string') {
-    const found = BORROWED_POSES[kind]?.[ref] ?? sheets.poses[kind]?.reactions[ref];
+    const found = sheets.poses[kind]?.reactions[ref];
 
     if (found === undefined) {
       throw new RangeError(`Kind ${kind} has no ${ref} pose`);

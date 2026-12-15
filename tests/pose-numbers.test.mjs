@@ -1,4 +1,5 @@
 import { EntityKind } from '../dist/game/entities/kinds.js';
+import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { formerImage } from './adapters/recorded/pose-pictures.mjs';
@@ -112,7 +113,9 @@ test('the recorded order names exactly the poses of every shipped sheet', () => 
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     assert.deepEqual(
       [...RECORDED_POSE_ORDER[kind]].sort(),
-      Object.keys(sheet.poses).sort(),
+      recordedPoseEntries(kind, sheet)
+        .map(([name]) => name)
+        .sort(),
       `kind ${kind}`,
     );
   }

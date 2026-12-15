@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/actors/sheets.js';
@@ -26,7 +27,7 @@ export function flatPoses() {
   const flat = [];
 
   for (const [kind, kindName, sheet] of RECORDED_SHEETS) {
-    for (const [name, pose] of Object.entries(sheet.poses)) {
+    for (const [name, pose] of recordedPoseEntries(kindName, sheet)) {
       const { image, anchor, hurt, drawn } = recordedHurt(sheet, name, pose);
 
       flat.push({

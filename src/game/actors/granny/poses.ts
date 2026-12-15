@@ -50,8 +50,22 @@ export const purseSheet = poseSheet(
   'granny-purse',
   {
     Purse: { anchor: 24, hurt: UNTOUCHABLE, bottomInset: 16 },
+    // The purse's second and third drawings are the diagonal and the horizontal blast: it bursts
+    // into the same pictures the karate guy's hands throw.
+    BlastDiagonal: {
+      anchor: 24,
+      hurt: UNTOUCHABLE,
+      bottomInset: 14,
+      picture: 'karate-hands/diagonal.bmp',
+    },
+    BlastHorizontal: {
+      anchor: 24,
+      hurt: UNTOUCHABLE,
+      bottomInset: 4,
+      picture: 'karate-hands/horizontal.bmp',
+    },
   },
-  { thrownFirst: 'Purse' },
+  { thrownFirst: 'Purse', thrownSecond: 'BlastDiagonal', fuseBlast: 'BlastHorizontal' },
 );
 
 export const poses = {

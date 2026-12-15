@@ -8,6 +8,7 @@ import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { kindNumber } from './kind-numbers.mjs';
 import { RECORDED_POSE_ORDER } from './pose-order.mjs';
+import { recordedIdentity } from './pose-stand-ins.mjs';
 
 export const UNINITIALIZED_NUMBER = 255;
 export const FIRST_ABSOLUTE_SELECTOR = 90;
@@ -55,7 +56,7 @@ export function identityOfPose(pose) {
     const name = Object.keys(sheet.poses).find((key) => sheet.poses[key] === pose);
 
     if (name !== undefined) {
-      return { kind, name };
+      return recordedIdentity({ kind, name });
     }
   }
 
