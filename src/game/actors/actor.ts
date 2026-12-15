@@ -9,7 +9,6 @@ import { type Script, type ScriptSequence, ScriptSignal } from '../scripting.js'
 
 const HEIGHT_PERIOD = 256;
 const FLOOR_HEIGHT = 236;
-const LANE_HEIGHT = 42;
 
 export type ActorMotion = 'stop' | 'preserve' | { readonly speed: number };
 
@@ -141,10 +140,7 @@ export abstract class Actor {
 
       const lane = variant.spawnLane;
 
-      this.state.y =
-        lane >= NO_LANE
-          ? FLOOR_HEIGHT
-          : (this.game.entities.laneBaselines[lane] ?? 0) + LANE_HEIGHT;
+      this.state.y = lane >= NO_LANE ? FLOOR_HEIGHT : this.game.entities.laneGroundRow(lane);
     } else {
       this.state.y =
         (((this.state.y + frame.verticalStep) % HEIGHT_PERIOD) + HEIGHT_PERIOD) % HEIGHT_PERIOD;

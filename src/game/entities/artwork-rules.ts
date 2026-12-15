@@ -228,3 +228,17 @@ export function artworkRegionsOverlap(first: number, second: number): boolean {
 export function hasShortActionBank(variant: number): boolean {
   return variant === ArtworkVariant.FullField;
 }
+
+/**
+ * The artwork cells whose owner and tile anything reads: the glyph 255 edge mask shows the tiles
+ * of cells 0 to 3 and 10 to 13, and cell 0's owner places the prop's anchor. The renderer keeps
+ * one owner record for each of them, in this order; the other 18 cells of the pool need none.
+ */
+export const EDGE_MASK_ARTWORK_CELLS = [0, 1, 2, 3, 10, 11, 12, 13] as const;
+
+/** The position of an artwork cell's owner record, or undefined when nothing reads that cell. */
+export function ownerRecordSlot(cell: number): number | undefined {
+  const slot = (EDGE_MASK_ARTWORK_CELLS as readonly number[]).indexOf(cell);
+
+  return slot < 0 ? undefined : slot;
+}

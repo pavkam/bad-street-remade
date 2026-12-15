@@ -6,7 +6,7 @@
  * visible picture, optionally displaced down for a shake. `frame.ts` decides which rectangles to
  * repaint each update.
  */
-import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/entity-rules.js';
+import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { copyPixels } from '../pixels.js';
 import { paintStreetLine, paintStreetRectangle, type StreetEntry } from './street-picture.js';

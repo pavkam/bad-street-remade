@@ -3,7 +3,6 @@ import { ArtworkVariant, type AssetVariantDefinition, NO_LANE } from './artwork-
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing, FramePhase, FrameState } from './motion-rules.js';
 import { isUnusedEntityRole } from './entity-slots.js';
-import { LANE_BAND_HEIGHT } from './entity-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
 
@@ -238,7 +237,7 @@ export class EntityGeometry {
 
     if (lane !== NO_LANE) {
       actor.framePhase = FramePhase.Pending;
-      const baseline = wrapRows(requiredAt(this.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
+      const baseline = this.entities.laneGroundRow(lane);
       const y = actor.y;
 
       if (baseline >= y) {
