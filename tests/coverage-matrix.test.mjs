@@ -64,13 +64,13 @@ test('every level has opening and ending coverage in both profiles', () => {
   }
 });
 
-test('input-only clears leave exactly Level 9 as a gap', () => {
+test('every level has an input-only clear', () => {
   const clear = matrix()['input-only'];
   const gaps = Object.entries(clear)
     .filter(([, cells]) => cells.cga.length === 0 || cells.ega.length === 0)
     .map(([level]) => Number(level));
 
-  // Remove a level from this list only when its tape lands; the list documents the open board items.
-  assert.deepEqual(gaps, [9]);
+  // A level joins this list only while its clear is missing; none is open now (Level 9's clear loses one life).
+  assert.deepEqual(gaps, []);
   assert.equal(categories.length, Object.keys(matrix()).length);
 });

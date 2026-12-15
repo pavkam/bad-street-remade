@@ -90,7 +90,7 @@ export async function replayInput(input, graphics, drawRandom, observe, inspectF
       assert.fail(`${location()}: unexpected input wait`);
     },
     present(video, mode) {
-      assert.ok(++presented < 4000, `${location()}: presentation budget exhausted`);
+      assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
       browser.present(video, mode);
     },
     onBoundary(name, current) {

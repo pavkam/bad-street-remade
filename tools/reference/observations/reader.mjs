@@ -127,13 +127,13 @@ registerHooks({
     }
 
     // The tag's controller stops a replay after 2500 presentations, a guard against a runaway loop.
-    // Deep routes (a death in the last stretch of Level 9) present more frames than that. Only the
+    // Deep routes (a death in the last stretch of Level 9, the one-life Level 9 clear of about 4,230 frames) present more frames than that. Only the
     // bound is raised, in the copy this worker loads; the checkout and every recorded value are untouched.
     const source = String(loaded.source);
 
     assert.ok(source.includes(presentationBound), 'the tag controller presentation bound moved');
 
-    return { ...loaded, source: source.replace(presentationBound, '++presented < 4000') };
+    return { ...loaded, source: source.replace(presentationBound, '++presented < 6000') };
   },
 });
 if (taggedSelected.length) {

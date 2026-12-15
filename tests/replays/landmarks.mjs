@@ -75,6 +75,18 @@ export const landmarks = {
     1706: { level: 8, lives: 5 },
     1707: { level: 10, checkpoint: 0, lives: 5 },
   },
+  // Complete Level 9 clear from the opening that loses ONE life: both checkpoints, a death after the second (the street
+  // restarts at it with a fresh stage clock and full stamina), then the successor with four lives.
+  'clear-9': {
+    809: { level: 9, checkpoint: 0, lives: 5 },
+    810: { level: 9, checkpoint: 1, lives: 5 },
+    1837: { level: 9, checkpoint: 1, lives: 5 },
+    1838: { level: 9, checkpoint: 2, lives: 5 },
+    2299: { level: 9, lives: 5 },
+    2300: { level: 9, checkpoint: 2, lives: 4 },
+    4223: { level: 9, lives: 4 },
+    4224: { level: 8, checkpoint: 0, lives: 4 },
+  },
   // Input-only run to a lost life: five lives before the fatal frame, four after, same street and checkpoint.
   'death-1': {
     413: { level: 1, checkpoint: 0, lives: 5 },
