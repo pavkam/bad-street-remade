@@ -1,6 +1,7 @@
 import { EntityKind } from '../../entities/kinds.js';
 import {
   type ActorSpawn,
+  type EnemyCast,
   ENTER_AT_OWNER,
   ENTER_FROM_LEFT,
   ENTER_FROM_RIGHT,
@@ -25,3 +26,9 @@ export const fromLeft = {
   entry: ENTER_FROM_LEFT,
   timeoutSteps: 30,
 } as const satisfies ActorSpawn;
+
+/** How the mafioso enters a street. */
+export const mafioso: EnemyCast = {
+  // The original has two entries that differ in side, health (3 and 4) and timeout (40 and 30).
+  entries: { right: fromRight, left: fromLeft },
+};

@@ -42,3 +42,28 @@ export const enterFacingRightAt = (sceneX: number): EntryPosition => ({
   sceneX,
   facing: Facing.Right,
 });
+
+/** The edge of the street an enemy walks in from. */
+export type EntrySide = 'right' | 'left';
+
+/**
+ * How an enemy family can enter a street: one spawn per edge it uses. A family that enters from
+ * one edge only lists that one; a family with two (the mafioso and the granny, whose original
+ * entries differ in health and timeout as well as in side) lists both.
+ */
+export interface EnemyCast {
+  readonly entries: Readonly<Partial<Record<EntrySide, ActorSpawn>>>;
+}
+
+/** The spawn of `cast` for an edge; the edge may be left out only when the family has one entry. */
+export function castEntry(cast: EnemyCast, from?: EntrySide): ActorSpawn {
+  const sides = Object.keys(cast.entries) as EntrySide[];
+  const side = from ?? (sides.length === 1 ? sides[0] : undefined);
+  const spawn = side === undefined ? undefined : cast.entries[side];
+
+  if (spawn === undefined) {
+    throw new RangeError(`The enemy cast has no entry ${from ?? '(unspecified)'}`);
+  }
+
+  return spawn;
+}

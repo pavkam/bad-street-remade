@@ -1,5 +1,10 @@
 import { EntityKind } from '../../entities/kinds.js';
-import { type ActorSpawn, ENTER_AT_OWNER, enterFacingLeftAt } from '../../entities/entry.js';
+import {
+  type ActorSpawn,
+  type EnemyCast,
+  ENTER_AT_OWNER,
+  enterFacingLeftAt,
+} from '../../entities/entry.js';
 
 export const attack = {
   role: EntityKind.GorillaAttack,
@@ -13,3 +18,8 @@ export const spawn = {
   entry: enterFacingLeftAt(360),
   timeoutSteps: 90,
 } as const satisfies ActorSpawn;
+
+/** How the gorilla enters a street. */
+export const gorilla: EnemyCast = {
+  entries: { right: spawn },
+};

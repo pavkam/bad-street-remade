@@ -1,4 +1,10 @@
-import { cast } from './cast.js';
+import { basketBaller } from '../game/actors/basket-baller/spawn.js';
+import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { fatty } from '../game/actors/fatty/spawn.js';
+import { granny } from '../game/actors/granny/spawn.js';
+import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { motorcyclist } from '../game/actors/motorcyclist/spawn.js';
+import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { SpawnBehavior } from '../game/actors/action.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
@@ -36,64 +42,73 @@ export function* playFifthStreet(
   yield scene.spawnPlayer('Enter the fifth street');
 
   if (entry === 'opening') {
-    yield scene.spawn(cast.fatty, 'Opening fatty');
-    yield scene.spawn(cast.leftFacingMafioso, 'Opening mafioso', SpawnBehavior.SlowApproach);
+    yield scene.spawn(fatty, 'Opening fatty');
+    yield scene.spawn(mafioso, 'Opening mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.SlowApproach,
+    });
     yield scene.waitPast(landmarks.slowMafiosoWave);
-    scene.triggerEnemyTimeouts(cast.leftFacingMafioso);
+    scene.triggerEnemyTimeouts(mafioso, { from: 'right' });
     do {
-      yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+      yield scene.spawn(mafioso, 'Slow mafioso wave', {
+        from: 'right',
+        behavior: SpawnBehavior.SlowApproach,
+      });
     } while (yield scene.repeatThrough(landmarks.mafiosoCheckpointFight));
 
     scene.pauseScrolling();
-    yield scene.spawn(
-      cast.leftFacingMafioso,
-      'First checkpoint mafioso',
-      SpawnBehavior.RepeatedApproach,
-    );
-    yield scene.spawn(
-      cast.leftFacingMafioso,
-      'Second checkpoint mafioso',
-      SpawnBehavior.RepeatedApproach,
-    );
-    yield scene.waitForEnemies(cast.leftFacingMafioso, 'Clear the mafiosi');
+    yield scene.spawn(mafioso, 'First checkpoint mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.RepeatedApproach,
+    });
+    yield scene.spawn(mafioso, 'Second checkpoint mafioso', {
+      from: 'right',
+      behavior: SpawnBehavior.RepeatedApproach,
+    });
+    yield scene.waitForEnemies(mafioso, 'Clear the mafiosi', { from: 'right' });
     // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
     scene.resumeScrolling();
-    yield scene.spawn(cast.scalper, 'Checkpoint scalper');
+    yield scene.spawn(scalper, 'Checkpoint scalper');
     scene.advanceCheckpoint();
   }
 
   if (entry !== 'final-encounter') {
-    yield scene.spawn(cast.rightFacingGranny, 'Checkpoint granny');
+    yield scene.spawn(granny, 'Checkpoint granny', { from: 'left' });
     do {
-      yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+      yield scene.spawn(mafioso, 'Slow mafioso wave', {
+        from: 'right',
+        behavior: SpawnBehavior.SlowApproach,
+      });
     } while (yield scene.repeatThrough(landmarks.bulldogAndRepeatedMafiosi));
 
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.bulldog, 'Bulldog');
+    yield scene.spawn(bulldog, 'Bulldog');
     do {
-      yield scene.spawn(
-        cast.leftFacingMafioso,
-        'Repeated mafioso wave',
-        SpawnBehavior.RepeatedApproach,
-      );
+      yield scene.spawn(mafioso, 'Repeated mafioso wave', {
+        from: 'right',
+        behavior: SpawnBehavior.RepeatedApproach,
+      });
     } while (yield scene.repeatThrough(landmarks.basketBallerFight));
 
-    yield* fightCheckpointGuard(scene, cast.basketBaller, {
+    yield* fightCheckpointGuard(scene, basketBaller, {
       guard: 'Basket baller checkpoint guard',
       cleared: 'Clear the basket baller',
     });
     // Stragglers time out and a scalper follows before the checkpoint is earned.
     scene.resumeScrolling();
     scene.triggerEnemyTimeouts();
-    yield scene.spawn(cast.scalper, 'Checkpoint scalper');
+    yield scene.spawn(scalper, 'Checkpoint scalper');
     scene.advanceCheckpoint();
   }
 
-  yield scene.spawn(cast.rightFacingGranny, 'Final granny');
+  yield scene.spawn(granny, 'Final granny', { from: 'left' });
   do {
-    yield scene.spawn(cast.leftFacingMafioso, 'Slow mafioso wave', SpawnBehavior.SlowApproach);
+    yield scene.spawn(mafioso, 'Slow mafioso wave', {
+      from: 'right',
+      behavior: SpawnBehavior.SlowApproach,
+    });
   } while (yield scene.repeatThrough(landmarks.motorcyclistFinale));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(cast.motorcyclist, 'Final motorcyclist');
+  yield scene.spawn(motorcyclist, 'Final motorcyclist');
 }
