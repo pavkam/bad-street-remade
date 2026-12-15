@@ -37,7 +37,7 @@ const MAX_JUMP_HEIGHT_STEP = 41;
 const HEIGHT_FRAMES_PER_STEP = 3;
 const PLAYER_FLOOR_ANIMATION_FRAME = 12;
 
-interface HorizontalExtent {
+export interface HorizontalExtent {
   /** Lower bound of the extent, in world units wrapped to the world. */
   readonly low: number;
   /** Upper bound of the extent, in world units wrapped to the world. */
@@ -113,6 +113,20 @@ export class EntityGeometry {
     return wrapPixels(width);
   }
 
+  /** Where `candidate` can be hit along x, in world units wrapped to the world. */
+  hurtExtentOf(candidate: number): HorizontalExtent {
+    const target = this.entities.slot(candidate);
+    const hurt = this.frameDefinition(target.geometryPose).hurt;
+
+    return horizontalExtent(
+      target.projectedX,
+      target.geometryFacing !== Facing.Right,
+      this.frameAnchor(target.geometryPose),
+      hurt.near,
+      hurt.far,
+    );
+  }
+
   /**
    * Does the interaction's horizontal reach touch the candidate's hurt span? The edge that
    * faces the actor is the one tested: the far edge when the candidate is left of the actor.
@@ -131,17 +145,7 @@ export class EntityGeometry {
       reach.near,
       reach.far,
     );
-    const hurt = this.frameDefinition(target.geometryPose).hurt;
-    const hurtExtent = horizontalExtent(
-      target.projectedX,
-      target.geometryFacing !== Facing.Right,
-      this.frameAnchor(target.geometryPose),
-      hurt.near,
-      hurt.far,
-    );
-
-    this.entities.interactionNear = hurtExtent.low;
-    this.entities.interactionFar = hurtExtent.high;
+    const hurtExtent = this.hurtExtentOf(candidate);
     const edge = target.projectedX < actor.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;

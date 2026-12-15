@@ -303,7 +303,6 @@ export abstract class Actor {
               )
             : linked.projectedX;
 
-        this.game.entities.interactionFar = worldCoordinate(targetX - origin);
         state.facing =
           worldCoordinate(state.projectedX - origin) >= worldCoordinate(targetX - origin)
             ? Facing.Left

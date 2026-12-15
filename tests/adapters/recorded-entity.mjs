@@ -1,6 +1,7 @@
 // Test adapter: entity records hold signed game units, the fixtures were recorded from the original
 // byte form. These helpers convert a record, or one field, between the two so expectations never
 // change. Each migrated field adds its pair here.
+import { recordedInteractionFar, recordedInteractionNear } from './recorded-interaction.mjs';
 import { pixelsFromProjected } from './projected.mjs';
 import { recordedFrame, recordedSelectorOf } from './recorded-poses.mjs';
 import { variantNumber, variantAt as variantOf } from './recorded-variants.mjs';
@@ -162,7 +163,18 @@ export function setRecordedFrameDuration(entity, duration, copy) {
 
 /** A copy of the pool with the migrated pool fields in their recorded byte form. */
 export function recordedPool(pool) {
-  return { ...pool, linkedCommandBypass: Number(pool.linkedCommandBypass) };
+  const recorded = {};
+
+  for (const [field, value] of Object.entries(pool)) {
+    recorded[field] = field === 'linkedCommandBypass' ? Number(value) : value;
+
+    if (field === 'framesPending') {
+      recorded.interactionNear = recordedInteractionNear(pool);
+      recorded.interactionFar = recordedInteractionFar(pool);
+    }
+  }
+
+  return recorded;
 }
 
 /** Sets a migrated field on a record from its recorded byte form. */
