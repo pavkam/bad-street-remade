@@ -32,7 +32,12 @@ import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import type { ScorePlayer } from '../../audio/score-player.js';
 import type { GameTiming } from '../../clock.js';
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../actors/sheets.js';
-import { type Entity, type EntityPool, heldArtwork } from '../../entities/pool.js';
+import {
+  type Entity,
+  type EntityPool,
+  heldArtwork,
+  LANE_BAND_HEIGHT,
+} from '../../entities/pool.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -53,8 +58,6 @@ const SCENE_FOREGROUND_A_COLOR = 1;
 const SCENE_FOREGROUND_B_COLOR = 0;
 const EVEN_ROW_MASK = 254;
 
-/** One band of the street (a height lane) separates the prop's anchor from its drawn row. */
-const PROP_BAND_OFFSET = 42;
 /** An entity x of eight scene units is four byte columns of the playfield. */
 const SCENE_UNITS_PER_COLUMN = 8;
 const COLUMN_UNITS = 4;
@@ -200,7 +203,7 @@ export class SceneFrames {
       // The prop stands where the first artwork cell's owner is, a row one band below the anchor.
       const changed = storeDrawnState(view, {
         previousProjectedX: viewColumn(renderer.firstBandWorldX),
-        previousY: toByte(anchorY + PROP_BAND_OFFSET),
+        previousY: toByte(anchorY + LANE_BAND_HEIGHT),
         pose: actor.shownPose,
       });
 
