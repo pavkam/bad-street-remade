@@ -1,5 +1,5 @@
 import { EntityKind } from '../game/entities/kinds.js';
-import { playerPoses } from './poses/player.js';
+import { playerPoses } from '../game/actors/player/poses.js';
 import { mafiosoPoses } from '../game/actors/mafioso/poses.js';
 import { basketBallerPoses } from '../game/actors/basket-baller/poses.js';
 import { grannyPoses } from '../game/actors/granny/poses.js';

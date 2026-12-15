@@ -1,12 +1,12 @@
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { requiredAt } from '../encoding.js';
-import { ActionMode, LinkedState, sameIdentity } from './action.js';
-import { ActorDirection, Facing } from '../entities/motion-rules.js';
-import { ControlButton } from '../input/control-button.js';
-import type { ActorFrame, ActorSequence } from './actor.js';
-import { EntityKind } from '../entities/kinds.js';
-import type { PlayerActor } from './player.js';
+import { COMBAT_MOVES } from '../../../data/actor-animations/combat.js';
+import { PLAYER_MOVES } from './moves.js';
+import { requiredAt } from '../../encoding.js';
+import { ActionMode, LinkedState, sameIdentity } from '../action.js';
+import { ActorDirection, Facing } from '../../entities/motion-rules.js';
+import { ControlButton } from '../../input/control-button.js';
+import type { ActorFrame, ActorSequence } from '../actor.js';
+import { EntityKind } from '../../entities/kinds.js';
+import type { PlayerActor } from './actor.js';
 
 /**
  * Whether the player's heading and facing disagree, which swaps the left and right controls of a

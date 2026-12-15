@@ -1,10 +1,10 @@
-import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import type { JumpArc, JumpArcs } from '../../data/actor-animations/types.js';
-import { BYTE_MASK } from '../encoding.js';
-import { wrapRows } from '../entities/coordinates.js';
-import { ActorSignal } from './action.js';
-import type { ActorSequence } from './actor.js';
-import type { PlayerActor } from './player.js';
+import { PLAYER_MOVES } from './moves.js';
+import type { JumpArc, JumpArcs } from '../../../data/actor-animations/types.js';
+import { BYTE_MASK } from '../../encoding.js';
+import { wrapRows } from '../../entities/coordinates.js';
+import { ActorSignal } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import type { PlayerActor } from './actor.js';
 
 /** Rows the player rises while a jump kick can hit. */
 const JUMP_KICK_RISE = 32;

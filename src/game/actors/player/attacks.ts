@@ -1,7 +1,7 @@
-import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
-import { ActionMode, ActorSignal, LinkedState } from './action.js';
-import type { ActorSequence } from './actor.js';
-import type { PlayerActor } from './player.js';
+import { PLAYER_MOVES } from './moves.js';
+import { ActionMode, ActorSignal, LinkedState } from '../action.js';
+import type { ActorSequence } from '../actor.js';
+import type { PlayerActor } from './actor.js';
 
 /** Player attacks: the strikes of every level and the measures they use on their target. */
 export class PlayerAttackMoves {

@@ -27,7 +27,7 @@ import {
   GrannyPurseActor,
   InvisibleProjectileActor,
 } from './props/thrown-object-actor.js';
-import { PlayerActor } from './player.js';
+import { PlayerActor } from './player/actor.js';
 
 /** The actors a game is built from: the class that plays each entity kind, keyed by kind. */
 export type ActorClasses = Readonly<Record<number, ActorClass>>;
