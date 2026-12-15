@@ -1,5 +1,11 @@
 import { requiredAt } from '../encoding.js';
-import { CGA_RGB, EGA_RGB, Picture, type Presentation } from './video-format.js';
+import {
+  CGA_COLOURS,
+  type Colour,
+  EGA_COLOURS,
+  Picture,
+  type Presentation,
+} from './video-format.js';
 
 export interface DisplayFrame {
   readonly width: number;
@@ -14,21 +20,15 @@ const BLACK_ENTRY = 0;
 const WHITE_ENTRY = 15;
 /** The bit that selects the intense half of the sixteen-colour palette. */
 const INTENSE_OFFSET = 8;
-const BITS_PER_CHANNEL = 8;
-const CHANNEL_MASK = 0xff;
 
-/** A packed 0xRRGGBB colour as red, green, blue and an opaque alpha. */
-function rgbaOf(rgb: number): number[] {
-  return [
-    rgb >>> (2 * BITS_PER_CHANNEL),
-    (rgb >>> BITS_PER_CHANNEL) & CHANNEL_MASK,
-    rgb & CHANNEL_MASK,
-    OPAQUE_ALPHA,
-  ];
+/** A colour as red, green, blue and an opaque alpha. */
+function rgbaOf({ red, green, blue }: Colour): number[] {
+  return [red, green, blue, OPAQUE_ALPHA];
 }
 
-const RGBA_COLORS = CGA_RGB.map(rgbaOf);
-const EGA_COLORS = EGA_RGB.map(rgbaOf);
+const RGBA_COLORS = CGA_COLOURS.map(rgbaOf);
+
+const EGA_COLORS = EGA_COLOURS.map(rgbaOf);
 
 /**
  * The entries of the sixteen-colour table that the three non-background CGA colours show in each
