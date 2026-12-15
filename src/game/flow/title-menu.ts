@@ -32,8 +32,8 @@ export class TitleMenu {
     }
 
     state.session.alternate.streetId = 0;
-    state.session.active.passedStageDigit = undefined;
-    state.session.alternate.passedStageDigit = undefined;
+    state.session.active.hasPassedStage = false;
+    state.session.alternate.hasPassedStage = false;
     state.session.active.completion = STAGE_HELD;
     state.session.alternate.completion = STAGE_HELD;
     state.session.selectStartingStage(state.session.menuStreet);

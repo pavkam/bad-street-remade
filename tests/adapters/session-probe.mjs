@@ -1,5 +1,6 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { fontTiles } from '../../dist/game/ui/font.js';
+import { PlayerSession } from '../../dist/game/session/players.js';
 import { opposingDirectionsHeld } from '../../dist/game/input/controls.js';
 import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
 import { completionOfByte } from './stage-completion.mjs';
@@ -74,7 +75,7 @@ export function assignPlayerState(
   }
 
   if (progress !== undefined) {
-    player.passedStageDigit = passedStageDigitOf(progress);
+    setProgress(player, progress);
   }
 
   if (stageTens !== undefined || stageOnes !== undefined) {
@@ -115,12 +116,42 @@ export function menuDeviceMarkerOf(session) {
 
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,
 // else the ASCII digit after the passed stage's ones digit (49 + digit).
+// The game keeps only whether a stage was passed; the digit is rebuilt here, following the three
+// ways the original wrote it: a stage passed (the ones digit of the stage number just completed), a
+// player switch (the incoming player's value is copied to both records) and a test setting it.
+const passedDigits = new WeakMap();
+const { advanceStageState, switchPlayerState } = PlayerSession.prototype;
+
+PlayerSession.prototype.advanceStageState = function advanceAndRememberDigit() {
+  const player = this.active;
+  const digit = player.stageNumber % 10;
+  const result = advanceStageState.call(this);
+
+  passedDigits.set(player, digit);
+
+  return result;
+};
+
+PlayerSession.prototype.switchPlayerState = function switchAndCopyDigit() {
+  const digit = passedDigits.get(this.alternate);
+  const switched = switchPlayerState.call(this);
+
+  if (switched) {
+    passedDigits.set(this.active, digit);
+    passedDigits.set(this.alternate, digit);
+  }
+
+  return switched;
+};
+
 export function progressOf(player) {
-  return player.passedStageDigit === undefined ? 0 : 49 + player.passedStageDigit;
+  return player.hasPassedStage ? 49 + (passedDigits.get(player) ?? 0) : 0;
 }
 
-export function passedStageDigitOf(progress) {
-  return progress === 0 ? undefined : progress - 49;
+/** Sets the recorded progress byte: 0 for no stage passed, else 49 + the passed stage's ones digit. */
+export function setProgress(player, progress) {
+  player.hasPassedStage = progress !== 0;
+  passedDigits.set(player, progress - 49);
 }
 
 // readActiveControls used to return the mask with whether Attack is down and the fire sample
