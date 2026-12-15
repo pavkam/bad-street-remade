@@ -1,0 +1,68 @@
+import type { ScorePlayer } from '../audio/score-player.js';
+import type { EntityAssets } from '../entities/assets.js';
+import type { EntityGeometry } from '../entities/geometry.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { RandomInteger } from '../random.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { GameHud } from '../session/hud.js';
+import type { GameInput } from '../input/controls.js';
+import type { PlayerScore } from '../session/score.js';
+import type { PlayerSession } from '../session/players.js';
+import type { StreetRegistry } from '../streets/registry.js';
+import type { ActorRoster } from './registry.js';
+import type { AssetVariantDefinition } from '../entities/artwork-rules.js';
+import type { InteractionDefinition } from './interactions.js';
+
+/**
+ * Everything an actor may use of the game, and nothing else: this is the enemy-authoring surface.
+ * GameComponents builds one context and hands it to every actor class (`ActorClass`); an actor
+ * keeps it as `game`. Each member is the narrowest slice of its subsystem that actors reach.
+ */
+export interface ActorContext {
+  /** Hit reach, by interaction id. */
+  readonly interactions: readonly InteractionDefinition[];
+  /** The artwork variants and where their pictures sit. */
+  readonly variants: readonly AssetVariantDefinition[];
+  /** The five entity slots and the counters actors share (jump momentum, reward threshold, …). */
+  readonly entities: EntityPool;
+  /** The other actors, by entity slot. */
+  readonly actors: Pick<ActorRoster, 'create' | 'get'>;
+  /** Spawning, replacing artwork and releasing an entity's artwork. */
+  readonly entityAssets: Pick<
+    EntityAssets,
+    'initializeEntityFromDescriptor' | 'releaseEntityAssetStorage' | 'replaceEntityAssetVariant'
+  >;
+  /** Anchors, frames and finding the entity an interaction reaches. */
+  readonly geometry: Pick<
+    EntityGeometry,
+    | 'findEntityForDescriptor'
+    | 'measureFarAnchor'
+    | 'measureNearAnchor'
+    | 'updateEntityFrameFromHeight'
+  >;
+  /** Sound requests and their priorities. */
+  readonly audio: Pick<
+    ScorePlayer,
+    'initializedSoundSequence' | 'sequencePriorities' | 'soundSequence'
+  >;
+  /** Awarding score. */
+  readonly score: Pick<PlayerScore, 'award'>;
+  /** Which player and street are active, and the session mode. */
+  readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal' | 'mode'>;
+  /** Street definitions, for the stage's reach. */
+  readonly streets: Pick<StreetRegistry, 'definition'>;
+  /** The controls the player's actor reads, live or from the attract demo. */
+  readonly input: Pick<GameInput, 'players' | 'readActiveControls' | 'readDemoButtons'>;
+  /** The second player's slot, for the status panel an actor addresses. */
+  readonly hud: Pick<GameHud, 'opponentSlot'>;
+  /** What an actor asks of the renderer: prop line drawing and boundary responses. */
+  readonly renderer: Pick<
+    SceneRenderer,
+    | 'drawPropWithSingleLines'
+    | 'holdBoundaryResponse'
+    | 'releaseBoundaryResponse'
+    | 'rendererResponseCount'
+  >;
+  /** The game's random source (injectable in tests). */
+  readonly randomInteger: RandomInteger;
+}

@@ -5,9 +5,9 @@ import {
   actorPoses,
   firstSpriteImage,
   spriteFiles,
+  spritePoses,
   UNINITIALIZED_POSE_GEOMETRY,
-} from '../dist/data/actor-poses.js';
-import { GAME_DEFINITIONS } from '../dist/data/definitions.js';
+} from '../dist/game/actors/sheets.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { formerImage } from './adapters/pose-pictures.mjs';
 
@@ -69,7 +69,7 @@ test('every pose is one record whose image, number and geometry agree across the
     flat.map((pose) => pose.picture),
   );
   assert.deepEqual(
-    GAME_DEFINITIONS.frames.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
+    spritePoses.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
     flat.map(({ anchor, hurt, drawn }) => ({ anchor, hurt, drawn })),
   );
 

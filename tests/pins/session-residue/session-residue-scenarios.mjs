@@ -225,7 +225,7 @@ function demoGestures() {
   const rows = [];
 
   for (const draw of [0, 3, 7, 15]) {
-    const game = new GameComponents(undefined, () => draw);
+    const game = new GameComponents(() => draw);
     const input = game.input;
     const held = [];
 
@@ -248,14 +248,14 @@ function workspaceReset() {
       lives: 4,
       streetId: 6,
       passedStageDigit: passedStageDigitOf(5),
-      difficulty: 2,
+      checkpoint: 2,
       completionCountdown: 77,
       bonusCounter: 3,
       rewardCounter: 2,
     });
     setStageNumber(player, 37);
     setScore(player, 0x12_3456);
-    player.spawnMemory.fill(9);
+    spawnMemories.set(player, '9'.repeat(ORIGINAL_SPAWN_BYTES));
   }
 
   Object.assign(session, {
@@ -349,17 +349,23 @@ function workspaceReset() {
   };
 }
 
+// The original keeps one spawn byte per spawnable actor kind in each player record. Nothing in the
+// game reads it, so the game no longer holds it; the pin keeps the bytes it set, as the fixture
+// observed them.
+const ORIGINAL_SPAWN_BYTES = 20;
+const spawnMemories = new WeakMap();
+
 function observePlayer(player, showsStage) {
   return [
     player.lives,
     player.streetId,
     progressOf(player),
-    player.difficulty,
+    player.checkpoint,
     player.completionCountdown,
     player.bonusCounter,
     player.rewardCounter,
     scoreOf(player),
-    [...player.spawnMemory].join(''),
+    spawnMemories.get(player) ?? '0'.repeat(ORIGINAL_SPAWN_BYTES),
     showsStage ? stageNumberOf(player) : null,
   ];
 }

@@ -1,4 +1,4 @@
-import { ArtworkVariant } from '../../../data/artwork-rules.js';
+import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { EntityRole } from '../../entities/entity-slots.js';
 import { Facing, FrameState } from '../../entities/motion-rules.js';
 import { requiredAt, toByte } from '../../encoding.js';

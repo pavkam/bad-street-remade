@@ -1,10 +1,10 @@
 import { EntityKind } from '../entities/kinds.js';
-import { COMBAT_MOVES } from '../../data/actor-animations/combat.js';
-import type { MoveStep } from '../../data/actor-animations/types.js';
-import { EFFECT_MOVES } from '../../data/actor-animations/effects.js';
-import { MAFIOSO_MOVES } from '../../data/actor-animations/mafioso.js';
-import { MOVEMENT_MOVES } from '../../data/actor-animations/movement.js';
-import { PLAYER_MOVES } from '../../data/actor-animations/player.js';
+import { COMBAT_MOVES } from './shared/combat-moves.js';
+import type { MoveStep } from './shared/types.js';
+import { EFFECT_MOVES } from './shared/effect-moves.js';
+import { moves as mafiosoMoves } from './mafioso/moves.js';
+import { MOVEMENT_MOVES } from './shared/movement-moves.js';
+import { moves as playerMoves } from './player/moves.js';
 import { wrapPixels } from '../entities/coordinates.js';
 import { PAGE_WIDTH } from '../world/projection.js';
 import { ActionMode, type ActionSelection, Impact } from './action.js';
@@ -153,11 +153,25 @@ export abstract class CombatantActor extends GameActor {
     yield this.refresh();
   }
 
+  /** The lifted actor is thrown down: the slam costs it health and scores for the attacker. */
+  private *slamDown(move: typeof COMBAT_MOVES.heldLiftReaction): ActorSequence {
+    this.nudge(move.slamShift);
+    yield this.presentFrame(move.slamDrop);
+    this.stopReaction('always');
+    this.hurt(move.healthCost);
+    this.award(move.scoreAward);
+
+    do {
+      yield this.presentFrame(move.slam);
+    } while (this.repeat(move.slamCycles));
+
+    this.replaceAsset(move.restoreVariant);
+  }
+
   protected *heldLiftReaction(): ActorSequence {
     const move = COMBAT_MOVES.heldLiftReaction;
 
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'finishLiftReaction',
       create: () => this.finishLiftReaction(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -167,7 +181,6 @@ export abstract class CombatantActor extends GameActor {
 
     if (this.replaceAsset(move.heldVariant)) {
       this.react('always', () => !this.linkedCommandMatches(), {
-        name: 'restoreLiftAsset',
         create: () => this.restoreLiftAsset(),
       });
       yield* this.playSteps(move.lift);
@@ -181,17 +194,7 @@ export abstract class CombatantActor extends GameActor {
           return;
         }
       } else {
-        this.nudge(move.slamShift);
-        yield this.presentFrame(move.slamDrop);
-        this.stopReaction('always');
-        this.hurt(move.healthCost);
-        this.award(move.scoreAward);
-
-        do {
-          yield this.presentFrame(move.slam);
-        } while (this.repeat(move.slamCycles));
-
-        this.replaceAsset(move.restoreVariant);
+        yield* this.slamDown(move);
       }
     }
 
@@ -217,7 +220,6 @@ export abstract class CombatantActor extends GameActor {
 
     for (;;) {
       this.react('always', () => this.linkedRecoveryReady(), {
-        name: 'finishComboReaction',
         create: () => this.finishComboReaction(),
       });
       this.state.actionMode = ActionMode.Locked;
@@ -245,7 +247,6 @@ export abstract class CombatantActor extends GameActor {
 
     this.replaceAsset(move.airborneVariant);
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'restoreAssetAndRefresh',
       create: () => this.restoreAssetAndRefresh(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -270,7 +271,6 @@ export abstract class CombatantActor extends GameActor {
     const move = COMBAT_MOVES.linkedHitReaction;
 
     this.react('always', () => !this.linkedCommandMatches(), {
-      name: 'groundAndRefresh',
       create: () => this.groundAndRefresh(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -333,7 +333,6 @@ export abstract class CombatantActor extends GameActor {
     const move = COMBAT_MOVES.heldStrikeReaction;
 
     this.react('always', () => this.linkedRecoveryReady(), {
-      name: 'finishHeldStrikeReaction',
       create: () => this.finishHeldStrikeReaction(),
     });
     this.state.actionMode = ActionMode.Locked;
@@ -397,6 +396,35 @@ export abstract class CombatantActor extends GameActor {
     }
   }
 
+  /** A fatty is too heavy to curl: it lands, or breaks free of the attacker, and the hit is over. */
+  private *fattyThrown(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
+    this.restoreMusicAfterImpactSound();
+
+    if (!this.replaceAsset(move.restoreVariant)) {
+      yield this.presentFrame(move.landing);
+      yield this.refresh();
+
+      return;
+    }
+
+    yield* this.struggleFree(move.fattyStruggle);
+  }
+
+  /** The curled variant is free: the actor curls up, hands recovery to the idle check and spins. */
+  private *curlUp(move: typeof COMBAT_MOVES.transformedHitReaction): ActorSequence {
+    if (!this.assignCurrentAssetAction()) {
+      this.nudge(move.curlShift);
+    }
+
+    this.react('always', () => this.linkedRecoveryIdle(), {
+      create: () => this.leaveTransformedHit(),
+    });
+    this.nudge(move.launchShift);
+    yield this.presentFrame(move.curlUp);
+
+    yield* this.curlSpin(move);
+  }
+
   protected *transformedHitReaction(): ActorSequence {
     const move = COMBAT_MOVES.transformedHitReaction;
 
@@ -414,33 +442,13 @@ export abstract class CombatantActor extends GameActor {
       yield this.presentFrame(move.launch);
 
       if (this.currentRoleIsFatty()) {
-        this.restoreMusicAfterImpactSound();
-
-        if (!this.replaceAsset(move.restoreVariant)) {
-          yield this.presentFrame(move.landing);
-          yield this.refresh();
-
-          return;
-        }
-
-        yield* this.struggleFree(move.fattyStruggle);
+        yield* this.fattyThrown(move);
 
         return;
       }
 
       if (this.replaceAsset(move.curledVariant)) {
-        if (!this.assignCurrentAssetAction()) {
-          this.nudge(move.curlShift);
-        }
-
-        this.react('always', () => this.linkedRecoveryIdle(), {
-          name: 'leaveTransformedHit',
-          create: () => this.leaveTransformedHit(),
-        });
-        this.nudge(move.launchShift);
-        yield this.presentFrame(move.curlUp);
-
-        yield* this.curlSpin(move);
+        yield* this.curlUp(move);
       }
 
       this.restoreAssetVariant();
@@ -458,7 +466,6 @@ export abstract class CombatantActor extends GameActor {
 
   protected *leaveTransformedHit(): ActorSequence {
     this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), {
-      name: 'restoreTransformedAsset',
       create: () => this.restoreTransformedAsset(),
     });
 
@@ -479,12 +486,12 @@ export abstract class CombatantActor extends GameActor {
     yield this.remove();
   }
 
-  protected *mafiosoWalk(): ActorSequence {
-    yield* this.presentFrames(MAFIOSO_MOVES.mafiosoWalk.stride);
+  protected *standardWalk(): ActorSequence {
+    yield* this.presentFrames(mafiosoMoves.walk.stride);
   }
 
-  protected *mafiosoExit(): ActorSequence {
-    yield* this.walkOffLeft(() => this.mafiosoWalk());
+  protected *standardExit(): ActorSequence {
+    yield* this.walkOffLeft(() => this.standardWalk());
   }
 
   protected *fourFrameExit(): ActorSequence {
@@ -514,7 +521,7 @@ export abstract class CombatantActor extends GameActor {
   }
 
   protected *heldGuard(): ActorSequence {
-    const move = PLAYER_MOVES.heldGuard;
+    const move = playerMoves.heldGuard;
 
     this.nudge(move.duck.shiftBefore);
     yield this.presentFrame(move.duck.frame);

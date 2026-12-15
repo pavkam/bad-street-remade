@@ -1,19 +1,18 @@
 import { Screen } from '../screen.js';
-import { digitTile } from '../../ui/font.js';
-import { hudInk, hudLayout, playerPanel } from '../../../data/hud-layout.js';
-import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../../data/artwork-rules.js';
+import { numberTiles } from '../../ui/font.js';
+import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
+import { NO_ARTWORK_VARIANT, NO_OWNER } from '../../entities/artwork-rules.js';
 import { screenText } from '../../ui/screen-text.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { TileGrid } from '../video-format.js';
 import { ENTITY_CAPACITY, EntityRole } from '../../entities/entity-slots.js';
 
 import type { GameComponents } from '../../components.js';
-import { stageNumberDigits } from '../../session/digits.js';
 import { drawScreenText, type InvalidateTiles } from '../tiles.js';
 import { EDGE_MASK_GLYPH } from './view.js';
 
-/** The colour slot the HUD rows and an empty scene use as background. */
-const SCENE_BACKGROUND_COLOR = 6;
+/** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
+export const SCENE_BACKGROUND_COLOR = 6;
 /** The playfield in byte columns and rows. */
 /**
  * The last 24 cells of the plane are not tiles: the glyph-255 edge mask reads its eight bytes
@@ -121,10 +120,10 @@ export class SceneSetup {
     const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
       .stageOnes;
 
-    const { tens, ones } = stageNumberDigits(this.game.session.active.stageNumber);
+    const [tens, ones] = numberTiles(this.game.session.active.stageNumber, STAGE_NUMBER_CELLS);
 
-    this.game.renderer.primaryTiles[destination] = digitTile(ones);
-    this.game.renderer.primaryTiles[destination - 1] = tens + Number(tens !== 0);
+    this.game.renderer.primaryTiles[destination] = ones ?? 0;
+    this.game.renderer.primaryTiles[destination - 1] = tens ?? 0;
     this.game.renderer.primaryTiles[other - 1] = 0;
     this.game.renderer.primaryTiles[other] = 0;
   }

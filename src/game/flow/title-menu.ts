@@ -1,18 +1,26 @@
 import type { BadstrGame } from '../controller.js';
+import type { GameComponents } from '../components.js';
+import { GameParameters } from '../parameters.js';
 import { STAGE_HELD_COUNTDOWN } from '../session/stage-completion.js';
 import { drawScreenText } from '../rendering/tiles.js';
-import { hudInk, hudLayout } from '../../data/hud-layout.js';
+import { hudInk, hudLayout } from '../ui/hud-layout.js';
 import { otherInputDevice } from '../input/controls.js';
 import { screenText } from '../ui/screen-text.js';
 
-/** Scene updates between menu polls. */
-const MENU_POLL_UPDATES = 3;
-/** Menu polls (three updates each) without a key before the attract demo starts. */
-const MENU_IDLE_ROUNDS_BEFORE_DEMO = 160;
+/** What the title menu needs of the game: its polling, drawing and the session components. */
+export type TitleMenuContext = Pick<
+  BadstrGame,
+  'boundary' | 'invalidateTiles' | 'pollKey' | 'readFire' | 'renderFrame'
+> & {
+  readonly components: Pick<
+    GameComponents,
+    'session' | 'input' | 'timing' | 'scenes' | 'renderer' | 'hud'
+  >;
+};
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
 export class TitleMenu {
-  constructor(private readonly game: BadstrGame) {}
+  constructor(private readonly game: TitleMenuContext) {}
 
   async run(): Promise<void> {
     this.game.boundary('menu.enter');
@@ -108,7 +116,7 @@ export class TitleMenu {
     const state = this.game.components;
 
     for (;;) {
-      state.timing.waitCountdown = MENU_POLL_UPDATES;
+      state.timing.waitCountdown = GameParameters.menu.pollUpdates;
       const fire = this.game.readFire();
       const key = fire ? undefined : this.game.pollKey();
 
@@ -126,7 +134,7 @@ export class TitleMenu {
 
       state.session.attractCountdown++;
 
-      if (state.session.attractCountdown === MENU_IDLE_ROUNDS_BEFORE_DEMO) {
+      if (state.session.attractCountdown === GameParameters.menu.idlePollsBeforeDemo) {
         state.session.savedPlayerCountBeforeDemo = state.session.playerCount;
         state.session.playerCount = 0;
         state.session.active.streetId = 0;

@@ -74,7 +74,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     /StageStep|legacy|stageScriptCursor|savedReturn|progressSnapshot|Bytecode/,
   );
   assert.ok(inputs.includes('src/game/scripting.ts'));
-  assert.ok(inputs.includes('src/game/actors/player.ts'));
+  assert.ok(inputs.includes('src/game/actors/player/actor.ts'));
 
   for (const name of [
     'mafioso',
@@ -91,7 +91,17 @@ test('production functions and browser dependencies contain no CPU execution sca
     'speech-bubble',
     'motorcyclist',
   ]) {
-    assert.ok(inputs.includes(`src/game/actors/${name}.ts`));
+    const squash = (text) => text.replace(/[^a-z]/g, '');
+
+    assert.ok(
+      inputs.some(
+        (file) =>
+          file.startsWith('src/game/actors/') &&
+          (squash(file).includes(squash(name)) ||
+            file.startsWith(`src/game/actors/${name.split('-')[0]}/`)),
+      ),
+      name,
+    );
   }
 
   for (const file of files('src/game').filter((file) => file.endsWith('.ts'))) {
@@ -126,7 +136,7 @@ test('production functions and browser dependencies contain no CPU execution sca
     );
   }
 
-  const actor = readFileSync('src/game/actors/speech-bubble.ts', 'utf8');
+  const actor = readFileSync('src/game/actors/props/speech-bubble-actor.ts', 'utf8');
 
   assert.doesNotMatch(
     actor,

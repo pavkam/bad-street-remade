@@ -5,9 +5,20 @@ engine, renderer or entity pool changes. [`tests/synthetic-enemy.test.mjs`](../t
 is the worked example: a "brawler" that reuses the mafioso's sprites, walks at the player, strikes
 once with a new hit and leaves. Every snippet below is from the real code or from that test.
 
+## Files an enemy touches
+
+| What                                | File                                                                                                                                                                | Kind             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Pictures, anchors, hit areas        | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
+| Moves (timed poses, sounds, scores) | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
+| Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/game/actors/families.ts`, `src/game/entities/entry.ts`                                                                    | authored content |
+| Which artwork region it uses        | `src/game/entities/artwork-rules.ts`, `src/game/actors/families.ts`                                                                                                 | engine rule      |
+| What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
+| Its behaviour                       | `src/game/actors/<family>/actor.ts`, registered in `actors/registry.ts`                                                                                             | code             |
+
 ## 1. Poses
 
-A sprite sheet is `poseSheet(folder, poses)` (defined in `src/data/poses/sheet.ts`), authored in the family file under `src/data/poses/` and assembled into `actorPoses` by `src/data/actor-poses.ts`. Each pose name is also its
+A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and assembled into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
 bitmap (`WalkWide` is `mafioso/walk-wide.bmp`), and **the order of the poses is the pose number**,
 so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 
@@ -23,32 +34,32 @@ so never sort one. Each pose carries three pieces of geometry (`PoseGeometry`):
 `poseSheet` turns each pose into one record, `{ image, anchor, hurt, drawn }`, in `actorPoses[kind].poses`.
 `actorPoses[kind].frames` is the pose's number local to its sheet.
 
-A sheet that takes part in the shared hit reactions must put its reaction poses at the `ReactionSlot`
-numbers: `stance` 0, `walkSecond` 1, `walkThird` 2, `recoil` 4, `grounded` 5, `reel` 6, `head` 8, `flinch` 9
-(`tests/reaction-slots.test.mjs` lists them per sheet). A sheet that does not use the shared reactions
-is free of this. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
-the mafioso's role: `roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }]`.
+A sheet that takes part in the shared hit reactions declares which of its poses plays each
+`ReactionRole` (`stance`, `walkSecond`, `walkThird`, `walkFourth`, `recoil`, `grounded`, `reel`, `head`,
+`flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseSelector`
+resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
+sheet pose by its number (`frames.WalkWide`), a role (`'recoil'`) or a pose borrowed from another sheet
+(`{ borrowed: { sheet, pose } }`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it; the test does so by copying
+the mafioso's role (`firstFrame` and artwork of `rolesOf(FAMILIES)[EntityKind.Mafioso]`).
 
 A role (`EntityRoleDefinition`) is `{ assetVariant, firstFrame }`: the artwork variant that decides the
-sprite budget region and lanes (`src/data/artwork-rules.ts`), and the global image number of pose 0.
+sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the global image number of pose 0.
 A new enemy with new pictures needs its sheet added to `actorPoses`, its bitmaps under
 `assets/graphics/sprites/<name>/`, and a variant whose region does not overlap one that can be on
 screen with it. That part belongs to the asset pipeline.
 
 ## 2. Moves
 
-A move is a named list of timed poses. `pose(image, duration, motion)` holds a pose for `duration`
-updates; `groundedPose` also drops the actor to ground level; `aloft` and `displaced` move it
-vertically. `motion` defaults to `'preserve'` (keep the current speed); `'stop'` halts the actor, and `{ speed }` sets it. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
-`src/data/actor-animations/mafioso.ts`:
+A move is a named list of steps. `step(image, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `MoveStep`s. From
+`src/game/actors/mafioso/moves.ts`:
 
 ```ts
 export const MAFIOSO_MOVES = {
-  mafiosoWalk: {
+  walk: {
     stride: [
-      groundedPose(poses.WalkWide, 2, { speed: 3.75 }),
-      pose(poses.WalkUpright, 2),
-      pose(poses.WalkStep, 2),
+      step(poses.WalkWide, { hold: 2, ground: true, speed: 3.75 }),
+      step(poses.WalkUpright, { hold: 2 }),
+      step(poses.WalkStep, { hold: 2 }),
     ],
   },
   ...
@@ -66,7 +77,7 @@ Moves hold data. Decisions stay in the behaviour class.
 ## 3. Hits
 
 A hit is what an attack reaches and does. The registered form is `InteractionDefinition`
-(`src/data/hits.ts`):
+(`src/game/actors/interactions.ts`):
 
 ```ts
 { height: -20 & 255, near: 12, far: 25, action: Impact.Combination, damage: 1 }
@@ -77,10 +88,10 @@ A hit is what an attack reaches and does. The registered form is `InteractionDef
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
   height grows downward, so above the ground is negative**.
 - The game stores them as bytes, so a registered definition writes a negative value as a byte
-  (`-20 & 255`). The built-in `HITS` table in `src/data/hits.ts` is written signed and converted by
-  `INTERACTION_TABLE`; a new enemy pushes the byte form onto `definitions.interactions`.
-- The hit's id is its index in `definitions.interactions`. It is also what the struck actor remembers as
-  the hit that struck it. The test takes the next free id: `GAME_DEFINITIONS.interactions.length`.
+  (`-20 & 255`). The built-in `HITS` table in `src/game/actors/interactions.ts` is written signed and converted by
+  `INTERACTION_TABLE`; a family's `hits` are written signed like the built-in ones, and `interactionsOf(families)` converts them.
+- The hit's id is its index in `interactionsOf(families)`. It is also what the struck actor remembers as
+  the hit that struck it. The test takes the next free id: `interactionsOf(FAMILIES).length`.
 - `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
   `damage` is the health it costs the player. Both must be set; a hit without damage is a
   missing-data error when the player reacts to it.
@@ -125,16 +136,16 @@ class BrawlerActor extends CombatantActor {
       create: () => this.strike(),
     });
     for (;;) {
-      for (const frame of MAFIOSO_MOVES.mafiosoWalk.stride) {
+      for (const frame of MAFIOSO_MOVES.walk.stride) {
         yield this.presentFrame(frame);
       }
     }
   }
 
   *strike() {
-    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[1]);
+    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[1]);
     this.interact({ definition: BRAWLER_HIT });
-    yield this.presentFrame(MAFIOSO_MOVES.mafiosoWalk.stride[2]);
+    yield this.presentFrame(MAFIOSO_MOVES.walk.stride[2]);
     yield this.remove();
   }
 }
@@ -153,41 +164,48 @@ injects its random source and the replays rely on the order of draws.
 
 ## 6. Registering
 
-A game is built from three things, all injectable. Nothing global is edited:
+A game is built from its families of actors (and its streets), both injectable. Nothing global is
+edited. A family (`ActorFamily` in `src/game/actors/families.ts`) brings its kinds, the presets it
+spawns and its hits; the game derives its roles, spawn presets, hit table and actor classes from the
+list it is given:
 
 ```js
-const definitions = {
-  ...GAME_DEFINITIONS,
-  roles: [...GAME_DEFINITIONS.roles, { ...MAFIOSO }],
+const BRAWLER = {
+  kinds: {
+    [BRAWLER_KIND]: {
+      actor: BrawlerActor,
+      artwork: MAFIOSO.assetVariant,
+      firstFrame: MAFIOSO.firstFrame,
+    },
+  },
   spawns: {
-    ...GAME_DEFINITIONS.spawns,
     [BRAWLER_PRESET]: {
       role: BRAWLER_KIND,
       health: 2,
       entry: { sceneX: 380, facing: Facing.Left },
     },
   },
-  interactions: [...GAME_DEFINITIONS.interactions, BRAWLER_HIT_DEFINITION],
+  hits: {
+    [BRAWLER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 },
+  },
 };
-new GameComponents(definitions, random, {
-  actorClasses: { ...ACTOR_CLASSES, [BRAWLER_KIND]: BrawlerActor },
-});
+new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Kind.** `Entity.role`, `ActorSpawn.role` and `definitions.roles` are indexed by kind number. The next
-  free kind is the length of `roles`, and `actorClasses` must hold the class under the same key (the
-  roster reads `actorClasses[role]`; `ACTOR_CLASSES` is a `Record` keyed by `EntityKind`, so a built-in kind cannot be left out).
-- **Preset.** `definitions.spawns` is keyed by preset number; `ActorSpawn` has the kind, starting
-  health, entry position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors
-  with a timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.
-- **Constructor.** `GameComponents(definitions?, randomInteger?, { streets?, actorClasses? })`. The defaults
-  are the shipped game, so existing callers are unaffected.
+- **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are indexed by kind number. The next free
+  kind is the number of kinds in `FAMILIES`; the family's `kinds` entry holds the actor class, the
+  artwork variant and (for a sheet of its own) where its poses start (`firstFrame`).
+- **Preset.** `spawns` is keyed by preset number; `ActorSpawn` has the kind, starting health, entry
+  position and facing, and `timeoutSteps` (one step per sixteen entity updates) for actors with a
+  timer. An unknown preset throws `RangeError('Missing spawn preset ...')`.
+- **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`. The defaults are the
+  shipped game, so existing callers are unaffected.
 
 ## 7. Spawning from a scenario
 
 Streets are authored as stage generators in `src/scenarios/` and registered through `StreetRegistry`
-(see `tests/synthetic-street.test.mjs`). A scenario asks for a preset, and the pool initializes the
-entity from `definitions.spawns`, which in turn builds the actor from `actorClasses`. A test can skip the
+(see `tests/synthetic-street.test.mjs`). A scenario asks for a family (`scene.spawn(mafioso, label, { from: 'left' })`), and the pool initializes the
+entity from the game's spawns, which in turn builds the actor from its kind's class. A test can skip the
 street and initialize the slot directly:
 
 ```js
@@ -213,7 +231,7 @@ game.frames.updateEntitySpriteFrames();
 Assert on state, not on the implementation: the enemy moved, the hit descriptor reached the player,
 health fell, the role became `EntityRole.Unused`, the drawn frame is `firstFrame + frameSelector`. Positions
 and `projectedX` only advance when the geometry step runs, so leave it in the loop. Also assert that the
-shipped definitions and class list are unchanged. For anything that reaches the picture or sound, run
+shipped families are unchanged. For anything that reaches the picture or sound, run
 `npm run verify` and `npm run test:e2e:browser`; a change to an existing enemy needs
 `npm run verify:reference` as well.
 
@@ -248,3 +266,11 @@ These come from the original and are covered by replays and the reference. They 
 - **Units.** `x` and `y` are unsigned positions in wrapping spaces (x 0..511, y 0..255) and the wrap is
   observable. `direction`, `side`, `horizontalDelta` and `linkedAnchorDelta` are signed; use
   `ActorDirection.Right/Left` and `nudge`, not byte arithmetic.
+
+## What the bitmaps can and cannot tell
+
+A pose's drawn width and height come from its bitmap. The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`). Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line. `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
+
+## What an actor may use of the game
+
+An actor reaches the game only through its `game`, an `ActorContext` (`src/game/actors/context.ts`) that `GameComponents` builds once and hands to every `ActorClass`. It names the whole authoring surface: the definition tables for hit reach and artwork, the entity pool, the other actors by slot, spawning and artwork replacement, geometry (anchors, frames, who a hit reaches), sound requests, scoring, the active player and street, the controls the player's actor reads, the renderer's boundary responses and prop drawing, and the random source. Each member is the narrowest slice of its subsystem; a family that needs more adds the member to `ActorContext`, which is the one place the surface grows, and the compiler rejects any other reach into the game.

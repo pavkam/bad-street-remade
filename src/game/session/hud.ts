@@ -1,19 +1,17 @@
-import { ArtworkVariant } from '../../data/artwork-rules.js';
-import { hudInk, hudLayout, playerPanel } from '../../data/hud-layout.js';
-import { screenText } from '../ui/screen-text.js';
+import { ArtworkVariant } from '../entities/artwork-rules.js';
+import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
+import { numberTiles } from '../ui/font.js';
+import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import { ENTITY_CAPACITY, isUnusedEntityRole } from '../entities/entity-slots.js';
 import { isNoScore, NO_SCORE } from './score-value.js';
-import { clockDigits } from './digits.js';
+import { GameParameters } from '../parameters.js';
+import { PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_FINISHED_COUNTDOWN } from './stage-completion.js';
 
-/** Updates the panel waits before it looks for another opponent once it has none. */
-const OPPONENT_SEARCH_DELAY_UPDATES = 9;
-
-/** The low-time warning flashes only once the tens and hundreds digits are both zero. */
-const SECONDS_BELOW_WARNING_LIMIT = 10;
-
-import type { GameComponents } from '../components.js';
+import type { PlayerSession } from './players.js';
+import type { EntityPool } from '../entities/pool.js';
+import type { HighScores } from './high-scores.js';
 import {
   drawLivesBar,
   type DrawnLivesBar,
@@ -22,7 +20,24 @@ import {
   drawStaminaBarFill,
   drawStaminaBarFrame,
   type InvalidateTiles,
+  type TileContext,
 } from '../rendering/tiles.js';
+
+/** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
+export type GameHudContext = TileContext &
+  ScreenTextContext & {
+    readonly session: Pick<
+      PlayerSession,
+      | 'mode'
+      | 'active'
+      | 'alternate'
+      | 'activePlayerOrdinal'
+      | 'playerCount'
+      | 'stageSecondsRemaining'
+    >;
+    readonly entities: Pick<EntityPool, 'items' | 'playerEntitySlot'>;
+    readonly highScores: Pick<HighScores, 'entries'>;
+  };
 
 /** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
 export class GameHud {
@@ -40,7 +55,7 @@ export class GameHud {
   turnPlayer = 1;
   /** The stage number the "STAGE nn" label shows. */
   labelledStageNumber = 0;
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: GameHudContext) {}
 
   resetForNewSession(): void {
     this.opponentSlot = 0;
@@ -84,14 +99,11 @@ export class GameHud {
   }
 
   updateStageTimerTiles(invalidate: InvalidateTiles): void {
-    const { hundreds, tens, ones } = clockDigits(this.game.session.stageSecondsRemaining);
-    const places = [hundreds, tens, ones];
+    // The clock is a right-aligned number: leading zeros stay blank and the ones place always shows.
+    const tiles = numberTiles(this.game.session.stageSecondsRemaining, hudLayout.timer.digits);
 
     for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-      const value = requiredAt(places, digit);
-      // Leading zeros stay blank; the ones place always shows.
-      const increment = digit === hudLayout.timer.digits - 1 || hundreds !== 0 || value >= 1;
-      const tile = value + Number(increment);
+      const tile = requiredAt(tiles, digit);
 
       if (requiredAt(this.game.renderer.primaryTiles, hudLayout.timer.at + digit) === tile) {
         continue;
@@ -115,7 +127,7 @@ export class GameHud {
   blinkLowTimeWarning(invalidate: InvalidateTiles): void {
     if (
       this.game.session.mode.kind === 'attract' ||
-      this.game.session.stageSecondsRemaining >= SECONDS_BELOW_WARNING_LIMIT
+      this.game.session.stageSecondsRemaining >= GameParameters.hud.lowTimeSeconds
     ) {
       return;
     }
@@ -126,7 +138,7 @@ export class GameHud {
       return;
     }
 
-    this.warningCountdown = hudLayout.timer.updatesBetweenFlashes - 1;
+    this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
     const color = requiredAt(this.game.renderer.overlayTiles, hudLayout.timer.at) ^ hudInk.text;
 
     this.game.renderer.overlayTiles.fill(
@@ -202,7 +214,7 @@ export class GameHud {
       }
 
       this.opponentSlot = entity;
-      this.opponentCountdown = OPPONENT_SEARCH_DELAY_UPDATES;
+      this.opponentCountdown = GameParameters.hud.opponentSearchDelayUpdates;
       break;
     }
   }
@@ -267,14 +279,11 @@ export class GameHud {
       this.drawStartingPanels(invalidate);
     }
 
-    this.game.session.active.spawnMemory.fill(0);
-    this.game.session.alternate.spawnMemory.fill(0);
-
     for (const player of [this.game.session.active, this.game.session.alternate]) {
       player.bonusCounter = 0;
       player.rewardCounter = 0;
       player.score = NO_SCORE;
-      player.difficulty = 0;
+      player.checkpoint = 0;
       player.completionCountdown = STAGE_FINISHED_COUNTDOWN;
     }
 
@@ -285,17 +294,17 @@ export class GameHud {
 
   /** Give both players five lives and draw the lives, timer, stamina frame and high-score leader. */
   private drawStartingPanels(invalidate: InvalidateTiles): void {
-    this.game.session.active.lives = 5;
-    this.game.session.alternate.lives = 5;
+    this.game.session.active.lives = GameParameters.player.startingLives;
+    this.game.session.alternate.lives = GameParameters.player.startingLives;
 
     if (this.game.session.playerCount !== 1) {
-      this.game.session.activePlayerOrdinal = 2;
+      this.game.session.activePlayerOrdinal = PlayerOrdinal.Second;
       this.drawActivePlayerLives(invalidate);
     } else {
       drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.singlePlayerBlank);
     }
 
-    this.game.session.activePlayerOrdinal = 1;
+    this.game.session.activePlayerOrdinal = PlayerOrdinal.First;
     this.drawActivePlayerLives(invalidate);
 
     this.game.session.stageSecondsRemaining = 0;

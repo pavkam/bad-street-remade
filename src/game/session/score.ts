@@ -1,6 +1,7 @@
-import { MAX_PLAYER_LIVES } from './players.js';
+import { GameParameters } from '../parameters.js';
 import { SoundSequence } from '../audio/sound-cues.js';
-import type { GameComponents } from '../components.js';
+import type { ScorePlayer } from '../audio/score-player.js';
+import type { PlayerSession } from './players.js';
 import type { DrawnLivesBar } from '../rendering/tiles.js';
 import {
   additionForHundreds,
@@ -11,9 +12,10 @@ import {
   type Score,
   type ScoreAddition,
 } from './score-value.js';
-import { clockDigits } from './digits.js';
 
-const TIME_BONUS_ROUNDS = 10;
+/** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
+const DECIMAL_BASE = 10;
+const HUNDRED = 100;
 
 /**
  * Verified original behaviour (executable's time-bonus loop; see tests/time-bonus-cases.mjs):
@@ -40,9 +42,15 @@ export interface ScoreResult {
   score: Score;
 }
 
+/** What scoring reads of the game: the players, and the sound sequence it requests. */
+export interface PlayerScoreContext {
+  readonly session: Pick<PlayerSession, 'active'>;
+  readonly audio: Pick<ScorePlayer, 'soundSequence'>;
+}
+
 /** Adds points to the active player, awards the time bonus and grants extra lives. */
 export class PlayerScore {
-  constructor(readonly game: GameComponents) {}
+  constructor(private readonly game: PlayerScoreContext) {}
   /**
    * Credit the seconds left on the clock, ten rounds of ones, tens and hundreds additions.
    * The original ties this loop to the lives panel. A bonus life during an addition redraws the
@@ -50,8 +58,10 @@ export class PlayerScore {
    * (no active player ordinal) never redraws, so all ten rounds always run.
    */
   awardTimeBonus(seconds: number, redrawLives: () => DrawnLivesBar | undefined): void {
-    const { hundreds, tens, ones } = clockDigits(seconds);
-    let roundsLeft = TIME_BONUS_ROUNDS;
+    const hundreds = Math.floor(seconds / HUNDRED) % DECIMAL_BASE;
+    const tens = Math.floor(seconds / DECIMAL_BASE) % DECIMAL_BASE;
+    const ones = seconds % DECIMAL_BASE;
+    let roundsLeft: number = GameParameters.timeBonus.rounds;
 
     const credit = (addition: ScoreAddition): number => {
       let barCell: number = LivesBarRedrawRule.noRedrawCell;
@@ -82,7 +92,8 @@ export class PlayerScore {
     const { active } = this.game.session;
 
     active.score = addWithDecimalAdjust(active.score, addition);
-    const bonusLife = isInExtraLifeBand(active.score) && active.lives !== MAX_PLAYER_LIVES;
+    const bonusLife =
+      isInExtraLifeBand(active.score) && active.lives !== GameParameters.player.maxLives;
 
     if (bonusLife) {
       active.lives++;

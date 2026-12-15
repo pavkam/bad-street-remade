@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 export async function captureOverlaps(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
   const { BadstrGame } = await module('game/controller.js');
-  const { PlayerActor } = await module('game/actors/player.js');
+  const { PlayerActor } = await module('game/actors/player/actor.js');
   const rows = [];
 
   for (let lead = 1; lead <= 23; lead++) {

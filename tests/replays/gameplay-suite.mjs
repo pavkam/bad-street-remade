@@ -47,7 +47,7 @@ function checkEnding(scenario, frame, { session, entities, stage, camera }, wher
   }
 
   if (frame === arrival) {
-    assert.equal(player.difficulty, 0, `${where}: successor opening checkpoint`);
+    assert.equal(player.checkpoint, 0, `${where}: successor opening checkpoint`);
     assert.equal(player.stageNumber, display, `${where}: displayed stage`);
   }
 }
@@ -65,7 +65,7 @@ function checkFrame(scenario, frame, components, where) {
 
   if (frame === 1) {
     assert.equal(player.streetId, scenario.level, `${where}: entered level`);
-    assert.equal(player.difficulty, scenario.checkpoint, `${where}: entered checkpoint`);
+    assert.equal(player.checkpoint, scenario.checkpoint, `${where}: entered checkpoint`);
   }
 
   if (!mark && !checkDrops) {
@@ -84,7 +84,7 @@ function checkFrame(scenario, frame, components, where) {
   if (mark) {
     const actual = {
       level: player.streetId,
-      checkpoint: player.difficulty,
+      checkpoint: player.checkpoint,
       lives: player.lives,
       worldColumn: camera.worldColumn,
       health: entities.items[entities.playerEntitySlot].health,
@@ -140,7 +140,7 @@ export function defineGameplayReplays(shard, shards) {
         scenarios
           .filter((scenario) => scenario.start === 'opening' && scenario.ending)
           .map(({ id }) => id),
-        ['clear-4', 'clear-5', 'clear-7', 'clear-6', 'clear-10'],
+        ['clear-4', 'clear-5', 'clear-7', 'clear-6', 'clear-10', 'clear-8'],
       );
     });
   }

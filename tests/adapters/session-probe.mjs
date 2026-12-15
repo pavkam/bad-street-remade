@@ -41,8 +41,16 @@ export function stageNumberOf(player) {
 
 // Recorded entry states hold the displayed ASCII digits, as the original kept them.
 // Recorded entry states and fixtures name the street `variant` (and `level`); the player calls it streetId.
-export function assignPlayerState(player, { stageTens, stageOnes, progress, variant, ...rest }) {
+export function assignPlayerState(
+  player,
+  { stageTens, stageOnes, progress, variant, difficulty, ...rest },
+) {
   Object.assign(player, rest);
+
+  // The original calls the restart point of the street its difficulty.
+  if (difficulty !== undefined) {
+    player.checkpoint = difficulty;
+  }
 
   if (variant !== undefined) {
     player.streetId = variant;

@@ -104,3 +104,10 @@ test('malformed patch declarations and settings identify the original line', () 
     );
   }
 });
+
+test('patch glide and vibrato may be written in whole frequency units', () => {
+  const patches = parseInstruments('patches', 'patch bend\n  glide=4units vibrato=30units/4steps');
+
+  assert.equal(patches.get('bend').glideHz, 0.24453204996438466);
+  assert.equal(patches.get('bend').vibrato.stepHz, 1.833990374732885);
+});

@@ -171,7 +171,7 @@ function extents(game) {
 }
 
 export function captureGeometry() {
-  const game = new GameComponents(undefined, () => 0);
+  const game = new GameComponents(() => 0);
   const random = lcg(223);
   const chains = Object.fromEntries(
     Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),
