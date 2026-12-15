@@ -23,13 +23,13 @@ Pass a tape ID as the last argument to capture both profiles of one tape. The mo
 `captureObservations(referenceRoot, scenarioId?)`, returning the same `{version, records}` object.
 Per-route legacy checks go to stderr. Before loading game code, the reader checks the tag commit,
 compares tracked build and replay inputs with `HEAD`, and verifies the seven original SHA-256 values
-in the tag's `decompiled/executable.json`. The tagged test suite can write its production report
-under `docs/verification` in the disposable clone.
+in the tag's decompiled/executable.json. The tagged test suite can write its production report
+under docs/verification in the disposable clone.
 
 ## Sources and units
 
 **Gameplay.** A worker observes `createSceneReference().readVideo()` in the unchanged tagged
-`tests/replays/capture-original.mjs`. The recorder calls it at instruction 0658 after a render at
+tests/replays/capture-original.mjs (in the tag). The recorder calls it at instruction 0658 after a render at
 7AE7 and handles keyboard-interrupt revisits. Its checks retain the accepted x86 random requests
 at 0082, ordered state, raw 16,384-byte CGA banks and 64,000 EGA color indices. The seven originals,
 input routes, entry writes and scripted end-of-wave overrides all come from the tag.
