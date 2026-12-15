@@ -32,7 +32,7 @@ test('stage start label blanks a zero tens digit', () => {
   for (const stage of [0, 5, 10, 42, 99]) {
     const state = new GameComponents();
 
-    state.hud.labelledStageNumber = stage;
+    state.labels.labelledStageNumber = stage;
     assert.deepEqual(liveTiles(screenText.stageStart, state), [
       stage < 10 ? 0 : 48 + Math.floor(stage / 10) - 47,
       48 + (stage % 10) - 47,
@@ -43,8 +43,8 @@ test('stage start label blanks a zero tens digit', () => {
 test('turn label and leader initials follow their domain values', () => {
   const state = new GameComponents();
 
-  state.hud.turnPlayer = 2;
+  state.labels.turnPlayer = 2;
   assert.deepEqual(liveTiles(screenText.playerTurn, state), [50 - 47]);
-  state.hud.leaderName = 'A Z';
+  state.labels.leaderName = 'A Z';
   assert.deepEqual(liveTiles(screenText.leader, state), [18, 0, 43]);
 });

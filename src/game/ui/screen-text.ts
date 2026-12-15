@@ -1,5 +1,5 @@
-import type { GameHud } from '../session/hud.js';
 import type { PlayerSession } from '../session/players.js';
+import type { ScreenLabels } from './screen-labels.js';
 import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
@@ -8,7 +8,7 @@ import { TileGrid } from '../rendering/video-format.js';
 /** What the live glyphs read of the game: the menu choices and the HUD labels. */
 export interface ScreenTextContext {
   readonly session: Pick<PlayerSession, 'menuStreet' | 'menuPlayers'>;
-  readonly hud: Pick<GameHud, 'turnPlayer' | 'labelledStageNumber' | 'leaderName'>;
+  readonly labels: ScreenLabels;
 }
 
 type LiveGlyph = (game: ScreenTextContext) => number;
@@ -49,16 +49,16 @@ const playerCount: LiveGlyph = (game) => digitTile(game.session.menuPlayers);
 /** "PLAYER" takes an S unless exactly one player is chosen. */
 const plural: LiveGlyph = (game) =>
   game.session.menuPlayers === 1 ? GlyphTile.blank : characterTile('S');
-const activePlayer: LiveGlyph = (game) => digitTile(game.hud.turnPlayer);
+const activePlayer: LiveGlyph = (game) => digitTile(game.labels.turnPlayer);
 /** The stage label is the stage number in two cells; a zero tens digit stays blank. */
 const stageDigit =
   (cell: number): LiveGlyph =>
   (game) =>
-    numberTiles(game.hud.labelledStageNumber, STAGE_NUMBER_CELLS).at(cell) ?? GlyphTile.blank;
+    numberTiles(game.labels.labelledStageNumber, STAGE_NUMBER_CELLS).at(cell) ?? GlyphTile.blank;
 const initial =
   (index: number): LiveGlyph =>
   (game) =>
-    characterTile(game.hud.leaderName.charAt(index));
+    characterTile(game.labels.leaderName.charAt(index));
 
 // ---- The title menu ----------------------------------------------------------------------------
 

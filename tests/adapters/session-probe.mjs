@@ -258,8 +258,8 @@ export function nameTilesOf(name) {
 }
 
 // The leader's initials as stored characters (font tile + 47).
-export function leaderCharactersOf(hud) {
-  return fontTiles(hud.leaderName).map((tile) => tile + 47);
+export function leaderCharactersOf(labels) {
+  return fontTiles(labels.leaderName).map((tile) => tile + 47);
 }
 
 // The ASCII digits the stage panel shows for a player's stage number.
