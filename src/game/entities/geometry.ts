@@ -168,11 +168,12 @@ export class EntityGeometry {
     const ground = target.groundRow;
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
-    const reachHeight = wrapRows(
-      wrapRows(toWorldUnits(reach.height)) + this.entities.slot(entity).groundRow,
-    );
+    const attackerGround = this.entities.slot(entity).groundRow;
+    const reachTop = wrapRows(wrapRows(toWorldUnits(reach.height)) + attackerGround);
+    const reachBottom = wrapRows(wrapRows(toWorldUnits(reach.heightBottom)) + attackerGround);
 
-    return reachHeight >= highEdge && reachHeight <= lowEdge;
+    // A strike at one height has its top and bottom meet, which is the original's single test.
+    return reachBottom >= highEdge && reachTop <= lowEdge;
   }
 
   candidateAcceptsInteractionAction(candidate: number, interactionAction: Impact): boolean {
