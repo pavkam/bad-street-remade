@@ -1,4 +1,4 @@
-import { recordedFrame } from '../adapters/recorded-poses.mjs';
+import { recordedFrame } from '../adapters/recorded/recorded-poses.mjs';
 import { byteOfCompletion } from '../adapters/stage-completion.mjs';
 import assert from 'node:assert/strict';
 import { scoreOf } from '../adapters/session-probe.mjs';

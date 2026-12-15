@@ -1,19 +1,19 @@
-import { recordedInteractionFar } from './recorded-interaction.mjs';
+import { recordedInteractionFar } from './recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
-import { recordedEntity } from './recorded-entity.mjs';
-import { recordedVariants, variantNumber } from './recorded-variants.mjs';
+import { recordedEntity } from './recorded/recorded-entity.mjs';
+import { recordedVariants, variantNumber } from './recorded/recorded-variants.mjs';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   identityOfPose,
   localNumber,
   selectorOfPose,
-} from './pose-numbers.mjs';
+} from './recorded/pose-numbers.mjs';
 import {
   RECORDED_GUARD_SLOTS,
   RECORDED_RECOVERY_SLOTS,
   RECORDED_THROWN_SLOTS,
-} from './recorded-selectors.mjs';
-import { recordedSelectorOf } from './recorded-poses.mjs';
+} from './recorded/recorded-selectors.mjs';
+import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
 import { EntityKind } from '../../dist/game/entities/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import { GameComponents } from '../../dist/game/components.js';

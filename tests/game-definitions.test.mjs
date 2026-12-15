@@ -1,13 +1,13 @@
-import { recordedSpawn } from './adapters/recorded-spawns.mjs';
-import { recordedRoles, recordedVariantTable } from './adapters/recorded-variants.mjs';
+import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
+import { recordedRoles, recordedVariantTable } from './adapters/recorded/recorded-variants.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { actorSpawns, FAMILIES, interactionsOf, rolesOf } from '../dist/game/actors/families.js';
 import { actorPoses, spritePoses } from '../dist/game/actors/sheets.js';
-import { recordedHurt } from './adapters/recorded-hurt.mjs';
-import { formerImage } from './adapters/pose-pictures.mjs';
-import { legacyHitIds } from './adapters/legacy-names.mjs';
+import { recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
+import { formerImage } from './adapters/recorded/pose-pictures.mjs';
+import { legacyHitIds } from './adapters/recorded/legacy-names.mjs';
 import { InteractionId } from '../dist/game/actors/interactions.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
