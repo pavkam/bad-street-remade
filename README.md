@@ -15,7 +15,7 @@ Open [the local game](http://127.0.0.1:8088), choose a graphics mode and click *
 
 ## Resume work on another machine
 
-Clone or pull `main`, then open Rex Tasks from inside the checkout and select **BADSTR — authored game content and browser modernization** (project 194). Its lanes, task statuses, dependencies and history travel with [the board](.tasks/tasks.sqlite3). The [modernization plan](docs/modernization-plan.md) describes the work in each lane.
+Clone or pull `main`, then open Rex Tasks from inside the checkout and select **BADSTR — authored game content and browser modernization** (project 194). Its lanes, task statuses, dependencies and history travel with [the board](.tasks/tasks.sqlite3).
 
 After updating tasks, commit and push `.tasks/tasks.sqlite3` before switching machines. Pull before editing the board on the next machine so the SQLite file has one line of changes.
 
@@ -64,7 +64,7 @@ Entity records keep the original's byte arithmetic as explicit rules: `x` wraps 
 
 Each of the five [street panoramas](assets/graphics/panoramas) has a CGA and an EGA version. Stages five apart share a street, so 1 and 6 use the same pair. Each street has one shared opening panorama, and a checkpoint entry is a rectangular patch over it that supplies the section that differs when play resumes. Where the original repeats the scenery past the drawn art, the camera reads the repeat instead of failing. Both profiles draw into a 320 × 200 picture of palette indices, which the presenter maps to Canvas colours. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
 
-Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md); the [inventory](docs/modernization-inventory.md) tracks what is left to modernise. The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts) and is reset per session by [setup.ts](src/game/rendering/scene/setup.ts).
+Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md) . The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts) and is reset per session by [setup.ts](src/game/rendering/scene/setup.ts).
 
 The [HUD layout](src/game/ui/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [font](src/game/ui/font.ts) names each tile code and maps characters to it. The [screen layouts](src/game/ui/screen-text.ts) place words and live values by layout rules (stacked menu options, aligned credits, a centred footer) and name each exception. Spaces erase previous text. The copyright sign occupies two glyph cells in the original font.
 
