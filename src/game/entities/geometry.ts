@@ -7,8 +7,9 @@ import { LANE_BAND_HEIGHT } from './entity-rules.js';
 import { requiredAt, toByte } from '../encoding.js';
 import { SCENE_UNITS_PER_PIXEL, toWorldUnits, wrapPixels, wrapRows } from './coordinates.js';
 
-import type { GameComponents } from '../components.js';
-import type { SlotSearch } from './pool.js';
+import type { GameDefinitions } from '../actors/families.js';
+import type { ActorRoster } from '../actors/registry.js';
+import type { EntityPool, SlotSearch } from './pool.js';
 
 /*
  * Coordinate spaces used here.
@@ -77,7 +78,12 @@ function horizontalExtent(
 
 /** Measures where each entity is, what it touches and what it overlaps. */
 export class EntityGeometry {
-  constructor(readonly game: GameComponents) {}
+  constructor(
+    private readonly definitions: GameDefinitions,
+    private readonly entities: EntityPool,
+    private readonly actors: ActorRoster,
+  ) {}
+
   /** Frame FF is a real original overread used while changing an entity's asset. */
   frameAnchor(frame: number): number {
     return this.frameDefinition(frame).anchor;
@@ -86,12 +92,12 @@ export class EntityGeometry {
   frameDefinition(frame: number): PoseGeometry {
     return frame === FrameState.Uninitialized
       ? UNINITIALIZED_POSE_GEOMETRY
-      : requiredAt(this.game.definitions.frames, frame);
+      : requiredAt(this.definitions.frames, frame);
   }
 
   /** Pixels between a pose's two origins: facing right at its anchor, facing left at the far edge. */
   mirrorOffsetPixels(variant: number, frame: number): number {
-    return requiredAt(this.game.definitions.variants, variant).width - this.frameAnchor(frame);
+    return requiredAt(this.definitions.variants, variant).width - this.frameAnchor(frame);
   }
 
   /** The same offset in scene units, wrapped to a byte as the original stores it. */
@@ -100,7 +106,7 @@ export class EntityGeometry {
   }
 
   measureNearAnchor(entity: number, selector: number): number {
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     if (actor.geometryFacing === Facing.Right) {
       return 0;
@@ -110,9 +116,9 @@ export class EntityGeometry {
   }
 
   measureFarAnchor(entity: number, selector: number): number {
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
     const width = actor.geometryFacing
-      ? requiredAt(this.game.definitions.variants, actor.assetVariant).width
+      ? requiredAt(this.definitions.variants, actor.assetVariant).width
       : this.frameAnchor(selector);
 
     return wrapPixels(toWorldUnits(width));
@@ -127,9 +133,9 @@ export class EntityGeometry {
     candidate: number,
     descriptor: number,
   ): boolean {
-    const actor = this.game.entities.slot(entity);
-    const target = this.game.entities.slot(candidate);
-    const reach = requiredAt(this.game.definitions.interactions, interactionIndex(descriptor));
+    const actor = this.entities.slot(entity);
+    const target = this.entities.slot(candidate);
+    const reach = requiredAt(this.definitions.interactions, interactionIndex(descriptor));
     const reachExtent = horizontalExtent(
       actor.projectedX,
       actor.geometryFacing !== Facing.Right,
@@ -146,8 +152,8 @@ export class EntityGeometry {
       hurt.far,
     );
 
-    this.game.entities.interactionNear = hurtExtent.low;
-    this.game.entities.interactionFar = hurtExtent.high;
+    this.entities.interactionNear = hurtExtent.low;
+    this.entities.interactionFar = hurtExtent.high;
     const edge = target.projectedX < actor.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
@@ -159,7 +165,7 @@ export class EntityGeometry {
     candidate: number,
     descriptor: number,
   ): boolean {
-    const target = this.game.entities.slot(candidate);
+    const target = this.entities.slot(candidate);
     const hurt = this.frameDefinition(interactionIndex(target.geometryFrame)).hurt;
     const floorDistance = wrapRows(toWorldUnits(hurt.floor));
     const ceilingDistance = wrapRows(toWorldUnits(hurt.ceiling));
@@ -167,20 +173,19 @@ export class EntityGeometry {
     const lowEdge = wrapRows(ground - floorDistance);
     const highEdge = wrapRows(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
     const reachHeight = wrapRows(
-      wrapRows(toWorldUnits(requiredAt(this.game.definitions.interactions, descriptor).height)) +
-        this.game.entities.slot(entity).groundRow,
+      wrapRows(toWorldUnits(requiredAt(this.definitions.interactions, descriptor).height)) +
+        this.entities.slot(entity).groundRow,
     );
 
     return reachHeight >= highEdge && reachHeight <= lowEdge;
   }
 
   candidateAcceptsInteractionAction(candidate: number, interactionAction: Impact): boolean {
-    if (this.game.entities.slot(candidate).actionMode >= ActionMode.Locked) {
+    if (this.entities.slot(candidate).actionMode >= ActionMode.Locked) {
       return false;
     }
 
-    return this.game.actors.create(candidate).impactResponse(interactionAction).behavior
-      .acceptsRequest;
+    return this.actors.create(candidate).impactResponse(interactionAction).behavior.acceptsRequest;
   }
 
   findEntityForDescriptor(
@@ -188,10 +193,10 @@ export class EntityGeometry {
     descriptor: number,
     interactionAction: Impact,
   ): SlotSearch {
-    const player = this.game.entities.playerEntitySlot;
+    const player = this.entities.playerEntitySlot;
 
     if (entity !== player) {
-      if (this.game.entities.slot(player).actionMode >= ActionMode.Locked) {
+      if (this.entities.slot(player).actionMode >= ActionMode.Locked) {
         return { found: false };
       }
 
@@ -203,7 +208,7 @@ export class EntityGeometry {
 
     for (let candidate = 4; candidate >= 0; candidate--) {
       if (
-        isUnusedEntityRole(this.game.entities.slot(candidate).role) ||
+        isUnusedEntityRole(this.entities.slot(candidate).role) ||
         candidate === player ||
         !this.candidateAcceptsInteractionAction(candidate, interactionAction)
       ) {
@@ -223,16 +228,14 @@ export class EntityGeometry {
 
   /** Discrete body/frame offset follows the lane's original 42-unit interval. */
   updateEntityFrameFromHeight(entity: number): void {
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     const variant = actor.assetVariant;
-    const lane = requiredAt(this.game.definitions.variants, variant).heightLane;
+    const lane = requiredAt(this.definitions.variants, variant).heightLane;
 
     if (lane !== NO_LANE) {
       actor.framePhase = FramePhase.Pending;
-      const baseline = wrapRows(
-        requiredAt(this.game.entities.laneBaselines, lane) + LANE_BAND_HEIGHT,
-      );
+      const baseline = wrapRows(requiredAt(this.entities.laneBaselines, lane) + LANE_BAND_HEIGHT);
       const y = actor.y;
 
       if (baseline >= y) {

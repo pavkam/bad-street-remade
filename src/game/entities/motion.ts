@@ -18,8 +18,8 @@ import {
   wrapRows,
 } from './coordinates.js';
 
-import type { GameComponents } from '../components.js';
-import type { Entity } from './pool.js';
+import type { EntityGeometry } from './geometry.js';
+import type { Entity, EntityPool } from './pool.js';
 
 // Original motion data measures fractions in 1/256 of a scene coordinate.
 const WORLD_WIDTH = 512;
@@ -43,10 +43,15 @@ function wrapSceneX(position: number): number {
 
 /** Moves every entity each update and keeps it inside the street. */
 export class EntityMotion {
-  constructor(readonly game: GameComponents) {}
+  constructor(
+    private readonly entities: EntityPool,
+    private readonly geometry: EntityGeometry,
+    private readonly boundary: { requestBoundaryResponse(): void },
+  ) {}
+
   scrollActorsLeft(distancePixels: number): void {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      const actor = this.game.entities.slot(slot);
+      const actor = this.entities.slot(slot);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
@@ -60,7 +65,7 @@ export class EntityMotion {
   }
 
   stopEntityHorizontalMotion(entity: number): void {
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     actor.motionPhase = 0;
     actor.xFraction = 0;
@@ -68,7 +73,7 @@ export class EntityMotion {
   }
 
   setFacing(entity: number, mirrored: boolean): void {
-    const actor = this.game.entities.slot(entity);
+    const actor = this.entities.slot(entity);
 
     actor.facing = mirrored ? Facing.Left : Facing.Right;
     actor.direction = mirrored ? ActorDirection.Left : ActorDirection.Right;
@@ -78,14 +83,14 @@ export class EntityMotion {
   /** The fixed-point movement and edge decisions retain their original order. */
   advanceEntityHorizontalMotionAndFacing(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.game.entities.slot(entity);
+      const actor = this.entities.slot(entity);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
       }
 
       const previousHalf = Math.floor(actor.x / HALF_WORLD_WIDTH);
-      const isPlayer = entity === this.game.entities.playerEntitySlot;
+      const isPlayer = entity === this.entities.playerEntitySlot;
 
       if (!this.advanceHorizontalPosition(actor, isPlayer)) {
         continue;
@@ -113,7 +118,7 @@ export class EntityMotion {
     const delta = actor.horizontalDelta;
     const phase = actor.motionPhase;
 
-    if (this.game.entities.framesPending !== 0 && delta !== 0) {
+    if (this.entities.framesPending !== 0 && delta !== 0) {
       actor.horizontalDelta = 0;
       actor.x = wrapSceneX(actor.x + pendingStepDistance(delta));
     } else if (isMotionRunning(phase)) {
@@ -141,7 +146,7 @@ export class EntityMotion {
 
   /** The player stays between the street's left limit and its right limit (or wraps back to the start). */
   private keepPlayerInsideStreet(actor: Entity): void {
-    const anchor = this.game.entities.playerAnchorCorrection;
+    const anchor = this.entities.playerAnchorCorrection;
     const position = wrapSceneX(actor.x + anchor);
 
     if (position < PLAYER_LEFT_LIMIT || position > PLAYER_WRAP_LIMIT) {
@@ -163,17 +168,13 @@ export class EntityMotion {
       return;
     }
 
-    const near = wrapSceneX(
-      actor.x + this.game.geometry.measureNearAnchor(entity, actor.geometryFrame),
-    );
+    const near = wrapSceneX(actor.x + this.geometry.measureNearAnchor(entity, actor.geometryFrame));
 
     const outsideLeft = near < PLAYER_LEFT_LIMIT || near >= OPPONENT_LEFT_LIMIT;
     let outsideRight = false;
 
     if (!outsideLeft) {
-      const far = wrapSceneX(
-        actor.x + this.game.geometry.measureFarAnchor(entity, actor.geometryFrame),
-      );
+      const far = wrapSceneX(actor.x + this.geometry.measureFarAnchor(entity, actor.geometryFrame));
 
       outsideRight = far >= OPPONENT_RIGHT_LIMIT;
     }
@@ -185,7 +186,7 @@ export class EntityMotion {
     if (mode === BoundaryMode.StopAtEdge) {
       this.stopEntityHorizontalMotion(entity);
     } else {
-      this.game.renderer.requestBoundaryResponse();
+      this.boundary.requestBoundaryResponse();
       this.setFacing(entity, outsideRight);
     }
   }
@@ -233,7 +234,7 @@ export class EntityMotion {
   /** First phase of render preparation: snapshot geometry and correct the sprite origin when facing changes. */
   snapshotEntityGeometryAndFacing(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.game.entities.slot(entity);
+      const actor = this.entities.slot(entity);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
@@ -257,20 +258,20 @@ export class EntityMotion {
 
       actor.geometryFacing = facing;
       // Turning around moves the origin to the other side of the picture.
-      const correction = this.game.geometry.mirrorShift(actor.assetVariant, actor.geometryFrame);
+      const correction = this.geometry.mirrorShift(actor.assetVariant, actor.geometryFrame);
 
       actor.x = wrapSceneX(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
-    this.game.entities.playerAnchorCorrection =
-      this.game.entities.slot(this.game.entities.playerEntitySlot).geometryFacing === Facing.Right
+    this.entities.playerAnchorCorrection =
+      this.entities.slot(this.entities.playerEntitySlot).geometryFacing === Facing.Right
         ? 0
         : PLAYER_LEFT_LIMIT;
   }
 
   updateProjectedEntityPositions(): void {
     for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.game.entities.slot(entity);
+      const actor = this.entities.slot(entity);
 
       if (isUnusedEntityRole(actor.role)) {
         continue;
@@ -279,7 +280,7 @@ export class EntityMotion {
       let x = Math.floor(actor.x / SCENE_UNITS_PER_PIXEL);
 
       if (actor.geometryFacing === Facing.Left) {
-        x += this.game.geometry.mirrorOffsetPixels(actor.assetVariant, actor.geometryFrame);
+        x += this.geometry.mirrorOffsetPixels(actor.assetVariant, actor.geometryFrame);
       }
 
       actor.projectedX = wrapPixels(x);

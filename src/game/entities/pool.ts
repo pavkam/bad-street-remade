@@ -10,8 +10,6 @@ import {
 } from './entity-slots.js';
 import { BYTE_MASK, requiredAt } from '../encoding.js';
 
-import type { GameComponents } from '../components.js';
-
 const INITIAL_REWARD_THRESHOLD = 200;
 
 export type SlotSearch =
@@ -154,7 +152,6 @@ export class EntityPool {
   rewardThreshold = INITIAL_REWARD_THRESHOLD;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
-  constructor(readonly game: GameComponents) {}
 
   /** The actor record of a slot, which must exist. */
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */

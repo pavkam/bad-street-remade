@@ -93,8 +93,8 @@ export function hit(
 }
 
 /**
- * The hit no move requests. Kept because the original table has it and the geometry pin
- * (tests/pins/geometry) draws hit indices over all 29 entries, so a hole would break it.
+ * The hit no move requests: kept for the recorded fixtures only (the geometry pin in
+ * tests/pins/geometry draws hit indices over all 29 entries, so a hole would break it).
  */
 export const UNREFERENCED_HIT = hit(Impact.Combination, { height: -15, near: 0, far: 16 }, 2);
 
