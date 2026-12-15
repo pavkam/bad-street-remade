@@ -38,10 +38,10 @@ export class MafiosoBladeActor extends EffectActor {
     const move = moves.doubleLinkedImpact;
 
     this.beginLinkedImpact();
-    this.interact(move.upperCut);
+    this.strike(move.upperCut);
     yield this.presentFrame(move.upperFirst);
     yield this.presentFrame(move.upperSecond);
-    this.interact(move.lowerCut);
+    this.strike(move.lowerCut);
     yield this.presentFrame(move.lowerFirst);
     yield this.presentFrame(move.lowerSecond);
     yield this.remove();
@@ -51,7 +51,7 @@ export class MafiosoBladeActor extends EffectActor {
     const move = moves.upperLinkedImpact;
 
     this.beginLinkedImpact();
-    this.interact(move.cut);
+    this.strike(move.cut);
     yield this.presentFrame(move.first);
     yield this.presentFrame(move.second);
     yield this.remove();
@@ -61,7 +61,7 @@ export class MafiosoBladeActor extends EffectActor {
     const move = moves.lowerLinkedImpact;
 
     this.beginLinkedImpact();
-    this.interact(move.cut);
+    this.strike(move.cut);
     yield this.presentFrame(move.first);
     yield this.presentFrame(move.second);
     yield this.remove();
@@ -71,15 +71,15 @@ export class MafiosoBladeActor extends EffectActor {
     const move = moves.crossingLinkedImpact;
 
     this.beginLinkedImpact();
-    this.interact(move.upperCut);
+    this.strike(move.upperCut);
     yield this.presentFrame(move.forwardUpper);
-    this.interact(move.lowerCut);
+    this.strike(move.lowerCut);
     yield this.presentFrame(move.forwardLower);
     this.nudge(move.jumpBack);
     this.face('reverse');
-    this.interact(move.lowerCut);
+    this.strike(move.lowerCut);
     yield this.presentFrame(move.returnLower);
-    this.interact(move.upperCut);
+    this.strike(move.upperCut);
     yield this.presentFrame(move.returnUpper);
     yield this.remove();
   }

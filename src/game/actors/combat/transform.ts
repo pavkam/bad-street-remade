@@ -33,7 +33,7 @@ function* curlSpin(
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
   for (;;) {
-    actor.hurt(move.healthCost);
+    actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
 
     do {

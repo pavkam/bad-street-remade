@@ -102,7 +102,7 @@ export abstract class CombatantActor extends Actor {
       yield this.presentFrame(step.frame);
 
       if (hit !== undefined) {
-        this.interact(hit);
+        this.strike(hit);
       }
     }
   }

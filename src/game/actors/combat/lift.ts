@@ -13,7 +13,7 @@ function* slamDown(
   actor.nudge(move.slamShift);
   yield actor.presentFrame(move.slamDrop);
   actor.stopReaction('always');
-  actor.hurt(move.healthCost);
+  actor.loseStamina(move.healthCost);
   actor.award(move.scoreAward);
 
   do {
@@ -79,7 +79,7 @@ export function* heldComboReaction(actor: CombatantActor): ActorSequence {
     });
     actor.state.actionMode = ActionMode.Locked;
     actor.face('attacker');
-    actor.hurt(move.healthCost);
+    actor.loseStamina(move.healthCost);
     actor.award(move.scoreAward);
 
     do {

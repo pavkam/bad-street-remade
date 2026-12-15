@@ -32,7 +32,7 @@ export class BasketballActor extends EffectActor {
 
       this.applyRandomHeightOffsetAndResetMotionPhase();
       yield this.presentFrame(move.flight);
-    } while (!this.interact(move.hit));
+    } while (!this.strike(move.hit));
 
     yield this.remove();
   }

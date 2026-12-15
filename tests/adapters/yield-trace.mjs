@@ -60,7 +60,13 @@ const INLINED_HELPERS = new Set([
  * classes that implement them can be merged; the whole records around them still show what they did.
  */
 /** The names the pins recorded for actor methods that have since been renamed. */
-const RECORDED_NAMES = { sharedCountLeft: 'repeat' };
+const RECORDED_NAMES = {
+  sharedCountLeft: 'repeat',
+  strike: 'interact',
+  launch: 'spawn',
+  loseStamina: 'hurt',
+  setAsideAction: 'saveCurrentAction',
+};
 
 const PLUMBING = new Set(['stop', 'start', 'createAnimation', 'replaceBehavior', 'transition']);
 

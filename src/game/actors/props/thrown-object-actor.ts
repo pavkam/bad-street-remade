@@ -85,11 +85,11 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     do {
       yield this.presentFrame(move.bobUp);
-      collected = this.interact(move.pickup);
+      collected = this.strike(move.pickup);
 
       if (!collected) {
         yield this.presentFrame(move.bobDown);
-        collected = this.interact(move.pickup);
+        collected = this.strike(move.pickup);
       }
     } while (!collected && this.sharedCountLeft(passesFor(move.extraBobs)));
 
@@ -108,7 +108,7 @@ export abstract class ThrownObjectActor extends EffectActor {
     for (;;) {
       yield this.presentFrame(move.hover);
 
-      if (!this.interact(move.pickup)) {
+      if (!this.strike(move.pickup)) {
         if (this.sharedCountLeft(passesFor(move.extraHovers))) {
           continue;
         }
@@ -149,7 +149,7 @@ export abstract class ThrownObjectActor extends EffectActor {
 
     do {
       yield this.presentFrame(move.flight);
-    } while (!this.interact(move.hit));
+    } while (!this.strike(move.hit));
 
     this.sound(move.hitCue);
     yield this.remove();

@@ -136,7 +136,7 @@ const SCENARIOS = {
 
     // The strike's reach is not under test, only what a strike writes into the struck actor.
     game.geometry.findEntityForInteraction = () => ({ found: true, slot: 1 });
-    const struck = player.interact({ definition: InteractionId.Knockdown, anchor: null });
+    const struck = player.strike({ definition: InteractionId.Knockdown, anchor: null });
 
     return [...counted, struck, scalper.clearLinkCount()];
   },
@@ -147,7 +147,7 @@ const SCENARIOS = {
     bomb,
   }) => {
     game.geometry.findEntityForInteraction = () => ({ found: true, slot: 1 });
-    const struck = bomb.interact({ definition: InteractionId.Knockdown, anchor: null });
+    const struck = bomb.strike({ definition: InteractionId.Knockdown, anchor: null });
 
     return [struck, scalper.clearLinkCount(), scalper.clearLinkCount()];
   },
@@ -158,7 +158,7 @@ const SCENARIOS = {
     scalper,
   }) => {
     scalper.remove();
-    bomb.spawn({
+    bomb.launch({
       preset: SpawnPreset.Scalper,
       behavior: SpawnBehavior.Default,
       xOffset: 0,

@@ -177,7 +177,7 @@ An actor holds at most two reactions, one per phase, installed with
 
 ```ts
 this.react('interruptible', () => this.horizontalPlayerDistance() < 44, {
-  create: () => this.strike(),
+  create: () => this.lunge(),
 });
 ```
 
@@ -207,7 +207,7 @@ class BrawlerActor extends CombatantActor {
   *approach() {
     this.face('linked');
     this.react('interruptible', () => this.horizontalPlayerDistance() < 44, {
-      create: () => this.strike(),
+      create: () => this.lunge(),
     });
     for (;;) {
       for (const frame of MAFIOSO_MOVES.walk.stride) {
@@ -216,7 +216,7 @@ class BrawlerActor extends CombatantActor {
     }
   }
 
-  *strike() {
+  *lunge() {
     yield this.presentFrame(LUNGE);
     this.strike({ definition: BRAWLER_HIT });
     yield this.presentFrame(RECOVER);

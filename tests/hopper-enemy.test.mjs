@@ -76,7 +76,7 @@ class HopperActor extends CombatantActor {
   *attack() {
     yield this.presentFrame(moves.throwSpark.windUp);
     yield this.presentFrame(moves.throwSpark.release);
-    this.spawn(moves.throwSpark.spark);
+    this.launch(moves.throwSpark.spark);
     yield this.presentFrame(moves.throwSpark.recover);
     yield this.presentFrame(moves.jump.crouch);
     yield* this.presentFrames(moves.jump.ascent);
@@ -100,7 +100,7 @@ class SparkActor extends EffectActor {
 
     do {
       yield this.presentFrame(moves.spark.flight);
-    } while (!this.interact(moves.spark.hit));
+    } while (!this.strike(moves.spark.hit));
 
     yield this.remove();
   }

@@ -371,7 +371,7 @@ const DETAILED_EXTRA = {
           ...selection,
           identity: { kind: 'intent', name: 'resumed' },
         };
-        actor.saveCurrentAction();
+        actor.setAsideAction();
         yield* actor.linkedAttack();
         yield 'resumed';
       })(),

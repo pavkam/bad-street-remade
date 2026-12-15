@@ -68,10 +68,10 @@ export abstract class EffectActor extends Actor {
     for (;;) {
       yield this.presentFrame(move.rideIn);
 
-      if (!this.interact(move.hit)) {
+      if (!this.strike(move.hit)) {
         yield this.presentFrame(move.crouch);
 
-        if (!this.interact(move.hit)) {
+        if (!this.strike(move.hit)) {
           continue;
         }
       }
@@ -148,7 +148,7 @@ export abstract class EffectActor extends Actor {
       return false;
     }
 
-    this.saveCurrentAction();
+    this.setAsideAction();
     this.snapshotFacing();
 
     return true;

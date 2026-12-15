@@ -54,7 +54,7 @@ export class GrannyActor extends CombatantActor {
     const move = moves.rewardCheck;
 
     if (this.recordBonusProgress()) {
-      this.spawn(move.earnedBonusBubble);
+      this.launch(move.earnedBonusBubble);
 
       return;
     }
@@ -74,7 +74,7 @@ export class GrannyActor extends CombatantActor {
     yield* this.presentFrames(move.shakeSlowly);
 
     if (!this.passesEntryLimit()) {
-      this.spawn(move.exclamationBubble);
+      this.launch(move.exclamationBubble);
     }
 
     yield* this.presentFrames(move.quickenShake);
@@ -130,7 +130,7 @@ export class GrannyActor extends CombatantActor {
 
     yield this.presentFrame(move.aim);
 
-    if (this.spawn(move.purse)) {
+    if (this.launch(move.purse)) {
       this.sound(move.throwCue);
       this.spendBonusProgress();
     }
