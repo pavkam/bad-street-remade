@@ -1,5 +1,5 @@
 import { NO_ARTWORK_VARIANT, NO_LANE } from '../entities/artwork-rules.js';
-import type { GameComponents } from '../components.js';
+import type { ActorContext } from './context.js';
 import { toSubpixels } from '../entities/coordinates.js';
 import type { Entity } from '../entities/pool.js';
 import { ActorDirection, FramePhase, MotionPhase } from '../entities/motion-rules.js';
@@ -43,7 +43,7 @@ export abstract class Actor {
   lastFrame: ActorFrame | null = null;
 
   constructor(
-    readonly game: GameComponents,
+    readonly game: ActorContext,
     readonly slot: number,
     readonly state: Entity,
   ) {}

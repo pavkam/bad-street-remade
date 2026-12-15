@@ -1,4 +1,5 @@
 import { type ActorClasses, ActorRoster } from './actors/registry.js';
+import type { ActorContext } from './actors/context.js';
 import { ACTOR_CLASSES, GAME_DEFINITIONS, type GameDefinitions } from './actors/families.js';
 import { GameInput } from './input/controls.js';
 import { ScorePlayer } from './audio/score-player.js';
@@ -55,6 +56,8 @@ export class GameComponents {
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
   readonly actors: ActorRoster;
+  /** What actors may use of the game; see ActorContext. */
+  readonly actorContext: ActorContext;
   readonly actionFrames = new ActorScheduler(this);
   readonly entityAssets: EntityAssets;
   readonly entities: EntityPool;
@@ -82,5 +85,20 @@ export class GameComponents {
     this.geometry = new EntityGeometry(definitions, this.entities, this.actors);
     this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
     this.entityAssets = new EntityAssets(this.entities, this.actors, definitions, this.renderer);
+    this.actorContext = {
+      definitions,
+      entities: this.entities,
+      actors: this.actors,
+      entityAssets: this.entityAssets,
+      geometry: this.geometry,
+      audio: this.audio,
+      score: this.score,
+      session: this.session,
+      streets: this.streets,
+      input: this.input,
+      hud: this.hud,
+      renderer: this.renderer,
+      randomInteger: this.randomInteger,
+    };
   }
 }

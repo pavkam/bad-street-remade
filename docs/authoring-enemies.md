@@ -257,3 +257,7 @@ These come from the original and are covered by replays and the reference. They 
 - **Units.** `x` and `y` are unsigned positions in wrapping spaces (x 0..511, y 0..255) and the wrap is
   observable. `direction`, `side`, `horizontalDelta` and `linkedAnchorDelta` are signed; use
   `ActorDirection.Right/Left` and `nudge`, not byte arithmetic.
+
+## What an actor may use of the game
+
+An actor reaches the game only through its `game`, an `ActorContext` (`src/game/actors/context.ts`) that `GameComponents` builds once and hands to every `ActorClass`. It names the whole authoring surface: the definition tables for hit reach and artwork, the entity pool, the other actors by slot, spawning and artwork replacement, geometry (anchors, frames, who a hit reaches), sound requests, scoring, the active player and street, the controls the player's actor reads, the renderer's boundary responses and prop drawing, and the random source. Each member is the narrowest slice of its subsystem; a family that needs more adds the member to `ActorContext`, which is the one place the surface grows, and the compiler rejects any other reach into the game.
