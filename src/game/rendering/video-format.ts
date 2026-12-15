@@ -1,3 +1,5 @@
+import { Screen } from './screen.js';
+
 /** The two display profiles the game draws for. Each has its own palette and art. */
 export type DisplayProfile = 'cga' | 'ega';
 
@@ -6,9 +8,9 @@ export type Presentation = DisplayProfile | 'splash';
 
 /** Both profiles draw into a 320 × 200 picture with one palette index per pixel. */
 export const Picture = {
-  Width: 320,
-  Height: 200,
-  Pixels: 320 * 200,
+  Width: Screen.width,
+  Height: Screen.height,
+  Pixels: Screen.pixels,
   /** The publisher splash is a monochrome picture twice as wide. */
   MonochromeWidth: 640,
   RgbaChannels: 4,
@@ -35,13 +37,13 @@ export const EGA_RGB = [
 export const SPECIAL_TILE_COLOR_BIT = 8;
 
 export const TileGrid = {
-  Columns: 40,
-  Rows: 25,
-  LastColumn: 39,
-  CellCount: 1000,
-  SceneTileWidth: 4,
-  PixelTileWidth: 8,
-  TileHeight: 8,
+  Columns: Screen.tileColumns,
+  Rows: Screen.tileRows,
+  LastColumn: Screen.tileColumns - 1,
+  CellCount: Screen.tileColumns * Screen.tileRows,
+  SceneTileWidth: Screen.tileSize / Screen.pixelsPerColumn,
+  PixelTileWidth: Screen.tileSize,
+  TileHeight: Screen.tileSize,
   /** Entries of a tile's palette: background, two foregrounds, and the colour of a set glyph bit. */
   PaletteEntries: 4,
 } as const;

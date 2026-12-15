@@ -1,3 +1,4 @@
+import { Screen } from '../screen.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { GameComponents } from '../../components.js';
@@ -6,7 +7,6 @@ import type { SpanPainter, SpriteSpan } from './spans.js';
 const PIXELS_PER_SCENE_UNIT = 2;
 const SPRITE_X_ORIGIN = 24;
 const SPRITE_Y_ORIGIN = 50;
-const LAST_SCREEN_LINE = 199;
 
 export interface SpritePlacement {
   x: number;
@@ -71,7 +71,7 @@ export class SpriteRenderer {
       // Rule work-surface-spill (tests/composition-rules.test.mjs): a doubled line on the last row of
       // the clip also paints the line below it in the work layer, which is shown only when a later
       // scroll copies the whole street (death-8-deep frames 722-723).
-      paint(spans.reverse(), { bottomLine: LAST_SCREEN_LINE - line, rowCount: rowScale });
+      paint(spans.reverse(), { bottomLine: Screen.lastLine - line, rowCount: rowScale });
     }
   }
 }

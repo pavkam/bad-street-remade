@@ -9,7 +9,7 @@ const frozen = JSON.parse(readFileSync(new URL('./panorama.json', import.meta.ur
 const width = 320;
 const height = 200;
 
-test.use({ viewport: { width: 1280, height: 960 }, deviceScaleFactor: 1 });
+test.use({ viewport: { width: 1280, height: 1100 }, deviceScaleFactor: 1 });
 
 // The shipped page scales its 320×200 Canvas to 960×720. Sample the center of
 // every game pixel from Chromium's composited screenshot, including the HUD.
