@@ -20,7 +20,7 @@ from the real code or from them:
 - **Preset.** A numbered way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A numbered attack reach and effect (`InteractionDefinition`).
-- **Units.** Positions and hit reach are in scene units, two to a pixel (`SCENE_UNITS_PER_PIXEL`, `src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255). Distances an actor asks of itself (`horizontalPlayerDistance()`) are in pixels, so `< 30` there is 30 pixels and `near: 12` in a hit is 6. A step's `speed` is its own scale (the mafioso walks at 3.75; the charger runs at 7). A duration is in updates (one per frame); `timeoutSteps` counts sixteen updates.
+- **Units.** Distance is in world units (`src/game/world/projection.ts`; x runs 0..511 and wraps, y 0..255; two units to a bitmap pixel): positions, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per update; the mafioso walks at 3.75, the charger at 7). Time is in updates (fifty a second) for `hold`, and in seconds for an enemy's `timeoutSeconds` and a street's `timeLimitSeconds` (`src/game/units.ts`). Only a pose sheet's own measurements (`anchor`, hurt boxes, sizes) are in bitmap pixels.
 
 ## Imports
 
@@ -117,7 +117,7 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
 [BRAWLER_HIT]: { impact: Impact.Combination, height: -20, near: 12, far: 25, damage: 1 }
 ```
 
-- Reach is in scene units (two to a pixel; see Terms) measured from the attacker, along the way it faces, from the anchor of its
+- Reach is in world units (see Terms) measured from the attacker, along the way it faces, from the anchor of its
   current drawing. `near` and `far` are the horizontal reach (positive is ahead; a negative `near`
   starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
   height grows downward, so above the ground is negative**.
@@ -203,7 +203,7 @@ An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and c
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
 
-`xOffset` and `yOffset` are in scene units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A new projectile needs its own kind and class (`EffectActor` in `src/game/actors/effect.ts` is the base the ball uses), which this guide does not cover yet.
+`xOffset` and `yOffset` are in world units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A new projectile needs its own kind and class (`EffectActor` in `src/game/actors/effect.ts` is the base the ball uses), which this guide does not cover yet.
 
 ## 6. Registering
 

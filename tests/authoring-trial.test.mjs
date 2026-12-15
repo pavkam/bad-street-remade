@@ -11,9 +11,6 @@ import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
-import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { GameComponents } from '../dist/game/components.js';
-import { Facing } from '../dist/game/entities/motion-rules.js';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 
