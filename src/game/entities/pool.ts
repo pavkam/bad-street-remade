@@ -261,7 +261,13 @@ export class EntityPool {
    * picture's entity positions are prepared. A pending step is taken only while it is set.
    */
   actorsMovedSincePicture = false;
-  playerAnchorCorrection = 0;
+  /**
+   * The player's anchor correction as the last snapshot of the pictures' geometry left it: 0 while
+   * the player's record faces right, the street's left edge while it faces left. It is the
+   * original's register, set only by the snapshot, so it is stale between the player's spawn (which
+   * sets the record's facing too) and the next snapshot; the street-edge check reads it as it is.
+   */
+  playerAnchorAtSnapshot = 0;
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
   resetForNewSession(): void {
