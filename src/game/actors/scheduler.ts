@@ -16,7 +16,7 @@ interface ActorActionEnvironment {
 
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
 /** What the scheduler needs of the game: the actors and their pool and assets, the player and the streets. */
-export interface ActorSchedulerContext {
+interface ActorSchedulerContext {
   readonly actors: Pick<ActorRoster, 'of' | 'get'>;
   readonly entities: Pick<EntityPool, 'slot' | 'inUse'>;
   readonly entityAssets: Pick<EntityAssets, 'leaveRoom'>;
