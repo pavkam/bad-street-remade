@@ -26,7 +26,7 @@ function selectEntry(name, game, level, checkpoint) {
 for (const level of [1, 6]) {
   for (const checkpoint of [0, 1]) {
     for (const graphics of ['cga', 'ega']) {
-      test(`level ${level}/${checkpoint} ${graphics} matches every one-pixel DOS panorama presentation`, async () => {
+      test(`street ${level}/${checkpoint} ${graphics} matches every one-pixel DOS panorama presentation`, async () => {
         const original = originals[[graphics, level, checkpoint].join('-')];
         const sweep = createHash('sha256');
         const prefill = createHash('sha256');
@@ -85,7 +85,7 @@ for (const level of [1, 6]) {
         assert.equal(sweep.digest('hex'), original.sweepDisplay);
       });
 
-      test(`level ${level}/${checkpoint} ${graphics} presents an edited street pixel and keeps the live HUD edge`, async () => {
+      test(`street ${level}/${checkpoint} ${graphics} presents an edited street pixel and keeps the live HUD edge`, async () => {
         let frames = 0;
         let glyphReads = 0;
         let expected;

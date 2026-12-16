@@ -31,17 +31,17 @@ npm run test:e2e:browser
 
 GitHub Actions runs `npm run verify`, the Chromium suite and the reference run on every push and pull request.
 
-Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten content variants have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
+Each [controller replay](tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
 
-| Ending route            | Starting conditions                                                                                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Variants 1, 2 and 3     | Play from the title and menu through the level and into its successor.                                                                                                      |
-| Variants 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and level transition.                                                                                         |
-| Variants 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
+| Ending route           | Starting conditions                                                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Streets 1, 2 and 3     | Play from the title and menu through the street and into its successor.                                                                                                     |
+| Streets 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and street transition.                                                                                        |
+| Streets 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
 
-The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. Input-only clears from the opening cover Levels 4, 5, 6, 7 and 10 (earning their checkpoints), and death-and-continue tapes cover all ten levels, including restarts from checkpoints 1 and 2.
+The [ending tapes](tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. Input-only clears from the opening cover streets 4, 5, 6, 7 and 10 (earning their checkpoints), and death-and-continue tapes cover all ten streets, including restarts from checkpoints 1 and 2.
 
-The [coverage matrix](docs/replay-coverage-matrix.md) is generated from the registry and lists every tape and gap; [compatibility results](docs/compatibility.md) state what each recording proves. A separate [Level 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart.
+The [coverage matrix](docs/replay-coverage-matrix.md) is generated from the registry and lists every tape and gap; [compatibility results](docs/compatibility.md) state what each recording proves. A separate [street 6 replay](tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart.
 
 The tests check every displayed gameplay frame, live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](tests/replays/observations.json). Gameplay pixels, state and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline.
 
