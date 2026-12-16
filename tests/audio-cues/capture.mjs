@@ -12,6 +12,7 @@ export async function cueRecorder(root) {
   installUnreachableCues(await module('game/audio/sound-cues.js'));
   const { BadstrGame } = await module('game/controller.js');
   const { PlayerActor } = await module('game/actors/player/actor.js');
+  const { GameParameters } = await module('game/parameters.js');
 
   return function replay(cue, length, actions = {}) {
     let tick = 0;
@@ -60,7 +61,12 @@ export async function cueRecorder(root) {
 
           assert.ok(award.call(score, addition, () => {}).bonusLife);
         } else if (action === 'noise') {
-          game.components.audio.playNoiseBurst(speaker);
+          // The impact's noise, as the frame loop asks for it; an archived build asks its score player.
+          if (game.components.audio.playNoiseBurst) {
+            game.components.audio.playNoiseBurst(speaker);
+          } else if (game.components.audio.soundEnabled) {
+            speaker.playNoise(GameParameters.audio.impact.milliseconds);
+          }
         } else {
           game.keyboard.press(action);
           game.pollKey();

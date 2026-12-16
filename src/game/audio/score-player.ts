@@ -1,5 +1,4 @@
 import score from './compiled-score.js';
-import { GameParameters } from '../parameters.js';
 import { type ScoreInstrument, type ScoreInstruments, soundCue } from './score.js';
 import { CueBook } from './cue-book.js';
 import { SoundCueId } from './sound-cues.js';
@@ -399,16 +398,5 @@ export class ScorePlayer {
 
     this.speakerVoiceCursor = useLast ? SPEAKER_VOICES.last : SPEAKER_VOICES.first;
     speaker.playTone(frequencyHz);
-  }
-
-  /** The impact's noise on the speaker: how long it lasts, none when the sound is off. */
-  playNoiseBurst(speaker: GameSpeaker): number {
-    if (!this.soundEnabled) {
-      return 0;
-    }
-
-    speaker.playNoise(GameParameters.audio.impact.milliseconds);
-
-    return GameParameters.audio.impact.milliseconds;
   }
 }
