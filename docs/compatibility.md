@@ -87,6 +87,24 @@ the evidence revision of every recording made after `59d7671`; recordings made b
 bound. A tape that needs more than 6,000 presentations must raise the bound again and record that change
 the same way.
 
+### The name entry
+
+`tests/fixtures/name-entry.json` holds the original playing from the tag's own seed of its high-score scene
+(its `high-score-name` scene, `verify_scenes.py` at the tag): at stage frame 5 the last life, the score and the player's
+death are written into its memory, and the original runs by itself through the death, the end of the
+game, the name entry and the table back to the menu. [name-entry.mjs](../tools/reference/observations/name-entry.mjs)
+records every render (picture, lives, active player, and the name entry's cursor, byte offset and timeout
+cells), the table and the random draws; `node tools/record-name-entries.mjs <archive>` records it again and
+requires the same result. [name-entry.test.mjs](../tests/name-entry.test.mjs) plays the same keys with the same
+draws on the game. The cases are in [name-cases.mjs](../tests/replays/name-cases.mjs): a typed name, a
+correction with backspace, a refused key, Enter at once, no key until the timeout (7,967 polls), the second
+player, and the last rank, each in CGA and EGA.
+
+What it does not cover: a score reaches the name entry only through this seed (which score asks for a name is the
+session pins' part); the original keeps the active score's cells as scratch while a score is inserted, which no
+picture shows, so they are not compared; the stage-start card of the second player is 25 renders in the original and
+30 in the game (#1010), and the test leaves those five renders out until that is corrected.
+
 ## Known gaps
 
 - **Every level has an input-only clear; Level 9's loses one life.** `clear-8` (1,960 key edges, successor at stage frame 1,707, checkpoints at frames 354 and 1,214, no life lost) and `clear-9` were found by the segment-wise search `tools/reference/route-search/beam-segment.mjs`. **`clear-9` clears Level 9 with one life lost**, so it is not a no-death clear: it earns both checkpoints (frames 810 and 1,838), loses the life at frame 2,300 after checkpoint 2, and the street restarts there with full stamina and a fresh stage clock (`resetStageState` reinitialises the timer), then reaches Level 10's variant at stage frame 4,224 with four lives (tape 4,232 frames, 4,222 key edges). It therefore also covers a death, the checkpoint respawn and the clock reset in one run. A no-death route was not found: the fatties-and-gorilla fight at column 195 costs 8 of the 10 stamina and the stage clock (150 s, about 2,616 frames) drains the rest before the final stretch ends. A no-death route could be added later as a second tape.
@@ -161,7 +179,7 @@ not re-record the original.
 `npm run prepare:archive -- <directory>` makes a prepared archive: a clone of the tag whose revision and seven original
 files are checked, with its packages installed and the reference built. `npm run verify:archive -- --archive <directory>`
 builds this tree and runs, against that archive, the title and splash pixels, the street camera and its artwork, the street
-hit cues and end gates and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
+hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`) and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
 first, from the same list (`tools/reference/archive.mjs`), so that a tool fault shows before the long replays.
 
 `npm run verify:reference` builds two temporary copies with their own lockfiles (the working tree

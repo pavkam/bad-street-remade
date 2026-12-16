@@ -61,7 +61,7 @@ To check local source and artwork changes against that reference, use a Git chec
 git fetch origin tag dos-verification-v1
 npm run verify:candidate   # required before queueing a reference run: replays every tape against the frozen original, a few minutes, no lock
 npm run prepare:archive -- /path/to/archive   # once: clone of the tag, packages, reference built (minutes)
-npm run verify:archive -- --archive /path/to/archive   # about a minute: title, street camera and artwork (streets 2 to 5 and the grey stoops of 1 and 6), hit cues, both cue recordings
+npm run verify:archive -- --archive /path/to/archive   # about a minute: title, street camera and artwork (streets 2 to 5 and the grey stoops of 1 and 6), hit cues, the name entry, both cue recordings
 npm run verify:reference
 ```
 
