@@ -33,9 +33,9 @@ export class EntityMotion {
 
   scrollActorsLeft(distance: number): void {
     for (const actor of this.entities.inUse()) {
-      // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
-      actor.blow.strikerAnchorX =
-        (actor.blow.strikerAnchorX - distance + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
+      // The striker's anchor is a byte (see `Blow.strikerAnchorX`). The actor itself traverses the
+      // whole ring: one at the world's left end is carried to the right end by the scroll.
+      actor.blow.strikerAnchorX = wrapPage(actor.blow.strikerAnchorX - distance);
       actor.x = worldCoordinate(actor.x - distance);
     }
   }
@@ -90,6 +90,7 @@ export class EntityMotion {
     // down. The step is taken once and cleared.
     if (this.entities.actorsMovedSincePicture && delta !== 0) {
       actor.horizontalDelta = 0;
+      // An actor taking a step at the world's end comes out at the other end of the ring.
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
     } else if (updatesLeft !== undefined) {
       if (updatesLeft !== MotionUpdates.Continuous) {
@@ -103,6 +104,7 @@ export class EntityMotion {
       const distance = actor.shownFrame.justStarted
         ? fromFractions(actor.motion.speed * actor.shownFrame.updatesLeft)
         : 0;
+      // An opponent that walks out of the street and round the ring reaches the far side by this wrap.
       const position = worldCoordinate(actor.x + fromFractions(actor.motion.fraction) + distance);
 
       actor.x = Math.floor(position);
@@ -117,6 +119,7 @@ export class EntityMotion {
   /** The player stays between the street's left limit and its right limit (or wraps back to the start). */
   private keepPlayerInsideStreet(actor: Entity): void {
     const anchor = this.entities.playerAnchorAtSnapshot;
+    // The player starts at 460 (past the wrap limit): its first step brings it to the street's left edge.
     const position = worldCoordinate(actor.x + anchor);
 
     if (position < STREET_LEFT_EDGE || position > PLAYER_WRAPPED_LEFT_FROM) {
@@ -196,9 +199,8 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.seen.height = height;
-      actor.seen.groundRow = wrapPage(
-        height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0),
-      );
+      // `onFloorLine` is set only for the player standing on the floor row (236), so the ground row is 227.
+      actor.seen.groundRow = height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0);
       actor.seen.pose = actor.shownPose;
       const facing = actor.facing;
 
@@ -210,6 +212,7 @@ export class EntityMotion {
       // Turning around moves the origin to the other side of the picture.
       const correction = this.geometry.mirrorShift(heldStanding(actor), actor.seen.pose);
 
+      // Turning around at the world's end carries the actor across the seam.
       actor.x = worldCoordinate(actor.x + (facing === Facing.Left ? -correction : correction));
     }
 
@@ -225,6 +228,7 @@ export class EntityMotion {
         x += this.geometry.mirrorOffset(heldStanding(actor), actor.seen.pose);
       }
 
+      // Every picture is placed on the ring: one that starts left of the world's start appears at its far end.
       actor.seen.projectedX = worldCoordinate(x);
     }
   }

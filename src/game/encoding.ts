@@ -1,29 +1,16 @@
 /**
  * The whole-number rules the game keeps where they change what the player sees: a count that wraps
- * after 255 (`toByte`), a step that is signed and at most 127 either way (`asSigned`), and the
- * low four bits of a number (`LOW_NIBBLE_MASK`). The original kept each of these in one byte,
- * which is why the limits are 256 and 128; the names say "byte" for that reason only. Callers with
+ * after 255 (`toByte`) and the low four bits of a number (`LOW_NIBBLE_MASK`). The original kept
+ * each of these in one byte, which is why the limit is 256; the names say "byte" for that reason only. Callers with
  * a domain type (artwork variants, actor slots, controls) use that type instead.
  */
 /** The base of the score, the stage counter and the clock digits. */
 export const DECIMAL_BASE = 10;
 export const BYTE_MASK = 0xff;
-/** The number from which a byte counts as negative: 128 and up are the negative half of a signed step. */
-const BYTE_HIGH_BIT = 0x80;
 
 /** Wrap a count or position to 0 to 255, as a sum that overflows starts again from zero. */
 export function toByte(value: number): number {
   return value & BYTE_MASK;
-}
-
-/** Whether a stored 0 to 255 value stands for a negative number (128 and up). */
-function isNegativeStored(value: number): boolean {
-  return value >= BYTE_HIGH_BIT;
-}
-
-/** A stored 0 to 255 value read as a signed number, -128 to 127. */
-export function asSigned(value: number): number {
-  return isNegativeStored(value) ? value - (BYTE_MASK + 1) : value;
 }
 
 export const WORD_MASK = 0xffff;

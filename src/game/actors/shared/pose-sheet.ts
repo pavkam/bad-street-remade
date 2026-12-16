@@ -57,6 +57,9 @@ export interface PoseSheetOptions {
   readonly artScale?: number;
 }
 
+/** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
+const MAX_HURT_ROWS = 255;
+
 /** World units across one bitmap pixel of a picture at `artScale` 1. */
 const UNITS_PER_ART_PIXEL = 2;
 
@@ -165,6 +168,23 @@ export function poseSheet<const Name extends string>(
       : // A family's own sheet reads the sizes from the pictures it brings.
         sizeOfPicture(pictures[image]);
   const names = Object.keys(poses) as Name[];
+
+  for (const name of names) {
+    const { floor, ceiling } = poses[name].hurt;
+
+    // The rules take the hurt heights as rows of one page, with no wrap (`overlapsEntityInteractionVertically`).
+    for (const [edge, rows] of [
+      ['floor', floor],
+      ['ceiling', ceiling],
+    ] as const) {
+      if (!Number.isInteger(rows) || rows < 0 || rows > MAX_HURT_ROWS) {
+        throw new RangeError(
+          `Pose ${name} of ${folder}: the hurt ${edge} is ${String(rows)}, but a height is a whole number of rows from 0 to ${String(MAX_HURT_ROWS)}`,
+        );
+      }
+    }
+  }
+
   const records = Object.fromEntries(
     names.map((name) => {
       const image = pictureOf(folder, name, poses[name], poses);
