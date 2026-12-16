@@ -11,6 +11,7 @@ interface PicturePatch {
   readonly pixels: Uint8Array;
 }
 
+// eslint-disable-next-line names/no-alias-constant -- agent-session is changing this file (the lead left it to them); the alias goes with that change
 const COLUMN_PIXELS = Screen.tileSize;
 /**
  * The camera can scroll one column past the artwork: Encounter 5 played from the opening earns its
