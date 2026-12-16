@@ -12,7 +12,7 @@ import {
   type Impact,
   Interruption,
   type RequestPolicy,
-  SpawnBehavior,
+  type SpawnBehavior,
 } from './action.js';
 import type { KnownNames } from './names.js';
 
@@ -59,8 +59,11 @@ export abstract class ActorEngine {
 
   abstract signalResponse(signal: ActorSignal): ActionSelection | undefined;
 
-  /** Sets the running action aside to be resumed; true when it did. */
-  abstract setAsideAction(): boolean;
+  /**
+   * Sets the running action aside to be resumed; true when it did. `resumeWith` is the selection that
+   * sets it aside (a request's): the actor's last selection when it resumes; without one, the default.
+   */
+  abstract setAsideAction(resumeWith?: ActionSelection): boolean;
 
   /**
    * Stops with a message naming the kind and the name when `name` is neither shipped nor declared
@@ -85,8 +88,6 @@ export abstract class ActorEngine {
     this.control.dying = false;
     this.state.actionMode = Interruption.ByAnything;
     this.beginBehavior(selection.behavior);
-    // Fixed recovery resumes with the neutral selection until an interruption replaces it.
-    this.control.resumeSelection = this.initialBehavior(SpawnBehavior.Default);
   }
 
   beginBehavior(behavior: ActorBehavior): void {

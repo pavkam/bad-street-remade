@@ -92,6 +92,7 @@ export interface ActorControl {
   interruptRequested: boolean;
   /** The death response has started, or is starting in this update: nothing else may start. */
   dying: boolean;
+  /** The selection that set the running action aside, for when it resumes; none: a reaction did, and the default is the last. */
   resumeSelection: ActionSelection | null;
   linkedIdentity: ActionIdentity | null;
 }

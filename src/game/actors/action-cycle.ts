@@ -101,8 +101,7 @@ export function beginAction(
   actor.control.lastSelection = selection;
 
   if (actor.control.interruptRequested) {
-    actor.setAsideAction();
-    actor.control.resumeSelection = selection;
+    actor.setAsideAction(selection);
   }
 
   selectFacing(actor, selection);
