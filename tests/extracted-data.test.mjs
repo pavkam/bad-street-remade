@@ -54,12 +54,11 @@ test('the publisher splash and both title pictures match the frozen opening disp
   const artwork = loadRuntimeArtwork();
 
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
-    'font.bmp',
+    'font.png',
     'panoramas',
-    'splash.bmp',
+    'splash.png',
     'sprites',
-    'title-cga.bmp',
-    'title-ega.bmp',
+    'title.png',
   ]);
 
   // The frozen hash is of the original display memory: two interleaved banks, eight pixels a byte.
@@ -76,11 +75,7 @@ test('the publisher splash and both title pictures match the frozen opening disp
 
   assert.equal(hash(memory), 'bdaa8291d2500d6cce34f64e1aa1700cbda1be190af2cf008b21b33ac19e069c');
   assert.equal(
-    hash(artwork.title.cga.pixels),
-    '9bed78022ad9baecce8a017625231cec9210a426dd312bdbed16556ee21559c9',
-  );
-  assert.equal(
-    hash(artwork.title.ega.pixels),
+    hash(artwork.title.pixels),
     '722608e7e34f3ea3e79ef6c6778be0ca799894efd0c108cdce2711add27b27c2',
   );
 });

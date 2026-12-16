@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
-import { decodeSpritePicture, decodeSpritePng, PictureError } from './bitmap.mjs';
+import { decodeSpritePicture, decodeSpritePng } from './bitmap.mjs';
+import { PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
 /**

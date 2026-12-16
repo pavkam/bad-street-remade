@@ -1,12 +1,15 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { decodeIndexedBitmap, decodeSpritePicture, PictureError } from './bitmap.mjs';
+import { decodeSpritePicture } from './bitmap.mjs';
+import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
-const TITLE_FILE = 'assets/graphics/title.bmp';
-const FONT_FILE = 'assets/graphics/font.bmp';
-const SPLASH_FILE = 'assets/graphics/splash.bmp';
+/** The colours the title picture names: the game's sixteen. */
+const TITLE_COLOURS = 16;
+const TITLE_FILE = 'assets/graphics/title.png';
+const FONT_FILE = 'assets/graphics/font.png';
+const SPLASH_FILE = 'assets/graphics/splash.png';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
 
 /** The names of every bitmap below a folder, as the poses name them (`player/walk-wide.bmp`). */
@@ -16,6 +19,9 @@ async function bitmapNames(directory) {
     .map((file) => file.split(sep).join('/'))
     .sort();
 }
+
+/** The colours a glyph picture names: its background and its shape. */
+const FONT_COLOURS = 2;
 
 /** Glyph cells per row of `font.bmp`. */
 export const FONT_SHEET_COLUMNS = 16;
@@ -42,11 +48,11 @@ function fontGlyphs(sheet, font, tileSize) {
   if (
     sheet.width !== FONT_SHEET_COLUMNS * tileSize ||
     sheet.height !== rows * tileSize ||
-    sheet.palette.length !== 2
+    sheet.pixels.some((pixel) => pixel > 1)
   ) {
     throw new PictureError(
       FONT_FILE,
-      `The font sheet must be ${String(FONT_SHEET_COLUMNS * tileSize)} x ${String(rows * tileSize)} with two palette colours`,
+      `The font sheet must be ${String(FONT_SHEET_COLUMNS * tileSize)} x ${String(rows * tileSize)} of one bit shapes (index 0 and 1)`,
     );
   }
 
@@ -77,14 +83,17 @@ function fontGlyphs(sheet, font, tileSize) {
       }
     }
 
-    return { width: tileSize, height: tileSize, pixels, palette: sheet.palette };
+    return {
+      width: tileSize,
+      height: tileSize,
+      pixels,
+      palette: sheet.palette.slice(0, FONT_COLOURS),
+    };
   });
 }
 
-/** The title picture, its pixels renumbered to the game's palette indices. */
-function titlePicture(bytes, file, size, colours) {
-  const picture = decodeIndexedBitmap(bytes, file);
-
+/** The title picture: its size is the picture's, its pixels are the game's palette indices. */
+function titlePicture(picture, file, size) {
   if (picture.width !== size.width || picture.height !== size.height) {
     throw new PictureError(
       file,
@@ -92,23 +101,7 @@ function titlePicture(bytes, file, size, colours) {
     );
   }
 
-  // The palettes are looked up by colour index, which the picture's pixels are.
-  const palette = [...colours];
-  const inks = picture.palette.map((rgb, index) => {
-    if (palette[index] === rgb) {
-      return index;
-    }
-
-    const ink = palette.findIndex((color) => color === rgb);
-
-    if (ink < 0) {
-      throw new PictureError(file, 'The title picture contains a color outside the game palette');
-    }
-
-    return ink;
-  });
-
-  return { ...picture, palette, pixels: picture.pixels.map((pixel) => inks[pixel]) };
+  return { ...picture, palette: picture.palette.slice(0, TITLE_COLOURS) };
 }
 
 /**
@@ -140,7 +133,7 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const packer = new PicturePacker();
   const glyphs = fontGlyphs(
-    decodeIndexedBitmap(await read(FONT_FILE), FONT_FILE),
+    decodeIndexedPng(await read(FONT_FILE), FONT_FILE),
     font,
     Screen.tileSize,
   ).map((glyph) => packer.add(glyph));
@@ -152,7 +145,7 @@ export async function shippedArtwork(root, spriteFiles) {
     sprites[name] = packer.add(decodeSpritePicture(await read(file), file));
   }
 
-  const splash = decodeIndexedBitmap(await read(SPLASH_FILE), SPLASH_FILE);
+  const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
   if (splash.width !== video.Picture.MonochromeWidth || splash.height !== video.Picture.Height) {
     throw new PictureError(
@@ -166,12 +159,10 @@ export async function shippedArtwork(root, spriteFiles) {
   }
 
   const title = packer.add(
-    titlePicture(
-      await read(TITLE_FILE),
-      TITLE_FILE,
-      { width: video.Picture.Width, height: video.Picture.Height },
-      video.GAME_RGB,
-    ),
+    titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
+      width: video.Picture.Width,
+      height: video.Picture.Height,
+    }),
   );
 
   const splashPixels = packer.addPixels(splash.pixels);
