@@ -217,8 +217,6 @@ export interface Entity {
    * restore it names the held variant again (the original's quirk).
    */
   previousArtwork: AssetVariantDefinition | undefined;
-  /** The artwork the actor had before a transformation, which it returns to when the transformation ends. */
-  untransformedArtwork: AssetVariantDefinition | undefined;
 }
 /** A side of the street. */
 export type OffscreenSide = 'left' | 'right';
@@ -280,7 +278,6 @@ export class EntityPool {
     poseChanged: true,
     shownFrame: { updatesLeft: 0, justStarted: false },
     previousArtwork: ArtworkVariant.TallLeft,
-    untransformedArtwork: ArtworkVariant.TallLeft,
   }));
 
   playerEntitySlot = 0;

@@ -44,23 +44,12 @@ function compare(oldBuild, newBuild, seeds, ...more) {
 
 /** Makes the actor go back to the previous artwork instead of the one before the transformation. */
 function restoringThePreviousArtwork(directory) {
-  const file = join(directory, 'dist/game/actors/shared/combat-moves.js');
-  const source = readFileSync(file, 'utf8');
-  const pattern = /(restoreTransformedAsset: \{\s*restoreVariant: )'untransformed'/;
-
-  assert.match(source, pattern, 'the restore of a transformation moved: update this test');
-  writeFileSync(file, source.replace(pattern, "$1'previous'"));
-}
-
-/** Comment out the line of the transform moves that matches `pattern`. */
-function withoutLine(directory, pattern) {
   const file = join(directory, TRANSFORM);
-  const lines = readFileSync(file, 'utf8').split('\n');
-  const index = lines.findIndex((line) => pattern.test(line));
+  const source = readFileSync(file, 'utf8');
+  const pattern = /const untransformed = heldBefore\(actor\);/;
 
-  assert.ok(index >= 0, `${String(pattern)} is no longer in ${TRANSFORM}: update this test`);
-  lines[index] = `// ${lines[index]}`;
-  writeFileSync(file, lines.join('\n'));
+  assert.match(source, pattern, 'the transformation moved: update this test');
+  writeFileSync(file, source.replace(pattern, "const untransformed = 'previous';"));
 }
 
 test('compare-builds finds no difference between two copies of one build', () => {
@@ -80,10 +69,6 @@ test('compare-builds finds no difference between two copies of one build', () =>
 
 for (const [name, mutate] of [
   ['the actor does not give back the artwork of a transformation', restoringThePreviousArtwork],
-  [
-    'the actor does not keep the artwork it had before a transformation',
-    (directory) => withoutLine(directory, /untransformedArtwork = actor\.state\.previousArtwork/),
-  ],
 ]) {
   test(`compare-builds turns red when ${name}`, () => {
     const directory = mkdtempSync(join(tmpdir(), 'compare-builds-'));

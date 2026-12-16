@@ -358,9 +358,10 @@ const DETAILED_EXTRA = {
         const move = COMBAT_MOVES.transformedHitReaction;
 
         actor.replaceAsset(move.transformVariant);
-        actor.state.untransformedArtwork = actor.state.previousArtwork;
+        const untransformed = actor.state.previousArtwork;
+
         actor.replaceAsset(move.fightCloudVariant);
-        yield* restoreTransformedAsset(actor);
+        yield* restoreTransformedAsset(actor, untransformed);
       })(),
   },
   // A suspended action resumes with the actor's resume selection as its last selection: the command
