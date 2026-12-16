@@ -704,13 +704,13 @@ Trace. The only writer that raises the count is `playerEncounterTriggered`, and 
 nothing else). The test raises the count only when it returns `near`, true, and a true test fires the reaction and removes it
 in the same call (`Reactions.fire`). The reaction's response, `playerEncounter`, replaces the script in the same
 `advanceAnimation` (`beforeFrame` replaces, `advance` ticks it to its first pause), and its first statement is
-`clearLinkCount()` unless a timeout event is pending (`hasTimeoutEvent`); a pending timeout makes the test return true before it
+`forgetEncounter()` unless a timeout event is pending (`hasTimeoutEvent`); a pending timeout makes the test return true before it
 counts (`playerEncounterTriggered` returns at its first line), and `timedOut` is set only by the stage's timer step and by the
 street script, both before the actors' pass of the update. A scalper has no `'interruptible'` reaction that could replace the
 response in between, the one `'always'` slot holds either the encounter watch or the screen-edge exit, and an immediate request
 or the lock of a launch (`actionLockTicks`) skip `beforeFrame` altogether, so the test is not asked then. Every path that
 starts the reaction therefore clears the count at once; the count is a slot number (at most 4) plus one when it is cleared, and
-never reaches 256. A yes or no holds everything the readers use (`clearLinkCount` only asks whether it is at least 1).
+never reaches 256. A yes or no holds everything the readers use (`forgetEncounter` only asks whether it is at least 1).
 Every other scenario of the file stays word for word and passes.
 
 Restore with `git show <the commit before this one>:src/game/actors/scalper/actor.ts` and the test file.

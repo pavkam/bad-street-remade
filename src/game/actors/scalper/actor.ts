@@ -88,7 +88,7 @@ export abstract class ScalperBaseActor extends Actor {
     const move = moves.playerEncounter;
 
     if (!this.hasTimeoutEvent()) {
-      if (this.clearLinkCount()) {
+      if (this.forgetEncounter()) {
         do {
           this.face('linked');
           this.face('reverse');
@@ -155,7 +155,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   /** Forgets the encounter and says whether there had been one near the player. */
-  clearLinkCount(): boolean {
+  forgetEncounter(): boolean {
     const hadEncounter = this.hadEncounter;
 
     this.linkedTo(this.game.entities.player);
