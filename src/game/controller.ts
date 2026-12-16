@@ -1,11 +1,11 @@
 import { type ActorFamily, FAMILIES } from './actors/families.js';
+import { Ink } from './rendering/palette.js';
 import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { hudPictureKey } from './rendering/scene/hud-paint.js';
-import { SCENE_BACKGROUND_COLOR } from './rendering/scene/renderer.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
@@ -100,7 +100,7 @@ export class BadstrGame {
     };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
-      loadScene: (color) => this.components.renderer.beginScreen(color),
+      loadScene: (color) => this.components.beginScreen(color),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
@@ -249,6 +249,7 @@ export class BadstrGame {
 
     for (;;) {
       state.renderer.response.clear();
+      state.beginScreen(Ink.blue);
       state.renderer.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
@@ -266,11 +267,10 @@ export class BadstrGame {
   private prepareSessionScreen(): void {
     const state = this.components;
 
-    state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
     state.session.playGame(1);
-    state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+    state.beginScreen(Ink.blue);
     state.renderer.hudShown.reset();
     state.match.startGame(state.session.mode);
   }

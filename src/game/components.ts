@@ -82,14 +82,10 @@ export class GameComponents {
     // The scene renderer draws through the sprite painter, which holds it in turn, so the painter
     // arrives as a getter once it exists.
     const spriteRenderer = (): SpriteRenderer => this.spriteRenderer;
-    const stage = (): StageDirector => this.stage;
 
     this.renderer = new SceneRenderer({
       camera: this.camera,
       entities,
-      get stage(): StageDirector {
-        return stage();
-      },
       get spriteRenderer(): SpriteRenderer {
         return spriteRenderer();
       },
@@ -184,5 +180,19 @@ export class GameComponents {
       room: this.entityAssets.room,
       motion: this.motion,
     });
+  }
+
+  /**
+   * Begins a screen on `ground`: no actors, the camera at rest at the street's start and its scroll
+   * released, then the renderer's own part (no street, no text). The status panel keeps what it shows.
+   */
+  beginScreen(ground: number): void {
+    for (const entity of this.entities.allSlots()) {
+      this.entities.free(entity);
+    }
+
+    this.camera.atRest();
+    this.stage.encounter.resumeScrolling();
+    this.renderer.beginScreen(ground);
   }
 }

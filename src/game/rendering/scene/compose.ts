@@ -8,7 +8,9 @@
  * the incremental compositor this replaced (repaint boxes, saved background cache, owner cells),
  * except the frames listed in tests/composition-exceptions.mjs.
  */
+import { Ink } from '../palette.js';
 import { Screen } from '../screen.js';
+import { PLAYER_SLOT } from '../../entities/entity-slots.js';
 import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Pose } from '../../actors/sheets.js';
@@ -24,7 +26,7 @@ import { writeText } from '../text-writer.js';
 import { fillPixels, keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { paintHud } from './hud-paint.js';
 import { paintStreetLine } from './panorama.js';
-import { SCENE_BACKGROUND_COLOR, type SceneRenderer } from './renderer.js';
+import type { SceneRenderer } from './renderer.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
 
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
@@ -32,7 +34,6 @@ const SINGLE_LINE = 1;
 const DOUBLED_LINE = 2;
 /** Rule: sprites stand on a grid of eight world units across (the original placed them by half-byte columns). */
 const SPRITE_GRID_UNITS = 8;
-const PLAYER_SLOT = 0;
 /** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
@@ -330,7 +331,7 @@ export function composePicture(
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
-  fillLines(buffers, 0, Screen.panelHeight, SCENE_BACKGROUND_COLOR);
+  fillLines(buffers, 0, Screen.panelHeight, Ink.blue);
   paintHud(renderer, sprites, buffers);
   paintStreet(renderer, buffers);
 
