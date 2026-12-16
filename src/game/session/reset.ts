@@ -16,8 +16,7 @@ export interface SessionOwners {
 
 /**
  * Return every owner of session state to its start-of-session values. No reset reads another owner's
- * state (traced on #743, and shown by running them in four orders), so the order does not matter. The
- * one order inside an owner: the actors clear before the entity records go (`ActorRoster`).
+ * state (traced on #743, and shown by running them in four orders), so the order does not matter.
  */
 export function resetSessionWorkspace(game: SessionOwners): void {
   game.actors.resetForNewSession();

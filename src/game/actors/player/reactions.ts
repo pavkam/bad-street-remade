@@ -161,7 +161,7 @@ export class PlayerReactionMoves {
   }
 
   selectInteractionDamage(): number {
-    const struckBy = this.player.state.struckBy;
+    const struckBy = this.player.state.blow.by;
 
     // Every damage read follows a strike, which sets struckBy (the only caller of requestImpact is
     // Actor.strike); the original would have read the first hit's damage here.

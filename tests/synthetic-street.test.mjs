@@ -114,7 +114,7 @@ for (const graphics of ['cga', 'ega']) {
               if (advance) {
                 session.active.completion = completionOfByte(0);
               } else {
-                entities.items[entities.playerEntitySlot].health = 0;
+                entities.player.health = 0;
               }
             }
           }

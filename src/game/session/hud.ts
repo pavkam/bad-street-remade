@@ -24,7 +24,7 @@ export type GameHudContext = TileContext &
       | 'isTwoPlayerGame'
       | 'clock'
     >;
-    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'enemies'>;
+    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
     readonly highScores: Pick<HighScores, 'leader'>;
   };
 
@@ -171,12 +171,12 @@ export class GameHud {
       return;
     }
 
-    for (const { slot, entity } of this.game.entities.enemies()) {
+    for (const entity of this.game.entities.enemies()) {
       if (entity.artwork === ArtworkVariant.Prop || entity.artwork === ArtworkVariant.UpperBand) {
         continue;
       }
 
-      this.opponentSlot = slot;
+      this.opponentSlot = entity.slot;
       this.opponentCountdown = GameParameters.hud.opponentSearchDelayUpdates;
       break;
     }

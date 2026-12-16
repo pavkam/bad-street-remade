@@ -114,13 +114,13 @@ export class EntityAssets {
       return;
     }
 
-    for (const { slot, entity } of this.entities.inUse()) {
+    for (const entity of this.entities.inUse()) {
       if (entity.role !== EntityKind.SpeechBubble) {
         continue;
       }
 
-      this.releaseEntityAssetStorage(slot);
-      this.entities.free(slot);
+      this.releaseEntityAssetStorage(entity.slot);
+      this.entities.free(entity);
       break;
     }
   }
@@ -158,14 +158,12 @@ export class EntityAssets {
       record.owner = undefined;
     }
 
-    for (const { slot, entity } of this.entities.allSlots()) {
-      this.entities.free(slot);
-      entity.motionUpdatesLeft = undefined;
-      entity.xFraction = 0;
+    for (const entity of this.entities.allSlots()) {
+      this.entities.free(entity);
+      entity.motion.updatesLeft = undefined;
+      entity.motion.fraction = 0;
       entity.x = 0;
     }
-
-    this.entities.playerEntitySlot = 0;
   }
 
   initializeEntityActionState(entity: number, behavior: SpawnBehavior): void {
@@ -174,15 +172,15 @@ export class EntityAssets {
     const actor = this.entities.slot(entity);
 
     actor.direction = ActorDirection.Right;
-    actor.timedOut = false;
-    actor.frameDuration = 0;
-    actor.frameStarted = false;
+    actor.timeout.passed = false;
+    actor.shownFrame.updatesLeft = 0;
+    actor.shownFrame.justStarted = false;
     actor.selectedPose = undefined;
     actor.poseChanged = false;
     const created = this.actors.create(entity);
 
     // A new actor starts linked to the player.
-    created.linkedTo(this.entities.slot(this.entities.playerEntitySlot));
+    created.linkedTo(this.entities.player);
     created.initializeBehavior(behavior);
   }
 
@@ -219,10 +217,6 @@ export class EntityAssets {
     actor.spawnPreset = preset;
     actor.role = role;
 
-    if (role === EntityKind.Player) {
-      this.entities.playerEntitySlot = entity;
-    }
-
     actor.artwork = variant;
     actor.previousArtwork = variant;
 
@@ -245,7 +239,7 @@ export class EntityAssets {
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.poseChanged = false;
     actor.selectedPose = undefined;
-    actor.motionUpdatesLeft = undefined;
+    actor.motion.updatesLeft = undefined;
     actor.target = undefined;
     actor.actionLockTicks =
       variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;
@@ -260,7 +254,7 @@ export class EntityAssets {
     const { x, facing } = definition.entry;
     const row = this.entities.groundRowOf(variant);
 
-    actor.timeoutStepsLeft =
+    actor.timeout.stepsLeft =
       definition.timeoutSeconds === undefined ? undefined : timeoutSteps(definition.timeoutSeconds);
     actor.x = x;
     actor.facing = facing;

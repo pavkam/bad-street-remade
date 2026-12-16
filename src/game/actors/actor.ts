@@ -168,10 +168,10 @@ export abstract class Actor {
 
   presentFrame(frame: ActorFrame): ScriptSignal {
     if (frame.motion === 'stop') {
-      this.state.motionUpdatesLeft = undefined;
+      this.state.motion.updatesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
-      this.state.motionSpeed = toFractions(frame.motion.speed) * this.state.direction;
-      this.state.motionUpdatesLeft = MotionUpdates.Continuous;
+      this.state.motion.speed = toFractions(frame.motion.speed) * this.state.direction;
+      this.state.motion.updatesLeft = MotionUpdates.Continuous;
     }
 
     const { role } = this.state;
@@ -187,8 +187,8 @@ export abstract class Actor {
       this.state.poseChanged = true;
     }
 
-    this.state.frameDuration = frame.hold;
-    this.state.frameStarted = true;
+    this.state.shownFrame.updatesLeft = frame.hold;
+    this.state.shownFrame.justStarted = true;
 
     if (frame.verticalStep === 'ground') {
       const variant = this.state.artwork;
@@ -228,10 +228,10 @@ export abstract class Actor {
       case 'attacker-direction':
       case 'attacker':
         // Takes the heading of the attacker, and 'attacker' also faces it.
-        state.direction = state.blowDirection;
+        state.direction = state.blow.direction;
 
         if (mode === 'attacker') {
-          state.facing = oppositeFacing(facingOf(state.blowDirection));
+          state.facing = oppositeFacing(facingOf(state.blow.direction));
         }
 
         break;
@@ -292,9 +292,9 @@ export abstract class Actor {
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
-    this.game.actors.create(free.slot).linkedTo(this.state);
-    created.motionUpdatesLeft = this.state.motionUpdatesLeft;
-    created.motionSpeed = this.state.motionSpeed;
+    this.game.actors.of(created).linkedTo(this.state);
+    created.motion.updatesLeft = this.state.motion.updatesLeft;
+    created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 
     created.facing = facing;
@@ -307,7 +307,7 @@ export abstract class Actor {
 
     created.x = worldCoordinate(this.state.x + signed);
     created.y = wrapPage(this.state.y + spawn.yOffset);
-    this.game.actors.create(free.slot).control.linkedIdentity =
+    this.game.actors.of(created).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
     return true;
@@ -324,23 +324,23 @@ export abstract class Actor {
 
     const linked = this.game.entities.slot(found.slot);
 
-    if (found.slot !== this.game.entities.playerEntitySlot) {
-      this.game.hud.opponentSlot = found.slot;
+    if (linked !== this.game.entities.player) {
+      this.game.hud.opponentSlot = linked.slot;
     }
 
     if (linked.role === EntityKind.Granny) {
       this.game.purse.grow();
     }
 
-    linked.blowDirection = this.state.direction;
-    linked.anchorShift = interaction.anchor ?? undefined;
-    linked.strikerAnchorX = wrapPage(this.state.x);
-    this.game.actors.create(found.slot).requestImpact(definition.action);
-    linked.struckBy = definition;
-    this.game.actors.create(found.slot).linkedTo(this.state);
+    linked.blow.direction = this.state.direction;
+    linked.blow.anchorShift = interaction.anchor ?? undefined;
+    linked.blow.strikerAnchorX = wrapPage(this.state.x);
+    this.game.actors.of(linked).requestImpact(definition.action);
+    linked.blow.by = definition;
+    this.game.actors.of(linked).linkedTo(this.state);
     this.state.linkedState = LinkedState.Selected;
     this.state.target = linked;
-    this.game.actors.create(found.slot).control.linkedIdentity =
+    this.game.actors.of(linked).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 
     return true;
@@ -354,13 +354,13 @@ export abstract class Actor {
   broadcast(signal: ActorSignal): void {
     this.requireKnown('signals', signal);
 
-    for (const { slot, entity: other } of this.game.entities.inUse()) {
-      if (slot === this.slot || other.artwork === ArtworkVariant.Prop) {
+    for (const other of this.game.entities.inUse()) {
+      if (other === this.state || other.artwork === ArtworkVariant.Prop) {
         continue;
       }
 
-      this.game.actors.create(slot).requestSignal(signal);
-      this.game.actors.create(slot).linkedTo(this.state);
+      this.game.actors.of(other).requestSignal(signal);
+      this.game.actors.of(other).linkedTo(this.state);
     }
 
     this.state.linkedState = LinkedState.Active;
@@ -381,17 +381,12 @@ export abstract class Actor {
 
   /**
    * Takes the artwork `variant`, or goes back to the one held before the last replacement
-   * (`'previous'`) or before the transformation (`'untransformed'`).
+   * (`'previous'`).
    */
-  replaceAsset(variant: AssetVariantDefinition | 'previous' | 'untransformed'): boolean {
-    const wanted = {
-      previous: this.state.previousArtwork,
-      untransformed: this.state.untransformedArtwork,
-    };
-
+  replaceAsset(variant: AssetVariantDefinition | 'previous'): boolean {
     return this.game.entityAssets.replaceEntityAssetVariant(
       this.slot,
-      typeof variant === 'string' ? wanted[variant] : variant,
+      variant === 'previous' ? this.state.previousArtwork : variant,
     );
   }
 
@@ -482,10 +477,10 @@ export abstract class Actor {
    * stretch. Whether any play strikes from there is not established, so both stay as they are.
    */
   setPlayerAttackerHeading(): void {
-    const player = this.game.entities.playerEntitySlot;
+    const { player } = this.game.entities;
 
-    this.game.entities.slot(player).blowDirection =
-      this.state.seen.projectedX < this.game.entities.slot(player).seen.projectedX
+    player.blow.direction =
+      this.state.seen.projectedX < player.seen.projectedX
         ? ActorDirection.Right
         : ActorDirection.Left;
   }
@@ -518,7 +513,7 @@ export abstract class Actor {
 
   remove(): ScriptSignal {
     this.services.releaseAsset(this.slot);
-    this.game.entities.free(this.slot);
+    this.game.entities.free(this.state);
     this.removed = true;
 
     return ScriptSignal.Continue;

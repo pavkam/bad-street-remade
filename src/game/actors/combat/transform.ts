@@ -2,13 +2,17 @@ import { isLinkedAttackerIdle, isLinkedAttackOver } from '../action.js';
 import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { Facing } from '../../entities/motion-rules.js';
+import type { AssetVariantDefinition } from '../../entities/artwork-rules.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 
-/** Gives back the artwork the transformation replaced; an actor whose variant is gone leaves. */
-export function* restoreTransformedAsset(actor: Actor): ActorSequence {
+/** Gives back `artwork`, the one the transformation replaced; an actor whose variant is gone leaves. */
+export function* restoreTransformedAsset(
+  actor: Actor,
+  artwork: AssetVariantDefinition,
+): ActorSequence {
   const move = COMBAT_MOVES.restoreTransformedAsset;
 
-  if (!actor.replaceAsset(move.restoreVariant)) {
+  if (!actor.replaceAsset(artwork)) {
     yield actor.remove();
   } else {
     yield actor.presentFrame(move.recover);
@@ -62,6 +66,7 @@ function* fattyThrown(
 function* enterFightCloud(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
+  untransformed: AssetVariantDefinition,
 ): ActorSequence {
   // The fight cloud is shifted along when the player faces left.
   if (actor.game.entities.player.facing === Facing.Left) {
@@ -71,13 +76,24 @@ function* enterFightCloud(
   actor.whenHoldEnds({
     ends: isLinkedAttackOver,
     movedOn: isLinkedAttackerIdle,
-    finish: () => leaveTransformedHit(actor),
-    recover: () => restoreTransformedAsset(actor),
+    finish: () => leaveTransformedHit(actor, untransformed),
+    recover: () => restoreTransformedAsset(actor, untransformed),
   });
   actor.nudge(move.launchShift);
   yield actor.presentFrame(move.enterFightCloud);
 
   yield* spinInFightCloud(actor, move);
+}
+
+/** The artwork the actor held before its last replacement. */
+function heldBefore(actor: Actor): AssetVariantDefinition {
+  const { previousArtwork } = actor.state;
+
+  if (previousArtwork === undefined) {
+    throw new RangeError('The actor held no artwork before the replacement');
+  }
+
+  return previousArtwork;
 }
 
 export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
@@ -91,8 +107,10 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.presentFrame(move.rise);
 
   if (actor.replaceAsset(move.transformVariant)) {
-    // The transformation keeps the artwork the actor had before it, to return to when the interruption ends.
-    actor.state.untransformedArtwork = actor.state.previousArtwork;
+    // The transformation keeps the artwork the actor had before it, to return to when the interruption
+    // ends: only the transformation's own moves restore it, so they carry it.
+    const untransformed = heldBefore(actor);
+
     actor.nudge(move.launchShift);
     yield actor.presentFrame(move.launch);
 
@@ -103,10 +121,10 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
     }
 
     if (actor.replaceAsset(move.fightCloudVariant)) {
-      yield* enterFightCloud(actor, move);
+      yield* enterFightCloud(actor, move, untransformed);
     }
 
-    yield* restoreTransformedAsset(actor);
+    yield* restoreTransformedAsset(actor, untransformed);
 
     return;
   }
@@ -115,8 +133,11 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   yield actor.refresh();
 }
 
-function* leaveTransformedHit(actor: CombatantActor): ActorSequence {
-  actor.leaveAtScreenEdge(() => restoreTransformedAsset(actor));
+function* leaveTransformedHit(
+  actor: CombatantActor,
+  untransformed: AssetVariantDefinition,
+): ActorSequence {
+  actor.leaveAtScreenEdge(() => restoreTransformedAsset(actor, untransformed));
 
   for (;;) {
     yield* actor.presentFrames(COMBAT_MOVES.leaveTransformedHit.spin);

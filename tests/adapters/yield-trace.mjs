@@ -227,6 +227,7 @@ export function traceBehavior({
     redrawLives() {},
   });
   const actor = game.actors.get(slot);
+  const startArtwork = actor.state.artwork;
 
   actor.servicesValue = services;
   const log = [];
@@ -269,7 +270,9 @@ export function traceBehavior({
           recordedName,
           JSON.stringify(
             recordedNames(
-              recordedVariants(recordedPoses(recordedArguments(name, buttonsAsBytes(args)), kind)),
+              recordedVariants(
+                recordedPoses(recordedArguments(name, buttonsAsBytes(args), startArtwork), kind),
+              ),
             ),
           ),
           JSON.stringify(
@@ -304,7 +307,7 @@ export function traceBehavior({
     steps.push([
       value,
       recordedSelectorOf(state.selectedPose, state.role),
-      state.frameDuration,
+      state.shownFrame.updatesLeft,
       state.actionMode,
       state.y,
       variantNumber(state.artwork),
@@ -350,7 +353,7 @@ function withoutInterruption(key, value) {
   return key === 'interruption' ? undefined : value;
 }
 
-function recordedArguments(name, args) {
+function recordedArguments(name, args, startArtwork) {
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
     return args.slice(0, 3);
@@ -372,8 +375,9 @@ function recordedArguments(name, args) {
 
   if (name === 'replaceAsset') {
     // The way back to the artwork before a transformation was recorded as the previous one, which the
-    // transformation had set to it just before.
-    return args.map((variant) => (variant === 'untransformed' ? 'previous' : variant));
+    // transformation had set to it just before. The transformation now carries that artwork itself and
+    // gives it back by name; the traced actors are those the pins started on it.
+    return args.map((variant) => (variant === startArtwork ? 'previous' : variant));
   }
 
   if (name === 'sound') {

@@ -76,7 +76,8 @@ function randomizeEntities(game, random) {
   const entities = game.entities;
 
   entities.actorsMovedSincePicture = random(2) === 1;
-  entities.playerEntitySlot = random(5);
+  // The player stands in the first slot; the draw stays so every other fed value is as it was recorded.
+  random(5);
   entities.playerAnchorAtSnapshot = pick(random, [0, 24]);
   // The pin gives the original's four lane baselines random values; a variant's ground row is then
   // the baseline of its recorded lane a band lower (the game's variants hang a set height above the street line).
@@ -110,7 +111,7 @@ function randomizeEntities(game, random) {
       random(512),
       random(512),
     ]);
-    actor.xFraction = random(256);
+    actor.motion.fraction = random(256);
     actor.y = pick(random, [0, 41, 235, 236, random(256)]);
     actor.seen.projectedX = projectedFromPixels(
       pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]),
@@ -144,7 +145,7 @@ function randomizeEntities(game, random) {
     // Every writer of the mode (in the game and in the original) stores 0, 1 or 2.
     actor.boundaryMode = pick(random, [0, 1, 2]);
     setRecorded(actor, 'boundaryState', pick(random, [0, 1, 255]));
-    actor.strikerAnchorX = random(256);
+    actor.blow.strikerAnchorX = random(256);
     actor.actionMode = random(3);
     actor.actionLockTicks = random(2);
     setRecorded(actor, 'direction', random(2) ? 255 : 0);
