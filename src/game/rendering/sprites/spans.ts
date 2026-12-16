@@ -1,8 +1,5 @@
 import { Picture } from '../video-format.js';
 
-/** The sprite picture index that draws nothing. */
-export const TRANSPARENT = 0;
-
 export interface SpriteSpan {
   leftPixel: number;
   rightPixel: number;

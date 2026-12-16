@@ -1,6 +1,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { build } from 'esbuild';
+import { compilePalette } from './game-palette.mjs';
 import { compileStreetPictures } from './panorama-artwork.mjs';
 import { compileScore, cueNames } from './score-codec.mjs';
 import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
@@ -52,6 +53,7 @@ await rm(new URL('../dist/', import.meta.url), { recursive: true, force: true })
 compileTypeScript();
 
 await mkdir(new URL('../dist/data', import.meta.url), { recursive: true });
+await writeModule(GENERATED.palette, await compilePalette(root));
 // The pose sheets read their pictures' sizes while they load, so these come first.
 await mkdir(new URL('../dist/game/actors/shared', import.meta.url), { recursive: true });
 await writeModule(GENERATED.spriteSizes, await spriteSizes(root));

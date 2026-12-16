@@ -6,7 +6,7 @@ import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { FlowStep } from '../session/players.js';
 import { EntityKind } from '../entities/kinds.js';
-import type { SceneColor } from '../rendering/raster/sprite-colours.js';
+import type { SceneColor } from '../rendering/palette.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';

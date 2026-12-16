@@ -18,24 +18,15 @@ for (const [level, prefix] of Object.entries(PICTURE_NAMES)) {
         continue;
       }
 
-      for (const profile of ['cga', 'ega']) {
-        const name = entry.patch.images[profile];
+      const name = entry.patch.image;
 
-        assert.equal(
-          name,
-          patchImageName(prefix, entryName, profile),
-          `${prefix} ${entryName} ${profile}`,
-        );
-        assert.ok(existsSync(new URL(name, directory)), `${name} exists`);
-        checked.push(`${prefix} ${entryName} ${profile}`);
-      }
+      assert.equal(name, patchImageName(prefix, entryName), `${prefix} ${entryName}`);
+      assert.ok(existsSync(new URL(name, directory)), `${name} exists`);
+      checked.push(`${prefix} ${entryName}`);
     }
   });
 }
 
 test('the check is not empty: the final encounter of street 5 has its patch pictures', () => {
-  assert.deepEqual(checked, [
-    'poster-walls final-encounter cga',
-    'poster-walls final-encounter ega',
-  ]);
+  assert.deepEqual(checked, ['poster-walls final-encounter']);
 });
