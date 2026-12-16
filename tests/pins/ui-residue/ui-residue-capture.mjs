@@ -24,10 +24,11 @@ import {
 import { GameComponents } from '../../../dist/game/components.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
 import { TEXT_GRID } from '../../../dist/game/ui/hud-layout.js';
-import { highScoreTable } from '../../../dist/game/ui/screen-text.js';
+import { highScoreTable } from '../../../dist/game/lobby/high-scores.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { inPoseOrder } from '../../adapters/artwork.mjs';
 import { RECORDED_HALF } from '../../graphics.mjs';
+import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
 // high-score entry flow and the decoded artwork palettes, so their numeric operands can be named
@@ -162,12 +163,8 @@ async function highScores() {
       let lastKey;
       const services = {
         async renderFrame() {},
-        beginScreen: () => game.beginScreen(),
         async waitWithSceneUpdates() {
           return 'continue';
-        },
-        async checkAttractExit() {
-          return false;
         },
         pollKey: () => undefined,
         readNameKey: () => {
@@ -182,18 +179,17 @@ async function highScores() {
       game.session.playerCount = 1;
       game.session.active.score = points;
       // The entry the screen took (none when the score does not rank): the original's cells kept its end.
-      let entry;
-      const collect = game.highScores.collectHighScoreName.bind(game.highScores);
-
-      game.highScores.collectHighScoreName = async (...taking) =>
-        (entry = await collect(...taking));
-      const result = await game.highScores.runHighScoreScreen(services, game.session.active.score);
+      const { outcome, entry } = await runHighScoreScreen(
+        game,
+        services,
+        game.session.active.score,
+      );
 
       outcomes.push([
         points,
         name,
-        { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
-        rowsWithSpare(game.highScores.table).map(({ score, name: letters }) => [
+        outcome,
+        rowsWithSpare(game.highScores).map(({ score, name: letters }) => [
           entryScoreOf({ score }),
           nameTilesOf(letters),
         ]),

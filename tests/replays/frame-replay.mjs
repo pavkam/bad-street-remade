@@ -14,7 +14,7 @@ import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 //   pollKeys   { boundary, keys }: at each GameBoundary 'boundary', the next entry of 'keys'
 //              ([code, character] or null) is pressed and released
 //   onFrame    (components, frame): called after each stage frame
-//   summary    (components): the cells of a presented picture, an array
+//   summary    (components, game): the cells of a presented picture, an array
 //   skipPresent (components, presents): true for a present that the original has no render for
 //   recorder   () => a recorder
 //   result     (recorder, { polls, components })
@@ -64,7 +64,7 @@ export async function replayFrames(kase, random, onPicture, pictures) {
           onPicture?.(browser.image);
         }
 
-        recorder.render(browser.bytes, kase.summary(components));
+        recorder.render(browser.bytes, kase.summary(components, game));
         renders++;
 
         if (renders === kase.endAtRender) {

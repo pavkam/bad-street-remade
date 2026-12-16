@@ -37,7 +37,8 @@ export function recordedMenuLines(lines, device) {
 }
 
 export function withRecordedMenu(game) {
-  const { menu, components } = game;
+  const { components } = game;
+  const { menu } = game.lobby;
   const { input, screenText, session, hud } = components;
   const changeSetting = menu.changeSetting.bind(menu);
 

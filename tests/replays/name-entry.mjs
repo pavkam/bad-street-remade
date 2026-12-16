@@ -49,7 +49,7 @@ function summaryOf({ session }, entry) {
 
 /** The table as the original keeps it: per row the score, high byte first, and the name tiles. */
 function tableOf({ highScores }) {
-  return rowsWithSpare(highScores.table).flatMap((entry) => {
+  return rowsWithSpare(highScores).flatMap((entry) => {
     const score = entryScoreOf(entry);
 
     return [(score >>> 16) & 0xff, (score >>> 8) & 0xff, score & 0xff, ...nameTilesOf(entry.name)];
@@ -92,10 +92,10 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
       browser.present(picture);
 
       if (frame >= FIRST_SEED_FRAME) {
-        const { highScores } = game.components;
+        const { highScoreScreen } = game;
 
         // The original's cells keep the last entry's end: the game's entry object does too.
-        lastEntry = highScores.nameEntry ?? lastEntry;
+        lastEntry = highScoreScreen.nameEntry ?? lastEntry;
 
         if (browser.image) {
           onPicture?.(browser.image);

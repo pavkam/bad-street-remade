@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ControlButton, maskOf } from './adapters/buttons.mjs';
-import { drawAttractGesture } from '../dist/game/lobby/demo.js';
+import { drawGesture } from '../dist/game/lobby/demo.js';
 
 const { Up, Down, Left, Right, Attack } = ControlButton;
 
@@ -30,7 +30,7 @@ test('the attract demo draws each gesture with its original odds and order', () 
   const asked = [];
 
   DRAWS.forEach(([buttons, polls], index) => {
-    const gesture = drawAttractGesture((count) => {
+    const gesture = drawGesture((count) => {
       asked.push(count);
 
       return index;

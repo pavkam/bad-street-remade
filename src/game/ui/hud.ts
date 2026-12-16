@@ -4,7 +4,7 @@ import { hudLayout, type PanelName } from './hud-layout.js';
 import type { Score } from '../score.js';
 import { GameParameters } from '../parameters.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
-import type { HighScores } from '../lobby/high-scores.js';
+import type { HighScoreTable } from '../lobby/high-scores.js';
 import type { TextLayer } from '../rendering/renderer.js';
 import type { HudShown } from './hud-shown.js';
 
@@ -15,7 +15,7 @@ type GameHudContext = {
 } & {
   readonly session: Pick<
     PlayerSession,
-    | 'mode'
+    | 'isDemo'
     | 'active'
     | 'alternate'
     | 'players'
@@ -24,7 +24,7 @@ type GameHudContext = {
     | 'clock'
   >;
   readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
-  readonly highScores: Pick<HighScores, 'leader'>;
+  readonly highScores: Pick<HighScoreTable, 'leader'>;
 };
 
 /**
@@ -74,7 +74,7 @@ export class GameHud {
   }
 
   showPlayerTurnLabel(): void {
-    if (this.game.session.mode.kind === 'attract') {
+    if (this.game.session.isDemo) {
       return;
     }
 
@@ -104,7 +104,7 @@ export class GameHud {
 
   blinkLowTimeWarning(): void {
     if (
-      this.game.session.mode.kind === 'attract' ||
+      this.game.session.isDemo ||
       this.game.session.clock.secondsRemaining >= GameParameters.hud.lowTimeSeconds
     ) {
       return;
@@ -216,7 +216,7 @@ export class GameHud {
     const { session } = this.game;
     const { shown } = this;
 
-    if (session.mode.kind === 'attract') {
+    if (session.isDemo) {
       return;
     }
 

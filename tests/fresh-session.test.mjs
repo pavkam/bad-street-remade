@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { AttractDemo } from '../dist/game/lobby/demo.js';
-import { TitleMenu } from '../dist/game/lobby/title-menu.js';
+import { Demo } from '../dist/game/lobby/demo.js';
+import { TitleMenu } from '../dist/game/lobby/menu.js';
 import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 
@@ -43,7 +43,7 @@ test('a newly built game has the session state that the deleted reset left', () 
   assert.deepEqual([{ ...purse.of(1) }, { ...purse.of(2) }], fresh.purse);
   // No game yet: the number of players was 0, which is the demo's mode.
   assert.equal(fresh.playerCount, 0);
-  assert.deepEqual(session.mode, { kind: 'attract' });
+  assert.deepEqual(session.mode, { kind: 'demo' });
 });
 
 test('the menu and the demo start with no idle polls and no demo polls left', () => {
@@ -53,7 +53,7 @@ test('the menu and the demo start with no idle polls and no demo polls left', ()
   assert.equal(fresh.demoPollsLeft, 0);
   assert.equal(fresh.savedPlayerCount, 0);
   assert.equal(new TitleMenu({}).idlePolls, 0);
-  assert.equal(new AttractDemo({}).pollsLeft, 0);
+  assert.equal(new Demo({}).pollsLeft, 0);
 });
 
 test('the one field the reset changed from its built value is the live stage number', () => {

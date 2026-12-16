@@ -26,7 +26,7 @@ import { GameHud } from './ui/hud.js';
 import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
 import { DemoPlayer } from './lobby/demo.js';
-import { HighScores } from './lobby/high-scores.js';
+import { HighScoreTable } from './lobby/high-scores.js';
 import { GameTiming } from './clock.js';
 import { type GameArtwork, spritesWithPictures } from '../resources.js';
 import type { Street } from './streets/street.js';
@@ -99,7 +99,7 @@ export class GameComponents {
   readonly hud: GameHud;
   readonly stage: StageDirector;
   readonly timing = new GameTiming();
-  readonly highScores: HighScores;
+  readonly highScores = new HighScoreTable();
   constructor(options: GameOptions = {}) {
     this.streets = options.streets ?? ORIGINAL_STREETS;
     this.families = options.families ?? FAMILIES;
@@ -130,11 +130,6 @@ export class GameComponents {
     this.session = new PlayerSession({ streets: this.streets });
     this.purse = new PurseBonus(() => this.session.activePlayerOrdinal);
     this.score = new PlayerScore({ session: this.session, audio: this.audio });
-    this.highScores = new HighScores({
-      session: this.session,
-      input: this.input,
-      screenText: this.screenText,
-    });
     this.hud = new GameHud({
       session: this.session,
       entities,

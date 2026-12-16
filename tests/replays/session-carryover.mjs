@@ -22,7 +22,7 @@ function menuKey(digit) {
 
 /** The number of players of a session as the game reads it: 0 while the demo runs. */
 function playersOf(session) {
-  return session.mode.kind === 'attract' ? 0 : session.mode.count;
+  return session.mode.kind === 'demo' ? 0 : session.mode.count;
 }
 
 export async function playCarryover(pictures) {
@@ -84,7 +84,7 @@ export async function playCarryover(pictures) {
       }
 
       if (name === 'stage.frame.after') {
-        if (session.mode.kind === 'attract') {
+        if (session.mode.kind === 'demo') {
           if (++demoFrames === DEMO_DEATH_FRAME) {
             entities.player.health = 0;
           }

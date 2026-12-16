@@ -23,6 +23,7 @@ import {
   setSeconds,
   setStageNumber,
 } from '../../adapters/session-probe.mjs';
+import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */
 const MOST = 10;
@@ -163,7 +164,7 @@ export function captureHudPanel() {
     note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
   }
 
-  session.mode = { kind: 'attract' };
+  session.mode = { kind: 'demo' };
   game.startGame(game.session.mode);
   note('start of the attract demo');
 
@@ -195,7 +196,7 @@ export function captureStageLabels() {
         const game = new GameComponents();
         const { session, screenText } = game;
 
-        session.mode = mode === 'attract' ? { kind: 'attract' } : { kind: 'players', count: 2 };
+        session.mode = mode === 'attract' ? { kind: 'demo' } : { kind: 'players', count: 2 };
         session.activePlayerOrdinal = ordinal;
         setStageNumber(session.active, number);
         const drawn = showStageCard(game);
@@ -271,15 +272,14 @@ export async function captureHighScoreScreen() {
         let fire = 0;
         let waits = 0;
 
-        session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
+        session.mode = attract ? { kind: 'demo' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
-        const result = await highScores.runHighScoreScreen(
+        const { outcome } = await runHighScoreScreen(
+          game,
           {
             renderFrame: async () => {},
-            beginScreen: () => game.beginScreen(),
             waitWithSceneUpdates: async () =>
               ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
-            checkAttractExit: async () => false,
             pollKey: () => undefined,
             readNameKey: () => undefined,
             // Released first, then pressed to accept the highlighted entry, then released.
@@ -293,11 +293,11 @@ export async function captureHighScoreScreen() {
           attract,
           score,
           waitsReturn,
-          { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
+          outcome,
           waits,
           scoreOf(session.active),
-          rowsWithSpare(highScores.table).map(entryScoreOf),
-          rowsWithSpare(highScores.table).map((entry) => nameTilesOf(entry.name).join(':')),
+          rowsWithSpare(highScores).map(entryScoreOf),
+          rowsWithSpare(highScores).map((entry) => nameTilesOf(entry.name).join(':')),
           screenOf(game),
         ]);
       }

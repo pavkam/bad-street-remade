@@ -9,7 +9,7 @@ const NAME_BYTES = 6;
 
 /** The table as the original keeps it: per row the score, high byte first, and the name tiles. */
 function tableOf({ highScores }) {
-  return rowsWithSpare(highScores.table).flatMap((entry) => {
+  return rowsWithSpare(highScores).flatMap((entry) => {
     const score = entryScoreOf(entry);
 
     return [(score >>> 16) & 0xff, (score >>> 8) & 0xff, score & 0xff, ...nameTilesOf(entry.name)];
@@ -32,8 +32,8 @@ function gameOverCase(spec) {
         entities.player.health = 0;
       }
     },
-    summary({ session, highScores }) {
-      lastEntry = highScores.nameEntry ?? lastEntry;
+    summary({ session }, { highScoreScreen }) {
+      lastEntry = highScoreScreen.nameEntry ?? lastEntry;
 
       return [
         session.active.lives,
