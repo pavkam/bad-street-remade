@@ -17,7 +17,10 @@ export interface StreetDefinition {
   readonly timeLimitSeconds: number;
   /** How close the player must be for an enemy of this street to act on it, in world units. */
   readonly enemyReach: number;
-  /** Whether enemies of this street move at the faster momentum of the second half. */
+  /**
+   * Whether the player's jump momentum decays faster on this street (`GameParameters.jump.momentumDecay`:
+   * 3 an update instead of 2), so a running jump carries less far. It does not touch enemies.
+   */
   readonly fastMomentum: boolean;
   /** The picture it draws, how far it scrolls and where it restarts. */
   readonly scenery: StreetScenery;

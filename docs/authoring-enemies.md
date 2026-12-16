@@ -182,13 +182,38 @@ The original shared a pool of sprite tiles between the enemies on screen; the ga
 - **Swaps.** A move that changes an actor's artwork (the gorilla's leap, a lift, the fight cloud) asks for another variant by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
 - **Where an enemy stands vertically** (how far above the street line each variant hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
 
-The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
+The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. The shipped ones, by the size of the picture in world units:
+
+| Variant                   | Width it is laid out for | Fits                                                                                      | Who may share the screen             |
+| ------------------------- | ------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------ |
+| `LowerLeft`, `LowerRight` | 48                       | An ordinary figure, up to about 42 wide and 82 tall (the shipped enemies and the Lurker). | Two of them, or one with a tall one. |
+| `TallLeft`, `TallRight`   | 48                       | A narrow figure that stands the height of the field (the basket baller).                  | The same, two at most.               |
+| `UpperBand`               | 96                       | A wide, low-hanging picture across the top (the speech bubble).                           | Gives way to a tall enemy.           |
+| `FullField`               | 96                       | A figure of the whole field (the motorcyclist).                                           | Nothing else.                        |
+| `Player`                  | 72                       | The player's own pictures.                                                                | One holder.                          |
+| `Prop`                    | 24                       | A thrown or held thing up to about 24 wide (the pebble is 16).                            | One prop at a time, of any kind.     |
+
+A picture wider than its variant is not refused (the game plays it; nothing checks the width): choose the variant by the table, not by what plays. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
 
 ## 2. Moves
 
 Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates.
 
 Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolution the pictures are drawn at (section 1).
+
+**The numbers of a move and a pose, in plain words.**
+
+| Number                      | Unit                                                                                | What it does                                                                                                                                                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hold`                      | updates (50 a second; a frame is 3 updates, so 17 updates ≈ a third of a second)    | How long the step's picture stays up. The sum of an action's holds is how long it takes.                                                                                                                                                                                                     |
+| `speed`                     | world units per update, sideways                                                    | Set by the step that names it and kept by the steps after it until one sets another or says `stop`. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                                                                                                      |
+| `shift`                     | rows (the unit of `y` and of heights), for that step only, added to the actor's row | **Negative is up**, and it accumulates: an arc must come back to zero or end on `ground: true`.                                                                                                                                                                                              |
+| `anchor`                    | world units from the picture's left edge                                            | Where the actor's origin is in the picture when it faces right; facing left mirrors around it. Put it under the feet.                                                                                                                                                                        |
+| `hurt` `near`/`far`         | world units along the facing from the origin                                        | The body a hit can land on: `near` to `far` ahead (a negative `near` reaches behind).                                                                                                                                                                                                        |
+| `hurt` `floor`/`ceiling`    | rows above the ground                                                               | The body's lowest and highest point: a standing figure `24` to `80`, one lying down `4` to `26`.                                                                                                                                                                                             |
+| hit `height`, `near`, `far` | rows (negative is above the ground), world units along the facing from the anchor   | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                                  |
+| `timeoutSeconds`            | seconds, in multiples of 0.32                                                       | An enemy's timer counts down once every 16 updates, so a time that is not a whole number of those steps (`0.32 s` = 16 of 50 updates) is refused with an error that says so (`GameParameters.entities.timeoutStepUpdates`). The shipped ones are 4.8, 6.4, 9.6, 12.8, 25.6 and 28.8 seconds. |
+| `enemyReach` of the street  | world units                                                                         | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                                   |
 
 A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. From
 `src/game/actors/mafioso/moves.ts`:
@@ -256,11 +281,37 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
   linked entity's anchor the reach is measured from instead of the actor's own.
 - The hit's name is its key in `interactionsOf(families)`; the struck actor remembers the hit that struck it.
   A family names its own (`'spark'`); a name two families both bring is an error.
-- `action` is the `Impact` the target is asked to do (`Knockdown`, `Stagger`, `Combination`, ...).
-  `damage` is the health it costs the player. Both must be set; a hit without damage is a
+- `impact` is the `Impact` the target is asked to do: the table below. `damage` is the health it costs the
+  player (an enemy loses health inside its own reaction, below). Both must be set; a hit without damage is a
   missing-data error when the player reacts to it.
 - The vertical reach must overlap the target's `hurt` box. The first version of the test used a
   mafioso-height strike that never connected; check the numbers against the pose you strike from.
+
+**What each `Impact` asks of its target.** A `CombatantActor` answers each shipped impact with a shared
+reaction on its own poses (the reaction roles of section 1). Most cost the enemy health and score inside the
+reaction (`loseStamina`, `award`: the amounts are the reaction's, not the hit's; read the reaction for the number). The player
+answers the shipped impacts only; an impact a family brings is for its own enemies to answer in
+`impactResponse`.
+
+| `Impact`      | What the target does                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `Knockdown`   | Leaves as it does on a timeout: no health cost, no reaction poses (what a knockdown does to the player is the player's own). |
+| `Light`       | A small hit: turns to the attacker and skids away along the ground, then carries on.                                         |
+| `Low`         | Struck, flinches, skids away.                                                                                                |
+| `Upper`       | Struck high, skids away.                                                                                                     |
+| `Stagger`     | Struck, then a few steps of its own that stop where it is.                                                                   |
+| `Forward`     | Struck, then steps forward.                                                                                                  |
+| `Knockback`   | Flies back, lands and slides while the attacker still holds it, then gets up.                                                |
+| `Linked`      | Held by the attacker's move: drops, reels, skids away; ends early when the attacker lets go.                                 |
+| `Airborne`    | Thrown into the air (takes the airborne artwork variant), tumbles, lands, and gets its own artwork back.                     |
+| `Lift`        | Lifted by a grab (takes the held variant) and released when the attacker lets go.                                            |
+| `Combination` | Pulled in again and again while the attacker's combination goes on, one health cost each; ends when it ends.                 |
+| `HeldStrike`  | Held and struck over and over (it sways to and fro) until the attacker finishes with a slam.                                 |
+| `Transform`   | Drawn into the fight cloud and spun there until the attack that holds it ends.                                               |
+
+Which impact a family picks for its hits is a choice of the reaction it wants to see; the shipped enemies' hits
+(`src/game/actors/*/hits.ts`) show which they use for what. An impact the target does not react to
+(`impactResponse` returns `undefined`) lets the hit pass through it.
 
 ## 4. Reaction slots
 
@@ -401,7 +452,8 @@ holds the shared reaction of each shipped impact (`Knockdown` is the same as a t
 takes no argument and always returns a selection; `super` walks off to the left and leaves. The label
 (`'timeout:burrow'`) names the action: the actor compares it with the label of its `initialBehavior`
 selection to tell whether it is still doing its first thing, so give each behaviour its own. The response only
-chooses the reaction; health is taken off by the `damage` of the hit.
+chooses the reaction: a shared reaction takes health off inside itself, and one of your own takes none unless it
+calls `loseStamina` (the Lurker's stagger costs nothing). A hit's `damage` is what it costs the player.
 
 A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves out `impactResponse` or `signalResponse` does not react to any (it cannot be hit), and one that leaves out `deathResponse` or `timeoutResponse` lands and refreshes when it happens.
 
