@@ -65,7 +65,7 @@ export class HighScoreTable {
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
   /** Loads the plain scene the table is drawn on: the colour. */
-  loadScene(color: number): void;
+  beginScreen(color: number): void;
   waitWithSceneUpdates(delay: number): Promise<FlowStep>;
   checkAttractExit(): Promise<FlowStep>;
   pollKey(): string | undefined;
@@ -194,7 +194,7 @@ export class HighScores {
     step: FlowStep;
     inserted: boolean;
   }> {
-    services.loadScene(Ink.blue);
+    services.beginScreen(Ink.blue);
     this.drawHighScoreTable();
     const rank = score === undefined ? undefined : this.table.insert(score);
     const inserted = rank !== undefined;
