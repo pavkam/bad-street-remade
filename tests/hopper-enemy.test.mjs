@@ -187,7 +187,7 @@ function playedState(family) {
         stage.withKind(kind).map((entity) => ({
           x: entity.x,
           y: entity.y,
-          projectedX: entity.projectedX,
+          projectedX: entity.seen.projectedX,
           facing: entity.facing,
           health: entity.health,
           pose: entity.shownPose?.image,

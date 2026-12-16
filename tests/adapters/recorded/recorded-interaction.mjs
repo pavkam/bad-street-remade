@@ -52,10 +52,10 @@ Actor.prototype.face = function (mode, ...rest) {
     const targetX =
       mode === 'linked-bearing'
         ? worldCoordinate(
-            linked.projectedX +
+            linked.seen.projectedX +
               (linked.facing === Facing.Right ? LINKED_BEARING_DISTANCE : -LINKED_BEARING_DISTANCE),
           )
-        : linked.projectedX;
+        : linked.seen.projectedX;
 
     shadowOf(this.game.entities).far = worldCoordinate(targetX - COMPARISON_ORIGIN);
   }

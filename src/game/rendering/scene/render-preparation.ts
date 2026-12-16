@@ -61,7 +61,7 @@ export class RenderPreparation {
     if (isOwned(firstOwner) && requiredAt(entities.items, firstOwner).actionLockTicks === 0) {
       // The anchor lies one band above the owner's row (a byte, as the geometry pin records it).
       renderer.firstBandY = toByte(
-        requiredAt(entities.items, firstOwner).heightSnapshot - LANE_BAND_HEIGHT,
+        requiredAt(entities.items, firstOwner).seen.height - LANE_BAND_HEIGHT,
       );
       renderer.firstBandX = toByte(requiredAt(entities.items, firstOwner).x);
       renderer.firstBandPastPage = requiredAt(entities.items, firstOwner).x >= PAGE_UNITS;

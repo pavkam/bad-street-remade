@@ -264,9 +264,9 @@ export class EntityAssets {
       definition.timeoutSeconds === undefined ? undefined : timeoutSteps(definition.timeoutSeconds);
     actor.x = x;
     actor.facing = facing;
-    actor.committedFacing = facing;
+    actor.seen.facing = facing;
     actor.direction = headingOf(facing);
     actor.y = row;
-    actor.groundRow = row;
+    actor.seen.groundRow = row;
   }
 }
