@@ -61,21 +61,6 @@ const ORIGINAL = {
         bottom: 104,
       },
     },
-    singlePlayerBlank: 110,
-    livesRedraw: [
-      {
-        left: 8,
-        right: 32,
-        top: 16,
-        bottom: 24,
-      },
-      {
-        left: 128,
-        right: 148,
-        top: 16,
-        bottom: 24,
-      },
-    ],
   },
   hudInk: {
     blank: 1,

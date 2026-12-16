@@ -1,5 +1,4 @@
 import { Screen } from '../screen.js';
-import { HudView } from '../../ui/hud-view.js';
 import { hudLayout } from '../../ui/hud-layout.js';
 import { screenText } from '../../ui/screen-text.js';
 
@@ -85,10 +84,10 @@ export class SceneSetup {
   }
 
   updateStageNumberPanels(): void {
-    new HudView(this.game).showStageNumber(
-      this.game.session.activePlayerOrdinal,
-      this.game.session.active.stageNumber,
-    );
+    this.game.renderer.hudShown.stageNumber = {
+      player: this.game.session.activePlayerOrdinal,
+      number: this.game.session.active.stageNumber,
+    };
   }
 
   prepareStageStartMessage(): boolean {
