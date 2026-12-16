@@ -57,8 +57,8 @@ export class SceneFrames {
 
     this.shaken = buffers.video.slice(lineOffset(bottom), lineOffset(Screen.height));
     buffers.video.copyWithin(
-      lineOffset(Screen.hud.bottom + SHAKE_ROWS),
-      lineOffset(Screen.hud.bottom),
+      lineOffset(Screen.panelHeight + SHAKE_ROWS),
+      lineOffset(Screen.panelHeight),
       lineOffset(bottom),
     );
     environment.present();
@@ -69,8 +69,8 @@ export class SceneFrames {
     const bottom = Screen.height - SHAKE_ROWS;
 
     buffers.video.copyWithin(
-      lineOffset(Screen.hud.bottom),
-      lineOffset(Screen.hud.bottom + SHAKE_ROWS),
+      lineOffset(Screen.panelHeight),
+      lineOffset(Screen.panelHeight + SHAKE_ROWS),
       lineOffset(Screen.height),
     );
     buffers.video.set(this.shaken, lineOffset(bottom));

@@ -154,7 +154,7 @@ export function paintStreetLine(
 
   // Pixels before the entry's first column are not the street's yet.
   let x = Math.min(right, Math.max(left, firstColumn * Screen.tileSize - viewportLeft));
-  const sourceRow = line - Screen.street.top;
+  const sourceRow = line - Screen.panelHeight;
 
   while (x < right) {
     const worldX = viewportLeft + x;
