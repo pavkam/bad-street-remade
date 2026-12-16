@@ -2,6 +2,8 @@ import type { ScreenLabels } from './screen-labels.js';
 import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
+import { Ink, type SceneColor } from '../rendering/palette.js';
+import { SCORE_PLACES } from '../session/score-value.js';
 import { TileGrid } from '../rendering/video-format.js';
 
 /** What the live glyphs read of the game: the labels the menu and the HUD set before they draw. */
@@ -18,6 +20,8 @@ export interface ScreenLine {
   readonly column: number;
   readonly row: number;
   readonly glyphs: readonly (number | LiveGlyph)[];
+  /** The colour it is drawn in, where it is not the screen's usual one. */
+  readonly colour?: SceneColor;
 }
 
 /** The only place that spells a position as a column and a row; every screen below states a rule or a named exception. */
@@ -146,13 +150,64 @@ export const highScoreTable = {
   pointsColumn: 22,
 } as const;
 
+/** A row of the table: a rank and a score are right-aligned in the places of a score. */
+interface TableRow {
+  readonly name: string;
+  readonly score: number;
+}
+
+/** Where the name being typed has its cursor: the rank of its row, the cell, and whether the underscore shows. */
+export interface NameCursor {
+  readonly rank: number;
+  readonly letters: number;
+  readonly underscore: boolean;
+}
+
+/**
+ * The ten ranked rows. The cell of the name being typed shows the cursor, an underscore or a blank
+ * (the name's own character there is not shown).
+ */
+export function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): ScreenLine[] {
+  return rows.flatMap(({ name, score }, rank) => {
+    const row = highScoreTable.firstRow + rank;
+    const shown = rank === cursor?.rank && cursor.letters < name.length ? cursor : undefined;
+    const letters = Array.from(name).map((character, place) =>
+      place === shown?.letters ? (shown.underscore ? GlyphTile.underscore : ' ') : character,
+    );
+
+    return [
+      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(SCORE_PLACES)),
+      line(highScoreTable.nameColumn, row, ...letters),
+      line(highScoreTable.pointsColumn, row, String(score).padStart(SCORE_PLACES)),
+    ];
+  });
+}
+
+/** Where the menu's title starts: two cells left of centre, authored by column. */
+const MENU_TITLE = { column: 8, row: 5 } as const;
+
+/**
+ * The HUD's own lines (its panel layouts anchor them): the label before the opponent's gauge, the
+ * leader's initials, the blank that clears a panel and the one that clears the turn label.
+ */
+const HUD_TEXT = {
+  enemyLabel: { column: 13, row: 2 },
+  leaderColumn: 32,
+  panelBlank: 17,
+  turnBlank: 7,
+} as const;
+
+/** The high-score title sits this many rows above the table. */
+const TITLE_ROWS_ABOVE_TABLE = 3;
+
 // ---- Every screen ------------------------------------------------------------------------------
 
 // Spaces erase cells even when the ink is blank.
 export const screenText = {
   menu: [
-    // Exception: the title sits two cells left of centre, its two leading blanks erasing the cells before the words.
-    line(8, 5, '  BAD STREET BRAWLER'),
+    // Exception: the title sits two cells left of centre, its two leading blanks erasing the cells
+    // before the words, and is white where the rest is yellow.
+    { ...line(MENU_TITLE.column, MENU_TITLE.row, '  BAD STREET BRAWLER'), colour: Ink.white },
     ...stageOption,
     ...playersOption,
     ...startOption,
@@ -165,10 +220,10 @@ export const screenText = {
   keyboardControls: controlsOption.keyboard,
   joystickControls: controlsOption.joystick,
   // The HUD draws these four where its panel layouts anchor them.
-  opponentLabel: [line(13, 2, 'ENEMY')],
-  leader: [line(32, 0, initial(0), initial(1), initial(2), '    ')],
-  blankPanel: [line(0, 0, ' '.repeat(17))],
-  blankPlayerTurn: [line(0, 0, ' '.repeat(7))],
+  opponentLabel: [line(HUD_TEXT.enemyLabel.column, HUD_TEXT.enemyLabel.row, 'ENEMY')],
+  leader: [line(HUD_TEXT.leaderColumn, 0, initial(0), initial(1), initial(2), '    ')],
+  blankPanel: [line(0, 0, ' '.repeat(HUD_TEXT.panelBlank))],
+  blankPlayerTurn: [line(0, 0, ' '.repeat(HUD_TEXT.turnBlank))],
   playerTurn: [line(0, 0, activePlayer, 'UP  S', GlyphTile.scoreLabelEnd)],
   // Exceptions: the stage-complete lines were authored by column, not centred.
   stageComplete: [line(STAGE_BANNER.complete.column, STAGE_BANNER.complete.row, 'STAGE COMPLETE')],
@@ -188,7 +243,7 @@ export const screenText = {
   highScoreTitle: [
     line(
       Math.floor((TileGrid.Columns - width('THE TOP TEN')) / 2),
-      highScoreTable.firstRow - 3,
+      highScoreTable.firstRow - TITLE_ROWS_ABOVE_TABLE,
       'THE TOP TEN',
     ),
   ],

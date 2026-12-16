@@ -22,7 +22,7 @@ import { SceneSetup } from './rendering/scene/setup.js';
 import { Match } from './session/match.js';
 import type { InvalidateTiles } from './rendering/tiles.js';
 import type { GameHud } from './session/hud.js';
-import type { ScreenLabels } from './ui/screen-labels.js';
+import { ScreenLabels } from './ui/screen-labels.js';
 import type { PlayerSession } from './session/players.js';
 import type { PlayerScore } from './session/score.js';
 import type { HighScores } from './session/high-scores.js';
@@ -96,7 +96,10 @@ export class GameComponents {
     // arrives as a getter once it exists.
     const spriteRenderer = (): SpriteRenderer => this.spriteRenderer;
 
+    const labels = new ScreenLabels();
+
     this.renderer = new SceneRenderer({
+      labels,
       camera: this.camera,
       entities,
       get spriteRenderer(): SpriteRenderer {
@@ -113,6 +116,7 @@ export class GameComponents {
     this.input = new GameInput({ randomInteger: this.randomInteger });
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.match = new Match({
+      labels,
       entities: this.entities,
       streets: this.streets,
       renderer: this.renderer,

@@ -7,6 +7,7 @@ import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-rest
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
+import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import {
   additionOf,
   boundaryResponseHeldOf,
@@ -346,7 +347,7 @@ async function highScoreInsertion() {
           scoreOf(session.active),
           rowsWithSpare(highScores.table).map(entryScoreOf),
           rowsWithSpare(highScores.table).map((entry) => nameTilesOf(entry.name).join(':')),
-          sha([...renderer.primaryTiles]),
+          sha(planeWithText(renderer)),
         ]);
       }
     }

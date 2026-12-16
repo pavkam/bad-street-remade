@@ -1,28 +1,14 @@
 import { GameParameters } from '../parameters.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
-import { fontTiles, GlyphTile } from '../ui/font.js';
-import { hudInk } from '../ui/hud-layout.js';
-import { NAME_LENGTH, NameEntry } from './name-entry.js';
-import { TileGrid } from '../rendering/video-format.js';
-import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
+import { Ink } from '../rendering/palette.js';
+import { NameEntry } from './name-entry.js';
+import { highScoreRows, screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
 import { type HighScoreEntry, HighScoreTable } from './high-score-table.js';
-import { SCORE_PLACES } from './score-value.js';
-import {
-  drawScore,
-  drawScreenText,
-  type TileContext,
-  writePrimaryTile,
-} from '../rendering/tiles.js';
-
-/**
- * The finished name's row is highlighted from the rank number to the last digit of the points: this
- * many tiles after the first one.
- */
-const HIGHLIGHT_LAST_TILE =
-  highScoreTable.pointsColumn + SCORE_PLACES - 1 - highScoreTable.rankColumn;
+import type { TileContext } from '../rendering/tiles.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
@@ -40,6 +26,7 @@ export type HighScoresContext = TileContext &
   ScreenTextContext & {
     readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
     readonly input: Pick<GameInput, 'controls'>;
+    readonly renderer: Pick<SceneRenderer, 'backdrop'>;
   };
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
@@ -61,30 +48,23 @@ export class HighScores {
    * an edit blanks it).
    */
   private drawHighScoreTable(cursor: 'underscore' | 'blank' = 'blank'): void {
-    drawScreenText(this.game, screenText.highScoreTitle);
-    drawScreenText(this.game, screenText.highScoreColumns);
+    const { backdrop } = this.game.renderer;
+    const typing = this.nameEntry;
 
-    for (const [rank, entry] of this.table.rows.entries()) {
-      const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
-
-      const rankNumber = rank + 1;
-
-      drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber);
-
-      const nameTiles = fontTiles(entry.name);
-      const typing = this.nameEntry;
-
-      if (typing?.rank === rank && typing.letters < NAME_LENGTH) {
-        nameTiles[typing.letters] =
-          cursor === 'underscore' ? GlyphTile.underscore : GlyphTile.blank;
-      }
-
-      for (const [character, tile] of nameTiles.entries()) {
-        writePrimaryTile(this.game, rowStart + highScoreTable.nameColumn + character, tile);
-      }
-
-      drawScore(this.game, rowStart + highScoreTable.pointsColumn, entry.score);
-    }
+    backdrop.clear();
+    backdrop.show(screenText.highScoreTitle, Ink.yellow);
+    backdrop.show(screenText.highScoreColumns, Ink.yellow);
+    backdrop.show(
+      highScoreRows(
+        this.table.rows,
+        typing && {
+          rank: typing.rank,
+          letters: typing.letters,
+          underscore: cursor === 'underscore',
+        },
+      ),
+      Ink.yellow,
+    );
   }
 
   private async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
@@ -143,21 +123,14 @@ export class HighScores {
     return typing;
   }
 
-  /** Mark the end of a short name, remove the cursor and highlight the row. */
+  /**
+   * Mark the end of a short name and remove the cursor. (The original also set the finished row's ink
+   * to the text ink; every table cell already has it, so there is nothing to show.)
+   */
   private finishName(typing: NameEntry): void {
     typing.finish();
     this.nameEntry = undefined;
     this.drawHighScoreTable();
-    const highlight = this.highlightCellOf(typing.rank);
-
-    for (let tile = HIGHLIGHT_LAST_TILE; tile >= 0; tile--) {
-      this.game.renderer.overlayTiles[highlight + tile] = hudInk.text;
-    }
-  }
-
-  /** The first tile of the table row at `rank`: the rank number, which the highlight starts from. */
-  private highlightCellOf(rank: number): number {
-    return (highScoreTable.firstRow + rank) * TileGrid.Columns + highScoreTable.rankColumn;
   }
 
   /** The whole high-score screen: ranks the finished game's score, takes a name for it if it ranks, and shows the table. */
