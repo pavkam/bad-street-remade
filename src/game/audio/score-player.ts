@@ -1,10 +1,10 @@
 import score from './compiled-score.js';
 import { GameParameters } from '../parameters.js';
-import { type ScoreInstrument, type ScoreInstruments, soundCue } from './music.js';
+import { type ScoreInstrument, type ScoreInstruments, soundCue } from './score.js';
 import { CueBook } from './cue-book.js';
 import { SoundCueId } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
-import { PlayingPart, type VoiceSignal } from './part.js';
+import { PlayingPart, type VoiceSignal } from './playing-part.js';
 import type { GameSpeaker } from './speaker.js';
 import { AUDIBLE_FLOOR_HZ, pitchBand, sameNoteWithinBands } from './pc-speaker-model.js';
 

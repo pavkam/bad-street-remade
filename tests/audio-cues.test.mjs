@@ -5,7 +5,7 @@ import { ScorePlayer } from '../dist/game/audio/score-player.js';
 import { GameComponents } from '../dist/game/components.js';
 import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/units.js';
 import score from '../dist/game/audio/compiled-score.js';
-import { soundCue } from '../dist/game/audio/music.js';
+import { soundCue } from '../dist/game/audio/score.js';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { startCue } from './adapters/audio-cue.mjs';

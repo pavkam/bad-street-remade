@@ -1,5 +1,5 @@
 import { requiredNamed } from '../encoding.js';
-import { type ScoreInstruments, type SoundCue, soundCue } from './music.js';
+import { type ScoreInstruments, type SoundCue, soundCue } from './score.js';
 import score from './compiled-score.js';
 import { CUE_PRIORITIES, type SoundCueId } from './sound-cues.js';
 
