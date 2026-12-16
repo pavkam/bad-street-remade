@@ -58,7 +58,7 @@ only groups the classes.
 | Lost life after a checkpoint, restart from it | `death-4-cp1`, `death-5-cp1`, `death-6-cp1`, `death-10-cp2`                                                                | Original, through `extra.mjs`; clear prefix then released keys                                                              |
 | Deep death, Levels 8 and 9                    | `death-8-deep` (world column 174, checkpoints 1 and 2 earned), `death-9-deep` (column 236, checkpoints 1 and 2 earned)     | Original, through `extra.mjs`; best failed beam run, then `death.mjs` with `PREFIX_TAPE`                                    |
 
-23 tapes come from the tag, 21 were recorded later on the unmodified original by tooling in this repository
+23 tapes come from the tag, 21 were recorded later by tooling in this repository: pixels, state and random requests on the unmodified original, clock, presentations and speaker requests from the tag's controller (see below)
 ([observation format](../tools/reference/observations/README.md)). Existing records were never
 rewritten: the later tapes only added keys to `observations.json` and `random.json`.
 Checkpoint transitions that tag tapes already pass are asserted as landmarks in
@@ -190,6 +190,6 @@ machine, run it under one lock so two references do not compete for the CPU, for
 shared machines, not part of the project. GitHub Actions runs `npm run verify`,
 `npm run test:e2e:browser` and `npm run verify:reference` (`.github/workflows/verify.yml`).
 
-New expectation data is recorded from the original, never regenerated from the candidate: add the tape to
+New expectation data is recorded from the original (pixels, state, random requests) and from the tag's frozen controller (clock, presentations, speaker requests), never regenerated from the candidate: add the tape to
 the registry, record it with `capture.mjs` in a disposable tag clone, merge the new keys, and confirm that
 no existing record changed.

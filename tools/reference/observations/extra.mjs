@@ -78,8 +78,9 @@ function sessionAndActors(game) {
 }
 
 /**
- * Records one tape on the original. `createSceneReference` is the tag's factory, possibly wrapped by
- * the reader's observation tap. Returns the accepted random requests and the legacy interval
+ * Records one tape on the original: the pixels, state and random requests are the original's. The
+ * clock, presentations and speaker requests of a tape are not: the reader takes them from the tag's
+ * controller. `createSceneReference` is the tag's factory, possibly wrapped by the reader's observation tap. Returns the accepted random requests and the legacy interval
  * digests (state JSON and raw video bytes) in the tag's expected.json format.
  */
 export function captureOriginalTape(createSceneReference, assets, tape, graphics) {

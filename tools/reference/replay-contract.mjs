@@ -140,7 +140,8 @@ export async function exportReplayContract(
     tapes.push({ input, randomRequests: frozen.random.length, observations });
   }
 
-  // Candidate-side tapes were recorded on the original by observations/extra.mjs. Their input is
+  // Candidate-side tapes were recorded by observations/extra.mjs: pixels, state and random requests on
+  // the original, clock, presentations and speaker requests from the tag's controller. Their input is
   // the tape itself, because the tag knows nothing about them.
   for (const input of extraTapes) {
     const random = captures.random?.[input.id];

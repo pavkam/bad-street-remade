@@ -16,7 +16,7 @@ is skipped. Needs the evidence checkout (see Reproduce below); nothing recorded 
    file. A tape that must assert something at a frame (a checkpoint, a heart) gets a line in
    [`landmarks.mjs`](../../../tests/replays/landmarks.mjs). Without a registration the recorder does not
    know the tape.
-3. **Record it on the original:** `node tools/reference/observations/capture.mjs "$TAG_ROOT" <id> > <id>.json`.
+3. **Record it:** the original gives pixels, state and random requests; the tag's controller gives clock, presentations and speaker requests ("Presentation and sound" below). `node tools/reference/observations/capture.mjs "$TAG_ROOT" <id> > <id>.json`.
    The output is `{ version, records, random }`: `records` holds `<id>/cga` and `<id>/ega`, `random`
    holds the original's accepted random requests for `<id>`. `capture.mjs` writes nothing into the
    repository: it prints.
@@ -93,7 +93,9 @@ to the pinned modernization baseline `a55f40de62648f5ed3aea9fcebfba6ae82557192`.
 controller tests attribute the prior timing baseline to `f1023d8b409e09e1298b783e226eb503a7eacb9f`.
 The reader reproduces the existing clock, packed-presentation and speaker fixtures on 22 tapes.
 The karate follow-up's older fixture covers state, gameplay pixels and RNG only. Its clock,
-presentations and audio here are **new recordings from the frozen native controller**. Its 879th
+presentations and audio here are **new recordings from the frozen native controller**, not from DOS: the
+same holds for every tape's `tick`, `presentations` and `audio` digests (the original supplies `pixels`,
+`state` and the random requests only). Its 879th
 stage frame occurs at tick 1126 in both profiles.
 
 - `tick` is the injected nominal 18 Hz clock at the final stage frame of an interval.
