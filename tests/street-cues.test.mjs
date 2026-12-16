@@ -13,8 +13,8 @@ const original = JSON.parse(
 );
 
 for (let level = 1; level <= 10; level++) {
-  const { scenery } = ORIGINAL_STREETS.definition(level);
-  const layout = recordedStreet(ORIGINAL_STREETS.definition(level)).backgroundLayout;
+  const street = ORIGINAL_STREETS[level - 1];
+  const layout = recordedStreet(street).backgroundLayout;
 
   for (const [checkpoint, expected] of original[layout].entries()) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
@@ -29,7 +29,7 @@ for (let level = 1; level <= 10; level++) {
       );
 
       Object.assign(game.session.active, { streetId: level, checkpoint });
-      const origin = game.background.enterStreet(scenery);
+      const origin = game.background.enterStreet(street);
 
       game.camera.resetViewport();
       game.camera.beginPrefill(origin);

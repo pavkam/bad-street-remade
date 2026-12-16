@@ -1,7 +1,7 @@
 import { DECIMAL_BASE } from '../encoding.js';
 
 import type { EntityPool } from '../entities/pool.js';
-import type { StreetRegistry } from '../streets/registry.js';
+import { type Street, streetById } from '../streets/street.js';
 import { NO_SCORE, type Score } from './score-value.js';
 import {
   afterLeavingStage,
@@ -63,7 +63,7 @@ function createPlayerState(): PlayerState {
 /** What the players need of the game: the player's entity (time running out hurts it) and the streets. */
 export interface PlayerSessionContext {
   readonly entities: Pick<EntityPool, 'player'>;
-  readonly streets: Pick<StreetRegistry, 'definition'>;
+  readonly streets: readonly Street[];
 }
 
 export class PlayerSession {
@@ -175,7 +175,7 @@ export class PlayerSession {
   advanceStageState(): { streetId: number } {
     this.hasPassedStage = true;
     this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
-    const streetId = this.game.streets.definition(this.active.streetId).nextId;
+    const streetId = streetById(this.game.streets, this.active.streetId).nextId;
 
     this.active.streetId = streetId;
 
@@ -237,16 +237,16 @@ export class PlayerSession {
   /** A stage starts: the clock holds the street's time limit less its restart point's penalty. */
   startStageClock(): void {
     // The registry has refused any limit that is not a whole number of tens of seconds.
-    const { timeLimitSeconds: limit } = this.game.streets.definition(this.active.streetId);
+    const { timeLimitSeconds: limit } = streetById(this.game.streets, this.active.streetId);
     // Each restart point of the street states its own penalty.
     const { streetId, checkpoint } = this.active;
-    const restartPoint = this.game.streets.definition(streetId).scenery.checkpoints[checkpoint];
+    const restartPoint = streetById(this.game.streets, streetId).checkpoints[checkpoint];
 
     if (restartPoint === undefined) {
       throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);
     }
 
-    const penalty = restartPoint.timePenaltySeconds;
+    const penalty = restartPoint.timePenaltySeconds ?? 0;
 
     this.clock.secondsRemaining =
       limit >= penalty ? limit - penalty : GameParameters.stage.minimumPenalizedSeconds;

@@ -3,7 +3,7 @@ import { GameParameters } from '../parameters.js';
 import type { EntityAssets } from '../entities/assets.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
-import type { StreetRegistry } from '../streets/registry.js';
+import { type Street, streetById } from '../streets/street.js';
 import type { ActorRoster } from './registry.js';
 import type { SharedByKind } from './shared-by-kind.js';
 import type { ControlSource } from '../input/controls.js';
@@ -22,7 +22,7 @@ export interface ActorSchedulerContext {
   readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly entityAssets: Pick<EntityAssets, 'leaveRoom'>;
   readonly session: Pick<PlayerSession, 'active'>;
-  readonly streets: Pick<StreetRegistry, 'definition'>;
+  readonly streets: readonly Street[];
 }
 
 export class ActorScheduler {
@@ -40,7 +40,7 @@ export class ActorScheduler {
       advanceAnimation(this.game.actors.of(entity), services);
     }
 
-    const decay = this.game.streets.definition(this.game.session.active.streetId).fastMomentum
+    const decay = streetById(this.game.streets, this.game.session.active.streetId).fastMomentum
       ? GameParameters.jump.momentumDecay.fast
       : GameParameters.jump.momentumDecay.normal;
 

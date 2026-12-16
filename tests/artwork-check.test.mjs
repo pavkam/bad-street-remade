@@ -11,16 +11,16 @@ import { motorcyclist } from '../dist/game/actors/motorcyclist/spawn.js';
 import { basketBaller } from '../dist/game/actors/basket-baller/spawn.js';
 import { SIZE_MEASURES } from '../dist/game/entities/street-room.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/artwork-check.mjs';
-import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 
 // The development-time artwork and entity-slot check (tools/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.
 const roles = rolesOf(FAMILIES);
 const artworkOf = (kind) => roles[kind];
 
-/** A street whose script is `play`, with one entry. */
+/** A street whose script is `play`, with one restart point. */
 function street(play) {
-  return { definition: { id: 99 }, play };
+  return { id: 99, checkpoints: [{ play }] };
 }
 
 /**
@@ -63,8 +63,8 @@ const SHIPPED = [
 test('the shipped streets report exactly the listed waits and skips', () => {
   const found = new Map();
 
-  for (const scenario of ORIGINAL_SCENARIOS) {
-    for (const f of checkStreetArtwork(scenario, artworkOf)) {
+  for (const original of ORIGINAL_STREETS) {
+    for (const f of checkStreetArtwork(original, artworkOf)) {
       found.set(JSON.stringify([f.streetId, f.wave, f.spawn, f.kind, f.outcome]), [
         f.streetId,
         f.wave,
@@ -88,9 +88,9 @@ test("a wave of two ordinary enemies fits: the lower quads are each other's twin
     street(function* play(scene) {
       yield scene.spawn(mafioso, 'First', { from: 'right' });
       yield scene.spawn(gorilla, 'Second');
-      yield scene.waitPast({ at: 50 });
+      yield scene.waitPast(50);
     }),
-    'opening',
+    0,
     artworkOf,
   );
 
@@ -103,9 +103,9 @@ test('a third ordinary enemy names the street, the wave and who holds its tiles'
       yield scene.spawn(mafioso, 'Lead mafioso', { from: 'right' });
       yield scene.spawn(bulldog, 'Bulldog');
       yield scene.spawn(fatty, 'Fatty');
-      yield scene.waitPast({ at: 50 });
+      yield scene.waitPast(50);
     }),
-    'opening',
+    0,
     artworkOf,
   );
 
@@ -116,7 +116,10 @@ test('a third ordinary enemy names the street, the wave and who holds its tiles'
   assert.equal(finding.spawn, 'Fatty');
   assert.equal(finding.outcome, 'waits');
   assert.deepEqual(finding.conflictsWith, ['Lead mafioso (Mafioso)', 'Bulldog (Bulldog)']);
-  assert.match(finding.message, /street 99 \(opening\), wave "Lead mafioso": Fatty \(Fatty\)/u);
+  assert.match(
+    finding.message,
+    /street 99 \(restart point 0\), wave "Lead mafioso": Fatty \(Fatty\)/u,
+  );
 });
 
 test('a tall sprite fits beside one ordinary enemy but not two, and a repeating wave skips it', () => {
@@ -126,9 +129,9 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
         yield scene.spawn(mafioso, 'Mafioso', { from: 'left' });
         yield scene.spawn(gorilla, 'Gorilla');
         yield scene.spawn(basketBaller, 'Baller');
-      } while (yield scene.repeatThrough({ at: 50 }));
+      } while (yield scene.repeatThrough(50));
     }),
-    'opening',
+    0,
     artworkOf,
   );
 
@@ -144,9 +147,9 @@ test('the full-field motorcyclist conflicts with one other enemy, and with two i
       yield scene.spawn(karateGuy, 'Karate');
       yield scene.spawn(gorilla, 'Gorilla');
       yield scene.spawn(motorcyclist, 'Rider');
-      yield scene.waitPast({ at: 50 });
+      yield scene.waitPast(50);
     }),
-    'opening',
+    0,
     artworkOf,
   );
 
@@ -161,9 +164,9 @@ test('the full-field motorcyclist conflicts with every other enemy', () => {
     street(function* play(scene) {
       yield scene.spawn(karateGuy, 'Karate');
       yield scene.spawn(motorcyclist, 'Rider');
-      yield scene.waitPast({ at: 50 });
+      yield scene.waitPast(50);
     }),
-    'opening',
+    0,
     artworkOf,
   );
 
@@ -188,7 +191,7 @@ test('more spawns in a wave than the entity slots hold are named', () => {
         yield scene.spawn(mafioso, label, { from: 'right' });
       }
     }),
-    'opening',
+    0,
     free,
   );
 
@@ -210,7 +213,7 @@ test('a wait between two spawns starts a new wave', () => {
       yield scene.spawn(mafioso, 'C', { from: 'right' });
       yield scene.spawn(mafioso, 'D', { from: 'right' });
     }),
-    'opening',
+    0,
     artworkOf,
   );
 

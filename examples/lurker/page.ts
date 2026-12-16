@@ -9,11 +9,10 @@ import pictures from 'badstr:pictures:lurker';
 import sounds from 'badstr:sounds:lurker';
 import { BrowserGame } from 'badstr/game.js';
 import { FAMILIES } from 'badstr/game/actors/families.js';
-import { StreetRegistry } from 'badstr/game/streets/registry.js';
-import { ORIGINAL_SCENARIOS } from 'badstr/scenarios/original-streets.js';
+import { ORIGINAL_STREETS } from 'badstr/scenarios/original-streets.js';
 import { pictureRecord } from 'badstr/resources.js';
 import { makeLurker } from './lurker.js';
-import { lurkerStreetScenario } from './street.js';
+import { lurkerStreet } from './street.js';
 
 const lurkers = makeLurker(pictureRecord(pictures), sounds);
 /** The Lurker's street takes the place of the first street and hands on to the second. */
@@ -22,10 +21,10 @@ const SECOND_STREET = 2;
 
 export class LurkerGame extends BrowserGame {
   override readonly families = [...FAMILIES, lurkers];
-  override readonly streets = new StreetRegistry([
-    lurkerStreetScenario(lurkers, FIRST_STREET, SECOND_STREET),
-    ...ORIGINAL_SCENARIOS.filter((scenario) => scenario.definition.id !== FIRST_STREET),
-  ]);
+  override readonly streets = [
+    lurkerStreet(lurkers, FIRST_STREET, SECOND_STREET),
+    ...ORIGINAL_STREETS.filter((street) => street.id !== FIRST_STREET),
+  ];
 }
 
 /** What the page calls: `start().initialize()`. */

@@ -2,26 +2,21 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { STREET_CUES } from './adapters/recorded/dos-street-cues.mjs';
-import {
-  BRICK_ROWHOUSES,
-  BRICK_SHOPFRONTS,
-  GREY_STOOPS,
-  PARK_FENCE,
-  POSTER_WALLS,
-} from '../dist/scenarios/sceneries.js';
-import { endColumnOf } from '../dist/game/streets/scenery.js';
+import { columnAt } from '../dist/game/streets/encounter.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 
 // The scenery checks are written as streets of checkpoints (src/game/world/street-cues.ts) and the
-// columns are stated by each street (src/scenarios/sceneries.ts). This digest was taken of the plain
+// columns are stated by each street (src/scenarios/street-*.ts). This digest was taken of the plain
 // table they replaced (src/data/backgrounds.ts), in key order: one row per picture, each checkpoint
 // with its first column, end column and checks.
-const PICTURES = [GREY_STOOPS, BRICK_ROWHOUSES, PARK_FENCE, BRICK_SHOPFRONTS, POSTER_WALLS];
+// The first five streets are the five pictures in order.
+const PICTURES = ORIGINAL_STREETS.slice(0, 5);
 
 function plainTable() {
-  return PICTURES.map((scenery) =>
-    STREET_CUES[scenery.panorama].map((cues, index) => ({
-      firstColumn: scenery.checkpoints[index].firstColumn,
-      endColumn: endColumnOf(scenery, index),
+  return PICTURES.map((street) =>
+    STREET_CUES[street.panorama].map((cues, index) => ({
+      firstColumn: columnAt(street, street.checkpoints[index].at ?? 0),
+      endColumn: columnAt(street, street.checkpoints[index].gate ?? 100),
       extraHitGroupsOnEntry: cues.extraHitGroupsOnEntry,
       extraHitGroupsByColumn: cues.extraHitGroupsByColumn,
     })),

@@ -4,7 +4,7 @@ import type { EntityPool } from '../entities/pool.js';
 import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { InvalidateTiles } from '../rendering/scene/repaint-box.js';
-import type { StreetRegistry } from '../streets/registry.js';
+import type { Street } from '../streets/street.js';
 import type { ScreenLabels } from '../ui/screen-labels.js';
 import { GameHud } from './hud.js';
 import { HighScores } from './high-scores.js';
@@ -14,7 +14,7 @@ import { PlayerScore } from './score.js';
 /** What the session is built on: the entities, the streets, the renderer, the audio and the controls. */
 export interface MatchParts {
   readonly entities: EntityPool;
-  readonly streets: StreetRegistry;
+  readonly streets: readonly Street[];
   readonly renderer: SceneRenderer;
   /** What the live glyphs of the screens' text read. */
   readonly labels: ScreenLabels;

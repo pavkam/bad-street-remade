@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
-import { columnAt } from '../dist/game/streets/encounter.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { columnAt, streetLength } from '../dist/game/streets/encounter.js';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).
@@ -102,33 +102,52 @@ const ORIGINAL_COLUMNS = {
 const NAMES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const LENGTHS = [116, 148, 174, 236, 233, 116, 148, 174, 236, 233];
 
-test('a street is as long as its end gate holds the picture', () => {
-  assert.deepEqual(
-    ORIGINAL_SCENARIOS.map(({ definition }) => definition.scenery.endColumn),
-    LENGTHS,
-  );
+// The columns the restart points of the five pictures began at and the end gates held, as recorded.
+const RECORDED_RESTART_COLUMNS = [
+  [0, 40],
+  [0, 62],
+  [0, 40, 100],
+  [0, 61, 154],
+  [0, 54, 132],
+];
+const RECORDED_END_GATES = [116, 148, 174, 236, 223];
+
+test('a street is as long as its picture is wide', () => {
+  assert.deepEqual(ORIGINAL_STREETS.map(streetLength), LENGTHS);
+});
+
+test('every restart point and end gate resolves to its recorded world column', () => {
+  for (const [index, street] of ORIGINAL_STREETS.entries()) {
+    const last = street.checkpoints[street.checkpoints.length - 1];
+
+    assert.deepEqual(
+      street.checkpoints.map(({ at }) => columnAt(street, at ?? 0)),
+      RECORDED_RESTART_COLUMNS[index % 5],
+      `street ${street.id}`,
+    );
+    assert.equal(
+      columnAt(street, last.gate ?? 100),
+      RECORDED_END_GATES[index % 5],
+      `gate ${street.id}`,
+    );
+  }
 });
 
 test('every landmark of every street resolves to its original world column', () => {
   let checked = 0;
 
   for (const [index, name] of NAMES.entries()) {
-    const street = ORIGINAL_SCENARIOS[index].definition;
+    const street = ORIGINAL_STREETS[index];
     const source = readFileSync(`src/scenarios/street-${name}.ts`, 'utf8');
 
     // The columns were recorded by the landmarks' old display names; they come in the order the street writes them.
-    const block = source.slice(source.indexOf('const landmarks = {'));
-    const authored = [
-      ...block.slice(0, block.indexOf('} as const')).matchAll(/^ {2}\w+: ([0-9.]+),$/gm),
-    ];
+    const authored = [...source.matchAll(/^const (\w+) = ([0-9.]+);$/gm)];
     const recorded = Object.entries(ORIGINAL_COLUMNS[name]);
 
     assert.equal(authored.length, recorded.length, `street ${name}: every landmark is authored`);
 
     for (const [position, [label, column]] of recorded.entries()) {
-      const percent = Number(authored[position][1]);
-
-      assert.equal(columnAt(street, percent), column, `${name}: ${label}`);
+      assert.equal(columnAt(street, Number(authored[position][2])), column, `${name}: ${label}`);
       checked++;
     }
   }
