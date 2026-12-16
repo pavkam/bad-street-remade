@@ -21,7 +21,7 @@ function glyphArea(column: number, row: number, columns: number, rows = 1): Tile
 // The status panel has three rows: the timer and its labels in the middle of the screen, a player's
 // panel at each side. Rows: 0 is the turn marker and the clock, 1 the score and the stamina bars,
 // 2 the lives.
-const PANEL_ROWS = 3;
+export const PANEL_ROWS = 3;
 const TURN_ROW = 0;
 const SCORE_ROW = 1;
 const LIVES_ROW = 2;

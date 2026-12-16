@@ -20,6 +20,7 @@ import type { EntityKind } from '../../entities/kinds.js';
 import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { keepBackdrop, type VideoBuffers } from '../video-buffers.js';
+import { hudLayout } from '../../ui/hud-layout.js';
 import { paintHud } from './hud-paint.js';
 import type { SceneRenderer } from './renderer.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
@@ -274,7 +275,7 @@ export function composePicture(
   renderer.drawBackgroundRectangle(buffers, {
     left: 0,
     right: Screen.columns,
-    top: 0,
+    top: hudLayout.panel.bottom,
     bottom: Screen.hud.bottom,
   });
   paintHud(renderer, buffers);

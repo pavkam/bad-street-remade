@@ -76,10 +76,10 @@ export class SceneRenderer {
     return mask;
   }
 
-  /** Rule repaint-box (see `repaint-box.ts`): the rectangle of what was asked to repaint, and what the gauge's cells show. */
-  readonly repaintBox = new RepaintBox(this);
-  /** What the status panel shows of the clock (see `HudShown`); rebuilt with the panel. */
+  /** What the status panel shows (see `HudShown`); rebuilt with the panel. */
   readonly hudShown = new HudShown();
+  /** Rule repaint-box (see `repaint-box.ts`): the rectangle of what was asked to repaint, and what the gauge's cells show. */
+  readonly repaintBox = new RepaintBox(this.hudShown);
   /** What each slot drew last frame (see `SpriteMemory`). */
   spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
     role: undefined,
@@ -236,12 +236,12 @@ export class SceneRenderer {
 
   /** The glyph the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
   glyphOf(cell: number): number {
-    return this.repaintBox.glyphOf(cell) ?? requiredAt(this.primaryTiles, cell);
+    return requiredAt(this.primaryTiles, cell);
   }
 
   /** The ink the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
   inkOf(cell: number): number {
-    return this.repaintBox.inkOf(cell) ?? requiredAt(this.overlayTiles, cell);
+    return requiredAt(this.overlayTiles, cell);
   }
 
   /** Fold a rectangle the tile writers asked to have redrawn into the repaint box. */
