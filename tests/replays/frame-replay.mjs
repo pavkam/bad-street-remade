@@ -20,7 +20,7 @@ import { replayDisplay } from './picture-mode.mjs';
 //   result     (recorder, { polls, components })
 export const FIRST_SEED_FRAME = 5;
 
-export async function replayFrames(kase, graphics, random, onPicture, pictures) {
+export async function replayFrames(kase, random, onPicture, pictures) {
   let drawn = 0;
   const recorder = kase.recorder();
   const complete = Symbol('menu again');
@@ -35,7 +35,6 @@ export async function replayFrames(kase, graphics, random, onPicture, pictures) 
   let staged = false;
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
-    graphics,
     randomInteger(limit) {
       const [bound, value] =
         random[drawn++] ?? assert.fail('more random draws than the original made');

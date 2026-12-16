@@ -5,6 +5,7 @@ import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { recordedEntity } from '../../adapters/recorded/recorded-entity.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
 import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.mjs';
+import { RECORDED_HALF } from '../../graphics.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
 // alternating turns, deaths, respawns and continues, and a one-player stage with held attacks while
@@ -55,13 +56,12 @@ function entityRow(entity) {
   }).join(',');
 }
 
-async function play(graphics, seed, onBoundary) {
+async function play(seed, onBoundary) {
   const completed = Symbol('scenario complete');
   const random = lcg(seed);
   const sounds = [];
   let tick = 0;
   const game = new BadstrGame(artwork, {
-    graphics,
     randomInteger: (limit) => random(limit),
     clock: {
       readTick: () => tick,
@@ -127,12 +127,12 @@ function summary(rows, sounds, extra) {
 
 // Two players take alternate turns; each is killed in turn, so the game hands control back and
 // forth, respawns each player's stage and ends when the third stage is entered.
-async function twoPlayerAlternation(graphics) {
+async function twoPlayerAlternation() {
   const rows = [];
   const entries = [];
   let openedPlayers = false;
   let frames = 0;
-  const sounds = await play(graphics, 11, (name, game) => {
+  const sounds = await play(11, (name, game) => {
     const { session, entities } = game.components;
 
     if (name === 'menu.ready') {
@@ -172,7 +172,7 @@ async function twoPlayerAlternation(graphics) {
 
 // One player holds attack and heading controls in every combination, including headings opposite to
 // the facing, for several hundred frames of a stage.
-async function heldAttacksAgainstFacing(graphics, stagePresses) {
+async function heldAttacksAgainstFacing(stagePresses) {
   const rows = [];
   const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'];
   const pattern = [
@@ -193,7 +193,7 @@ async function heldAttacksAgainstFacing(graphics, stagePresses) {
   ];
   let pressed = 0;
   let frames = 0;
-  const sounds = await play(graphics, 23 + stagePresses, (name, game) => {
+  const sounds = await play(23 + stagePresses, (name, game) => {
     const { entities } = game.components;
 
     if (name === 'menu.ready') {
@@ -246,21 +246,17 @@ async function heldAttacksAgainstFacing(graphics, stagePresses) {
 }
 
 export async function captureActorPlay() {
-  const result = {};
-
-  for (const graphics of ['cga', 'ega']) {
-    result[graphics] = {
-      twoPlayerAlternation: await twoPlayerAlternation(graphics),
+  return {
+    [RECORDED_HALF]: {
+      twoPlayerAlternation: await twoPlayerAlternation(),
       ...Object.fromEntries(
         await Promise.all(
           [2, 4].map(async (presses) => [
             `heldAttacksAgainstFacingStage${presses + 1}`,
-            await heldAttacksAgainstFacing(graphics, presses),
+            await heldAttacksAgainstFacing(presses),
           ]),
         ),
       ),
-    };
-  }
-
-  return result;
+    },
+  };
 }
