@@ -7,7 +7,7 @@ import { replayClock } from './replays/clock.mjs';
 
 // The original's countdown (20, 5 or 10 updates) shook the frame once for any request above zero,
 // and not at all for the zero a new session starts with. A request is one shake at the next frame.
-function shakesOf(request, frames) {
+function shakesOf(request, frames, soundEnabled = true) {
   const noises = [];
   const presents = [];
   const game = new BadstrGame(BUNDLED_ARTWORK, {
@@ -23,6 +23,8 @@ function shakesOf(request, frames) {
 
   const hit = trackHitResponse(game.components);
 
+  game.components.audio.soundEnabled = soundEnabled;
+
   return (async () => {
     request(game.components.renderer.response, hit);
 
@@ -36,6 +38,10 @@ function shakesOf(request, frames) {
 
 test('a request shakes the next frame once, however many frames follow', async () => {
   assert.equal(await shakesOf((response) => response.requestShake(), 5), 1);
+});
+
+test('with the sound off a shake makes no noise', async () => {
+  assert.equal(await shakesOf((response) => response.requestShake(), 3, false), 0);
 });
 
 test('two requests before a frame are one shake', async () => {

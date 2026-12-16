@@ -38,6 +38,20 @@ test('a cue may write one voice or two: the others are silent', () => {
   );
 });
 
+test('a cue with notes only on its second track is refused: the speaker never plays that track', () => {
+  const cue = (first, second, third) =>
+    `cue thud\nphrase thud\n  C2/3 G1/9\nphrase wait\n  sustain/12\ntrack low\n  ${first}\n  stop\ntrack middle\n  ${second}\n  stop\ntrack high\n  ${third}\n  stop\n`;
+
+  assert.throws(
+    () => parseCue('thud.score', cue('wait', 'thud', 'wait'), library),
+    /thud\.score: only the second track has notes/,
+  );
+
+  for (const heard of [cue('thud', 'thud', 'wait'), cue('wait', 'thud', 'thud')]) {
+    assert.doesNotThrow(() => parseCue('thud.score', heard, library));
+  }
+});
+
 test('a cue says after how many steps the game enters it, before its phrases', () => {
   assert.equal(parseCue(file, example, library).enterAfterSteps, 0);
   assert.equal(

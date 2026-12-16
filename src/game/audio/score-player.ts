@@ -1,5 +1,4 @@
 import score from './compiled-score.js';
-import { GameParameters } from '../parameters.js';
 import { type ScoreInstrument, type ScoreInstruments, soundCue } from './score.js';
 import { CueBook } from './cue-book.js';
 import { SoundCueId } from './sound-cues.js';
@@ -71,8 +70,8 @@ class ThemeWait {
   }
 }
 
-/** A pitch of a parked voice, which is a whole number of the speaker's frequency steps (see `pc-speaker-model.ts`). */
-const steps = (count: number): number => count * score.frequencyStepHz;
+/** A pitch of a parked voice, which is a whole number of the speaker's pitch units (see `pc-speaker-model.ts`). */
+const units = (count: number): number => count * score.frequencyUnitHz;
 
 /** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
 const UNSET_INSTRUMENT: ScoreInstrument = {
@@ -135,33 +134,33 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
  * the voices' pitches as the original's timer values gave them before any effect had played, and every recorded tick of
  * the knockdown (tests/audio-cues) depends on them to the last unit.
  */
-/* eslint-disable @typescript-eslint/no-magic-numbers -- measured pitches, each a whole number of the speaker's steps */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- measured pitches, each a whole number of the speaker's pitch units */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   return {
     arpeggio: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      targetHz: steps(4288),
-      frequencyHz: steps(4544),
-      vibratoHz: steps(4544),
-      previousVibratoTargetHz: steps(192),
+      targetHz: units(4288),
+      frequencyHz: units(4544),
+      vibratoHz: units(4544),
+      previousVibratoTargetHz: units(192),
       vibratoSteps: 2,
       vibratoRising: false,
     }),
     pulse: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      targetHz: steps(7216),
-      frequencyHz: steps(7216),
-      vibratoHz: steps(7216),
-      previousVibratoTargetHz: steps(48),
+      targetHz: units(7216),
+      frequencyHz: units(7216),
+      vibratoHz: units(7216),
+      previousVibratoTargetHz: units(48),
       vibratoSteps: 1,
       vibratoRising: true,
     }),
     melody: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      targetHz: steps(5088),
-      frequencyHz: steps(4992),
-      vibratoHz: steps(4992),
-      previousVibratoTargetHz: steps(224),
+      targetHz: units(5088),
+      frequencyHz: units(4992),
+      vibratoHz: units(4992),
+      previousVibratoTargetHz: units(224),
       vibratoSteps: 0,
       vibratoRising: false,
     }),
@@ -216,8 +215,10 @@ export class ScorePlayer {
 
   /** The cue being played (the street theme between effects); silence until the title starts it. */
   private current: SoundCueId = SoundCueId.Silence;
-  /** The cue whose voices have been started; silence forces the next step to start `current` afresh. */
+  /** The cue whose voices were started last. */
   private started: SoundCueId = SoundCueId.Silence;
+  /** The next step starts `current` afresh, also when its voices are the ones started last. */
+  private restartPending = false;
   soundEnabled = true;
   musicEnabled = true;
   /** What each outer voice has asked of the speaker so far. */
@@ -240,24 +241,31 @@ export class ScorePlayer {
     return this.current;
   }
 
-  /** Asks for an effect: it starts from its beginning only when its priority is above the cue playing. */
+  /*
+   * The three ways to change what is playing:
+   *
+   *                   only if stronger    from its beginning
+   *   play            yes                 always
+   *   playMusic       no                  unless the theme was started last
+   *   playExtraLife   no                  unless the fanfare was started last
+   */
+
+  /** Asks for an effect. */
   play(cue: SoundCueId): void {
     if (this.book.place(cue) > this.book.place(this.current)) {
       this.current = cue;
-      this.started = SoundCueId.Silence;
+      this.restartPending = true;
     }
   }
 
-  /** Goes back to the street theme; the theme restarts only if it was not the cue last started. */
+  /** Goes back to the street theme. */
   playMusic(): void {
     this.current = SoundCueId.StreetTheme;
   }
 
   /**
-   * The extra-life fanfare takes over whatever is playing, whatever its priority. Unlike `play` it does
-   * not restart: a second life awarded while the fanfare still plays (or has just ended) selects the
-   * cue that has already been started, because the original's award routine stored the cue directly, with no
-   * priority test or restart.
+   * The extra-life fanfare. A second life awarded while it still plays, or has just ended, does not
+   * start it again: the original's award stored the cue directly.
    */
   playExtraLife(): void {
     this.current = SoundCueId.ExtraLife;
@@ -290,12 +298,13 @@ export class ScorePlayer {
    * grows back, see `ThemeWait`). False while it is held back.
    */
   private resumeMusic(cue: SoundCueId): boolean {
-    if (this.started !== cue) {
+    if (this.restartPending || this.started !== cue) {
       if (this.themeWait.holdBack()) {
         return false;
       }
 
       this.started = cue;
+      this.restartPending = false;
       this.quietVoices();
     }
 
@@ -308,11 +317,12 @@ export class ScorePlayer {
   private startEffect(cue: SoundCueId): boolean {
     this.themeWait.effectStep();
 
-    if (this.started === cue) {
+    if (!this.restartPending && this.started === cue) {
       return true;
     }
 
     this.started = cue;
+    this.restartPending = false;
     this.quietVoices();
     const effect = this.book.score(cue);
 
@@ -388,16 +398,5 @@ export class ScorePlayer {
 
     this.speakerVoiceCursor = useLast ? SPEAKER_VOICES.last : SPEAKER_VOICES.first;
     speaker.playTone(frequencyHz);
-  }
-
-  /** The impact's noise on the speaker: how long it lasts, none when the sound is off. */
-  playNoiseBurst(speaker: GameSpeaker): number {
-    if (!this.soundEnabled) {
-      return 0;
-    }
-
-    speaker.playNoise(GameParameters.audio.impact.milliseconds);
-
-    return GameParameters.audio.impact.milliseconds;
   }
 }
