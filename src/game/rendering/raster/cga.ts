@@ -52,10 +52,9 @@ export class CgaRenderer {
 
   initializeCgaVideoWorkBuffers(): void {
     this.renderer.profile = 'cga';
-    this.renderer.backgroundSource = 'tiles';
   }
 
-  /** Tile expansion, palette changes, and background caching. */
+  /** Tile expansion and palette changes. */
   renderCgaRectangleIntoWorkBuffer(buffers: VideoBuffers): void {
     renderTileRectangleLines(this.renderer, buffers, cgaTilePixel);
   }

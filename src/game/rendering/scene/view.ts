@@ -1,11 +1,10 @@
 import type { Pose } from '../../actors/sheets.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { Facing } from '../../entities/motion-rules.js';
-import type { TileRectangle } from '../tiles.js';
 import { BYTE_MASK } from '../../encoding.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
 
-/** An entity view keeps sprite columns and rows offset by the sprite origin, as the original did. */
+/** An entity's picture is placed this many byte columns and rows (the sprite origin) from its position. */
 export const SPRITE_MARGIN_COLUMNS = SPRITE_ORIGIN.columns;
 export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
 
@@ -20,10 +19,7 @@ export const EVEN_ROW_MASK = 254;
  */
 export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
 
-/**
- * The box of a view with nothing drawn: its left and top are past the picture, so any real box
- * merges over it.
- */
+/** The union box with nothing in it: its left and top are past the picture, so any real rectangle widens it. */
 export const EMPTY_BOX = { left: BYTE_MASK, right: 0, top: BYTE_MASK, bottom: 0 } as const;
 
 /** The owner of one artwork cell and the tile it shows. */
@@ -33,21 +29,33 @@ export interface AssetTileOwner {
   owner: number | undefined;
   tile: number;
 }
-/** What was last drawn for an entity slot, and the box that must be repainted around it. */
-export interface EntityRenderView {
-  originCorrection: number;
-  /** Where the sprite was drawn, in byte columns and rows; `EMPTY_BOX` while nothing is drawn. */
-  box: TileRectangle;
-  previousRole: EntityKind | undefined;
-  previousProjectedX: number;
-  previousY: number;
-  previousFacing: Facing;
-  /** The pose drawn last; none while the view holds nothing. */
+/**
+ * The player's origin correction, which is taken from its pose when its drawn pose changes and kept
+ * until the next change (it is not a function of the current pose).
+ */
+export interface PlayerOrigin {
+  /** The drawn pose the correction was taken at; none while nothing is drawn. */
   pose: Pose | undefined;
-  dirty: boolean;
-  /** The area to repaint when the view changed: its old and new extents widened by the margins. */
-  dirtyBox: TileRectangle;
+  correction: number;
 }
+
+/**
+ * What a slot drew last frame. Two rules of the original need it: a sprite is repainted only down to
+ * the lower of its old and new bottoms (rule sprite-repaint-bottom), and one that did not change keeps
+ * the part of it over the HUD rows where it was while the street scrolls (rule hud-rows-do-not-scroll).
+ */
+export interface SpriteMemory {
+  role: EntityKind | undefined;
+  column: number;
+  row: number;
+  facing: Facing;
+  pose: Pose | undefined;
+  /** The bottom of its box, 0 while nothing is drawn. */
+  bottom: number;
+  /** Byte columns its HUD-rows part lags behind the rest, from street scrolls it did not follow. */
+  hudLag: number;
+}
+
 /** The position of the tile walk over the current rectangle. */
 export interface TileCursor {
   tileLine: number;
@@ -57,4 +65,3 @@ export interface TileCursor {
   rectangleWidth: number;
   paletteRow: number;
 }
-export type BackgroundSource = 'tiles' | 'cache';
