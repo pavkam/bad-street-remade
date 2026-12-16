@@ -156,9 +156,10 @@ const HOPPER = {
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
 - A picture is a `.bmp` or a `.png` of the pose's file name (`down.png` draws the pose `Down`; both for one pose is an error).
-  A PNG is drawn in the sixteen colours of the shipped sprites, which are the EGA's (0 black, 1 blue, 2 green, 3 cyan,
-  4 red, 5 magenta, 6 brown, 7 light grey, 8 dark grey, 9 light blue ... 14 yellow, 15 white) and transparency for the
-  background; a pixel of another colour stops the build with the file, the pixel, its colour and the sixteen allowed.
+  A PNG is drawn in the sixteen colours of the shipped sprites, which are the EGA's in the order of the sprite palette (0 black, 1 blue, 2 green, 3 black again,
+  4 red, 5 magenta, 6 brown, 7 light grey, 8 dark grey, 9 light blue, 10 light green, 11 light cyan, 12 and 13 light red,
+  14 yellow, 15 white; `SPRITE_PALETTE_RGB` in `tools/bitmap.mjs`) and transparency for the background (black is index 0,
+  which is transparent; index 3 is the black that is drawn); a pixel of another colour stops the build with the file, the pixel, its colour and the sixteen allowed.
   A BMP is 8-bit indexed with that palette (copy the 118-byte header of an example bitmap), colour 0 transparent.
   **Crop every picture to its opaque pixels**: they touch all four edges, because the picture's size is its bitmap's
   (section 1, "What the bitmaps can and cannot tell"). One pixel is two world units, so the 40 x 76 unit Stomper is a
