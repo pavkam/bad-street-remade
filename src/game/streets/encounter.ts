@@ -12,9 +12,6 @@ import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import { panoramaLength } from '../rendering/scene/panorama.js';
 import type { ScrollGate, Street } from './street.js';
 
-/** A percentage counts the whole street as this. */
-export const WHOLE_STREET_PERCENT = 100;
-
 /**
  * The world column of a place along a street, given as a percentage of its length (0 is where the
  * street starts, 100 its end gate). Percentages carry two decimals, so rounding to the nearest column
@@ -22,7 +19,7 @@ export const WHOLE_STREET_PERCENT = 100;
  * street, about a hundredth of a column.
  */
 export function columnAt(street: Street, percent: number): number {
-  return Math.round((panoramaLength(street.panorama) * percent) / WHOLE_STREET_PERCENT);
+  return Math.round((panoramaLength(street.panorama) * percent) / 100);
 }
 
 export type EncounterScene = Pick<

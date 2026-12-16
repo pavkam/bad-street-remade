@@ -108,7 +108,8 @@ export default tseslint.config(
       '@typescript-eslint/no-magic-numbers': [
         'error',
         {
-          ignore: [-1, 0, 1, 2],
+          // 100 is the whole of a percentage.
+          ignore: [-1, 0, 1, 2, 100],
           ignoreArrayIndexes: true,
           ignoreNumericLiteralTypes: true,
           ignoreEnums: true,

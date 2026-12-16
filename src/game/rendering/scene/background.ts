@@ -1,5 +1,5 @@
 import { panoramaOf, type Panoramas } from './panorama.js';
-import { columnAt, WHOLE_STREET_PERCENT } from '../../streets/encounter.js';
+import { columnAt } from '../../streets/encounter.js';
 import { restartAt, type Street } from '../../streets/street.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { EntityMotion } from '../../entities/motion.js';
@@ -36,7 +36,7 @@ export class BackgroundWorld {
     const panorama = panoramaOf(this.panoramas(), street.panorama, opens.patch);
     const firstColumn = columnAt(street, opens.at ?? 0);
 
-    this.endColumn = columnAt(street, opens.gate ?? WHOLE_STREET_PERCENT);
+    this.endColumn = columnAt(street, opens.gate ?? 100);
     this.game.renderer.street = { panorama, firstColumn };
 
     return firstColumn;
