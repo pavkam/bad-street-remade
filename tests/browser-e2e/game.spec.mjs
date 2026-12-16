@@ -1,11 +1,12 @@
 import { expect, test } from 'playwright/test';
 import { readFileSync } from 'node:fs';
-import { openGame, readFrame } from './page.mjs';
+import { FROZEN_CARD_EXTRA_FRAMES, openGame, readFrame } from './page.mjs';
 import { replaySelectedStreet } from './selected-streets.mjs';
 
 const baseline = JSON.parse(readFileSync(new URL('./baseline.json', import.meta.url), 'utf8'));
 const walkMilliseconds = 900;
 const attackMilliseconds = 400;
+const frozenCardMilliseconds = Math.ceil((FROZEN_CARD_EXTRA_FRAMES * 1000) / 18);
 
 async function expectFrame(canvas, checkpoint, sha256, width = 320) {
   expect(await readFrame(canvas), checkpoint).toEqual({ width, height: 200, sha256 });
@@ -26,10 +27,11 @@ async function enterFirstStage(page, profile) {
   await page.keyboard.press('Digit2');
   await page.clock.runFor(300);
   await expectFrame(canvas, 'One-player selection restored', frames.menu);
+  await page.clock.runFor(frozenCardMilliseconds);
   await page.keyboard.press('Digit4');
   await page.clock.runFor(500);
   await expectFrame(canvas, 'Stage 1 announcement', frames.stageIntro);
-  await page.clock.runFor(5500);
+  await page.clock.runFor(5500 - frozenCardMilliseconds);
   await expectFrame(canvas, 'Stage 1 street and first opponent', frames.street);
 
   return canvas;
