@@ -11,7 +11,20 @@ import {
   SpawnBehavior,
 } from '../action.js';
 import type { ActorSequence } from '../actor.js';
-import { PlayerAttackMoves } from './attacks.js';
+import {
+  combinationStrike,
+  extendedStrike,
+  forwardStrike,
+  forwardThrow,
+  heldLinkedStrike,
+  jumpKick,
+  liftStrike,
+  raisedStrike,
+  repeatedStrike,
+  risingStrike,
+  sweep,
+  turningStrike,
+} from './attacks.js';
 import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
 import {
   deathAnimation,
@@ -28,17 +41,6 @@ type PlayerMove = (player: PlayerActor) => ActorSequence;
 /** The strikes a level pairs: its own primary attack and the one on forward plus attack. */
 type StrikeFamily = 'combination' | 'repeated' | 'rising' | 'heldLinked' | 'jumpKick';
 
-/**
- * The player's strikes by stage level. Levels 1 to 5 introduce one family each and let the player
- * sweep; levels 6 to 10 repeat the same families without the sweep. The intro stage has no strikes
- * of its own (its attacks only recover or react). The rising kick is a jump kick family's.
- */
-type AttackMoveName = {
-  [Name in keyof PlayerAttackMoves]: PlayerAttackMoves[Name] extends () => ActorSequence
-    ? Name
-    : never;
-}[keyof PlayerAttackMoves];
-
 interface HeldDirections {
   up: boolean;
   down: boolean;
@@ -47,14 +49,19 @@ interface HeldDirections {
 }
 
 /** The primary and the forward-plus-attack strike of each strike family. */
-const FAMILY_STRIKES = {
-  combination: { primary: 'combinationStrike', secondary: 'forwardStrike' },
-  repeated: { primary: 'repeatedStrike', secondary: 'liftStrike' },
-  rising: { primary: 'risingStrike', secondary: 'turningStrike' },
-  heldLinked: { primary: 'heldLinkedStrike', secondary: 'extendedStrike' },
-  jumpKick: { primary: 'jumpKick', secondary: 'raisedStrike' },
-} as const satisfies Record<StrikeFamily, { primary: AttackMoveName; secondary: AttackMoveName }>;
+const FAMILY_STRIKES: Record<StrikeFamily, { primary: PlayerMove; secondary: PlayerMove }> = {
+  combination: { primary: combinationStrike, secondary: forwardStrike },
+  repeated: { primary: repeatedStrike, secondary: liftStrike },
+  rising: { primary: risingStrike, secondary: turningStrike },
+  heldLinked: { primary: heldLinkedStrike, secondary: extendedStrike },
+  jumpKick: { primary: jumpKick, secondary: raisedStrike },
+};
 
+/**
+ * The player's strikes by stage level. Levels 1 to 5 introduce one family each and let the player
+ * sweep; levels 6 to 10 repeat the same families without the sweep. The intro stage has no strikes
+ * of its own (its attacks only recover or react). The rising kick is a jump kick family's.
+ */
 const STREET_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)[] = [
   null,
   { family: 'combination', sweep: true },
@@ -70,8 +77,6 @@ const STREET_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)
 ];
 
 export class PlayerActor extends CombatantActor {
-  readonly attackMoves = new PlayerAttackMoves(this);
-
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
@@ -142,10 +147,6 @@ export class PlayerActor extends CombatantActor {
     return this.select(this.bound(move), identity, { facingOnRefresh: Facing.Left });
   }
 
-  private attackMove(name: AttackMoveName): () => ActorSequence {
-    return this.attackMoves[name].bind(this.attackMoves);
-  }
-
   private bound(move: PlayerMove): () => ActorSequence {
     return () => move(this);
   }
@@ -181,8 +182,8 @@ export class PlayerActor extends CombatantActor {
     const strikes = FAMILY_STRIKES[family];
 
     return {
-      primary: this.attackMove(strikes.primary),
-      secondary: this.attackMove(strikes.secondary),
+      primary: this.bound(strikes.primary),
+      secondary: this.bound(strikes.secondary),
       sweep,
       risingKick: family === 'jumpKick',
     };
@@ -227,7 +228,7 @@ export class PlayerActor extends CombatantActor {
     }
 
     if (down) {
-      return move(this.attackMove('forwardThrow'));
+      return move(this.bound(forwardThrow));
     }
 
     if (up) {
@@ -236,14 +237,14 @@ export class PlayerActor extends CombatantActor {
       }
 
       if (right) {
-        return move(moveset.risingKick ? this.attackMove('jumpKick') : stand);
+        return move(moveset.risingKick ? this.bound(jumpKick) : stand);
       }
 
       return move(moveset.primary);
     }
 
     if (left) {
-      return move(moveset.sweep ? this.attackMove('sweep') : stand);
+      return move(moveset.sweep ? this.bound(sweep) : stand);
     }
 
     if (right) {

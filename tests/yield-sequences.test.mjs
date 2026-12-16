@@ -6,6 +6,7 @@ import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { Impact } from '../dist/game/actors/action.js';
+import { heldLinkedStrike } from '../dist/game/actors/player/attacks.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';
 import {
   finishComboReaction,
@@ -307,15 +308,13 @@ const SCENARIOS = {
   'player: held linked strike misses': {
     preset: SpawnPreset.MafiosoFromRight,
     slot: 0,
-    via: 'attackMoves',
-    method: 'heldLinkedStrike',
+    script: (actor) => heldLinkedStrike(actor),
     scripted: { interact: [false] },
   },
   'player: held linked strike lifts and throws': {
     preset: SpawnPreset.MafiosoFromRight,
     slot: 0,
-    via: 'attackMoves',
-    method: 'heldLinkedStrike',
+    script: (actor) => heldLinkedStrike(actor),
     scripted: { interact: [true] },
     setup: (game) => {
       const actor = game.actors.get(0);
@@ -340,8 +339,7 @@ const SCENARIOS = {
   'player: held linked strike strains against a fatty': {
     preset: SpawnPreset.Fatty,
     slot: 0,
-    via: 'attackMoves',
-    method: 'heldLinkedStrike',
+    script: (actor) => heldLinkedStrike(actor),
     scripted: { interact: [true] },
     setup: (game) => {
       game.entities.items[0].target = game.entities.items[1];
