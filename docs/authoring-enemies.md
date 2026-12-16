@@ -56,30 +56,31 @@ a `companion({ name, size, poses, health, actor })` in `companions`.
 
 The sources are listed below; tests import the same modules from the built `dist/` tree, and code in `src/` imports them relatively:
 
-| Name                                                                               | Module                                               |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `FAMILIES`, `ActorFamily`                                                          | `src/game/actors/families.ts`                        |
-| `rolesOf`, `interactionsOf`, `sheetsOf` (the tables a list makes)                  | `src/game/actors/family-tables.ts`                   |
-| `checkFamilies` (what is an error, and what its message says)                      | `src/game/actors/family-checks.ts`                   |
-| `EffectActor` (the base of things that are not fighters: a projectile)             | `src/game/actors/effect.ts`                          |
-| `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`, `ActorSpawn`, `EnemyCast` | `src/game/entities/entry.ts`                         |
-| `ActorSequence` (what a behaviour generator returns), `Starts`                     | `src/game/actors/actor.ts`                           |
-| `poseSheet`, `ReactionRole`                                                        | `src/game/actors/shared/pose-sheet.ts`               |
-| `SoundCueId`                                                                       | `src/game/audio/sound-cues.ts`                       |
-| `BuiltSounds` (the compiled sound folder)                                          | `src/game/audio/cue-book.ts`                         |
-| `requiredNamed`                                                                    | `src/game/encoding.ts`                               |
-| `IndexedBitmap`, `pictureRecord` (the page's pictures as a record)                 | `src/resources.ts`                                   |
-| `readPictureFolder`, `readSoundFolder` (Node: tests)                               | `tools/picture-folder.mjs`, `tools/sound-folder.mjs` |
-| `ActorSize`, `StreetRoom`                                                          | `src/game/entities/street-room.ts`                   |
-| `CombatantActor`                                                                   | `src/game/actors/combatant.ts`                       |
-| `Impact`, `SpawnBehavior`, `Interruption`, `ActionSelection`                       | `src/game/actors/action.ts`                          |
-| `standardWalk`, `standardExit`, `fourFrameExit`                                    | `src/game/actors/combat/locomotion.ts`               |
-| `step`                                                                             | `src/game/actors/shared/frames.ts`                   |
-| `EntityKind`                                                                       | `src/game/entities/kinds.ts`                         |
-| `Facing`                                                                           | `src/game/entities/motion-rules.ts`                  |
-| `ENTITY_CAPACITY`                                                                  | `src/game/entities/entity-slots.ts`                  |
-| `GameComponents`                                                                   | `src/game/components.ts`                             |
-| `BadstrGame`, `GameEnvironment`                                                    | `src/game/controller.ts`                             |
+| Name                                                                                                                                                                                                                      | Module                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `enemy`, `companion`, `step`, `Impact`, `ActorSize`, `SoundCueId`, `CombatantActor`, `ActorSequence` (the one import of an enemy; more for a larger one: `ProjectileActor`, `SpawnBehavior`, `ActionSelection`, `Starts`) | `src/enemy.ts`                                       |
+| `FAMILIES`, `ActorFamily`                                                                                                                                                                                                 | `src/game/actors/families.ts`                        |
+| `rolesOf`, `interactionsOf`, `sheetsOf` (the tables a list makes)                                                                                                                                                         | `src/game/actors/family-tables.ts`                   |
+| `checkFamilies` (what is an error, and what its message says)                                                                                                                                                             | `src/game/actors/family-checks.ts`                   |
+| `EffectActor` (the base of things that are not fighters: a projectile)                                                                                                                                                    | `src/game/actors/effect.ts`                          |
+| `ENTER_FROM_RIGHT`, `ENTER_FROM_LEFT`, `ENTER_AT_OWNER`, `ActorSpawn`, `EnemyCast`                                                                                                                                        | `src/game/entities/entry.ts`                         |
+| `ActorSequence` (what a behaviour generator returns), `Starts`                                                                                                                                                            | `src/game/actors/actor.ts`                           |
+| `poseSheet`, `ReactionRole`                                                                                                                                                                                               | `src/game/actors/shared/pose-sheet.ts`               |
+| `SoundCueId`                                                                                                                                                                                                              | `src/game/audio/sound-cues.ts`                       |
+| `BuiltSounds` (the compiled sound folder)                                                                                                                                                                                 | `src/game/audio/cue-book.ts`                         |
+| `requiredNamed`                                                                                                                                                                                                           | `src/game/encoding.ts`                               |
+| `IndexedBitmap`, `pictureRecord` (the page's pictures as a record)                                                                                                                                                        | `src/resources.ts`                                   |
+| `readPictureFolder`, `readSoundFolder` (Node: tests)                                                                                                                                                                      | `tools/picture-folder.mjs`, `tools/sound-folder.mjs` |
+| `ActorSize`, `StreetRoom`                                                                                                                                                                                                 | `src/game/entities/street-room.ts`                   |
+| `CombatantActor`                                                                                                                                                                                                          | `src/game/actors/combatant.ts`                       |
+| `Impact`, `SpawnBehavior`, `Interruption`, `ActionSelection`                                                                                                                                                              | `src/game/actors/action.ts`                          |
+| `standardWalk`, `standardExit`, `fourFrameExit`                                                                                                                                                                           | `src/game/actors/combat/locomotion.ts`               |
+| `step`                                                                                                                                                                                                                    | `src/game/actors/shared/frames.ts`                   |
+| `EntityKind`                                                                                                                                                                                                              | `src/game/entities/kinds.ts`                         |
+| `Facing`                                                                                                                                                                                                                  | `src/game/entities/motion-rules.ts`                  |
+| `ENTITY_CAPACITY`                                                                                                                                                                                                         | `src/game/entities/entity-slots.ts`                  |
+| `GameComponents`                                                                                                                                                                                                          | `src/game/components.ts`                             |
+| `BadstrGame`, `GameEnvironment`                                                                                                                                                                                           | `src/game/controller.ts`                             |
 
 **Lint.** Code in `src/` is held to `npm run verify`'s ESLint: every function and method states its return type (a behaviour generator returns `ActorSequence`, `initialBehavior` and the responses `ActionSelection`), every `if`/`for` has braces, a blank line stands between a block and the statement after it, and imports are type-only where they are only types, their named members sorted inside the braces. `npx eslint --fix` mends the blank lines and the sorting; for the rest it names the rule.
 
@@ -87,14 +88,14 @@ The sources are listed below; tests import the same modules from the built `dist
 
 This is where the shipped enemies live. A family of your own touches none of these files (see "Where a family of your own lives").
 
-| What                                | File                                                                                                                                                                | Kind             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Pictures, anchors, hit areas        | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
-| Moves (timed poses, sounds, scores) | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
-| Where it enters, its health         | `src/game/actors/<family>/spawn.ts`, `src/game/actors/families.ts`, `src/game/entities/entry.ts`                                                                    | authored content |
-| How much of the street it needs     | `src/game/entities/street-room.ts`, `src/game/actors/families.ts`                                                                                                   | engine rule      |
-| What its attacks hit                | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
-| Its behaviour                       | `src/game/actors/<family>/actor.ts`, named in its `kinds` entry in `src/game/actors/families.ts`                                                                    | code             |
+| What                                             | File                                                                                                                                                                | Kind             |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| Pictures, anchors, hit areas                     | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
+| Moves (timed poses, sounds, scores)              | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
+| Where it enters, its health, its hits, its kinds | `src/game/actors/<family>/<family>.ts`: its `enemy({ ... })`, listed in `src/game/actors/families.ts`                                                               | authored content |
+| How much of the street it needs                  | `src/game/entities/street-room.ts`, `size` in its `enemy({ ... })`                                                                                                  | engine rule      |
+| What its attacks hit                             | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
+| Its behaviour                                    | `src/game/actors/<family>/actor.ts`, named in `actor` of its `enemy({ ... })`                                                                                       | code             |
 
 ## Tuning an enemy
 
@@ -144,7 +145,7 @@ A role (`EntityRoleDefinition`) is `{ size, sheet }`: the size that decides how 
 
 ### Bringing your own pictures
 
-A new enemy with new pictures brings its sheet and its bitmaps itself; nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. The Stomper's five pictures are `examples/stomper/pictures/stomper/{stand,walk,stomp,hurt}.bmp` and `down.png`, and its sheet names five poses for the eight roles (`Hurt` is `recoil`, `reel`, `head` and `flinch`). A pose may be `{}`: its origin is then the middle of its picture (the feet are under it) and it can be hit anywhere on the picture, which is cropped to the figure. State `anchor` or `hurt` only where the figure differs, as `{ anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }` for a 40-unit-wide figure whose body is a little narrower and lower than its picture; a pose that draws nothing states both. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
+A new enemy with new pictures brings its sheet and its bitmaps itself (`enemy({ poses })` builds the sheet from the drafts and the pictures `family(pictures)` is given; the snippet below is the same thing written out as an `ActorFamily`, which is what `enemy()` makes); nothing in `sheets.ts`, `resources.ts` or the sprite budget is edited. The Stomper's five pictures are `examples/stomper/pictures/stomper/{stand,walk,stomp,hurt}.bmp` and `down.png`, and its sheet names five poses for the eight roles (`Hurt` is `recoil`, `reel`, `head` and `flinch`). A pose may be `{}`: its origin is then the middle of its picture (the feet are under it) and it can be hit anywhere on the picture, which is cropped to the figure. State `anchor` or `hurt` only where the figure differs, as `{ anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } }` for a 40-unit-wide figure whose body is a little narrower and lower than its picture; a pose that draws nothing states both. From [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs), with the bitmaps in a folder of the family's own (`tests/assets/hopper/hopper/*.bmp`, `tests/assets/hopper/spark/*.bmp`, the test art the Hopper is drawn from):
 
 ```js
 const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .png below it, decoded, by name ('hopper/stand')
@@ -177,10 +178,7 @@ const HOPPER = {
 A family can bring cues of its own: a folder of `.score` files (the notation of [assets/music/README.md](../assets/music/README.md)), one cue per file, named like the file, and an optional `instruments.patches` beside them with instruments of its own (a name no shipped patch has). Where each cue belongs in the order of cues is stated by the family, as the shipped cue it sounds like; a cue is equal to that cue, so it does not interrupt it and is not interrupted by it, and every stronger cue wins over it and every weaker one gives way (`CUES_WEAKEST_FIRST` in `sound-cues.ts`). From [`examples/lurker/lurker.ts`](../examples/lurker/lurker.ts), whose sound is [`examples/lurker/sounds/lurker-pounce.score`](../examples/lurker/sounds/lurker-pounce.score):
 
 ```ts
-sounds: {
-  cues: { 'lurker-pounce': { score: requiredNamed(sounds.cues, 'lurker-pounce'), like: SoundCueId.Jump } },
-  instruments: sounds.instruments,
-},
+sounds: { pounce: { like: SoundCueId.Jump } }, // the score is lurker-pounce.score; the actor plays it as sounds.pounce
 ```
 
 The smallest cue is [`examples/stomper/sounds/stomper-thud.score`](../examples/stomper/sounds/stomper-thud.score), 8 lines: `cue stomper-thud`, one phrase of notes whose steps add up to one of the supported lengths (1, 2, 3, 4, 6, 7, 8, 9, 12, 18, 24, 36, 48 or 72; `C2/3 G1/9` is 12), and one track that plays it and stops (a cue has three voices; the ones a file does not write are silent). A phrase needs no `@instrument` (the cue then plays with no glide or vibrato); the shipped instruments are in `assets/music/instruments.patches`, and the notation is the one of [assets/music/README.md](../assets/music/README.md). A move or behaviour asks for the cue as for any cue: `this.sound('lurker-pounce')`. `checkFamilies` stops on a cue named like a shipped one or another family's, on a score whose name is not the cue's, on a `like` that is not a shipped cue and on an instrument that takes a shipped one's name. In Node (a test) `readSoundFolder(directory)` (`tools/sound-folder.mjs`) compiles the folder; in the page it is `import sounds from 'badstr:sounds:<name>'`, compiled when the page is built. The shipped cues, their order and their scores do not change (`tests/family-sounds.test.mjs`).
@@ -194,11 +192,11 @@ import pictures from 'badstr:pictures:lurker'; // every bitmap below the folder,
 import sounds from 'badstr:sounds:lurker'; // every score file in its folder, compiled at bundling
 import { BrowserGame } from '../../game.js';
 
-const lurkers = makeLurker(pictureRecord(pictures), sounds); // pictureRecord: src/resources.ts
+const lurkers = lurker.family(pictureRecord(pictures), sounds); // pictureRecord: src/resources.ts
 
 export class LurkerGame extends BrowserGame {
   override readonly families = [...FAMILIES, lurkers];
-  override readonly streets = new StreetRegistry([lurkerStreetScenario(lurkers, 1, 2), ...rest]);
+  override readonly streets = new StreetRegistry([lurkerStreetScenario(lurker, 1, 2), ...rest]);
 }
 
 export function start(): LurkerGame {
