@@ -11,13 +11,16 @@ export const TILE_PLANE_CELLS = 1024;
  * cells 1016 to 1023, and those hold the tile numbers the first artwork cells of the sprite pool show
  * (cells 0 to 3 and 10 to 13). Where sprites stand, the street shows through that row as the mask says.
  */
+/** The tile row that shows the mask, counted from the top. */
+const EDGE_MASK_TILE_ROW = 3;
+
 export const EDGE_MASK = {
   /** The glyph number whose rows are the live mask. */
   glyph: 255,
   /** The first of the eight tile-plane cells holding its rows, past the street's tiles. */
   firstCell: TILE_PLANE_CELLS - TileGrid.TileHeight,
   /** The first cell of the tile row that shows it, and the overlay colour of that row. */
-  rowFirstCell: 3 * Screen.tileColumns,
+  rowFirstCell: EDGE_MASK_TILE_ROW * Screen.tileColumns,
   rowColor: 6,
 } as const;
 

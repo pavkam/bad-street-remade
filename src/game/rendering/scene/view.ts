@@ -13,11 +13,14 @@ export const PAGE_UNITS = 256;
 /** Row addresses snap to even rows by clearing the lowest bit of the byte. */
 export const EVEN_ROW_MASK = 254;
 
-/**
- * Entity slots in the order their sprites are drawn: slot 4, where launched things go first, is
- * drawn last and so on top.
- */
-export const SPRITE_DRAW_ORDER = [3, 2, 1, 0, 4] as const;
+/** The slot where launched things go; it is drawn last and so on top. */
+const LAUNCHED_SLOT = 4;
+
+/** Entity slots in the order their sprites are drawn: the others from the highest down, then the launched. */
+export const SPRITE_DRAW_ORDER: readonly number[] = [
+  ...Array.from({ length: LAUNCHED_SLOT }, (_, below) => LAUNCHED_SLOT - 1 - below),
+  LAUNCHED_SLOT,
+];
 
 /** The union box with nothing in it: its left and top are past the picture, so any real rectangle widens it. */
 export const EMPTY_BOX = { left: BYTE_MASK, right: 0, top: BYTE_MASK, bottom: 0 } as const;
