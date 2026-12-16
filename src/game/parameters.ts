@@ -108,12 +108,18 @@ const parameters = {
       },
     },
     scalper: {
+      /** The player is near within this many world units. */
+      nearRange: 60,
       playerEncounter: {
         /** He skips the bomb attempt; the bomb and the heart are never both offered. */
         skipBombPercent: 25,
       },
     },
     gorilla: {
+      /** The player is close enough for the projectile attack within this many world units. */
+      projectileRange: 66,
+      /** The player is close enough to leap at within this many world units. */
+      leapRange: 90,
       boundaryApproach: {
         /** He jump-attacks again instead of advancing on the player. */
         jumpAgainPercent: 50,
@@ -150,16 +156,6 @@ const parameters = {
         throwAtOncePercent: 90,
       },
     },
-  },
-
-  /** How far the gorilla and the scalper judge the player, in world units. */
-  ranges: {
-    /** The player is close enough for the gorilla's projectile attack within this distance. */
-    gorillaProjectile: 66,
-    /** The player is close enough for the gorilla to leap at within this distance. */
-    gorillaLeap: 90,
-    /** The player is near the scalper within this distance. */
-    scalperNear: 60,
   },
 
   /** The waits of the flying pieces and of the actors that reappear, in game updates. */

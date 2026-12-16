@@ -12,6 +12,9 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.basketBaller;
+
 /** Owns its behavior methods and mutable action context. */
 export class BasketBallerActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -59,7 +62,7 @@ export class BasketBallerActor extends CombatantActor {
           yield* this.walk();
         } while (this.passesEntryLimit());
 
-        if (!this.chance(GameParameters.enemies.basketBaller.patrol.throwAtOncePercent)) {
+        if (!this.chance(choices.patrol.throwAtOncePercent)) {
           this.face('linked');
           yield* this.walk();
           yield* this.walk();

@@ -6,6 +6,9 @@ import { Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence, LinkedSpawn } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.karate;
+
 /** Owns its behavior methods and mutable action context. */
 export class KarateGuyActor extends CombatantActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
@@ -49,7 +52,7 @@ export class KarateGuyActor extends CombatantActor {
   protected *nearAttack(): ActorSequence {
     const move = moves.nearAttack;
 
-    if (this.chance(GameParameters.enemies.karate.nearAttack.rollInsteadPercent)) {
+    if (this.chance(choices.nearAttack.rollInsteadPercent)) {
       yield* this.patrol();
 
       return;
