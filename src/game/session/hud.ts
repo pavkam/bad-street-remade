@@ -1,5 +1,4 @@
 import { ActorSize, isSize } from '../entities/street-room.js';
-import { Ink } from '../rendering/palette.js';
 import { hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
 import { isNoScore, type Score } from './score-value.js';
 import { GameParameters } from '../parameters.js';
@@ -7,27 +6,26 @@ import { GameParameters } from '../parameters.js';
 import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import type { ScreenTextContext } from '../ui/screen-text.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { GaugeValue } from '../ui/hud-shown.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 type GameHudContext = {
   readonly renderer: Pick<SceneRenderer, 'hudShown' | 'backdrop'>;
-} & ScreenTextContext & {
-    readonly session: Pick<
-      PlayerSession,
-      | 'mode'
-      | 'active'
-      | 'alternate'
-      | 'players'
-      | 'activePlayerOrdinal'
-      | 'isTwoPlayerGame'
-      | 'clock'
-    >;
-    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
-    readonly highScores: Pick<HighScores, 'leader'>;
-  };
+} & {
+  readonly session: Pick<
+    PlayerSession,
+    | 'mode'
+    | 'active'
+    | 'alternate'
+    | 'players'
+    | 'activePlayerOrdinal'
+    | 'isTwoPlayerGame'
+    | 'clock'
+  >;
+  readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
+  readonly highScores: Pick<HighScores, 'leader'>;
+};
 
 /** What the lives bar reports after a redraw; the time bonus counts its rounds by it (see PlayerScore). */
 export interface DrawnLivesBar {
@@ -39,6 +37,8 @@ export interface DrawnLivesBar {
  * HUD decides what to show and when: scores, lives, timer, stamina gauges and the high-score leader.
  */
 export class GameHud {
+  /** The leader's initials the panel shows; "TOP" until a score is on the table. */
+  private leaderName = 'TOP';
   /** Updates to pass before the low-time clock flashes again; it flashes when this is zero. */
   warningCountdown = 0;
   /**
@@ -123,14 +123,6 @@ export class GameHud {
 
     this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
     this.shown.clockDark = !this.shown.clockDark;
-  }
-
-  /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
-  copyClockToTimeBonus(): void {
-    this.game.renderer.backdrop.show(
-      [{ ...hudLayout.timeBonusDigits.at, glyphs: this.shown.clockTiles() }],
-      Ink.yellow,
-    );
   }
 
   showActivePlayerLives(): DrawnLivesBar | undefined {
@@ -226,12 +218,12 @@ export class GameHud {
     this.showScore('second', leader.score);
 
     if (!isNoScore(leader.score)) {
-      this.game.labels.leaderName = leader.name;
+      this.leaderName = leader.name;
     }
 
     // The leader's initials stand where the second player's turn label does, and cover it.
     this.shown.panels.second.turnLabel = false;
-    this.shown.leaderName = this.game.labels.leaderName;
+    this.shown.leaderName = this.leaderName;
   }
 
   /**

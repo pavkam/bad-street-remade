@@ -1,6 +1,5 @@
 import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { TileGrid } from '../rendering/video-format.js';
-import { fontTiles } from './font.js';
 
 import type { TextPlace } from '../rendering/text-writer.js';
 
@@ -57,10 +56,8 @@ const CLOCK_DIGITS = 3;
 const GAUGE_COLUMN = Math.ceil((TileGrid.Columns - CLOCK_DIGITS) / 2);
 
 /** The labels of the gauges end one cell before them. */
-function labelBeforeGauge(text: string, row: number): { at: TextPlace; glyphs: number[] } {
-  const glyphs = fontTiles(text);
-
-  return { at: { column: GAUGE_COLUMN - 1 - glyphs.length, row }, glyphs };
+function labelBeforeGauge(text: string, row: number): { at: TextPlace; text: string } {
+  return { at: { column: GAUGE_COLUMN - 1 - text.length, row }, text };
 }
 
 const STAMINA_SEGMENTS = 10;

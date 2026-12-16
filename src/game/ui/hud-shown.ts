@@ -1,5 +1,5 @@
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
-import { numberTiles } from './font.js';
+import { numberText } from './font.js';
 import type { Score } from '../session/score-value.js';
 import { hudLayout, type PanelName } from './hud-layout.js';
 
@@ -110,10 +110,12 @@ export class HudShown {
     return this.entryReading ?? { seconds: this.clockSeconds, dark: this.clockDark };
   }
 
-  /** The tile of each digit of the clock as shown now (blank tiles before the first write). */
-  clockTiles(): readonly number[] {
-    return this.clockSeconds === undefined
-      ? Array.from({ length: hudLayout.timer.digits }, () => 0)
-      : numberTiles(this.clockSeconds, hudLayout.timer.digits);
+  /** The clock's digits as the picture shows them now: blank before the first write. */
+  clockText(): string {
+    const { seconds } = this.clockReading();
+
+    return seconds === undefined
+      ? ' '.repeat(hudLayout.timer.digits)
+      : numberText(seconds, hudLayout.timer.digits);
   }
 }

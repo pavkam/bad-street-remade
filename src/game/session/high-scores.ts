@@ -2,7 +2,7 @@ import { GameParameters } from '../parameters.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import { Ink } from '../rendering/palette.js';
 import { NameEntry } from './name-entry.js';
-import { highScoreRows, screenText, type ScreenTextContext } from '../ui/screen-text.js';
+import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
@@ -21,11 +21,11 @@ export interface HighScoreServices {
   yieldInput(): Promise<void>;
 }
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
-export type HighScoresContext = ScreenTextContext & {
+interface HighScoresContext {
   readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
   readonly input: Pick<GameInput, 'controls'>;
   readonly renderer: Pick<SceneRenderer, 'backdrop'>;
-};
+}
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {
@@ -50,8 +50,7 @@ export class HighScores {
     const typing = this.nameEntry;
 
     backdrop.clear();
-    backdrop.show(screenText.highScoreTitle, Ink.yellow);
-    backdrop.show(screenText.highScoreColumns, Ink.yellow);
+    backdrop.show(highScoreHeadings, Ink.yellow);
     backdrop.show(
       highScoreRows(
         this.table.rows,

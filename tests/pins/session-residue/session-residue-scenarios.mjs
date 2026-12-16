@@ -117,7 +117,9 @@ async function menuSelections() {
     let record;
 
     await runSession((name, game) => {
-      const { session, input, labels } = game.components;
+      const { session, input } = game.components;
+      // The menu holds what it offers as chosen (the street from zero, the players).
+      const { menu } = game;
 
       if (name === 'menu.ready') {
         const key = script[step++];
@@ -132,12 +134,12 @@ async function menuSelections() {
           session.alternate.streetId,
           stageNumberOf(session.active),
           stageNumberOf(session.alternate),
-          menuStageOf(labels),
+          menuStageOf(menu),
           session.playerCount,
           deviceIndexOf(input),
           session.furthestStreetId,
-          menuPlayerMarkerOf(labels),
-          menuDeviceMarkerOf(labels),
+          menuPlayerMarkerOf(menu),
+          menuDeviceMarkerOf(menu),
         ];
 
         return true;
