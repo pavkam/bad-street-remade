@@ -4,6 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../../dist/game/components.js';
 import { verifyCameraRoute } from './camera.mjs';
 import { checkpointCounts } from './camera-route.mjs';
+import { PROFILES } from './picture-mode.mjs';
 
 const { revision, scrollRequests, routes } = JSON.parse(
   readFileSync(new URL('./camera-observations.json', import.meta.url)),
@@ -24,6 +25,7 @@ assert.deepEqual(
 /** Register the camera replays of one shard (routes dealt round-robin) and, in shard 0, the threshold test. */
 export function defineCameraReplays(shard, shards) {
   routes
+    .filter((route) => PROFILES.includes(route.graphics))
     .filter((_, index) => index % shards === shard)
     .forEach((route) => {
       test(`camera ${route.level}/${route.checkpoint}/${route.graphics} prefill, paced scroll, encounter stop, impact and street end`, async () => {
