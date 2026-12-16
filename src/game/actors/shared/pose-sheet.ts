@@ -64,6 +64,11 @@ export interface FighterPoses<Name extends string = string> {
 
 /** What a sheet states about its pictures. */
 export interface PoseSheetOptions<Name extends string = string> {
+  /**
+   * What most poses of the sheet have: a pose that states no `anchor` or `hurt` of its own takes
+   * these, and only the poses that differ say so.
+   */
+  readonly common?: Pick<PoseDraft, 'anchor' | 'hurt'>;
   /** The pictures' resolution, a whole number of times the shipped one (default 1). */
   readonly artScale?: number;
   /** The reaction roles a sheet does not state take these (a role it does state keeps its own). */
@@ -203,7 +208,10 @@ export function poseSheet<const Name extends string>(
     names.map((name) => {
       const image = pictureOf(folder, name, poses[name], poses);
 
-      return [name, { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale) }];
+      return [
+        name,
+        { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale, options.common) },
+      ];
     }),
   ) as Record<Name, Pose>;
 
@@ -284,19 +292,23 @@ function geometryOf(
   pose: PoseGeometry | PoseDraft,
   sizeOf: (image: string) => BitmapSize | undefined,
   artScale: number,
+  common: PoseSheetOptions['common'] = {},
 ): PoseGeometry {
   if ('drawn' in pose) {
     return pose;
   }
 
   if (image === undefined) {
-    if (pose.anchor === undefined || pose.hurt === undefined) {
+    const anchor = pose.anchor ?? common.anchor;
+    const hurt = pose.hurt ?? common.hurt;
+
+    if (anchor === undefined || hurt === undefined) {
       throw new RangeError('A pose that draws nothing states its anchor and its hurt box');
     }
 
     return {
-      anchor: pose.anchor,
-      hurt: pose.hurt,
+      anchor,
+      hurt,
       drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 },
     };
   }
@@ -313,16 +325,17 @@ function geometryOf(
     bottomInset: pose.bottomInset ?? 0,
     height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
   };
-  const anchor = pose.anchor ?? Math.floor(drawn.width / 2);
+  const anchor = pose.anchor ?? common.anchor ?? Math.floor(drawn.width / 2);
 
   return {
     anchor,
-    hurt: pose.hurt ?? {
-      near: -anchor,
-      far: drawn.width - anchor,
-      floor: drawn.bottomInset,
-      ceiling: drawn.bottomInset + drawn.height,
-    },
+    hurt: pose.hurt ??
+      common.hurt ?? {
+        near: -anchor,
+        far: drawn.width - anchor,
+        floor: drawn.bottomInset,
+        ceiling: drawn.bottomInset + drawn.height,
+      },
     drawn,
   };
 }
