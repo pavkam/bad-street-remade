@@ -9,11 +9,10 @@ import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
 import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
-import { type DisplayProfile, Picture, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
+import { type DisplayProfile, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
-import { copyPixels } from '../pixels.js';
 import { paintStreetRectangle, type StreetEntry } from './panorama.js';
-import { lineOffset, type VideoBuffers } from '../video-buffers.js';
+import type { VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { heldCellList } from './held-cells.js';
@@ -63,7 +62,7 @@ export interface SceneRendererParts {
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
 }
 
-/** SceneRenderer owns the tile planes, repaint bookkeeping and the draw into the work layers. */
+/** SceneRenderer owns the tile planes, invalidation and held cells, and the draw of a rectangle's background. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   /** Mutable tile planes are renderer state; bitmap images remain shared read-only artwork. */
@@ -196,7 +195,7 @@ export class SceneRenderer {
     this.foregroundColorB = 0;
   }
 
-  /** Draw the background of `area` (byte columns and rows) into the work rows: tiles above the street, the panorama in it. */
+  /** Draw the background of `area` (byte columns and rows) into the picture: tiles above the street, the panorama in it. */
   drawBackgroundRectangle(buffers: VideoBuffers, area: TileRectangle): void {
     const right = Math.min(area.right, TileGrid.Columns * TileGrid.SceneTileWidth);
     const bottom = Math.min(area.bottom, TileGrid.Rows * TileGrid.TileHeight);
@@ -365,33 +364,5 @@ export class SceneRenderer {
     this.paletteBackground = this.backgroundColor;
     this.paletteForegroundA = this.foregroundColorA;
     this.paletteForegroundB = this.foregroundColorB;
-  }
-
-  /**
-   * Copy the work rows of `area` into the visible picture, optionally displaced down for
-   * a shake. The rectangle covers whole eight-pixel columns; rows displaced off the bottom of the
-   * picture are not shown.
-   */
-  copyVideoRectangle(buffers: VideoBuffers, area: TileRectangle, verticalOffset: number): void {
-    const firstTile = Math.floor(area.left / TileGrid.SceneTileWidth);
-    const lastTileEnd = Math.ceil(area.right / TileGrid.SceneTileWidth);
-    const left = firstTile * TileGrid.PixelTileWidth;
-    const width = (lastTileEnd - firstTile) * TileGrid.PixelTileWidth;
-
-    for (let line = area.top; line < area.bottom; line++) {
-      const shown = line + verticalOffset;
-
-      if (shown >= Picture.Height) {
-        break;
-      }
-
-      copyPixels(
-        buffers.work,
-        buffers.video,
-        lineOffset(line) + left,
-        shown * Picture.Width + left,
-        width,
-      );
-    }
   }
 }

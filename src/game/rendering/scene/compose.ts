@@ -147,7 +147,7 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   };
 }
 
-/** Draw one sprite into the work layer. */
+/** Draw one sprite into the picture. */
 function drawSprite(
   renderer: SceneRenderer,
   sprites: ReadonlyMap<string, IndexedBitmap>,
@@ -185,12 +185,12 @@ function drawSprite(
     },
     (spans, layout) => {
       if (buffers.kind === 'ega') {
-        renderer.parts.ega.drawEgaSpans(buffers.work, spans, layout);
+        renderer.parts.ega.drawEgaSpans(buffers.video, spans, layout);
 
         return;
       }
 
-      drawCgaSpans(buffers.work, spans, layout);
+      drawCgaSpans(buffers.video, spans, layout);
     },
     { left: 0, right: Screen.columns, top: place.top, bottom: place.bottom },
   );
@@ -265,7 +265,7 @@ function drawSprites(
   }
 }
 
-/** Compose the whole picture into the work layer and show it. */
+/** Compose the whole picture into the video layer. */
 export function composePicture(
   renderer: SceneRenderer,
   sprites: ReadonlyMap<string, IndexedBitmap>,
@@ -290,5 +290,4 @@ export function composePicture(
   });
 
   drawSprites(renderer, sprites, buffers);
-  renderer.copyVideoRectangle(buffers, Screen.bounds, 0);
 }

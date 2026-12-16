@@ -57,8 +57,8 @@ function tileColor(
 }
 
 /**
- * Expand the tile rectangle `area` line by line, into the work rows and
- * remember it in the underlay beside them (the street scrolls over it). Both
+ * Expand the tile rectangle `area` line by line, into the picture and
+ * remember it in the underlay beside it (the street scrolls over it). Both
  * profiles share this walk: only the picture value of a tile colour (`tilePixel`) differs.
  */
 export function renderTileRectangleLines(
@@ -83,7 +83,7 @@ export function renderTileRectangleLines(
       const target = destination + cell * TILE_WIDTH;
 
       for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
-        buffers.work[target + pixel] = tilePixel(
+        buffers.video[target + pixel] = tilePixel(
           tileColor(renderer.palettes, palette, mask, fourColors, pixel),
           line,
           pixel,
@@ -91,7 +91,7 @@ export function renderTileRectangleLines(
       }
     }
 
-    copyPixels(buffers.work, buffers.underlay, destination, destination, width * TILE_WIDTH);
+    copyPixels(buffers.video, buffers.underlay, destination, destination, width * TILE_WIDTH);
 
     const nextLine = line + 1;
 

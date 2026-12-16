@@ -15,15 +15,14 @@ const egaTilePixel: TilePixel = (color) => color;
 export class EgaRenderer {
   constructor(private readonly renderer: SceneRenderer) {}
 
-  /** Select the EGA profile and start the work rows at their unscrolled positions. */
+  /** Select the EGA profile and clear the layers. */
   initializeEgaVideoWorkBuffers(buffers: VideoBuffers): void {
     this.renderer.profile = 'ega';
-    buffers.work.fill(0);
     buffers.underlay.fill(0);
     buffers.video.fill(0);
   }
 
-  /** Expand tile data directly into the work rows and into the underlay beside them. */
+  /** Expand tile data directly into the picture and into the underlay beside it. */
   renderEgaRectangleIntoWorkBuffer(buffers: VideoBuffers, area: TileRectangle): void {
     renderTileRectangleLines(this.renderer, buffers, egaTilePixel, area);
   }
