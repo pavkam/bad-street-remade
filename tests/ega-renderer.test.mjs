@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decodeEgaFrame } from '../dist/game/rendering/display.js';
+import { decodePictureFrame } from '../dist/game/rendering/display.js';
 
-test('EGA display uses the original 16-color RGBI palette at 320 × 200', () => {
+test('The game picture uses the original 16-color RGBI palette at 320 × 200', () => {
   const pixels = new Uint8Array(64000);
 
   for (let color = 0; color < 16; color++) {
     pixels[color] = color;
   }
 
-  const frame = decodeEgaFrame(pixels);
+  const frame = decodePictureFrame(pixels);
 
   assert.deepEqual([frame.width, frame.height], [320, 200]);
   // Original palette positions 1/2/9 are white, red and brown on the 200-line RGBI interface.

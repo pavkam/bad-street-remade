@@ -4,7 +4,6 @@ import { gzipSync } from 'node:zlib';
 import { readImage } from './artwork/png-image.mjs';
 
 const directory = new URL('../assets/graphics/panoramas/', import.meta.url);
-const PROFILES = ['cga', 'ega'];
 
 /** One picture's palette indices, row by row, as compressed base64 text. */
 function packPixels(pixels) {
@@ -13,8 +12,7 @@ function packPixels(pixels) {
 
 /**
  * Compiles each street's authored pictures into the module the game loads: the opening panorama
- * and the rectangle every checkpoint redraws over it, each as palette indices for both display
- * profiles. A picture that several streets draw is stored once, under its name; the columns its manifest states
+ * and the rectangle every checkpoint redraws over it, each as palette indices. A picture that several streets draw is stored once, under its name; the columns its manifest states
  * travel with it so entering a street can check them against the street's own.
  */
 export function compileStreetPictures() {
@@ -44,12 +42,7 @@ export function compileStreetPictures() {
           y: patch.y,
           width: patch.width,
           height: patch.height,
-          pixels: Object.fromEntries(
-            PROFILES.map((profile) => [
-              profile,
-              packPixels(readImage(patch.images[profile], patch)),
-            ]),
-          ),
+          pixels: packPixels(readImage(patch.image, patch)),
         };
       });
 
@@ -59,12 +52,7 @@ export function compileStreetPictures() {
         firstColumns: Object.values(street.entries).map(({ firstColumn }) => firstColumn),
         width,
         height,
-        opening: Object.fromEntries(
-          PROFILES.map((profile) => [
-            profile,
-            packPixels(readImage(street.images[profile], street.size)),
-          ]),
-        ),
+        opening: packPixels(readImage(street.image, street.size)),
         checkpoints,
       };
     });

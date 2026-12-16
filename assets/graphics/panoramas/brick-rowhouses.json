@@ -13,10 +13,7 @@
   },
   "columnWidth": 8,
   "endColumn": 148,
-  "images": {
-    "cga": "brick-rowhouses-cga.png",
-    "ega": "brick-rowhouses-ega.png"
-  },
+  "image": "brick-rowhouses.png",
   "entries": {
     "opening": {
       "firstColumn": 0,
