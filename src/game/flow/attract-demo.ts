@@ -2,7 +2,6 @@ import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
 import type { FlowStep } from '../session/players.js';
-import { NO_SCORE } from '../session/score-value.js';
 
 /** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
 type AttractDemoContext = Pick<
@@ -15,9 +14,8 @@ type AttractDemoContext = Pick<
 /** The attract demo: any key or fire leaves it, and its end shows the high-score table. */
 export class AttractDemo {
   /**
-   * Polls the demo has left, set by its start and counted down by each exit check. The high-score
-   * table the demo ends on keeps counting the same value: from what is left when the demo's player
-   * died, or, from 0, reloaded to `attractDemo.repeatDurationPolls`.
+   * How long the demo, or the table it ends on, still runs: in polls, one per `checkExit`, so a frame
+   * of the demo and a wait of the table count alike. See `timeIsUp`.
    */
   private pollsLeft = 0;
 
@@ -43,11 +41,7 @@ export class AttractDemo {
       return 'to-menu';
     }
 
-    // Once the polls have run out the high-score table keeps polling: it reloads and counts down again.
-    this.pollsLeft =
-      this.pollsLeft === 0 ? GameParameters.attractDemo.repeatDurationPolls : this.pollsLeft - 1;
-
-    if (this.pollsLeft === 0) {
+    if (this.timeIsUp()) {
       await this.finish();
 
       return 'to-menu';
@@ -56,19 +50,39 @@ export class AttractDemo {
     return this.game.readFire() ? 'to-menu' : 'continue';
   }
 
+  /**
+   * Counts one poll; true when the time is up. The demo has `durationPolls`. A table after the demo's
+   * player died goes on with what the demo had left; a table after the time was up has
+   * `repeatDurationPolls` of its own.
+   */
+  private timeIsUp(): boolean {
+    if (this.pollsLeft === 0) {
+      this.pollsLeft = GameParameters.attractDemo.repeatDurationPolls;
+
+      return false;
+    }
+
+    this.pollsLeft--;
+
+    return this.pollsLeft === 0;
+  }
+
   /** End the demo: show the high-score table and wait for a key. */
   async finish(): Promise<void> {
     const state = this.game.components;
 
-    state.session.active.score = NO_SCORE;
-
-    if ((await state.highScores.runHighScoreScreen(this.game.highScores)).returnToMenu) {
+    // The demo's points are nobody's: its table ranks nothing.
+    if (
+      (await state.highScores.runHighScoreScreen(this.game.highScores, undefined)).step ===
+      'to-menu'
+    ) {
       return;
     }
 
     for (let remaining = GameParameters.attractDemo.exitWaits; remaining > 0; remaining--) {
       if (
-        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
+        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
+          'to-menu' ||
         this.game.readFire()
       ) {
         return;
