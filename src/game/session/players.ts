@@ -220,7 +220,10 @@ export class PlayerSession {
     }
   }
 
-  /** The next game is played from `streetId`, which is also the stage number it starts with. */
+  /**
+   * The next game is played from `streetId`, which is also the stage number it starts with. Neither
+   * player's street is started from here on, not only from `startGame`: the menu shows it.
+   */
   selectStartingStage(streetId: number): void {
     for (const player of this.players) {
       player.streetId = streetId;

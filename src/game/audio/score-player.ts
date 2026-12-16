@@ -71,6 +71,9 @@ class ThemeWait {
   }
 }
 
+/** A pitch of a parked voice, which is a whole number of the speaker's frequency steps (see `pc-speaker-model.ts`). */
+const steps = (count: number): number => count * score.frequencyStepHz;
+
 /** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
 const UNSET_INSTRUMENT: ScoreInstrument = {
   transpose: 0,
@@ -132,37 +135,39 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
  * the voices' pitches as the original's timer values gave them before any effect had played, and every recorded tick of
  * the knockdown (tests/audio-cues) depends on them to the last unit.
  */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- measured pitches, each a whole number of the speaker's steps */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   return {
     arpeggio: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      targetHz: 262.1383575618203,
-      frequencyHz: 277.78840875954097,
-      vibratoHz: 277.78840875954097,
-      previousVibratoTargetHz: 11.737538398290464,
+      targetHz: steps(4288),
+      frequencyHz: steps(4544),
+      vibratoHz: steps(4544),
+      previousVibratoTargetHz: steps(192),
       vibratoSteps: 2,
       vibratoRising: false,
     }),
     pulse: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      targetHz: 441.1358181357499,
-      frequencyHz: 441.1358181357499,
-      vibratoHz: 441.1358181357499,
-      previousVibratoTargetHz: 2.934384599572616,
+      targetHz: steps(7216),
+      frequencyHz: steps(7216),
+      vibratoHz: steps(7216),
+      previousVibratoTargetHz: steps(48),
       vibratoSteps: 1,
       vibratoRising: true,
     }),
     melody: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
-      targetHz: 311.0447675546973,
-      frequencyHz: 305.17599835555205,
-      vibratoHz: 305.17599835555205,
-      previousVibratoTargetHz: 13.693794798005541,
+      targetHz: steps(5088),
+      frequencyHz: steps(4992),
+      vibratoHz: steps(4992),
+      previousVibratoTargetHz: steps(224),
       vibratoSteps: 0,
       vibratoRising: false,
     }),
   };
 }
+/* eslint-enable @typescript-eslint/no-magic-numbers */
 
 function newSignal(): VoiceSignal {
   return { frequencyHz: 0, triggered: false };
