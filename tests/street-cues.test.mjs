@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -20,12 +21,15 @@ for (let level = 1; level <= 10; level++) {
     test(`street ${level}/${checkpoint} samples the DOS hit draws at every column and repeated stop`, () => {
       let draws = 0;
       const game = withSceneryDraws(
-        new GameComponents((bound) => {
-          assert.equal(bound, 100);
-          draws++;
+        new GameComponents(
+          (bound) => {
+            assert.equal(bound, 100);
+            draws++;
 
-          return draws % bound;
-        }),
+            return draws % bound;
+          },
+          { panoramas: BUNDLED_ARTWORK.panoramas },
+        ),
       );
 
       Object.assign(game.session.active, { streetId: level, checkpoint });

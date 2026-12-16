@@ -27,6 +27,7 @@ import { type RandomInteger, randomInteger as sampleRandomInteger } from './rand
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
+import type { Panoramas } from './rendering/scene/panorama.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
@@ -36,6 +37,8 @@ export interface GameComponentsOptions {
   readonly streets?: readonly Street[] | undefined;
   /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
   readonly families?: readonly ActorFamily[] | undefined;
+  /** The street pictures (`GameArtwork.panoramas`); a game without them plays but shows no street. */
+  readonly panoramas?: Panoramas | undefined;
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
@@ -166,6 +169,7 @@ export class GameComponents {
       },
     });
     this.background = new BackgroundWorld({
+      panoramas: options.panoramas,
       camera: this.camera,
       motion: this.motion,
       renderer: this.renderer,
