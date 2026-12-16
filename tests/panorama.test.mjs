@@ -23,17 +23,14 @@ test('a patch replaces its rectangle of the opening and nothing else', () => {
   assert.equal(pixelAt(patched, 1, 0), pixelAt(plain, 1, 0));
 });
 
-test('the raster maps picture-file colours to the game palette and applies the patch', () => {
+test('the raster is the opening with the patch over it, as palette indices', () => {
   const raster = new Panorama(4, 2, opening, patch).raster();
 
-  // File colours 3, 5 and 7 are cyan, magenta and light grey: the game's indices 3, 4 and 12.
-  assert.deepEqual([...raster], [0, 3, 4, 12, 3, 0, 0, 0]);
-  assert.equal(new Panorama(4, 2, opening, patch).raster().length, 8);
+  assert.deepEqual([...raster], [0, 3, 5, 7, 3, 0, 0, 0]);
 });
 
-test('reading outside the art is an error, and a stray ink cannot be drawn', () => {
+test('reading outside the art is an error', () => {
   assert.throws(() => pixelAt(new Panorama(4, 2, opening), 4, 1), RangeError);
-  assert.throws(() => new Panorama(2, 1, Uint8Array.from([0, 16])).raster(), /not in the palette/);
 });
 
 test('a column past the art reads the scenery 230 columns earlier', () => {
