@@ -124,7 +124,8 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
       const remaining = seconds >= penalty ? seconds - penalty : 30;
 
       assert.equal(game.session.clock.secondsRemaining, remaining);
-      assert.deepEqual(game.session.advanceStageState(), { streetId: successors[variant] });
+      game.session.advanceStageState();
+      assert.equal(game.session.active.streetId, successors[variant]);
       assert.equal(game.session.active.stageNumber, 10);
     }
 

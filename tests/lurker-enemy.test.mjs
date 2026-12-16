@@ -28,8 +28,10 @@ test('progression: street 10 leads to 11, which leads to 1', () => {
   const game = new GameComponents(() => 0, { streets, families });
 
   game.session.active.streetId = 10;
-  assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });
-  assert.deepEqual(game.session.advanceStageState(), { streetId: 1 });
+  game.session.advanceStageState();
+  assert.equal(game.session.active.streetId, 11);
+  game.session.advanceStageState();
+  assert.equal(game.session.active.streetId, 1);
 });
 
 for (const checkpoint of [0, 1]) {
