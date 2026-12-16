@@ -101,7 +101,7 @@ export class BadstrGame {
     };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
-      loadScene: (color) => this.components.beginScreen(color),
+      beginScreen: (color) => this.components.beginScreen(color),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
@@ -246,7 +246,7 @@ export class BadstrGame {
   async runSessionLoop(): Promise<void> {
     const state = this.components;
 
-    this.prepareSessionScreen();
+    this.prepareFirstMenu();
 
     for (;;) {
       state.renderer.response.clear();
@@ -265,14 +265,17 @@ export class BadstrGame {
     }
   }
 
-  private prepareSessionScreen(): void {
+  /**
+   * The first menu stands under the status panel of a new game for one player: full lives, no points,
+   * the best score. Every later menu has the panel the game or the demo before it left.
+   */
+  private prepareFirstMenu(): void {
     const state = this.components;
 
-    state.renderer.response.holdStreetEdge();
-    state.session.offerOpeningStreets();
-    state.session.playGame(1);
     state.beginScreen(Ink.blue);
+    state.renderer.response.holdStreetEdge();
     state.renderer.hudShown.reset();
-    state.match.startGame(state.session.mode);
+    state.session.offerOpeningStreets();
+    state.match.startGame({ kind: 'players', count: 1 });
   }
 }
