@@ -44,7 +44,7 @@ HudView.prototype.changeText = function changeTextWithSpill(lines, origin, chang
 
       if (
         cell >= hudLayout.panelCells &&
-        cell < hudLayout.panelCells + CELLS &&
+        cell < hudLayout.panelCells + EDGE_ROW.cells &&
         primaryTiles[cell] !== shown[cell]
       ) {
         primaryTiles[cell] = shown[cell];
