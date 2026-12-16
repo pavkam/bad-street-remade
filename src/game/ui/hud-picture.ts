@@ -4,7 +4,7 @@ import { GameParameters } from '../parameters.js';
 import { screenText } from './screen-text.js';
 import { scoreTiles } from '../rendering/tiles.js';
 import { hudInk, hudLayout, PANEL_ROWS, playerPanel, STAGE_NUMBER_CELLS } from './hud-layout.js';
-import { gaugeCells } from './hud-shown.js';
+import { gaugeSegments, type SegmentState } from './hud-shown.js';
 
 import type { TextPlace } from '../rendering/text-writer.js';
 import type { HudShown } from './hud-shown.js';
@@ -42,13 +42,30 @@ function livesLine(rightCell: number, lives: number): HudLine {
   return { tiles, place: placeOf(leftCell), ink: hudInk.filled };
 }
 
-/** A gauge's cells, one line each (a segment's ink is its own). */
-function gaugeLines(first: number, cells: { glyphs: number[]; inks: number[] }): HudLine[] {
-  return cells.glyphs.map((glyph, index) => ({
+/** A gauge's cells, one line each: its segments, then its end cap when it is framed. */
+function gaugeLines(first: number, segments: readonly SegmentState[], framed: boolean): HudLine[] {
+  const cells = [...segments.map(segmentCell), framed ? CAP : BLANK_CELL];
+
+  return cells.map(({ glyph, ink }, index) => ({
     tiles: [glyph],
     place: placeOf(first + index),
-    ink: cells.inks[index] ?? hudInk.blank,
+    ink,
   }));
+}
+
+const BLANK_CELL = { glyph: GlyphTile.blank, ink: hudInk.blank };
+const CAP = { glyph: GlyphTile.staminaEnd, ink: hudInk.filled };
+
+/** The glyph and ink a gauge segment shows in. */
+function segmentCell(state: SegmentState): { glyph: number; ink: number } {
+  if (state === 'empty') {
+    return BLANK_CELL;
+  }
+
+  return {
+    glyph: GlyphTile.staminaSegment,
+    ink: state === 'filled' ? hudInk.filled : hudInk.depleted,
+  };
 }
 
 /**
@@ -119,15 +136,13 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
     });
   }
 
-  lines.push(...gaugeLines(hudLayout.stamina.player, gaugeCells(shown.playerGauge)));
-
-  const opponent = gaugeCells(shown.opponentGauge);
-
   lines.push(
-    ...gaugeLines(hudLayout.stamina.opponent, {
-      glyphs: [...shown.opponentShown.glyphs, opponent.glyphs.at(-1) ?? GlyphTile.blank],
-      inks: [...shown.opponentShown.inks, opponent.inks.at(-1) ?? hudInk.blank],
-    }),
+    ...gaugeLines(
+      hudLayout.stamina.player,
+      gaugeSegments(shown.playerGauge),
+      shown.playerGauge.framed,
+    ),
+    ...gaugeLines(hudLayout.stamina.opponent, shown.opponentShown, shown.opponentGauge.framed),
   );
 
   if (shown.opponentLabelShown) {
@@ -138,10 +153,15 @@ export function hudLines(shown: HudShown): readonly HudLine[] {
     });
   }
 
+  const clock = shown.clockReading();
+
   lines.push({
-    tiles: shown.clockPictureTiles(),
+    tiles:
+      clock.seconds === undefined
+        ? Array.from({ length: hudLayout.timer.digits }, () => GlyphTile.blank)
+        : numberTiles(clock.seconds, hudLayout.timer.digits),
     place: placeOf(hudLayout.timer.at),
-    ink: shown.clockPictureInk(),
+    ink: clock.ink,
   });
 
   return lines;
