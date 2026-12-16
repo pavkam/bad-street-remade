@@ -41,6 +41,7 @@ export function lurkerStreet(id: number, nextId: number): StreetDefinition {
     timeLimitSeconds: 90,
     enemyReach: 60,
     fastMomentum: false,
+    strikes: { family: 'combination', sweep: true },
     scenery: BRICK_ROWHOUSES,
     colors: palette,
   };
