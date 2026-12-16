@@ -78,7 +78,8 @@ export interface ActorControl {
   } | null;
   immediate: boolean;
   requestPolicy: RequestPolicy;
-  death: 'none' | 'queued' | 'immediate' | 'guarded';
+  /** The death response: none chosen, chosen for when nothing may interrupt, chosen and started or starting. */
+  death: 'none' | 'queued' | 'immediate';
   resumeSelection: ActionSelection | null;
   linkedIdentity: ActionIdentity | null;
 }
