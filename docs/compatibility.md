@@ -151,6 +151,17 @@ of what it touches stays pinned.
   picture digests of the 32-frame interval holding a listed frame; state, random draws and sound are
   compared as before.
 
+## Known differences, not yet decided by Alex
+
+- **The restart point earned on street 6 after a life lost in the clear delay of street 5 or 10**
+  (task #1258). A life lost while the clear delay runs takes the player on to the next street with the
+  restart point reached on the one they won, so street 6, which has two restart points, is entered at a
+  third: the original plays it from its opening with 80 seconds on the clock, and so does the game
+  (`tools/reference/observations/unlisted-restart-point.mjs`). The checkpoint that opening then earns is
+  the street's own second point in the game. The original counts on to a fourth point, reading street 7's
+  table entries: a later life lost on street 6 restarts there with 60 seconds on the clock, the picture
+  from column 62 and the street's script 8 bytes into its second stretch.
+
 ## Outside the browser profile
 
 Not claimed and not tested: exact DOS random number sequences, counter overflow, analog speaker
