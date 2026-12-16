@@ -482,6 +482,19 @@ function scripted() {
     }),
   );
   add(
+    'a game over, then the demo',
+    opened(function* (h) {
+      yield* h.start();
+      yield* h.frames(30);
+      yield* h.gameOver({});
+      yield* h.atMenu();
+      yield* idleToDemo(h);
+      yield* h.boundary('menu.ready');
+      h.step('menu after the demo');
+      yield* h.presents(60);
+    }),
+  );
+  add(
     'the demo player dies',
     opened(function* (h) {
       yield* idleToDemo(h);
