@@ -3,7 +3,7 @@ import { moves } from './moves.js';
 import { linkedOf } from '../../entities/pool.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { ActorFrame, ActorSequence, LinkedSpawn } from '../actor.js';
+import type { ActorFrame, ActorSequence, LinkedSpawn, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
@@ -11,27 +11,13 @@ const choices = GameParameters.enemies.karate;
 
 /** Owns its behavior methods and mutable action context. */
 export class KarateGuyActor extends CombatantActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.approach.bind(this), 'spawn:default');
-      case SpawnBehavior.Patrol:
-        return this.select(this.patrol.bind(this), 'spawn:Patrol');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.approach(),
+    [SpawnBehavior.Patrol]: () => this.patrol(),
+  };
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
-    switch (impact) {
-      case Impact.Lift:
-      case Impact.Stagger:
-      case Impact.Knockback:
-        return undefined;
-      default:
-        return super.impactResponse(impact);
-    }
-  }
+  /** Not lifted, staggered or knocked back. */
+  protected override readonly unanswered = [Impact.Lift, Impact.Stagger, Impact.Knockback];
 
   override timeoutResponse(): ActionSelection {
     return this.select(this.exit.bind(this), 'timeout', {

@@ -102,3 +102,24 @@ export const SECOND_PAGE_STARTS_AT_X = PAGE_WIDTH;
 export function isLeftOf(a: number, b: number): boolean {
   return worldCoordinate(a - OFFSCREEN_SPLIT_X) < worldCoordinate(b - OFFSCREEN_SPLIT_X);
 }
+
+/*
+ * Where things are along y: the rows of the picture an actor stands on. A row is measured down from
+ * the top of the 256-row page.
+ */
+
+/** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
+export const LANE_BAND_HEIGHT = 42;
+/** The street line: the row an actor standing on the street has its feet on. */
+export const STREET_LINE_ROW = 227;
+
+/** The floor row: where an actor whose artwork variant has no height lane stands and starts. */
+export const FLOOR_ROW = 236;
+
+/** The rows the vertical motion phase (0 to 3) moves an actor by. */
+export const VERTICAL_MOTION_STEPS = [18, 14, 10, 6] as const;
+
+/** The row an actor stands on: the street line less what its picture hangs above it, or the floor row. */
+export function standingRow(hangsAbove: number | undefined): number {
+  return hangsAbove === undefined ? FLOOR_ROW : STREET_LINE_ROW - hangsAbove;
+}

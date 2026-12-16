@@ -47,7 +47,7 @@ export interface GameComponentsOptions {
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
   readonly streets: StreetRegistry;
-  readonly actorClasses: ActorClasses;
+  private readonly actorClasses: ActorClasses;
   /** The spawn presets of the game's families, by preset name. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly spriteRenderer: SpriteRenderer;

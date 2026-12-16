@@ -15,7 +15,7 @@ function liveEntity() {
   const game = new GameComponents(() => 0);
 
   game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(1, SpawnPreset.Scalper);
+  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), SpawnPreset.Scalper);
 
   return game.entities.items[1];
 }

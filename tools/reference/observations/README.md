@@ -50,7 +50,7 @@ commands with `TAG_ROOT` set to the absolute path of the disposable clone.
 ```sh
 node tools/reference/observations/capture.mjs "$TAG_ROOT" > /tmp/badstr-observations.json
 node -e "require('node:assert/strict').deepEqual(require('/tmp/badstr-observations.json'), require('./tests/replays/observations.json'))"
-node --test tools/reference/observations/projection.test.mjs
+node --test tests/observation-projection.test.mjs
 ```
 
 Pass a tape ID as the last argument to capture both profiles of one tape. The module also exports

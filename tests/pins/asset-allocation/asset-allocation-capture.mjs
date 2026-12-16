@@ -1,5 +1,6 @@
 // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
+import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
@@ -193,7 +194,7 @@ export function captureAssetAllocation() {
     const owned = ownerSnapshot(fresh);
 
     fresh.entities.items[3].artwork = variantAt(variant);
-    fresh.entityAssets.releaseEntityAssetStorage(3);
+    fresh.entityAssets.releaseEntityAssetStorage(fresh.entities.slot(3));
     cells[variant] = { owned, released: ownerSnapshot(fresh) };
   }
 
@@ -207,14 +208,17 @@ export function captureAssetAllocation() {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
-      const result = fresh.entityAssets.initializeEntityFromDescriptor(2, preset);
+      const result = fresh.entityAssets.initializeEntityFromDescriptor(
+        fresh.entities.slot(2),
+        preset,
+      );
 
       spawn.push(
         [
           presetNumber(preset),
-          result.initialized,
-          result.accepted,
-          result.entity,
+          recordedSpawn(result).initialized,
+          recordedSpawn(result).accepted,
+          2,
           actorSnapshot(fresh, 2),
           propDoubledLinesOf(fresh.renderer),
           ownerSnapshot(fresh),
@@ -240,9 +244,11 @@ export function captureAssetAllocation() {
       fresh.entities.items[slot].artwork = variantAt(variant);
     }
 
-    const result = fresh.entities.checkSpawnCapacityAndFindSlot();
+    const entity = fresh.entities.findSpawnEntity();
+    // The recording also holds how many actors hold shared artwork.
+    const owners = fresh.entities.items.filter((actor) => actor.artwork?.shared === true).length;
 
-    capacity.push(`${result.available}:${result.slot}:${result.occupiedAssets}`);
+    capacity.push(`${entity !== undefined}:${entity?.slot}:${owners}`);
   }
 
   // 7. The bomb and the extra-life heart cannot both exist, and neither can other props.
@@ -254,16 +260,16 @@ export function captureAssetAllocation() {
     [SpawnPreset.Bomb, SpawnPreset.Bomb],
   ]) {
     const fresh = newGame();
-    const a = fresh.entityAssets.initializeEntityFromDescriptor(1, first);
-    const b = fresh.entityAssets.initializeEntityFromDescriptor(2, second);
+    const a = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(1), first);
+    const b = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(2), second);
 
-    fresh.entityAssets.releaseEntityAssetStorage(1);
+    fresh.entityAssets.releaseEntityAssetStorage(fresh.entities.slot(1));
     fresh.entities.items[1].artwork = undefined;
     fresh.entities.items[1].role = undefined;
-    const c = fresh.entityAssets.initializeEntityFromDescriptor(3, second);
+    const c = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(3), second);
 
     props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
-      (result) => `${result.initialized}/${result.accepted}`,
+      (result) => `${recordedSpawn(result).initialized}/${recordedSpawn(result).accepted}`,
     );
   }
 
@@ -280,7 +286,10 @@ export function captureAssetAllocation() {
         let ok;
 
         try {
-          ok = fresh.entityAssets.replaceEntityAssetVariant(1, variantAt(request));
+          ok = fresh.entityAssets.replaceEntityAssetVariant(
+            fresh.entities.slot(1),
+            variantAt(request),
+          );
         } catch (error) {
           // A direct variant hangs at no height; the recorded run failed reading the lane table at its
           // "no lane" byte, which is this error now.

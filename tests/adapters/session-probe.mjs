@@ -86,11 +86,16 @@ export function assignPlayerState(
   }
 }
 
-// The opponent panel tracks one actor slot, or none (reported as 255 here).
+// The opponent panel tracks one actor slot, or none (reported as 255 here). The original kept a flag
+// for the blank panel; the game derives it from the previous slot, so only the pairs a game reaches
+// (blank exactly while the previous slot is none) can be set.
 export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
+  if (cleared !== (previous === 255)) {
+    throw new RangeError('The panel is blank exactly while the previous slot is none');
+  }
+
   hud.opponentSlot = slot === 255 ? undefined : slot;
   hud.previousOpponentSlot = previous === 255 ? undefined : previous;
-  hud.opponentPanel = cleared ? 'blank' : 'framed';
   hud.opponentCountdown = countdown;
 }
 
@@ -359,10 +364,6 @@ export function displayedDigitsOf(player) {
 // in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
 export function boundaryResponseHeldOf(renderer) {
   return Number(renderer.response.streetEdgeHeld);
-}
-
-export function holdBoundaryResponse(renderer) {
-  renderer.response.holdStreetEdge();
 }
 
 export function propDoubledLinesOf(renderer) {

@@ -2,7 +2,7 @@ import { GameParameters } from '../../parameters.js';
 import { knockedBack } from '../combat/knockback.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { moves } from './moves.js';
 
@@ -11,14 +11,9 @@ const choices = GameParameters.enemies.bulldog;
 
 /** Owns its behavior methods and mutable action context. */
 export class BulldogActor extends CombatantActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.approach.bind(this), 'spawn:default');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.approach(),
+  };
 
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {

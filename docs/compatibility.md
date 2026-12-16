@@ -102,8 +102,7 @@ player, and the last rank, each in CGA and EGA.
 
 What it does not cover: a score reaches the name entry only through this seed (which score asks for a name is the
 session pins' part); the original keeps the active score's cells as scratch while a score is inserted, which no
-picture shows, so they are not compared; the stage-start card of the second player is 25 renders in the original and
-30 in the game (#1010), and the test leaves those five renders out until that is corrected.
+picture shows, so they are not compared.
 
 ### The sound, frame by frame
 
@@ -154,9 +153,9 @@ These rules look odd but are verified; each is a named rule in `src/game/session
 - **Player turn.** Ordinals 1 and 2 trade places on a lost life. The original swapped them with an
   exclusive-or of 3, which also maps 0 to 3; ordinal 0 (no game) never reaches the swap
   (`tests/player-ordinal.test.mjs`).
-- **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit counts from whole tens of
-  seconds minus the checkpoint penalty (0, 30, 40, 60), at least 30 seconds
-  (`GameParameters.stage`).
+- **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit, a whole number of seconds from 1 to 999
+  (the clock panel has three digits), counts down from its value minus the checkpoint penalty (0, 30, 40, 60),
+  at least 30 seconds (`GameParameters.stage`).
 - **Time bonus and lives bar.** The lives-bar redraw feeds its cell into the tens addition, so player two
   with five lives ends 49,999 points / 2 lives / 1 s at 57,304 and player one at 55,004
   (`tests/pins/time-bonus/time-bonus-cases.mjs`).
@@ -165,6 +164,29 @@ These rules look odd but are verified; each is a named rule in `src/game/session
   [removed-actor-routines](removed-actor-routines.md)).
 - **Sound.** Cue selectors, priorities and the compiled score are pinned by digest; a cue replaces the
   playing one only with a higher priority.
+
+### Where the game's wraps are reached (#1113)
+
+A wrap is kept where it changes what the player sees. A probe (the four helpers instrumented in a copy of the built game, the caller found by stack and source map) counted, over every gameplay and camera replay in both profiles, the calls whose result differed from the argument. The calls where the wrap changed the value, by place and what the player sees of it:
+
+| Place                                                                               |                             Calls |                  Changed | What the player sees                                                                                    |
+| ----------------------------------------------------------------------------------- | --------------------------------: | -----------------------: | ------------------------------------------------------------------------------------------------------- |
+| `EntityMotion.scrollActorsLeft` (x)                                                 |                            22,496 |                      120 | an actor at the world's left end is carried to the right end by the scroll                              |
+| `advanceHorizontalPosition`, pending step                                           |                             7,002 |                      114 | an actor stepping past the world's end comes out at the other end                                       |
+| `advanceHorizontalPosition`, fixed-point motion                                     |                            94,270 |                    1,020 | an opponent that walks out of the street and round the ring reaches the far side                        |
+| `keepPlayerInsideStreet`                                                            |                            28,898 |                      492 | the player starts at 460 and its first step brings it to the street's left edge                         |
+| `snapshotEntityGeometryAndFacing` (turning)                                         |                             7,370 |                       10 | turning around at the world's end carries the actor across the seam                                     |
+| `updateProjectedEntityPositions`                                                    |                           180,488 |                    1,154 | every picture is placed on the ring                                                                     |
+| `horizontalExtent` (seam, anchor, near, far)                                        | 28,616 / 11,600 / 11,600 / 17,016 | 26,962 / 906 / 318 / 604 | a blow cannot land across the seam at 384                                                               |
+| `mirrorShift`                                                                       |                             9,306 |                      348 | a mirrored actor's anchors lie on the other side of its picture (a negative offset is stored as a byte) |
+| `overlapsEntityInteractionVertically` (reach top and bottom)                        |                        2,612 each |                   4 each | an attacker high on the page has its reach wrap to the page's bottom                                    |
+| `isLeftOf`                                                                          |                             8,100 |                    8,074 | an actor leaving by the off-screen side is never seen to jump to the other                              |
+| `Actor.face` (the linked bearing)                                                   |                               470 |                       26 | a bearing past the world's end aims at the other end                                                    |
+| `Actor.strike`, `passesEntryLimit`, `alignLinkedAnchor` (the striker's anchor byte) |               1,316 / 2,648 / 742 |        244 / 1,480 / 250 | a blow struck from the second page lines its victim up by the place on the page                         |
+| `alignLinkedAnchor` (pending step)                                                  |                               742 |                      336 | a correction past 127 world units becomes a step the other way                                          |
+| `applyRandomHeightOffsetAndResetMotionPhase`                                        |                             1,334 |                       88 | the basketball that drops past the bottom row comes back at the top                                     |
+
+Never changed in the same run, and plain arithmetic now (proofs in [removed-actor-routines.md](removed-actor-routines.md)): the thrown thing's left-facing offset, the reach margin, the hurt floor and ceiling, the player's ground row and the jump kick's rise. Left as wraps because the data allows them and the recordings never reach them: the row after a vertical step (98,452 calls), the thrown thing's x and y, the near and far edge of an edge-bound opponent, and the hurt edges, and the far anchor (the pose that is no pose has anchor 384, which reads as 128).
 
 ## Reproduce
 
@@ -193,12 +215,12 @@ not re-record the original.
 `npm run prepare:archive -- <directory>` makes a prepared archive: a clone of the tag whose revision and seven original
 files are checked, with its packages installed and the reference built. `npm run verify:archive -- --archive <directory>`
 builds this tree and runs, against that archive, the title and splash pixels, the street camera and its artwork, the street
-hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`) and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
+hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`), the stage cards, the stage count, two players, game over, the menu and demo, the keyboard and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
 first, from the same list (`tools/reference/archive.mjs`), so that a tool fault shows before the long replays.
 
 `npm run verify:reference` builds two temporary copies with their own lockfiles (the working tree
 including local edits, and the tag), runs the archived suite and the x86 recorder, compares the candidate
-against every recording and removes both copies. It takes about 40–60 minutes, longer when the machine is busy. When several agents share a
+against every recording and removes both copies. It takes tens of minutes, longer when the machine is busy. When several agents share a
 machine, run it under one lock so two references do not compete for the CPU, for example
 `/usr/bin/lockf -t 7200 /tmp/badstr-reference.lock npm run verify:reference`; the lock is a convention of
 shared machines, not part of the project. GitHub Actions runs `npm run verify`,

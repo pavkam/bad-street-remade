@@ -140,13 +140,16 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
   game.session.active.streetId = streetId;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(PLAYER_SLOT, SpawnPreset.Player);
+  game.entityAssets.initializeEntityFromDescriptor(
+    game.entities.slot(PLAYER_SLOT),
+    SpawnPreset.Player,
+  );
   game.entities.items[PLAYER_SLOT].x = playerX;
 
   cast.forEach(({ preset, x }, index) => {
     const slot = PLAYER_SLOT + 1 + index;
 
-    game.entityAssets.initializeEntityFromDescriptor(slot, preset);
+    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(slot), preset);
 
     if (x !== undefined) {
       game.entities.items[slot].x = x;

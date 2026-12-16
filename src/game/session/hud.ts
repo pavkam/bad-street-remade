@@ -42,11 +42,14 @@ export class GameHud {
    */
   previousOpponentSlot: number | undefined = 0;
   /**
-   * Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. In
-   * play it is blank only while the previous slot is undefined, but the session-residue pin sets
-   * every combination, so it stays a field of its own.
+   * Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. It is
+   * blank exactly while the previous slot is undefined: clearing the panel sets both, and a change of
+   * the tracked slot either frames the panel for a live opponent (a number) or clears it.
    */
-  opponentPanel: 'framed' | 'blank' = 'framed';
+  get opponentPanel(): 'framed' | 'blank' {
+    return this.previousOpponentSlot === undefined ? 'blank' : 'framed';
+  }
+
   /** Draws the readouts; the HUD decides what to show and when. */
   readonly view: HudView;
 
@@ -133,11 +136,10 @@ export class GameHud {
     this.view.showStamina(hudLayout.stamina.player, this.game.entities.player.health);
   }
 
-  clearOpponentStaminaPanel(): void {
+  private clearOpponentStaminaPanel(): void {
     drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
     this.opponentSlot = undefined;
     this.previousOpponentSlot = undefined;
-    this.opponentPanel = 'blank';
   }
 
   /** The tracked opponent's slot, or undefined when it names no live actor. */
@@ -192,7 +194,6 @@ export class GameHud {
 
       drawScreenText(this.game, screenText.opponentLabel, 0, hudInk.text);
       this.view.showStaminaFrame(hudLayout.stamina.opponent);
-      this.opponentPanel = 'framed';
     }
 
     if (this.opponentPanel === 'blank') {

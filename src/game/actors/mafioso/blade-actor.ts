@@ -1,33 +1,28 @@
 import { moves } from './blade-moves.js';
 import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class MafiosoBladeActor extends EffectActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.doubleLinkedImpact.bind(this), 'spawn:default', {
-          interruption: Interruption.ByNothing,
-        });
-      case SpawnBehavior.UpperImpact:
-        return this.select(this.upperLinkedImpact.bind(this), 'spawn:UpperImpact', {
-          interruption: Interruption.ByNothing,
-        });
-      case SpawnBehavior.LowerImpact:
-        return this.select(this.lowerLinkedImpact.bind(this), 'spawn:LowerImpact', {
-          interruption: Interruption.ByNothing,
-          allowsLinkedFollowup: false,
-        });
-      case SpawnBehavior.CrossingImpact:
-        return this.select(this.crossingLinkedImpact.bind(this), 'spawn:CrossingImpact', {
-          interruption: Interruption.ByNothing,
-        });
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: {
+      play: () => this.doubleLinkedImpact(),
+      policy: { interruption: Interruption.ByNothing },
+    },
+    [SpawnBehavior.UpperImpact]: {
+      play: () => this.upperLinkedImpact(),
+      policy: { interruption: Interruption.ByNothing },
+    },
+    [SpawnBehavior.LowerImpact]: {
+      play: () => this.lowerLinkedImpact(),
+      policy: { interruption: Interruption.ByNothing, allowsLinkedFollowup: false },
+    },
+    [SpawnBehavior.CrossingImpact]: {
+      play: () => this.crossingLinkedImpact(),
+      policy: { interruption: Interruption.ByNothing },
+    },
+  };
 
   override deathResponse(): ActionSelection {
     return this.select(this.crossingLinkedImpact.bind(this), 'death', {

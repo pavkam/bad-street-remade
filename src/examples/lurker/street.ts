@@ -34,13 +34,14 @@ const palette = {
 } as const satisfies StreetPalette;
 
 /** The street as a definition; `id` and `nextId` place it in a registry. */
-export function lurkerStreet(id: number, nextId: number): StreetDefinition {
+function lurkerStreet(id: number, nextId: number): StreetDefinition {
   return {
     id,
     nextId,
     timeLimitSeconds: 90,
     enemyReach: 60,
     fastMomentum: false,
+    strikes: { family: 'combination', sweep: true },
     scenery: BRICK_ROWHOUSES,
     colors: palette,
   };
