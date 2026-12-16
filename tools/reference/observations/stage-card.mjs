@@ -3,7 +3,7 @@
 // are the tapes').
 // The cases are tests/replays/stage-cards.mjs; the recorder is
 // frame-recording.mjs and the record is the runs of equal renders (picture digest, cells, count).
-import { frameRecorder } from '../../../tests/replays/frame-record.mjs';
+import { compactRecord, frameRecorder } from '../../../tests/replays/frame-record.mjs';
 import { recordFrames } from './frame-recording.mjs';
 
 const address = {
@@ -48,7 +48,7 @@ function cardCase(spec) {
       state.stageVariant.value,
     ],
     recorder: () => frameRecorder({ holds: 3 }),
-    result: (recorder, { draws }) => ({ ...recorder.finish(), random: draws }),
+    result: (recorder, { draws }) => compactRecord(recorder.finish(), draws),
   };
 }
 

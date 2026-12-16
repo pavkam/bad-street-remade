@@ -80,3 +80,26 @@ export function frameRecorder({ holds = 0 } = {}) {
     },
   };
 }
+
+/**
+ * A record as a fixture keeps it, one string a line: an interval is 'render picture-digest state-digest', a
+ * hold is 'first-render xcount picture-digest cells', and the draws are 'bound:value' pairs in one string.
+ */
+export function compactRecord({ renders, intervals, holds }, draws) {
+  const record = {
+    renders,
+    intervals: intervals.map(({ render, pictures, state }) => `${render} ${pictures} ${state}`),
+    holds: holds.map(
+      ([first, count, picture, cells]) => `${first} x${count} ${picture} ${cells.flat().join(',')}`,
+    ),
+  };
+
+  return draws
+    ? { ...record, random: draws.map(([bound, value]) => `${bound}:${value}`).join(' ') }
+    : record;
+}
+
+/** The draws of a compact record, as the game's random source takes them. */
+export function drawsOf(random) {
+  return random.split(' ').map((pair) => pair.split(':').map(Number));
+}
