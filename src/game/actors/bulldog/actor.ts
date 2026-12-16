@@ -84,11 +84,13 @@ export class BulldogActor extends CombatantActor {
   protected *soundAttack(): ActorSequence {
     const move = moves.soundAttack;
 
+    const barks = this.countedPasses(move.barks);
+
     do {
       this.sound(move.barkCue);
       yield this.presentFrame(move.sit);
       yield this.presentFrame(move.bark);
-    } while (this.sharedCountLeft(move.barks));
+    } while (barks.another());
   }
 
   protected *leapAttack(): ActorSequence {
