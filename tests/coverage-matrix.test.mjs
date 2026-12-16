@@ -9,6 +9,7 @@ import {
   registeredTapes,
   renderMatrix,
 } from './replays/coverage-matrix.mjs';
+import { PROFILES } from './graphics.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const { records } = read('./replays/observations.json');
@@ -31,7 +32,7 @@ test('every registered tape has a row, both profile observations and a random ta
     assert.ok(factsOf(tape).length > 0, `${tape.id} establishes no matrix fact`);
     assert.ok(random[tape.id], `${tape.id} has no random tape`);
 
-    for (const profile of ['cga', 'ega']) {
+    for (const profile of PROFILES) {
       assert.ok(records[`${tape.id}/${profile}`], `${tape.id}/${profile} has no observation`);
     }
   }

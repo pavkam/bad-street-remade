@@ -7,6 +7,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { replay } from './replays/controller.mjs';
+import { PROFILES } from './graphics.mjs';
 
 // DOS 5e2d checks the linked actor's saved action. The second callback (5e3d) returns
 // carry clear for every action. The interpreter branches on carry at 4ca6.
@@ -18,7 +19,7 @@ const { records } = JSON.parse(
 );
 const random = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)))[tape.id];
 
-for (const profile of ['cga', 'ega']) {
+for (const profile of PROFILES) {
   test(`${profile} Level 6 karate strike during a running jump and subsequent restart`, async () => {
     const recording = records[`${tape.id}/${profile}`].intervals;
     let draws = 0;

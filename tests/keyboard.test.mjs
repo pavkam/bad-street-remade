@@ -6,6 +6,7 @@ import { ButtonSet } from '../dist/game/input/control-button.js';
 import { maskOf } from './adapters/buttons.mjs';
 import { pendingKeys } from './adapters/engine-views.mjs';
 import { keyboardSteps, scanCodes } from './replays/keyboard-cases.mjs';
+import { PROFILES } from './graphics.mjs';
 
 // The original's key poll routine (tools/record-keyboard.mjs, run at the title menu on the original's
 // own code) answered each poll step of keyboardSteps() with the key delivered, the controls byte (active
@@ -67,7 +68,7 @@ function play() {
   return answers;
 }
 
-for (const profile of ['cga', 'ega']) {
+for (const profile of PROFILES) {
   test(`keyboard polls, hotkeys and Ctrl-X are the original's (${profile})`, () => {
     assert.deepEqual(play(), fixture[profile]);
   });

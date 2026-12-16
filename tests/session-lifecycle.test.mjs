@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs';
 import { nameTilesOf, scoreOf, setProgress, setScore } from './adapters/session-probe.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
+import { PROFILES } from './graphics.mjs';
 
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   test(`${graphics}: two-player deaths hand control back with independent remaining lives`, async () => {
     let stageEntries = 0;
     let openedPlayers = false;

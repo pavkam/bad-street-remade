@@ -14,6 +14,7 @@ import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
 import { activeEncounter } from './adapters/engine-views.mjs';
+import { PROFILES } from './graphics.mjs';
 
 // A street authored from a definition and a scenario alone. It borrows the sixth street's
 // panorama and cast, follows the tenth street and hands on to the sixth.
@@ -61,7 +62,7 @@ test('the original registry is unchanged by adding a street to another one', () 
   assert.equal(streets.definition(10).nextId, 11);
 });
 
-for (const graphics of ['cga', 'ega']) {
+for (const graphics of PROFILES) {
   for (const [checkpoint, advance] of [
     [0, true],
     [1, false],
