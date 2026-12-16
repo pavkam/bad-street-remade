@@ -1,8 +1,7 @@
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { EFFECT_MOVES } from '../shared/effect-moves.js';
-// The standard walk is the mafioso's stride; every walking family shares it.
-import { moves as mafiosoMoves } from '../mafioso/moves.js';
+import { step } from '../shared/frames.js';
 import { MOVEMENT_MOVES } from '../shared/movement-moves.js';
 import { Interruption } from '../../playfield/slots.js';
 
@@ -19,8 +18,15 @@ export function* timedRemoval(actor: CombatantActor): ActorSequence {
   yield actor.remove();
 }
 
+/** One stride of the standard walk. Many kinds share it, so it names parts of a sheet, not poses. */
+export const STRIDE = [
+  step('stance', { hold: 2, ground: true, speed: 3.75 }),
+  step('walkSecond', { hold: 2 }),
+  step('walkThird', { hold: 2 }),
+] as const;
+
 export function* standardWalk(actor: CombatantActor): ActorSequence {
-  yield* actor.presentFrames(mafiosoMoves.walk.stride);
+  yield* actor.presentFrames(STRIDE);
 }
 
 export function* fourFrameWalk(actor: CombatantActor): ActorSequence {

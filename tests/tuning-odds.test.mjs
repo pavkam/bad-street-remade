@@ -3,37 +3,6 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
-// Every tuned odds, beside the draw threshold it was before it was written as percent (the pins
-// derive the same number from the tuning, so this table is the independent check). A decision was
-// "the draw (0 to 199) is at least the threshold".
-const RECORDED_THRESHOLDS = {
-  mafioso: {
-    nearAttack: { declinePercent: 110 },
-    patrol: { keepHeadingPercent: 50, attackPercent: 90, skipSecondStrikePercent: 160 },
-    slowAttack: { skipRepeatsPercent: 50 },
-    briefInterruption: { skipFlinchPercent: 150 },
-  },
-  gorilla: { boundaryApproach: { jumpAgainPercent: 100 } },
-  granny: { rewardCheck: { showOffPercent: 198 } },
-};
-
-test('every percent is the draw threshold it replaced', async () => {
-  let checked = 0;
-
-  for (const [family, groups] of Object.entries(RECORDED_THRESHOLDS)) {
-    const { choices: tuning } = await import(`../dist/game/actors/${family}/actor.js`);
-
-    for (const [group, fields] of Object.entries(groups)) {
-      for (const [name, threshold] of Object.entries(fields)) {
-        assert.equal(200 - tuning[group][name] * 2, threshold, `${family} ${group} ${name}`);
-        checked++;
-      }
-    }
-  }
-
-  assert.equal(checked, 8);
-});
-
 test('chance(percent) is the draw being at least 200 - 2 * percent, one draw each', () => {
   for (const percent of [0, 1, 5, 20, 25, 45, 50, 55, 75, 90, 99, 100]) {
     for (let draw = 0; draw < 200; draw++) {

@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { startCast } from './adapters/play-stage.mjs';
-import { Impact } from '../dist/game/actors/action.js';
+import { ActorSignal, Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { ActorKind } from '../dist/game/actors/kinds.js';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
-// his motorcycle, and the scalper's rounds, pauses, encounters and drops. The pins were taken from the build
-// whose moves were tables (e2a7e777), so each number of those moves stands behind one of them.
+// his motorcycle, the scalper's rounds, pauses, encounters and drops, and the mafioso's ways of entering. The pins were taken from the builds
+// whose moves were tables (e2a7e777, add4fcda), so each number of those moves stands behind one of them.
 
 /** Random numbers that repeat from run to run. */
 function seeded(seed) {
@@ -60,6 +60,14 @@ const PINS = {
   'invisible-scalper: the player at 160': '004395859c806bcb',
   'invisible-scalper: the player at 250': 'e640417f601fc039',
   'invisible-scalper: the player at 400': '082742bfc5b3f381',
+  'mafioso, Patrol: the player at 60': '9c43aa0637ee2e72',
+  'mafioso, Patrol: the player at 200': 'b76257e0b63e049c',
+  'mafioso, MarginApproach: the player at 60': 'd893846b0910480f',
+  'mafioso, MarginApproach: the player at 200': 'fd13afb0ee636e6e',
+  'mafioso, SlowApproach: the player at 60': '7d5382c5aab5aee1',
+  'mafioso, SlowApproach: the player at 200': '0a8af84ce20e44e0',
+  'mafioso, RepeatedApproach: the player at 60': '8f67c1381e0ea581',
+  'mafioso, RepeatedApproach: the player at 200': 'e5a7ba95f04b5a71',
 };
 
 const PLAYS = {
@@ -84,6 +92,30 @@ const PLAYS = {
 
             if (frame === 600 && !stage.present(preset)) {
               stage.game.spawner.spawn(stage.game.slots.at(1), stage.game.spawns[preset]);
+            }
+          });
+        },
+      ]),
+    ),
+  ),
+  ...Object.fromEntries(
+    ['Patrol', 'MarginApproach', 'SlowApproach', 'RepeatedApproach'].flatMap((behavior) =>
+      [60, 200].map((playerX) => [
+        `mafioso, ${behavior}: the player at ${playerX}`,
+        () => {
+          const stage = startCast({ cast: [], playerX, random: seeded(playerX) });
+          const { spawner, slots, spawns, actors } = stage.game;
+
+          return play(stage, 2400, (frame) => {
+            stage.player.x = (playerX + 2 * Math.abs((frame % 240) - 120)) % 512;
+            stage.player.health = 10;
+
+            if (!stage.present(ActorKind.Mafioso)) {
+              spawner.spawn(slots.at(1), spawns['mafioso-from-right'], SpawnBehavior[behavior]);
+            }
+
+            if (frame % 97 === 96) {
+              actors.get(1)?.requestSignal(ActorSignal.Jump);
             }
           });
         },

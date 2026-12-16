@@ -1,3 +1,4 @@
+import { standardWalk } from '../dist/game/actors/combat/locomotion.js';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { ENTER_FROM_RIGHT } from '../dist/game/actors/entry.js';
 import assert from 'node:assert/strict';
@@ -8,8 +9,6 @@ import { interactionsOf, rolesOf } from '../dist/game/actors/family-tables.js';
 import { ACTOR_CLASSES, actorSpawns } from './adapters/shipped.mjs';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { startCast } from './adapters/play-stage.mjs';
-import { moves as MAFIOSO_MOVES } from '../dist/game/actors/mafioso/moves.js';
-import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { step } from '../dist/game/actors/shared/frames.js';
 import { ActorKind } from '../dist/game/actors/kinds.js';
 
@@ -20,7 +19,7 @@ const BRAWLER_KIND = 'brawler';
 const BRAWLER_PRESET = 'brawler';
 const BRAWLER_HIT = 'brawler-strike';
 const MAFIOSO = rolesOf(FAMILIES)[ActorKind.Mafioso];
-const poses = sheet.poses;
+const poses = actorPoses[ActorKind.Mafioso].poses;
 const LUNGE = step(poses.WalkUpright, { hold: 2 });
 const RECOVER = step(poses.WalkStep, { hold: 2 });
 
@@ -35,9 +34,7 @@ class BrawlerActor extends CombatantActor {
     });
 
     for (;;) {
-      for (const frame of MAFIOSO_MOVES.walk.stride) {
-        yield this.presentFrame(frame);
-      }
+      yield* standardWalk(this);
     }
   }
 

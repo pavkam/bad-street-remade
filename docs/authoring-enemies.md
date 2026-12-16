@@ -48,8 +48,8 @@ once the pictures are read (the sheet reads the size of each bitmap), so the mov
 poses, stand inside it; the three are typed by what the declaration says, and a name it does not have
 (`poses.Stnad`, `hits.stmop`) does not compile (`examples/stomper/typos.check.ts`). A street takes `stomper.cast` and
 the game `stomper.family(pictures, sounds)`. An actor with one way of entering writes `*begin()`; several are
-`starts`, by name. An enemy that states no `size` is an `Ordinary` figure (a picture wider than its size holds stops the build, naming it); a `companion` always states its size. A small enemy writes its poses in the declaration; a larger one keeps them in its own `poses.ts`
-and hands the sheet over (`poses: sheet`), and what else an enemy makes while it fights (a blade, a purse) is
+`starts`, by name. An enemy that states no `size` is an `Ordinary` figure (a picture wider than its size holds stops the build, naming it); a `companion` always states its size. An enemy of your own writes its poses in the declaration; a shipped one builds its sheet above its class
+and hands it over (`poses: sheet`), and what else an enemy makes while it fights (a blade, a purse) is
 a `companion({ name, size, poses, health, actor })` in `companions`.
 
 ## Imports
@@ -90,24 +90,22 @@ An enemy imports from `src/enemy.ts` alone (it also gives `Interruption`, `Effec
 
 This is where the shipped enemies live. A family of your own touches none of these files (see "Where a family of your own lives").
 
-| What                                             | File                                                                                                                                                                | Kind             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Pictures, anchors, hit areas                     | `src/game/actors/<family>/poses.ts` (assembled in `src/game/actors/sheets.ts`)                                                                                      | authored content |
-| Moves (timed poses, sounds, scores)              | `src/game/actors/<family>/moves.ts`; shared reactions in `src/game/actors/shared/` (`combat-moves.ts`, `movement-moves.ts`, `effect-moves.ts`, `recovery-moves.ts`) | authored content |
-| Where it enters, its health, its hits, its kinds | `src/game/actors/<family>/<family>.ts`: its `enemy({ ... })`, listed in `src/game/actors/families.ts`                                                               | authored content |
-| How much of the street it needs                  | `src/game/playfield/actor-size.ts`, `size` in its `enemy({ ... })`                                                                                                  | engine rule      |
-| What its attacks hit                             | `src/game/actors/interactions.ts`                                                                                                                                   | engine rule      |
-| Its behaviour                                    | `src/game/actors/<family>/actor.ts`, named in `actor` of its `enemy({ ... })`                                                                                       | code             |
+| What                                                                              | File                                                                  | Kind             |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------- |
+| The enemy: poses, choices, moves, behaviour, hits, where it enters and its health | `src/game/actors/<enemy>.ts`, listed in `src/game/actors/families.ts` | authored content |
+| The reactions and walks fighters share                                            | `src/game/actors/shared/` and `src/game/actors/combat/`               | authored content |
+| How much of the street it needs                                                   | `src/game/playfield/actor-size.ts`, `size` in its `enemy({ ... })`    | engine rule      |
+| What its attacks hit                                                              | `src/game/actors/interactions.ts`                                     | engine rule      |
 
 ## Tuning an enemy
 
-The bulldog (`src/game/actors/bulldog.ts`) is a whole enemy in one file, the form the other shipped ones are moving to: its poses, the numbers of its choices, its class with each move written where it is played, and its declaration. In the others, what an enemy decides by chance, and how many laps it patrols, is written in `choices` at the top of its `actor.ts`, one object grouped by the move it governs (see `src/game/actors/mafioso/actor.ts`), never as a number inside a method. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
+A shipped enemy is one file (`src/game/actors/bulldog.ts` is a short one): its poses, the numbers of its choices, its class with each move written where it is played, what it makes while it fights, and its declaration. What it decides by chance, and how many laps it patrols, has a name above the class and a line that says what happens when it is so. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred.
 
 What every fighter shares (the health and score of each hit reaction, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`; the skid and fall arcs are in `src/game/actors/shared/combat-moves.ts`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
 
 ## 1. Poses
 
-A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), authored in the family's `poses.ts` under `src/game/actors/<family>/` and collected from the families into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
+A sprite sheet is `poseSheet(folder, poses)` (defined in `src/game/actors/shared/pose-sheet.ts`), written above the enemy's class and collected from the families into `actorPoses` by `src/game/actors/sheets.ts`. A pose states its body and its `bearing`; the drawn width and height are the bitmap's, read at build, so a declaration gives them only where the verified value differs. Each pose name is also its
 bitmap (`WalkWide` is `mafioso/walk-wide.png`). A sheet states no order and nothing counts poses: a pose is
 its name. (The numbers the DOS recordings hold for poses are a table of the tests,
 `tests/adapters/recorded/pose-order.mjs`.) Each pose carries three pieces of geometry (`PoseGeometry`):
@@ -276,42 +274,34 @@ Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolutio
 | `timeoutFrames`             | frames, a multiple of 16                                                    | How long an enemy stays before it is sent away. All timers step together every 16 frames (`GameParameters.enemies.timeoutStepFrames`), so another number is refused with an error that says so. The shipped ones are 240, 320, 480, 640, 1,280 and 1,440 frames (13 to 80 seconds). |
 | `enemyReach` of the street  | world units                                                                 | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                          |
 
-A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` frames (1 if omitted), raised by `shift`, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. A family with pictures of its own has no sheet at module level: it builds the sheet in its `make...` function and writes its moves there, after it (`const poses = sheet.poses; const MOVES = { walk: ..., stomp: ... }` in the Stomper). From
-`src/game/actors/mafioso/moves.ts`:
+A move is a method that shows steps one after the other. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` frames (1 if omitted), raised by `shift`, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses, and `step` comes from `src/game/actors/shared/frames.ts`. From `src/game/actors/mafioso.ts`:
 
 ```ts
-export const MAFIOSO_MOVES = {
-  walk: {
-    stride: [
-      step(poses.WalkWide, { hold: 2, ground: true, speed: 3.75 }),
-      step(poses.WalkUpright, { hold: 2 }),
-      step(poses.WalkStep, { hold: 2 }),
-    ],
-  },
-  ...
+protected *fastWalk(): ActorSequence {
+  yield this.presentFrame(step(poses.WalkWide, { hold: 2, ground: true, speed: 4.5 }));
+  yield this.presentFrame(step(poses.WalkUpright, { hold: 2 }));
+  yield this.presentFrame(step(poses.WalkStep, { hold: 2 }));
+}
 ```
 
 A step with a nudge is a `ShiftedFrame { frame, shiftBefore? }`: `shiftBefore` shifts the actor along its
-facing just before the pose shows (positive is forward). A move that throws something names it as a
-`LaunchedSpawn` (`kind`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as `bladeThrow` does. Sound
-goes in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`; a family's own: Bringing your own sounds), so the order of sound requests
-is part of the authored move. Thresholds that the actor rolls against live in the move
-(`declineThreshold: 110`), next to the poses they govern, and the behaviour method reads them.
-
-Moves hold data. Decisions stay in the behaviour class.
+facing just before the pose shows (positive is forward). A move that throws something hands `launch` a
+`LaunchedSpawn` (`kind`, `behavior`, `xOffset`, `yOffset`, `inheritFacing`), as the mafioso's `launchBlade` does. Sound
+stands in the move too, as a cue (`SoundCueId`, `src/game/audio/sound-cues.ts`; a family's own: Bringing your own sounds), so the order of sound requests
+is part of the authored move.
 
 ### Jumping and other vertical motion
 
-A jump is data too: a list of steps whose `shift` moves the actor up and down (see Units).
+A jump is a list of steps whose `shift` moves the actor up and down (see Units).
 
-- `shift` is the height gained **for that step** (up is positive), and it accumulates: `shift: 14` then `8` puts the actor 22 above where it began. Nothing returns it, so an arc must end on the ground: either its shifts sum to zero (the Hopper's ascent `14, 8, 4, 2, 0` and descent `-2, -4, -8, -14`), or its last step says `ground: true`, which drops the actor to the ground line whatever it has accumulated (the gorilla's `LEAP_FLIGHT` ends its descent that way).
+- `shift` is the height gained **for that step** (up is positive), and it accumulates: `shift: 14` then `8` puts the actor 22 above where it began. Nothing returns it, so an arc must end on the ground: either its shifts sum to zero (the Hopper's ascent `14, 8, 4, 2, 0` and descent `-2, -4, -8, -14`), or its last step says `ground: true`, which drops the actor to the ground line whatever it has accumulated (the gorilla comes down that way).
 - `speed` is set by the step that names it and **persists** to the following steps until another step sets `speed` or says `stop`; a jump forward names it once at the take-off or on every step, as the Hopper does. A wind-up that must not slide says `stop: true`.
 - `hold` is how many updates the step lasts; the arc's time is the sum of the holds, which is what the player can react to.
 - While in the air an actor is hit where it is drawn, because hits read the pose and the row it shows. What can interrupt it is the action's `Interruption`. An action says itself when it may be broken: it starts out `ByAnything`, and the behaviour changes that, from its first line or in the middle of a move, with `setInterruption(interruption)`:
   - `Interruption.ByAnything` (the default): a hit's reaction replaces the action at once, and the `'interruptible'` reaction test runs between steps.
   - `Interruption.ByHitsOnly`: only a forced reaction replaces the action (a hit's `impactResponse`); the `'interruptible'` reaction test still runs.
   - `Interruption.ByNothing`: nothing replaces the action. A hit passes through the actor without landing (`geometry.ts`, `candidateAcceptsInteractionAction`), and a death waits until the lock is lifted (`action-cycle.ts`, `requestLifecycleAction`). Set it back to `ByAnything` when the arc ends.
-- The gorilla's leap (`src/game/actors/gorilla/moves.ts`, `LEAP_FLIGHT`; `gorilla/actor.ts`, `leap` and `jumpAttack`) is the worked example: it locks the actor, swaps to a narrower size for the flight (`changeSize`, restored after the landing: see Size above), plays the ascent, the descent and a landing sound, and unlocks. A jump that needs none of that needs only the steps, as the Hopper's.
+- The gorilla's leap (`src/game/actors/gorilla.ts`, `leap` and `jumpAttack`) is the worked example: it locks the actor, swaps to a narrower size for the flight (`changeSize`, restored after the landing: see Size above), plays the ascent, the descent and a landing sound, and unlocks. A jump that needs none of that needs only the steps, as the Hopper's.
 
 To see an arc, play the move alone and read the rows: `traceMove` in [`tests/adapters/move-trace.mjs`](../tests/adapters/move-trace.mjs) plays a cast for some updates and returns each update's `x`, `y`, pose and facing for one kind (the Hopper's test asserts on it).
 
@@ -411,9 +401,7 @@ class BrawlerActor extends CombatantActor {
       create: () => this.lunge(),
     });
     for (;;) {
-      for (const frame of MAFIOSO_MOVES.walk.stride) {
-        yield this.presentFrame(frame);
-      }
+      yield* standardWalk(this);
     }
   }
 
@@ -434,7 +422,7 @@ slot. A step that is called and not yielded does nothing, and a sequence that is
 `SpawnBehavior`: `starts` lists them by name, and a start that needs a policy is `{ play, policy }` (`MafiosoActor.starts`). The action is recorded as `spawn:` and the name of the start (`spawn:default`, `spawn:fast-approach`).
 
 Move decisions that depend on the player or on chance go through `this` helpers
-(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in the enemy's `choices`). Never call `Math.random` in an actor (lint refuses it in `src/game` and the examples); the game
+(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds have a name above the enemy's class). Never call `Math.random` in an actor (lint refuses it in `src/game` and the examples); the game
 injects its random source and the replays rely on the order of draws.
 
 ### Throwing something

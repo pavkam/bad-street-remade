@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
+import { ActorKind } from '../dist/game/actors/kinds.js';
+import { actorPoses } from '../dist/game/actors/sheets.js';
 import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { hit, interactionTable } from '../dist/game/actors/interactions.js';
-import { sheet } from '../dist/game/actors/mafioso/poses.js';
 import { GameComponents } from '../dist/game/components.js';
 import { approachLands, spanOf, strikeWindow } from './adapters/strike-probe.mjs';
 
-const STAND = sheet.poses.WalkUpright;
+const STAND = actorPoses[ActorKind.Mafioso].poses.WalkUpright;
 
 /** A game whose hit `probe` is `reach`, so the probe measures it on the mafioso's standing pose. */
 function windowOf(reach) {

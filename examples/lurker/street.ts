@@ -1,7 +1,7 @@
 // A street of its own, written from docs/authoring-streets.md: the brick rowhouses' picture and
 // restart points, a ninety-second limit, and the Lurker (lurker.ts) as its cast. Where it stands in
 // the order is the caller's: a test puts it eleventh, the page first.
-import { mafioso } from 'badstr/game/actors/mafioso/mafioso.js';
+import { mafioso } from 'badstr/game/actors/mafioso.js';
 import type { Enemy } from 'badstr/game/actors/enemy.js';
 import { arriveAt, fromRight, rushFromRight, street, type Street } from 'badstr/street.js';
 

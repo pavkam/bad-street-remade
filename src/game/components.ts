@@ -1,7 +1,7 @@
 import { Cast } from './actors/cast.js';
 import { type ActorClasses, ActorRoster } from './actors/registry.js';
 import type { ActorContext } from './actors/context.js';
-import { PurseBonus } from './actors/granny/purse-bonus.js';
+import { PurseBonus } from './actors/granny.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
 import type { ActorSpawn } from './actors/entry.js';
 import { GameInput, GameKeyboard } from './input.js';
