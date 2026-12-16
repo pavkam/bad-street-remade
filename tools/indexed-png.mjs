@@ -169,7 +169,13 @@ export function decodeIndexedPng(bytes, file) {
     throw new PictureError(file, 'Damaged PNG: no header, palette or pixels');
   }
 
-  const rows = inflateSync(Buffer.concat(data));
+  let rows;
+
+  try {
+    rows = inflateSync(Buffer.concat(data));
+  } catch (error) {
+    throw new PictureError(file, `Damaged PNG: ${error.message}`);
+  }
 
   if (rows.length !== height * (width + 1)) {
     throw new PictureError(file, 'Damaged PNG: the pixels do not fill the picture');
