@@ -11,6 +11,7 @@ const STARTUP_STREET_DEFINITION = {
   timeLimitSeconds: 0,
   enemyReach: 0,
   fastMomentum: false,
+  strikes: undefined,
   // Never entered: the street before the first has no picture of its own, so it names the first's.
   scenery: {
     panorama: 'grey-stoops',

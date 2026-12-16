@@ -79,6 +79,7 @@ const chargerStreet = {
   timeLimitSeconds: 60,
   enemyReach: 60,
   fastMomentum: true,
+  strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
   colors: sixthStreet.colors,
 };
