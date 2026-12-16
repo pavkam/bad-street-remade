@@ -1,7 +1,7 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './speech-bubble-moves.js';
 import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
 /** The row a speech bubble is drawn at. */
@@ -11,25 +11,20 @@ const BUBBLE_OFFSET_FROM_PLAYER = 24;
 
 /** Owns its behavior methods and mutable action context. */
 export class SpeechBubbleActor extends EffectActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.showBruteBubble.bind(this), 'spawn:default', {
-          interruption: Interruption.ByNothing,
-        });
-      case SpawnBehavior.NiceDogBubble:
-        return this.select(this.showNiceDogBubble.bind(this), 'spawn:NiceDogBubble', {
-          interruption: Interruption.ByNothing,
-        });
-      case SpawnBehavior.ExclamationBubble:
-        return this.select(this.showExclamationBubble.bind(this), 'spawn:ExclamationBubble', {
-          interruption: Interruption.ByNothing,
-          allowsLinkedFollowup: false,
-        });
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: {
+      play: () => this.showBruteBubble(),
+      policy: { interruption: Interruption.ByNothing },
+    },
+    [SpawnBehavior.NiceDogBubble]: {
+      play: () => this.showNiceDogBubble(),
+      policy: { interruption: Interruption.ByNothing },
+    },
+    [SpawnBehavior.ExclamationBubble]: {
+      play: () => this.showExclamationBubble(),
+      policy: { interruption: Interruption.ByNothing, allowsLinkedFollowup: false },
+    },
+  };
 
   override deathResponse(): ActionSelection {
     return this.select(this.beginFixedRecovery.bind(this), 'death');

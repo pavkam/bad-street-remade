@@ -29,7 +29,7 @@ import {
   Interruption,
   LinkedState,
   sameIdentity,
-  type SpawnBehavior,
+  SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { additionForPoints } from '../session/score-value.js';
@@ -98,6 +98,11 @@ export type ActorFacing =
 export type { ActorBehavior } from './action.js';
 export type BehaviorFactory = () => ActorSequence;
 
+/** How an actor enters: the script it plays, alone or with the policy it starts under. */
+export type Start =
+  BehaviorFactory | { readonly play: BehaviorFactory; readonly policy: ActionPolicy };
+export type Starts = Readonly<Record<string, Start>>;
+
 /**
  * One actor drives one entity record (its slot in the pool) with a running script. A family extends it
  * (through CombatantActor, EffectActor or ScalperBaseActor) and writes the hooks; its moves call the
@@ -107,7 +112,33 @@ export type BehaviorFactory = () => ActorSequence;
 export abstract class Actor extends ActorEngine {
   // ---- The hooks a family writes ---------------------------------------------------------------
 
-  abstract override initialBehavior(mode: SpawnBehavior): ActionSelection;
+  /**
+   * The ways the actor can enter, by the name of the start. The action is recorded as `spawn:default`
+   * for the plain start and `spawn:` and the name in capitals (`spawn:FastApproach`) for the others.
+   */
+  protected readonly starts: Starts = {};
+
+  /** Selects the start `mode` names; a name the actor does not list stops (`unknownStart`). */
+  override initialBehavior(mode: SpawnBehavior): ActionSelection {
+    const start = Object.hasOwn(this.starts, mode) ? this.starts[mode] : undefined;
+
+    if (start === undefined) {
+      return this.unknownStart(mode);
+    }
+
+    const { play, policy } =
+      typeof start === 'function' ? { play: start, policy: undefined } : start;
+    const name = mode
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join('');
+
+    return this.select(
+      play,
+      mode === SpawnBehavior.Default ? 'spawn:default' : `spawn:${name}`,
+      policy,
+    );
+  }
 
   /** What a blow of this kind does to the actor; none (the default) when it does not react to it. */
   impactResponse(_impact: Impact): ActionSelection | undefined {

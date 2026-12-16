@@ -4,7 +4,7 @@
 // is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
 // street it appears in is street.ts; page.ts plays both in a page of their own.
 import { type ActionSelection, Impact, SpawnBehavior } from '../../game/actors/action.js';
-import type { ActorSequence } from '../../game/actors/actor.js';
+import type { ActorSequence, Starts } from '../../game/actors/actor.js';
 import type { ActorFamily } from '../../game/actors/families.js';
 import { CombatantActor } from '../../game/actors/combatant.js';
 import { ProjectileActor } from '../../game/actors/props/projectile-actor.js';
@@ -126,9 +126,9 @@ export function makeLurker(
   class LurkerActor extends CombatantActor {
     private blowsTaken = 0;
 
-    override initialBehavior(): ActionSelection {
-      return this.select(this.approach.bind(this), 'spawn:default');
-    }
+    protected override readonly starts: Starts = {
+      [SpawnBehavior.Default]: () => this.approach(),
+    };
 
     override impactResponse(impact: Impact): ActionSelection | undefined {
       this.blowsTaken++;
@@ -196,16 +196,10 @@ export function makeLurker(
   }
 
   class PebbleActor extends ProjectileActor {
-    override initialBehavior(mode: SpawnBehavior): ActionSelection {
-      switch (mode) {
-        case SpawnBehavior.Default:
-          return this.select(() => this.flyUntilHit(moves.pebble), 'spawn:default');
-        case TUMBLE:
-          return this.select(() => this.flyUntilHit(moves.tumblingPebble), 'spawn:default');
-        default:
-          return this.unknownStart(mode);
-      }
-    }
+    protected override readonly starts: Starts = {
+      [SpawnBehavior.Default]: () => this.flyUntilHit(moves.pebble),
+      [TUMBLE]: () => this.flyUntilHit(moves.tumblingPebble),
+    };
   }
 
   return {
