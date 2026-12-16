@@ -1,5 +1,5 @@
 import { type ButtonName, ButtonSet } from './control-button.js';
-import { requiredAt } from '../encoding.js';
+import { requiredAt } from '../required.js';
 import { GameParameters } from '../parameters.js';
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */

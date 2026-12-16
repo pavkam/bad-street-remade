@@ -83,7 +83,7 @@ The picture, with every landmark numbered, is the header of that file.
 
 ## Rules that hold everywhere
 
-- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`coordinates.ts`](../src/game/entities/coordinates.ts) and [`encoding.ts`](../src/game/encoding.ts) rather than unbounded arithmetic.
+- **Byte arithmetic is explicit.** `x` lives in a 512-unit world that wraps; position and row quantities wrap at 256; health and pending steps are signed. Use the helpers in [`coordinates.ts`](../src/game/entities/coordinates.ts) and [`projection.ts`](../src/game/world/projection.ts) rather than unbounded arithmetic.
 - **Update order is part of the game.** Descending slot order, facing at refresh, linked follow-ups and the order of sound requests are pinned by the replays; do not reorder them without a recording that shows the original does.
 - **Change one component at a time,** and run the gates in the [README](../README.md): `npm run verify`, the browser suite and, for anything that changes gameplay, rendering or sound, the locked `verify:reference`.
 - **The evidence stays out of `src/`.** DOS registers, packed banks and planes belong in the test adapters; `src/` speaks in streets, stages, encounters and actors.
