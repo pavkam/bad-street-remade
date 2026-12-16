@@ -83,8 +83,11 @@ export interface LinkedSpawn {
 }
 export interface ActorInteraction {
   readonly definition: InteractionId;
-  /** The linked entity's anchor to measure the reach from instead of this actor's own. */
-  readonly anchor?: number | null;
+  /**
+   * How far ahead of the striker the target is held while the hit lasts: where the fist or the foot
+   * meets it (world units, along the way the striker faces). `null`: the target is not moved to it.
+   */
+  readonly contactAhead?: number | null;
 }
 export type ActorFacing =
   | 'forward'
@@ -330,7 +333,7 @@ export abstract class Actor extends ActorEngine {
     }
 
     linked.blow.direction = this.state.direction;
-    linked.blow.anchorShift = interaction.anchor ?? undefined;
+    linked.blow.anchorShift = interaction.contactAhead ?? undefined;
     // A byte, see `Blow.strikerAnchorX`.
     linked.blow.strikerAnchorX = wrapPage(this.state.x);
     this.game.actors.of(linked).requestImpact(definition.action);

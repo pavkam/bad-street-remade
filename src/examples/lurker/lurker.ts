@@ -112,13 +112,13 @@ export function makeLurker(
     ],
     tumblingPebble: {
       flight: step(pebbleSheet.poses.Tumbling, { speed: 10 }),
-      hit: { definition: PEBBLE_HIT, anchor: null },
+      hit: { definition: PEBBLE_HIT, contactAhead: null },
       hitCue: SoundCueId.Silence,
       expireCue: SoundCueId.Silence,
     },
     pebble: {
       flight: step(pebbleSheet.poses.Flying, { speed: 10 }),
-      hit: { definition: PEBBLE_HIT, anchor: null },
+      hit: { definition: PEBBLE_HIT, contactAhead: null },
       hitCue: SoundCueId.Silence,
       expireCue: SoundCueId.Silence,
     },

@@ -107,7 +107,7 @@ function makeHopper(pictures, artScale) {
     },
     spark: {
       flight: step(sparkSheet.poses.Bright, { speed: 14 }),
-      hit: { definition: ids.hits.spark, anchor: null },
+      hit: { definition: ids.hits.spark, contactAhead: null },
       hitCue: SoundCueId.Silence,
       expireCue: SoundCueId.Silence,
     },

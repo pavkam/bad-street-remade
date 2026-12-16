@@ -43,6 +43,6 @@ export const RECOVERY_MOVES = {
         ...motionOptions(motion),
       }),
     ),
-    hit: { definition: InteractionId.RidingMotorcyclist, anchor: 40 },
+    hit: { definition: InteractionId.RidingMotorcyclist, contactAhead: 40 },
   },
 } as const;

@@ -13,7 +13,7 @@ export const moves = {
     bobUp: step(HeartImage.First, { shift: 2, speed: 1.5 }),
     bobDown: step(HeartImage.Second, { shift: 3 }),
     bobs: 8,
-    pickup: { definition: InteractionId.Pickup, anchor: null },
+    pickup: { definition: InteractionId.Pickup, contactAhead: null },
     scoreAward: 1000,
     pickupCue: SoundCueId.ExtraLife,
   },
