@@ -309,7 +309,7 @@ A jump is data too: a list of steps whose `shift` moves the actor up and down (s
 - `shift` is the height gained **for that step** (up is positive), and it accumulates: `shift: 14` then `8` puts the actor 22 above where it began. Nothing returns it, so an arc must end on the ground: either its shifts sum to zero (the Hopper's ascent `14, 8, 4, 2, 0` and descent `-2, -4, -8, -14`), or its last step says `ground: true`, which drops the actor to the ground line whatever it has accumulated (the gorilla's `LEAP_FLIGHT` ends its descent that way).
 - `speed` is set by the step that names it and **persists** to the following steps until another step sets `speed` or says `stop`; a jump forward names it once at the take-off or on every step, as the Hopper does. A wind-up that must not slide says `stop: true`.
 - `hold` is how many updates the step lasts; the arc's time is the sum of the holds, which is what the player can react to.
-- While in the air an actor is hit where it is drawn, because hits read the pose and the row it shows. What can interrupt it is the action's `Interruption`, which the selection declares (`select(behavior, label, { interruption })`; it starts out `ByAnything`) and which the behaviour changes in the middle of a move with `setInterruption(interruption)`:
+- While in the air an actor is hit where it is drawn, because hits read the pose and the row it shows. What can interrupt it is the action's `Interruption`. An action says itself when it may be broken: it starts out `ByAnything`, and the behaviour changes that, from its first line or in the middle of a move, with `setInterruption(interruption)`:
   - `Interruption.ByAnything` (the default): a hit's reaction replaces the action at once, and the `'interruptible'` reaction test runs between steps.
   - `Interruption.ByHitsOnly`: only a forced reaction replaces the action (a hit's `impactResponse`); the `'interruptible'` reaction test still runs.
   - `Interruption.ByNothing`: nothing replaces the action. A hit passes through the actor without landing (`geometry.ts`, `candidateAcceptsInteractionAction`), and a death waits until the lock is lifted (`action-cycle.ts`, `requestLifecycleAction`). Set it back to `ByAnything` when the arc ends.
@@ -475,7 +475,7 @@ All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), r
 
 **Hooks** (you write them; an enemy always writes `starts`, which `initialBehavior` reads):
 
-- **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
+- **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`, `whenDead`, `whenTimedOut`.
 
 `starts` is what the enemy does when it appears: a record from the name of the start to the behaviour it plays (`{ [SpawnBehavior.Default]: () => this.approach() }`), or to `{ play, policy }` where the start brings a policy. `initialBehavior(mode)` reads it, and an enemy whose start depends on more than the name may override that instead. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. `impactResponse` and `signalResponse` return nothing for what the actor does not react to: a blow of that kind passes through it, and a signal changes nothing.
 
@@ -508,7 +508,7 @@ class LurkerActor extends CombatantActor {
 not touch me": the hit does not land on it at all (no damage, no reaction). `super` in a `CombatantActor`
 holds the shared reaction of each shipped impact (`Knockdown` is the same as a timeout) and returns
 `undefined` for an impact it does not know, so a family's own impact name needs its own answer. `timeoutResponse()`
-takes no argument and always returns a selection; `super` walks off to the left and leaves. The label
+takes no argument and always returns a selection; `super` walks off to the left and leaves. An enemy that only leaves another way (or dies another way) does not write the selection: it overrides `whenTimedOut()` (or `whenDead()`), a behaviour, and the label and the facing to the left are the engine's: `protected override *whenTimedOut(): ActorSequence { yield* fourFrameExit(this); }`. The label
 (`'timeout:burrow'`) names the action: the actor compares it with the label of its `initialBehavior`
 selection to tell whether it is still doing its first thing, so give each behaviour its own. The response only
 chooses the reaction: a shared reaction takes health off inside itself, and one of your own takes none unless it
@@ -544,7 +544,7 @@ _Decide and react_
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - The first selection counts from the spawn: the interruption an actor's first selection declares applies as soon as the actor is placed, not only from its first update.
-- `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, what a selection says unless it declares otherwise), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
+- `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, how every action begins), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
@@ -610,7 +610,7 @@ new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
   position and facing, and `timeoutSeconds` (counted by the engine in steps of sixteen updates, so a multiple of 0.32 s; `ActorSpawn` in `entities/entry.ts`) for actors with a
   timer. An unknown preset throws `RangeError('Missing spawn preset ...')`. A scenario's `EnemyCast` (`{ entries: { right: spawn } }`) must hold the very `ActorSpawn` object the family registers; the cast is found by that identity, so no enum has to grow. `enemy()` makes the spawns once, so the family it gives and the cast it holds (`stomper.cast`) share the objects. A street takes the cast as an argument and spawns it with `yield scene.spawn(cast, 'Stomper', { from: 'right' })` (the promenade of `examples/promenade/street.ts` takes an optional cast for its opening stretch; [docs/authoring-streets.md](authoring-streets.md) describes `spawn` and the stretches of a street).
-- **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `timeoutResponse` only to leave another way.
+- **Leaving.** A `CombatantActor` that is not told otherwise walks off to the left when its timer runs out (`standardExit`); a family overrides `whenTimedOut` only to leave another way.
 - **Constructor.** `GameComponents(randomInteger?, { streets?, families? })`, and `BadstrGame`
   takes the same two as `GameEnvironment.streets` and `GameEnvironment.families`. The defaults are
   the shipped game, so existing callers are unaffected. `tests/authoring-trial.test.mjs` plays a
