@@ -146,7 +146,15 @@ function thrown(error) {
 function rowOf(entity) {
   const fields = [];
 
-  for (const [key, value] of Object.entries(recordedForm(entity))) {
+  const recorded = recordedForm(entity);
+
+  for (const [key, value] of Object.entries(recorded)) {
+    // The heading of an actor that is not moving: the old build keeps it beside the rate, the new one
+    // holds one signed speed and has no side at 0. Nothing reads it (docs/removed-actor-routines.md).
+    if (key === 'movingLeft' && recorded.motionRate === 0) {
+      continue;
+    }
+
     if (value === undefined) {
       fields.push(`${key}=unset`);
     } else if (value !== null && typeof value === 'object') {
