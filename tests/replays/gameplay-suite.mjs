@@ -169,7 +169,7 @@ export function defineGameplayReplays(shard, shards) {
 
   for (const { scenario, graphics } of shardOf(shard, shards, profiles)) {
     // With pictures, an interval holding a frame the whole-frame composition shows differently from the
-    // original is compared with the digests pinned in composition-exceptions.mjs; the rest as always.
+    // original is left out of the picture comparison (composition-exceptions.mjs); the rest as always.
     test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
       const fixture = records[`${scenario.id}/${graphics}`];
       const tape = random[scenario.id];
