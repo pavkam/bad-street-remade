@@ -162,16 +162,24 @@ export abstract class Actor extends ActorEngine {
     return undefined;
   }
 
-  /** The action an actor takes when its stamina is gone: it lands and carries on. */
+  /** The action an actor takes when its stamina is gone: what `whenDead` says. */
   deathResponse(): ActionSelection {
-    return this.select(this.restoreAssetAndRefresh.bind(this), 'death');
+    return this.select(() => this.whenDead(), 'death');
   }
 
-  /** The action an actor takes when the stage's timer runs out on it: it lands and carries on. */
+  /** The action an actor takes when the stage's timer runs out on it: what `whenTimedOut` says, facing left. */
   timeoutResponse(): ActionSelection {
-    return this.select(this.restoreAssetAndRefresh.bind(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+    return this.select(() => this.whenTimedOut(), 'timeout', { facingOnRefresh: Facing.Left });
+  }
+
+  /** What an actor does when its stamina is gone; an enemy overrides it. Lands and carries on. */
+  protected *whenDead(): ActorSequence {
+    yield* this.restoreAssetAndRefresh();
+  }
+
+  /** What an actor does when the stage's timer runs out on it; an enemy overrides it. Lands and carries on. */
+  protected *whenTimedOut(): ActorSequence {
+    yield* this.restoreAssetAndRefresh();
   }
 
   // ---- The verbs its moves use -------------------------------------------------------------------
