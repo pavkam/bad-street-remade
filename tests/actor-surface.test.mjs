@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 // docs/authoring-enemies.md lists what a new enemy can use; this keeps the lists and the classes in
-// step. Actor has parts marked by comments: hooks, verbs, shared by the shipped families; the engine side is its base class, ActorEngine.
+// step. Actor has parts marked by comments: hooks, verbs, the family checks; the engine side is its base class, ActorEngine.
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SOURCE = read('../src/game/actors/actor.ts');
 const DOC = read('../docs/authoring-enemies.md');
@@ -51,7 +51,7 @@ test('the four verb groups of the guide are the verbs of Actor', () => {
 
   assert.deepEqual(
     sorted(documentedNames(groups, true)),
-    sorted(actorMembers('// ---- The verbs', '// ---- Shared by the shipped families')),
+    sorted(actorMembers('// ---- The verbs', '// ---- For the family checks')),
   );
 });
 

@@ -52,7 +52,7 @@ export function* heavyKnockdown(player: PlayerActor): ActorSequence {
 export function* spinningHitReaction(player: PlayerActor): ActorSequence {
   const move = COMBAT_MOVES.spinningHitReaction;
 
-  player.restoreMusicAfterImpactSound();
+  player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
   player.face('backward');
   player.alignLinkedAnchor(move.alignPose);
@@ -82,7 +82,7 @@ export function* spinningHitReaction(player: PlayerActor): ActorSequence {
 export function* impactReaction(player: PlayerActor): ActorSequence {
   const move = COMBAT_MOVES.impactReaction;
 
-  player.restoreMusicAfterImpactSound();
+  player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
   player.alignLinkedAnchor(move.alignPose);
   yield player.presentFrame(move.struck);
@@ -100,7 +100,7 @@ export function* impactReaction(player: PlayerActor): ActorSequence {
 export function* deathAnimation(player: PlayerActor): ActorSequence {
   const move = COMBAT_MOVES.deathAnimation;
 
-  player.restoreMusicAfterImpactSound();
+  player.endHeldStrikeSound();
   player.setInterruption(Interruption.ByNothing);
 
   yield* player.presentFrames(move.fall);

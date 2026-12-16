@@ -54,6 +54,9 @@ const CYCLE_STEPS = new Set([
   // The pins saw the write of the interruption as a field write, not as a call; the detailed
   // record after the next call or yield still shows it.
   'setInterruption',
+  // The release half of clearBoundaryModeAndCheckExitBand; its write shows in the record the question
+  // after it takes.
+  'stopHoldingInsideField',
 ]);
 
 /**
@@ -86,6 +89,9 @@ const INLINED_HELPERS = new Set([
  */
 /** The names the pins recorded for actor methods that have since been renamed. */
 const RECORDED_NAMES = {
+  endHeldStrikeSound: 'restoreMusicAfterImpactSound',
+  // One call, which released the actor from the field and asked about the exit band, is two now.
+  isInExitBand: 'clearBoundaryModeAndCheckExitBand',
   // The flag was the call currentRoleIsFatty().
   tooHeavyToLift: 'currentRoleIsFatty',
   // The gorilla's signal to its arms was the linked-command bypass.
@@ -280,6 +286,11 @@ export function traceBehavior({
 
       if (name === 'countedPasses') {
         return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
+      }
+
+      // The scripted answer of the one call that was recorded stood in for all of it, the release too.
+      if (name === 'stopHoldingInsideField' && queues.clearBoundaryModeAndCheckExitBand?.length) {
+        return undefined;
       }
 
       if (
