@@ -72,24 +72,23 @@ function timeBonusMatrix() {
           const award = game.score.award.bind(game.score);
 
           // Each round adds ones, tens, hundreds in that order: the first of three is the ones.
-          game.score.award = (addition, redraw) => {
+          game.score.award = (addition) => {
             const isOnes = additions++ % 3 === 0;
+            const result = award(addition);
 
-            return award(addition, () => {
+            if (result.bonusLife) {
               inCorner ||= isOnes && player === 2;
-              redraw();
-            });
+              redraws++;
+            }
+
+            return result;
           };
 
           game.session.activePlayerOrdinal = player;
           game.session.active.lives = lives;
           setScore(game.session.active, score);
           setSeconds(game.session, seconds);
-          game.score.awardTimeBonus(game.session.stageSecondsRemaining, () => {
-            redraws++;
-
-            return game.hud.showActivePlayerLives();
-          });
+          game.score.awardTimeBonus(game.session.stageSecondsRemaining);
 
           if (inCorner) {
             continue;
@@ -121,13 +120,12 @@ function awardMatrix() {
     for (const lives of [0, 3, 4, 5]) {
       for (const start of starts) {
         const game = new GameComponents();
-        let redraws = 0;
 
         game.session.active.lives = lives;
         setScore(game.session.active, start);
         const low = (((points % 100) / 10) | 0) * 16 + (points % 10);
         const middle = ((Math.floor(points / 100) / 10) | 0) * 16 + (Math.floor(points / 100) % 10);
-        const result = game.score.award(additionOf({ low, middle }), () => redraws++);
+        const result = game.score.award(additionOf({ low, middle }));
 
         rows.push([
           points,
@@ -137,7 +135,7 @@ function awardMatrix() {
           result.bonusLife,
           result.lives,
           selectorOfCue(game.audio.playing),
-          redraws,
+          result.bonusLife ? 1 : 0,
         ]);
       }
     }

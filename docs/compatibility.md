@@ -202,7 +202,7 @@ These rules look odd but are verified; each is a named rule in `src/game/session
   at least 30 seconds (`GameParameters.stage`).
 - **Time bonus and lives bar.** An extra life earned during a ones addition (with fewer than five lives)
   redraws the lives bar, restarts the rounds at the lives drawn and adds 5,000 points on top of the
-  tens addition, for both players (`LivesBarRedrawRule` in `session/score.ts`). The original gave
+  tens addition, for both players (`PlayerScore.awardTimeBonus` in `session/score.ts`). The original gave
   player one that (the cell left of the bar, 0x50), and player two 7,300 and a stray glyph: see
   [Approved departures](#approved-departures-from-the-original). The cases are in
   `tests/pins/time-bonus/time-bonus-cases.mjs`; the ones that departed are in `time-bonus-departures.mjs`.
