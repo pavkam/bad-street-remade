@@ -6,7 +6,8 @@ import { GameParameters } from './parameters.js';
  *  - time: game updates (`hold`, frame durations) or seconds, where a value is thought of in
  *    seconds (an enemy's timeout); a second is `UPDATES_PER_SECOND` updates;
  *  - speed: world units per update.
- * Art measurements inside pose sheets stay in the bitmap's own pixels.
+ * Pose sheets state their numbers in world units too, whatever resolution their pictures are drawn at
+ * (the sheet's `artScale`); only the drawing code counts picture pixels.
  *
  * Time has four names, with these ratios (measured on the recordings of the original; tag
  * `dos-verification-v1`). A frame is the step an actor takes; an update is a third of it:
