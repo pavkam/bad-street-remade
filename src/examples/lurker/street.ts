@@ -4,7 +4,7 @@
 import { mafioso } from '../../game/actors/mafioso/spawn.js';
 import type { ActorFamily } from '../../game/actors/families.js';
 import type { EnemyCast } from '../../game/entities/entry.js';
-import { Ink } from '../../game/rendering/raster/sprite-colours.js';
+import { Ink } from '../../game/rendering/palette.js';
 import type { StreetPalette } from '../../game/streets/appearance.js';
 import type {
   StreetCheckpoint,

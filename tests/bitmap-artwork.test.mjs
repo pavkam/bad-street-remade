@@ -9,9 +9,8 @@ import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
-import { FILE_RGB } from '../dist/game/rendering/video-format.js';
 import { LEGACY_SPRITE_INKS } from './adapters/legacy-sprites.mjs';
-import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
+import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 
@@ -21,7 +20,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   const palette = LEGACY_SPRITE_INKS.map((ink) => {
     const entry = ORIGINAL_EGA_PALETTE[ink];
 
-    return FILE_RGB[(entry & 7) | ((entry >>> 1) & 8)];
+    return RGBI_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
   // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
