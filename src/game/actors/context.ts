@@ -1,4 +1,5 @@
 import type { ScorePlayer } from '../audio/score-player.js';
+import type { Facing } from '../entities/motion-rules.js';
 import type { EntityAssets } from '../entities/assets.js';
 import type { EntityKind } from '../entities/kinds.js';
 import type { EntityGeometry } from '../entities/geometry.js';
@@ -16,7 +17,25 @@ import type { PurseBonus } from './granny/purse-bonus.js';
 import type { EntityRoleDefinition } from './family-tables.js';
 import type { InteractionDefinition, InteractionId } from './interactions.js';
 import type { ActorSheets } from './sheets.js';
-import type { SharedByKind } from './shared-by-kind.js';
+
+/**
+ * What actors of one kind share, one value for all of them, as in the original (which held each
+ * once): a second actor starting one changes what the first still reads. Two grannies roll against
+ * the one chance; one gorilla's throw keeps every arm in the air swinging; two actors that reappear
+ * after a wait share where they come back and the facing they saved (they can be alive together,
+ * tests/effect-shared-values.test.mjs). The values keep what the last actor left in them, so a
+ * gorilla's flag or a granny's chance outlives the stage that set it.
+ */
+export interface SharedValues {
+  /** Every gorilla and every flying arm: while a gorilla is throwing, every arm in the air keeps swinging. */
+  armsKeepSwinging: boolean;
+  /** Every granny: the chance in percent that she throws her purse each time she looks; none until one sets it. */
+  throwChancePercent: number;
+  /** The effect actors that reappear: the facing an actor had when it last saved its action, to notice when it turns. */
+  facingSnapshot: Facing;
+  /** The effect actors that reappear: where an actor reappears and the steps left before it does. */
+  recovery: { x: number; ticksRemaining: number };
+}
 
 /**
  * Everything an actor may use of the game, and nothing else: this is the enemy-authoring surface.
@@ -34,8 +53,8 @@ export interface ActorContext {
   readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
   /** The five entity slots. */
   readonly entities: EntityPool;
-  /** The values all actors of a kind share. */
-  readonly sharedByKind: SharedByKind;
+  /** The values that actors of one kind share (see SharedValues). */
+  readonly shared: SharedValues;
   /** The other actors, by entity slot. */
   readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
   /** Spawning, changing an actor's size and taking an actor out of the street's room. */

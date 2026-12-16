@@ -169,11 +169,11 @@ export class GorillaActor extends CombatantActor {
   }
 
   keepArmsSwinging(): void {
-    this.game.sharedByKind.gorilla.armsKeepSwinging = true;
+    this.game.shared.armsKeepSwinging = true;
   }
 
   letArmsEnd(): void {
-    this.game.sharedByKind.gorilla.armsKeepSwinging = false;
+    this.game.shared.armsKeepSwinging = false;
   }
 
   /** The gorilla's blow lands as it touches down: the frame shakes briefly. */

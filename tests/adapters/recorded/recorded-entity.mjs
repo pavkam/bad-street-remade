@@ -325,11 +325,11 @@ export function setRecordedFrameDuration(entity, duration, copy) {
 export function legacySharedFields(shared, pool) {
   return {
     jumpMomentum: recordedJumpMomentum(pool),
-    linkedCommandBypass: shared.gorilla?.armsKeepSwinging,
+    linkedCommandBypass: shared.armsKeepSwinging,
     verticalPhase: lastHeightPhase(shared),
-    grannyThrowChancePercent: shared.granny?.throwChancePercent,
-    facingSnapshot: shared.effect?.facingSnapshot,
-    recovery: shared.effect?.recovery,
+    grannyThrowChancePercent: shared.throwChancePercent,
+    facingSnapshot: shared.facingSnapshot,
+    recovery: shared.recovery,
   };
 }
 

@@ -138,7 +138,7 @@ export class GrannyActor extends CombatantActor {
 
   /** The chance every granny rolls against (see `GrannyShared`). */
   get throwChancePercent(): number {
-    return this.game.sharedByKind.granny.throwChancePercent;
+    return this.game.shared.throwChancePercent;
   }
 
   /**
@@ -147,9 +147,7 @@ export class GrannyActor extends CombatantActor {
    * every granny rolls against it (tests/granny-shared-chance.test.mjs).
    */
   setPurseChanceForAllGrannies(): void {
-    this.game.sharedByKind.granny.throwChancePercent = purseThrowChancePercent(
-      this.game.purse.chanceSteps,
-    );
+    this.game.shared.throwChancePercent = purseThrowChancePercent(this.game.purse.chanceSteps);
   }
 
   /**

@@ -137,7 +137,7 @@ test('recovery owns a position and positive countdown rather than split bytes', 
   const effect = game.actors.get(0);
 
   effect.beginRecovery();
-  assert.deepEqual(game.cast.sharedByKind.effect.recovery, { x: 400, ticksRemaining: 31 });
+  assert.deepEqual(game.cast.shared.recovery, { x: 400, ticksRemaining: 31 });
   actor.x = 10;
   assert.deepEqual(effect.advanceRecovery(), { ticksRemaining: 30, finished: false });
   assert.equal(actor.x, 400);

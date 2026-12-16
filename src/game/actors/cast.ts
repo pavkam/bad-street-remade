@@ -10,8 +10,8 @@ import {
 import { checkFamilies } from './family-checks.js';
 import { knownNamesOf } from './names.js';
 import type { ActorClasses } from './registry.js';
-import type { ActorContext } from './context.js';
-import { newSharedByKind, type SharedByKind } from './shared-by-kind.js';
+import type { ActorContext, SharedValues } from './context.js';
+import { Facing } from '../entities/motion-rules.js';
 import type { ActorSpawn } from '../entities/entry.js';
 
 /**
@@ -30,8 +30,13 @@ export class Cast {
   readonly sheets: ActorContext['sheets'];
   readonly interactions: ActorContext['interactions'];
   readonly names: ActorContext['names'];
-  /** The values all actors of a kind share. */
-  readonly sharedByKind: SharedByKind = newSharedByKind();
+  /** The values that actors of one kind share, as a game starts. */
+  readonly shared: SharedValues = {
+    armsKeepSwinging: false,
+    throwChancePercent: 0,
+    facingSnapshot: Facing.Right,
+    recovery: { x: 0, ticksRemaining: 0 },
+  };
 
   constructor(families: readonly ActorFamily[]) {
     checkFamilies(families);
