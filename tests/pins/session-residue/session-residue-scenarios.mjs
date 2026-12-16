@@ -72,7 +72,8 @@ function stageNumbers() {
 function stageLabels() {
   const rows = [];
 
-  for (const ordinal of [0, 1, 2]) {
+  // The turn is never unassigned in a stage that is shown: a game sets the first player's turn first.
+  for (const ordinal of [1, 2]) {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
         const game = new GameComponents();

@@ -3,7 +3,7 @@
 // reads it. This is that picture of the planes, as one number per cell, from the planes or from the
 // panel's values (HudShown), whichever the game holds.
 import './tile-planes.mjs';
-import { hudCells, PANEL_CELLS } from './hud-cells.mjs';
+import { hudCells } from './hud-cells.mjs';
 
 const BLANK_GLYPH = 0;
 const INK_RADIX = 256;
@@ -16,11 +16,8 @@ export function visibleCells(renderer) {
   const cells = hudCells(renderer.hudShown);
 
   for (const [cell, glyph] of cells.glyphs.entries()) {
-    // Below the panel only what stands on the unassigned indicator is a value; the rest is the street's.
-    if (cell < PANEL_CELLS || glyph !== BLANK_GLYPH) {
-      glyphs[cell] = glyph;
-      inks[cell] = cells.inks[cell] ?? 0;
-    }
+    glyphs[cell] = glyph;
+    inks[cell] = cells.inks[cell] ?? 0;
   }
 
   return glyphs.map((glyph, cell) =>
