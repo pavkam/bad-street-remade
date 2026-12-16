@@ -45,7 +45,6 @@ The recorders below need the evidence checkout; the rest of `reference/` is desc
 
 - `artwork/`: reads the original's displayed streets and checks the street pictures against them ([README](artwork/README.md)).
 - `reference/`: the replay contract and candidate comparison, the recording of original observations ([observations](reference/observations/README.md)) and the input-only route search ([route-search](reference/route-search/README.md)).
-- `proofs/fault-check.mjs`: changes five rule values in the build (a damage, a percent, a timer, a random bound, a sound cue), one at a time, and shows that the rules check goes red for each.
 - `proofs/hit-extents.mjs`: the exhaustive comparison of the original's hit tests with the game's world-unit form (a few minutes; `tests/hit-extents.test.mjs` runs a reduced domain).
 
 ## Original comparison
