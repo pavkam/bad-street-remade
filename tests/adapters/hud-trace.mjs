@@ -2,6 +2,7 @@
 // it asked to redraw, in order. Serves hud-trace.json, which pins what the HUD shows and when.
 import { createHash } from 'node:crypto';
 import './recorded/edge-mask-row.mjs';
+import { planeWithHud } from './recorded/planes-of-hud.mjs';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
 import { watchInvalidations } from './invalidations.mjs';
 import { GameComponents } from '../../dist/game/components.js';
@@ -27,13 +28,7 @@ export function traceHud(afterCall) {
   watchInvalidations(game, invalidate);
   const trace = [];
   const note = (label, result) => {
-    trace.push([
-      label,
-      sha(renderer.primaryTiles),
-      sha(renderer.overlayTiles),
-      rectangles,
-      result ?? null,
-    ]);
+    trace.push([label, sha(planeWithHud(renderer)), rectangles, result ?? null]);
     rectangles = [];
     afterCall?.(label, game);
   };

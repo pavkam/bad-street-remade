@@ -1,6 +1,6 @@
 import { Screen } from '../screen.js';
 import { HudView } from '../../ui/hud-view.js';
-import { hudInk, hudLayout } from '../../ui/hud-layout.js';
+import { hudLayout } from '../../ui/hud-layout.js';
 import { screenText } from '../../ui/screen-text.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -72,17 +72,7 @@ export class SceneSetup {
   }
 
   buildHudTileTemplate(): void {
-    const { primaryTiles, overlayTiles } = this.game.renderer;
-
-    primaryTiles.fill(0, 0, hudLayout.panelCells);
-    overlayTiles.fill(hudInk.blank, 0, hudLayout.panelCells);
     this.game.renderer.hudShown.reset();
-
-    for (const label of hudLayout.labels) {
-      primaryTiles.set(label.glyphs, label.at);
-      overlayTiles.fill(hudInk.text, label.at, label.at + label.glyphs.length);
-    }
-
     this.game.invalidateTiles(hudLayout.panel);
   }
 
