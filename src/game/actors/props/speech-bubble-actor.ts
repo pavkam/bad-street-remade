@@ -1,5 +1,5 @@
 import { GameParameters } from '../../parameters.js';
-import { STREET_LINE_ROW } from '../../world/playfield.js';
+import { STREET_ROW } from '../../world/playfield.js';
 import { moves } from './speech-bubble-moves.js';
 import { SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
@@ -52,7 +52,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   private placeAtBubbleHeight(): void {
-    this.state.y = STREET_LINE_ROW - GameParameters.effects.speechBubbleStartHeight;
+    this.state.y = STREET_ROW - GameParameters.effects.speechBubbleStartHeight;
   }
 
   private placeBesidePlayer(): number {

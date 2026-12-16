@@ -185,7 +185,7 @@ export interface Entity {
    * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
    * no size held and the row at the floor; the freeing writes only the role and the standing).
    */
-  onFloorLine: boolean;
+  onFloorRow: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: string | undefined;
   /** What the last render step left of this entity: what the hits and placement read. */
@@ -279,7 +279,7 @@ function startingEntities(startingPose: Pose): Entity[] {
     y: 0,
     facing: Facing.Right,
     standing: standingOf(ActorSize.Tall, 0),
-    onFloorLine: false,
+    onFloorRow: false,
     spawnPreset: undefined,
     seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.

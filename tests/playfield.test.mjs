@@ -11,7 +11,7 @@ test('every landmark has the value it had as a bare number', () => {
     {
       STREET_LEFT_EDGE: 24,
       PROP_ANCHOR_ABOVE_OWNER: 42,
-      STREET_LINE_ROW: 227,
+      STREET_ROW: 227,
       FLOOR_ROW: 236,
       PLAYER_RIGHT_EDGE: 292,
       OPPONENT_RIGHT_EDGE: 336,

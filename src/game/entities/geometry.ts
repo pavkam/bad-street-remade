@@ -239,6 +239,6 @@ export class EntityGeometry {
 
     // Only the player's variant stands on the floor row. (The original compared the lane, or for a
     // variant without one the variant's own number, with the player's number; no lane equals it.)
-    actor.onFloorLine = size === ActorSize.Player && actor.y === FLOOR_ROW;
+    actor.onFloorRow = size === ActorSize.Player && actor.y === FLOOR_ROW;
   }
 }
