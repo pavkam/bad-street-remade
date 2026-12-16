@@ -103,7 +103,7 @@ export class HighScores {
 
   /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; the finished entry. */
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<NameEntry> {
-    // The rank comes from `insertHighScore` (below the table's rows), so the row exists.
+    // The rank comes from `HighScoreTable.insert`, so the row exists.
     const typing = new NameEntry(rank, requiredAt(this.table.rows, rank));
 
     this.nameEntry = typing;

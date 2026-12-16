@@ -21,6 +21,9 @@ type Voices<T> = readonly [T, T, T];
 const VOICE_STEP_ORDER = [2, 1, 0] as const satisfies readonly Voice[];
 /** The speaker alternates between the music's outer voices; the inner voice never drives it. */
 const OUTER_VOICES = { first: 0, last: 2 } as const;
+
+type OuterVoice = (typeof OUTER_VOICES)[keyof typeof OUTER_VOICES];
+
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
 
@@ -175,7 +178,7 @@ export class ScorePlayer {
   private readonly firstEnvelope = new VoiceEnvelope();
   private readonly lastEnvelope = new VoiceEnvelope();
   /** The outer voice the speaker played last; the other has the next say when both ask. */
-  private speakerVoiceCursor: number = OUTER_VOICES.first;
+  private speakerVoiceCursor: OuterVoice = OUTER_VOICES.first;
 
   /** The music's parts, one per voice; the first is the lead the other voices follow. */
   readonly music = titleParts(SCORE_INSTRUMENTS);
