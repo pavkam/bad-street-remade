@@ -224,8 +224,9 @@ export class EntityGeometry {
    * The player's height frame: whether the player stands on the floor line. The original also kept a
    * height-driven frame for every other actor (three frames for each two rows it hung above its
    * ground row, at most 60), but only the player's is read (see docs/removed-actor-routines.md), so
-   * the others' are computed on the test side. An actor that hangs above the street line still has
-   * its picture marked as changed, as the original's update marked it.
+   * the others' are computed on the test side. Every actor with shared artwork (one that stands on
+   * the street line too, which hangs 0 above it) still has its picture marked as changed, as the
+   * original's update marked it.
    */
   updateEntityFrameFromHeight(entity: number): void {
     const actor = this.entities.slot(entity);
