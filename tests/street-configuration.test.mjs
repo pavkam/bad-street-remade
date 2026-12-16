@@ -7,9 +7,8 @@ import { scoreOf } from './adapters/session-probe.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/streets/appearance.js';
-import { Ink } from '../dist/game/rendering/raster/sprite-colours.js';
-import { FILE_RGB } from '../dist/game/rendering/video-format.js';
-import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
+import { Ink } from '../dist/game/rendering/palette.js';
+import { ORIGINAL_EGA_PALETTE, RGBI_RGB } from './adapters/ega-registers.mjs';
 
 test('street lookup returns authored definitions and preserves startup metadata', () => {
   const game = new GameComponents();
@@ -62,7 +61,7 @@ test('named scene colors match the actual game palette rather than standard BIOS
     const entry = ORIGINAL_EGA_PALETTE[slot];
     const color = (entry & 7) | ((entry >>> 1) & 8);
 
-    assert.equal(FILE_RGB[color], rgb);
+    assert.equal(RGBI_RGB[color], rgb);
   }
 });
 

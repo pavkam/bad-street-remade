@@ -1,7 +1,7 @@
 // A street written from docs/authoring-streets.md alone, to see whether the guide is enough: the grey
 // stoops' picture and restart points, a palette of its own, a minute on the clock and no enemy, so a
 // player who only walks right reaches the end gate. Where it stands in the order is the caller's.
-import { Ink } from '../../game/rendering/raster/sprite-colours.js';
+import { Ink } from '../../game/rendering/palette.js';
 import type { StreetPalette } from '../../game/streets/appearance.js';
 import type {
   StreetCheckpoint,
