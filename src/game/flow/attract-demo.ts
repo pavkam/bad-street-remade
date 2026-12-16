@@ -19,7 +19,7 @@ export class AttractDemo {
    * table the demo ends on keeps counting the same value: from what is left when the demo's player
    * died, or, from 0, reloaded to `attractDemo.repeatDurationPolls`.
    */
-  pollsLeft = 0;
+  private pollsLeft = 0;
 
   constructor(private readonly game: AttractDemoContext) {}
 
@@ -35,7 +35,7 @@ export class AttractDemo {
   async checkExit(): Promise<FlowStep> {
     const state = this.game.components;
 
-    if (state.session.mode.kind !== 'attract') {
+    if (!state.session.isDemo) {
       return 'continue';
     }
 
