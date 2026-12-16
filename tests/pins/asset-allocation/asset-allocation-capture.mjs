@@ -243,9 +243,11 @@ export function captureAssetAllocation() {
       fresh.entities.items[slot].artwork = variantAt(variant);
     }
 
-    const result = fresh.entities.checkSpawnCapacityAndFindSlot();
+    const entity = fresh.entities.findSpawnEntity();
+    // The recording also holds how many actors hold shared artwork.
+    const owners = fresh.entities.items.filter((actor) => actor.artwork?.shared === true).length;
 
-    capacity.push(`${result.available}:${result.slot}:${result.occupiedAssets}`);
+    capacity.push(`${entity !== undefined}:${entity?.slot}:${owners}`);
   }
 
   // 7. The bomb and the extra-life heart cannot both exist, and neither can other props.

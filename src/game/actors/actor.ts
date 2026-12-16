@@ -274,20 +274,15 @@ export abstract class Actor {
   }
 
   launch(spawn: LinkedSpawn): boolean {
-    const free = this.game.entities.findFreeEntitySlot();
+    const created = this.game.entities.findFreeEntity();
 
     if (
-      !free.found ||
-      !this.game.entityAssets.initializeEntityFromDescriptor(
-        this.game.entities.slot(free.slot),
-        spawn.preset,
-        spawn.behavior,
-      ).accepted
+      created === undefined ||
+      !this.game.entityAssets.initializeEntityFromDescriptor(created, spawn.preset, spawn.behavior)
+        .accepted
     ) {
       return false;
     }
-
-    const created = this.game.entities.slot(free.slot);
 
     created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
