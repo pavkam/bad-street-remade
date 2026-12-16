@@ -6,7 +6,7 @@ export class StageClock {
   /** Whole seconds left; the panel shows them as three decimal digits. */
   secondsRemaining = 0;
   /** Updates left until the clock shows the next second; reloaded when it reaches zero. */
-  updatesToNextSecond = 0;
+  private updatesToNextSecond = 0;
 
   /** Updates pass: the countdown to the next second runs down, to zero and no further. */
   advance(updates: number): void {

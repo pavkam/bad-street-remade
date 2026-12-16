@@ -150,7 +150,8 @@ function opponentPanel() {
   for (const liveMask of [0, 1, 2, 5, 17, 31]) {
     for (const slot of [255, 0, 1, 3, 4, 5]) {
       for (const previous of [255, 0, 3]) {
-        for (const cleared of [false, true]) {
+        // The panel is blank exactly while the previous slot is none: the other pairs no play reaches.
+        for (const cleared of [previous === 255]) {
           for (const countdown of [0, 3]) {
             const game = new GameComponents();
             const { hud, entities, renderer } = game;

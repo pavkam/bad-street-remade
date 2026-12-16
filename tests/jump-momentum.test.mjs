@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PlayerMovementMoves } from '../dist/game/actors/player/movement.js';
+import { selectJumpArc } from '../dist/game/actors/player/movement.js';
 import { GameParameters } from '../dist/game/parameters.js';
 
 // The arc a jump takes for every momentum the player can hold when he jumps, against the original's
@@ -13,11 +13,11 @@ test('every starting jump momentum picks the original arc and saturates at 255',
 
   for (let momentum = 0; momentum < 256; momentum++) {
     const player = { jumpMomentum: momentum };
-    const moves = new PlayerMovementMoves({ game: { sharedByKind: { player } } });
+    const actor = { game: { sharedByKind: { player } } };
     const after = Math.min(momentum + 65, 255);
     const expected = after < 195 ? 'lowTuck' : after < 255 ? 'highRaised' : 'lowRaised';
 
-    assert.equal(moves.selectJumpArc(arcs), expected, `momentum ${String(momentum)}`);
+    assert.equal(selectJumpArc(actor, arcs), expected, `momentum ${String(momentum)}`);
     assert.equal(player.jumpMomentum, after);
   }
 });

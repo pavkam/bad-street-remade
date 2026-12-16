@@ -1,7 +1,7 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
-import type { ActorSequence } from '../actor.js';
+import { Impact, Interruption, SpawnBehavior } from '../action.js';
+import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
@@ -9,25 +9,13 @@ const choices = GameParameters.enemies.gorilla;
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.approach.bind(this), 'spawn:default');
-      case SpawnBehavior.Patrol:
-        return this.select(this.boundaryApproach.bind(this), 'spawn:Patrol');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.approach(),
+    [SpawnBehavior.Patrol]: () => this.boundaryApproach(),
+  };
 
-  override impactResponse(impact: Impact): ActionSelection | undefined {
-    switch (impact) {
-      case Impact.Lift:
-        return undefined;
-      default:
-        return super.impactResponse(impact);
-    }
-  }
+  /** Not lifted. */
+  protected override readonly unanswered = [Impact.Lift];
 
   protected *approach(): ActorSequence {
     for (;;) {

@@ -27,6 +27,7 @@ export const firstStreet = {
   // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
   enemyReach: 54,
   fastMomentum: false,
+  strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
   colors: DEFAULT_STREET_PALETTE,
 } as const satisfies StreetDefinition;

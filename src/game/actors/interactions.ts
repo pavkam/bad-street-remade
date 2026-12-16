@@ -1,36 +1,12 @@
-import type { Impact } from './action.js';
+import { Impact } from './action.js';
 
 /**
- * Hit definitions, named by the move that delivers them. The first fourteen are the player's hits
+ * Hit definitions, named by the move that delivers them. The first thirteen are the player's hits
  * (one per impact); the rest belong to one attacker each. A family brings the names of its own.
  */
 export const InteractionId = {
-  /** The player's hit that delivers a Knockdown impact. */
-  Knockdown: 'knockdown',
-  /** The player's hit that delivers a Linked impact. */
-  Linked: 'linked',
-  /** The player's hit that delivers a Airborne impact. */
-  Airborne: 'airborne',
-  /** The player's hit that delivers a Lift impact. */
-  Lift: 'lift',
-  /** The player's hit that delivers a Combination impact. */
-  Combination: 'combination',
-  /** The player's hit that delivers a Light impact. */
-  Light: 'light',
-  /** The player's hit that delivers a Stagger impact. */
-  Stagger: 'stagger',
-  /** The player's hit that delivers a Knockback impact. */
-  Knockback: 'knockback',
-  /** The player's hit that delivers a Forward impact. */
-  Forward: 'forward',
-  /** The player's hit that delivers a Upper impact. */
-  Upper: 'upper',
-  /** The player's hit that delivers a HeldStrike impact. */
-  HeldStrike: 'held-strike',
-  /** The player's hit that delivers a Low impact. */
-  Low: 'low',
-  /** The player's hit that delivers a Transform impact. */
-  Transform: 'transform',
+  /** The player's hits: each is named for the impact it delivers (`Impact`), in the same order. */
+  ...Impact,
   /** The mafioso blade's horizontal (upper) cut. */
   BladeUpperCut: 'blade-upper-cut',
   /** The mafioso blade's diagonal (lower) cut. */

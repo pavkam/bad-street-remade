@@ -102,8 +102,7 @@ player, and the last rank, each in CGA and EGA.
 
 What it does not cover: a score reaches the name entry only through this seed (which score asks for a name is the
 session pins' part); the original keeps the active score's cells as scratch while a score is inserted, which no
-picture shows, so they are not compared; the stage-start card of the second player is 25 renders in the original and
-30 in the game (#1010), and the test leaves those five renders out until that is corrected.
+picture shows, so they are not compared.
 
 ### The sound, frame by frame
 
@@ -154,9 +153,9 @@ These rules look odd but are verified; each is a named rule in `src/game/session
 - **Player turn.** Ordinals 1 and 2 trade places on a lost life. The original swapped them with an
   exclusive-or of 3, which also maps 0 to 3; ordinal 0 (no game) never reaches the swap
   (`tests/player-ordinal.test.mjs`).
-- **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit counts from whole tens of
-  seconds minus the checkpoint penalty (0, 30, 40, 60), at least 30 seconds
-  (`GameParameters.stage`).
+- **Stage counter.** Two digits, wrapping to 0 after 99; the street's time limit, a whole number of seconds from 1 to 999
+  (the clock panel has three digits), counts down from its value minus the checkpoint penalty (0, 30, 40, 60),
+  at least 30 seconds (`GameParameters.stage`).
 - **Time bonus and lives bar.** The lives-bar redraw feeds its cell into the tens addition, so player two
   with five lives ends 49,999 points / 2 lives / 1 s at 57,304 and player one at 55,004
   (`tests/pins/time-bonus/time-bonus-cases.mjs`).
@@ -193,12 +192,12 @@ not re-record the original.
 `npm run prepare:archive -- <directory>` makes a prepared archive: a clone of the tag whose revision and seven original
 files are checked, with its packages installed and the reference built. `npm run verify:archive -- --archive <directory>`
 builds this tree and runs, against that archive, the title and splash pixels, the street camera and its artwork, the street
-hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`) and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
+hit cues and end gates, the high-score name entry (recorded again and equal to `tests/fixtures/name-entry.json`), the stage cards, the stage count, two players, game over, the menu and demo, the keyboard and both cue recordings (all 23 cues, every phrasing step): the steps `verify:reference` runs
 first, from the same list (`tools/reference/archive.mjs`), so that a tool fault shows before the long replays.
 
 `npm run verify:reference` builds two temporary copies with their own lockfiles (the working tree
 including local edits, and the tag), runs the archived suite and the x86 recorder, compares the candidate
-against every recording and removes both copies. It takes about 40–60 minutes, longer when the machine is busy. When several agents share a
+against every recording and removes both copies. It takes tens of minutes, longer when the machine is busy. When several agents share a
 machine, run it under one lock so two references do not compete for the CPU, for example
 `/usr/bin/lockf -t 7200 /tmp/badstr-reference.lock npm run verify:reference`; the lock is a convention of
 shared machines, not part of the project. GitHub Actions runs `npm run verify`,
