@@ -36,8 +36,6 @@ export type EncounterScene = Pick<
   | 'pauseScrolling'
   | 'waitForEnemies'
   | 'resumeScrolling'
-  | 'advanceCheckpoint'
-  | 'resumeAtNextCheckpoint'
 >;
 
 /** Which enemies of a family: those that entered from one edge, or all of a one-entry family. */
@@ -89,8 +87,15 @@ export class Encounter extends Script<boolean> {
   protected override *execute(): ScriptSequence<boolean> {
     yield this.spawnPlayer();
 
-    for (const checkpoint of this.street.checkpoints.slice(this.firstCheckpoint)) {
-      yield* checkpoint.play(this);
+    const stretches = this.street.checkpoints.slice(this.firstCheckpoint);
+
+    for (const [index, stretch] of stretches.entries()) {
+      yield* stretch.play(this);
+
+      // A stretch that ends has earned the restart point that begins the next; the last earns none.
+      if (index < stretches.length - 1) {
+        this.game.session.active.checkpoint++;
+      }
     }
   }
 
@@ -127,11 +132,6 @@ export class Encounter extends Script<boolean> {
         entity.timeout.passed = true;
       }
     }
-  }
-
-  /** Earns the next restart point: the checkpoint is the player's, not the street's. */
-  advanceCheckpoint(): void {
-    this.game.session.active.checkpoint++;
   }
 
   private spawnPlayer(): ScriptSignal {
@@ -199,14 +199,9 @@ export class Encounter extends Script<boolean> {
     this.encounter.scrollGate = 'encounter-paused';
   }
 
-  /** Release the scroll gate without earning the checkpoint yet; a spawn may sit between the two. */
+  /** Releases the scroll gate. */
   resumeScrolling(): void {
     this.encounter.scrollGate = 'scrolling';
-  }
-
-  resumeAtNextCheckpoint(): void {
-    this.resumeScrolling();
-    this.advanceCheckpoint();
   }
 
   private absoluteProgressWait(column: number): ScriptSignal {

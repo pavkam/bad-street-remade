@@ -57,7 +57,6 @@ export const ninthStreet = street({
         // Scrolling resumes before the leftovers time out, and the checkpoint is earned last.
         scene.resumeScrolling();
         scene.triggerEnemyTimeouts();
-        scene.advanceCheckpoint();
       },
     },
     {
@@ -82,7 +81,7 @@ export const ninthStreet = street({
           yield scene.waitForEnemies(fatty, 'Clear the fatties');
         } while (yield scene.repeatWhileEnemiesRemain(gorilla, 'Gorilla reinforcements'));
 
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {

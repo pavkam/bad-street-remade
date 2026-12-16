@@ -39,7 +39,6 @@ export const sixthStreet = street({
 
         yield scene.spawn(mafioso, 'Repeated mafioso', repeatedFromRight);
         // This street has no fight that pauses scrolling; the checkpoint simply follows the wave.
-        scene.advanceCheckpoint();
       },
     },
     {

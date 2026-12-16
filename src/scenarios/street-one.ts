@@ -43,7 +43,7 @@ export const firstStreet = street({
         scene.pauseScrolling();
         yield scene.spawn(mafioso, 'Checkpoint guard', rushFromRight);
         yield scene.waitForEnemies(mafioso, 'Clear the checkpoint', fromRight);
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {

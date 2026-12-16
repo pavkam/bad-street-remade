@@ -39,7 +39,6 @@ export const fifthStreet = street({
         // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
         scene.resumeScrolling();
         yield scene.spawn(scalper, 'Checkpoint scalper');
-        scene.advanceCheckpoint();
       },
     },
     {
@@ -65,7 +64,6 @@ export const fifthStreet = street({
         scene.resumeScrolling();
         scene.triggerEnemyTimeouts();
         yield scene.spawn(scalper, 'Checkpoint scalper');
-        scene.advanceCheckpoint();
       },
     },
     {
