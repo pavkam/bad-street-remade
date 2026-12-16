@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { ScorePlayer } from '../dist/game/audio/score-player.js';
 import { PlayingPart } from '../dist/game/audio/playing-part.js';
 import { GameComponents } from '../dist/game/components.js';
-import { NOMINAL_TICKS_PER_SECOND } from '../dist/game/clock.js';
 import score from '../dist/game/audio/compiled-score.js';
 import { soundCue } from '../dist/game/audio/score.js';
 import { SoundCueId } from '../dist/game/audio/sound-cues.js';
@@ -38,7 +37,6 @@ function compare(cue, actual) {
 }
 
 test('all cue requests, interruptions, repeated calls and exact real-time pitch', async () => {
-  assert.equal(NOMINAL_TICKS_PER_SECOND, 18);
   const actual = await capture('.');
 
   assert.deepEqual(Object.keys(actual), Object.keys(expected));

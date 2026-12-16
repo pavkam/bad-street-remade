@@ -3,7 +3,6 @@ import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents, randomInteger } from '../dist/game/components.js';
-import { waitNominalSecondsOrKey, waitTimerTickChanges } from '../dist/game/clock.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
   const random = t.mock.method(Math, 'random', () => 0);
@@ -30,42 +29,6 @@ test('native randomness uses Math.random and supports deliberate injection', (t)
 
   assert.equal(game.randomInteger(7), 6);
   assert.deepEqual(bounds, [7]);
-});
-
-test('native timing uses full monotonic ticks, handles pauses and accepts zero waits', async () => {
-  const game = new GameComponents();
-  let tick = 65536;
-  let waits = 0;
-  const clock = {
-    readTick: () => tick,
-    async waitForNextTick(previous) {
-      assert.equal(previous, tick);
-      waits++;
-
-      return ++tick;
-    },
-  };
-
-  assert.equal(await waitTimerTickChanges(clock, 0), 65536);
-  assert.equal(waits, 0);
-  assert.equal(await waitTimerTickChanges(clock, 2), 65538);
-  game.timing.lastClockTick = tick;
-  assert.equal((await game.timing.paceGameFrame(clock)).waited, true);
-  assert.equal(game.timing.gameFrameCounter, 1);
-  tick += 100000;
-  const paused = await game.timing.paceGameFrame(clock);
-
-  assert.equal(paused.elapsed, 1, 'a suspended tab does not accumulate a huge backlog');
-  game.timing.elapsedTickAccumulator = 40;
-  assert.equal((await game.timing.paceGameFrame(clock)).reset, true);
-  assert.deepEqual(await waitNominalSecondsOrKey(clock, 0, () => 'c'), {
-    key: undefined,
-    remaining: 0,
-  });
-  assert.deepEqual(await waitNominalSecondsOrKey(clock, 1, () => '\r'), {
-    key: '\r',
-    remaining: 18,
-  });
 });
 
 test('the speaker is asked for frequencies, cycles pending voices and silences an empty mix', () => {

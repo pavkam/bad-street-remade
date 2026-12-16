@@ -1,4 +1,3 @@
-import { waitNominalSecondsOrKey } from '../clock.js';
 import type { BadstrGame } from '../controller.js';
 import { GameParameters } from '../parameters.js';
 import type { IndexedBitmap } from '../../resources.js';
@@ -45,10 +44,15 @@ export class Lobby {
 
   /** Shows a picture for so many seconds, or until a key. */
   private async showPicture(picture: IndexedBitmap, seconds: number): Promise<void> {
-    const { environment } = this.game;
+    this.game.environment.present(picture);
 
-    environment.present(picture);
-    await waitNominalSecondsOrKey(environment.clock, seconds, () => this.game.pollKey());
+    for (let left = seconds * GameParameters.clock.framesPerSecond; left > 0; left--) {
+      await this.game.waitTick();
+
+      if (this.game.pollKey() !== undefined) {
+        return;
+      }
+    }
   }
 
   /**

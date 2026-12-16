@@ -70,7 +70,7 @@ test('the game parameters keep their original values', () => {
         backAttack: { weight: 3 },
       },
     },
-    clock: { maxContiguousTickGap: 9, frameBacklogReset: 18 },
+    clock: { framesPerSecond: 18, maxFramesBehind: 9 },
     audio: {
       outputVolume: 0.1,
       highPassHertz: 80,

@@ -26,7 +26,6 @@ import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
 import { DemoPlayer } from './lobby/demo.js';
 import { HighScoreTable } from './lobby/high-scores.js';
-import { GameTiming } from './clock.js';
 import { type GameArtwork, spritesWithPictures } from '../resources.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
@@ -96,7 +95,6 @@ export class GameComponents {
   /** What the status panel shows. */
   readonly hud: GameHud;
   readonly stage: StageDirector;
-  readonly timing = new GameTiming();
   readonly highScores = new HighScoreTable();
   constructor(options: GameOptions = {}) {
     this.streets = options.streets ?? ORIGINAL_STREETS;
