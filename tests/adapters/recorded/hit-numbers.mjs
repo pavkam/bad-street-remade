@@ -44,7 +44,7 @@ const GUARD = {
   heightBottom: -30,
   near: 26,
   far: 66,
-  action: Impact.Guard,
+  action: 'guard',
   damage: 0,
 };
 

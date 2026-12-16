@@ -1,6 +1,7 @@
 import { ActionMode, type Impact } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
+import { ENTITY_CAPACITY } from './entity-slots.js';
 import { Facing } from './motion-rules.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
@@ -198,7 +199,7 @@ export class EntityGeometry {
         : { found: false };
     }
 
-    for (let candidate = 4; candidate >= 0; candidate--) {
+    for (let candidate = ENTITY_CAPACITY - 1; candidate >= 0; candidate--) {
       if (
         this.entities.slot(candidate).role === undefined ||
         candidate === player ||

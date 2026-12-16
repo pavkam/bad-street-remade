@@ -8,7 +8,7 @@ import {
 } from '../dist/game/actors/combat/transform.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 
-// A struck enemy takes the narrow artwork, then the wide curled one, and goes back to the artwork it
+// A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
 // had before the transformation: when the hit ends, and when the actor leaves the street while
 // transformed (both go through restoreTransformedAsset). Artworks are the recorded variant numbers.
 const ARTWORKS_AFTER_EACH_UPDATE = [4, 4, 4, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];
@@ -29,7 +29,7 @@ function run(reaction, updates, artwork) {
   });
 }
 
-test('a transformation narrows, curls, and is restored to the artwork before it', () => {
+test('a transformation narrows, goes into the fight cloud, and is restored to the artwork before it', () => {
   const { actor, artwork } = mafioso();
   const began = artwork();
 
@@ -54,7 +54,15 @@ test('a second transformation during the first restores the artwork the first le
   run(transformedHitReaction(actor), 14, artwork);
   const second = run(transformedHitReaction(actor), 14, artwork);
 
-  assert.deepEqual(second.slice(0, 5), [2, 2, 2, 0, 2], 'the second narrows and curls again');
+  assert.deepEqual(
+    second.slice(0, 5),
+    [2, 2, 2, 0, 2],
+    'the second narrows and goes into the fight cloud again',
+  );
   restoreTransformedAsset(actor).next();
-  assert.equal(artwork(), 2, 'the curled artwork the first one left it with, not the original');
+  assert.equal(
+    artwork(),
+    2,
+    'the fight cloud artwork the first one left it with, not the original',
+  );
 });

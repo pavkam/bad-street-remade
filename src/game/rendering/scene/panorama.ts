@@ -1,3 +1,4 @@
+import { CGA_PALETTE_ENTRIES, ColourEntry } from '../cga-ink.js';
 import { Screen } from '../screen.js';
 import { copyPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
@@ -25,7 +26,8 @@ const COLUMN_PIXELS = TileGrid.PixelTileWidth;
  * the same period there is the same rule applied without a frame of its own.
  */
 const SCENERY_LOOP_COLUMNS = 230;
-const CGA_INKS = [0, 3, 5, 7];
+/** The sixteen-colour table entry of each CGA ink, in the shipped palette, without the intense bit. */
+const CGA_INKS = [ColourEntry.black, ...CGA_PALETTE_ENTRIES.one];
 const EGA_INKS = EGA_RGB.map((rgb) => CGA_RGB.indexOf(rgb));
 
 /** The display index of each ink a profile draws with: the first palette slot that holds it. */

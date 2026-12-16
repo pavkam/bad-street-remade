@@ -1,0 +1,90 @@
+// Poses the game gives a family as its own that the recordings know as a pose of another sheet. The
+// original numbered poses by their place in one table laid end to end, and a part that reached a pose
+// by the player's own pose number showed whatever sheet's pose that number landed on: the thrown purse
+// showed the karate hands' blasts, the invisible projectile the scalper's pictures, the speech bubble
+// the crouched rider, the flying heart's blast the invisible projectile's blank. The game now gives each
+// family the pose it shows (same picture, same hurt box); the recordings and their pins still name the
+// pose the number reached, and the stand-in is not a pose of the recorded tables.
+import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { EntityKind } from '../../../dist/game/entities/kinds.js';
+
+const STAND_INS = {
+  [`${EntityKind.GrannyPurse}/BlastDiagonal`]: { kind: EntityKind.KarateHands, name: 'Diagonal' },
+  [`${EntityKind.GrannyPurse}/BlastHorizontal`]: {
+    kind: EntityKind.KarateHands,
+    name: 'Horizontal',
+  },
+  [`${EntityKind.InvisibleProjectile}/ScalperUpright`]: {
+    kind: EntityKind.Scalper,
+    name: 'WalkUpright',
+  },
+  [`${EntityKind.InvisibleProjectile}/ScalperWide`]: { kind: EntityKind.Scalper, name: 'WalkWide' },
+  [`${EntityKind.FlyingHeart}/Burst`]: { kind: EntityKind.InvisibleProjectile, name: 'Hidden' },
+  [`${EntityKind.SpeechBubble}/RiderCrouched`]: {
+    kind: EntityKind.Motorcyclist,
+    name: 'RideCrouched',
+  },
+};
+
+/** The recorded pose a game pose stands for, or the pose itself (`{ kind, name }`). */
+export function recordedIdentity({ kind, name }) {
+  return STAND_INS[`${String(kind)}/${name}`] ?? { kind, name };
+}
+
+// Poses the recordings number that the game no longer has: the invisible scalper's last five blank
+// frames. Nothing in the game or in the original shows them (docs/removed-actor-routines.md, "The
+// invisible scalper's last five poses"), but they hold their places in the recorded order, so every
+// later number stays what it was. Their geometry is as the game had it.
+const BLANK = { image: 'blank.bmp', artScale: 1 };
+const NO_PICTURE = { bearing: 0, width: 0, bottomInset: 0, height: 0 };
+const removedPose = (hurt) => ({ ...BLANK, anchor: 48, hurt, drawn: NO_PICTURE });
+
+const REMOVED_POSES = {
+  [EntityKind.InvisibleScalper]: [
+    ['BlankE', removedPose({ near: 10, far: 34, floor: 24, ceiling: 80 })],
+    ['BlankF', removedPose({ near: 8, far: 26, floor: 28, ceiling: 80 })],
+    ['BlankG', removedPose({ near: 16, far: 28, floor: 28, ceiling: 80 })],
+    ['BlankH', removedPose({ near: 16, far: 28, floor: 28, ceiling: 80 })],
+    ['BlankI', removedPose({ near: 14, far: 28, floor: 28, ceiling: 80 })],
+  ],
+};
+
+/** The recordings gave a pose that draws nothing the 1 x 1 picture `blank.bmp`. */
+function withRecordedImage(pose) {
+  return pose.image === undefined ? { ...pose, image: BLANK.image } : pose;
+}
+
+/** The poses of a sheet the recordings have: its poses but the stand-ins, then the removed ones. */
+export function recordedPoseEntries(kind, sheet) {
+  return [
+    ...Object.entries(sheet.poses)
+      .filter(([name]) => !(`${String(kind)}/${name}` in STAND_INS))
+      .map(([name, pose]) => [name, withRecordedImage(pose)]),
+    ...(REMOVED_POSES[kind] ?? []),
+  ];
+}
+
+/** The `{ kind, name }` of a removed pose object, which no sheet holds, or undefined. */
+export function removedIdentity(pose) {
+  for (const [kind, removed] of Object.entries(REMOVED_POSES)) {
+    const found = removed.find(([, candidate]) => candidate === pose);
+
+    if (found !== undefined) {
+      return { kind, name: found[0] };
+    }
+  }
+
+  return undefined;
+}
+
+/** The pose object a recorded `{ kind, name }` stands for: the game's own, or the removed pose. */
+export function recordedPose({ kind, name }) {
+  return (
+    REMOVED_POSES[kind]?.find(([removed]) => removed === name)?.[1] ?? actorPoses[kind].poses[name]
+  );
+}
+
+/** The same pose with the picture the recordings gave it (a pose that draws nothing had one). */
+export function recordedSpritePose(identity) {
+  return withRecordedImage(recordedPose(identity));
+}

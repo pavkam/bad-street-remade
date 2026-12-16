@@ -16,8 +16,8 @@
         "width": 32,
         "height": 24,
         "images": {
-          "cga": "grey-stoops-checkpoint-cga.png",
-          "ega": "grey-stoops-checkpoint-ega.png"
+          "cga": "grey-stoops-first-checkpoint-cga.png",
+          "ega": "grey-stoops-first-checkpoint-ega.png"
         }
       }
     }

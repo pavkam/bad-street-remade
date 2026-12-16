@@ -19,7 +19,6 @@ export const Impact = {
   Upper: 'upper',
   HeldStrike: 'held-strike',
   Low: 'low',
-  Guard: 'guard',
   Transform: 'transform',
 } as const;
 export type Impact = (typeof Impact)[keyof typeof Impact];

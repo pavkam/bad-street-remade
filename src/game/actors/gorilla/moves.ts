@@ -85,10 +85,10 @@ export const moves = {
     windUp: step(poses.KnuckleStand, { speed: 7.5 }),
   },
   swingArms: {
-    reachFirst: step(attackPoses.ArmFirst, { stop: true }),
-    holdFirst: step(attackPoses.ArmFirst, { hold: 2 }),
-    reachSecond: step(attackPoses.ArmSecond),
-    holdSecond: step(attackPoses.ArmSecond, { hold: 2 }),
+    reachFirst: step(attackPoses.ArmLevel, { stop: true }),
+    holdFirst: step(attackPoses.ArmLevel, { hold: 2 }),
+    reachSecond: step(attackPoses.ArmRaised),
+    holdSecond: step(attackPoses.ArmRaised, { hold: 2 }),
     hit: { definition: InteractionId.Arms, anchor: null },
   },
 } as const;

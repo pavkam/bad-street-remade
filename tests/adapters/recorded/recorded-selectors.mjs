@@ -8,6 +8,7 @@ import {
   selectorOfPose,
 } from './pose-numbers.mjs';
 import { recordedHurt } from './recorded-hurt.mjs';
+import { recordedPoseEntries } from './pose-stand-ins.mjs';
 import { RECORDED_POSE_ORDER, recordedPoseName } from './pose-order.mjs';
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
 import { formerImage } from './pose-pictures.mjs';
@@ -90,7 +91,7 @@ export function framesOf(sheet) {
 export function recordedSheet(sheet) {
   return {
     poses: Object.fromEntries(
-      Object.entries(sheet.poses).map(([name, pose]) => [
+      recordedPoseEntries(sheet.folder, sheet).map(([name, pose]) => [
         recordedPoseName(sheet.folder, name),
         recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
       ]),

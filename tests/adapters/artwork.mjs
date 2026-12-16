@@ -4,12 +4,20 @@ import { RECORDED_SPRITE_FILES } from './recorded/pose-numbers.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { decodeIndexedBitmap } from '../../tools/bitmap.mjs';
 
+/** The 1 x 1 picture the recordings gave every pose that draws nothing; the game has none. */
+const RECORDED_BLANK = 'blank.bmp';
+
 /**
  * Test adapter: the sprites (a Map or a record by image name) in the order of the poses, which is
  * the global image number the renderer and the pinned fixtures use.
  */
 export function inPoseOrder(sprites) {
-  const get = (name) => (sprites instanceof Map ? sprites.get(name) : sprites[name]);
+  const get = (name) =>
+    name === RECORDED_BLANK
+      ? bitmapFile(`sprites/${RECORDED_BLANK}`)
+      : sprites instanceof Map
+        ? sprites.get(name)
+        : sprites[name];
 
   return RECORDED_SPRITE_FILES.map(get);
 }
@@ -20,5 +28,10 @@ export function loadRuntimeArtwork() {
 
 /** A picture file under assets/graphics, decoded as the build decodes it. */
 export function bitmapFile(file) {
-  return decodeIndexedBitmap(readFileSync(`assets/graphics/${file}`), file);
+  const path =
+    file === `sprites/${RECORDED_BLANK}`
+      ? `tests/fixtures/${RECORDED_BLANK}`
+      : `assets/graphics/${file}`;
+
+  return decodeIndexedBitmap(readFileSync(path), file);
 }
