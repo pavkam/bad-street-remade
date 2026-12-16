@@ -1,53 +1,24 @@
 import { LOW_NIBBLE_MASK } from '../../encoding.js';
-import { hudLines } from '../../ui/hud-picture.js';
-import { Picture, SPECIAL_TILE_COLOR_BIT } from '../video-format.js';
-import { type TextPlace, writeText } from '../text-writer.js';
+import { hudBars, hudLines } from '../../ui/hud-picture.js';
+import { hudPictureKey } from '../../ui/hud-pictures.js';
+import { Picture } from '../video-format.js';
+import { writeText } from '../text-writer.js';
+import { copyPicture } from '../copy-picture.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
 
-/** The pixels a pair of neighbouring glyph pixels name: two bits, the left pixel's the high one. */
-const PAIR_ENTRIES = 4;
-
 /**
- * Paint a run of four-colour cells (the bars): each pair of neighbouring glyph pixels is one of
- * four entries (the background, the two scene foregrounds and the ink's own colour), and both
- * picture pixels of the pair take its colour.
+ * Paint the status panel into the picture, over the scene's background: its lines of text (see
+ * `hudLines`) with the text writer, then its bars (see `hudBars`) by copying their pictures.
  */
-function writeBars(
-  picture: IndexedBitmap,
-  glyphs: readonly IndexedBitmap[],
-  tiles: readonly number[],
-  place: TextPlace,
-  colors: readonly number[],
+export function paintHud(
+  renderer: SceneRenderer,
+  pictures: ReadonlyMap<string, IndexedBitmap>,
+  buffers: VideoBuffers,
 ): void {
-  for (const [index, tile] of tiles.entries()) {
-    const glyph = glyphs[tile];
-
-    if (glyph === undefined) {
-      throw new RangeError(`The font has no glyph ${String(tile)}`);
-    }
-
-    const left = (place.column + index) * glyph.width;
-    const top = place.row * glyph.height;
-
-    for (let y = 0; y < glyph.height; y++) {
-      for (let x = 0; x < glyph.width; x++) {
-        const pair = x - (x % 2);
-        const entry =
-          (glyph.pixels[y * glyph.width + pair] !== 0 ? PAIR_ENTRIES / 2 : 0) +
-          (glyph.pixels[y * glyph.width + pair + 1] !== 0 ? 1 : 0);
-
-        picture.pixels[(top + y) * picture.width + left + x] = colors[entry] ?? 0;
-      }
-    }
-  }
-}
-
-/** Paint the status panel's lines (see `hudLines`) into the picture, over the scene's background. */
-export function paintHud(renderer: SceneRenderer, buffers: VideoBuffers): void {
   // Before the artwork is loaded there is no font and the panel has nothing to show.
   if (renderer.glyphs.length === 0) {
     return;
@@ -56,18 +27,22 @@ export function paintHud(renderer: SceneRenderer, buffers: VideoBuffers): void {
   const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
 
   for (const line of hudLines(renderer.hudShown)) {
-    if ((line.ink & SPECIAL_TILE_COLOR_BIT) !== 0) {
-      writeBars(picture, renderer.glyphs, line.tiles, line.place, [
-        renderer.paletteBackground,
-        renderer.paletteForegroundA,
-        renderer.paletteForegroundB,
-        line.ink & (SPECIAL_TILE_COLOR_BIT ^ LOW_NIBBLE_MASK),
-      ]);
-    } else {
-      writeText(picture, renderer.glyphs, line.tiles, line.place, {
-        foreground: line.ink & LOW_NIBBLE_MASK,
-        background: SCENE_BACKGROUND_COLOR,
-      });
+    writeText(picture, renderer.glyphs, line.tiles, line.place, {
+      foreground: line.ink & LOW_NIBBLE_MASK,
+      background: SCENE_BACKGROUND_COLOR,
+    });
+  }
+
+  for (const bar of hudBars(renderer.hudShown)) {
+    const bitmap = pictures.get(hudPictureKey(bar.picture));
+
+    if (bitmap === undefined) {
+      throw new RangeError(`The panel has no picture ${bar.picture}`);
     }
+
+    copyPicture(picture, bitmap, {
+      left: bar.place.column * bitmap.width,
+      top: bar.place.row * bitmap.height,
+    });
   }
 }

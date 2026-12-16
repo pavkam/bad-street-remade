@@ -9,6 +9,7 @@ const TITLE_FILE = 'assets/graphics/title.png';
 const FONT_FILE = 'assets/graphics/font.png';
 const SPLASH_FILE = 'assets/graphics/splash.png';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
+const HUD_FOLDER = 'assets/graphics/hud';
 
 /**
  * The names of every picture below a folder, as the poses name them (`player/walk-wide`, the
@@ -103,14 +104,15 @@ function titlePicture(picture, file, size) {
 
 /**
  * Every picture the game ships, decoded and checked: the sprites (exactly the files the poses
- * name), the font cut into tiles, the publisher splash and the title picture. The pixels are
+ * name), the status panel's bar pieces (exactly the files it names), the font cut into tiles, the publisher splash and the title picture. The pixels are
  * one blob `data`; the rest says where each picture is in it.
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [font, { Screen }] = await Promise.all([
+  const [font, { Screen }, { hudPictureNames }] = await Promise.all([
     load('game/ui/font.js'),
     load('game/rendering/screen.js'),
+    load('game/ui/hud-pictures.js'),
   ]);
   const monochromeWidth = Screen.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
@@ -125,6 +127,19 @@ export async function shippedArtwork(root, spriteFiles) {
     throw new PictureError(
       `${SPRITE_FOLDER}/${name}.png`,
       'A pose names this picture but the file is missing',
+    );
+  }
+
+  const hudFiles = await bitmapNames(join(root, HUD_FOLDER));
+
+  for (const name of hudFiles.filter((file) => !hudPictureNames.includes(file))) {
+    throw new PictureError(`${HUD_FOLDER}/${name}.png`, 'The status panel names no such picture');
+  }
+
+  for (const name of hudPictureNames.filter((file) => !hudFiles.includes(file))) {
+    throw new PictureError(
+      `${HUD_FOLDER}/${name}.png`,
+      'The status panel names this picture but the file is missing',
     );
   }
 
@@ -143,6 +158,16 @@ export async function shippedArtwork(root, spriteFiles) {
 
     checkGameColours(sprite, file, palette);
     sprites[name] = packer.add(sprite);
+  }
+
+  const hud = {};
+
+  for (const name of hudPictureNames) {
+    const file = `${HUD_FOLDER}/${name}.png`;
+    const picture = decodeIndexedPng(await read(file), file);
+
+    checkGameColours(picture, file, palette);
+    hud[name] = packer.add(picture);
   }
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
@@ -168,7 +193,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const splashPixels = packer.addPixels(splash.pixels);
   const { data } = packer.finish();
 
-  return { data, glyphs, sprites, splash: splashPixels, title };
+  return { data, glyphs, sprites, hud, splash: splashPixels, title };
 }
 
 /** The esbuild plugin that serves `badstr:artwork`: the shipped pictures, decoded when the game is built. */

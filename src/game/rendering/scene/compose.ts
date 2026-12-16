@@ -292,7 +292,7 @@ export function composePicture(
     top: hudLayout.panel.bottom,
     bottom: Screen.hud.bottom,
   });
-  paintHud(renderer, buffers);
+  paintHud(renderer, sprites, buffers);
   renderer.useStagePalette();
   renderer.drawBackgroundRectangle(buffers, {
     left: 0,

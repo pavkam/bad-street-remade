@@ -8,6 +8,10 @@ import { hudLayout } from '../../dist/game/ui/hud-layout.js';
 import { Screen } from '../../dist/game/rendering/screen.js';
 
 /** The digest of the panel's rows of the composed picture after each call, by the call's label. */
+const hudPictures = new Map(
+  [...BUNDLED_ARTWORK.hud].map(([name, picture]) => [`hud/${name}`, picture]),
+);
+
 export function panelPictures() {
   const pictures = {};
   const buffers = createVideoBuffers();
@@ -24,7 +28,7 @@ export function panelPictures() {
     }
 
     renderer.glyphs = BUNDLED_ARTWORK.glyphs;
-    composePicture(renderer, new Map(), buffers);
+    composePicture(renderer, hudPictures, buffers);
 
     const rows = buffers.video.subarray(0, hudLayout.panel.bottom * Screen.width);
 
