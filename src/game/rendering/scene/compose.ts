@@ -66,8 +66,11 @@ interface PlacedSprite {
 
 /**
  * The player's origin correction is taken whenever its drawn pose changes, and kept in between
- * (found by comparing recorded frames: it is not derived from the current pose). An empty slot
- * forgets the drawn pose, so the next frame takes it again.
+ * (found by comparing recorded frames: it is not derived from the current pose). It is taken when
+ * the picture is composed, because only then has this update's geometry said whether the player
+ * stands on the floor line; at the moment the pose is shown that is still last update's answer
+ * (taking it there changes 75 recorded presents). An empty slot forgets the drawn pose, so the
+ * next frame takes it again.
  */
 function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: boolean): number {
   const origin = renderer.playerOrigin;
