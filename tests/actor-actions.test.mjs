@@ -43,7 +43,13 @@ test('projectile follow-ups use the linked target recovery policy for physical i
   }
 
   for (const impact of Object.values(Impact)) {
-    player.control.lastSelection = player.impactResponse(impact);
+    const response = player.impactResponse(impact);
+
+    if (response === undefined) {
+      continue;
+    }
+
+    player.control.lastSelection = response;
     assert.equal(actor.linkedActorAllowsFollowup(), true, `impact ${impact}`);
   }
 });

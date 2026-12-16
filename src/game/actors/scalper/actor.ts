@@ -1,7 +1,7 @@
 import { moves } from './moves.js';
 import { tuning } from './tuning.js';
 import { toByte } from '../../encoding.js';
-import { ActionMode, type ActionSelection, Impact, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Entity } from '../../entities/pool.js';
 import { Actor, type ActorSequence } from '../actor.js';
@@ -28,7 +28,7 @@ export abstract class ScalperBaseActor extends Actor {
     }
   }
 
-  override impactResponse(impact: Impact): ActionSelection {
+  override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
         return this.select(this.patrol.bind(this), 'impact:Knockdown', {
@@ -63,7 +63,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   protected *patrol(): ActorSequence {
-    this.state.actionMode = ActionMode.Locked;
+    this.setInterruption(Interruption.ByNothing);
     this.clearLinkAndConditionallyPlaceEntityOnRight();
     this.face('linked');
     this.watchForPlayer();

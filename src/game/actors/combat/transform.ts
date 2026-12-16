@@ -1,4 +1,3 @@
-import { ActionMode } from '../action.js';
 import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -80,7 +79,6 @@ function* enterFightCloud(
 export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
   const move = COMBAT_MOVES.transformedHitReaction;
 
-  actor.state.actionMode = ActionMode.Locked;
   actor.face('attacker');
   yield actor.presentFrame(move.flinch);
   actor.alignLinkedAnchor(move.alignPose);

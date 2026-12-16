@@ -1,5 +1,5 @@
 import { moves } from './hands-moves.js';
-import { ActionMode, type ActionSelection, SpawnBehavior } from '../action.js';
+import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -8,9 +8,13 @@ export class KarateHandsActor extends EffectActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.firstLinkedImpact.bind(this), 'spawn:default');
+        return this.select(this.firstLinkedImpact.bind(this), 'spawn:default', {
+          interruption: Interruption.ByNothing,
+        });
       case SpawnBehavior.SecondaryImpact:
-        return this.select(this.secondLinkedImpact.bind(this), 'spawn:SecondaryImpact');
+        return this.select(this.secondLinkedImpact.bind(this), 'spawn:SecondaryImpact', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -19,7 +23,6 @@ export class KarateHandsActor extends EffectActor {
   protected *firstLinkedImpact(): ActorSequence {
     const move = moves.firstLinkedImpact;
 
-    this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });
@@ -37,7 +40,6 @@ export class KarateHandsActor extends EffectActor {
   protected *secondLinkedImpact(): ActorSequence {
     const move = moves.secondLinkedImpact;
 
-    this.state.actionMode = ActionMode.Locked;
     this.react('always', () => !this.linkedCommandMatches(), {
       create: () => this.finishLinkedImpact(),
     });

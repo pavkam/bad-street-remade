@@ -24,7 +24,6 @@ import { EntityKind } from '../entities/kinds.js';
 import type { SpawnPreset } from '../entities/spawn-presets.js';
 import {
   type ActionIdentity,
-  ActionMode,
   type ActionPolicy,
   type ActionSelection,
   type ActorBehavior,
@@ -32,6 +31,7 @@ import {
   type ActorSignal,
   createActorControl,
   type Impact,
+  Interruption,
   LinkedState,
   type RequestPolicy,
   sameIdentity,
@@ -139,22 +139,24 @@ export abstract class Actor {
 
   abstract initialBehavior(mode: SpawnBehavior): ActionSelection;
 
-  impactResponse(impact: Impact): ActionSelection {
-    return this.unsupportedResponse(`impact:${impact}`);
+  /** What a blow of this kind does to the actor; none (the default) when it does not react to it. */
+  impactResponse(_impact: Impact): ActionSelection | undefined {
+    return undefined;
   }
 
-  signalResponse(signal: ActorSignal): ActionSelection {
-    return this.unsupportedResponse(`signal:${signal}`);
+  /** What a signal does to the actor; none (the default) when it does not react to it. */
+  signalResponse(_signal: ActorSignal): ActionSelection | undefined {
+    return undefined;
   }
 
-  /** The action an actor takes when its stamina is gone. */
+  /** The action an actor takes when its stamina is gone: it lands and carries on. */
   deathResponse(): ActionSelection {
-    return this.unsupportedResponse('death');
+    return this.select(this.restoreAssetAndRefresh.bind(this), 'death');
   }
 
-  /** The action an actor takes when the stage's timer runs out on it. */
+  /** The action an actor takes when the stage's timer runs out on it: it lands and carries on. */
   timeoutResponse(): ActionSelection {
-    return this.unsupportedResponse('timeout', {
+    return this.select(this.restoreAssetAndRefresh.bind(this), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
@@ -285,7 +287,7 @@ export abstract class Actor {
 
     const created = this.game.entities.slot(free.slot);
 
-    created.actionMode = ActionMode.Locked;
+    created.actionMode = Interruption.ByNothing;
     created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
     created.direction = this.state.direction;
     this.game.actors.create(free.slot).linkedTo(this.state);
@@ -397,11 +399,11 @@ export abstract class Actor {
   ): ActionSelection {
     return {
       ...policy,
+      interruption: policy.interruption ?? Interruption.ByAnything,
       allowsLinkedFollowup: policy.allowsLinkedFollowup ?? true,
       identity: typeof identity === 'string' ? { kind: 'intent', name: identity } : identity,
       behavior: {
         create: behavior,
-        acceptsRequest: policy.acceptsRequest ?? true,
       },
     };
   }
@@ -427,6 +429,14 @@ export abstract class Actor {
 
   stopReaction(phase: ReactionPhase): void {
     this.reactions.remove(phase);
+  }
+
+  /**
+   * Changes, from this point of the action on, what may interrupt it. A selection declares it for
+   * the whole action; this is for a move whose answer changes in the middle.
+   */
+  setInterruption(interruption: Interruption): void {
+    this.state.actionMode = interruption;
   }
 
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
@@ -532,6 +542,7 @@ export abstract class Actor {
     this.control.pending = null;
     this.control.immediate = false;
     this.control.death = 'none';
+    this.setInterruption(selection.interruption);
     this.beginBehavior(selection.behavior);
     // Fixed recovery resumes with the neutral selection until an interruption replaces it.
     this.control.resumeSelection = this.initialBehavior(SpawnBehavior.Default);
@@ -556,7 +567,7 @@ export abstract class Actor {
     }
 
     const interruptible =
-      this.state.actionMode < ActionMode.Locked ? this.reactions.fire('interruptible') : null;
+      this.state.actionMode < Interruption.ByNothing ? this.reactions.fire('interruptible') : null;
 
     if (interruptible) {
       if (interruptible.setAside) {
@@ -613,18 +624,13 @@ export abstract class Actor {
     this.control.pending = { selection: this.signalResponse(signal), policy };
   }
 
-  requestImpact(impact: Impact): void {
-    this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
+  /** Whether a blow of this kind lands on the actor: whether it has a reaction to it. */
+  reactsToImpact(impact: Impact): boolean {
+    return this.impactResponse(impact) !== undefined;
   }
 
-  protected unsupportedResponse(
-    identity: string | ActionIdentity,
-    policy: ActionPolicy = {},
-  ): ActionSelection {
-    return this.select(this.restoreAssetAndRefresh.bind(this), identity, {
-      ...policy,
-      acceptsRequest: false,
-    });
+  requestImpact(impact: Impact): void {
+    this.control.pending = { selection: this.impactResponse(impact), policy: 'forced' };
   }
 
   get streetId(): number {
