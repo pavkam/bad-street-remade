@@ -22,7 +22,7 @@ export interface TileContext {
   readonly invalidateTiles: InvalidateTiles;
 }
 
-/** The first cell and the number of cells of the opponent's stamina gauge, the one group whose picture lags its plane. */
+/** The first cell and the number of cells of the opponent's stamina gauge, the one group whose picture lags what it holds. */
 const GAUGE = { first: hudLayout.stamina.opponent, count: hudLayout.stamina.segments } as const;
 
 /** A camera step reveals four byte columns at the right edge. */
@@ -34,9 +34,9 @@ const REVEALED_COLUMNS = 4;
  * request (the gauge's frame is written in the filled ink silently) keeps its old picture until
  * a later frame's rectangle covers it. This class keeps the rectangle and what the gauge's cells
  * show, a segment at a time; it is the only place that does, so removing the file and its calls
- * makes the gauge show the planes at once.
+ * makes the gauge show its values at once.
  *
- * Comparing every presented picture of every recorded tape with the planes found no other cell
+ * Comparing every presented picture of every recorded tape with the panel's values found no other cell
  * whose picture lags (the clock's digits wait for the street instead, see `HudShown`; the stage
  * start message is repainted at once, its writer being still-camera and repainted in its first
  * frame).
@@ -47,7 +47,7 @@ export class RepaintBox {
 
   constructor(private readonly hud: HudShown) {}
 
-  /** Fold a rectangle a tile writer asked to have redrawn into the box. */
+  /** Fold a rectangle the panel asked to have repainted into the box. */
   invalidate(rectangle: TileRectangle): void {
     const { box } = this;
 
@@ -66,16 +66,16 @@ export class RepaintBox {
 
     if (box.top < Screen.hud.bottom && box.bottom <= Screen.hud.bottom) {
       if (renderingEnabled) {
-        this.showPlanesInBox();
+        this.showGaugeInBox();
       }
 
       Object.assign(box, EMPTY_BOX);
     }
   }
 
-  /** At the end of the frame the picture takes the planes of the cells inside the box, which is then empty. */
+  /** At the end of the frame the picture takes the gauge's cells inside the box, which is then empty. */
   repaintAtFrameEnd(): void {
-    this.showPlanesInBox();
+    this.showGaugeInBox();
     Object.assign(this.box, EMPTY_BOX);
   }
 
@@ -93,7 +93,7 @@ export class RepaintBox {
     box.bottom = Screen.height;
   }
 
-  private showPlanesInBox(): void {
+  private showGaugeInBox(): void {
     const { box } = this;
     const lastRow = Math.floor((Math.min(box.bottom, Screen.height) - 1) / TileGrid.TileHeight);
     const firstRow = Math.floor(box.top / TileGrid.TileHeight);

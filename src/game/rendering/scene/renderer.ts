@@ -4,16 +4,12 @@
  * player's origin correction. The picture is composed whole each frame (`compose.ts`): the panel's
  * rows from its record, the street from its panorama, then the sprites.
  */
-import { Screen } from '../screen.js';
 import { HitResponse } from './hit-response.js';
 import { EdgeMaskTiles } from './edge-mask.js';
-import { TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
-import { paintStreetLine, type StreetEntry } from './panorama.js';
+import type { StreetEntry } from './panorama.js';
 import { BackdropText } from '../../ui/backdrop-text.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
-import { fillPixels } from '../pixels.js';
-import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { RepaintBox, type TileRectangle } from './repaint-box.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
@@ -39,7 +35,7 @@ export interface SceneRendererParts {
   readonly labels: ScreenLabels;
 }
 
-/** SceneRenderer owns the tile planes, invalidation and held cells, and the draw of a rectangle's background. */
+/** SceneRenderer holds what the scene keeps between frames: the street, the repaint box, the backdrop text, the sprite memory and the hit response. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   glyphs: readonly IndexedBitmap[] = [];
@@ -110,43 +106,7 @@ export class SceneRenderer {
     this.propDoubledLines = false;
   }
 
-  /**
-   * Draw the background of `area` (byte columns and lines) into the picture: the street's panorama
-   * below the status panel, or where there is no street, and in the panel's rows, the plain
-   * `background` colour. Columns are painted in whole tiles.
-   */
-  drawBackgroundRectangle(buffers: VideoBuffers, area: TileRectangle, background: number): void {
-    const right = Math.min(area.right, TileGrid.Columns * TileGrid.SceneTileWidth);
-    const bottom = Math.min(area.bottom, TileGrid.Rows * TileGrid.TileHeight);
-
-    if (area.left >= right || area.top >= bottom) {
-      return;
-    }
-
-    const first =
-      Math.floor(area.left / TileGrid.SceneTileWidth) *
-      TileGrid.SceneTileWidth *
-      Screen.pixelsPerColumn;
-    const last =
-      Math.ceil(right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth * Screen.pixelsPerColumn;
-
-    for (let line = area.top; line < bottom; line++) {
-      if (this.street && line >= Screen.street.top) {
-        paintStreetLine(
-          this.street,
-          this.parts.camera.viewportLeftUnits,
-          buffers,
-          line,
-          first,
-          last,
-        );
-      } else {
-        fillPixels(buffers.video, lineOffset(line) + first, last - first, background);
-      }
-    }
-  }
-
-  /** Fold a rectangle the tile writers asked to have redrawn into the repaint box. */
+  /** Fold a rectangle the panel asked to have repainted into the repaint box. */
   invalidate(rectangle: TileRectangle): void {
     this.repaintBox.invalidate(rectangle);
   }
@@ -162,7 +122,7 @@ export class SceneRenderer {
     this.repaintBox.repaintBeforeScroll(this.renderingEnabled);
   }
 
-  /** The picture takes the planes of the cells inside the box. */
+  /** At the frame's end the picture takes what the panel shows in the cells inside the box. */
   refreshShownInk(): void {
     this.repaintBox.repaintAtFrameEnd();
   }

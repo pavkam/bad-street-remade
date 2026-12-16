@@ -50,13 +50,3 @@ export interface SpriteMemory {
   /** Byte columns its HUD-rows part lags behind the rest, from street scrolls it did not follow. */
   hudLag: number;
 }
-
-/** The position of the tile walk over the current rectangle. */
-export interface TileCursor {
-  tileLine: number;
-  tileRow: number;
-  colorRow: number;
-  firstTileColumn: number;
-  rectangleWidth: number;
-  paletteRow: number;
-}

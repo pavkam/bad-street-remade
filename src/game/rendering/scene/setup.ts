@@ -16,7 +16,7 @@ import type { TileContext } from './repaint-box.js';
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
 
-/** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
+/** What the scene setup reads of the game: the scene renderer's records, the street's stage and camera, the entities and the session's HUD facts. */
 export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
