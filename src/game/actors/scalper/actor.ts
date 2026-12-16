@@ -140,19 +140,14 @@ export abstract class ScalperBaseActor extends Actor {
    */
   override linkedTo(other: Entity): void {
     super.linkedTo(other);
-    this.state.hadEncounter = other.slot >= 1;
+    this.hadEncounter = other.slot >= 1;
   }
 
-  /** Whether the scalper has had an encounter: every scalper knows from its spawn on. */
-  private get hadEncounter(): boolean {
-    const { hadEncounter } = this.state;
-
-    if (hadEncounter === undefined) {
-      throw new Error('A scalper knows from its spawn whether it has had an encounter');
-    }
-
-    return hadEncounter;
-  }
+  /**
+   * Whether the scalper has had an encounter. Only a scalper has one, and the spawn links it to the
+   * player before anything reads it, so it belongs to the actor, which lives as long as the occupant.
+   */
+  private hadEncounter = false;
 
   /** Forgets the encounter and says whether there had been one near the player. */
   forgetEncounter(): boolean {
@@ -186,7 +181,7 @@ export abstract class ScalperBaseActor extends Actor {
     const near = this.horizontalPlayerDistance() < choices.nearRange;
 
     if (near) {
-      this.state.hadEncounter = true;
+      this.hadEncounter = true;
     }
 
     return near;

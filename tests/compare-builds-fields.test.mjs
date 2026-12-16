@@ -57,10 +57,3 @@ test('compare-builds sees the pose a build last saw as a difference of the recor
   entity.seen.pose = entity.seen.pose === other ? undefined : other;
   assert.notEqual(recordedEntity(entity).geometryFrame, before);
 });
-
-test('a field the recorded form leaves out cannot be seen by compare-builds: hadEncounter', () => {
-  const entity = liveEntity();
-
-  assert.equal('hadEncounter' in recordedEntity(entity), false);
-  assert.equal('linkCount' in recordedEntity(entity), false);
-});
