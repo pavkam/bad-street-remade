@@ -430,7 +430,7 @@ Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` 
 
 ### What `Actor` offers
 
-All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in three parts: the hooks a family writes, the verbs its moves call, and the engine side (marked internal) with which the roster runs the script. A family never calls or overrides the engine side.
+All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), read top to bottom in two parts: the hooks a family writes and the verbs its moves call. It extends `ActorEngine` (`src/game/actors/actor-engine.ts`), the side with which the roster starts, runs and replaces the script. A family never calls or overrides the engine side.
 
 **Hooks** (you write them; only `initialBehavior` is required):
 
