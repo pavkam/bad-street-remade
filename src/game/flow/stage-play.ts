@@ -1,4 +1,4 @@
-import { SCENE_BACKGROUND_COLOR, STREET_GROUND_COLOR } from '../rendering/scene/setup.js';
+import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
 import { type Street, streetById } from '../streets/street.js';
 import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
@@ -148,7 +148,8 @@ export class StagePlay {
     this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     const entryColumn = this.state.background.enterStreet(street);
 
-    this.state.renderer.backgroundColor = STREET_GROUND_COLOR;
+    // The plain ground of every street: what shows where a street picture has no art, before it enters.
+    this.state.renderer.backgroundColor = Ink.darkGrey;
     this.state.stage.advanceEncounters();
     this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
     this.state.frames.showSelectedPoses();
