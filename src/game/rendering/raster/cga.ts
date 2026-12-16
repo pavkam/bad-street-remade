@@ -1,3 +1,4 @@
+import { CgaInk } from '../cga-ink.js';
 import { Ink } from './sprite-colours.js';
 import { requiredAt } from '../../encoding.js';
 import { checker, type Dither, ditherPixel, lines, solid } from './dither.js';
@@ -11,22 +12,28 @@ import type { SceneRenderer } from '../scene/renderer.js';
  * (the odd-line half of a pattern is at colour + 16 in the DOS game's table).
  */
 const TILE_DITHER_BY_INK: Readonly<Record<keyof typeof Ink, Dither>> = {
-  black: solid(0),
-  white: solid(3),
-  red: checker(0, 2),
-  cyan: solid(1),
-  magenta: lines([0, 1, 0, 1], [2, 0, 2, 0]), // different on each line
-  green: solid(1),
-  blue: solid(2),
-  yellow: solid(3),
-  lightRed: solid(1),
-  brown: lines([2, 2, 2, 2], [0, 0, 0, 0]), // magenta lines over black ones
-  lightRedAlt: checker(3, 2),
-  darkGrey: solid(2),
-  lightGrey: solid(1),
-  lightGreen: checker(1, 3),
-  lightBlue: checker(1, 3),
-  lightCyan: solid(0),
+  black: solid(CgaInk.black),
+  white: solid(CgaInk.white),
+  red: checker(CgaInk.black, CgaInk.magenta),
+  cyan: solid(CgaInk.cyan),
+  magenta: lines(
+    [CgaInk.black, CgaInk.cyan, CgaInk.black, CgaInk.cyan],
+    [CgaInk.magenta, CgaInk.black, CgaInk.magenta, CgaInk.black],
+  ), // different on each line
+  green: solid(CgaInk.cyan),
+  blue: solid(CgaInk.magenta),
+  yellow: solid(CgaInk.white),
+  lightRed: solid(CgaInk.cyan),
+  brown: lines(
+    [CgaInk.magenta, CgaInk.magenta, CgaInk.magenta, CgaInk.magenta],
+    [CgaInk.black, CgaInk.black, CgaInk.black, CgaInk.black],
+  ), // magenta lines over black ones
+  lightRedAlt: checker(CgaInk.white, CgaInk.magenta),
+  darkGrey: solid(CgaInk.magenta),
+  lightGrey: solid(CgaInk.cyan),
+  lightGreen: checker(CgaInk.cyan, CgaInk.white),
+  lightBlue: checker(CgaInk.cyan, CgaInk.white),
+  lightCyan: solid(CgaInk.black),
 };
 
 /** The same patterns indexed by the tile colour (0 to 15). */

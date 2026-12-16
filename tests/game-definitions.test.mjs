@@ -1,4 +1,5 @@
 import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
+import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { RECORDED_INTERACTIONS } from './adapters/recorded/hit-numbers.mjs';
 import { impactNumber } from './adapters/recorded/event-numbers.mjs';
 import { recordedRoles, recordedVariantTable } from './adapters/recorded/recorded-variants.mjs';
@@ -32,8 +33,8 @@ test('the assembled game definitions and their numbering are unchanged', () => {
   );
   const roles = recordedRoles(RECORDED_KINDS.map((kind) => rolesOf(FAMILIES)[kind]));
   // Every pose in global order, each naming its own picture as it did before poses shared files.
-  const frames = RECORDED_SHEETS.flatMap(([, , sheet]) =>
-    Object.entries(sheet.poses).map(([name, pose]) =>
+  const frames = RECORDED_SHEETS.flatMap(([, kindName, sheet]) =>
+    recordedPoseEntries(kindName, sheet).map(([name, pose]) =>
       recordedHurt(sheet, name, { ...pose, image: formerImage(sheet, name) }),
     ),
   );

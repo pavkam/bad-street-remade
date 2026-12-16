@@ -4,6 +4,7 @@
 // the entity wears (the pose it shows relative to that sheet's start is how the original numbered
 // a pose of another sheet that a part reached by number: see actors/pose-ref.ts).
 import { actorPoses } from '../../../dist/game/actors/sheets.js';
+import { recordedPose } from './pose-stand-ins.mjs';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { FAMILIES, rolesOf } from '../../../dist/game/actors/families.js';
 import {
@@ -23,7 +24,7 @@ function firstNumberOfSheet(kind) {
 }
 
 function poseObject({ kind, name }) {
-  return actorPoses[kind].poses[name];
+  return recordedPose({ kind, name });
 }
 
 /** The global image number of a pose (255 for none). */
@@ -38,7 +39,7 @@ export function poseOfRecordedFrame(number) {
   return found === undefined ? undefined : poseObject(found);
 }
 
-/** The selector of the pose an entity of `role` selected: relative to its sheet, or absolute for a curled one. */
+/** The selector of the pose an entity of `role` selected: relative to its sheet, or absolute for a fight cloud one. */
 export function recordedSelectorOf(pose, role) {
   if (pose === undefined) {
     return UNINITIALIZED_NUMBER;
@@ -50,11 +51,11 @@ export function recordedSelectorOf(pose, role) {
   }
 
   const identity = identityOfPose(pose);
-  const curled =
+  const fightCloud =
     identity.kind === EntityKind.Mafioso &&
     selectorOfPose(EntityKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR;
 
-  return curled
+  return fightCloud
     ? selectorOfPose(EntityKind.Player, identity)
     : numberOfPose(identity) - firstNumberOfSheet(ROLES[role]?.sheet ?? identity.kind);
 }
@@ -70,7 +71,7 @@ export function poseOfRecordedSelector(selector, role) {
       poseOfNumber(
         selector -
           (FIRST_ABSOLUTE_SELECTOR -
-            numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' })),
+            numberOfPose({ kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' })),
       ),
     );
   }

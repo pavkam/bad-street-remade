@@ -57,6 +57,11 @@ export function composeEntitySprites(
       throw new RangeError('An entity with a picture to draw has no pose');
     }
 
+    // A pose that draws nothing holds the actor's place only.
+    if (pose.image === undefined) {
+      continue;
+    }
+
     const bitmap = sprites.get(pose.image);
 
     if (bitmap === undefined) {

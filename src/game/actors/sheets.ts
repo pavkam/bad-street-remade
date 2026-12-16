@@ -65,4 +65,6 @@ export const SHIPPED_SHEETS: ActorSheets = { poses: actorPoses, sheetOfPose };
 export const INITIAL_POSE: Pose = actorPoses[EntityKind.Player].poses.WalkWide;
 
 /** Every pose's bitmap. */
-export const spriteFiles: readonly string[] = spritePoses.map((pose) => pose.image);
+export const spriteFiles: readonly string[] = spritePoses.flatMap((pose) =>
+  pose.image === undefined ? [] : [pose.image],
+);

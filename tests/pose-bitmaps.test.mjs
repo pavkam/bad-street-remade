@@ -35,6 +35,10 @@ function opaqueBox(file) {
 test('every non-blank pose bitmap is cropped to its opaque pixels', () => {
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     for (const [name, pose] of Object.entries(sheet.poses)) {
+      if (pose.image === undefined) {
+        continue;
+      }
+
       const { box, width, rows } = opaqueBox(pose.image);
 
       if (box.right < 0) {

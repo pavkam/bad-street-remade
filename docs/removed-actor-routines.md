@@ -532,6 +532,47 @@ Removed from `src/game/actors/player/hits.ts` and `interactions.ts`: the player'
 
 Restore with `git show <parent of the commit adding this entry>:src/game/actors/player/hits.ts`.
 
+## The `Impact.Guard` impact and the held guard (#861)
+
+Removed from `src/game/actors/action.ts` (`Impact.Guard`), `combatant.ts` (its response), `combat/locomotion.ts`
+(`heldGuard` and the two frames `guardDuck` and `guardReady`), `player/actor.ts` (the player's response to the impact, a
+press of attack, up, down and left; the button combination itself is the player's input and stays), `player/moves.ts` (the
+`heldGuard` move table), `shared/pose-sheet.ts` (the roles `guardDuck` and `guardReady`) and `pose-ref.ts` (the seven
+fighters' borrowed poses for those roles).
+
+Writers traced:
+
+1. **TypeScript writers.** An actor receives an impact only through `requestImpact`, called with the impact a hit's
+   definition names (`InteractionId` hits), by `tools/compare-builds.mjs` (a random member of the build's impact list) and by
+   tests. The only hit that named `Impact.Guard` was removed with the entry "The `guard` hit" above (no move or actor named it;
+   its trace there). `rg "Impact.Guard|heldGuard|guardDuck|guardReady" src tools tests` at the parent commit finds the members
+   removed here, the test adapters, and `tests/yield-sequences.test.mjs` (two pins that run `heldGuard`).
+2. **Original, at tag `dos-verification-v1`.** Impact 23 is delivered by one descriptor, hit 12; agent-actors' trace on #847
+   (the Guard impact and the hit's entry) found no action program, data script or `definition:` literal that selects descriptor 12,
+   and no other writer of impact 23. Same limits as the hit's entry: the extractions the tag retained, not a fresh decode of
+   `game/badstr.exe`.
+3. **Players' side.** The player's response to the impact would have been selected only by an impact delivered to the player;
+   nothing delivers one.
+
+`compare-builds` leaves the member out of the impact list it draws from, so a build that still has it indexes the same list. The
+recorded numbering keeps the impact (`tests/adapters/recorded/event-numbers.mjs`), and the routine, with the roles it used and the
+poses they reached, lives on in `tests/adapters/recorded/held-guard.mjs` for the yield pins.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/actors/combat/locomotion.ts` (and the files above).
+
+## The invisible scalper's last five poses (`BlankE` to `BlankI`) (#861)
+
+Removed from `src/game/actors/scalper/poses.ts`: five blank poses of the `invisible-scalper` sheet (one for the body box of the others, four with a box of their own). The sheet's first four poses stay as `WalkUpright`, `WalkWide`, `WalkForward` and `OpenCoat`.
+
+Readers traced:
+
+1. **TypeScript.** At the parent commit `rg "Blank[E-I]" src tests tools` found the sheet, the recorded pose order and `recorded-hurt.mjs` (tests), and `BlankH` in `pose-ref.ts`: the pose Fatty showed ducking from the player's guard. That reader went with the guard impact (see "The `Impact.Guard` impact and the held guard"). No move names the others: the scalper's moves show the sheet through the roles `stance`, `walkSecond`, `walkThird` and `openCoat`, which are the first four poses.
+2. **Original, at tag `dos-verification-v1`.** The invisible scalper is an empty subclass of the scalper base (`src/game/actors/invisible-scalper.ts`) with no table of its own; `analysis/artwork.json` lists nine blank frames for it, which is how the sheet got nine poses. The scalper's script reads the frames of its own sheet by the four roles; a fifth to ninth frame could be reached only by a part that plays the player's pose numbers on this sheet, and the only such part found is the guard duck of Fatty (above). Same limits as the other entries: the extractions the tag retained, not a fresh decode of `game/badstr.exe`.
+
+The recordings number the poses in one table laid end to end, so removing five poses would move every later number. `tests/adapters/recorded/pose-stand-ins.mjs` keeps them (`REMOVED_POSES`, with the geometry the game had) in their place in the recorded order; the pose tables and numbers the pins digest are unchanged.
+
+Restore with `git show <parent of the commit adding this entry>:src/game/actors/scalper/poses.ts`.
+
 ## Player moves kept only for research: `shortPunch`, `alternatePunch` and `shortStrike`
 
 Removed from `src/game/actors/player/attacks.ts` (three routines of `PlayerAttackMoves`) and
@@ -592,7 +633,7 @@ Restore with `git show <the commit before this one>:src/game/actors/player/attac
 
 ## `framePhase` is the flag `poseChanged`
 
-Removed from `src/game/entities/motion-rules.ts`: `FramePhase = { Pending, Resolved }` and the entity's third value, "no phase yet" (the byte 255). The field is `Entity.poseChanged`: true while the selected pose has changed since the shown one was taken. Trace (`rg "framePhase|FramePhase"` at the parent commit): the only reader is `EntityFrames.updateEntitySpriteFrames` (`framePhase === Pending` copies the selected pose to the shown one), run once per update before `settlePoseChanges` turns every pending phase into resolved; the writers set Pending (a new selected pose, a changed facing, a height-lane artwork in `updateEntityFrameFromHeight`, a new entity from the pool's start or a shared-artwork allocation) or Resolved (the settle, a new actor's reset). Nothing reads 255: it differed from Resolved only for an actor that had selected no pose yet. The entity adapter (`tests/adapters/recorded/recorded-entity.mjs`) records a changed pose as 0, an unchanged one as 1 and an unchanged one with no selected pose as 255; the geometry, yield-sequence, lifecycle and entity pins, which hold those bytes, are unchanged.
+Removed from `src/game/entities/motion-rules.ts`: `FramePhase = { Pending, Resolved }` and the entity's third value, "no phase yet" (the byte 255). The field is `Entity.poseChanged`: true while the selected pose has changed since the shown one was taken. Trace (`rg "framePhase|FramePhase"` at the parent commit): the only reader is `EntityFrames.updateEntitySpriteFrames` (`framePhase === Pending` copies the selected pose to the shown one), run once per update, followed at once by the settle that turns every pending phase into resolved (the two are now one method, `EntityFrames.showSelectedPoses`); the writers set Pending (a new selected pose, a changed facing, a height-lane artwork in `updateEntityFrameFromHeight`, a new entity from the pool's start or a shared-artwork allocation) or Resolved (the settle, a new actor's reset). Nothing reads 255: it differed from Resolved only for an actor that had selected no pose yet. The entity adapter (`tests/adapters/recorded/recorded-entity.mjs`) records a changed pose as 0, an unchanged one as 1 and an unchanged one with no selected pose as 255; the geometry, yield-sequence, lifecycle and entity pins, which hold those bytes, are unchanged.
 
 ## The height frame of every actor but the player (#848)
 
@@ -611,11 +652,12 @@ exist; the pose is selected from the actor's pose names. Writers: 28ac (initiali
 
 Evidence: the counting copy over the 141 replay tests found non-zero values for enemies thousands of times (gorilla 2988,
 bulldog 1614, speech-bubble 578, granny 464, mafioso 468, karate-guy 328, motorcyclist 120, fatty 42, basket-baller 40), and none
-of them was read. The recorded `heightOffset` of every actor in `tests/replays/visible.mjs` is computed by
-`tests/adapters/recorded/recorded-height.mjs` (`trackHeightOffsets`, `recordedHeightOffset`), which follows each call of
+of them was read. The recorded `heightOffset` of every actor in `tests/replays/visible.mjs` (and the `animationFrame` of
+`recordedEntity`) is `recordedHeightFrame` of `tests/adapters/recorded/recorded-height.mjs`: importing it wraps each call of
 `updateEntityFrameFromHeight` and clears at the same places as the original (a new actor, a swapped artwork, a pool reset). Run
-side by side with the stored value, before the stored value was removed, the two agreed for every actor in every frame of 257
-replay and pin tests (27 test files). What this does not prove: that a stale picture from the skipped tile-cache rebuild at 1000:347c
-cannot occur; only the 88 recordings (and these replays) show that it does not.
+side by side with the stored value, before the stored value was removed, the two agreed for every live actor in every frame of
+the 88 recorded tapes (44 in each colour mode): 221,340 actor-frames compared, 67,592 of them with a height other than 0, 11,684 of
+those an actor other than the player. What this does not prove: that a stale picture from the skipped tile-cache rebuild at
+1000:347c cannot occur; only the 88 recordings (and these replays) show that it does not.
 
 Restore with `git show <the commit before this one>:src/game/entities/geometry.ts`.

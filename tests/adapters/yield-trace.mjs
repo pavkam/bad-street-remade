@@ -6,6 +6,7 @@ import {
 } from './buttons.mjs';
 import { recordedInteractionFar } from './recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
+import { recordedPoseName } from './recorded/pose-order.mjs';
 import { recordedEntity } from './recorded/recorded-entity.mjs';
 import { recordedVariants, variantNumber } from './recorded/recorded-variants.mjs';
 import {
@@ -151,7 +152,12 @@ function recordedPoses(value, kind) {
         selectorOfPose(EntityKind.Player, identity) >= FIRST_ABSOLUTE_SELECTOR
       )
         ? selectorOfPose(kind, identity)
-        : { borrowed: { sheet: kindNumber(identity.kind), pose: identity.name } },
+        : {
+            borrowed: {
+              sheet: kindNumber(identity.kind),
+              pose: recordedPoseName(identity.kind, identity.name),
+            },
+          },
   };
 }
 
