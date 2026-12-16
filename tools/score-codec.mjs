@@ -185,6 +185,7 @@ export function parseCue(file, text, patches) {
   const trackNames = new Set();
   const timedPatterns = new Set();
   let cueName;
+  let enterAfterSteps = 0;
   let block;
 
   for (const { words, fail } of lines(file, text)) {
@@ -204,6 +205,16 @@ export function parseCue(file, text, patches) {
       continue;
     }
 
+    if (op === 'enter') {
+      if (phrases.size > 0 || words.length !== 3 || words[1] !== 'after') {
+        fail('expected enter after <steps>, before the phrases');
+      }
+
+      enterAfterSteps = integer(words[2], 1, 1 << 20, fail);
+
+      continue;
+    }
+
     if (op === 'phrase' || op === 'track') {
       if (words.length !== 2) {
         fail(`expected ${op} name`);
@@ -218,7 +229,7 @@ export function parseCue(file, text, patches) {
 
         if (
           phrases.has(arg) ||
-          ['cue', 'phrase', 'track', 'loop', 'repeat', 'stop'].includes(arg)
+          ['cue', 'enter', 'phrase', 'track', 'loop', 'repeat', 'stop'].includes(arg)
         ) {
           fail(`duplicate or reserved phrase ${arg}`);
         }
@@ -343,6 +354,7 @@ export function parseCue(file, text, patches) {
 
   return {
     name: cueName,
+    enterAfterSteps,
     phraseNames: [...phrases.keys()],
     trackNames: [...trackNames],
     definition: { tracks, patterns: [...phrases.values()].map((phrase) => phrase.events) },
@@ -461,10 +473,11 @@ export async function compileScore(directory, names, unreachableDirectory, { shi
     cues: Object.fromEntries(
       cues
         .filter(({ shipped }) => shipped || !shippedOnly)
-        .map(({ name, phraseNames, trackNames, definition }) => [
+        .map(({ name, enterAfterSteps, phraseNames, trackNames, definition }) => [
           name,
           {
             name,
+            enterAfterSteps,
             phrases: Object.fromEntries(
               definition.patterns.map((events, index) => [
                 phraseNames[index],

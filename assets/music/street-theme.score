@@ -1,5 +1,10 @@
 cue street-theme
 
+; The title does not start the theme from its beginning but where its last refrain enters: 1152 steps in
+; (32 seconds at 36 steps a second) the melody's fanfare-call and the arpeggio's last walking-line
+; begin, and the title comes in one note (8 steps) after that.
+enter after 1160
+
 phrase opening-arpeggio
   @street-arpeggio
   C2/8 E2/8 G2/8 A2/7 A2/1 A#2/8
