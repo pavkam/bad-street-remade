@@ -21,7 +21,7 @@ for (const profile of ['cga', 'ega']) {
       street.entries.opening,
       street.entries['second-encounter'],
     ].entries()) {
-      const pixels = readStreet(profile, entry);
+      const pixels = readStreet(entry);
       const digest = createHash('sha256');
 
       for (let column = entry.playableColumn; column <= street.endColumn; column++) {
@@ -44,8 +44,8 @@ for (const profile of ['cga', 'ega']) {
   });
 
   test(`${profile} checkpoint patch changes 200 lower-edge pixels then scrolls away`, () => {
-    const opening = readStreet(profile, street.entries.opening);
-    const restart = readStreet(profile, street.entries['second-encounter']);
+    const opening = readStreet(street.entries.opening);
+    const restart = readStreet(street.entries['second-encounter']);
     let pixelsChanged = 0;
 
     for (let i = 0; i < opening.length; i++) {
