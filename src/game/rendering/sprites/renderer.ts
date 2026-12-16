@@ -5,9 +5,7 @@ import type { IndexedBitmap } from '../../../resources.js';
 import palette from '../compiled-palette.js';
 import { fillPixels, lineOffset } from '../video-buffers.js';
 
-const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
 const SPRITE_X_ORIGIN = unitsToPicture(SPRITE_ORIGIN.units);
-const SPRITE_Y_ORIGIN = SPRITE_ORIGIN.rows;
 
 /** Where a sprite goes and what clips it: across in world units, down in picture lines. */
 interface SpriteClip {
@@ -70,7 +68,7 @@ export class SpriteRenderer {
     clip: SpriteClip,
   ): void {
     const left = unitsToPicture(placement.x) - SPRITE_X_ORIGIN;
-    const right = left + image.width * PIXELS_PER_COLUMN;
+    const right = left + image.width * Screen.pixelsPerColumn;
     const clipLeft = Math.max(unitsToPicture(clip.left), left);
     const clipRight = Math.min(unitsToPicture(clip.right), right);
 
@@ -79,7 +77,7 @@ export class SpriteRenderer {
     }
 
     const rowScale = placement.rowCount;
-    const top = placement.y - SPRITE_Y_ORIGIN;
+    const top = placement.y - SPRITE_ORIGIN.rows;
     const firstLine = Math.max(clip.top, top);
     const endLine = Math.min(clip.bottom, top + image.height * rowScale);
     let sourceRow = Math.floor((firstLine - top) / rowScale);
@@ -101,11 +99,11 @@ export class SpriteRenderer {
 
         if (color !== palette.transparent) {
           const spanLeft = placement.mirrored
-            ? right - end * PIXELS_PER_COLUMN
-            : left + x * PIXELS_PER_COLUMN;
+            ? right - end * Screen.pixelsPerColumn
+            : left + x * Screen.pixelsPerColumn;
           const spanRight = placement.mirrored
-            ? right - x * PIXELS_PER_COLUMN
-            : left + end * PIXELS_PER_COLUMN;
+            ? right - x * Screen.pixelsPerColumn
+            : left + end * Screen.pixelsPerColumn;
           const visibleLeft = Math.max(clipLeft, spanLeft);
           const visibleRight = Math.min(clipRight, spanRight);
 

@@ -1,10 +1,6 @@
 import type { Pose } from '../../actors/sheets.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { Facing } from '../../entities/motion-rules.js';
-import { SPRITE_ORIGIN } from '../../world/projection.js';
-
-/** An entity's picture is placed this many rows (the sprite origin) above its position. */
-export const SPRITE_MARGIN_ROWS = SPRITE_ORIGIN.rows;
 
 /** Row addresses snap to even rows by clearing the lowest bit of the byte. */
 export const EVEN_ROW_MASK = 254;

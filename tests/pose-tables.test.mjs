@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import {
+  actorPoses,
+  sharedSheets,
+  UNINITIALIZED_POSE_GEOMETRY,
+} from '../dist/game/actors/sheets.js';
+import { capturePoseNumbering } from './pins/pose-tables/pose-tables-capture.mjs';
+
+// The poses of the game, by name and in the game's own units: the picture each shows, where it stands,
+// the box it is hit by and the extent it draws. Recorded on 3664307f, where the tables of the recordings
+// (actor-poses.json, the number table of pose-numbers, the assembled sheets and the poses of
+// game-definitions) still held: those four are rebuilt exactly from these two fixtures, so nothing they
+// held is lost. A pose or a sheet the game has gained since is not here and may exist; a pinned one
+// that changes, is renamed or is lost fails.
+const fixture = (name) =>
+  JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
+const pinned = fixture('pose-tables');
+const asData = (value) => JSON.parse(JSON.stringify(value));
+
+for (const [kind, sheet] of Object.entries(pinned.sheets)) {
+  test(`the poses of the ${kind} sheet are as pinned`, () => {
+    const actual = asData(actorPoses[kind]);
+
+    assert.equal(actual.folder, sheet.folder);
+    assert.deepEqual(actual.reactions, sheet.reactions);
+
+    for (const [name, pose] of Object.entries(sheet.poses)) {
+      assert.deepEqual(actual.poses[name], pose, name);
+    }
+  });
+}
+
+test('the drawings shared between families are as pinned', () => {
+  for (const [name, sheet] of Object.entries(pinned.shared)) {
+    const actual = asData(sharedSheets[name]);
+
+    assert.equal(actual.folder, sheet.folder, name);
+
+    for (const [pose, expected] of Object.entries(sheet.poses)) {
+      assert.deepEqual(actual.poses[pose], expected, `${name}.${pose}`);
+    }
+  }
+});
+
+test('the geometry of a pose not yet drawn is as pinned', () => {
+  assert.deepEqual(asData(UNINITIALIZED_POSE_GEOMETRY), pinned.uninitialized);
+});
+
+test('the numbers the recordings hold for the poses are as pinned', () => {
+  // Each global image number: its kind, its pose, the name and the place in its sheet and the picture
+  // file the recordings gave it; the five blanks and the hurt boxes the game does not read are stated.
+  assert.deepEqual(asData(capturePoseNumbering()), fixture('pose-numbering'));
+});
