@@ -17,6 +17,11 @@ test('menu text shows the street, the player count and the plural S', () => {
   }
 });
 
+// As the original shows it: one cell, so the tenth street is the character after '9'.
+test('the menu shows street 10 as the glyph after 9', () => {
+  assert.equal(textOf(menu({ street: 10, players: 1, controls: 'keyboard' }), 'STAGE'), 'STAGE :');
+});
+
 test('the menu names the controls', () => {
   assert.equal(
     textOf(menu({ street: 1, players: 1, controls: 'keyboard' }), 'KEYBOARD'),

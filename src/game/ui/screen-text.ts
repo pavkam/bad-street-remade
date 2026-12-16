@@ -78,12 +78,18 @@ export interface MenuChoices {
   readonly controls: InputDevice;
 }
 
-/** The menu. "PLAYER" takes an S unless exactly one player is chosen. The menu numbers streets from one. */
+const DIGIT_ZERO = '0'.charCodeAt(0);
+
+/**
+ * The menu. "PLAYER" takes an S unless exactly one player is chosen. The street has one cell and is
+ * written as the character that many after '0', as the original writes it: street 10 shows the glyph
+ * after '9', a piece of the stamina bar.
+ */
 export function menu({ street, players, controls }: MenuChoices): ScreenLine[] {
   return [
     // Exception: the title is white where the rest is yellow.
     line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', Ink.white),
-    ...menuOption('stage', `STAGE ${String(street)}`),
+    ...menuOption('stage', `STAGE ${String.fromCharCode(DIGIT_ZERO + street)}`),
     ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
     ...menuOption('controls', controls === 'keyboard' ? 'KEYBOARD' : 'JOYSTICK'),
     ...menuOption('start', 'START'),
