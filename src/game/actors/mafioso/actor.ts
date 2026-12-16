@@ -26,7 +26,7 @@ export class MafiosoActor extends CombatantActor {
       policy: { allowsLinkedFollowup: false },
     },
     [SpawnBehavior.MarginApproach]: {
-      play: () => this.marginApproach(),
+      play: () => this.enterBladeUp(),
       policy: { facingOnRefresh: Facing.Left },
     },
     [SpawnBehavior.SlowApproach]: {
@@ -100,7 +100,7 @@ export class MafiosoActor extends CombatantActor {
 
     if (!this.chance(choices.nearAttack.declinePercent)) {
       yield this.presentFrame(move.reach);
-      yield* this.secondStrike();
+      yield* this.upperThrust();
       yield this.presentFrame(move.recover);
     }
 
@@ -122,11 +122,11 @@ export class MafiosoActor extends CombatantActor {
 
       if (this.chance(choices.patrol.attackPercent)) {
         yield this.presentFrame(move.windUp);
-        yield* this.firstStrike();
-        yield this.presentFrame(move.afterFirstStrike);
+        yield* this.overheadSwing();
+        yield this.presentFrame(move.afterOverheadSwing);
 
         if (!this.chance(choices.patrol.skipSecondStrikePercent)) {
-          yield* this.secondStrike();
+          yield* this.upperThrust();
         }
       } else if (!this.carriedCountLeft(choices.patrol.patrolLaps)) {
         yield this.refresh();
@@ -136,19 +136,19 @@ export class MafiosoActor extends CombatantActor {
     }
   }
 
-  protected *marginApproach(): ActorSequence {
+  protected *enterBladeUp(): ActorSequence {
     this.react('interruptible', () => this.isPlayerWithinMarginalReach(), {
       create: () => this.marginAttack(),
     });
 
-    const nearLimit = this.passesEntryLimit();
+    const beyondEntryLimit = this.isBeyondEntryLimit();
 
     this.face('linked');
 
-    if (nearLimit) {
+    if (beyondEntryLimit) {
       yield* this.fastWalk();
     } else {
-      yield this.presentFrame(moves.marginApproach.hold);
+      yield this.presentFrame(moves.enterBladeUp.hold);
     }
 
     yield this.refresh();
@@ -160,16 +160,16 @@ export class MafiosoActor extends CombatantActor {
     this.face('linked');
     yield this.presentFrame(move.raiseBlade);
     yield this.presentFrame(move.closeIn);
-    yield* this.secondStrike();
-    yield this.presentFrame(move.afterSecondStrike);
-    yield* this.firstStrike();
-    yield this.presentFrame(move.afterFirstStrike);
+    yield* this.upperThrust();
+    yield this.presentFrame(move.afterUpperThrust);
+    yield* this.overheadSwing();
+    yield this.presentFrame(move.afterOverheadSwing);
     this.face('linked');
-    yield* this.thirdStrike();
+    yield* this.lowerThrust();
 
     do {
-      yield* this.fourthStrike();
-    } while (this.carriedCountLeft(move.fourthStrikes));
+      yield* this.crossSlash();
+    } while (this.carriedCountLeft(move.crossSlashes));
 
     yield this.refresh();
   }
@@ -192,12 +192,12 @@ export class MafiosoActor extends CombatantActor {
     const move = moves.fastAttack;
 
     yield this.presentFrame(move.windUp);
-    yield* this.secondStrike();
-    yield* this.firstStrike();
+    yield* this.upperThrust();
+    yield* this.overheadSwing();
     this.face('reverse');
     yield this.presentFrame(move.turnAround);
-    yield* this.thirdStrike();
-    yield* this.secondStrike();
+    yield* this.lowerThrust();
+    yield* this.upperThrust();
     yield this.presentFrame(move.recover);
     this.face('linked');
     this.face('reverse');
@@ -224,16 +224,16 @@ export class MafiosoActor extends CombatantActor {
     const move = moves.slowAttack;
 
     yield this.presentFrame(move.windUp);
-    yield* this.secondStrike();
-    yield this.presentFrame(move.afterSecondStrike);
-    yield* this.firstStrike();
-    yield this.presentFrame(move.afterFirstStrike);
-    yield* this.secondStrike();
+    yield* this.upperThrust();
+    yield this.presentFrame(move.afterUpperThrust);
+    yield* this.overheadSwing();
+    yield this.presentFrame(move.afterOverheadSwing);
+    yield* this.upperThrust();
 
     if (!this.chance(choices.slowAttack.skipRepeatsPercent)) {
       do {
-        yield* this.fourthStrike();
-      } while (this.carriedCountLeft(move.fourthStrikes));
+        yield* this.crossSlash();
+      } while (this.carriedCountLeft(move.crossSlashes));
     }
 
     this.face('linked');
@@ -254,16 +254,16 @@ export class MafiosoActor extends CombatantActor {
     const move = moves.repeatedAttack;
 
     yield this.presentFrame(move.windUp);
-    yield* this.secondStrike();
-    yield this.presentFrame(move.afterSecondStrike);
-    yield* this.firstStrike();
-    yield this.presentFrame(move.afterFirstStrike);
+    yield* this.upperThrust();
+    yield this.presentFrame(move.afterUpperThrust);
+    yield* this.overheadSwing();
+    yield this.presentFrame(move.afterOverheadSwing);
     this.face('linked');
-    yield* this.thirdStrike();
+    yield* this.lowerThrust();
 
     do {
-      yield* this.fourthStrike();
-    } while (this.carriedCountLeft(move.fourthStrikes));
+      yield* this.crossSlash();
+    } while (this.carriedCountLeft(move.crossSlashes));
 
     yield this.refresh();
   }
@@ -283,8 +283,8 @@ export class MafiosoActor extends CombatantActor {
     yield this.resume();
   }
 
-  protected *firstStrike(): ActorSequence {
-    const move = moves.firstStrike;
+  protected *overheadSwing(): ActorSequence {
+    const move = moves.overheadSwing;
 
     this.sound(move.strikeCue);
     this.setInterruption(Interruption.ByHitsOnly);
@@ -299,16 +299,16 @@ export class MafiosoActor extends CombatantActor {
     this.setInterruption(Interruption.ByAnything);
   }
 
-  protected *secondStrike(): ActorSequence {
-    yield* this.thrust(moves.secondStrike);
+  protected *upperThrust(): ActorSequence {
+    yield* this.thrust(moves.upperThrust);
   }
 
-  protected *thirdStrike(): ActorSequence {
-    yield* this.thrust(moves.thirdStrike);
+  protected *lowerThrust(): ActorSequence {
+    yield* this.thrust(moves.lowerThrust);
   }
 
   /** The second and third strikes differ only in the blade's impact and the closing pose. */
-  protected *thrust(move: typeof moves.secondStrike | typeof moves.thirdStrike): ActorSequence {
+  protected *thrust(move: typeof moves.upperThrust | typeof moves.lowerThrust): ActorSequence {
     this.sound(move.strikeCue);
     this.setInterruption(Interruption.ByHitsOnly);
     yield this.presentFrame(move.thrust);
@@ -320,8 +320,8 @@ export class MafiosoActor extends CombatantActor {
     this.setInterruption(Interruption.ByAnything);
   }
 
-  protected *fourthStrike(): ActorSequence {
-    const move = moves.fourthStrike;
+  protected *crossSlash(): ActorSequence {
+    const move = moves.crossSlash;
 
     this.sound(move.strikeCue);
     this.setInterruption(Interruption.ByHitsOnly);

@@ -40,11 +40,11 @@ export class BasketBallerActor extends CombatantActor {
     const move = moves.patrol;
 
     for (;;) {
-      if (this.passesEntryLimit()) {
+      if (this.isBeyondEntryLimit()) {
         do {
           this.face('linked');
           yield* this.walk();
-        } while (this.passesEntryLimit());
+        } while (this.isBeyondEntryLimit());
 
         if (!this.chance(choices.patrol.throwAtOncePercent)) {
           this.face('linked');
@@ -53,7 +53,7 @@ export class BasketBallerActor extends CombatantActor {
         }
       }
 
-      if (this.passesEntryLimit()) {
+      if (this.isBeyondEntryLimit()) {
         continue;
       }
 

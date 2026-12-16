@@ -71,15 +71,15 @@ const LEGACY_MOVES = {
       fastWalk: 'mafiosoFastWalk',
       nearAttack: 'mafiosoNearAttack',
       patrol: 'mafiosoPatrol',
-      marginApproach: 'mafiosoMarginApproach',
+      enterBladeUp: 'mafiosoMarginApproach',
       marginAttack: 'mafiosoMarginAttack',
       fastAttack: 'mafiosoFastAttack',
       slowAttack: 'mafiosoSlowAttack',
       repeatedAttack: 'mafiosoRepeatedAttack',
-      firstStrike: 'mafiosoFirstStrike',
-      secondStrike: 'mafiosoSecondStrike',
-      thirdStrike: 'mafiosoThirdStrike',
-      fourthStrike: 'mafiosoFourthStrike',
+      overheadSwing: 'mafiosoFirstStrike',
+      upperThrust: 'mafiosoSecondStrike',
+      lowerThrust: 'mafiosoThirdStrike',
+      crossSlash: 'mafiosoFourthStrike',
     },
   },
   'mafioso/blade-moves': {
@@ -221,7 +221,7 @@ const OWNER_KINDS = {
 const RECORDED_TUNING = {
   'mafioso/moves': [
     ['nearAttack', 'declineThreshold', 'windUp', ['nearAttack', 'declinePercent']],
-    ['patrol', 'keepHeadingThreshold', 'afterFirstStrike', ['patrol', 'keepHeadingPercent']],
+    ['patrol', 'keepHeadingThreshold', 'afterOverheadSwing', ['patrol', 'keepHeadingPercent']],
     ['patrol', 'attackThreshold', 'keepHeadingThreshold', ['patrol', 'attackPercent']],
     [
       'patrol',
@@ -233,7 +233,7 @@ const RECORDED_TUNING = {
     [
       'slowAttack',
       'skipRepeatsThreshold',
-      'afterFirstStrike',
+      'afterOverheadSwing',
       ['slowAttack', 'skipRepeatsPercent'],
     ],
     ['briefInterruption', 'skipFlinchThreshold', null, ['briefInterruption', 'skipFlinchPercent']],
@@ -351,6 +351,21 @@ function withRecordedFattyFields(moves) {
   );
 }
 
+/** The moves' field names that the pins recorded under other names (new name -> recorded name). */
+const RECORDED_FIELDS = {
+  afterOverheadSwing: 'afterFirstStrike',
+  afterUpperThrust: 'afterSecondStrike',
+};
+
+/** A move with its fields under the names the pins recorded, in the same order. */
+function recordedFields(move) {
+  return typeof move !== 'object' || move === null || Array.isArray(move)
+    ? move
+    : Object.fromEntries(
+        Object.entries(move).map(([field, value]) => [RECORDED_FIELDS[field] ?? field, value]),
+      );
+}
+
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
@@ -373,7 +388,7 @@ export async function legacyMoves(module) {
       recordedSelectors(
         recordedAuthoring(
           Object.fromEntries(
-            Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value]),
+            Object.entries(moves).map(([key, value]) => [keys[key] ?? key, recordedFields(value)]),
           ),
         ),
         ownerKind,

@@ -101,6 +101,7 @@ const RECORDED_NAMES = {
   letArmsEnd: 'disableLinkedCommandBypass',
   shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
   carriedCountLeft: 'repeat',
+  isBeyondEntryLimit: 'passesEntryLimit',
   changeSize: 'replaceAsset',
   strike: 'interact',
   launch: 'spawn',
