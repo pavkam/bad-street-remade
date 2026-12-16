@@ -9,7 +9,8 @@ import { CueBook } from './cue-book.js';
 import { SoundCueId } from './sound-cues.js';
 import { requiredAt } from '../encoding.js';
 import { PlayingPart, type VoiceSignal } from './part.js';
-import { type GameSpeaker, SpeakerMixer } from './speaker.js';
+import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
+import { type GameSpeaker, VoiceEnvelope } from './speaker.js';
 
 /** The score has three voices; each has a music track and an effect track. */
 type Voice = 0 | 1 | 2;
@@ -18,6 +19,8 @@ type Voices<T> = readonly [T, T, T];
 
 /** Voices step from the highest so the lead voice, which the others follow, advances last. */
 const VOICE_STEP_ORDER = [2, 1, 0] as const satisfies readonly Voice[];
+/** The speaker alternates between the music's outer voices; the inner voice never drives it. */
+const OUTER_VOICES = { first: 0, last: 2 } as const;
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
 
@@ -168,9 +171,11 @@ export class ScorePlayer {
   private started: SoundCueId = SoundCueId.Silence;
   soundEnabled = true;
   musicEnabled = true;
-  /** Renders the voices as the speaker hears them; it reads this player's signals and switches. */
-  readonly speaker: SpeakerMixer = new SpeakerMixer(this);
-  speakerVoiceCursor = 0;
+  /** What each outer voice has asked of the speaker so far. */
+  private readonly firstEnvelope = new VoiceEnvelope();
+  private readonly lastEnvelope = new VoiceEnvelope();
+  /** The outer voice the speaker played last; the other has the next say when both ask. */
+  private speakerVoiceCursor: number = OUTER_VOICES.first;
 
   /** The music's parts, one per voice; the first is the lead the other voices follow. */
   readonly music = titleParts(SCORE_INSTRUMENTS);
@@ -310,6 +315,43 @@ export class ScorePlayer {
       this.advanceStep();
     }
 
-    this.speaker.renderTick(speaker);
+    this.refreshSpeaker(speaker);
+  }
+
+  /**
+   * One refresh of the speaker: each outer voice offers its tone, and when both have something new
+   * they take turns. Silences the speaker when neither does. Gives the voice that played and its
+   * frequency.
+   */
+  refreshSpeaker(speaker: GameSpeaker): { voice: number | null; frequencyHz: number | null } {
+    // The inner part advances in the score but never drives a speaker refresh.
+    // Both outer envelopes refresh before the alternating choice is made.
+    const firstHz = this.firstEnvelope.offer(this.signals[OUTER_VOICES.first]);
+    const lastHz = this.lastEnvelope.offer(this.signals[OUTER_VOICES.last]);
+    const useLast =
+      lastHz !== null && (firstHz === null || this.speakerVoiceCursor === OUTER_VOICES.first);
+    const frequencyHz = useLast ? lastHz : firstHz;
+
+    if (frequencyHz === null) {
+      speaker.silence();
+
+      return { voice: null, frequencyHz: null };
+    }
+
+    this.speakerVoiceCursor = useLast ? OUTER_VOICES.last : OUTER_VOICES.first;
+    speaker.playTone(frequencyHz);
+
+    return { voice: this.speakerVoiceCursor, frequencyHz };
+  }
+
+  /** The impact's noise on the speaker: how long it lasts, none when the sound is off. */
+  playNoiseBurst(speaker: GameSpeaker): number {
+    if (!this.soundEnabled) {
+      return 0;
+    }
+
+    speaker.playNoise(NOISE_BURST_MILLISECONDS);
+
+    return NOISE_BURST_MILLISECONDS;
   }
 }

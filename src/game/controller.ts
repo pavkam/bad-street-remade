@@ -160,7 +160,7 @@ export class BadstrGame {
       this.components.scene.beginShake(this.buffers, this.frameEnvironment);
 
       if (this.components.audio.soundEnabled) {
-        const duration = this.components.speaker.playNoiseBurst(this.environment.speaker);
+        const duration = this.components.audio.playNoiseBurst(this.environment.speaker);
 
         await this.environment.waitMilliseconds(duration);
       } else {
