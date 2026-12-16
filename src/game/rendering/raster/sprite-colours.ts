@@ -1,6 +1,4 @@
-import { checker, type Dither, solid, speckle, stripes } from './dither.js';
-
-/** The game's EGA palette by name (the colours of `EGA_RGB`). */
+/** The game's palette by name (the colours of `GAME_RGB`). */
 export const Ink = {
   black: 0,
   white: 1,
@@ -20,53 +18,33 @@ export const Ink = {
   lightCyan: 15,
 } as const;
 
-/** A colour the scene draws with: one of the game's EGA inks (the CGA renderer maps it to a pattern). */
+/** A colour the scene draws with: one of the game's inks. */
 export type SceneColor = (typeof Ink)[keyof typeof Ink];
 
-/** How one sprite colour is drawn in each profile. */
-export interface SpriteColour {
-  /**
-   * The EGA ink, one colour for both pixels the DOS game packed into a byte.
-   */
-  readonly ega: number;
-  /**
-   * The CGA dither: two lines of four pixels. A span on a line takes line
-   * `(bottomLine + row) mod 2`, so neighbouring lines of a stretched sprite interleave. CGA
-   * colours: 0 background, 1 cyan, 2 magenta, 3 white.
-   */
-  readonly cga: Dither;
-}
-
 /**
- * Every colour of a sprite BMP palette, named for what the sprite sheets show (the RGB each takes
- * in the BMP is the CGA_RGB colour of its EGA ink), in palette order: the first key is palette
+ * The ink of every colour of a sprite BMP palette, named for what the sprite sheets show (the RGB
+ * each takes in the BMP is the colour of its ink), in palette order: the first key is palette
  * index 0. Two pairs of entries look alike: `blackAlt` repeats black, and `lightRed` and
- * `lightRedAlt` are the same red with their own inks and dithers.
+ * `lightRedAlt` are the same red with their own inks.
  */
 const SPRITE_COLOURS = {
-  black: { ega: Ink.black, cga: solid(0) },
-  blue: { ega: Ink.blue, cga: stripes(2, 1, 0, 0) }, // magenta and cyan streaks
-  green: { ega: Ink.green, cga: speckle(0, 1, 0) }, // cyan with sparse background
-  blackAlt: { ega: Ink.black, cga: solid(0) },
-  red: { ega: Ink.red, cga: checker(0, 2) }, // magenta over background
-  magenta: { ega: Ink.magenta, cga: speckle(2, 0, 0) }, // sparse magenta
-  brown: { ega: Ink.brown, cga: stripes(2, 3, 0, 1) }, // magenta and white streaks
-  lightGrey: { ega: Ink.lightGrey, cga: checker(3, 0) }, // white over background
-  darkGrey: { ega: Ink.darkGrey, cga: speckle(3, 0, 1) }, // sparse white
-  lightBlue: { ega: Ink.lightBlue, cga: checker(1, 2) }, // cyan and magenta
-  lightGreen: { ega: Ink.lightGreen, cga: speckle(3, 1, 0) }, // cyan with sparse white
-  lightCyan: { ega: Ink.lightCyan, cga: solid(1) },
-  lightRedAlt: { ega: Ink.lightRedAlt, cga: checker(3, 2) }, // white and magenta
-  lightRed: { ega: Ink.lightRed, cga: solid(2) }, // magenta
-  yellow: { ega: Ink.yellow, cga: checker(3, 1) }, // white and cyan
-  white: { ega: Ink.white, cga: solid(3) },
-} as const satisfies Record<string, SpriteColour>;
+  black: Ink.black,
+  blue: Ink.blue,
+  green: Ink.green,
+  blackAlt: Ink.black,
+  red: Ink.red,
+  magenta: Ink.magenta,
+  brown: Ink.brown,
+  lightGrey: Ink.lightGrey,
+  darkGrey: Ink.darkGrey,
+  lightBlue: Ink.lightBlue,
+  lightGreen: Ink.lightGreen,
+  lightCyan: Ink.lightCyan,
+  lightRedAlt: Ink.lightRedAlt,
+  lightRed: Ink.lightRed,
+  yellow: Ink.yellow,
+  white: Ink.white,
+} as const;
 
-/** The colours by palette index, in the order of the BMP palette. */
-const SPRITE_COLOUR_LIST: readonly SpriteColour[] = Object.values(SPRITE_COLOURS);
-
-/** The EGA ink of each sprite palette index. */
-export const EGA_SPRITE_INKS: readonly number[] = SPRITE_COLOUR_LIST.map(({ ega }) => ega);
-
-/** The CGA dither of each sprite palette index. */
-export const CGA_SPRITE_DITHER: readonly Dither[] = SPRITE_COLOUR_LIST.map(({ cga }) => cga);
+/** The ink of each sprite palette index. */
+export const EGA_SPRITE_INKS: readonly number[] = Object.values(SPRITE_COLOURS);

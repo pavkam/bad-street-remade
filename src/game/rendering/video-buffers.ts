@@ -1,20 +1,18 @@
 import { Screen } from './screen.js';
-import { type DisplayProfile, Picture, TileGrid } from './video-format.js';
+import { Picture, TileGrid } from './video-format.js';
 
 /**
- * The layers of a profile's picture, one palette index per entry, both 320 × 200. `video` is the
+ * The layers of the picture, one palette index per entry, both 320 × 200. `video` is the
  * picture that is composed and presented; `underlay` is what the screen showed before the street (a
  * stage card, the title), which the part of a street line left of the street's art keeps and
  * scrolls with the street.
  */
 export interface VideoBuffers {
-  kind: DisplayProfile;
   underlay: Uint8Array;
   video: Uint8Array;
 }
-export function createVideoBuffers(kind: DisplayProfile): VideoBuffers {
+export function createVideoBuffers(): VideoBuffers {
   return {
-    kind,
     underlay: new Uint8Array(Picture.Pixels),
     video: new Uint8Array(Picture.Pixels),
   };
