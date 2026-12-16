@@ -246,11 +246,14 @@ function playUpdate(stage) {
  */
 function motionStarter(motionRules) {
   // A build from before the rename calls the countdown a phase.
-  const { Continuous } = motionRules.MotionUpdates ?? motionRules.MotionPhase;
+  const { Continuous } =
+    motionRules.MotionFrames ?? motionRules.MotionUpdates ?? motionRules.MotionPhase;
   const field = motionRules.MotionUpdates ? 'motionUpdatesLeft' : 'motionPhase';
 
   return (entity) => {
-    const [record, key] = entity.motion ? [entity.motion, 'updatesLeft'] : [entity, field];
+    const [record, key] = entity.motion
+      ? [entity.motion, 'framesLeft' in entity.motion ? 'framesLeft' : 'updatesLeft']
+      : [entity, field];
 
     if (!(key in record)) {
       throw new Error(`The build keeps the motion countdown somewhere else than ${key}`);

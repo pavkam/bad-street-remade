@@ -28,7 +28,7 @@ import {
   Facing,
   facingOf,
   headingOf,
-  MotionUpdates,
+  MotionFrames,
   oppositeFacing,
 } from '../entities/motion-rules.js';
 import { type ScriptSequence, ScriptSignal } from '../scripting.js';
@@ -198,10 +198,10 @@ export abstract class Actor extends ActorEngine {
 
   presentFrame(frame: ActorFrame): ScriptSignal {
     if (frame.motion === 'stop') {
-      this.state.motion.updatesLeft = undefined;
+      this.state.motion.framesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
       this.state.motion.speed = toFractions(frame.motion.speed) * this.state.direction;
-      this.state.motion.updatesLeft = MotionUpdates.Continuous;
+      this.state.motion.framesLeft = MotionFrames.Continuous;
     }
 
     const { role } = this.state;
@@ -217,7 +217,7 @@ export abstract class Actor extends ActorEngine {
       this.state.poseChanged = true;
     }
 
-    this.state.shownFrame.updatesLeft = frame.hold;
+    this.state.shownFrame.framesLeft = frame.hold;
     this.state.shownFrame.justStarted = true;
 
     if (frame.verticalStep === 'ground') {
@@ -321,7 +321,7 @@ export abstract class Actor extends ActorEngine {
     created.actionLockTicks = ActionLock.MadeByActor;
     created.direction = this.state.direction;
     this.game.actors.of(created).takePartner(this.state);
-    created.motion.updatesLeft = this.state.motion.updatesLeft;
+    created.motion.framesLeft = this.state.motion.framesLeft;
     created.motion.speed = this.state.motion.speed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 

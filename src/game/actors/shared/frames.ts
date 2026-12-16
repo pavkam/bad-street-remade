@@ -9,7 +9,7 @@ interface StepOptions {
   readonly shift?: number;
   /** Drop the actor back to ground level. */
   readonly ground?: true;
-  /** Set the actor's sideways speed, in world units per update. */
+  /** Set the actor's sideways speed, in world units per frame. */
   readonly speed?: number;
   /** Halt the actor. Without `speed` or `stop` it keeps the speed it has. */
   readonly stop?: true;

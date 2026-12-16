@@ -314,14 +314,13 @@ export class HighScoreScreen {
       return 'continue';
     }
 
-    const waits = inserted
-      ? GameParameters.highScores.rankedScoreWaits
-      : GameParameters.highScores.unrankedScoreWaits;
+    const frames = inserted
+      ? GameParameters.highScores.rankedScoreFrames
+      : GameParameters.highScores.unrankedScoreFrames;
 
-    for (let remaining = waits; remaining > 0; remaining--) {
+    for (let remaining = frames; remaining > 0; remaining--) {
       if (
-        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
-          'to-menu' ||
+        (await this.game.waitFrames(1)) === 'to-menu' ||
         (await this.game.demo.checkExit()) === 'to-menu'
       ) {
         return 'to-menu';

@@ -1,6 +1,6 @@
 import { ActorSize, SIZE_MEASURES, type Standing, standingOf } from './actor-size.js';
 import { EntityKind } from '../actors/kinds.js';
-import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
+import { ActorDirection, BoundaryMode, Facing, type MotionFrames } from './motion-rules.js';
 import { requiredAt } from '../required.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from './playfield.js';
@@ -73,10 +73,10 @@ export interface Blow {
 
 /** An actor's horizontal motion: how long it goes on, how fast, and the part of a unit it has not yet moved. */
 export interface Motion {
-  /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
-  updatesLeft: MotionUpdates;
+  /** How many more frames the actor keeps moving on its own, or `MotionFrames.Continuous`; undefined holds it still. */
+  framesLeft: MotionFrames;
   /**
-   * The horizontal motion in progress, in 256ths of a world unit per update, negative to the left: the last speed
+   * The horizontal motion in progress, in 256ths of a world unit per frame, negative to the left: the last speed
    * frame's speed turned to the direction presented, 0 at every selection, turned by a street-edge
    * turn. A launched actor copies it beside its creator's direction, so the two differ for such an
    * actor (a speech bubble).
@@ -88,8 +88,8 @@ export interface Motion {
 
 /** The frame an actor shows: how long is left of it and whether it has had an update yet. */
 export interface ShownFrame {
-  /** Updates left of the shown frame. */
-  updatesLeft: number;
+  /** Frames left of the shown picture. */
+  framesLeft: number;
   /**
    * Whether the shown frame is on its first update: set when a frame is presented, cleared by the
    * first countdown or a reset. Motion moves the actor by the whole frame's distance then.
@@ -118,8 +118,8 @@ export function heldStanding(actor: Entity): Standing {
 }
 
 /**
- * How long a new actor waits before it acts, in updates (`Entity.actionLockTicks`, counted down once
- * an update): a prop or a bubble waits one, so it anchors the street's first band of lines on its
+ * How long a new actor waits before it acts, in frames (`Entity.actionLockTicks`, counted down once
+ * a frame): a prop or a bubble waits one, so it anchors the street's first band of lines on its
  * first update; an actor another actor makes waits two, and while it waits it does nothing, not
  * even advance its animation (`isLocked`); every other actor acts at once.
  */
@@ -316,10 +316,10 @@ function startingEntities(startingPose: Pose): Entity[] {
     target: undefined,
     boundaryMode: BoundaryMode.Free,
     offscreenSide: undefined,
-    motion: { updatesLeft: 0, speed: 0, fraction: 0 },
+    motion: { framesLeft: 0, speed: 0, fraction: 0 },
     selectedPose: startingPose,
     poseChanged: true,
-    shownFrame: { updatesLeft: 0, justStarted: false },
+    shownFrame: { framesLeft: 0, justStarted: false },
     previousStanding: standingOf(ActorSize.Tall, 0),
   }));
 }
@@ -340,8 +340,8 @@ export class EntityPool {
 
   items: Entity[];
 
-  /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
-  private timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
+  /** Frames left until the next timeout step (`GameParameters.entities.timeoutStepFrames`). */
+  private timeoutPrescaler: number = GameParameters.entities.timeoutStepFrames;
 
   /** The row an actor holding `standing` stands on: the street row less what its picture hangs above it, or the floor row. */
   groundRowOf(standing: Standing): number {
@@ -442,7 +442,7 @@ export class EntityPool {
     return undefined;
   }
 
-  /** Decrement inactive-opponent timeouts every `timeoutStepUpdates`th pass; a null timer is disabled. */
+  /** Decrement inactive-opponent timeouts every `timeoutStepFrames`th frame; a null timer is disabled. */
   advanceEntityTimeouts(): void {
     this.timeoutPrescaler--;
 
@@ -450,7 +450,7 @@ export class EntityPool {
       return;
     }
 
-    this.timeoutPrescaler = GameParameters.entities.timeoutStepUpdates;
+    this.timeoutPrescaler = GameParameters.entities.timeoutStepFrames;
 
     for (const entity of this.enemies()) {
       const stepsLeft = entity.timeout.stepsLeft;

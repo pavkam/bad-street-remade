@@ -8,8 +8,8 @@ import { Interruption } from '../../entities/pool.js';
 /** A bomb's own sheet has two fuse drawings and the blast. */
 const BombImage = { First: 'thrownFirst', Second: 'thrownSecond', Blast: 'fuseBlast' } as const;
 
-/** A bounce climbs by these heights, one per update, hangs two updates and drops back the same way. */
-// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
+/** A bounce climbs by these heights, one per frame, hangs two frames and drops back the same way. */
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
 const BOUNCE_ARC = hop([16, 9, 4, 2, 1], 2);
 
 /** The moves of a bomb: it fuses and explodes where it falls, or bounces away when the player grabs it. */

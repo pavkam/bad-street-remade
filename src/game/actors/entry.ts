@@ -1,7 +1,6 @@
 import { GameParameters } from '../parameters.js';
 import type { EntityKind } from './kinds.js';
 import { Facing } from '../entities/motion-rules.js';
-import { seconds } from '../clock.js';
 import { ENTER_FROM_LEFT_X, ENTER_FROM_RIGHT_X } from '../entities/playfield.js';
 
 /**
@@ -20,20 +19,19 @@ export interface ActorSpawn {
   readonly health: number;
   readonly entry: EntryPosition;
   /**
-   * How long the actor waits before the street's timer sends it away, in seconds; the engine counts
-   * it in steps of sixteen updates, so it must be a whole number of steps (multiples of 0.32).
-   * Omit it for actors without a timer.
+   * How many frames the actor stays before the street's timer sends it away, a multiple of 16: the timers
+   * step together (`GameParameters.entities.timeoutStepFrames`). Omit it for actors without a timer.
    */
-  readonly timeoutSeconds?: number;
+  readonly timeoutFrames?: number;
 }
 
-/** The timeout steps of a spawn's timeout in seconds, which must be a whole number of steps. */
-export function timeoutSteps(timeoutSeconds: number): number {
-  const steps = seconds(timeoutSeconds) / GameParameters.entities.timeoutStepUpdates;
+/** The timer steps of a spawn's timeout, which must be a whole number of them. */
+export function timeoutSteps(timeoutFrames: number): number {
+  const steps = timeoutFrames / GameParameters.entities.timeoutStepFrames;
 
   if (!Number.isInteger(steps)) {
     throw new RangeError(
-      `A timeout of ${String(timeoutSeconds)} seconds is not a whole number of ${String(GameParameters.entities.timeoutStepUpdates)}-update steps`,
+      `A timeout of ${String(timeoutFrames)} frames is not a multiple of ${String(GameParameters.entities.timeoutStepFrames)}`,
     );
   }
 

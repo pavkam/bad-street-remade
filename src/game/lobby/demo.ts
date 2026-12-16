@@ -153,11 +153,7 @@ export class Demo {
     }
 
     for (let remaining = GameParameters.demo.exitWaits; remaining > 0; remaining--) {
-      if (
-        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
-          'to-menu' ||
-        this.game.readFire()
-      ) {
+      if ((await this.game.waitFrames(1)) === 'to-menu' || this.game.readFire()) {
         return;
       }
     }

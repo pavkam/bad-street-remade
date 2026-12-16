@@ -24,7 +24,7 @@ export const moves = {
   leapAttack: {
     takeoff: step(poses.Leap, { shift: 11, speed: 7.5 }),
     /** Rises, hangs at the top (0), then falls. */
-    // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
+    // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per frame
     flight: [9, 7, 5, 1, 0, -1, -5, -7].map((shift) => step(poses.Leap, { shift })),
     touchdown: step(poses.SitWide, { shift: -11 }),
     settle: step(poses.SitWide, { hold: 3, shift: -9 }),

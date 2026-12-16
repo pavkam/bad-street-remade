@@ -60,7 +60,7 @@ export function withRecordedMenu(game) {
       return RECORDED_KEYS[key] ?? key;
     },
     readFire: () => game.readFire(),
-    renderFramesFor: (updates) => game.renderFramesFor(updates),
+    renderFrame: () => game.renderFrame(),
     components: {
       session,
       hud,

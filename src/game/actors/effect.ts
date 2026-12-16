@@ -13,8 +13,8 @@ const FLYING_PIECE_DROPS: readonly number[] = Object.values({
   slowest: 6,
 });
 
-/** A flying piece keeps moving on its own for this many updates after each vertical step (see `MotionUpdates`). */
-const MOTION_UPDATES_AFTER_STEP = 20;
+/** A flying piece keeps moving on its own for this many frames after each vertical step (see `MotionFrames`). */
+const MOTION_FRAMES_AFTER_STEP = 20;
 /** The top of the play area: a flying piece that has risen above this row is out of play (rows count down the screen). */
 const CEILING_ROW = 20;
 /** The recovery waits this many steps before the actor appears, one counted off per pass of its waiting frame. */
@@ -101,7 +101,7 @@ export abstract class EffectActor extends Actor {
 
     // A ball that drops past the page's bottom row comes back at its top.
     actor.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + actor.y);
-    actor.motion.updatesLeft = MOTION_UPDATES_AFTER_STEP;
+    actor.motion.framesLeft = MOTION_FRAMES_AFTER_STEP;
   }
 
   beginRecovery(): void {

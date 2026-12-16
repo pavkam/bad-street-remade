@@ -12,8 +12,8 @@ export const granny = enemy({
   poses: sheet,
   // The original has two entries that differ in side, health (4 and 3) and timeout (15 and 20).
   enters: {
-    right: { health: 4, timeoutSeconds: 4.8 },
-    left: { health: 3, timeoutSeconds: 6.4 },
+    right: { health: 4, timeoutFrames: 240 },
+    left: { health: 3, timeoutFrames: 320 },
   },
   companions: [
     companion({

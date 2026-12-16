@@ -16,7 +16,7 @@ export async function runHighScoreScreen(components, services, score) {
     demo: { checkExit: async () => 'continue' },
     renderFrame: services.renderFrame,
     readFire: services.readFire,
-    waitWithSceneUpdates: services.waitWithSceneUpdates,
+    waitFrames: services.waitFrames,
     boundary(name) {
       typing = name === 'high-score.key';
       entry = screen.nameEntry;

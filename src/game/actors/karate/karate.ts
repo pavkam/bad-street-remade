@@ -11,7 +11,7 @@ export const karateGuy = enemy({
   name: EntityKind.KarateGuy,
   size: ActorSize.Ordinary,
   poses: sheet,
-  enters: { right: { health: 4, timeoutSeconds: 25.6 } },
+  enters: { right: { health: 4, timeoutFrames: 1280 } },
   hits,
   companions: [
     companion({

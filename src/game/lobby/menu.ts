@@ -89,8 +89,8 @@ export class TitleMenu {
   private street = 1;
   /** The number of players the menu offers; the demo interrupts the menu and leaves this as it is. */
   private players: 1 | 2 = 1;
-  /** Polls the menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
-  private idlePolls = 0;
+  /** Frames the menu has gone without a key; at `menu.idleFramesBeforeDemo` the demo starts. */
+  private idleFrames = 0;
 
   constructor(private readonly game: BadstrGame) {}
 
@@ -130,7 +130,7 @@ export class TitleMenu {
   private drawMenu(): void {
     const state = this.game.components;
 
-    this.idlePolls = 0;
+    this.idleFrames = 0;
     state.screenText.clear();
     state.screenText.show(
       menu({ street: this.street, players: this.players }),
@@ -184,11 +184,11 @@ export class TitleMenu {
         return 'changed';
       }
 
-      await this.game.renderFramesFor(GameParameters.menu.pollUpdates);
+      await this.game.renderFrame();
 
-      this.idlePolls++;
+      this.idleFrames++;
 
-      if (this.idlePolls === GameParameters.menu.idlePollsBeforeDemo) {
+      if (this.idleFrames === GameParameters.menu.idleFramesBeforeDemo) {
         return { kind: 'demo' };
       }
     }

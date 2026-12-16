@@ -17,7 +17,7 @@ export const stomper = enemy({
   // The pictures are stomper/stand, walk, stomp, hurt and down; a pose states only what its picture cannot tell.
   poses: { Stand: {}, Walk: {}, Stomp: {}, Hurt: {}, Down: {} },
   fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' },
-  enters: { right: { health: 2, timeoutSeconds: 9.6 } },
+  enters: { right: { health: 2, timeoutFrames: 480 } },
   hits: { stomp: { impact: Impact.Low, height: 40, near: 10, far: 60, damage: 1 } },
   // Its score is stomper-thud.score; it ranks with the jump.
   sounds: { thud: { like: SoundCueId.Jump } },

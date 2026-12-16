@@ -4,7 +4,7 @@ import { motionOptions, step } from './frames.js';
 import type { ActorMotion } from '../actor.js';
 
 /** Vertical step and sideways speed of each update of the ride-through (the rider bounces along). */
-/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's heights and speeds, one pair per update */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's heights and speeds, one pair per frame */
 const BOUNCE: readonly (readonly [step: number, speed: ActorMotion])[] = [
   [8, { speed: 15.0 }],
   [6, { speed: 12.0 }],

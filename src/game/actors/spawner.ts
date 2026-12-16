@@ -123,7 +123,7 @@ export class ActorSpawner {
 
     for (const entity of this.entities.allSlots()) {
       this.entities.free(entity);
-      entity.motion.updatesLeft = undefined;
+      entity.motion.framesLeft = undefined;
       entity.motion.fraction = 0;
       entity.x = 0;
     }
@@ -134,7 +134,7 @@ export class ActorSpawner {
 
     actor.direction = ActorDirection.Right;
     actor.timeout.passed = false;
-    actor.shownFrame.updatesLeft = 0;
+    actor.shownFrame.framesLeft = 0;
     actor.shownFrame.justStarted = false;
     actor.selectedPose = undefined;
     actor.poseChanged = false;
@@ -207,7 +207,7 @@ export class ActorSpawner {
     actor.boundaryMode = BoundaryMode.Returning;
     actor.poseChanged = false;
     actor.selectedPose = undefined;
-    actor.motion.updatesLeft = undefined;
+    actor.motion.framesLeft = undefined;
     actor.target = undefined;
     actor.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble)
       ? ActionLock.Prop
@@ -220,7 +220,7 @@ export class ActorSpawner {
     const row = this.entities.groundRowOf(standing);
 
     actor.timeout.stepsLeft =
-      definition.timeoutSeconds === undefined ? undefined : timeoutSteps(definition.timeoutSeconds);
+      definition.timeoutFrames === undefined ? undefined : timeoutSteps(definition.timeoutFrames);
     actor.x = x;
     actor.facing = facing;
     actor.seen.facing = facing;

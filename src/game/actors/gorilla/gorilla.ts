@@ -20,7 +20,7 @@ export const gorilla = enemy({
     right: {
       health: 5,
       entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - GORILLA_ENTRY_NEARER_UNITS),
-      timeoutSeconds: 28.8,
+      timeoutFrames: 1440,
     },
   },
   hits,

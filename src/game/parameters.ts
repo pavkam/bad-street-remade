@@ -3,8 +3,7 @@
  * (byte wraps, layout geometry, protocol values) stay beside the code that needs them, and what
  * decides an enemy's choices stands with the enemy (`choices` in its `actor.ts`).
  *
- * Times are in game updates, a third of a frame each (`src/game/clock.ts` names tick, frame, update
- * and stage second with their ratios), unless a name says seconds. Every value here is the original game's; tests/parameters.test.mjs pins them.
+ * Times are in frames (`src/game/clock.ts`), unless a name says seconds. Every value here is the original game's; tests/parameters.test.mjs pins them.
  */
 const parameters = {
   player: {
@@ -22,14 +21,14 @@ const parameters = {
   },
 
   stage: {
-    /** Game updates in one second on the stage clock, which come to 17 frames (`clock.ts`). */
-    updatesPerClockSecond: 50,
-    /** The "STAGE n" message stays up this long: 25 frames. */
-    startMessageUpdates: 75,
+    /** Frames in one second on the stage clock; a real second is 18. */
+    framesPerClockSecond: 17,
+    /** The "STAGE n" message stays up this long. */
+    startMessageFrames: 25,
     /** The stage-complete banner stays up this long. */
-    completeBannerUpdates: 150,
+    completeBannerFrames: 50,
     /** The finished stage keeps running this long after its last opponent is gone. */
-    clearDelayUpdates: 25,
+    clearDelayFrames: 25,
   },
 
   jump: {
@@ -75,10 +74,10 @@ const parameters = {
 
   entities: {
     /**
-     * An opponent's inactivity timeout counts down once every this many updates, so a spawn's
-     * timeout in seconds must be a whole number of these steps (multiples of 0.32 seconds).
+     * The enemies' timers all step together, once every this many frames, so a spawn's `timeoutFrames`
+     * must be a multiple of it.
      */
-    timeoutStepUpdates: 16,
+    timeoutStepFrames: 16,
   },
 
   timeBonus: {
@@ -101,25 +100,17 @@ const parameters = {
   },
 
   menu: {
-    /** The title menu polls its keys every this many updates. */
-    pollUpdates: 3,
-    /** After this many idle polls the demo starts. */
-    idlePollsBeforeDemo: 160,
+    /** After this many frames without a key the demo starts. */
+    idleFramesBeforeDemo: 160,
   },
 
   highScores: {
     /** Name entry ends on its own after this many polls without a key. */
     nameEntryIdlePolls: 7968,
     /** The table stays up this long after a score that made it into the table. */
-    rankedScoreWaits: 89,
+    rankedScoreFrames: 89,
     /** ...and after one that did not. */
-    unrankedScoreWaits: 70,
-    /**
-     * Each wait of the table lasts this many scene updates; a key or fire is checked between waits.
-     * The table waits this length after name entry (lobby/high-scores.ts) and after the demo
-     * (lobby/demo.ts).
-     */
-    waitUpdates: 3,
+    unrankedScoreFrames: 70,
   },
 
   clock: {
@@ -165,7 +156,7 @@ const parameters = {
 
   demo: {
     /**
-     * The demo ends after this many polls (the same number as the menu's `idlePollsBeforeDemo`: the
+     * The demo ends after this many polls (the same number as the menu's `idleFramesBeforeDemo`: the
      * original went on counting where the menu's count stopped).
      */
     durationPolls: 160,
@@ -178,7 +169,7 @@ const parameters = {
     exitWaits: 100,
     /**
      * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement
-     * and animation can take several game updates between them; a tap is one poll), and `weight` is how
+     * and animation can take several frames between them; a tap is one poll), and `weight` is how
      * many of the equally likely draws pick it. The order of the gestures is in lobby/demo.ts and
      * matters: the enemies share the random source.
      */

@@ -282,8 +282,7 @@ export async function captureHighScoreScreen() {
           game,
           {
             renderFrame: async () => {},
-            waitWithSceneUpdates: async () =>
-              ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
+            waitFrames: async () => (++waits === 5 && waitsReturn ? 'to-menu' : 'continue'),
             pollKey: () => undefined,
             readNameKey: () => undefined,
             // Released first, then pressed to accept the highlighted entry, then released.
