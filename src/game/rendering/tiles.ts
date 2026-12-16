@@ -9,6 +9,8 @@ import type { Score } from '../session/score-value.js';
 /** What drawing tiles needs of the game: the two tile layers. */
 export interface TileContext {
   readonly renderer: Pick<SceneRenderer, 'primaryTiles' | 'overlayTiles'>;
+  /** Marks a rectangle of tiles for redraw at the next scene frame. */
+  readonly invalidateTiles: InvalidateTiles;
 }
 
 export interface TileRectangle {
@@ -33,12 +35,7 @@ function invalidateTileRectangle(index: number, invalidate: InvalidateTiles): vo
   });
 }
 
-export function writePrimaryTile(
-  state: TileContext,
-  index: number,
-  tile: number,
-  invalidate: InvalidateTiles,
-): boolean {
+export function writePrimaryTile(state: TileContext, index: number, tile: number): boolean {
   const destination = index & WORD_MASK;
 
   if (requiredAt(state.renderer.primaryTiles, destination) === (tile & BYTE_MASK)) {
@@ -46,17 +43,12 @@ export function writePrimaryTile(
   }
 
   state.renderer.primaryTiles[destination] = tile & BYTE_MASK;
-  invalidateTileRectangle(index, invalidate);
+  invalidateTileRectangle(index, state.invalidateTiles);
 
   return true;
 }
 
-export function writeOverlayTile(
-  state: TileContext,
-  index: number,
-  color: number,
-  invalidate: InvalidateTiles,
-): boolean {
+export function writeOverlayTile(state: TileContext, index: number, color: number): boolean {
   const destination = index & WORD_MASK;
 
   if (requiredAt(state.renderer.overlayTiles, destination) === (color & BYTE_MASK)) {
@@ -64,7 +56,7 @@ export function writeOverlayTile(
   }
 
   state.renderer.overlayTiles[destination] = color & BYTE_MASK;
-  invalidateTileRectangle(index, invalidate);
+  invalidateTileRectangle(index, state.invalidateTiles);
 
   return true;
 }
@@ -72,7 +64,6 @@ export function writeOverlayTile(
 export function drawScreenText(
   state: TileContext & ScreenTextContext,
   lines: readonly ScreenLine[],
-  invalidate: InvalidateTiles,
   origin = 0,
   color?: number,
 ): void {
@@ -81,7 +72,7 @@ export function drawScreenText(
     let cursor = start;
 
     for (const glyph of line.glyphs) {
-      writePrimaryTile(state, cursor, typeof glyph === 'number' ? glyph : glyph(state), invalidate);
+      writePrimaryTile(state, cursor, typeof glyph === 'number' ? glyph : glyph(state));
       cursor++;
     }
 
@@ -91,12 +82,7 @@ export function drawScreenText(
   }
 }
 
-export function drawScore(
-  state: TileContext,
-  destination: number,
-  score: Score,
-  invalidate: InvalidateTiles,
-): void {
+export function drawScore(state: TileContext, destination: number, score: Score): void {
   let significant = false;
 
   for (const [cursor, digit] of score.entries()) {
@@ -105,7 +91,6 @@ export function drawScore(
       state,
       destination + cursor,
       significant || cursor === score.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
-      invalidate,
     );
   }
 }

@@ -19,7 +19,6 @@ export type StagePlayContext = Pick<
   BadstrGame,
   | 'actions'
   | 'boundary'
-  | 'invalidateTiles'
   | 'waitWithSceneUpdates'
   | 'renderFrame'
   | 'pollKey'
@@ -45,6 +44,7 @@ export type StagePlayContext = Pick<
     | 'highScores'
     | 'entityAssets'
     | 'actors'
+    | 'invalidateTiles'
   >;
 };
 
@@ -70,15 +70,15 @@ export class StagePlay {
     const state = this.game.components;
 
     this.game.boundary(GameBoundary.StageSetup);
-    state.hud.drawPlayerTurnLabel(this.game.invalidateTiles);
-    state.scenes.prepareStageBackdrop(this.game.invalidateTiles);
+    state.hud.drawPlayerTurnLabel();
+    state.scenes.prepareStageBackdrop();
 
     if ((await this.leaveClearedStage()) === 'to-menu') {
       return 'to-menu';
     }
 
     if (
-      state.scenes.prepareStageStartMessage(this.game.invalidateTiles) &&
+      state.scenes.prepareStageStartMessage() &&
       (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates))
     ) {
       return 'to-menu';
@@ -129,7 +129,7 @@ export class StagePlay {
     if (state.session.mode.kind !== 'attract') {
       state.session.initializeStageTimerDigits(
         () => state.hud.markTimerTileCellsDirty(),
-        () => state.hud.updateStageTimerTiles(this.game.invalidateTiles),
+        () => state.hud.updateStageTimerTiles(),
       );
     }
 
@@ -150,10 +150,7 @@ export class StagePlay {
 
     state.stage.encounter.scrollGate = 'background-held';
     state.camera.stepUnits = 0;
-    state.scenes.loadSceneResourceAndResetViewport(
-      SCENE_BACKGROUND_COLOR,
-      this.game.invalidateTiles,
-    );
+    state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     const entryColumn = state.background.enterStreet(scenery);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
@@ -193,7 +190,7 @@ export class StagePlay {
 
       const outcome = await state.session.stageOutcome({
         pollKey: () => this.game.pollKey(),
-        redrawLives: () => state.hud.drawActivePlayerLives(this.game.invalidateTiles),
+        redrawLives: () => state.hud.drawActivePlayerLives(),
         markTimerTilesDirty: () => state.hud.markTimerTileCellsDirty(),
         streetHeldAtEnd: () => state.stage.heldAtEnd,
         enterHighScore: () => state.highScores.runHighScoreScreen(this.game.highScores),
@@ -225,7 +222,7 @@ export class StagePlay {
     const state = this.game.components;
 
     if (state.session.mode.kind !== 'attract') {
-      state.hud.drawActivePlayerScore(this.game.invalidateTiles);
+      state.hud.drawActivePlayerScore();
     }
 
     state.background.holdAtStreetEnd();
@@ -239,12 +236,12 @@ export class StagePlay {
   private updateStatusPanels(): void {
     const state = this.game.components;
 
-    state.session.tickStageClock(() => state.hud.updateStageTimerTiles(this.game.invalidateTiles));
-    state.hud.blinkLowTimeWarning(this.game.invalidateTiles);
+    state.session.updateStageClock(() => state.hud.updateStageTimerTiles());
+    state.hud.blinkLowTimeWarning();
 
     if (state.session.mode.kind !== 'attract') {
-      state.hud.drawPlayerStamina(this.game.invalidateTiles);
-      state.hud.updateOpponentStaminaPanel(this.game.invalidateTiles);
+      state.hud.drawPlayerStamina();
+      state.hud.updateOpponentStaminaPanel();
     }
   }
 
@@ -262,26 +259,23 @@ export class StagePlay {
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
     const state = this.game.components;
 
-    drawScreenText(state, screenText.stageComplete, this.game.invalidateTiles);
+    drawScreenText(state, screenText.stageComplete);
 
     if (state.session.stageSecondsRemaining !== 0) {
-      state.hud.view.copyClockToTimeBonus(this.game.invalidateTiles);
-      drawScreenText(state, screenText.timeBonus, this.game.invalidateTiles);
+      state.hud.view.copyClockToTimeBonus();
+      drawScreenText(state, screenText.timeBonus);
     }
 
     state.score.awardTimeBonus(state.session.stageSecondsRemaining, () =>
-      state.hud.drawActivePlayerLives(this.game.invalidateTiles),
+      state.hud.drawActivePlayerLives(),
     );
-    state.hud.drawActivePlayerScore(this.game.invalidateTiles);
+    state.hud.drawActivePlayerScore();
 
     if (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) {
       return 'to-menu';
     }
 
-    state.scenes.loadSceneResourceAndResetViewport(
-      SCENE_BACKGROUND_COLOR,
-      this.game.invalidateTiles,
-    );
+    state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
 
     return 'continue';
   }

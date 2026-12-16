@@ -16,7 +16,6 @@ import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
 import type { DisplayProfile, Presentation } from './rendering/video-format.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
-import type { InvalidateTiles } from './rendering/tiles.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
@@ -85,16 +84,14 @@ export class BadstrGame {
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
-      redrawLives: () => this.components.hud.drawActivePlayerLives(this.invalidateTiles),
+      redrawLives: () => this.components.hud.drawActivePlayerLives(),
     });
     this.frameEnvironment = {
       present: () => environment.present(this.buffers.video, this.components.renderer.profile),
     };
     this.highScores = {
-      invalidate: this.invalidateTiles,
       renderFrame: () => this.renderFrame(),
-      loadScene: (color) =>
-        this.components.scenes.loadSceneResourceAndResetViewport(color, this.invalidateTiles),
+      loadScene: (color) => this.components.scenes.loadSceneResourceAndResetViewport(color),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
@@ -107,12 +104,6 @@ export class BadstrGame {
       yieldInput: () => environment.yieldInput(),
     };
   }
-
-  // Dirty rectangles are accumulated here; rendering happens at the next scene frame.
-  readonly invalidateTiles: InvalidateTiles = (rectangle) => {
-    this.components.renderer.setCurrentRectangle(rectangle);
-    this.components.scene.includeCurrentRectangleInBounds(this.components.renderer.pendingBounds);
-  };
 
   boundary(boundary: GameBoundary): void {
     this.environment.onBoundary?.(boundary, this);
@@ -255,7 +246,7 @@ export class BadstrGame {
       state.hud.markTimerTileCellsDirty();
       state.audio.playMusic();
       await this.menu.run();
-      state.hud.initializePlayerSessionState(this.invalidateTiles);
+      state.hud.initializePlayerSessionState();
       await this.stagePlay.playStages();
     }
   }
@@ -264,14 +255,14 @@ export class BadstrGame {
     const state = this.components;
 
     state.renderer.renderingEnabled = false;
-    state.scenes.prepareStageBackdrop(this.invalidateTiles);
+    state.scenes.prepareStageBackdrop();
     resetSessionWorkspace(state);
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
     state.session.playerCount = 1;
     state.scenes.resetSceneRendererState();
-    state.scenes.initializeSceneResourceAndHudTemplate(this.invalidateTiles);
+    state.scenes.initializeSceneResourceAndHudTemplate();
     state.renderer.renderingEnabled = true;
-    state.hud.initializePlayerSessionState(this.invalidateTiles);
+    state.hud.initializePlayerSessionState();
   }
 }

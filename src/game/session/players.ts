@@ -133,10 +133,12 @@ export class PlayerSession {
   }
 
   activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
+  /** The player count the menu had when the demo took over; the menu gets it back (see `leaveDemo`). */
   savedPlayerCountBeforeDemo = 0;
   /** Whole seconds left on the stage clock; the panel shows them as three decimal digits. */
   stageSecondsRemaining = 0;
-  stageTimerTickCountdown = 0;
+  /** Updates left until the stage clock shows the next second; reloaded when it reaches zero. */
+  updatesToNextStageSecond = 0;
   furthestStreetId = 0;
   /** Polls the title menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
   menuIdlePolls = 0;
@@ -152,13 +154,28 @@ export class PlayerSession {
   menuPlayers = 0;
   constructor(private readonly game: PlayerSessionContext) {}
 
+  /** The menu has idled long enough: the demo takes over, on the first street, for its own length. */
+  startDemo(): void {
+    this.savedPlayerCountBeforeDemo = this.playerCount;
+    this.playerCount = 0;
+    this.active.streetId = 0;
+    this.demoPollsLeft = GameParameters.attractDemo.durationPolls;
+  }
+
+  /** Back at the menu after a demo: the player count the menu had comes back. */
+  leaveDemo(): void {
+    if (this.mode.kind === 'attract') {
+      this.playerCount = this.savedPlayerCountBeforeDemo;
+    }
+  }
+
   /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
   resetForNewSession(): void {
     this.playerCount = 0;
     this.activePlayerOrdinal = PlayerOrdinal.None;
     this.savedPlayerCountBeforeDemo = 0;
     this.stageSecondsRemaining = 0;
-    this.stageTimerTickCountdown = 0;
+    this.updatesToNextStageSecond = 0;
     this.furthestStreetId = 0;
     this.menuIdlePolls = 0;
     this.demoPollsLeft = 0;
@@ -225,29 +242,39 @@ export class PlayerSession {
 
   /** Updates pass: the countdown to the next stage-clock second runs down, to zero and no further. */
   advanceStageClock(updates: number): void {
-    this.stageTimerTickCountdown = Math.max(0, this.stageTimerTickCountdown - updates);
+    this.updatesToNextStageSecond = Math.max(0, this.updatesToNextStageSecond - updates);
   }
 
-  tickStageClock(finishTick: () => void): void {
+  /** Each update: a second is up when the countdown reaches zero; the clock is then drawn again. */
+  updateStageClock(redraw: () => void): void {
     if (this.mode.kind === 'attract') {
       return;
     }
 
-    if (this.stageTimerTickCountdown === 0) {
-      this.stageTimerTickCountdown = GameParameters.stage.updatesPerClockSecond;
-
-      if (this.stageSecondsRemaining !== 0) {
-        this.stageSecondsRemaining--;
-      } else {
-        const { player } = this.game.entities;
-
-        if (player.health > 0) {
-          player.health--;
-        }
-      }
+    if (this.updatesToNextStageSecond === 0) {
+      this.updatesToNextStageSecond = GameParameters.stage.updatesPerClockSecond;
+      this.passStageSecond();
     }
 
-    finishTick();
+    redraw();
+  }
+
+  /**
+   * A stage second passes: the clock runs down, and once it shows zero, time has run out and each
+   * further second costs the player one point of health, until none is left.
+   */
+  private passStageSecond(): void {
+    if (this.stageSecondsRemaining !== 0) {
+      this.stageSecondsRemaining--;
+
+      return;
+    }
+
+    const { player } = this.game.entities;
+
+    if (player.health > 0) {
+      player.health--;
+    }
   }
 
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {

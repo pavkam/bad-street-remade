@@ -5,6 +5,7 @@ import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { hitResponseOf, trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { variantAt, variantNumber } from '../../adapters/recorded/recorded-variants.mjs';
+import { watchInvalidations } from '../../adapters/invalidations.mjs';
 import { recordedWaitAfterReset } from '../../adapters/recorded/recorded-waits.mjs';
 import { createHash } from 'node:crypto';
 import {
@@ -40,7 +41,6 @@ import {
 } from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const noRedraw = () => {};
 
 /** Outcomes of the stage number, menu, opponent panel, controls and reset residue. */
 export async function sessionResidueScenarios() {
@@ -94,7 +94,7 @@ function stageLabels() {
         session.mode = mode === 'attract' ? { kind: 'attract' } : { kind: 'players', count: 2 };
         session.activePlayerOrdinal = ordinal;
         setStageNumber(session.active, number);
-        const drawn = scenes.prepareStageStartMessage(noRedraw);
+        const drawn = scenes.prepareStageStartMessage();
 
         rows.push([ordinal, mode, number, drawn, sha([...renderer.primaryTiles])]);
       }
@@ -185,7 +185,8 @@ function opponentPanel() {
             setOpponentPanel(hud, { slot, previous, cleared, countdown });
             const invalidated = [];
 
-            hud.updateOpponentStaminaPanel((area) => invalidated.push(area));
+            watchInvalidations(game, (area) => invalidated.push(area));
+            hud.updateOpponentStaminaPanel();
             rows.push([
               liveMask,
               slot,
@@ -282,7 +283,7 @@ function workspaceReset() {
     activePlayerOrdinal: 2,
     savedPlayerCountBeforeDemo: 2,
     stageSecondsRemaining: 88,
-    stageTimerTickCountdown: 9,
+    updatesToNextStageSecond: 9,
     furthestStreetId: 7,
     demoPollsLeft: 44,
   });
@@ -325,7 +326,7 @@ function workspaceReset() {
       session.activePlayerOrdinal,
       session.savedPlayerCountBeforeDemo,
       session.stageSecondsRemaining,
-      session.stageTimerTickCountdown,
+      session.updatesToNextStageSecond,
       session.furthestStreetId,
       session.demoPollsLeft,
       session.playerCount,
