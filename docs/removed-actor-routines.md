@@ -706,3 +706,22 @@ never reaches 256. A yes or no holds everything the readers use (`clearLinkCount
 Every other scenario of the file stays word for word and passes.
 
 Restore with `git show <the commit before this one>:src/game/actors/scalper/actor.ts` and the test file.
+
+## `motionHeading` and `motionRate` are one signed `motionSpeed`; the wrap of a frame's distance goes
+
+The original kept a heading flag and an unsigned rate. Writers of the pair: a speed frame (`presentFrame`: rate from the frame,
+heading the actor's direction), every selection (`startSelection`: rate 0, heading right), the pool reset (the same), a launch
+(copies both), the street-edge turn and `setFacing` (heading only), `copyLinkedMovementFacing` (heading only),
+`stopEntityHorizontalMotion` (rate 0 only). Readers: the horizontal step (`advanceHorizontalPosition`, the only one that reads the
+heading) and the launch copy. The heading only ever matters while the rate is above 0 (a displacement of 0 has no side), and every
+write that makes the rate non-zero writes the heading with it, so one signed speed carries both: a heading write turns the speed
+to that side (`abs(speed) * heading`), a speed frame sets `speed * direction`. No table frame has a negative speed
+(`rg "speed: -" src` finds none), so `abs` loses nothing. What a stopped actor's heading was is not kept in `src`; nothing reads it. The geometry pin does record it (an edge turn of a stopped
+actor flips it), so `tests/adapters/recorded/recorded-entity.mjs` rebuilds `movingLeft` and `motionRate` and `trackStoppedHeading`
+keeps the heading of a stopped actor on the test side.
+
+The wrap: the displacement of a frame was taken modulo half the world (256 units). Scan of every frame with a motion in the move
+tables (`tools/proofs/motion-scan.mjs`: it walks every export of `dist/game` for frames with a hold and a motion): 47 frames; the largest
+speed times hold is 45 (the transformed hit's first spin, speed 45, hold 1), then 27, 24 (the fatty's charge, 6 times 4), 24, 21,
+21, 18. `presentFrame` takes only table frames, and `frameDuration` is only ever set from a frame's hold (`actor.ts`), so the
+modulo never changed a displacement. Restore by `git show <the commit before>:src/game/entities/motion.ts`.

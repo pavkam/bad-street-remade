@@ -119,7 +119,8 @@ export abstract class EffectActor extends Actor {
 
   /** The motion heads the way the linked actor faces. */
   copyLinkedMovementFacing(): void {
-    this.state.motionHeading = headingOf(linkedOf(this.state).facing);
+    this.state.motionSpeed =
+      Math.abs(this.state.motionSpeed) * headingOf(linkedOf(this.state).facing);
   }
 
   /**
