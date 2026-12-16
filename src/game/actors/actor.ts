@@ -365,20 +365,10 @@ export abstract class Actor extends ActorEngine {
     return true;
   }
 
-  /**
-   * The width the linked actor holds, noted when it links (a strike, a broadcast) and when it is read.
-   * A linked actor that has since left answers its last width, as the original's byte stays in the
-   * freed slot.
-   */
-  protected linkedWidth = 0;
-
   /** This actor is now linked to `other`: its attacker, spawner or last broadcaster, or the player. */
   linkedTo(other: Entity): void {
     this.state.linked = other;
-
-    if (other.standing !== undefined) {
-      this.linkedWidth = heldWidth(other);
-    }
+    this.noteLinkedWidth(other);
   }
 
   broadcast(signal: ActorSignal): void {
@@ -590,6 +580,22 @@ export abstract class Actor extends ActorEngine {
   }
 
   // ---- For the family checks, not for moves -----------------------------------------------------
+
+  /**
+   * The width the linked actor holds, noted when it links (a strike, a broadcast) and when it is read.
+   * A linked actor that has since left answers its last width, as the original's byte stays in the
+   * freed slot.
+   */
+  private linkedWidth = 0;
+
+  /** The linked actor's width: the one it holds, or the last it held when it has left. */
+  protected noteLinkedWidth(linked: Entity): number {
+    if (linked.standing !== undefined) {
+      this.linkedWidth = heldWidth(linked);
+    }
+
+    return this.linkedWidth;
+  }
 
   /**
    * For an `initialBehavior` that does not read the start it was given: stops with a message
