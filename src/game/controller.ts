@@ -1,3 +1,4 @@
+import type { ActorServices } from './actors/actor.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
 import { Ink } from './rendering/palette.js';
 import { checkDrawable } from './actors/family-checks.js';
@@ -62,7 +63,8 @@ export class BadstrGame {
   readonly components: GameComponents;
   readonly buffers: VideoBuffers;
   readonly keyboard: GameKeyboard;
-  readonly actions;
+  /** What each actor is given with its update: the controls it reads, leaving its room, redrawing the lives (see ActorServices). */
+  readonly actorServices: ActorServices;
   private readonly frameEnvironment: SceneFrameEnvironment;
   readonly highScores: HighScoreServices;
   private readonly menu = new TitleMenu(this);
@@ -92,7 +94,7 @@ export class BadstrGame {
       ]),
     ]);
     this.keyboard = this.components.keyboard;
-    this.actions = this.components.actionFrames.createEntityActionServices({
+    this.actorServices = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
       redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
