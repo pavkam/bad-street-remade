@@ -10,8 +10,7 @@
 import { Screen } from '../screen.js';
 import { composePicture } from './compose.js';
 import { EDGE_MASK } from './edge-mask.js';
-import { toByte } from '../../encoding.js';
-import { scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
+import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -35,34 +34,37 @@ export interface SceneFramesContext {
 
 /** Draws one update of the scene: scrolls with the camera, composes the picture and shakes on a hit response. */
 export class SceneFrames {
+  /** The rows a shake pushed off the bottom of the picture. */
+  private shaken = new Uint8Array(0);
+
   constructor(private readonly game: SceneFramesContext) {}
 
-  /** Shake the frame: the street's rows are drawn shifted and shown. The sound follows, then `endShake`. */
+  /**
+   * Shake the frame: the street's rows are shown shifted down. The sound follows, then `endShake`.
+   * The rows pushed off the bottom are kept for it.
+   */
   beginShake(buffers: VideoBuffers, environment: SceneFrameEnvironment): void {
-    const { renderer } = this.game;
+    const bottom = Screen.height - SHAKE_ROWS;
 
-    renderer.copyVideoRectangle(
-      buffers,
-      {
-        left: 0,
-        right: Screen.columns,
-        top: Screen.hud.bottom,
-        bottom: toByte(Screen.height - SHAKE_ROWS),
-      },
-      SHAKE_ROWS,
+    this.shaken = buffers.video.slice(lineOffset(bottom), lineOffset(Screen.height));
+    buffers.video.copyWithin(
+      lineOffset(Screen.hud.bottom + SHAKE_ROWS),
+      lineOffset(Screen.hud.bottom),
+      lineOffset(bottom),
     );
     environment.present();
   }
 
   /** Put the street back where it was after the shake. */
   endShake(buffers: VideoBuffers): void {
-    const { renderer } = this.game;
+    const bottom = Screen.height - SHAKE_ROWS;
 
-    renderer.copyVideoRectangle(
-      buffers,
-      { left: 0, right: Screen.columns, top: Screen.hud.bottom, bottom: Screen.height },
-      0,
+    buffers.video.copyWithin(
+      lineOffset(Screen.hud.bottom),
+      lineOffset(Screen.hud.bottom + SHAKE_ROWS),
+      lineOffset(Screen.height),
     );
+    buffers.video.set(this.shaken, lineOffset(bottom));
   }
 
   /**
