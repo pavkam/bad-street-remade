@@ -176,14 +176,23 @@ function targetOf(entity: Entity): Entity {
   return entity.target;
 }
 
+/** A flag of the target's actor; a target whose place has been freed in the meantime has none. */
+function flagOf(
+  target: Entity,
+  player: PlayerActor,
+  flag: 'tooHeavyToLift' | 'answersHoldWithBubble',
+): boolean {
+  return target.role !== undefined && player.game.actors.of(target)[flag];
+}
+
 /** Whether the player's target is too heavy to lift (the kind's `tooHeavyToLift`). */
 export function targetIsTooHeavy(player: PlayerActor): boolean {
-  return player.game.actors.of(targetOf(player.state)).tooHeavyToLift;
+  return flagOf(targetOf(player.state), player, 'tooHeavyToLift');
 }
 
 /** Whether the player's target answers being held with a bubble (the kind's `answersHoldWithBubble`). */
 export function targetIsGentle(player: PlayerActor): boolean {
-  return player.game.actors.of(targetOf(player.game.entities.player)).answersHoldWithBubble;
+  return flagOf(targetOf(player.game.entities.player), player, 'answersHoldWithBubble');
 }
 
 export function compareFacingAdjustedPlayerCommand(player: PlayerActor): boolean {
