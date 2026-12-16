@@ -73,13 +73,13 @@ ActorSpawner.prototype.resetEntityPool = function (...args) {
 export function recordedHeightFrame(actor) {
   // A record the game's own value describes (the player's, or one that no update has touched) has no
   // tracked entry; a released record keeps the value it had.
-  return HEIGHT_FRAMES.get(actor) ?? (actor.onFloorLine ? PLAYER_FLOOR_FRAME : 0);
+  return HEIGHT_FRAMES.get(actor) ?? (actor.onFloorRow ? PLAYER_FLOOR_FRAME : 0);
 }
 
 /** Give an actor a recorded height frame (a pin that starts from an arbitrary state). */
 export function setRecordedHeightFrame(actor, value) {
   // Only the player can stand on the floor line; the original's other actors held a frame the game no
   // longer keeps, which the tracked value stands for.
-  actor.onFloorLine = value !== 0 && actor.standing?.size === 'player';
+  actor.onFloorRow = value !== 0 && actor.standing?.size === 'player';
   HEIGHT_FRAMES.set(actor, value);
 }

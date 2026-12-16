@@ -199,8 +199,8 @@ export class EntityMotion {
       const height = actor.y;
 
       actor.seen.height = height;
-      // `onFloorLine` is set only for the player standing on the floor row (236), so the ground row is 227.
-      actor.seen.groundRow = height - (actor.onFloorLine ? PLAYER_MOVING_GROUND_OFFSET : 0);
+      // `onFloorRow` is set only for the player standing on the floor row (236), so the ground row is 227.
+      actor.seen.groundRow = height - (actor.onFloorRow ? PLAYER_MOVING_GROUND_OFFSET : 0);
       actor.seen.pose = actor.shownPose;
       const facing = actor.facing;
 

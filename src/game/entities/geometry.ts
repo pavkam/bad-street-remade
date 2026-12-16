@@ -59,12 +59,13 @@ function horizontalExtent(
 }
 
 /**
- * What the game reads for a frame index that is past the end of the table: the original reads
- * frame FF's geometry from the bytes following the table. These are the values it observes.
+ * What an entity with no pose is measured by (it has none while its artwork changes). The original
+ * had no such state: it read the bytes that follow its table of poses, as the pose at index FF, and
+ * these are the values it observes there.
  */
 export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
   anchor: 384,
-  // The box the game hits it by: frame FF doubles to the table's pose 127, whose box this is.
+  // The box it is hit by: the original's index FF doubles to its table's pose 127, whose box this is.
   hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
   drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
 };
@@ -76,7 +77,7 @@ export class EntityGeometry {
     private readonly actors: ActorRoster,
   ) {}
 
-  /** No pose is the original's frame FF, a real overread used while an entity's asset changes. */
+  /** An entity with no pose is measured by `UNINITIALIZED_POSE_GEOMETRY`. */
   private frameAnchor(pose: Pose | undefined): number {
     return this.frameDefinition(pose).anchor;
   }
@@ -111,7 +112,7 @@ export class EntityGeometry {
         ? SIZE_MEASURES[heldStanding(actor).size].width
         : this.frameAnchor(pose);
 
-    // A byte: the pose that is no pose (the original's frame FF) has anchor 384, which reads as 128.
+    // A byte: an entity with no pose has anchor 384, which reads as 128.
     return wrapPage(width);
   }
 
@@ -240,6 +241,6 @@ export class EntityGeometry {
 
     // Only the player's variant stands on the floor row. (The original compared the lane, or for a
     // variant without one the variant's own number, with the player's number; no lane equals it.)
-    actor.onFloorLine = size === ActorSize.Player && actor.y === FLOOR_ROW;
+    actor.onFloorRow = size === ActorSize.Player && actor.y === FLOOR_ROW;
   }
 }

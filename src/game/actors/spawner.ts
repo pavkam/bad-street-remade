@@ -51,7 +51,7 @@ export class ActorSpawner {
     private readonly renderer: Pick<SceneRenderer, 'edgeMask'>,
   ) {}
 
-  /** The actor leaves its place: the owner records of its cells are no longer its own. */
+  /** The actor leaves its place: it holds no standing from here on, so the street's room counts the place free. */
   leaveRoom(actor: Entity): void {
     const standing = actor.standing;
 
@@ -85,7 +85,7 @@ export class ActorSpawner {
 
     actor.y = this.entities.groundRowOf(standing);
     actor.poseChanged = true;
-    actor.onFloorLine = false;
+    actor.onFloorRow = false;
 
     return true;
   }
@@ -209,7 +209,7 @@ export class ActorSpawner {
 
   /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */
   private resetMotionAndFrames(actor: Entity, standing: Standing): void {
-    actor.onFloorLine = false;
+    actor.onFloorRow = false;
     actor.horizontalDelta = 0;
     actor.offscreenSide = undefined;
     actor.boundaryMode = BoundaryMode.Returning;
