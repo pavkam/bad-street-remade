@@ -84,16 +84,11 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
       const game = new GameComponents();
 
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
-      const events = [];
 
-      game.session.initializeStageTimerDigits(
-        () => events.push('dirty'),
-        () => events.push('draw'),
-      );
+      game.session.startStageClock();
       const remaining = seconds >= penalty ? seconds - penalty : 30;
 
-      assert.equal(game.session.stageSecondsRemaining, remaining);
-      assert.deepEqual(events, ['dirty', 'draw']);
+      assert.equal(game.session.clock.secondsRemaining, remaining);
       assert.deepEqual(game.session.advanceStageState(), { streetId: successors[variant] });
       assert.equal(game.session.active.stageNumber, 10);
     }
@@ -102,13 +97,6 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
     const game = new GameComponents();
 
     Object.assign(game.session.active, { streetId: variant, checkpoint: restartPoints.length });
-    assert.throws(
-      () =>
-        game.session.initializeStageTimerDigits(
-          () => {},
-          () => {},
-        ),
-      RangeError,
-    );
+    assert.throws(() => game.session.startStageClock(), RangeError);
   }
 });
