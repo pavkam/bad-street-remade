@@ -1,7 +1,8 @@
 // Drives the status panel through its calls and records, after each, what it shows (its values,
 // HudShown) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
 // hud-panel-pictures.json; the stage label and the opponent panel serve hud-panel-labels.json and
-// hud-panel-opponent.json.
+// hud-panel-opponent.json; the score screens (the high-score entry, the leader's line, a new game's
+// start) serve hud-panel-scores.json.
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
@@ -11,7 +12,18 @@ import { createVideoBuffers } from '../../../dist/game/rendering/video-buffers.j
 import { Screen } from '../../../dist/game/rendering/screen.js';
 import { standingOf } from '../../../dist/game/entities/street-room.js';
 import { PANEL_ROWS } from '../../../dist/game/ui/hud-layout.js';
-import { setOpponentPanel, setStageNumber } from '../../adapters/session-probe.mjs';
+import { rowsWithSpare } from '../../adapters/spare-row.mjs';
+import {
+  entryScoreOf,
+  leaderCharactersOf,
+  nameTilesOf,
+  scoreOf,
+  secondsOf,
+  setOpponentPanel,
+  setScore,
+  setSeconds,
+  setStageNumber,
+} from '../../adapters/session-probe.mjs';
 
 /** The panel's pictures by the name the artwork gives them. */
 const hudPictures = new Map(
@@ -250,6 +262,107 @@ export function captureOpponentPanel() {
         }
       }
     }
+  }
+
+  return digestOf(rows);
+}
+
+/** What the panel shows and what text the screen shows. */
+const screenOf = (game) => [
+  shownBy(game.hud),
+  game.renderer.backdrop.texts.map(({ column, row, text, colour }) => [column, row, text, colour]),
+];
+
+export async function captureHighScoreScreen() {
+  const rows = [];
+
+  for (const attract of [false, true]) {
+    for (const score of [0, 1, 0x9_820, 0x9_821, 0x12_3456, 0x99_9999]) {
+      for (const waitsReturn of [false, true]) {
+        const game = new GameComponents();
+        const { session, highScores } = game;
+        let fire = 0;
+        let waits = 0;
+
+        session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
+        setScore(session.active, score);
+        const result = await highScores.runHighScoreScreen({
+          renderFrame: async () => {},
+          loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
+          waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
+          checkAttractExit: async () => false,
+          pollKey: () => undefined,
+          readNameKey: () => undefined,
+          // Released first, then pressed to accept the highlighted entry, then released.
+          readFire: () => ++fire === 2,
+          yieldInput: async () => {},
+        });
+
+        rows.push([
+          attract,
+          score,
+          waitsReturn,
+          result,
+          waits,
+          scoreOf(session.active),
+          rowsWithSpare(highScores.table).map(entryScoreOf),
+          rowsWithSpare(highScores.table).map((entry) => nameTilesOf(entry.name).join(':')),
+          screenOf(game),
+        ]);
+      }
+    }
+  }
+
+  return digestOf(rows);
+}
+
+export function captureScoreLeader() {
+  const rows = [];
+
+  for (const ordinal of [0, 1, 2]) {
+    // The score 0x0a_0b0c of the earlier scenario has places above nine: only the corner made one.
+    const scores = [0, 5, 0x10, 0x1_234, 0x45_2301, 0x99_9999];
+
+    for (const score of scores) {
+      for (const players of [0, 1, 2]) {
+        const game = new GameComponents();
+        const { session, hud } = game;
+
+        session.playerCount = players;
+        session.activePlayerOrdinal = ordinal;
+        setScore(session.active, score);
+        hud.showActivePlayerScore();
+        hud.showHighScoreLeader();
+        rows.push([ordinal, score, players, leaderCharactersOf(hud), shownBy(hud)]);
+      }
+    }
+  }
+
+  return digestOf(rows);
+}
+
+export function captureNewGame() {
+  const rows = [];
+
+  for (const players of [0, 1, 2]) {
+    const game = new GameComponents();
+    const { session, hud } = game;
+
+    session.playerCount = players;
+    setScore(session.active, 0x12_3456);
+    setScore(session.alternate, 0x65_4321);
+    setSeconds(session, 321);
+    game.match.startGame();
+    rows.push([
+      players,
+      session.active.lives,
+      session.alternate.lives,
+      scoreOf(session.active),
+      scoreOf(session.alternate),
+      session.activePlayerOrdinal,
+      secondsOf(session),
+      shownBy(hud),
+    ]);
   }
 
   return digestOf(rows);
