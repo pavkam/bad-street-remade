@@ -13,7 +13,6 @@ import {
   stoppedHitReaction,
   upperHitReaction,
 } from './combat/knockback.js';
-import { EntityKind } from '../entities/kinds.js';
 import type { ShiftedFrame } from './shared/types.js';
 import { wrapStep } from '../entities/coordinates.js';
 import { PAGE_WIDTH, wrapPage } from '../world/projection.js';
@@ -135,10 +134,6 @@ export abstract class CombatantActor extends Actor {
   /** Whether the actor's stamina has run out (see isDepleted). */
   isStaminaDepleted(): boolean {
     return isDepleted(this.state.health);
-  }
-
-  currentRoleIsFatty(): boolean {
-    return this.state.role === EntityKind.Fatty;
   }
 
   /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */

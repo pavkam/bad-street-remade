@@ -5,6 +5,8 @@ import { CombatantActor } from '../combatant.js';
 
 /** Owns its behavior methods and mutable action context. */
 export class FattyActor extends CombatantActor {
+  override readonly tooHeavyToLift = true;
+
   protected override readonly starts: Starts = {
     [SpawnBehavior.Default]: () => this.approach(),
   };
