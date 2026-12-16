@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { GameBoundary } from '../../dist/game/boundary.js';
@@ -48,7 +49,7 @@ function summaryOf({ session }, entry) {
 
 /** The table as the original keeps it: per row the score, high byte first, and the name tiles. */
 function tableOf({ highScores }) {
-  return highScores.entries.flatMap((entry) => {
+  return rowsWithSpare(highScores.table).flatMap((entry) => {
     const score = entryScoreOf(entry);
 
     return [(score >>> 16) & 0xff, (score >>> 8) & 0xff, score & 0xff, ...nameTilesOf(entry.name)];

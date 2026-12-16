@@ -8,7 +8,8 @@ import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
-import { compareScores, type Score, SCORE_PLACES, scoreFromPoints } from './score-value.js';
+import { type HighScoreEntry, HighScoreTable } from './high-score-table.js';
+import { SCORE_PLACES, scoreFromPoints } from './score-value.js';
 import {
   drawScore,
   drawScreenText,
@@ -16,7 +17,6 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
-const BLANK_NAME = ' '.repeat(NAME_LENGTH);
 /**
  * The finished name's row is highlighted from the rank number to the last digit of the points: this
  * many tiles after the first one.
@@ -35,36 +35,6 @@ export interface HighScoreServices {
   readFire(): boolean;
   yieldInput(): Promise<void>;
 }
-/** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
-export interface HighScoreEntry {
-  score: Score;
-  name: string;
-}
-
-/** The initials and points a new game starts with, best first (the original game's table). */
-const STARTING_SCORES: Readonly<Record<string, number>> = {
-  AMB: 9820,
-  NSB: 9780,
-  BOG: 8180,
-  RIC: 8160,
-  TEX: 7770,
-  RAY: 6070,
-  NMB: 6010,
-  DAV: 5760,
-  BSB: 2250,
-  WIL: 1730,
-};
-
-/** The starting table: the ranked rows, then the empty row a new score takes. */
-function startingHighScores(): HighScoreEntry[] {
-  const ranked = Object.entries(STARTING_SCORES).map(([name, points]) => ({
-    score: scoreFromPoints(points),
-    name,
-  }));
-
-  return [...ranked, { score: scoreFromPoints(0), name: BLANK_NAME }];
-}
-
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
 export type HighScoresContext = TileContext &
   ScreenTextContext & {
@@ -76,21 +46,25 @@ export type HighScoresContext = TileContext &
 export class HighScores {
   /** The name being typed; undefined unless one is being entered. */
   nameEntry: NameEntry | undefined;
-  entries: HighScoreEntry[] = startingHighScores();
+  readonly table = new HighScoreTable();
 
   /** The best score, which the HUD shows beside the players' scores. */
   get leader(): HighScoreEntry {
-    return requiredAt(this.entries, 0);
+    return this.table.leader;
   }
 
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
   cursorBlinkedOn = false;
   constructor(private readonly game: HighScoresContext) {}
-  drawHighScoreTable(): void {
+  /**
+   * Draws the table; the name being typed shows `cursor` in its next cell (the blink alternates it,
+   * an edit blanks it).
+   */
+  private drawHighScoreTable(cursor: 'underscore' | 'blank' = 'blank'): void {
     drawScreenText(this.game, screenText.highScoreTitle);
     drawScreenText(this.game, screenText.highScoreColumns);
 
-    for (const [rank, entry] of this.entries.slice(0, highScoreTable.ranks).entries()) {
+    for (const [rank, entry] of this.table.rows.entries()) {
       const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
 
       const rankNumber = scoreFromPoints(rank + 1);
@@ -102,7 +76,7 @@ export class HighScores {
 
       if (typing?.rank === rank && typing.letters < NAME_LENGTH) {
         nameTiles[typing.letters] =
-          typing.shown === 'underscore' ? GlyphTile.underscore : GlyphTile.blank;
+          cursor === 'underscore' ? GlyphTile.underscore : GlyphTile.blank;
       }
 
       for (const [character, tile] of nameTiles.entries()) {
@@ -117,11 +91,7 @@ export class HighScores {
     await services.renderFrame();
     this.cursorBlinkedOn = !this.cursorBlinkedOn;
 
-    if (this.nameEntry) {
-      this.nameEntry.shown = this.cursorBlinkedOn ? 'underscore' : 'blank';
-    }
-
-    this.drawHighScoreTable();
+    this.drawHighScoreTable(this.cursorBlinkedOn ? 'underscore' : 'blank');
   }
 
   /** Blink once, then again while a key is held: the original waits a key out before polling for the next. */
@@ -134,10 +104,10 @@ export class HighScores {
   /** Takes the name for the row at `rank` from the keys, until Enter, fire or the idle limit; the finished entry. */
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<NameEntry> {
     // The rank comes from `insertHighScore` (below the table's rows), so the row exists.
-    const typing = new NameEntry(rank, requiredAt(this.entries, rank));
+    const typing = new NameEntry(rank, requiredAt(this.table.rows, rank));
 
     this.nameEntry = typing;
-    this.drawCursor(typing);
+    this.drawHighScoreTable();
     await this.blinkUntilKeysReleased(services);
 
     // The name is taken as typed once the player has been idle this long; any key restarts the wait.
@@ -162,7 +132,7 @@ export class HighScores {
 
       // The original redraws the cursor after an edit only; a key that changed nothing is just waited out.
       if (result === 'edited') {
-        this.drawCursor(typing);
+        this.drawHighScoreTable();
       }
 
       await this.blinkUntilKeysReleased(services);
@@ -171,12 +141,6 @@ export class HighScores {
     this.finishName(typing);
 
     return typing;
-  }
-
-  /** The table with the cursor's cell blank, as after an edit. */
-  private drawCursor(typing: NameEntry): void {
-    typing.shown = 'blank';
-    this.drawHighScoreTable();
   }
 
   /** Mark the end of a short name, remove the cursor and highlight the row. */
@@ -205,11 +169,10 @@ export class HighScores {
     const playerScore = this.game.session.active.score;
 
     this.drawHighScoreTable();
-    const rank = this.moveUpPastLowerScores(playerScore);
-    const inserted = rank !== highScoreTable.ranks;
+    const rank = this.table.insert(playerScore);
+    const inserted = rank !== undefined;
 
     if (inserted) {
-      this.entries[rank] = { score: playerScore, name: BLANK_NAME };
       this.drawHighScoreTable();
 
       while (services.readFire()) {
@@ -222,27 +185,6 @@ export class HighScores {
     const returnToMenu = await this.showTable(inserted, services);
 
     return { returnToMenu, inserted };
-  }
-
-  /**
-   * The new score starts in the spare entry below the table and moves up past lower scores. Returns
-   * its rank.
-   */
-  private moveUpPastLowerScores(playerScore: Score): number {
-    let rank: number = highScoreTable.ranks;
-
-    while (rank !== 0) {
-      const previousEntry = requiredAt(this.entries, rank - 1);
-
-      if (compareScores(playerScore, previousEntry.score) <= 0) {
-        break;
-      }
-
-      this.entries[rank] = { score: previousEntry.score, name: previousEntry.name };
-      rank--;
-    }
-
-    return rank;
   }
 
   /** Leave the table up until a key, fire or the end of the wait; true when the demo should exit. */
