@@ -16,7 +16,7 @@ import { type Entity, hasActed, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { requiredAt } from '../../encoding.js';
 import { STREET_COLUMN_UNITS } from '../../world/street-camera.js';
-import { worldCoordinate, wrapPage } from '../../world/projection.js';
+import { SPRITE_ORIGIN, worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { drawSpans } from '../sprites/renderer.js';
@@ -26,7 +26,7 @@ import { paintHud } from './hud-paint.js';
 import { paintStreetLine } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
-import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
+import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER } from './view.js';
 
 /** A sprite row drawn once (a prop without doubled lines) or on two picture lines. */
 const SINGLE_LINE = 1;
@@ -218,7 +218,8 @@ function drawSprite(
  * clear-5 frames 1269, 1310 and 1334 of the recorded pins).
  */
 function repaintBottom(previousBottom: number, bottom: number): number {
-  const line = Math.max(previousBottom, bottom) - SPRITE_MARGIN_ROWS;
+  // An entity's picture is placed the sprite origin's rows above its position.
+  const line = Math.max(previousBottom, bottom) - SPRITE_ORIGIN.rows;
 
   return line < 0 || line >= Screen.height ? Screen.height : line;
 }
