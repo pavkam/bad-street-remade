@@ -29,11 +29,11 @@ const initial = () => {
 
   // State the full-frame composition keeps between frames, which the recording predates: the cells whose
   // picture is held, what the sprite slots drew last, the player's origin correction and the scroll flag.
+  // The invalidation union lives in the repaint box now; the record names it `invalidated`.
+  fields.invalidated = fields.repaintBox.box;
+
   for (const name of [
-    'heldCells',
-    'heldMask',
-    'heldGlyphs',
-    'heldInks',
+    'repaintBox',
     'spriteMemory',
     'playerOrigin',
     'streetScrolled',
