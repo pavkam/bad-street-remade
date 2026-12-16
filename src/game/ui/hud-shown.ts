@@ -3,30 +3,6 @@ import { numberText } from './font.js';
 import type { Score } from '../session/score-value.js';
 import { hudLayout, type PanelName } from './hud-layout.js';
 
-/**
- * A stamina gauge as drawn: its frame (every segment filled, closed by the end cap), then the segments
- * filled. The ink of the segments outlasts the frame (a cleared gauge keeps it; a rebuilt panel has
- * none, undefined), and the redraws ask for what changed against it.
- */
-export interface GaugeValue {
-  framed: boolean;
-  filled: number | undefined;
-}
-
-/** How a gauge segment shows: filled, depleted, or not at all (no frame is drawn). */
-export type SegmentState = 'filled' | 'depleted' | 'empty';
-
-/** What each of a gauge's segments shows for a value. */
-export function gaugeSegments(gauge: GaugeValue): SegmentState[] {
-  return Array.from({ length: hudLayout.stamina.segments }, (_, segment) => {
-    if (!gauge.framed) {
-      return 'empty';
-    }
-
-    return segment < (gauge.filled ?? 0) ? 'filled' : 'depleted';
-  });
-}
-
 /** What one player's panel shows: its turn label, its score and its lives bar (undefined while not drawn). */
 interface PanelShown {
   turnLabel: boolean;
@@ -68,24 +44,21 @@ export class HudShown {
 
   /** Whether the panel's fixed words (TIME, PLAYER) are on it: from the panel's first build. */
   labelsBuilt = false;
-  /** The player's stamina gauge: whether its frame is drawn and how many segments are filled. */
-  playerGauge: GaugeValue = { framed: false, filled: undefined };
-  /** The opponent's stamina gauge, as the game last drew it. */
-  opponentGauge: GaugeValue = { framed: false, filled: undefined };
+  /** The stamina the player's gauge shows (segments filled); undefined while no gauge is shown. */
+  playerGauge: number | undefined = undefined;
+  /** The stamina the opponent's gauge shows, and with it the label before it; undefined while neither is shown. */
+  opponentGauge: number | undefined = undefined;
 
   /** What each player's panel shows (a score appears when it is drawn, not when it is counted). */
   panels: Record<PanelName, PanelShown> = { first: blankPanel(), second: blankPanel() };
   /** The leader's initials as the panel shows them; undefined while the leader's line is not drawn. */
   leaderName: string | undefined = undefined;
-  /** Whether the opponent's label is on the panel (it is framed for a live opponent). */
-  opponentLabelShown = false;
 
   /** The status panel is rebuilt: its words are on it, the clock is blank and lit. */
   reset(): void {
     this.labelsBuilt = true;
-    this.opponentLabelShown = false;
-    this.playerGauge = { framed: false, filled: undefined };
-    this.opponentGauge = { framed: false, filled: undefined };
+    this.playerGauge = undefined;
+    this.opponentGauge = undefined;
     this.panels = { first: blankPanel(), second: blankPanel() };
     this.leaderName = undefined;
     this.clockSeconds = undefined;

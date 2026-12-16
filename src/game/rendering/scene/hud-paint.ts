@@ -8,14 +8,12 @@ import {
   PANELS,
   STAGE_NUMBER_CELLS,
 } from '../../ui/hud-layout.js';
-import { gaugeSegments, type SegmentState } from '../../ui/hud-shown.js';
 import { placesOf, type Score } from '../../session/score-value.js';
 import { Picture } from '../video-format.js';
 import { writeText } from '../text-writer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import type { TextPlace } from '../text-writer.js';
-import type { GaugeValue } from '../../ui/hud-shown.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
@@ -105,16 +103,16 @@ export function paintHud(
     });
   };
 
-  const gauge = (first: TextPlace, value: GaugeValue, segments: readonly SegmentState[]): void => {
-    for (const [index, state] of segments.entries()) {
-      if (state !== 'empty') {
-        bar(along(first, index), state === 'filled' ? 'stamina-filled' : 'stamina-depleted');
-      }
+  const gauge = (first: TextPlace, stamina: number | undefined): void => {
+    if (stamina === undefined) {
+      return;
     }
 
-    if (value.framed) {
-      bar(along(first, segments.length), 'stamina-end');
+    for (let segment = 0; segment < hudLayout.stamina.segments; segment++) {
+      bar(along(first, segment), segment < stamina ? 'stamina-filled' : 'stamina-depleted');
     }
+
+    bar(along(first, hudLayout.stamina.segments), 'stamina-end');
   };
 
   if (shown.labelsBuilt) {
@@ -156,7 +154,7 @@ export function paintHud(
     );
   }
 
-  if (shown.opponentLabelShown) {
+  if (shown.opponentGauge !== undefined) {
     text(hudLayout.opponentLabel, 'ENEMY', hudInk.text);
   }
 
@@ -178,6 +176,6 @@ export function paintHud(
     }
   }
 
-  gauge(hudLayout.stamina.player, shown.playerGauge, gaugeSegments(shown.playerGauge));
-  gauge(hudLayout.stamina.opponent, shown.opponentGauge, gaugeSegments(shown.opponentGauge));
+  gauge(hudLayout.stamina.player, shown.playerGauge);
+  gauge(hudLayout.stamina.opponent, shown.opponentGauge);
 }

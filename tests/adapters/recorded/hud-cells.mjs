@@ -13,7 +13,6 @@ import {
   PANELS,
   STAGE_NUMBER_CELLS,
 } from '../../../dist/game/ui/hud-layout.js';
-import { gaugeSegments } from '../../../dist/game/ui/hud-shown.js';
 
 /** The ink numbers of the planes' cells: the text's, the plain one and the bars'; the clock's dark one is the scene's background. */
 const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 };
@@ -96,7 +95,7 @@ function lines(shown) {
     );
   }
 
-  if (shown.opponentLabelShown) {
+  if (shown.opponentGauge !== undefined) {
     line(cellOf(hudLayout.opponentLabel), fontTiles('ENEMY'), hudInk.text);
   }
 
@@ -134,19 +133,15 @@ function bars(shown) {
     [cellOf(hudLayout.stamina.player), shown.playerGauge],
     [cellOf(hudLayout.stamina.opponent), shown.opponentGauge],
   ]) {
-    for (const [index, state] of gaugeSegments(gauge).entries()) {
-      if (state !== 'empty') {
-        bar(
-          first + index,
-          GlyphTile.staminaSegment,
-          state === 'filled' ? hudInk.filled : hudInk.depleted,
-        );
-      }
+    if (gauge === undefined) {
+      continue;
     }
 
-    if (gauge.framed) {
-      bar(first + hudLayout.stamina.segments, GlyphTile.staminaEnd, hudInk.filled);
+    for (let index = 0; index < hudLayout.stamina.segments; index++) {
+      bar(first + index, GlyphTile.staminaSegment, index < gauge ? hudInk.filled : hudInk.depleted);
     }
+
+    bar(first + hudLayout.stamina.segments, GlyphTile.staminaEnd, hudInk.filled);
   }
 
   return result;
@@ -190,11 +185,7 @@ export function hudCells(shown) {
   ]) {
     for (let segment = 0; segment < hudLayout.stamina.segments; segment++) {
       inks[first + segment] =
-        gauge.filled === undefined
-          ? hudInk.blank
-          : segment < gauge.filled
-            ? hudInk.filled
-            : hudInk.depleted;
+        gauge === undefined ? hudInk.blank : segment < gauge ? hudInk.filled : hudInk.depleted;
     }
   }
 

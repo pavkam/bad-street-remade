@@ -7,7 +7,6 @@ import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { GaugeValue } from '../ui/hud-shown.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 type GameHudContext = {
@@ -137,26 +136,25 @@ export class GameHud {
     return { lives };
   }
 
-  /** An empty gauge: the full row of segments in the filled ink, closed by the end cap. */
-  private frameGauge(gauge: GaugeValue): void {
-    gauge.framed = true;
-    gauge.filled = hudLayout.stamina.segments;
-  }
-
-  /** Fill as many segments as there is stamina; a value beyond the gauge leaves it as it was. */
-  private fillGauge(gauge: GaugeValue, stamina: number): void {
-    if (stamina <= hudLayout.stamina.segments) {
-      gauge.filled = stamina;
-    }
+  /**
+   * The stamina a gauge shows: as many segments as there is stamina, and none of a gauge that is not
+   * shown. Rule gauge-keeps-an-overfull-value: a value beyond the gauge leaves it as it was. No
+   * actor has more health than the gauge has segments (the player's and the presets' health is 10 at
+   * most, damage only lowers it; the HUD trace pins what a larger value does).
+   */
+  private fillGauge(shown: number | undefined, stamina: number): number | undefined {
+    return shown !== undefined && stamina <= hudLayout.stamina.segments ? stamina : shown;
   }
 
   showPlayerStamina(): void {
-    this.fillGauge(this.shown.playerGauge, this.game.entities.player.health);
+    this.shown.playerGauge = this.fillGauge(
+      this.shown.playerGauge,
+      this.game.entities.player.health,
+    );
   }
 
   private clearOpponentStaminaPanel(): void {
-    this.shown.opponentLabelShown = false;
-    this.shown.opponentGauge.framed = false;
+    this.shown.opponentGauge = undefined;
     this.opponent = undefined;
   }
 
@@ -199,13 +197,11 @@ export class GameHud {
       return;
     }
 
-    // A panel not yet framed (nobody was followed) gets its label and frame when an actor is.
-    if (!this.shown.opponentGauge.framed) {
-      this.frameGauge(this.shown.opponentGauge);
-      this.shown.opponentLabelShown = true;
-    }
-
-    this.fillGauge(this.shown.opponentGauge, opponent.health);
+    // A gauge not yet shown (nobody was followed) appears, full, with its label when an actor is followed.
+    this.shown.opponentGauge = this.fillGauge(
+      this.shown.opponentGauge ?? hudLayout.stamina.segments,
+      opponent.health,
+    );
   }
 
   showHighScoreLeader(): void {
@@ -242,7 +238,7 @@ export class GameHud {
     shown.panels.second.lives = session.isTwoPlayerGame ? session.alternate.lives : undefined;
     this.showLives('first', session.active.lives);
     this.showClock();
-    this.frameGauge(shown.playerGauge);
+    shown.playerGauge = hudLayout.stamina.segments;
     this.clearOpponentStaminaPanel();
     this.showHighScoreLeader();
 
