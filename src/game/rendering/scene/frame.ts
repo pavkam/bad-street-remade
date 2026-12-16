@@ -11,7 +11,6 @@ import { requiredAt, toByte } from '../../encoding.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { Screen } from '../screen.js';
 import { composePicture } from './compose.js';
-import { EDGE_MASK } from './edge-mask.js';
 import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 
 import type { BackgroundWorld } from './background.js';
@@ -80,9 +79,8 @@ export class SceneFrames {
   }
 
   /**
-   * One update of the scene: the camera advances, the entity render geometry is derived, and the
-   * scene publishes the eight plane bytes the HUD's last tile row reads as its edge mask. The HUD
-   * rows are drawn with the scene's own palette.
+   * One update of the scene: the camera advances, and the entity render geometry is derived.
+   * The HUD rows are drawn with the scene's own palette.
    */
   private updateScene(): void {
     const { renderer } = this.game;
@@ -90,11 +88,6 @@ export class SceneFrames {
     this.game.background.advanceCamera();
     renderer.useScenePalette();
     this.prepareEntitiesForRendering();
-
-    // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
-    for (const [slot, tile] of renderer.edgeMask.tiles.entries()) {
-      renderer.primaryTiles[EDGE_MASK.firstCell + slot] = tile;
-    }
   }
 
   /** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */

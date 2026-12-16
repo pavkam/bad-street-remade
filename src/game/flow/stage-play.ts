@@ -9,7 +9,6 @@ import { EntityKind } from '../entities/kinds.js';
 import type { SceneColor } from '../rendering/palette.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import { EDGE_MASK } from '../rendering/scene/edge-mask.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
@@ -153,8 +152,6 @@ export class StagePlay {
     this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     const entryColumn = this.state.background.enterStreet(scenery);
 
-    // The band compositor takes ownership of these eight live edge-mask rows.
-    this.state.renderer.primaryTiles.fill(EDGE_MASK.glyph, EDGE_MASK.firstCell);
     this.state.renderer.backgroundColor = color;
     this.state.stage.advanceEncounters();
     this.state.actionFrames.advanceEntityActionFrames(this.game.actions);

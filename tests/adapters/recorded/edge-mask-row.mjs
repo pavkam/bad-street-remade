@@ -1,0 +1,25 @@
+// The recordings held in the planes what every scene load left: the tile row below the status panel
+// as glyph 255 in ink 6 (the edge mask), and ink 7 from cell 184 on (the street's tiles). The game
+// draws that row as plain background and the street as its picture, and keeps no such cells (rule
+// edge-mask-row-is-plain, src/game/rendering/scene/edge-mask.ts). Importing this adapter makes every
+// scene load write them into the planes again, as it once did.
+import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
+
+const GLYPH = 255;
+const INK = 6;
+const FIRST_CELL = 120;
+const CELLS = 40;
+const STREET_INK = 7;
+const STREET_FIRST_CELL = 184;
+
+const load = SceneSetup.prototype.loadSceneResourceAndResetViewport;
+
+SceneSetup.prototype.loadSceneResourceAndResetViewport = function loadWithEdgeRow(color) {
+  load.call(this, color);
+
+  const { primaryTiles, overlayTiles } = this.game.renderer;
+
+  primaryTiles.fill(GLYPH, FIRST_CELL, FIRST_CELL + CELLS);
+  overlayTiles.fill(INK, FIRST_CELL, FIRST_CELL + CELLS);
+  overlayTiles.fill(STREET_INK, STREET_FIRST_CELL);
+};
