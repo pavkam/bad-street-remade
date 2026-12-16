@@ -1,6 +1,6 @@
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { Facing } from '../entities/motion-rules.js';
-import type { EntityAssets } from '../entities/assets.js';
+import type { ActorSpawner } from '../actors/spawner.js';
 import type { EntityKind } from '../entities/kinds.js';
 import type { EntityGeometry } from '../entities/geometry.js';
 import type { EntityPool } from '../entities/pool.js';
@@ -54,10 +54,7 @@ export interface ActorContext {
   /** The other actors, by entity slot. */
   readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
   /** Spawning, changing an actor's size and taking an actor out of the street's room. */
-  readonly entityAssets: Pick<
-    EntityAssets,
-    'initializeEntityFromDescriptor' | 'leaveRoom' | 'changeSize'
-  >;
+  readonly spawner: Pick<ActorSpawner, 'spawn' | 'leaveRoom' | 'changeSize'>;
   /** Anchors, frames and finding the entity an interaction reaches. */
   readonly geometry: Pick<
     EntityGeometry,

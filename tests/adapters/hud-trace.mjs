@@ -56,7 +56,7 @@ export function traceHud(afterCall) {
     session.active.score = score;
   };
 
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
   game.beginScreen(Ink.blue);
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };

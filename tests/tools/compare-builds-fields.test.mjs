@@ -14,8 +14,8 @@ import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
 function liveEntity() {
   const game = new GameComponents(() => 0);
 
-  game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), SpawnPreset.Scalper);
+  game.spawner.resetEntityPool();
+  game.spawner.spawn(game.entities.slot(1), SpawnPreset.Scalper);
 
   return game.entities.items[1];
 }

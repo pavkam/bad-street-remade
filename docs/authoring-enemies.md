@@ -620,7 +620,7 @@ entity from the game's spawns, which in turn builds the actor from its kind's cl
 street and initialize the slot directly:
 
 ```js
-game.entityAssets.initializeEntityFromDescriptor(1, BRAWLER_PRESET);
+game.spawner.spawn(1, BRAWLER_PRESET);
 ```
 
 The player is slot 0. Spawning respects the street's room, so a preset whose size would

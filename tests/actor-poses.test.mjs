@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/actors/sheets.js';
+import { UNINITIALIZED_POSE_GEOMETRY } from '../dist/game/entities/geometry.js';
 import { inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import {
   firstPoseName,

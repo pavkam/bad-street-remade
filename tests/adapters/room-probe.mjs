@@ -23,7 +23,7 @@ export function describe({ standing }) {
 export function newRoom() {
   const game = new GameComponents(() => 0);
 
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
 
   return game;
 }
@@ -50,7 +50,7 @@ export function holdersOf(game) {
  */
 export function askForRoom(game, request, replacing) {
   const entity = replacing === undefined ? undefined : game.entities.items[replacing];
-  const answer = game.entityAssets.askForRoom(request, entity);
+  const answer = game.spawner.askForRoom(request, entity);
 
   return {
     placed:

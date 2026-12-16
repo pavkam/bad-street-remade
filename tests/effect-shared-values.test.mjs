@@ -11,13 +11,7 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 function twoBubbles() {
   const { game } = actorFixture(SpawnPreset.SpeechBubble);
 
-  assert.equal(
-    game.entityAssets.initializeEntityFromDescriptor(
-      game.entities.slot(2),
-      SpawnPreset.SpeechBubble,
-    ),
-    'spawned',
-  );
+  assert.equal(game.spawner.spawn(game.entities.slot(2), SpawnPreset.SpeechBubble), 'spawned');
 
   return { first: game.actors.create(1), second: game.actors.create(2) };
 }
@@ -49,7 +43,7 @@ test('no second thrown piece can be alive beside one: the room for a piece holds
       const { game } = actorFixture(first);
 
       assert.equal(
-        game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(2), second),
+        game.spawner.spawn(game.entities.slot(2), second),
         'retry',
         `${first} then ${second}`,
       );

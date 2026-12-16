@@ -1,15 +1,13 @@
 import type { Impact } from '../actors/action.js';
 import { ActorSize, SIZE_MEASURES, type Standing } from './street-room.js';
-import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
 import { FLOOR_ROW, HIT_SEAM_X } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
-import type { Pose } from '../actors/sheets.js';
+import type { Pose, PoseGeometry } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
-import { type Entity, type EntityPool, heldStanding } from './pool.js';
-import { Interruption } from '../entities/pool.js';
+import { type Entity, type EntityPool, heldStanding, Interruption } from './pool.js';
 
 /*
  * Coordinate spaces used here.
@@ -59,6 +57,17 @@ function horizontalExtent(
     ? { low: worldCoordinate(origin - far), high: worldCoordinate(origin - near) }
     : { low: worldCoordinate(origin + near), high: worldCoordinate(origin + far) };
 }
+
+/**
+ * What the game reads for a frame index that is past the end of the table: the original reads
+ * frame FF's geometry from the bytes following the table. These are the values it observes.
+ */
+export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
+  anchor: 384,
+  // The box the game hits it by: frame FF doubles to the table's pose 127, whose box this is.
+  hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
+  drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
+};
 
 /** Measures where each entity is, what it touches and what it overlaps. */
 export class EntityGeometry {

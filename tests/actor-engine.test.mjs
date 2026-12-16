@@ -36,7 +36,7 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
               continue;
             }
 
-            state.entityAssets.leaveRoom(state.entities.slot(slot));
+            state.spawner.leaveRoom(state.entities.slot(slot));
             entity.role = undefined;
             entity.standing = undefined;
             state.actors.release(slot);
@@ -45,7 +45,7 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
           const free = state.entities.highestFreeEntity();
 
           assert.ok(free);
-          assert.ok(state.entityAssets.initializeEntityFromDescriptor(free, preset) === 'spawned');
+          assert.ok(state.spawner.spawn(free, preset) === 'spawned');
           actor = state.actors.get(free.slot);
         }
 

@@ -252,11 +252,11 @@ export function traceBehavior({
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
-  game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player);
-  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset);
+  game.spawner.resetEntityPool();
+  game.spawner.spawn(game.entities.slot(0), SpawnPreset.Player);
+  game.spawner.spawn(game.entities.slot(1), preset);
   occupy.forEach((other, index) => {
-    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(index + 2), other);
+    game.spawner.spawn(game.entities.slot(index + 2), other);
   });
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 150;

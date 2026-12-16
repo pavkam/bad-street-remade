@@ -6,7 +6,7 @@ import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import { standingRow } from '../world/playfield.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
-import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
+import type { Pose } from '../actors/sheets.js';
 
 /**
  * What the player last saw of an entity: the values the last render step committed. They are written
@@ -258,24 +258,14 @@ export function linkedOf(entity: Entity): Entity {
   return entity.linked;
 }
 
-/** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
-export class EntityPool {
-  constructor() {
-    // Every record starts linked to, and targeting, the player's place: the first slot, where the
-    // player always spawns in play (each stage resets the pool and spawns the player into it first).
-    for (const entity of this.items) {
-      entity.target = this.player;
-      entity.linked = this.player;
-    }
-  }
-
-  /**
-   * The five records in their starting state, which is also the state a session starts in: the session's
-   * reset ran once, on a pool just built, and left every field as it stands here (traced on #1037 over
-   * 106 sessions); nothing read a record's role or artwork between the construction and that reset
-   * or from it to the stage's first clearing of the slots.
-   */
-  items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
+/**
+ * The five records in their starting state, which is also the state a session starts in: the session's
+ * reset ran once, on a pool just built, and left every field as it stands here (traced on #1037 over
+ * 106 sessions); nothing read a record's role or artwork between the construction and that reset
+ * or from it to the stage's first clearing of the slots. Each shows `startingPose`.
+ */
+function startingEntities(startingPose: Pose): Entity[] {
+  return Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
     doubledLines: true,
     blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
@@ -291,9 +281,9 @@ export class EntityPool {
     standing: standingOf(ActorSize.Tall, 0),
     onFloorLine: false,
     spawnPreset: undefined,
-    seen: { pose: INITIAL_POSE, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
+    seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.
-    shownPose: INITIAL_POSE,
+    shownPose: startingPose,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined,
     linkedState: LinkedState.Released,
@@ -302,11 +292,28 @@ export class EntityPool {
     boundaryMode: BoundaryMode.None,
     offscreenSide: undefined,
     motion: { updatesLeft: 0, speed: 0, fraction: 0 },
-    selectedPose: INITIAL_POSE,
+    selectedPose: startingPose,
     poseChanged: true,
     shownFrame: { updatesLeft: 0, justStarted: false },
     previousStanding: standingOf(ActorSize.Tall, 0),
   }));
+}
+
+/** The five entity slots, the allocation and timeout rules over them, and the values actors share. */
+export class EntityPool {
+  /** `startingPose` is the picture every record shows until an action selects its own. */
+  constructor(startingPose: Pose) {
+    this.items = startingEntities(startingPose);
+
+    // Every record starts linked to, and targeting, the player's place: the first slot, where the
+    // player always spawns in play (each stage resets the pool and spawns the player into it first).
+    for (const entity of this.items) {
+      entity.target = this.player;
+      entity.linked = this.player;
+    }
+  }
+
+  items: Entity[];
 
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
   private timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
