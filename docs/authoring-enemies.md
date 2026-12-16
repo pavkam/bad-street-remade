@@ -74,8 +74,8 @@ All of it is in world units, whatever resolution the pictures are drawn at.
 - `drawn`: the picture's extent (`bearing`, `width`, `bottomInset`, `height`), used to place it and to
   repaint what it covered. The width and height are the bitmap's, scaled by the sheet's `artScale`; the data
   states both because the pose tables are built before any bitmap is decoded, and
-  `tests/actor-poses.test.mjs` fails if a number disagrees with its bitmap (blank poses draw nothing, and
-  six verified heights differ, all listed there).
+  `tests/actor-poses.test.mjs` fails if a number disagrees with its bitmap (a pose that draws nothing has no picture, `NO_PICTURE`, and nothing to compare; six verified
+  heights differ, all listed there).
 
 A sheet states the resolution of its pictures once, as the `artScale` option of `poseSheet`
 (`poseSheet(folder, poses, reactions, pictures, { artScale: 2 })`): a whole number, 1 by default.
@@ -96,7 +96,7 @@ resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them
 pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are the mafioso's). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
 A role (`EntityRoleDefinition`) is `{ artwork, sheet }`: the artwork variant that decides the
-sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the kind whose sheet it wears.
+sprite budget region and how far it hangs above the street line (`hangsAbove`, in `src/game/entities/artwork-rules.ts`), and the kind whose sheet it wears.
 
 ### Bringing your own pictures
 
@@ -146,7 +146,7 @@ The original shared a pool of sprite tiles between the enemies on screen; the ga
 - **Waiting or dropped.** A request that finds no place waits when its variant has no twin (the motorcyclist, a prop, a bubble) and is dropped when it has one (an ordinary or tall enemy: the spawn is skipped, which is what happens to the mafioso, granny, fatty or basket baller that arrives while a motorcyclist holds the field).
 - **Props and the player** are held by one actor each, whatever the kind.
 - **Swaps.** A move that changes an actor's artwork (the gorilla's leap, a lift, the fight cloud) asks for another variant by the same rules and does without it when refused; in the recorded plays only the gorilla is ever refused, beside a karate guy's fire blast or another tall gorilla.
-- **Where an enemy stands vertically** (each variant's height and spawn lane), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
+- **Where an enemy stands vertically** (how far above the street line each variant hangs: `hangsAbove`), **the widths** used to mirror a pose and hold a linked enemy, and the glyph-255 edge mask's owner records.
 
 The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the browser draws each pose from its own bitmap. An author chooses one of the named variants, by the size of the figure and whom it may share the screen with, and never places a rectangle. A footprint no variant gives (an enemy wider than `LowerLeft`) would be a new variant, which is a design decision about who may share the screen.
 
@@ -504,7 +504,7 @@ These come from the original and are covered by replays and the reference. They 
 
 A pose's drawn width and height come from its bitmap (scaled to world units). The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`).
 
-Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line.
+Over the 128 poses that have a picture, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line.
 
 `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
 
