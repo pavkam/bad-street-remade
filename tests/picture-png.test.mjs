@@ -3,9 +3,8 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
 import { decodeVideoFrame } from '../dist/canvas-presenter.js';
-import { drawSpans } from '../dist/game/rendering/sprites/renderer.js';
+import { drawSprite } from '../dist/game/rendering/drawing.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { stomper } from '../dist/examples/stomper/stomper.js';
@@ -62,16 +61,14 @@ test('a picture may draw with any of the 256 colours and the screen shows that c
   const colour = 40;
   const directory = await folderWith({ 'stand.png': png(2, [colour, colour, colour, colour]) });
   const { 'thing/stand': stand } = await readPictureFolder(directory);
-  const game = new GameComponents();
   const surface = new Uint8Array(320 * 200);
-  const clip = { left: 0, right: 320, top: 0, bottom: 200 };
 
-  game.spriteRenderer.paintSprite(
-    stand,
-    { x: 24, y: 50, mirrored: false, rowCount: 2 },
-    (spans, layout) => drawSpans(surface, spans, layout),
-    clip,
-  );
+  drawSprite({ width: 320, height: 200, pixels: surface }, stand, {
+    left: 0,
+    top: 0,
+    mirrored: false,
+    linesPerRow: 2,
+  });
 
   const shown = surface.findIndex((pixel) => pixel !== 0);
   const { pixels } = decodeVideoFrame(surface, 'picture');

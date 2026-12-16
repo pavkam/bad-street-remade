@@ -5,7 +5,7 @@
  * player's origin correction, which `renderer.ts` keeps, comes from earlier frames.
  */
 import { Ink } from '../palette.js';
-import { Screen } from '../screen.js';
+import { Screen, unitsToPicture } from '../screen.js';
 import { PLAYER_SLOT } from '../../entities/entity-slots.js';
 import { ActorSize, isSize } from '../../entities/street-room.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -13,11 +13,10 @@ import type { Pose } from '../../actors/sheets.js';
 import { type Entity, hasActed, heldWidth } from '../../entities/pool.js';
 import { PROP_ANCHOR_ABOVE_OWNER } from '../../world/playfield.js';
 import { requiredAt } from '../../required.js';
-import { worldCoordinate, wrapPage } from '../../world/projection.js';
+import { SPRITE_ORIGIN, worldCoordinate, wrapPage } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { drawSpans } from '../sprites/renderer.js';
-import { writeText } from '../text-writer.js';
+import { drawSprite, writeText } from '../drawing.js';
 import { fillPixels, keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { paintHud } from './hud-paint.js';
 import { paintStreetLine } from './panorama.js';
@@ -149,65 +148,53 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   return { pose, left: right - drawn.width, top: wrapPage(bottom - drawn.height) };
 }
 
-/** Draw one sprite into the picture. */
-function drawSprite(
+/** Draw the picture of one slot's pose where it was placed. */
+function drawPose(
   renderer: SceneRenderer,
   sprites: ReadonlyMap<string, IndexedBitmap>,
-  buffers: VideoBuffers,
+  picture: IndexedBitmap,
   slot: number,
-  box: PlacedSprite,
+  { pose, left, top }: PlacedSprite,
 ): void {
-  const entity = requiredAt(renderer.parts.entities.items, slot);
-  const { pose } = box;
-
   // A pose that draws nothing holds the actor's place only.
   if (pose.image === undefined) {
     return;
   }
 
-  const bitmap = sprites.get(pose.image);
+  const sprite = sprites.get(pose.image);
 
-  if (bitmap === undefined) {
+  if (sprite === undefined) {
     throw new RangeError(`No picture for sprite ${pose.image}`);
   }
 
-  const rowCount =
-    isSize(entity.standing, ActorSize.Prop) && !entity.doubledLines ? SINGLE_LINE : DOUBLED_LINE;
+  const entity = requiredAt(renderer.parts.entities.items, slot);
 
-  renderer.parts.spriteRenderer.paintSprite(
-    bitmap,
-    {
-      x: box.left,
-      y: box.top,
-      mirrored: entity.facing !== Facing.Right,
-      rowCount,
-    },
-    (spans, layout) => {
-      drawSpans(buffers.video, spans, layout);
-    },
-    { left: 0, right: Screen.width, top: 0, bottom: Screen.height },
-  );
+  drawSprite(picture, sprite, {
+    left: unitsToPicture(left - SPRITE_ORIGIN.units),
+    top: top - SPRITE_ORIGIN.rows,
+    mirrored: entity.facing !== Facing.Right,
+    linesPerRow:
+      isSize(entity.standing, ActorSize.Prop) && !entity.doubledLines ? SINGLE_LINE : DOUBLED_LINE,
+  });
 }
 
 /** Draw every entity's sprite over the picture, back to front. */
 function drawSprites(
   renderer: SceneRenderer,
   sprites: ReadonlyMap<string, IndexedBitmap>,
-  buffers: VideoBuffers,
+  picture: IndexedBitmap,
 ): void {
   for (const slot of SPRITE_DRAW_ORDER) {
     const placed = placeSprite(renderer, slot);
 
     if (placed) {
-      drawSprite(renderer, sprites, buffers, slot, placed);
+      drawPose(renderer, sprites, picture, slot, placed);
     }
   }
 }
 
 /** The screen's text over the background, in the stage's background colour. */
-function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
-  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
-
+function paintShownText(renderer: SceneRenderer, picture: IndexedBitmap): void {
   for (const { column, row, text, colour } of renderer.shownText) {
     writeText(
       picture,
@@ -255,16 +242,18 @@ export function composePicture(
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
+  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
+
   fillLines(buffers, 0, Screen.panelHeight, Ink.blue);
   paintHud(renderer, sprites, buffers);
   paintStreet(renderer, buffers);
 
-  paintShownText(renderer, buffers);
+  paintShownText(renderer, picture);
 
   // Before the street enters, the tiles' picture is what the street later scrolls over.
   if (renderer.street === undefined) {
     keepBackdrop(buffers);
   }
 
-  drawSprites(renderer, sprites, buffers);
+  drawSprites(renderer, sprites, picture);
 }

@@ -84,44 +84,6 @@ test('glyph and interface artwork matches the original character rows', () => {
   assert.deepEqual([...zero.pixels.slice(0, 8)], [0, 0, 1, 1, 1, 1, 0, 0]);
 });
 
-test('a sprite bitmap is painted directly, including transparency, scaling and mirroring', () => {
-  const game = new GameComponents();
-
-  const clip = { left: 0, right: 320, top: 0, bottom: 200 };
-  const image = {
-    width: 2,
-    height: 2,
-    pixels: new Uint8Array([1, 2, 255, 3]),
-    palette: [0, 1, 2, 3],
-  };
-  const rows = [];
-  const placement = { x: 24, y: 50, mirrored: false, rowCount: 2 };
-
-  game.spriteRenderer.paintSprite(
-    image,
-    placement,
-    (spans, layout) => rows.push({ spans, layout }),
-    clip,
-  );
-  assert.deepEqual(rows[0], {
-    spans: [
-      { leftPixel: 2, rightPixel: 4, paletteIndex: 2 },
-      { leftPixel: 0, rightPixel: 2, paletteIndex: 1 },
-    ],
-    layout: { bottomLine: 199, rowCount: 2 },
-  });
-  assert.deepEqual(rows[1].spans, [{ leftPixel: 2, rightPixel: 4, paletteIndex: 3 }]);
-  const mirrored = [];
-
-  game.spriteRenderer.paintSprite(
-    image,
-    { ...placement, mirrored: true },
-    (spans) => mirrored.push(spans),
-    clip,
-  );
-  assert.deepEqual(mirrored[1], [{ leftPixel: 0, rightPixel: 2, paletteIndex: 3 }]);
-});
-
 test('animation selection updates image IDs without packed entity tile caches', () => {
   const game = new GameComponents();
 

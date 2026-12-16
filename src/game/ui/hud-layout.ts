@@ -1,7 +1,11 @@
 import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { Screen } from '../rendering/screen.js';
 
-import type { TextPlace } from '../rendering/text-writer.js';
+/** Where a run of text starts, counted in glyph cells from the picture's upper left. */
+export interface TextPlace {
+  readonly column: number;
+  readonly row: number;
+}
 
 /** The cell `count` cells to the right of `place` (to the left for a negative count). */
 export function along(place: TextPlace, count: number): TextPlace {

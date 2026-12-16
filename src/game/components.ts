@@ -27,7 +27,6 @@ import type { HighScores } from './session/high-scores.js';
 import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
-import { SpriteRenderer } from './rendering/sprites/renderer.js';
 import type { Panoramas } from './rendering/scene/panorama.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
@@ -52,7 +51,6 @@ export class GameComponents {
   private readonly actorClasses: ActorClasses;
   /** The spawn presets of the game's families, by preset name. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
-  readonly spriteRenderer: SpriteRenderer;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
   readonly scene: SceneFrames;
@@ -86,18 +84,7 @@ export class GameComponents {
     this.randomInteger = options.randomInteger ?? sampleRandomInteger;
     const entities = new EntityPool(INITIAL_POSE);
 
-    // The scene renderer draws through the sprite painter, which holds it in turn, so the painter
-    // arrives as a getter once it exists.
-    const spriteRenderer = (): SpriteRenderer => this.spriteRenderer;
-
-    this.renderer = new SceneRenderer({
-      camera: this.camera,
-      entities,
-      get spriteRenderer(): SpriteRenderer {
-        return spriteRenderer();
-      },
-    });
-    this.spriteRenderer = new SpriteRenderer();
+    this.renderer = new SceneRenderer({ camera: this.camera, entities });
     this.entities = entities;
     this.cast = new Cast(this.families);
     this.spawns = this.cast.spawns;
