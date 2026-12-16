@@ -139,9 +139,6 @@ export class StagePlay {
     this.state.stage.startActiveStreet();
     const definition = this.state.streets.definition(this.state.session.active.streetId);
 
-    this.state.renderer.foregroundColorA = definition.colors.primary;
-    this.state.renderer.foregroundColorB = definition.colors.secondary;
-
     return definition;
   }
 

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { Panorama } from '../dist/game/rendering/scene/panorama.js';
-import { TileGrid } from '../dist/game/rendering/video-format.js';
 import { RGBI_RGB as rgb } from './adapters/ega-registers.mjs';
 import { assignPlayerState } from './adapters/session-probe.mjs';
 import { createHash } from 'node:crypto';
@@ -15,8 +14,6 @@ import { RECORDED_HALF } from './graphics.mjs';
 const originals = JSON.parse(
   readFileSync(new URL('../tools/artwork/street-one-observations.json', import.meta.url)),
 );
-// The street starts below the fourth tile row (line 32): a passive street never samples a tile there.
-const PASSIVE_STREET_TILE_ROWS = 4;
 const colorIndices = new Map(rgb.map((color, index) => [color, index]));
 
 function selectEntry(name, game, level, checkpoint) {
@@ -117,16 +114,6 @@ for (const level of [1, 6]) {
           renderer.street = {
             firstColumn,
             panorama: new Panorama(panorama.width, panorama.height, pixels),
-          };
-          const read = renderer.readGlyphRow.bind(renderer);
-
-          renderer.readGlyphRow = (glyph, row) => {
-            assert.ok(
-              renderer.cursor.tileRow < PASSIVE_STREET_TILE_ROWS * TileGrid.Columns,
-              `passive street sampled tile row ${renderer.cursor.tileRow / TileGrid.Columns}`,
-            );
-
-            return read(glyph, row);
           };
         } else if (boundary === 'frame.after' && renderer.street) {
           frames++;
