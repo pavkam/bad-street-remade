@@ -99,25 +99,6 @@ export function heldArtwork(actor: Entity): AssetVariantDefinition {
   return actor.artwork;
 }
 
-export type SlotSearch =
-  | {
-      found: true;
-      slot: number;
-    }
-  | {
-      found: false;
-    };
-type SpawnCapacity =
-  | {
-      available: true;
-      slot: number;
-      occupiedAssets: number;
-    }
-  | {
-      available: false;
-      occupiedAssets: number;
-    };
-
 /** Everything the game knows about one on-screen actor: the pool holds five of them. */
 export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
@@ -338,15 +319,15 @@ export class EntityPool {
     entity.artwork = undefined;
   }
 
-  /** An unused role marks a free slot. The original search includes slot zero. */
-  findFreeEntitySlot(): SlotSearch {
+  /** The highest free slot (an unused role), the launch's search; the original search includes slot zero. */
+  findFreeEntity(): Entity | undefined {
     for (const entity of this.allSlots()) {
       if (entity.role === undefined) {
-        return { found: true, slot: entity.slot };
+        return entity;
       }
     }
 
-    return { found: false };
+    return undefined;
   }
 
   /** Decrement inactive-opponent timeouts every `timeoutStepUpdates`th pass; a null timer is disabled. */
@@ -400,29 +381,21 @@ export class EntityPool {
   }
 
   /**
-   * A new actor needs a free slot, and at most MAX_SHARED_ASSET_OWNERS actors may hold shared
-   * artwork at once. Slots are counted from the last and the free slot is the first, so spawned
-   * actors fill the pool from the front while artwork conflicts are scanned from the back.
+   * The entity a new actor takes: the first free one, unless MAX_SHARED_ASSET_OWNERS actors already
+   * hold shared artwork. Spawned actors fill the pool from the front (the lowest free slot) while
+   * artwork conflicts are scanned from the back.
    */
-  checkSpawnCapacityAndFindSlot(): SpawnCapacity {
-    let occupiedAssets = 0;
+  findSpawnEntity(): Entity | undefined {
+    let owners = 0;
 
     for (const entity of this.allSlots()) {
       if (entity.artwork?.shared === true) {
-        occupiedAssets++;
+        owners++;
       }
     }
 
-    if (occupiedAssets >= MAX_SHARED_ASSET_OWNERS) {
-      return { available: false, occupiedAssets };
-    }
-
-    for (let slot = 0; slot < ENTITY_CAPACITY; slot++) {
-      if (this.slot(slot).role === undefined) {
-        return { available: true, slot, occupiedAssets };
-      }
-    }
-
-    return { available: false, occupiedAssets };
+    return owners >= MAX_SHARED_ASSET_OWNERS
+      ? undefined
+      : this.items.find((entity) => entity.role === undefined);
   }
 }
