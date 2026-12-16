@@ -8,10 +8,9 @@ import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
 import { LEAVE_KEY } from './input/controls.js';
-import type { FlowStep } from './session/players.js';
 import { GameComponents, type GameOptions } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
-import type { HighScoreServices } from './session/high-scores.js';
+import type { HighScoreServices } from './lobby/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
 import {
@@ -39,6 +38,8 @@ export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
   /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
   onBoundary?(boundary: GameBoundary, game: BadstrGame): void;
 }
+/** What a step of the game's loop decides: carry on, or leave for the title menu. */
+export type FlowStep = 'continue' | 'to-menu';
 /** Thrown to leave the game: the exit key was pressed, or the host stopped it. */
 export class GameExit extends Error {
   constructor() {
@@ -229,7 +230,7 @@ export class BadstrGame {
         this.attract.begin();
       }
 
-      state.match.startGame(choice);
+      state.startGame(choice);
       await this.stagePlay.playStages();
     }
   }
@@ -245,6 +246,6 @@ export class BadstrGame {
     state.response.holdStreetEdge();
     state.hudShown.reset();
     state.session.offerOpeningStreets();
-    state.match.startGame({ kind: 'players', count: 1 });
+    state.startGame({ kind: 'players', count: 1 });
   }
 }

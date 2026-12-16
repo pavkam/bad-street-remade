@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { loadRuntimeArtwork } from './artwork.mjs';
-import { STAGE_HELD } from '../../dist/game/session/stage-completion.js';
+import { STAGE_HELD } from '../../dist/game/players.js';
 
 const artwork = loadRuntimeArtwork();
 

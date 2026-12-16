@@ -1,7 +1,7 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import './recorded/prop-doubled-lines.mjs';
 import { fontTiles } from '../../dist/game/ui/font.js';
-import { PlayerSession } from '../../dist/game/session/players.js';
+import { PlayerSession } from '../../dist/game/players.js';
 import { StagePlay } from '../../dist/game/streets/stage-play.js';
 import { GameInput } from '../../dist/game/input/controls.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
@@ -163,14 +163,15 @@ for (const [name, cell] of [
 
 /** What the stage loop did when a stage started: the clock is set, then its panel marked and drawn. */
 export function initializeStageTimerDigitsOf(session, markDirty, drawDigits) {
-  session.startStageClock();
+  session.clock.start(session.street, session.active.checkpoint);
   markDirty();
   drawDigits();
 }
 
-/** One update of the clock as the stage loop runs it: the panel is drawn when the clock shows. */
-export function updateStageClockOf(session, redraw) {
-  if (session.updateStageClock()) {
+/** One update of the clock as the stage loop runs it, not in the demo: the panel is drawn after it. */
+export function updateStageClockOf({ session, entities }, redraw) {
+  if (!session.isDemo) {
+    session.clock.update(entities.player);
     redraw();
   }
 }

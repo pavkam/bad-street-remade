@@ -1,4 +1,4 @@
-import { PlayerOrdinal } from '../../session/player-ordinal.js';
+import { PlayerOrdinal } from '../../players.js';
 
 /** The bonus counter grows to this many counts and no further. */
 const MAXIMUM_PROGRESS = 27;

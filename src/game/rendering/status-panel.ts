@@ -1,20 +1,20 @@
+import { panelNameOf } from '../players.js';
 import { numberText } from '../ui/font.js';
 import {
   along,
   hudLayout,
   PANEL_HEIGHT,
   PANEL_NAMES,
-  panelNameOf,
   PANELS,
   STAGE_NUMBER_CELLS,
+  type TextPlace,
 } from '../ui/hud-layout.js';
-import { placesOf, type Score } from '../session/score-value.js';
+import { placesOf, type Score } from '../score.js';
 import { GameParameters } from '../parameters.js';
 import { copyPicture, fillLines, writeText } from './drawing.js';
 import type { Layer } from './renderer.js';
 import type { HudShown } from '../ui/hud-shown.js';
 
-import type { TextPlace } from '../ui/hud-layout.js';
 import type { GameArtwork, IndexedBitmap } from '../../resources.js';
 
 /**

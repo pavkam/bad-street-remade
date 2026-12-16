@@ -4,7 +4,7 @@ import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
 import { otherInputDevice } from '../input/controls.js';
 import { menuKey } from '../ui/menu-options.js';
-import type { SessionMode } from '../session/players.js';
+import type { SessionMode } from '../players.js';
 import { menu } from '../ui/screen-text.js';
 
 /** What the title menu needs of the game: its polling, drawing and the session components. */

@@ -1,7 +1,7 @@
 import type { EntityPool } from '../entities/pool.js';
 import { Encounter, type EncounterContext, EncounterState } from './encounter.js';
 import { restartAt, type Street } from './street.js';
-import type { PlayerSession } from '../session/players.js';
+import type { PlayerSession } from '../players.js';
 
 /** What the stage director needs of the game: the entity timeouts, the streets and what an encounter reads. */
 interface StageDirectorContext {

@@ -2,7 +2,7 @@ import { ActorSize, isSize } from '../entities/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
 import { EntityKind, SpawnPreset } from '../actors/kinds.js';
 import type { EntityPool } from '../entities/pool.js';
-import type { PlayerSession } from '../session/players.js';
+import type { PlayerSession } from '../players.js';
 import type { StreetCamera } from './street-camera.js';
 import type { GameComponents } from '../components.js';
 import { castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';

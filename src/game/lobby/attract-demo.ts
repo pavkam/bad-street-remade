@@ -1,7 +1,6 @@
-import type { BadstrGame } from '../controller.js';
+import type { BadstrGame, FlowStep } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import type { FlowStep } from '../session/players.js';
 
 /** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
 type AttractDemoContext = Pick<

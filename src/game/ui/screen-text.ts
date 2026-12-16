@@ -2,7 +2,7 @@ import { numberText, textWidth } from './font.js';
 import { STAGE_NUMBER_CELLS, TEXT_GRID } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
 import { GameParameters } from '../parameters.js';
-import { SCORE_PLACES } from '../session/score-value.js';
+import { SCORE_PLACES } from '../score.js';
 
 import type { InputDevice } from '../input/controls.js';
 
