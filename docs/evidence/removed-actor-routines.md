@@ -642,7 +642,7 @@ Replaced in 832c4ecc: `FramePhase` with its third value (255, "no phase yet", wh
 Removed from `EntityGeometry.updateEntityFrameFromHeight` (`src/game/entities/geometry.ts`): the value it stored in
 `Entity.animationFrame` for an actor that hangs above the street line, three frames for each two rows (at most 41 rows, so at
 most 60) between the actor's row and its ground row, and the constants `MAX_JUMP_HEIGHT_STEP` and `HEIGHT_FRAMES_PER_STEP`.
-What is left is whether the player stands on the floor line: `Entity.onFloorLine` (the original's 12 against 0, kept in `tests/adapters/recorded/recorded-height.mjs`), set by `EntityGeometry.updateFloorStanding` (formerly `updateEntityFrameFromHeight`).
+What is left is whether the player stands on the floor line: `Entity.onFloorRow` (the original's 12 against 0, kept in `tests/adapters/recorded/recorded-height.mjs`), set by `EntityGeometry.updateFloorStanding` (formerly `updateEntityFrameFromHeight`).
 The change of the actor's picture mark (`poseChanged`) stays where it was, so no picture can change from this.
 
 Readers: the original's byte at DS:7607 is read by three routines, `1000:2bd4` (render geometry: only variant 8, the player, takes
@@ -776,7 +776,7 @@ Removed in 2e28cc09: `Entity.untransformedArtwork`, `replaceAsset('untransformed
 
 ## The scalper's encounter count belongs to the scalper, not the record; the floor-line flag stays (#1037)
 
-Moved in a8a80d92: `Entity.hadEncounter` is `ScalperBaseActor.hadEncounter` (writers `linkedTo` and `playerEncounterTriggered`, reader `forgetEncounter`; the actor lives as long as its occupant). `onFloorLine` stays on the record: computed at its readers it differs in the freed player slot, which keeps its last standing (10 sightings in the replays, all slot 0).
+Moved in a8a80d92: `Entity.hadEncounter` is `ScalperBaseActor.hadEncounter` (writers `linkedTo` and `playerEncounterTriggered`, reader `forgetEncounter`; the actor lives as long as its occupant). `onFloorRow` stays on the record: computed at its readers it differs in the freed player slot, which keeps its last standing (10 sightings in the replays, all slot 0).
 
 ## The players' session reset: a game is built in its first state (#1038)
 
@@ -831,7 +831,7 @@ Removed: `wrapPage` and `asSigned` at five places, and `asSigned` itself (`wrapS
 - `Actor.launch`, left-facing offset: `width - xOffset - width2` lies between -96 and 96, and `wrapPage` then `asSigned` is the identity on -128 to 127, so the pair is the sum. Facing right the offset is 0 to 48.
 - `isPlayerWithinMarginalReach`: `enemyReach + 16` is at most 80.
 - `overlapsEntityInteractionVertically`: the hurt floor and ceiling of every pose are checked where the sheet is built (`poseSheet` refuses one outside 0 to 255, naming the pose), so the wraps of the two cannot change them.
-- `snapshotEntityGeometryAndFacing`: `onFloorLine` is set only for the player standing on the floor row (236), so the ground row is 227.
+- `snapshotEntityGeometryAndFacing`: `onFloorRow` is set only for the player standing on the floor row (236), so the ground row is 227.
 - `lowerForKick` / `raiseAfterKick`: a jump kick starts on the floor row (every move ends there), the launch lifts the player 44 rows to 192, the window is 224 and the way back 192.
 
 The inline modulo of `scrollActorsLeft` is `wrapPage` now: both give the same value for a scroll under 256 units. The probe over every gameplay and camera replay (both profiles) saw none of these wraps change a value; pins and tapes are unchanged except that `geometry.json` holds an actor on the floor line on the floor row (its chains re-recorded from the code before the change, the commit before this one).

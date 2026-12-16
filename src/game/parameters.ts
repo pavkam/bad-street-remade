@@ -197,7 +197,7 @@ const parameters = {
     rounds: 10,
     /**
      * Points on top of the tens addition after an extra life earned in a ones addition drew the lives
-     * bar (0x50 in the original's byte, player one's cell; approved for both players, #734).
+     * bar (0x50 in the original's byte, player one's cell; approved for both players).
      */
     extraLifePoints: 5000,
   },

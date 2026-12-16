@@ -130,7 +130,7 @@ function randomizeEntities(game, random) {
 
     // The floor line is the player's own and the readers compute it from the artwork and the row
     // (docs/evidence/removed-actor-routines.md): an actor on it stands on the floor row.
-    if (actor.onFloorLine) {
+    if (actor.onFloorRow) {
       actor.y = FLOOR_ROW;
     }
 
