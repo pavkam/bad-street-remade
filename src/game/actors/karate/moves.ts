@@ -18,7 +18,7 @@ function handBlast(behavior: SpawnBehavior): {
     preset: SpawnPreset.KarateHands,
     behavior,
     xOffset: 48,
-    yOffset: -41,
+    yOffset: 41,
     inheritFacing: true,
   };
 }

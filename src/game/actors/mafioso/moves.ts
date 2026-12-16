@@ -14,7 +14,7 @@ function bladeThrow(behavior: SpawnBehavior): LinkedSpawn {
     preset: SpawnPreset.MafiosoBlade,
     behavior,
     xOffset: 48,
-    yOffset: 1,
+    yOffset: -1,
     inheritFacing: true,
   };
 }

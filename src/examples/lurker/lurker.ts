@@ -95,7 +95,7 @@ export function makeLurker(
         preset: PEBBLE_PRESET,
         behavior: TUMBLE,
         xOffset: 24,
-        yOffset: -20,
+        yOffset: 20,
         inheritFacing: true,
       },
       recover: step(poses.CrawlMid, { hold: 2 }),

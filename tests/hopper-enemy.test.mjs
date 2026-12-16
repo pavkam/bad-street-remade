@@ -94,7 +94,7 @@ function makeHopper(pictures, artScale) {
         preset: ids.presets.spark,
         behavior: SpawnBehavior.Default,
         xOffset: 24,
-        yOffset: -40,
+        yOffset: 40,
         inheritFacing: true,
       },
       recover: step(poses.Stand, { hold: 2 }),
