@@ -1,9 +1,11 @@
-// The jump momentum is a field of the player actor now. The pins recorded it as a value shared by
-// the game that the stage start zeroed, and that went on decaying after the player was gone: the
-// actor that held it last goes on decaying it the same way (the scheduler asks the slot's actor),
-// and this zeroes it where the original's stage start did, for the recordings (nobody reads it).
+// The jump momentum is a field of the player actor now, and only a player in play decays it. The
+// pins recorded it as a value shared by the game that the stage start zeroed and that went on
+// decaying after the player was gone (nobody reads it then): this lets the actor that held it last
+// go on decaying it, and zeroes it where the original's stage start did, for the recordings.
 import { PlayerActor } from '../../../dist/game/actors/player/actor.js';
 import { ActorRoster } from '../../../dist/game/actors/registry.js';
+import { ActorScheduler } from '../../../dist/game/actors/scheduler.js';
+import { GameParameters } from '../../../dist/game/parameters.js';
 import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
 
 const rosters = new WeakMap();
@@ -17,6 +19,20 @@ for (const name of ['get', 'of', 'create', 'release', 'clear']) {
     return original.apply(this, args);
   };
 }
+
+const advance = ActorScheduler.prototype.advanceEntityActionFrames;
+
+ActorScheduler.prototype.advanceEntityActionFrames = function decaying(services) {
+  advance.call(this, services);
+  const player = this.game.actors.get(0);
+
+  if (player instanceof PlayerActor && player.state.role === undefined) {
+    const { momentumDecay } = GameParameters.jump;
+    const fast = this.game.streets.definition(this.game.session.active.streetId).fastMomentum;
+
+    player.loseJumpMomentum(fast ? momentumDecay.fast : momentumDecay.normal);
+  }
+};
 
 const clear = SceneSetup.prototype.clearActorAndArtworkOwners;
 
