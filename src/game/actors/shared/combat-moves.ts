@@ -11,9 +11,9 @@ const fightCloud = fightCloudSheet.poses;
 
 /** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {
-  /** 24 pixels wide, four tile rows. */
+  /** The narrow picture, tall. */
   Narrow: ArtworkVariant.TallLeft,
-  /** 48 pixels wide, two tile rows. */
+  /** The wide picture, short. */
   Wide: ArtworkVariant.UpperBand,
 } as const;
 const PREVIOUS_VARIANT = 'previous';

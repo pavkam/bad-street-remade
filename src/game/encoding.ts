@@ -1,7 +1,7 @@
 /**
  * The whole-number rules the game keeps where they change what the player sees: a count that wraps
  * after 255 (`toByte`), a step that is signed and at most 127 either way (`signedByte`), and the
- * low four bits of a number (`LOW_NIBBLE_MASK`). The DOS game kept each of these in one byte,
+ * low four bits of a number (`LOW_NIBBLE_MASK`). The original kept each of these in one byte,
  * which is why the limits are 256 and 128; the names say "byte" for that reason only. Callers with
  * a domain type (artwork variants, actor slots, controls) use that type instead.
  */

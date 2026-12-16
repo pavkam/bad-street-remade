@@ -29,7 +29,7 @@ const CuePriority = {
  * cue that is playing (see `CuePriority`). Silence has no score and the lowest rung, so a request
  * for it never replaces the cue that is playing.
  *
- * The DOS game's cue table holds three more that nothing requests; they are test evidence only
+ * The original's cue table holds three more that nothing requests; they are test evidence only
  * (`tests/audio-cues/unreachable-cues/`).
  */
 export const SoundCueId = {

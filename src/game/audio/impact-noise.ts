@@ -1,4 +1,4 @@
-/** How long the impact sound lasts (measured on the DOS game). */
+/** How long the impact sound lasts (measured on the original). */
 export const NOISE_BURST_MILLISECONDS = 80;
 /** The impact is 75 irregular pulses of the speaker's cone, not broadband white noise. */
 const IMPACT_PULSE_COUNT = 75;

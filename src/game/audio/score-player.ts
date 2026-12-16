@@ -221,7 +221,7 @@ export class ScorePlayer {
   /**
    * The extra-life fanfare takes over whatever is playing, whatever its priority. Unlike `play` it does
    * not restart: a second life awarded while the fanfare still plays (or has just ended) selects the
-   * cue that has already been started, because the DOS award routine stored the cue directly, with no
+   * cue that has already been started, because the original's award routine stored the cue directly, with no
    * priority test or restart.
    */
   playExtraLife(): void {
