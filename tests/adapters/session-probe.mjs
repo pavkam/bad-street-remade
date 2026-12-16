@@ -107,15 +107,23 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
       : (hud.game.entities.items[number] ?? { slot: number, role: undefined });
 
   hud.opponent = actorOf(slot);
-  hud.previousOpponent = actorOf(previous);
+  // The panel was drawn for `previous` (the recordings kept it apart from the followed actor): it is framed
+  // exactly when there was one.
+  hud.game.renderer.hudShown.opponentGauge.framed = previous !== 255;
+  hud.game.renderer.hudShown.opponentLabelShown = previous !== 255;
   hud.opponentCountdown = countdown;
+}
+
+/** The panel as the recordings name it: framed once an opponent's label and gauge frame are shown. */
+export function opponentPanelState(hud) {
+  return hud.game.renderer.hudShown.opponentGauge.framed ? 'framed' : 'blank';
 }
 
 export function opponentPanelOf(hud) {
   return [
     hud.opponent?.slot ?? 255,
-    hud.previousOpponent?.slot ?? 255,
-    hud.opponentPanel === 'blank',
+    hud.game.renderer.hudShown.opponentGauge.framed ? (hud.opponent?.slot ?? 255) : 255,
+    !hud.game.renderer.hudShown.opponentGauge.framed,
     hud.opponentCountdown,
   ];
 }
