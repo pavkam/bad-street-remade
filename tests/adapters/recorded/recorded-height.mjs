@@ -16,9 +16,8 @@ const HEIGHT_FRAMES = new WeakMap();
 
 const update = EntityGeometry.prototype.updateFloorStanding;
 
-EntityGeometry.prototype.updateFloorStanding = function (slot) {
-  update.call(this, slot);
-  const actor = this.entities.slot(slot);
+EntityGeometry.prototype.updateFloorStanding = function (actor) {
+  update.call(this, actor);
   const variant = actor.artwork;
 
   if (variant === undefined || variant === ArtworkVariant.Player) {

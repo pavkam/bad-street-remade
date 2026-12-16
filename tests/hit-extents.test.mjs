@@ -91,7 +91,13 @@ test('the hit test in world units agrees with the original byte arithmetic', () 
 
                 cases++;
 
-                if (game.geometry.overlapsEntityInteractionHorizontally(0, 1, reach) !== expected) {
+                if (
+                  game.geometry.overlapsEntityInteractionHorizontally(
+                    game.entities.slot(0),
+                    game.entities.slot(1),
+                    reach,
+                  ) !== expected
+                ) {
                   assert.fail(`ax ${String(ax)} tx ${String(tx)} mirrored ${String(mirrored)}`);
                 }
               }

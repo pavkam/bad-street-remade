@@ -40,17 +40,13 @@ export class EntityMotion {
     }
   }
 
-  stopEntityHorizontalMotion(entity: number): void {
-    const actor = this.entities.slot(entity);
-
+  stopEntityHorizontalMotion(actor: Entity): void {
     actor.motion.updatesLeft = 0;
     actor.motion.fraction = 0;
     actor.motion.speed = 0;
   }
 
-  setFacing(entity: number, mirrored: boolean): void {
-    const actor = this.entities.slot(entity);
-
+  setFacing(actor: Entity, mirrored: boolean): void {
     actor.facing = mirrored ? Facing.Left : Facing.Right;
     actor.direction = headingOf(actor.facing);
     actor.motion.speed = Math.abs(actor.motion.speed) * actor.direction;
@@ -138,17 +134,13 @@ export class EntityMotion {
       return;
     }
 
-    const near = worldCoordinate(
-      actor.x + this.geometry.measureNearAnchor(actor.slot, actor.seen.pose),
-    );
+    const near = worldCoordinate(actor.x + this.geometry.measureNearAnchor(actor, actor.seen.pose));
 
     const outsideLeft = near < STREET_LEFT_EDGE || near >= OPPONENT_WRAPPED_LEFT_FROM;
     let outsideRight = false;
 
     if (!outsideLeft) {
-      const far = worldCoordinate(
-        actor.x + this.geometry.measureFarAnchor(actor.slot, actor.seen.pose),
-      );
+      const far = worldCoordinate(actor.x + this.geometry.measureFarAnchor(actor, actor.seen.pose));
 
       outsideRight = far >= OPPONENT_RIGHT_EDGE;
     }
@@ -158,7 +150,7 @@ export class EntityMotion {
     }
 
     this.screen.response.requestShakeAtStreetEdge();
-    this.setFacing(actor.slot, outsideRight);
+    this.setFacing(actor, outsideRight);
   }
 
   /**
@@ -187,10 +179,10 @@ export class EntityMotion {
     }
 
     actor.x = right ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
-    this.setFacing(actor.slot, right);
+    this.setFacing(actor, right);
 
     if (actor.boundaryMode === BoundaryMode.None) {
-      this.stopEntityHorizontalMotion(actor.slot);
+      this.stopEntityHorizontalMotion(actor);
     }
 
     if (right && actor.boundaryMode !== BoundaryMode.None) {
