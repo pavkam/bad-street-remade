@@ -8,7 +8,9 @@ export class BasketballActor extends EffectActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.throwBasketball.bind(this), 'spawn:default');
+        return this.select(this.throwBasketball.bind(this), 'spawn:default', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -19,7 +21,6 @@ export class BasketballActor extends EffectActor {
 
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
-    this.setInterruption(Interruption.ByNothing);
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     // The ball keeps flying until it drops below the floor line or hits something.
