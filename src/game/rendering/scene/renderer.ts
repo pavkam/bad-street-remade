@@ -13,10 +13,14 @@ import type { SceneColor } from '../palette.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
+import type { StageDirector } from '../../world/stage.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { type PlayerOrigin, SPRITE_DRAW_ORDER, type SpriteMemory } from './view.js';
+
+/** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
+export const SCENE_BACKGROUND_COLOR = 6;
 
 /** The player's origin correction before its first pose change. */
 const PLAYER_ORIGIN_CORRECTION = 6;
@@ -27,15 +31,18 @@ interface ShownText extends ScreenLine {
 }
 
 /**
- * What the scene renderer draws with: the camera's scroll, the entity table the sprite composition
- * reads, and the sprite painter. The sprite painter is built after it (it holds it), so it arrives
- * as a getter.
+ * What the scene renderer draws with: the camera, the entity table the sprite composition reads, the
+ * stage whose scroll gate a new screen releases, and the sprite painter. The painter and the stage
+ * are built after it (they hold it), so they arrive as getters.
  */
 interface SceneRendererParts {
-  readonly camera: Pick<StreetCamera, 'viewportLeftUnits'>;
-  readonly entities: Pick<EntityPool, 'items'>;
+  readonly camera: Pick<
+    StreetCamera,
+    'viewportLeftUnits' | 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'
+  >;
+  readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
+  readonly stage: Pick<StageDirector, 'encounter'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
-  /** What the live glyphs of the screen's text read. */
 }
 
 /** SceneRenderer holds what the scene keeps between frames: the street, the backdrop text, the sprite memory and the hit response. */
@@ -85,5 +92,27 @@ export class SceneRenderer {
 
   clearText(): void {
     this.shownText.length = 0;
+  }
+
+  /**
+   * Begins a screen on `ground`: no actors, no street, no text, the camera at rest at the street's
+   * start and its scroll released. The status panel keeps what it shows.
+   */
+  beginScreen(ground: number): void {
+    const { camera, entities, stage } = this.parts;
+
+    this.street = undefined;
+    this.edgeMask.forgetHolders();
+
+    for (const entity of entities.allSlots()) {
+      entities.free(entity);
+    }
+
+    this.clearText();
+    camera.stepUnits = 0;
+    camera.resetViewport();
+    camera.requestedUnitsPerUpdate = 0;
+    stage.encounter.resumeScrolling();
+    this.backgroundColor = ground;
   }
 }

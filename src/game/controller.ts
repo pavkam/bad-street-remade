@@ -5,6 +5,7 @@ import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { hudPictureKey } from './rendering/scene/hud-paint.js';
+import { SCENE_BACKGROUND_COLOR } from './rendering/scene/renderer.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
@@ -99,7 +100,7 @@ export class BadstrGame {
     };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
-      loadScene: (color) => this.components.scenes.loadSceneResourceAndResetViewport(color),
+      loadScene: (color) => this.components.renderer.beginScreen(color),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
@@ -265,11 +266,12 @@ export class BadstrGame {
   private prepareSessionScreen(): void {
     const state = this.components;
 
-    state.scenes.prepareStageBackdrop();
+    state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
     state.session.playGame(1);
-    state.scenes.initializeSceneResourceAndHudTemplate();
+    state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
+    state.renderer.hudShown.reset();
     state.match.startGame(state.session.mode);
   }
 }

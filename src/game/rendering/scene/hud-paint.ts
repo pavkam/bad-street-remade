@@ -11,12 +11,11 @@ import { placesOf, type Score } from '../../session/score-value.js';
 import { Ink } from '../palette.js';
 import { Screen } from '../screen.js';
 import { writeText } from '../text-writer.js';
-import { SCENE_BACKGROUND_COLOR } from './setup.js';
+import { SCENE_BACKGROUND_COLOR, type SceneRenderer } from './renderer.js';
 
 import type { TextPlace } from '../text-writer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
-import type { SceneRenderer } from './renderer.js';
 
 /**
  * The status panel's bar pieces, as pictures (`assets/graphics/hud/<name>.png`, built into the game like

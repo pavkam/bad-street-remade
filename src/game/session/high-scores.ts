@@ -1,5 +1,5 @@
 import { GameParameters } from '../parameters.js';
-import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
+import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/renderer.js';
 import { Ink } from '../rendering/palette.js';
 import { NAME_LENGTH, NameEntry } from './name-entry.js';
 import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';

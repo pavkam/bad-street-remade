@@ -127,7 +127,7 @@ Each of the five [street panoramas](assets/graphics/panoramas) is one picture. S
 
 Where the original repeats the scenery past the drawn art, the camera reads the repeat instead of failing. The game draws into a 320 × 200 picture of palette indices, which the presenter maps to Canvas colours. The [artwork guide](tools/artwork/README.md) explains how to edit or rebuild them and check every scroll phase against DOS.
 
-Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md). The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts); [setup.ts](src/game/rendering/scene/setup.ts) loads a street's picture and resets its viewport.
+Removed original routines are listed, with the trace that justified each deletion, in [removed-actor-routines](docs/removed-actor-routines.md). The scene renderer's state lives in [renderer.ts](src/game/rendering/scene/renderer.ts), which also begins each screen (`beginScreen`).
 
 The [HUD layout](src/game/ui/hud-layout.ts) positions both player panels, the timer and stamina bars in glyph columns and rows. The [font](src/game/ui/font.ts) names each tile code and maps characters to it.
 

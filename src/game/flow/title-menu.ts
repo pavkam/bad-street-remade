@@ -3,6 +3,7 @@ import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
 import { Ink } from '../rendering/palette.js';
+import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/renderer.js';
 import { otherInputDevice } from '../input/controls.js';
 import { menuKey } from '../ui/menu-options.js';
 import type { SessionMode } from '../session/players.js';
@@ -13,7 +14,7 @@ type TitleMenuContext = Pick<
   BadstrGame,
   'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor'
 > & {
-  readonly components: Pick<GameComponents, 'session' | 'input' | 'scenes' | 'renderer' | 'hud'>;
+  readonly components: Pick<GameComponents, 'session' | 'input' | 'renderer' | 'hud'>;
 };
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
@@ -40,7 +41,7 @@ export class TitleMenu {
     state.session.playGame(this.players);
 
     state.session.selectStartingStage(this.street);
-    state.scenes.prepareStageBackdrop();
+    state.renderer.beginScreen(SCENE_BACKGROUND_COLOR);
     state.hud.showHighScoreLeader();
 
     for (;;) {

@@ -6,7 +6,7 @@ import { PlayerActor } from '../../../dist/game/actors/player/actor.js';
 import { ActorRoster } from '../../../dist/game/actors/registry.js';
 import { ActorScheduler } from '../../../dist/game/actors/scheduler.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
-import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
+import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
 import { streetById } from '../../../dist/game/streets/street.js';
 
 const rosters = new WeakMap();
@@ -35,11 +35,11 @@ ActorScheduler.prototype.advanceEntityActionFrames = function decaying(services)
   }
 };
 
-const clear = SceneSetup.prototype.clearActorAndArtworkOwners;
+const begin = SceneRenderer.prototype.beginScreen;
 
-SceneSetup.prototype.clearActorAndArtworkOwners = function zeroed() {
-  clear.call(this);
-  const player = rosters.get(this.game.entities)?.get(0);
+SceneRenderer.prototype.beginScreen = function zeroed(color) {
+  begin.call(this, color);
+  const player = rosters.get(this.parts.entities)?.get(0);
 
   if (player instanceof PlayerActor) {
     player.jumpMomentum = 0;

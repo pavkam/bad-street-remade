@@ -3,6 +3,7 @@ import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
+import { showStageCard } from '../../../dist/game/flow/stage-play.js';
 import { RECORDED_STREETS } from '../../adapters/recorded/recorded-streets.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { visibleCells } from '../../adapters/recorded/visible-cells.mjs';
@@ -77,12 +78,12 @@ function stageLabels() {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
         const game = new GameComponents();
-        const { session, scenes, renderer } = game;
+        const { session, renderer } = game;
 
         session.mode = mode === 'attract' ? { kind: 'attract' } : { kind: 'players', count: 2 };
         session.activePlayerOrdinal = ordinal;
         setStageNumber(session.active, number);
-        const drawn = scenes.prepareStageStartMessage();
+        const drawn = showStageCard(game);
 
         rows.push([
           ordinal,
