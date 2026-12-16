@@ -100,17 +100,17 @@ export function* swing(
 }
 
 /**
- * Moves the player by the jump kick's rise for the hit window. Plain arithmetic: a jump kick starts
+ * Lowers the player by the jump kick's drop for the hit window. Plain arithmetic: a jump kick starts
  * on the floor row (236, where every move ends) and its launch lifts the player 44 rows (to 192),
  * so the window lies at 224 and the way back at 192, never past either end of the page.
  */
-export function riseForKick(player: PlayerActor): void {
-  player.state.y += GameParameters.jump.kickRise;
+export function lowerForKick(player: PlayerActor): void {
+  player.state.y += GameParameters.jump.kickDrop;
 }
 
-/** Brings the player back after the jump kick's hit window. */
-export function descendFromKick(player: PlayerActor): void {
-  player.state.y -= GameParameters.jump.kickRise;
+/** Raises the player back after the jump kick's hit window. */
+export function raiseAfterKick(player: PlayerActor): void {
+  player.state.y -= GameParameters.jump.kickDrop;
 }
 
 /** Whether the jump has built up less momentum than a long jump needs. */

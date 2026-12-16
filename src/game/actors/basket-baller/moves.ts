@@ -16,7 +16,7 @@ export const moves = {
       preset: SpawnPreset.Basketball,
       behavior: SpawnBehavior.Default,
       xOffset: 48,
-      yOffset: -41,
+      yOffset: 41,
       inheritFacing: true,
     },
   },

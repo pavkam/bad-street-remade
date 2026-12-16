@@ -1,4 +1,5 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
+import { recordedYOffsets } from './recorded/recorded-offsets.mjs';
 import {
   buttonsAsBytes,
   recordedIdentity as buttonsRecordedIdentity,
@@ -415,6 +416,10 @@ function recordedArguments(name, args, startArtwork) {
 
   if (name === 'chance') {
     return args.map((percent) => 200 - 2 * percent);
+  }
+
+  if (name === 'launch') {
+    return args.map((spawn) => recordedYOffsets(spawn));
   }
 
   if (name === 'carriedCountLeft') {

@@ -6,7 +6,7 @@ import type {
   SoundCue,
   Vibrato,
 } from './music.js';
-import { sameRefreshOffset, sweepFrequency } from './pc-speaker-model.js';
+import { sameNoteWithinBands, sweepFrequency } from './pc-speaker-model.js';
 
 /** What a part plays: a tone or a rest, not an instrument change. */
 type NoteEvent = Exclude<ScoreEvent, { kind: 'instrument' }>;
@@ -130,10 +130,10 @@ class VibratoWave {
     }
   }
 
-  /** Without a slide a new wave starts when the target left its refresh band. */
+  /** Without a slide a new wave starts when the target left its pitch band. */
   retune(targetHz: number, vibrato: Vibrato): void {
-    // Two targets a complete refresh band apart share the old vibrato phase.
-    if (!sameRefreshOffset(this.previousTargetHz, targetHz)) {
+    // Two targets a whole number of bands apart share the old vibrato phase.
+    if (!sameNoteWithinBands(this.previousTargetHz, targetHz)) {
       this.previousTargetHz = targetHz;
       this.hz = targetHz;
       this.restart(vibrato);

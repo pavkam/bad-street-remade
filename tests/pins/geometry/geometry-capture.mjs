@@ -20,7 +20,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/world/playfield.js';
+import { FLOOR_ROW, PROP_ANCHOR_ABOVE_OWNER } from '../../../dist/game/world/playfield.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -87,7 +87,7 @@ function randomizeEntities(game, random) {
   entities.groundRowOf = (standing) =>
     SIZE_MEASURES[standing.size].hangsAbove === undefined
       ? FLOOR_ROW
-      : (laneBaselines[recordedLane(standing)] + LANE_BAND_HEIGHT) & 255;
+      : (laneBaselines[recordedLane(standing)] + PROP_ANCHOR_ABOVE_OWNER) & 255;
 
   for (const actor of entities.items) {
     setRecorded(actor, 'role', random(4) === 0 ? 255 : random(20));

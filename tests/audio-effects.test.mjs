@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { fillImpactNoise, NOISE_BURST_MILLISECONDS } from '../dist/game/audio/impact-noise.js';
 import { GameComponents } from '../dist/game/components.js';
-import { startCue } from './adapters/audio-cue.mjs';
+import { recordedVoice, startCue } from './adapters/audio-cue.mjs';
 
 test('impact noise retains the original pulse count, low-frequency body and full-strength tail', (t) => {
   let randomIndex = 0;
@@ -76,7 +76,7 @@ for (const [index, expected] of expectedTraces.entries()) {
         silence() {},
       });
 
-      hash.update(JSON.stringify([voice, frequencyHz])).update('\n');
+      hash.update(JSON.stringify([recordedVoice(voice), frequencyHz])).update('\n');
     }
 
     assert.equal(hash.digest('base64'), expected);

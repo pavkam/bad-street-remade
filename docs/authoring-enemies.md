@@ -256,25 +256,25 @@ A picture wider than the size of its kind is refused when the family is checked 
 
 ## 2. Moves
 
-Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates.
+Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` and `shiftBefore` are in world units, and up is positive wherever a height is written (`shift`, a hit's `height`, a hurt box, a spawn's `yOffset`). Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates.
 
 Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolution the pictures are drawn at (section 1).
 
 **The numbers of a move and a pose, in plain words.**
 
-| Number                      | Unit                                                                                | What it does                                                                                                                                                                                                                                                                                 |
-| --------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hold`                      | updates (50 a second; a frame is 3 updates, so 17 updates ≈ a third of a second)    | How long the step's picture stays up. The sum of an action's holds is how long it takes.                                                                                                                                                                                                     |
-| `speed`                     | world units per update, sideways                                                    | Set by the step that names it and kept by the steps after it until one sets another or says `stop`. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                                                                                                      |
-| `shift`                     | rows (the unit of `y` and of heights), for that step only, added to the actor's row | **Negative is up**, and it accumulates: an arc must come back to zero or end on `ground: true`.                                                                                                                                                                                              |
-| `anchor`                    | world units from the picture's left edge                                            | Where the actor's origin is in the picture when it faces right; facing left mirrors around it. Put it under the feet.                                                                                                                                                                        |
-| `hurt` `near`/`far`         | world units along the facing from the origin                                        | The body a hit can land on: `near` to `far` ahead (a negative `near` reaches behind).                                                                                                                                                                                                        |
-| `hurt` `floor`/`ceiling`    | rows above the ground                                                               | The body's lowest and highest point: a standing figure `24` to `80`, one lying down `4` to `26`.                                                                                                                                                                                             |
-| hit `height`, `near`, `far` | rows (negative is above the ground), world units along the facing from the anchor   | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                                  |
-| `timeoutSeconds`            | seconds, in multiples of 0.32                                                       | An enemy's timer counts down once every 16 updates, so a time that is not a whole number of those steps (`0.32 s` = 16 of 50 updates) is refused with an error that says so (`GameParameters.entities.timeoutStepUpdates`). The shipped ones are 4.8, 6.4, 9.6, 12.8, 25.6 and 28.8 seconds. |
-| `enemyReach` of the street  | world units                                                                         | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                                   |
+| Number                      | Unit                                                                             | What it does                                                                                                                                                                                                                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hold`                      | updates (50 a second; a frame is 3 updates, so 17 updates ≈ a third of a second) | How long the step's picture stays up. The sum of an action's holds is how long it takes.                                                                                                                                                                                                     |
+| `speed`                     | world units per update, sideways                                                 | Set by the step that names it and kept by the steps after it until one sets another or says `stop`. 3 to 4 is a walk, 6 to 14 a rush or a thrown thing.                                                                                                                                      |
+| `shift`                     | world units of height gained for that step (a negative number is a drop)         | It accumulates: an arc must come back to zero or end on `ground: true`.                                                                                                                                                                                                                      |
+| `anchor`                    | world units from the picture's left edge                                         | Where the actor's origin is in the picture when it faces right; facing left mirrors around it. Put it under the feet.                                                                                                                                                                        |
+| `hurt` `near`/`far`         | world units along the facing from the origin                                     | The body a hit can land on: `near` to `far` ahead (a negative `near` reaches behind).                                                                                                                                                                                                        |
+| `hurt` `floor`/`ceiling`    | rows above the ground                                                            | The body's lowest and highest point: a standing figure `24` to `80`, one lying down `4` to `26`.                                                                                                                                                                                             |
+| hit `height`, `near`, `far` | world units above the ground (up is positive), world units along the facing      | Where a strike reaches; it lands when it overlaps a `hurt` box (section 3).                                                                                                                                                                                                                  |
+| `timeoutSeconds`            | seconds, in multiples of 0.32                                                    | An enemy's timer counts down once every 16 updates, so a time that is not a whole number of those steps (`0.32 s` = 16 of 50 updates) is refused with an error that says so (`GameParameters.entities.timeoutStepUpdates`). The shipped ones are 4.8, 6.4, 9.6, 12.8, 25.6 and 28.8 seconds. |
+| `enemyReach` of the street  | world units                                                                      | How near the player must be before a shipped enemy acts on it (`isPlayerWithinStageReach()`; `isPlayerWithinMarginalReach()` adds 16). An enemy of your own may use it or its own distance (`horizontalPlayerDistance()`).                                                                   |
 
-A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. A family with pictures of its own has no sheet at module level: it builds the sheet in its `make...` function and writes its moves there, after it (`const poses = sheet.poses; const MOVES = { walk: ..., stomp: ... }` in the Stomper). From
+A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift`, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. A family with pictures of its own has no sheet at module level: it builds the sheet in its `make...` function and writes its moves there, after it (`const poses = sheet.poses; const MOVES = { walk: ..., stomp: ... }` in the Stomper). From
 `src/game/actors/mafioso/moves.ts`:
 
 ```ts
@@ -300,9 +300,9 @@ Moves hold data. Decisions stay in the behaviour class.
 
 ### Jumping and other vertical motion
 
-A jump is data too: a list of steps whose `shift` moves the actor in rows (see Units).
+A jump is data too: a list of steps whose `shift` moves the actor up and down (see Units).
 
-- `shift` is the change in rows **for that step**, negative is up, and it accumulates: `shift: -14` then `-8` puts the actor 22 rows above where it began. Nothing returns it, so an arc must end on the ground: either its shifts sum to zero (the Hopper's ascent `-14, -8, -4, -2, 0` and descent `2, 4, 8, 14`), or its last step says `ground: true`, which drops the actor to the ground line whatever it has accumulated (the gorilla's `LEAP_FLIGHT` ends its descent that way).
+- `shift` is the height gained **for that step** (up is positive), and it accumulates: `shift: 14` then `8` puts the actor 22 above where it began. Nothing returns it, so an arc must end on the ground: either its shifts sum to zero (the Hopper's ascent `14, 8, 4, 2, 0` and descent `-2, -4, -8, -14`), or its last step says `ground: true`, which drops the actor to the ground line whatever it has accumulated (the gorilla's `LEAP_FLIGHT` ends its descent that way).
 - `speed` is set by the step that names it and **persists** to the following steps until another step sets `speed` or says `stop`; a jump forward names it once at the take-off or on every step, as the Hopper does. A wind-up that must not slide says `stop: true`.
 - `hold` is how many updates the step lasts; the arc's time is the sum of the holds, which is what the player can react to.
 - While in the air an actor is hit where it is drawn, because hits read the pose and the row it shows. What can interrupt it is the action's `Interruption`, which the selection declares (`select(behavior, label, { interruption })`; it starts out `ByAnything`) and which the behaviour changes in the middle of a move with `setInterruption(interruption)`:
@@ -318,19 +318,19 @@ To see an arc, play the move alone and read the rows: `traceMove` in [`tests/ada
 A hit is what an attack reaches and does. A family declares it signed, in `hits` (section 6):
 
 ```ts
-[BRAWLER_HIT]: { impact: Impact.Combination, height: -40, near: 24, far: 50, damage: 1 }
+[BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 }
 ```
 
 - Reach is in world units (see Terms) measured from the attacker, along the way it faces, from the anchor of its
   current drawing. `near` and `far` are the horizontal reach (positive is ahead; a negative `near`
-  starts behind the anchor). `height` is the vertical reach from the ground position, and **screen
-  height grows downward, so above the ground is negative**. It is one height, or a range
-  `{ top: -80, bottom: -20 }` that lands on any target whose hurt box it overlaps (one height is the
+  starts behind the anchor). `height` is the vertical reach above the ground position (up is positive, as a
+  hurt box's `floor` and `ceiling` are). It is one height, or a range
+  `{ top: 80, bottom: 20 }` that lands on any target whose hurt box it overlaps (one height is the
   range whose ends meet). Positions move on the rule grid of two world units (`RULE_GRID_UNITS`), so a
   horizontal boundary between two grid lines acts like the next grid line to the right: facing right a reach
   from 15 acts as from 16 and one to 51 as to 52, facing left (distances run leftwards) 15 acts as 14 and
   51 as 50. Write even distances and the question does not arise (`tests/strike-ranges.test.mjs` pins it);
-  heights are rows and may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
+  heights may be any whole number. `tests/adapters/strike-probe.mjs` (`strikeWindow`,
   `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
   step over its window; the attacker may be any entity, a thrown object included.
 - Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
@@ -445,7 +445,7 @@ A thrown thing is its own kind with its own actor class, which runs by itself on
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
 
-`xOffset` and `yOffset` are in world units from the thrower's anchor, and `inheritFacing` gives the thrown thing the thrower's facing. A thrown thing flies on its own once spawned, so a new projectile is a kind of its own with a class of its own. The Hopper of [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs) throws a Spark:
+`xOffset` is in world units from the thrower's anchor and `yOffset` the same above it (up is positive), and `inheritFacing` gives the thrown thing the thrower's facing. A thrown thing flies on its own once spawned, so a new projectile is a kind of its own with a class of its own. The Hopper of [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs) throws a Spark:
 
 ```js
 class SparkActor extends ProjectileActor {
@@ -587,7 +587,7 @@ const BRAWLER = {
     },
   },
   hits: {
-    [BRAWLER_HIT]: { impact: Impact.Combination, height: -40, near: 24, far: 50, damage: 1 },
+    [BRAWLER_HIT]: { impact: Impact.Combination, height: 40, near: 24, far: 50, damage: 1 },
   },
 };
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });

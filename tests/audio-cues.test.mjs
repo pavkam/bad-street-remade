@@ -84,7 +84,7 @@ test('original half-steps retain pitch, note zero, gate, release and modulation'
     }
 
     game.audio.advanceStep();
-    const t = [...game.audio.music, ...game.audio.effects][track];
+    const t = [...Object.values(game.audio.music), ...Object.values(game.audio.effects)][track];
 
     const [note, target, pitch, gate, remaining, released, articulation] = originalState;
     const names = ['hold', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

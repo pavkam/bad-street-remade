@@ -27,9 +27,9 @@ function jumpArc(
   );
 }
 
-const LOW_TUCKED_ARC = [-1, -15, -8, -2, -1, 0, 1, 2, 8, 15, 1];
-const HIGH_RAISED_ARC = [-24, -10, -6, -2, 0, 2, 6, 10, 24];
-const LOW_RAISED_ARC = [-16, -4, -1, 0, 1, 4, 16];
+const LOW_TUCKED_ARC = [1, 15, 8, 2, 1, 0, -1, -2, -8, -15, -1];
+const HIGH_RAISED_ARC = [24, 10, 6, 2, 0, -2, -6, -10, -24];
+const LOW_RAISED_ARC = [16, 4, 1, 0, -1, -4, -16];
 
 /**
  * The three jump arcs chosen by jump momentum (a fourth, 13-step tucked arc hung on a decision the original's momentum callback always answers "clear", so it was never played; see increaseJumpMomentum), each ending on a standing landing pose. A running
@@ -67,13 +67,13 @@ export const moves = {
   risingStrike: {
     windUp: step(poses.Ready, { hold: 2, stop: true }),
     arc: [
-      { frame: rising(-16), shiftBefore: LAUNCH_SHIFT },
-      { frame: rising(-2), shiftBefore: LAUNCH_SHIFT },
-      { frame: rising(-1), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(0), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(16), shiftBefore: LAUNCH_SHIFT },
+      { frame: rising(2), shiftBefore: LAUNCH_SHIFT },
       { frame: rising(1), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(2), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(16), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(0), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(-1), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(-2), shiftBefore: CLIMB_SHIFT },
+      { frame: rising(-16), shiftBefore: CLIMB_SHIFT },
     ],
     landing: READY_ON_GROUND,
     hit: { definition: InteractionId.Low, anchor: 34 },
@@ -89,7 +89,7 @@ export const moves = {
       preset: SpawnPreset.SpeechBubble,
       behavior: SpawnBehavior.NiceDogBubble,
       xOffset: 24,
-      yOffset: 1,
+      yOffset: -1,
       inheritFacing: false,
     },
   },
@@ -185,23 +185,23 @@ export const moves = {
   jumpKick: {
     takeoffCue: SoundCueId.Jump,
     launch: [
-      step(poses.JumpRaised, { shift: -24, speed: 3.0 }),
-      step(poses.JumpRaised, { shift: -10 }),
-      step(poses.JumpRaised, { shift: -6 }),
-      step(poses.JumpRaised, { shift: -4 }),
+      step(poses.JumpRaised, { shift: 24, speed: 3.0 }),
+      step(poses.JumpRaised, { shift: 10 }),
+      step(poses.JumpRaised, { shift: 6 }),
+      step(poses.JumpRaised, { shift: 4 }),
     ],
     kick: [
-      step(poses.FlyingKick, { shift: 9 }),
+      step(poses.FlyingKick, { shift: -9 }),
       step(poses.FlyingKick),
       step(poses.FlyingKick),
-      step(poses.FlyingKick, { shift: 3 }),
+      step(poses.FlyingKick, { shift: -3 }),
     ],
     hit: { definition: InteractionId.Light, anchor: null },
     descent: [
-      step(poses.JumpRaised, { shift: -8 }),
-      step(poses.JumpRaised, { shift: 6 }),
-      step(poses.JumpRaised, { shift: 10 }),
-      step(poses.JumpRaised, { shift: 24 }),
+      step(poses.JumpRaised, { shift: 8 }),
+      step(poses.JumpRaised, { shift: -6 }),
+      step(poses.JumpRaised, { shift: -10 }),
+      step(poses.JumpRaised, { shift: -24 }),
     ],
     landing: step(poses.WalkUpright, { hold: 2 }),
     settle: READY_ON_GROUND,

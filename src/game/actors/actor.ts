@@ -76,6 +76,7 @@ export interface LinkedSpawn {
   readonly preset: string;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
+  /** World units above the thrower's anchor where the thrown thing appears (negative: below it). */
   readonly yOffset: number;
   readonly inheritFacing: boolean;
 }
@@ -303,7 +304,7 @@ export abstract class Actor extends ActorEngine {
     // The thrown thing appears across the world's seam when its thrower stands within reach of it.
     created.x = worldCoordinate(this.state.x + offset);
     // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
-    created.y = wrapPage(this.state.y + spawn.yOffset);
+    created.y = wrapPage(this.state.y - spawn.yOffset);
     this.game.actors.of(created).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
 

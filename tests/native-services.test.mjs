@@ -80,22 +80,22 @@ test('the speaker is asked for frequencies, cycles pending voices and silences a
     voice: null,
     frequencyHz: null,
   });
-  const voice = game.audio.signals[0];
+  const voice = game.audio.signals.arpeggio;
 
   Object.assign(voice, { frequencyHz: 469.50153593161855, triggered: true });
   assert.deepEqual(game.audio.refreshSpeaker(speaker), {
-    voice: 0,
+    voice: 'arpeggio',
     frequencyHz: 469.50153593161855,
   });
   assert.equal(voice.triggered, true, 'a pitch change must not consume the held trigger');
   game.audio.refreshSpeaker(speaker);
   assert.equal(voice.triggered, false, 'the stable pitch consumes its trigger on a later refresh');
-  Object.assign(game.audio.signals[2], {
+  Object.assign(game.audio.signals.melody, {
     frequencyHz: 524.2767151236407,
     triggered: true,
   });
   assert.deepEqual(game.audio.refreshSpeaker(speaker), {
-    voice: 2,
+    voice: 'melody',
     frequencyHz: 524.2767151236407,
   });
   game.audio.soundEnabled = false;
@@ -108,7 +108,7 @@ test('the speaker is asked for frequencies, cycles pending voices and silences a
 test('a released tone refreshes on a band crossing and again as its pitch settles', () => {
   const game = new GameComponents();
   const speaker = { playTone() {}, silence() {} };
-  const signal = game.audio.signals[0];
+  const signal = game.audio.signals.arpeggio;
   const tick = () => game.audio.refreshSpeaker(speaker).frequencyHz;
   // Two adjacent measured frequencies on opposite sides of a refresh boundary.
   const bandEdgeHz = 135 * 15.650051197720618;
