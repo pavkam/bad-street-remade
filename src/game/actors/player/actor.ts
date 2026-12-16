@@ -13,7 +13,13 @@ import {
 import type { ActorSequence } from '../actor.js';
 import { PlayerAttackMoves } from './attacks.js';
 import { heldCrouch, idle, runningJump, standingJump, walkWhileHeld } from './movement.js';
-import { PlayerReactionMoves } from './reactions.js';
+import {
+  deathAnimation,
+  heavyKnockdown,
+  impactReaction,
+  slidingKnockdown,
+  spinningHitReaction,
+} from './reactions.js';
 import { CombatantActor } from '../combatant.js';
 
 /** A move of the player: the script of one action. */
@@ -32,13 +38,6 @@ type AttackMoveName = {
     ? Name
     : never;
 }[keyof PlayerAttackMoves];
-
-type ReactionMoveName =
-  | 'heavyKnockdown'
-  | 'slidingKnockdown'
-  | 'deathAnimation'
-  | 'spinningHitReaction'
-  | 'impactReaction';
 
 interface HeldDirections {
   up: boolean;
@@ -72,7 +71,6 @@ const STREET_STRIKES: readonly ({ family: StrikeFamily; sweep: boolean } | null)
 
 export class PlayerActor extends CombatantActor {
   readonly attackMoves = new PlayerAttackMoves(this);
-  readonly reactionMoves = new PlayerReactionMoves(this);
 
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
@@ -86,15 +84,15 @@ export class PlayerActor extends CombatantActor {
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Knockdown:
-        return this.struckBy('slidingKnockdown', 'impact:Knockdown');
+        return this.struckBy(slidingKnockdown, 'impact:Knockdown');
       case Impact.Linked:
-        return this.struckBy('heavyKnockdown', 'impact:Linked');
+        return this.struckBy(heavyKnockdown, 'impact:Linked');
       case Impact.Airborne:
         return undefined;
       case Impact.Lift:
-        return this.struckBy('spinningHitReaction', 'impact:Lift');
+        return this.struckBy(spinningHitReaction, 'impact:Lift');
       case Impact.Combination:
-        return this.struckBy('impactReaction', 'impact:Combination');
+        return this.struckBy(impactReaction, 'impact:Combination');
       case Impact.Light:
         return this.inputSelection(ButtonSet.of('attack'));
       case Impact.Stagger:
@@ -121,31 +119,27 @@ export class PlayerActor extends CombatantActor {
           facingOnRefresh: Facing.Right,
         });
       case ActorSignal.Blast:
-        return this.select(
-          this.reactionMoves.heavyKnockdown.bind(this.reactionMoves),
-          'signal:Blast',
-          {
-            facingOnRefresh: Facing.Right,
-          },
-        );
+        return this.select(this.bound(heavyKnockdown), 'signal:Blast', {
+          facingOnRefresh: Facing.Right,
+        });
       case ActorSignal.ThrowRelease:
         return undefined;
     }
   }
 
   override deathResponse(): ActionSelection {
-    return this.select(this.reactionMoves.deathAnimation.bind(this.reactionMoves), 'death');
+    return this.select(this.bound(deathAnimation), 'death');
   }
 
   override timeoutResponse(): ActionSelection {
-    return this.select(this.reactionMoves.slidingKnockdown.bind(this.reactionMoves), 'timeout', {
+    return this.select(this.bound(slidingKnockdown), 'timeout', {
       facingOnRefresh: Facing.Left,
     });
   }
 
   /** A reaction to a blow: the player is turned left when the move ends. */
-  private struckBy(name: ReactionMoveName, identity: string): ActionSelection {
-    return this.select(this.reactionMove(name), identity, { facingOnRefresh: Facing.Left });
+  private struckBy(move: PlayerMove, identity: string): ActionSelection {
+    return this.select(this.bound(move), identity, { facingOnRefresh: Facing.Left });
   }
 
   private attackMove(name: AttackMoveName): () => ActorSequence {
@@ -154,10 +148,6 @@ export class PlayerActor extends CombatantActor {
 
   private bound(move: PlayerMove): () => ActorSequence {
     return () => move(this);
-  }
-
-  private reactionMove(name: ReactionMoveName): () => ActorSequence {
-    return this.reactionMoves[name].bind(this.reactionMoves);
   }
 
   /** A street without moves: the attack button knocks the player forward as it does an enemy. */
@@ -266,11 +256,11 @@ export class PlayerActor extends CombatantActor {
   /** What the held directions alone do. */
   private movementChoice({ up, down, left, right }: HeldDirections): () => ActorSequence {
     if (left && right) {
-      return this.reactionMove('heavyKnockdown');
+      return this.bound(heavyKnockdown);
     }
 
     if (up && down) {
-      return left ? this.reactionMove('slidingKnockdown') : this.reactionMove('deathAnimation');
+      return left ? this.bound(slidingKnockdown) : this.bound(deathAnimation);
     }
 
     if (down) {

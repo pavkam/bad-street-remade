@@ -2,6 +2,12 @@ import { moves } from './moves.js';
 import { ActorSignal, Interruption, LinkedState } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { descendFromKick, riseForKick, swing } from './movement.js';
+import {
+  compareFacingAdjustedPlayerCommand,
+  playerTargetIsBulldog,
+  settle,
+  targetRoleIsFatty,
+} from './reactions.js';
 import type { PlayerActor } from './actor.js';
 
 /** Player attacks: the strikes of every level and the measures they use on their target. */
@@ -13,7 +19,7 @@ export class PlayerAttackMoves {
 
     yield this.player.presentFrame(move.windUp);
     yield* this.player.playSteps(move.arc, move.hit);
-    yield* this.player.reactionMoves.settle(move.landing);
+    yield* settle(this.player, move.landing);
   }
 
   *forwardThrow(): ActorSequence {
@@ -30,7 +36,7 @@ export class PlayerAttackMoves {
       return;
     }
 
-    if (this.player.reactionMoves.playerTargetIsBulldog()) {
+    if (playerTargetIsBulldog(this.player)) {
       this.player.launch(move.dogBubble);
     }
 
@@ -67,7 +73,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.recover);
     } while (this.player.commandUnchanged());
 
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   *raisedStrike(): ActorSequence {
@@ -78,7 +84,7 @@ export class PlayerAttackMoves {
     if (this.player.strike(move.hit)) {
       yield* this.player.playSteps(move.follow);
 
-      if (this.player.reactionMoves.targetRoleIsFatty()) {
+      if (targetRoleIsFatty(this.player)) {
         yield this.player.presentFrame(move.fattyStrain);
         this.player.loseStamina(move.fattyHealthCost);
         this.player.sound(move.fattyHurtCue);
@@ -94,7 +100,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.drop);
     }
 
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   *liftStrike(): ActorSequence {
@@ -105,7 +111,7 @@ export class PlayerAttackMoves {
 
     if (!this.player.strike(move.hit)) {
       this.player.nudge(move.pullBackShift);
-      yield* this.player.reactionMoves.settle(move.missSettle);
+      yield* settle(this.player, move.missSettle);
 
       return;
     }
@@ -134,7 +140,7 @@ export class PlayerAttackMoves {
       this.player.nudge(move.missShift);
     }
 
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   *forwardStrike(): ActorSequence {
@@ -157,7 +163,7 @@ export class PlayerAttackMoves {
       this.player.nudge(move.pullBackShift);
     }
 
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   *extendedStrike(): ActorSequence {
@@ -174,7 +180,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.followThrough);
     }
 
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   *combinationStrike(): ActorSequence {
@@ -186,7 +192,7 @@ export class PlayerAttackMoves {
 
     yield* this.player.presentFrames(move.followThrough);
 
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   *jumpKick(): ActorSequence {
@@ -210,7 +216,7 @@ export class PlayerAttackMoves {
     yield* this.player.presentFrames(move.descent);
 
     yield this.player.presentFrame(move.landing);
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   *repeatedStrike(): ActorSequence {
@@ -220,7 +226,7 @@ export class PlayerAttackMoves {
     yield this.player.presentFrame(move.strike);
 
     if (!this.player.strike(move.hit)) {
-      yield* this.player.reactionMoves.settle(move.missSettle);
+      yield* settle(this.player, move.missSettle);
 
       return;
     }
@@ -231,13 +237,13 @@ export class PlayerAttackMoves {
       this.player.face('forward');
       yield this.player.presentFrame(move.readyBetweenSwings);
 
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
+      if (!compareFacingAdjustedPlayerCommand(this.player)) {
         break;
       }
 
       yield* swing(this.player, move, move.nextSwing);
 
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
+      if (!compareFacingAdjustedPlayerCommand(this.player)) {
         break;
       }
 
@@ -266,7 +272,7 @@ export class PlayerAttackMoves {
       this.player.nudge(move.liftShift);
       this.player.setInterruption(Interruption.ByAnything);
 
-      if (this.player.reactionMoves.targetRoleIsFatty()) {
+      if (targetRoleIsFatty(this.player)) {
         yield* this.strainAgainstFatty(move);
 
         return;
@@ -275,7 +281,7 @@ export class PlayerAttackMoves {
       yield* this.holdAndThrow(move);
     }
 
-    yield* this.player.reactionMoves.settle(move.settle);
+    yield* settle(this.player, move.settle);
   }
 
   /** A fatty is too heavy to lift: the strain costs the player health and he collapses. */
@@ -297,13 +303,13 @@ export class PlayerAttackMoves {
       this.player.sound(move.liftCue);
       yield this.player.presentFrame(move.hold);
 
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
+      if (!compareFacingAdjustedPlayerCommand(this.player)) {
         break;
       }
 
       yield this.player.presentFrame(move.holdLifted);
 
-      if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
+      if (!compareFacingAdjustedPlayerCommand(this.player)) {
         break;
       }
     }
