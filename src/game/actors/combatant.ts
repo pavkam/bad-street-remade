@@ -105,13 +105,15 @@ export abstract class CombatantActor extends Actor {
     yield* behavior();
   }
 
-  /** What an enemy does when the street's timer runs out on it: walks off to the left and leaves. */
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => standardExit(this), 'timeout', { facingOnRefresh: Facing.Left });
+  /** What an enemy does when the street's timer runs out on it: walks off and leaves. */
+  protected override *whenTimedOut(): ActorSequence {
+    yield* standardExit(this);
   }
 
-  override deathResponse(): ActionSelection {
-    return this.reaction(() => timedRemoval(this), 'death');
+  /** What an enemy does when its stamina is gone: nothing interrupts it, and it is removed. */
+  protected override *whenDead(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
+    yield* timedRemoval(this);
   }
 
   /** Shows each step's pose after its shift, striking with `hit` after every pose when given. */

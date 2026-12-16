@@ -26,7 +26,9 @@ function checkStandardExit(
 ): void {
   const walksOff =
     actor.prototype instanceof CombatantActor &&
-    actor.prototype.timeoutResponse === CombatantActor.prototype.timeoutResponse;
+    actor.prototype.timeoutResponse === CombatantActor.prototype.timeoutResponse &&
+    Reflect.get(actor.prototype, 'whenTimedOut') ===
+      Reflect.get(CombatantActor.prototype, 'whenTimedOut');
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
   const wearing = sheets.poses[sheet ?? kind];
   const declared: Readonly<Partial<Record<string, unknown>>> = wearing?.reactions ?? {};

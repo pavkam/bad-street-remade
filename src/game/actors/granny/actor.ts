@@ -1,8 +1,7 @@
 import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
-import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
-import { Facing } from '../../entities/motion-rules.js';
+import { Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -15,10 +14,8 @@ export class GrannyActor extends CombatantActor {
     [SpawnBehavior.Default]: () => this.patrol(),
   };
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => fourFrameExit(this), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* fourFrameExit(this);
   }
 
   protected *patrol(): ActorSequence {
