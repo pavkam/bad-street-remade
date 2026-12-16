@@ -18,7 +18,7 @@ export class BasketballActor extends EffectActor {
     this.copyLinkedMovementFacing();
     this.leaveAtScreenEdge(() => this.removeParticle());
 
-    // The ball keeps flying until it drops below the floor line or hits something.
+    // The ball keeps flying until it drops below the floor row or hits something.
     do {
       if (this.isAboveHighRowLimit()) {
         break;

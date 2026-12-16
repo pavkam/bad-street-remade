@@ -80,7 +80,7 @@ export class EntityAssets {
     actor.standing = standing;
 
     if (SIZE_MEASURES[standing.size].hangsAbove === undefined) {
-      throw new Error('A size in the street hangs a set height above the street line');
+      throw new Error('A size in the street hangs a set height above the street row');
     }
 
     actor.y = this.entities.groundRowOf(standing);

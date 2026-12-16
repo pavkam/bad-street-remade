@@ -5,9 +5,10 @@
  * column is two units. A street column is another thing: the tile the camera scrolls the scenery
  * by (`STREET_COLUMN_UNITS`), which a panorama manifest's `columnWidth` counts and street landmarks
  * are placed in. Page space is the visible stretch of it:
- * positions relative to the page wrap around after 256 units (`wrapPage`). Rows count scene lines
- * downward from the top of the playfield and wrap the same way (`wrapPage`): a sum that runs past
- * the bottom of the page comes back in at the top.
+ * positions relative to the page wrap around after 256 units (`wrapPage`). The y axis has one word:
+ * a row is a place counted downward from the top of the 256-row page (`Entity.y`), and wraps the
+ * same way (`wrapPage`): a sum that runs past the bottom of the page comes back in at the top. A
+ * height is a number of rows upward from an actor's ground row, the row its feet stand on.
  * The picture is the renderer's: world units reach it through `unitsToPicture`
  * (rendering/screen.ts), and nothing in the world knows its resolution.
  */
