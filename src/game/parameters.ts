@@ -234,6 +234,16 @@ const parameters = {
     outputVolume: 0.1,
     /** Sound below this frequency is filtered out of the output. */
     highPassHertz: 80,
+    /** The impact sound: a rough burst of short pulses of the speaker's cone, not smooth noise. */
+    impact: {
+      /** How long it lasts (measured on the original's recordings). */
+      milliseconds: 80,
+      /** How many irregular pulses make it up. */
+      pulses: 75,
+      /** The shortest and the longest a pulse can be, before the burst is stretched to its length. */
+      shortestPulseMilliseconds: 0.05,
+      longestPulseMilliseconds: 1.85,
+    },
   },
 
   startup: {

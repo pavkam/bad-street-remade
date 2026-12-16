@@ -96,6 +96,15 @@ test('the game parameters keep their original values', () => {
       },
     },
     clock: { maxContiguousTickGap: 9, frameBacklogReset: 18 },
-    audio: { outputVolume: 0.1, highPassHertz: 80 },
+    audio: {
+      outputVolume: 0.1,
+      highPassHertz: 80,
+      impact: {
+        milliseconds: 80,
+        pulses: 75,
+        shortestPulseMilliseconds: 0.05,
+        longestPulseMilliseconds: 1.85,
+      },
+    },
   });
 });
