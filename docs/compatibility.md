@@ -277,3 +277,29 @@ shared machines, not part of the project. GitHub Actions runs `npm run verify`,
 New expectation data is recorded from the original (pixels, state, random requests) and from the tag's frozen controller (clock, presentations, speaker requests), never regenerated from the candidate: add the tape to
 the registry, record it with `capture.mjs` in a disposable tag clone, merge the new keys, and confirm that
 no existing record changed.
+
+## Replay tapes
+
+`npm run test:scenes` runs the rules replays alone with the karate tape. The [Chromium suite](../tests/browser-e2e/README.md) drives the shipped page through a Stage 1 fight worth 225 points, exit and restart, a 22-column walk across the skyline, and menu-selected walks and attacks on Stages 2 and 3.
+
+GitHub Actions runs `npm run verify`, `npm run check:pictures` and the Chromium suite on every push and pull request, and the reference run when the recordings or their tools change, once a week, and by hand (`.github/workflows/original.yml`).
+
+Each [controller replay](../tests/replays/scenarios.mjs) records its starting state and the frame of every key press or release. All ten streets have opening and ending coverage in both graphics modes. The routes exercise attacks, mutually exclusive bomb and extra-life drops, death, checkpoint restart, the time bonus and the order of later levels, including Level 10 looping to variant 6.
+
+| Ending route           | Starting conditions                                                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Streets 1, 2 and 3     | Play from the title and menu through the street and into its successor.                                                                                                     |
+| Streets 4, 5, 7 and 10 | Start at a saved checkpoint and play the remaining encounters and street transition.                                                                                        |
+| Streets 6, 8 and 9     | Start at a checkpoint. At a recorded frame, mark the spawn schedule complete in both implementations. The player must clear the remaining encounter and scroll to the exit. |
+
+The [ending tapes](../tests/replays/ending-routes.mjs) identify each setup and expected arrival frame. Input-only clears from the opening cover streets 4 to 10 (earning their checkpoints; the clear of street 9 loses one life on purpose), and death-and-continue tapes cover all ten streets, including restarts from checkpoints 1 and 2.
+
+The [coverage matrix](replay-coverage-matrix.md) is generated from the registry and lists every tape and gap; [compatibility results](compatibility.md) state what each recording proves. A separate [street 6 replay](../tests/karate-followup.test.mjs) checks a running jump, the karate follow-up and the subsequent checkpoint restart.
+
+The tests check every displayed gameplay frame, live actor and player state, the sequence of random draws, timed presentations and speaker requests against [fixed observations](../tests/replays/observations.json). Gameplay pixels, state and random choices come from the original routines. Timed audio and presentations come from the restored TypeScript baseline.
+
+Failures identify the route, graphics mode and frame or interval.
+
+To add coverage, record a tape with an explicit entry state. [Adding a tape](../tools/reference/observations/README.md#adding-a-tape) lists the steps, from the route search to the counts in the docs, and what fails if one is skipped. For a tape of the original's own 23, the evidence checkout's `node tests/replays/capture-original.mjs --capture <scenario-id>` gives the independent CGA and EGA observations, and the same tape and random draws on the accepted timing baseline give presentations and sound.
+
+Tapes added after the tag are recorded by [the observation tools](../tools/reference/observations/README.md), using keys found by the [route search](../tools/reference/route-search). The pixels, the state and the random requests of a recording are the original's (read from the DOS machine); its clock, presentations and speaker requests are the tag's TypeScript controller's, because the DOS timing and speaker are analog (compatibility.md, "What each recording proves"). Check the changed behavior in both modes before accepting new expected values.
