@@ -4,7 +4,7 @@ import type { ActorContext } from './actors/context.js';
 import { PurseBonus } from './actors/granny/purse-bonus.js';
 import { type ActorFamily, FAMILIES } from './actors/families.js';
 import type { ActorSpawn } from './actors/entry.js';
-import { GameInput } from './input/controls.js';
+import { GameInput, GameKeyboard } from './input.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
 import { INITIAL_POSE } from './actors/sheets.js';
@@ -25,8 +25,8 @@ import { HudShown } from './ui/hud-shown.js';
 import { GameHud } from './ui/hud.js';
 import { PlayerSession, type SessionMode } from './players.js';
 import { PlayerScore } from './score.js';
+import { DemoPlayer } from './lobby/demo.js';
 import { HighScores } from './lobby/high-scores.js';
-import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
 import { type GameArtwork, spritesWithPictures } from '../resources.js';
 import type { Street } from './streets/street.js';
@@ -94,6 +94,8 @@ export class GameComponents {
   readonly purse: PurseBonus;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
+  /** Holds the buttons in the demo; its gestures go on from one demo to the next. */
+  readonly demoPlayer: DemoPlayer;
   readonly hud: GameHud;
   readonly stage: StageDirector;
   readonly timing = new GameTiming();
@@ -122,7 +124,8 @@ export class GameComponents {
     ]);
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
-    this.input = new GameInput({ randomInteger: this.randomInteger });
+    this.input = new GameInput();
+    this.demoPlayer = new DemoPlayer(this.randomInteger);
     this.keyboard = new GameKeyboard({ input: this.input, audio: this.audio });
     this.session = new PlayerSession({ streets: this.streets });
     this.purse = new PurseBonus(() => this.session.activePlayerOrdinal);
@@ -165,6 +168,7 @@ export class GameComponents {
       session: this.session,
       purse: this.purse,
       input: this.input,
+      demoPlayer: this.demoPlayer,
       hud: this.hud,
       response: this.response,
       randomInteger: this.randomInteger,

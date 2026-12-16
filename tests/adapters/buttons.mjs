@@ -1,6 +1,6 @@
 // The original kept a set of held buttons as the low five bits of a byte; the game keeps a ButtonSet.
 // The tests and pins speak in the byte (0 to 31): up 1, down 2, left 4, right 8, attack 16.
-import { ButtonSet } from '../../dist/game/input/control-button.js';
+import { ButtonSet } from '../../dist/game/input.js';
 
 export const ControlButton = {
   Up: 1,

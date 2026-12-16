@@ -48,7 +48,7 @@ test('the attract player holds each original choice for its measured number of i
   for (const [index, [buttons, polls]] of choices.entries()) {
     for (let poll = 0; poll < polls; poll++) {
       assert.equal(
-        maskOf(game.input.readDemoButtons()),
+        maskOf(game.demoPlayer.readButtons()),
         buttons,
         `choice ${index}, poll ${poll + 1}`,
       );
@@ -65,7 +65,7 @@ test('the attract player holds each original choice for its measured number of i
     },
   });
 
-  fresh.input.readDemoButtons();
+  fresh.demoPlayer.readButtons();
   assert.equal(freshDraws, 1, 'a new game draws its own move at once');
 });
 

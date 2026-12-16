@@ -7,7 +7,8 @@ import type { EntityPool } from '../entities/pool.js';
 import type { RandomInteger } from '../components.js';
 import type { HitResponse } from '../entities/hit-response.js';
 import type { GameHud } from '../ui/hud.js';
-import type { GameInput } from '../input/controls.js';
+import type { GameInput } from '../input.js';
+import type { DemoPlayer } from '../lobby/demo.js';
 import type { PlayerScore } from '../score.js';
 import type { PlayerSession } from '../players.js';
 import type { ActorRoster } from './registry.js';
@@ -68,8 +69,10 @@ export interface ActorContext {
   readonly score: Pick<PlayerScore, 'award'>;
   /** Which player is active, the street being played and the session mode. */
   readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal' | 'mode' | 'street'>;
-  /** The controls the player's actor reads, live or from the attract demo. */
-  readonly input: Pick<GameInput, 'controls' | 'poll' | 'readDemoButtons'>;
+  /** The controls the player's actor reads. */
+  readonly input: Pick<GameInput, 'controls' | 'poll'>;
+  /** Who holds the buttons in the demo. */
+  readonly demoPlayer: Pick<DemoPlayer, 'readButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */
   readonly hud: Pick<GameHud, 'opponent'>;
   /** The shake of the next frame, which a blow asks for. */

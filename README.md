@@ -11,7 +11,7 @@ npm ci
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:8088), choose a graphics mode and click **Play**. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
+Open [the local game](http://127.0.0.1:8088), click **Play**. Move with the arrows. Combine a direction with Enter or Numpad 5 to attack. F1 toggles sound, F2 toggles music and Ctrl-X ends the game.
 
 ## Check it
 

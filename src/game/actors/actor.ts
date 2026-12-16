@@ -21,7 +21,7 @@ import {
 } from '../entities/pool.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
-import { ButtonSet } from '../input/control-button.js';
+import { ButtonSet } from '../input.js';
 import {
   ActorDirection,
   BoundaryMode,

@@ -305,7 +305,9 @@ async function load(directory) {
     here('dist/game/components.js'),
     here('dist/game/entities/motion-rules.js'),
     // A build from before the buttons had a module has no set: it is handed the byte.
-    here('dist/game/input/control-button.js').catch(() => ({})),
+    here('dist/game/input.js')
+      .catch(() => here('dist/game/input/control-button.js'))
+      .catch(() => ({})),
   ]);
 
   return {

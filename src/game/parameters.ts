@@ -117,7 +117,7 @@ const parameters = {
     /**
      * Each wait of the table lasts this many scene updates; a key or fire is checked between waits.
      * The table waits this length after name entry (lobby/high-scores.ts) and after the demo
-     * (lobby/attract-demo.ts).
+     * (lobby/demo.ts).
      */
     waitUpdates: 3,
   },
@@ -179,7 +179,7 @@ const parameters = {
     /**
      * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement
      * and animation can take several game updates between them; a tap is one poll), and `weight` is how
-     * many of the equally likely draws pick it. The order of the gestures is in input/attract-gestures.ts and
+     * many of the equally likely draws pick it. The order of the gestures is in lobby/demo.ts and
      * matters: the enemies share the random source.
      */
     gestures: {
