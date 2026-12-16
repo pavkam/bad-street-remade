@@ -50,7 +50,7 @@ export class GorillaActor extends CombatantActor {
     this.face('linked');
     this.setInterruption(Interruption.ByHitsOnly);
 
-    if (this.passesEntryLimit()) {
+    if (this.isBeyondEntryLimit()) {
       yield* this.walk();
       yield this.refresh();
 
@@ -64,7 +64,7 @@ export class GorillaActor extends CombatantActor {
         continue;
       }
 
-      this.react('interruptible', () => this.passesEntryLimit(), {
+      this.react('interruptible', () => this.isBeyondEntryLimit(), {
         create: () => this.boundaryTurn(),
       });
 

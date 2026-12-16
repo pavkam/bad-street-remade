@@ -167,7 +167,7 @@ export abstract class CombatantActor extends Actor {
    * than `SECOND_PAGE_ENTRY_LIMIT_UNITS` past the page start. Both tests are in world units of the
    * page (x within its page).
    */
-  passesEntryLimit(): boolean {
+  isBeyondEntryLimit(): boolean {
     // An actor on the second page is measured from the page's start, not from the world's.
     const pageX = wrapPage(this.state.x);
 

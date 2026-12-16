@@ -29,7 +29,7 @@ export class GrannyActor extends CombatantActor {
       yield* this.rewardCheck();
 
       if (this.chance(this.throwChancePercent)) {
-        if (!this.passesEntryLimit()) {
+        if (!this.isBeyondEntryLimit()) {
           yield* this.turn();
           yield* this.projectileAttack();
         }
@@ -71,7 +71,7 @@ export class GrannyActor extends CombatantActor {
 
     yield* this.presentFrames(move.shakeSlowly);
 
-    if (!this.passesEntryLimit()) {
+    if (!this.isBeyondEntryLimit()) {
       this.launch(move.exclamationBubble);
     }
 
