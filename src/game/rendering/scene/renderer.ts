@@ -11,6 +11,8 @@ import { EDGE_MASK, EdgeMaskTiles, TILE_PLANE_CELLS } from './edge-mask.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { paintStreetLine, type StreetEntry } from './panorama.js';
+import { BackdropText } from '../../ui/backdrop-text.js';
+import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
@@ -51,6 +53,8 @@ export interface SceneRendererParts {
   readonly camera: Pick<StreetCamera, 'viewportLeftUnits'>;
   readonly entities: Pick<EntityPool, 'items'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
+  /** What the live glyphs of the screen's text read. */
+  readonly labels: ScreenLabels;
 }
 
 /** SceneRenderer owns the tile planes, invalidation and held cells, and the draw of a rectangle's background. */
@@ -91,6 +95,9 @@ export class SceneRenderer {
     bottom: 0,
     hudLag: 0,
   }));
+
+  /** The text the screen shows, painted over the background each frame until the scene is cleared. */
+  readonly backdrop: BackdropText;
 
   /** Whether the street scrolled since the last frame was composed. */
   streetScrolled = false;
@@ -137,7 +144,9 @@ export class SceneRenderer {
     paletteRow: 0,
   };
 
-  constructor(readonly parts: SceneRendererParts) {}
+  constructor(readonly parts: SceneRendererParts) {
+    this.backdrop = new BackdropText(parts.labels);
+  }
 
   /**
    * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandWorldX and
