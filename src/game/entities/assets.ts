@@ -174,7 +174,7 @@ export class EntityAssets {
     const actor = this.entities.slot(entity);
 
     actor.direction = ActorDirection.Right;
-    actor.timedOut = false;
+    actor.timeout.passed = false;
     actor.frameDuration = 0;
     actor.frameStarted = false;
     actor.selectedPose = undefined;
@@ -260,7 +260,7 @@ export class EntityAssets {
     const { x, facing } = definition.entry;
     const row = this.entities.groundRowOf(variant);
 
-    actor.timeoutStepsLeft =
+    actor.timeout.stepsLeft =
       definition.timeoutSeconds === undefined ? undefined : timeoutSteps(definition.timeoutSeconds);
     actor.x = x;
     actor.facing = facing;

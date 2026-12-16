@@ -27,7 +27,11 @@ const CASES = [
   ['seen.height', (entity) => (entity.seen.height += 1), 'heightSnapshot'],
   ['motionSpeed (right)', (entity) => (entity.motionSpeed = 512), 'motionRate'],
   ['motionSpeed (left)', (entity) => (entity.motionSpeed = -512), 'movingLeft'],
-  ['timedOut', (entity) => (entity.timedOut = !entity.timedOut), 'timeoutTrigger'],
+  [
+    'timeout.passed',
+    (entity) => (entity.timeout.passed = !entity.timeout.passed),
+    'timeoutTrigger',
+  ],
   ['linked', (entity) => (entity.linkedState = 'selected'), 'linkedState'],
 ];
 

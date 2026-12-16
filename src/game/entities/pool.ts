@@ -52,6 +52,17 @@ export interface Blow {
   direction: ActorDirection;
 }
 
+/** An actor's timer. */
+export interface Timeout {
+  /**
+   * Countdown steps left before the actor times out; undefined for an actor without a timer. A timer
+   * that reaches 0 sets `passed` and is disabled one countdown step later.
+   */
+  stepsLeft: number | undefined;
+  /** The actor has timed out (its timer ran down, or its encounter ended): it leaves when it can. */
+  passed: boolean;
+}
+
 /** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
 export const LANE_BAND_HEIGHT = 42;
 /** The street line: the row an actor standing on the street has its feet on. */
@@ -99,13 +110,8 @@ export interface Entity {
   blow: Blow;
   /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
   role: EntityKind | undefined;
-  /**
-   * Countdown steps left before the actor times out; undefined for an actor without a timer. A timer
-   * that reaches 0 sets `timedOut` and is disabled one countdown step later.
-   */
-  timeoutStepsLeft: number | undefined;
-  /** The actor has timed out (its timer ran down, or its encounter ended): it leaves when it can. */
-  timedOut: boolean;
+  /** The actor's timer and whether it has run out; see `Timeout`. */
+  timeout: Timeout;
   health: number;
   /**
    * The actor's heading: +1 right, -1 left. It follows `facing` when an action is selected, but a
@@ -235,8 +241,7 @@ export class EntityPool {
     slot,
     blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
     role: EntityKind.Player,
-    timeoutStepsLeft: 0,
-    timedOut: false,
+    timeout: { stepsLeft: 0, passed: false },
     health: 0,
     direction: ActorDirection.Right,
     horizontalDelta: 0,
@@ -362,7 +367,7 @@ export class EntityPool {
     this.timeoutPrescaler = GameParameters.entities.timeoutStepUpdates;
 
     for (const { entity } of this.enemies()) {
-      const stepsLeft = entity.timeoutStepsLeft;
+      const stepsLeft = entity.timeout.stepsLeft;
 
       if (stepsLeft === undefined) {
         continue;
@@ -371,10 +376,10 @@ export class EntityPool {
       // A timer that has already run out counts down once more and from then on is disabled.
       const remaining = stepsLeft === 0 ? undefined : stepsLeft - 1;
 
-      entity.timeoutStepsLeft = remaining;
+      entity.timeout.stepsLeft = remaining;
 
       if (remaining === 0) {
-        entity.timedOut = true;
+        entity.timeout.passed = true;
       }
     }
   }

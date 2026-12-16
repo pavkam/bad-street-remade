@@ -118,7 +118,7 @@ export class Encounter extends Script<boolean> {
       }
 
       if (requestedPreset === undefined || entity.spawnPreset === requestedPreset) {
-        entity.timedOut = true;
+        entity.timeout.passed = true;
       }
     }
   }

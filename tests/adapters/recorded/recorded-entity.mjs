@@ -142,6 +142,16 @@ const RENAMED = {
   linkedSlot: 'linked',
 };
 
+// The flat names that are now a value inside a part of the record: the part and the value's name.
+const PART_FIELDS = {
+  timeoutStepsLeft: ['timeout', 'stepsLeft'],
+  timedOut: ['timeout', 'passed'],
+  blowDirection: ['blow', 'direction'],
+  struckBy: ['blow', 'by'],
+  anchorShift: ['blow', 'anchorShift'],
+  strikerAnchorX: ['blow', 'strikerAnchorX'],
+};
+
 // The record's fields in the order the recordings hold them, under the names the record had before
 // what was last seen became one value (`seen`).
 const FIELD_ORDER = [
@@ -194,9 +204,11 @@ function flatRecord(entity) {
     return entity;
   }
 
-  const { seen, blow, ...rest } = entity;
+  const { seen, blow, timeout, ...rest } = entity;
   const flat = {
     ...rest,
+    timeoutStepsLeft: timeout.stepsLeft,
+    timedOut: timeout.passed,
     blowDirection: blow.direction,
     struckBy: blow.by,
     anchorShift: blow.anchorShift,
@@ -405,7 +417,10 @@ export function freeRecordedSlot(entity) {
 
 /** Sets a migrated field on a record from its recorded byte form. */
 export function setRecorded(entity, field, byte) {
-  entity[RENAMED[field] ?? field] = FROM_BYTE[field](byte);
+  const name = RENAMED[field] ?? field;
+  const [part, key] = PART_FIELDS[name] ?? [];
+
+  (part === undefined ? entity : entity[part])[key ?? name] = FROM_BYTE[field](byte);
 }
 
 /** Sets the motion as the original held it, a rate and a heading flag: one signed speed here. */

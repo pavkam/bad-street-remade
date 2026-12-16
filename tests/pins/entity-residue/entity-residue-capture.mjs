@@ -69,7 +69,7 @@ export function captureEntityResidue() {
       recordedRoles.push(recorded);
       actor.role = recorded >= 128 ? undefined : kindOfNumber(recorded);
       setRecorded(actor, 'timeout', [0, 1, 2, 255, random(256)][random(5)]);
-      actor.timedOut = random(2) === 1;
+      actor.timeout.passed = random(2) === 1;
       actor.spawnPreset = presetOfNumber(random(22));
     }
 
