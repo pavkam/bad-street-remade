@@ -1,4 +1,4 @@
-import { type Impact, Interruption } from '../actors/action.js';
+import type { Impact } from '../actors/action.js';
 import { ActorSize, SIZE_MEASURES, type Standing } from './street-room.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
@@ -9,6 +9,7 @@ import type { InteractionDefinition } from '../actors/interactions.js';
 import type { Pose } from '../actors/sheets.js';
 import type { ActorRoster } from '../actors/registry.js';
 import { type Entity, type EntityPool, heldStanding } from './pool.js';
+import { Interruption } from '../entities/pool.js';
 
 /*
  * Coordinate spaces used here.

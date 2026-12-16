@@ -2,16 +2,11 @@ import { GameParameters } from '../../parameters.js';
 import { standardWalk } from '../combat/locomotion.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { moves } from './moves.js';
-import {
-  type ActionSelection,
-  ActorSignal,
-  Impact,
-  Interruption,
-  SpawnBehavior,
-} from '../action.js';
+import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence, BehaviorFactory, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
 const choices = GameParameters.enemies.mafioso;
