@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getPanorama, Panorama } from '../dist/game/rendering/scene/panorama.js';
+import { Panorama, panoramaOf } from '../dist/game/rendering/scene/panorama.js';
+import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { pixelAt } from './adapters/engine-views.mjs';
 
 // The panorama answers pixelAt (the opening, with a checkpoint patch over it), the display raster, and the scroll-past-the-art rule.
@@ -36,9 +37,15 @@ test('a row is copied from the opening with the patch over it, as palette indice
 });
 
 test('a name or a patch the picture does not have is an error', () => {
-  assert.throws(() => getPanorama('no-such-street'), RangeError);
-  assert.throws(() => getPanorama('grey-stoops', 'no-such-entry'), RangeError);
-  assert.throws(() => getPanorama('brick-rowhouses', 'second-encounter'), RangeError);
+  assert.throws(() => panoramaOf(BUNDLED_ARTWORK.panoramas, 'no-such-street'), RangeError);
+  assert.throws(
+    () => panoramaOf(BUNDLED_ARTWORK.panoramas, 'grey-stoops', 'no-such-entry'),
+    RangeError,
+  );
+  assert.throws(
+    () => panoramaOf(BUNDLED_ARTWORK.panoramas, 'brick-rowhouses', 'second-encounter'),
+    RangeError,
+  );
 });
 
 test('reading outside the art is an error', () => {

@@ -3,9 +3,16 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { build } from 'esbuild';
 import { compilePalette } from './game-palette.mjs';
-import { compileStreetPictures } from './panorama-artwork.mjs';
+import { streetLengths } from './panorama-artwork.mjs';
 import { compileScore, cueNames } from './score-codec.mjs';
-import { bundleOptions, bundlePage, GENERATED, inRoot, root } from './page-bundle.mjs';
+import {
+  authoredContent,
+  bundleOptions,
+  bundlePage,
+  GENERATED,
+  inRoot,
+  root,
+} from './page-bundle.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { spriteSizes } from './sprite-sizes.mjs';
 
@@ -63,7 +70,7 @@ const { spriteFiles } = await import('../dist/game/actors/sheets.js');
 
 await mkdir(new URL('../dist/game/audio', import.meta.url), { recursive: true });
 await generateScore();
-await writeModule(GENERATED.streetPictures, compileStreetPictures());
+await writeModule(GENERATED.streetLengths, streetLengths());
 
 // The page: the generated modules replace the typed stubs the sources import.
 await bundlePage({ entry: 'src/game.ts', outfile: 'dist/browser-bundle.js', spriteFiles });
@@ -73,7 +80,7 @@ await bundlePage({ entry: 'src/game.ts', outfile: 'dist/browser-bundle.js', spri
 await build({
   ...bundleOptions,
   entryPoints: ['src/resources.ts'],
-  plugins: [shippedArtworkPlugin(root, spriteFiles)],
+  plugins: [shippedArtworkPlugin(root, spriteFiles), authoredContent],
   outfile: 'dist/resources.js',
 });
 

@@ -81,6 +81,7 @@ export class BadstrGame {
     this.components = new GameComponents(environment.randomInteger ?? randomInteger, {
       streets: environment.streets,
       families: environment.families,
+      panoramas: assets.panoramas,
     });
     checkDrawable(environment.families ?? FAMILIES);
     this.sprites = new Map([

@@ -1,6 +1,6 @@
 import { Screen } from '../screen.js';
 import { copyPixels, lineOffset, type VideoBuffers } from '../video-buffers.js';
-import streetArt, { type CompiledStreet } from './compiled-street-art.js';
+import lengths from './compiled-street-lengths.js';
 
 /** A rectangle of a panorama that a restart point redraws. */
 interface PicturePatch {
@@ -62,57 +62,21 @@ export class Panorama {
   }
 }
 
-/** The `size` palette indices that the runs of `text` hold (see compiled-street-art.d.ts). */
-function unpack(text: string, size: number): Uint8Array {
-  const runs = atob(text);
-  const pixels = new Uint8Array(size);
-  let at = 0;
-
-  for (let run = 0; run < runs.length; run += 2) {
-    const count = runs.charCodeAt(run + 1);
-
-    if (at + count > size) {
-      throw new Error('Invalid street picture size');
-    }
-
-    pixels.fill(runs.charCodeAt(run), at, at + count);
-    at += count;
-  }
-
-  if (at !== size) {
-    throw new Error('Invalid street picture size');
-  }
-
-  return pixels;
-}
-
-/** What a picture shows: its opening, and each patched restart point's picture by the patch's name. */
-interface StreetPictures {
+/** What a street picture shows: its opening, and each patched restart point's picture by the patch's name. */
+export interface StreetPictures {
   readonly opening: Panorama;
   readonly patched: ReadonlyMap<string, Panorama>;
 }
 
-function readStreet({ width, height, opening, patches }: CompiledStreet): StreetPictures {
-  const openingPixels = unpack(opening, width * height);
-  const patched = new Map<string, Panorama>();
-
-  for (const [name, patch] of Object.entries(patches)) {
-    const pixels = unpack(patch.pixels, patch.width * patch.height);
-
-    patched.set(name, new Panorama(width, height, openingPixels, { ...patch, pixels }));
-  }
-
-  return { opening: new Panorama(width, height, openingPixels), patched };
-}
-
-const pictures = new Map(streetArt.map((street) => [street.name, readStreet(street)]));
+/** The pictures of every street picture, by its name: what the build decoded (`GameArtwork.panoramas`). */
+export type Panoramas = ReadonlyMap<string, StreetPictures>;
 
 /**
- * The panorama named `name`: its opening, or with the redrawn patch `patch` over it. Shared by
- * every street that draws it. A name or a patch it does not have is an error.
+ * The panorama named `name` among `panoramas`: its opening, or with the redrawn patch `patch` over
+ * it. Shared by every street that draws it. A name or a patch it does not have is an error.
  */
-export function getPanorama(name: string, patch?: string): Panorama {
-  const found = pictures.get(name);
+export function panoramaOf(panoramas: Panoramas, name: string, patch?: string): Panorama {
+  const found = panoramas.get(name);
   const panorama = patch === undefined ? found?.opening : found?.patched.get(patch);
 
   if (!panorama) {
@@ -124,9 +88,15 @@ export function getPanorama(name: string, patch?: string): Panorama {
   return panorama;
 }
 
-/** The length of the picture named `name` in world columns: its width. */
+/** The length of the picture named `name` in world columns: what a street's landmarks are percents of. */
 export function panoramaLength(name: string): number {
-  return getPanorama(name).width / COLUMN_PIXELS;
+  const length = lengths[name];
+
+  if (length === undefined) {
+    throw new RangeError(`No panorama '${name}'`);
+  }
+
+  return length;
 }
 
 /** A panorama and the first world column of the checkpoint that shows it. */
