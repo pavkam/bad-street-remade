@@ -54,7 +54,8 @@ type StagePlayContext = Pick<
     | 'camera'
     | 'frames'
     | 'stage'
-    | 'background'
+    | 'streetRun'
+    | 'response'
     | 'audio'
     | 'actionFrames'
     | 'streets'
@@ -164,14 +165,14 @@ export class StagePlay {
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
     this.state.beginScreen(GameParameters.colours.stageGround);
-    const entryColumn = this.state.background.enterStreet(street);
+    const entryColumn = this.state.streetRun.enterStreet(street);
 
     this.state.stage.advanceEncounters();
     this.advanceActors();
     const firstPlayableColumn = this.state.camera.beginPrefill(entryColumn);
 
     do {
-      this.state.background.holdAtStreetEnd();
+      this.state.streetRun.holdAtStreetEnd();
 
       if (
         (await this.game.waitWithSceneUpdates(0)) === 'to-menu' ||
@@ -278,8 +279,8 @@ export class StagePlay {
       entity.motion.updatesLeft = 0;
     }
 
-    this.state.renderer.response.clear();
-    this.state.renderer.response.holdStreetEdge();
+    this.state.response.clear();
+    this.state.response.holdStreetEdge();
     this.state.hud.resetClockFlash();
   }
 
@@ -289,7 +290,7 @@ export class StagePlay {
       this.state.hud.showActivePlayerScore();
     }
 
-    this.state.background.holdAtStreetEnd();
+    this.state.streetRun.holdAtStreetEnd();
     const { player } = this.state.entities;
 
     this.state.camera.followPlayer(player.x);

@@ -392,19 +392,19 @@ export function displayedDigitsOf(player) {
   return [48 + (Math.floor(player.stageNumber / 10) % 10), 48 + (player.stageNumber % 10)];
 }
 
-// How the renderer holds its boundary-response latch and the prop's line count. The captures speak
+// How the game holds its boundary-response latch and the prop's line count. The captures speak
 // in 0/1 outcomes: whether a boundary response is held, and whether the prop draws doubled lines.
-export function boundaryResponseHeldOf(renderer) {
-  return Number(renderer.response.streetEdgeHeld);
+export function boundaryResponseHeldOf({ response }) {
+  return Number(response.streetEdgeHeld);
 }
 
-export function propDoubledLinesOf(renderer) {
-  return Number(renderer.propDoubledLines);
+export function propDoubledLinesOf(entities) {
+  return Number(entities.propDoubledLines);
 }
 
-/** The renderer's hit response as the original's byte recorded it: the updates left, or 255 for none. */
-export function responseCountOf(renderer) {
-  const { count } = hitResponseOf(renderer);
+/** The hit response as the original's byte recorded it: the updates left, or 255 for none. */
+export function responseCountOf(game) {
+  const { count } = hitResponseOf(game);
 
   if (Number.isNaN(count)) {
     throw new Error('The count of this request was not recorded');

@@ -217,11 +217,6 @@ function inTheWay(first: Covered, second: Covered): boolean {
 export class StreetRoom<Held extends Holder = Entity> {
   constructor(private readonly holders: () => readonly Held[]) {}
 
-  /** The actor that holds the prop's place now, if any. */
-  propHolder(): Held | undefined {
-    return this.holders().find(({ standing }) => isSize(standing, ActorSize.Prop));
-  }
-
   /**
    * Where a request would stand beside the holders now, or who is in the way. A size that takes one
    * place tries the place asked for first, then the other. A holder named `replacing` is not in the way

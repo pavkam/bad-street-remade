@@ -18,7 +18,6 @@ import { requiredNamed } from '../required.js';
 
 import type { EntityRoleDefinition } from './family-tables.js';
 import type { ActorRoster } from './registry.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import { ActionLock, type Entity, type EntityPool } from '../entities/pool.js';
 import { EntityKind } from '../entities/kinds.js';
 
@@ -48,7 +47,6 @@ export class ActorSpawner {
     private readonly actors: ActorRoster,
     private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
     private readonly spawns: Readonly<Record<string, ActorSpawn>>,
-    private readonly renderer: Pick<SceneRenderer, 'propHolder'>,
   ) {}
 
   /** The actor leaves its place: it holds no standing from here on, so the street's room counts the place free. */
@@ -126,8 +124,6 @@ export class ActorSpawner {
 
   resetEntityPool(): void {
     this.actors.clear();
-
-    this.renderer.propHolder = undefined;
 
     for (const entity of this.entities.allSlots()) {
       this.entities.free(entity);

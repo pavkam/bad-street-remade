@@ -5,7 +5,7 @@ import './recorded/prop-doubled-lines.mjs';
 import { maskOf } from './buttons.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
-import { recordedFirstBand } from './recorded/first-band.mjs';
+import { firstBandOf, recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
 const SKIPPED = new Set([
@@ -90,20 +90,21 @@ export function workspaceStateOf(game) {
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
   delete out['camera.follow'];
   flatten(game.renderer, 'renderer', out, 0);
+  // The recordings kept the requested shake on the renderer.
+  flatten(game.response, 'renderer.response', out, 1);
 
   // The fixtures recorded the first band's x as a byte and a page flag.
-  const { firstBandX, firstBandPastPage } = recordedFirstBand(game.renderer.firstBandWorldX);
+  const { firstBandX, firstBandPastPage } = recordedFirstBand(firstBandOf(game).worldX);
 
-  delete out['renderer.firstBandWorldX'];
-  out['renderer.firstBandY'] = game.renderer.firstBandY ?? 0;
-  out['renderer.propDoubledLines'] = game.renderer.propDoubledLines;
+  out['renderer.firstBandY'] = firstBandOf(game).y;
+  out['renderer.propDoubledLines'] = game.entities.propDoubledLines;
   out['renderer.firstBandX'] = firstBandX;
   out['renderer.firstBandPastPage'] = firstBandPastPage;
 
   // The fixtures recorded the edge mask as eight owner records; the adapter plays them.
   for (const key of Object.keys(out)) {
     // The text the screen shows is a record the recordings predate (they held its cells).
-    if (key === 'renderer.propHolder' || key.startsWith('renderer.shownText')) {
+    if (key.startsWith('renderer.shownText')) {
       delete out[key];
     }
   }

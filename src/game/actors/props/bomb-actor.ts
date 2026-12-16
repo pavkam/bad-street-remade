@@ -73,7 +73,7 @@ export class BombActor extends EffectActor {
     } while (sputters.another());
 
     this.setPlayerAttackerHeading();
-    this.game.renderer.response.requestShake();
+    this.game.response.requestShake();
     this.sound(move.blastCue);
     this.broadcast(ActorSignal.Blast);
 

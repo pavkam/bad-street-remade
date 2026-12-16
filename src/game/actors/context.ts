@@ -5,7 +5,7 @@ import type { EntityKind } from '../entities/kinds.js';
 import type { EntityGeometry } from '../entities/geometry.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { RandomInteger } from '../random.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { HitResponse } from '../entities/hit-response.js';
 import type { GameHud } from '../session/hud.js';
 import type { GameInput } from '../input/controls.js';
 import type { PlayerScore } from '../session/score.js';
@@ -72,8 +72,8 @@ export interface ActorContext {
   readonly input: Pick<GameInput, 'controls' | 'readActiveControls' | 'readDemoButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */
   readonly hud: Pick<GameHud, 'opponent'>;
-  /** What an actor asks of the renderer: boundary responses. */
-  readonly renderer: Pick<SceneRenderer, 'response'>;
+  /** The shake of the next frame, which a blow asks for. */
+  readonly response: HitResponse;
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;
 }

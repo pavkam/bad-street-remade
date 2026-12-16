@@ -2,7 +2,7 @@ import { RECORDED_INTERACTIONS } from '../../adapters/recorded/hit-numbers.mjs';
 // Serves geometry.json: entity geometry, movement and render geometry decisions, mapped through adapters/recorded-entity.mjs.
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { projectedFromPixels } from '../../adapters/recorded/projected.mjs';
-import { recordedFirstBand } from '../../adapters/recorded/first-band.mjs';
+import { firstBandOf, recordedFirstBand } from '../../adapters/recorded/first-band.mjs';
 import {
   recordedInteractionFar,
   recordedInteractionNear,
@@ -176,7 +176,7 @@ function randomizeEntities(game, random) {
 }
 
 function state(game) {
-  const { renderer, entities } = game;
+  const { entities } = game;
 
   return JSON.stringify([
     entities.items.map(recordedWithIdleByte),
@@ -185,11 +185,11 @@ function state(game) {
     recordedInteractionFar(entities),
     entities.playerAnchorAtSnapshot,
     edgeOwnerState(game),
-    recordedFirstBand(renderer.firstBandWorldX).firstBandX,
-    renderer.firstBandY,
-    Number(recordedFirstBand(renderer.firstBandWorldX).firstBandPastPage),
-    responseCountOf(renderer),
-    boundaryResponseHeldOf(renderer),
+    recordedFirstBand(firstBandOf(game).worldX).firstBandX,
+    firstBandOf(game).y,
+    Number(recordedFirstBand(firstBandOf(game).worldX).firstBandPastPage),
+    responseCountOf(game),
+    boundaryResponseHeldOf(game),
   ]);
 }
 
@@ -222,7 +222,7 @@ const ACTIONS = {
   advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),
   projectPositions: (game) => game.motion.updateProjectedEntityPositions(),
-  renderGeometry: (game) => game.scene.prepareEntitiesForRendering(),
+  renderGeometry: (game) => game.motion.update(),
 };
 
 /** Hit extents of the frame an interaction would test, facing right with the actor at the origin. */

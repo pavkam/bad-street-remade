@@ -1,27 +1,28 @@
-import { panoramaOf, type Panoramas } from './panorama.js';
-import { columnAt } from '../../streets/encounter.js';
-import { restartAt, type Street } from '../../streets/street.js';
-import type { StreetCamera } from '../../world/street-camera.js';
-import type { EntityMotion } from '../../entities/motion.js';
-import type { SceneRenderer } from './renderer.js';
-import type { PlayerSession } from '../../session/players.js';
-import type { StageDirector } from '../../world/stage.js';
+import { panoramaOf, type Panoramas } from '../rendering/scene/panorama.js';
+import { columnAt } from './encounter.js';
+import { restartAt, type Street } from './street.js';
+import type { StreetCamera } from '../world/street-camera.js';
+import type { EntityMotion } from '../entities/motion.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
+import type { PlayerSession } from '../session/players.js';
+import type { StageDirector } from '../world/stage.js';
 
-/** What the background reads of the game: the camera, the scrolling actors, the renderer's response counters and the stage. */
-interface BackgroundWorldContext {
+/** What the run needs of the game: the camera, the actors' motion, where the street is shown, the player and the stage. */
+interface StreetRunContext {
   /** The street pictures; a game without them can play but not show a street. */
   readonly panoramas: Panoramas | undefined;
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
-  readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
+  readonly motion: Pick<EntityMotion, 'scrollActorsLeft' | 'update'>;
   readonly renderer: Pick<SceneRenderer, 'street'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
 }
 
-export class BackgroundWorld {
+/** The run along a street: the player enters it, every frame moves it on, and it holds at its end. */
+export class StreetRun {
   private endColumn: number | undefined;
 
-  constructor(private readonly game: BackgroundWorldContext) {}
+  constructor(private readonly game: StreetRunContext) {}
 
   /** Enter the street at the active checkpoint; the column its first visible column is. */
   enterStreet(street: Street): number {
@@ -61,6 +62,16 @@ export class BackgroundWorld {
     }
   }
 
+  /**
+   * One frame's update, before the picture is drawn: the camera moves on, then the actors. It also runs
+   * on frames that show no street (a card, the menu).
+   */
+  update(): void {
+    this.advanceCamera();
+    this.game.motion.update();
+  }
+
+  /** The camera follows as far as the encounter lets it; what it scrolls by carries the actors left. */
   advanceCamera(): void {
     const distance = this.game.camera.advance(this.game.stage.encounter.scrollGate);
 

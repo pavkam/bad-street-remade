@@ -219,7 +219,7 @@ export function captureAssetAllocation() {
           recordedSpawn(result).accepted,
           2,
           actorSnapshot(fresh, 2),
-          propDoubledLinesOf(fresh.renderer),
+          propDoubledLinesOf(fresh.entities),
           ownerSnapshot(fresh),
         ].join('|'),
       );

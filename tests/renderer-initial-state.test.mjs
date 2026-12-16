@@ -9,12 +9,12 @@ import { ownerRecords } from './pins/asset-allocation/owner-cells.mjs';
 // into the renderer's own field initialisers.
 const initial = () => {
   const game = new GameComponents();
-  const fields = { ...game.renderer };
+  // The recording kept the requested shake on the renderer.
+  const fields = { ...game.renderer, response: game.response };
 
   Object.assign(fields, recordedFirstBand(), { firstBandY: 0, propDoubledLines: false });
 
   // The edge mask was eight owner records; the pin adapter plays them.
-  delete fields.propHolder;
   fields.ownerCells = ownerRecords(game).map(({ savedOwner, owner, tile }) => ({
     savedOwner,
     owner,
