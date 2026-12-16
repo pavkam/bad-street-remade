@@ -13,10 +13,7 @@
   },
   "columnWidth": 8,
   "endColumn": 174,
-  "images": {
-    "cga": "park-fence-cga.png",
-    "ega": "park-fence-ega.png"
-  },
+  "image": "park-fence.png",
   "entries": {
     "opening": {
       "firstColumn": 0,

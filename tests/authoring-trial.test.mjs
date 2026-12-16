@@ -100,7 +100,6 @@ test('the full game plays the charger street with the charger family', async () 
   let startHealth;
 
   await runSession(
-    'ega',
     (name, game) => {
       const { entities } = game.components;
 

@@ -4,6 +4,7 @@ import { expect, test } from 'playwright/test';
 import { PNG } from 'pngjs';
 import { replayClock } from '../replays/clock.mjs';
 import { FROZEN_CARD_EXTRA_FRAMES, openGame } from './page.mjs';
+import { RECORDED_HALF } from '../graphics.mjs';
 
 const frozen = JSON.parse(readFileSync(new URL('./panorama.json', import.meta.url)));
 const width = 320;
@@ -49,51 +50,47 @@ function skylineDigest(pixels, x) {
 // Captured from the shipped dos-verification-v1 page at frozen.revision.
 // The fresh menu offers stages 1–3. Stage 6's saved entry is covered by the
 // original/controller camera tapes in tests/replays/camera.md.
-for (const profile of ['cga', 'ega']) {
-  test(`Stage 1 ${profile} scrolls 176 pixels across 22 street columns with Right held`, async ({
-    page,
-  }) => {
-    const clock = replayClock();
-    const advance = (ticks) => page.clock.runFor(clock.advanceBrowser(ticks));
-    const canvas = await openGame(page, profile);
+test(`Stage 1 scrolls 176 pixels across 22 street columns with Right held`, async ({ page }) => {
+  const clock = replayClock();
+  const advance = (ticks) => page.clock.runFor(clock.advanceBrowser(ticks));
+  const canvas = await openGame(page);
 
-    // Give the page's stage the 960 × 720 the picture is sampled at (the page itself fits the
-    // canvas to whatever stage the window leaves).
-    await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
-    await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
+  // Give the page's stage the 960 × 720 the picture is sampled at (the page itself fits the
+  // canvas to whatever stage the window leaves).
+  await page.addStyleTag({ content: 'main { flex: none; width: 960px; height: 720px; }' });
+  await expect.poll(async () => (await canvas.boundingBox()).height).toBe(720);
 
-    await advance(117 + FROZEN_CARD_EXTRA_FRAMES);
-    await page.keyboard.press('Digit4');
-    await advance(108 - FROZEN_CARD_EXTRA_FRAMES);
-    await page.keyboard.down('ArrowRight');
+  await advance(117 + FROZEN_CARD_EXTRA_FRAMES);
+  await page.keyboard.press('Digit4');
+  await advance(108 - FROZEN_CARD_EXTRA_FRAMES);
+  await page.keyboard.down('ArrowRight');
 
-    async function check(frame) {
-      const pixels = await screenshotPixels(canvas);
-      const displacement = frozen.frames[0].skylineX - frame.skylineX;
-      const where = `Stage 1 ${profile}, Right tick ${frame.walkTick}, street moved ${displacement}px`;
+  async function check(frame) {
+    const pixels = await screenshotPixels(canvas);
+    const displacement = frozen.frames[0].skylineX - frame.skylineX;
+    const where = `Stage 1, Right tick ${frame.walkTick}, street moved ${displacement}px`;
 
-      expect(skylineDigest(pixels, frame.skylineX), `${where}, skyline x=${frame.skylineX}`).toBe(
-        frozen.skyline[profile],
-      );
-      expect(createHash('sha256').update(pixels).digest('hex'), `${where}, screenshot`).toBe(
-        frame[profile],
-      );
-    }
+    expect(skylineDigest(pixels, frame.skylineX), `${where}, skyline x=${frame.skylineX}`).toBe(
+      frozen.skyline[RECORDED_HALF],
+    );
+    expect(createHash('sha256').update(pixels).digest('hex'), `${where}, screenshot`).toBe(
+      frame[RECORDED_HALF],
+    );
+  }
 
-    await check(frozen.frames[0]);
-    await advance(16);
-    await page.keyboard.down('Enter');
-    await advance(8);
-    await page.keyboard.up('Enter');
-    let walkTick = 24;
+  await check(frozen.frames[0]);
+  await advance(16);
+  await page.keyboard.down('Enter');
+  await advance(8);
+  await page.keyboard.up('Enter');
+  let walkTick = 24;
 
-    for (const frame of frozen.frames.slice(1)) {
-      await advance(frame.walkTick - walkTick);
-      await check(frame);
-      walkTick = frame.walkTick;
-    }
+  for (const frame of frozen.frames.slice(1)) {
+    await advance(frame.walkTick - walkTick);
+    await check(frame);
+    walkTick = frame.walkTick;
+  }
 
-    await page.keyboard.up('ArrowRight');
-    expect(await page.pageErrors()).toEqual([]);
-  });
-}
+  await page.keyboard.up('ArrowRight');
+  expect(await page.pageErrors()).toEqual([]);
+});

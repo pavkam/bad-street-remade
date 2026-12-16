@@ -1,14 +1,10 @@
 import { replayCanvas } from './visible.mjs';
 
 // Whether a replay composes the pictures it presents. The rules check does not (what decides the game
-// is its state, random requests, clock and sound, which are the same in both graphics profiles); the
-// picture comparison does, in both profiles, and is `npm run check:pictures` (tools/check-pictures.mjs),
-// which sets BADSTR_PICTURES=1 for every test file that imports this module.
+// is its state, random requests, clock and sound); the picture comparison does, and is
+// `npm run check:pictures` (tools/check-pictures.mjs), which sets BADSTR_PICTURES=1 for every test
+// file that imports this module.
 export const PICTURES = process.env.BADSTR_PICTURES === '1';
-
-/** The graphics profiles the picture comparison plays, and the one the rules check plays. */
-export const PICTURE_PROFILES = ['cga', 'ega'];
-export const PROFILES = PICTURES ? PICTURE_PROFILES : ['cga'];
 
 /**
  * What a replay shows its pictures on: the shipped presenter when `pictures`, otherwise nothing, so no
