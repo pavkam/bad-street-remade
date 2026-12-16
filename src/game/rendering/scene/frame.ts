@@ -137,7 +137,7 @@ export class SceneFrames {
   /**
    * Bounds are ordinary cached geometry; matching entries do not cause a redraw. A changed view is
    * repainted inside its old and new extents widened by the sprite margins. Rules the original
-   * shows through this (pinned in tests/composition-rules.test.mjs): repaint-box-miss (a wrapped
+   * shows through this (pinned in tests/replays/composition-pins.mjs): repaint-box-miss (a wrapped
    * sprite bottom is outside the box, clear-5 frames 1269, 1310, 1334), repaint-box-parity (a
    * sprite crossing the box top restarts its doubled lines there, death-6-cp1 frame 375) and
    * hud-rows-do-not-scroll (an unchanged sprite's part over the HUD rows keeps its place when the

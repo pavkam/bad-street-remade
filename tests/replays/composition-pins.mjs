@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import test from 'node:test';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { replay } from './controller.mjs';
-import { scenarios } from './scenarios.mjs';
 
 // Composition rules the original shows and a plain "panorama, then actors, then HUD" recomposition
 // does not. Each pinned frame is a displayed picture of a tape recorded on the original (the tape's
@@ -21,8 +17,7 @@ import { scenarios } from './scenarios.mjs';
 //   the box, so it shifts by a line inside it. death-6-cp1 frame 375.
 // - hud-rows-do-not-scroll: the part of a tall sprite over the HUD rows keeps its place when the
 //   street scrolls, until it is repainted. death-9-deep frame 916.
-const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
-const pins = [
+export const pins = [
   {
     tape: 'death-8-deep',
     graphics: 'cga',
@@ -137,58 +132,36 @@ const pins = [
   },
 ];
 
-async function displayedFrames(tape, graphics, wanted) {
+/**
+ * Hash the pinned frames of one tape and profile while a replay runs: call this before the replay,
+ * `stop` after it (also when it fails) and `check` once it has finished. A tape with no pinned
+ * frame costs nothing.
+ */
+export function watchPinnedFrames(tape, graphics) {
+  const mine = pins.filter((pin) => pin.tape === tape && pin.graphics === graphics);
   const found = new Map();
-  let drawn = 0;
   const original = BadstrGame.prototype.renderFrame;
+  let drawn = 0;
 
-  BadstrGame.prototype.renderFrame = async function render() {
-    await original.call(this);
-    drawn++;
+  if (mine.length > 0) {
+    BadstrGame.prototype.renderFrame = async function render() {
+      await original.call(this);
+      drawn++;
 
-    if (wanted.includes(drawn)) {
-      found.set(drawn, createHash('sha1').update(this.buffers.video).digest('hex'));
-    }
-  };
-
-  try {
-    const scenario = scenarios.find(({ id }) => id === tape);
-    const draws = random[tape];
-    let next = 0;
-
-    await replay(
-      scenario,
-      graphics,
-      () => draws[next++][2],
-      () => {},
-    );
-  } finally {
-    BadstrGame.prototype.renderFrame = original;
+      if (mine.some((pin) => pin.frame === drawn)) {
+        found.set(drawn, createHash('sha1').update(this.buffers.video).digest('hex'));
+      }
+    };
   }
 
-  return found;
-}
-
-/** Register the tests of one shard: every tape and profile, dealt round-robin over the shards. */
-export function defineCompositionRules(shard, shards) {
-  const entries = [...new Set(pins.map((pin) => pin.tape))].flatMap((tape) =>
-    ['cga', 'ega'].map((graphics) => ({ tape, graphics })),
-  );
-
-  entries
-    .filter((_, index) => index % shards === shard)
-    .forEach(({ tape, graphics }) => {
-      test(`${tape} ${graphics}: composition rules keep their pinned frames`, async () => {
-        const mine = pins.filter((pin) => pin.tape === tape && pin.graphics === graphics);
-        const found = await displayedFrames(
-          tape,
-          graphics,
-          mine.map((pin) => pin.frame),
-        );
-
-        for (const pin of mine) {
-          assert.equal(found.get(pin.frame), pin.sha1, `${pin.rule} at frame ${pin.frame}`);
-        }
-      });
-    });
+  return {
+    stop() {
+      BadstrGame.prototype.renderFrame = original;
+    },
+    check() {
+      for (const pin of mine) {
+        assert.equal(found.get(pin.frame), pin.sha1, `${pin.rule} at frame ${pin.frame}`);
+      }
+    },
+  };
 }
