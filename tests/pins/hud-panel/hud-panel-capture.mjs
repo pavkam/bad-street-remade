@@ -1,4 +1,3 @@
-import { GameParameters } from '../../../dist/game/parameters.js';
 import { showStageCard } from '../../../dist/game/flow/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
 // HudShown) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
@@ -9,8 +8,6 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
-import { composePicture } from '../../../dist/game/rendering/scene/compose.js';
-import { createPictureLayers } from '../../../dist/game/rendering/scene/panorama.js';
 import { GLYPH_SIZE } from '../../../dist/game/ui/font.js';
 import { standingOf } from '../../../dist/game/entities/street-room.js';
 import { PANEL_ROWS } from '../../../dist/game/ui/hud-layout.js';
@@ -27,17 +24,12 @@ import {
   setStageNumber,
 } from '../../adapters/session-probe.mjs';
 
-/** The panel's pictures by the name the artwork gives them. */
-const hudPictures = new Map(
-  [...BUNDLED_ARTWORK.hud].map(([name, picture]) => [`hud/${name}`, picture]),
-);
-
 /** The most segments a stamina gauge shows; a stamina above it shows the last one it held. */
 const MOST = 10;
 
 /** What the panel shows now, as plain values. */
 export function shownBy(hud) {
-  const shown = hud.game.renderer.hudShown;
+  const shown = hud.game.hudShown;
 
   return {
     labelsBuilt: shown.labelsBuilt,
@@ -54,24 +46,22 @@ export function shownBy(hud) {
 }
 
 export function captureHudPanel() {
-  const game = new GameComponents(() => 0);
+  const game = new GameComponents({ artwork: BUNDLED_ARTWORK });
   const { session, hud, entities, renderer } = game;
   const values = [];
   const pictures = {};
-  const layers = createPictureLayers();
   const note = (label, result) => {
     values.push([label, shownBy(hud), result ?? null]);
-    renderer.glyphs = BUNDLED_ARTWORK.glyphs;
-    composePicture(renderer, hudPictures, layers);
+    renderer.render();
     pictures[label] = createHash('sha256')
-      .update(layers.picture.pixels.subarray(0, PANEL_ROWS * GLYPH_SIZE * layers.picture.width))
+      .update(renderer.picture.pixels.subarray(0, PANEL_ROWS * GLYPH_SIZE * renderer.picture.width))
       .digest('hex');
   };
 
   game.spawner.resetEntityPool();
-  game.beginScreen(GameParameters.colours.ground);
+  game.beginScreen();
   // The panel's words are built with the scene; its calls come after.
-  game.renderer.hudShown.reset();
+  game.hudShown.reset();
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };
 
@@ -203,7 +193,7 @@ export function captureStageLabels() {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
         const game = new GameComponents();
-        const { session, renderer } = game;
+        const { session, screenText } = game;
 
         session.mode = mode === 'attract' ? { kind: 'attract' } : { kind: 'players', count: 2 };
         session.activePlayerOrdinal = ordinal;
@@ -216,7 +206,7 @@ export function captureStageLabels() {
           number,
           drawn,
           shownBy(game.hud),
-          renderer.shownText.map(({ column, row, text, colour }) => [column, row, text, colour]),
+          screenText.lines.map(({ column, row, text, colour }) => [column, row, text, colour]),
         ]);
       }
     }
@@ -267,7 +257,7 @@ export function captureOpponentPanel() {
 /** What the panel shows and what text the screen shows. */
 const screenOf = (game) => [
   shownBy(game.hud),
-  game.renderer.shownText.map(({ column, row, text, colour }) => [column, row, text, colour]),
+  game.screenText.lines.map(({ column, row, text, colour }) => [column, row, text, colour]),
 ];
 
 export async function captureHighScoreScreen() {
@@ -286,7 +276,7 @@ export async function captureHighScoreScreen() {
         const result = await highScores.runHighScoreScreen(
           {
             renderFrame: async () => {},
-            beginScreen: (color) => game.beginScreen(color),
+            beginScreen: () => game.beginScreen(),
             waitWithSceneUpdates: async () =>
               ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
             checkAttractExit: async () => false,

@@ -9,8 +9,19 @@ import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js'
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
-import { panoramaLength } from '../rendering/scene/panorama.js';
+import lengths from './compiled-street-lengths.js';
 import type { ScrollGate, Street } from './street.js';
+
+/** The length of the street picture named `name` in world columns: what landmarks are percents of. */
+export function panoramaLength(name: string): number {
+  const length = lengths[name];
+
+  if (length === undefined) {
+    throw new RangeError(`No panorama '${name}'`);
+  }
+
+  return length;
+}
 
 /**
  * The world column of a place along a street, given as a percentage of its length (0 is where the

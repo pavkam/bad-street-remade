@@ -19,7 +19,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
   let frames = 0;
 
   await runSession((name, game) => {
-    const { session, entities, stage, renderer } = game.components;
+    const { session, entities, stage, scenery } = game.components;
 
     if (name === 'stage.setup') {
       setups++;
@@ -34,7 +34,7 @@ async function loseALifeInTheClearDelay(street, checkpoint, wonAtFrame) {
         street: session.active.streetId,
         restartPoint: session.active.checkpoint,
         clock: session.clock.secondsRemaining,
-        firstColumn: renderer.street.firstColumn,
+        firstColumn: scenery.entry.firstColumn,
       });
 
       return true;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Panorama, panoramaOf } from '../dist/game/rendering/scene/panorama.js';
+import { Panorama, panoramaOf } from '../dist/game/rendering/panorama.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { pixelAt } from './adapters/engine-views.mjs';
 

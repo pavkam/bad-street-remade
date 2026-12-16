@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
-import { columnAt } from '../dist/game/streets/encounter.js';
-import { panoramaLength } from '../dist/game/rendering/scene/panorama.js';
+import { columnAt, panoramaLength } from '../dist/game/streets/encounter.js';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).

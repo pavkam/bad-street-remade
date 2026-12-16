@@ -11,7 +11,7 @@ export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.me
 export const GENERATED = {
   score: inRoot('dist/game/audio/compiled-score.js'),
   shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
-  streetLengths: inRoot('dist/game/rendering/scene/compiled-street-lengths.js'),
+  streetLengths: inRoot('dist/game/streets/compiled-street-lengths.js'),
   spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
   palette: inRoot('dist/game/rendering/compiled-palette.js'),
 };

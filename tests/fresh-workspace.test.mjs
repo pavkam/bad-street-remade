@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { GameParameters } from '../dist/game/parameters.js';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
@@ -22,7 +21,7 @@ const DEAD_VALUES = ['camera.phaseUnits', 'renderer.backgroundColor'];
 function builtGame() {
   const game = new GameComponents({ randomInteger: () => 0 });
 
-  game.beginScreen(GameParameters.colours.ground);
+  game.beginScreen();
 
   return game;
 }
@@ -51,9 +50,10 @@ test('a newly built game holds the state the owners resets left, but for two val
 test('the scene setup after the session screen leaves the same state with or without the resets', () => {
   const game = builtGame();
 
-  game.renderer.resetSceneRendererState();
-  game.beginScreen(GameParameters.colours.ground);
-  game.renderer.hudShown.reset();
+  // A prop was drawn on doubled lines from the first scene on.
+  game.entities.propDoubledLines = true;
+  game.beginScreen();
+  game.hudShown.reset();
 
   assert.deepEqual(workspaceStateOf(game), afterResetThenInit);
 });

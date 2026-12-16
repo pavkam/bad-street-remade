@@ -47,7 +47,7 @@ test('production functions and browser dependencies contain no CPU execution sca
   assert.ok(inputs.includes('src/game/controller.ts'));
   assert.ok(inputs.includes('src/game.ts'));
   assert.ok(inputs.includes('src/resources.ts'));
-  assert.ok(inputs.includes('src/game/rendering/scene/panorama.ts'));
+  assert.ok(inputs.includes('src/game/rendering/panorama.ts'));
   assert.ok(inputs.some((source) => source.endsWith('/compiled-street-lengths.js')));
   assert.ok(inputs.every((source) => !source.includes('assets/graphics/city/')));
   assert.match(readFileSync('index.html', 'utf8'), /BrowserGame\.fromDocument\(\)\.initialize\(\)/);

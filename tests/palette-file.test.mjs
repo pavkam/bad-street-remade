@@ -13,11 +13,11 @@ test('the game draws with the 256 colours of the palette file', async () => {
 });
 
 test('the colours the game paints itself are those the palette file names so', () => {
-  const { ground, stageGround, text, highlight } = GameParameters.colours;
+  const { ground, text, highlight } = GameParameters.colours;
 
   assert.deepEqual(
-    [ground, stageGround, text, highlight].map((index) => file.colours[index].name),
-    ['blue', 'darkGrey', 'yellow', 'white'],
+    [ground, text, highlight].map((index) => file.colours[index].name),
+    ['blue', 'yellow', 'white'],
   );
 });
 

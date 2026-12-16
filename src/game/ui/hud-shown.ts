@@ -12,7 +12,7 @@ interface PanelShown {
 
 const blankPanel = (): PanelShown => ({ turnLabel: false, score: undefined, lives: undefined });
 
-/** What the status panel shows: the values the painter paints it from (`paintHud`). */
+/** What the status panel shows: the values it is painted from (`StatusPanel`). */
 export class HudShown {
   /** The seconds on the clock's digits; undefined while the digits are blank (before the first write). */
   clockSeconds: number | undefined = undefined;

@@ -5,7 +5,7 @@
 // written where the game once wrote them (a spawn, a change of size, a leave, a reset) and read where it
 // once read them (the update before a picture), and lets a pin write an owner of its own.
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
-import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
+import { GameComponents } from '../../../dist/game/components.js';
 import { EntityMotion } from '../../../dist/game/entities/motion.js';
 import { SIZE_MEASURES } from '../../../dist/game/entities/street-room.js';
 
@@ -119,10 +119,10 @@ ActorSpawner.prototype.resetEntityPool = function (...args) {
   return reset.apply(this, args);
 };
 
-const begin = SceneRenderer.prototype.beginScreen;
+const begin = GameComponents.prototype.beginScreen;
 
-SceneRenderer.prototype.beginScreen = function (...args) {
-  forget(this.parts.entities);
+GameComponents.prototype.beginScreen = function (...args) {
+  forget(this.entities);
 
   return begin.apply(this, args);
 };

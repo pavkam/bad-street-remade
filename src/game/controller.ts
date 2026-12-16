@@ -3,8 +3,7 @@ import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
-import { hudPictureKey } from './rendering/scene/hud-paint.js';
-import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
+import type { GameArtwork, IndexedBitmap } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
@@ -12,9 +11,6 @@ import { LEAVE_KEY } from './input/controls.js';
 import type { FlowStep } from './session/players.js';
 import { GameComponents, type GameOptions } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
-import { copyPicture } from './rendering/drawing.js';
-import { createPictureLayers, type PictureLayers } from './rendering/scene/panorama.js';
-import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
 import { GameParameters } from './parameters.js';
@@ -33,7 +29,7 @@ import {
  * `...Context` type), so what it needs of the game is listed at the top of its file; the list is a
  * statement of need, not a second interface to implement.
  */
-export interface GameEnvironment extends GameOptions {
+export interface GameEnvironment extends Omit<GameOptions, 'artwork'> {
   clock: GameClock;
   speaker: GameSpeaker;
   /** Show a picture. */
@@ -51,11 +47,9 @@ export class GameExit extends Error {
 }
 export class BadstrGame {
   readonly components: GameComponents;
-  readonly layers: PictureLayers;
   readonly keyboard: GameKeyboard;
   /** What each actor is given with its update: the controls it reads, leaving its room, redrawing the lives (see ActorServices). */
   readonly actorServices: ActorServices;
-  private readonly frameEnvironment: SceneFrameEnvironment;
   readonly highScores: HighScoreServices;
   private readonly menu = new TitleMenu(this);
   private readonly stagePlay = new StagePlay(this);
@@ -63,33 +57,20 @@ export class BadstrGame {
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
-  /** Every pose's picture (the shipped ones and those the game's families bring) and the panel's bar pieces. */
-  private readonly sprites: ReadonlyMap<string, IndexedBitmap>;
   constructor(
     readonly assets: GameArtwork,
     readonly environment: GameEnvironment,
   ) {
-    this.layers = createPictureLayers();
-    this.components = new GameComponents({ ...environment, panoramas: assets.panoramas });
+    this.components = new GameComponents({ ...environment, artwork: assets });
     checkDrawable(this.components.families);
-    this.sprites = new Map([
-      ...spritesWithPictures(assets.sprites, this.components.families),
-      ...[...assets.hud].map(([name, picture]): [string, IndexedBitmap] => [
-        hudPictureKey(name),
-        picture,
-      ]),
-    ]);
     this.keyboard = this.components.keyboard;
     this.actorServices = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
       redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
-    this.frameEnvironment = {
-      present: () => environment.present(this.layers.picture),
-    };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
-      beginScreen: (color) => this.components.beginScreen(color),
+      beginScreen: () => this.components.beginScreen(),
       waitWithSceneUpdates: (delay) => this.waitWithSceneUpdates(delay),
       checkAttractExit: () => this.attract.checkExit(),
       pollKey: () => this.pollKey(),
@@ -152,12 +133,15 @@ export class BadstrGame {
 
     this.serviceSoundTimer();
     this.boundary(GameBoundary.FrameBefore);
-    this.components.streetRun.update();
-    this.components.scene.draw(this.sprites, this.layers);
+    const { streetRun, renderer, response } = this.components;
+
+    streetRun.update();
+    renderer.render();
 
     // A requested shake runs once, with its noise burst (or, with the sound off, one tick).
-    if (this.components.response.takeShake()) {
-      this.components.scene.beginShake(this.layers.picture, this.frameEnvironment);
+    if (response.takeShake()) {
+      renderer.beginShake();
+      this.environment.present(renderer.picture);
 
       if (this.components.audio.soundEnabled) {
         const { milliseconds } = GameParameters.audio.impact;
@@ -168,14 +152,14 @@ export class BadstrGame {
         await waitTimerTickChanges(this.environment.clock, 1);
       }
 
-      this.components.scene.endShake(this.layers.picture);
+      renderer.endShake();
     }
 
     // The frame is paced, then the updates it stood for pass on the stage clock.
     await this.components.timing.paceGameFrame(this.environment.clock);
     this.components.session.clock.advance(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
-    this.environment.present(this.layers.picture);
+    this.environment.present(renderer.picture);
     this.boundary(GameBoundary.FrameAfter);
   }
 
@@ -219,16 +203,11 @@ export class BadstrGame {
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
 
-    // The title is shown, and also kept as the backdrop (what lies under the picture where nothing is
-    // drawn: the first menu redraw can uncover it).
-    copyPicture(this.layers.picture, this.assets.title, { left: 0, top: 0 });
-    copyPicture(this.layers.backdrop, this.assets.title, { left: 0, top: 0 });
     state.audio.playMusic();
-    this.environment.present(this.layers.picture);
+    this.environment.present(this.assets.title);
     await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
       this.pollKey(),
     );
-    state.renderer.glyphs = this.assets.glyphs;
     state.audio.playMusic();
     await this.runSessionLoop();
   }
@@ -240,7 +219,7 @@ export class BadstrGame {
 
     for (;;) {
       state.response.clear();
-      state.beginScreen(GameParameters.colours.ground);
+      state.beginScreen();
       state.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
@@ -262,9 +241,9 @@ export class BadstrGame {
   private prepareFirstMenu(): void {
     const state = this.components;
 
-    state.beginScreen(GameParameters.colours.ground);
+    state.beginScreen();
     state.response.holdStreetEdge();
-    state.renderer.hudShown.reset();
+    state.hudShown.reset();
     state.session.offerOpeningStreets();
     state.match.startGame({ kind: 'players', count: 1 });
   }

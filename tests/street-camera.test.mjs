@@ -186,7 +186,7 @@ test('a pending hit draws four samples on each scenery command, in shared combat
 
         return (bounds.length * 7 + 9) % limit;
       },
-      panoramas: BUNDLED_ARTWORK.panoramas,
+      artwork: BUNDLED_ARTWORK,
     }),
   );
 

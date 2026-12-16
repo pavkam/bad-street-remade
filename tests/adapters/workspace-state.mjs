@@ -2,6 +2,7 @@
 // buttons, the demo's moves, the player's jump momentum, the opponent panel, the camera's place and
 // request, the renderer's colours and hit response, the stage's gate, and the actors alive.
 import './recorded/prop-doubled-lines.mjs';
+import { GameParameters } from '../../dist/game/parameters.js';
 import { maskOf } from './buttons.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
@@ -14,13 +15,8 @@ const SKIPPED = new Set([
   'parts',
   'street',
   'instances',
-  // What the whole-frame composition keeps between frames; the recording predates it
-  // (renderer-initial-state.test.mjs checks the starting values).
-  'playerOrigin',
   // The column the camera last composed the picture at; the recording kept it on the renderer.
   'pictureColumn',
-  // What the status panel shows of the clock, kept as values (the recording read the tile planes).
-  'hudShown',
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
   'opponent',
   // The leader's initials the HUD keeps (the recordings held them in the labels, which are not part of this state).
@@ -89,8 +85,8 @@ export function workspaceStateOf(game) {
   // The fixtures named the follow speed after the units it asked for.
   out['camera.requestedUnitsPerUpdate'] = out['camera.follow'];
   delete out['camera.follow'];
-  flatten(game.renderer, 'renderer', out, 0);
-  // The recordings kept the requested shake on the renderer.
+  // The recordings kept the requested shake and the colour behind a screen on the renderer.
+  out['renderer.backgroundColor'] = GameParameters.colours.ground;
   flatten(game.response, 'renderer.response', out, 1);
 
   // The fixtures recorded the first band's x as a byte and a page flag.
@@ -102,13 +98,6 @@ export function workspaceStateOf(game) {
   out['renderer.firstBandPastPage'] = firstBandPastPage;
 
   // The fixtures recorded the edge mask as eight owner records; the adapter plays them.
-  for (const key of Object.keys(out)) {
-    // The text the screen shows is a record the recordings predate (they held its cells).
-    if (key.startsWith('renderer.shownText')) {
-      delete out[key];
-    }
-  }
-
   for (const [index, record] of ownerRecords(game).entries()) {
     out[`renderer.ownerCells.${String(index)}.savedOwner`] = record.savedOwner ?? null;
     out[`renderer.ownerCells.${String(index)}.owner`] = record.owner ?? null;

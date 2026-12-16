@@ -5,14 +5,8 @@
 import { ActorSpawner } from '../../../dist/game/actors/spawner.js';
 import { EntityPool } from '../../../dist/game/entities/pool.js';
 import { ActorSize } from '../../../dist/game/entities/street-room.js';
-import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
 
 EntityPool.prototype.propDoubledLines = false;
-
-/** The renderer's state before the first scene: the prop's line count. */
-SceneRenderer.prototype.resetSceneRendererState = function resetSceneRendererState() {
-  this.parts.entities.propDoubledLines = true;
-};
 
 const initialize = ActorSpawner.prototype.spawn;
 

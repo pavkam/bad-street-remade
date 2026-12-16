@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { hudPictureKey, hudPictureNames } from '../dist/game/rendering/scene/hud-paint.js';
+import { hudPictureNames } from '../dist/game/rendering/status-panel.js';
 import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 test('the status panel brings one picture for each piece of its bars, as its files hold them', () => {
@@ -20,6 +20,4 @@ test('the status panel brings one picture for each piece of its bars, as its fil
       name,
     );
   }
-
-  assert.equal(hudPictureKey('life'), 'hud/life');
 });

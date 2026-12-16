@@ -1,6 +1,6 @@
 import built from 'badstr:artwork';
 import type { ActorFamily } from './game/actors/families.js';
-import { Panorama, type Panoramas } from './game/rendering/scene/panorama.js';
+import { Panorama, type Panoramas } from './game/rendering/panorama.js';
 
 export interface IndexedBitmap {
   readonly width: number;

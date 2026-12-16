@@ -113,7 +113,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const [font, { PICTURE_SIZE }, { hudPictureNames }] = await Promise.all([
     load('game/ui/font.js'),
     load('game/rendering/drawing.js'),
-    load('game/rendering/scene/hud-paint.js'),
+    load('game/rendering/status-panel.js'),
   ]);
   const monochromeWidth = PICTURE_SIZE.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));

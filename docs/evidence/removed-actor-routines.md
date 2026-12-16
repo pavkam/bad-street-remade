@@ -886,3 +886,9 @@ Never changed in the same run, and plain arithmetic now (proofs in [removed-acto
 ## The edge mask's tiles and owners (#1400)
 
 Removed: `rendering/scene/edge-mask.ts` (`EdgeMaskTiles`, `artworkCellTile`) and the spots of `StreetRoom.holderOf` other than the prop's. The original drew the tile row below the status panel with glyph 255, whose eight rows held the tile numbers of artwork cells 0 to 3 and 10 to 13, in blue on the scene's blue: it was never visible. Readers in `src`: the tiles had none; of the holders only the prop's was read (`propPlace` in `compose.ts`), and #1417 removed that too: the prop's holder is the prop itself, and nothing moves between the update that noted it and the picture that read it, so a prop is placed from its own entity. The pins that recorded the eight records are played by `tests/pins/asset-allocation/owner-cells.mjs`; no fixture was edited.
+
+## The colour behind a starting stage and the title as backdrop (#1418)
+
+Removed: `colours.stageGround` (11) with the colour parameter of `beginScreen`, and the copy of the title picture into the backdrop in `BadstrGame.run`. `StagePlay.setUpStageScene` began an empty screen in that colour and entered the street before any frame was drawn, so nothing was ever painted in it: built with 12 in its place the game presents the same 37,704 pictures over the 44 tapes and the same 88,261 over 119 journeys. The title's copy was overwritten by the first menu frame before a street could show it.
+
+Moved: `SceneRenderer`, `SceneFrames`, `composePicture` and `paintHud` (`rendering/scene/`) are the `Renderer` and its four layers; what the scene renderer held is now the layers' (`StreetScenery.entry`, `TextLayer.lines`, the sprites' origin correction) and `GameComponents.hudShown`. `tests/renderer-initial-state.test.mjs` went with the class whose starting fields it listed; its fixture was captured from our own earlier TypeScript, not from the original.
