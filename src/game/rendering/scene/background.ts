@@ -11,7 +11,7 @@ import type { StageDirector } from '../../world/stage.js';
 export interface BackgroundWorldContext {
   readonly camera: Pick<StreetCamera, 'advance' | 'worldColumn'>;
   readonly motion: Pick<EntityMotion, 'scrollActorsLeft'>;
-  readonly renderer: Pick<SceneRenderer, 'profile' | 'street'>;
+  readonly renderer: Pick<SceneRenderer, 'street'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
@@ -25,8 +25,7 @@ export class BackgroundWorld {
   /** Enter the street at the active checkpoint; the column its first visible column is. */
   enterStreet(scenery: StreetScenery): number {
     const { streetId, checkpoint } = this.game.session.active;
-    const profile = this.game.renderer.profile === 'ega' ? 'ega' : 'cga';
-    const panorama = getPanorama(scenery.panorama, checkpoint, profile);
+    const panorama = getPanorama(scenery.panorama, checkpoint);
     const opens = scenery.checkpoints[checkpoint];
     const art = panoramaColumns(scenery.panorama);
 
