@@ -18,7 +18,7 @@ import {
   step,
 } from 'badstr/enemy.js';
 
-declare module 'badstr/game/actors/action.js' {
+declare module 'badstr/enemy.js' {
   /** The pebble's way of entering that only this enemy knows. */
   interface FamilyBehaviors {
     tumble: true;
@@ -100,7 +100,6 @@ export const lurker = enemy({
   hits: { pounce: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 } },
   // The pounce sounds like a jump: it does not interrupt one and is not interrupted by one.
   sounds: { pounce: { like: SoundCueId.Jump } },
-  names: { behaviors: [TUMBLE] },
   companions: [pebble],
 
   actor: ({ poses, hits, sounds }) => {
