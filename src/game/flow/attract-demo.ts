@@ -35,7 +35,7 @@ export class AttractDemo {
   async checkExit(): Promise<FlowStep> {
     const state = this.game.components;
 
-    if (state.session.mode.kind !== 'attract') {
+    if (!state.session.isDemo) {
       return 'continue';
     }
 
