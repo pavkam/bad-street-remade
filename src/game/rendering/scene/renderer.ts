@@ -16,9 +16,8 @@ import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
-import { heldCellList } from './held-cells.js';
+import { RepaintBox } from './repaint-box.js';
 import { HudShown } from '../../ui/hud-shown.js';
-import { hudLayout } from '../../ui/hud-layout.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -27,7 +26,6 @@ import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../tiles.js';
 import {
-  EMPTY_BOX,
   EVEN_ROW_MASK,
   type PlayerOrigin,
   SPRITE_DRAW_ORDER,
@@ -36,9 +34,6 @@ import {
 } from './view.js';
 
 const TILE_SIDE = Screen.tileSize;
-
-/** A camera step reveals four byte columns at the right edge. */
-const REVEALED_COLUMNS = 4;
 
 /** The entries of one tile's palette (`TileGrid.PaletteEntries` of them), in order. */
 const PaletteSlot = { Background: 0, ForegroundA: 1, ForegroundB: 2, GlyphBit: 3 } as const;
@@ -85,18 +80,10 @@ export class SceneRenderer {
     return mask;
   }
 
-  /**
-   * The union of every rectangle invalidated since the last frame (all of it until the first frame
-   * has been drawn). The picture shows the planes of the cells inside it (rule stale-gauge-ink).
-   */
-  invalidated: TileRectangle = { ...Screen.bounds };
-  /** Rule picture-holds-cells (see `held-cells.ts`): the cells whose picture is kept and what they show. */
-  readonly heldCells = heldCellList();
-  private readonly heldMask = new Uint8Array(TILE_PLANE_CELLS);
-  private readonly heldGlyphs = new Uint8Array(TILE_PLANE_CELLS);
-  private readonly heldInks = new Uint8Array(TILE_PLANE_CELLS);
-  /** What the status panel shows of the clock (see `HudShown`); rebuilt with the panel. */
+  /** What the status panel shows (see `HudShown`); rebuilt with the panel. */
   readonly hudShown = new HudShown();
+  /** Rule repaint-box (see `repaint-box.ts`): the rectangle of what was asked to repaint, and what the gauge's cells show. */
+  readonly repaintBox = new RepaintBox(this.hudShown);
   /** What each slot drew last frame (see `SpriteMemory`). */
   spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
     role: undefined,
@@ -159,10 +146,6 @@ export class SceneRenderer {
 
   constructor(readonly parts: SceneRendererParts) {
     this.backdrop = new BackdropText(parts.labels);
-
-    for (const cell of this.heldCells) {
-      this.heldMask[cell] = 1;
-    }
   }
 
   /**
@@ -260,110 +243,35 @@ export class SceneRenderer {
     renderTileRectangleLines(this, buffers, tiles);
   }
 
-  /** Fold a rectangle the tile writers asked to have redrawn into the invalidation union. */
-  invalidate(rectangle: TileRectangle): void {
-    const union = this.invalidated;
-
-    union.left = Math.min(union.left, rectangle.left);
-    union.right = Math.max(union.right, rectangle.right);
-    union.top = Math.min(union.top, rectangle.top);
-    union.bottom = Math.max(union.bottom, rectangle.bottom);
-  }
-
-  /** The glyph the picture shows for a tile cell: what the plane holds, except for the held cells. */
+  /** The glyph the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
   glyphOf(cell: number): number {
-    const clockDigit = cell - hudLayout.timer.at;
-
-    return (
-      this.hudShown.heldGlyph(clockDigit) ??
-      (requiredAt(this.heldMask, cell)
-        ? requiredAt(this.heldGlyphs, cell)
-        : requiredAt(this.primaryTiles, cell))
-    );
+    return requiredAt(this.primaryTiles, cell);
   }
 
-  /** A stage entry begins: the clock's cells keep showing what they show until the street has scrolled in. */
-  holdClockPicture(): void {
-    const { at, digits } = hudLayout.timer;
-
-    this.hudShown.holdPicture(
-      Array.from({ length: digits }, (_, digit) => this.glyphOf(at + digit)),
-      Array.from({ length: digits }, (_, digit) => this.inkOf(at + digit)),
-    );
-  }
-
-  /** The street has scrolled in: the clock's cells show the planes again. */
-  releaseClockPicture(): void {
-    this.hudShown.releasePicture();
-  }
-
-  /** The ink the picture shows for a tile cell: what the plane holds, except for the held cells. */
+  /** The ink the picture shows for a tile cell: what the plane holds, except the gauge, which the repaint box holds. */
   inkOf(cell: number): number {
-    return (
-      this.hudShown.heldInk(cell - hudLayout.timer.at) ??
-      (requiredAt(this.heldMask, cell)
-        ? requiredAt(this.heldInks, cell)
-        : requiredAt(this.overlayTiles, cell))
-    );
+    return requiredAt(this.overlayTiles, cell);
   }
 
-  /**
-   * Before the street scrolls, an invalidation that stays inside the HUD rows is shown (not while
-   * rendering is off) and cleared.
-   */
-  repaintHudInvalidation(): void {
-    const union = this.invalidated;
-
-    if (union.top < Screen.hud.bottom && union.bottom <= Screen.hud.bottom) {
-      if (this.renderingEnabled) {
-        this.showPlanesInUnion();
-      }
-
-      Object.assign(union, EMPTY_BOX);
-    }
+  /** Fold a rectangle the tile writers asked to have redrawn into the repaint box. */
+  invalidate(rectangle: TileRectangle): void {
+    this.repaintBox.invalidate(rectangle);
   }
 
-  /** The picture takes the planes of the cells inside the invalidation union, which is then empty. */
-  refreshShownInk(): void {
-    this.showPlanesInUnion();
-    Object.assign(this.invalidated, EMPTY_BOX);
-  }
-
-  private showPlanesInUnion(): void {
-    const union = this.invalidated;
-    const lastRow = Math.floor((Math.min(union.bottom, Screen.height) - 1) / TileGrid.TileHeight);
-    const firstRow = Math.floor(union.top / TileGrid.TileHeight);
-    const firstColumn = Math.floor(union.left / TileGrid.SceneTileWidth);
-    const lastColumn = Math.floor(
-      (Math.min(union.right, Screen.columns) - 1) / TileGrid.SceneTileWidth,
-    );
-
-    for (const cell of this.heldCells) {
-      const row = Math.floor(cell / TileGrid.Columns);
-      const column = cell % TileGrid.Columns;
-
-      if (row >= firstRow && row <= lastRow && column >= firstColumn && column <= lastColumn) {
-        this.heldGlyphs[cell] = requiredAt(this.primaryTiles, cell);
-        this.heldInks[cell] = requiredAt(this.overlayTiles, cell);
-      }
-    }
-  }
-
-  /**
-   * The street has scrolled: its whole height is shown again, and the column the scroll revealed
-   * (the last four) is what is left to repaint. This replaces the invalidation union's columns, so
-   * what was invalidated elsewhere in the HUD rows that frame is not repainted (rule
-   * scroll-drops-invalidation, seen at the stage start where the clock's digits keep their old
-   * picture).
-   */
+  /** The street has scrolled this frame: the box is replaced, and the sprites that rode with it are unchanged. */
   scrollInvalidation(): void {
-    const union = this.invalidated;
-
     this.streetScrolled = true;
-    union.left = Screen.columns - REVEALED_COLUMNS;
-    union.right = Screen.columns;
-    union.top = Math.min(Screen.street.top, union.top);
-    union.bottom = Screen.height;
+    this.repaintBox.scrolled();
+  }
+
+  /** Before the street scrolls, the box is shown if it stays inside the HUD rows. */
+  repaintHudInvalidation(): void {
+    this.repaintBox.repaintBeforeScroll(this.renderingEnabled);
+  }
+
+  /** The picture takes the planes of the cells inside the box. */
+  refreshShownInk(): void {
+    this.repaintBox.repaintAtFrameEnd();
   }
 
   useScenePalette(): void {
