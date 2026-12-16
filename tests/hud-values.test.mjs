@@ -8,7 +8,6 @@ import { hudLayout, PANELS } from '../dist/game/ui/hud-layout.js';
 // row; the pin first held them as cell numbers (row * 40 + column), converted by script.
 const ORIGINAL = {
   hudLayout: {
-    unassignedIndicator: { column: 35, row: 4 },
     labels: [
       { at: { column: 14, row: 0 }, glyphs: [37, 26, 30, 22] },
       { at: { column: 12, row: 1 }, glyphs: [33, 29, 18, 42, 22, 35] },

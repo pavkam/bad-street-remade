@@ -29,13 +29,10 @@ export class HudShown {
   private entryReading: { seconds: number | undefined; dark: boolean } | undefined = undefined;
 
   /**
-   * The stage number the panels show: whose panel carries it (a player without a panel has the
-   * unassigned indicator) and the number; the other player's panel is blank. Undefined while no
+   * The stage number the panels show: whose panel carries it and the number; the other player's panel is blank. Undefined while no
    * stage number is shown (the panel was just built, or the demo plays, which draws none).
    */
   stageNumber: { player: PlayerOrdinal; number: number } | undefined = undefined;
-  /** Whether a turn label stands on the unassigned indicator (a player with no panel drew one). */
-  unassignedTurn = false;
 
   /** Whether the panel's fixed words (TIME, PLAYER) are on it: from the panel's first build. */
   labelsBuilt = false;
@@ -60,7 +57,6 @@ export class HudShown {
     this.clockDark = false;
     this.entryReading = undefined;
     this.stageNumber = undefined;
-    this.unassignedTurn = false;
   }
 
   /** A stage entry begins: the picture keeps the clock's reading as it stands now until the street is in. */

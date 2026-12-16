@@ -1,6 +1,6 @@
 // What the recordings' planes held for the status panel, as one glyph and one ink per cell, made
 // from the panel's values (HudShown): the lines of text the panel shows written in order, then its
-// bars, then what stands on the unassigned indicator for a player who has no panel. The game paints
+// bars. The game paints
 // the panel from the values directly; this is the planes' view of them, for the pins made on planes.
 import { TileGrid } from '../../../dist/game/rendering/video-format.js';
 import { characterTile, fontTiles, GlyphTile, numberText } from '../../../dist/game/ui/font.js';
@@ -17,12 +17,12 @@ import {
 /** The ink numbers of the planes' cells: the text's, the plain one and the bars'; the clock's dark one is the scene's background. */
 const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 };
 const SCENE_BACKGROUND = 6;
-const CELL_COUNT = (hudLayout.unassignedIndicator.row + 2) * TileGrid.Columns;
 
 /** The index of a glyph cell in the planes, row by row. */
 export const cellOf = ({ column, row }) => row * TileGrid.Columns + column;
 /** The cells of the status panel's rows. */
 export const PANEL_CELLS = PANEL_ROWS * TileGrid.Columns;
+const CELL_COUNT = PANEL_CELLS;
 const numberTiles = (value, cells) => fontTiles(numberText(value, cells));
 const blanks = (count) => Array.from({ length: count }, () => GlyphTile.blank);
 
@@ -147,26 +147,12 @@ function bars(shown) {
   return result;
 }
 
-/** The glyph and the ink of each of the cells down to the unassigned indicator's rows, as the values put them. */
+/** The glyph and the ink of each cell of the panel's rows, as the values put them. */
 export function hudCells(shown) {
   const glyphs = blanks(CELL_COUNT);
   const inks = Array.from({ length: CELL_COUNT }, () => hudInk.blank);
-  const unassigned = cellOf(hudLayout.unassignedIndicator);
-  const extra = [];
 
-  if (shown.unassignedTurn) {
-    extra.push({ cell: unassigned, tiles: turnLabelTiles(0), ink: hudInk.text });
-  }
-
-  if (shown.stageNumber && panelNameOf(shown.stageNumber.player) === undefined) {
-    extra.push({
-      cell: unassigned - (STAGE_NUMBER_CELLS - 1),
-      tiles: numberTiles(shown.stageNumber.number, STAGE_NUMBER_CELLS),
-      ink: hudInk.blank,
-    });
-  }
-
-  for (const { cell, tiles, ink } of [...lines(shown), ...extra]) {
+  for (const { cell, tiles, ink } of lines(shown)) {
     for (const [index, tile] of tiles.entries()) {
       glyphs[cell + index] = tile;
       inks[cell + index] = ink;
