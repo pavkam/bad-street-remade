@@ -5,6 +5,7 @@ import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { watchInvalidations } from '../../adapters/invalidations.mjs';
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
+import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
@@ -79,7 +80,7 @@ function stageLabels() {
         setStageNumber(session.active, number);
         const drawn = scenes.prepareStageStartMessage();
 
-        rows.push([ordinal, mode, number, drawn, sha([...renderer.primaryTiles])]);
+        rows.push([ordinal, mode, number, drawn, sha(planeWithText(renderer))]);
       }
     }
   }
