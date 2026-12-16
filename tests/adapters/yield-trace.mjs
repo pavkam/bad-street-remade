@@ -92,7 +92,7 @@ function wholeRecord(game, slot) {
     recordedEntity(entities.items[slot]),
     recordedEntity(entities.items[0]),
     game.cast.sharedByKind.effect.facingSnapshot,
-    game.cast.sharedByKind.player?.jumpMomentum ?? entities.jumpMomentum,
+    game.cast.sharedByKind.player.jumpMomentum,
     game.cast.sharedByKind.effect.verticalPhase,
     recordedInteractionFar(entities),
   ]);
