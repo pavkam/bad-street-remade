@@ -113,6 +113,7 @@ const REMOVED_FIELDS = [
   'slot',
   // The scalper's count of encounters had no field of its own; it shared the link's byte.
   'linkCount',
+  'hadEncounter',
   'actionAuxiliary',
   'actionParameter',
   'actionCounter',
