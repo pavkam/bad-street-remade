@@ -21,6 +21,8 @@ import {
 import { GameComponents } from '../../../dist/game/components.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
 import { scoreFromPoints } from '../../../dist/game/session/score-value.js';
+import { TileGrid } from '../../../dist/game/rendering/video-format.js';
+import { highScoreTable } from '../../../dist/game/ui/screen-text.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
 import { inPoseOrder } from '../../adapters/artwork.mjs';
 
@@ -171,6 +173,12 @@ async function highScores() {
 
       game.session.playerCount = 1;
       game.session.active.score = scoreFromPoints(points);
+      // The entry the screen took (none when the score does not rank): the original's cells kept its end.
+      let entry;
+      const collect = game.highScores.collectHighScoreName.bind(game.highScores);
+
+      game.highScores.collectHighScoreName = async (...taking) =>
+        (entry = await collect(...taking));
       const result = await game.highScores.runHighScoreScreen(services);
 
       outcomes.push([
@@ -181,11 +189,12 @@ async function highScores() {
           entryScoreOf({ score }),
           nameTilesOf(letters),
         ]),
-        game.highScores.highlightCell,
-        entryTimeoutOf(game.highScores),
-        game.highScores.highScoreNameCursor,
+        (highScoreTable.firstRow + (entry?.rank ?? highScoreTable.ranks)) * TileGrid.Columns +
+          highScoreTable.rankColumn,
+        entryTimeoutOf(entry),
+        entry?.letters ?? 0,
         // The last key the original read: the one the entry took last, or the timeout it ran out on.
-        game.highScores.idlePolls === GameParameters.highScores.nameEntryIdlePolls
+        entry?.idlePolls === GameParameters.highScores.nameEntryIdlePolls
           ? 'timeout'
           : (lastKey ?? null),
       ]);

@@ -38,11 +38,15 @@ const KEY_CHARACTERS = {
 const NAME_BYTES = 6;
 
 /** The summary of a render, as nameRecorder takes it: the original's bytes as the game holds them. */
-function summaryOf({ session, highScores }, nameOffset) {
+function summaryOf({ session }, entry) {
   return [
     session.active.lives,
     session.activePlayerOrdinal,
-    [highScores.highScoreNameCursor, nameOffset, entryTimeoutOf(highScores)],
+    [
+      entry?.letters ?? 0,
+      entry ? entry.rank * NAME_BYTES + entry.letters : 0,
+      entryTimeoutOf(entry),
+    ],
   ];
 }
 
@@ -74,7 +78,7 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
   let frame = 0;
   let secondDeathFrame = null;
   let polls = 0;
-  let nameOffset = 0;
+  let lastEntry;
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
     graphics,
@@ -106,12 +110,11 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
       if (frame >= FIRST_SEED_FRAME && !skipped) {
         const { highScores } = game.components;
 
-        if (highScores.nameCursor) {
-          nameOffset = highScores.nameCursor.rank * NAME_BYTES + highScores.highScoreNameCursor;
-        }
+        // The original's cells keep the last entry's end: the game's entry object does too.
+        lastEntry = highScores.nameEntry ?? lastEntry;
 
         onPicture?.(image);
-        recorder.render(new Uint8Array(image.data), summaryOf(game.components, nameOffset));
+        recorder.render(new Uint8Array(image.data), summaryOf(game.components, lastEntry));
       }
     },
     onBoundary(name, current) {
