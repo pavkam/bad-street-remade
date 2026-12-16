@@ -5,6 +5,7 @@ export interface SessionOwner {
 
 /** The owners of session state; the order they are reset in is in `resetSessionWorkspace`. */
 export interface SessionOwners {
+  readonly actors: SessionOwner;
   readonly cast: SessionOwner;
   readonly input: SessionOwner;
   readonly match: SessionOwner;
@@ -15,11 +16,11 @@ export interface SessionOwners {
 
 /**
  * Return every owner of session state to its start-of-session values. No reset reads another owner's
- * state (traced on #743, and shown by running them in four orders), so the order does not matter,
- * except that the cast clears its actors before the entity records go: an actor with cleanup code
- * would read its own record while it is cancelled.
+ * state (traced on #743, and shown by running them in four orders), so the order does not matter. The
+ * one order inside an owner: the actors clear before the entity records go (`ActorRoster`).
  */
 export function resetSessionWorkspace(game: SessionOwners): void {
+  game.actors.resetForNewSession();
   game.cast.resetForNewSession();
   game.input.resetForNewSession();
   game.match.resetForNewSession();
