@@ -40,10 +40,7 @@ export interface ActorContext {
   /** Anchors, frames and finding the entity an interaction reaches. */
   readonly geometry: Pick<
     EntityGeometry,
-    | 'findEntityForInteraction'
-    | 'measureFarAnchor'
-    | 'measureNearAnchor'
-    | 'updateEntityFrameFromHeight'
+    'findEntityForInteraction' | 'measureFarAnchor' | 'measureNearAnchor' | 'updateFloorStanding'
   >;
   /** Sound requests and their priorities. */
   readonly audio: Pick<ScorePlayer, 'play' | 'playMusic' | 'playing'>;

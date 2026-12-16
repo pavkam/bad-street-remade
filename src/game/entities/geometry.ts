@@ -31,11 +31,6 @@ import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool
  * opponents enter, and not at 0.
  */
 const INTERACTION_X_MARGIN = 128;
-/**
- * What the game keeps of the original's height frame: the player's, which is this value while the
- * player stands on the floor line and 0 anywhere else. Nothing reads another actor's.
- */
-const PLAYER_FLOOR_ANIMATION_FRAME = 12;
 
 export interface HorizontalExtent {
   /** Lower bound of the extent, in world units wrapped to the world. */
@@ -221,14 +216,15 @@ export class EntityGeometry {
   }
 
   /**
-   * The player's height frame: whether the player stands on the floor line. The original also kept a
+   * Whether the player stands on the floor line. The original kept this as the player's height frame
+   * (12 on the floor line, else 0), and also kept a
    * height-driven frame for every other actor (three frames for each two rows it hung above its
    * ground row, at most 60), but only the player's is read (see docs/removed-actor-routines.md), so
    * the others' are computed on the test side. Every actor with shared artwork (one that stands on
    * the street line too, which hangs 0 above it) still has its picture marked as changed, as the
    * original's update marked it.
    */
-  updateEntityFrameFromHeight(entity: number): void {
+  updateFloorStanding(entity: number): void {
     const actor = this.entities.slot(entity);
     const variant = heldArtwork(actor);
 
@@ -236,10 +232,8 @@ export class EntityGeometry {
       actor.poseChanged = true;
     }
 
-    // Only the player's variant stands on the floor row in the floor frame. (The original compared
-    // the lane, or for a variant without one the variant's own number, with the player's number;
-    // no lane equals it.)
-    actor.animationFrame =
-      variant === ArtworkVariant.Player && actor.y === FLOOR_ROW ? PLAYER_FLOOR_ANIMATION_FRAME : 0;
+    // Only the player's variant stands on the floor row. (The original compared the lane, or for a
+    // variant without one the variant's own number, with the player's number; no lane equals it.)
+    actor.onFloorLine = variant === ArtworkVariant.Player && actor.y === FLOOR_ROW;
   }
 }

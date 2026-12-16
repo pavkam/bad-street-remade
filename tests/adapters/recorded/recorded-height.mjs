@@ -1,20 +1,23 @@
 import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
 import { EntityAssets } from '../../../dist/game/entities/assets.js';
+import { EntityPool } from '../../../dist/game/entities/pool.js';
 import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
 
 // The original kept a height frame for every entity: three frames for each two rows the entity's row
 // lies at or above its ground row (at most 41 rows), else 0. The game keeps the player's only (it is
 // the one value anything reads: 12 on the floor line, else 0), so the recorded value of any other
-// actor is computed here: when the original wrote it (each call of updateEntityFrameFromHeight) and
+// actor is computed here: when the original wrote it (each call of updateFloorStanding) and
 // cleared where the original cleared it (a new actor, a swapped artwork, a pool reset).
 // Importing this module installs the tracking for every game of the process.
+// The height frame the original kept for the player standing on the floor line.
+const PLAYER_FLOOR_FRAME = 12;
 const FRAMES_PER_STEP = 3;
 const MAX_STEP = 41;
 const HEIGHT_FRAMES = new WeakMap();
 
-const update = EntityGeometry.prototype.updateEntityFrameFromHeight;
+const update = EntityGeometry.prototype.updateFloorStanding;
 
-EntityGeometry.prototype.updateEntityFrameFromHeight = function (slot) {
+EntityGeometry.prototype.updateFloorStanding = function (slot) {
   update.call(this, slot);
   const actor = this.entities.slot(slot);
   const variant = actor.artwork;
@@ -57,6 +60,16 @@ for (const name of ['initializeEntityFromDescriptor', 'replaceEntityAssetVariant
   };
 }
 
+const resetSession = EntityPool.prototype.resetForNewSession;
+
+EntityPool.prototype.resetForNewSession = function (...args) {
+  for (const actor of this.items) {
+    HEIGHT_FRAMES.delete(actor);
+  }
+
+  return resetSession.apply(this, args);
+};
+
 const reset = EntityAssets.prototype.resetEntityPool;
 
 EntityAssets.prototype.resetEntityPool = function (...args) {
@@ -71,11 +84,11 @@ EntityAssets.prototype.resetEntityPool = function (...args) {
 export function recordedHeightFrame(actor) {
   // A record the game's own value describes (the player's, or one that no update has touched) has no
   // tracked entry; a released record keeps the value it had.
-  return HEIGHT_FRAMES.get(actor) ?? actor.animationFrame;
+  return HEIGHT_FRAMES.get(actor) ?? (actor.onFloorLine ? PLAYER_FLOOR_FRAME : 0);
 }
 
 /** Give an actor a recorded height frame (a pin that starts from an arbitrary state). */
 export function setRecordedHeightFrame(actor, value) {
-  actor.animationFrame = value;
+  actor.onFloorLine = value !== 0;
   HEIGHT_FRAMES.set(actor, value);
 }

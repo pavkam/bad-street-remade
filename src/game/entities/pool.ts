@@ -78,10 +78,10 @@ export interface Entity {
   /** The artwork the actor holds; undefined for a free slot. */
   artwork: AssetVariantDefinition | undefined;
   /**
-   * The player's height frame: 12 while the player stands on the floor line, else 0. The original kept
-   * one for every actor; only the player's is read (docs/removed-actor-routines.md).
+   * Whether the player stands on the floor line. The original kept a height frame for every actor
+   * (12 for the player on the floor line); only this is read (docs/removed-actor-routines.md).
    */
-  animationFrame: number;
+  onFloorLine: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: string | undefined;
   /** The fractional part of x, in subpixels (256ths of a world unit). */
@@ -216,7 +216,7 @@ export class EntityPool {
     facing: Facing.Right,
     groundRow: 0,
     artwork: ArtworkVariant.TallLeft,
-    animationFrame: 0,
+    onFloorLine: false,
     spawnPreset: undefined,
     xFraction: 0,
     projectedX: 0,
@@ -283,7 +283,7 @@ export class EntityPool {
       actor.facing = Facing.Right;
       actor.groundRow = 0;
       actor.artwork = ArtworkVariant.TallLeft;
-      actor.animationFrame = 0;
+      actor.onFloorLine = false;
       actor.xFraction = 0;
       actor.projectedX = 0;
       actor.committedPose = INITIAL_POSE;

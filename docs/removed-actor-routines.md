@@ -640,7 +640,7 @@ Removed from `src/game/entities/motion-rules.ts`: `FramePhase = { Pending, Resol
 Removed from `EntityGeometry.updateEntityFrameFromHeight` (`src/game/entities/geometry.ts`): the value it stored in
 `Entity.animationFrame` for an actor that hangs above the street line, three frames for each two rows (at most 41 rows, so at
 most 60) between the actor's row and its ground row, and the constants `MAX_JUMP_HEIGHT_STEP` and `HEIGHT_FRAMES_PER_STEP`.
-The game now stores `PLAYER_FLOOR_ANIMATION_FRAME` (12) for the player standing on the floor line and 0 for everything else.
+What is left is whether the player stands on the floor line: `Entity.onFloorLine` (the original's 12 against 0, kept in `tests/adapters/recorded/recorded-height.mjs`), set by `EntityGeometry.updateFloorStanding` (formerly `updateEntityFrameFromHeight`).
 The change of the actor's picture mark (`poseChanged`) stays where it was, so no picture can change from this.
 
 Readers: the original's byte at DS:7607 is read by three routines, `1000:2bd4` (render geometry: only variant 8, the player, takes
@@ -654,7 +654,7 @@ Evidence: the counting copy over the 141 replay tests found non-zero values for 
 bulldog 1614, speech-bubble 578, granny 464, mafioso 468, karate-guy 328, motorcyclist 120, fatty 42, basket-baller 40), and none
 of them was read. The recorded `heightOffset` of every actor in `tests/replays/visible.mjs` (and the `animationFrame` of
 `recordedEntity`) is `recordedHeightFrame` of `tests/adapters/recorded/recorded-height.mjs`: importing it wraps each call of
-`updateEntityFrameFromHeight` and clears at the same places as the original (a new actor, a swapped artwork, a pool reset). Run
+`updateFloorStanding` and clears at the same places as the original (a new actor, a swapped artwork, a pool reset). Run
 side by side with the stored value, before the stored value was removed, the two agreed for every live actor in every frame of
 the 88 recorded tapes (44 in each colour mode): 221,340 actor-frames compared, 67,592 of them with a height other than 0, 11,684 of
 those an actor other than the player. What this does not prove: that a stale picture from the skipped tile-cache rebuild at

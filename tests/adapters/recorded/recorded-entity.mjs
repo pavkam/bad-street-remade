@@ -157,7 +157,7 @@ export function recordedEntity(entity) {
       continue;
     }
 
-    if (key === 'animationFrame') {
+    if (key === 'onFloorLine') {
       copy.animationFrame = recordedHeightFrame(entity);
       continue;
     }

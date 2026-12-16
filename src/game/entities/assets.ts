@@ -100,7 +100,7 @@ export class EntityAssets {
 
     actor.y = this.entities.groundRowOf(allocation.variant);
     actor.poseChanged = true;
-    actor.animationFrame = 0;
+    actor.onFloorLine = false;
 
     return true;
   }
@@ -246,7 +246,7 @@ export class EntityAssets {
 
   /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */
   private resetMotionAndFrames(actor: Entity, variant: AssetVariantDefinition): void {
-    actor.animationFrame = 0;
+    actor.onFloorLine = false;
     actor.horizontalDelta = 0;
     actor.offscreenSide = undefined;
     actor.boundaryMode = BoundaryMode.Offscreen;

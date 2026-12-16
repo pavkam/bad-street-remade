@@ -165,6 +165,6 @@ export function advanceAnimation(actor: Actor, services: ActorServices): void {
   }
 
   if (!result.removed) {
-    actor.game.geometry.updateEntityFrameFromHeight(actor.slot);
+    actor.game.geometry.updateFloorStanding(actor.slot);
   }
 }
