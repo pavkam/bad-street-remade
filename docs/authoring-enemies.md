@@ -59,7 +59,7 @@ The sources are listed below; tests import the same modules from the built `dist
 
 What an enemy decides by chance, and how many laps it patrols, is written in `GameParameters.enemies.<family>` (`src/game/parameters.ts`, next to every other tunable) as one object grouped by the move it governs (see `mafioso` there), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
 
-What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
+What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
 
 ## 1. Poses
 
@@ -483,7 +483,7 @@ _Act on others and on the world_
 _Decide and react_
 
 - `select(behavior, label, policy)`: build the action a hook returns (see section 5).
-- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. (The shipped `linkedRecoveryReady` and `linkedRecoveryIdle` also set the response the waiting reaction will run, in place, whatever they answer, as the original does; a new enemy has no use for that.) `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
+- `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - The first selection counts from the spawn: the interruption an actor's first selection declares applies as soon as the actor is placed, not only from its first update.
 - `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, what a selection says unless it declares otherwise), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
 - `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
@@ -491,7 +491,7 @@ _Decide and react_
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
 - `linkedCommandMatches()`: whether the linked actor is still doing the action this one was linked to.
-- A move that repeats a count of times is an ordinary `for` loop in the generator; its counter is a local, so it survives a suspension and a resume. (`sharedCountLeft(passes)` is the original's one shared counter, kept for the shipped moves; see below. Do not use it.)
+- `countedPasses(passes)`: the passes of a stretch that repeats a count of times, local to that place of the action, so it survives a suspension and a resume: `const barks = this.countedPasses(move.barks); do { ... } while (barks.another());`. A counted stretch runs at least two passes (the original's loop tests after its second pass), so fewer than two is an error. (`carriedCountLeft(passes)` is the original's one shared counter, kept for the moves that hand a count on; see below. Do not use it.)
 
 _End the action_
 
@@ -500,11 +500,11 @@ _End the action_
 - `remove()`: free the slot and its artwork; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `linkedRecoveryReady()` and `linkedRecoveryIdle()` (tests for a linked follow-up), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()`, `currentRoleIsFatty()` and `restoreMusicAfterImpactSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
+`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()`, `currentRoleIsFatty()` and `restoreMusicAfterImpactSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
 `tests/actor-surface.test.mjs` keeps the hook list, the four verb groups and the `CombatantActor` and `EffectActor` lists above in step with the classes. The shipped families also use `clearBoundaryModeAndCheckExitBand()` and `restoreAssetAndRefresh()`, which sit in a part of `Actor` of their own and are not for new enemies.
 
-Count your own passes (a bark three times, a walk twice) with an ordinary `for` loop in the generator. `sharedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
+Count your own passes (a bark three times, a walk twice) with `countedPasses(passes)`. `carriedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
 
 ## 6. Registering
 
@@ -628,7 +628,7 @@ These come from the original and are covered by replays and the reference. They 
   change facing in a behaviour. Never write `state.facing` or `direction` directly.
 - **Linked follow-ups.** An actor that throws or owns another entity (a blade, a purse, a bubble) is linked
   to it through `linked` (always set with `Actor.linkedTo`, which the scalper overrides to keep a scalper's encounter count as the original's shared byte), and its next selection waits for the linked state to be idle
-  (`linkedRecoveryReady`, `linkedRecoveryIdle`). A selection that must not accept a follow-up while it
+  (`whenHoldEnds`). A selection that must not accept a follow-up while it
   runs passes `allowsLinkedFollowup: false` (the mafioso's fast approach does). Spawn linked entities
   only through `LinkedSpawn` data in the move, and align with `alignLinkedAnchor`, which applies the
   original's one-byte wrap.

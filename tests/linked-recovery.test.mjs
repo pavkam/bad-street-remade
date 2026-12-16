@@ -1,7 +1,7 @@
-// A reaction whose test is linkedRecoveryReady or linkedRecoveryIdle changes the response it will run
-// while it is being asked (the test sees the linked state, and the victim recovers by refreshing instead
-// of finishing the held move). Each move below is run through a whole update: the reaction fires and the
-// response that runs is the changed one.
+// A hold that ends (whenHoldEnds) remembers that it saw the attacker move on while it was asked, and
+// then recovers by refreshing instead of finishing the held move. Each move below starts as the game
+// starts it, by the selection its impact answers with, and is run through a whole update: the reaction
+// fires and the response that runs is the recovering one.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Impact, Interruption, LinkedState } from '../dist/game/actors/action.js';
