@@ -85,7 +85,8 @@ export function assertPreparedArchive(archive) {
 
 /**
  * The steps that compare the built candidate in `candidate` with the original in the prepared archive:
- * the title and splash pixels, the street camera and its artwork, the street hit cues and end gates,
+ * the title and splash pixels, the street camera and its artwork, the grey stoops (streets 1 and 6)
+ * against the original's underlay, actors and glyph 255, the street hit cues and end gates,
  * and both cue recordings (all 23 cues, every phrasing step). Each stops the run at its first difference.
  */
 export function verifyArchive(archive, candidate) {
@@ -96,6 +97,8 @@ export function verifyArchive(archive, candidate) {
     ['tests/replays/original-camera.mjs', '--archive', archive, '--check-art'],
     candidate,
   );
+  // The camera step above checks streets 2 to 5; the grey stoops of streets 1 and 6 are this one.
+  run(process.execPath, ['tools/artwork/verify-street-one.mjs', '--archive', archive], candidate);
   run(process.execPath, ['tools/artwork/verify-street-cues.mjs', '--archive', archive], candidate);
   const python = join(archive, '.analysis/venv/bin/python');
   const cueRecorder = join(candidate, 'tests/audio-cues/capture-original.py');
