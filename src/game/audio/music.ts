@@ -37,6 +37,8 @@ export interface ScorePart {
 
 export interface SoundCue {
   readonly name: string;
+  /** Steps of the score that are over when the game first hears the cue (0: from its start). */
+  readonly enterAfterSteps: number;
   readonly phrases: Readonly<Record<string, readonly ScoreEvent[]>>;
   readonly parts: readonly ScorePart[];
 }

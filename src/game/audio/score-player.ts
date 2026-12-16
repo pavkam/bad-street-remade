@@ -1,7 +1,13 @@
-import { FREQUENCY_STEP_HZ, SCORE_INSTRUMENTS, type ScoreInstruments, soundCue } from './music.js';
+import {
+  FREQUENCY_STEP_HZ,
+  SCORE_INSTRUMENTS,
+  type ScoreInstrument,
+  type ScoreInstruments,
+  soundCue,
+} from './music.js';
 import { CUE_PRIORITIES, SoundCueId } from './sound-cues.js';
 import { requiredAt, requiredNamed } from '../encoding.js';
-import { PlayingPart, type VoiceSignal, type VoiceState } from './part.js';
+import { PlayingPart, type VoiceSignal } from './part.js';
 import { type GameSpeaker, SpeakerMixer } from './speaker.js';
 
 /** The score has three voices; each has a music track and an effect track. */
@@ -13,8 +19,45 @@ type Voices<T> = readonly [T, T, T];
 const VOICE_STEP_ORDER = [2, 1, 0] as const satisfies readonly Voice[];
 /** Audio ticks run this many sequencer steps. */
 const STEPS_PER_TICK = 2;
-const STEPS_PER_MUSIC_FADE = 8;
-const EFFECT_RELEASE_STEPS = 15;
+
+/** After an effect the street theme waits this many steps before it starts again. */
+const THEME_WAIT_STEPS = 15;
+/** The wait grows back to that, one step for every this many steps the theme plays. */
+const THEME_RECOVERY_STEPS = 8;
+
+/**
+ * How long the street theme must still wait before it starts again. It is the full wait after every
+ * step of an effect, counts down while the theme is held back, and after the theme restarts grows
+ * back to the full wait (so a request that ends before its first step finds a shorter wait).
+ */
+class ThemeWait {
+  private steps = THEME_WAIT_STEPS;
+  private stepsSinceGrowth = 0;
+
+  /** A step of an effect: whatever follows waits the full time. */
+  effectStep(): void {
+    this.steps = THEME_WAIT_STEPS;
+  }
+
+  /** A step of the held-back theme; whether it is still held back after it. */
+  holdBack(): boolean {
+    if (this.steps === 0) {
+      return false;
+    }
+
+    this.steps--;
+
+    return true;
+  }
+
+  /** A step of the playing theme. */
+  themeStep(): void {
+    if (this.steps < THEME_WAIT_STEPS && ++this.stepsSinceGrowth === THEME_RECOVERY_STEPS) {
+      this.stepsSinceGrowth = 0;
+      this.steps++;
+    }
+  }
+}
 
 /**
  * A frequency of the saved title performance, counted in `FREQUENCY_STEP_HZ` steps: every frequency
@@ -22,64 +65,12 @@ const EFFECT_RELEASE_STEPS = 15;
  */
 const units = (count: number): number => count * FREQUENCY_STEP_HZ;
 
-interface TitleEntrance {
-  readonly patch: string;
-  readonly phrase: string;
-  readonly visit: number;
-  readonly nextEvent: number;
-  readonly state: VoiceState;
-}
-
-// The saved title performance includes each voice's release and vibrato phase. It is not the state a
-// silent run of the parts would reach at these bars (the notes are mid-hold and the vibrato mid-swing),
-// so it stays a saved state; its frequencies are exact multiples of the tone-table unit.
-const titleEntrances: Readonly<Record<string, TitleEntrance>> = {
-  arpeggio: {
-    patch: 'street-arpeggio',
-    phrase: 'walking-line',
-    visit: 7,
-    nextEvent: 2,
-    state: {
-      note: 'C',
-      octave: 2,
-      targetHz: units(1072),
-      frequencyHz: units(1072),
-      remainingSteps: 1,
-      restartVibrato: true,
-    },
-  },
-  pulse: {
-    patch: 'street-pulse',
-    phrase: 'bass-pulse',
-    visit: 1,
-    nextEvent: 2,
-    state: {
-      note: 'C',
-      octave: 3,
-      targetHz: units(2144),
-      frequencyHz: units(2144),
-      remainingSteps: 1,
-      vibratoHz: units(2144),
-      vibratoSteps: 4,
-      previousVibratoTargetHz: units(96),
-    },
-  },
-  melody: {
-    patch: 'street-fanfare',
-    phrase: 'fanfare-call',
-    visit: 1,
-    nextEvent: 3,
-    state: {
-      note: 'C',
-      octave: 5,
-      targetHz: units(8576),
-      frequencyHz: units(8114),
-      remainingSteps: 1,
-      vibratoHz: units(8114),
-      vibratoSteps: 2,
-      vibratoRising: true,
-    },
-  },
+/** An instrument with no gate, slide or vibrato: a voice takes its own from the score's first event. */
+const UNSET_INSTRUMENT: ScoreInstrument = {
+  transpose: 0,
+  gateOpen: false,
+  glideHz: null,
+  vibrato: null,
 };
 
 function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
@@ -92,46 +83,43 @@ function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
   return new PlayingPart(instrument);
 }
 
-/** The music's own parts, each started at its authored entrance into the final refrain. */
+/**
+ * The music's own parts: the theme played silently from its start up to where the title enters it
+ * (`enter after` in its score), with every voice's vibrato armed as at the start.
+ */
 function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
   const music = soundCue(SoundCueId.StreetTheme);
-  const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
-
-  // The shipped title resumes partway through the final refrain. Locate
-  // that performance by the authored track, phrase and visit within the form.
   const parts = music.parts.map((part) => {
-    const start = titleEntrances[part.name];
+    const player = new PlayingPart(UNSET_INSTRUMENT);
 
-    if (!start) {
-      throw new Error(`Missing title entrance for ${part.name}`);
-    }
+    player.start(music, part);
+    player.rearmVibrato();
 
-    let visits = 0;
-    const bar = part.bars.findIndex(
-      (phrase) => phrase === start.phrase && ++visits === start.visit,
-    );
-
-    if (bar < 0) {
-      throw new Error(`Missing title entrance at ${part.name}/${start.phrase}`);
-    }
-
-    const player = voice(start.patch);
-
-    player.start(music, part, bar, start.nextEvent);
-
-    return player.resume(start.state);
+    return player;
   });
-
   const [lead, second, third, ...others] = parts;
 
   if (lead === undefined || second === undefined || third === undefined || others.length > 0) {
     throw new Error(`The street theme has ${String(parts.length)} parts, not three voices`);
   }
 
-  return [lead, second, third];
+  const voices: Voices<PlayingPart> = [lead, second, third];
+  const signals = [newSignal(), newSignal(), newSignal()] as const;
+
+  for (let step = 0; step < music.enterAfterSteps; step++) {
+    for (const voice of VOICE_STEP_ORDER) {
+      voices[voice].advance(instruments, lead, signals[voice]);
+    }
+  }
+
+  return voices;
 }
 
-/** A first effect beginning with a hold inherits these three distinct parked voices. */
+/**
+ * A first effect beginning with a hold inherits these three distinct parked voices: the original's voices
+ * as they stood before any effect had played. One hears them at the very start of the
+ * knockdown, whose leading rests sound the parked pitches with their vibrato from the first tick.
+ */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
 
@@ -191,14 +179,7 @@ export class ScorePlayer {
 
   readonly signals: Voices<VoiceSignal> = [newSignal(), newSignal(), newSignal()];
 
-  /**
-   * Steps the street theme waits after an effect before it starts again (it counts down), and then
-   * the steps it has faded in (it counts back up to `EFFECT_RELEASE_STEPS`, one every
-   * `STEPS_PER_MUSIC_FADE` steps); the one number is both, so it is not a plain countdown.
-   */
-  private resumeDelay = EFFECT_RELEASE_STEPS;
-  /** Steps into the current fade step, from zero to `STEPS_PER_MUSIC_FADE`. */
-  private fadeSteps = 0;
+  private readonly themeWait = new ThemeWait();
 
   /** The cue that is playing: the street theme between effects, silence before the title starts it. */
   get playing(): SoundCueId {
@@ -256,9 +237,7 @@ export class ScorePlayer {
    */
   private resumeMusic(cue: SoundCueId): boolean {
     if (this.started !== cue) {
-      if (this.resumeDelay > 0) {
-        this.resumeDelay--;
-
+      if (this.themeWait.holdBack()) {
         return false;
       }
 
@@ -266,21 +245,14 @@ export class ScorePlayer {
       this.quietVoices();
     }
 
-    if (this.resumeDelay < EFFECT_RELEASE_STEPS) {
-      this.fadeSteps++;
-
-      if (this.fadeSteps === STEPS_PER_MUSIC_FADE) {
-        this.fadeSteps = 0;
-        this.resumeDelay++;
-      }
-    }
+    this.themeWait.themeStep();
 
     return true;
   }
 
   /** An effect's step: its first step starts the cue's parts and plays no voice yet (false). */
   private startEffect(cue: SoundCueId): boolean {
-    this.resumeDelay = EFFECT_RELEASE_STEPS;
+    this.themeWait.effectStep();
 
     if (this.started === cue) {
       return true;

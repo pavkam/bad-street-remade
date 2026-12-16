@@ -2,11 +2,11 @@ cue mafioso-outer-strike
 
 phrase octave-drop
   @octave-wrap
-  G6/3~ G5/9 hold/12
+  G6/3~ G5/9 sustain/12
 
 phrase tied-octaves
   @tied-slide
-  A#3/2~ A#4/3~ A#3/3~ hold/12
+  A#3/2~ A#4/3~ A#3/3~ sustain/12
 
 track silent
   stop

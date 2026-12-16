@@ -1,32 +1,7 @@
 /**
- * The rungs of the priority ladder, lowest first. A cue an actor requests replaces the playing one only when
- * its rung is higher, so the street theme always yields and a rung wins over every rung below it. Only the
- * order matters.
- */
-const CuePriority = {
-  /** The street theme and the unused or never-contested effects. */
-  Background: 0,
-  /** Footfalls: a turn or a landing is heard only over the theme. */
-  Footfall: 1,
-  LiftStrike: 2,
-  /** The mafioso's strikes. */
-  ArmedStrike: 3,
-  Leap: 4,
-  /** Combat: the extra-life fanfare and projectile, then the bulldog, then heavy hits. */
-  Fanfare: 7,
-  BulldogAttack: 8,
-  HeavyHit: 9,
-  HeldStrike: 10,
-  /** Fuse impacts and recoveries cut across the held strike. */
-  Impact: 11,
-  /** The finale and the knockdown override everything. */
-  Override: 12,
-} as const;
-
-/**
  * Every sound cue by name: the name of its score file (`assets/music/extra-life.score`) and its
- * priority rung. Actors request a cue by name; the priority decides whether a request replaces the
- * cue that is playing (see `CuePriority`). Silence has no score and the lowest rung, so a request
+ * place in the order of cues. Actors request a cue by name; the place decides whether a request replaces the
+ * cue that is playing (see `CUES_WEAKEST_FIRST`). Silence has no score and the lowest place, so a request
  * for it never replaces the cue that is playing.
  *
  * The original's cue table holds three more that nothing requests; they are test evidence only
@@ -57,27 +32,61 @@ export const SoundCueId = {
 } as const;
 export type SoundCueId = (typeof SoundCueId)[keyof typeof SoundCueId];
 
-/** The priority rung of each cue, for actors comparing a request with the playing cue. */
-export const CUE_PRIORITIES: Readonly<Record<SoundCueId, number>> = {
-  [SoundCueId.Silence]: CuePriority.Background,
-  [SoundCueId.StreetTheme]: CuePriority.Background,
-  [SoundCueId.HeldStrikeFinale]: CuePriority.Override,
-  [SoundCueId.BulldogAttack]: CuePriority.BulldogAttack,
-  [SoundCueId.ExtraLife]: CuePriority.Fanfare,
-  [SoundCueId.GrannyTurn]: CuePriority.Footfall,
-  [SoundCueId.ForwardStrike]: CuePriority.Background,
-  [SoundCueId.LowHit]: CuePriority.HeavyHit,
-  [SoundCueId.SpinningHit]: CuePriority.HeavyHit,
-  [SoundCueId.MafiosoMiddleStrike]: CuePriority.ArmedStrike,
-  [SoundCueId.Jump]: CuePriority.Leap,
-  [SoundCueId.Landing]: CuePriority.Footfall,
-  [SoundCueId.LiftStrike]: CuePriority.LiftStrike,
-  [SoundCueId.Punch]: CuePriority.Background,
-  [SoundCueId.MafiosoOuterStrike]: CuePriority.ArmedStrike,
-  [SoundCueId.Knockback]: CuePriority.Background,
-  [SoundCueId.GrannyProjectile]: CuePriority.Fanfare,
-  [SoundCueId.HeldStrike]: CuePriority.HeldStrike,
-  [SoundCueId.FuseImpact]: CuePriority.Impact,
-  [SoundCueId.Recovery]: CuePriority.Impact,
-  [SoundCueId.Knockdown]: CuePriority.Override,
-};
+/**
+ * Which cue wins over which, as one list: the groups from the weakest to the strongest, the cues of a group
+ * equal. A request replaces the cue playing only when its group comes later in this list, so an equal cue
+ * does not interrupt, the street theme yields to everything and silence to nothing. A cue is placed by
+ * naming it in the group it sounds "like": a new cue that belongs with the knockdown goes into its group.
+ * Every cue needs a place and only one: loading this module fails otherwise.
+ */
+const CUES_WEAKEST_FIRST = [
+  // The theme and the effects that are never contested.
+  [
+    SoundCueId.Silence,
+    SoundCueId.StreetTheme,
+    SoundCueId.ForwardStrike,
+    SoundCueId.Punch,
+    SoundCueId.Knockback,
+  ],
+  // Footfalls: a turn or a landing is heard only over the theme.
+  [SoundCueId.GrannyTurn, SoundCueId.Landing],
+  [SoundCueId.LiftStrike],
+  // The mafioso's strikes.
+  [SoundCueId.MafiosoMiddleStrike, SoundCueId.MafiosoOuterStrike],
+  [SoundCueId.Jump],
+  // The extra-life fanfare and the granny's projectile.
+  [SoundCueId.ExtraLife, SoundCueId.GrannyProjectile],
+  [SoundCueId.BulldogAttack],
+  // Heavy hits.
+  [SoundCueId.LowHit, SoundCueId.SpinningHit],
+  [SoundCueId.HeldStrike],
+  // Fuse impacts and recoveries cut across the held strike.
+  [SoundCueId.FuseImpact, SoundCueId.Recovery],
+  // The finale and the knockdown override everything.
+  [SoundCueId.HeldStrikeFinale, SoundCueId.Knockdown],
+] as const;
+
+/** The place of each cue in the list (0 is the weakest group): what a request is compared by. */
+export const CUE_PRIORITIES: Readonly<Record<SoundCueId, number>> = placesOf(CUES_WEAKEST_FIRST);
+
+function placesOf(groups: readonly (readonly SoundCueId[])[]): Record<SoundCueId, number> {
+  const places = new Map<SoundCueId, number>();
+
+  groups.forEach((group, place) => {
+    for (const cue of group) {
+      if (places.has(cue)) {
+        throw new Error(`The cue ${cue} has two places`);
+      }
+
+      places.set(cue, place);
+    }
+  });
+
+  for (const cue of Object.values(SoundCueId)) {
+    if (!places.has(cue)) {
+      throw new Error(`The cue ${cue} has no place in the order of cues`);
+    }
+  }
+
+  return Object.fromEntries(places) as Record<SoundCueId, number>;
+}
