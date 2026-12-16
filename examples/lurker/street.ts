@@ -1,28 +1,28 @@
 // A street of its own, written from docs/authoring-streets.md: the brick rowhouses' picture and
 // restart points, a palette of its own, a ninety-second limit, and the Lurker (lurker.ts) as its
 // cast. Where it stands in the order is the caller's: a test puts it eleventh, the page first.
-import { mafioso } from '../../game/actors/mafioso/spawn.js';
-import type { ActorFamily } from '../../game/actors/families.js';
-import type { EnemyCast } from '../../game/entities/entry.js';
-import { Ink } from '../../game/rendering/palette.js';
-import type { StreetPalette } from '../../game/streets/appearance.js';
+import { mafioso } from 'badstr/game/actors/mafioso/spawn.js';
+import type { ActorFamily } from 'badstr/game/actors/families.js';
+import type { EnemyCast } from 'badstr/game/entities/entry.js';
+import { Ink } from 'badstr/game/rendering/palette.js';
+import type { StreetPalette } from 'badstr/game/streets/appearance.js';
 import type {
   StreetCheckpoint,
   StreetDefinition,
   StreetLandmark,
   StreetScenario,
-} from '../../game/streets/definition.js';
-import type { EncounterScene } from '../../game/streets/encounter.js';
-import { percent } from '../../game/streets/progress.js';
-import type { ScriptSequence } from '../../game/scripting.js';
-import { BRICK_ROWHOUSES } from '../../scenarios/sceneries.js';
+} from 'badstr/game/streets/definition.js';
+import type { EncounterScene } from 'badstr/game/streets/encounter.js';
+import { percent } from 'badstr/game/streets/progress.js';
+import type { ScriptSequence } from 'badstr/game/scripting.js';
+import { BRICK_ROWHOUSES } from 'badstr/scenarios/sceneries.js';
 import {
   arriveAt,
   fromRight,
   playFrom,
   rushFromRight,
   type Stretch,
-} from '../../scenarios/street-beats.js';
+} from 'badstr/scenarios/street-beats.js';
 import { LURKER_PRESET } from './lurker.js';
 
 export type LurkerStreetEntry = Extract<StreetCheckpoint, 'opening' | 'second-encounter'>;
