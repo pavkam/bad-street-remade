@@ -6,8 +6,7 @@ import { bonusCases, packedScore } from './pins/time-bonus/time-bonus-cases.mjs'
 import { afterDeparture } from './pins/time-bonus/time-bonus-departures.mjs';
 
 test('the remaining-time award preserves each player’s score and extra lives', () => {
-  // No active HUD is a separate scoring case. The lives increase, but all ten
-  // rounds complete because no lives bar was drawn.
+  // While it is nobody's turn the lives increase, but all ten rounds complete.
   const hiddenBar = {
     player: 0,
     lives: 2,
@@ -23,7 +22,7 @@ test('the remaining-time award preserves each player’s score and extra lives',
     game.session.activePlayerOrdinal = bonus.player;
     game.session.active.lives = bonus.lives;
     setScore(game.session.active, packedScore(bonus.score));
-    game.score.awardTimeBonus(bonus.seconds, () => game.hud.showActivePlayerLives(() => {}));
+    game.score.awardTimeBonus(bonus.seconds);
 
     const description = `P${bonus.player}, starting score ${bonus.score}, lives ${bonus.lives}, time ${bonus.seconds}`;
 

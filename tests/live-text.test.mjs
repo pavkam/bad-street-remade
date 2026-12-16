@@ -1,41 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { screenText } from '../dist/game/ui/screen-text.js';
-import { GameComponents } from '../dist/game/components.js';
+import { menu, stageStart } from '../dist/game/ui/screen-text.js';
 
-// The live parts of the screen text read domain values (a stage number, a player count, initials).
-// These cases pin the tiles they produce against the stored-character arithmetic of the original
-// (tile = stored character - 47; digits start at ASCII 48).
-function liveTiles(layout, state) {
-  return layout.flatMap((line) =>
-    line.glyphs.filter((glyph) => typeof glyph === 'function').map((glyph) => glyph(state)),
-  );
-}
+// What the screens say of the values they show (a street, a player count, a stage number). These
+// cases pin the text against the stored-character arithmetic of the original (digits start at ASCII 48).
+const textOf = (lines, text) => lines.find((line) => line.text.includes(text))?.text;
 
 test('menu text shows the street, the player count and the plural S', () => {
-  for (const stage of [0, 1, 7]) {
-    for (const players of [0, 1, 2]) {
-      const state = new GameComponents();
+  for (const street of [1, 2, 8]) {
+    for (const players of [1, 2]) {
+      const lines = menu({ street, players, controls: 'keyboard' });
 
-      state.labels.menuStreet = stage + 1;
-      state.labels.menuPlayers = players;
-      assert.deepEqual(liveTiles(screenText.menu, state), [
-        49 + stage - 47,
-        48 + players - 47,
-        (players === 1 ? 47 : 83) - 47,
-      ]);
+      assert.equal(textOf(lines, 'STAGE'), `STAGE ${String(street)}`);
+      assert.equal(textOf(lines, 'PLAYER'), `${String(players)} PLAYER${players === 1 ? '' : 'S'}`);
     }
   }
 });
 
+test('the menu names the controls', () => {
+  assert.equal(
+    textOf(menu({ street: 1, players: 1, controls: 'keyboard' }), 'KEYBOARD'),
+    'KEYBOARD',
+  );
+  assert.equal(
+    textOf(menu({ street: 1, players: 1, controls: 'joystick' }), 'JOYSTICK'),
+    'JOYSTICK',
+  );
+});
+
 test('stage start label blanks a zero tens digit', () => {
   for (const stage of [0, 5, 10, 42, 99]) {
-    const state = new GameComponents();
-
-    state.labels.labelledStageNumber = stage;
-    assert.deepEqual(liveTiles(screenText.stageStart, state), [
-      stage < 10 ? 0 : 48 + Math.floor(stage / 10) - 47,
-      48 + (stage % 10) - 47,
-    ]);
+    assert.equal(
+      stageStart(stage)[0].text,
+      `STAGE ${stage < 10 ? ' ' : String(Math.floor(stage / 10))}${String(stage % 10)}`,
+    );
   }
 });

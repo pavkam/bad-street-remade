@@ -1,3 +1,5 @@
+import { fontTiles } from '../ui/font.js';
+
 import type { IndexedBitmap } from '../../resources.js';
 
 /** The colours of a run of text: its glyphs' set pixels, and what fills the cell around them. */
@@ -13,18 +15,18 @@ export interface TextPlace {
 }
 
 /**
- * Paint `tiles` (glyph numbers) side by side into `picture`, from `place`: each glyph's set pixels
+ * Paint `text` (the font draws each character) side by side into `picture`, from `place`: each glyph's set pixels
  * in the ink's foreground, the rest of its cell in the background, so a blank glyph erases what
  * was there. A cell is as large as its glyph's picture, so text follows the picture's resolution.
  */
 export function writeText(
   picture: IndexedBitmap,
   glyphs: readonly IndexedBitmap[],
-  tiles: readonly number[],
+  text: string,
   place: TextPlace,
   ink: TextInk,
 ): void {
-  for (const [index, tile] of tiles.entries()) {
+  for (const [index, tile] of fontTiles(text).entries()) {
     const glyph = glyphs[tile];
 
     if (glyph === undefined) {

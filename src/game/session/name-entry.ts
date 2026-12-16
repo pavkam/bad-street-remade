@@ -1,12 +1,10 @@
+import { LEAVE_KEY } from '../input/controls.js';
 import { isTypedNameCharacter } from '../ui/font.js';
 
 /** The key that erases the last typed character. */
 const ERASE_KEY = '\b';
-/**
- * The keys that end the name early: Enter and the '1' key (the menu's one-player key, which the
- * original's key test also accepts here).
- */
-const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', '1']);
+/** The keys that end the name early: Enter and the key that leaves any screen. */
+const END_ENTRY_KEYS: ReadonlySet<string> = new Set(['\r', LEAVE_KEY]);
 
 /** Characters in a high-score name. */
 export const NAME_LENGTH = 3;

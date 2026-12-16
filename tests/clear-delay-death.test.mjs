@@ -85,7 +85,7 @@ async function playerOneLosesALife(completion) {
   const { session } = game;
 
   session.playGame(2);
-  session.startGame();
+  session.startGame(session.mode);
   session.selectStartingStage(3);
   session.players.forEach((player) => {
     player.lives = 3;

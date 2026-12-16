@@ -25,6 +25,8 @@ const SKIPPED = new Set([
   'hudShown',
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
   'opponent',
+  // The leader's initials the HUD keeps (the recordings held them in the labels, which are not part of this state).
+  'leaderName',
 ]);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */

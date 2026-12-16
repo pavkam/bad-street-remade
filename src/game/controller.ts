@@ -9,8 +9,10 @@ import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../re
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
+import { LEAVE_KEY } from './input/controls.js';
 
 import type { Street } from './streets/street.js';
+import type { FlowStep } from './session/players.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
@@ -194,20 +196,20 @@ export class BadstrGame {
     } while (remaining !== 0);
   }
 
-  /** Draw frames for the updates, polling for the key that skips the wait; whether it was pressed. */
-  async waitWithSceneUpdates(delay: number): Promise<boolean> {
+  /** Draw frames for the updates, polling for the key that leaves; 'to-menu' when it was pressed. */
+  async waitWithSceneUpdates(delay: number): Promise<FlowStep> {
     let remaining = delay;
 
     do {
-      if (this.pollKey() === '1') {
-        return true;
+      if (this.pollKey() === LEAVE_KEY) {
+        return 'to-menu';
       }
 
       await this.renderFrame();
       remaining = updatesLeftAfterFrame(remaining);
     } while (remaining !== 0);
 
-    return false;
+    return 'continue';
   }
 
   /** Present bundled opening artwork in the original order before entering the menu loop. */
@@ -249,8 +251,13 @@ export class BadstrGame {
       state.renderer.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
-      await this.menu.run();
-      state.match.startGame();
+      const choice = await this.menu.run();
+
+      if (choice.kind === 'attract') {
+        this.attract.begin();
+      }
+
+      state.match.startGame(choice);
       await this.stagePlay.playStages();
     }
   }
@@ -258,13 +265,11 @@ export class BadstrGame {
   private prepareSessionScreen(): void {
     const state = this.components;
 
-    state.renderer.renderingEnabled = false;
     state.scenes.prepareStageBackdrop();
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
     state.session.playGame(1);
     state.scenes.initializeSceneResourceAndHudTemplate();
-    state.renderer.renderingEnabled = true;
-    state.match.startGame();
+    state.match.startGame(state.session.mode);
   }
 }

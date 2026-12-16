@@ -4,12 +4,19 @@ import { ButtonSet } from './control-button.js';
 import type { RandomInteger } from '../random.js';
 
 /** The controls the player chose in the menu. */
-type InputDevice = 'keyboard' | 'joystick';
+export type InputDevice = 'keyboard' | 'joystick';
 
 /** The other device: the menu's third option switches between the two. */
 export function otherInputDevice(device: InputDevice): InputDevice {
   return device === 'keyboard' ? 'joystick' : 'keyboard';
 }
+
+/**
+ * The key that gets a player out of what is on the screen: it leaves a stage for the menu, ends a
+ * wait (a stage card, the time bonus, the high-score table) and ends the typing of a name. No screen
+ * names it.
+ */
+export const LEAVE_KEY = '1';
 
 /** Where the controls come from. The keyboard serves both menu choices. */
 export interface ControlSource {
