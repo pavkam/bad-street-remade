@@ -7,7 +7,6 @@ import { highScoreRows, screenText, type ScreenTextContext } from '../ui/screen-
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
-import type { TileContext } from '../rendering/scene/repaint-box.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
 /** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
@@ -76,12 +75,11 @@ export interface HighScoreServices {
   yieldInput(): Promise<void>;
 }
 /** What the high-score table needs of the game: the players, input and the text it shows. */
-type HighScoresContext = TileContext &
-  ScreenTextContext & {
-    readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
-    readonly input: Pick<GameInput, 'controls'>;
-    readonly renderer: Pick<SceneRenderer, 'backdrop'>;
-  };
+type HighScoresContext = ScreenTextContext & {
+  readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
+  readonly input: Pick<GameInput, 'controls'>;
+  readonly renderer: Pick<SceneRenderer, 'backdrop'>;
+};
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {

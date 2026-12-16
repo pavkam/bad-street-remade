@@ -8,7 +8,6 @@ import { hudInk, hudLayout, PANELS } from '../dist/game/ui/hud-layout.js';
 const ORIGINAL = {
   hudLayout: {
     unassignedIndicator: { column: 35, row: 4 },
-    panel: { left: 0, right: 160, top: 0, bottom: 24 },
     labels: [
       { at: { column: 14, row: 0 }, glyphs: [37, 26, 30, 22] },
       { at: { column: 12, row: 1 }, glyphs: [33, 29, 18, 42, 22, 35] },
@@ -16,14 +15,10 @@ const ORIGINAL = {
     timer: {
       at: { column: 19, row: 0 },
       digits: 3,
-      dirty: { left: 76, right: 88, top: 0, bottom: 8 },
     },
     stamina: { player: { column: 19, row: 1 }, opponent: { column: 19, row: 2 }, segments: 10 },
     opponentLabel: { column: 13, row: 2 },
-    timeBonusDigits: {
-      at: { column: 25, row: 12 },
-      dirty: { left: 100, right: 112, top: 96, bottom: 104 },
-    },
+    timeBonusDigits: { at: { column: 25, row: 12 } },
   },
   hudInk: { blank: 1, text: 7 },
   panels: {

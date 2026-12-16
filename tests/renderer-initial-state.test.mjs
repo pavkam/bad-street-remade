@@ -28,11 +28,7 @@ const initial = () => {
 
   // State the full-frame composition keeps between frames, which the recording predates: the cells whose
   // picture is held, what the sprite slots drew last, the player's origin correction and the scroll flag.
-  // The invalidation union lives in the repaint box now; the record names it `invalidated`.
-  fields.invalidated = fields.repaintBox.box;
-
   for (const name of [
-    'repaintBox',
     'spriteMemory',
     'playerOrigin',
     'streetScrolled',
@@ -61,8 +57,7 @@ test('a new renderer starts with the recorded values', () => {
   delete recorded.profile;
   // The picture is composed whole each frame: the per-slot views with their repaint boxes, the
   // background cache selector, the copy band and the pending and flush rectangles are gone. The
-  // pending rectangle (the whole playfield until the first frame) is the invalidation union.
-  recorded.invalidated = recorded.pendingBounds;
+  // pending rectangle (the whole playfield until the first frame) went with the repaint boxes.
 
   for (const name of [
     'entityViews',

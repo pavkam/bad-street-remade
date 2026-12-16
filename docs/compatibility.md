@@ -150,6 +150,14 @@ of what it touches stays pinned.
   is painted off screen and shows after a later scroll; 262 to 286 pixels). The gates leave out only the
   picture digests of the 32-frame interval holding a listed frame; state, random draws and sound are
   compared as before.
+- **The enemy's stamina gauge shows its value at once** (approved by Alex on 2026-12-16). In the
+  original the gauge's cells were written in the filled ink when a new opponent was framed, without a
+  request to repaint them, so a gauge kept the segments of an earlier value until a later repaint
+  rectangle covered them. The game paints the gauge from its value in every frame. 469 presents of
+  21 recorded tapes differ from the build before by a few segments of that gauge (the original's own
+  four listed frames above are not among them); they are
+  listed by tape and stage frame under the rule `enemy-gauge-shows-now` in
+  `tests/replays/composition-exceptions.mjs`, and the gates treat them as the frames above.
 
 ## Outside the browser profile
 

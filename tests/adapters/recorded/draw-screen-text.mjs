@@ -19,7 +19,7 @@ function invalidateTileRectangle(index, invalidate) {
   });
 }
 
-function writePrimaryTile(state, index, tile) {
+function writePrimaryTile(state, index, tile, invalidate) {
   const destination = index & WORD_MASK;
 
   if (state.renderer.primaryTiles[destination] === (tile & BYTE_MASK)) {
@@ -27,19 +27,19 @@ function writePrimaryTile(state, index, tile) {
   }
 
   state.renderer.primaryTiles[destination] = tile & BYTE_MASK;
-  invalidateTileRectangle(index, state.invalidateTiles);
+  invalidateTileRectangle(index, invalidate);
 
   return true;
 }
 
-/** Draw lines of text into the primary plane, and their colour into the overlay plane when given. */
-export function drawScreenText(state, lines, origin = 0, color) {
+/** Draw lines of text into the primary plane, and their colour into the overlay plane when given; each cell that changed is reported to `invalidate`. */
+export function drawScreenText(state, lines, origin = 0, color, invalidate = () => undefined) {
   for (const line of lines) {
     const start = origin + line.row * TileGrid.Columns + line.column;
     let cursor = start;
 
     for (const glyph of line.glyphs) {
-      writePrimaryTile(state, cursor, typeof glyph === 'number' ? glyph : glyph(state));
+      writePrimaryTile(state, cursor, typeof glyph === 'number' ? glyph : glyph(state), invalidate);
       cursor++;
     }
 

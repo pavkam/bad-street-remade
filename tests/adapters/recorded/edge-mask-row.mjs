@@ -32,10 +32,10 @@ SceneSetup.prototype.loadSceneResourceAndResetViewport = function loadWithEdgeRo
 // of its row: it wrote over the first cells of this row too.
 const BLANK_FIRST_CELL = 110;
 const BLANK_CELLS = 17;
-const drawNewGame = GameHud.prototype.drawNewGame;
+const showNewGame = GameHud.prototype.showNewGame;
 
-GameHud.prototype.drawNewGame = function drawNewGameWithSpill() {
-  drawNewGame.call(this);
+GameHud.prototype.showNewGame = function showNewGameWithSpill() {
+  showNewGame.call(this);
 
   const { session, renderer } = this.game;
 

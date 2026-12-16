@@ -333,8 +333,6 @@ export function composePicture(
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
-  renderer.refreshShownInk();
-
   fillLines(buffers, 0, Screen.hud.bottom, SCENE_BACKGROUND_COLOR);
   paintHud(renderer, sprites, buffers);
   paintStreet(renderer, buffers);
