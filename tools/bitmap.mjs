@@ -1,3 +1,5 @@
+import { PNG } from 'pngjs';
+
 // Reads the authored pictures (uncompressed indexed BMP files) at build time and in the Node tools.
 // A picture that is wrong stops the build with its file name and what is wrong with it: every
 // function takes the name to put in front of the reason.
@@ -108,4 +110,55 @@ export function decodeSpritePicture(bytes, file) {
   }
 
   return bitmap;
+}
+
+const BYTE = 256;
+const OPAQUE = 255;
+const hex = (rgb) => `#${rgb.toString(16).padStart(6, '0')}`;
+
+/**
+ * The colours of a sprite picture's palette, in palette order, as 0xRRGGBB: what a shipped sprite's
+ * bitmap holds (the game draws index i in the ink `EGA_SPRITE_INKS[i]`). Index 3 is a second black
+ * that is drawn, and 12 and 13 are the same red.
+ */
+export const SPRITE_PALETTE_RGB = [
+  0x000000, 0x0000aa, 0x00aa00, 0x000000, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
+  0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff5555, 0xffff55, 0xffffff,
+];
+
+/**
+ * A sprite picture drawn as a PNG in the sixteen colours of the sprite palette
+ * (`SPRITE_PALETTE_RGB`): a pixel is the first palette index of its colour, and a transparent pixel
+ * (or black, which the first index stands for) is index 0. A pixel of any other colour stops with the
+ * file, the pixel, the colour and the sixteen that are allowed.
+ */
+export function decodeSpritePng(bytes, file) {
+  const egaColours = SPRITE_PALETTE_RGB;
+  let png;
+
+  try {
+    png = PNG.sync.read(Buffer.from(bytes));
+  } catch (error) {
+    throw new PictureError(file, `Not a readable PNG (${error.message})`);
+  }
+
+  const { width, height, data } = png;
+  const pixels = new Uint8Array(width * height);
+
+  for (let at = 0; at < pixels.length; at++) {
+    const [red, green, blue, alpha] = data.subarray(at * 4, at * 4 + 4);
+    const rgb = (red * BYTE + green) * BYTE + blue;
+    const index = alpha < OPAQUE ? 0 : egaColours.indexOf(rgb);
+
+    if (index < 0) {
+      throw new PictureError(
+        file,
+        `The pixel at column ${String(at % width)}, row ${String(Math.floor(at / width))} is ${hex(rgb)}, which is not one of the sixteen sprite colours (${egaColours.map(hex).join(' ')}); use exactly those, and transparency for the background`,
+      );
+    }
+
+    pixels[at] = index;
+  }
+
+  return { width, height, pixels, palette: [...egaColours] };
 }

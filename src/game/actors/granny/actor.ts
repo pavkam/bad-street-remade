@@ -152,9 +152,8 @@ export class GrannyActor extends CombatantActor {
   }
 
   /**
-   * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where
-   * it is spent, so it and its remembered copy always fit a byte. Remembers it and says whether it
-   * grew since the last look.
+   * The bonus counter is capped at the maximum bonus (27) where it grows and floored at 0 where it
+   * is spent. Remembers it and says whether it grew since the last look.
    */
   recordBonusProgress(): boolean {
     return this.game.purse.noteGrowth();

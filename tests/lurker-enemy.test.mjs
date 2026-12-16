@@ -41,31 +41,28 @@ for (const checkpoint of [0, 1]) {
   });
 }
 
-for (const graphics of ['cga', 'ega']) {
-  for (const checkpoint of [0, 1]) {
-    test(`${graphics}: street 11 checkpoint ${checkpoint} through the controller, 400 frames`, async () => {
-      let frame = 0;
-      let lurkerSeen = false;
+for (const checkpoint of [0, 1]) {
+  test(`street 11 checkpoint ${checkpoint} through the controller, 400 frames`, async () => {
+    let frame = 0;
+    let lurkerSeen = false;
 
-      await runSession(
-        graphics,
-        (name, game) => {
-          const { entities } = game.components;
+    await runSession(
+      (name, game) => {
+        const { entities } = game.components;
 
-          enterAuthoredStreet(name, game, { checkpoint });
+        enterAuthoredStreet(name, game, { checkpoint });
 
-          if (name === 'stage.frame.after') {
-            frame++;
-            lurkerSeen ||= entities.items.some((entity) => entity.role === LURKER_KIND);
+        if (name === 'stage.frame.after') {
+          frame++;
+          lurkerSeen ||= entities.items.some((entity) => entity.role === LURKER_KIND);
 
-            return frame === 400;
-          }
-        },
-        { streets, families },
-      );
-      assert.ok(lurkerSeen, 'a lurker stood in the street');
-    });
-  }
+          return frame === 400;
+        }
+      },
+      { streets, families },
+    );
+    assert.ok(lurkerSeen, 'a lurker stood in the street');
+  });
 }
 
 function lurkerStage() {

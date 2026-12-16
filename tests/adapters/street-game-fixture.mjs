@@ -1,19 +1,18 @@
 // Shared lifecycle harness (street-camera, session-lifecycle, levels-game, synthetic-level): the full game on a bounded clock, zero random draws and silent audio.
 import assert from 'node:assert/strict';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { completionOfByte } from './stage-completion.mjs';
 import { loadRuntimeArtwork } from './artwork.mjs';
+import { STAGE_HELD } from '../../dist/game/session/stage-completion.js';
 
 const artwork = loadRuntimeArtwork();
 
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
-export async function runSession(graphics, onBoundary, environment = {}) {
+export async function runSession(onBoundary, environment = {}) {
   const completed = Symbol('observed lifecycle boundary');
   let tick = 0;
   let presentations = 0;
   const game = new BadstrGame(artwork, {
     ...environment,
-    graphics,
     randomInteger: () => 0,
     clock: {
       readTick: () => tick,
@@ -63,7 +62,7 @@ export function enterAuthoredStreet(name, game, { streetId = 11, checkpoint = 0 
     Object.assign(game.components.session.active, {
       streetId,
       checkpoint,
-      completion: completionOfByte(250),
+      completion: STAGE_HELD,
       stageNumber: 10,
     });
   }

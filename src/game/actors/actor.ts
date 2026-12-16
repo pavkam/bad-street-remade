@@ -118,6 +118,12 @@ export abstract class Actor extends ActorEngine {
    */
   protected readonly starts: Starts = {};
 
+  /** Whether the player cannot lift this kind: he strains against it and collapses, and it shakes off a transformation. */
+  readonly tooHeavyToLift: boolean = false;
+
+  /** Whether holding this kind makes the player's hold answer with a speech bubble. */
+  readonly answersHoldWithBubble: boolean = false;
+
   /** Selects the start `mode` names; a name the actor does not list stops (`unknownStart`). */
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     const start = Object.hasOwn(this.starts, mode) ? this.starts[mode] : undefined;

@@ -41,11 +41,11 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
     });
     yield* actor.playSteps(move.lift);
 
-    if (actor.currentRoleIsFatty()) {
+    if (actor.tooHeavyToLift) {
       actor.restoreMusicAfterImpactSound();
 
       if (actor.changeSize(move.restoreSize)) {
-        yield* struggleFree(actor, move.fattyStruggle);
+        yield* struggleFree(actor, move.shakeOff);
 
         return;
       }

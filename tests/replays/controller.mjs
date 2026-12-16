@@ -54,27 +54,27 @@ export async function tapeInputOf(scenario) {
 
 export async function replay(
   scenario,
-  graphics,
   drawRandom,
   observe,
   inspectFrame,
   onPresent,
   onBoundary,
+  options,
 ) {
   const input = await tapeInputOf(scenario);
 
-  return replayInput(input, graphics, drawRandom, observe, inspectFrame, onPresent, onBoundary);
+  return replayInput(input, drawRandom, observe, inspectFrame, onPresent, onBoundary, options);
 }
 
 // The reference bridge supplies concrete keys and first-entry fields from its frozen checkout.
 export async function replayInput(
   input,
-  graphics,
   drawRandom,
   observe,
   inspectFrame,
   onPresent,
   onBoundary,
+  { pictures = true } = {},
 ) {
   assertTapeInput(input, { exact: false });
   const complete = Symbol('last replay frame');
@@ -88,15 +88,17 @@ export async function replayInput(
   let pixels = eventDigest();
   let state = eventDigest();
   const location = () =>
-    `level ${input.level} ${graphics} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
+    `level ${input.level} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
   let lastDisplay;
-  const browser = replayCanvas((image) => {
-    presentations.write([clock.readTick(), image.width, image.height]);
-    presentations.bytes(image.data);
-    lastDisplay = image;
-  });
+  // The rules check plays the game without composing a picture: no presenter, no pixel digests.
+  const browser = pictures
+    ? replayCanvas((image) => {
+        presentations.write([clock.readTick(), image.width, image.height]);
+        presentations.bytes(image.data);
+        lastDisplay = image;
+      })
+    : undefined;
   const game = new BadstrGame(artwork, {
-    graphics,
     randomInteger(limit) {
       return drawRandom(frame, limit, location());
     },
@@ -119,7 +121,7 @@ export async function replayInput(
     present(video, mode) {
       assert.ok(++presented < 6000, `${location()}: presentation budget exhausted`);
       onPresent?.(video, mode, frame);
-      browser.present(video, mode);
+      browser?.present(video, mode);
     },
     onBoundary(name, current) {
       onBoundary?.(name, current);
@@ -143,8 +145,11 @@ export async function replayInput(
       frame++;
       inspectFrame?.(frame, current.components, location());
       state.write(gameObservation(current.components));
-      assert.ok(lastDisplay, `${location()}: no displayed frame`);
-      pixels.bytes(lastDisplay.data);
+
+      if (pictures) {
+        assert.ok(lastDisplay, `${location()}: no displayed frame`);
+        pixels.bytes(lastDisplay.data);
+      }
 
       if (frame % FRAMES_PER_INTERVAL === 0 || frame === input.frames) {
         observe(
@@ -197,7 +202,7 @@ export async function replayInput(
 
     return;
   } finally {
-    await browser.dispose();
+    await browser?.dispose();
   }
 
   assert.fail(`${location()}: the controller exited before the end of the tape`);

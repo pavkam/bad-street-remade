@@ -4,7 +4,7 @@ import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { GameBoundary } from '../../dist/game/boundary.js';
 import { replayClock } from './clock.mjs';
-import { replayCanvas } from './visible.mjs';
+import { replayDisplay } from './picture-mode.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
 import { nameRecorder } from './name-record.mjs';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
@@ -61,15 +61,12 @@ function tableOf({ highScores }) {
  * plays it on the original: every presented picture from the seed on is recorded (the same record
  * the original's gives), and onPicture(image) sees it too. Returns that record.
  */
-export async function replayNameEntry(spec, graphics, random, onPicture) {
+export async function replayNameEntry(spec, random, onPicture, pictures) {
   let drawn = 0;
   const recorder = nameRecorder();
   const complete = Symbol('menu again');
   const clock = replayClock();
-  let image;
-  const browser = replayCanvas((shown) => {
-    image = shown;
-  });
+  const browser = replayDisplay(pictures);
   let menuRequests = 0;
   let frame = 0;
   let secondDeathFrame = null;
@@ -77,7 +74,6 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
   let lastEntry;
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
-    graphics,
     randomInteger(limit) {
       const [bound, value] =
         random[drawn++] ?? assert.fail('more random draws than the original made');
@@ -101,8 +97,11 @@ export async function replayNameEntry(spec, graphics, random, onPicture) {
         // The original's cells keep the last entry's end: the game's entry object does too.
         lastEntry = highScores.nameEntry ?? lastEntry;
 
-        onPicture?.(image);
-        recorder.render(new Uint8Array(image.data), summaryOf(game.components, lastEntry));
+        if (browser.image) {
+          onPicture?.(browser.image);
+        }
+
+        recorder.render(browser.bytes, summaryOf(game.components, lastEntry));
       }
     },
     onBoundary(name, current) {

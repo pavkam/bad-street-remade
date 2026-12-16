@@ -18,8 +18,8 @@ export const ReactionSize = {
 } as const;
 const PREVIOUS_SIZE = 'previous';
 
-/** A fatty is too heavy to be lifted or taken into the fight cloud: it shakes the attacker off in this sequence. */
-const FATTY_STRUGGLE = [
+/** A victim too heavy to be lifted or taken into the fight cloud shakes the attacker off in this sequence. */
+const SHAKE_OFF = [
   step('recoil'),
   step('reel'),
   step('recoil', { hold: 2 }),
@@ -115,8 +115,8 @@ export const COMBAT_MOVES = {
       { frame: step('recoil', { hold: 2 }) },
       { frame: step('recoil', { hold: 2, shift: 9 }), shiftBefore: 10 },
     ],
-    /** A fatty shakes the lifter off instead of being slammed. */
-    fattyStruggle: FATTY_STRUGGLE,
+    /** A victim too heavy to lift shakes the lifter off instead of being slammed. */
+    shakeOff: SHAKE_OFF,
     slamShift: 21,
     slamDrop: step('flinch', { shift: 31 }),
     slam: step('head', { hold: 4 }),
@@ -283,7 +283,7 @@ export const COMBAT_MOVES = {
     rise: step('recoil'),
     launch: step('stance', { hold: 2, shift: -31 }),
     landing: step('walkSecond', { ground: true }),
-    fattyStruggle: FATTY_STRUGGLE,
+    shakeOff: SHAKE_OFF,
     enterFightCloud: step(fightCloud.LimbLeft, { shift: -8 }),
     spinInFightCloud: [
       step(fightCloud.LimbLeft, { hold: 2 }),

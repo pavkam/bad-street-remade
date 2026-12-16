@@ -58,6 +58,6 @@ function countCase(spec) {
 }
 
 /** Plays a case on the game with the original's random draws; returns its record. */
-export function replayStageCount(spec, graphics, random, onPicture) {
-  return replayFrames(countCase(spec), graphics, random, onPicture);
+export function replayStageCount(spec, random, onPicture, pictures) {
+  return replayFrames(countCase(spec), random, onPicture, pictures);
 }

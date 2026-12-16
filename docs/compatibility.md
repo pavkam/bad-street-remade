@@ -11,28 +11,29 @@ only changes tests, docs or tools lands without it.
 
 | Area                           | What is compared                                                                 | Against                                  | Command                                                 |
 | ------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------- |
-| Gameplay tapes                 | Every gameplay frame: pixels, session and actor state, random requests           | Original, per tape in CGA and EGA        | `npm run verify:reference`, `npm run test:scenes`       |
+| Gameplay tapes                 | Every gameplay frame: pixels, session and actor state, random requests           | Original, per tape (EGA recording)       | `npm run verify:reference`, `npm run test:scenes`       |
 | Timing, presentations, speaker | Frozen-clock presentations and speaker requests                                  | Accepted TypeScript baseline (see below) | same                                                    |
 | Street camera                  | 52 routes, 8,204 frames, hit shake and street ends                               | Original                                 | `npm run verify:reference`                              |
 | Street hit cues and end gates  | 52 traces                                                                        | Original                                 | `npm run verify:reference`                              |
 | Music and effects              | All 23 cues and every recorded phrasing step                                     | Original instruction playback            | `npm run verify:reference`, `tests/audio-cues.test.mjs` |
-| Title and splash               | Pixels in both profiles                                                          | Chromium recordings of the shipped page  | `npm run verify:reference`                              |
+| Title and splash               | Pixels                                                                           | Chromium recordings of the shipped page  | `npm run verify:reference`                              |
 | Instruction effects            | 40,077 native instruction-effect comparisons (7 faulting-operand cases)          | Original x86 instructions                | `npm run test:original`                                 |
 | Reference contract             | 103,953 original-instruction cases through 27 TypeScript contracts               | Original x86 instructions                | `npm run test:original`                                 |
 | Shipped page                   | Chromium suite: fight, exit and restart, skyline walk, stages 2 and 3, Web Audio | Recorded browser baseline                | `npm run test:e2e:browser`                              |
 
-## Graphics profiles
+## The picture
 
-CGA and EGA are verified on exactly the paths below, each in both profiles. Both profiles draw one
-320 × 200 picture of palette indices (CGA 0 to 3, EGA 0 to 15) and the presenter maps indices to RGBA, so
-a claim is about the index picture and the explicit CGA dithering and EGA sprite-colour rules.
+The game has one look, the EGA one (#1151): it draws one 320 × 200 picture of palette indices and the
+presenter maps indices to RGBA, so a claim is about the index picture. The recordings from DOS hold the
+original's two graphics modes; the game is compared with the EGA half, and the CGA half is no longer read.
 
 - **Gameplay tapes**: all 44 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
-  observation for CGA and for EGA (88 recordings, 1,970 intervals of 32 frames, 61,776 gameplay frames in
-  total, 30,888 per profile). Pixels, state and random requests of each recording come from the original.
-- **Street camera**: 26 reachable level and checkpoint starts in both profiles
+  observation in both original modes (88 recordings, 1,970 intervals of 32 frames, 61,776 gameplay frames in
+  total, 30,888 per profile); the EGA half of each is compared. Pixels, state and random requests of each recording
+  come from the original.
+- **Street camera**: 26 reachable level and checkpoint starts
   ([calibration](../tests/replays/camera.md)).
-- **Title and splash**: both profiles.
+- **Title and splash**: the EGA recording.
 - **Artwork**: the five street panoramas and checkpoint patches are checked against DOS in every scroll
   phase ([artwork guide](../tools/artwork/README.md)).
 
@@ -40,7 +41,7 @@ Tandy video is not claimed.
 
 ## Tapes
 
-The full table (level × CGA/EGA × opening, checkpoint entry, checkpoint earned, death and continue,
+The full table (level × opening, checkpoint entry, checkpoint earned, death and continue,
 ending, input-only clear, plus one row per tape with provenance) is the generated
 [replay coverage matrix](replay-coverage-matrix.md). `tests/coverage-matrix.test.mjs` fails when the
 matrix differs from the registry or a tape is registered without a row, so it is the authority; this page
@@ -98,7 +99,7 @@ cells), the table and the random draws; `node tools/record-name-entries.mjs <arc
 requires the same result. [name-entry.test.mjs](../tests/name-entry.test.mjs) plays the same keys with the same
 draws on the game. The cases are in [name-cases.mjs](../tests/replays/name-cases.mjs): a typed name, a
 correction with backspace, a refused key, Enter at once, no key until the timeout (7,967 polls), the second
-player, and the last rank, each in CGA and EGA.
+player, and the last rank, in the EGA recording.
 
 What it does not cover: a score reaches the name entry only through this seed (which score asks for a name is the
 session pins' part); the original keeps the active score's cells as scratch while a score is inserted, which no
@@ -112,8 +113,7 @@ had selected (data cell `0x7631`), the cue its sound sequencer had started (`0x7
 reference leaves the timer interrupt off, so its sequencer never ran; the recorder
 ([tap.mjs](../tools/reference/observations/tap.mjs)) turns it on (vector `0x1c`, as on a PC), which leaves the tag's own
 state, pictures and draws of all tapes byte-equal (the recording asserts it). The game's `ScorePlayer.current` and
-`.started` are the two cells; `npm run verify:candidate` compares every tape in the replays it makes, and
-[sound-frames.test.mjs](../tests/sound-frames.test.mjs) the ten openings and the bomb. The replays hold the frozen
+`.started` are the two cells; `npm run check:rules` compares every tape in the replays it makes (and so does `npm run verify`). The replays hold the frozen
 controller's longer stage card for their clock baselines, and the comparison takes those extra passes out
 ([frozen-stage-card.mjs](../tests/adapters/recorded/frozen-stage-card.mjs)). `node tools/record-sound-frames.mjs <archive>`
 records it again; `npm run verify:reference` compares the captures it makes anyway.
@@ -167,7 +167,7 @@ These rules look odd but are verified; each is a named rule in `src/game/session
 
 ### Where the game's wraps are reached (#1113)
 
-A wrap is kept where it changes what the player sees. A probe (the four helpers instrumented in a copy of the built game, the caller found by stack and source map) counted, over every gameplay and camera replay in both profiles, the calls whose result differed from the argument. The calls where the wrap changed the value, by place and what the player sees of it:
+A wrap is kept where it changes what the player sees. A probe (the four helpers instrumented in a copy of the built game, the caller found by stack and source map) counted, over every gameplay and camera replay in both profiles (the study predates the one look), the calls whose result differed from the argument. The calls where the wrap changed the value, by place and what the player sees of it:
 
 | Place                                                                               |                             Calls |                  Changed | What the player sees                                                                                    |
 | ----------------------------------------------------------------------------------- | --------------------------------: | -----------------------: | ------------------------------------------------------------------------------------------------------- |
@@ -207,7 +207,7 @@ Use Node.js 22.18 or later in the 22.x series and run `npm ci` first.
 | Search for new tapes                                        | [`beam.mjs`](../tools/reference/route-search/beam.mjs) (clears), [`death.mjs`](../tools/reference/route-search/death.mjs) (lost life), with `TAG_ROOT` set to the built tag clone                                                                                      | Disposable clone of the tag                                                |
 
 `npm run verify:candidate` is the candidate half alone: it builds this tree, takes the tag's tape definitions
-and first entries from the tag's files (nothing is installed there), and replays every tape in both profiles
+and first entries from the tag's files (nothing is installed there), and replays every tape against the EGA recordings
 against the frozen observations. It needs no lock, no Python and takes a few minutes; run it on the exact head
 before queueing a reference run (a first entry the candidate does not honour fails within seconds). It does
 not re-record the original.

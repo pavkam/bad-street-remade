@@ -30,7 +30,6 @@ export async function compareCandidate(serializedContract) {
 
       await replayInput(
         input,
-        profile,
         (frame, bound, where) => {
           const draw = random[drawIndex++];
           const location = `${label}, ${where}: random request ${drawIndex}`;
@@ -91,5 +90,5 @@ export async function verifyCandidate(referenceRoot, captures, evidenceRevision)
   );
   const recordings = await compareCandidate(contract);
 
-  console.log(`Candidate matched all ${recordings} CGA/EGA recordings.`);
+  console.log(`Candidate matched all ${recordings} EGA recordings.`);
 }

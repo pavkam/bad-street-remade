@@ -5,7 +5,7 @@ import { GameBoundary } from '../../dist/game/boundary.js';
 import { displayedDigitsOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
-import { replayCanvas } from './visible.mjs';
+import { replayDisplay } from './picture-mode.mjs';
 
 // What a session carries from one game to the next. A two-player game ends on player two's turn, the
 // menu idles into the demo, the demo's player dies, and a new game starts from the menu with the keys of
@@ -25,14 +25,11 @@ function playersOf(session) {
   return session.mode.kind === 'attract' ? 0 : session.mode.count;
 }
 
-export async function playCarryover(graphics) {
+export async function playCarryover(pictures) {
   const recorder = frameRecorder({ holds: 3 });
   const complete = Symbol('menu again');
   const clock = replayClock();
-  let image;
-  const browser = replayCanvas((shown) => {
-    image = shown;
-  });
+  const browser = replayDisplay(pictures);
   let menuRequests = 0;
   let staged = false;
   let newGame = false;
@@ -40,7 +37,6 @@ export async function playCarryover(graphics) {
   const trace = [];
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
-    graphics,
     randomInteger: () => 0,
     clock,
     speaker: { playTone() {}, playNoise() {}, silence() {} },
@@ -54,7 +50,7 @@ export async function playCarryover(graphics) {
       if (staged) {
         const { session } = game.components;
 
-        recorder.render(new Uint8Array(image.data), [
+        recorder.render(browser.bytes, [
           session.active.lives,
           session.alternate.lives,
           session.activePlayerOrdinal,

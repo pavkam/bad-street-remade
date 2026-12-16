@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { drawsOf } from './replays/frame-record.mjs';
+import { compared } from './replays/picture-mode.mjs';
 import { stageCountCases } from './replays/stage-count-cases.mjs';
 import { replayStageCount } from './replays/stage-count.mjs';
+import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's recording of each case (node tools/record-frames.mjs <archive> stage-count) holds, from
 // stage frame 5 on, digests of 32 renders and the screens that stay (the clear, the next card, the game
@@ -14,14 +16,10 @@ const fixture = JSON.parse(
 );
 
 for (const spec of stageCountCases) {
-  for (const graphics of ['cga', 'ega']) {
-    test(`stage count ${spec.id} (${graphics}) is the original's`, async () => {
-      const original = fixture[`${spec.id}/${graphics}`];
-      const played = await replayStageCount(spec, graphics, drawsOf(original.random));
+  test(`stage count ${spec.id} is the original's`, async () => {
+    const original = fixture[`${spec.id}/${RECORDED_HALF}`];
+    const played = await replayStageCount(spec, drawsOf(original.random));
 
-      assert.deepEqual(played.holds, original.holds);
-      assert.deepEqual(played.intervals, original.intervals);
-      assert.equal(played.renders, original.renders);
-    });
-  }
+    assert.deepEqual(compared(played), compared(original));
+  });
 }

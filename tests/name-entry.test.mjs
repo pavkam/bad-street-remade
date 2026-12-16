@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { compared } from './replays/picture-mode.mjs';
 import { nameCases } from './replays/name-cases.mjs';
 import { replayNameEntry } from './replays/name-entry.mjs';
+import { RECORDED_HALF } from './graphics.mjs';
 
 // The original's recording of each case (tools/record-name-entries.mjs) holds, per render, digests of
 // the picture and of the name entry's cursor, byte offset and timeout, the table, and the random draws.
@@ -12,26 +14,24 @@ const fixture = JSON.parse(
 );
 
 for (const spec of nameCases) {
-  for (const graphics of ['cga', 'ega']) {
-    test(`name entry ${spec.id} (${graphics}) is the original's`, async () => {
-      const original = fixture[`${spec.id}/${graphics}`];
-      const played = await replayNameEntry(spec, graphics, original.random);
+  test(`name entry ${spec.id} is the original's`, async () => {
+    const original = fixture[`${spec.id}/${RECORDED_HALF}`];
+    const played = await replayNameEntry(spec, original.random);
 
-      assert.deepEqual(
-        {
-          renders: played.renders,
-          polls: played.polls,
-          table: played.table,
-          nameBytes: played.nameBytes,
-        },
-        {
-          renders: original.renders,
-          polls: original.polls,
-          table: original.table,
-          nameBytes: original.nameBytes,
-        },
-      );
-      assert.deepEqual(played.intervals, original.intervals);
-    });
-  }
+    assert.deepEqual(
+      {
+        renders: played.renders,
+        polls: played.polls,
+        table: played.table,
+        nameBytes: played.nameBytes,
+      },
+      {
+        renders: original.renders,
+        polls: original.polls,
+        table: original.table,
+        nameBytes: original.nameBytes,
+      },
+    );
+    assert.deepEqual(compared(played), compared(original));
+  });
 }

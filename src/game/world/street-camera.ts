@@ -1,4 +1,3 @@
-import { Screen } from '../rendering/screen.js';
 import type { ScrollGate } from '../streets/definition.js';
 import {
   RUN_FOLLOW_STARTS_AT_X,
@@ -9,9 +8,10 @@ import {
 } from './playfield.js';
 
 /** Units across one street column: the camera scrolls whole columns of scenery. */
-const COLUMN_UNITS = Screen.tileSize;
+export const STREET_COLUMN_UNITS = 8;
 /** The street is drawn one screen's width of columns ahead of the camera. */
-const PREFILL_COLUMNS = Screen.tileColumns;
+export const PREFILL_COLUMNS = 40;
+const COLUMN_UNITS = STREET_COLUMN_UNITS;
 
 /** How fast the camera is asked to follow the player, in units per update. */
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;

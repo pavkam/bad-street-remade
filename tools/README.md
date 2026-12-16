@@ -6,7 +6,9 @@ One line per script. Run them from the repository root; `npm run` names are in `
 
 - `build.mjs` (`npm run build`): compiles `src/` to `dist/`, generates the score, street pictures, sprite sizes and picture modules, and bundles the page and `dist/resources.js`.
 - `verify.mjs` (`npm run verify`): build, type check, lint, format check and every test file side by side; the whole output of a run is written to a log file whose path a failure prints.
-- `verify-candidate.mjs` (`npm run verify:candidate`): replays every tape in both profiles against the frozen original observations; no lock, no network.
+- `test-files.mjs`: runs node's test runner on files or globs, as many at once as the machine has cores minus two; the test scripts of `package.json` and `verify` go through it.
+- `check-pictures.mjs` (`npm run check:pictures`): the picture comparison: every test that imports `tests/replays/picture-mode.mjs` or the gameplay suite, with `BADSTR_PICTURES=1`, both profiles, pixels and presentations. `npm run check:rules` is the same tapes without pictures, in CGA.
+- `verify-candidate.mjs` (`npm run verify:candidate`): replays the tape definitions of the evidence tag in both profiles against the frozen original observations; no lock, no network. What it adds to `check:pictures` is only that the definitions come from the tag, which `tests/tag-tape-inputs.test.mjs` holds the game's own to (`record-tag-tape-inputs.mjs` records them), so it runs as a part of `verify:reference` and nowhere else.
 - `verify-reference.mjs` (`npm run verify:reference`, `npm run test:original`): the locked reference run against the evidence tag; read the project README before starting one.
 - `prepare-archive.mjs` (`npm run prepare:archive -- <directory>`) and `verify-archive.mjs` (`npm run verify:archive -- --archive <directory>`): make a checkout of the evidence tag, and run against it the steps of the reference that need nothing else (about a minute). Both, and `verify-reference.mjs`, use `reference/archive.mjs`.
 - `record-name-entries.mjs` (`node tools/record-name-entries.mjs <archive>`): records the original's high-score name entry for the cases of `tests/replays/name-cases.mjs` and requires it equal to `tests/fixtures/name-entry.json` (about 17 s; a step of `verify:archive`).
@@ -30,4 +32,5 @@ One line per script. Run them from the repository root; `npm run` names are in `
 
 - `artwork/`: reads the original's displayed streets and checks the street pictures against them ([README](artwork/README.md)).
 - `reference/`: the replay contract and candidate comparison, the recording of original observations ([observations](reference/observations/README.md)) and the input-only route search ([route-search](reference/route-search/README.md)).
+- `proofs/fault-check.mjs`: changes five rule values in the build (a damage, a percent, a timer, a random bound, a sound cue), one at a time, and shows that the rules check goes red for each.
 - `proofs/hit-extents.mjs`: the exhaustive comparison of the original's hit tests with the game's world-unit form (a few minutes; `tests/hit-extents.test.mjs` runs a reduced domain).

@@ -108,7 +108,7 @@ async function menuSelections() {
     let step = 0;
     let record;
 
-    await runSession('cga', (name, game) => {
+    await runSession((name, game) => {
       const { session, input, labels } = game.components;
 
       if (name === 'menu.ready') {

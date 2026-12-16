@@ -16,7 +16,7 @@ import { RenderPreparation } from './rendering/scene/render-preparation.js';
 import { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
-import { BackgroundWorld } from './world/background.js';
+import { BackgroundWorld } from './rendering/scene/background.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
@@ -30,8 +30,6 @@ import type { HighScores } from './session/high-scores.js';
 import { type RandomInteger, randomInteger as sampleRandomInteger } from './random.js';
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
-import { CgaRenderer } from './rendering/raster/cga.js';
-import { EgaRenderer } from './rendering/raster/ega.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
 import type { StreetRegistry } from './streets/registry.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
@@ -51,8 +49,6 @@ export class GameComponents {
   /** The spawn presets of the game's families, by preset name. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
   readonly spriteRenderer: SpriteRenderer;
-  readonly ega: EgaRenderer;
-  readonly cga: CgaRenderer;
   readonly keyboard: GameKeyboard;
   readonly score: PlayerScore;
   readonly scenes: SceneSetup;
@@ -98,27 +94,17 @@ export class GameComponents {
     this.streets = options.streets ?? ORIGINAL_STREETS;
     const entities = new EntityPool();
 
-    // The scene renderer draws through the profile renderers and the sprite painter, which hold it
-    // in turn, so those two arrive as getters once they exist.
-    const ega = (): EgaRenderer => this.ega;
-    const cga = (): CgaRenderer => this.cga;
+    // The scene renderer draws through the sprite painter, which holds it in turn, so the painter
+    // arrives as a getter once it exists.
     const spriteRenderer = (): SpriteRenderer => this.spriteRenderer;
 
     this.renderer = new SceneRenderer({
       camera: this.camera,
       entities,
-      get ega(): EgaRenderer {
-        return ega();
-      },
-      get cga(): CgaRenderer {
-        return cga();
-      },
       get spriteRenderer(): SpriteRenderer {
         return spriteRenderer();
       },
     });
-    this.ega = new EgaRenderer(this.renderer);
-    this.cga = new CgaRenderer(this.renderer);
     this.spriteRenderer = new SpriteRenderer();
     this.entities = entities;
     this.cast = new Cast(options.families ?? FAMILIES);

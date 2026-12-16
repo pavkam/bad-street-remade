@@ -51,11 +51,36 @@ export interface Pose extends PoseGeometry {
   readonly artScale: number;
 }
 
+/**
+ * The three poses every fighter needs, from which the reaction roles it does not state itself are
+ * filled in: standing (the stance and every step of a walk), hurt (recoil, reel, flinch and the head
+ * thrown overhead) and fallen (lying flat).
+ */
+export interface FighterPoses<Name extends string = string> {
+  readonly stand: Name;
+  readonly hurt: Name;
+  readonly fallen: Name;
+}
+
 /** What a sheet states about its pictures. */
-export interface PoseSheetOptions {
+export interface PoseSheetOptions<Name extends string = string> {
   /** The pictures' resolution, a whole number of times the shipped one (default 1). */
   readonly artScale?: number;
+  /** The reaction roles a sheet does not state take these (a role it does state keeps its own). */
+  readonly fighter?: FighterPoses<Name>;
 }
+
+/** The poses of `FighterPoses` that play the roles of a fighter. */
+const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>> = {
+  stance: 'stand',
+  walkSecond: 'stand',
+  walkThird: 'stand',
+  recoil: 'hurt',
+  grounded: 'fallen',
+  reel: 'hurt',
+  head: 'hurt',
+  flinch: 'hurt',
+};
 
 /** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
 const MAX_HURT_ROWS = 255;
@@ -124,8 +149,13 @@ export type PoseRef = Pose | ReactionRole;
  * that draws nothing.
  */
 export interface PoseDraft {
-  readonly anchor: number;
-  readonly hurt: PoseGeometry['hurt'];
+  /** Where the origin is; the middle of the picture where it is not stated (the feet are under it). */
+  readonly anchor?: number;
+  /**
+   * Where the pose can be hit; the whole picture, from its left edge (behind the origin) to its right
+   * edge and from its lowest line to its top, where it is not stated.
+   */
+  readonly hurt?: PoseGeometry['hurt'];
   /** Gap from the origin to the picture's near edge when facing right. */
   readonly bearing?: number;
   /** Lines between the ground line and the picture's lowest line. */
@@ -152,7 +182,7 @@ export function poseSheet<const Name extends string>(
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
   reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
   pictures?: Readonly<Record<string, IndexedBitmap>>,
-  options: PoseSheetOptions = {},
+  options: PoseSheetOptions<NoInfer<Name>> = {},
 ): PoseSheet<Name> {
   const artScale = options.artScale ?? 1;
 
@@ -169,8 +199,16 @@ export function poseSheet<const Name extends string>(
         sizeOfPicture(pictures[image]);
   const names = Object.keys(poses) as Name[];
 
+  const records = Object.fromEntries(
+    names.map((name) => {
+      const image = pictureOf(folder, name, poses[name], poses);
+
+      return [name, { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale) }];
+    }),
+  ) as Record<Name, Pose>;
+
   for (const name of names) {
-    const { floor, ceiling } = poses[name].hurt;
+    const { floor, ceiling } = records[name].hurt;
 
     // The rules take the hurt heights as rows of one page, with no wrap (`overlapsEntityInteractionVertically`).
     for (const [edge, rows] of [
@@ -185,16 +223,21 @@ export function poseSheet<const Name extends string>(
     }
   }
 
-  const records = Object.fromEntries(
-    names.map((name) => {
-      const image = pictureOf(folder, name, poses[name], poses);
-
-      return [name, { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale) }];
-    }),
-  ) as Record<Name, Pose>;
-
+  const stated = Object.entries(reactions) as [ReactionRole, Name][];
+  const fighter = options.fighter;
+  const filledIn = Object.entries(FIGHTER_ROLES).flatMap(([role, part]) =>
+    fighter === undefined || role in reactions
+      ? []
+      : [[role, fighter[part]] as [ReactionRole, Name]],
+  );
   const reactionPoses = Object.fromEntries(
-    Object.entries(reactions).map(([role, pose]) => [role, records[pose]]),
+    [...filledIn, ...stated].map(([role, pose]) => {
+      if (!(pose in records)) {
+        throw new RangeError(`The ${role} of ${folder} is ${pose}, which is not one of its poses`);
+      }
+
+      return [role, records[pose]];
+    }),
   ) as Partial<Record<ReactionRole, Pose>>;
 
   return { folder, poses: records, reactions: reactionPoses };
@@ -246,10 +289,16 @@ function geometryOf(
     return pose;
   }
 
-  const { anchor, hurt } = pose;
-
   if (image === undefined) {
-    return { anchor, hurt, drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 } };
+    if (pose.anchor === undefined || pose.hurt === undefined) {
+      throw new RangeError('A pose that draws nothing states its anchor and its hurt box');
+    }
+
+    return {
+      anchor: pose.anchor,
+      hurt: pose.hurt,
+      drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 },
+    };
   }
 
   const size = sizeOf(image);
@@ -258,15 +307,23 @@ function geometryOf(
     throw new RangeError(`No bitmap for pose ${image}`);
   }
 
+  const drawn = {
+    bearing: pose.bearing ?? 0,
+    width: pose.width ?? worldUnitsOf(size.width, artScale, image),
+    bottomInset: pose.bottomInset ?? 0,
+    height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
+  };
+  const anchor = pose.anchor ?? Math.floor(drawn.width / 2);
+
   return {
     anchor,
-    hurt,
-    drawn: {
-      bearing: pose.bearing ?? 0,
-      width: pose.width ?? worldUnitsOf(size.width, artScale, image),
-      bottomInset: pose.bottomInset ?? 0,
-      height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
+    hurt: pose.hurt ?? {
+      near: -anchor,
+      far: drawn.width - anchor,
+      floor: drawn.bottomInset,
+      ceiling: drawn.bottomInset + drawn.height,
     },
+    drawn,
   };
 }
 
