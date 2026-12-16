@@ -28,7 +28,6 @@ export const firstStreet = street({
         yield scene.spawn(mafioso, 'First opponent', fromRight);
         yield* arriveAt(scene, reinforcements);
         yield scene.spawn(mafioso, 'Reinforcement', fromRight);
-        scene.resumeAtNextCheckpoint();
       },
     },
     {
@@ -47,7 +46,7 @@ export const firstStreet = street({
 - **timeLimitSeconds** is the countdown when the street is entered, a whole number of seconds from 1 to 999; `street()` throws a `RangeError` for any other.
 - **enemyReach** is how near the player must be, in world units, before the shipped enemies act. **fastMomentum** is about the player: the running-jump momentum fades faster (`GameParameters.jump.momentumDecay`). **strikes** names the player's attacks here: a `family` and whether the player may `sweep`.
 - **panorama** names the picture under [`assets/graphics/panoramas`](../assets/graphics/panoramas); its width is the street's length in world columns.
-- **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on.
+- **checkpoints** are the restart points in the order the player earns them. `at` says where one lies along the street, in percent of its length like every landmark (left out at the opening, which lies at 0); `timePenaltySeconds` is taken off the time limit when a stage starts there (left out: 0); `gate` says where the end gate holds the picture when it is not the street's end. A stage that starts at checkpoint _n_ plays the stretches from _n_ on; the engine earns the next restart point when a stretch ends (the last stretch earns none), so a stretch holds no call for it.
 
 A position is a percent of the street's length with two decimals; the engine turns it into the nearest column (`columnAt` in [encounter.ts](../src/game/streets/encounter.ts)), so two decimals reach every original column. Write each one as a constant of its own above the street.
 
@@ -65,7 +64,6 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 | `do { ... } while (yield repeatWhileEnemiesRemain(cast, label))` | A wave that repeats while an actor of that cast is alive.                                                                                                                                                     |
 | `yield waitForEnemies(cast, label)`                              | Waits until none of that cast is alive.                                                                                                                                                                       |
 | `pauseScrolling()` / `resumeScrolling()`                         | Hold the camera for a fight and release it (`fightCheckpointGuard` is a whole fight).                                                                                                                         |
-| `advanceCheckpoint()` / `resumeAtNextCheckpoint()`               | Earns the next restart point; the second also releases scrolling.                                                                                                                                             |
 | `triggerEnemyTimeouts(cast?)`                                    | Makes lingering enemies (all, or one cast) leave; the player and props are exempt.                                                                                                                            |
 
 The beats of [`src/street.ts`](../src/street.ts): `arriveAt(scene, landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling`. The player enters before the first stretch; the engine does it.

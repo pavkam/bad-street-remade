@@ -53,7 +53,7 @@ export const thirdStreet = street({
         yield scene.spawn(mafioso, 'First checkpoint guard', rushFromRight);
         yield scene.spawn(mafioso, 'Second checkpoint guard', rushFromLeft);
         yield scene.waitForEnemies(mafioso, 'Clear the left facing mafioso', fromRight);
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {
@@ -78,7 +78,7 @@ export const thirdStreet = street({
           guard: 'Karate checkpoint guard',
           cleared: 'Clear the karate guy',
         });
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {
