@@ -138,7 +138,7 @@ export class Encounter extends Script<boolean> {
         SpawnBehavior.Default,
       );
 
-      if (!result.accepted) {
+      if (result === 'retry') {
         return ScriptSignal.Wait;
       }
 
@@ -162,7 +162,7 @@ export class Encounter extends Script<boolean> {
       if (free !== undefined) {
         const result = this.game.entityAssets.initializeEntityFromDescriptor(free, preset, command);
 
-        accepted = result.accepted;
+        accepted = result !== 'retry';
 
         if (accepted && free.role === EntityKind.Player) {
           return ScriptSignal.Pause;
