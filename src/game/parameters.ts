@@ -1,6 +1,7 @@
 /**
  * The values a designer might tune, one documented object per subject. Implementation constants
- * (byte wraps, layout geometry, protocol values) stay beside the code that needs them.
+ * (byte wraps, layout geometry, protocol values) stay beside the code that needs them, and what
+ * decides an enemy's choices stands with the enemy (`choices` in its `actor.ts`).
  *
  * Times are in game updates, a third of a frame each (`src/game/clock.ts` names tick, frame, update
  * and stage second with their ratios), unless a name says seconds. Every value here is the original game's; tests/parameters.test.mjs pins them.
@@ -21,8 +22,6 @@ const parameters = {
   },
 
   stage: {
-    /** A penalty larger than the limit leaves this many seconds; no shipped street reaches it. */
-    minimumPenalizedSeconds: 30,
     /** Game updates in one second on the stage clock, which come to 17 frames (`clock.ts`). */
     updatesPerClockSecond: 50,
     /** The "STAGE n" message stays up this long: 25 frames. */
@@ -72,116 +71,6 @@ const parameters = {
     heldStrike: { healthCost: 1, scoreAward: 25 },
     finishHeldStrike: { healthCost: 3, scoreAward: 550 },
     transformedHit: { healthCost: 1, scoreAward: 20 },
-    /** The shove along the ground after a blow: the shift before each of its three poses. */
-    skid: { launchShift: 67, glideShift: 25, stopShift: 7 },
-    /** The knocked-back victim flies back, and the one pushed away is pushed on: shifts per update. */
-    knockback: { backShift: -2, awayShift: 6 },
-    /** The player's fall to the ground: the height gained (negative is a drop) in each update of the arc. */
-    // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
-    fall: { backRise: [16, 8, 5], seatedArc: [3, 1, 0, -1, -3, -5, -8, -16] },
-  },
-
-  /**
-   * What decides each enemy's choices: how often each thing happens, as percent (`this.chance(45)` is
-   * true in 45 rolls of a hundred, see `Actor.chance`), and how many laps it patrols. Each keeps the
-   * meaning of the move it governs, so a higher number makes that thing likelier. The granny's purse
-   * throw odds, a table by bonus, are in `actors/granny/moves.ts`. A family added from outside brings
-   * its own values and needs no entry here.
-   */
-  enemies: {
-    mafioso: {
-      nearAttack: {
-        /** He lets the player pass without attacking. */
-        declinePercent: 45,
-      },
-      patrol: {
-        /** At the end of a lap he keeps his heading; otherwise he turns around. */
-        keepHeadingPercent: 75,
-        /** A lap ends in an attack instead of patrolling on. */
-        attackPercent: 55,
-        /** He skips the follow-up second strike. */
-        skipSecondStrikePercent: 20,
-        /** Laps patrolled, in all, before he leaves. */
-        patrolLaps: 9,
-      },
-      slowAttack: {
-        /** He skips the repeated fourth strikes. */
-        skipRepeatsPercent: 75,
-      },
-      briefInterruption: {
-        /** He skips the flinch. */
-        skipFlinchPercent: 25,
-      },
-    },
-    scalper: {
-      /** The player is near within this many world units. */
-      nearRange: 60,
-      playerEncounter: {
-        /** He skips the bomb attempt; the bomb and the heart are never both offered. */
-        skipBombPercent: 25,
-      },
-    },
-    gorilla: {
-      /** The player is close enough for the projectile attack within this many world units. */
-      projectileRange: 66,
-      /** The player is close enough to leap at within this many world units. */
-      leapRange: 90,
-      boundaryApproach: {
-        /** He jump-attacks again instead of advancing on the player. */
-        jumpAgainPercent: 50,
-      },
-    },
-    karate: {
-      nearAttack: {
-        /** He keeps rolling at the player instead of firing hand-blasts. */
-        rollInsteadPercent: 5,
-      },
-    },
-    bulldog: {
-      nearAttack: {
-        /** He skips the barking and the two standing turns after the leap. */
-        skipBarkPercent: 75,
-      },
-    },
-    granny: {
-      patrol: {
-        /** Laps patrolled, in all. */
-        patrolLaps: 6,
-      },
-      rewardCheck: {
-        /**
-         * Two successive rolls: the first this likely to land, the second not to, and she shows off the
-         * purse; any other pair declines the show.
-         */
-        showOffPercent: 1,
-      },
-    },
-    basketBaller: {
-      patrol: {
-        /** He throws at once; otherwise he dribbles two more strides before the throw. */
-        throwAtOncePercent: 90,
-      },
-    },
-  },
-
-  /** The waits of the flying pieces and of the actors that reappear, in game updates. */
-  effects: {
-    /** A flying piece keeps moving on its own this long after each vertical step (see `MotionUpdates`). */
-    motionUpdatesAfterStep: 20,
-    /** The recovery waits this many steps before the actor appears, one counted off per pass of its waiting frame. */
-    recoveryWaitSteps: 31,
-    /** The shorter wait that follows once the recovery has restarted. */
-    recoveryRestartWaitSteps: 11,
-    /** A speech bubble drifts this many steps each way. */
-    speechBubbleDriftSteps: 9,
-    /** How far above the street row a speech bubble starts. */
-    speechBubbleStartHeight: 84,
-    /** How far right of the player (in world units) a speech bubble appears. */
-    speechBubbleOffsetUnits: 24,
-    /** The row of the top of the play area: a flying piece that has risen above it is out of play (rows count down the screen). */
-    ceilingRow: 20,
-    /** The height above the street row below which a thrown pickup turns. */
-    pickupTurnHeight: 157,
   },
 
   entities: {
@@ -205,10 +94,10 @@ const parameters = {
   hud: {
     /** The clock flashes below this many seconds. */
     lowTimeSeconds: 10,
-    /** The clock flashes once every this many updates. */
-    lowTimeFlashUpdates: 3,
-    /** The opponent panel waits this long before it looks for another opponent. */
-    opponentSearchDelayUpdates: 9,
+    /** The clock flashes once every this many frames. */
+    lowTimeFlashFrames: 3,
+    /** The opponent panel waits this many frames before it looks for another opponent. */
+    opponentSearchDelayFrames: 9,
   },
 
   menu: {
@@ -227,7 +116,7 @@ const parameters = {
     unrankedScoreWaits: 70,
     /**
      * Each wait of the table lasts this many scene updates; a key or fire is checked between waits.
-     * The table waits this length after name entry (session/high-scores.ts) and after the demo
+     * The table waits this length after name entry (lobby/high-scores.ts) and after the demo
      * (lobby/attract-demo.ts).
      */
     waitUpdates: 3,

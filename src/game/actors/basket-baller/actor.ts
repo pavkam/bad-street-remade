@@ -1,4 +1,3 @@
-import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves } from './moves.js';
 import { type ActionSelection, ActorSignal, Impact, SpawnBehavior } from '../action.js';
@@ -6,8 +5,13 @@ import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { Interruption } from '../../entities/pool.js';
 
-/** What decides this enemy's choices (see `GameParameters.enemies`). */
-const choices = GameParameters.enemies.basketBaller;
+/** What decides this enemy's choices; odds are percent: `chance(45)` is true in 45 rolls of a hundred. */
+export const choices = {
+  patrol: {
+    /** He throws at once; otherwise he dribbles two more strides before the throw. */
+    throwAtOncePercent: 90,
+  },
+} as const;
 
 /** Owns its behavior methods and mutable action context. */
 export class BasketBallerActor extends CombatantActor {

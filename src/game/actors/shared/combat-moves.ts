@@ -27,12 +27,15 @@ const SHAKE_OFF = [
   step('recoil', { hold: 3 }),
 ] as const;
 
-/** The player's fall to the ground: vertical steps (negative is up) of each update of the arc. */
-const fall = GameParameters.reactions.fall;
+/** The player's fall to the ground: the height gained (negative is a drop) in each update of the arc. */
+// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- the original's heights, one per update
+const fall = { backRise: [16, 8, 5], seatedArc: [3, 1, 0, -1, -3, -5, -8, -16] } as const;
 
 /** The knocked-back actor flies back, lands, slides while the attacker holds on, then gets up. */
 const KNOCKBACK = {
-  ...GameParameters.reactions.knockback,
+  /** The victim flies back, and the one pushed away is pushed on: shifts per update. */
+  backShift: -2,
+  awayShift: 6,
   /** The player's pose whose anchor the pushed-away victim lines up with (the original reads the player's table). */
   awayPose: player.Crouch,
   knockedBack: step('reel', { hold: 2, ground: true }),
@@ -48,13 +51,13 @@ const KNOCKBACK = {
 const SKID = {
   launch: {
     frame: step('reel', { hold: 2 }),
-    shiftBefore: GameParameters.reactions.skid.launchShift,
+    shiftBefore: 67,
   },
   glide: {
     frame: step('reel', { hold: 2 }),
-    shiftBefore: GameParameters.reactions.skid.glideShift,
+    shiftBefore: 25,
   },
-  stop: { frame: step('reel', { hold: 2 }), shiftBefore: GameParameters.reactions.skid.stopShift },
+  stop: { frame: step('reel', { hold: 2 }), shiftBefore: 7 },
   recover: step('stance', { ground: true }),
 } as const;
 

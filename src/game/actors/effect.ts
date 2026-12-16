@@ -1,4 +1,3 @@
-import { GameParameters } from '../parameters.js';
 import { RECOVERY_MOVES } from './shared/recovery-moves.js';
 import { partnerOf } from '../entities/pool.js';
 import { requiredAt } from '../required.js';
@@ -13,6 +12,15 @@ const FLYING_PIECE_DROPS: readonly number[] = Object.values({
   slow: 10,
   slowest: 6,
 });
+
+/** A flying piece keeps moving on its own for this many updates after each vertical step (see `MotionUpdates`). */
+const MOTION_UPDATES_AFTER_STEP = 20;
+/** The top of the play area: a flying piece that has risen above this row is out of play (rows count down the screen). */
+const CEILING_ROW = 20;
+/** The recovery waits this many steps before the actor appears, one counted off per pass of its waiting frame. */
+const RECOVERY_WAIT_STEPS = 31;
+/** The shorter wait that follows once the recovery has restarted. */
+const RECOVERY_RESTART_WAIT_STEPS = 11;
 
 /** Shared behavior for this actor family. */
 export abstract class EffectActor extends Actor {
@@ -84,7 +92,7 @@ export abstract class EffectActor extends Actor {
 
   /** Whether the actor has risen above the ceiling row (rows count down the screen, so smaller is higher). */
   isAboveHighRowLimit(): boolean {
-    return this.state.y < GameParameters.effects.ceilingRow;
+    return this.state.y < CEILING_ROW;
   }
 
   /** Moves the actor by the current vertical motion step (wrapping within a page) and restarts its motion phase. */
@@ -93,18 +101,18 @@ export abstract class EffectActor extends Actor {
 
     // A ball that drops past the page's bottom row comes back at its top.
     actor.y = wrapPage(requiredAt(FLYING_PIECE_DROPS, phase) + actor.y);
-    actor.motion.updatesLeft = GameParameters.effects.motionUpdatesAfterStep;
+    actor.motion.updatesLeft = MOTION_UPDATES_AFTER_STEP;
   }
 
   beginRecovery(): void {
     this.game.shared.recovery = {
       x: this.state.x,
-      ticksRemaining: GameParameters.effects.recoveryWaitSteps,
+      ticksRemaining: RECOVERY_WAIT_STEPS,
     };
   }
 
   restartRecoveryCountdown(): void {
-    this.game.shared.recovery.ticksRemaining = GameParameters.effects.recoveryRestartWaitSteps;
+    this.game.shared.recovery.ticksRemaining = RECOVERY_RESTART_WAIT_STEPS;
   }
 
   advanceRecovery(): { ticksRemaining: number; finished: boolean } {

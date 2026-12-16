@@ -214,7 +214,7 @@ const OWNER_KINDS = {
   'props/thrown-object-moves': EntityKind.Bomb,
 };
 
-// The odds and lap counts moved out of the moves into `GameParameters.enemies`, as percent. The pins
+// The odds and lap counts moved out of the moves into the enemy's `choices` (its actor.ts), as percent. The pins
 // hash the moves as they were, with each odds as the draw's threshold (percent p was the threshold
 // 200 - 2p) at its place among the move's fields: [move, field, after which field (null: first),
 // the tuning's path, its form].
@@ -264,11 +264,6 @@ const RECORDED_TUNING = {
   ],
 };
 
-/** A family's folder name as its key in `GameParameters.enemies` (basket-baller: basketBaller). */
-function camelCase(folder) {
-  return folder.replace(/-(\w)/g, (_, letter) => letter.toUpperCase());
-}
-
 /** The moves with the odds and counts of the family's tuning put back where the pins recorded them. */
 async function withRecordedTuning(module, moves) {
   const entries = RECORDED_TUNING[module];
@@ -277,8 +272,9 @@ async function withRecordedTuning(module, moves) {
     return moves;
   }
 
-  const { GameParameters } = await import('../../../dist/game/parameters.js');
-  const tuning = GameParameters.enemies[camelCase(module.replace('/moves', ''))];
+  const { choices: tuning } = await import(
+    `../../../dist/game/actors/${module.replace('/moves', '')}/actor.js`
+  );
   let result = { ...moves };
 
   for (const [move, field, after, [group, name], form, create] of entries) {

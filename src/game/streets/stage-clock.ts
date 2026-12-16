@@ -21,12 +21,8 @@ export class StageClock {
       );
     }
 
-    // The registry has refused any limit that is not a whole number of tens of seconds.
-    const { timeLimitSeconds: limit } = street;
-    const { timePenaltySeconds: penalty } = restartPoint;
-
-    this.secondsRemaining =
-      limit >= penalty ? limit - penalty : GameParameters.stage.minimumPenalizedSeconds;
+    // `street()` refuses a street whose penalties leave nothing of its limit.
+    this.secondsRemaining = street.timeLimitSeconds - restartPoint.timePenaltySeconds;
   }
 
   /** Updates pass: the countdown to the next second runs down, to zero and no further. */

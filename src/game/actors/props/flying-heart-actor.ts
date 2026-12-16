@@ -12,6 +12,9 @@ import { Interruption } from '../../entities/pool.js';
 /** A heart's own sheet has two drawings that its hover and bob alternate between. */
 const HeartImage = { First: 'thrownFirst', Second: 'thrownSecond' } as const;
 
+/** The height above the street row below which a heart that nobody took rises again. */
+const PICKUP_TURN_HEIGHT = 157;
+
 /** The moves of a heart: it hovers, bobs and waits for the player to touch it. */
 export const moves = {
   collectableApproach: {
@@ -94,7 +97,7 @@ export class FlyingHeartActor extends EffectActor {
 
   /** Whether the actor has dropped below the height at which a thrown pickup turns. */
   private isPastPickupTurnHeight(): boolean {
-    return STREET_ROW - this.state.y < GameParameters.effects.pickupTurnHeight;
+    return STREET_ROW - this.state.y < PICKUP_TURN_HEIGHT;
   }
 
   private restorePlayerHealth(): void {

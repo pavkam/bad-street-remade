@@ -1,12 +1,20 @@
-import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { Interruption } from '../../entities/pool.js';
 
-/** What decides this enemy's choices (see `GameParameters.enemies`). */
-const choices = GameParameters.enemies.gorilla;
+/** What decides this enemy's choices; odds are percent: `chance(45)` is true in 45 rolls of a hundred. */
+export const choices = {
+  /** The player is close enough for the projectile attack within this many world units. */
+  projectileRange: 66,
+  /** The player is close enough to leap at within this many world units. */
+  leapRange: 90,
+  boundaryApproach: {
+    /** He jump-attacks again instead of advancing on the player. */
+    jumpAgainPercent: 50,
+  },
+} as const;
 
 /** Owns its behavior methods and mutable action context. */
 export class GorillaActor extends CombatantActor {

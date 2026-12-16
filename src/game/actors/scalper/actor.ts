@@ -1,4 +1,3 @@
-import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -14,8 +13,15 @@ const CENTER_SIDE_X = 158;
 /** Where the scalper's carrier re-enters on the right. */
 const CARRIER_RIGHT_ENTRY_X = 479;
 
-/** What decides this enemy's choices (see `GameParameters.enemies`). */
-const choices = GameParameters.enemies.scalper;
+/** What decides this enemy's choices; odds are percent: `chance(45)` is true in 45 rolls of a hundred. */
+export const choices = {
+  /** The player is near within this many world units. */
+  nearRange: 60,
+  playerEncounter: {
+    /** He skips the bomb attempt; the bomb and the heart are never both offered. */
+    skipBombPercent: 25,
+  },
+} as const;
 
 /** Shared behavior for this actor family. */
 export abstract class ScalperBaseActor extends Actor {
