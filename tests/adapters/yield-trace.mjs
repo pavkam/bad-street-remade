@@ -70,6 +70,8 @@ const INLINED_HELPERS = new Set([
   'playerFacesRight',
   // Installs the same reaction the scripts used to install with react.
   'leaveAtScreenEdge',
+  // Installs the reaction that the scripts installed with react, its test setting its own response.
+  'whenHoldEnds',
 ]);
 
 /**
