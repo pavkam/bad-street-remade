@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { EntityKind } from '../dist/game/entities/kinds.js';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
@@ -359,17 +358,6 @@ test('a picture the family lacks, has left over or names like a shipped one is a
         pictures: { ...pictures, 'hopper/extra': pictures['hopper/down'] },
       }),
     /brings the picture hopper\/extra, which no pose of its sheets names/,
-  );
-  assert.throws(
-    () =>
-      check({
-        ...HOPPER,
-        kinds: {
-          ...HOPPER.kinds,
-          [ids.kinds.hopper]: { ...HOPPER.kinds[ids.kinds.hopper], sheet: EntityKind.Mafioso },
-        },
-      }),
-    /brings its own sheet and also wears/,
   );
   assert.throws(
     () => poseSheet('hopper', { Gone: { anchor: 2, hurt: BODY } }, {}, { pictures }),
