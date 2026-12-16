@@ -17,10 +17,10 @@ export function scheduleFixture(variant, checkpoint, scenario) {
   let tick = 0;
   let recordedColumn = 0;
   let allocations = 0;
-  const capacity = game.entities.findSpawnEntity.bind(game.entities);
+  const capacity = game.entities.lowestFreeEntityWithRoom.bind(game.entities);
   const allocate = game.entityAssets.initializeEntityFromDescriptor.bind(game.entityAssets);
 
-  game.entities.findSpawnEntity = () => {
+  game.entities.lowestFreeEntityWithRoom = () => {
     // Force short stalls even in waves whose asset mix never fills the shared pool.
     const result = scenario === 'backpressure' && tick % 37 < 3 ? undefined : capacity();
 

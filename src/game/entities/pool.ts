@@ -329,8 +329,12 @@ export class EntityPool {
     entity.standing = undefined;
   }
 
-  /** The highest free slot (an unused role), the launch's search; the original search includes slot zero. */
-  findFreeEntity(): Entity | undefined {
+  /**
+   * The highest free slot, which an actor takes for what it launches (a thrown piece, an arm, a blade);
+   * unlike the street's search it may take slot zero. The slots update from the highest down, so a piece
+   * launched into a slot above its launcher's has had its turn of this update and first acts in the next.
+   */
+  highestFreeEntity(): Entity | undefined {
     for (const entity of this.allSlots()) {
       if (entity.role === undefined) {
         return entity;
@@ -391,10 +395,11 @@ export class EntityPool {
   }
 
   /**
-   * The entity a new actor takes: the first free one, unless MAX_ROOM_HOLDERS actors already
-   * use the room of the street. Spawned actors fill the pool from the front (the lowest free slot).
+   * The lowest free slot, which the street's encounters take for the actors they spawn: the pool fills
+   * from the front, and none is given while MAX_ROOM_HOLDERS actors already use the room of the street.
+   * The two searches differ as the original's two do; the recorded plays pin each of them.
    */
-  findSpawnEntity(): Entity | undefined {
+  lowestFreeEntityWithRoom(): Entity | undefined {
     let owners = 0;
 
     for (const entity of this.allSlots()) {

@@ -569,10 +569,14 @@ function scenarios(seeds) {
 
 /**
  * The argument that names an entity to the game's spawn: builds before #1063 took the slot number, later
- * ones take the record, and their pool hands out the free record to spawn into (`findSpawnEntity`).
+ * ones take the record, and their pool hands out the free record to spawn into (`lowestFreeEntityWithRoom`, earlier `findSpawnEntity`).
  */
 function slotOrRecord(game, slot) {
-  return typeof game.entities.findSpawnEntity === 'function' ? game.entities.slot(slot) : slot;
+  const takesRecord =
+    typeof game.entities.lowestFreeEntityWithRoom === 'function' ||
+    typeof game.entities.findSpawnEntity === 'function';
+
+  return takesRecord ? game.entities.slot(slot) : slot;
 }
 
 /** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
