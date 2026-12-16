@@ -405,10 +405,14 @@ const RECORDED_FIGHT_CLOUD_KEYS = {
   spinInFightCloud: 'curlSpin',
 };
 
-/** The shared combat moves with the transformed hit's fight cloud keys under their recorded names. */
+/**
+ * The shared combat moves with the transformed hit's fight cloud keys under their recorded names, and
+ * the restore with the artwork it was told to give back by name (the transformation carries it now).
+ */
 export function recordedCombatMoves(combat) {
   return {
     ...combat,
+    restoreTransformedAsset: { restoreVariant: 'untransformed', ...combat.restoreTransformedAsset },
     transformedHitReaction: Object.fromEntries(
       Object.entries(combat.transformedHitReaction).map(([key, value]) => [
         RECORDED_FIGHT_CLOUD_KEYS[key] ?? key,
