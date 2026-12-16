@@ -89,6 +89,8 @@ export function recordedHeightFrame(actor) {
 
 /** Give an actor a recorded height frame (a pin that starts from an arbitrary state). */
 export function setRecordedHeightFrame(actor, value) {
-  actor.onFloorLine = value !== 0;
+  // Only the player can stand on the floor line; the original's other actors held a frame the game no
+  // longer keeps, which the tracked value stands for.
+  actor.onFloorLine = value !== 0 && actor.artwork === ArtworkVariant.Player;
   HEIGHT_FRAMES.set(actor, value);
 }
