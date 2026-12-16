@@ -32,18 +32,19 @@ export class GorillaAttackActor extends EffectActor {
     const move = moves.spinBanana;
 
     this.game.renderer.drawPropWithSingleLines();
-    this.chooseRandomHeightPhase();
+    const phase = this.chooseRandomHeightPhase();
+
     this.copyLinkedMovementFacing();
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {
       if (!this.isAboveHighRowLimit()) {
-        this.applyRandomHeightOffsetAndResetMotionPhase();
+        this.applyRandomHeightOffsetAndResetMotionPhase(phase);
         this.face('forward');
         yield this.presentFrame(move.forwardSpin);
 
         if (!this.strike(move.hit) && !this.isAboveHighRowLimit()) {
-          this.applyRandomHeightOffsetAndResetMotionPhase();
+          this.applyRandomHeightOffsetAndResetMotionPhase(phase);
           this.face('backward');
           yield this.presentFrame(move.backwardSpin);
 
