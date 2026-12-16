@@ -1,7 +1,7 @@
 import { gorilla } from '../game/actors/gorilla/gorilla.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
-import { scalper } from '../game/actors/scalper/scalper.js';
+import { scalper } from '../game/actors/scalper.js';
 import {
   arriveAt,
   fightCheckpointGuard,

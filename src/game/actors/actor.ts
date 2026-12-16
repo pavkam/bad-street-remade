@@ -120,7 +120,7 @@ export type Starts = Readonly<Record<string, Start>>;
 
 /**
  * One actor drives one slot (its slot in the pool) with a running script. A family extends it
- * (through CombatantActor, EffectActor or ScalperBaseActor) and writes the hooks; its moves call the
+ * (through CombatantActor or EffectActor, or directly) and writes the hooks; its moves call the
  * verbs. The engine side, `ActorEngine` in `actor-engine.ts`, is how the roster runs the script; families
  * do not call it.
  */
