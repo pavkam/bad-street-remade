@@ -1,6 +1,10 @@
 // Compares two builds of the game under injected impacts and signals.
 //
-//   node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]...
+//   node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]... [--dropped-field name]...
+//
+// --dropped-field name: a field the new build no longer has (a value that moved into a part, a counter
+// that went). It is left out of every row of both builds and named in the result, so the baseline build
+// stays as it was; repeat the option for several fields.
 //
 // --new-unit field=N: the new build holds that entity field N times larger than the old one (a change of
 // unit, such as projectedX in world units instead of pixels). Its value is divided by N before it is
@@ -139,6 +143,9 @@ function valuesByName(members, omitted = []) {
  */
 let recordedForm = (entity) => entity;
 
+/** Fields the new build no longer has (see --dropped-field): left out of every row, both builds'. */
+let droppedFields = new Set();
+
 /** How the build being run words an error in the form the recordings hold (its adapter's `recordedError`). */
 let recordedError = (message) => message;
 
@@ -157,6 +164,10 @@ function rowOf(entity) {
   const recorded = recordedForm(entity);
 
   for (const [key, value] of Object.entries(recorded)) {
+    if (droppedFields.has(key)) {
+      continue;
+    }
+
     // The heading of an actor that is not moving: the old build keeps it beside the rate, the new one
     // holds one signed speed and has no side at 0. Nothing reads it (docs/removed-actor-routines.md).
     if (key === 'movingLeft' && recorded.motionRate === 0) {
@@ -521,6 +532,18 @@ function scenarios(seeds) {
   return list;
 }
 
+/**
+ * The argument that names an entity to the game's spawn: builds before #1063 took the slot number, later
+ * ones take the record (their parameter is called `actor`).
+ */
+function slotOrRecord(game, slot) {
+  return /^\s*initializeEntityFromDescriptor\(\s*actor\b/.test(
+    String(game.entityAssets.initializeEntityFromDescriptor),
+  )
+    ? game.entities.slot(slot)
+    : slot;
+}
+
 /** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
 function spawnScenarios(oldBuild) {
   const list = [];
@@ -547,12 +570,13 @@ function spawnScenarios(oldBuild) {
 
               try {
                 const spawned = game.entityAssets.initializeEntityFromDescriptor(
-                  1,
+                  slotOrRecord(game, 1),
                   build.presets[presetName],
                   behavior,
                 );
 
-                if (!spawned.initialized) {
+                // Builds before #1063 answer with an object, later ones with a word.
+                if (!(spawned.initialized ?? spawned === 'spawned')) {
                   return ['not initialized'];
                 }
               } catch (error) {
@@ -646,7 +670,7 @@ const [oldDirectory, newDirectory, ...options] = process.argv.slice(2);
 
 if (!oldDirectory || !newDirectory) {
   console.error(
-    'Usage: node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]',
+    'Usage: node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N] [--dropped-field name]',
   );
   process.exit(2);
 }
@@ -668,6 +692,10 @@ const newUnits = new Map(
 
     return [[field, Number(factor)]];
   }),
+);
+
+droppedFields = new Set(
+  options.flatMap((option, at) => (option === '--dropped-field' ? [String(options[at + 1])] : [])),
 );
 const [oldBuild, newBuild] = await Promise.all([load(oldDirectory), load(newDirectory)]);
 
@@ -791,6 +819,23 @@ for (const scenario of differing.slice(0, REPORTED)) {
   console.log(
     `${scenario.id}: ${firstDifference(runOn(oldBuild, scenario, true), runOn(newBuild, scenario, true))}`,
   );
+}
+
+// Count the differences by the kind of scenario before naming a cause: only the first few are printed.
+const byKind = new Map();
+
+for (const scenario of differing) {
+  const kind = scenario.id.split(' ').slice(0, 2).join(' ');
+
+  byKind.set(kind, (byKind.get(kind) ?? 0) + 1);
+}
+
+for (const [kind, count] of byKind) {
+  console.log(`differ: ${count} ${kind}`);
+}
+
+if (droppedFields.size > 0) {
+  console.log(`dropped fields, left out of both builds: ${[...droppedFields].join(' ')}`);
 }
 
 console.log(`not played: ${notPlayed.size}`);

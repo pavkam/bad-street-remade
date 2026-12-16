@@ -29,7 +29,11 @@ function outcomes(game, bodies) {
             name,
             attackerGround,
             targetGround,
-            game.geometry.overlapsEntityInteractionVertically(0, 1, reach),
+            game.geometry.overlapsEntityInteractionVertically(
+              game.entities.slot(0),
+              game.entities.slot(1),
+              reach,
+            ),
           ]);
         }
       }

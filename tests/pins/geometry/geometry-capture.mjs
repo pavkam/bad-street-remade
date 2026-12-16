@@ -19,7 +19,7 @@ import {
   trackStoppedHeading,
 } from '../../adapters/recorded/recorded-entity.mjs';
 import { recordedLane, variantAt } from '../../adapters/recorded/recorded-variants.mjs';
-import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/entities/pool.js';
+import { FLOOR_ROW, LANE_BAND_HEIGHT } from '../../../dist/game/world/playfield.js';
 import { boundaryResponseHeldOf, responseCountOf } from '../../adapters/session-probe.mjs';
 
 // Records the results of entity geometry, movement and render-geometry decisions over a fixed
@@ -187,21 +187,28 @@ function state(game) {
 const ACTIONS = {
   horizontalOverlap: (game, random) =>
     game.geometry.overlapsEntityInteractionHorizontally(
-      random(5),
-      random(5),
+      game.entities.slot(random(5)),
+      game.entities.slot(random(5)),
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   verticalOverlap: (game, random) =>
     game.geometry.overlapsEntityInteractionVertically(
-      random(5),
-      random(5),
+      game.entities.slot(random(5)),
+      game.entities.slot(random(5)),
       RECORDED_INTERACTIONS[random(INTERACTIONS)],
     ),
   nearAnchor: (game, random) =>
-    game.geometry.measureNearAnchor(random(5), poseOfRecordedFrame(frame(random))),
+    game.geometry.measureNearAnchor(
+      game.entities.slot(random(5)),
+      poseOfRecordedFrame(frame(random)),
+    ),
   farAnchor: (game, random) =>
-    game.geometry.measureFarAnchor(random(5), poseOfRecordedFrame(frame(random))),
-  frameFromHeight: (game, random) => game.geometry.updateFloorStanding(random(5)),
+    game.geometry.measureFarAnchor(
+      game.entities.slot(random(5)),
+      poseOfRecordedFrame(frame(random)),
+    ),
+  frameFromHeight: (game, random) =>
+    game.geometry.updateFloorStanding(game.entities.slot(random(5))),
   scrollLeft: (game, random) => game.motion.scrollActorsLeft(random(60)),
   advanceMotion: (game) => game.motion.advanceEntityHorizontalMotionAndFacing(),
   snapshotGeometry: (game) => game.motion.snapshotEntityGeometryAndFacing(),
@@ -224,8 +231,8 @@ function extents(game) {
     candidate.seen.projectedX = 0;
     setRecordedFrames(candidate, { geometry: candidateFrame });
     const horizontal = game.geometry.overlapsEntityInteractionHorizontally(
-      0,
-      1,
+      game.entities.slot(0),
+      game.entities.slot(1),
       RECORDED_INTERACTIONS[0],
     );
 
@@ -236,7 +243,13 @@ function extents(game) {
     for (let height = 0; height < 256; height++) {
       actor.seen.groundRow = height;
 
-      if (game.geometry.overlapsEntityInteractionVertically(0, 1, RECORDED_INTERACTIONS[0])) {
+      if (
+        game.geometry.overlapsEntityInteractionVertically(
+          game.entities.slot(0),
+          game.entities.slot(1),
+          RECORDED_INTERACTIONS[0],
+        )
+      ) {
         edges.push(height);
       }
     }
@@ -256,7 +269,7 @@ export function captureGeometry() {
   const game = new GameComponents(() => 0);
 
   trackHitResponse(game);
-  trackStoppedHeading(game.motion, game.entities);
+  trackStoppedHeading(game.motion);
   const random = lcg(223);
   const chains = Object.fromEntries(
     Object.keys(ACTIONS).map((name) => [name, createHash('sha256')]),

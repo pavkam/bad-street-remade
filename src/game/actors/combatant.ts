@@ -180,12 +180,12 @@ export abstract class CombatantActor extends Actor {
       linked.seen.facing === Facing.Right
         ? this.state.blow.strikerAnchorX +
           this.state.blow.anchorShift -
-          this.game.geometry.measureNearAnchor(this.slot, pose) -
+          this.game.geometry.measureNearAnchor(this.state, pose) -
           ownX
         : this.state.blow.strikerAnchorX +
           heldArtwork(linked).width -
           this.state.blow.anchorShift -
-          this.game.geometry.measureFarAnchor(this.slot, pose) -
+          this.game.geometry.measureFarAnchor(this.state, pose) -
           ownX;
 
     this.state.horizontalDelta = wrapStep(this.state.horizontalDelta + correction);

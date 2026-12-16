@@ -17,7 +17,7 @@ interface ActorActionEnvironment {
 /** Only schedules actors; each actor owns its requests, lifecycle, decisions and animation. */
 /** What the scheduler needs of the game: the actors and their pool and assets, the player and the streets. */
 export interface ActorSchedulerContext {
-  readonly actors: Pick<ActorRoster, 'create'>;
+  readonly actors: Pick<ActorRoster, 'of'>;
   readonly entities: Pick<EntityPool, 'slot' | 'inUse'>;
   readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly entityAssets: Pick<EntityAssets, 'releaseEntityAssetStorage'>;
@@ -30,14 +30,14 @@ export class ActorScheduler {
   createEntityActionServices(environment: ActorActionEnvironment): ActorServices {
     return {
       controls: environment.controls,
-      releaseAsset: (slot) => this.game.entityAssets.releaseEntityAssetStorage(slot),
+      releaseAsset: (actor) => this.game.entityAssets.releaseEntityAssetStorage(actor),
       redrawLives: () => environment.redrawLives(),
     };
   }
 
   advanceEntityActionFrames(services: ActorServices): void {
-    for (const { slot } of this.game.entities.inUse()) {
-      advanceAnimation(this.game.actors.create(slot), services);
+    for (const entity of this.game.entities.inUse()) {
+      advanceAnimation(this.game.actors.of(entity), services);
     }
 
     const decay = this.game.streets.definition(this.game.session.active.streetId).fastMomentum

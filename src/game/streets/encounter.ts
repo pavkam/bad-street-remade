@@ -54,7 +54,7 @@ export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
   readonly entities: Pick<
     EntityPool,
-    'checkSpawnCapacityAndFindSlot' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
+    'findSpawnEntity' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
   >;
   readonly entityAssets: Pick<EntityAssets, 'initializeEntityFromDescriptor'>;
   readonly session: Pick<PlayerSession, 'active'>;
@@ -126,19 +126,19 @@ export class Encounter extends Script<boolean> {
 
   spawnPlayer(_label: string): ScriptSignal {
     return this.retry(() => {
-      const free = this.game.entities.checkSpawnCapacityAndFindSlot();
+      const free = this.game.entities.findSpawnEntity();
 
-      if (!free.available) {
+      if (free === undefined) {
         return ScriptSignal.Wait;
       }
 
       const result = this.game.entityAssets.initializeEntityFromDescriptor(
-        free.slot,
+        free,
         SpawnPreset.Player,
         SpawnBehavior.Default,
       );
 
-      if (!result.accepted) {
+      if (result === 'retry') {
         return ScriptSignal.Wait;
       }
 
@@ -156,19 +156,15 @@ export class Encounter extends Script<boolean> {
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
-      const free = this.game.entities.checkSpawnCapacityAndFindSlot();
+      const free = this.game.entities.findSpawnEntity();
       let accepted = false;
 
-      if (free.available) {
-        const result = this.game.entityAssets.initializeEntityFromDescriptor(
-          free.slot,
-          preset,
-          command,
-        );
+      if (free !== undefined) {
+        const result = this.game.entityAssets.initializeEntityFromDescriptor(free, preset, command);
 
-        accepted = result.accepted;
+        accepted = result !== 'retry';
 
-        if (accepted && this.game.entities.items[free.slot]?.role === EntityKind.Player) {
+        if (accepted && free.role === EntityKind.Player) {
           return ScriptSignal.Pause;
         }
       }

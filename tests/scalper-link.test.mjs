@@ -26,7 +26,8 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   game.session.active.streetId = 1;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
-  const spawn = (slot, preset) => game.entityAssets.initializeEntityFromDescriptor(slot, preset);
+  const spawn = (slot, preset) =>
+    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(slot), preset);
 
   spawn(0, SpawnPreset.Player);
   spawn(scalperAt, SpawnPreset.Scalper);
@@ -136,7 +137,7 @@ const SCENARIOS = {
     const counted = count(scalper, 1);
 
     // The strike's reach is not under test, only what a strike writes into the struck actor.
-    game.geometry.findEntityForInteraction = () => ({ found: true, slot: 1 });
+    game.geometry.findEntityForInteraction = () => game.entities.slot(1);
     const struck = player.strike({ definition: InteractionId.Knockdown, anchor: null });
 
     return [...counted, struck, scalper.forgetEncounter()];
@@ -147,7 +148,7 @@ const SCENARIOS = {
     scalper,
     bomb,
   }) => {
-    game.geometry.findEntityForInteraction = () => ({ found: true, slot: 1 });
+    game.geometry.findEntityForInteraction = () => game.entities.slot(1);
     const struck = bomb.strike({ definition: InteractionId.Knockdown, anchor: null });
 
     return [struck, scalper.forgetEncounter(), scalper.forgetEncounter()];
@@ -177,7 +178,7 @@ const SCENARIOS = {
     const counted = count(scalper, 1);
 
     scalper.remove();
-    game.entityAssets.initializeEntityFromDescriptor(1, SpawnPreset.Scalper);
+    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), SpawnPreset.Scalper);
 
     return [...counted, game.actors.get(1).forgetEncounter()];
   },

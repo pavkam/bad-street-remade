@@ -16,9 +16,8 @@ const HEIGHT_FRAMES = new WeakMap();
 
 const update = EntityGeometry.prototype.updateFloorStanding;
 
-EntityGeometry.prototype.updateFloorStanding = function (slot) {
-  update.call(this, slot);
-  const actor = this.entities.slot(slot);
+EntityGeometry.prototype.updateFloorStanding = function (actor) {
+  update.call(this, actor);
   const variant = actor.artwork;
 
   if (variant === undefined || variant === ArtworkVariant.Player) {
@@ -41,15 +40,14 @@ EntityGeometry.prototype.updateFloorStanding = function (slot) {
 for (const name of ['initializeEntityFromDescriptor', 'replaceEntityAssetVariant']) {
   const original = EntityAssets.prototype[name];
 
-  EntityAssets.prototype[name] = function (slot, ...rest) {
-    const actor = this.entities.slot(slot);
+  EntityAssets.prototype[name] = function (actor, ...rest) {
     const before = HEIGHT_FRAMES.get(actor);
 
     HEIGHT_FRAMES.delete(actor);
-    const result = original.call(this, slot, ...rest);
+    const result = original.call(this, actor, ...rest);
 
     // A refused request leaves the record as it was, and so its height frame.
-    if (result === false || result?.initialized === false) {
+    if (result === false || result === 'dropped' || result === 'retry') {
       if (before !== undefined) {
         HEIGHT_FRAMES.set(actor, before);
       }

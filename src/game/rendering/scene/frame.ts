@@ -32,12 +32,8 @@ import { requiredAt, toByte } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import { UNINITIALIZED_POSE_GEOMETRY } from '../../actors/sheets.js';
-import {
-  type Entity,
-  type EntityPool,
-  heldArtwork,
-  LANE_BAND_HEIGHT,
-} from '../../entities/pool.js';
+import { type Entity, type EntityPool, heldArtwork } from '../../entities/pool.js';
+import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { RenderPreparation } from './render-preparation.js';

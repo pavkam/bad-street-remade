@@ -71,8 +71,15 @@ test('a signal nobody knows stops the same way', () => {
 });
 
 test('a start nobody declares stops, and a declared start its class does not read stops too', () => {
-  const start = (family, behavior) =>
-    stage(family).game.entityAssets.initializeEntityFromDescriptor(2, PEBBLE_PRESET, behavior);
+  const start = (family, behavior) => {
+    const { game } = stage(family);
+
+    return game.entityAssets.initializeEntityFromDescriptor(
+      game.entities.slot(2),
+      PEBBLE_PRESET,
+      behavior,
+    );
+  };
 
   assert.throws(
     () => start(lurkers, 'bogus'),
@@ -102,7 +109,8 @@ test('every shipped class stops on a declared start it does not read, naming its
     const { game } = startCast({ families, cast: [] });
 
     assert.throws(
-      () => game.entityAssets.initializeEntityFromDescriptor(2, preset, 'unread'),
+      () =>
+        game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(2), preset, 'unread'),
       /has no start named 'unread'/,
       preset,
     );
