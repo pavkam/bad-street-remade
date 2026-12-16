@@ -40,6 +40,11 @@ const bounds: Region = {
   bottom: HEIGHT,
 };
 
+/** The picture's pixels across the given scene columns. */
+export function columnToPicture(columns: number): number {
+  return columns * PIXELS_PER_COLUMN;
+}
+
 export const Screen = {
   width: WIDTH,
   height: HEIGHT,

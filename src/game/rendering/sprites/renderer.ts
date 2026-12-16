@@ -1,5 +1,5 @@
-import { Screen } from '../screen.js';
-import { columnToPicture, SPRITE_ORIGIN } from '../../world/projection.js';
+import { columnToPicture, Screen } from '../screen.js';
+import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { TileRectangle } from '../tiles.js';
