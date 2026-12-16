@@ -2,7 +2,6 @@ import { Screen } from '../screen.js';
 import { HudView } from '../../ui/hud-view.js';
 import { hudInk, hudLayout } from '../../ui/hud-layout.js';
 import { screenText } from '../../ui/screen-text.js';
-import { TileGrid } from '../video-format.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
@@ -13,7 +12,6 @@ import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
 import { Ink } from '../palette.js';
 import type { TileContext } from '../tiles.js';
-import { EDGE_MASK } from './edge-mask.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
@@ -60,13 +58,6 @@ export class SceneSetup {
     this.resetStageAttackProgress();
   }
 
-  invalidateFirstSceneTileRow(): void {
-    for (let cell = 0; cell < TileGrid.Columns; cell++) {
-      this.game.renderer.overlayTiles[EDGE_MASK.rowFirstCell + cell] = EDGE_MASK.rowColor;
-      this.game.renderer.primaryTiles[EDGE_MASK.rowFirstCell + cell] = EDGE_MASK.glyph;
-    }
-  }
-
   resetSceneTileOverlayAttributes(): void {
     this.game.renderer.overlayTiles.fill(STREET_TILE_COLOR, STREET_OVERLAY_FIRST_CELL);
   }
@@ -93,7 +84,6 @@ export class SceneSetup {
     this.game.renderer.paletteForegroundA = 0;
     this.game.renderer.paletteForegroundB = 0;
     this.game.renderer.backgroundColor = color;
-    this.invalidateFirstSceneTileRow();
   }
 
   buildHudTileTemplate(): void {
