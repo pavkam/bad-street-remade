@@ -63,6 +63,40 @@ export default tseslint.config(
     rules: { 'script/yield-steps': 'error', 'names/no-alias-constant': 'error' },
   },
   {
+    // A game draws every random number from the source it is given, in the order the original does, and
+    // the replays rely on that order: only the source itself (random.ts) and the speaker's noise, which
+    // no replay compares, call Math.random.
+    files: ['src/game/**/*.ts', 'examples/**/*.ts'],
+    ignores: ['src/game/random.ts', 'src/game/audio/web-audio-speaker.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: "Draw from the game's random source (this.chance), never Math.random",
+        },
+      ],
+    },
+  },
+  {
+    // What way an actor faces and moves is changed by `face(mode)`, which keeps the two as the original
+    // does; only the base of the actors (actor.ts) and the action cycle write them.
+    files: ['src/game/actors/**/*.ts', 'examples/**/*.ts'],
+    ignores: ['src/game/actors/actor.ts', 'src/game/actors/action-cycle.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "AssignmentExpression[left.type='MemberExpression'][left.object.property.name='state'][left.property.name=/^(facing|direction)$/]",
+          message:
+            'An actor turns with this.face(mode); it never writes state.facing or state.direction',
+        },
+      ],
+    },
+  },
+  {
     files: ['tests/**/*.mjs', 'tools/*.mjs', '*.mjs'],
     languageOptions: { globals: globals.node },
   },
