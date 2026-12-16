@@ -302,7 +302,10 @@ export class EntityPool {
     return requiredAt(this.items, index);
   }
 
-  /** The player's entity: the first slot (`PLAYER_SLOT`). */
+  /**
+   * The player's entity: the first slot (`PLAYER_SLOT`). Between the player's death and the restart
+   * another actor can stand there, so a reader that needs a player tests the role first.
+   */
   get player(): Entity {
     return this.slot(PLAYER_SLOT);
   }
