@@ -14,7 +14,21 @@ const poses = sheet.poses;
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
 
-const rising = (verticalStep: number): ActorFrame => step(poses.Rising, { shift: verticalStep });
+const rising = (height: number): ActorFrame => step(poses.Rising, { shift: height });
+
+/**
+ * A hop: the height gained on each update on the way up, one update hanging at the top, then the same
+ * heights lost in reverse. It ends where it began, so it is described by its climb alone.
+ */
+function hop(climb: readonly number[]): readonly number[] {
+  return [...climb, 0, ...[...climb].reverse().map((height) => 0 - height)];
+}
+
+/** The climbs of the player's hops, each as the height gained on every update (27, 42, 21 and 19 in all). */
+const LOW_TUCKED_CLIMB = [1, 15, 8, 2, 1];
+const HIGH_RAISED_CLIMB = [24, 10, 6, 2];
+const LOW_RAISED_CLIMB = [16, 4, 1];
+const KICK_CLIMB = [16, 2, 1];
 
 /** Vertical displacement of each update of a jump; the first update may set the horizontal speed. */
 function jumpArc(
@@ -27,10 +41,6 @@ function jumpArc(
   );
 }
 
-const LOW_TUCKED_ARC = [1, 15, 8, 2, 1, 0, -1, -2, -8, -15, -1];
-const HIGH_RAISED_ARC = [24, 10, 6, 2, 0, -2, -6, -10, -24];
-const LOW_RAISED_ARC = [16, 4, 1, 0, -1, -4, -16];
-
 /**
  * The three jump arcs chosen by jump momentum (a fourth, 13-step tucked arc hung on a decision the original's momentum callback always answers "clear", so it was never played; see increaseJumpMomentum), each ending on a standing landing pose. A running
  * jump launches with horizontal speed; a standing jump keeps whatever speed it has.
@@ -39,9 +49,9 @@ function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArc
   const landing = step(poses.WalkUpright, { hold: 2 });
 
   return {
-    lowTuck: { arc: jumpArc(poses.JumpTucked, LOW_TUCKED_ARC, tuckedLaunch), landing },
-    highRaised: { arc: jumpArc(poses.JumpRaised, HIGH_RAISED_ARC, raisedLaunch), landing },
-    lowRaised: { arc: jumpArc(poses.JumpRaised, LOW_RAISED_ARC, raisedLaunch), landing },
+    lowTuck: { arc: jumpArc(poses.JumpTucked, hop(LOW_TUCKED_CLIMB), tuckedLaunch), landing },
+    highRaised: { arc: jumpArc(poses.JumpRaised, hop(HIGH_RAISED_CLIMB), raisedLaunch), landing },
+    lowRaised: { arc: jumpArc(poses.JumpRaised, hop(LOW_RAISED_CLIMB), raisedLaunch), landing },
   };
 }
 
@@ -66,15 +76,10 @@ export const moves = {
   /** Hop into the air along a fixed vertical arc, hitting low on every step, then land. */
   risingStrike: {
     windUp: step(poses.Ready, { hold: 2, stop: true }),
-    arc: [
-      { frame: rising(16), shiftBefore: LAUNCH_SHIFT },
-      { frame: rising(2), shiftBefore: LAUNCH_SHIFT },
-      { frame: rising(1), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(0), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(-1), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(-2), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(-16), shiftBefore: CLIMB_SHIFT },
-    ],
+    arc: hop(KICK_CLIMB).map((height, update) => ({
+      frame: rising(height),
+      shiftBefore: update < 2 ? LAUNCH_SHIFT : CLIMB_SHIFT,
+    })),
     landing: READY_ON_GROUND,
     hit: { definition: InteractionId.Low, anchor: 34 },
   },
