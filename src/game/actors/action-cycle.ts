@@ -79,7 +79,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
     return false;
   }
 
-  actor.setInterruption(selection.interruption);
+  actor.setInterruption(Interruption.ByAnything);
   actor.state.motion.speed = 0;
   actor.state.linkedState = LinkedState.Idle;
   actor.state.boundaryMode = BoundaryMode.Offscreen;

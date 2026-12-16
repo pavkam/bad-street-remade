@@ -1,4 +1,5 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
+import { Interruption } from '../../dist/game/actors/action.js';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
 import {
   buttonsAsBytes,
@@ -341,9 +342,10 @@ export function traceBehavior({
     helper.player = proxy;
   }
 
-  // The engine starts an action by its selection, which says what may interrupt it.
+  // Every scenario that names a start is a reaction to a blow or to dying, which the actor says nothing
+  // may interrupt in the first line of its behavior (Combatant.reaction); the script is run bare here.
   if (start) {
-    actor.setInterruption(start(actor).interruption);
+    actor.setInterruption(Interruption.ByNothing);
   }
 
   const generator = script ? script(proxy) : helper[method].call(via ? helper : proxy);

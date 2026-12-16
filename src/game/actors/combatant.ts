@@ -96,7 +96,13 @@ export abstract class CombatantActor extends Actor {
     identity: string,
     policy: ActionPolicy = {},
   ): ActionSelection {
-    return this.select(behavior, identity, { ...policy, interruption: Interruption.ByNothing });
+    return this.select(() => this.unbroken(behavior), identity, policy);
+  }
+
+  /** The behavior, said to be broken by nothing from its first moment. */
+  private *unbroken(behavior: BehaviorFactory): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
+    yield* behavior();
   }
 
   /** What an enemy does when the street's timer runs out on it: walks off to the left and leaves. */

@@ -7,17 +7,12 @@ import { EffectActor } from '../effect.js';
 /** Owns its behavior methods and mutable action context. */
 export class GorillaAttackActor extends EffectActor {
   protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: {
-      play: () => this.spinBanana(),
-      policy: { interruption: Interruption.ByNothing },
-    },
-    [SpawnBehavior.LinkedAttack]: {
-      play: () => this.swingGorillaArms(),
-      policy: { interruption: Interruption.ByNothing },
-    },
+    [SpawnBehavior.Default]: () => this.spinBanana(),
+    [SpawnBehavior.LinkedAttack]: () => this.swingGorillaArms(),
   };
 
   protected *swingGorillaArms(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = gorillaMoves.swingArms;
 
     this.react('always', () => !this.shouldKeepSwinging(), {
@@ -33,6 +28,7 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   protected *spinBanana(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.spinBanana;
 
     this.game.renderer.drawPropWithSingleLines();

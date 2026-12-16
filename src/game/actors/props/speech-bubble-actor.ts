@@ -8,17 +8,11 @@ import { EffectActor } from '../effect.js';
 /** Owns its behavior methods and mutable action context. */
 export class SpeechBubbleActor extends EffectActor {
   protected override readonly starts: Starts = {
-    [SpawnBehavior.Default]: {
-      play: () => this.showBruteBubble(),
-      policy: { interruption: Interruption.ByNothing },
-    },
-    [SpawnBehavior.NiceDogBubble]: {
-      play: () => this.showNiceDogBubble(),
-      policy: { interruption: Interruption.ByNothing },
-    },
+    [SpawnBehavior.Default]: () => this.showBruteBubble(),
+    [SpawnBehavior.NiceDogBubble]: () => this.showNiceDogBubble(),
     [SpawnBehavior.ExclamationBubble]: {
       play: () => this.showExclamationBubble(),
-      policy: { interruption: Interruption.ByNothing, allowsLinkedFollowup: false },
+      policy: { allowsLinkedFollowup: false },
     },
   };
 
@@ -27,6 +21,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showNiceDogBubble(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < GameParameters.effects.speechBubbleDriftSteps; frame++) {
@@ -37,6 +32,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showBruteBubble(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
 
     for (let frame = 0; frame < GameParameters.effects.speechBubbleDriftSteps; frame++) {
@@ -47,6 +43,7 @@ export class SpeechBubbleActor extends EffectActor {
   }
 
   protected *showExclamationBubble(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     this.placeAtBubbleHeight();
     this.placeBesidePlayer();
     yield this.presentFrame(moves.showExclamationBubble.pop);
