@@ -5,7 +5,7 @@ import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
 import type { StreetCamera } from '../world/street-camera.js';
 import type { GameComponents } from '../components.js';
-import { castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
+import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../entities/entry.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
@@ -37,6 +37,22 @@ export type EncounterScene = Pick<
   | 'waitForEnemies'
   | 'resumeScrolling'
 >;
+
+/** The name of the preset of the spawn that `cast` enters by; a cast the game does not have is an error. */
+function presetOf(
+  spawns: Readonly<Record<string, ActorSpawn>>,
+  cast: EnemyCast,
+  from?: EntrySide,
+): string {
+  const spawn = castEntry(cast, from);
+  const preset = Object.keys(spawns).find((name) => spawns[name] === spawn);
+
+  if (preset === undefined) {
+    throw new RangeError('The enemy cast is not registered with the game');
+  }
+
+  return preset;
+}
 
 /** Which enemies of a family: those that entered from one edge, or all of a one-entry family. */
 interface EnemyFilter {
@@ -109,21 +125,10 @@ export class Encounter extends Script<boolean> {
     this.encounter.finished = this.tick().finished;
   }
 
-  /** The name of the preset of the spawn that `cast` enters by. */
-  private presetOf(cast: EnemyCast, from?: EntrySide): string {
-    const spawn = castEntry(cast, from);
-    const preset = Object.keys(this.game.spawns).find((name) => this.game.spawns[name] === spawn);
-
-    if (preset === undefined) {
-      throw new RangeError('The enemy cast is not registered with the game');
-    }
-
-    return preset;
-  }
-
   /** The original street's timeout request excludes the player and the transient body variant. */
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
-    const requestedPreset: string | undefined = cast && this.presetOf(cast, which.from);
+    const requestedPreset: string | undefined =
+      cast && presetOf(this.game.spawns, cast, which.from);
 
     for (const entity of this.game.entities.enemies()) {
       if (isSize(entity.standing, ActorSize.Prop)) {
@@ -164,7 +169,7 @@ export class Encounter extends Script<boolean> {
    * label names the spawn for whoever reads the street (and for the artwork check); play ignores it.
    */
   spawn(cast: EnemyCast, _label: string, options: SpawnOptions = {}): ScriptSignal {
-    const preset = this.presetOf(cast, options.from);
+    const preset = presetOf(this.game.spawns, cast, options.from);
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
@@ -214,7 +219,7 @@ export class Encounter extends Script<boolean> {
   }
 
   waitForEnemies(cast: EnemyCast, _label: string, which: EnemyFilter = {}): ScriptSignal {
-    const preset = this.presetOf(cast, which.from);
+    const preset = presetOf(this.game.spawns, cast, which.from);
 
     return this.retry(() => {
       const waiting = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
@@ -236,7 +241,7 @@ export class Encounter extends Script<boolean> {
   }
 
   repeatWhileEnemiesRemain(cast: EnemyCast, _label: string, which: EnemyFilter = {}): ScriptSignal {
-    const preset = this.presetOf(cast, which.from);
+    const preset = presetOf(this.game.spawns, cast, which.from);
 
     const repeat = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
 
@@ -249,5 +254,56 @@ export class Encounter extends Script<boolean> {
 
     // Keep the branch result until the next update without running the next wave early.
     return repeat ? ScriptSignal.Pause : ScriptSignal.Continue;
+  }
+}
+
+/**
+ * Plays every stretch of every street once against a scene that only checks the casts it names
+ * (a repeat is answered no), so a street naming a cast the game does not have is refused when the
+ * game is built, naming the street and the line of its script, not when play reaches that spawn.
+ */
+export function checkStreetCasts(
+  streets: readonly Street[],
+  spawns: Readonly<Record<string, ActorSpawn>>,
+): void {
+  for (const street of streets) {
+    const named = (
+      verb: string,
+      cast: EnemyCast,
+      label: string,
+      from?: EntrySide,
+    ): ScriptSignal => {
+      try {
+        presetOf(spawns, cast, from);
+      } catch (error) {
+        throw new RangeError(
+          `Street ${String(street.id)} ${verb} "${label}", a cast the game does not have`,
+          { cause: error },
+        );
+      }
+
+      return ScriptSignal.Continue;
+    };
+
+    const scene: EncounterScene = {
+      street,
+      spawn: (cast, label, options) => named('spawns', cast, label, options?.from),
+      waitForEnemies: (cast, label, which) => named('waits for', cast, label, which?.from),
+      repeatWhileEnemiesRemain: (cast, label, which) =>
+        named('repeats while it has', cast, label, which?.from),
+      repeatThrough: () => ScriptSignal.Continue,
+      waitPast: () => ScriptSignal.Continue,
+      triggerEnemyTimeouts: () => undefined,
+      pauseScrolling: () => undefined,
+      resumeScrolling: () => undefined,
+    };
+
+    for (const stretch of street.checkpoints) {
+      const script = stretch.play(scene);
+
+      for (let step = script.next(); step.done !== true; step = script.next(false)) {
+        // Each call has checked itself; nothing is read of the signal.
+      }
+    }
   }
 }

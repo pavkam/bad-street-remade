@@ -120,7 +120,7 @@ test('finishing street 10 enters the synthetic street, which loops to street 6',
 // restart point n has earned n + 1 once its first stretch is over, whatever the street's script says;
 // the last stretch earns none. A restart point the street does not list opens as the opening does,
 // and the point it earns is counted from there (street 6 entered at a third point earns its second).
-const instantStretch = { play: () => [] };
+const instantStretch = { *play() {} };
 const unlistedStreet = {
   ...syntheticStreet,
   id: 12,
@@ -155,3 +155,24 @@ for (const [checkpoint, earned] of [
     assert.equal(reached, earned);
   });
 }
+
+test('a street that names a cast the game does not have is refused when the game is built', () => {
+  const stranger = { entries: { right: {} } };
+  const strangerStreet = street({
+    ...syntheticStreet,
+    id: 13,
+    checkpoints: [
+      {
+        *play(scene) {
+          yield scene.spawn(mafioso.cast, 'Margin mafioso', { from: 'right' });
+          yield scene.spawn(stranger, 'Unregistered visitor');
+        },
+      },
+    ],
+  });
+
+  assert.throws(
+    () => new GameComponents(undefined, { streets: [...ORIGINAL_STREETS, strangerStreet] }),
+    /Street 13 spawns "Unregistered visitor", a cast the game does not have/,
+  );
+});

@@ -94,14 +94,6 @@ class RecordingScene {
   resumeScrolling() {
     // Scrolling and checkpoints do not change what can be on screen.
   }
-
-  advanceCheckpoint() {
-    // Scrolling and checkpoints do not change what can be on screen.
-  }
-
-  resumeAtNextCheckpoint() {
-    // Scrolling and checkpoints do not change what can be on screen.
-  }
 }
 
 /** Run a street's stretches from restart point `first` on against the recording scene; a repeat runs once. */

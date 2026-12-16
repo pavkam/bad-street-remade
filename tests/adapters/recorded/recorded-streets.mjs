@@ -26,7 +26,7 @@ export const STARTUP_STREET = {
   fastMomentum: false,
   strikes: undefined,
   panorama: 'grey-stoops',
-  checkpoints: [{ play: () => [] }],
+  checkpoints: [{ *play() {} }],
 };
 
 export const RECORDED_STREETS = [STARTUP_STREET, ...ORIGINAL_STREETS];
