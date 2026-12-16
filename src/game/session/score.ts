@@ -34,8 +34,12 @@ interface PlayerScoreContext {
 /** Adds points to the active player, awards the time bonus and grants extra lives. */
 export class PlayerScore {
   constructor(private readonly game: PlayerScoreContext) {}
-  /** Credit the seconds left on the clock, in rounds of ones, tens and hundreds additions. */
-  awardTimeBonus(seconds: number): void {
+  /**
+   * Credit the seconds left on the clock, in rounds of ones, tens and hundreds additions; whether a
+   * bonus life came of it.
+   */
+  awardTimeBonus(seconds: number): boolean {
+    let earnedLife = false;
     const hundreds = Math.floor(seconds / SECONDS_PER_HUNDRED) % DECIMAL_BASE;
     const tens = Math.floor(seconds / DECIMAL_BASE) % DECIMAL_BASE;
     const ones = seconds % DECIMAL_BASE;
@@ -44,6 +48,8 @@ export class PlayerScore {
     /** One addition; the points it gives on top to a tens addition that follows. */
     const credit = (points: number): number => {
       const { bonusLife, lives } = this.award(points);
+
+      earnedLife ||= bonusLife;
 
       // While it is nobody's turn (a demo before the first game) the count runs all its rounds.
       if (!bonusLife || this.game.session.activePlayerOrdinal === PlayerOrdinal.None) {
@@ -63,6 +69,8 @@ export class PlayerScore {
       credit(hundreds * SECONDS_PER_HUNDRED);
       roundsLeft--;
     }
+
+    return earnedLife;
   }
 
   /** Adds the points, and a life if they bring the score into an extra-life band. */

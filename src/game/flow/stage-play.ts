@@ -319,8 +319,11 @@ export class StagePlay {
       );
     }
 
-    this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining);
-    this.state.hud.showActivePlayerLives();
+    // The lives bar follows a life earned here; otherwise it goes on showing what it showed.
+    if (this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining)) {
+      this.state.hud.showActivePlayerLives();
+    }
+
     this.state.hud.showActivePlayerScore();
 
     if (
