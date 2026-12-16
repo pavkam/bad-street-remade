@@ -167,8 +167,7 @@ export abstract class Actor {
     if (frame.motion === 'stop') {
       this.state.motionUpdatesLeft = undefined;
     } else if (frame.motion !== 'preserve') {
-      this.state.motionRate = toSubpixels(frame.motion.speed);
-      this.state.motionHeading = this.state.direction;
+      this.state.motionSpeed = toSubpixels(frame.motion.speed) * this.state.direction;
       this.state.motionUpdatesLeft = MotionUpdates.Continuous;
     }
 
@@ -292,8 +291,7 @@ export abstract class Actor {
     created.direction = this.state.direction;
     this.game.actors.create(free.slot).linkedTo(this.state);
     created.motionUpdatesLeft = this.state.motionUpdatesLeft;
-    created.motionRate = this.state.motionRate;
-    created.motionHeading = this.state.motionHeading;
+    created.motionSpeed = this.state.motionSpeed;
     const facing = spawn.inheritFacing ? this.state.facing : Facing.Right;
 
     created.facing = facing;

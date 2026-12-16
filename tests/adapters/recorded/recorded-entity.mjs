@@ -44,14 +44,14 @@ function recordedHitIndex(hit) {
   return index;
 }
 
+const STOPPED_HEADING = Symbol('the heading a recording gave an actor that is not moving');
+
 const TO_BYTE = {
   assetVariant: variantNumber,
   previousAssetVariant: variantNumber,
   retainedAssetVariant: variantNumber,
   // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
   boundaryState: (side) => lookup(BOUNDARY_SIDE_BYTES, side, 'boundary side'),
-  // The motion's heading was a flag: moving left.
-  movingLeft: (heading) => heading === -1,
   // The original held one byte: 0 to 127 moved the actor (127 for good), 128 and up held it still.
   motionPhase: (phase) => (phase === undefined ? 255 : phase === 'continuous' ? 127 : phase),
   // The original marked a free slot with the role byte 255.
@@ -91,7 +91,6 @@ const FROM_BYTE = {
   previousAssetVariant: variantOf,
   retainedAssetVariant: variantOf,
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
-  movingLeft: (left) => (left ? -1 : 1),
   role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
   descriptorKind: (byte) => presetOfNumber(byte),
   framePhase: (byte) => byte === 0,
@@ -126,7 +125,6 @@ const REMOVED_FIELDS = [
 const RENAMED = {
   side: 'blowDirection',
   geometryFacing: 'committedFacing',
-  movingLeft: 'motionHeading',
   initialYOrYCopy: 'groundRow',
   descriptorKind: 'spawnPreset',
   assetVariant: 'artwork',
@@ -225,6 +223,11 @@ export function recordedEntity(entity) {
       continue;
     }
 
+    if (key === 'motionSpeed') {
+      // Written with the countdown it sits beside in the recording (below).
+      continue;
+    }
+
     if (key === 'frameStarted') {
       copy.frameDurationCopy = recordedFrameDurationCopy(entity);
       continue;
@@ -253,6 +256,15 @@ export function recordedEntity(entity) {
     const field = Object.keys(RENAMED).find((recorded) => RENAMED[recorded] === key) ?? key;
 
     copy[field] = field in TO_BYTE ? TO_BYTE[field](value, entity) : value;
+
+    if (key === 'motionUpdatesLeft') {
+      // One signed speed holds what the original kept as a heading flag and a rate, in that order after
+      // the countdown. A stopped actor's heading is kept only by trackStoppedHeading.
+      const speed = entity.motionSpeed;
+
+      copy.movingLeft = speed < 0 || (speed === 0 && entity[STOPPED_HEADING] === true);
+      copy.motionRate = Math.abs(speed);
+    }
   }
 
   return copy;
@@ -386,4 +398,42 @@ export function freeRecordedSlot(entity) {
 /** Sets a migrated field on a record from its recorded byte form. */
 export function setRecorded(entity, field, byte) {
   entity[RENAMED[field] ?? field] = FROM_BYTE[field](byte);
+}
+
+/** Sets the motion as the original held it, a rate and a heading flag: one signed speed here. */
+export function setRecordedMotion(entity, rate, movingLeft) {
+  entity.motionSpeed = movingLeft ? -rate : rate;
+  // A recording can hold a heading with no rate; only the test keeps it, the game has no use for it
+  // (see trackStoppedHeading).
+  entity[STOPPED_HEADING] = movingLeft;
+}
+
+/**
+ * Keeps the heading of an actor that is not moving, which the original held beside its rate: a facing
+ * change sets it, and stopping the motion leaves it. The game keeps one signed speed, which has no
+ * side at 0, so a test that compares the heading of stopped actors wraps the motion with this.
+ */
+export function trackStoppedHeading(motion, entities) {
+  const setFacing = motion.setFacing.bind(motion);
+  const stop = motion.stopEntityHorizontalMotion.bind(motion);
+
+  motion.setFacing = (slot, mirrored) => {
+    setFacing(slot, mirrored);
+    entities.slot(slot)[STOPPED_HEADING] = entities.slot(slot).direction === -1;
+  };
+
+  motion.stopEntityHorizontalMotion = (slot) => {
+    const entity = entities.slot(slot);
+
+    if (entity.motionSpeed !== 0) {
+      entity[STOPPED_HEADING] = entity.motionSpeed < 0;
+    }
+
+    stop(slot);
+  };
+}
+
+/** The motion as the original held it: [the heading flag, the rate]. */
+export function recordedMotion(entity) {
+  return [entity.motionSpeed < 0, Math.abs(entity.motionSpeed)];
 }

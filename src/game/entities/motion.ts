@@ -1,5 +1,5 @@
 import { ArtworkVariant } from './artwork-rules.js';
-import { ActorDirection, BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
+import { BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
 import type { HitResponse } from '../rendering/scene/hit-response.js';
 import { fromSubpixels, pendingStepDistance, toSubpixels } from './coordinates.js';
@@ -45,7 +45,7 @@ export class EntityMotion {
 
     actor.motionUpdatesLeft = 0;
     actor.xFraction = 0;
-    actor.motionRate = 0;
+    actor.motionSpeed = 0;
   }
 
   setFacing(entity: number, mirrored: boolean): void {
@@ -53,7 +53,7 @@ export class EntityMotion {
 
     actor.facing = mirrored ? Facing.Left : Facing.Right;
     actor.direction = headingOf(actor.facing);
-    actor.motionHeading = actor.direction;
+    actor.motionSpeed = Math.abs(actor.motionSpeed) * actor.direction;
   }
 
   /** The fixed-point movement and edge decisions retain their original order. */
@@ -100,15 +100,14 @@ export class EntityMotion {
         actor.motionUpdatesLeft = updatesLeft === 0 ? undefined : updatesLeft - 1;
       }
 
-      const displacement = actor.frameStarted
-        ? (actor.motionRate * actor.frameDuration) % toSubpixels(HALF_WORLD_WIDTH)
+      // RULE: a frame moves its whole distance (speed times hold) in its first update and stands
+      // for the rest. No frame of any move table goes as far as half the world (the longest, 45
+      // units, is the transformed hit's first spin), so the original's wrap of that distance at
+      // half the world never applies; scanned over every frame with a motion (docs/removed-actor-routines.md).
+      const distance = actor.frameStarted
+        ? fromSubpixels(actor.motionSpeed * actor.frameDuration)
         : 0;
-      const distance = fromSubpixels(displacement);
-      const position = worldCoordinate(
-        actor.x +
-          fromSubpixels(actor.xFraction) +
-          (actor.motionHeading === ActorDirection.Left ? -distance : distance),
-      );
+      const position = worldCoordinate(actor.x + fromSubpixels(actor.xFraction) + distance);
 
       actor.x = Math.floor(position);
       actor.xFraction = toSubpixels(position - actor.x);
