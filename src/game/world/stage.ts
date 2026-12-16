@@ -58,12 +58,7 @@ export class StageDirector {
 
   startEncounter(streetId: number, checkpoint: number): boolean {
     this.reset();
-    this.running = this.game.streets.create(
-      this.game.encounters,
-      streetId,
-      checkpoint,
-      this.encounter.scrollGate,
-    );
+    this.running = this.game.streets.create(this.game.encounters, streetId, checkpoint);
 
     return this.running !== null;
   }
