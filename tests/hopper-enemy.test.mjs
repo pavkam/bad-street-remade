@@ -115,9 +115,7 @@ function makeHopper(pictures, artScale) {
   };
 
   class HopperActor extends CombatantActor {
-    initialBehavior() {
-      return this.select(this.approach.bind(this), 'spawn:default');
-    }
+    starts = { [SpawnBehavior.Default]: () => this.approach() };
 
     *approach() {
       this.face('linked');
@@ -144,9 +142,7 @@ function makeHopper(pictures, artScale) {
   }
 
   class SparkActor extends ProjectileActor {
-    initialBehavior() {
-      return this.select(() => this.flyUntilHit(moves.spark), 'spawn:default');
-    }
+    starts = { [SpawnBehavior.Default]: () => this.flyUntilHit(moves.spark) };
   }
 
   const HOPPER = {

@@ -8,14 +8,18 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SOURCE = read('../src/game/actors/actor.ts');
 const DOC = read('../docs/authoring-enemies.md');
 
-function sourceMembers(text) {
-  return [...text.matchAll(/^ {2}(?:protected |abstract (?:override )?)*\*?([a-zA-Z]+)\(/gm)].map(
+function sourceMembers(text, modifiers = /(?:protected |abstract (?:override )?)*/) {
+  return [...text.matchAll(new RegExp(`^ {2}${modifiers.source}\\*?([a-zA-Z]+)\\(`, 'gm'))].map(
     (match) => match[1],
   );
 }
 
+/** A hook of Actor may be the engine's own, overridden (`initialBehavior` reads `starts`). */
 function actorMembers(from, to) {
-  return sourceMembers(SOURCE.split(from)[1].split(to)[0]);
+  return sourceMembers(
+    SOURCE.split(from)[1].split(to)[0],
+    /(?:protected |override |abstract (?:override )?)*/,
+  );
 }
 
 /** The lower-case names in backticks of a stretch of the guide (calls only, or a bare name too). */

@@ -3,7 +3,7 @@ import { moves } from './moves.js';
 import { type ActionSelection, Impact, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { Entity } from '../../entities/pool.js';
-import { Actor, type ActorSequence } from '../actor.js';
+import { Actor, type ActorSequence, type Starts } from '../actor.js';
 import {
   CARRIER_RIGHT_ENTRY_X,
   CENTER_BAND_END_X,
@@ -16,16 +16,10 @@ const choices = GameParameters.enemies.scalper;
 
 /** Shared behavior for this actor family. */
 export abstract class ScalperBaseActor extends Actor {
-  override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    switch (mode) {
-      case SpawnBehavior.Default:
-        return this.select(this.patrol.bind(this), 'spawn:default');
-      case SpawnBehavior.Patrol:
-        return this.select(this.patrol.bind(this), 'spawn:Patrol');
-      default:
-        return this.unknownStart(mode);
-    }
-  }
+  protected override readonly starts: Starts = {
+    [SpawnBehavior.Default]: () => this.patrol(),
+    [SpawnBehavior.Patrol]: () => this.patrol(),
+  };
 
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
