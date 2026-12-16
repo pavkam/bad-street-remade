@@ -188,14 +188,23 @@ export function stageOutcomeOf(components, services) {
     return { step: returnToMenu ? 'to-menu' : 'continue' };
   };
 
-  // The recordings name the two ways out of a stage differently.
-  return new StagePlay({
-    components,
-    pollKey: () => services.pollKey(),
-    highScores: undefined,
-  })
+  // The recordings name the two ways out of a stage differently: by a key, and by the demo's end.
+  let demoEnded = false;
+  const attract = {
+    finish: async () => {
+      demoEnded = true;
+    },
+  };
+
+  return new StagePlay({ components, pollKey: () => services.pollKey(), attract })
     .outcomeAfterCheck()
-    .then((outcome) => ({ 'to-menu': 'attract', 'demo-over': 'end-demo' })[outcome] ?? outcome);
+    .then((outcome) => {
+      if (outcome !== 'to-menu') {
+        return outcome;
+      }
+
+      return demoEnded ? 'end-demo' : 'attract';
+    });
 }
 
 // The number of players as the pins and tests set and read it: 0 is the demo. The game keeps one form,
