@@ -52,9 +52,9 @@ export async function waitNominalSecondsOrKey(
 
 /** Pace game frames without wrapping clocks or emulating unsigned subtraction. */
 export class GameTiming {
-  lastClockTick = 0;
-  elapsedTickAccumulator = 0;
-  gameFrameCounter = 0;
+  private lastClockTick = 0;
+  private elapsedTickAccumulator = 0;
+  private gameFrameCounter = 0;
 
   async paceGameFrame(clock: GameClock): Promise<FramePacing> {
     this.gameFrameCounter++;

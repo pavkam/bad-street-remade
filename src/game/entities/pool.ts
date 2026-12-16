@@ -249,7 +249,7 @@ export class EntityPool {
   }));
 
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
-  timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
+  private timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
 
   /** The row an actor holding `artwork` stands on: the street line less what its picture hangs above it, or the floor line. */
   groundRowOf(artwork: AssetVariantDefinition): number {
