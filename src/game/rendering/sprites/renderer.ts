@@ -2,7 +2,7 @@ import { Screen } from '../screen.js';
 import { columnToPicture, SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { SceneRenderer } from '../scene/renderer.js';
+import type { TileRectangle } from '../tiles.js';
 import type { SpanPainter, SpriteSpan } from './spans.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
@@ -16,20 +16,21 @@ export interface SpritePlacement {
   rowCount: 1 | 2;
 }
 
-/** Paint an independent image. Its dimensions supply geometry; palette zero is transparent. */
-/** What the sprite renderer reads of the game: the scene renderer's clip rectangle. */
-export interface SpriteRendererContext {
-  readonly renderer: Pick<SceneRenderer, 'clipLeft' | 'clipRight' | 'clipTop' | 'clipBottom'>;
-}
-
 export class SpriteRenderer {
-  constructor(private readonly game: SpriteRendererContext) {}
-  paintSprite(image: IndexedBitmap, placement: SpritePlacement, paint: SpanPainter): void {
-    const clip = this.game.renderer;
+  /**
+   * Paint an independent image inside `clip` (byte columns and rows). Its dimensions supply geometry;
+   * palette zero is transparent.
+   */
+  paintSprite(
+    image: IndexedBitmap,
+    placement: SpritePlacement,
+    paint: SpanPainter,
+    clip: TileRectangle,
+  ): void {
     const left = placement.x * PIXELS_PER_COLUMN - SPRITE_X_ORIGIN;
     const right = left + image.width * PIXELS_PER_COLUMN;
-    const clipLeft = Math.max(clip.clipLeft * PIXELS_PER_COLUMN, left);
-    const clipRight = Math.min(clip.clipRight * PIXELS_PER_COLUMN, right);
+    const clipLeft = Math.max(clip.left * PIXELS_PER_COLUMN, left);
+    const clipRight = Math.min(clip.right * PIXELS_PER_COLUMN, right);
 
     if (clipLeft >= clipRight) {
       return;
@@ -37,8 +38,8 @@ export class SpriteRenderer {
 
     const rowScale = placement.rowCount;
     const top = placement.y - SPRITE_Y_ORIGIN;
-    const firstLine = Math.max(clip.clipTop, top);
-    const endLine = Math.min(clip.clipBottom, top + image.height * rowScale);
+    const firstLine = Math.max(clip.top, top);
+    const endLine = Math.min(clip.bottom, top + image.height * rowScale);
     let sourceRow = Math.floor((firstLine - top) / rowScale);
 
     for (let line = firstLine; line < endLine; line += rowScale, sourceRow++) {
@@ -75,8 +76,9 @@ export class SpriteRenderer {
       }
 
       // Rule work-surface-spill (tests/replays/composition-pins.mjs): a doubled line on the last row of
-      // the clip also paints the line below it in the work layer, which is shown only when a later
-      // scroll copies the whole street (death-8-deep frames 722-723).
+      // the clip also paints the line below it; the original showed it only when a later scroll copied the
+      // whole street (death-8-deep frames 722-723), the whole-frame composition shows it at once
+      // (tests/replays/composition-exceptions.mjs).
       paint(spans.reverse(), { bottomLine: Screen.lastLine - line, rowCount: rowScale });
     }
   }

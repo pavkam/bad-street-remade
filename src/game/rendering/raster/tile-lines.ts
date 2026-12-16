@@ -4,6 +4,7 @@ import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import { SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 
 import type { SceneRenderer } from '../scene/renderer.js';
+import type { TileRectangle } from '../tiles.js';
 
 const TILE_WIDTH = TileGrid.PixelTileWidth;
 const PALETTE_ENTRIES = TileGrid.PaletteEntries;
@@ -56,54 +57,48 @@ function tileColor(
 }
 
 /**
- * Expand the tile rectangle in the renderer's clip box, line by line, into the work rows and
- * remember it in the background cache; or restore it from the cache of the last tile draw. Both
+ * Expand the tile rectangle `area` line by line, into the picture and
+ * remember it in the underlay beside it (the street scrolls over it). Both
  * profiles share this walk: only the picture value of a tile colour (`tilePixel`) differs.
  */
 export function renderTileRectangleLines(
   renderer: SceneRenderer,
   buffers: VideoBuffers,
   tilePixel: TilePixel,
+  area: TileRectangle,
 ): void {
   const width = renderer.cursor.rectangleWidth;
-  const fromCache = renderer.backgroundSource === 'cache';
   // The rectangle starts on an even pair of columns.
-  const left = Math.floor(renderer.clipLeft / TileGrid.SceneTileWidth) * TILE_WIDTH;
+  const left = Math.floor(area.left / TileGrid.SceneTileWidth) * TILE_WIDTH;
 
-  for (;;) {
-    const line = renderer.clipTop;
+  for (let line = area.top; ; line++) {
     const destination = lineOffset(line) + left;
 
-    if (fromCache) {
-      renderer.restoreBackgroundLine(buffers, line, left, width * TILE_WIDTH);
-    } else {
-      for (let cell = 0; cell < width; cell++) {
-        const column = renderer.cursor.firstTileColumn + cell;
-        const glyph = requiredAt(renderer.primaryTiles, renderer.cursor.tileRow + column);
-        const mask = glyph === 0 ? 0 : renderer.readGlyphRow(glyph, renderer.cursor.tileLine);
-        const fourColors = requiredAt(renderer.tileColorModes, column) !== 0;
-        const palette = renderer.cursor.paletteRow + cell * PALETTE_ENTRIES;
-        const target = destination + cell * TILE_WIDTH;
+    for (let cell = 0; cell < width; cell++) {
+      const column = renderer.cursor.firstTileColumn + cell;
+      const glyph = renderer.glyphOf(renderer.cursor.tileRow + column);
+      const mask = glyph === 0 ? 0 : renderer.readGlyphRow(glyph, renderer.cursor.tileLine);
+      const fourColors = requiredAt(renderer.tileColorModes, column) !== 0;
+      const palette = renderer.cursor.paletteRow + cell * PALETTE_ENTRIES;
+      const target = destination + cell * TILE_WIDTH;
 
-        for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
-          buffers.work[target + pixel] = tilePixel(
-            tileColor(renderer.palettes, palette, mask, fourColors, pixel),
-            line,
-            pixel,
-          );
-        }
+      for (let pixel = 0; pixel < TILE_WIDTH; pixel++) {
+        buffers.video[target + pixel] = tilePixel(
+          tileColor(renderer.palettes, palette, mask, fourColors, pixel),
+          line,
+          pixel,
+        );
       }
-
-      copyPixels(buffers.work, buffers.underlay, destination, destination, width * TILE_WIDTH);
     }
+
+    copyPixels(buffers.video, buffers.underlay, destination, destination, width * TILE_WIDTH);
 
     const nextLine = line + 1;
 
-    if (nextLine >= renderer.clipBottom) {
+    if (nextLine >= area.bottom) {
       return;
     }
 
-    renderer.clipTop = nextLine;
     renderer.cursor.tileLine = nextLine & TILE_LINE_MASK;
 
     if (nextLine & TILE_LINE_MASK) {
@@ -112,9 +107,7 @@ export function renderTileRectangleLines(
 
     renderer.cursor.tileRow += TileGrid.Columns;
 
-    if (!fromCache) {
-      refreshForegroundsOfNextTileRow(renderer, width);
-    }
+    refreshForegroundsOfNextTileRow(renderer, width);
   }
 }
 
@@ -131,9 +124,9 @@ function refreshForegroundsOfNextTileRow(renderer: SceneRenderer, width: number)
   for (let cell = 0; cell < width; cell++) {
     const column = renderer.cursor.firstTileColumn + cell;
     const source = colors + column;
-    const color = requiredAt(renderer.overlayTiles, source + TileGrid.Columns);
+    const color = renderer.inkOf(source + TileGrid.Columns);
 
-    if (color !== requiredAt(renderer.overlayTiles, source)) {
+    if (color !== renderer.inkOf(source)) {
       const special = SPECIAL_TILE_COLOR_BIT & color;
 
       renderer.tileColorModes[column] = special;
