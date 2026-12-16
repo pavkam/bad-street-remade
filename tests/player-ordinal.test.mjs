@@ -24,7 +24,7 @@ test('a game that has not started cannot swap players, and starting one fixes th
     assert.equal(session.activePlayerOrdinal, PlayerOrdinal.None);
 
     if (players > 0) {
-      game.hud.initializePlayerSessionState(() => {});
+      game.match.startGame();
 
       assert.equal(session.activePlayerOrdinal, PlayerOrdinal.First);
     }

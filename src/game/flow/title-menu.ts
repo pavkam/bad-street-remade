@@ -2,7 +2,6 @@ import { GameBoundary } from '../boundary.js';
 import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import { GameParameters } from '../parameters.js';
-import { STAGE_HELD } from '../session/stage-completion.js';
 import { drawScreenText } from '../rendering/tiles.js';
 import { otherInputDevice } from '../input/controls.js';
 import { menuKey } from '../ui/menu-options.js';
@@ -41,11 +40,6 @@ export class TitleMenu {
 
     state.session.playGame(this.players);
 
-    state.session.alternate.streetId = 0;
-    state.session.active.hasPassedStage = false;
-    state.session.alternate.hasPassedStage = false;
-    state.session.active.completion = STAGE_HELD;
-    state.session.alternate.completion = STAGE_HELD;
     state.session.selectStartingStage(this.street);
     state.scenes.prepareStageBackdrop();
     state.hud.drawHighScoreLeader();

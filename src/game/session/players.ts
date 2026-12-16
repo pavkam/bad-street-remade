@@ -88,7 +88,7 @@ export class PlayerSession {
    * of memory and swapped the two blocks at each hand-over, so which of its blocks a player was in
    * depended on the games before; a game then restarted the ordinal at one without swapping back. Here
    * a player stays in their record. The two records are interchangeable at a game's start: the
-   * session setup (`GameHud.initializePlayerSessionState` and the title menu) sets every field of both
+   * session setup (`startGame` and the title menu) sets every field of both
    * before anything reads one, and the stage number is read only by the stage card.
    */
   get active(): PlayerState {
@@ -117,6 +117,30 @@ export class PlayerSession {
   readonly clock = new StageClock();
   furthestStreetId = 0;
   constructor(private readonly game: PlayerSessionContext) {}
+
+  /**
+   * A game, or the demo, begins: every rule of a new game is here. A game starts with player one's
+   * turn and every player's lives full, the stage clock at zero, no stage passed, the stage not yet
+   * started (a stage entry reads a cleared one and starts the first). The demo keeps the turn, the
+   * lives and the clock it had. Scores and checkpoints start over in both.
+   */
+  startGame(): void {
+    if (this.mode.kind !== 'attract') {
+      this.activePlayerOrdinal = PlayerOrdinal.First;
+      this.clock.secondsRemaining = 0;
+
+      for (const player of this.players) {
+        player.lives = GameParameters.player.startingLives;
+      }
+    }
+
+    for (const player of this.players) {
+      player.hasPassedStage = false;
+      player.score = NO_SCORE;
+      player.checkpoint = 0;
+      player.completion = STAGE_CLEARED;
+    }
+  }
 
   /** A game of one or two players: the title menu offers this many, and a stage starts with them. */
   playGame(count: 1 | 2): void {

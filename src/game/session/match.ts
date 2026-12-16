@@ -50,7 +50,6 @@ export class Match {
       labels: this.labels,
     });
     this.hud = new GameHud({
-      purse: this.purse,
       session: this.players,
       entities: parts.entities,
       renderer: parts.renderer,
@@ -58,6 +57,13 @@ export class Match {
       highScores: this.highScores,
       labels: this.labels,
     });
+  }
+
+  /** A game or the demo begins: the players, the grannies' purses, then the panels that show them. */
+  startGame(): void {
+    this.players.startGame();
+    this.purse.reset();
+    this.hud.drawNewGame();
   }
 
   /**
