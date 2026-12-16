@@ -179,6 +179,21 @@ function heldButtonsOf({ ButtonSet }) {
   return (mask) => ButtonSet.of(...names.filter((_, bit) => (mask & (1 << bit)) !== 0));
 }
 
+/**
+ * Plays one update the way the game does: the game settles the pose-change marks right after it shows
+ * the poses, which is the last thing a stage's update() does. A build whose frames have no
+ * showSelectedPoses (which settles itself) has its own settle called here, under either of its names.
+ */
+function playUpdate(stage) {
+  stage.update();
+
+  const { frames } = stage.game;
+
+  if (frames.showSelectedPoses === undefined) {
+    (frames.settlePoseChanges ?? frames.settlePendingFramePhases).call(frames);
+  }
+}
+
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
@@ -329,7 +344,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
     }
 
     try {
-      stage.update();
+      playUpdate(stage);
     } catch (error) {
       records.push(thrown(error));
       break;
@@ -604,7 +619,7 @@ function provePlayerMoves(build, label) {
   stage.services.controls.readHeldButtons = () => build.heldButtons(BUTTONS.right);
 
   for (let update = 0; update < 8; update++) {
-    stage.update();
+    playUpdate(stage);
   }
 
   if (stage.entities[0].x === before) {
