@@ -57,7 +57,7 @@ export abstract class ScalperBaseActor extends Actor {
 
       do {
         yield* this.walk();
-      } while (this.sharedCountLeft(moves.patrol.walks));
+      } while (this.carriedCountLeft(moves.patrol.walks));
     }
   }
 
@@ -69,7 +69,7 @@ export abstract class ScalperBaseActor extends Actor {
 
     do {
       yield* this.walk();
-    } while (this.sharedCountLeft(moves.patrol.walks));
+    } while (this.carriedCountLeft(moves.patrol.walks));
 
     yield* this.pauseAndPatrol();
   }
@@ -88,12 +88,12 @@ export abstract class ScalperBaseActor extends Actor {
     const move = moves.playerEncounter;
 
     if (!this.hasTimeoutEvent()) {
-      if (this.clearLinkCount()) {
+      if (this.forgetEncounter()) {
         do {
           this.face('linked');
           this.face('reverse');
           yield* this.run();
-        } while (this.sharedCountLeft(move.runs));
+        } while (this.carriedCountLeft(move.runs));
 
         this.watchForPlayer();
         this.face('linked');
@@ -155,7 +155,7 @@ export abstract class ScalperBaseActor extends Actor {
   }
 
   /** Forgets the encounter and says whether there had been one near the player. */
-  clearLinkCount(): boolean {
+  forgetEncounter(): boolean {
     const hadEncounter = this.hadEncounter;
 
     this.linkedTo(this.game.entities.player);

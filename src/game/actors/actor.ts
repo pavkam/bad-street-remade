@@ -6,7 +6,7 @@ import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
 import { type Entity, heldArtwork, linkedOf } from '../entities/pool.js';
-import { ActionScript } from './action-script.js';
+import { ActionScript, PassCount } from './action-script.js';
 import { type ReactionPhase, Reactions } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
 import {
@@ -442,9 +442,14 @@ export abstract class Actor {
     this.state.actionMode = interruption;
   }
 
+  /** The passes of a counted stretch that belongs to one place in one action (see PassCount). */
+  countedPasses(passes: number): PassCount {
+    return new PassCount(passes);
+  }
+
   /** Whether another pass of a counted stretch follows, after `passes` passes in all (see ActionScript). */
-  sharedCountLeft(passes: number): boolean {
-    return this.script.sharedCountLeft(passes);
+  carriedCountLeft(passes: number): boolean {
+    return this.script.carriedCountLeft(passes);
   }
 
   setAsideAction(): boolean {
@@ -565,9 +570,8 @@ export abstract class Actor {
 
     this.control.defaultSelection = selection;
     this.control.lastSelection = selection;
-    this.control.desiredSelection = selection;
+    this.control.next = null;
     this.control.pending = null;
-    this.control.immediate = false;
     this.control.death = 'none';
     this.setInterruption(selection.interruption);
     this.beginBehavior(selection.behavior);
@@ -644,7 +648,7 @@ export abstract class Actor {
   }
 
   readSelection(_controls: ControlSource): ActionSelection {
-    return this.control.desiredSelection ?? this.defaultSelection;
+    return this.control.next?.selection ?? this.defaultSelection;
   }
 
   requestSignal(signal: ActorSignal, policy: Exclude<RequestPolicy, 'none'> = 'interrupt'): void {
