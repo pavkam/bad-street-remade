@@ -175,7 +175,7 @@ for (const graphics of ['cga', 'ega']) {
           });
           setProgress(session.active, 1);
           setScore(session.active, packedScore(bonus.score));
-          session.stageSecondsRemaining = bonus.seconds;
+          session.clock.secondsRemaining = bonus.seconds;
         }
       });
     });

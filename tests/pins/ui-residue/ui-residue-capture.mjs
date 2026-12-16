@@ -12,6 +12,7 @@ import {
   directionConflictTable,
   entryScoreOf,
   entryTimeoutOf,
+  initializeStageTimerDigitsOf,
   menuStageOf,
   nameTilesOf,
   playerControlsOf,
@@ -103,7 +104,8 @@ function players() {
     for (let checkpoint = 0; checkpoint < 8; checkpoint++) {
       game.session.active.streetId = variant;
       game.session.active.checkpoint = checkpoint;
-      game.session.initializeStageTimerDigits(
+      initializeStageTimerDigitsOf(
+        game.session,
         () => {},
         () => {},
       );

@@ -34,8 +34,8 @@ test('a newly built game has the session state that the deleted reset left', () 
 
   assert.deepEqual(session.players.map(player), fresh.players);
   assert.equal(session.activePlayerOrdinal, fresh.ordinal);
-  assert.equal(session.stageSecondsRemaining, fresh.stageSecondsRemaining);
-  assert.equal(session.updatesToNextStageSecond, fresh.updatesToNextStageSecond);
+  assert.equal(session.clock.secondsRemaining, fresh.stageSecondsRemaining);
+  assert.equal(session.clock.updatesToNextSecond, fresh.updatesToNextStageSecond);
   assert.equal(session.furthestStreetId, fresh.furthestStreetId);
   assert.deepEqual([{ ...purse.of(1) }, { ...purse.of(2) }], fresh.purse);
   // No game yet: the number of players was 0, which is the demo's mode.

@@ -1,6 +1,7 @@
 // Maps session, player and control state to the stored representation pinned by session-residue.json, session-rules.json, ui-residue.json, entity-residue.json and the replays.
 import { fontTiles } from '../../dist/game/ui/font.js';
 import { PlayerSession } from '../../dist/game/session/players.js';
+import { StagePlay } from '../../dist/game/flow/stage-play.js';
 import { GameInput } from '../../dist/game/input/controls.js';
 import { buttonsOf, maskOf } from './buttons.mjs';
 import { packedFromPlaces, placesOfPacked } from './bcd-score.mjs';
@@ -100,6 +101,52 @@ export function opponentPanelOf(hud) {
     hud.opponentPanel === 'blank',
     hud.opponentCountdown,
   ];
+}
+
+// The stage clock's cells under the names the pins and tests use; the clock object holds them.
+for (const [name, cell] of [
+  ['stageSecondsRemaining', 'secondsRemaining'],
+  ['updatesToNextStageSecond', 'updatesToNextSecond'],
+]) {
+  Object.defineProperty(PlayerSession.prototype, name, {
+    configurable: true,
+    get() {
+      return this.clock[cell];
+    },
+    set(value) {
+      this.clock[cell] = value;
+    },
+  });
+}
+
+/** What the stage loop did when a stage started: the clock is set, then its panel marked and drawn. */
+export function initializeStageTimerDigitsOf(session, markDirty, drawDigits) {
+  session.startStageClock();
+  markDirty();
+  drawDigits();
+}
+
+/** One update of the clock as the stage loop runs it: the panel is drawn when the clock shows. */
+export function updateStageClockOf(session, redraw) {
+  if (session.updateStageClock()) {
+    redraw();
+  }
+}
+
+/**
+ * What the stage does after a frame, run on the real stage loop with the screens' work replaced by the
+ * calls of `services` ({ pollKey, redrawLives, markTimerTilesDirty, enterHighScore }).
+ */
+export function stageOutcomeOf(components, services) {
+  components.hud.drawActivePlayerLives = () => services.redrawLives();
+  components.hud.markTimerTileCellsDirty = () => services.markTimerTilesDirty();
+  components.highScores.runHighScoreScreen = () => services.enterHighScore();
+
+  return new StagePlay({
+    components,
+    pollKey: () => services.pollKey(),
+    highScores: undefined,
+  }).outcomeAfterCheck();
 }
 
 // The number of players as the pins and tests set and read it: 0 is the demo. The game keeps one form,

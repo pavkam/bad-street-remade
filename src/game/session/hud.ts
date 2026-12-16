@@ -25,7 +25,7 @@ export type GameHudContext = TileContext &
       | 'players'
       | 'activePlayerOrdinal'
       | 'isTwoPlayerGame'
-      | 'stageSecondsRemaining'
+      | 'clock'
     >;
     readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'enemies'>;
     readonly highScores: Pick<HighScores, 'leader'>;
@@ -99,7 +99,7 @@ export class GameHud {
   }
 
   updateStageTimerTiles(): void {
-    this.view.showClock(this.game.session.stageSecondsRemaining);
+    this.view.showClock(this.game.session.clock.secondsRemaining);
   }
 
   markTimerTileCellsDirty(): void {
@@ -110,7 +110,7 @@ export class GameHud {
   blinkLowTimeWarning(): void {
     if (
       this.game.session.mode.kind === 'attract' ||
-      this.game.session.stageSecondsRemaining >= GameParameters.hud.lowTimeSeconds
+      this.game.session.clock.secondsRemaining >= GameParameters.hud.lowTimeSeconds
     ) {
       return;
     }
@@ -272,7 +272,7 @@ export class GameHud {
 
     this.drawLivesOn(hudLayout.playerOne, session.active.lives);
 
-    this.game.session.stageSecondsRemaining = 0;
+    this.game.session.clock.secondsRemaining = 0;
 
     this.updateStageTimerTiles();
     this.view.showStaminaFrame(hudLayout.stamina.player);

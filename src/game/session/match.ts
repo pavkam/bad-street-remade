@@ -40,7 +40,6 @@ export class Match {
     this.players = new PlayerSession({
       entities: parts.entities,
       streets: parts.streets,
-      renderer: parts.renderer,
     });
     this.score = new PlayerScore({ session: this.players, audio: parts.audio });
     this.highScores = new HighScores({

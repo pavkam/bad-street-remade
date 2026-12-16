@@ -10,6 +10,7 @@ import {
   additionOf,
   boundaryResponseHeldOf,
   entryScoreOf,
+  initializeStageTimerDigitsOf,
   leaderCharactersOf,
   nameTilesOf,
   progressOf,
@@ -19,6 +20,8 @@ import {
   setProgress,
   setScore,
   setSeconds,
+  stageOutcomeOf,
+  updateStageClockOf,
 } from '../../adapters/session-probe.mjs';
 
 const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -122,7 +125,8 @@ function stageClockStart() {
       const calls = [];
 
       Object.assign(game.session.active, { streetId: variant, checkpoint });
-      game.session.initializeStageTimerDigits(
+      initializeStageTimerDigitsOf(
+        game.session,
         () => calls.push('dirty'),
         () => calls.push('draw'),
       );
@@ -150,7 +154,7 @@ function stageClockTicks() {
         player.health = health;
 
         for (let tick = 0; tick < 50 * 3 + 7; tick++) {
-          session.updateStageClock(() => finished++);
+          updateStageClockOf(session, () => finished++);
 
           if (tick % 25 === 0) {
             trace.push([secondsOf(session), session.updatesToNextStageSecond, player.health]);
@@ -253,7 +257,7 @@ function lifecycle() {
         : undefined;
       stage.encounter.scrollGate = script.gate;
       stage.encounter.finished = true;
-      const outcome = await session.stageOutcome({
+      const outcome = await stageOutcomeOf(game, {
         pollKey: () => script.key,
         redrawLives: () => calls.push('lives'),
         markTimerTilesDirty: () => calls.push('timer'),
