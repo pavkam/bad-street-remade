@@ -60,10 +60,12 @@ To check local source and artwork changes against that reference, use a Git chec
 ```sh
 git fetch origin tag dos-verification-v1
 npm run verify:candidate   # required before queueing a reference run: replays every tape against the frozen original, a few minutes, no lock
+npm run prepare:archive -- /path/to/archive   # once: clone of the tag, packages, reference built (minutes)
+npm run verify:archive -- --archive /path/to/archive   # about a minute: title, street camera and artwork, hit cues, both cue recordings
 npm run verify:reference
 ```
 
-`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording in both graphics profiles with the frozen observations. It does not re-record the original, so it never replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
+`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording in both graphics profiles with the frozen observations. `npm run verify:archive` runs the steps against the original that need only a prepared checkout of the tag (the same ones `verify:reference` runs first, before its long replays), so a tool fault shows in a minute instead of after the replays. Neither re-records the original, so neither replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
 
 This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag.
 

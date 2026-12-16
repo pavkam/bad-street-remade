@@ -20,7 +20,9 @@
     "test:original": "node tools/verify-reference.mjs --original-only",
     "verify": "node tools/verify.mjs",
     "verify:candidate": "node tools/verify-candidate.mjs",
-    "verify:reference": "node tools/verify-reference.mjs"
+    "verify:reference": "node tools/verify-reference.mjs",
+    "verify:archive": "node tools/verify-archive.mjs",
+    "prepare:archive": "node tools/prepare-archive.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
