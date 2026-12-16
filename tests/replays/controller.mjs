@@ -54,7 +54,6 @@ export async function tapeInputOf(scenario) {
 
 export async function replay(
   scenario,
-  graphics,
   drawRandom,
   observe,
   inspectFrame,
@@ -64,22 +63,12 @@ export async function replay(
 ) {
   const input = await tapeInputOf(scenario);
 
-  return replayInput(
-    input,
-    graphics,
-    drawRandom,
-    observe,
-    inspectFrame,
-    onPresent,
-    onBoundary,
-    options,
-  );
+  return replayInput(input, drawRandom, observe, inspectFrame, onPresent, onBoundary, options);
 }
 
 // The reference bridge supplies concrete keys and first-entry fields from its frozen checkout.
 export async function replayInput(
   input,
-  graphics,
   drawRandom,
   observe,
   inspectFrame,
@@ -99,7 +88,7 @@ export async function replayInput(
   let pixels = eventDigest();
   let state = eventDigest();
   const location = () =>
-    `level ${input.level} ${graphics} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
+    `level ${input.level} ${input.name}, stage frame ${frame}, clock tick ${clock.readTick()}`;
   let lastDisplay;
   // The rules check plays the game without composing a picture: no presenter, no pixel digests.
   const browser = pictures
@@ -110,7 +99,6 @@ export async function replayInput(
       })
     : undefined;
   const game = new BadstrGame(artwork, {
-    graphics,
     randomInteger(limit) {
       return drawRandom(frame, limit, location());
     },

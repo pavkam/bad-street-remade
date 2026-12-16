@@ -7,13 +7,12 @@ import { STAGE_HELD } from '../../dist/game/session/stage-completion.js';
 const artwork = loadRuntimeArtwork();
 
 // Exercise the full controller with a bounded clock and short, explicit scenario setup.
-export async function runSession(graphics, onBoundary, environment = {}) {
+export async function runSession(onBoundary, environment = {}) {
   const completed = Symbol('observed lifecycle boundary');
   let tick = 0;
   let presentations = 0;
   const game = new BadstrGame(artwork, {
     ...environment,
-    graphics,
     randomInteger: () => 0,
     clock: {
       readTick: () => tick,

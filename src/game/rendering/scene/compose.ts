@@ -4,7 +4,7 @@
  * them in draw order. Nothing is kept from the previous frame's picture except what the rules named
  * in `renderer.ts` and below say the original showed.
  *
- * Verification: every picture the game presents on every recorded tape, in both profiles, matches
+ * Verification: every picture the game presents on every recorded tape matches
  * the incremental compositor this replaced (repaint boxes, saved background cache, owner cells),
  * except the frames listed in tests/composition-exceptions.mjs.
  */
@@ -17,7 +17,7 @@ import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
 import { requiredAt, toByte } from '../../encoding.js';
 import { toColumns } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
-import { drawCgaSpans } from '../raster/cga-spans.js';
+import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
@@ -185,13 +185,7 @@ function drawSprite(
       rowCount,
     },
     (spans, layout) => {
-      if (buffers.kind === 'ega') {
-        renderer.parts.ega.drawEgaSpans(buffers.video, spans, layout);
-
-        return;
-      }
-
-      drawCgaSpans(buffers.video, spans, layout);
+      drawSpans(buffers.video, spans, layout);
     },
     { left: 0, right: Screen.columns, top: place.top, bottom: place.bottom },
   );

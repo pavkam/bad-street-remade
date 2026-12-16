@@ -18,30 +18,26 @@ const built = spawnSync(
   { cwd: root, encoding: 'utf8' },
 );
 
-for (const profile of ['cga', 'ega']) {
-  test(`${profile}: the page of the Lurker's street draws the street and the Lurker`, async ({
-    page,
-  }, info) => {
-    expect(built.status, built.stderr).toBe(0);
+test(`the page of the Lurker's street draws the street and the Lurker`, async ({ page }, info) => {
+  expect(built.status, built.stderr).toBe(0);
 
-    const errors = [];
+  const errors = [];
 
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
 
-    const url = new URL('dist/lurker-page.html', process.env.BADSTR_URL).href;
-    const canvas = await openGame(page, profile, url);
+  const url = new URL('dist/lurker-page.html', process.env.BADSTR_URL).href;
+  const canvas = await openGame(page, url);
 
-    await page.clock.runFor(6500);
-    await page.keyboard.press('Digit4');
-    await page.clock.runFor(3000);
-    const early = await readFrame(canvas);
+  await page.clock.runFor(6500);
+  await page.keyboard.press('Digit4');
+  await page.clock.runFor(3000);
+  const early = await readFrame(canvas);
 
-    await page.clock.runFor(8000);
-    const later = await readFrame(canvas);
+  await page.clock.runFor(8000);
+  const later = await readFrame(canvas);
 
-    await canvas.screenshot({ path: info.outputPath(`lurker-${profile}.png`) });
-    expect(errors).toEqual([]);
-    expect(later.sha256).not.toEqual(early.sha256);
-  });
-}
+  await canvas.screenshot({ path: info.outputPath('lurker.png') });
+  expect(errors).toEqual([]);
+  expect(later.sha256).not.toEqual(early.sha256);
+});
