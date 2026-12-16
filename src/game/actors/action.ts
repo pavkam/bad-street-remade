@@ -77,8 +77,15 @@ export interface ActorControl {
     readonly policy: Exclude<RequestPolicy, 'none'>;
   } | null;
   immediate: boolean;
+  /**
+   * The policy of the request pending this update, 'none' without one. RULE (traced on #930: 58 starts
+   * over every tape): a signal the actor does not react to stays pending, and the next start it makes
+   * while it may be interrupted still sets the running action aside (see beginAction), as if the
+   * signal had been taken.
+   */
   requestPolicy: RequestPolicy;
-  death: 'none' | 'queued' | 'immediate' | 'guarded';
+  /** The death response: none chosen, chosen for when nothing may interrupt, chosen and started or starting. */
+  death: 'none' | 'queued' | 'immediate';
   resumeSelection: ActionSelection | null;
   linkedIdentity: ActionIdentity | null;
 }
@@ -125,9 +132,13 @@ export enum Interruption {
  * original kept them as the bytes 0, 1, 254 and 255 and compared them by order).
  */
 export const LinkedState = {
-  /** The attacker has let go of its target. */
+  /**
+   * The attacker has let go of its target. RULE (play reaches both, traced on #930: 40 against 8 tests
+   * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
+   * fight cloud as it is; one whose attacker has gone on to a new action (Idle) first restores its artwork.
+   */
   Released: 'released',
-  /** Nothing in progress. */
+  /** Nothing in progress: the attacker started its next action. */
   Idle: 'idle',
   /** An attack has begun and no target has been chosen. */
   Active: 'active',
