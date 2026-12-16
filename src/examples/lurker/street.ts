@@ -34,7 +34,7 @@ const palette = {
 } as const satisfies StreetPalette;
 
 /** The street as a definition; `id` and `nextId` place it in a registry. */
-export function lurkerStreet(id: number, nextId: number): StreetDefinition {
+function lurkerStreet(id: number, nextId: number): StreetDefinition {
   return {
     id,
     nextId,
