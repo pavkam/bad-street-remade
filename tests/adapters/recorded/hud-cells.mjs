@@ -6,7 +6,6 @@ import { TileGrid } from '../../../dist/game/rendering/video-format.js';
 import { characterTile, fontTiles, GlyphTile, numberTiles } from '../../../dist/game/ui/font.js';
 import { placesOf } from '../../../dist/game/session/score-value.js';
 import {
-  hudInk,
   hudLayout,
   PANEL_NAMES,
   PANEL_ROWS,
@@ -17,7 +16,15 @@ import {
 } from '../../../dist/game/ui/hud-layout.js';
 import { gaugeSegments } from '../../../dist/game/ui/hud-shown.js';
 
+/** The ink numbers of the planes' cells: the text's, the plain one and the bars'; the clock's dark one is the scene's background. */
+const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 };
+const SCENE_BACKGROUND = 6;
 const CELL_COUNT = (UNASSIGNED_INDICATOR.row + 2) * TileGrid.Columns;
+
+/** The index of a glyph cell in the planes, row by row. */
+export const cellOf = ({ column, row }) => row * TileGrid.Columns + column;
+/** The cells of the status panel's rows. */
+export const PANEL_CELLS = PANEL_ROWS * TileGrid.Columns;
 const blanks = (count) => Array.from({ length: count }, () => GlyphTile.blank);
 
 function scoreTiles(score) {
@@ -50,13 +57,13 @@ function lines(shown) {
 
   if (shown.labelsBuilt) {
     for (const label of hudLayout.labels) {
-      line(label.at, label.glyphs, hudInk.text);
+      line(cellOf(label.at), label.glyphs, hudInk.text);
     }
   }
 
   for (const [index, name] of PANEL_NAMES.entries()) {
     if (shown.panels[name].turnLabel) {
-      line(PANELS[name].turn, turnLabelTiles(index + 1), hudInk.text);
+      line(cellOf(PANELS[name].turn), turnLabelTiles(index + 1), hudInk.text);
     }
   }
 
@@ -64,7 +71,7 @@ function lines(shown) {
 
   if (shown.stageNumber && stagePanel) {
     line(
-      PANELS[stagePanel].stageOnes - (STAGE_NUMBER_CELLS - 1),
+      cellOf(PANELS[stagePanel].stageOnes) - (STAGE_NUMBER_CELLS - 1),
       numberTiles(shown.stageNumber.number, STAGE_NUMBER_CELLS),
       hudInk.blank,
     );
@@ -74,13 +81,13 @@ function lines(shown) {
     const { score } = shown.panels[name];
 
     if (score !== undefined) {
-      line(PANELS[name].score, scoreTiles(score), hudInk.blank);
+      line(cellOf(PANELS[name].score), scoreTiles(score), hudInk.blank);
     }
   }
 
   if (shown.leaderName !== undefined) {
     line(
-      PANELS.second.turn,
+      cellOf(PANELS.second.turn),
       [
         ...[0, 1, 2].map((index) => characterTile(shown.leaderName.charAt(index) || ' ')),
         ...fontTiles('    '),
@@ -90,17 +97,17 @@ function lines(shown) {
   }
 
   if (shown.opponentLabelShown) {
-    line(hudLayout.opponentLabel, fontTiles('ENEMY'), hudInk.text);
+    line(cellOf(hudLayout.opponentLabel), fontTiles('ENEMY'), hudInk.text);
   }
 
   const clock = shown.clockReading();
 
   line(
-    hudLayout.timer.at,
+    cellOf(hudLayout.timer.at),
     clock.seconds === undefined
       ? blanks(hudLayout.timer.digits)
       : numberTiles(clock.seconds, hudLayout.timer.digits),
-    clock.ink,
+    clock.dark ? SCENE_BACKGROUND : hudInk.blank,
   );
 
   return result;
@@ -116,16 +123,16 @@ function bars(shown) {
 
     if (lives !== undefined && lives > 0) {
       for (let life = 0; life < lives; life++) {
-        bar(PANELS[name].livesRight - lives + life, GlyphTile.lifeSegment, hudInk.filled);
+        bar(cellOf(PANELS[name].livesRight) - lives + life, GlyphTile.lifeSegment, hudInk.filled);
       }
 
-      bar(PANELS[name].livesRight, GlyphTile.livesEnd, hudInk.filled);
+      bar(cellOf(PANELS[name].livesRight), GlyphTile.livesEnd, hudInk.filled);
     }
   }
 
   for (const [first, gauge] of [
-    [hudLayout.stamina.player, shown.playerGauge],
-    [hudLayout.stamina.opponent, shown.opponentGauge],
+    [cellOf(hudLayout.stamina.player), shown.playerGauge],
+    [cellOf(hudLayout.stamina.opponent), shown.opponentGauge],
   ]) {
     for (const [index, state] of gaugeSegments(gauge).entries()) {
       if (state !== 'empty') {
@@ -149,7 +156,7 @@ function bars(shown) {
 export function hudCells(shown) {
   const glyphs = blanks(CELL_COUNT);
   const inks = Array.from({ length: CELL_COUNT }, () => hudInk.blank);
-  const unassigned = hudLayout.unassignedIndicator;
+  const unassigned = cellOf(hudLayout.unassignedIndicator);
   const extra = [];
 
   if (shown.unassignedTurn) {
@@ -178,8 +185,8 @@ export function hudCells(shown) {
 
   // A gauge's segments keep their ink when the frame is cleared.
   for (const [first, gauge] of [
-    [hudLayout.stamina.player, shown.playerGauge],
-    [hudLayout.stamina.opponent, shown.opponentGauge],
+    [cellOf(hudLayout.stamina.player), shown.playerGauge],
+    [cellOf(hudLayout.stamina.opponent), shown.opponentGauge],
   ]) {
     for (let segment = 0; segment < hudLayout.stamina.segments; segment++) {
       inks[first + segment] =

@@ -23,7 +23,6 @@ import { Picture } from '../video-format.js';
 import { writeText } from '../text-writer.js';
 import { fillPixels } from '../pixels.js';
 import { keepBackdrop, lineOffset, type VideoBuffers } from '../video-buffers.js';
-import { hudLayout } from '../../ui/hud-layout.js';
 import { paintHud } from './hud-paint.js';
 import { paintStreetLine } from './panorama.js';
 import type { SceneRenderer } from './renderer.js';
@@ -336,7 +335,7 @@ export function composePicture(
 ): void {
   renderer.refreshShownInk();
 
-  fillLines(buffers, hudLayout.panel.bottom, Screen.hud.bottom, SCENE_BACKGROUND_COLOR);
+  fillLines(buffers, 0, Screen.hud.bottom, SCENE_BACKGROUND_COLOR);
   paintHud(renderer, sprites, buffers);
   paintStreet(renderer, buffers);
 

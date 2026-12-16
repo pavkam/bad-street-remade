@@ -1,26 +1,23 @@
-import type { TileRectangle } from '../rendering/scene/repaint-box.js';
 import { PlayerOrdinal } from '../session/player-ordinal.js';
 import { TileGrid } from '../rendering/video-format.js';
 import { fontTiles } from './font.js';
 
-/** The index of the glyph cell at `column` and `row` (counted from the picture's upper left, row by row). */
-function cell(column: number, row: number): number {
-  return row * TileGrid.Columns + column;
+import type { TextPlace } from '../rendering/text-writer.js';
+import type { TileRectangle } from '../rendering/scene/repaint-box.js';
+
+/** The cell `count` cells to the right of `place` (to the left for a negative count). */
+export function along(place: TextPlace, count: number): TextPlace {
+  return { column: place.column + count, row: place.row };
 }
 
-/** The picture area covered by `columns` by `rows` glyph cells from `column`, `row`. */
-function glyphArea(column: number, row: number, columns: number, rows = 1): TileRectangle {
+/** The picture area covered by `columns` by `rows` glyph cells from `place`. */
+export function glyphArea(place: TextPlace, columns: number, rows = 1): TileRectangle {
   return {
-    left: column * TileGrid.SceneTileWidth,
-    right: (column + columns) * TileGrid.SceneTileWidth,
-    top: row * TileGrid.TileHeight,
-    bottom: (row + rows) * TileGrid.TileHeight,
+    left: place.column * TileGrid.SceneTileWidth,
+    right: (place.column + columns) * TileGrid.SceneTileWidth,
+    top: place.row * TileGrid.TileHeight,
+    bottom: (place.row + rows) * TileGrid.TileHeight,
   };
-}
-
-/** The picture area of `count` glyph cells in a row, from the cell with this index. */
-export function cellRun(first: number, count: number): TileRectangle {
-  return glyphArea(first % TileGrid.Columns, Math.floor(first / TileGrid.Columns), count);
 }
 
 // The status panel has three rows: the timer and its labels in the middle of the screen, a player's
@@ -39,31 +36,21 @@ const PLAYER_PANEL_WIDTH = 11;
 /** Where, within a player's panel, each readout starts. */
 const PANEL_OFFSETS = { turn: 3, score: 1, stageOnes: 9, livesRight: 7 } as const;
 
-/** The cells of one player's panel, given the column it starts at. */
-function playerPanelAt(firstColumn: number): {
-  turn: number;
-  score: number;
-  stageOnes: number;
-  livesRight: number;
-} {
+/** The places of one player's panel, given the column it starts at. */
+function playerPanelAt(firstColumn: number): Record<keyof typeof PANEL_OFFSETS, TextPlace> {
   return {
-    turn: cell(firstColumn + PANEL_OFFSETS.turn, TURN_ROW),
-    score: cell(firstColumn + PANEL_OFFSETS.score, SCORE_ROW),
-    stageOnes: cell(firstColumn + PANEL_OFFSETS.stageOnes, SCORE_ROW),
-    livesRight: cell(firstColumn + PANEL_OFFSETS.livesRight, LIVES_ROW),
+    turn: { column: firstColumn + PANEL_OFFSETS.turn, row: TURN_ROW },
+    score: { column: firstColumn + PANEL_OFFSETS.score, row: SCORE_ROW },
+    stageOnes: { column: firstColumn + PANEL_OFFSETS.stageOnes, row: SCORE_ROW },
+    livesRight: { column: firstColumn + PANEL_OFFSETS.livesRight, row: LIVES_ROW },
   };
 }
 
-const playerOneFirstColumn = 0;
-const playerTwoFirstColumn = TileGrid.Columns - PLAYER_PANEL_WIDTH;
-const playerOne = playerPanelAt(playerOneFirstColumn);
-const playerTwo = playerPanelAt(playerTwoFirstColumn);
-
 /** The two player panels by name: the first player's at the left edge, the second's at the right. */
 export type PanelName = 'first' | 'second';
-export const PANELS: Readonly<Record<PanelName, typeof playerOne>> = {
-  first: playerOne,
-  second: playerTwo,
+export const PANELS: Readonly<Record<PanelName, ReturnType<typeof playerPanelAt>>> = {
+  first: playerPanelAt(0),
+  second: playerPanelAt(TileGrid.Columns - PLAYER_PANEL_WIDTH),
 };
 export const PANEL_NAMES: readonly PanelName[] = ['first', 'second'];
 
@@ -76,28 +63,15 @@ export function panelNameOf(ordinal: PlayerOrdinal): PanelName | undefined {
   return ordinal === PlayerOrdinal.Second ? 'second' : undefined;
 }
 
-/** The panel of the player whose turn it is; none before a game starts. */
-export function playerPanel(ordinal: PlayerOrdinal): typeof playerOne | undefined {
-  if (ordinal === PlayerOrdinal.First) {
-    return playerOne;
-  }
-
-  if (ordinal === PlayerOrdinal.Second) {
-    return playerTwo;
-  }
-
-  return undefined;
-}
-
 /** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
 const CLOCK_DIGITS = 3;
 const GAUGE_COLUMN = Math.ceil((TileGrid.Columns - CLOCK_DIGITS) / 2);
 
 /** The labels of the gauges end one cell before them. */
-function labelBeforeGauge(text: string, row: number): { at: number; glyphs: number[] } {
+function labelBeforeGauge(text: string, row: number): { at: TextPlace; glyphs: number[] } {
   const glyphs = fontTiles(text);
 
-  return { at: cell(GAUGE_COLUMN - 1 - glyphs.length, row), glyphs };
+  return { at: { column: GAUGE_COLUMN - 1 - glyphs.length, row }, glyphs };
 }
 
 const STAMINA_SEGMENTS = 10;
@@ -106,35 +80,32 @@ const PLAYER_STAMINA_ROW = 1;
 const OPPONENT_STAMINA_ROW = 2;
 
 /** Where the turn marker waits, in glyph cells: by column and row, on the fifth row. */
-export const UNASSIGNED_INDICATOR = { column: 35, row: 4 } as const;
+export const UNASSIGNED_INDICATOR: TextPlace = { column: 35, row: 4 };
 /** Where the stage-complete screen's time bonus line takes the clock's digits, in glyph cells. */
-const TIME_BONUS_DIGITS = { column: 25, row: 12 } as const;
+const TIME_BONUS_DIGITS: TextPlace = { column: 25, row: 12 };
 
 // Positions are glyph cells; the rules above place everything the two panels and the gauges share.
 export const hudLayout = {
-  playerOne,
-  playerTwo,
   // Exception: the turn marker waits here, on the fifth row, before a player takes control.
-  unassignedIndicator: cell(UNASSIGNED_INDICATOR.column, UNASSIGNED_INDICATOR.row),
-  panel: glyphArea(0, 0, TileGrid.Columns, PANEL_ROWS),
-  panelCells: PANEL_ROWS * TileGrid.Columns,
+  unassignedIndicator: UNASSIGNED_INDICATOR,
+  panel: glyphArea({ column: 0, row: 0 }, TileGrid.Columns, PANEL_ROWS),
   labels: [labelBeforeGauge('TIME', CLOCK_ROW), labelBeforeGauge('PLAYER', SCORE_ROW)],
   timer: {
-    at: cell(GAUGE_COLUMN, CLOCK_ROW),
+    at: { column: GAUGE_COLUMN, row: CLOCK_ROW },
     digits: CLOCK_DIGITS,
-    dirty: glyphArea(GAUGE_COLUMN, CLOCK_ROW, CLOCK_DIGITS),
+    dirty: glyphArea({ column: GAUGE_COLUMN, row: CLOCK_ROW }, CLOCK_DIGITS),
   },
   stamina: {
-    player: cell(GAUGE_COLUMN, PLAYER_STAMINA_ROW),
-    opponent: cell(GAUGE_COLUMN, OPPONENT_STAMINA_ROW),
+    player: { column: GAUGE_COLUMN, row: PLAYER_STAMINA_ROW },
+    opponent: { column: GAUGE_COLUMN, row: OPPONENT_STAMINA_ROW },
     segments: STAMINA_SEGMENTS,
   },
   opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
   // Exception: the stage-complete screen copies the clock's three digits to this spot of the time bonus line.
   timeBonusDigits: {
-    at: cell(TIME_BONUS_DIGITS.column, TIME_BONUS_DIGITS.row),
-    dirty: glyphArea(TIME_BONUS_DIGITS.column, TIME_BONUS_DIGITS.row, CLOCK_DIGITS),
+    at: TIME_BONUS_DIGITS,
+    dirty: glyphArea(TIME_BONUS_DIGITS, CLOCK_DIGITS),
   },
 } as const;
 
-export const hudInk = { blank: 1, text: 7, depleted: 10, filled: 13 } as const;
+export const hudInk = { blank: 1, text: 7 } as const;

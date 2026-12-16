@@ -5,7 +5,8 @@ import './recorded/edge-mask-row.mjs';
 import { planeWithHud } from './recorded/planes-of-hud.mjs';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
-import { playerPanel } from '../../dist/game/ui/hud-layout.js';
+import { PANELS } from '../../dist/game/ui/hud-layout.js';
+import { cellOf } from './recorded/hud-cells.mjs';
 
 const sha = (bytes) =>
   createHash('sha256').update(Uint8Array.from(bytes)).digest('hex').slice(0, 16);
@@ -14,7 +15,12 @@ const MAX_LIVES = 5;
 
 /** The cell left of the cells the lives bar blanks (an empty bar blanks one fewer). */
 function cellBeforeBar(ordinal, lives) {
-  return playerPanel(ordinal).livesRight - MAX_LIVES - Number(lives > 0) - 1;
+  return (
+    cellOf(PANELS[ordinal === 1 ? 'first' : 'second'].livesRight) -
+    MAX_LIVES -
+    Number(lives > 0) -
+    1
+  );
 }
 
 export function traceHud(afterCall) {

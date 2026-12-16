@@ -1,7 +1,6 @@
 import { ActorSize, isSize } from '../entities/street-room.js';
 import { Ink } from '../rendering/palette.js';
-import { TileGrid } from '../rendering/video-format.js';
-import { cellRun, hudInk, hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
+import { along, glyphArea, hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
 import { isNoScore, type Score } from './score-value.js';
 import { GameParameters } from '../parameters.js';
 
@@ -10,6 +9,7 @@ import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
 import type { ScreenTextContext } from '../ui/screen-text.js';
 import type { TileContext } from '../rendering/scene/repaint-box.js';
+import type { TextPlace } from '../rendering/text-writer.js';
 import type { GaugeValue } from '../ui/hud-shown.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
@@ -145,7 +145,7 @@ export class GameHud {
   }
 
   markTimerTileCellsDirty(): void {
-    this.shown.clockInk = hudInk.blank;
+    this.shown.clockDark = false;
     this.warningCountdown = 0;
   }
 
@@ -164,22 +164,14 @@ export class GameHud {
     }
 
     this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
-    this.shown.clockInk ^= hudInk.text;
+    this.shown.clockDark = !this.shown.clockDark;
     this.game.invalidateTiles(hudLayout.timer.dirty);
   }
 
   /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
   copyClockToTimeBonus(): void {
-    const { at } = hudLayout.timeBonusDigits;
-
     this.game.renderer.backdrop.show(
-      [
-        {
-          column: at % TileGrid.Columns,
-          row: Math.floor(at / TileGrid.Columns),
-          glyphs: this.shown.clockTiles(),
-        },
-      ],
+      [{ ...hudLayout.timeBonusDigits.at, glyphs: this.shown.clockTiles() }],
       Ink.yellow,
     );
   }
@@ -199,9 +191,9 @@ export class GameHud {
   }
 
   /** An empty gauge: the full row of segments in the filled ink, closed by the end cap. */
-  private frameGauge(gauge: GaugeValue, first: number): void {
+  private frameGauge(gauge: GaugeValue, first: TextPlace): void {
     if (!gauge.framed) {
-      this.game.invalidateTiles(cellRun(first, hudLayout.stamina.segments + 1));
+      this.game.invalidateTiles(glyphArea(first, hudLayout.stamina.segments + 1));
     }
 
     gauge.framed = true;
@@ -209,7 +201,7 @@ export class GameHud {
   }
 
   /** Fill as many segments as there is stamina; a value beyond the gauge leaves it as it was. */
-  private fillGauge(gauge: GaugeValue, first: number, stamina: number): void {
+  private fillGauge(gauge: GaugeValue, first: TextPlace, stamina: number): void {
     if (stamina > hudLayout.stamina.segments) {
       return;
     }
@@ -219,7 +211,7 @@ export class GameHud {
     const to = Math.max(gauge.filled ?? hudLayout.stamina.segments, stamina);
 
     if (gauge.filled !== stamina) {
-      this.game.invalidateTiles(cellRun(first + from, to - from));
+      this.game.invalidateTiles(glyphArea(along(first, from), to - from));
     }
 
     gauge.filled = stamina;
