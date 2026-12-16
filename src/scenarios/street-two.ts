@@ -2,9 +2,9 @@ import { gorilla } from '../game/actors/gorilla/gorilla.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
-import { fightCheckpointGuard } from './checkpoint-fight.js';
 import {
   arriveAt,
+  fightCheckpointGuard,
   fromLeft,
   fromRight,
   patrolFromLeft,
