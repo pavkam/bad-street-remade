@@ -3,7 +3,6 @@ import { numberTiles } from '../../ui/font.js';
 import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
 import { screenText } from '../../ui/screen-text.js';
 import { TileGrid } from '../video-format.js';
-import { ENTITY_CAPACITY } from '../../entities/entity-slots.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
@@ -30,7 +29,7 @@ const STREET_OVERLAY_FIRST_CELL = 184;
 /** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
 export interface SceneSetupContext {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
-  readonly entities: Pick<EntityPool, 'items' | 'free'>;
+  readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
   readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
@@ -59,8 +58,8 @@ export class SceneSetup {
       record.owner = undefined;
     }
 
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      this.game.entities.free(entity);
+    for (const { slot } of this.game.entities.allSlots()) {
+      this.game.entities.free(slot);
     }
 
     this.resetStageAttackProgress();
