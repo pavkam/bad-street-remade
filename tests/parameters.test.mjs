@@ -87,6 +87,7 @@ test('the game parameters keep their original values', () => {
       unrankedScoreWaits: 70,
       waitUpdates: 3,
     },
+    colours: { ground: 6, stageGround: 11, text: 7, highlight: 1 },
     startup: { splashSeconds: 3, titleSeconds: 3 },
     attractDemo: {
       durationPolls: 160,

@@ -1,5 +1,4 @@
 import type { ActorServices } from './actors/actor.js';
-import { Ink } from './rendering/palette.js';
 import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
@@ -240,7 +239,7 @@ export class BadstrGame {
 
     for (;;) {
       state.renderer.response.clear();
-      state.beginScreen(Ink.blue);
+      state.beginScreen(GameParameters.colours.ground);
       state.renderer.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
@@ -262,7 +261,7 @@ export class BadstrGame {
   private prepareFirstMenu(): void {
     const state = this.components;
 
-    state.beginScreen(Ink.blue);
+    state.beginScreen(GameParameters.colours.ground);
     state.renderer.response.holdStreetEdge();
     state.renderer.hudShown.reset();
     state.session.offerOpeningStreets();

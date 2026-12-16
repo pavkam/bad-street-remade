@@ -7,7 +7,6 @@ import { HitResponse } from './hit-response.js';
 import { EdgeMaskTiles } from './edge-mask.js';
 import type { StreetEntry } from './panorama.js';
 import type { ScreenLine } from '../../ui/screen-text.js';
-import type { SceneColor } from '../palette.js';
 import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
@@ -20,7 +19,7 @@ const PLAYER_ORIGIN_CORRECTION = 6;
 
 /** A line a screen shows, in the colour it is drawn in. */
 interface ShownText extends ScreenLine {
-  readonly colour: SceneColor;
+  readonly colour: number;
 }
 
 /** What the scene renderer draws from: the camera's scroll and the entities whose sprites it shows. */
@@ -54,7 +53,7 @@ export class SceneRenderer {
   constructor(readonly parts: SceneRendererParts) {}
 
   /** Shows `lines` in `colour`, except a line that has its own. */
-  showText(lines: readonly ScreenLine[], colour: SceneColor): void {
+  showText(lines: readonly ScreenLine[], colour: number): void {
     for (const line of lines) {
       this.shownText.push({ ...line, colour: line.colour ?? colour });
     }

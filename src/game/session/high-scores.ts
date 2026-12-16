@@ -1,5 +1,4 @@
 import { GameParameters } from '../parameters.js';
-import { Ink } from '../rendering/palette.js';
 import { NAME_LENGTH, NameEntry } from './name-entry.js';
 import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';
 import type { Score } from './score-value.js';
@@ -103,7 +102,7 @@ export class HighScores {
     const typing = this.nameEntry;
 
     renderer.clearText();
-    renderer.showText(highScoreHeadings, Ink.yellow);
+    renderer.showText(highScoreHeadings, GameParameters.colours.text);
     renderer.showText(
       highScoreRows(
         this.table.rows,
@@ -113,7 +112,7 @@ export class HighScores {
           underscore: cursor === 'underscore',
         },
       ),
-      Ink.yellow,
+      GameParameters.colours.text,
     );
   }
 
@@ -194,7 +193,7 @@ export class HighScores {
     step: FlowStep;
     inserted: boolean;
   }> {
-    services.beginScreen(Ink.blue);
+    services.beginScreen(GameParameters.colours.ground);
     this.drawHighScoreTable();
     const rank = score === undefined ? undefined : this.table.insert(score);
     const inserted = rank !== undefined;

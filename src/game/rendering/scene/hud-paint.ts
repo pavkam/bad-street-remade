@@ -8,7 +8,7 @@ import {
   STAGE_NUMBER_CELLS,
 } from '../../ui/hud-layout.js';
 import { placesOf, type Score } from '../../session/score-value.js';
-import { Ink } from '../palette.js';
+import { GameParameters } from '../../parameters.js';
 import { copyPicture, writeText } from '../drawing.js';
 import type { SceneRenderer } from './renderer.js';
 
@@ -64,7 +64,7 @@ export function paintHud(
   const text = (at: TextPlace, content: string, colour: number): void => {
     writeText(picture, renderer.glyphs, content, at, {
       foreground: colour,
-      background: Ink.blue,
+      background: GameParameters.colours.ground,
     });
   };
 
@@ -95,13 +95,13 @@ export function paintHud(
 
   if (shown.labelsBuilt) {
     for (const label of hudLayout.labels) {
-      text(label.at, label.text, Ink.yellow);
+      text(label.at, label.text, GameParameters.colours.text);
     }
   }
 
   for (const [index, name] of PANEL_NAMES.entries()) {
     if (shown.panels[name].turnLabel) {
-      text(PANELS[name].turn, `${String(index + 1)}UP  S»`, Ink.yellow);
+      text(PANELS[name].turn, `${String(index + 1)}UP  S»`, GameParameters.colours.text);
     }
   }
 
@@ -111,7 +111,7 @@ export function paintHud(
     text(
       along(PANELS[stagePanel].stageOnes, 1 - STAGE_NUMBER_CELLS),
       numberText(shown.stageNumber.number, STAGE_NUMBER_CELLS),
-      Ink.white,
+      GameParameters.colours.highlight,
     );
   }
 
@@ -119,7 +119,7 @@ export function paintHud(
     const { score } = shown.panels[name];
 
     if (score !== undefined) {
-      text(PANELS[name].score, scoreText(score), Ink.white);
+      text(PANELS[name].score, scoreText(score), GameParameters.colours.highlight);
     }
   }
 
@@ -128,15 +128,19 @@ export function paintHud(
     text(
       PANELS.second.turn,
       `${shown.leaderName.slice(0, INITIALS).padEnd(INITIALS)}    `,
-      Ink.yellow,
+      GameParameters.colours.text,
     );
   }
 
   if (shown.opponentGauge !== undefined) {
-    text(hudLayout.opponentLabel, 'ENEMY', Ink.yellow);
+    text(hudLayout.opponentLabel, 'ENEMY', GameParameters.colours.text);
   }
 
-  text(hudLayout.timer.at, shown.clockText(), shown.clockReading().dark ? Ink.blue : Ink.white);
+  text(
+    hudLayout.timer.at,
+    shown.clockText(),
+    shown.clockReading().dark ? GameParameters.colours.ground : GameParameters.colours.highlight,
+  );
 
   for (const name of PANEL_NAMES) {
     const { lives } = shown.panels[name];

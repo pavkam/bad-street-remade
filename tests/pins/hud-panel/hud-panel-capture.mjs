@@ -1,4 +1,4 @@
-import { Ink } from '../../../dist/game/rendering/palette.js';
+import { GameParameters } from '../../../dist/game/parameters.js';
 import { showStageCard } from '../../../dist/game/flow/stage-play.js';
 // Drives the status panel through its calls and records, after each, what it shows (its values,
 // HudShown) and the digest of its rows of the composed picture. Serves hud-panel-values.json and
@@ -69,7 +69,7 @@ export function captureHudPanel() {
   };
 
   game.spawner.resetEntityPool();
-  game.beginScreen(Ink.blue);
+  game.beginScreen(GameParameters.colours.ground);
   // The panel's words are built with the scene; its calls come after.
   game.renderer.hudShown.reset();
   note('backdrop');
