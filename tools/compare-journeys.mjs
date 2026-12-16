@@ -5,6 +5,7 @@
 // paint them wrongly.
 //
 //   node tools/compare-journeys.mjs <old build> <new build> [--random N] [--only text] [--jobs N] [--save directory]
+//     [--except left,top,width,height]
 //
 // A build is a checkout whose `npm run build` has been run. Both builds play every journey with the
 // same keys, the same random numbers and the same clock; every picture they present is hashed, and
@@ -14,6 +15,10 @@
 // first difference of each kind (the step of the journey it happened in). --save writes both
 // pictures of those first differences as PNG files. --random is the number of random journeys (200).
 // Exit code 1 when a present differs or a journey does not run to its end.
+//
+// --except leaves a rectangle of the 320 x 200 picture out of the comparison. It is for a difference
+// that is meant: a run without it shows that the change is there, and a run with its rectangle left
+// out and 0 differ shows that it is nowhere else.
 //
 // How it was tried: the change of the status panel to values once left the second player's lives bar
 // in a one-player game started after a two-player game, and every replay passed. 7a296020 is the
@@ -44,6 +49,22 @@ const QUIET_STEPS = 2000;
 /** Steps without a present after which a journey fails as stalled. */
 const STALL_STEPS = 5000;
 const DONE = Symbol('journey done');
+
+/** The picture as it is compared: without the rectangle --except names. */
+function compared(video) {
+  if (except === undefined || video.length !== 320 * 200) {
+    return video;
+  }
+
+  const [left, top, width, height] = except.split(',').map(Number);
+  const copy = Uint8Array.from(video);
+
+  for (let y = top; y < top + height; y++) {
+    copy.fill(0, y * 320 + left, y * 320 + left + width);
+  }
+
+  return copy;
+}
 
 function seeded(seed) {
   let state = seed >>> 0;
@@ -665,6 +686,107 @@ function scripted() {
     }),
   );
 
+  // Two enemies fought in turn, both alive: one with little stamina left and one with nearly all of
+  // it, so that the opponent's gauge has to change when the hit goes from one to the other. The
+  // player is put beside the enemy to be hit and both enemies' stamina is held where it is, the
+  // same way in both builds; the hits are the game's own, and a hit is what moves the panel.
+  for (let street = 2; street <= 4; street++) {
+    add(
+      `two enemies fought in turn on street ${String(street)}`,
+      opened(function* (h) {
+        yield* h.start();
+        yield* h.frames(10);
+        yield* h.clear(31, { streetId: street - 1 });
+        h.step(`street ${String(street)}`);
+        yield* h.boundary('stage.enter');
+        const { entities, hud, session } = h.parts;
+        const fighters = () =>
+          [1, 2, 3, 4]
+            .map((slot) => entities.items[slot])
+            .filter(
+              (entity) => entity.role !== undefined && !/bubble|bomb|heart/.test(entity.role),
+            );
+        let pair = [];
+
+        h.press('ArrowRight');
+
+        for (let frame = 0; frame < 1500 && pair.length < 2; frame++) {
+          yield* h.boundary('stage.frame.after');
+          entities.player.health = 10;
+          session.clock.secondsRemaining = 99;
+          pair = fighters().slice(0, 2);
+
+          if (pair.length === 1) {
+            // Stay by the first until the street sends a second.
+            h.release('ArrowRight');
+            pair[0].health = 9;
+          } else if (pair.length === 0) {
+            h.press('ArrowRight');
+          }
+        }
+
+        h.release('ArrowRight');
+
+        if (pair.length < 2) {
+          throw new Error('the street never had two enemies at once');
+        }
+
+        const stamina = [2, 9];
+        const keys = [
+          ['Enter', 'ArrowRight'],
+          ['Enter'],
+          ['Enter', 'ArrowDown'],
+          ['Enter', 'ArrowUp'],
+        ];
+        const fight = function* (which) {
+          h.step(`street ${String(street)}, hitting enemy ${String(which + 1)}`);
+          const target = pair[which];
+
+          for (let attempt = 0; attempt < 120 && hud.opponent !== target; attempt++) {
+            const held = keys[attempt % keys.length];
+
+            for (let frame = 0; frame < 14; frame++) {
+              yield* h.boundary('stage.frame.after');
+              entities.player.health = 10;
+              session.clock.secondsRemaining = 99;
+              pair.forEach((enemy, index) => {
+                enemy.health = stamina[index];
+              });
+
+              if (frame === 0) {
+                entities.player.x = (target.x + 512 - 12 - 6 * (attempt % 5)) % 512;
+              }
+
+              if (frame === 2) {
+                held.forEach((code) => h.press(code));
+              }
+
+              if (frame === 9) {
+                held.forEach((code) => h.release(code));
+              }
+            }
+
+            held.forEach((code) => h.release(code));
+          }
+
+          h.step(`street ${String(street)}, after a hit on enemy ${String(which + 1)}`);
+
+          for (let frame = 0; frame < 25; frame++) {
+            yield* h.boundary('stage.frame.after');
+            entities.player.health = 10;
+            pair.forEach((enemy, index) => {
+              enemy.health = stamina[index];
+            });
+          }
+        };
+
+        for (const which of [0, 1, 0, 1]) {
+          yield* fight(which);
+        }
+      }),
+    );
+  }
+
   return list;
 }
 
@@ -834,7 +956,11 @@ async function play(build, journey, keep) {
       }
 
       context.presents.push(
-        createHash('sha1').update(String(presentation)).update(video).digest('base64').slice(0, 12),
+        createHash('sha1')
+          .update(String(presentation))
+          .update(compared(video))
+          .digest('base64')
+          .slice(0, 12),
       );
       labels.push(context.label);
       context.quiet = 0;
@@ -948,6 +1074,7 @@ const randomCount = Number(option('--random') ?? 200);
 const only = option('--only');
 const jobs = Number(option('--jobs') ?? Math.max(1, Math.min(8, cpus().length - 2)));
 const save = option('--save');
+const except = option('--except');
 const shard = option('--shard');
 const [oldRoot, newRoot] = args;
 
@@ -989,6 +1116,7 @@ if (shard !== undefined) {
               String(randomCount),
               ...(only === undefined ? [] : ['--only', only]),
               ...(save === undefined ? [] : ['--save', save]),
+              ...(except === undefined ? [] : ['--except', except]),
               '--shard',
               `${String(index)}/${String(count)}`,
             ],
