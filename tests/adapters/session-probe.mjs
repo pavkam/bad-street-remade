@@ -145,20 +145,6 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   hud.opponentCountdown = countdown;
 }
 
-/** The panel as the recordings name it: framed once an opponent's label and gauge frame are shown. */
-export function opponentPanelState(hud) {
-  return hud.game.renderer.hudShown.opponentGauge !== undefined ? 'framed' : 'blank';
-}
-
-export function opponentPanelOf(hud) {
-  return [
-    hud.opponent?.slot ?? 255,
-    hud.game.renderer.hudShown.opponentGauge !== undefined ? (hud.opponent?.slot ?? 255) : 255,
-    hud.game.renderer.hudShown.opponentGauge === undefined,
-    hud.opponentCountdown,
-  ];
-}
-
 // The stage clock's cells under the names the pins and tests use; the clock object holds them.
 for (const [name, cell] of [
   ['stageSecondsRemaining', 'secondsRemaining'],

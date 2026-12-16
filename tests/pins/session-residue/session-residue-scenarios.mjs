@@ -1,12 +1,8 @@
 import { maskOf } from '../../adapters/buttons.mjs';
-import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
-import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
+// The stage labels and the opponent panel moved to tests/pins/hud-panel (they read the panel's values).
 import { createHash } from 'node:crypto';
 import { GameComponents } from '../../../dist/game/components.js';
-import { visibleCells } from '../../adapters/recorded/visible-cells.mjs';
-import { planeWithHud } from '../../adapters/recorded/planes-of-hud.mjs';
-import { planeWithText } from '../../adapters/recorded/planes-of-text.mjs';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
   activeLowSource,
@@ -16,14 +12,12 @@ import {
   menuDeviceMarkerOf,
   menuPlayerMarkerOf,
   menuStageOf,
-  opponentPanelOf,
   playerControlsOf,
   pollControls,
   progressOf,
   readFireHistoryOf,
   recordedStageNumberOf,
   recordedStreetOf,
-  setOpponentPanel,
   setStageNumber,
   stageNumberOf,
 } from '../../adapters/session-probe.mjs';
@@ -34,9 +28,7 @@ const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest
 export async function sessionResidueScenarios() {
   return {
     stageNumbers: stageNumbers(),
-    stageLabels: stageLabels(),
     menuSelections: await menuSelections(),
-    opponentPanelVisible: opponentPanel(),
     controls: controls(),
     demoGestures: demoGestures(),
   };
@@ -63,34 +55,6 @@ function stageNumbers() {
         progressOf(active),
         game.session.furthestStreetId,
       ]);
-    }
-  }
-
-  return { rows: rows.length, digest: sha(rows) };
-}
-
-function stageLabels() {
-  const rows = [];
-
-  for (const ordinal of [0, 1, 2]) {
-    for (const mode of ['attract', 'players']) {
-      for (let number = 0; number < 100; number++) {
-        const game = new GameComponents();
-        const { session, scenes, renderer } = game;
-
-        session.mode = mode === 'attract' ? { kind: 'attract' } : { kind: 'players', count: 2 };
-        session.activePlayerOrdinal = ordinal;
-        setStageNumber(session.active, number);
-        const drawn = scenes.prepareStageStartMessage();
-
-        rows.push([
-          ordinal,
-          mode,
-          number,
-          drawn,
-          sha(planeWithHud(renderer, planeWithText(renderer))),
-        ]);
-      }
     }
   }
 
@@ -153,49 +117,6 @@ async function menuSelections() {
   }
 
   return rows;
-}
-
-function opponentPanel() {
-  const rows = [];
-  const variants = [0, 9, 2, 0, 9];
-
-  for (const liveMask of [0, 1, 2, 5, 17, 31]) {
-    for (const slot of [255, 0, 1, 3, 4, 5]) {
-      for (const previous of [255, 0, 3]) {
-        // The panel is blank exactly while the previous slot is none: the other pairs no play reaches.
-        for (const cleared of [previous === 255]) {
-          for (const countdown of [0, 3]) {
-            const game = new GameComponents();
-            const { hud, entities, renderer } = game;
-
-            for (let index = 0; index < 5; index++) {
-              const actor = entities.items[index];
-              const live = (liveMask >> index) & 1;
-
-              actor.role = live ? EntityKind.MafiosoBlade : undefined;
-              actor.standing = variantAt(variants[index], actor.role);
-              actor.health = 6;
-            }
-
-            setOpponentPanel(hud, { slot, previous, cleared, countdown });
-
-            hud.updateOpponentStaminaPanel();
-            rows.push([
-              liveMask,
-              slot,
-              previous,
-              cleared,
-              countdown,
-              opponentPanelOf(hud),
-              sha(visibleCells(renderer)),
-            ]);
-          }
-        }
-      }
-    }
-  }
-
-  return { rows: rows.length, digest: sha(rows) };
 }
 
 function controls() {
