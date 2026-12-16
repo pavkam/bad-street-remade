@@ -10,6 +10,7 @@ import {
   spawnsOf,
 } from './families.js';
 import { ActorScheduler } from './scheduler.js';
+import { newSharedByKind, type SharedByKind } from './shared-by-kind.js';
 import type { ActorSpawn } from '../entities/entry.js';
 import { EntityAssets } from '../entities/assets.js';
 import { EntityFrames } from '../entities/frames.js';
@@ -47,6 +48,8 @@ export class Cast {
   readonly frames: EntityFrames;
   readonly geometry: EntityGeometry;
   readonly entityAssets: EntityAssets;
+  /** The values all actors of a kind share. */
+  readonly sharedByKind: SharedByKind = newSharedByKind();
 
   private readonly roles: ActorContext['roles'];
   private readonly sheets: ActorContext['sheets'];
@@ -84,6 +87,7 @@ export class Cast {
   resetForNewSession(): void {
     this.actors.clear();
     this.entities.resetForNewSession();
+    this.sharedByKind.player.jumpMomentum = 0;
   }
 
   /** Makes the actors' context from the cast and the rest of the game and gives it to the roster. */
@@ -92,6 +96,7 @@ export class Cast {
       actionFrames: new ActorScheduler({
         actors: this.actors,
         entities: this.entities,
+        sharedByKind: this.sharedByKind,
         entityAssets: this.entityAssets,
         session: game.session,
         streets: game.streets,
@@ -101,6 +106,7 @@ export class Cast {
         sheets: this.sheets,
         interactions: this.interactions,
         entities: this.entities,
+        sharedByKind: this.sharedByKind,
         actors: this.actors,
         entityAssets: this.entityAssets,
         geometry: this.geometry,

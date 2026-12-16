@@ -250,8 +250,6 @@ export class EntityPool {
   playerEntitySlot = 0;
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
   timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
-  jumpMomentum = 0;
-  linkedCommandBypass = false;
 
   /** The row an actor holding `artwork` stands on: the street line less what its picture hangs above it, or the floor line. */
   groundRowOf(artwork: AssetVariantDefinition): number {
@@ -260,15 +258,6 @@ export class EntityPool {
 
   framesPending = 0;
   playerAnchorCorrection = 0;
-  verticalPhase = 0;
-  /**
-   * The chance in percent that a granny throws her purse each time she looks. One chance for all
-   * grannies: the latest to start her patrol sets it, and every granny rolls against it, so a second
-   * granny's patrol can change the odds the first is still rolling. None until a granny sets it.
-   */
-  grannyThrowChancePercent = 0;
-  facingSnapshot = Facing.Right;
-  recovery = { x: 0, ticksRemaining: 0 };
 
   /** Returns every actor slot and the pool's shared counters to their state before the first game. */
   resetForNewSession(): void {
@@ -293,7 +282,6 @@ export class EntityPool {
     }
 
     this.playerEntitySlot = 0;
-    this.jumpMomentum = 0;
     this.framesPending = 0;
   }
 

@@ -8,6 +8,7 @@ import { ENTITY_CAPACITY } from '../../entities/entity-slots.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
+import type { SharedByKind } from '../../actors/shared-by-kind.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
@@ -30,7 +31,8 @@ const STREET_OVERLAY_FIRST_CELL = 184;
 /** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
 export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
-  readonly entities: Pick<EntityPool, 'items' | 'jumpMomentum'>;
+  readonly entities: Pick<EntityPool, 'items'>;
+  readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
   readonly session: Pick<
@@ -49,7 +51,7 @@ export class SceneSetup {
   }
 
   resetStageAttackProgress(): void {
-    this.game.entities.jumpMomentum = 0;
+    this.game.sharedByKind.player.jumpMomentum = 0;
   }
 
   clearActorAndArtworkOwners(): void {
