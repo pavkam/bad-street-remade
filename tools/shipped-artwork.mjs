@@ -18,25 +18,43 @@ async function bitmapNames(directory) {
     .sort();
 }
 
-/** The font sheet cut into one 8 x 8 picture per tile code (see `FONT_SHEET_TILES`), the rule-drawn tiles from their rows. */
+/** Glyph cells per row of `font.bmp`. */
+export const FONT_SHEET_COLUMNS = 16;
+
+/**
+ * The tile codes that `font.bmp` draws, in sheet order: every code the font defines but blank and
+ * the ones drawn by rule (`RULE_GLYPH_ROWS`). The sheet's cell n holds the glyph of tile n of this
+ * list; a tile code only meets the sheet through it.
+ */
+export function fontSheetTiles(font) {
+  return Array.from({ length: font.FONT_GLYPH_COUNT }, (_, tile) => tile).filter(
+    (tile) => tile !== font.GlyphTile.blank && !font.RULE_GLYPH_ROWS.has(tile),
+  );
+}
+
+/**
+ * The font sheet cut into one 8 x 8 picture per tile code (see `fontSheetTiles`); the rule-drawn
+ * tiles come from their rows.
+ */
 function fontGlyphs(sheet, font, tileSize) {
-  const rows = Math.ceil(font.FONT_SHEET_TILES.length / font.FONT_SHEET_COLUMNS);
+  const sheetTiles = fontSheetTiles(font);
+  const rows = Math.ceil(sheetTiles.length / FONT_SHEET_COLUMNS);
 
   if (
-    sheet.width !== font.FONT_SHEET_COLUMNS * tileSize ||
+    sheet.width !== FONT_SHEET_COLUMNS * tileSize ||
     sheet.height !== rows * tileSize ||
     sheet.palette.length !== 2
   ) {
     throw new PictureError(
       FONT_FILE,
-      `The font sheet must be ${String(font.FONT_SHEET_COLUMNS * tileSize)} x ${String(rows * tileSize)} with two palette colours`,
+      `The font sheet must be ${String(FONT_SHEET_COLUMNS * tileSize)} x ${String(rows * tileSize)} with two palette colours`,
     );
   }
 
   return Array.from({ length: font.FONT_GLYPH_COUNT }, (_, tile) => {
-    const cell = font.FONT_SHEET_TILES.indexOf(tile);
-    const left = (cell % font.FONT_SHEET_COLUMNS) * tileSize;
-    const top = Math.floor(cell / font.FONT_SHEET_COLUMNS) * tileSize;
+    const cell = sheetTiles.indexOf(tile);
+    const left = (cell % FONT_SHEET_COLUMNS) * tileSize;
+    const top = Math.floor(cell / FONT_SHEET_COLUMNS) * tileSize;
     const pixels = new Uint8Array(tileSize * tileSize);
 
     for (let y = 0; cell >= 0 && y < tileSize; y++) {
