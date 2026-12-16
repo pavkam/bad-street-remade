@@ -1,7 +1,6 @@
 import type { ScriptSequence } from '../scripting.js';
 import type { EncounterScene } from './encounter.js';
 import type { StreetScenery } from './scenery.js';
-import type { StreetPosition } from './progress.js';
 
 /** The names a street's restart points can have; each street lists its own, in the order the player earns them. */
 export const STREET_CHECKPOINTS = ['opening', 'second-encounter', 'final-encounter'] as const;
@@ -48,9 +47,4 @@ export interface StreetDefinition {
 export interface StreetScenario {
   readonly definition: StreetDefinition;
   play(scene: EncounterScene, entry: StreetCheckpoint): ScriptSequence<boolean>;
-}
-
-export interface StreetLandmark {
-  /** Where along the street the camera must have passed for the landmark to be reached. */
-  readonly at: StreetPosition;
 }

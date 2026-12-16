@@ -1,6 +1,6 @@
 import { SpawnBehavior } from '../game/actors/action.js';
 import type { EnemyCast } from '../game/entities/entry.js';
-import type { StreetCheckpoint, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetCheckpoint } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
@@ -45,7 +45,7 @@ export function* playFrom<Entry extends StreetCheckpoint>(
  */
 export function* arriveAt(
   scene: EncounterScene,
-  landmark: StreetLandmark,
+  landmark: number,
   leaving?: EnemyCast,
 ): ScriptSequence<boolean> {
   yield scene.waitPast(landmark);

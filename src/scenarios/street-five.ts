@@ -7,7 +7,7 @@ import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { motorcyclist } from '../game/actors/motorcyclist/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -34,12 +34,12 @@ export const fifthStreet = {
 export type FifthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  slowMafiosoWave: { at: { percent: 23.61 } },
-  mafiosoCheckpointFight: { at: { percent: 40.34 } },
-  bulldogAndRepeatedMafiosi: { at: { percent: 64.38 } },
-  basketBallerFight: { at: { percent: 73.82 } },
-  motorcyclistFinale: { at: { percent: 94.42 } },
-} as const satisfies Record<string, StreetLandmark>;
+  slowMafiosoWave: 23.61,
+  mafiosoCheckpointFight: 40.34,
+  bulldogAndRepeatedMafiosi: 64.38,
+  basketBallerFight: 73.82,
+  motorcyclistFinale: 94.42,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(fatty, 'Opening fatty');

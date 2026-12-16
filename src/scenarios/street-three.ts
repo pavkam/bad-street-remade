@@ -5,7 +5,7 @@ import { karateGuy } from '../game/actors/karate/spawn.js';
 import { mafioso } from '../game/actors/mafioso/spawn.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -36,17 +36,17 @@ export const thirdStreet = {
 export type ThirdStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  scalperPair: { at: { percent: 28.74 } },
-  grannyPatrol: { at: { percent: 34.48 } },
-  returningGranny: { at: { percent: 40.23 } },
-  checkpointGuards: { at: { percent: 45.98 } },
-  bulldogPatrol: { at: { percent: 57.47 } },
-  rushingMafioso: { at: { percent: 63.22 } },
-  grannyPair: { at: { percent: 68.97 } },
-  scalperAndBulldog: { at: { percent: 74.71 } },
-  karateFight: { at: { percent: 80.46 } },
-  finalKarateGuy: { at: { percent: 91.95 } },
-} as const satisfies Record<string, StreetLandmark>;
+  scalperPair: 28.74,
+  grannyPatrol: 34.48,
+  returningGranny: 40.23,
+  checkpointGuards: 45.98,
+  bulldogPatrol: 57.47,
+  rushingMafioso: 63.22,
+  grannyPair: 68.97,
+  scalperAndBulldog: 74.71,
+  karateFight: 80.46,
+  finalKarateGuy: 91.95,
+} as const;
 
 /** The first stretch, up to the first checkpoint fight. */
 const opening: Stretch = function* (scene) {

@@ -20,7 +20,7 @@ A street is three things: a **definition** (identity, successor, time limit), a 
   thrown blade or a purse each take one, so a wave never has more than four enemies and their throws alive
   together; a `spawn` with no free slot retries on the next update. The artwork rules can delay it too: two artwork
   variants that overlap in the sprite budget never share the screen (see the enemies guide).
-- **Units.** A position along the street is a landmark: a percentage of its length (`{ percent: 20.83 }`), turned into a
+- **Units.** A position along the street is a landmark: a percentage of its length (`20.83`), turned into a
   column of the panorama (`columnWidth` in its manifest; the camera shows 40). Durations are in updates, one per frame, and the time limit is in seconds.
 
 ## Imports
@@ -31,7 +31,7 @@ A scenario file imports these (relative to `src/scenarios/` with the compiled-ou
 | ------------------------------------------------------------------------------------ | ----------------------------------- |
 | `SpawnBehavior`                                                                      | `src/game/actors/action.ts`         |
 | a family's spawn (`mafioso`, `granny`, ...)                                          | `src/game/actors/<family>/spawn.ts` |
-| `StreetDefinition`, `StreetLandmark`, `StreetScenario`, `StreetCheckpoint`           | `src/game/streets/definition.ts`    |
+| `StreetDefinition`, `StreetScenario`, `StreetCheckpoint`                             | `src/game/streets/definition.ts`    |
 | `Ink` (the palette's colour names)                                                   | `src/game/rendering/palette.ts`     |
 | the five sceneries (`GREY_STOOPS`, ...)                                              | `src/scenarios/sceneries.ts`        |
 | `Stretch`, `playFrom`, `arriveAt`, the entrances (`fromRight`, `rushFromRight`, ...) | `src/scenarios/street-beats.ts`     |
