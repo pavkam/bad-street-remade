@@ -18,6 +18,7 @@ One line per script. Run them from the repository root; `npm run` names are in `
 - `shipped-artwork.mjs`: decodes every shipped picture once (sprites, font tiles, splash, titles) into the module `badstr:artwork`.
 - `picture-pack.mjs`: packs decoded pictures into one blob and an index and serves them to esbuild as a module.
 - `picture-folder.mjs`: a family's own pictures, for Node (`readPictureFolder`) and for the page (`pictureFolder` plugin).
+- `page-bundle.mjs`, `build-page.mjs`: the page bundle step `npm run build` uses, and a command that runs it for a game page of your own (its streets, families and picture folders); see [A page of your own](../docs/authoring-enemies.md#a-page-of-your-own).
 - `sprite-sizes.mjs`: the size of every sprite bitmap, which the shipped pose sheets read while they load.
 - `panorama-artwork.mjs`: compiles each street's panorama and checkpoint patches to palette indices.
 - `score-codec.mjs`: compiles the cues and instruments under `assets/music` into the score module.
