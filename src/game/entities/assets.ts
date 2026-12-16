@@ -114,15 +114,13 @@ export class EntityAssets {
       return;
     }
 
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.entities.slot(entity);
-
-      if (actor.role !== EntityKind.SpeechBubble) {
+    for (const { slot, entity } of this.entities.inUse()) {
+      if (entity.role !== EntityKind.SpeechBubble) {
         continue;
       }
 
-      this.releaseEntityAssetStorage(entity);
-      this.entities.free(entity);
+      this.releaseEntityAssetStorage(slot);
+      this.entities.free(slot);
       break;
     }
   }
@@ -160,13 +158,11 @@ export class EntityAssets {
       record.owner = undefined;
     }
 
-    for (let entity = ENTITY_CAPACITY - 1; entity >= 0; entity--) {
-      const actor = this.entities.slot(entity);
-
-      this.entities.free(entity);
-      actor.motionUpdatesLeft = undefined;
-      actor.xFraction = 0;
-      actor.x = 0;
+    for (const { slot, entity } of this.entities.allSlots()) {
+      this.entities.free(slot);
+      entity.motionUpdatesLeft = undefined;
+      entity.xFraction = 0;
+      entity.x = 0;
     }
 
     this.entities.playerEntitySlot = 0;

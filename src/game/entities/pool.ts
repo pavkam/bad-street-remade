@@ -295,16 +295,21 @@ export class EntityPool {
   }
 
   /**
-   * The slots that hold an entity, in the original's order: the highest slot first. A slot is looked
-   * at when the loop reaches it, so one that a body of the loop frees or fills further down is seen as
-   * it then is.
+   * Every slot, free or not, in the original's order: the highest slot first. The one place that
+   * states the order; every walk over the slots goes through it. A slot is looked at when the loop
+   * reaches it, so one that a body of the loop frees or fills further down is seen as it then is.
    */
-  *inUse(): Generator<{ slot: number; entity: Entity }> {
+  *allSlots(): Generator<{ slot: number; entity: Entity }> {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      const entity = this.slot(slot);
+      yield { slot, entity: this.slot(slot) };
+    }
+  }
 
-      if (entity.role !== undefined) {
-        yield { slot, entity };
+  /** The slots that hold an entity, in the same order. */
+  *inUse(): Generator<{ slot: number; entity: Entity }> {
+    for (const occupied of this.allSlots()) {
+      if (occupied.entity.role !== undefined) {
+        yield occupied;
       }
     }
   }
@@ -331,8 +336,8 @@ export class EntityPool {
 
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (this.slot(slot).role === undefined) {
+    for (const { slot, entity } of this.allSlots()) {
+      if (entity.role === undefined) {
         return { found: true, slot };
       }
     }
@@ -398,8 +403,8 @@ export class EntityPool {
   checkSpawnCapacityAndFindSlot(): SpawnCapacity {
     let occupiedAssets = 0;
 
-    for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      if (this.slot(slot).artwork?.shared === true) {
+    for (const { entity } of this.allSlots()) {
+      if (entity.artwork?.shared === true) {
         occupiedAssets++;
       }
     }

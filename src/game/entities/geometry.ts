@@ -1,7 +1,6 @@
 import { ActionMode, type Impact } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
-import { ENTITY_CAPACITY } from './entity-slots.js';
 import { Facing } from './motion-rules.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
@@ -185,7 +184,8 @@ export class EntityGeometry {
     return this.actors.create(candidate).impactResponse(interactionAction).behavior.acceptsRequest;
   }
 
-  /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action. */
+  /** The actor the interaction reaches: the player for an enemy; for the player, the first enemy that accepts its action,
+   * from the highest slot down (the pool's order, which the recordings pin). */
   findEntityForInteraction(entity: number, interaction: InteractionDefinition): SlotSearch {
     const player = this.entities.playerEntitySlot;
 
@@ -200,9 +200,8 @@ export class EntityGeometry {
         : { found: false };
     }
 
-    for (let candidate = ENTITY_CAPACITY - 1; candidate >= 0; candidate--) {
+    for (const { slot: candidate } of this.entities.inUse()) {
       if (
-        this.entities.slot(candidate).role === undefined ||
         candidate === player ||
         !this.candidateAcceptsInteractionAction(candidate, interaction.action)
       ) {
