@@ -118,7 +118,7 @@ All of it is in world units, whatever resolution the pictures are drawn at.
 - `drawn`: the picture's extent (`bearing`, `width`, `bottomInset`, `height`), used to place it and to
   repaint what it covered. The width and height are the bitmap's, scaled by the sheet's `artScale`; the data
   states both because the pose tables are built before any bitmap is decoded, and
-  `tests/actor-poses.test.mjs` fails if a number disagrees with its bitmap (a pose that draws nothing has no picture, `NO_PICTURE`, and nothing to compare; six verified
+  `tests/actor-poses.test.mjs` fails if a number disagrees with its bitmap (a pose that draws nothing has no picture, `picture: null`, and nothing to compare; six verified
   heights differ, all listed there).
 
 A sheet states the resolution of its pictures once, as the `artScale` option of `poseSheet`

@@ -47,8 +47,3 @@ export interface SoundCue {
 export function soundCue(name: SoundCueId): SoundCue {
   return requiredNamed(compiled.cues, name);
 }
-
-/** The instruments of every cue by name: how a voice's notes are shaped. */
-export const SCORE_INSTRUMENTS = compiled.instruments;
-/** The smallest step of pitch, in hertz: every sounded frequency is a whole number of them (measured from the recorded scores). */
-export const FREQUENCY_STEP_HZ = compiled.frequencyStepHz;

@@ -1,16 +1,9 @@
-import palette from './compiled-palette.js';
-
 /**
  * The game's one palette: 256 colours by index, from assets/graphics/palette.json (the build embeds it,
  * and the picture tools read the same file). Every picture holds palette indices and the presenter turns
- * the finished picture into screen colours with this table. The first sixteen are the colours the
+ * the finished picture into screen colours with this table (`colours` of `compiled-palette.js`; its `transparent` is the index that draws nothing, a sprite's holes, which no colour of the game has). The first sixteen are the colours the
  * original's pictures and the recordings number, in the original's order.
  */
-export const PALETTE: readonly number[] = palette.colours;
-
-/** The picture index that draws nothing (a sprite's holes); no colour of the game has it. */
-export const TRANSPARENT: number = palette.transparent;
-
 /** The first sixteen colours by name, in palette order (the names palette.json gives them). */
 export const Ink = {
   black: 0,

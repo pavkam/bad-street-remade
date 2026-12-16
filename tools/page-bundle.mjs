@@ -51,13 +51,13 @@ export async function bundlePage({
           builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
             path: GENERATED.streetPictures,
           }));
-          builder.onResolve({ filter: /^\.\/compiled-palette\.js$/ }, () => ({
+          builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-palette\.js$/ }, () => ({
             path: GENERATED.palette,
           }));
           builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
             path: GENERATED.spriteSizes,
           }));
-          builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({
+          builder.onResolve({ filter: /^\.\.?\/(?:.*\/)?compiled-score\.js$/ }, () => ({
             path: GENERATED.shippedScore,
           }));
         },
