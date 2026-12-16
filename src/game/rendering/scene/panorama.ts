@@ -139,8 +139,8 @@ export interface StreetEntry {
 }
 
 /**
- * Paint one street line from `left` to `right` (pixels) in the picture: the underlay first, then the
- * street's picture over the part of the line that has art. A line left of the art keeps the underlay,
+ * Paint one street line from `left` to `right` (pixels) in the picture: the backdrop first, then the
+ * street's picture over the part of the line that has art. A line left of the art keeps the backdrop,
  * which holds what the screen showed before the street (the stage card), scrolled with the street.
  * The street itself is never kept: it is the picture at the camera's offset.
  */
@@ -154,7 +154,7 @@ export function paintStreetLine(
 ): void {
   const row = lineOffset(line);
 
-  copyPixels(buffers.underlay, buffers.video, row + left, row + left, right - left);
+  copyPixels(buffers.backdrop, buffers.video, row + left, row + left, right - left);
 
   // Pixels before the entry's first column are not the street's yet.
   let x = Math.min(right, Math.max(left, firstColumn * TileGrid.PixelTileWidth - viewportLeft));

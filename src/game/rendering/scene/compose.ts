@@ -19,7 +19,7 @@ import { toColumns } from '../../world/projection.js';
 import type { EntityKind } from '../../entities/kinds.js';
 import { drawSpans } from '../raster/sprite-spans.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { VideoBuffers } from '../video-buffers.js';
+import { keepBackdrop, type VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
 import { EVEN_ROW_MASK, SPRITE_DRAW_ORDER, SPRITE_MARGIN_ROWS } from './view.js';
 
@@ -283,6 +283,11 @@ export function composePicture(
     top: Screen.hud.bottom,
     bottom: Screen.height,
   });
+
+  // Before the street enters, the tiles' picture is what the street later scrolls over.
+  if (renderer.street === undefined) {
+    keepBackdrop(buffers);
+  }
 
   drawSprites(renderer, sprites, buffers);
 }

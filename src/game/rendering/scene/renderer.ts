@@ -1,8 +1,8 @@
 /*
  * The scene renderer's state: the tile planes (glyph, colour and edge-mask cells) and the work,
- * underlay and video layers the tiles and sprites are painted into. The picture is composed whole each frame (`compose.ts`): the HUD rows from the
+ * backdrop and video layers the tiles and sprites are painted into. The picture is composed whole each frame (`compose.ts`): the HUD rows from the
  * tile planes, the street from its panorama, then the sprites. What is kept between frames is
- * named here: the invalidation union and the cells whose picture is held, the underlay the street
+ * named here: the invalidation union and the cells whose picture is held, the backdrop the street
  * scrolls over, what each slot drew, and the player's origin correction.
  */
 import { Screen } from '../screen.js';

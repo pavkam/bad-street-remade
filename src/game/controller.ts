@@ -216,7 +216,7 @@ export class BadstrGame {
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
 
-    this.buffers.underlay.fill(0);
+    this.buffers.backdrop.fill(0);
     this.buffers.video.fill(0);
     placeTitlePicture(this.assets.title, this.buffers);
     state.audio.playMusic();
