@@ -294,7 +294,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   launch(spawn: LinkedSpawn): boolean {
-    const created = this.game.entities.findFreeEntity();
+    const created = this.game.entities.highestFreeEntity();
 
     if (
       created === undefined ||
