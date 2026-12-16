@@ -1,6 +1,6 @@
 /**
  * The logical picture: every frame is drawn into one 320 × 200 grid of palette
- * indices, and presenters scale that picture to whatever they have (see viewport.ts).
+ * indices, and presenters scale that picture to whatever they have (see `fitViewport` in canvas-presenter.ts).
  * Positions on it come from the regions below, never from literals at the point of use.
  *
  * Scene code counts horizontally in columns of `pixelsPerColumn` pixels (the unit the DOS

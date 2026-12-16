@@ -11,7 +11,6 @@ import {
   stepClearing,
 } from './stage-completion.js';
 import { GameParameters } from '../parameters.js';
-import { StageClock } from './stage-clock.js';
 import { otherPlayerOrdinal, PlayerOrdinal } from './player-ordinal.js';
 import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 
@@ -23,6 +22,33 @@ import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 /** The stage counter shows two digits, so it wraps back to zero after 99. */
 const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
+
+/**
+ * The stage clock: whole seconds left, and the updates until the next second is up. It counts; the
+ * panel that shows it and the rule for running out of time are elsewhere.
+ */
+class StageClock {
+  /** Whole seconds left; the panel shows them as three decimal digits. */
+  secondsRemaining = 0;
+  /** Updates left until the clock shows the next second; reloaded when it reaches zero. */
+  private updatesToNextSecond = 0;
+
+  /** Updates pass: the countdown to the next second runs down, to zero and no further. */
+  advance(updates: number): void {
+    this.updatesToNextSecond = Math.max(0, this.updatesToNextSecond - updates);
+  }
+
+  /** One update: whether a second is up, that is the countdown had reached zero (it is reloaded). */
+  tick(updatesPerSecond: number): boolean {
+    if (this.updatesToNextSecond !== 0) {
+      return false;
+    }
+
+    this.updatesToNextSecond = updatesPerSecond;
+
+    return true;
+  }
+}
 
 /** What a step of the game's flow decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
@@ -40,7 +66,7 @@ export interface PlayerState {
   stageNumber: number;
 }
 /** A session is either the original attract sequence or a player session. */
-export type SessionMode =
+type SessionMode =
   | {
       kind: 'attract';
     }

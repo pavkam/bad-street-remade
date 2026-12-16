@@ -1,10 +1,10 @@
-import { drawAttractGesture } from './attract-demo.js';
+import { drawAttractGesture } from './attract-gestures.js';
 import { ButtonSet } from './control-button.js';
 
 import type { RandomInteger } from '../random.js';
 
 /** The controls the player chose in the menu. */
-export type InputDevice = 'keyboard' | 'joystick';
+type InputDevice = 'keyboard' | 'joystick';
 
 /** The other device: the menu's third option switches between the two. */
 export function otherInputDevice(device: InputDevice): InputDevice {
@@ -18,7 +18,7 @@ export interface ControlSource {
 }
 
 /** What the controls need of the game: the random source of the attract demo's gestures. */
-export interface GameInputContext {
+interface GameInputContext {
   readonly randomInteger: RandomInteger;
 }
 

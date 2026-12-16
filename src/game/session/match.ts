@@ -12,7 +12,7 @@ import { PlayerSession } from './players.js';
 import { PlayerScore } from './score.js';
 
 /** What the session is built on: the entities, the streets, the renderer, the audio and the controls. */
-export interface MatchParts {
+interface MatchParts {
   readonly entities: EntityPool;
   readonly streets: StreetRegistry;
   readonly renderer: SceneRenderer;

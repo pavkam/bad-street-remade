@@ -5,7 +5,7 @@ import type { FlowStep } from '../session/players.js';
 import { NO_SCORE } from '../session/score-value.js';
 
 /** What the attract demo needs of the game: its waits and key polling, and the session and high-score tables. */
-export type AttractDemoContext = Pick<
+type AttractDemoContext = Pick<
   BadstrGame,
   'readFire' | 'waitWithSceneUpdates' | 'pollKey' | 'highScores'
 > & {
