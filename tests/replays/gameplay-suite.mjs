@@ -10,10 +10,16 @@ import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
 import { assertExceptionsUsed, assertPictures } from './composition-exceptions.mjs';
 import { scenarios } from './scenarios.mjs';
+import { PICTURES, PROFILES } from './picture-mode.mjs';
+import { soundWatcher } from './sound-frames.mjs';
 
 // Independent original-game pixels and state, frozen browser timing, and original RNG requests.
 const { records } = JSON.parse(readFileSync(new URL('./observations.json', import.meta.url)));
 const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
+// The original's sound frame by frame (tools/record-sound-frames.mjs): cue selected, cue started, passes.
+const sounds = JSON.parse(
+  readFileSync(new URL('../fixtures/sound-frames.json', import.meta.url), 'utf8'),
+);
 
 function checkEnding(scenario, frame, { session, entities, stage, camera }, where) {
   const player = session.active;
@@ -107,18 +113,17 @@ function checkFrame(scenario, frame, components, where) {
   }
 }
 
-/** The graphics profiles every tape is replayed in. */
-export const PLAYED_PROFILES = ['cga', 'ega'];
-
 /** The scenarios and profiles one shard replays; shards balance by recording length. */
-function shardOf(shard, shards) {
-  const entries = scenarios.flatMap((scenario) =>
-    PLAYED_PROFILES.map((graphics) => ({
-      scenario,
-      graphics,
-      weight: records[`${scenario.id}/${graphics}`].intervals.at(-1).frame,
-    })),
-  );
+function shardOf(shard, shards, profiles, only) {
+  const entries = scenarios
+    .filter((scenario) => !only || only.includes(scenario.id))
+    .flatMap((scenario) =>
+      profiles.map((graphics) => ({
+        scenario,
+        graphics,
+        weight: records[`${scenario.id}/${graphics}`].intervals.at(-1).frame,
+      })),
+    );
   const loads = Array.from({ length: shards }, () => 0);
   const owner = new Map();
 
@@ -133,9 +138,19 @@ function shardOf(shard, shards) {
   return entries.filter((entry) => owner.get(entry) === shard);
 }
 
-/** Register the replay tests of one shard of the full set (the shards together are every tape and profile). */
-export function defineGameplayReplays(shard, shards) {
-  if (shard === 0) {
+/**
+ * Register the replay tests of one shard of the full set (the shards together are every tape and
+ * profile). Without pictures (picture-mode.mjs) it is the rules check: no picture is composed, and what
+ * is compared with the original is what decides the game (random requests, session and actor state,
+ * clock, speaker, the sound frame by frame). The picture comparison adds pixels and presentations, in
+ * both profiles.
+ */
+export function defineGameplayReplays(
+  shard,
+  shards,
+  { pictures = PICTURES, profiles = PROFILES, only } = {},
+) {
+  if (shard === 0 && !only) {
     test('a portable ending tape covers each of the ten content variants', () => {
       const levels = scenarios
         .filter((scenario) => scenario.ending && scenario.start !== 'opening')
@@ -155,16 +170,17 @@ export function defineGameplayReplays(shard, shards) {
     });
   }
 
-  for (const { scenario, graphics } of shardOf(shard, shards)) {
-    // An interval holding a frame the whole-frame composition shows differently from the original is
-    // left out of the picture comparison (composition-exceptions.mjs); the rest of the tape as always.
+  for (const { scenario, graphics } of shardOf(shard, shards, profiles, only)) {
+    // With pictures, an interval holding a frame the whole-frame composition shows differently from the
+    // original is left out of the picture comparison (composition-exceptions.mjs); the rest as always.
     test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
       const fixture = records[`${scenario.id}/${graphics}`];
       const tape = random[scenario.id];
       let draws = 0;
       let intervals = 0;
+      const sound = soundWatcher();
       const used = new Set();
-      const composition = watchPinnedFrames(scenario.id, graphics);
+      const composition = pictures ? watchPinnedFrames(scenario.id, graphics) : undefined;
 
       try {
         await replay(
@@ -190,30 +206,47 @@ export function defineGameplayReplays(shard, shards) {
             assert.equal(actual.frame, interval.frame, `${label}: interval ends`);
             assert.equal(actual.tick, interval.tick, `${label}: clock`);
             assert.equal(actual.state, interval.state, `${label}: session and live actors`);
-            const exception = assertPictures(
-              assert,
-              scenario.id,
-              firstFrame,
-              actual,
-              interval,
-              label,
-            );
-
-            if (exception) {
-              used.add(exception);
-            }
-
             assert.equal(actual.audio, interval.audio, `${label}: timed speaker requests`);
+
+            if (pictures) {
+              const exception = assertPictures(
+                assert,
+                scenario.id,
+                firstFrame,
+                actual,
+                interval,
+                label,
+              );
+
+              if (exception) {
+                used.add(exception);
+              }
+            }
           },
-          (frame, components, where) => checkFrame(scenario, frame, components, where),
+          (frame, components, where) => {
+            sound.inspectFrame(frame, components);
+            checkFrame(scenario, frame, components, where);
+          },
+          undefined,
+          sound.onBoundary,
+          { pictures },
         );
       } finally {
-        composition.stop();
+        composition?.stop();
       }
 
-      composition.check();
+      composition?.check();
 
-      assertExceptionsUsed(assert, scenario.id, used, scenario.id);
+      assert.equal(
+        sound.encoded(),
+        sounds[`${scenario.id}/${graphics}`],
+        "the original's sound, frame by frame",
+      );
+
+      if (pictures) {
+        assertExceptionsUsed(assert, scenario.id, used, scenario.id);
+      }
+
       assert.equal(draws, tape.length, 'Consumed the complete random tape');
       assert.equal(intervals, fixture.intervals.length, 'Consumed the complete recording');
     });

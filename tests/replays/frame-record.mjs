@@ -50,11 +50,15 @@ export function frameRecorder({ holds = 0 } = {}) {
     },
     render(picture, summary) {
       renders++;
-      pictures.bytes(picture);
+
+      if (picture) {
+        pictures.bytes(picture);
+      }
+
       state.event(summary);
 
       if (holds) {
-        const picture11 = shortDigest(picture);
+        const picture11 = picture ? shortDigest(picture) : '';
         const last = runs.at(-1);
 
         if (last && last[2] === picture11 && JSON.stringify(last[3]) === JSON.stringify(summary)) {

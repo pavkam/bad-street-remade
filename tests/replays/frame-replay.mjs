@@ -4,7 +4,7 @@ import { BadstrGame } from '../../dist/game/controller.js';
 import { GameBoundary } from '../../dist/game/boundary.js';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
-import { replayCanvas } from './visible.mjs';
+import { replayDisplay } from './picture-mode.mjs';
 
 // Plays one case on the game as tools/reference/observations/frame-recording.mjs plays it on the original:
 // the same menu keys, the same keys at each poll of the high-score name entry, the same seeds at the same
@@ -20,15 +20,12 @@ import { replayCanvas } from './visible.mjs';
 //   result     (recorder, { polls, components })
 export const FIRST_SEED_FRAME = 5;
 
-export async function replayFrames(kase, graphics, random, onPicture) {
+export async function replayFrames(kase, graphics, random, onPicture, pictures) {
   let drawn = 0;
   const recorder = kase.recorder();
   const complete = Symbol('menu again');
   const clock = replayClock();
-  let image;
-  const browser = replayCanvas((shown) => {
-    image = shown;
-  });
+  const browser = replayDisplay(pictures);
   let menuRequests = 0;
   let frame = 0;
   let polls = 0;
@@ -64,8 +61,11 @@ export async function replayFrames(kase, graphics, random, onPicture) {
           return;
         }
 
-        onPicture?.(image);
-        recorder.render(new Uint8Array(image.data), kase.summary(components));
+        if (browser.image) {
+          onPicture?.(browser.image);
+        }
+
+        recorder.render(browser.bytes, kase.summary(components));
         renders++;
 
         if (renders === kase.endAtRender) {

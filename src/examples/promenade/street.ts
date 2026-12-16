@@ -10,6 +10,7 @@ import type {
   StreetScenario,
 } from '../../game/streets/definition.js';
 import type { EncounterScene } from '../../game/streets/encounter.js';
+import type { EnemyCast } from '../../game/entities/entry.js';
 import { percent } from '../../game/streets/progress.js';
 import type { ScriptSequence } from '../../game/scripting.js';
 import { GREY_STOOPS } from '../../scenarios/sceneries.js';
@@ -41,9 +42,15 @@ const landmarks = {
   halfway: { name: 'Halfway', at: percent(50) },
 } as const satisfies Record<string, StreetLandmark>;
 
-const opening: Stretch = function* (scene) {
-  yield* arriveAt(scene, landmarks.halfway);
-};
+function openingWith(enemy: EnemyCast | undefined): Stretch {
+  return function* (scene) {
+    if (enemy) {
+      yield scene.spawn(enemy, 'Stomper', { from: 'right' });
+    }
+
+    yield* arriveAt(scene, landmarks.halfway);
+  };
+}
 
 /** The second stretch has nothing to do either: the street ends when the generator has returned and the camera is at the gate. */
 const secondEncounter: Stretch = function* () {
@@ -51,13 +58,13 @@ const secondEncounter: Stretch = function* () {
 };
 
 /** The street's scenario. */
-export function promenadeScenario(id: number, nextId: number): StreetScenario {
+export function promenadeScenario(id: number, nextId: number, enemy?: EnemyCast): StreetScenario {
   return {
     definition: promenadeStreet(id, nextId),
     *play(scene: EncounterScene, entry: StreetCheckpoint): ScriptSequence<boolean> {
       yield scene.spawnPlayer('Enter the promenade');
       yield* playFrom(scene, entry as PromenadeEntry, {
-        opening,
+        opening: openingWith(enemy),
         'second-encounter': secondEncounter,
       });
     },
