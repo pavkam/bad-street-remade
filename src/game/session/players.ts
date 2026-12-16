@@ -34,12 +34,6 @@ export interface PlayerState {
   score: Score;
   /** The street being played (its `StreetDefinition.id`; 0 before the first). */
   streetId: number;
-  /**
-   * Whether the player has passed a stage (a passed stage earns the time-bonus screen). The
-   * original kept the ones digit of the stage passed here; nothing read the digit, so the tests
-   * rebuild it (`tests/adapters/session-probe.mjs`).
-   */
-  hasPassedStage: boolean;
   /** How the street being played ends: held, its clear delay counting down, or finished. */
   completion: StageCompletion;
   /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
@@ -62,7 +56,6 @@ function createPlayerState(): PlayerState {
     lives: 0,
     score: NO_SCORE,
     streetId: 0,
-    hasPassedStage: false,
     completion: STAGE_CLEARED,
     checkpoint: 0,
     stageNumber: 0,
@@ -113,6 +106,17 @@ export class PlayerSession {
 
   /** Whose turn it is on the panels: none before a game starts, and it stays where the last game left it. */
   activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
+  /**
+   * Whether the player to move has passed a stage since the game began or the last hand-over (a
+   * passed stage earns the time-bonus screen). The original kept this in both players' records, as
+   * the ones digit of the stage passed (nothing read the digit; the tests rebuild it in
+   * `tests/adapters/session-probe.mjs`), and a hand-over copied the incoming player's value to both.
+   * The incoming record's value is always "not passed": a game starts both so, only the player to
+   * move ever passes a stage, and every hand-over writes the incoming value to both again. So one
+   * value is enough, and a hand-over clears it (`tests/passed-stage.test.mjs` plays the old
+   * two-record rule beside this one).
+   */
+  hasPassedStage = false;
   /** The stage clock; the HUD draws it. */
   readonly clock = new StageClock();
   furthestStreetId = 0;
@@ -134,8 +138,9 @@ export class PlayerSession {
       }
     }
 
+    this.hasPassedStage = false;
+
     for (const player of this.players) {
-      player.hasPassedStage = false;
       player.score = NO_SCORE;
       player.checkpoint = 0;
       player.completion = STAGE_CLEARED;
@@ -158,18 +163,16 @@ export class PlayerSession {
       return false;
     }
 
-    const incomingPassedStage = this.alternate.hasPassedStage;
-
     this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
-    // The incoming player's passed stage is copied to both records; it is deliberately not a swap.
-    this.active.hasPassedStage = incomingPassedStage;
-    this.alternate.hasPassedStage = incomingPassedStage;
+    // The original copied the incoming player's passed stage to both records (not a swap); it is
+    // always "not passed", see `hasPassedStage`.
+    this.hasPassedStage = false;
 
     return true;
   }
 
   advanceStageState(): { streetId: number } {
-    this.active.hasPassedStage = true;
+    this.hasPassedStage = true;
     this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
     const streetId = this.game.streets.definition(this.active.streetId).nextId;
 
