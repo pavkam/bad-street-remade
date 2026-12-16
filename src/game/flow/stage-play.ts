@@ -266,8 +266,8 @@ export class StagePlay {
   private leaveStage(): void {
     const state = this.game.components;
 
-    for (const { entity } of state.entities.allSlots()) {
-      entity.motionUpdatesLeft = 0;
+    for (const entity of state.entities.allSlots()) {
+      entity.motion.updatesLeft = 0;
     }
 
     state.renderer.response.clear();

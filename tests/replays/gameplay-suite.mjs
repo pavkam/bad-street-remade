@@ -93,7 +93,7 @@ function checkFrame(scenario, frame, components, where) {
       checkpoint: player.checkpoint,
       lives: player.lives,
       worldColumn: camera.worldColumn,
-      health: entities.items[entities.playerEntitySlot].health,
+      health: entities.player.health,
       // The marks below list the score as low, middle and high packed-decimal bytes.
       score: [scoreOf(player) & 255, (scoreOf(player) >> 8) & 255, (scoreOf(player) >> 16) & 255],
       actors: actors.map(({ role, health }) => [kindNumber(role), health]),

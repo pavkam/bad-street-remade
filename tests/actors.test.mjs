@@ -21,7 +21,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   );
 
   assert.equal(result.initialized, true);
-  game.entities.items[1].motionUpdatesLeft = MotionUpdates.Continuous;
+  game.entities.items[1].motion.updatesLeft = MotionUpdates.Continuous;
   const releases = [];
   const services = game.actionFrames.createEntityActionServices({
     controls: sourceOf(0),

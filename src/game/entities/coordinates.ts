@@ -16,12 +16,12 @@ import { asSigned, BYTE_MASK } from '../encoding.js';
 /** Speeds and the fractional part of x are kept in 256ths of a world unit (a unit fraction). */
 const FRACTIONS_PER_UNIT = 256;
 
-/** A speed in world units per tick as stored on an entity (`motionSpeed`). */
+/** A speed in world units per tick as stored on an entity (`motion.speed`). */
 export function toFractions(units: number): number {
   return units * FRACTIONS_PER_UNIT;
 }
 
-/** World units from a stored fraction quantity (`motionSpeed` or `xFraction`). */
+/** World units from a stored fraction quantity (`motion.speed` or `motion.fraction`). */
 export function fromFractions(fractions: number): number {
   return fractions / FRACTIONS_PER_UNIT;
 }
