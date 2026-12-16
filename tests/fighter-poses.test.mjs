@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
-import { readPictureFolder } from '../tools/picture-folder.mjs';
+import { readPictureFolder } from '../tools/build/picture-folder.mjs';
 
 const pictures = await readPictureFolder('examples/stomper/pictures');
 const body = { anchor: 20, hurt: { near: 8, far: 30, floor: 24, ceiling: 80 } };

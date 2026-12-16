@@ -1,19 +1,21 @@
 // Records, or checks, a digest of every picture the game presents on every tape in both profiles:
 // the way to show that a change leaves what the page displays exactly as it was.
-// Usage: node tools/compare-pictures.mjs record|check <directory> [tape...]
+// Usage: node tools/gates/compare-pictures.mjs record|check <directory> [tape...]
 // "record" runs the build it sits in (dist/) and writes <directory>/<tape>-<profile>.json; "check"
 // replays and lists the presents whose digest differs from the recorded one (by stage frame).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { replay } from '../tests/replays/controller.mjs';
-import { scenarios } from '../tests/replays/scenarios.mjs';
-import { PROFILES } from '../tests/graphics.mjs';
+import { replay } from '../../tests/replays/controller.mjs';
+import { scenarios } from '../../tests/replays/scenarios.mjs';
+import { PROFILES } from '../../tests/graphics.mjs';
 
 const [command, directory, ...wanted] = process.argv.slice(2);
-const random = JSON.parse(readFileSync(new URL('../tests/replays/random.json', import.meta.url)));
+const random = JSON.parse(
+  readFileSync(new URL('../../tests/replays/random.json', import.meta.url)),
+);
 
 if ((command !== 'record' && command !== 'check') || directory === undefined) {
-  console.error('Usage: node tools/compare-pictures.mjs record|check <directory> [tape...]');
+  console.error('Usage: node tools/gates/compare-pictures.mjs record|check <directory> [tape...]');
   process.exit(2);
 }
 

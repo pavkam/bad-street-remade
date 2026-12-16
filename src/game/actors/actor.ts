@@ -294,7 +294,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   launch(spawn: LinkedSpawn): boolean {
-    const created = this.game.entities.findFreeEntity();
+    const created = this.game.entities.highestFreeEntity();
 
     if (
       created === undefined ||
@@ -365,9 +365,20 @@ export abstract class Actor extends ActorEngine {
     return true;
   }
 
+  /**
+   * The width the linked actor holds, noted when it links (a strike, a broadcast) and when it is read.
+   * A linked actor that has since left answers its last width, as the original's byte stays in the
+   * freed slot.
+   */
+  protected linkedWidth = 0;
+
   /** This actor is now linked to `other`: its attacker, spawner or last broadcaster, or the player. */
   linkedTo(other: Entity): void {
     this.state.linked = other;
+
+    if (other.standing !== undefined) {
+      this.linkedWidth = heldWidth(other);
+    }
   }
 
   broadcast(signal: ActorSignal): void {
@@ -503,7 +514,11 @@ export abstract class Actor extends ActorEngine {
     return this.script.carriedCountLeft(passes);
   }
 
-  setAsideAction(): boolean {
+  setAsideAction(resumeWith?: ActionSelection): boolean {
+    if (resumeWith) {
+      this.control.resumeSelection = resumeWith;
+    }
+
     this.script.setAside();
 
     return true;
@@ -560,7 +575,8 @@ export abstract class Actor extends ActorEngine {
   resume(): ScriptSignal {
     const setAside = this.script.takeSetAside();
 
-    this.control.lastSelection = this.control.resumeSelection;
+    this.control.lastSelection =
+      this.control.resumeSelection ?? this.initialBehavior(SpawnBehavior.Default);
     this.script.restore(setAside);
     this.removed = this.advance(this.services).removed;
 

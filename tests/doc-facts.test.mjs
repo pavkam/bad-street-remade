@@ -7,7 +7,7 @@ import test from 'node:test';
 // Four kinds are held to the code: the tape and recording counts, the npm scripts, the names in the
 // guides' import tables and the CAPS names. Prose is not tested.
 const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
-const HISTORICAL_LOG = 'docs/removed-actor-routines.md';
+const HISTORICAL_LOG = 'docs/evidence/removed-actor-routines.md';
 const docs = tracked.filter(
   (file) =>
     (file === 'README.md' || (file.startsWith('docs/') && file.endsWith('.md'))) &&
@@ -86,7 +86,7 @@ test('compatibility.md counts the tapes and recordings the observations hold', (
   const records = Object.values(JSON.parse(text('tests/replays/observations.json')).records);
   const keys = Object.keys(JSON.parse(text('tests/replays/observations.json')).records);
   const tapes = new Set(keys.map((key) => key.split('/')[0]));
-  const rows = text('docs/replay-coverage-matrix.md')
+  const rows = text('docs/evidence/replay-coverage-matrix.md')
     .split('\n')
     .filter((line) => /^\| [a-z0-9-]+ \| \d+ \| /.test(line))
     .map((line) => line.split('|').map((cell) => cell.trim()));
@@ -94,7 +94,7 @@ test('compatibility.md counts the tapes and recordings the observations hold', (
   const framesPerProfile = rows.reduce((sum, row) => sum + Number(row[4]), 0);
   const intervals = records.reduce((sum, record) => sum + record.intervals.length, 0);
   const number = (digits) => Number(digits.replace(/,/g, ''));
-  const page = text('docs/compatibility.md').replace(/\s+/g, ' ');
+  const page = text('docs/evidence/compatibility.md').replace(/\s+/g, ' ');
   const stated = page.match(
     /all (\d+) tapes .*?\(([\d,]+) recordings, ([\d,]+) intervals of 32 frames, ([\d,]+) gameplay frames in total, ([\d,]+) per profile\)/,
   );

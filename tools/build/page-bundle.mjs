@@ -4,8 +4,8 @@ import { pictureFolder } from './picture-folder.mjs';
 import { shippedArtworkPlugin } from './shipped-artwork.mjs';
 import { soundFolder } from './sound-folder.mjs';
 
-export const root = fileURLToPath(new URL('..', import.meta.url));
-export const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+export const root = fileURLToPath(new URL('../..', import.meta.url));
+export const inRoot = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
 /** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
 export const GENERATED = {

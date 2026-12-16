@@ -66,7 +66,7 @@ export class StreetCamera {
    * Waits and wave repeats compare strictly against the low column, including on a saved entry. The
    * column is a plain number: the original held it in one byte, but no street reaches 256 columns (the
    * longest ends at 236), so a landmark never meets that wrap and a longer street needs none
-   * (docs/removed-actor-routines.md, "The camera column's wrap at 256").
+   * (docs/evidence/removed-actor-routines.md, "The camera column's wrap at 256").
    */
   hasPassedColumn(landmark: number): boolean {
     return this.worldColumn > landmark;

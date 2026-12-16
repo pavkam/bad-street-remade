@@ -1,6 +1,6 @@
 // Compares two builds of the game under injected impacts and signals.
 //
-//   node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]... [--dropped-field name]...
+//   node tools/gates/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]... [--dropped-field name]...
 //
 // --dropped-field name: a field the new build no longer has (a value that moved into a part, a counter
 // that went). It is left out of every row of both builds and named in the result, so the baseline build
@@ -109,6 +109,12 @@ const SPAWN_INPUTS = [
 /** The role byte of a free slot in the original; a build that holds a free slot another way says so in its adapter. */
 const UNUSED_ROLE = 0xff;
 const SPAWN_UPDATES = 160;
+/**
+ * The streets the spawns are played on, one for each kind of street rule an actor reads: enemy reach
+ * 54, 60 and 64, and 64 with the fast momentum. No street is the one before the first: a build that
+ * starts its player record there (street 0) and one that starts it on the first would not be compared alike.
+ */
+const SPAWN_STREETS = [1, 2, 4, 6];
 
 /** A small deterministic random source: `random(limit)` is an integer below `limit`. */
 function lcg(seed) {
@@ -169,7 +175,7 @@ function rowOf(entity) {
     }
 
     // The heading of an actor that is not moving: the old build keeps it beside the rate, the new one
-    // holds one signed speed and has no side at 0. Nothing reads it (docs/removed-actor-routines.md).
+    // holds one signed speed and has no side at 0. Nothing reads it (docs/evidence/removed-actor-routines.md).
     if (key === 'movingLeft' && recorded.motionRate === 0) {
       continue;
     }
@@ -569,13 +575,22 @@ function scenarios(seeds) {
 
 /**
  * The argument that names an entity to the game's spawn: builds before #1063 took the slot number, later
- * ones take the record, and their pool hands out the free record to spawn into (`findSpawnEntity`).
+ * ones take the record, and their pool hands out the free record to spawn into (`lowestFreeEntityWithRoom`, earlier `findSpawnEntity`).
  */
 function slotOrRecord(game, slot) {
-  return typeof game.entities.findSpawnEntity === 'function' ? game.entities.slot(slot) : slot;
+  const takesRecord =
+    typeof game.entities.lowestFreeEntityWithRoom === 'function' ||
+    typeof game.entities.findSpawnEntity === 'function';
+
+  return takesRecord ? game.entities.slot(slot) : slot;
 }
 
-/** Every spawn preset with every behavior, alone, killed at several updates, under three inputs. */
+/** The name of one spawn scenario. */
+function spawnId(preset, behavior, kill, [hold, playerX], street) {
+  return `spawn ${preset} ${String(behavior)} killed at ${kill} holding ${hold} player ${playerX} on street ${street}`;
+}
+
+/** Every spawn preset with every behavior, alone, killed at several updates, under three inputs, on each kind of street. */
 function spawnScenarios(oldBuild) {
   const list = [];
   const presets = Object.entries(oldBuild.presets).filter(([name]) => Number.isNaN(Number(name)));
@@ -588,15 +603,18 @@ function spawnScenarios(oldBuild) {
 
     for (const behavior of oldBuild.behaviors) {
       for (const kill of KILL_UPDATES) {
-        for (const [hold, playerX] of SPAWN_INPUTS) {
+        for (const [street, [hold, playerX]] of SPAWN_STREETS.flatMap((id) =>
+          SPAWN_INPUTS.map((input) => [id, input]),
+        )) {
           list.push({
-            id: `spawn ${presetName} ${String(behavior)} killed at ${kill} holding ${hold} player ${playerX}`,
+            id: spawnId(presetName, behavior, kill, [hold, playerX], street),
             run(build, keepRows) {
               const game = new build.GameComponents(() => 0);
 
               game.entityAssets.resetEntityPool();
               // Builds before the street line was named still keep their height lanes in a table to fill.
               game.session.initializeEntityHeightLanes?.();
+              game.session.selectStartingStage(street);
               game.entities.items[0].x = playerX;
 
               try {
@@ -701,7 +719,7 @@ const [oldDirectory, newDirectory, ...options] = process.argv.slice(2);
 
 if (!oldDirectory || !newDirectory) {
   console.error(
-    'Usage: node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N] [--dropped-field name]',
+    'Usage: node tools/gates/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N] [--dropped-field name]',
   );
   process.exit(2);
 }
@@ -774,7 +792,7 @@ const everything = [
  * each is now its own class that accepts only the one start the game gives it (the scalper's drop, the
  * granny's throw), and a death response the game never reaches was removed. Provenance, the writer
  * traces and the pin of the real plays (tests/props-play.test.mjs): the entry "The thrown objects'
- * shared death, signal and timeout" in docs/removed-actor-routines.md.
+ * shared death, signal and timeout" in docs/evidence/removed-actor-routines.md.
  */
 const THROWN_OBJECT_STARTS = {
   Bomb: 'bomb',
@@ -804,16 +822,13 @@ function notPlayedNames(spawnsIncluded) {
     return names;
   }
 
-  const spawn = (preset, behavior, kill, [hold, playerX]) =>
-    `spawn ${preset} ${String(behavior)} killed at ${kill} holding ${hold} player ${playerX}`;
-
   for (const [preset, own] of Object.entries(THROWN_OBJECT_STARTS)) {
     for (const behavior of oldBuild.behaviors) {
       for (const kill of KILL_UPDATES) {
         for (const input of SPAWN_INPUTS) {
           // Any other start than its own; or its own start with the death forced while it exists.
           if (String(behavior) !== own || FORCED_DEATH_UPDATES[preset].includes(kill)) {
-            names.push(spawn(preset, behavior, kill, input));
+            names.push(...SPAWN_STREETS.map((id) => spawnId(preset, behavior, kill, input, id)));
           }
         }
       }
@@ -836,12 +851,28 @@ if (missing.length > 0) {
 
 const all = everything.filter((scenario) => !notPlayed.has(scenario.id));
 const differing = [];
+/**
+ * Where the old build stops and the game plays on: a blow reads the width of a linked actor that has
+ * left (a bomb after its blast, a freed slot). The original reads the byte that stays in the slot; the
+ * old build threw, the game answers the last width (9a07b022, Actor.linkedWidth). Such a run is compared
+ * up to the stop, and counted.
+ */
+const OLD_BUILD_STOP = 'THROW The actor holds no artwork';
+let stoppedOld = 0;
+
+/** Whether two runs agree: in every update, or in every update before the old build's known stop. */
+function agree(before, after) {
+  if (before.at(-1) !== OLD_BUILD_STOP || after.at(-1) === OLD_BUILD_STOP) {
+    return JSON.stringify(before) === JSON.stringify(after);
+  }
+
+  stoppedOld++;
+
+  return JSON.stringify(before.slice(0, -1)) === JSON.stringify(after.slice(0, before.length - 1));
+}
 
 for (const scenario of all) {
-  if (
-    JSON.stringify(runOn(oldBuild, scenario, false)) !==
-    JSON.stringify(runOn(newBuild, scenario, false))
-  ) {
+  if (!agree(runOn(oldBuild, scenario, false), runOn(newBuild, scenario, false))) {
     differing.push(scenario);
   }
 }
@@ -870,5 +901,6 @@ if (droppedFields.size > 0) {
 }
 
 console.log(`not played: ${notPlayed.size}`);
+console.log(`compared up to the old build's stop (a linked actor that has left): ${stoppedOld}`);
 console.log(`${all.length} scenarios, ${differing.length} differ`);
 process.exitCode = differing.length > 0 ? 1 : 0;

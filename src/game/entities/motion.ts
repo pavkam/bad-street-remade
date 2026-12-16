@@ -100,7 +100,7 @@ export class EntityMotion {
       // RULE: a frame moves its whole distance (speed times hold) in its first update and stands
       // for the rest. No frame of any move table goes as far as half the world (the longest, 45
       // units, is the transformed hit's first spin), so the original's wrap of that distance at
-      // half the world never applies; scanned over every frame with a motion (docs/removed-actor-routines.md).
+      // half the world never applies; scanned over every frame with a motion (docs/evidence/removed-actor-routines.md).
       const distance = actor.shownFrame.justStarted
         ? fromFractions(actor.motion.speed * actor.shownFrame.updatesLeft)
         : 0;

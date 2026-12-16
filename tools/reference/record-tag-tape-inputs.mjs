@@ -2,17 +2,17 @@
 // per tape its input (menu keys, key edges, first entry, frames) and the number of random requests, in
 // tests/fixtures/tag-tape-inputs.json. tests/tag-tape-inputs.test.mjs holds the game's own definitions to
 // it, so that the tag does not have to be at hand to know the candidate plays the tag's tapes.
-// Run:  node tools/record-tag-tape-inputs.mjs   (needs the tag in this clone; nothing is installed)
+// Run:  node tools/reference/record-tag-tape-inputs.mjs   (needs the tag in this clone; nothing is installed)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openingClearTapes } from '../tests/replays/opening-clears.mjs';
-import { exportReplayContract } from './reference/replay-contract.mjs';
+import { openingClearTapes } from '../../tests/replays/opening-clears.mjs';
+import { exportReplayContract } from './replay-contract.mjs';
 
 const evidenceCommit = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 const temporary = mkdtempSync(join(tmpdir(), 'badstr-tag-inputs-'));
 
 try {

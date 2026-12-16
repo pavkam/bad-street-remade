@@ -42,7 +42,7 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
             state.actors.release(slot);
           }
 
-          const free = state.entities.findFreeEntity();
+          const free = state.entities.highestFreeEntity();
 
           assert.ok(free);
           assert.ok(state.entityAssets.initializeEntityFromDescriptor(free, preset) === 'spawned');

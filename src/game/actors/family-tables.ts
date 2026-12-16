@@ -4,7 +4,7 @@ import type { EntityKind } from '../entities/kinds.js';
 import { actorPoses, type ActorSheets, SHIPPED_SHEETS } from './sheets.js';
 import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilyCue } from '../audio/cue-book.js';
-import type { ScoreInstruments } from '../audio/music.js';
+import type { ScoreInstruments } from '../audio/score.js';
 import {
   type HitDefinition,
   type InteractionDefinition,

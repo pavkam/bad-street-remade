@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { verifyCandidate } from './reference/compare-candidate.mjs';
+import { verifyCandidate } from '../reference/compare-candidate.mjs';
 
 // The candidate half of `npm run verify:reference`, alone: build this tree, take the tag's own tape
 // definitions and first entries (files only, nothing is installed or built), and replay every tape in
@@ -13,7 +13,7 @@ import { verifyCandidate } from './reference/compare-candidate.mjs';
 // It does not re-record the original (that is what verify:reference adds), and says so when it ends.
 const tag = 'dos-verification-v1';
 const evidenceCommit = '30da342def0e045a49adff4ea7f76b03e1b8fe8d';
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 
 function git(...args) {
   return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();

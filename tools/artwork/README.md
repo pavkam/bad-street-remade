@@ -33,3 +33,9 @@ A frame digest hashes row-major displayed RGBI color numbers, one byte per pixel
 From a prepared evidence checkout, run `node tests/replays/original-camera.mjs --archive ../bad-street-remade-evidence --check-art` to compare the checked-in images with original underlays. Use `--bake-art` to regenerate the four additional image sets. The recorder compares every retained scanline against the preceding viewport, checks the new right-hand strip, and verifies that the two variants really do share all available pixels at every entry. The normal camera check also compares the full original presentations, with actors, masks, HUD, and hit shake.
 
 For a full phase sweep, build this checkout and add `--every-phase --check-art` to the original camera command. After entry prefill the original advances one pixel per update to the street end. The candidate repeats the same schedule and compares every full presentation and motion interval to that new original run.
+
+## The original's artwork and hit responses
+
+The [evidence snapshot](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1) contains the original artwork (as BMPs), its extraction tools and the actor identification notes; `npm run extract:data` there, after building that checkout, reproduces the BMPs. The shipped pictures are PNGs made from them ([assets/README.md](../../assets/README.md)).
+
+To check hit-response timing on the original, run `node tools/artwork/verify-street-cues.mjs --archive ../bad-street-remade-evidence` against the prepared evidence checkout. The probe arms a response during each scenery check and records groups of four bound-100 draws, their world column, and the end hold for each reachable entry.

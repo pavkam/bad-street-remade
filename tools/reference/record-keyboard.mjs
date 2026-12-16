@@ -1,5 +1,5 @@
 // Records the original's answers to the keyboard steps of tests/replays/keyboard-cases.mjs:
-//   node tools/record-keyboard.mjs <prepared archive> [--write]
+//   node tools/reference/record-keyboard.mjs <prepared archive> [--write]
 // The original runs to its title menu (0x0e84) on the tag's x86 interpreter; at each poll step the
 // key poll routine (0x8eb6) runs from there, and the key delivered, the controls byte, the sound and
 // music switches, the speaker silences (port 0x61 writes) and the keys left in the buffer are read.
@@ -7,8 +7,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { keyboardSteps, scanCodes } from '../tests/replays/keyboard-cases.mjs';
-import { loadOriginalAssets } from './reference/observations/extra.mjs';
+import { keyboardSteps, scanCodes } from '../../tests/replays/keyboard-cases.mjs';
+import { loadOriginalAssets } from './observations/extra.mjs';
 
 const MENU = 0x0e84;
 const POLL = 0x8eb6;
@@ -18,7 +18,7 @@ const SOUND = 0x8d6c;
 const MUSIC = 0x8d6d;
 const RELEASED = 0x80;
 const [archive, flag] = process.argv.slice(2);
-const fixture = new URL('../tests/fixtures/keyboard.json', import.meta.url);
+const fixture = new URL('../../tests/fixtures/keyboard.json', import.meta.url);
 const { createSceneReference } = await import(
   pathToFileURL(join(archive, 'tests/scene-reference.mjs')).href
 );

@@ -68,10 +68,10 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 
 The beats of [`src/street.ts`](../src/street.ts): `arriveAt(scene, landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling`. The player enters before the first stretch; the engine does it.
 
-A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
+A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/gates/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
 ```js
-import { checkStreetArtwork } from './tools/artwork-check.mjs';
+import { checkStreetArtwork } from './tools/gates/artwork-check.mjs';
 import { FAMILIES } from './dist/game/actors/families.js';
 import { rolesOf, spawnsOf } from './dist/game/actors/family-tables.js';
 
@@ -87,7 +87,7 @@ for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawns
 
 ## The picture
 
-One manifest `<name>.json` and one PNG in [assets/graphics/panoramas](../assets/graphics/panoramas), named for what the picture shows. The shipped ten streets use five pictures; a street and the one five places later name the same one. The manifest serves the artwork tools: `entries` lists the restart points' first and playable columns and an optional `patch` (a rectangle redrawn over the opening); a stretch that shows it names the entry (`patch: 'second-encounter'`), and a name the picture lacks is an error. The street states the same places in percent; [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks that the two agree for the shipped ten. Images are opaque PNGs of the displayed pixels in the sixteen colours of the game's palette; the build turns them into palette indices. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
+A street draws one of the panoramas in [assets/graphics/panoramas](../assets/graphics/panoramas) by name; the shipped ten use five, and a street and the one five places later name the same one. A picture of your own is a PNG and a manifest there: [assets/README.md](../assets/README.md#add-a-panorama) lists the steps. The manifest's `entries` give the restart points' first and playable columns and an optional `patch` (a stretch that shows it names the entry, `patch: 'second-encounter'`, and a name the picture lacks is an error); the street states the same places in percent, and [tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks that the two agree for the shipped ten. The camera can scroll one column past the art where the original repeats the scenery (`SCENERY_LOOP_COLUMNS` in `panorama.ts`); a new street that scrolls past its art needs that period measured. [tools/artwork/README.md](../tools/artwork/README.md) explains how the originals were measured.
 
 ## Adding it
 

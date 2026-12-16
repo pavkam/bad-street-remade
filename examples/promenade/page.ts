@@ -1,6 +1,6 @@
 // A page of its own: the shipped game with the promenade (no enemy) in the first street's place.
 //
-//   node tools/build-page.mjs examples/promenade/page.ts dist/promenade-page.js
+//   node tools/build/build-page.mjs examples/promenade/page.ts dist/promenade-page.js
 //
 // and open dist/promenade-page.html from `npm start`.
 import { BrowserGame } from 'badstr/game.js';

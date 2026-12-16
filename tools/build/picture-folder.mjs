@@ -5,7 +5,7 @@ import { checkGameColours, gamePalette } from './game-palette.mjs';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 
 /**
  * The names of every picture below a family's picture folder, as the poses name them

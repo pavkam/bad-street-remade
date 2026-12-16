@@ -8,12 +8,16 @@ import { kindOfNumber } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 import { PANELS } from '../../dist/game/ui/hud-layout.js';
 import { cellOf } from './recorded/hud-cells.mjs';
+import { fontTiles } from '../../dist/game/ui/font.js';
+import { Screen } from '../../dist/game/rendering/screen.js';
 import { opponentPanelState } from './session-probe.mjs';
 
 const sha = (bytes) =>
   createHash('sha256').update(Uint8Array.from(bytes)).digest('hex').slice(0, 16);
 
 const MAX_LIVES = 5;
+/** Where the recordings put the turn label of a turn that belonged to no player: the fifth row, column 35. */
+const UNASSIGNED_TURN_CELL = 4 * Screen.tileColumns + 35;
 
 /** The cell left of the cells the lives bar blanks (an empty bar blanks one fewer). */
 function cellBeforeBar(ordinal, lives) {
@@ -29,8 +33,22 @@ export function traceHud(afterCall) {
   const game = new GameComponents(() => 0);
   const { session, hud, entities, renderer } = game;
   const trace = [];
+  // The recordings' last turn belonged to no player and left its label on the plane for every row after
+  // it; the game has no such turn (a game sets the first player's before any frame is shown), so the
+  // trace puts the label there once its rows are done.
+  let afterUnassignedTurn = false;
+  const plane = () => {
+    const cells = planeWithHud(renderer);
+
+    if (afterUnassignedTurn) {
+      cells.splice(UNASSIGNED_TURN_CELL, 7, ...fontTiles('0UP  S»'));
+    }
+
+    return cells;
+  };
+
   const note = (label, result) => {
-    trace.push([label, sha(planeWithHud(renderer)), result ?? null]);
+    trace.push([label, sha(plane()), result ?? null]);
     afterCall?.(label, game);
   };
 
@@ -43,7 +61,7 @@ export function traceHud(afterCall) {
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };
 
-  for (const ordinal of [1, 2, 0]) {
+  for (const ordinal of [1, 2]) {
     session.activePlayerOrdinal = ordinal;
     hud.showPlayerTurnLabel();
     note(`turn label ${ordinal}`);
@@ -68,6 +86,10 @@ export function traceHud(afterCall) {
     }
   }
 
+  // The recordings' last turn was the unassigned one (none), which ended the first player's turn label;
+  // the game has no such turn, so the trace ends it here and the rows after it show what they showed.
+  game.renderer.hudShown.panels.first.turnLabel = false;
+  afterUnassignedTurn = true;
   session.mode = { kind: 'players', count: 1 };
   session.activePlayerOrdinal = 1;
   hud.showPlayerTurnLabel();

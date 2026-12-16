@@ -39,7 +39,7 @@ export const moves = {
 
 /**
  * The scalper's bomb. It fuses and explodes where it lands, and when the player's grab reaches it
- * while it fuses it bounces away for points. Nothing lowers its health (docs/removed-actor-routines.md),
+ * while it fuses it bounces away for points. Nothing lowers its health (docs/evidence/removed-actor-routines.md),
  * so it has no death or timeout of its own, and a bomb never receives a signal (it only sends one).
  */
 export class BombActor extends EffectActor {

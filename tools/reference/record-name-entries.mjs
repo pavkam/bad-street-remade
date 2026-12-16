@@ -1,21 +1,24 @@
 // Records the original's high-score name entry for every case of tests/replays/name-cases.mjs in both
 // graphics profiles, on the prepared archive of the tagged original (npm run prepare:archive), and
 // compares the recording with tests/fixtures/name-entry.json (exit 1 when it differs).
-//   node tools/record-name-entries.mjs <archive>           compare with the fixture
-//   node tools/record-name-entries.mjs <archive> --write   write the fixture when there is none yet
+//   node tools/reference/record-name-entries.mjs <archive>           compare with the fixture
+//   node tools/reference/record-name-entries.mjs <archive> --write   write the fixture when there is none yet
 // A fixture is never overwritten: it records the original (see tools/reference/observations/README.md).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadOriginalAssets } from './reference/observations/extra.mjs';
-import { recordNameEntry } from './reference/observations/name-entry.mjs';
-import { nameCases } from '../tests/replays/name-cases.mjs';
+import { loadOriginalAssets } from './observations/extra.mjs';
+import { recordNameEntry } from './observations/name-entry.mjs';
+import { nameCases } from '../../tests/replays/name-cases.mjs';
 
-const FIXTURE = new URL('../tests/fixtures/name-entry.json', import.meta.url);
+const FIXTURE = new URL('../../tests/fixtures/name-entry.json', import.meta.url);
 const [archiveArgument, option] = process.argv.slice(2);
 
-assert.ok(archiveArgument, 'usage: node tools/record-name-entries.mjs <archive> [--write]');
+assert.ok(
+  archiveArgument,
+  'usage: node tools/reference/record-name-entries.mjs <archive> [--write]',
+);
 const archive = resolve(archiveArgument);
 const { createSceneReference } = await import(
   pathToFileURL(join(archive, 'tests/scene-reference.mjs')).href

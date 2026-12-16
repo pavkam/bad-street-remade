@@ -17,7 +17,7 @@ const actual = captureActorLifecycle();
 // and a heart only to be collected (the scalper's drop), so on the real classes the two play
 // something else. Their recorded values stay in the fixture, untouched, and the real starts are covered
 // by the fights that include a scalper. See "The thrown objects' shared death, signal and timeout" in
-// docs/removed-actor-routines.md (#715).
+// docs/evidence/removed-actor-routines.md (#715).
 const IMPOSSIBLE_START =
   'a bomb has only the fuse start and a heart only the pickup start, the capture gave it the default flight';
 const NOT_PLAYED = Object.fromEntries(

@@ -7,7 +7,7 @@ import { gameOverCases } from './replays/table-cases.mjs';
 import { replayGameOver } from './replays/game-over.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
-// The original's recording of each case (node tools/record-frames.mjs <archive> game-over) holds, from stage
+// The original's recording of each case (node tools/reference/record-frames.mjs <archive> game-over) holds, from stage
 // frame 5, digests of 32 renders, the screens that stay (the game over, the name entry) and the table at
 // the end. The game plays the same keys, at the same renders, with the same draws.
 const fixture = JSON.parse(

@@ -66,10 +66,10 @@ export interface ActionSelection extends ActionPolicy {
   readonly identity: ActionIdentity;
 }
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
-/** What an actor starts next, and whether that is now (this update) or when its action ends. */
+/** The action an actor starts next, and whether it breaks in this update or waits for the running one to end. */
 interface NextAction {
   readonly selection: ActionSelection;
-  readonly now: boolean;
+  readonly startsNow: boolean;
 }
 
 export interface ActorControl {
@@ -92,6 +92,7 @@ export interface ActorControl {
   interruptRequested: boolean;
   /** The death response has started, or is starting in this update: nothing else may start. */
   dying: boolean;
+  /** What a resume makes the last selection: the one the last request that set an action aside had; none yet: the default. */
   resumeSelection: ActionSelection | null;
   linkedIdentity: ActionIdentity | null;
 }
