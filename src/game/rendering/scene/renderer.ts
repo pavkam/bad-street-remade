@@ -3,7 +3,6 @@
  * the text a screen shows, the status panel's values and the player's origin correction. The picture itself is composed whole: the panel from its values, the
  * street from its panorama, then the sprites.
  */
-import { HitResponse } from './hit-response.js';
 import type { StreetEntry } from './panorama.js';
 import type { ScreenLine } from '../../ui/screen-text.js';
 import { HudShown } from '../../ui/hud-shown.js';
@@ -27,7 +26,7 @@ interface SceneRendererParts {
   readonly entities: Pick<EntityPool, 'items'>;
 }
 
-/** SceneRenderer holds what the scene keeps between frames: the street, the text a screen shows and the hit response. */
+/** SceneRenderer holds what the scene keeps between frames: the street and the text a screen shows. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   glyphs: readonly IndexedBitmap[] = [];
@@ -42,15 +41,6 @@ export class SceneRenderer {
 
   /** The player's origin correction (see `PlayerOrigin`). */
   playerOrigin: PlayerOrigin = { pose: INITIAL_POSE, correction: PLAYER_ORIGIN_CORRECTION };
-  /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
-  readonly response = new HitResponse();
-
-  /**
-   * The slot that held the prop when a picture whose actors had moved was last prepared: it says where
-   * the prop is drawn. The game starts with the player's slot there.
-   */
-  propHolder: number | undefined = 0;
-
   backgroundColor = 0;
   constructor(readonly parts: SceneRendererParts) {}
 
@@ -65,10 +55,9 @@ export class SceneRenderer {
     this.shownText.length = 0;
   }
 
-  /** Begins a screen on `ground`: no street, no text and no prop. */
+  /** Begins a screen on `ground`: no street and no text. */
   beginScreen(ground: number): void {
     this.street = undefined;
-    this.propHolder = undefined;
     this.clearText();
     this.backgroundColor = ground;
   }

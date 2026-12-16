@@ -20,7 +20,7 @@ export function* restoreTransformedAsset(actor: Actor, standing: Standing): Acto
 /** The victim breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
 export function* struggleFree(actor: CombatantActor, frames: readonly ActorFrame[]): ActorSequence {
   actor.setPlayerAttackerHeading();
-  actor.game.renderer.response.requestShake();
+  actor.game.response.requestShake();
 
   yield* actor.presentFrames(frames);
 

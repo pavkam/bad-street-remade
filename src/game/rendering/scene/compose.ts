@@ -74,33 +74,24 @@ function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: 
 }
 
 /**
- * Where the street prop is drawn: from whoever holds its place in the street, once that actor is
- * free to act. The anchor lies one band above its row and on an even row, as the original aligned
- * its first repaint region; the prop is not drawn when its column or its anchor is zero.
+ * Where a prop is drawn, once it is free to act. The anchor lies one band above its row and on an
+ * even row, as the original aligned its first repaint region; the prop is not drawn when its column
+ * or its anchor is zero.
  */
-function propPlace(renderer: SceneRenderer): { x: number; y: number } | undefined {
-  const { propHolder } = renderer;
-
-  if (propHolder === undefined) {
+function propPlace(prop: Entity): { x: number; y: number } | undefined {
+  if (!hasActed(prop)) {
     return undefined;
   }
 
-  const holder = requiredAt(renderer.parts.entities.items, propHolder);
-
-  if (!hasActed(holder)) {
-    return undefined;
-  }
-
-  const anchor = evenRow(wrapPage(holder.seen.height - PROP_ANCHOR_ABOVE_OWNER));
-  const x = gridX(holder.x);
+  const anchor = evenRow(wrapPage(prop.seen.height - PROP_ANCHOR_ABOVE_OWNER));
+  const x = gridX(prop.x);
 
   return x === 0 || anchor === 0 ? undefined : { x, y: wrapPage(anchor + PROP_ANCHOR_ABOVE_OWNER) };
 }
 
 /**
  * The box of the slot's sprite, from its entity alone, or undefined when nothing is drawn. An empty
- * slot also resets its entity's drawn frame. The street prop's column and row come from its holder
- * (`propPlace`), and it is empty while nobody holds it.
+ * slot also resets its entity's drawn frame. A prop has its own rule (`propPlace`).
  */
 function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | undefined {
   const actor = requiredAt(renderer.parts.entities.items, slot);
@@ -109,7 +100,7 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
   let y: number;
 
   if (isSize(actor.standing, ActorSize.Prop)) {
-    const place = propPlace(renderer);
+    const place = propPlace(actor);
 
     x = place?.x ?? 0;
     y = place?.y ?? 0;

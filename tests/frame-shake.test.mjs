@@ -26,7 +26,7 @@ function shakesOf(request, frames, soundEnabled = true) {
   game.components.audio.soundEnabled = soundEnabled;
 
   return (async () => {
-    request(game.components.renderer.response, hit);
+    request(game.components.response, hit);
 
     for (let frame = 0; frame < frames; frame++) {
       await game.renderFrame();

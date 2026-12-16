@@ -208,7 +208,7 @@ export const createScenarios = () => ({
       walkAndFight(game, context.frame);
 
       if (context.frame === 12 || context.frame === 20) {
-        hitResponseOf(game.components.renderer).request(0);
+        hitResponseOf(game.components).request(0);
       }
 
       if (context.frame >= 32) {

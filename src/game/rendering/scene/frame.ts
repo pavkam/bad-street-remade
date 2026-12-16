@@ -1,10 +1,11 @@
 /*
  * One frame of the scene, as it appears on screen.
  *
- * Each update the camera advances and the street's backdrop scrolls with it, then the whole picture
- * is composed (`compose.ts`): the HUD rows, the street, and every entity's sprite over them. The
- * shake of a hit response (`beginShake`, `endShake`) moves the street down a few rows; when to
- * shake, the noise and the pacing of the frame belong to the frame loop (controller.ts).
+ * The game has moved already (`StreetRun.update`); drawing only reads it. The street's backdrop
+ * scrolls with the camera, then the whole picture is composed (`compose.ts`): the HUD rows, the
+ * street, and every entity's sprite over them. The shake of a hit response (`beginShake`, `endShake`)
+ * moves the street down a few rows; when to shake, the noise and the pacing of the frame belong to
+ * the frame loop (controller.ts).
  * `renderer.ts` keeps the state these steps share.
  */
 import { PANEL_HEIGHT } from '../../ui/hud-layout.js';
@@ -12,11 +13,7 @@ import { composePicture } from './compose.js';
 import { lineStart } from '../drawing.js';
 import { type PictureLayers, scrollBackdrop } from './panorama.js';
 
-import type { BackgroundWorld } from './background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
-import type { EntityMotion } from '../../entities/motion.js';
-import type { EntityPool } from '../../entities/pool.js';
-import type { StreetRoom } from '../../entities/street-room.js';
 import type { SceneRenderer } from './renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
 
@@ -26,23 +23,13 @@ const SHAKE_ROWS = 4;
 export interface SceneFrameEnvironment {
   present(): void;
 }
-/** What the scene frames read of the game: the renderer, the entities and their motion, the camera and its background. */
+/** What the scene frames read of the game: the renderer and whether the camera scrolled. */
 interface SceneFramesContext {
-  readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
   readonly camera: Pick<StreetCamera, 'takeScroll'>;
   readonly renderer: SceneRenderer;
-  readonly entities: EntityPool;
-  /** The street's room: it knows who holds the prop's place. */
-  readonly room: Pick<StreetRoom, 'propHolder'>;
-  readonly motion: Pick<
-    EntityMotion,
-    | 'updateProjectedEntityPositions'
-    | 'snapshotEntityGeometryAndFacing'
-    | 'advanceEntityHorizontalMotionAndFacing'
-  >;
 }
 
-/** Draws one update of the scene: scrolls with the camera, composes the picture and shakes on a hit response. */
+/** Draws the scene: scrolls with the camera, composes the picture and shakes on a hit response. */
 export class SceneFrames {
   /** The rows a shake pushed off the bottom of the picture. */
   private shaken = new Uint8Array(0);
@@ -70,39 +57,10 @@ export class SceneFrames {
     picture.pixels.set(this.shaken, lineStart(picture, picture.height - SHAKE_ROWS));
   }
 
-  /**
-   * One update of the scene: the camera advances, and the entity render geometry is derived.
-   */
-  private updateScene(): void {
-    this.game.background.advanceCamera();
-    this.prepareEntitiesForRendering();
-  }
-
-  /** Brings the entities' positions, owner records and the prop's anchor up to date before drawing. */
-  prepareEntitiesForRendering(): void {
-    const { renderer, entities } = this.game;
-    const changed = entities.actorsMovedSincePicture;
-
-    if (changed) {
-      this.game.motion.snapshotEntityGeometryAndFacing();
-    }
-
-    this.game.motion.advanceEntityHorizontalMotionAndFacing();
-
-    if (changed) {
-      renderer.propHolder = this.game.room.propHolder()?.slot;
-      entities.actorsMovedSincePicture = false;
-    }
-
-    this.game.motion.updateProjectedEntityPositions();
-  }
-
-  renderEntityScene(sprites: ReadonlyMap<string, IndexedBitmap>, layers: PictureLayers): void {
-    const { renderer } = this.game;
-
-    this.updateScene();
+  /** Draws the scene as the game stands now. */
+  draw(sprites: ReadonlyMap<string, IndexedBitmap>, layers: PictureLayers): void {
     this.followCameraScroll(layers);
-    composePicture(renderer, sprites, layers);
+    composePicture(this.game.renderer, sprites, layers);
   }
 
   /**

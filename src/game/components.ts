@@ -16,7 +16,8 @@ import { EntityMotion } from './entities/motion.js';
 import { EntityFrames } from './entities/frames.js';
 import { StreetCamera } from './world/street-camera.js';
 import { StageDirector } from './world/stage.js';
-import { BackgroundWorld } from './rendering/scene/background.js';
+import { HitResponse } from './entities/hit-response.js';
+import { StreetRun } from './streets/street-run.js';
 import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { Match } from './session/match.js';
@@ -66,7 +67,10 @@ export class GameComponents {
   readonly spawner: ActorSpawner;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
-  readonly background: BackgroundWorld;
+  /** The run along the street: entering it, its update each frame, its end. */
+  readonly streetRun: StreetRun;
+  /** Whether the next frame shakes. */
+  readonly response = new HitResponse();
   readonly renderer: SceneRenderer;
   /** The players, score, purse, high scores and HUD; see Match. */
   readonly match: Match;
@@ -111,13 +115,7 @@ export class GameComponents {
     this.actors = new ActorRoster({ entities, actorClasses: this.actorClasses });
     this.frames = new EntityFrames(entities);
     this.geometry = new EntityGeometry(entities, this.actors);
-    this.spawner = new ActorSpawner(
-      entities,
-      this.actors,
-      this.cast.roles,
-      this.spawns,
-      this.renderer,
-    );
+    this.spawner = new ActorSpawner(entities, this.actors, this.cast.roles, this.spawns);
     this.actionFrames = new ActorScheduler({
       actors: this.actors,
       entities,
@@ -139,11 +137,11 @@ export class GameComponents {
       purse: this.purse,
       input: this.input,
       hud: this.hud,
-      renderer: this.renderer,
+      response: this.response,
       randomInteger: this.randomInteger,
     };
     this.actors.supply(this.actorContext);
-    this.motion = new EntityMotion(this.entities, this.geometry, this.renderer);
+    this.motion = new EntityMotion(this.entities, this.geometry, this.response);
     this.stage = new StageDirector({
       entities: this.entities,
       streets: this.streets,
@@ -156,7 +154,7 @@ export class GameComponents {
         spawns: this.spawns,
       },
     });
-    this.background = new BackgroundWorld({
+    this.streetRun = new StreetRun({
       panoramas: options.panoramas,
       camera: this.camera,
       motion: this.motion,
@@ -165,12 +163,8 @@ export class GameComponents {
       stage: this.stage,
     });
     this.scene = new SceneFrames({
-      background: this.background,
       camera: this.camera,
       renderer: this.renderer,
-      entities: this.entities,
-      room: this.spawner.room,
-      motion: this.motion,
     });
   }
 

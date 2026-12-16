@@ -152,10 +152,11 @@ export class BadstrGame {
 
     this.serviceSoundTimer();
     this.boundary(GameBoundary.FrameBefore);
-    this.components.scene.renderEntityScene(this.sprites, this.layers);
+    this.components.streetRun.update();
+    this.components.scene.draw(this.sprites, this.layers);
 
     // A requested shake runs once, with its noise burst (or, with the sound off, one tick).
-    if (this.components.renderer.response.takeShake()) {
+    if (this.components.response.takeShake()) {
       this.components.scene.beginShake(this.layers.picture, this.frameEnvironment);
 
       if (this.components.audio.soundEnabled) {
@@ -238,9 +239,9 @@ export class BadstrGame {
     this.prepareFirstMenu();
 
     for (;;) {
-      state.renderer.response.clear();
+      state.response.clear();
       state.beginScreen(GameParameters.colours.ground);
-      state.renderer.response.holdStreetEdge();
+      state.response.holdStreetEdge();
       state.hud.resetClockFlash();
       state.audio.playMusic();
       const choice = await this.menu.run();
@@ -262,7 +263,7 @@ export class BadstrGame {
     const state = this.components;
 
     state.beginScreen(GameParameters.colours.ground);
-    state.renderer.response.holdStreetEdge();
+    state.response.holdStreetEdge();
     state.renderer.hudShown.reset();
     state.session.offerOpeningStreets();
     state.match.startGame({ kind: 'players', count: 1 });

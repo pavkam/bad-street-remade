@@ -3,7 +3,7 @@
 //
 // The browser game takes no part: it draws nothing for scenery. The original consumes four draws of
 // bound 100 (a group) at every check of the scenery while a hit is on screen, and more groups at the
-// first check of a new column. The draws sit at one place: inside `BackgroundWorld.holdAtStreetEnd`,
+// first check of a new column. The draws sit at one place: inside `StreetRun.holdAtStreetEnd`,
 // before the end-gate rule, which runs once per stage update (and once per prefill step). A runner
 // that compares random sequences calls `withSceneryDraws(game.components)` (or the components
 // themselves) right after building the game: the game's own `enterStreet` and `holdAtStreetEnd` are
@@ -19,19 +19,19 @@ const NO_CUES = { extraHitGroupsOnEntry: 0, extraHitGroupsByColumn: {} };
 
 /** Restore the scenery draws on one game's components; returns them. */
 export function withSceneryDraws(components) {
-  const { background, camera, session, randomInteger } = components;
+  const { streetRun, camera, session, randomInteger } = components;
   const hit = trackHitResponse(components);
 
-  if (background.sceneryDrawsRestored) {
+  if (streetRun.sceneryDrawsRestored) {
     return components;
   }
 
-  const enterStreet = background.enterStreet.bind(background);
-  const holdAtStreetEnd = background.holdAtStreetEnd.bind(background);
+  const enterStreet = streetRun.enterStreet.bind(streetRun);
+  const holdAtStreetEnd = streetRun.holdAtStreetEnd.bind(streetRun);
   let cues;
   let lastChecked;
 
-  background.enterStreet = (scenery) => {
+  streetRun.enterStreet = (scenery) => {
     const column = enterStreet(scenery);
 
     const rows = STREET_CUES[scenery.panorama];
@@ -50,7 +50,7 @@ export function withSceneryDraws(components) {
     return column;
   };
 
-  background.holdAtStreetEnd = () => {
+  streetRun.holdAtStreetEnd = () => {
     if (cues) {
       const column = camera.worldColumn;
 
@@ -76,7 +76,7 @@ export function withSceneryDraws(components) {
     holdAtStreetEnd();
   };
 
-  background.sceneryDrawsRestored = true;
+  streetRun.sceneryDrawsRestored = true;
 
   return components;
 }

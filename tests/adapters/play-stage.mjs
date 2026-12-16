@@ -76,7 +76,7 @@ class PlayedStage {
       this.game.actors.prepareActions();
       this.game.actionFrames.advanceEntityActionFrames(this.services);
       this.game.entities.actorsMovedSincePicture = true;
-      this.game.scene.prepareEntitiesForRendering();
+      this.game.motion.update();
       this.game.frames.showSelectedPoses();
       this.updates++;
     }

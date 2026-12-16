@@ -1,7 +1,7 @@
 import { ActorSize, isSize } from './street-room.js';
 import { BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
-import type { HitResponse } from '../rendering/scene/hit-response.js';
+import type { HitResponse } from './hit-response.js';
 import { fromFractions, pendingStepDistance, toFractions } from './coordinates.js';
 import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 
@@ -28,8 +28,19 @@ export class EntityMotion {
   constructor(
     private readonly entities: EntityPool,
     private readonly geometry: EntityGeometry,
-    private readonly screen: { readonly response: Pick<HitResponse, 'requestShakeAtStreetEdge'> },
+    private readonly response: Pick<HitResponse, 'requestShakeAtStreetEdge'>,
   ) {}
+
+  /** One frame's update of every entity: what is seen of it, its step across the street, its projected place. */
+  update(): void {
+    if (this.entities.actorsMovedSincePicture) {
+      this.snapshotEntityGeometryAndFacing();
+    }
+
+    this.advanceEntityHorizontalMotionAndFacing();
+    this.entities.actorsMovedSincePicture = false;
+    this.updateProjectedEntityPositions();
+  }
 
   scrollActorsLeft(distance: number): void {
     for (const actor of this.entities.inUse()) {
@@ -152,7 +163,7 @@ export class EntityMotion {
       return;
     }
 
-    this.screen.response.requestShakeAtStreetEdge();
+    this.response.requestShakeAtStreetEdge();
     this.setFacing(actor, outsideRight);
   }
 

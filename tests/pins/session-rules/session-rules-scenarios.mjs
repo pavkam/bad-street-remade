@@ -262,7 +262,7 @@ function lifecycle() {
       const game = new GameComponents();
 
       trackHitResponse(game);
-      const { session, entities, stage, renderer } = game;
+      const { session, entities, stage } = game;
       const calls = [];
 
       session.playerCount = script.players;
@@ -296,8 +296,8 @@ function lifecycle() {
         session.activePlayerOrdinal,
         recorded.byte(),
         session.active.checkpoint,
-        boundaryResponseHeldOf(renderer),
-        responseCountOf(renderer),
+        boundaryResponseHeldOf(game),
+        responseCountOf(game),
       ]);
     }
 
