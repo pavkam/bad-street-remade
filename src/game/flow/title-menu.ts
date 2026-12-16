@@ -44,8 +44,6 @@ export class TitleMenu {
     state.scenes.prepareStageBackdrop();
     state.hud.drawHighScoreLeader();
 
-    state.hud.view.blankMenuTitleInk();
-
     for (;;) {
       this.drawMenu();
 

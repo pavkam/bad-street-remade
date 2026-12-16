@@ -113,15 +113,6 @@ export class HudView {
     );
   }
 
-  /** The menu leaves the rows holding the title's second half in the blank ink. */
-  blankMenuTitleInk(): void {
-    this.game.renderer.overlayTiles.fill(
-      hudInk.blank,
-      hudLayout.menuBlankInkRows.from,
-      hudLayout.menuBlankInkRows.to,
-    );
-  }
-
   /** An empty gauge: the full row of segments in the filled ink, closed by the end cap. */
   showStaminaFrame(destination: number): void {
     const { hudShown } = this.game.renderer;
