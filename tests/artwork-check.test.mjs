@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
-import { rolesOf } from '../dist/game/actors/family-tables.js';
+import { rolesOf, spawnsOf } from '../dist/game/actors/family-tables.js';
 import { bulldog } from '../dist/game/actors/bulldog/bulldog.js';
 import { fatty } from '../dist/game/actors/fatty/fatty.js';
 import { gorilla } from '../dist/game/actors/gorilla/gorilla.js';
@@ -218,4 +218,28 @@ test('a wait between two spawns starts a new wave', () => {
   );
 
   assert.deepEqual(found, []);
+});
+
+test('a cast the game does not have is named with its street and label', () => {
+  const stranger = { entries: { right: {} } };
+  const spawns = spawnsOf(FAMILIES);
+  const strangerStreet = street(function* (scene) {
+    yield scene.spawn(mafioso.cast, 'Margin mafioso', { from: 'right' });
+    yield scene.spawn(stranger, 'Unregistered visitor');
+  });
+
+  assert.throws(
+    () => checkStreetArtwork(strangerStreet, artworkOf, spawns),
+    /Street 99 names "Unregistered visitor", a cast the game does not have/,
+  );
+});
+
+test('a stretch that never ends is named, not waited for', () => {
+  const endless = street(function* (scene) {
+    while (!(yield scene.repeatThrough(50))) {
+      // The check answers every repeat no.
+    }
+  });
+
+  assert.throws(() => checkStreetArtwork(endless, artworkOf), /Street 99, stretch 0: no end after/);
 });

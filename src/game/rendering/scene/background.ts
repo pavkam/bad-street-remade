@@ -47,7 +47,7 @@ export class BackgroundWorld {
     }
 
     if (this.game.camera.worldColumn >= this.endColumn) {
-      this.game.stage.encounter.scrollGate = 'background-held';
+      this.game.stage.encounter.holdAtEnd();
     }
   }
 

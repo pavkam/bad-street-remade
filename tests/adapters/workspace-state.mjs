@@ -111,7 +111,9 @@ export function workspaceStateOf(game) {
     out[`renderer.ownerCells.${String(index)}.tile`] = record.tile;
   }
 
-  flatten(game.stage.encounter, 'stage', out, 0);
+  const { unavailableSpawn, scrollGate, finished } = game.stage.encounter;
+
+  flatten({ unavailableSpawn, scrollGate, finished }, 'stage', out, 0);
   // The opponent panel is derived from the previous slot (a getter), so the flatten does not see it.
   out['hud.opponentPanel'] = game.hud.opponent === undefined ? 'blank' : 'framed';
   out.actors = [0, 1, 2, 3, 4].map((slot) => game.actors.get(slot) !== undefined);

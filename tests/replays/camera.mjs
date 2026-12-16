@@ -1,4 +1,5 @@
 import { streetById } from '../../dist/game/streets/street.js';
+import { setScrollGate } from '../adapters/engine-views.mjs';
 import assert from 'node:assert/strict';
 import { hitResponseOf } from '../adapters/recorded/dos-hit-response.mjs';
 import { assignPlayerState } from '../adapters/session-probe.mjs';
@@ -168,7 +169,7 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
       }
 
       if (input.pause !== undefined) {
-        stage.encounter.scrollGate = input.pause ? 'encounter-paused' : 'scrolling';
+        setScrollGate(stage.encounter, input.pause ? 'encounter-paused' : 'scrolling');
       }
 
       if (input.impact) {

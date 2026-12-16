@@ -50,7 +50,7 @@ export class SceneSetup {
     this.clearActorAndArtworkOwners();
     this.resetViewportAndSceneTiles();
     this.game.camera.resetViewport();
-    this.game.stage.encounter.scrollGate = 'scrolling';
+    this.game.stage.encounter.resumeScrolling();
     this.game.renderer.backgroundColor = color;
   }
 

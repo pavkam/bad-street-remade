@@ -68,16 +68,17 @@ A stretch is a generator over the scene; it yields scheduling signals and perfor
 
 The beats of [`src/street.ts`](../src/street.ts): `arriveAt(scene, landmark, leaving?)` waits for a landmark and lets what is left of the previous wave leave in the same update; the entrances `fromRight`, `fromLeft`, `rushFromRight`, `rushFromLeft`, `patrolFromRight`, `patrolFromLeft`, `slowFromRight`, `slowFromLeft`, `marginFromRight`, `repeatedFromRight` and `patrolling`. The player enters before the first stretch; the engine does it.
 
-A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped:
+A **wave** is a run of spawns with no wait, repeat or timeout between them. The game holds five entities (the player among them) and the street has room for two enemies at once (a motorcyclist takes both), so a third spawn waits. [`checkStreetArtwork`](../tools/artwork-check.mjs) plays a street against a recording scene and names every spawn that will wait or be skipped. Given the game's spawns it also refuses a spawn, wait or repeat that names a cast the game does not have (by street and label, as play would), and a stretch that makes no end in 10,000 calls (a loop that waits for a yes the check never gives). Run it on every new street:
 
 ```js
 import { checkStreetArtwork } from './tools/artwork-check.mjs';
 import { FAMILIES } from './dist/game/actors/families.js';
-import { rolesOf } from './dist/game/actors/family-tables.js';
+import { rolesOf, spawnsOf } from './dist/game/actors/family-tables.js';
 
-const roles = rolesOf([...FAMILIES, myFamily]);
+const families = [...FAMILIES, myFamily];
+const roles = rolesOf(families);
 
-for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind])) {
+for (const finding of checkStreetArtwork(myStreet, (kind) => roles[kind], spawnsOf(families))) {
   console.log(finding.message);
 }
 ```

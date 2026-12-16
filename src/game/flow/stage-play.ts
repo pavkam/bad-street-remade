@@ -143,7 +143,7 @@ export class StagePlay {
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.stage.encounter.scrollGate = 'background-held';
+    this.state.stage.encounter.holdAtEnd();
     this.state.camera.stepUnits = 0;
     this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     const entryColumn = this.state.background.enterStreet(street);
