@@ -1,4 +1,3 @@
-import { GameParameters } from '../../parameters.js';
 import { knockedBack } from '../combat/knockback.js';
 import { COMBAT_MOVES } from '../shared/combat-moves.js';
 import { type ActionSelection, Impact, SpawnBehavior } from '../action.js';
@@ -6,8 +5,13 @@ import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { moves } from './moves.js';
 
-/** What decides this enemy's choices (see `GameParameters.enemies`). */
-const choices = GameParameters.enemies.bulldog;
+/** What decides this enemy's choices; odds are percent: `chance(45)` is true in 45 rolls of a hundred. */
+export const choices = {
+  nearAttack: {
+    /** He skips the barking and the two standing turns after the leap. */
+    skipBarkPercent: 75,
+  },
+} as const;
 
 /** Owns its behavior methods and mutable action context. */
 export class BulldogActor extends CombatantActor {

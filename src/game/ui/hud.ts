@@ -116,7 +116,7 @@ export class GameHud {
       return;
     }
 
-    this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
+    this.warningCountdown = GameParameters.hud.lowTimeFlashFrames - 1;
     this.shown.clockDark = !this.shown.clockDark;
   }
 
@@ -168,7 +168,7 @@ export class GameHud {
       }
 
       this.opponent = entity;
-      this.opponentCountdown = GameParameters.hud.opponentSearchDelayUpdates;
+      this.opponentCountdown = GameParameters.hud.opponentSearchDelayFrames;
       break;
     }
   }

@@ -86,7 +86,7 @@ const LONGEST_TIME_LIMIT_SECONDS = 10 ** hudLayout.timer.digits - 1;
 
 /**
  * A street as its author states it. Throws a RangeError for a street whose time limit the clock
- * cannot count or the panel cannot show.
+ * cannot count, the panel cannot show, or a restart point's penalty uses up.
  */
 export function street(spec: Street): Street {
   const { id, timeLimitSeconds } = spec;
@@ -99,6 +99,14 @@ export function street(spec: Street): Street {
     throw new RangeError(
       `Street ${String(id)} has a time limit of ${String(timeLimitSeconds)} seconds; the clock counts whole seconds from 1 to ${String(LONGEST_TIME_LIMIT_SECONDS)}`,
     );
+  }
+
+  for (const { timePenaltySeconds = 0 } of [...spec.checkpoints, spec.unlistedRestartPoint ?? {}]) {
+    if (timePenaltySeconds >= timeLimitSeconds) {
+      throw new RangeError(
+        `Street ${String(id)} takes ${String(timePenaltySeconds)} seconds off at a restart point, which leaves nothing of its ${String(timeLimitSeconds)}`,
+      );
+    }
   }
 
   return spec;

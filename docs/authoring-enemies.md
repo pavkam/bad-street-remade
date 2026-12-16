@@ -101,9 +101,9 @@ This is where the shipped enemies live. A family of your own touches none of the
 
 ## Tuning an enemy
 
-What an enemy decides by chance, and how many laps it patrols, is written in `GameParameters.enemies.<family>` (`src/game/parameters.ts`, next to every other tunable) as one object grouped by the move it governs (see `mafioso` there), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
+What an enemy decides by chance, and how many laps it patrols, is written in `choices` at the top of its `actor.ts`, one object grouped by the move it governs (see `src/game/actors/mafioso/actor.ts`), never as a number inside a method. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
 
-What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
+What every fighter shares (the health and score of each hit reaction, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`; the skid and fall arcs are in `src/game/actors/shared/combat-moves.ts`. The shared repeat counter `carriedCountLeft(passes)` takes the true number of passes.
 
 ## 1. Poses
 
@@ -434,7 +434,7 @@ slot. A step that is called and not yielded does nothing, and a sequence that is
 `SpawnBehavior`: `starts` lists them by name, and a start that needs a policy is `{ play, policy }` (`MafiosoActor.starts`). The action is recorded as `spawn:` and the name of the start (`spawn:default`, `spawn:fast-approach`).
 
 Move decisions that depend on the player or on chance go through `this` helpers
-(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in `GameParameters.enemies`). Never call `Math.random` in an actor (lint refuses it in `src/game` and the examples); the game
+(`horizontalPlayerDistance()`, in world units, and `chance(percent)`, whose odds are written in the enemy's `choices`). Never call `Math.random` in an actor (lint refuses it in `src/game` and the examples); the game
 injects its random source and the replays rely on the order of draws.
 
 ### Throwing something

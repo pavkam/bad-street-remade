@@ -18,8 +18,10 @@ function leaves(object, prefix = '') {
   });
 }
 
+const [parametersDoc, besideCodeDoc] = doc.split('## Numbers that stand beside their code');
+
 const rows = new Map(
-  doc
+  parametersDoc
     .split('\n')
     .filter((line) => line.startsWith('| `'))
     .map((line) => {
@@ -71,5 +73,29 @@ test('the original column equals the code, or the row says why it does not', () 
     }
 
     assert.ok(value !== undefined);
+  }
+});
+
+test('a number that stands beside its code is there with the value of its row', () => {
+  const lines = besideCodeDoc.split('\n').filter((line) => line.startsWith('| `'));
+
+  assert.equal(lines.length, 32);
+
+  for (const line of lines) {
+    const [where, code, original, , note] = line
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+    const [, file, name] = where.match(/^`([^`]+)` (\w+)/);
+    const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\s/g, '');
+
+    assert.ok(
+      [':', '='].some((sign) =>
+        [',', ';', '}'].some((end) => source.includes(`${name}${sign}${code}${end}`)),
+      ),
+      `${where} is ${code}`,
+    );
+    assert.equal(original, '=', where);
+    assert.doesNotMatch(note, /^DIFFERS/, where);
   }
 });

@@ -1,4 +1,3 @@
-import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
 import { SpawnBehavior } from '../action.js';
@@ -6,8 +5,20 @@ import type { ActorSequence, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 import { Interruption } from '../../entities/pool.js';
 
-/** What decides this enemy's choices (see `GameParameters.enemies`). */
-const choices = GameParameters.enemies.granny;
+/** What decides this enemy's choices; odds are percent: `chance(45)` is true in 45 rolls of a hundred. */
+export const choices = {
+  patrol: {
+    /** Laps patrolled, in all. */
+    patrolLaps: 6,
+  },
+  rewardCheck: {
+    /**
+     * Two successive rolls: the first this likely to land, the second not to, and she shows off the
+     * purse; any other pair declines the show.
+     */
+    showOffPercent: 1,
+  },
+} as const;
 
 /** Owns its behavior methods and mutable action context. */
 export class GrannyActor extends CombatantActor {

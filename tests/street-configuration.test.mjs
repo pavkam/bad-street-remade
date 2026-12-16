@@ -64,9 +64,19 @@ const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
 test('a street refuses a time limit the clock cannot count or the panel cannot show', () => {
   const withLimit = (timeLimitSeconds) => () => authored({ ...ORIGINAL_TEN[0], timeLimitSeconds });
 
-  for (const limit of [1, 95, 90, 999]) {
+  for (const limit of [31, 95, 90, 999]) {
     assert.doesNotThrow(withLimit(limit), String(limit));
   }
+
+  // Its last restart point takes 30 seconds off: nothing would be left to play in.
+  assert.throws(withLimit(30), /leaves nothing of its 30/);
+  assert.doesNotThrow(() =>
+    authored({
+      ...ORIGINAL_TEN[0],
+      timeLimitSeconds: 1,
+      checkpoints: [ORIGINAL_TEN[0].checkpoints[0]],
+    }),
+  );
 
   for (const limit of [0, -10, 90.5, 1000, Number.NaN]) {
     assert.throws(withLimit(limit), RangeError, String(limit));
@@ -124,9 +134,8 @@ test('street timers apply each checkpoint penalty and progression rolls the disp
       Object.assign(game.session.active, { streetId: variant, checkpoint, stageNumber: 9 });
 
       startClock(game.session);
-      const remaining = seconds >= penalty ? seconds - penalty : 30;
 
-      assert.equal(game.session.clock.secondsRemaining, remaining);
+      assert.equal(game.session.clock.secondsRemaining, seconds - penalty);
       game.session.advanceStageState();
       assert.equal(game.session.active.streetId, successors[variant]);
       assert.equal(game.session.active.stageNumber, 10);

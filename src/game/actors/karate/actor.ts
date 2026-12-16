@@ -1,12 +1,16 @@
-import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
 import { Interruption, partnerOf } from '../../entities/pool.js';
 import { Impact, SpawnBehavior } from '../action.js';
 import type { ActorFrame, ActorSequence, LaunchedSpawn, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
-/** What decides this enemy's choices (see `GameParameters.enemies`). */
-const choices = GameParameters.enemies.karate;
+/** What decides this enemy's choices; odds are percent: `chance(45)` is true in 45 rolls of a hundred. */
+export const choices = {
+  nearAttack: {
+    /** He keeps rolling at the player instead of firing hand-blasts. */
+    rollInsteadPercent: 5,
+  },
+} as const;
 
 /** Owns its behavior methods and mutable action context. */
 export class KarateGuyActor extends CombatantActor {
