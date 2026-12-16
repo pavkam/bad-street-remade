@@ -1,4 +1,3 @@
-import { requiredAt } from '../encoding.js';
 import { AUDIBLE_FLOOR_HZ, refreshBand, sameRefreshOffset } from './pc-speaker-model.js';
 import { NOISE_BURST_MILLISECONDS } from './impact-noise.js';
 import type { VoiceSignal } from './part.js';
@@ -71,8 +70,8 @@ export class SpeakerMixer {
     const audio = this.audio;
     // The inner part advances in the score but never drives a speaker refresh.
     // Both outer envelopes refresh before the alternating choice is made.
-    const firstHz = this.first.offer(requiredAt(audio.signals, OUTER_VOICES.first));
-    const lastHz = this.last.offer(requiredAt(audio.signals, OUTER_VOICES.last));
+    const firstHz = this.first.offer(audio.signals[OUTER_VOICES.first]);
+    const lastHz = this.last.offer(audio.signals[OUTER_VOICES.last]);
     const useLast =
       lastHz !== null && (firstHz === null || audio.speakerVoiceCursor === OUTER_VOICES.first);
     const frequencyHz = useLast ? lastHz : firstHz;

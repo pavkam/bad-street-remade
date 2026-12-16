@@ -1,18 +1,16 @@
-import type { Cast } from '../actors/cast.js';
-import type { GameInput } from '../input/controls.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { StreetCamera } from '../world/street-camera.js';
-import type { StageDirector } from '../world/stage.js';
-import type { Match } from './match.js';
+/** Something that holds session state and can return to its start-of-session values. */
+export interface SessionOwner {
+  resetForNewSession(): void;
+}
 
-/** The owners of session state, each of which can return to its start-of-session values. */
+/** The owners of session state; the order they are reset in is in `resetSessionWorkspace`. */
 export interface SessionOwners {
-  readonly cast: Pick<Cast, 'resetForNewSession'>;
-  readonly input: Pick<GameInput, 'resetForNewSession'>;
-  readonly match: Pick<Match, 'resetForNewSession'>;
-  readonly camera: Pick<StreetCamera, 'resetForNewSession'>;
-  readonly renderer: Pick<SceneRenderer, 'resetForNewSession'>;
-  readonly stage: Pick<StageDirector, 'resetForNewSession'>;
+  readonly cast: SessionOwner;
+  readonly input: SessionOwner;
+  readonly match: SessionOwner;
+  readonly camera: SessionOwner;
+  readonly renderer: SessionOwner;
+  readonly stage: SessionOwner;
 }
 
 /**

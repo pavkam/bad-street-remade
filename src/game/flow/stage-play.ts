@@ -6,7 +6,6 @@ import type { BadstrGame } from '../controller.js';
 import type { GameComponents } from '../components.js';
 import type { FlowStep, LifecycleOutcome } from '../session/players.js';
 import type { SceneColor } from '../rendering/raster/sprite-colours.js';
-import { requiredAt } from '../encoding.js';
 import { STAGE_HELD } from '../session/stage-completion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { drawScreenText } from '../rendering/tiles.js';
@@ -225,7 +224,7 @@ export class StagePlay {
     }
 
     state.background.holdAtStreetEnd();
-    const player = requiredAt(state.entities.items, state.entities.playerEntitySlot);
+    const { player } = state.entities;
 
     state.camera.followPlayer(player.x);
     state.stage.advanceEncounters();
