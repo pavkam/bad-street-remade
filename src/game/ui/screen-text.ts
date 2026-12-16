@@ -1,5 +1,5 @@
 import { numberText, textWidth } from './font.js';
-import { hudLayout, STAGE_NUMBER_CELLS } from './hud-layout.js';
+import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
 import { Ink, type SceneColor } from '../rendering/palette.js';
 import { SCORE_PLACES } from '../session/score-value.js';
@@ -31,12 +31,12 @@ function centred(cells: number): number {
 /** The menu's options are stacked, two rows apart, from row 10, numbered in `MENU_OPTIONS_IN_ORDER`. */
 const MENU_OPTIONS = { firstRow: 10, rowStep: 2, keyColumn: 13, labelColumn: 17 } as const;
 
-/** An option is its number ("1 ") and its label. */
+/** An option is its number and its label. */
 function menuOption(name: MenuOptionName, label: string): ScreenLine[] {
   const row = MENU_OPTIONS.firstRow + MENU_OPTIONS_IN_ORDER.indexOf(name) * MENU_OPTIONS.rowStep;
 
   return [
-    line(MENU_OPTIONS.keyColumn, row, `${menuKey(name)} `),
+    line(MENU_OPTIONS.keyColumn, row, menuKey(name)),
     line(MENU_OPTIONS.labelColumn, row, label),
   ];
 }
@@ -68,8 +68,8 @@ function footer(...texts: string[]): ScreenLine[] {
   return texts.map((text, index) => line(centred(textWidth(text)), firstRow + index, text));
 }
 
-/** Where the menu's title starts: two cells left of centre, authored by column. */
-const MENU_TITLE = { column: 8, row: 5 } as const;
+/** Where the menu's title starts: one cell left of centre, authored by column. */
+const MENU_TITLE = { column: 10, row: 5 } as const;
 
 /** What the menu shows as chosen: the street (counted from zero), the number of players and the controls. */
 export interface MenuChoices {
@@ -78,24 +78,20 @@ export interface MenuChoices {
   readonly controls: InputDevice;
 }
 
-/**
- * The menu. "PLAYER" takes an S unless exactly one player is chosen, and the controls' trailing blanks
- * erase the longer word when the device changes. The menu numbers streets from one.
- */
+/** The menu. "PLAYER" takes an S unless exactly one player is chosen. The menu numbers streets from one. */
 export function menu({ street, players, controls }: MenuChoices): ScreenLine[] {
   return [
-    // Exception: the title sits two cells left of centre, its two leading blanks erasing the cells
-    // before the words, and is white where the rest is yellow.
-    line(MENU_TITLE.column, MENU_TITLE.row, '  BAD STREET BRAWLER', Ink.white),
+    // Exception: the title is white where the rest is yellow.
+    line(MENU_TITLE.column, MENU_TITLE.row, 'BAD STREET BRAWLER', Ink.white),
     ...menuOption('stage', `STAGE ${String(street + 1)}`),
-    ...menuOption('players', `${String(players)} PLAYER${players === 1 ? ' ' : 'S'}`),
+    ...menuOption('players', `${String(players)} PLAYER${players === 1 ? '' : 'S'}`),
+    ...menuOption('controls', controls === 'keyboard' ? 'KEYBOARD' : 'JOYSTICK'),
     ...menuOption('start', 'START'),
     ...credits([
       ['PROGRAM', ['ANDREW DAVIE', 'DAVID PENTECOST']],
       ['ART', ['RUSSEL COMTE']],
     ]),
     ...footer('COPYRIGHT ©1987 BEAM SOFTWARE', 'ALL RIGHTS RESERVED'),
-    ...menuOption('controls', controls === 'keyboard' ? 'KEYBOARD   ' : 'JOYSTICK'),
   ];
 }
 
@@ -113,11 +109,10 @@ export const stageComplete = [
   line(STAGE_BANNER.complete.column, STAGE_BANNER.complete.row, 'STAGE COMPLETE'),
 ];
 
-/** The time bonus line and, beside it, the seconds left (the clock's digits as text). */
+/** The time bonus line: the bonus per second and the seconds left (the clock's digits as text). */
 export function timeBonus(clock: string): ScreenLine[] {
   return [
-    line(hudLayout.timeBonusDigits.at.column, hudLayout.timeBonusDigits.at.row, clock),
-    line(STAGE_BANNER.timeBonus.column, STAGE_BANNER.timeBonus.row, 'TIME BONUS 10 ×'),
+    line(STAGE_BANNER.timeBonus.column, STAGE_BANNER.timeBonus.row, `TIME BONUS 10 × ${clock}`),
   ];
 }
 

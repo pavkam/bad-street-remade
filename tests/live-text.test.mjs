@@ -12,10 +12,7 @@ test('menu text shows the street, the player count and the plural S', () => {
       const lines = menu({ street, players, controls: 'keyboard' });
 
       assert.equal(textOf(lines, 'STAGE'), `STAGE ${String(street + 1)}`);
-      assert.equal(
-        textOf(lines, 'PLAYER'),
-        `${String(players)} PLAYER${players === 1 ? ' ' : 'S'}`,
-      );
+      assert.equal(textOf(lines, 'PLAYER'), `${String(players)} PLAYER${players === 1 ? '' : 'S'}`);
     }
   }
 });
@@ -23,7 +20,7 @@ test('menu text shows the street, the player count and the plural S', () => {
 test('the menu names the controls', () => {
   assert.equal(
     textOf(menu({ street: 0, players: 1, controls: 'keyboard' }), 'KEYBOARD'),
-    'KEYBOARD   ',
+    'KEYBOARD',
   );
   assert.equal(
     textOf(menu({ street: 0, players: 1, controls: 'joystick' }), 'JOYSTICK'),
