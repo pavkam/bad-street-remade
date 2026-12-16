@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { SpawnPreset } from '../dist/game/actors/kinds.js';
-import { MotionUpdates } from '../dist/game/entities/motion-rules.js';
+import { MotionFrames } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { framesPresented, isRunning } from './adapters/engine-views.mjs';
 
@@ -15,7 +15,7 @@ function fixture(behavior = SpawnBehavior.Default) {
   const result = game.spawner.spawn(game.entities.slot(1), SpawnPreset.SpeechBubble, behavior);
 
   assert.equal(result, 'spawned');
-  game.entities.items[1].motion.updatesLeft = MotionUpdates.Continuous;
+  game.entities.items[1].motion.framesLeft = MotionFrames.Continuous;
   const releases = [];
   const services = game.actionFrames.createEntityActionServices({
     redrawLives() {

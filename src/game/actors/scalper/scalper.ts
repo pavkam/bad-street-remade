@@ -18,7 +18,7 @@ export const scalper = enemy({
     right: {
       health: 10,
       entry: enterFacingLeftAt(ENTER_FROM_RIGHT_X - SCALPER_ENTRY_NEARER_UNITS),
-      timeoutSeconds: 2.56,
+      timeoutFrames: 128,
     },
   },
   companions: [

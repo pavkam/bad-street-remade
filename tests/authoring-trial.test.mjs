@@ -54,7 +54,7 @@ const CHARGER_SPAWN = {
   role: CHARGER_KIND,
   health: 2,
   entry: ENTER_FROM_RIGHT,
-  timeoutSeconds: 9.6,
+  timeoutFrames: 480,
 };
 const CHARGER = {
   kinds: {

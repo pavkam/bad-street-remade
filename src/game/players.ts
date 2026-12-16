@@ -31,10 +31,10 @@ export const STAGE_CLEARED: StageCompletion = { kind: 'cleared' };
 
 /** The street's last opponent is gone: the clear delay starts. */
 export function startClearing(): StageCompletion {
-  return { kind: 'clearing', remaining: GameParameters.stage.clearDelayUpdates };
+  return { kind: 'clearing', remaining: GameParameters.stage.clearDelayFrames };
 }
 
-/** One update of the clear delay: it counts down to zero, and the update after that finishes the street. */
+/** One frame of the clear delay: it counts down to zero, and the frame after that finishes the street. */
 export function stepClearing(remaining: number): StageCompletion {
   return remaining > 0 ? { kind: 'clearing', remaining: remaining - 1 } : { kind: 'finished' };
 }

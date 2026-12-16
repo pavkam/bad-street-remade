@@ -31,8 +31,8 @@ interface Entrance {
   readonly health: number;
   /** Where it stands when it comes in, where that is not the edge of the street (a game's `start` states it). */
   readonly entry?: EntryPosition;
-  /** Seconds before the street's timer sends it away, in whole steps of 0.32; none: it stays. */
-  readonly timeoutSeconds?: number;
+  /** Frames before the street's timer sends it away, a multiple of 16; none: it stays. */
+  readonly timeoutFrames?: number;
 }
 
 /** What a class is made from: its own pictures, hits and cues, each by the name it was given. */
@@ -191,7 +191,7 @@ export function companion<
 >(
   declaration: KindDeclaration<Poses, Hits, Cues> & Entrance & { readonly size: ActorSize },
 ): Companion {
-  const { health, timeoutSeconds, entry = ENTER_AT_OWNER } = declaration;
+  const { health, timeoutFrames, entry = ENTER_AT_OWNER } = declaration;
 
   return {
     name: declaration.name,
@@ -199,7 +199,7 @@ export function companion<
       role: declaration.name,
       health,
       entry,
-      ...(timeoutSeconds === undefined ? {} : { timeoutSeconds }),
+      ...(timeoutFrames === undefined ? {} : { timeoutFrames }),
     },
     build: (pictures, built) => kindOf(declaration, pictures, built),
   };
@@ -225,9 +225,9 @@ export function enemy<
           role: name,
           health: entrance.health,
           entry: entryOf(side, entrance),
-          ...(entrance.timeoutSeconds === undefined
+          ...(entrance.timeoutFrames === undefined
             ? {}
-            : { timeoutSeconds: entrance.timeoutSeconds }),
+            : { timeoutFrames: entrance.timeoutFrames }),
         },
       ]),
     ),

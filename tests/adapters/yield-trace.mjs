@@ -380,7 +380,7 @@ export function traceBehavior({
     steps.push([
       value,
       recordedSelectorOf(state.selectedPose, state.role),
-      state.shownFrame.updatesLeft,
+      state.shownFrame.framesLeft,
       state.actionMode,
       state.y,
       variantNumber(state.standing),

@@ -95,7 +95,7 @@ export const lurker = enemy({
     head: 'Stagger',
     flinch: 'Flinch',
   },
-  enters: { right: { health: 3, timeoutSeconds: 6.4 } },
+  enters: { right: { health: 3, timeoutFrames: 320 } },
   hits: { pounce: { impact: Impact.Knockdown, height: 40, near: 10, far: 60, damage: 2 } },
   // The pounce sounds like a jump: it does not interrupt one and is not interrupted by one.
   sounds: { pounce: { like: SoundCueId.Jump } },

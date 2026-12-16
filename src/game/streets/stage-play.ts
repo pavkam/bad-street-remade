@@ -64,7 +64,7 @@ export class StagePlay {
 
     if (
       showStageCard(this.state) &&
-      (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates)) === 'to-menu'
+      (await this.game.waitFrames(GameParameters.stage.startMessageFrames)) === 'to-menu'
     ) {
       return 'to-menu';
     }
@@ -140,7 +140,7 @@ export class StagePlay {
       this.state.streetRun.holdAtStreetEnd();
 
       if (
-        (await this.game.waitWithSceneUpdates(0)) === 'to-menu' ||
+        (await this.game.waitFrames(1)) === 'to-menu' ||
         (await this.game.demo.checkExit()) === 'to-menu'
       ) {
         return 'to-menu';
@@ -260,7 +260,7 @@ export class StagePlay {
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock shows lit. */
   private resetStageScreen(): void {
     for (const entity of this.state.entities.allSlots()) {
-      entity.motion.updatesLeft = 0;
+      entity.motion.framesLeft = 0;
     }
 
     this.state.response.clear();
@@ -334,10 +334,7 @@ export class StagePlay {
 
     this.state.hud.showActivePlayerScore();
 
-    if (
-      (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) ===
-      'to-menu'
-    ) {
+    if ((await this.game.waitFrames(GameParameters.stage.completeBannerFrames)) === 'to-menu') {
       return 'to-menu';
     }
 

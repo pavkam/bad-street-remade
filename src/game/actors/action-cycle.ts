@@ -4,7 +4,7 @@ import { BoundaryMode, Facing, headingOf } from '../entities/motion-rules.js';
 import { HoldState, Interruption, isLocked } from '../entities/pool.js';
 
 /**
- * The cycle every actor runs once per update: prepare the request, then advance the animation,
+ * The cycle every actor runs once per frame: prepare the request, then advance the animation,
  * starting a new action when one was requested (an interruption, a death, a timeout) or the
  * current one has finished and the actor refreshes. The state it works on lives on the actor.
  */
@@ -24,7 +24,7 @@ export function prepareAction(actor: Actor): void {
     // An actor that does not react to the request keeps it pending and leaves everything else as it is.
     if (request.selection) {
       actor.control.next = { selection: request.selection, startsNow: true };
-      actor.state.shownFrame.updatesLeft = 0;
+      actor.state.shownFrame.framesLeft = 0;
       actor.state.shownFrame.justStarted = false;
     }
 
@@ -86,7 +86,7 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   actor.state.motion.speed = 0;
   actor.state.holdState = HoldState.Idle;
   actor.state.boundaryMode = BoundaryMode.Returning;
-  actor.state.motion.updatesLeft = undefined;
+  actor.state.motion.framesLeft = undefined;
   actor.beginBehavior(selection.behavior);
 
   return true;
@@ -145,10 +145,10 @@ export function advanceAnimation(actor: Actor, services: ActorServices): void {
     return;
   }
 
-  if (actor.state.shownFrame.updatesLeft > 0) {
+  if (actor.state.shownFrame.framesLeft > 0) {
     actor.state.shownFrame.justStarted = false;
 
-    if (--actor.state.shownFrame.updatesLeft > 0) {
+    if (--actor.state.shownFrame.framesLeft > 0) {
       return;
     }
   }

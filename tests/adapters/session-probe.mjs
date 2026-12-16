@@ -146,21 +146,30 @@ export function setOpponentPanel(hud, { slot, previous, cleared, countdown }) {
   hud.opponentCountdown = countdown;
 }
 
-// The stage clock's cells under the names the pins and tests use; the clock object holds them.
-for (const [name, cell] of [
-  ['stageSecondsRemaining', 'secondsRemaining'],
-  ['updatesToNextStageSecond', 'updatesToNextSecond'],
-]) {
-  Object.defineProperty(PlayerSession.prototype, name, {
+// The stage clock's cells under the names the pins and tests use; the clock object holds them. The recordings
+// count to the next second in updates, 50 a second and three a frame; the game counts the 17 frames.
+Object.defineProperties(PlayerSession.prototype, {
+  stageSecondsRemaining: {
     configurable: true,
     get() {
-      return this.clock[cell];
+      return this.clock.secondsRemaining;
     },
     set(value) {
-      this.clock[cell] = value;
+      this.clock.secondsRemaining = value;
     },
-  });
-}
+  },
+  updatesToNextStageSecond: {
+    configurable: true,
+    get() {
+      const { framesToNextSecond } = this.clock;
+
+      return framesToNextSecond === 0 ? 0 : 50 - 3 * (17 - framesToNextSecond);
+    },
+    set(value) {
+      this.clock.framesToNextSecond = Math.ceil(value / 3);
+    },
+  },
+});
 
 /** What the stage loop did when a stage started: the clock is set, then its panel marked and drawn. */
 export function initializeStageTimerDigitsOf(session, markDirty, drawDigits) {

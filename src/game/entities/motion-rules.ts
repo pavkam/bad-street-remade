@@ -41,11 +41,11 @@ export function oppositeFacing(facing: Facing): Facing {
 
 /**
  * Whether and for how long an actor moves by its own speed: undefined while it stands still,
- * `Continuous` until something stops it, else the number of further updates it moves after this one.
+ * `Continuous` until something stops it, else the number of further frames it moves after this one.
  * The original kept one byte, where 0 to 127 moved the actor (127 never counted down) and 128 and up
  * held it still. Every writer stores 0, 20 (a vertical step restarts at 20), 127, 255 or a count
  * one lower than one of those, so no value from 128 to 254 occurs (the trace is in
  * docs/evidence/removed-actor-routines.md).
  */
-export const MotionUpdates = { Continuous: 'continuous' } as const;
-export type MotionUpdates = number | typeof MotionUpdates.Continuous | undefined;
+export const MotionFrames = { Continuous: 'continuous' } as const;
+export type MotionFrames = number | typeof MotionFrames.Continuous | undefined;

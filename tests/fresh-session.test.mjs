@@ -38,7 +38,7 @@ test('a newly built game has the session state that the deleted reset left', () 
   );
   assert.equal(session.activePlayerOrdinal, fresh.ordinal);
   assert.equal(session.clock.secondsRemaining, fresh.stageSecondsRemaining);
-  assert.equal(session.clock.updatesToNextSecond, fresh.updatesToNextStageSecond);
+  assert.equal(session.updatesToNextStageSecond, fresh.updatesToNextStageSecond);
   assert.equal(session.furthestStreetId, fresh.furthestStreetId);
   assert.deepEqual([{ ...purse.of(1) }, { ...purse.of(2) }], fresh.purse);
   // No game yet: the number of players was 0, which is the demo's mode.
@@ -46,13 +46,13 @@ test('a newly built game has the session state that the deleted reset left', () 
   assert.deepEqual(session.mode, { kind: 'demo' });
 });
 
-test('the menu and the demo start with no idle polls and no demo polls left', () => {
+test('the menu and the demo start with no idle frames and no demo polls left', () => {
   // These two were session cells (and the saved player count, which the menu's own choice replaces);
   // the title menu and the demo hold them now, built at zero like the reset left them.
   assert.equal(fresh.menuIdlePolls, 0);
   assert.equal(fresh.demoPollsLeft, 0);
   assert.equal(fresh.savedPlayerCount, 0);
-  assert.equal(new TitleMenu({}).idlePolls, 0);
+  assert.equal(new TitleMenu({}).idleFrames, 0);
   assert.equal(new Demo({}).pollsLeft, 0);
 });
 

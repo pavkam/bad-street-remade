@@ -19,7 +19,7 @@ export const props = enemy({
   name: EntityKind.SpeechBubble,
   size: ActorSize.Bubble,
   poses: speechBubbleSheet,
-  enters: { start: { health: 3, entry: ENTER_AT_OWNER, timeoutSeconds: 0.96 } },
+  enters: { start: { health: 3, entry: ENTER_AT_OWNER, timeoutFrames: 48 } },
   hits,
   companions: [
     companion({

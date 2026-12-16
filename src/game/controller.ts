@@ -4,12 +4,7 @@ import { Demo } from './lobby/demo.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
-import {
-  type GameClock,
-  UPDATES_PER_FRAME,
-  updatesLeftAfterFrame,
-  waitTimerTickChanges,
-} from './clock.js';
+import { type GameClock, waitTimerTickChanges } from './clock.js';
 import { type GameKeyboard, LEAVE_KEY } from './input.js';
 import { GameComponents, type GameOptions } from './components.js';
 import { HighScoreScreen } from './lobby/high-scores.js';
@@ -152,36 +147,23 @@ export class BadstrGame {
       renderer.endShake();
     }
 
-    // The frame is paced, then the updates it stood for pass on the stage clock.
+    // The frame is paced, then it passes on the stage clock.
     await this.components.timing.paceGameFrame(this.environment.clock);
-    this.components.session.clock.advance(UPDATES_PER_FRAME);
+    this.components.session.clock.passFrame();
     this.serviceSoundTimer();
     this.environment.present(renderer.picture);
     this.boundary('frame.after');
   }
 
-  /** Draw frames until the updates are covered (at least one frame, even for none). */
-  async renderFramesFor(updates: number): Promise<void> {
-    let remaining = updates;
-
-    do {
-      await this.renderFrame();
-      remaining = updatesLeftAfterFrame(remaining);
-    } while (remaining !== 0);
-  }
-
-  /** Draw frames for the updates, polling for the key that leaves; 'to-menu' when it was pressed. */
-  async waitWithSceneUpdates(delay: number): Promise<FlowStep> {
-    let remaining = delay;
-
-    do {
+  /** Draws this many frames, polling before each for the key that leaves; 'to-menu' when it was pressed. */
+  async waitFrames(frames: number): Promise<FlowStep> {
+    for (let left = frames; left > 0; left--) {
       if (this.pollKey() === LEAVE_KEY) {
         return 'to-menu';
       }
 
       await this.renderFrame();
-      remaining = updatesLeftAfterFrame(remaining);
-    } while (remaining !== 0);
+    }
 
     return 'continue';
   }

@@ -160,9 +160,9 @@ const PART_FIELDS = {
   anchorShift: ['blow', 'anchorShift'],
   strikerAnchorX: ['blow', 'strikerAnchorX'],
   xFraction: ['motion', 'fraction'],
-  motionUpdatesLeft: ['motion', 'updatesLeft'],
+  motionUpdatesLeft: ['motion', 'framesLeft'],
   motionSpeed: ['motion', 'speed'],
-  frameDuration: ['shownFrame', 'updatesLeft'],
+  frameDuration: ['shownFrame', 'framesLeft'],
   frameStarted: ['shownFrame', 'justStarted'],
 };
 
@@ -221,9 +221,9 @@ function flatRecord(entity) {
   const flat = {
     ...rest,
     xFraction: motion.fraction,
-    motionUpdatesLeft: motion.updatesLeft,
+    motionUpdatesLeft: motion.framesLeft,
     motionSpeed: motion.speed,
-    frameDuration: shownFrame.updatesLeft,
+    frameDuration: shownFrame.framesLeft,
     frameStarted: shownFrame.justStarted,
     timeoutStepsLeft: timeout.stepsLeft,
     timedOut: timeout.passed,
@@ -310,14 +310,14 @@ export function recordedEntity(entity) {
  * recordings only ever drew those two forms (see docs/evidence/removed-actor-routines.md).
  */
 export function recordedFrameDurationCopy(entity) {
-  const { justStarted, updatesLeft } = entity.shownFrame;
+  const { justStarted, framesLeft } = entity.shownFrame;
 
-  return justStarted || updatesLeft === 0 ? updatesLeft : updatesLeft + 1;
+  return justStarted || framesLeft === 0 ? framesLeft : framesLeft + 1;
 }
 
 /** Sets the frame's duration and its recorded copy: equal to it, or the duration plus one. */
 export function setRecordedFrameDuration(entity, duration, copy) {
-  entity.shownFrame.updatesLeft = duration;
+  entity.shownFrame.framesLeft = duration;
   entity.shownFrame.justStarted = copy === duration;
 }
 

@@ -1,5 +1,5 @@
 import { ActorSize, isSize } from './actor-size.js';
-import { BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
+import { BoundaryMode, Facing, headingOf, MotionFrames } from './motion-rules.js';
 
 import type { HitResponse } from './hit-response.js';
 import {
@@ -59,7 +59,7 @@ export class EntityMotion {
   }
 
   stopEntityHorizontalMotion(actor: Entity): void {
-    actor.motion.updatesLeft = 0;
+    actor.motion.framesLeft = 0;
     actor.motion.fraction = 0;
     actor.motion.speed = 0;
   }
@@ -100,7 +100,7 @@ export class EntityMotion {
    */
   private advanceHorizontalPosition(actor: Entity, isPlayer: boolean): boolean {
     const delta = actor.horizontalDelta;
-    const updatesLeft = actor.motion.updatesLeft;
+    const framesLeft = actor.motion.framesLeft;
 
     // A pending step (a nudge from an action or an anchor correction) takes the place of the update's
     // own motion: while actors have moved since the last picture and a step is pending, the actor
@@ -110,9 +110,9 @@ export class EntityMotion {
       actor.horizontalDelta = 0;
       // An actor taking a step at the world's end comes out at the other end of the ring.
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
-    } else if (updatesLeft !== undefined) {
-      if (updatesLeft !== MotionUpdates.Continuous) {
-        actor.motion.updatesLeft = updatesLeft === 0 ? undefined : updatesLeft - 1;
+    } else if (framesLeft !== undefined) {
+      if (framesLeft !== MotionFrames.Continuous) {
+        actor.motion.framesLeft = framesLeft === 0 ? undefined : framesLeft - 1;
       }
 
       // RULE: a frame moves its whole distance (speed times hold) in its first update and stands
@@ -120,7 +120,7 @@ export class EntityMotion {
       // units, is the transformed hit's first spin), so the original's wrap of that distance at
       // half the world never applies; scanned over every frame with a motion (docs/evidence/removed-actor-routines.md).
       const distance = actor.shownFrame.justStarted
-        ? fromFractions(actor.motion.speed * actor.shownFrame.updatesLeft)
+        ? fromFractions(actor.motion.speed * actor.shownFrame.framesLeft)
         : 0;
       // An opponent that walks out of the street and round the ring reaches the far side by this wrap.
       const position = worldCoordinate(actor.x + fromFractions(actor.motion.fraction) + distance);

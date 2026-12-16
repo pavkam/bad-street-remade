@@ -113,7 +113,7 @@ for (const cause of ['countdown', 'death', 'key']) {
 
       // The menu is left idle: its next poll starts the demo.
       if (name === 'menu.ready' && !finished) {
-        game.lobby.menu.idlePolls = GameParameters.menu.idlePollsBeforeDemo - 1;
+        game.lobby.menu.idleFrames = GameParameters.menu.idleFramesBeforeDemo - 1;
       }
 
       if (name === 'stage.frame.after' && ++frames === 5) {

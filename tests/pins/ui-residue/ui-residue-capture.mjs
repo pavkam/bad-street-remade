@@ -159,7 +159,7 @@ async function highScores() {
       let lastKey;
       const services = {
         async renderFrame() {},
-        async waitWithSceneUpdates() {
+        async waitFrames() {
           return 'continue';
         },
         pollKey: () => undefined,

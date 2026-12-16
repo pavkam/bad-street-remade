@@ -11,7 +11,7 @@ export const bulldog = enemy({
   name: EntityKind.Bulldog,
   size: ActorSize.Ordinary,
   poses: sheet,
-  enters: { left: { health: 5, timeoutSeconds: 9.6 } },
+  enters: { left: { health: 5, timeoutFrames: 480 } },
   hits: {
     [InteractionId.Bite]: hit(Impact.Combination, { height: 26, near: 14, far: 40, damage: 3 }),
   },
