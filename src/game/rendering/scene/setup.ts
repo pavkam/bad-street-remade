@@ -1,6 +1,6 @@
 import { Screen } from '../screen.js';
-import { numberTiles } from '../../ui/font.js';
-import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
+import { HudView } from '../../ui/hud-view.js';
+import { hudInk, hudLayout } from '../../ui/hud-layout.js';
 import { screenText } from '../../ui/screen-text.js';
 import { TileGrid } from '../video-format.js';
 
@@ -120,17 +120,10 @@ export class SceneSetup {
   }
 
   updateStageNumberPanels(): void {
-    const panel = playerPanel(this.game.session.activePlayerOrdinal);
-    const destination = panel?.stageOnes ?? hudLayout.unassignedIndicator;
-    const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
-      .stageOnes;
-
-    const [tens, ones] = numberTiles(this.game.session.active.stageNumber, STAGE_NUMBER_CELLS);
-
-    this.game.renderer.primaryTiles[destination] = ones ?? 0;
-    this.game.renderer.primaryTiles[destination - 1] = tens ?? 0;
-    this.game.renderer.primaryTiles[other - 1] = 0;
-    this.game.renderer.primaryTiles[other] = 0;
+    new HudView(this.game).showStageNumber(
+      this.game.session.activePlayerOrdinal,
+      this.game.session.active.stageNumber,
+    );
   }
 
   prepareStageStartMessage(): boolean {

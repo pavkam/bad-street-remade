@@ -76,6 +76,7 @@ export class GameHud {
     const panel = playerPanel(player);
 
     this.game.labels.turnPlayer = player;
+    this.game.renderer.hudShown.turnPlayer = player;
     drawScreenText(
       this.game,
       screenText.playerTurn,

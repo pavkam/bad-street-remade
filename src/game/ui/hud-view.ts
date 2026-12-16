@@ -1,5 +1,6 @@
 import { GlyphTile, numberTiles } from './font.js';
-import { hudInk, hudLayout } from './hud-layout.js';
+import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from './hud-layout.js';
+import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { GameParameters } from '../parameters.js';
 import { requiredAt } from '../encoding.js';
 import type { Score } from '../session/score-value.js';
@@ -47,6 +48,25 @@ export class HudView {
     }
 
     hudShown.clockSeconds = seconds;
+  }
+
+  /**
+   * The stage number goes on the active player's panel (the unassigned indicator for a player without
+   * one) and the other panel's number is blank; the record keeps whose panel shows which number.
+   */
+  showStageNumber(player: PlayerOrdinal, stageNumber: number): void {
+    const { hudShown, primaryTiles } = this.game.renderer;
+    const panel = playerPanel(player);
+    const destination = panel?.stageOnes ?? hudLayout.unassignedIndicator;
+    const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
+      .stageOnes;
+    const [tens, ones] = numberTiles(stageNumber, STAGE_NUMBER_CELLS);
+
+    primaryTiles[destination] = ones ?? 0;
+    primaryTiles[destination - 1] = tens ?? 0;
+    primaryTiles[other - 1] = 0;
+    primaryTiles[other] = 0;
+    hudShown.stageNumber = { player, number: stageNumber };
   }
 
   /** Return the clock's cells (and the cells after them) to the blank ink, which hides their digits. */
