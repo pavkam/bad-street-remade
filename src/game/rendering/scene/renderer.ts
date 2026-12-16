@@ -285,21 +285,6 @@ export class SceneRenderer {
     );
   }
 
-  /** A stage entry begins: the clock's cells keep showing what they show until the street has scrolled in. */
-  holdClockPicture(): void {
-    const { at, digits } = hudLayout.timer;
-
-    this.hudShown.holdPicture(
-      Array.from({ length: digits }, (_, digit) => this.glyphOf(at + digit)),
-      Array.from({ length: digits }, (_, digit) => this.inkOf(at + digit)),
-    );
-  }
-
-  /** The street has scrolled in: the clock's cells show the planes again. */
-  releaseClockPicture(): void {
-    this.hudShown.releasePicture();
-  }
-
   /** The ink the picture shows for a tile cell: what the plane holds, except for the held cells. */
   inkOf(cell: number): number {
     return (

@@ -15,39 +15,46 @@ export class HudShown {
 
   /**
    * Rule clock-waits-for-street. A stage starts the clock at its full time while the street scrolls
-   * in, and the picture keeps showing what the clock's cells showed until the street has scrolled in:
-   * after the first start the clock's last reading (a death's, a cleared stage's) or 0, and the new
-   * time appears when the entry ends. The cells' glyphs and inks as the picture shows them; undefined
-   * when the picture follows the clock.
+   * in, and the picture keeps showing what the clock showed until the street has scrolled in: at the
+   * first start 0, after a cleared stage the seconds that were left, after a lost life or at a
+   * checkpoint start the seconds on the clock when the life was lost; the new time appears when the
+   * entry ends. The reading and ink held for that time; undefined when the picture follows the clock.
    */
-  private entryPicture: { glyphs: readonly number[]; inks: readonly number[] } | undefined =
-    undefined;
+  private entryReading: { seconds: number | undefined; ink: number } | undefined = undefined;
 
   /** The status panel is rebuilt: the clock is blank and in the blank ink. */
   reset(): void {
     this.clockSeconds = undefined;
     this.clockInk = hudInk.blank;
-    this.entryPicture = undefined;
+    this.entryReading = undefined;
   }
 
-  /** A stage entry begins: the picture keeps these cells (the clock's, as they stand now) until the street is in. */
-  holdPicture(glyphs: readonly number[], inks: readonly number[]): void {
-    this.entryPicture = { glyphs, inks };
+  /** A stage entry begins: the picture keeps the clock's reading and ink as they stand now until the street is in. */
+  holdReading(): void {
+    this.entryReading = { seconds: this.clockSeconds, ink: this.clockInk };
   }
 
   /** The street has scrolled in: the picture follows the clock again. */
-  releasePicture(): void {
-    this.entryPicture = undefined;
+  releaseReading(): void {
+    this.entryReading = undefined;
   }
 
-  /** The glyph the picture holds for a cell of the clock (its digit), or undefined when it follows the clock. */
+  /** The glyph the picture shows for a digit of the clock while the reading is held, or undefined when it follows the clock. */
   heldGlyph(digit: number): number | undefined {
-    return this.entryPicture?.glyphs[digit];
+    const held = this.entryReading;
+
+    if (held === undefined) {
+      return undefined;
+    }
+
+    return held.seconds === undefined
+      ? 0
+      : numberTiles(held.seconds, hudLayout.timer.digits)[digit];
   }
 
-  /** The ink the picture holds for a cell of the clock (its digit), or undefined when it follows the clock. */
+  /** The ink the picture shows for the clock's digits while the reading is held, or undefined when it follows the clock. */
   heldInk(digit: number): number | undefined {
-    return this.entryPicture?.inks[digit];
+    return digit >= 0 && digit < hudLayout.timer.digits ? this.entryReading?.ink : undefined;
   }
 
   /** The tile of each digit of the clock as shown now (blank tiles before the first write). */
