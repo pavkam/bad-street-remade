@@ -28,7 +28,7 @@ import {
 } from './shared/pose-sheet.js';
 
 /** How an enemy comes into a street from one edge: its health, and how long it waits there. */
-export interface Entrance {
+interface Entrance {
   readonly health: number;
   /** Where it stands when it comes in, where that is not the edge of the street (a game's `start` states it). */
   readonly entry?: EntryPosition;
@@ -37,7 +37,7 @@ export interface Entrance {
 }
 
 /** What a class is made from: its own pictures, hits and cues, each by the name it was given. */
-export interface EnemyParts<Poses extends string, Hits extends string, Cues extends string> {
+interface EnemyParts<Poses extends string, Hits extends string, Cues extends string> {
   readonly poses: Readonly<Record<Poses, Pose>>;
   /** Pass one to `strike`. */
   readonly hits: Readonly<Record<Hits, ActorInteraction>>;
@@ -49,7 +49,7 @@ export interface EnemyParts<Poses extends string, Hits extends string, Cues exte
  * What one kind of actor is, stated once. A small enemy writes its poses here; a larger one keeps
  * them in its own `poses.ts` and hands the sheet over.
  */
-export interface KindDeclaration<Poses extends string, Hits extends string, Cues extends string> {
+interface KindDeclaration<Poses extends string, Hits extends string, Cues extends string> {
   /**
    * What it is called: its kind, the folder of its pictures (`<name>/stand` is the pose `Stand`),
    * the name of its spawn and the prefix of its cues (`<name>-thud`).
@@ -72,7 +72,7 @@ export interface KindDeclaration<Poses extends string, Hits extends string, Cues
 }
 
 /** An enemy: where it comes in from, with what, and what it brings besides. */
-export interface EnemyDeclaration<
+interface EnemyDeclaration<
   Poses extends string,
   Hits extends string,
   Cues extends string,
@@ -86,7 +86,7 @@ export interface EnemyDeclaration<
 }
 
 /** A kind that an enemy makes: it appears at its owner. */
-export interface Companion {
+interface Companion {
   readonly name: string;
   readonly spawn: ActorSpawn;
   build(pictures?: Readonly<Record<string, IndexedBitmap>>, sounds?: BuiltSounds): Built;

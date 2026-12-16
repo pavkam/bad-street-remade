@@ -88,7 +88,7 @@ export interface ActorInteraction {
    */
   readonly contactAhead?: number | null;
 }
-export type ActorFacing =
+type ActorFacing =
   | 'forward'
   | 'backward'
   | 'linked'

@@ -67,7 +67,7 @@ export interface ActionSelection extends ActionPolicy {
 }
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
 /** What an actor starts next, and whether that is now (this update) or when its action ends. */
-export interface NextAction {
+interface NextAction {
   readonly selection: ActionSelection;
   readonly now: boolean;
 }

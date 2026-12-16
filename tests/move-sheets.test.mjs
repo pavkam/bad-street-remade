@@ -28,8 +28,8 @@ const PLAYED_BY = {
   'motorcyclist/moves': [K.Motorcyclist],
   'scalper/moves': [K.Scalper, K.InvisibleScalper],
   'props/speech-bubble-moves': [K.SpeechBubble],
-  'props/bomb-moves': [K.Bomb],
-  'props/heart-moves': [K.FlyingHeart],
+  'props/bomb-actor': [K.Bomb],
+  'props/flying-heart-actor': [K.FlyingHeart],
   'props/projectile-moves': [K.GrannyPurse, K.InvisibleProjectile],
 };
 // The shared reactions and walks name parts and are played by every fighter.

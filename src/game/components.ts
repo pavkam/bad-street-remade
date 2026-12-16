@@ -136,7 +136,6 @@ export class GameComponents {
     this.actionFrames = new ActorScheduler({
       actors: this.actors,
       entities,
-      sharedByKind: this.cast.sharedByKind,
       entityAssets: this.entityAssets,
       session: this.session,
       streets: this.streets,
@@ -147,7 +146,7 @@ export class GameComponents {
       interactions: this.cast.interactions,
       names: this.cast.names,
       entities,
-      sharedByKind: this.cast.sharedByKind,
+      shared: this.cast.shared,
       actors: this.actors,
       entityAssets: this.entityAssets,
       geometry: this.geometry,
@@ -178,7 +177,6 @@ export class GameComponents {
     this.scenes = new SceneSetup({
       camera: this.camera,
       entities: this.entities,
-      sharedByKind: this.cast.sharedByKind,
       labels: this.labels,
       renderer: this.renderer,
       session: this.session,

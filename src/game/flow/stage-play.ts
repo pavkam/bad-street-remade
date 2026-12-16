@@ -130,7 +130,6 @@ export class StagePlay {
     }
 
     this.state.entityAssets.resetEntityPool();
-    this.state.scenes.resetStageAttackProgress();
     this.state.stage.startActiveStreet();
 
     return streetById(this.state.streets, this.state.session.active.streetId);

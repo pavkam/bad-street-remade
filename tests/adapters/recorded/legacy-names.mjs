@@ -391,8 +391,8 @@ export async function thrownObjectMoves(
   load = async (name) => (await import(`../../../dist/game/actors/props/${name}.js`)).moves,
 ) {
   const [bomb, heart, projectile] = await Promise.all([
-    load('bomb-moves'),
-    load('heart-moves'),
+    load('bomb-actor'),
+    load('flying-heart-actor'),
     load('projectile-moves'),
   ]);
   const { expireCue, ...travelingImpact } = projectile.travelingImpact;

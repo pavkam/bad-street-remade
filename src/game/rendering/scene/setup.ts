@@ -2,7 +2,6 @@ import { screenText } from '../../ui/screen-text.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
-import type { SharedByKind } from '../../actors/shared-by-kind.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
@@ -18,7 +17,6 @@ export const STREET_GROUND_COLOR = Ink.darkGrey;
 export interface SceneSetupContext {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
-  readonly sharedByKind: Pick<SharedByKind, 'player'>;
   readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
   readonly session: Pick<PlayerSession, 'active' | 'mode' | 'activePlayerOrdinal'>;
@@ -28,9 +26,6 @@ export interface SceneSetupContext {
 /** Builds the scene's starting picture: clears owners and tiles, lays out the HUD template and the stage backdrop, and writes the stage number panels and start message. */
 export class SceneSetup {
   constructor(private readonly game: SceneSetupContext) {}
-  resetStageAttackProgress(): void {
-    this.game.sharedByKind.player.jumpMomentum = 0;
-  }
 
   clearActorAndArtworkOwners(): void {
     this.game.renderer.edgeMask.forgetHolders();
@@ -38,8 +33,6 @@ export class SceneSetup {
     for (const entity of this.game.entities.allSlots()) {
       this.game.entities.free(entity);
     }
-
-    this.resetStageAttackProgress();
   }
 
   clearSceneTileViewport(): void {

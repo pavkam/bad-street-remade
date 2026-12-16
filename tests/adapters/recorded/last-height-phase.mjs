@@ -9,12 +9,12 @@ const choose = EffectActor.prototype.chooseRandomHeightPhase;
 EffectActor.prototype.chooseRandomHeightPhase = function noted() {
   const phase = choose.call(this);
 
-  last.set(this.game.sharedByKind, phase);
+  last.set(this.game.shared, phase);
 
   return phase;
 };
 
 /** The phase the last thrown piece chose in this game's shared record (0 before any). */
-export function lastHeightPhase(sharedByKind) {
-  return last.get(sharedByKind) ?? 0;
+export function lastHeightPhase(shared) {
+  return last.get(shared) ?? 0;
 }

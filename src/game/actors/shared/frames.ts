@@ -2,7 +2,7 @@ import type { ActorFrame, ActorMotion } from '../actor.js';
 import type { PoseRef } from './pose-sheet.js';
 
 /** How a step of a move holds, shifts and moves its pose. */
-export interface StepOptions {
+interface StepOptions {
   /** Game updates the pose stays up (1 if omitted); see src/game/units.ts. */
   readonly hold?: number;
   /** Height the actor gains for this step (a negative number is a drop), and it accumulates (see the guide's "Jumping"). */

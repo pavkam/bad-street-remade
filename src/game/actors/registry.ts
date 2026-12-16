@@ -11,7 +11,7 @@ export type ActorClass = new (game: ActorContext, slot: number, state: Entity) =
 export type ActorClasses = Readonly<Record<EntityKind, ActorClass>>;
 
 /** What the roster reads of the game: the entity pool and the classes it builds actors from. */
-export interface ActorRosterContext {
+interface ActorRosterContext {
   readonly entities: Pick<EntityPool, 'items' | 'slot' | 'inUse'>;
   readonly actorClasses: ActorClasses;
 }

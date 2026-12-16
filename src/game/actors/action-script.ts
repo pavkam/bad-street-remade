@@ -46,7 +46,7 @@ interface SuspendedAction {
 }
 
 /** What was set aside: a running action, or just the behavior to start again. */
-export type SetAside = SuspendedAction | ActorBehavior;
+type SetAside = SuspendedAction | ActorBehavior;
 
 /**
  * The action an actor is running: its behavior as a script, the frames it has presented, the action

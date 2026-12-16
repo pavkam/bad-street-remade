@@ -4,6 +4,7 @@
 import './recorded/prop-doubled-lines.mjs';
 import { maskOf } from './buttons.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
+import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedFirstBand } from './recorded/first-band.mjs';
 import { ownerRecords } from '../pins/asset-allocation/owner-cells.mjs';
 
@@ -67,9 +68,18 @@ export function workspaceStateOf(game) {
   const out = {};
 
   flatten(game.input, 'input', out, 0);
-  flatten(game.cast.sharedByKind, 'cast', out, 0);
+  // The values that actors of one kind share were recorded under the name of the kind they belong to.
+  const { shared } = game.cast;
+
+  out['cast.gorilla.armsKeepSwinging'] = shared.armsKeepSwinging;
+  out['cast.granny.throwChancePercent'] = shared.throwChancePercent;
+  out['cast.effect.facingSnapshot'] = shared.facingSnapshot;
+  out['cast.effect.recovery.x'] = shared.recovery.x;
+  out['cast.effect.recovery.ticksRemaining'] = shared.recovery.ticksRemaining;
+  // The jump momentum is a field of the player actor now; the fixtures kept it among the shared values.
+  out['cast.player.jumpMomentum'] = recordedJumpMomentum(game.entities);
   // The vertical phase is a local of the thrown piece now; the fixtures kept the last one chosen.
-  out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.sharedByKind);
+  out['cast.effect.verticalPhase'] = lastHeightPhase(game.cast.shared);
   flatten(game.hud, 'hud', out, 0);
   out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
   out['hud.previousOpponentSlot'] = game.hud.previousOpponent?.slot ?? null;

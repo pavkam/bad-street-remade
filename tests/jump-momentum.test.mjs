@@ -12,12 +12,11 @@ test('every starting jump momentum picks the original arc and saturates at 255',
   assert.equal(GameParameters.jump.momentumCap, 255);
 
   for (let momentum = 0; momentum < 256; momentum++) {
-    const player = { jumpMomentum: momentum };
-    const actor = { game: { sharedByKind: { player } } };
+    const actor = { jumpMomentum: momentum };
     const after = Math.min(momentum + 65, 255);
     const expected = after < 195 ? 'lowTuck' : after < 255 ? 'highRaised' : 'lowRaised';
 
     assert.equal(selectJumpArc(actor, arcs), expected, `momentum ${String(momentum)}`);
-    assert.equal(player.jumpMomentum, after);
+    assert.equal(actor.jumpMomentum, after);
   }
 });
