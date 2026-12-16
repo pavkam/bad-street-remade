@@ -38,7 +38,7 @@ const initial = () => {
     'playerOrigin',
     'streetScrolled',
     // The text the screen shows is a record the recording predates (it was cells of the planes).
-    'shown',
+    'backdrop',
     // What the status panel shows, kept as values (the recording read it back from the tile planes).
     'hudShown',
   ]) {

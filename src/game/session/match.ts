@@ -5,7 +5,7 @@ import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { InvalidateTiles } from '../rendering/tiles.js';
 import type { StreetRegistry } from '../streets/registry.js';
-import { ScreenLabels } from '../ui/screen-labels.js';
+import type { ScreenLabels } from '../ui/screen-labels.js';
 import { GameHud } from './hud.js';
 import { HighScores } from './high-scores.js';
 import { PlayerSession } from './players.js';
@@ -16,6 +16,8 @@ export interface MatchParts {
   readonly entities: EntityPool;
   readonly streets: StreetRegistry;
   readonly renderer: SceneRenderer;
+  /** What the live glyphs of the screens' text read. */
+  readonly labels: ScreenLabels;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
   /** Marks tiles for redraw at the next scene frame (see `GameComponents.invalidateTiles`). */
@@ -29,7 +31,7 @@ export interface MatchParts {
  * HUD shows the table's leader, and the labels are what the HUD and the table share.
  */
 export class Match {
-  readonly labels = new ScreenLabels();
+  readonly labels: ScreenLabels;
   readonly purse: PurseBonus = new PurseBonus(() => this.players.activePlayerOrdinal);
   readonly players: PlayerSession;
   readonly score: PlayerScore;
@@ -37,6 +39,7 @@ export class Match {
   readonly hud: GameHud;
 
   constructor(parts: MatchParts) {
+    this.labels = parts.labels;
     this.players = new PlayerSession({
       entities: parts.entities,
       streets: parts.streets,

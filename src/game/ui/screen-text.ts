@@ -2,6 +2,7 @@ import type { ScreenLabels } from './screen-labels.js';
 import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
+import type { SceneColor } from '../rendering/palette.js';
 import { TileGrid } from '../rendering/video-format.js';
 
 /** What the live glyphs read of the game: the labels the menu and the HUD set before they draw. */
@@ -18,6 +19,8 @@ export interface ScreenLine {
   readonly column: number;
   readonly row: number;
   readonly glyphs: readonly (number | LiveGlyph)[];
+  /** The colour it is drawn in, where it is not the screen's usual one. */
+  readonly colour?: SceneColor;
 }
 
 /** The only place that spells a position as a column and a row; every screen below states a rule or a named exception. */
