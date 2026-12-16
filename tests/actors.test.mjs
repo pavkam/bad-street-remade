@@ -19,7 +19,7 @@ function fixture(behavior = SpawnBehavior.Default) {
     behavior,
   );
 
-  assert.equal(result.initialized, true);
+  assert.equal(result, 'spawned');
   game.entities.items[1].motion.updatesLeft = MotionUpdates.Continuous;
   const releases = [];
   const services = game.actionFrames.createEntityActionServices({

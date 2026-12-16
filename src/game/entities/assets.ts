@@ -32,11 +32,12 @@ interface AssetAvailability {
   retryLater: boolean;
 }
 
-interface SpawnResult {
-  initialized: boolean;
-  accepted: boolean;
-  entity: number;
-}
+/**
+ * What a spawn did: 'spawned' an actor; 'dropped' the request (the slot already holds an actor, or the
+ * variant has a twin and both places are taken: the street's script goes on); or must 'retry' (nothing
+ * fits yet and the variant has no twin: the script waits).
+ */
+type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
 /** Hands out the sprite artwork variants, spawns actors into free slots and releases them. */
 export class EntityAssets {
@@ -193,7 +194,7 @@ export class EntityAssets {
     actor.health = definition.health;
 
     if (actor.artwork !== undefined) {
-      return { initialized: false, accepted: true, entity: actor.slot };
+      return 'dropped';
     }
 
     // The player only ever stands in the first slot (PLAYER_SLOT). Another actor may take that slot
@@ -207,7 +208,7 @@ export class EntityAssets {
     const allocation = this.selectAvailableAssetVariant(requiredNamed(this.roles, role).artwork);
 
     if (!allocation.available) {
-      return { initialized: false, accepted: !allocation.retryLater, entity: actor.slot };
+      return allocation.retryLater ? 'retry' : 'dropped';
     }
 
     const variant = allocation.variant;
@@ -227,7 +228,7 @@ export class EntityAssets {
     this.initializeEntityActionState(actor, behavior);
     this.placeAtEntry(actor, definition, variant);
 
-    return { initialized: true, accepted: true, entity: actor.slot };
+    return 'spawned';
   }
 
   /** A new actor starts still, undrawn and without a target; props and bubbles act at once. */
