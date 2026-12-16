@@ -8,10 +8,10 @@ import { karateGuy } from '../dist/game/actors/karate/spawn.js';
 import { mafioso } from '../dist/game/actors/mafioso/spawn.js';
 import { motorcyclist } from '../dist/game/actors/motorcyclist/spawn.js';
 import { basketBaller } from '../dist/game/actors/basket-baller/spawn.js';
-import { checkStreetArtwork, checkStreetEntry } from '../dist/game/streets/artwork-check.js';
+import { checkStreetArtwork, checkStreetEntry } from '../tools/artwork-check.mjs';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 
-// The development-time artwork and entity-slot check (src/game/streets/artwork-check.ts). It changes
+// The development-time artwork and entity-slot check (tools/artwork-check.mjs). It changes
 // nothing in play; these tests pin what it reports for the shipped streets and for small authored ones.
 const roles = rolesOf(FAMILIES);
 const artworkOf = (kind) => roles[kind];
