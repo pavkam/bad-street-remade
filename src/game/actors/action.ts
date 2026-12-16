@@ -67,23 +67,30 @@ export interface ActionSelection extends ActionPolicy {
   readonly identity: ActionIdentity;
 }
 export type RequestPolicy = 'none' | 'interrupt' | 'forced';
+/** What an actor starts next, and whether that is now (this update) or when its action ends. */
+export interface NextAction {
+  readonly selection: ActionSelection;
+  readonly now: boolean;
+}
+
 export interface ActorControl {
   defaultSelection: ActionSelection | null;
   lastSelection: ActionSelection | null;
-  desiredSelection: ActionSelection | null;
+  /** What starts next, in this update or when the action ends; none: the default selection, when it ends. */
+  next: NextAction | null;
+  /** A request waits here, apart from `next`, because it outlives it: an ignored request stays while `next` goes back to the default every update. */
   pending: {
     /** What the request asks for; none when the actor does not react to it. */
     readonly selection: ActionSelection | undefined;
     readonly policy: Exclude<RequestPolicy, 'none'>;
   } | null;
-  immediate: boolean;
   /**
-   * The policy of the request pending this update, 'none' without one. RULE (traced on #930: 58 starts
-   * over every tape): a signal the actor does not react to stays pending, and the next start it makes
-   * while it may be interrupted still sets the running action aside (see beginAction), as if the
-   * signal had been taken.
+   * Whether a request that may interrupt was pending this update, taken or not. RULE (traced on #930:
+   * 58 starts over every tape): a signal the actor does not react to stays pending, and the next start
+   * it makes while it may be interrupted still sets the running action aside (see beginAction), as if
+   * the signal had been taken.
    */
-  requestPolicy: RequestPolicy;
+  interruptRequested: boolean;
   /** The death response: none chosen, chosen for when nothing may interrupt, chosen and started or starting. */
   death: 'none' | 'queued' | 'immediate';
   resumeSelection: ActionSelection | null;
@@ -93,10 +100,9 @@ export function createActorControl(): ActorControl {
   return {
     defaultSelection: null,
     lastSelection: null,
-    desiredSelection: null,
+    next: null,
     pending: null,
-    immediate: false,
-    requestPolicy: 'none',
+    interruptRequested: false,
     death: 'none',
     resumeSelection: null,
     linkedIdentity: null,
