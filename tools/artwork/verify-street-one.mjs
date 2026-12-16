@@ -16,7 +16,7 @@ const { values } = parseArgs({
 assert.ok(values.archive, 'Supply --archive <prepared dos-verification-v1 checkout>');
 const create = await openArchive(resolve(values.archive));
 const observations = {};
-const entries = [street.entries.opening, street.entries.checkpoint];
+const entries = [street.entries.opening, street.entries['second-encounter']];
 
 function bake(profile) {
   const { width, height } = street.size;

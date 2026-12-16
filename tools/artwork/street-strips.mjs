@@ -15,19 +15,14 @@ export const PICTURE_NAMES = {
   5: 'poster-walls',
 };
 
-/** The manifest keys of a street's entries, by the checkpoint they open. */
-export const ENTRY_NAMES = ['opening', 'checkpoint', 'checkpoint2'];
+/** The manifest keys of a street's entries: the street's own names for its restart points, in order. */
+export const ENTRY_NAMES = ['opening', 'second-encounter', 'final-encounter'];
 
-/** What a checkpoint's patch picture is called in its file name; the manifest key stays as it is. */
-const PATCH_FILE_PARTS = { checkpoint: 'first-checkpoint', checkpoint2: 'second-checkpoint' };
-
-/** The file name of the patch picture of one entry of a street's manifest, for one profile. */
+/** The file name of the patch picture of one entry of a street's manifest: its key, no table. */
 export function patchImageName(prefix, entryName, profile) {
-  const part = PATCH_FILE_PARTS[entryName];
+  assert.notEqual(entryName, 'opening', 'the opening has no patch picture');
 
-  assert.ok(part, `entry ${entryName} has no patch picture`);
-
-  return `${prefix}-${part}-${profile}.png`;
+  return `${prefix}-${entryName}-${profile}.png`;
 }
 
 export class StreetStrips {
