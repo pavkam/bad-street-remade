@@ -29,6 +29,7 @@ import { type RandomInteger, randomInteger as sampleRandomInteger } from './rand
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
+import { checkStreetCasts } from './streets/encounter.js';
 import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
@@ -101,6 +102,7 @@ export class GameComponents {
     this.entities = entities;
     this.cast = new Cast(options.families ?? FAMILIES);
     this.spawns = this.cast.spawns;
+    checkStreetCasts(this.streets, this.spawns);
     this.actorClasses = this.cast.actorClasses;
     // The session's own parts: each takes only what it uses, built in dependency order.
     this.audio = new ScorePlayer(new CueBook(this.cast.sounds.cues, this.cast.sounds.instruments));
