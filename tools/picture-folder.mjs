@@ -41,7 +41,6 @@ async function pictureFiles(directory) {
  */
 export async function readPictureFolder(directory) {
   const files = await pictureFiles(directory);
-  const { EGA_RGB } = await import('../dist/game/rendering/video-format.js');
 
   return Object.fromEntries(
     await Promise.all(
@@ -51,9 +50,7 @@ export async function readPictureFolder(directory) {
 
         return [
           name,
-          file.endsWith('.png')
-            ? decodeSpritePng(bytes, path, EGA_RGB)
-            : decodeSpritePicture(bytes, path),
+          file.endsWith('.png') ? decodeSpritePng(bytes, path) : decodeSpritePicture(bytes, path),
         ];
       }),
     ),
