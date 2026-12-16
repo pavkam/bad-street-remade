@@ -110,15 +110,15 @@ function randomizeEntities(game, random) {
     ]);
     actor.xFraction = random(256);
     actor.y = pick(random, [0, 41, 235, 236, random(256)]);
-    actor.projectedX = projectedFromPixels(
+    actor.seen.projectedX = projectedFromPixels(
       pick(random, [0, 1, 63, 64, 190, 191, 192, 255, random(256)]),
     );
-    actor.groundRow = random(256);
-    actor.heightSnapshot = random(256);
+    actor.seen.groundRow = random(256);
+    actor.seen.height = random(256);
     const geometry = frame(random);
 
     setRecordedFrames(actor, { geometry, rendered: frame(random) });
-    actor.committedFacing = random(2);
+    actor.seen.facing = random(2);
     actor.facing = random(2);
     actor.artwork = variantAt(random(10));
     setRecordedHeightFrame(actor, pick(random, [0, 3, 12, 36, random(40)]));
@@ -213,11 +213,11 @@ function extents(game) {
     const actor = game.entities.items[0];
     const candidate = game.entities.items[1];
 
-    actor.committedFacing = 0;
-    actor.projectedX = 0;
+    actor.seen.facing = 0;
+    actor.seen.projectedX = 0;
     setRecordedFrames(actor, { geometry: 0 });
-    candidate.committedFacing = 0;
-    candidate.projectedX = 0;
+    candidate.seen.facing = 0;
+    candidate.seen.projectedX = 0;
     setRecordedFrames(candidate, { geometry: candidateFrame });
     const horizontal = game.geometry.overlapsEntityInteractionHorizontally(
       0,
@@ -225,12 +225,12 @@ function extents(game) {
       RECORDED_INTERACTIONS[0],
     );
 
-    actor.groundRow = 100;
-    candidate.groundRow = 200;
+    actor.seen.groundRow = 100;
+    candidate.seen.groundRow = 200;
     const edges = [];
 
     for (let height = 0; height < 256; height++) {
-      actor.groundRow = height;
+      actor.seen.groundRow = height;
 
       if (game.geometry.overlapsEntityInteractionVertically(0, 1, RECORDED_INTERACTIONS[0])) {
         edges.push(height);

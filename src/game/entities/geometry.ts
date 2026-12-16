@@ -95,7 +95,7 @@ export class EntityGeometry {
   measureNearAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
 
-    if (actor.committedFacing === Facing.Right) {
+    if (actor.seen.facing === Facing.Right) {
       return 0;
     }
 
@@ -105,7 +105,7 @@ export class EntityGeometry {
   measureFarAnchor(entity: number, pose: Pose | undefined): number {
     const actor = this.entities.slot(entity);
     const width =
-      actor.committedFacing === Facing.Left ? heldArtwork(actor).width : this.frameAnchor(pose);
+      actor.seen.facing === Facing.Left ? heldArtwork(actor).width : this.frameAnchor(pose);
 
     return wrapPage(width);
   }
@@ -113,12 +113,12 @@ export class EntityGeometry {
   /** Where `candidate` can be hit along x, in world units wrapped to the world. */
   hurtExtentOf(candidate: number): HorizontalExtent {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(target.committedPose).hurt;
+    const hurt = this.frameDefinition(target.seen.pose).hurt;
 
     return horizontalExtent(
-      target.projectedX,
-      target.committedFacing !== Facing.Right,
-      this.frameAnchor(target.committedPose),
+      target.seen.projectedX,
+      target.seen.facing !== Facing.Right,
+      this.frameAnchor(target.seen.pose),
       hurt.near,
       hurt.far,
     );
@@ -136,14 +136,14 @@ export class EntityGeometry {
     const actor = this.entities.slot(entity);
     const target = this.entities.slot(candidate);
     const reachExtent = horizontalExtent(
-      actor.projectedX,
-      actor.committedFacing !== Facing.Right,
-      this.frameAnchor(actor.committedPose),
+      actor.seen.projectedX,
+      actor.seen.facing !== Facing.Right,
+      this.frameAnchor(actor.seen.pose),
       reach.near,
       reach.far,
     );
     const hurtExtent = this.hurtExtentOf(candidate);
-    const edge = target.projectedX < actor.projectedX ? hurtExtent.high : hurtExtent.low;
+    const edge = target.seen.projectedX < actor.seen.projectedX ? hurtExtent.high : hurtExtent.low;
 
     return edge >= reachExtent.low && edge < reachExtent.high;
   }
@@ -155,13 +155,13 @@ export class EntityGeometry {
     reach: InteractionDefinition,
   ): boolean {
     const target = this.entities.slot(candidate);
-    const hurt = this.frameDefinition(target.committedPose).hurt;
+    const hurt = this.frameDefinition(target.seen.pose).hurt;
     const floorDistance = wrapPage(hurt.floor);
     const ceilingDistance = wrapPage(hurt.ceiling);
-    const ground = target.groundRow;
+    const ground = target.seen.groundRow;
     const lowEdge = wrapPage(ground - floorDistance);
     const highEdge = wrapPage(ground - ceilingDistance - (ground >= floorDistance ? 1 : 0));
-    const attackerGround = this.entities.slot(entity).groundRow;
+    const attackerGround = this.entities.slot(entity).seen.groundRow;
     const reachTop = wrapPage(reach.height + attackerGround);
     const reachBottom = wrapPage(reach.heightBottom + attackerGround);
 

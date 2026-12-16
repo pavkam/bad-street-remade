@@ -143,11 +143,83 @@ const RENAMED = {
   linkedSlot: 'linked',
 };
 
+// The record's fields in the order the recordings hold them, under the names the record had before
+// what was last seen became one value (`seen`).
+const FIELD_ORDER = [
+  'slot',
+  'blowDirection',
+  'role',
+  'timeoutStepsLeft',
+  'timedOut',
+  'health',
+  'direction',
+  'horizontalDelta',
+  'actionMode',
+  'x',
+  'y',
+  'facing',
+  'groundRow',
+  'artwork',
+  'onFloorLine',
+  'spawnPreset',
+  'xFraction',
+  'projectedX',
+  'committedPose',
+  'committedFacing',
+  'shownPose',
+  'linked',
+  'linkCount',
+  'linkedState',
+  'actionLockTicks',
+  'target',
+  'boundaryMode',
+  'offscreenSide',
+  'motionUpdatesLeft',
+  'motionHeading',
+  'motionRate',
+  'selectedPose',
+  'poseChanged',
+  'frameDuration',
+  'frameStarted',
+  'previousArtwork',
+  'struckBy',
+  'anchorShift',
+  'strikerAnchorX',
+  'untransformedArtwork',
+  'heightSnapshot',
+];
+
+/** The record with what was last seen spread back into the fields it was before, in their order. */
+function flatRecord(entity) {
+  if (entity.seen === undefined) {
+    return entity;
+  }
+
+  const { seen, ...rest } = entity;
+  const flat = {
+    ...rest,
+    groundRow: seen.groundRow,
+    projectedX: seen.projectedX,
+    committedPose: seen.pose,
+    committedFacing: seen.facing,
+    heightSnapshot: seen.height,
+  };
+  const position = (key) => {
+    const index = FIELD_ORDER.indexOf(key);
+
+    return index < 0 ? FIELD_ORDER.length : index;
+  };
+
+  return Object.fromEntries(
+    Object.entries(flat).sort(([left], [right]) => position(left) - position(right)),
+  );
+}
+
 /** A copy of the record with every migrated field in its recorded byte form and name, in order. */
 export function recordedEntity(entity) {
   const copy = {};
 
-  for (const [key, value] of Object.entries(entity)) {
+  for (const [key, value] of Object.entries(flatRecord(entity))) {
     if (REMOVED_FIELDS.includes(key)) {
       continue;
     }

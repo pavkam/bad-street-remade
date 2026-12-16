@@ -14,8 +14,8 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
         let maximumDrops = 0;
 
         state.randomInteger = (limit) => random % limit;
-        state.entities.items[0].projectedX = projectedFromPixels(100);
-        state.entities.items[1].projectedX = projectedFromPixels(80);
+        state.entities.items[0].seen.projectedX = projectedFromPixels(100);
+        state.entities.items[1].seen.projectedX = projectedFromPixels(80);
 
         if (blocked === 'asset') {
           assert.equal(
