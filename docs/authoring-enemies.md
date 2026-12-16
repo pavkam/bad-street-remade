@@ -118,7 +118,41 @@ const HOPPER = {
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
 - Bitmaps are 8-bit indexed with the sprite's 16-colour palette, colour 0 transparent, like the shipped ones.
-- In the page, `pictureFolder('hopper', directory)` in `tools/picture-folder.mjs` is an esbuild plugin: `import pictures from 'badstr:pictures:hopper'` is every bitmap below the folder, decoded when the page is built (found by looking in the folder: no list to edit), and `pictureRecord` (`src/resources.ts`) turns it into the decoded bitmaps a family's `pictures` holds. A bitmap that is damaged or has the wrong palette stops the build with its file name and what is wrong.
+- In Node (a test), `readPictureFolder(directory)` gives the decoded bitmaps. In the page see [A page of your own](#a-page-of-your-own) below: one command bundles it.
+
+### A page of your own
+
+A family and its pictures reach the real page through a page entry of their own, not through the shipped one. [`src/examples/lurker/page.ts`](../src/examples/lurker/page.ts) is the whole recipe, tried in a browser (`tests/browser-e2e/lurker-page.spec.mjs`):
+
+```ts
+import pictures from 'badstr:pictures:lurker'; // every bitmap below the folder, decoded at bundling
+import { BrowserGame } from '../../game.js';
+
+const lurkers = makeLurker(pictureRecord(pictures)); // pictureRecord: src/resources.ts
+
+export class LurkerGame extends BrowserGame {
+  override readonly families = [...FAMILIES, lurkers];
+  override readonly streets = new StreetRegistry([lurkerStreetScenario(lurkers, 1, 2), ...rest]);
+}
+
+export function start(): LurkerGame {
+  return LurkerGame.fromDocument();
+}
+```
+
+```sh
+npm run build   # first: dist/ and the generated modules the bundler reads
+node tools/build-page.mjs src/examples/lurker/page.ts dist/lurker-page.js lurker=examples/lurker/pictures
+npm start       # then open /dist/lurker-page.html
+```
+
+`build-page.mjs` takes the entry, the output and each `name=folder`; it writes the bundle and a page beside it
+(the output's name with `.html`: the shipped `index.html` with its script calling your `start()`). `streets` and
+`families` are the two members of `GameEnvironment` a game fills in; both are the original's when absent. A
+bitmap that is damaged or has the wrong palette stops the bundling with its file name and what is wrong.
+The shipped page (`npm run build`) does not change. The Lurker's street takes the first street's place here
+only so that the menu starts in it; a game that wants it later keeps the original ten and reaches it through
+`nextId`.
 
 ### Artwork and entry positions
 
