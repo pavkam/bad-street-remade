@@ -4,16 +4,17 @@
 // response that runs is the changed one.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Interruption, LinkedState } from '../dist/game/actors/action.js';
-import { heldStrikeReaction } from '../dist/game/actors/combat/held-strike.js';
-import { heldComboReaction } from '../dist/game/actors/combat/lift.js';
-import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
+import { Impact, Interruption, LinkedState } from '../dist/game/actors/action.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
-/** A mafioso in the move, linked to the player, with its reaction installed; calls are recorded. */
-function victimIn(move) {
+/**
+ * A mafioso struck by `impact`, linked to the player, with its reaction installed; calls are recorded.
+ * The reaction starts as the game starts it: the selection the actor answers the impact with sets what
+ * may interrupt it, then its behavior begins (see startSelection), so the lock comes from the selection.
+ */
+function victimIn(impact) {
   const { game, services } = actorFixture(SpawnPreset.MafiosoFromRight);
   const actor = game.actors.get(1);
   const player = game.entities.items[0];
@@ -33,7 +34,11 @@ function victimIn(move) {
     };
   }
 
-  actor.beginBehavior({ create: () => move(actor) });
+  const selection = actor.impactResponse(impact);
+
+  assert.ok(selection, 'the mafioso reacts to the impact');
+  actor.setInterruption(selection.interruption);
+  actor.beginBehavior(selection.behavior);
 
   // Run the move until it has installed its reaction.
   for (let tick = 0; tick < 12 && actor.reactions.installed.always === null; tick++) {
@@ -41,6 +46,7 @@ function victimIn(move) {
   }
 
   assert.notEqual(actor.reactions.installed.always, null, 'the move installs its reaction');
+  assert.equal(actor.state.actionMode, Interruption.ByNothing, 'the selection locks the reaction');
   calls.length = 0;
 
   return { actor, player, services, calls };
@@ -54,14 +60,14 @@ function update({ actor, player, services }, state) {
 }
 
 test('a held strike whose linked attack is over recovers by refreshing, not by finishing the strike', () => {
-  const victim = victimIn(heldStrikeReaction);
+  const victim = victimIn(Impact.HeldStrike);
 
   update(victim, LinkedState.Idle);
   assert.deepEqual(victim.calls.slice(0, 1), ['refresh']);
 });
 
 test('a held combo whose linked attack is over recovers by refreshing, and stays locked', () => {
-  const victim = victimIn(heldComboReaction);
+  const victim = victimIn(Impact.Combination);
 
   update(victim, LinkedState.Idle);
   assert.equal(victim.calls[0], 'refresh');
@@ -69,7 +75,7 @@ test('a held combo whose linked attack is over recovers by refreshing, and stays
 });
 
 test('a transformed hit whose link is idle restores the artwork, not the spin that leaves the screen', () => {
-  const victim = victimIn(transformedHitReaction);
+  const victim = victimIn(Impact.Transform);
 
   update(victim, LinkedState.Idle);
   assert.equal(victim.calls.includes('leaveAtScreenEdge'), false);
