@@ -17,7 +17,7 @@ import { soundWatcher } from './sound-frames.mjs';
 // Independent original-game pixels and state, frozen browser timing, and original RNG requests.
 const { records } = JSON.parse(readFileSync(new URL('./observations.json', import.meta.url)));
 const random = JSON.parse(readFileSync(new URL('./random.json', import.meta.url)));
-// The original's sound frame by frame (tools/record-sound-frames.mjs): cue selected, cue started, passes.
+// The original's sound frame by frame (tools/reference/record-sound-frames.mjs): cue selected, cue started, passes.
 const sounds = JSON.parse(
   readFileSync(new URL('../fixtures/sound-frames.json', import.meta.url), 'utf8'),
 );

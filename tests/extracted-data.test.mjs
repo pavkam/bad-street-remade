@@ -55,6 +55,7 @@ test('the publisher splash and both title pictures match the frozen opening disp
 
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
     'font.png',
+    'hud',
     'palette.json',
     'panoramas',
     'splash.png',
@@ -84,8 +85,8 @@ test('the publisher splash and both title pictures match the frozen opening disp
 test('browser startup loads derived artwork and has no DOS executable dependency', () => {
   const browser = readFileSync('src/game.ts', 'utf8') + readFileSync('src/resources.ts', 'utf8');
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');
-  const build = readFileSync('tools/build.mjs', 'utf8');
-  const server = readFileSync('tools/serve.mjs', 'utf8');
+  const build = readFileSync('tools/build/build.mjs', 'utf8');
+  const server = readFileSync('tools/build/serve.mjs', 'utf8');
 
   assert.doesNotMatch(browser, /\.exe\b|crypto\.subtle|new URL\([^)]*\.\.\/game\//i);
   assert.doesNotMatch(
@@ -98,7 +99,7 @@ test('browser startup loads derived artwork and has no DOS executable dependency
 
 test('the running server publishes derived artwork and refuses original file URLs', async () => {
   const { spawn } = await import('node:child_process');
-  const server = spawn(process.execPath, ['tools/serve.mjs'], {
+  const server = spawn(process.execPath, ['tools/build/serve.mjs'], {
     env: { ...process.env, BADSTR_PORT: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

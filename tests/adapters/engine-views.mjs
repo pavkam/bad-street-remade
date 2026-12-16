@@ -32,3 +32,14 @@ export function pixelAt(panorama, x, y) {
 
   return ink;
 }
+
+/** Puts an encounter's scroll gate at `gate`, as the street's script, the camera or the end of the street does. */
+export function setScrollGate(state, gate) {
+  if (gate === 'background-held') {
+    state.holdAtEnd();
+  } else if (gate === 'encounter-paused') {
+    state.pauseScrolling();
+  } else {
+    state.resumeScrolling();
+  }
+}

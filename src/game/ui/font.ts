@@ -1,8 +1,9 @@
+import { DECIMAL_BASE } from '../encoding.js';
+
 /**
- * The screen font. The scene's tile plane stores one byte per 8 × 8 cell, and each byte selects a
- * glyph. `assets/graphics/font.png` holds the drawn glyphs (digits, the question mark and the
+ * The screen font. Text is a run of tile codes, one per 8 × 8 cell, and each code selects a glyph. `assets/graphics/font.png` holds the drawn glyphs (digits, the question mark and the
  * times sign, capitals, the copyright sign and the score label's end) packed one after another, 16
- * cells to a row, in the order of `fontSheetTiles` in `tools/shipped-artwork.mjs`. The sheet is not
+ * cells to a row, in the order of `fontSheetTiles` in `tools/build/shipped-artwork.mjs`. The sheet is not
  * indexed by tile code: the stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and
  * have no cell, and a tile code only meets the sheet through that list.
  *
@@ -14,7 +15,6 @@
 export const GlyphTile = {
   blank: 0,
   digitZero: 1,
-  digitNine: 10,
   /** Filled body of a stamina bar (ASCII `:`). */
   staminaSegment: 11,
   /** Right-hand end cap of a stamina bar (ASCII `;`). */
@@ -25,11 +25,9 @@ export const GlyphTile = {
   livesEnd: 14,
   /** Small cross that ends the stage-complete time bonus line (ASCII `>`). */
   timesSign: 15,
-  questionMark: 16,
   /** Underscore; the high-score name entry blinks between this and a blank (ASCII `@`). */
   underscore: 17,
   capitalA: 18,
-  capitalZ: 43,
   /** Left half of the copyright sign, which spans two cells. */
   copyrightLeft: 44,
   /** Right half of the copyright sign. */
@@ -46,6 +44,11 @@ const BAR_FILLED = 0b10111111;
 const UNDERSCORE_ROW = 6;
 const UNDERSCORE_MASK = 0b01111111;
 const GLYPH_ROWS = 8;
+/** The rows of the bars' filled body between their dotted edges: the stamina bar's seven, the lives bar's five. */
+const STAMINA_BODY_ROWS = 5;
+const LIVES_BODY_ROWS = 3;
+/** A bar's dotted top and bottom edge. */
+const BAR_EDGE_ROWS = 2;
 
 /** A cell's eight row masks, with `masks` placed from row `first` and the rest blank. */
 function rowsFrom(first: number, masks: readonly number[]): readonly number[] {
@@ -65,14 +68,14 @@ function repeated(mask: number, count: number): number[] {
 export const RULE_GLYPH_ROWS: ReadonlyMap<number, readonly number[]> = new Map([
   [
     GlyphTile.staminaSegment,
-    rowsFrom(0, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 5), BAR_DOTTED_EDGE]),
+    rowsFrom(0, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, STAMINA_BODY_ROWS), BAR_DOTTED_EDGE]),
   ],
-  [GlyphTile.staminaEnd, rowsFrom(0, repeated(BAR_EDGE, 7))],
+  [GlyphTile.staminaEnd, rowsFrom(0, repeated(BAR_EDGE, STAMINA_BODY_ROWS + BAR_EDGE_ROWS))],
   [
     GlyphTile.lifeSegment,
-    rowsFrom(2, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, 3), BAR_DOTTED_EDGE]),
+    rowsFrom(2, [BAR_DOTTED_EDGE, ...repeated(BAR_FILLED, LIVES_BODY_ROWS), BAR_DOTTED_EDGE]),
   ],
-  [GlyphTile.livesEnd, rowsFrom(2, repeated(BAR_EDGE, 5))],
+  [GlyphTile.livesEnd, rowsFrom(2, repeated(BAR_EDGE, LIVES_BODY_ROWS + BAR_EDGE_ROWS))],
   [GlyphTile.underscore, rowsFrom(UNDERSCORE_ROW, [UNDERSCORE_MASK])],
 ]);
 
@@ -80,11 +83,6 @@ export const RULE_GLYPH_ROWS: ReadonlyMap<number, readonly number[]> = new Map([
 export const FONT_GLYPH_COUNT = GlyphTile.scoreLabelEnd + 1;
 /** Tile codes of characters from `'0'` to `'Z'` are their ASCII code minus this offset. */
 const ASCII_TILE_OFFSET = 47;
-
-/** The tile that draws decimal digit `digit`; digits past nine continue into the bar pieces that stand where punctuation would be. */
-export function digitTile(digit: number): number {
-  return GlyphTile.digitZero + digit;
-}
 
 /**
  * Whether a typed character is one the high-score name entry accepts: every code from `'0'` through
@@ -113,26 +111,33 @@ export function characterTile(character: string): number {
   return character.charCodeAt(0) - ASCII_TILE_OFFSET;
 }
 
-/**
- * The tiles of a whole number printed in `cells` glyph cells: right-aligned, blank-padded and, like
- * the panels, keeping only its last `cells` digits.
- */
-export function numberTiles(value: number, cells: number): number[] {
-  return fontTiles(String(value % 10 ** cells).padStart(cells, ' '));
+/** A whole number as text in `cells` places: right-aligned, blank-padded, keeping only its last `cells` digits. */
+export function numberText(value: number, cells: number): string {
+  return String(value % DECIMAL_BASE ** cells).padStart(cells, ' ');
 }
 
-const copyrightSign = [GlyphTile.copyrightLeft, GlyphTile.copyrightRight];
+/**
+ * Characters outside `'0'` to `'Z'` that the font draws: the copyright sign (two cells), the times sign
+ * that ends the time bonus line, the underscore of the name entry and the mark that closes a score label.
+ */
+const SPECIAL_CHARACTERS: Readonly<Record<string, readonly number[]>> = {
+  '©': [GlyphTile.copyrightLeft, GlyphTile.copyrightRight],
+  '×': [GlyphTile.timesSign],
+  _: [GlyphTile.underscore],
+  '»': [GlyphTile.scoreLabelEnd],
+};
 
-/** Tiles that draw `text`: spaces, digits, capitals and the copyright sign. */
+/** How many glyph cells `text` covers (the copyright sign takes two). */
+export function textWidth(text: string): number {
+  return fontTiles(text).length;
+}
+
+/** Tiles that draw `text`: spaces, digits, capitals and the special characters. */
 export function fontTiles(text: string): number[] {
   const tiles: number[] = [];
 
   for (const character of text) {
-    if (character === '©') {
-      tiles.push(...copyrightSign);
-    } else {
-      tiles.push(characterTile(character));
-    }
+    tiles.push(...(SPECIAL_CHARACTERS[character] ?? [characterTile(character)]));
   }
 
   return tiles;

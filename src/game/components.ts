@@ -20,9 +20,7 @@ import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
 import { Match } from './session/match.js';
-import type { InvalidateTiles } from './rendering/tiles.js';
 import type { GameHud } from './session/hud.js';
-import type { ScreenLabels } from './ui/screen-labels.js';
 import type { PlayerSession } from './session/players.js';
 import type { PlayerScore } from './session/score.js';
 import type { HighScores } from './session/high-scores.js';
@@ -30,20 +28,20 @@ import { type RandomInteger, randomInteger as sampleRandomInteger } from './rand
 import { GameKeyboard } from './input/keyboard.js';
 import { GameTiming } from './clock.js';
 import { SpriteRenderer } from './rendering/sprites/renderer.js';
-import type { StreetRegistry } from './streets/registry.js';
+import type { Street } from './streets/street.js';
 import { ORIGINAL_STREETS } from '../scenarios/original-streets.js';
 
 /** What a game is built from: its streets and its families of actors. */
 export interface GameComponentsOptions {
   /** The playable streets; the original ten by default. */
-  readonly streets?: StreetRegistry | undefined;
+  readonly streets?: readonly Street[] | undefined;
   /** The families of actors, which bring their kinds, spawns and hits; the original's by default. */
   readonly families?: readonly ActorFamily[] | undefined;
 }
 
 /** Components are composed once per game and own independently initialized domain records. */
 export class GameComponents {
-  readonly streets: StreetRegistry;
+  readonly streets: readonly Street[];
   private readonly actorClasses: ActorClasses;
   /** The spawn presets of the game's families, by preset name. */
   readonly spawns: Readonly<Record<string, ActorSpawn>>;
@@ -52,14 +50,6 @@ export class GameComponents {
   readonly score: PlayerScore;
   readonly scenes: SceneSetup;
   readonly scene: SceneFrames;
-  /**
-   * Marks the tiles of a rectangle for redraw: rectangles accumulate here and the next scene frame
-   * draws them. The HUD and the high-score table draw through it.
-   */
-  readonly invalidateTiles: InvalidateTiles = (rectangle) => {
-    this.renderer.invalidate(rectangle);
-  };
-
   readonly frames: EntityFrames;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
@@ -72,7 +62,6 @@ export class GameComponents {
   readonly entityAssets: EntityAssets;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
-  readonly labels: ScreenLabels;
   readonly background: BackgroundWorld;
   readonly renderer: SceneRenderer;
   /** The players, score, purse, high scores and HUD; see Match. */
@@ -118,10 +107,8 @@ export class GameComponents {
       renderer: this.renderer,
       audio: this.audio,
       input: this.input,
-      invalidateTiles: this.invalidateTiles,
     });
     this.session = this.match.players;
-    this.labels = this.match.labels;
     this.purse = this.match.purse;
     this.score = this.match.score;
     this.highScores = this.match.highScores;
@@ -182,11 +169,9 @@ export class GameComponents {
     this.scenes = new SceneSetup({
       camera: this.camera,
       entities: this.entities,
-      labels: this.labels,
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
-      invalidateTiles: this.invalidateTiles,
     });
     this.background = new BackgroundWorld({
       camera: this.camera,
@@ -194,7 +179,6 @@ export class GameComponents {
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
-      streets: this.streets,
     });
     this.scene = new SceneFrames({
       background: this.background,

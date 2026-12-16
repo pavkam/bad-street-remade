@@ -1,35 +1,21 @@
-import { Screen } from '../screen.js';
-import { numberTiles } from '../../ui/font.js';
-import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from '../../ui/hud-layout.js';
-import { screenText } from '../../ui/screen-text.js';
-import { TileGrid } from '../video-format.js';
+import { stageStart } from '../../ui/screen-text.js';
 
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { StageDirector } from '../../world/stage.js';
 import type { EntityPool } from '../../entities/pool.js';
-import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
-import { drawScreenText, type TileContext } from '../tiles.js';
-import { EDGE_MASK } from './edge-mask.js';
+import { Ink } from '../palette.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
 export const SCENE_BACKGROUND_COLOR = 6;
-/**
- * The last 24 cells of the plane are not tiles: the glyph-255 edge mask reads its eight bytes
- * from them, so clearing the street stops short.
- */
-const STREET_TILES_END_CELL = 1000;
-/** Overlay colour of the cells below the HUD's last row. */
-const STREET_TILE_COLOR = 7;
-/** The first overlay cell of the street proper (the HUD panel ends before it). */
-const STREET_OVERLAY_FIRST_CELL = 184;
+/** The plain ground of every street: what shows where a street picture has no art, before the street enters. */
+export const STREET_GROUND_COLOR = Ink.darkGrey;
 
-/** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
-export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
+/** What the scene setup reads of the game: the scene renderer's records, the street's stage and camera, the entities and the session's HUD facts. */
+interface SceneSetupContext {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
-  readonly labels: ScreenLabels;
   readonly renderer: SceneRenderer;
   readonly session: Pick<PlayerSession, 'active' | 'mode' | 'activePlayerOrdinal'>;
   readonly stage: Pick<StageDirector, 'encounter'>;
@@ -38,10 +24,6 @@ export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> 
 /** Builds the scene's starting picture: clears owners and tiles, lays out the HUD template and the stage backdrop, and writes the stage number panels and start message. */
 export class SceneSetup {
   constructor(private readonly game: SceneSetupContext) {}
-  /** The renderer's state before the first scene: the polling parameters and the prop's line count. */
-  resetSceneRendererState(): void {
-    this.game.renderer.drawPropWithDoubledLines();
-  }
 
   clearActorAndArtworkOwners(): void {
     this.game.renderer.edgeMask.forgetHolders();
@@ -51,26 +33,13 @@ export class SceneSetup {
     }
   }
 
-  invalidateFirstSceneTileRow(): void {
-    for (let cell = 0; cell < TileGrid.Columns; cell++) {
-      this.game.renderer.overlayTiles[EDGE_MASK.rowFirstCell + cell] = EDGE_MASK.rowColor;
-      this.game.renderer.primaryTiles[EDGE_MASK.rowFirstCell + cell] = EDGE_MASK.glyph;
-    }
-  }
-
-  resetSceneTileOverlayAttributes(): void {
-    this.game.renderer.overlayTiles.fill(STREET_TILE_COLOR, STREET_OVERLAY_FIRST_CELL);
-  }
-
   clearSceneTileViewport(): void {
-    this.game.renderer.primaryTiles.fill(0, Screen.streetFirstTile, STREET_TILES_END_CELL);
-    this.game.invalidateTiles({ ...Screen.bounds });
+    this.game.renderer.clearText();
   }
 
   resetViewportAndSceneTiles(): void {
     this.game.camera.stepUnits = 0;
     this.game.renderer.backgroundColor = SCENE_BACKGROUND_COLOR;
-    this.resetSceneTileOverlayAttributes();
     this.clearSceneTileViewport();
   }
 
@@ -79,26 +48,12 @@ export class SceneSetup {
     this.clearActorAndArtworkOwners();
     this.resetViewportAndSceneTiles();
     this.game.camera.resetViewport();
-    this.game.stage.encounter.scrollGate = 'scrolling';
-    this.game.renderer.paletteForegroundA = 0;
-    this.game.renderer.paletteForegroundB = 0;
+    this.game.stage.encounter.resumeScrolling();
     this.game.renderer.backgroundColor = color;
-    this.invalidateFirstSceneTileRow();
   }
 
   buildHudTileTemplate(): void {
-    const { primaryTiles, overlayTiles } = this.game.renderer;
-
-    primaryTiles.fill(0, 0, hudLayout.panelCells);
-    overlayTiles.fill(hudInk.blank, 0, hudLayout.panelCells);
     this.game.renderer.hudShown.reset();
-
-    for (const label of hudLayout.labels) {
-      primaryTiles.set(label.glyphs, label.at);
-      overlayTiles.fill(hudInk.text, label.at, label.at + label.glyphs.length);
-    }
-
-    this.game.invalidateTiles(hudLayout.panel);
   }
 
   initializeSceneResourceAndHudTemplate(): void {
@@ -112,17 +67,10 @@ export class SceneSetup {
   }
 
   updateStageNumberPanels(): void {
-    const panel = playerPanel(this.game.session.activePlayerOrdinal);
-    const destination = panel?.stageOnes ?? hudLayout.unassignedIndicator;
-    const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
-      .stageOnes;
-
-    const [tens, ones] = numberTiles(this.game.session.active.stageNumber, STAGE_NUMBER_CELLS);
-
-    this.game.renderer.primaryTiles[destination] = ones ?? 0;
-    this.game.renderer.primaryTiles[destination - 1] = tens ?? 0;
-    this.game.renderer.primaryTiles[other - 1] = 0;
-    this.game.renderer.primaryTiles[other] = 0;
+    this.game.renderer.hudShown.stageNumber = {
+      player: this.game.session.activePlayerOrdinal,
+      number: this.game.session.active.stageNumber,
+    };
   }
 
   prepareStageStartMessage(): boolean {
@@ -131,8 +79,7 @@ export class SceneSetup {
     }
 
     this.updateStageNumberPanels();
-    this.game.labels.labelledStageNumber = this.game.session.active.stageNumber;
-    drawScreenText(this.game, screenText.stageStart);
+    this.game.renderer.showText(stageStart(this.game.session.active.stageNumber), Ink.yellow);
 
     return true;
   }

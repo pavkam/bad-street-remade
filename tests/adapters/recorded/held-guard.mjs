@@ -1,5 +1,5 @@
 // The held guard, which the game no longer has: an enemy hit by the player's guard (Impact.Guard)
-// ducked and held. No hit delivered that impact (docs/removed-actor-routines.md, "The Impact.Guard
+// ducked and held. No hit delivered that impact (docs/evidence/removed-actor-routines.md, "The Impact.Guard
 // impact and the held guard"), but the yield pins record the routine, so it lives here: the routine
 // as it was, over the two roles that named the poses it shows. The poses are the ones the player's own
 // numbers reached on each enemy's sheet, often another sheet's.

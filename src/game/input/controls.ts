@@ -1,4 +1,4 @@
-import { drawAttractGesture } from './attract-demo.js';
+import { drawAttractGesture } from './attract-gestures.js';
 import { ButtonSet } from './control-button.js';
 
 import type { RandomInteger } from '../random.js';
@@ -11,6 +11,13 @@ export function otherInputDevice(device: InputDevice): InputDevice {
   return device === 'keyboard' ? 'joystick' : 'keyboard';
 }
 
+/**
+ * The key that gets a player out of what is on the screen: it leaves a stage for the menu, ends a
+ * wait (a stage card, the time bonus, the high-score table) and ends the typing of a name. No screen
+ * names it.
+ */
+export const LEAVE_KEY = '1';
+
 /** Where the controls come from. The keyboard serves both menu choices. */
 export interface ControlSource {
   /** The buttons held right now. */
@@ -18,7 +25,7 @@ export interface ControlSource {
 }
 
 /** What the controls need of the game: the random source of the attract demo's gestures. */
-export interface GameInputContext {
+interface GameInputContext {
   readonly randomInteger: RandomInteger;
 }
 

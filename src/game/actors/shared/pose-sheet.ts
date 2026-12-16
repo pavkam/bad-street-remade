@@ -182,14 +182,11 @@ export interface PoseDraft {
   /**
    * The picture this pose draws when it is not its own file: the name of another pose of the
    * sheet that looks the same (both draw that pose's bitmap), the file of another family's picture
-   * (`karate-hands/diagonal`), or `NO_PICTURE` for a frame that draws nothing. Each pose keeps
+   * (`karate-hands/diagonal`), or `null` for a frame that draws nothing. Each pose keeps
    * its own geometry.
    */
   readonly picture?: string | null;
 }
-
-/** The picture of a pose that draws nothing: a frame that only holds the actor's place and timing. */
-export const NO_PICTURE = null;
 
 // Each pose name is also its bitmap: `player/short-punch` holds the player's ShortPunch.
 export function poseSheet<const Name extends string>(
@@ -278,7 +275,7 @@ function pictureOf(
     return `${folder}/${poseFileName(name)}`;
   }
 
-  if (picture === NO_PICTURE) {
+  if (picture === null) {
     return undefined;
   }
 

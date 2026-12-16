@@ -11,8 +11,9 @@ export type ScriptSequence<Reply = void, Result = void> = Generator<
   Result,
   Reply | undefined
 >;
-export type ScriptStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
-export interface ScriptUpdate {
+type ScriptStatus = 'ready' | 'running' | 'waiting' | 'yielded' | 'finished' | 'cancelled';
+
+interface ScriptUpdate {
   readonly finished: boolean;
 }
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { setScrollGate } from './adapters/engine-views.mjs';
 import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { hitResponseOf } from './adapters/recorded/dos-hit-response.mjs';
@@ -9,8 +10,9 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { replay } from './replays/controller.mjs';
+import { assertPictures } from './replays/composition-exceptions.mjs';
 import { entryState, scenarios } from './replays/scenarios.mjs';
-import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { withSceneryDraws } from './adapters/recorded/dos-scenery-draws.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
@@ -106,6 +108,7 @@ for (const level of [1, 6]) {
     const original = records[`${scenario.id}/${RECORDED_HALF}`].intervals;
     let draw = 0;
     let interval = 0;
+    let firstFrame = 1;
     let previous;
 
     await replay(
@@ -121,9 +124,12 @@ for (const level of [1, 6]) {
       (observed) => {
         const expected = original[interval++];
 
-        for (const key of ['frame', 'tick', 'state', 'pixels', 'presentations', 'audio']) {
+        for (const key of ['frame', 'tick', 'state', 'audio']) {
           assert.deepEqual(observed[key], expected[key], key);
         }
+
+        assertPictures(assert, scenario.id, firstFrame, observed, expected, `interval ${interval}`);
+        firstFrame = observed.frame + 1;
       },
       (frame, game) => {
         const sample = cameraSample(game);
@@ -186,7 +192,7 @@ test('a pending hit draws four samples on each scenery command, in shared combat
   );
 
   game.session.active.streetId = 1;
-  game.background.enterStreet(GREY_STOOPS);
+  game.background.enterStreet(ORIGINAL_STREETS[0]);
   hitResponseOf(game.renderer).request(3);
   game.randomInteger(17);
   game.background.holdAtStreetEnd();
@@ -239,7 +245,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     [8, 'scrolling'],
     [0, 'scrolling'],
   ]) {
-    game.stage.encounter.scrollGate = gate;
+    setScrollGate(game.stage.encounter, gate);
     game.camera.stepUnits = step;
     world.advanceCamera();
     events.push([

@@ -1,19 +1,22 @@
 import { type ActorFamily, FAMILIES } from './actors/families.js';
+import { checkDrawable } from './actors/family-checks.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
-import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
+import { hudPictureKey } from './rendering/scene/hud-paint.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
 import { UPDATES_PER_FRAME } from './units.js';
 import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
+import { LEAVE_KEY } from './input/controls.js';
 
-import type { StreetRegistry } from './streets/registry.js';
+import type { Street } from './streets/street.js';
+import type { FlowStep } from './session/players.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
-import type { Presentation } from './rendering/video-format.js';
+import type { Presentation } from './rendering/screen.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -35,7 +38,7 @@ import {
  */
 export interface GameEnvironment {
   /** The streets to play; the original ten when absent. */
-  readonly streets?: StreetRegistry;
+  readonly streets?: readonly Street[];
   /** The families of actors to play; the original's when absent. */
   readonly families?: readonly ActorFamily[] | undefined;
   randomInteger?: RandomInteger;
@@ -67,7 +70,7 @@ export class BadstrGame {
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
-  /** Every pose's picture: the shipped ones and those the game's families bring. */
+  /** Every pose's picture (the shipped ones and those the game's families bring) and the panel's bar pieces. */
   private readonly sprites: ReadonlyMap<string, IndexedBitmap>;
   constructor(
     readonly assets: GameArtwork,
@@ -78,11 +81,18 @@ export class BadstrGame {
       streets: environment.streets,
       families: environment.families,
     });
-    this.sprites = spritesWithPictures(assets.sprites, environment.families ?? FAMILIES);
+    checkDrawable(environment.families ?? FAMILIES);
+    this.sprites = new Map([
+      ...spritesWithPictures(assets.sprites, environment.families ?? FAMILIES),
+      ...[...assets.hud].map(([name, picture]): [string, IndexedBitmap] => [
+        hudPictureKey(name),
+        picture,
+      ]),
+    ]);
     this.keyboard = this.components.keyboard;
     this.actions = this.components.actionFrames.createEntityActionServices({
       controls: this.keyboard,
-      redrawLives: () => this.components.hud.drawActivePlayerLives(),
+      redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
     this.frameEnvironment = {
       present: () => environment.present(this.buffers.video, 'picture'),
@@ -186,20 +196,20 @@ export class BadstrGame {
     } while (remaining !== 0);
   }
 
-  /** Draw frames for the updates, polling for the key that skips the wait; whether it was pressed. */
-  async waitWithSceneUpdates(delay: number): Promise<boolean> {
+  /** Draw frames for the updates, polling for the key that leaves; 'to-menu' when it was pressed. */
+  async waitWithSceneUpdates(delay: number): Promise<FlowStep> {
     let remaining = delay;
 
     do {
-      if (this.pollKey() === '1') {
-        return true;
+      if (this.pollKey() === LEAVE_KEY) {
+        return 'to-menu';
       }
 
       await this.renderFrame();
       remaining = updatesLeftAfterFrame(remaining);
     } while (remaining !== 0);
 
-    return false;
+    return 'continue';
   }
 
   /** Present bundled opening artwork in the original order before entering the menu loop. */
@@ -216,9 +226,11 @@ export class BadstrGame {
     this.soundTicks = this.environment.clock.readTick();
     this.soundTimerActive = true;
 
-    this.buffers.underlay.fill(0);
+    this.buffers.backdrop.fill(0);
     this.buffers.video.fill(0);
-    placeTitlePicture(this.assets.title, this.buffers);
+    // The first menu redraw can uncover the title, so the backdrop holds it as well.
+    this.buffers.video.set(this.assets.title.pixels);
+    this.buffers.backdrop.set(this.assets.title.pixels);
     state.audio.playMusic();
     this.environment.present(this.buffers.video, 'picture');
     await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
@@ -237,10 +249,15 @@ export class BadstrGame {
     for (;;) {
       state.renderer.response.clear();
       state.renderer.response.holdStreetEdge();
-      state.hud.markTimerTileCellsDirty();
+      state.hud.resetClockFlash();
       state.audio.playMusic();
-      await this.menu.run();
-      state.match.startGame();
+      const choice = await this.menu.run();
+
+      if (choice.kind === 'attract') {
+        this.attract.begin();
+      }
+
+      state.match.startGame(choice);
       await this.stagePlay.playStages();
     }
   }
@@ -248,14 +265,11 @@ export class BadstrGame {
   private prepareSessionScreen(): void {
     const state = this.components;
 
-    state.renderer.renderingEnabled = false;
     state.scenes.prepareStageBackdrop();
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
     state.session.playGame(1);
-    state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate();
-    state.renderer.renderingEnabled = true;
-    state.match.startGame();
+    state.match.startGame(state.session.mode);
   }
 }

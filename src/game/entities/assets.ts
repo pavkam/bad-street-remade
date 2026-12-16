@@ -48,7 +48,7 @@ export class EntityAssets {
     private readonly actors: ActorRoster,
     private readonly roles: Readonly<Record<EntityKind, EntityRoleDefinition>>,
     private readonly spawns: Readonly<Record<string, ActorSpawn>>,
-    private readonly renderer: Pick<SceneRenderer, 'edgeMask' | 'drawPropWithDoubledLines'>,
+    private readonly renderer: Pick<SceneRenderer, 'edgeMask'>,
   ) {}
 
   /** The actor leaves its place: the owner records of its cells are no longer its own. */
@@ -197,7 +197,7 @@ export class EntityAssets {
     actor.previousStanding = standing;
 
     if (standing.size === ActorSize.Prop) {
-      this.renderer.drawPropWithDoubledLines();
+      actor.doubledLines = true;
     }
 
     this.resetMotionAndFrames(actor, standing);

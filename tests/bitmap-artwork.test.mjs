@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { decodeIndexedPng } from '../tools/indexed-png.mjs';
+import { decodeIndexedPng } from '../tools/build/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
 
@@ -47,6 +47,17 @@ test('each sprite is an independent image with original dimensions and pixels', 
   }
 });
 
+/** The eight pixels of a glyph's row as bits, the leftmost the highest. */
+function glyphRow(glyphs, glyph, row) {
+  let mask = 0;
+
+  for (let x = 0; x < 8; x++) {
+    mask = (mask << 1) | glyphs[glyph].pixels[row * 8 + x];
+  }
+
+  return mask;
+}
+
 test('glyph and interface artwork matches the original character rows', () => {
   const artwork = loadRuntimeArtwork();
 
@@ -54,12 +65,8 @@ test('glyph and interface artwork matches the original character rows', () => {
   assert.equal(existsSync('assets/graphics/glyphs'), false);
   assert.equal(existsSync('assets/graphics/interface'), false);
   assert.equal(artwork.glyphs.length, FONT_GLYPH_COUNT);
-  const game = new GameComponents();
-
-  game.renderer.glyphs = artwork.glyphs;
-
   const rows = Uint8Array.from({ length: FONT_GLYPH_COUNT * 8 }, (_, i) =>
-    game.renderer.readGlyphRow(Math.floor(i / 8), i % 8),
+    glyphRow(artwork.glyphs, Math.floor(i / 8), i % 8),
   );
 
   // The sheet holds the first 47 of the 76 individual glyph bitmaps this font replaced. This is
@@ -79,7 +86,7 @@ test('glyph and interface artwork matches the original character rows', () => {
 test('a sprite bitmap is painted directly, including transparency, scaling and mirroring', () => {
   const game = new GameComponents();
 
-  const clip = { left: 0, right: 160, top: 0, bottom: 200 };
+  const clip = { left: 0, right: 320, top: 0, bottom: 200 };
   const image = {
     width: 2,
     height: 2,
@@ -87,7 +94,7 @@ test('a sprite bitmap is painted directly, including transparency, scaling and m
     palette: [0, 1, 2, 3],
   };
   const rows = [];
-  const placement = { x: 12, y: 50, mirrored: false, rowCount: 2 };
+  const placement = { x: 24, y: 50, mirrored: false, rowCount: 2 };
 
   game.spriteRenderer.paintSprite(
     image,
@@ -141,7 +148,7 @@ test('animation selection updates image IDs without packed entity tile caches', 
 
 test('the page and Node get the pictures the authored files hold, decoded when the game is built', () => {
   const files = readdirSync('assets/graphics', { recursive: true }).filter(
-    (file) => file.endsWith('.png') && !file.startsWith('panoramas'),
+    (file) => file.endsWith('.png') && !file.startsWith('panoramas') && !file.startsWith('hud'),
   );
   const artwork = BUNDLED_ARTWORK;
 

@@ -1,21 +1,20 @@
 import { BUNDLED_ARTWORK, type GameArtwork } from './resources.js';
 import type { ActorFamily } from './game/actors/families.js';
-import type { StreetRegistry } from './game/streets/registry.js';
+import type { Street } from './game/streets/street.js';
 import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
 import { type GameClock, MILLISECONDS_PER_SECOND } from './game/clock.js';
 import { NOMINAL_TICKS_PER_SECOND } from './game/units.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
-import type { Presentation } from './game/rendering/video-format.js';
+import type { Presentation } from './game/rendering/screen.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';
-import { typedCharacter } from './game/input/typed-character.js';
 
 const TICK_MILLISECONDS = MILLISECONDS_PER_SECOND / NOMINAL_TICKS_PER_SECOND;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
 type BrowserPhase = 'loading' | 'ready' | 'running' | 'disposed';
 
-export interface BrowserGameElements {
+interface BrowserGameElements {
   canvas: HTMLCanvasElement;
   start: HTMLButtonElement;
   status: HTMLElement;
@@ -26,7 +25,7 @@ export class BrowserGame implements GameEnvironment, GameClock {
   readonly clock = this;
   readonly speaker = new WebAudioSpeaker();
   /** The streets and families to play; a page of its own sets them in a subclass, the original's when absent. */
-  readonly streets?: StreetRegistry;
+  readonly streets?: readonly Street[];
   readonly families?: readonly ActorFamily[] | undefined;
   private readonly listeners = new AbortController();
   private readonly heldKeys = new Set<GameKey>();
@@ -212,6 +211,39 @@ export class BrowserGame implements GameEnvironment, GameClock {
     this.listeners.abort();
     await this.stopSession();
   }
+}
+
+/** Control-letter codes count from 1, so `Ctrl+A` types the character with code 1. */
+const CONTROL_LETTER_BASE = 'A'.charCodeAt(0) - 1;
+
+interface KeyPress {
+  readonly code: GameKey;
+  readonly key: string;
+  readonly ctrlKey: boolean;
+  readonly altKey: boolean;
+}
+
+/** The character a key press types into the game, if any: letters with Ctrl, text, Enter and Backspace. */
+function typedCharacter({ code, key, ctrlKey, altKey }: KeyPress): string | undefined {
+  const letter = /^Key(?<letter>[A-Z])$/.exec(code)?.groups?.letter;
+
+  if (ctrlKey && letter) {
+    return String.fromCharCode(letter.charCodeAt(0) - CONTROL_LETTER_BASE);
+  }
+
+  if (altKey) {
+    return undefined;
+  }
+
+  if (key.length === 1) {
+    return key;
+  }
+
+  if (code === 'Enter') {
+    return '\r';
+  }
+
+  return code === 'Backspace' ? '\b' : undefined;
 }
 
 function requiredElement<T extends Element>(selector: string, elementType: new () => T): T {

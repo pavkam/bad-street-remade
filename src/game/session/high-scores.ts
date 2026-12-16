@@ -1,34 +1,73 @@
 import { GameParameters } from '../parameters.js';
 import { SCENE_BACKGROUND_COLOR } from '../rendering/scene/setup.js';
-import { fontTiles, GlyphTile } from '../ui/font.js';
-import { hudInk } from '../ui/hud-layout.js';
+import { Ink } from '../rendering/palette.js';
 import { NAME_LENGTH, NameEntry } from './name-entry.js';
-import { TileGrid } from '../rendering/video-format.js';
-import { highScoreTable, screenText, type ScreenTextContext } from '../ui/screen-text.js';
+import { highScoreHeadings, highScoreRows } from '../ui/screen-text.js';
+import type { Score } from './score-value.js';
 import { requiredAt } from '../encoding.js';
 import type { FlowStep, PlayerSession } from './players.js';
 import type { GameInput } from '../input/controls.js';
-import { type HighScoreEntry, HighScoreTable } from './high-score-table.js';
-import { SCORE_PLACES } from './score-value.js';
-import {
-  drawScore,
-  drawScreenText,
-  type TileContext,
-  writePrimaryTile,
-} from '../rendering/tiles.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
-/**
- * The finished name's row is highlighted from the rank number to the last digit of the points: this
- * many tiles after the first one.
- */
-const HIGHLIGHT_LAST_TILE =
-  highScoreTable.pointsColumn + SCORE_PLACES - 1 - highScoreTable.rankColumn;
+/** One row of the table: a score and the initials of the player who earned it (spaces are blank). */
+interface HighScoreEntry {
+  score: Score;
+  name: string;
+}
+
+/** The name of a row nobody has typed into yet. */
+const BLANK_NAME = ' '.repeat(NAME_LENGTH);
+
+/** The initials and points a new game starts with, best first (the original game's table). */
+const STARTING_SCORES: Readonly<Record<string, number>> = {
+  AMB: 9820,
+  NSB: 9780,
+  BOG: 8180,
+  RIC: 8160,
+  TEX: 7770,
+  RAY: 6070,
+  NMB: 6010,
+  DAV: 5760,
+  BSB: 2250,
+  WIL: 1730,
+};
+
+/** The ranked rows of the table, best first: a new score takes its place and the last row falls off. */
+export class HighScoreTable {
+  readonly rows: HighScoreEntry[] = Object.entries(STARTING_SCORES).map(([name, points]) => ({
+    score: points,
+    name,
+  }));
+
+  /** The best score, which the HUD shows beside the players' scores (the first row: rows are kept best first). */
+  get leader(): HighScoreEntry {
+    return requiredAt(this.rows, 0);
+  }
+
+  /**
+   * Puts a score in at its rank, below every score at least as high, with a blank name to type into;
+   * the rows below it move down and the last falls off. Gives the rank, or undefined when the score
+   * is too low to rank.
+   */
+  insert(score: Score): number | undefined {
+    const rank = this.rows.findIndex((row) => score > row.score);
+
+    if (rank < 0) {
+      return undefined;
+    }
+
+    this.rows.splice(rank, 0, { score, name: BLANK_NAME });
+    this.rows.pop();
+
+    return rank;
+  }
+}
 
 export interface HighScoreServices {
   renderFrame(): Promise<void>;
-  /** Loads the plain scene the table is drawn on: the colour, and the tiles to redraw. */
+  /** Loads the plain scene the table is drawn on: the colour. */
   loadScene(color: number): void;
-  waitWithSceneUpdates(delay: number): Promise<boolean>;
+  waitWithSceneUpdates(delay: number): Promise<FlowStep>;
   checkAttractExit(): Promise<FlowStep>;
   pollKey(): string | undefined;
   readNameKey(): string | undefined;
@@ -36,11 +75,11 @@ export interface HighScoreServices {
   yieldInput(): Promise<void>;
 }
 /** What the high-score table needs of the game: the players, input and the overlay tiles. */
-export type HighScoresContext = TileContext &
-  ScreenTextContext & {
-    readonly session: Pick<PlayerSession, 'isDemo' | 'active'>;
-    readonly input: Pick<GameInput, 'controls'>;
-  };
+interface HighScoresContext {
+  readonly session: Pick<PlayerSession, 'isDemo'>;
+  readonly input: Pick<GameInput, 'controls'>;
+  readonly renderer: Pick<SceneRenderer, 'showText' | 'clearText'>;
+}
 
 /** The high-score table: ranking a new score, entering its name and drawing the table. */
 export class HighScores {
@@ -61,30 +100,22 @@ export class HighScores {
    * an edit blanks it).
    */
   private drawHighScoreTable(cursor: 'underscore' | 'blank' = 'blank'): void {
-    drawScreenText(this.game, screenText.highScoreTitle);
-    drawScreenText(this.game, screenText.highScoreColumns);
+    const renderer = this.game.renderer;
+    const typing = this.nameEntry;
 
-    for (const [rank, entry] of this.table.rows.entries()) {
-      const rowStart = (highScoreTable.firstRow + rank) * TileGrid.Columns;
-
-      const rankNumber = rank + 1;
-
-      drawScore(this.game, rowStart + highScoreTable.rankColumn, rankNumber);
-
-      const nameTiles = fontTiles(entry.name);
-      const typing = this.nameEntry;
-
-      if (typing?.rank === rank && typing.letters < NAME_LENGTH) {
-        nameTiles[typing.letters] =
-          cursor === 'underscore' ? GlyphTile.underscore : GlyphTile.blank;
-      }
-
-      for (const [character, tile] of nameTiles.entries()) {
-        writePrimaryTile(this.game, rowStart + highScoreTable.nameColumn + character, tile);
-      }
-
-      drawScore(this.game, rowStart + highScoreTable.pointsColumn, entry.score);
-    }
+    renderer.clearText();
+    renderer.showText(highScoreHeadings, Ink.yellow);
+    renderer.showText(
+      highScoreRows(
+        this.table.rows,
+        typing && {
+          rank: typing.rank,
+          letters: typing.letters,
+          underscore: cursor === 'underscore',
+        },
+      ),
+      Ink.yellow,
+    );
   }
 
   private async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
@@ -143,33 +174,30 @@ export class HighScores {
     return typing;
   }
 
-  /** Mark the end of a short name, remove the cursor and highlight the row. */
+  /**
+   * Mark the end of a short name and remove the cursor. (The original also set the finished row's ink
+   * to the text ink; every table cell already has it, so there is nothing to show.)
+   */
   private finishName(typing: NameEntry): void {
     typing.finish();
     this.nameEntry = undefined;
     this.drawHighScoreTable();
-    const highlight = this.highlightCellOf(typing.rank);
-
-    for (let tile = HIGHLIGHT_LAST_TILE; tile >= 0; tile--) {
-      this.game.renderer.overlayTiles[highlight + tile] = hudInk.text;
-    }
   }
 
-  /** The first tile of the table row at `rank`: the rank number, which the highlight starts from. */
-  private highlightCellOf(rank: number): number {
-    return (highScoreTable.firstRow + rank) * TileGrid.Columns + highScoreTable.rankColumn;
-  }
-
-  /** The whole high-score screen: ranks the finished game's score, takes a name for it if it ranks, and shows the table. */
-  async runHighScoreScreen(services: HighScoreServices): Promise<{
-    returnToMenu: boolean;
+  /**
+   * The whole high-score screen: ranks `score`, takes a name for it if it ranks, and shows the table.
+   * With no score (the demo's end) the table is only shown.
+   */
+  async runHighScoreScreen(
+    services: HighScoreServices,
+    score: Score | undefined,
+  ): Promise<{
+    step: FlowStep;
     inserted: boolean;
   }> {
     services.loadScene(SCENE_BACKGROUND_COLOR);
-    const playerScore = this.game.session.active.score;
-
     this.drawHighScoreTable();
-    const rank = this.table.insert(playerScore);
+    const rank = score === undefined ? undefined : this.table.insert(score);
     const inserted = rank !== undefined;
 
     if (inserted) {
@@ -182,15 +210,15 @@ export class HighScores {
       await this.collectHighScoreName(rank, services);
     }
 
-    const returnToMenu = await this.showTable(inserted, services);
+    const step = await this.showTable(inserted, services);
 
-    return { returnToMenu, inserted };
+    return { step, inserted };
   }
 
-  /** Leave the table up until a key, fire or the end of the wait; true when the demo should exit. */
-  private async showTable(inserted: boolean, services: HighScoreServices): Promise<boolean> {
+  /** Leave the table up until a key, fire or the end of the wait; 'to-menu' when a key or the demo's end leaves it. */
+  private async showTable(inserted: boolean, services: HighScoreServices): Promise<FlowStep> {
     if (inserted && this.game.input.controls.attack) {
-      return false;
+      return 'continue';
     }
 
     const waits = inserted
@@ -199,17 +227,18 @@ export class HighScores {
 
     for (let remaining = waits; remaining > 0; remaining--) {
       if (
-        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
+        (await services.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
+          'to-menu' ||
         (await services.checkAttractExit()) === 'to-menu'
       ) {
-        return true;
+        return 'to-menu';
       }
 
       if (!this.game.session.isDemo && services.readFire()) {
-        return false;
+        return 'continue';
       }
     }
 
-    return false;
+    return 'continue';
   }
 }

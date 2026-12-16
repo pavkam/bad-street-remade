@@ -4,7 +4,7 @@ import { placeOfRung } from './adapters/audio-cue.mjs';
 import { priorityRanks } from './adapters/priority-ranks.mjs';
 import { readFileSync } from 'node:fs';
 import * as soundCues from '../dist/game/audio/sound-cues.js';
-import { cueNames } from '../tools/score-codec.mjs';
+import { cueNames } from '../tools/build/score-codec.mjs';
 import {
   RECORDED_CUES,
   recordedCueSelectors,

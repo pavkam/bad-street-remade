@@ -8,7 +8,7 @@ import { pendingKeys } from './adapters/engine-views.mjs';
 import { keyboardSteps, scanCodes } from './replays/keyboard-cases.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
-// The original's key poll routine (tools/record-keyboard.mjs, run at the title menu on the original's
+// The original's key poll routine (tools/reference/record-keyboard.mjs, run at the title menu on the original's
 // own code) answered each poll step of keyboardSteps() with the key delivered, the controls byte (active
 // low), the sound and music switches, the speaker silences and the keys left in its buffer; or with the
 // exit of Ctrl-X. The game's keyboard gets the same presses, releases and polls.

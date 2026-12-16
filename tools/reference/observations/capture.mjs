@@ -25,7 +25,7 @@ const replayInputs = [
   'tests/fixtures/karate-followup.json',
   'tests/replays',
   'tests/scene-reference.mjs',
-  'tools/build.mjs',
+  'tools/build/build.mjs',
   'tools/build_reference.py',
   'tools/native_generate.py',
   'tools/requirements-analysis.txt',

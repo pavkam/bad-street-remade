@@ -101,13 +101,13 @@ export function verifyArchive(archive, candidate) {
   // The camera step above checks streets 2 to 5; the grey stoops of streets 1 and 6 are this one.
   run(process.execPath, ['tools/artwork/verify-street-one.mjs', '--archive', archive], candidate);
   run(process.execPath, ['tools/artwork/verify-street-cues.mjs', '--archive', archive], candidate);
-  run(process.execPath, ['tools/record-name-entries.mjs', archive], candidate);
+  run(process.execPath, ['tools/reference/record-name-entries.mjs', archive], candidate);
   // Every screen outside the stage loop and the keyboard, recorded again and equal to its fixture.
   for (const subject of ['stage-cards', 'stage-count', 'two-players', 'game-over', 'menu']) {
-    run(process.execPath, ['tools/record-frames.mjs', archive, subject], candidate);
+    run(process.execPath, ['tools/reference/record-frames.mjs', archive, subject], candidate);
   }
 
-  run(process.execPath, ['tools/record-keyboard.mjs', archive], candidate);
+  run(process.execPath, ['tools/reference/record-keyboard.mjs', archive], candidate);
   const python = join(archive, '.analysis/venv/bin/python');
   const cueRecorder = join(candidate, 'tests/audio-cues/capture-original.py');
 

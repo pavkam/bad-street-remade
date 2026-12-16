@@ -12,7 +12,7 @@ import { scenarios } from './scenarios.mjs';
 const RECORDED_PROFILE = 'ega';
 const LEVELS = Array.from({ length: 10 }, (_, index) => index + 1);
 const MAX_LIVES = 5;
-const documentUrl = new URL('../../docs/replay-coverage-matrix.md', import.meta.url);
+const documentUrl = new URL('../../docs/evidence/replay-coverage-matrix.md', import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const karate = read('../fixtures/karate-followup.json');
 const { records } = read('./observations.json');

@@ -2,7 +2,7 @@ import { replayCanvas } from './visible.mjs';
 
 // Whether a replay composes the pictures it presents. The rules check does not (what decides the game
 // is its state, random requests, clock and sound); the picture comparison does, and is
-// `npm run check:pictures` (tools/check-pictures.mjs), which sets BADSTR_PICTURES=1 for every test
+// `npm run check:pictures` (tools/gates/check-pictures.mjs), which sets BADSTR_PICTURES=1 for every test
 // file that imports this module.
 export const PICTURES = process.env.BADSTR_PICTURES === '1';
 

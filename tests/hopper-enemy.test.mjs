@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import { Impact, SpawnBehavior } from '../dist/game/actors/action.js';
 import { CombatantActor } from '../dist/game/actors/combatant.js';
 import { ProjectileActor } from '../dist/game/actors/props/projectile-actor.js';
-import { GREY_STOOPS } from '../dist/scenarios/sceneries.js';
+import { street } from '../dist/street.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf, sheetsOf } from '../dist/game/actors/family-tables.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
@@ -16,10 +16,8 @@ import { actorPoses, SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 import { ENTER_AT_OWNER, ENTER_FROM_RIGHT } from '../dist/game/entities/entry.js';
 import { ActorSize } from '../dist/game/entities/street-room.js';
 import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
-import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
-import { StreetRegistry } from '../dist/game/streets/registry.js';
-import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
-import { sixthStreet } from '../dist/scenarios/street-six.js';
+import { pictureFolder, readPictureFolder } from '../tools/build/picture-folder.mjs';
+import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { traceMove } from './adapters/move-trace.mjs';
@@ -392,31 +390,29 @@ test('the page finds a family folder without a list: the plugin bundles every bi
   assert.deepEqual(decoded, await readPictureFolder(HOPPER_PICTURES));
 });
 
-const hopperStreet = {
-  id: 11,
-  nextId: 6,
-  timeLimitSeconds: 60,
-  enemyReach: 60,
-  fastMomentum: true,
-  strikes: { family: 'combination', sweep: true },
-  scenery: GREY_STOOPS,
-  colors: sixthStreet.colors,
-};
-
 test('the game draws the hopper from the pictures its family brings', async () => {
   const HOPPER_SPAWN = HOPPER.spawns[ids.presets.hopper];
   const cast = { entries: { right: HOPPER_SPAWN } };
-  const streets = new StreetRegistry([
-    ...ORIGINAL_SCENARIOS,
-    {
-      definition: hopperStreet,
-      *play(scene) {
-        yield scene.spawnPlayer('Enter the hopper street');
-        yield scene.spawn(cast, 'Hopper', { from: 'right' });
-        yield scene.waitForEnemies(cast, 'Hopper gone');
-      },
-    },
-  ]);
+  const streets = [
+    ...ORIGINAL_STREETS,
+    street({
+      id: 11,
+      nextId: 6,
+      timeLimitSeconds: 60,
+      enemyReach: 60,
+      fastMomentum: true,
+      strikes: { family: 'combination', sweep: true },
+      panorama: 'grey-stoops',
+      checkpoints: [
+        {
+          *play(scene) {
+            yield scene.spawn(cast, 'Hopper', { from: 'right' });
+            yield scene.waitForEnemies(cast, 'Hopper gone');
+          },
+        },
+      ],
+    }),
+  ];
   /** The same family with its pictures' body colour (10) painted another (12). */
   const recoloured = Object.fromEntries(
     Object.entries(pictures).map(([name, bytes]) => {
@@ -465,7 +461,8 @@ test('the game draws the hopper from the pictures its family brings', async () =
 
   assert.ok(own !== undefined && other !== undefined, 'the hopper stood in the street');
 
-  // Until the renderer can draw a picture at a larger resolution it says so, rather than drawing it wrong.
+  // Until the renderer can draw a picture at a larger resolution the game says so when it is built,
+  // rather than at the first frame that shows it.
   const double = makeHopper(pictures2x, 2).family;
 
   await assert.rejects(

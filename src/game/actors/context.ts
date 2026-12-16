@@ -10,7 +10,7 @@ import type { GameHud } from '../session/hud.js';
 import type { GameInput } from '../input/controls.js';
 import type { PlayerScore } from '../session/score.js';
 import type { PlayerSession } from '../session/players.js';
-import type { StreetRegistry } from '../streets/registry.js';
+import type { Street } from '../streets/street.js';
 import type { ActorRoster } from './registry.js';
 import type { PurseBonus } from './granny/purse-bonus.js';
 import type { EntityRoleDefinition } from './family-tables.js';
@@ -73,13 +73,13 @@ export interface ActorContext {
   /** Which player and street are active, and the session mode. */
   readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal' | 'mode'>;
   /** Street definitions, for the stage's reach. */
-  readonly streets: Pick<StreetRegistry, 'definition'>;
+  readonly streets: readonly Street[];
   /** The controls the player's actor reads, live or from the attract demo. */
   readonly input: Pick<GameInput, 'controls' | 'readActiveControls' | 'readDemoButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */
   readonly hud: Pick<GameHud, 'opponent'>;
-  /** What an actor asks of the renderer: prop line drawing and boundary responses. */
-  readonly renderer: Pick<SceneRenderer, 'drawPropWithSingleLines' | 'response'>;
+  /** What an actor asks of the renderer: boundary responses. */
+  readonly renderer: Pick<SceneRenderer, 'response'>;
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;
 }

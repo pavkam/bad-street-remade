@@ -390,7 +390,9 @@ export abstract class Actor extends ActorEngine {
   }
 
   award(points: number): void {
-    this.game.score.award(points, () => this.services.redrawLives());
+    if (this.game.score.award(points).bonusLife) {
+      this.services.redrawLives();
+    }
   }
 
   loseStamina(damage: number): void {

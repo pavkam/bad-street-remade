@@ -1,3 +1,4 @@
+import { streetById } from '../streets/street.js';
 import { standardExit, timedRemoval } from './combat/locomotion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
 import { transformedHitReaction } from './combat/transform.js';
@@ -28,7 +29,7 @@ import {
 import { linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
-import { FIRST_PAGE_ENTRY_LIMIT_X, SECOND_PAGE_ENTRY_LIMIT_UNITS } from '../world/playfield.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../world/playfield.js';
 import {
   Actor,
   type ActorInteraction,
@@ -37,8 +38,6 @@ import {
   isDepleted,
 } from './actor.js';
 
-/** The sound sequence number an impact response plays; music resumes after it. */
-const HELD_STRIKE_SOUND = SoundCueId.HeldStrike;
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;
 
@@ -149,14 +148,14 @@ export abstract class CombatantActor extends Actor {
    * if the held strike's is the sound playing.
    */
   endHeldStrikeSound(): void {
-    if (this.game.audio.playing === HELD_STRIKE_SOUND) {
+    if (this.game.audio.playing === SoundCueId.HeldStrike) {
       this.game.audio.playMusic();
     }
   }
 
   /** Whether the player is closer than the stage's reach plus a margin. */
   isPlayerWithinMarginalReach(): boolean {
-    const { enemyReach } = this.game.streets.definition(this.game.session.active.streetId);
+    const { enemyReach } = streetById(this.game.streets, this.game.session.active.streetId);
     const threshold = enemyReach + REACH_MARGIN_UNITS;
 
     return this.horizontalPlayerDistance() < threshold;
@@ -176,7 +175,8 @@ export abstract class CombatantActor extends Actor {
       return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
     }
 
-    return pageX < FIRST_PAGE_ENTRY_LIMIT_X;
+    // On the first page the actor has cleared its side once it is left of the street's left edge.
+    return pageX < STREET_LEFT_EDGE;
   }
 
   /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */
@@ -208,7 +208,7 @@ export abstract class CombatantActor extends Actor {
   isPlayerWithinStageReach(): boolean {
     return (
       this.horizontalPlayerDistance() <
-      this.game.streets.definition(this.game.session.active.streetId).enemyReach
+      streetById(this.game.streets, this.game.session.active.streetId).enemyReach
     );
   }
 

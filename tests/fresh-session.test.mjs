@@ -4,7 +4,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { AttractDemo } from '../dist/game/flow/attract-demo.js';
 import { TitleMenu } from '../dist/game/flow/title-menu.js';
-import { scoreOf } from './adapters/session-probe.mjs';
+import { recordedStreetOf, scoreOf } from './adapters/session-probe.mjs';
 import { byteOfCompletion } from './adapters/stage-completion.mjs';
 
 // The session used to be reset once, before the title menu, on the state the controller had just
@@ -12,16 +12,16 @@ import { byteOfCompletion } from './adapters/stage-completion.mjs';
 // made on 556056e, before the reset was deleted, from a freshly built game and from a game made dirty
 // in every field and then reset; the two agreed in every field but one, the stage number of the live
 // player (37 after the reset, 0 when built). Nothing shows it: the stage number is read only by the
-// stage card, after the title menu has set it for both players (docs/removed-actor-routines.md).
+// stage card, after the title menu has set it for both players (docs/evidence/removed-actor-routines.md).
 const { fresh, resetLeftDifferent } = JSON.parse(
   readFileSync(new URL('./fixtures/fresh-session.json', import.meta.url), 'utf8'),
 );
 
-function player(record, passedStage) {
+function player(record) {
   return {
     lives: record.lives,
-    streetId: record.streetId,
-    passedStage,
+    streetId: recordedStreetOf(record),
+    passedStage: record.earnsTimeBonus,
     completion: byteOfCompletion(record.completion),
     checkpoint: record.checkpoint,
     score: scoreOf(record),
@@ -33,7 +33,7 @@ test('a newly built game has the session state that the deleted reset left', () 
   const { session, purse } = new GameComponents();
 
   assert.deepEqual(
-    session.players.map((record) => player(record, session.hasPassedStage)),
+    session.players.map((record) => player(record)),
     fresh.players,
   );
   assert.equal(session.activePlayerOrdinal, fresh.ordinal);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { screenText } from '../dist/game/ui/screen-text.js';
+import { recordedScreens } from './adapters/recorded/screen-entries.mjs';
 
 // Where every line of every screen starts, and how many cells it covers, as authored before the
 // screens were built from layout rules (column, row, cells).
@@ -29,11 +29,6 @@ const ORIGINAL_LINES = {
     [13, 14, 2],
     [17, 14, 8],
   ],
-  opponentLabel: [[13, 2, 5]],
-  leader: [[32, 0, 7]],
-  blankPanel: [[0, 0, 17]],
-  blankPlayerTurn: [[0, 0, 7]],
-  playerTurn: [[0, 0, 7]],
   stageComplete: [[12, 10, 14]],
   timeBonus: [[9, 12, 15]],
   stageStart: [[15, 10, 8]],
@@ -43,7 +38,7 @@ const ORIGINAL_LINES = {
 
 test('the layout rules reproduce the original column and row of every screen line', () => {
   const lines = Object.fromEntries(
-    Object.entries(screenText).map(([name, layout]) => [
+    Object.entries(recordedScreens()).map(([name, layout]) => [
       name,
       layout.map(({ column, row, glyphs }) => [column, row, glyphs.length]),
     ]),

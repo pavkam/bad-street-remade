@@ -1,37 +1,78 @@
-import { columnToPicture, Screen } from '../screen.js';
+import { Screen, unitsToPicture } from '../screen.js';
 import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { TileRectangle } from '../tiles.js';
-import { TRANSPARENT } from '../palette.js';
-import type { SpanPainter, SpriteSpan } from './spans.js';
+import palette from '../compiled-palette.js';
+import { fillPixels, lineOffset } from '../video-buffers.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
-const SPRITE_X_ORIGIN = columnToPicture(SPRITE_ORIGIN.columns);
+const SPRITE_X_ORIGIN = unitsToPicture(SPRITE_ORIGIN.units);
 const SPRITE_Y_ORIGIN = SPRITE_ORIGIN.rows;
 
-export interface SpritePlacement {
+/** Where a sprite goes and what clips it: across in world units, down in picture lines. */
+interface SpriteClip {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+interface SpritePlacement {
+  /** Across, in world units. */
   x: number;
   y: number;
   mirrored: boolean;
   rowCount: 1 | 2;
 }
 
+interface SpriteSpan {
+  leftPixel: number;
+  rightPixel: number;
+  paletteIndex: number;
+}
+
+interface SpriteSpanLayout {
+  /** The picture line the sprite's lowest source row fills, counted upward from the picture's bottom. */
+  bottomLine: number;
+  /** Lines each source row covers: props stretch to one, characters to two. */
+  rowCount: 1 | 2;
+}
+
+type SpanPainter = (spans: readonly SpriteSpan[], layout: SpriteSpanLayout) => void;
+
+/** Fill each clipped span with its palette index: a sprite's pixel is the colour it is drawn in. */
+export function drawSpans(
+  surface: Uint8Array,
+  spans: readonly SpriteSpan[],
+  layout: SpriteSpanLayout,
+): void {
+  for (const span of spans) {
+    const length = span.rightPixel - span.leftPixel;
+
+    for (let row = 0; row < layout.rowCount; row++) {
+      // The picture line a source row fills, counting rows upward from the bottom line.
+      const line = Screen.height - 1 - layout.bottomLine + row;
+
+      fillPixels(surface, lineOffset(line) + span.leftPixel, length, span.paletteIndex);
+    }
+  }
+}
+
 export class SpriteRenderer {
   /**
-   * Paint an independent image inside `clip` (byte columns and rows). Its dimensions supply geometry;
-   * the `TRANSPARENT` index draws nothing.
+   * Paint an independent image inside `clip`. Its dimensions supply geometry;
+   * the palette's `transparent` index draws nothing.
    */
   paintSprite(
     image: IndexedBitmap,
     placement: SpritePlacement,
     paint: SpanPainter,
-    clip: TileRectangle,
+    clip: SpriteClip,
   ): void {
-    const left = placement.x * PIXELS_PER_COLUMN - SPRITE_X_ORIGIN;
+    const left = unitsToPicture(placement.x) - SPRITE_X_ORIGIN;
     const right = left + image.width * PIXELS_PER_COLUMN;
-    const clipLeft = Math.max(clip.left * PIXELS_PER_COLUMN, left);
-    const clipRight = Math.min(clip.right * PIXELS_PER_COLUMN, right);
+    const clipLeft = Math.max(unitsToPicture(clip.left), left);
+    const clipRight = Math.min(unitsToPicture(clip.right), right);
 
     if (clipLeft >= clipRight) {
       return;
@@ -58,7 +99,7 @@ export class SpriteRenderer {
           end++;
         }
 
-        if (color !== TRANSPARENT) {
+        if (color !== palette.transparent) {
           const spanLeft = placement.mirrored
             ? right - end * PIXELS_PER_COLUMN
             : left + x * PIXELS_PER_COLUMN;

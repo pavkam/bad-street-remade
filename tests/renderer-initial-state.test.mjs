@@ -11,8 +11,7 @@ const initial = () => {
   const game = new GameComponents();
   const fields = { ...game.renderer };
 
-  Object.assign(fields, recordedFirstBand(fields.firstBandWorldX));
-  delete fields.firstBandWorldX;
+  Object.assign(fields, recordedFirstBand(), { firstBandY: 0, propDoubledLines: false });
 
   // The edge mask was eight owner records; the pin adapter plays them.
   delete fields.edgeMask;
@@ -30,13 +29,11 @@ const initial = () => {
   // State the full-frame composition keeps between frames, which the recording predates: the cells whose
   // picture is held, what the sprite slots drew last, the player's origin correction and the scroll flag.
   for (const name of [
-    'heldCells',
-    'heldMask',
-    'heldGlyphs',
-    'heldInks',
     'spriteMemory',
     'playerOrigin',
     'streetScrolled',
+    // The text the screen shows is a record the recording predates (it was cells of the planes).
+    'shownText',
     // What the status panel shows, kept as values (the recording read it back from the tile planes).
     'hudShown',
   ]) {
@@ -56,15 +53,13 @@ test('a new renderer starts with the recorded values', () => {
   // Storage since removed: the tile-rectangle's last column (never read) and the palette row's
   // second 160 entries (the CGA odd-line half, never addressed). Both were recorded as zeros.
   delete recorded.lastTileColumn;
+  // The camera column the street was last scrolled to is the camera's now (takeScroll).
+  delete recorded.framePulse;
   // The display profile the renderer chose (null until then) went with the CGA look (#1151).
   delete recorded.profile;
-  assert.ok(recorded.palettes.slice(160).every((entry) => entry === 0));
-  recorded.palettes = recorded.palettes.slice(0, 160);
-
   // The picture is composed whole each frame: the per-slot views with their repaint boxes, the
   // background cache selector, the copy band and the pending and flush rectangles are gone. The
-  // pending rectangle (the whole playfield until the first frame) is the invalidation union.
-  recorded.invalidated = recorded.pendingBounds;
+  // pending rectangle (the whole playfield until the first frame) went with the repaint boxes.
 
   for (const name of [
     'entityViews',
@@ -92,19 +87,27 @@ test('a new renderer starts with the recorded values', () => {
   delete recorded.rendererResponseCount;
   delete recorded.boundaryResponseHeld;
 
-  // The tile walk's six position fields are grouped in one cursor.
-  recorded.cursor = {};
-
-  for (const key of [
+  // The tile planes and the walk over them (planes, palette rows, colour modes, the walk's six
+  // position fields) are gone, and with them the palette colours they were drawn with: the picture
+  // is painted from records, the background colour is a parameter (#1188).
+  for (const name of [
+    'primaryTiles',
+    'overlayTiles',
+    'palettes',
+    'tileColorModes',
     'tileLine',
     'tileRow',
     'colorRow',
     'firstTileColumn',
     'rectangleWidth',
     'paletteRow',
+    'foregroundColorA',
+    'foregroundColorB',
+    'paletteBackground',
+    'paletteForegroundA',
+    'paletteForegroundB',
   ]) {
-    recorded.cursor[key] = recorded[key];
-    delete recorded[key];
+    delete recorded[name];
   }
 
   assert.deepEqual(initial(), recorded);

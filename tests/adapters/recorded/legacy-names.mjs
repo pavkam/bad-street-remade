@@ -10,7 +10,7 @@ import { recordedSelectors } from './recorded-selectors.mjs';
 // the pinned values changed.
 /**
  * The moves the game no longer has, by family, built from the game's own pieces: three player tables
- * (and routines) that no input or table selected (docs/removed-actor-routines.md, "Player moves kept
+ * (and routines) that no input or table selected (docs/evidence/removed-actor-routines.md, "Player moves kept
  * only for research"). The pins hash the player's moves with them, in their old place ahead of
  * `combinationStrike`, and the cue catalog lists them as requesters of the punch cue.
  */

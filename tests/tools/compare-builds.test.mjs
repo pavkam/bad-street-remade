@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-// tools/compare-builds.mjs is only worth trusting if it turns red when a build changes what the actors
+// tools/gates/compare-builds.mjs is only worth trusting if it turns red when a build changes what the actors
 // do. Two builds are made from this one (a copy of dist and the stage adapter) and one of them is
 // mutated where the actors save and restore the artwork of a transformed actor, a step the recorded
 // replays and the hand-written pins do not reach.
@@ -30,7 +30,7 @@ function compare(oldBuild, newBuild, seeds, ...more) {
   return spawnSync(
     'node',
     [
-      join(root, 'tools/compare-builds.mjs'),
+      join(root, 'tools/gates/compare-builds.mjs'),
       oldBuild,
       newBuild,
       '--seeds',

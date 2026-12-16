@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { parseCue, parseInstruments } from '../tools/score-codec.mjs';
+import { parseCue, parseInstruments } from '../tools/build/score-codec.mjs';
 
 const library = parseInstruments(
   'patches',

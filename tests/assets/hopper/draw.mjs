@@ -4,8 +4,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gamePalette, TRANSPARENT_INDEX } from '../../../tools/game-palette.mjs';
-import { encodeIndexedPng } from '../../../tools/indexed-png.mjs';
+import { gamePalette, TRANSPARENT_INDEX } from '../../../tools/build/game-palette.mjs';
+import { encodeIndexedPng } from '../../../tools/build/indexed-png.mjs';
 import { LEGACY_SPRITE_INKS } from '../../adapters/legacy-sprites.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

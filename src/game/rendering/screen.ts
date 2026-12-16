@@ -1,30 +1,12 @@
+import { UNITS_PER_COLUMN } from '../world/projection.js';
+
 /**
  * The logical picture: every frame is drawn into one 320 × 200 grid of palette
- * indices, and presenters scale that picture to whatever they have (see viewport.ts).
- * Positions on it come from the regions below, never from literals at the point of use.
+ * indices, and presenters scale that picture to whatever they have (see `fitViewport` in canvas-presenter.ts).
  *
- * Scene code counts horizontally in columns of `pixelsPerColumn` pixels (the unit the DOS
- * game's video memory is addressed in) and vertically in picture lines. World positions are another space again; they reach the
- * picture only through `world/projection.ts`.
+ * Scene code counts horizontally in columns of `pixelsPerColumn` pixels and vertically in picture lines.
+ * World positions are another space again; they reach the picture only through `world/projection.ts`.
  */
-
-/** A rectangle in scene columns and picture lines; `right` and `bottom` are exclusive. */
-export interface Region {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-}
-
-/** The part of `region` from line `top` down. */
-export function below(region: Region, top: number): Region {
-  return { ...region, top };
-}
-
-/** The part of `region` above line `bottom`. */
-export function above(region: Region, bottom: number): Region {
-  return { ...region, bottom };
-}
 
 const WIDTH = 320;
 const HEIGHT = 200;
@@ -33,16 +15,12 @@ const TILE_SIZE = 8;
 /** The status panel across the top; the street scrolls below it. */
 const HUD_HEIGHT = 32;
 
-const bounds: Region = {
-  left: 0,
-  right: WIDTH / PIXELS_PER_COLUMN,
-  top: 0,
-  bottom: HEIGHT,
-};
+/** What a frame shows: the game picture, or the monochrome publisher splash. */
+export type Presentation = 'picture' | 'splash';
 
-/** The picture's pixels across the given scene columns. */
-export function columnToPicture(columns: number): number {
-  return columns * PIXELS_PER_COLUMN;
+/** The picture's pixels across the given world units: the one factor from the world to the picture. */
+export function unitsToPicture(units: number): number {
+  return (units * PIXELS_PER_COLUMN) / UNITS_PER_COLUMN;
 }
 
 export const Screen = {
@@ -52,12 +30,12 @@ export const Screen = {
   pixels: WIDTH * HEIGHT,
   /** Picture pixels across one scene column. (World units per column are in world/projection.ts.) */
   pixelsPerColumn: PIXELS_PER_COLUMN,
-  /** Scene columns across the picture. */
-  columns: bounds.right,
   /** Square tiles the picture is made of, and the grid they form. */
   tileSize: TILE_SIZE,
   tileColumns: WIDTH / TILE_SIZE,
   tileRows: HEIGHT / TILE_SIZE,
+  /** Scene columns across one tile. */
+  sceneTileWidth: TILE_SIZE / PIXELS_PER_COLUMN,
   /** The last picture line. */
   lastLine: HEIGHT - 1,
   /**
@@ -65,12 +43,6 @@ export const Screen = {
    * integer scaling stretches the picture's height by this factor relative to its width.
    */
   pixelAspect: 1.2,
-  /** The whole picture. */
-  bounds,
-  /** The status panel: HUD rows are repainted separately and do not scroll. */
-  hud: above(bounds, HUD_HEIGHT),
-  /** Everything below the status panel: the scrolling street. */
-  street: below(bounds, HUD_HEIGHT),
-  /** The index of the first tile of the street in the grid, counting row by row. */
-  streetFirstTile: (HUD_HEIGHT / TILE_SIZE) * (WIDTH / TILE_SIZE),
-} as const;
+  /** The status panel fills the lines above this one; the street scrolls below it. */
+  panelHeight: HUD_HEIGHT,
+};

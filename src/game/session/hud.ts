@@ -1,103 +1,103 @@
 import { ActorSize, isSize } from '../entities/street-room.js';
-import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
-import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
-import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
-import { isNoScore } from './score-value.js';
+import { hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
+import { isNoScore, type Score } from './score-value.js';
 import { GameParameters } from '../parameters.js';
 
 import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import { drawScreenText, type TileContext } from '../rendering/tiles.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
-export type GameHudContext = TileContext &
-  ScreenTextContext & {
-    readonly session: Pick<
-      PlayerSession,
-      | 'mode'
-      | 'active'
-      | 'alternate'
-      | 'players'
-      | 'activePlayerOrdinal'
-      | 'isTwoPlayerGame'
-      | 'clock'
-    >;
-    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
-    readonly highScores: Pick<HighScores, 'leader'>;
-  };
+type GameHudContext = {
+  readonly renderer: Pick<SceneRenderer, 'hudShown'>;
+} & {
+  readonly session: Pick<
+    PlayerSession,
+    | 'mode'
+    | 'active'
+    | 'alternate'
+    | 'players'
+    | 'activePlayerOrdinal'
+    | 'isTwoPlayerGame'
+    | 'clock'
+  >;
+  readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
+  readonly highScores: Pick<HighScores, 'leader'>;
+};
 
-/** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
+/**
+ * Sets the values the status panel shows (`HudShown`); the panel's picture is painted from them. The
+ * HUD decides what to show and when: scores, lives, timer, stamina gauges and the high-score leader.
+ */
 export class GameHud {
+  /** The leader's initials the panel shows; "TOP" until a score is on the table. */
+  private leaderName = 'TOP';
   /** Updates to pass before the low-time clock flashes again; it flashes when this is zero. */
   warningCountdown = 0;
-  /** Updates to pass before the panel looks for an opponent again; zero looks, and only a find reloads it. */
+  /**
+   * Updates to pass before the panel looks for an opponent again; zero looks, and only a find reloads it.
+   * It keeps its count while an actor is followed, so a search after losing one still waits it out.
+   */
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
   opponent: Entity | undefined;
-  /**
-   * The actor the panel last drew for, to notice when the tracked opponent changes. Kept apart from
-   * `opponent` because a hit sets that one between two updates (hit A, B, A draws nothing).
-   */
-  private previousOpponent: Entity | undefined;
-  /**
-   * Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. It is
-   * blank exactly while there is no previous opponent: clearing the panel unsets both, and a change of
-   * the tracked actor either frames the panel for a live opponent or clears it.
-   */
-  get opponentPanel(): 'framed' | 'blank' {
-    return this.previousOpponent === undefined ? 'blank' : 'framed';
-  }
-
-  /** Draws the readouts; the HUD decides what to show and when. */
-  readonly view: HudView;
-
   constructor(private readonly game: GameHudContext) {
-    this.view = new HudView(game);
     // A new game tracks the first slot, whether or not an actor lives there.
     this.opponent = game.entities.slot(0);
-    this.previousOpponent = this.opponent;
   }
 
-  drawActivePlayerScore(): void {
-    const panel = playerPanel(this.game.session.activePlayerOrdinal);
+  private get shown(): GameHudContext['renderer']['hudShown'] {
+    return this.game.renderer.hudShown;
+  }
 
-    if (panel) {
-      this.view.showScore(panel.score, this.game.session.active.score);
+  private showScore(panel: PanelName, score: Score): void {
+    this.shown.panels[panel].score = score;
+  }
+
+  /** A turn label goes on or off; on the second panel it takes the leader's initials' place. */
+  private showTurnLabel(panel: PanelName, on: boolean): void {
+    this.shown.panels[panel].turnLabel = on;
+
+    if (panel === 'second') {
+      this.shown.leaderName = undefined;
     }
   }
 
-  drawPlayerTurnLabel(): void {
+  showActivePlayerScore(): void {
+    const panel = panelNameOf(this.game.session.activePlayerOrdinal);
+
+    if (panel) {
+      this.showScore(panel, this.game.session.active.score);
+    }
+  }
+
+  showPlayerTurnLabel(): void {
     if (this.game.session.mode.kind === 'attract') {
       return;
     }
 
-    const player = this.game.session.activePlayerOrdinal;
-    const panel = playerPanel(player);
+    const panel = panelNameOf(this.game.session.activePlayerOrdinal);
 
-    this.game.labels.turnPlayer = player;
-    drawScreenText(
-      this.game,
-      screenText.playerTurn,
-      panel?.turn ?? hudLayout.unassignedIndicator,
-      hudInk.text,
-    );
+    // A game has set the first player's turn before any stage shows a label.
+    if (panel === undefined) {
+      return;
+    }
+
+    this.showTurnLabel(panel, true);
 
     if (this.game.session.isTwoPlayerGame) {
-      drawScreenText(
-        this.game,
-        screenText.blankPlayerTurn,
-        (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne).turn,
-      );
+      this.showTurnLabel(panel === 'first' ? 'second' : 'first', false);
     }
   }
 
-  updateStageTimerTiles(): void {
-    this.view.showClock(this.game.session.clock.secondsRemaining);
+  showClock(): void {
+    this.shown.clockSeconds = this.game.session.clock.secondsRemaining;
   }
 
-  markTimerTileCellsDirty(): void {
-    this.view.resetClockInk();
+  /** The clock's digits are lit again, and the warning flashes at once. */
+  resetClockFlash(): void {
+    this.shown.clockDark = false;
     this.warningCountdown = 0;
   }
 
@@ -116,32 +116,34 @@ export class GameHud {
     }
 
     this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
-    this.view.flashClock();
+    this.shown.clockDark = !this.shown.clockDark;
   }
 
-  drawActivePlayerLives(): DrawnLivesBar | undefined {
-    const panel = playerPanel(this.game.session.activePlayerOrdinal);
+  showActivePlayerLives(): void {
+    const panel = panelNameOf(this.game.session.activePlayerOrdinal);
 
-    if (!panel) {
-      return undefined;
+    if (panel) {
+      this.showLives(panel, this.game.session.active.lives);
     }
-
-    return this.view.showLives(panel.livesRight, this.game.session.active.lives);
   }
 
-  /** The lives of a player on the panel of that player (a game's start draws both). */
-  private drawLivesOn(panel: typeof hudLayout.playerOne, lives: number): void {
-    this.view.showLives(panel.livesRight, lives);
+  private showLives(panel: PanelName, lives: number): void {
+    this.shown.panels[panel].lives = lives;
   }
 
-  drawPlayerStamina(): void {
-    this.view.showStamina(hudLayout.stamina.player, this.game.entities.player.health);
+  /** The player's gauge shows the stamina, up to a full gauge; a gauge that is not shown stays so. */
+  showPlayerStamina(): void {
+    if (this.shown.playerGauge !== undefined) {
+      this.shown.playerGauge = Math.min(
+        this.game.entities.player.health,
+        hudLayout.stamina.segments,
+      );
+    }
   }
 
   private clearOpponentStaminaPanel(): void {
-    drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
+    this.shown.opponentGauge = undefined;
     this.opponent = undefined;
-    this.previousOpponent = undefined;
   }
 
   /** The tracked opponent, or undefined when nobody is tracked or the actor is gone. */
@@ -175,23 +177,6 @@ export class GameHud {
       this.searchForOpponent();
     }
 
-    if (this.opponent !== this.previousOpponent) {
-      this.previousOpponent = this.opponent;
-
-      if (this.liveOpponent() === undefined) {
-        this.clearOpponentStaminaPanel();
-
-        return;
-      }
-
-      drawScreenText(this.game, screenText.opponentLabel, 0, hudInk.text);
-      this.view.showStaminaFrame(hudLayout.stamina.opponent);
-    }
-
-    if (this.opponentPanel === 'blank') {
-      return;
-    }
-
     const opponent = this.liveOpponent();
 
     if (opponent === undefined) {
@@ -200,52 +185,52 @@ export class GameHud {
       return;
     }
 
-    this.view.showStamina(hudLayout.stamina.opponent, opponent.health);
+    // The gauge appears, with its label, when an actor is followed.
+    this.shown.opponentGauge = Math.min(opponent.health, hudLayout.stamina.segments);
   }
 
-  drawHighScoreLeader(): void {
+  showHighScoreLeader(): void {
     if (this.game.session.isTwoPlayerGame) {
       return;
     }
 
     const leader = this.game.highScores.leader;
 
-    this.view.showScore(hudLayout.playerTwo.score, leader.score);
+    this.showScore('second', leader.score);
 
     if (!isNoScore(leader.score)) {
-      this.game.labels.leaderName = leader.name;
+      this.leaderName = leader.name;
     }
 
-    drawScreenText(this.game, screenText.leader, 0, hudInk.text);
+    // The leader's initials stand where the second player's turn label does, and cover it.
+    this.shown.panels.second.turnLabel = false;
+    this.shown.leaderName = this.leaderName;
   }
 
   /**
-   * Draws what the session says of a new game (`PlayerSession.startGame`): both players' lives, the
-   * clock, the stamina frame, the high-score leader and the scores. The demo draws none of it.
+   * Shows what the session says of a new game (`PlayerSession.startGame`): both players' lives, the
+   * clock, the stamina frame, the high-score leader and the scores. The demo shows none of it.
    */
-  drawNewGame(): void {
+  showNewGame(): void {
     const { session } = this.game;
+    const { shown } = this;
 
     if (session.mode.kind === 'attract') {
       return;
     }
 
-    if (session.isTwoPlayerGame) {
-      this.drawLivesOn(hudLayout.playerTwo, session.alternate.lives);
-    } else {
-      drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
-    }
-
-    this.drawLivesOn(hudLayout.playerOne, session.active.lives);
-    this.updateStageTimerTiles();
-    this.view.showStaminaFrame(hudLayout.stamina.player);
+    // A single-player game has no second panel's lives bar.
+    shown.panels.second.lives = session.isTwoPlayerGame ? session.alternate.lives : undefined;
+    this.showLives('first', session.active.lives);
+    this.showClock();
+    shown.playerGauge = hudLayout.stamina.segments;
     this.clearOpponentStaminaPanel();
-    this.drawHighScoreLeader();
+    this.showHighScoreLeader();
 
     if (session.isTwoPlayerGame) {
-      this.view.showScore(hudLayout.playerTwo.score, session.alternate.score);
+      this.showScore('second', session.alternate.score);
     }
 
-    this.view.showScore(hudLayout.playerOne.score, session.active.score);
+    this.showScore('first', session.active.score);
   }
 }

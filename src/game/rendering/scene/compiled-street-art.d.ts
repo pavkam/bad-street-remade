@@ -1,8 +1,8 @@
 /** A picture's palette indices, row by row, as gzip-compressed base64 text. */
 type PackedPixels = string;
 
-/** The rectangle of the street a checkpoint redraws over its opening panorama. */
-interface CompiledCheckpointPatch {
+/** The rectangle of the street a restart point redraws over its opening panorama. */
+interface CompiledPatch {
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -14,13 +14,11 @@ export interface CompiledStreet {
   /** The picture's name: its manifest's file name, which a street's scenery names. */
   readonly name: string;
   /** The world column the manifest says the end gate holds at, and where each checkpoint opens. */
-  readonly endColumn: number;
-  readonly firstColumns: readonly number[];
   readonly width: number;
   readonly height: number;
   readonly opening: PackedPixels;
-  /** By checkpoint number; a checkpoint that redraws nothing is null. */
-  readonly checkpoints: readonly (CompiledCheckpointPatch | null)[];
+  /** By the name of the manifest entry that redraws it. */
+  readonly patches: Readonly<Record<string, CompiledPatch>>;
 }
 
 declare const streetArt: readonly CompiledStreet[];
