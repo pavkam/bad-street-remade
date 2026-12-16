@@ -28,7 +28,7 @@ test('the first granny rolls against the chance the second granny set', () => {
 
   // A draw of 130 throws for the first granny too. Had each granny her own chance, hers would be 0.
   draw = 130;
-  assert.equal(first.chance(first.grannyThrowChancePercent), true);
+  assert.equal(first.chance(first.throwChancePercent), true);
   draw = 59;
-  assert.equal(first.chance(first.grannyThrowChancePercent), false);
+  assert.equal(first.chance(first.throwChancePercent), false);
 });
