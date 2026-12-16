@@ -5,13 +5,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Facing } from '../dist/game/entities/motion-rules.js';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 
 function twoBubbles() {
   const { game } = actorFixture(SpawnPreset.SpeechBubble);
 
-  assert.equal(game.spawner.spawn(game.entities.slot(2), SpawnPreset.SpeechBubble), 'spawned');
+  assert.equal(
+    game.spawner.spawn(game.entities.slot(2), game.spawns[SpawnPreset.SpeechBubble]),
+    'spawned',
+  );
 
   return { first: game.actors.create(1), second: game.actors.create(2) };
 }
@@ -43,7 +46,7 @@ test('no second thrown piece can be alive beside one: the room for a piece holds
       const { game } = actorFixture(first);
 
       assert.equal(
-        game.spawner.spawn(game.entities.slot(2), second),
+        game.spawner.spawn(game.entities.slot(2), game.spawns[second]),
         'retry',
         `${first} then ${second}`,
       );

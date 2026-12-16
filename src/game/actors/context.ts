@@ -1,3 +1,4 @@
+import type { ActorSpawn } from './entry.js';
 import type { ScorePlayer } from '../audio/score-player.js';
 import type { Facing } from '../entities/motion-rules.js';
 import type { ActorSpawner } from '../actors/spawner.js';
@@ -48,6 +49,8 @@ export interface ActorContext {
   readonly sheets: ActorSheets;
   /** Hit reach, by interaction id. */
   readonly interactions: Readonly<Record<InteractionId, InteractionDefinition>>;
+  /** The spawn of every thing an actor throws, by its kind (and of the enemies, by their entries). */
+  readonly spawns: Readonly<Record<string, ActorSpawn>>;
   /** The five entity slots. */
   readonly entities: EntityPool;
   /** The values that actors of one kind share (see SharedValues). */

@@ -4,7 +4,7 @@ import test from 'node:test';
 import { Facing } from '../dist/game/entities/motion-rules.js';
 import { COMBAT_MOVES } from '../dist/game/actors/shared/combat-moves.js';
 import { ScriptSignal } from '../dist/game/scripting.js';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Impact } from '../dist/game/actors/action.js';
 import { heldLinkedStrike } from '../dist/game/actors/player/attacks.js';
 import { traceBehavior, traceDigest } from './adapters/yield-trace.mjs';

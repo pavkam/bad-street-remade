@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { BoundaryMode } from '../dist/game/entities/motion-rules.js';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // An opponent off screen remembers the side of the street it left through, whatever happens to its
 // boundary mode meanwhile (the mode is cleared and set again by attacks and reactions): coming back

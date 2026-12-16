@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { beginAction } from '../dist/game/actors/action-cycle.js';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { ScriptSignal } from '../dist/game/scripting.js';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 

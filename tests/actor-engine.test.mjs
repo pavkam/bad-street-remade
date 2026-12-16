@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { framesPresented } from './adapters/engine-views.mjs';
 
@@ -45,7 +45,7 @@ for (const [preset, descriptor] of Object.entries(actorSpawns)) {
           const free = state.entities.highestFreeEntity();
 
           assert.ok(free);
-          assert.ok(state.spawner.spawn(free, preset) === 'spawned');
+          assert.ok(state.spawner.spawn(free, state.spawns[preset]) === 'spawned');
           actor = state.actors.get(free.slot);
         }
 

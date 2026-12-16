@@ -1,11 +1,12 @@
+import { requiredNamed } from '../required.js';
 import { ActorSize, isSize } from '../entities/actor-size.js';
 import type { ActorSpawner } from '../actors/spawner.js';
-import { EntityKind, SpawnPreset } from '../actors/kinds.js';
+import { EntityKind } from '../actors/kinds.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../players.js';
 import type { StreetCamera } from './street-camera.js';
 import type { GameComponents } from '../components.js';
-import { castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
+import { type ActorSpawn, castEntry, type EnemyCast, type EntrySide } from '../actors/entry.js';
 import { SpawnBehavior } from '../actors/action.js';
 import { Script, type ScriptSequence, ScriptSignal } from '../scripting.js';
 import lengths from './compiled-street-lengths.js';
@@ -90,7 +91,7 @@ export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
   readonly entities: Pick<
     EntityPool,
-    'lowestFreeEntityWithRoom' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
+    'lowestFreeEntityWithRoom' | 'hasAnyOf' | 'enemies' | 'items'
   >;
   readonly spawner: Pick<ActorSpawner, 'spawn'>;
   readonly session: Pick<PlayerSession, 'active'>;
@@ -137,37 +138,37 @@ export class Encounter extends Script<boolean> {
     this.encounter.finished = this.tick().finished;
   }
 
-  /** The name of the preset of the spawn that `cast` enters by; the street's `label` names it in the error. */
-  private presetOf(cast: EnemyCast, label: string, from?: EntrySide): string {
+  /** The spawn `cast` enters by; the street's `label` names it in the error. */
+  private spawnOf(cast: EnemyCast, label: string, from?: EntrySide): ActorSpawn {
     const spawn = castEntry(cast, from);
-    const preset = Object.keys(this.game.spawns).find((name) => this.game.spawns[name] === spawn);
 
-    if (preset === undefined) {
+    if (!Object.values(this.game.spawns).includes(spawn)) {
       throw new RangeError(
         `Street ${String(this.street.id)} names "${label}", a cast the game does not have`,
       );
     }
 
-    return preset;
+    return spawn;
   }
 
   /** The original street's timeout request excludes the player and the transient body variant. */
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
-    const requestedPreset: string | undefined =
-      cast && this.presetOf(cast, 'a timeout', which.from);
+    const requested = cast && this.spawnOf(cast, 'a timeout', which.from);
 
     for (const entity of this.game.entities.enemies()) {
       if (isSize(entity.standing, ActorSize.Prop)) {
         continue;
       }
 
-      if (requestedPreset === undefined || entity.spawnPreset === requestedPreset) {
+      if (requested === undefined || entity.spawn === requested) {
         entity.timeout.passed = true;
       }
     }
   }
 
   private spawnPlayer(): ScriptSignal {
+    const player = requiredNamed(this.game.spawns, EntityKind.Player);
+
     return this.retry(() => {
       const free = this.game.entities.lowestFreeEntityWithRoom();
 
@@ -175,7 +176,7 @@ export class Encounter extends Script<boolean> {
         return ScriptSignal.Wait;
       }
 
-      const initialized = this.game.spawner.spawn(free, SpawnPreset.Player, SpawnBehavior.Default);
+      const initialized = this.game.spawner.spawn(free, player);
 
       if (initialized === 'retry') {
         return ScriptSignal.Wait;
@@ -192,7 +193,7 @@ export class Encounter extends Script<boolean> {
    * and in the artwork check; play otherwise ignores it.
    */
   spawn(cast: EnemyCast, label: string, options: SpawnOptions = {}): ScriptSignal {
-    const preset = this.presetOf(cast, label, options.from);
+    const spawn = this.spawnOf(cast, label, options.from);
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
@@ -200,7 +201,7 @@ export class Encounter extends Script<boolean> {
       let accepted = false;
 
       if (free !== undefined) {
-        const initialized = this.game.spawner.spawn(free, preset, command);
+        const initialized = this.game.spawner.spawn(free, spawn, command);
 
         accepted = initialized !== 'retry';
 
@@ -238,10 +239,10 @@ export class Encounter extends Script<boolean> {
   }
 
   waitForEnemies(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
-    const preset = this.presetOf(cast, label, which.from);
+    const spawn = this.spawnOf(cast, label, which.from);
 
     return this.retry(() => {
-      const waiting = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
+      const waiting = this.game.entities.hasAnyOf(spawn);
 
       this.encounter.unavailableSpawn = waiting ? 'skip' : 'retry';
 
@@ -260,9 +261,9 @@ export class Encounter extends Script<boolean> {
   }
 
   repeatWhileEnemiesRemain(cast: EnemyCast, label: string, which: EnemyFilter = {}): ScriptSignal {
-    const preset = this.presetOf(cast, label, which.from);
+    const spawn = this.spawnOf(cast, label, which.from);
 
-    const repeat = this.game.entities.countActiveEntitiesAndPresetMatches(preset).matching !== 0;
+    const repeat = this.game.entities.hasAnyOf(spawn);
 
     return this.repeatWave(repeat);
   }

@@ -114,7 +114,7 @@ export const lurker = enemy({
         windUp: step(poses.CrawlLow, { hold: 3, stop: true }),
         release: step(poses.Pounce, { hold: 3 }),
         pebble: {
-          preset: pebble.name,
+          kind: pebble.name,
           behavior: TUMBLE,
           xOffset: 24,
           yOffset: 20,

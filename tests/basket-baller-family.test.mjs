@@ -6,7 +6,8 @@ import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
-import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
 // The basket-baller family's authored values as its consumers see them, in key order. Pinned before the
 // family moved into src/game/actors/basket-baller/ and was rebuilt as declarations.

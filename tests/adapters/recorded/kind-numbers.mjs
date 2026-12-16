@@ -1,7 +1,7 @@
 // The numbers the recordings hold for entity kinds and spawn presets. The game names both; the
 // original numbered the kinds 0 to 19 in the order of its cast table and the presets 0 to 21. The
 // order below is that numbering, so a recorded role byte or preset number is a place in these lists.
-import { EntityKind, SpawnPreset } from '../../../dist/game/actors/kinds.js';
+import { EntityKind } from '../../../dist/game/actors/kinds.js';
 import { selectorOfCue } from './cue-numbers.mjs';
 import { hitNumber } from './hit-numbers.mjs';
 
@@ -27,6 +27,32 @@ export const RECORDED_KINDS = [
   EntityKind.Scalper,
   EntityKind.Bomb,
 ];
+
+/** The spawns of the recorded cast, by the name each has in its family (`game.spawns`). */
+export const SpawnPreset = {
+  Player: 'player',
+  MafiosoFromRight: 'mafioso-from-right',
+  BasketBaller: 'basket-baller',
+  MafiosoBlade: 'mafioso-blade',
+  GorillaAttack: 'gorilla-attack',
+  GrannyFromRight: 'granny-from-right',
+  Gorilla: 'gorilla',
+  Bulldog: 'bulldog',
+  KarateGuy: 'karate-guy',
+  GrannyPurse: 'granny-purse',
+  KarateHands: 'karate-hands',
+  Basketball: 'basketball',
+  MafiosoFromLeft: 'mafioso-from-left',
+  GrannyFromLeft: 'granny-from-left',
+  Fatty: 'fatty',
+  SpeechBubble: 'speech-bubble',
+  Motorcyclist: 'motorcyclist',
+  InvisibleScalper: 'invisible-scalper',
+  FlyingHeart: 'flying-heart',
+  InvisibleProjectile: 'invisible-projectile',
+  Scalper: 'scalper',
+  Bomb: 'bomb',
+};
 
 export const RECORDED_PRESETS = [
   SpawnPreset.Player,
@@ -137,15 +163,20 @@ export function recordedNames(value) {
   }
 
   return Object.fromEntries(
-    Object.entries(value).map(([key, inner]) => [
-      key,
-      key === 'preset' && typeof inner === 'string'
-        ? presetNumber(inner)
-        : key === 'definition' && typeof inner === 'string'
+    Object.entries(value).map(([key, inner]) => {
+      // What an actor throws names its kind; the recordings hold the number of its preset.
+      if (key === 'kind' && 'inheritFacing' in value) {
+        return ['preset', presetNumber(inner)];
+      }
+
+      return [
+        key,
+        key === 'definition' && typeof inner === 'string'
           ? hitNumber(inner)
           : key.endsWith('Cue') && typeof inner === 'string'
             ? selectorOfCue(inner)
             : recordedNames(inner),
-    ]),
+      ];
+    }),
   );
 }

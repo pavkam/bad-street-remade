@@ -95,7 +95,7 @@ function makeHopper(pictures, artScale) {
       windUp: step(poses.Stand, { hold: 3, stop: true }),
       release: step(poses.Throw, { hold: 3 }),
       spark: {
-        preset: ids.presets.spark,
+        kind: ids.presets.spark,
         behavior: SpawnBehavior.Default,
         xOffset: 24,
         yOffset: 40,

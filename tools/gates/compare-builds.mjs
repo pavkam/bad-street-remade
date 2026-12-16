@@ -314,7 +314,9 @@ async function load(directory) {
   ]);
 
   return {
-    presets: spawnPresets.SpawnPreset,
+    presets:
+      spawnPresets.SpawnPreset ??
+      (await here('tests/adapters/recorded/kind-numbers.mjs')).SpawnPreset,
     // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
     impacts: valuesByName(action.Impact, ['Guard']),
     signals: valuesByName(action.ActorSignal),

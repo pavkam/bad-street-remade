@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { replay } from './replays/controller.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
@@ -74,7 +75,7 @@ test('only the corresponding starting action of each linked enemy or effect bloc
     const game = new GameComponents();
 
     game.spawner.resetEntityPool();
-    assert.ok(game.spawner.spawn(game.entities.slot(1), preset) === 'spawned');
+    assert.ok(game.spawner.spawn(game.entities.slot(1), game.spawns[preset]) === 'spawned');
     const target = game.actors.get(1);
 
     assert.equal(target.initialBehavior(blocks).allowsLinkedFollowup, false, blocks);

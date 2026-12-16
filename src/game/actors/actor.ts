@@ -84,8 +84,8 @@ export function isDepleted(health: number): boolean {
 }
 
 export interface LaunchedSpawn {
-  /** The name of the spawn preset: a shipped one (`SpawnPreset`) or one a family brings. */
-  readonly preset: string;
+  /** What appears: a kind with one spawn, named like it (a `companion`, a thrown thing). */
+  readonly kind: EntityKind;
   readonly behavior: SpawnBehavior;
   readonly xOffset: number;
   /** World units above the thrower's anchor where the thrown thing appears (negative: below it). */
@@ -309,10 +309,11 @@ export abstract class Actor extends ActorEngine {
 
   launch(spawn: LaunchedSpawn): boolean {
     const created = this.game.entities.highestFreeEntity();
+    const thrown = requiredNamed(this.game.spawns, spawn.kind);
 
     if (
       created === undefined ||
-      this.game.spawner.spawn(created, spawn.preset, spawn.behavior) === 'retry'
+      this.game.spawner.spawn(created, thrown, spawn.behavior) === 'retry'
     ) {
       return false;
     }

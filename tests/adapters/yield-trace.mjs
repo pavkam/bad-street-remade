@@ -20,8 +20,8 @@ import {
   RECORDED_THROWN_SLOTS,
 } from './recorded/recorded-selectors.mjs';
 import { recordedSelectorOf } from './recorded/recorded-poses.mjs';
-import { kindNumber, recordedNames, roleByte } from './recorded/kind-numbers.mjs';
-import { EntityKind, SpawnPreset } from '../../dist/game/actors/kinds.js';
+import { kindNumber, recordedNames, roleByte, SpawnPreset } from './recorded/kind-numbers.mjs';
+import { EntityKind } from '../../dist/game/actors/kinds.js';
 import { moves as mafiosoMoves } from '../../dist/game/actors/mafioso/moves.js';
 import * as attackMoves from '../../dist/game/actors/player/attacks.js';
 import * as movementMoves from '../../dist/game/actors/player/movement.js';
@@ -257,10 +257,10 @@ export function traceBehavior({
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.resetEntityPool();
-  game.spawner.spawn(game.entities.slot(0), SpawnPreset.Player);
-  game.spawner.spawn(game.entities.slot(1), preset);
+  game.spawner.spawn(game.entities.slot(0), game.spawns[SpawnPreset.Player]);
+  game.spawner.spawn(game.entities.slot(1), game.spawns[preset]);
   occupy.forEach((other, index) => {
-    game.spawner.spawn(game.entities.slot(index + 2), other);
+    game.spawner.spawn(game.entities.slot(index + 2), game.spawns[other]);
   });
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 150;

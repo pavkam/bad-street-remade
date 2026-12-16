@@ -8,7 +8,7 @@
 //   stage.update(80);                                     // plays 80 updates
 import { GameComponents } from '../../dist/game/components.js';
 import { ENTITY_CAPACITY } from '../../dist/game/entities/pool.js';
-import { SpawnPreset } from '../../dist/game/actors/kinds.js';
+import { SpawnPreset } from './recorded/kind-numbers.mjs';
 
 /** The slot of the first player; enemies follow it, so a cast holds at most ENTITY_CAPACITY - 1 of them. */
 const PLAYER_SLOT = 0;
@@ -136,13 +136,13 @@ export function startCast({ families, cast, playerX = 100, streetId = 1, random 
 
   game.session.active.streetId = streetId;
   game.spawner.resetEntityPool();
-  game.spawner.spawn(game.entities.slot(PLAYER_SLOT), SpawnPreset.Player);
+  game.spawner.spawn(game.entities.slot(PLAYER_SLOT), game.spawns[SpawnPreset.Player]);
   game.entities.items[PLAYER_SLOT].x = playerX;
 
   cast.forEach(({ preset, x }, index) => {
     const slot = PLAYER_SLOT + 1 + index;
 
-    game.spawner.spawn(game.entities.slot(slot), preset);
+    game.spawner.spawn(game.entities.slot(slot), game.spawns[preset]);
 
     if (x !== undefined) {
       game.entities.items[slot].x = x;

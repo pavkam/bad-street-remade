@@ -2,7 +2,8 @@ import { projectedFromPixels } from './adapters/recorded/projected.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
-import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { ActorSignal } from '../dist/game/actors/action.js';
 
 for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
@@ -18,7 +19,8 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 
         if (blocked === 'asset') {
           assert.equal(
-            state.spawner.spawn(state.entities.slot(2), SpawnPreset.GrannyPurse) === 'spawned',
+            state.spawner.spawn(state.entities.slot(2), state.spawns[SpawnPreset.GrannyPurse]) ===
+              'spawned',
             true,
           );
           state.entities.items[2].actionLockTicks = 2;

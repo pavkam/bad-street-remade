@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
-import { RECORDED_KINDS, RECORDED_PRESETS } from './adapters/recorded/kind-numbers.mjs';
+import { EntityKind } from '../dist/game/actors/kinds.js';
+import {
+  RECORDED_KINDS,
+  RECORDED_PRESETS,
+  SpawnPreset,
+} from './adapters/recorded/kind-numbers.mjs';
 import { actorSpawns } from './adapters/shipped.mjs';
 
 test('stable kinds distinguish an actor identity from its original spawn presets', () => {

@@ -1,5 +1,5 @@
 import { refreshed } from './adapters/speaker-refresh.mjs';
-import { SpawnPreset } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { GameComponents, randomInteger } from '../dist/game/components.js';
@@ -84,7 +84,7 @@ test('recovery owns a position and positive countdown rather than split bytes', 
 
   game.spawner.resetEntityPool();
   assert.equal(
-    game.spawner.spawn(game.entities.slot(0), SpawnPreset.SpeechBubble) === 'spawned',
+    game.spawner.spawn(game.entities.slot(0), game.spawns[SpawnPreset.SpeechBubble]) === 'spawned',
     true,
   );
   const actor = game.entities.items[0];

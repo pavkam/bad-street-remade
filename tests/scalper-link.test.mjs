@@ -4,7 +4,8 @@ import test from 'node:test';
 import { ActorSignal, SpawnBehavior } from '../dist/game/actors/action.js';
 import { InteractionId } from '../dist/game/actors/interactions.js';
 import { GameComponents } from '../dist/game/components.js';
-import { EntityKind, SpawnPreset } from '../dist/game/actors/kinds.js';
+import { EntityKind } from '../dist/game/actors/kinds.js';
+import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 import { Facing } from '../dist/game/entities/motion-rules.js';
 
 // The scalper counts its encounters with the player in the same byte every actor uses for the slot
@@ -33,7 +34,7 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   game.session.turn = 'first';
   game.session.active.streetId = 1;
   game.spawner.resetEntityPool();
-  const spawn = (slot, preset) => game.spawner.spawn(game.entities.slot(slot), preset);
+  const spawn = (slot, preset) => game.spawner.spawn(game.entities.slot(slot), game.spawns[preset]);
 
   spawn(0, SpawnPreset.Player);
   spawn(scalperAt, SpawnPreset.Scalper);
@@ -156,7 +157,7 @@ const SCENARIOS = {
   }) => {
     scalper.remove();
     bomb.launch({
-      preset: SpawnPreset.Scalper,
+      kind: SpawnPreset.Scalper,
       behavior: SpawnBehavior.Default,
       xOffset: 0,
       yOffset: 0,
@@ -173,7 +174,7 @@ const SCENARIOS = {
     const counted = count(scalper, 1);
 
     scalper.remove();
-    game.spawner.spawn(game.entities.slot(1), SpawnPreset.Scalper);
+    game.spawner.spawn(game.entities.slot(1), game.spawns[SpawnPreset.Scalper]);
 
     return [...counted, game.actors.get(1).forgetEncounter()];
   },
