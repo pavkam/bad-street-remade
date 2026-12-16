@@ -213,10 +213,10 @@ export function traceBehavior({
   game.session.active.streetId = 1;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player);
-  game.entityAssets.initializeEntityFromDescriptor(1, preset);
+  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player);
+  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset);
   occupy.forEach((other, index) => {
-    game.entityAssets.initializeEntityFromDescriptor(index + 2, other);
+    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(index + 2), other);
   });
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 150;

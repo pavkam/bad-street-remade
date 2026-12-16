@@ -79,7 +79,9 @@ test('only the corresponding starting action of each linked enemy or effect bloc
     const game = new GameComponents();
 
     game.entityAssets.resetEntityPool();
-    assert.ok(game.entityAssets.initializeEntityFromDescriptor(1, preset).initialized);
+    assert.ok(
+      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset).initialized,
+    );
     const target = game.actors.get(1);
 
     assert.equal(target.initialBehavior(blocks).allowsLinkedFollowup, false, blocks);

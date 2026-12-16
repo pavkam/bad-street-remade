@@ -125,7 +125,10 @@ test('recovery owns a position and positive countdown rather than split bytes', 
 
   game.entityAssets.resetEntityPool();
   assert.equal(
-    game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.SpeechBubble).initialized,
+    game.entityAssets.initializeEntityFromDescriptor(
+      game.entities.slot(0),
+      SpawnPreset.SpeechBubble,
+    ).initialized,
     true,
   );
   const actor = game.entities.items[0];

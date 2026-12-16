@@ -193,7 +193,7 @@ export function captureAssetAllocation() {
     const owned = ownerSnapshot(fresh);
 
     fresh.entities.items[3].artwork = variantAt(variant);
-    fresh.entityAssets.releaseEntityAssetStorage(3);
+    fresh.entityAssets.releaseEntityAssetStorage(fresh.entities.slot(3));
     cells[variant] = { owned, released: ownerSnapshot(fresh) };
   }
 
@@ -207,7 +207,10 @@ export function captureAssetAllocation() {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
-      const result = fresh.entityAssets.initializeEntityFromDescriptor(2, preset);
+      const result = fresh.entityAssets.initializeEntityFromDescriptor(
+        fresh.entities.slot(2),
+        preset,
+      );
 
       spawn.push(
         [
@@ -254,13 +257,13 @@ export function captureAssetAllocation() {
     [SpawnPreset.Bomb, SpawnPreset.Bomb],
   ]) {
     const fresh = newGame();
-    const a = fresh.entityAssets.initializeEntityFromDescriptor(1, first);
-    const b = fresh.entityAssets.initializeEntityFromDescriptor(2, second);
+    const a = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(1), first);
+    const b = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(2), second);
 
-    fresh.entityAssets.releaseEntityAssetStorage(1);
+    fresh.entityAssets.releaseEntityAssetStorage(fresh.entities.slot(1));
     fresh.entities.items[1].artwork = undefined;
     fresh.entities.items[1].role = undefined;
-    const c = fresh.entityAssets.initializeEntityFromDescriptor(3, second);
+    const c = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(3), second);
 
     props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
       (result) => `${result.initialized}/${result.accepted}`,
@@ -280,7 +283,10 @@ export function captureAssetAllocation() {
         let ok;
 
         try {
-          ok = fresh.entityAssets.replaceEntityAssetVariant(1, variantAt(request));
+          ok = fresh.entityAssets.replaceEntityAssetVariant(
+            fresh.entities.slot(1),
+            variantAt(request),
+          );
         } catch (error) {
           // A direct variant hangs at no height; the recorded run failed reading the lane table at its
           // "no lane" byte, which is this error now.

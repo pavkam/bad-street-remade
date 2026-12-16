@@ -14,12 +14,16 @@ export function actorFixture(preset, random) {
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
   assert.equal(
-    game.entityAssets.initializeEntityFromDescriptor(0, SpawnPreset.Player).initialized,
+    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player)
+      .initialized,
     true,
   );
 
   if (preset !== SpawnPreset.Player) {
-    assert.equal(game.entityAssets.initializeEntityFromDescriptor(1, preset).initialized, true);
+    assert.equal(
+      game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset).initialized,
+      true,
+    );
   }
 
   game.entities.items[0].x = 100;

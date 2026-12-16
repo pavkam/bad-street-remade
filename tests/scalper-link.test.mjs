@@ -26,7 +26,8 @@ function world({ scalperAt = 1, bombAt = 4, near = false } = {}) {
   game.session.active.streetId = 1;
   game.scenes.resetStageAttackProgress();
   game.entityAssets.resetEntityPool();
-  const spawn = (slot, preset) => game.entityAssets.initializeEntityFromDescriptor(slot, preset);
+  const spawn = (slot, preset) =>
+    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(slot), preset);
 
   spawn(0, SpawnPreset.Player);
   spawn(scalperAt, SpawnPreset.Scalper);
@@ -177,7 +178,7 @@ const SCENARIOS = {
     const counted = count(scalper, 1);
 
     scalper.remove();
-    game.entityAssets.initializeEntityFromDescriptor(1, SpawnPreset.Scalper);
+    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), SpawnPreset.Scalper);
 
     return [...counted, game.actors.get(1).forgetEncounter()];
   },
