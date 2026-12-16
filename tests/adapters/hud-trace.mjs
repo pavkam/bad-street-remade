@@ -2,6 +2,7 @@
 // it asked to redraw, in order. Serves hud-trace.json, which pins what the HUD shows and when.
 import { createHash } from 'node:crypto';
 import { kindOfNumber } from './recorded/kind-numbers.mjs';
+import { watchInvalidations } from './invalidations.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 
 const sha = (bytes) =>
@@ -13,6 +14,8 @@ export function traceHud() {
   let rectangles = [];
   const invalidate = (rectangle) =>
     rectangles.push([rectangle.left, rectangle.top, rectangle.right, rectangle.bottom]);
+
+  watchInvalidations(game, invalidate);
   const trace = [];
   const note = (label, result) => {
     trace.push([
@@ -30,24 +33,24 @@ export function traceHud() {
   };
 
   game.entityAssets.resetEntityPool();
-  game.scenes.prepareStageBackdrop(invalidate);
+  game.scenes.prepareStageBackdrop();
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };
 
   for (const ordinal of [1, 2, 0]) {
     session.activePlayerOrdinal = ordinal;
-    hud.drawPlayerTurnLabel(invalidate);
+    hud.drawPlayerTurnLabel();
     note(`turn label ${ordinal}`);
 
     for (const score of [0, 7, 120, 99999, 999999]) {
       setScore(score);
-      hud.drawActivePlayerScore(invalidate);
+      hud.drawActivePlayerScore();
       note(`score ${ordinal} ${score}`);
     }
 
     for (const lives of [5, 3, 1, 0, 4]) {
       session.active.lives = lives;
-      const bar = hud.drawActivePlayerLives(invalidate);
+      const bar = hud.drawActivePlayerLives();
 
       // The pinned name of the cell before the bar is the original's "next cell".
       note(
@@ -59,14 +62,14 @@ export function traceHud() {
 
   session.mode = { kind: 'players', count: 1 };
   session.activePlayerOrdinal = 1;
-  hud.drawPlayerTurnLabel(invalidate);
+  hud.drawPlayerTurnLabel();
   note('turn label single player');
-  hud.drawHighScoreLeader(invalidate);
+  hud.drawHighScoreLeader();
   note('leader');
 
   for (const seconds of [0, 5, 99, 100, 7, 120, 7]) {
     session.stageSecondsRemaining = seconds;
-    hud.updateStageTimerTiles(invalidate);
+    hud.updateStageTimerTiles();
     note(`clock ${seconds}`);
   }
 
@@ -75,10 +78,10 @@ export function traceHud() {
 
   for (const seconds of [30, 9, 9, 9]) {
     session.stageSecondsRemaining = seconds;
-    hud.updateStageTimerTiles(invalidate);
+    hud.updateStageTimerTiles();
 
     for (let update = 0; update < 14; update++) {
-      hud.blinkLowTimeWarning(invalidate);
+      hud.blinkLowTimeWarning();
       note(`warning ${seconds} update ${update}`, hud.warningCountdown);
     }
   }
@@ -97,11 +100,11 @@ export function traceHud() {
 
   for (const health of [10, 7, 0, 11, 255, 3]) {
     player.health = health;
-    hud.drawPlayerStamina(invalidate);
+    hud.drawPlayerStamina();
     note(`player stamina ${health}`);
   }
 
-  hud.clearOpponentStaminaPanel(invalidate);
+  hud.clearOpponentStaminaPanel();
   note('opponent cleared');
   const opponents = entities.items
     .map((entity, slot) => [entity, slot])
@@ -112,7 +115,7 @@ export function traceHud() {
 
     for (const health of [10, 6, 0, 12]) {
       entity.health = health;
-      hud.updateOpponentStaminaPanel(invalidate);
+      hud.updateOpponentStaminaPanel();
       note(`opponent ${index} stamina ${health}`, [hud.opponentSlot ?? null, hud.opponentPanel]);
     }
   }
@@ -120,7 +123,7 @@ export function traceHud() {
   hud.opponentSlot = undefined;
 
   for (let update = 0; update < 3; update++) {
-    hud.updateOpponentStaminaPanel(invalidate);
+    hud.updateOpponentStaminaPanel();
     note(`opponent search ${update}`, [
       hud.opponentSlot ?? null,
       hud.opponentCountdown,
@@ -131,12 +134,12 @@ export function traceHud() {
   for (const count of [1, 2]) {
     session.mode = { kind: 'players', count };
     session.stageSecondsRemaining = 45;
-    hud.initializePlayerSessionState(invalidate);
+    hud.initializePlayerSessionState();
     note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
   }
 
   session.mode = { kind: 'attract' };
-  hud.initializePlayerSessionState(invalidate);
+  hud.initializePlayerSessionState();
   note('start of the attract demo');
 
   return trace;
