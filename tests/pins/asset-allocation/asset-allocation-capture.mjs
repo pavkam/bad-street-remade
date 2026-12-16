@@ -111,7 +111,7 @@ function ownerSnapshot(game) {
 }
 
 function actorSnapshot(game, slot) {
-  const { role, standing, previousStanding, x, y, health, linked, spawnPreset } =
+  const { role, standing, previousStanding, x, y, health, partner, spawnPreset } =
     game.entities.items[slot];
 
   return [
@@ -121,7 +121,7 @@ function actorSnapshot(game, slot) {
     x,
     y,
     health,
-    linked.slot,
+    partner.slot,
     presetNumber(spawnPreset ?? SpawnPreset.Player),
   ].join(',');
 }

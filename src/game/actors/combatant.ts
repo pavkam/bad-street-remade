@@ -23,7 +23,7 @@ import {
   isLinkedAttackInProgress,
   sameIdentity,
 } from './action.js';
-import { Interruption, linkedOf, type LinkedState } from '../entities/pool.js';
+import { type HoldState, Interruption, partnerOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
 import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../world/playfield.js';
@@ -182,7 +182,7 @@ export abstract class CombatantActor extends Actor {
       return;
     }
 
-    const linked = linkedOf(this.state);
+    const linked = partnerOf(this.state);
     // A byte, see `Blow.strikerAnchorX`.
     const ownX = wrapPage(this.state.x);
     const correction =
@@ -214,7 +214,7 @@ export abstract class CombatantActor extends Actor {
   }
 
   linkedActionActive(): boolean {
-    return isLinkedAttackInProgress(linkedOf(this.state).linkedState);
+    return isLinkedAttackInProgress(partnerOf(this.state).holdState);
   }
 
   /**
@@ -224,14 +224,14 @@ export abstract class CombatantActor extends Actor {
    * sees it and the response, which starts in that same update, asks the state itself.
    */
   whenHoldEnds(hold: {
-    readonly ends: (state: LinkedState) => boolean;
-    readonly movedOn: (state: LinkedState) => boolean;
+    readonly ends: (state: HoldState) => boolean;
+    readonly movedOn: (state: HoldState) => boolean;
     readonly finish: BehaviorFactory;
     readonly recover: BehaviorFactory;
   }): void {
-    this.react('always', () => hold.ends(linkedOf(this.state).linkedState), {
+    this.react('always', () => hold.ends(partnerOf(this.state).holdState), {
       create: () =>
-        hold.movedOn(linkedOf(this.state).linkedState) ? hold.recover() : hold.finish(),
+        hold.movedOn(partnerOf(this.state).holdState) ? hold.recover() : hold.finish(),
     });
   }
 }

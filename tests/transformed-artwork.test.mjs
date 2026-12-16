@@ -4,7 +4,7 @@ import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
 import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
-import { LinkedState } from '../dist/game/entities/pool.js';
+import { HoldState } from '../dist/game/entities/pool.js';
 
 // A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
 // had before the transformation: when the hit ends, and when the actor leaves the street while
@@ -24,7 +24,7 @@ function mafioso() {
 
 /** The attacker's state ends the hold: the reaction the transformation installed answers with its behavior. */
 function endHold(actor, attacker, state) {
-  attacker.linkedState = state;
+  attacker.holdState = state;
   const fired = actor.reactions.fire('always');
 
   assert.ok(fired, 'the transformation installed a reaction that ends the hold');
@@ -46,7 +46,7 @@ test('a transformation narrows, goes into the fight cloud, and is restored to th
   const began = artwork();
 
   assert.deepEqual(run(transformedHitReaction(actor), 14, artwork), ARTWORKS_AFTER_EACH_UPDATE);
-  endHold(actor, attacker, LinkedState.Idle).next();
+  endHold(actor, attacker, HoldState.Idle).next();
   assert.equal(artwork(), began);
 });
 
@@ -57,7 +57,7 @@ test('leaving while transformed restores the same artwork', () => {
   run(transformedHitReaction(actor), 6, artwork);
   assert.notEqual(artwork(), began, 'it is transformed');
   // A released attacker leaves the actor spinning in the fight cloud until it reaches the exit band.
-  endHold(actor, attacker, LinkedState.Released).next();
+  endHold(actor, attacker, HoldState.Released).next();
   assert.notEqual(artwork(), began, 'it still spins transformed');
   actor.state.seen.projectedX = 400;
   const leaving = actor.reactions.fire('always');
@@ -78,7 +78,7 @@ test('a second transformation during the first restores the artwork the first le
     [2, 2, 2, 0, 2],
     'the second narrows and goes into the fight cloud again',
   );
-  endHold(actor, attacker, LinkedState.Idle).next();
+  endHold(actor, attacker, HoldState.Idle).next();
   assert.equal(
     artwork(),
     2,

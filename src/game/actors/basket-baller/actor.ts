@@ -37,12 +37,12 @@ export class BasketBallerActor extends CombatantActor {
     for (;;) {
       if (this.isBeyondEntryLimit()) {
         do {
-          this.face('linked');
+          this.face('partner');
           yield* this.walk();
         } while (this.isBeyondEntryLimit());
 
         if (!this.chance(choices.patrol.throwAtOncePercent)) {
-          this.face('linked');
+          this.face('partner');
           yield* this.walk();
           yield* this.walk();
         }
@@ -52,7 +52,7 @@ export class BasketBallerActor extends CombatantActor {
         continue;
       }
 
-      this.face('linked');
+      this.face('partner');
       yield this.presentFrame(move.windUp);
       yield this.presentFrame(move.raiseBall);
 
@@ -78,7 +78,7 @@ export class BasketBallerActor extends CombatantActor {
 
   protected *retreat(): ActorSequence {
     this.setInterruption(Interruption.ByHitsOnly);
-    this.face('linked');
+    this.face('partner');
     this.face('reverse');
     yield* this.walk();
     yield* this.walk();

@@ -147,7 +147,8 @@ const RENAMED = {
   linkedAnchorX: 'strikerAnchorX',
   interactionDescriptor: 'struckBy',
   targetSlot: 'target',
-  linkedSlot: 'linked',
+  linkedSlot: 'partner',
+  linkedState: 'holdState',
 };
 
 // The flat names that are now a value inside a part of the record: the part and the value's name.
@@ -189,9 +190,9 @@ const FIELD_ORDER = [
   'committedPose',
   'committedFacing',
   'shownPose',
-  'linked',
+  'partner',
   'linkCount',
-  'linkedState',
+  'holdState',
   'actionLockTicks',
   'target',
   'boundaryMode',

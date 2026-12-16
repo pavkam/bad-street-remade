@@ -32,7 +32,7 @@ const CASES = [
     (entity) => (entity.timeout.passed = !entity.timeout.passed),
     'timeoutTrigger',
   ],
-  ['linked', (entity) => (entity.linkedState = 'selected'), 'linkedState'],
+  ['holdState', (entity) => (entity.holdState = 'selected'), 'linkedState'],
 ];
 
 for (const [field, change, key] of CASES) {

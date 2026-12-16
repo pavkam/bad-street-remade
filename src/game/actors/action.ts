@@ -1,6 +1,6 @@
 import type { ButtonSet } from '../input/control-button.js';
 import type { Facing } from '../entities/motion-rules.js';
-import { LinkedState } from '../entities/pool.js';
+import { HoldState } from '../entities/pool.js';
 import type { ActorSequence } from './actor.js';
 
 /**
@@ -113,7 +113,7 @@ export interface ActorControl {
   dying: boolean;
   /** What a resume makes the last selection: the one the last request that set an action aside had; none yet: the default. */
   resumeSelection: ActionSelection | null;
-  linkedIdentity: ActionIdentity | null;
+  partnerIdentity: ActionIdentity | null;
 }
 export function createActorControl(): ActorControl {
   return {
@@ -124,7 +124,7 @@ export function createActorControl(): ActorControl {
     interruptRequested: false,
     dying: false,
     resumeSelection: null,
-    linkedIdentity: null,
+    partnerIdentity: null,
   };
 }
 
@@ -142,26 +142,26 @@ export function sameIdentity(
 }
 
 /** An attack is under way: it has begun, and has not yet let go. */
-export function isLinkedAttackInProgress(state: LinkedState): boolean {
-  return state === LinkedState.Active || state === LinkedState.Selected;
+export function isLinkedAttackInProgress(state: HoldState): boolean {
+  return state === HoldState.Active || state === HoldState.Selected;
 }
 
 /** The attack has not yet chosen a target, so the held actor may already recover. */
-export function canRecoverFromLinkedAttack(state: LinkedState): boolean {
-  return state !== LinkedState.Selected;
+export function canRecoverFromLinkedAttack(state: HoldState): boolean {
+  return state !== HoldState.Selected;
 }
 
 /** The attacker has gone on to something else (or is acting), not let go and not holding. */
-export function hasLinkedAttackerMovedOn(state: LinkedState): boolean {
-  return state === LinkedState.Idle || state === LinkedState.Active;
+export function hasLinkedAttackerMovedOn(state: HoldState): boolean {
+  return state === HoldState.Idle || state === HoldState.Active;
 }
 
 /** The attacker has gone idle: it started a selection of its own. */
-export function isLinkedAttackerIdle(state: LinkedState): boolean {
-  return state === LinkedState.Idle;
+export function isLinkedAttackerIdle(state: HoldState): boolean {
+  return state === HoldState.Idle;
 }
 
 /** The attack has ended or never began. */
-export function isLinkedAttackOver(state: LinkedState): boolean {
-  return state === LinkedState.Released || state === LinkedState.Idle;
+export function isLinkedAttackOver(state: HoldState): boolean {
+  return state === HoldState.Released || state === HoldState.Idle;
 }

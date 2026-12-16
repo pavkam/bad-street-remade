@@ -1,8 +1,8 @@
 import { GameParameters } from '../../parameters.js';
 import { moves } from './moves.js';
-import { Interruption, linkedOf } from '../../entities/pool.js';
+import { Interruption, partnerOf } from '../../entities/pool.js';
 import { Impact, SpawnBehavior } from '../action.js';
-import type { ActorFrame, ActorSequence, LinkedSpawn, Starts } from '../actor.js';
+import type { ActorFrame, ActorSequence, LaunchedSpawn, Starts } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
@@ -55,7 +55,7 @@ export class KarateGuyActor extends CombatantActor {
 
   protected *patrol(): ActorSequence {
     for (;;) {
-      this.face('linked');
+      this.face('partner');
       yield* this.walk();
       yield* this.walk();
       yield* this.walk();
@@ -81,9 +81,9 @@ export class KarateGuyActor extends CombatantActor {
       this.face('reverse');
     }
 
-    this.face('linked');
+    this.face('partner');
     yield* this.walk();
-    this.face('linked');
+    this.face('partner');
     yield* this.walk();
     yield this.refresh();
   }
@@ -118,7 +118,7 @@ export class KarateGuyActor extends CombatantActor {
 
   /** A blast that cannot spawn leaves the fighter rolling at the player until a reaction takes over. */
   private *fireBlast(
-    blast: LinkedSpawn,
+    blast: LaunchedSpawn,
     release: ActorFrame,
     followThrough: ActorFrame,
   ): ActorSequence {
@@ -156,7 +156,7 @@ export class KarateGuyActor extends CombatantActor {
   /** Use the target’s last selected action, even while a new request is pending. */
   linkedActorAllowsFollowup(): boolean {
     return (
-      this.game.actors.get(linkedOf(this.state).slot)?.control.lastSelection
+      this.game.actors.get(partnerOf(this.state).slot)?.control.lastSelection
         ?.allowsLinkedFollowup ?? true
     );
   }
