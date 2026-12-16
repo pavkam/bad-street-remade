@@ -3,6 +3,8 @@ import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from './hud-layout
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { GameParameters } from '../parameters.js';
 import { requiredAt } from '../encoding.js';
+import { Ink } from '../rendering/palette.js';
+import { TileGrid } from '../rendering/video-format.js';
 import type { Score } from '../session/score-value.js';
 import {
   drawScore,
@@ -97,14 +99,18 @@ export class HudView {
 
   /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
   copyClockToTimeBonus(): void {
-    const { hudShown, primaryTiles } = this.game.renderer;
-    const shown = hudShown.clockTiles();
+    const { at } = hudLayout.timeBonusDigits;
 
-    for (let digit = hudLayout.timer.digits - 1; digit >= 0; digit--) {
-      primaryTiles[hudLayout.timeBonusDigits.at + digit] = requiredAt(shown, digit);
-    }
-
-    this.game.invalidateTiles(hudLayout.timeBonusDigits.dirty);
+    this.game.renderer.backdrop.show(
+      [
+        {
+          column: at % TileGrid.Columns,
+          row: Math.floor(at / TileGrid.Columns),
+          glyphs: this.game.renderer.hudShown.clockTiles(),
+        },
+      ],
+      Ink.yellow,
+    );
   }
 
   /** The menu leaves the rows holding the title's second half in the blank ink. */
