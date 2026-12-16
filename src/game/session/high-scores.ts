@@ -131,47 +131,37 @@ export class HighScores {
   async collectHighScoreName(rank: number, services: HighScoreServices): Promise<NameEntry> {
     // The rank comes from `insertHighScore` (below the table's rows), so the row exists.
     const typing = new NameEntry(rank, requiredAt(this.entries, rank));
-    let finished = false;
 
     this.nameEntry = typing;
+    this.drawCursor(typing);
+    await this.blinkUntilKeysReleased(services);
 
-    while (!finished) {
-      this.drawCursor(typing);
-      await this.blinkUntilKeysReleased(services);
-
-      for (;;) {
-        typing.idlePolls++;
-
-        // The name is taken as typed once the player has been idle this long; any key restarts the wait.
-        if (typing.idlePolls === GameParameters.highScores.nameEntryIdlePolls) {
-          finished = true;
-          break;
-        }
-
-        if (services.readFire()) {
-          finished = true;
-          break;
-        }
-
-        await this.blinkHighScoreNameEntry(services);
-        const key = services.readNameKey();
-
-        if (key === undefined) {
-          continue;
-        }
-
-        typing.idlePolls = 0;
-        const result = typing.press(key);
-
-        if (result === 'ignored') {
-          // A key that changes nothing still restarts the wait, and is waited out like any other.
-          await this.blinkUntilKeysReleased(services);
-          continue;
-        }
-
-        finished = result === 'finished';
+    // The name is taken as typed once the player has been idle this long; any key restarts the wait.
+    while (++typing.idlePolls !== GameParameters.highScores.nameEntryIdlePolls) {
+      if (services.readFire()) {
         break;
       }
+
+      await this.blinkHighScoreNameEntry(services);
+      const key = services.readNameKey();
+
+      if (key === undefined) {
+        continue;
+      }
+
+      typing.idlePolls = 0;
+      const result = typing.press(key);
+
+      if (result === 'finished') {
+        break;
+      }
+
+      // The original redraws the cursor after an edit only; a key that changed nothing is just waited out.
+      if (result === 'edited') {
+        this.drawCursor(typing);
+      }
+
+      await this.blinkUntilKeysReleased(services);
     }
 
     this.finishName(typing);
