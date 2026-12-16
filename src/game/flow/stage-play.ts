@@ -41,7 +41,7 @@ type LifecycleOutcome = FlowStep | 'restart-stage' | 'demo-over';
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 type StagePlayContext = Pick<
   BadstrGame,
-  | 'actions'
+  | 'actorServices'
   | 'boundary'
   | 'waitWithSceneUpdates'
   | 'renderFrame'
@@ -167,7 +167,7 @@ export class StagePlay {
     const entryColumn = this.state.background.enterStreet(street);
 
     this.state.stage.advanceEncounters();
-    this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
+    this.state.actionFrames.advanceEntityActionFrames(this.game.actorServices);
     this.state.frames.showSelectedPoses();
     this.state.entities.actorsMovedSincePicture = true;
     const firstPlayableColumn = this.state.camera.beginPrefill(entryColumn);
@@ -319,7 +319,7 @@ export class StagePlay {
 
   /** After a frame is shown: advance the actions and sprite frames and choose the next actions. */
   private prepareNextFrame(): void {
-    this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
+    this.state.actionFrames.advanceEntityActionFrames(this.game.actorServices);
     this.state.frames.showSelectedPoses();
     this.state.entities.actorsMovedSincePicture = true;
     this.state.actors.prepareActions();
