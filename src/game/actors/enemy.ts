@@ -11,7 +11,7 @@ import {
   type EntryPosition,
   type EntrySide,
 } from '../entities/entry.js';
-import type { ActorSize } from '../entities/street-room.js';
+import { ActorSize } from '../entities/street-room.js';
 import type { ActorInteraction } from './actor.js';
 import type { ActorFamily, ActorKind } from './families.js';
 import type { HitDefinition } from './interactions.js';
@@ -55,7 +55,12 @@ interface KindDeclaration<Poses extends string, Hits extends string, Cues extend
    * the name of its spawn and the prefix of its cues (`<name>-thud`).
    */
   readonly name: string;
-  readonly size: ActorSize;
+  /**
+   * How much of the street it needs. An enemy that states none is an ordinary figure, one of two
+   * that fit; a picture wider than its size holds is refused when the game is built (`checkFamilies`).
+   * What it makes beside itself states its size.
+   */
+  readonly size?: ActorSize;
   /** Its poses, by name (each states only what its picture cannot tell), or a sheet built elsewhere. */
   readonly poses: Readonly<Record<Poses, PoseDraft>> | PoseSheet<Poses>;
   /** The poses of a fighter; the reactions it does not state take them. Only with poses stated here. */
@@ -160,7 +165,11 @@ function kindOf<Poses extends string, Hits extends string, Cues extends string>(
   });
 
   return {
-    kind: { actor, size: declaration.size, ...(isSheet(poses) ? {} : { poses: sheet }) },
+    kind: {
+      actor,
+      size: declaration.size ?? ActorSize.Ordinary,
+      ...(isSheet(poses) ? {} : { poses: sheet }),
+    },
     hits: declaration.hits ?? {},
     cues:
       built === undefined
@@ -182,7 +191,9 @@ export function companion<
   const Poses extends string,
   const Hits extends string = never,
   const Cues extends string = never,
->(declaration: KindDeclaration<Poses, Hits, Cues> & Entrance): Companion {
+>(
+  declaration: KindDeclaration<Poses, Hits, Cues> & Entrance & { readonly size: ActorSize },
+): Companion {
   const { health, timeoutSeconds, entry = ENTER_AT_OWNER } = declaration;
 
   return {
