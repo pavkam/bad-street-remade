@@ -150,9 +150,8 @@ async function highScores() {
       let polls = 0;
       let lastKey;
       const services = {
-        invalidate() {},
         async renderFrame() {},
-        loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color, () => {}),
+        loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
         async waitWithSceneUpdates() {
           return false;
         },
