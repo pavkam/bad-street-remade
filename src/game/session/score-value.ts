@@ -7,7 +7,7 @@ import { DECIMAL_BASE } from '../encoding.js';
  * byte. For every operand the game feeds it but one, that is plain addition modulo a million
  * (proved over every score and every award by tests/score-places.test.mjs, against the byte-wise
  * form kept in tests/adapters/bcd-score.mjs). The exception, the time bonus's extra-life corner, is
- * the named rule `EXTRA_LIFE_IN_TIME_BONUS_POINTS` in score.ts.
+ * the named rule `LivesBarRedrawRule` in score.ts (its points are `GameParameters.timeBonus.extraLifePoints`).
  */
 export type Score = number;
 
@@ -35,15 +35,13 @@ export function placesOf(score: Score): number[] {
   );
 }
 
-/**
- * The two bands of the score in which a life is awarded: 50,000 to 59,999 and 100,000 to 109,999.
- */
-const EXTRA_LIFE_BANDS: readonly (readonly [number, number])[] = [
-  [50_000, 59_999],
-  [100_000, 109_999],
-];
+/** A band of scores in which a life is awarded: its first and last points. */
+export interface ExtraLifeBand {
+  readonly first: number;
+  readonly last: number;
+}
 
-/** Whether the score is in a band where a life is awarded (see `EXTRA_LIFE_BANDS`). */
-export function isInExtraLifeBand(score: Score): boolean {
-  return EXTRA_LIFE_BANDS.some(([first, last]) => score >= first && score <= last);
+/** Whether the score is in one of the bands where a life is awarded (`GameParameters.player.extraLifeBands`). */
+export function isInExtraLifeBand(score: Score, bands: readonly ExtraLifeBand[]): boolean {
+  return bands.some(({ first, last }) => score >= first && score <= last);
 }
