@@ -29,7 +29,6 @@ export const sheet = poseSheet(
     reel: 'ThrowCrouch',
     head: 'Strike',
   },
-  undefined,
   { common: { anchor: 48, hurt: body(Span.broad, Band.low) } },
 );
 

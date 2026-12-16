@@ -114,7 +114,7 @@ All of it is in world units, whatever resolution the pictures are drawn at.
   heights differ, all listed there).
 
 A sheet states the resolution of its pictures once, as the `artScale` option of `poseSheet`
-(`poseSheet(folder, poses, reactions, pictures, { artScale: 2 })`): a whole number, 1 by default.
+(`poseSheet(folder, poses, reactions, { pictures, artScale: 2 })`): a whole number, 1 by default.
 1 is the resolution of the shipped pictures (one bitmap pixel for two world units each way), 2 is
 a picture drawn twice as large (one pixel for one unit), 4 four times. The sheet derives the width
 and height from the bitmap's size (a size that is not a whole number of units is refused), and the
@@ -141,7 +141,7 @@ A new enemy with new pictures brings its sheet and its bitmaps itself; nothing i
 
 ```js
 const pictures = await readPictureFolder('tests/assets/hopper'); // tools/picture-folder.mjs: every .png below it, decoded, by name ('hopper/stand')
-const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, pictures);
+const hopperSheet = poseSheet('hopper', { StepWide: { anchor: 10, hurt: BODY }, Stand: { ... }, /* ... */ }, { stance: 'StepWide', /* ... */ }, { pictures });
 
 const HOPPER = {
   kinds: { hopper: { actor: HopperActor, size: ActorSize.Ordinary, poses: hopperSheet } },
@@ -150,7 +150,7 @@ const HOPPER = {
 };
 ```
 
-- `poseSheet(folder, poses, reactions, pictures)` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.png`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a frame that draws nothing is `picture: NO_PICTURE` (conventionally named `Hidden`) and has no bitmap.
+- `poseSheet(folder, poses, reactions, { pictures })` reads the width and height of each pose's bitmap from the decoded `pictures`, so `drawn` is the bitmap's; `folder` and the pose name give the file (`StepWide` in the folder `hopper` is the file `step-wide.png`, kebab-case, and its picture is named `hopper` + `/` + that). Two poses may share a picture (`picture: 'Hurt'`), and a frame that draws nothing is `picture: NO_PICTURE` (conventionally named `Hidden`) and has no bitmap.
 - A kind has `poses` (its own sheet) **or** `sheet` (the name of the kind whose sheet it wears), never both. The shipped sheets keep their kinds and are the same objects in every game.
 - A sheet that the shared hit reactions and the standard exit play must declare the reaction roles (section 1): `stance`, `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head`, `flinch`. A kind that lacks one throws, naming it, the first time the reaction runs.
 - The family's `pictures` are exactly the bitmaps its own sheets name. A pose whose picture is missing, a picture no pose names and a picture named like a shipped one are errors that name the sheet and the file when the game is built (`checkFamilies`).
