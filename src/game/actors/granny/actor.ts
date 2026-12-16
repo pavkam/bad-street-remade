@@ -86,7 +86,7 @@ export class GrannyActor extends CombatantActor {
 
     this.setInterruption(Interruption.ByNothing);
 
-    if (this.replaceAsset(move.liftOffVariant)) {
+    if (this.changeSize(move.liftOffSize)) {
       yield* this.liftOff(move);
     }
 
@@ -105,7 +105,7 @@ export class GrannyActor extends CombatantActor {
 
     yield* this.presentFrames(move.descent);
 
-    this.replaceAsset(move.restoreVariant);
+    this.changeSize(move.restoreSize);
   }
 
   protected *walk(): ActorSequence {

@@ -23,7 +23,7 @@ function victimIn(impact) {
   actor.state.linked = player;
   player.linkedState = LinkedState.Selected;
 
-  for (const name of ['refresh', 'face', 'leaveAtScreenEdge', 'replaceAsset']) {
+  for (const name of ['refresh', 'face', 'leaveAtScreenEdge', 'changeSize']) {
     const original = actor[name].bind(actor);
 
     actor[name] = (...args) => {
@@ -79,5 +79,5 @@ test('a transformed hit whose link is idle restores the artwork, not the spin th
 
   update(victim, LinkedState.Idle);
   assert.equal(victim.calls.includes('leaveAtScreenEdge'), false);
-  assert.equal(victim.calls[0], 'replaceAsset');
+  assert.equal(victim.calls[0], 'changeSize');
 });

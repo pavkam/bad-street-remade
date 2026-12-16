@@ -82,6 +82,6 @@ test('a picture wider than the variant of its kind is an error naming it, its si
   assert.doesNotThrow(() => checkFamilies([...FAMILIES, stomper]));
   assert.throws(
     () => checkFamilies([...FAMILIES, tooWide]),
-    /stomper\/stand\.bmp \(pose Stand\) is 80 units wide, but the artwork variant of its kind holds 48/,
+    /stomper\/stand\.bmp \(pose Stand\) is 80 units wide, but the size of its kind holds 48/,
   );
 });
