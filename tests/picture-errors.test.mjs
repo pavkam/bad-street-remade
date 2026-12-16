@@ -101,11 +101,18 @@ test('a picture that is not an 8-bit indexed PNG is refused with its name', () =
   // The header chunk's bit depth (byte 24) is 4 instead of 8.
   refuses(FIRST_SPRITE, (bytes) => field(bytes, 24, 4, 1), /8-bit indexed PNG/));
 
-test('a pixel that is not a colour of the game is refused with its name', () =>
+test('a colour that is not in the palette of the file is refused with its name', () =>
   refuses(
     FIRST_SPRITE,
-    redrawn(FIRST_SPRITE, { pixel: 40 }),
-    /The pixel at column 0, row 0 is index 40; the game draws with the indices 0 to 15/,
+    (bytes) => {
+      const picture = decodeIndexedPng(bytes, 'x');
+
+      // A palette of sixteen colours cannot colour a pixel of index 40 (or the transparent 255).
+      picture.pixels[0] = 40;
+
+      return encodeIndexedPng({ ...picture, palette: picture.palette.slice(0, 16) });
+    },
+    /A pixel is index 255, the palette has 16 colours/,
   ));
 
 test('a sprite saved with another palette is refused with its name', () =>
