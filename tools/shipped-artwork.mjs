@@ -5,8 +5,6 @@ import { checkGameColours, gamePalette } from './game-palette.mjs';
 import { decodeIndexedPng, PictureError } from './indexed-png.mjs';
 import { PicturePacker, picturesModule } from './picture-pack.mjs';
 
-/** The colours the title picture names: the game's sixteen. */
-const TITLE_COLOURS = 16;
 const TITLE_FILE = 'assets/graphics/title.png';
 const FONT_FILE = 'assets/graphics/font.png';
 const SPLASH_FILE = 'assets/graphics/splash.png';
@@ -22,9 +20,6 @@ async function bitmapNames(directory) {
     .map((file) => file.slice(0, -'.png'.length).split(sep).join('/'))
     .sort();
 }
-
-/** The colours a glyph picture names: its background and its shape. */
-const FONT_COLOURS = 2;
 
 /** Glyph cells per row of `font.png`. */
 export const FONT_SHEET_COLUMNS = 16;
@@ -90,7 +85,6 @@ function fontGlyphs(sheet, font, tileSize) {
       width: tileSize,
       height: tileSize,
       pixels,
-      palette: sheet.palette.slice(0, FONT_COLOURS),
     };
   });
 }
@@ -104,7 +98,7 @@ function titlePicture(picture, file, size) {
     );
   }
 
-  return { ...picture, palette: picture.palette.slice(0, TITLE_COLOURS) };
+  return picture;
 }
 
 /**
@@ -172,9 +166,9 @@ export async function shippedArtwork(root, spriteFiles) {
   );
 
   const splashPixels = packer.addPixels(splash.pixels);
-  const { data, palettes } = packer.finish();
+  const { data } = packer.finish();
 
-  return { data, palettes, glyphs, sprites, splash: splashPixels, title };
+  return { data, glyphs, sprites, splash: splashPixels, title };
 }
 
 /** The esbuild plugin that serves `badstr:artwork`: the shipped pictures, decoded when the game is built. */
