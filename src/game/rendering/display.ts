@@ -37,11 +37,18 @@ function paintPicture(
   const height = Picture.Height;
   const length = width * height * Picture.RgbaChannels;
   const pixels = reuse?.length === length ? reuse : new Uint8ClampedArray(length);
+  // One 32-bit write per pixel. The table holds each colour's four bytes as they lie in memory, so
+  // the bytes written are the same whatever the machine's byte order.
+  const table = new Uint32Array(colors.length);
 
-  for (let index = 0; index < width * height; index++) {
-    const color = requiredAt(colors, requiredAt(indices, index));
+  for (const [entry, color] of colors.entries()) {
+    new Uint8Array(table.buffer).set(color, entry * Picture.RgbaChannels);
+  }
 
-    pixels.set(color, index * Picture.RgbaChannels);
+  const words = new Uint32Array(pixels.buffer, pixels.byteOffset, width * height);
+
+  for (let index = 0; index < words.length; index++) {
+    words[index] = requiredAt(table, requiredAt(indices, index));
   }
 
   return { width, height, pixels };
