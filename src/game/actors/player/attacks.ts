@@ -1,6 +1,7 @@
 import { moves } from './moves.js';
 import { ActorSignal, Interruption, LinkedState } from '../action.js';
 import type { ActorSequence } from '../actor.js';
+import { descendFromKick, riseForKick, swing } from './movement.js';
 import type { PlayerActor } from './actor.js';
 
 /** Player attacks: the strikes of every level and the measures they use on their target. */
@@ -197,14 +198,14 @@ export class PlayerAttackMoves {
     yield* this.player.presentFrames(move.launch);
 
     // The player's vertical position is raised by a fixed height step while the kick can hit.
-    this.player.movementMoves.riseForKick();
+    riseForKick(this.player);
 
     for (const frame of move.kick) {
       yield this.player.presentFrame(frame);
       this.player.strike(move.hit);
     }
 
-    this.player.movementMoves.descendFromKick();
+    descendFromKick(this.player);
 
     yield* this.player.presentFrames(move.descent);
 
@@ -224,7 +225,7 @@ export class PlayerAttackMoves {
       return;
     }
 
-    yield* this.player.movementMoves.swing(move, move.firstSwing);
+    yield* swing(this.player, move, move.firstSwing);
 
     for (;;) {
       this.player.face('forward');
@@ -234,7 +235,7 @@ export class PlayerAttackMoves {
         break;
       }
 
-      yield* this.player.movementMoves.swing(move, move.nextSwing);
+      yield* swing(this.player, move, move.nextSwing);
 
       if (!this.player.reactionMoves.compareFacingAdjustedPlayerCommand()) {
         break;
