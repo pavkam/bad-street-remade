@@ -126,7 +126,7 @@ renderer draws artScale 1 only for now and refuses a sheet with another, with an
 A pose is an object: `sheet.poses.WalkWide` is the mafioso's, with its picture, anchor, hurt box and drawn size. A step shows exactly that object, wherever the actor's own sheet is.
 
 A sheet that takes part in the shared hit reactions declares which of its poses plays each
-`ReactionRole`, as the third argument of `poseSheet`. A fighter (a `CombatantActor`) needs eight: `stance`,
+`ReactionRole`, as the third argument of `poseSheet`. A new fighter states three poses in the option `fighter: { stand, hurt, fallen }` and only the roles that differ (the Stomper: `{ walkSecond: 'Walk' }`); the rest follow (`stance` and the steps of the walk are `stand`; `recoil`, `reel`, `head` and `flinch` are `hurt`; `grounded` is `fallen`). A shipped sheet states all of them. A fighter (a `CombatantActor`) needs eight: `stance`,
 `walkSecond`, `walkThird`, `recoil`, `grounded`, `reel`, `head` and `flinch` (several roles may name the same pose);
 `walkFourth` only when its walk has four poses; the other roles belong to thrown things, the scalper and the
 motorcyclist (`ReactionRole` in `pose-sheet.ts`). The shared moves name the role and `poseOf`
