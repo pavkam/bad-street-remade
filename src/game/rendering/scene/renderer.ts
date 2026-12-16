@@ -15,6 +15,7 @@ import type { VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 import { heldCellList } from './held-cells.js';
+import { HudShown } from '../../ui/hud-shown.js';
 import { INITIAL_POSE } from '../../actors/sheets.js';
 import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -90,6 +91,8 @@ export class SceneRenderer {
   private readonly heldMask = new Uint8Array(TILE_PLANE_CELLS);
   private readonly heldGlyphs = new Uint8Array(TILE_PLANE_CELLS);
   private readonly heldInks = new Uint8Array(TILE_PLANE_CELLS);
+  /** What the status panel shows of the clock (see `HudShown`); rebuilt with the panel. */
+  readonly hudShown = new HudShown();
   /** What each slot drew last frame (see `SpriteMemory`). */
   spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
     role: undefined,
