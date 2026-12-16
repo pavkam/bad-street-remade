@@ -1,0 +1,55 @@
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+import { pictureFolder } from './picture-folder.mjs';
+import { shippedArtworkPlugin } from './shipped-artwork.mjs';
+
+export const root = fileURLToPath(new URL('..', import.meta.url));
+export const inRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
+
+/** The modules the build generates under dist/ and the page imports in place of the typed stubs. */
+export const GENERATED = {
+  score: inRoot('dist/game/audio/compiled-score.js'),
+  shippedScore: inRoot('dist/game/audio/compiled-score.shipped.js'),
+  streetPictures: inRoot('dist/game/rendering/scene/compiled-street-art.js'),
+  spriteSizes: inRoot('dist/game/actors/shared/compiled-sprite-sizes.js'),
+};
+
+export const bundleOptions = {
+  bundle: true,
+  format: 'esm',
+  target: 'es2022',
+  sourcemap: true,
+  logLevel: 'info',
+  absWorkingDir: root,
+};
+
+/**
+ * Bundles a page's entry module (a TypeScript file below src/) into one browser module: the
+ * shipped artwork and score, and the pictures of each family folder, `{ name: directory }`, as
+ * `import pictures from 'badstr:pictures:<name>'`. Needs the generated modules of `npm run build`.
+ */
+export async function bundlePage({ entry, outfile, pictureFolders = {}, spriteFiles }) {
+  await build({
+    ...bundleOptions,
+    entryPoints: [entry],
+    plugins: [
+      shippedArtworkPlugin(root, spriteFiles),
+      ...Object.entries(pictureFolders).map(([name, directory]) => pictureFolder(name, directory)),
+      {
+        name: 'authored-content',
+        setup(builder) {
+          builder.onResolve({ filter: /^\.\/compiled-street-art\.js$/ }, () => ({
+            path: GENERATED.streetPictures,
+          }));
+          builder.onResolve({ filter: /compiled-sprite-sizes\.js$/ }, () => ({
+            path: GENERATED.spriteSizes,
+          }));
+          builder.onResolve({ filter: /^\.\/compiled-score\.js$/ }, () => ({
+            path: GENERATED.shippedScore,
+          }));
+        },
+      },
+    ],
+    outfile,
+  });
+}
