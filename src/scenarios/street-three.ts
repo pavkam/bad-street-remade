@@ -2,7 +2,7 @@ import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { PARK_FENCE } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
 import { karateGuy } from '../game/actors/karate/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
@@ -52,37 +52,37 @@ const landmarks = {
 
 /** The first stretch, up to the first checkpoint fight. */
 const opening: Stretch = function* (scene) {
-  yield scene.spawn(mafioso, 'First rushing mafioso', rushFromRight);
-  yield scene.spawn(mafioso, 'Second rushing mafioso', rushFromLeft);
+  yield scene.spawn(mafioso.cast, 'First rushing mafioso', rushFromRight);
+  yield scene.spawn(mafioso.cast, 'Second rushing mafioso', rushFromLeft);
   yield* arriveAt(scene, landmarks.scalperPair);
   yield scene.spawn(scalper, 'Scalper');
-  yield scene.spawn(mafioso, 'Scalper escort', rushFromRight);
+  yield scene.spawn(mafioso.cast, 'Scalper escort', rushFromRight);
   yield* arriveAt(scene, landmarks.grannyPatrol);
-  yield scene.spawn(mafioso, 'Patrol', patrolFromRight);
+  yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
   yield scene.spawn(granny, 'Granny with patrol', fromRight);
   yield* arriveAt(scene, landmarks.returningGranny);
   yield scene.spawn(granny, 'Returning granny', fromLeft);
-  yield scene.spawn(mafioso, 'Granny escort', fromRight);
+  yield scene.spawn(mafioso.cast, 'Granny escort', fromRight);
   yield* arriveAt(scene, landmarks.checkpointGuards);
   scene.pauseScrolling();
-  yield scene.spawn(mafioso, 'First checkpoint guard', rushFromRight);
-  yield scene.spawn(mafioso, 'Second checkpoint guard', rushFromLeft);
-  yield scene.waitForEnemies(mafioso, 'Clear the left facing mafioso', fromRight);
+  yield scene.spawn(mafioso.cast, 'First checkpoint guard', rushFromRight);
+  yield scene.spawn(mafioso.cast, 'Second checkpoint guard', rushFromLeft);
+  yield scene.waitForEnemies(mafioso.cast, 'Clear the left facing mafioso', fromRight);
   scene.resumeAtNextCheckpoint();
 };
 
 /** From the first checkpoint to the karate fight. */
 const secondEncounter: Stretch = function* (scene) {
-  yield scene.spawn(mafioso, 'Checkpoint rush', rushFromRight);
+  yield scene.spawn(mafioso.cast, 'Checkpoint rush', rushFromRight);
   yield scene.spawn(bulldog, 'Bulldog');
   yield* arriveAt(scene, landmarks.bulldogPatrol);
-  yield scene.spawn(mafioso, 'Patrol', patrolFromRight);
+  yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
   yield scene.spawn(bulldog, 'Patrol bulldog');
   yield* arriveAt(scene, landmarks.rushingMafioso, bulldog);
-  yield scene.spawn(mafioso, 'Rushing mafioso', slowFromRight);
+  yield scene.spawn(mafioso.cast, 'Rushing mafioso', slowFromRight);
   yield* arriveAt(scene, landmarks.grannyPair);
   yield scene.spawn(granny, 'Granny', fromRight);
-  yield scene.spawn(mafioso, 'Granny escort', patrolFromRight);
+  yield scene.spawn(mafioso.cast, 'Granny escort', patrolFromRight);
   yield* arriveAt(scene, landmarks.scalperAndBulldog);
   yield scene.spawn(scalper, 'Scalper');
   yield scene.spawn(bulldog, 'Bulldog with scalper');
@@ -97,11 +97,11 @@ const secondEncounter: Stretch = function* (scene) {
 /** From the second checkpoint to the end gate. */
 const finalEncounter: Stretch = function* (scene) {
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(mafioso, 'First mafioso', fromRight);
-  yield scene.spawn(mafioso, 'Slow approach', slowFromLeft);
+  yield scene.spawn(mafioso.cast, 'First mafioso', fromRight);
+  yield scene.spawn(mafioso.cast, 'Slow approach', slowFromLeft);
   yield scene.spawn(granny, 'Granny', fromLeft);
   do {
-    yield scene.spawn(mafioso, 'Mafioso wave', rushFromRight);
+    yield scene.spawn(mafioso.cast, 'Mafioso wave', rushFromRight);
   } while (yield scene.repeatThrough(landmarks.finalKarateGuy));
 
   scene.triggerEnemyTimeouts();
