@@ -137,7 +137,8 @@ export class PlayerSession {
   savedPlayerCountBeforeDemo = 0;
   /** Whole seconds left on the stage clock; the panel shows them as three decimal digits. */
   stageSecondsRemaining = 0;
-  stageTimerTickCountdown = 0;
+  /** Updates left until the stage clock shows the next second; reloaded when it reaches zero. */
+  updatesToNextStageSecond = 0;
   furthestStreetId = 0;
   /** Polls the title menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
   menuIdlePolls = 0;
@@ -174,7 +175,7 @@ export class PlayerSession {
     this.activePlayerOrdinal = PlayerOrdinal.None;
     this.savedPlayerCountBeforeDemo = 0;
     this.stageSecondsRemaining = 0;
-    this.stageTimerTickCountdown = 0;
+    this.updatesToNextStageSecond = 0;
     this.furthestStreetId = 0;
     this.menuIdlePolls = 0;
     this.demoPollsLeft = 0;
@@ -241,29 +242,39 @@ export class PlayerSession {
 
   /** Updates pass: the countdown to the next stage-clock second runs down, to zero and no further. */
   advanceStageClock(updates: number): void {
-    this.stageTimerTickCountdown = Math.max(0, this.stageTimerTickCountdown - updates);
+    this.updatesToNextStageSecond = Math.max(0, this.updatesToNextStageSecond - updates);
   }
 
-  tickStageClock(finishTick: () => void): void {
+  /** Each update: a second is up when the countdown reaches zero; the clock is then drawn again. */
+  updateStageClock(redraw: () => void): void {
     if (this.mode.kind === 'attract') {
       return;
     }
 
-    if (this.stageTimerTickCountdown === 0) {
-      this.stageTimerTickCountdown = GameParameters.stage.updatesPerClockSecond;
-
-      if (this.stageSecondsRemaining !== 0) {
-        this.stageSecondsRemaining--;
-      } else {
-        const { player } = this.game.entities;
-
-        if (player.health > 0) {
-          player.health--;
-        }
-      }
+    if (this.updatesToNextStageSecond === 0) {
+      this.updatesToNextStageSecond = GameParameters.stage.updatesPerClockSecond;
+      this.passStageSecond();
     }
 
-    finishTick();
+    redraw();
+  }
+
+  /**
+   * A stage second passes: the clock runs down, and once it shows zero, time has run out and each
+   * further second costs the player one point of health, until none is left.
+   */
+  private passStageSecond(): void {
+    if (this.stageSecondsRemaining !== 0) {
+      this.stageSecondsRemaining--;
+
+      return;
+    }
+
+    const { player } = this.game.entities;
+
+    if (player.health > 0) {
+      player.health--;
+    }
   }
 
   initializeStageTimerDigits(markDirty: () => void, drawDigits: () => void): void {
