@@ -1,5 +1,4 @@
 import { requiredAt } from '../encoding.js';
-import { highScoreTable } from '../ui/screen-text.js';
 import { NAME_LENGTH } from './name-entry.js';
 import { compareScores, type Score, scoreFromPoints } from './score-value.js';
 
@@ -32,12 +31,6 @@ export class HighScoreTable {
     score: scoreFromPoints(points),
     name,
   }));
-
-  constructor() {
-    if (this.rows.length !== highScoreTable.ranks) {
-      throw new RangeError(`The table has ${String(highScoreTable.ranks)} ranks`);
-    }
-  }
 
   /** The best score, which the HUD shows beside the players' scores. */
   get leader(): HighScoreEntry {
