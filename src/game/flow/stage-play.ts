@@ -10,15 +10,13 @@ import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
 import { stageComplete, timeBonus } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
+import { LEAVE_KEY } from '../input/controls.js';
 
 /**
  * What happens after a frame: play goes on, the stage restarts, the game leaves for the menu, or the
  * demo's player is gone and the demo's table is shown before the menu.
  */
 type LifecycleOutcome = FlowStep | 'restart-stage' | 'demo-over';
-
-/** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
-const LEAVE_STAGE_KEY = '1';
 
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 type StagePlayContext = Pick<
@@ -212,7 +210,7 @@ export class StagePlay {
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
     const { session } = this.state;
 
-    if (this.game.pollKey() === LEAVE_STAGE_KEY) {
+    if (this.game.pollKey() === LEAVE_KEY) {
       return 'to-menu';
     }
 
