@@ -41,13 +41,16 @@ export class SceneFrames {
   beginShake(buffers: VideoBuffers, environment: SceneFrameEnvironment): void {
     const { renderer } = this.game;
 
-    renderer.setCurrentRectangle({
-      left: 0,
-      right: Screen.columns,
-      top: Screen.hud.bottom,
-      bottom: toByte(Screen.height - SHAKE_ROWS),
-    });
-    renderer.flushCurrentRectangle(buffers, SHAKE_ROWS);
+    renderer.copyVideoRectangle(
+      buffers,
+      {
+        left: 0,
+        right: Screen.columns,
+        top: Screen.hud.bottom,
+        bottom: toByte(Screen.height - SHAKE_ROWS),
+      },
+      SHAKE_ROWS,
+    );
     environment.present();
   }
 
@@ -55,9 +58,11 @@ export class SceneFrames {
   endShake(buffers: VideoBuffers): void {
     const { renderer } = this.game;
 
-    renderer.clipTop = Screen.hud.bottom;
-    renderer.clipBottom = Screen.height;
-    renderer.flushCurrentRectangle(buffers, 0);
+    renderer.copyVideoRectangle(
+      buffers,
+      { left: 0, right: Screen.columns, top: Screen.hud.bottom, bottom: Screen.height },
+      0,
+    );
   }
 
   /**

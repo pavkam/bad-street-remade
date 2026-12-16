@@ -1,7 +1,6 @@
 /*
- * The scene renderer's state: the tile planes (glyph, colour and edge-mask cells), the clip
- * rectangle a draw works inside, and the work, underlay and video layers the tiles and sprites are
- * painted into. The picture is composed whole each frame (`compose.ts`): the HUD rows from the
+ * The scene renderer's state: the tile planes (glyph, colour and edge-mask cells) and the work,
+ * underlay and video layers the tiles and sprites are painted into. The picture is composed whole each frame (`compose.ts`): the HUD rows from the
  * tile planes, the street from its panorama, then the sprites. What is kept between frames is
  * named here: the invalidation union and the cells whose picture is held, the underlay the street
  * scrolls over, what each slot drew, and the player's origin correction.
@@ -114,10 +113,6 @@ export class SceneRenderer {
   /** The player's origin correction (see `PlayerOrigin`). */
   playerOrigin: PlayerOrigin = { pose: INITIAL_POSE, correction: PLAYER_ORIGIN_CORRECTION };
   profile: DisplayProfile | null = null;
-  clipLeft = 0;
-  clipRight = 0;
-  clipTop = 0;
-  clipBottom = 0;
   /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */
   readonly response = new HitResponse();
 
@@ -201,63 +196,56 @@ export class SceneRenderer {
     this.foregroundColorB = 0;
   }
 
-  setCurrentRectangle(rectangle: TileRectangle): void {
-    this.clipLeft = rectangle.left;
-    this.clipRight = rectangle.right;
-    this.clipTop = rectangle.top;
-    this.clipBottom = rectangle.bottom;
-  }
+  /** Draw the background of `area` (byte columns and rows) into the work rows: tiles above the street, the panorama in it. */
+  drawBackgroundRectangle(buffers: VideoBuffers, area: TileRectangle): void {
+    const right = Math.min(area.right, TileGrid.Columns * TileGrid.SceneTileWidth);
+    const bottom = Math.min(area.bottom, TileGrid.Rows * TileGrid.TileHeight);
 
-  drawBackgroundRectangle(buffers: VideoBuffers): void {
-    this.clipRight = Math.min(this.clipRight, TileGrid.Columns * TileGrid.SceneTileWidth);
-    this.clipBottom = Math.min(this.clipBottom, TileGrid.Rows * TileGrid.TileHeight);
-
-    if (this.clipLeft >= this.clipRight || this.clipTop >= this.clipBottom) {
+    if (area.left >= right || area.top >= bottom) {
       return;
     }
 
     const street = this.street;
 
-    if (street && this.clipBottom > Screen.street.top) {
-      const bottom = this.clipBottom;
-      const top = Math.max(Screen.street.top, this.clipTop);
-
+    if (street && bottom > Screen.street.top) {
       // HUD and the live glyph-255 band finish on row 31.
-      if (this.clipTop < Screen.street.top) {
-        this.clipBottom = Screen.street.top;
-        this.renderTileRectangle(buffers);
+      if (area.top < Screen.street.top) {
+        this.renderTileRectangle(buffers, { ...area, right, bottom: Screen.street.top });
       }
 
-      this.clipBottom = bottom;
-      this.clipLeft = Math.floor(this.clipLeft / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
-      this.clipRight =
-        Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
+      const left = Math.floor(area.left / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
+      const tileRight = Math.ceil(right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
+
       paintStreetRectangle(street, this.parts.camera.viewportLeftUnits, buffers, {
-        left: this.clipLeft * Screen.pixelsPerColumn,
-        right: this.clipRight * Screen.pixelsPerColumn,
-        top,
+        left: left * Screen.pixelsPerColumn,
+        right: tileRight * Screen.pixelsPerColumn,
+        top: Math.max(Screen.street.top, area.top),
         bottom,
       });
 
       return;
     }
 
-    this.renderTileRectangle(buffers);
+    this.renderTileRectangle(buffers, { ...area, right, bottom });
   }
 
-  private renderTileRectangle(buffers: VideoBuffers): void {
-    const row = Math.floor(this.clipTop / TileGrid.TileHeight) * TileGrid.Columns;
+  private renderTileRectangle(buffers: VideoBuffers, area: TileRectangle): void {
+    const row = Math.floor(area.top / TileGrid.TileHeight) * TileGrid.Columns;
 
-    this.cursor.tileLine = this.clipTop % TileGrid.TileHeight;
+    this.cursor.tileLine = area.top % TileGrid.TileHeight;
     this.cursor.tileRow = row;
 
     this.cursor.colorRow = row;
-    const first = Math.floor(this.clipLeft / TileGrid.SceneTileWidth);
-    const last = Math.floor((this.clipRight - 1) / TileGrid.SceneTileWidth);
+    const first = Math.floor(area.left / TileGrid.SceneTileWidth);
+    const last = Math.floor((area.right - 1) / TileGrid.SceneTileWidth);
     const width = last - first + 1;
+    const tiles = {
+      left: first * TileGrid.SceneTileWidth,
+      right: Math.ceil(area.right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth,
+      top: area.top,
+      bottom: area.bottom,
+    };
 
-    this.clipLeft = first * TileGrid.SceneTileWidth;
-    this.clipRight = Math.ceil(this.clipRight / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
     this.cursor.firstTileColumn = first;
     this.cursor.rectangleWidth = width;
 
@@ -278,16 +266,9 @@ export class SceneRenderer {
     }
 
     if (buffers.kind === 'ega') {
-      this.parts.ega.renderEgaRectangleIntoWorkBuffer(buffers);
+      this.parts.ega.renderEgaRectangleIntoWorkBuffer(buffers, tiles);
     } else {
-      this.parts.cga.renderCgaRectangleIntoWorkBuffer(buffers);
-    }
-  }
-
-  /** Show the clip rectangle's work rows in the picture, displaced down by `verticalOffset` for a shake. */
-  flushCurrentRectangle(buffers: VideoBuffers, verticalOffset = 0): void {
-    if (this.clipTop < this.clipBottom && this.clipLeft < this.clipRight) {
-      this.copyVideoRectangle(buffers, verticalOffset);
+      this.parts.cga.renderCgaRectangleIntoWorkBuffer(buffers, tiles);
     }
   }
 
@@ -387,17 +368,17 @@ export class SceneRenderer {
   }
 
   /**
-   * Copy the rectangle's work rows into the visible picture, optionally displaced down for
+   * Copy the work rows of `area` into the visible picture, optionally displaced down for
    * a shake. The rectangle covers whole eight-pixel columns; rows displaced off the bottom of the
    * picture are not shown.
    */
-  copyVideoRectangle(buffers: VideoBuffers, verticalOffset: number): void {
-    const firstTile = Math.floor(this.clipLeft / TileGrid.SceneTileWidth);
-    const lastTileEnd = Math.ceil(this.clipRight / TileGrid.SceneTileWidth);
+  copyVideoRectangle(buffers: VideoBuffers, area: TileRectangle, verticalOffset: number): void {
+    const firstTile = Math.floor(area.left / TileGrid.SceneTileWidth);
+    const lastTileEnd = Math.ceil(area.right / TileGrid.SceneTileWidth);
     const left = firstTile * TileGrid.PixelTileWidth;
     const width = (lastTileEnd - firstTile) * TileGrid.PixelTileWidth;
 
-    for (let line = this.clipTop; line < this.clipBottom; line++) {
+    for (let line = area.top; line < area.bottom; line++) {
       const shown = line + verticalOffset;
 
       if (shown >= Picture.Height) {

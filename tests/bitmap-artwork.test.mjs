@@ -81,7 +81,7 @@ test('glyph and interface artwork matches the original character rows', () => {
 test('a sprite bitmap is painted directly, including transparency, scaling and mirroring', () => {
   const game = new GameComponents();
 
-  Object.assign(game.renderer, { clipLeft: 0, clipRight: 160, clipTop: 0, clipBottom: 200 });
+  const clip = { left: 0, right: 160, top: 0, bottom: 200 };
   const image = {
     width: 2,
     height: 2,
@@ -91,8 +91,11 @@ test('a sprite bitmap is painted directly, including transparency, scaling and m
   const rows = [];
   const placement = { x: 12, y: 50, mirrored: false, rowCount: 2 };
 
-  game.spriteRenderer.paintSprite(image, placement, (spans, layout) =>
-    rows.push({ spans, layout }),
+  game.spriteRenderer.paintSprite(
+    image,
+    placement,
+    (spans, layout) => rows.push({ spans, layout }),
+    clip,
   );
   assert.deepEqual(rows[0], {
     spans: [
@@ -104,8 +107,11 @@ test('a sprite bitmap is painted directly, including transparency, scaling and m
   assert.deepEqual(rows[1].spans, [{ leftPixel: 2, rightPixel: 4, paletteIndex: 3 }]);
   const mirrored = [];
 
-  game.spriteRenderer.paintSprite(image, { ...placement, mirrored: true }, (spans) =>
-    mirrored.push(spans),
+  game.spriteRenderer.paintSprite(
+    image,
+    { ...placement, mirrored: true },
+    (spans) => mirrored.push(spans),
+    clip,
   );
   assert.deepEqual(mirrored[1], [{ leftPixel: 0, rightPixel: 2, paletteIndex: 3 }]);
 });

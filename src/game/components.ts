@@ -119,7 +119,7 @@ export class GameComponents {
     });
     this.ega = new EgaRenderer(this.renderer);
     this.cga = new CgaRenderer(this.renderer);
-    this.spriteRenderer = new SpriteRenderer({ renderer: this.renderer });
+    this.spriteRenderer = new SpriteRenderer();
     this.entities = entities;
     this.cast = new Cast(options.families ?? FAMILIES);
     this.spawns = this.cast.spawns;
