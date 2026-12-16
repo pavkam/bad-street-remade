@@ -62,8 +62,7 @@ export class GameComponents {
    * draws them. The HUD and the high-score table draw through it.
    */
   readonly invalidateTiles: InvalidateTiles = (rectangle) => {
-    this.renderer.setCurrentRectangle(rectangle);
-    this.scene.includeCurrentRectangleInBounds(this.renderer.pendingBounds);
+    this.renderer.invalidate(rectangle);
   };
 
   readonly frames: EntityFrames;
@@ -120,7 +119,7 @@ export class GameComponents {
     });
     this.ega = new EgaRenderer(this.renderer);
     this.cga = new CgaRenderer(this.renderer);
-    this.spriteRenderer = new SpriteRenderer({ renderer: this.renderer });
+    this.spriteRenderer = new SpriteRenderer();
     this.entities = entities;
     this.cast = new Cast(options.families ?? FAMILIES);
     this.spawns = this.cast.spawns;
@@ -225,7 +224,6 @@ export class GameComponents {
     this.scene = new SceneFrames({
       background: this.background,
       camera: this.camera,
-      entities: this.entities,
       renderer: this.renderer,
       renderPreparation: this.renderPreparation,
     });

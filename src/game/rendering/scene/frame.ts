@@ -1,323 +1,82 @@
 /*
  * One frame of the scene, as it appears on screen.
  *
- * The picture has two bands: the HUD rows at the top (score, lives, stamina, timer) and the street
- * below them. Each update the street scrolls with the camera, then every actor's drawn state (its
- * column, row, facing and frame) is compared with what was drawn last time. An actor that changed
- * gets a repaint box around its old and new pictures, and boxes that touch merge. Each band is then
- * repainted: the background for the box comes from the cache or the tiles, the sprites are drawn
- * over it back to front, and the box is copied to the visible picture. The shake of a hit response
- * (`beginShake`, `endShake`) moves the street down a few rows; when to shake, the noise and the
- * pacing of the frame belong to the frame loop (controller.ts). `renderer.ts` keeps the state these
- * steps share; `sprite-composition.ts` draws the sprites of one rectangle.
+ * Each update the camera advances and the street's underlay scrolls with it, then the whole picture
+ * is composed (`compose.ts`): the HUD rows, the street, and every entity's sprite over them. The
+ * shake of a hit response (`beginShake`, `endShake`) moves the street down a few rows; when to
+ * shake, the noise and the pacing of the frame belong to the frame loop (controller.ts).
+ * `renderer.ts` keeps the state these steps share.
  */
 import { Screen } from '../screen.js';
-import { toPixels } from '../../world/projection.js';
+import { composePicture } from './compose.js';
 import { EDGE_MASK } from './edge-mask.js';
-import { ActorSize, isSize } from '../../entities/street-room.js';
-import { ENTITY_CAPACITY } from '../../entities/entity-slots.js';
-import { Facing } from '../../entities/motion-rules.js';
-import { composeEntitySprites, repaintEntityFromCache } from './sprite-composition.js';
-import {
-  EMPTY_BOX,
-  type EntityRenderView,
-  EVEN_ROW_MASK,
-  SPRITE_DRAW_ORDER,
-  SPRITE_MARGIN_COLUMNS,
-  SPRITE_MARGIN_ROWS,
-} from './view.js';
+import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
 
-import type { TileRectangle } from '../tiles.js';
-import { requiredAt, toByte } from '../../encoding.js';
-import { SCENE_BACKGROUND_COLOR } from './setup.js';
-
-import { UNINITIALIZED_POSE_GEOMETRY } from '../../actors/sheets.js';
-import { type Entity, type EntityPool, heldWidth } from '../../entities/pool.js';
-import { LANE_BAND_HEIGHT } from '../../world/playfield.js';
 import type { BackgroundWorld } from '../../world/background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { RenderPreparation } from './render-preparation.js';
 import type { SceneRenderer } from './renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { VideoBuffers } from '../video-buffers.js';
 
 /** The rows the frame shake displaces. */
 const SHAKE_ROWS = 4;
-/** A camera step moves the scene by four byte columns. */
-const SCROLL_COLUMNS = 4;
-/** Palette entries the scene starts each update with (background, then the two foregrounds). */
-const SCENE_FOREGROUND_A_COLOR = 1;
-const SCENE_FOREGROUND_B_COLOR = 0;
-
-/** An entity x of eight scene units is four byte columns of the playfield. */
-const SCENE_UNITS_PER_COLUMN = 8;
-const COLUMN_UNITS = 4;
-
-/** The entity-view column of a world x: four-unit byte columns, counted across both pages. */
-function viewColumn(worldX: number): number {
-  return Math.floor(worldX / SCENE_UNITS_PER_COLUMN) * COLUMN_UNITS;
-}
-
-/** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
-const PLAYER_POSE_ORIGIN_CORRECTION = 8;
-
-/** The last entity slot is the street prop, which is placed from a background region. */
-const PROP_SLOT = 4;
-
-/** What a view remembers of the entity it last drew. */
-type DrawnState = Pick<
-  EntityRenderView,
-  'pose' | 'previousFacing' | 'previousProjectedX' | 'previousRole' | 'previousY'
->;
-
-/** Store the given fields in the view; true when any of them differed. */
-function storeDrawnState(view: EntityRenderView, next: Partial<DrawnState>): boolean {
-  let changed = false;
-
-  for (const field of Object.keys(next) as (keyof DrawnState)[]) {
-    if (view[field] !== next[field]) {
-      Object.assign(view, { [field]: next[field] });
-      changed = true;
-    }
-  }
-
-  return changed;
-}
-
-/** Grow `box` to cover `other` too. */
-function includeBox(box: TileRectangle, other: TileRectangle): void {
-  box.left = Math.min(box.left, other.left);
-  box.top = Math.min(box.top, other.top);
-  box.right = Math.max(box.right, other.right);
-  box.bottom = Math.max(box.bottom, other.bottom);
-}
-
-/** Two repaint boxes overlap, or touch on the left or top edge, as the original compared them. */
-function dirtyBoxesTouch(first: EntityRenderView, second: EntityRenderView): boolean {
-  return !(
-    first.dirtyBox.left >= second.dirtyBox.right ||
-    second.dirtyBox.left > first.dirtyBox.right ||
-    first.dirtyBox.top >= second.dirtyBox.bottom ||
-    second.dirtyBox.top > first.dirtyBox.bottom
-  );
-}
 
 export interface SceneFrameEnvironment {
   present(): void;
 }
-/** What the scene frames read of the game: the renderer, the render preparation, the camera and its background, the geometry. */
+/** What the scene frames read of the game: the renderer, the render preparation, the camera and its background. */
 export interface SceneFramesContext {
   readonly background: Pick<BackgroundWorld, 'advanceCamera'>;
   readonly camera: Pick<StreetCamera, 'worldColumn'>;
-  readonly entities: Pick<EntityPool, 'items' | 'allSlots'>;
   readonly renderer: SceneRenderer;
   readonly renderPreparation: Pick<RenderPreparation, 'prepareEntitiesForRendering'>;
 }
 
-/** Draws one update of the scene: finds which entity views changed, repaints their boxes, scrolls with the camera, shakes on a boundary response and paces the frame. */
+/** Draws one update of the scene: scrolls with the camera, composes the picture and shakes on a hit response. */
 export class SceneFrames {
+  /** The rows a shake pushed off the bottom of the picture. */
+  private shaken = new Uint8Array(0);
+
   constructor(private readonly game: SceneFramesContext) {}
-  resetDirtyRectangleToEmpty(bounds: TileRectangle): void {
-    Object.assign(bounds, EMPTY_BOX);
-  }
-
-  includeCurrentRectangleInBounds(bounds: TileRectangle): void {
-    const clip = this.game.renderer;
-
-    bounds.left = Math.min(bounds.left, clip.clipLeft);
-    bounds.right = Math.max(bounds.right, clip.clipRight);
-    bounds.top = Math.min(bounds.top, clip.clipTop);
-    bounds.bottom = Math.max(bounds.bottom, clip.clipBottom);
-  }
 
   /**
-   * Bounds are ordinary cached geometry; matching entries do not cause a redraw. A changed view is
-   * repainted inside its old and new extents widened by the sprite margins. Rules the original
-   * shows through this (pinned in tests/replays/composition-pins.mjs): repaint-box-miss (a wrapped
-   * sprite bottom is outside the box, clear-5 frames 1269, 1310, 1334), repaint-box-parity (a
-   * sprite crossing the box top restarts its doubled lines there, death-6-cp1 frame 375) and
-   * hud-rows-do-not-scroll (an unchanged sprite's part over the HUD rows keeps its place when the
-   * street scrolls, death-9-deep frame 916).
+   * Shake the frame: the street's rows are shown shifted down. The sound follows, then `endShake`.
+   * The rows pushed off the bottom are kept for it.
    */
-  collectChangedEntityRectangles(): void {
-    const { entities, renderer } = this.game;
-
-    for (const actor of entities.allSlots()) {
-      const view = requiredAt(renderer.entityViews, actor.slot);
-
-      view.dirty = this.updateDrawnState(view, actor);
-
-      if (!view.dirty) {
-        continue;
-      }
-
-      // The old extent is repainted, so the dirty box starts as the view's previous extent.
-      Object.assign(view.dirtyBox, view.box);
-
-      if (view.previousRole === undefined) {
-        actor.shownPose = undefined;
-        view.pose = undefined;
-        Object.assign(view.box, EMPTY_BOX);
-      } else {
-        this.placeEntityView(view, actor);
-      }
-
-      this.widenDirtyBox(view);
-      this.mergeTouchingDirtyBoxes(view, actor.slot);
-    }
-  }
-
-  /**
-   * Store what the slot would draw now (its column, row, facing and frame) in its view and report
-   * whether any of it changed. The street prop's view takes its column and row from the first
-   * artwork cell's owner and leaves its role and facing to the later check; the player's view also
-   * takes a new origin correction when its frame changes.
-   */
-  private updateDrawnState(view: EntityRenderView, actor: Entity): boolean {
-    const { renderer } = this.game;
-
-    if (actor.slot === PROP_SLOT && isSize(actor.standing, ActorSize.Prop)) {
-      const anchorY = renderer.propAnchorY();
-
-      // The prop stands where the first artwork cell's owner is, a row one band below the anchor.
-      const changed = storeDrawnState(view, {
-        previousProjectedX: viewColumn(renderer.firstBandWorldX),
-        previousY: toByte(anchorY + LANE_BAND_HEIGHT),
-        pose: actor.shownPose,
-      });
-
-      view.previousRole = view.previousProjectedX === 0 || anchorY === 0 ? undefined : actor.role;
-
-      return changed;
-    }
-
-    const oldPose = view.pose;
-    const changed = storeDrawnState(view, {
-      previousRole: actor.role,
-      previousProjectedX: viewColumn(actor.x),
-      previousY: actor.y & EVEN_ROW_MASK,
-      previousFacing: actor.facing,
-      pose: actor.shownPose,
-    });
-
-    if (actor.slot === 0 && oldPose !== actor.shownPose) {
-      view.originCorrection = actor.onFloorLine ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
-    }
-
-    return changed;
-  }
-
-  /** A changed view takes in the dirty box of each later changed view it touches, and clears it. */
-  private mergeTouchingDirtyBoxes(view: EntityRenderView, slot: number): void {
-    const { renderer } = this.game;
-
-    for (let other = slot + 1; other < ENTITY_CAPACITY; other++) {
-      const neighbour = requiredAt(renderer.entityViews, other);
-
-      if (!neighbour.dirty || !dirtyBoxesTouch(view, neighbour)) {
-        continue;
-      }
-
-      includeBox(view.dirtyBox, neighbour.dirtyBox);
-      neighbour.dirty = false;
-    }
-  }
-
-  /** Where the actor's current frame is drawn, in the byte columns and rows of the original. */
-  private placeEntityView(view: EntityRenderView, actor: Entity): void {
-    const pose = actor.shownPose;
-    const origin = view.previousProjectedX;
-    const { drawn } = pose ?? UNINITIALIZED_POSE_GEOMETRY;
-
-    // The renderer draws a picture at the shipped resolution only; a sheet that states a larger
-    // artScale needs the drawing side of it (the rules already play it identically).
-    // A pose without a picture has nothing to scale.
-    if (pose?.image !== undefined && pose.artScale !== 1) {
-      throw new RangeError(
-        `The renderer cannot draw ${pose.image} at artScale ${String(pose.artScale)} yet; only artScale 1 is drawn`,
-      );
-    }
-
-    // The rules hold the picture's measures in world units; the picture is placed in scene columns.
-    const bearing = toPixels(drawn.bearing);
-    const width = toPixels(drawn.width);
-    let left: number;
-    let right: number;
-
-    if (actor.facing === Facing.Right) {
-      left = toByte(origin + bearing);
-      right = toByte(left + width);
-    } else {
-      // A mirrored picture is laid out inside the variant's artwork: its right edge is the artwork's
-      // width from the origin, less the bearing. The original keeps this as a per-variant table of
-      // "frame bottoms" whose ten values equal the variants' widths (tests/artwork-layout.test.mjs).
-      right = toByte(origin + toPixels(heldWidth(actor)) - bearing);
-      left = toByte(right - width);
-    }
-
-    if (right < left) {
-      left = 0;
-    }
-
-    view.box.left = left;
-    view.box.right = right;
-    const bottom = toByte(view.previousY - drawn.bottomInset - view.originCorrection);
-
-    view.box.bottom = bottom;
-    view.box.top = toByte(bottom - drawn.height);
-  }
-
-  /** Grow the repaint box by the sprite margins and clamp it to the playfield. */
-  private widenDirtyBox(view: EntityRenderView): void {
-    view.dirtyBox.left = Math.max(
-      0,
-      Math.min(view.dirtyBox.left, view.box.left) - SPRITE_MARGIN_COLUMNS,
-    );
-    view.dirtyBox.right = Math.min(
-      Screen.columns,
-      Math.max(0, Math.max(view.dirtyBox.right, view.box.right) - SPRITE_MARGIN_COLUMNS),
-    );
-    view.dirtyBox.top = Math.max(0, Math.min(view.dirtyBox.top, view.box.top) - SPRITE_MARGIN_ROWS);
-    const bottom = Math.max(view.dirtyBox.bottom, view.box.bottom) - SPRITE_MARGIN_ROWS;
-
-    view.dirtyBox.bottom = bottom < 0 || bottom >= Screen.height ? Screen.height : bottom;
-  }
-
-  /** Shake the frame: the street's rows are drawn shifted and shown. The sound follows, then `endShake`. */
   beginShake(buffers: VideoBuffers, environment: SceneFrameEnvironment): void {
-    const { renderer } = this.game;
+    const bottom = Screen.height - SHAKE_ROWS;
 
-    renderer.setCurrentRectangle({
-      left: 0,
-      right: Screen.columns,
-      top: Screen.hud.bottom,
-      bottom: toByte(Screen.height - SHAKE_ROWS),
-    });
-    renderer.flushCurrentRectangle(buffers, SHAKE_ROWS);
+    this.shaken = buffers.video.slice(lineOffset(bottom), lineOffset(Screen.height));
+    buffers.video.copyWithin(
+      lineOffset(Screen.hud.bottom + SHAKE_ROWS),
+      lineOffset(Screen.hud.bottom),
+      lineOffset(bottom),
+    );
     environment.present();
   }
 
   /** Put the street back where it was after the shake. */
   endShake(buffers: VideoBuffers): void {
-    const { renderer } = this.game;
+    const bottom = Screen.height - SHAKE_ROWS;
 
-    renderer.clipTop = Screen.hud.bottom;
-    renderer.clipBottom = Screen.height;
-    renderer.flushCurrentRectangle(buffers, 0);
+    buffers.video.copyWithin(
+      lineOffset(Screen.hud.bottom),
+      lineOffset(Screen.hud.bottom + SHAKE_ROWS),
+      lineOffset(Screen.height),
+    );
+    buffers.video.set(this.shaken, lineOffset(bottom));
   }
 
   /**
    * One update of the scene: the camera advances, the entity render geometry is derived, and the
    * scene publishes the eight plane bytes the HUD's last tile row reads as its edge mask. The HUD
-   * rows are painted with the scene's own palette; `useStagePalette` switches to the stage's.
+   * rows are drawn with the scene's own palette.
    */
   private updateScene(): void {
     const { renderer } = this.game;
 
     this.game.background.advanceCamera();
-    renderer.paletteBackground = SCENE_BACKGROUND_COLOR;
-    renderer.paletteForegroundA = SCENE_FOREGROUND_A_COLOR;
-    renderer.paletteForegroundB = SCENE_FOREGROUND_B_COLOR;
+    renderer.useScenePalette();
     this.game.renderPreparation.prepareEntitiesForRendering();
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
@@ -326,69 +85,20 @@ export class SceneFrames {
     }
   }
 
-  private useStagePalette(): void {
-    const { renderer } = this.game;
-
-    renderer.paletteBackground = renderer.backgroundColor;
-    renderer.paletteForegroundA = renderer.foregroundColorA;
-    renderer.paletteForegroundB = renderer.foregroundColorB;
-  }
-
   renderEntityScene(sprites: ReadonlyMap<string, IndexedBitmap>, buffers: VideoBuffers): void {
     const { renderer } = this.game;
-    const pending = renderer.pendingBounds;
 
     this.updateScene();
-
-    // Changes that stay inside the HUD rows are drawn before the street is scrolled.
-    if (pending.top < Screen.hud.bottom && pending.bottom <= Screen.hud.bottom) {
-      renderer.setCurrentRectangle(pending);
-      renderer.repaintRectangle(buffers);
-      this.resetDirtyRectangleToEmpty(pending);
-    }
-
-    this.resetDirtyRectangleToEmpty(renderer.flushBounds);
+    renderer.repaintHudInvalidation();
     this.followCameraScroll(buffers);
-    this.collectChangedEntityRectangles();
-    renderer.copyTop = 0;
-
-    // The frame is drawn in two bands, the HUD rows and then the street: each pass clips every
-    // entity's repaint box to its band. The street band uses the stage's own palette.
-    for (const bottom of [Screen.hud.bottom, Screen.height]) {
-      renderer.copyBottom = bottom;
-
-      for (const slot of SPRITE_DRAW_ORDER) {
-        if (requiredAt(renderer.entityViews, slot).dirty) {
-          repaintEntityFromCache(renderer, sprites, buffers, slot);
-        }
-      }
-
-      const top = Math.max(pending.top, renderer.copyTop);
-      const lower = Math.min(pending.bottom, renderer.copyBottom);
-
-      renderer.setCurrentRectangle({
-        left: pending.left,
-        right: pending.right,
-        top,
-        bottom: lower,
-      });
-
-      if (top <= lower) {
-        composeEntitySprites(renderer, sprites, buffers);
-      }
-
-      if (bottom === Screen.hud.bottom) {
-        this.useStagePalette();
-      }
-
-      renderer.copyTop = bottom;
-    }
-
-    this.resetDirtyRectangleToEmpty(pending);
-    renderer.flushAccumulatedSceneRectangle(buffers);
+    composePicture(renderer, sprites, buffers);
   }
 
-  /** When the camera has moved right, shift every cached view and the work buffer's rows with it. */
+  /**
+   * When the camera has moved right, scroll the street lines the picture is composed over (the
+   * underlay holds what the screen showed before the street, which scrolls with it). A wrap of the
+   * camera column does not scroll.
+   */
   private followCameraScroll(buffers: VideoBuffers): void {
     const { renderer } = this.game;
     const column = this.game.camera.worldColumn;
@@ -404,18 +114,7 @@ export class SceneFrames {
       return;
     }
 
-    for (const { slot } of this.game.entities.allSlots()) {
-      const view = requiredAt(renderer.entityViews, slot);
-
-      if (view.box.left === EMPTY_BOX.left) {
-        continue;
-      }
-
-      view.box.left = Math.max(0, view.box.left - SCROLL_COLUMNS);
-      view.box.right = toByte(view.box.right - SCROLL_COLUMNS);
-      view.previousProjectedX = toByte(view.previousProjectedX - SCROLL_COLUMNS);
-    }
-
-    renderer.scrollVideoWorkBufferRows(buffers);
+    scrollStreetLines(buffers);
+    renderer.scrollInvalidation();
   }
 }

@@ -1,5 +1,3 @@
-import { kindOfNumber } from './adapters/recorded/kind-numbers.mjs';
-import { RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -25,6 +23,20 @@ const initial = () => {
     delete fields[name];
   }
 
+  // State the full-frame composition keeps between frames, which the recording predates: the cells whose
+  // picture is held, what the sprite slots drew last, the player's origin correction and the scroll flag.
+  for (const name of [
+    'heldCells',
+    'heldMask',
+    'heldGlyphs',
+    'heldInks',
+    'spriteMemory',
+    'playerOrigin',
+    'streetScrolled',
+  ]) {
+    delete fields[name];
+  }
+
   return JSON.parse(
     JSON.stringify(fields, (key, value) => (ArrayBuffer.isView(value) ? Array.from(value) : value)),
   );
@@ -41,29 +53,25 @@ test('a new renderer starts with the recorded values', () => {
   assert.ok(recorded.palettes.slice(160).every((entry) => entry === 0));
   recorded.palettes = recorded.palettes.slice(0, 160);
 
-  // A view's repaint flag was a count of changed fields; it is now whether any changed.
-  for (const view of recorded.entityViews) {
-    view.dirty = view.dirty !== 0;
+  // The picture is composed whole each frame: the per-slot views with their repaint boxes, the
+  // background cache selector, the copy band and the pending and flush rectangles are gone. The
+  // pending rectangle (the whole playfield until the first frame) is the invalidation union.
+  recorded.invalidated = recorded.pendingBounds;
 
-    // The view remembered the frame number it drew; it remembers that pose.
-    view.pose = RECORDED_SPRITE_POSES[view.frame];
-    view.previousRole =
-      view.previousRole === undefined ? undefined : kindOfNumber(view.previousRole);
-    delete view.frame;
-
-    // The sprite box and the repaint box were four fields each; each is now one rectangle.
-    view.box = { left: view.left, right: view.right, top: view.top, bottom: view.bottom };
-    view.dirtyBox = {
-      left: view.dirtyLeft,
-      right: view.dirtyRight,
-      top: view.dirtyTop,
-      bottom: view.dirtyBottom,
-    };
-
-    for (const key of ['left', 'right', 'top', 'bottom']) {
-      delete view[key];
-      delete view[`dirty${key[0].toUpperCase()}${key.slice(1)}`];
-    }
+  for (const name of [
+    'entityViews',
+    'pendingBounds',
+    'flushBounds',
+    'backgroundSource',
+    'copyTop',
+    'copyBottom',
+    // The clip rectangle is a parameter of each draw.
+    'clipLeft',
+    'clipRight',
+    'clipTop',
+    'clipBottom',
+  ]) {
+    delete recorded[name];
   }
 
   // The response counter started at zero: pending, but no shake. The game holds only whether a shake

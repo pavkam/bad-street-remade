@@ -179,18 +179,11 @@ export interface StreetEntry {
   readonly firstColumn: number;
 }
 
-interface PixelRectangle {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
-
 /**
- * Restore one street line from `left` to `right` (pixels) in the work layer: the background cache
- * first, then the street's picture over the part of the line that has art. A line left of the art
- * keeps the cache, which holds what the screen showed before the street (the stage card), scrolled
- * with the street. The street itself is never cached: it is the picture at the camera's offset.
+ * Paint one street line from `left` to `right` (pixels) in the picture: the underlay first, then the
+ * street's picture over the part of the line that has art. A line left of the art keeps the underlay,
+ * which holds what the screen showed before the street (the stage card), scrolled with the street.
+ * The street itself is never kept: it is the picture at the camera's offset.
  */
 export function paintStreetLine(
   { panorama, firstColumn }: StreetEntry,
@@ -202,7 +195,7 @@ export function paintStreetLine(
 ): void {
   const row = lineOffset(line);
 
-  copyPixels(buffers.underlay, buffers.work, row + left, row + left, right - left);
+  copyPixels(buffers.underlay, buffers.video, row + left, row + left, right - left);
 
   // Pixels before the entry's first column are not the street's yet.
   let x = Math.min(right, Math.max(left, firstColumn * TileGrid.PixelTileWidth - viewportLeft));
@@ -214,19 +207,7 @@ export function paintStreetLine(
     const sourceX = panorama.sourceX(worldX);
     const run = Math.min(right - x, panorama.width - sourceX);
 
-    buffers.work.set(raster.subarray(source + sourceX, source + sourceX + run), row + x);
+    buffers.video.set(raster.subarray(source + sourceX, source + sourceX + run), row + x);
     x += run;
-  }
-}
-
-/** Project the street into the rectangle's lines of the work layer. */
-export function paintStreetRectangle(
-  street: StreetEntry,
-  viewportLeft: number,
-  buffers: VideoBuffers,
-  bounds: PixelRectangle,
-): void {
-  for (let line = bounds.top; line < bounds.bottom; line++) {
-    paintStreetLine(street, viewportLeft, buffers, line, bounds.left, bounds.right);
   }
 }
