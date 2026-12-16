@@ -1,6 +1,6 @@
 import { decodeVideoFrame } from './game/rendering/display.js';
 import { fitViewport } from './game/rendering/viewport.js';
-import type { Presentation } from './game/rendering/video-format.js';
+import type { Presentation } from './game/rendering/display.js';
 
 /**
  * Draws the game's picture on the page's canvas: the pixels of each presented frame, and the size

@@ -1,12 +1,19 @@
 import { LOW_NIBBLE_MASK } from '../../encoding.js';
 import { hudLines } from '../../ui/hud-picture.js';
-import { Picture, SPECIAL_TILE_COLOR_BIT } from '../video-format.js';
+import { Screen } from '../screen.js';
 import { type TextPlace, writeText } from '../text-writer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import type { IndexedBitmap } from '../../../resources.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import type { SceneRenderer } from './renderer.js';
+
+/**
+ * A tile colour with this bit set (colours 8 to 15) is drawn in two colours from its glyph's bit
+ * mask; the original derived the rule from bit 16 of its renderer flags byte, which the session
+ * sets once and nothing clears (the scene's phase offsets are at most 3).
+ */
+const SPECIAL_TILE_COLOR_BIT = 8;
 
 /** The scene's own two foreground colours, which the bars' pairs of pixels name beside the background and the ink. */
 const SCENE_FOREGROUND_A_COLOR = 1;
@@ -57,7 +64,7 @@ export function paintHud(renderer: SceneRenderer, buffers: VideoBuffers): void {
     return;
   }
 
-  const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
+  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
 
   for (const line of hudLines(renderer.hudShown)) {
     if ((line.ink & SPECIAL_TILE_COLOR_BIT) !== 0) {

@@ -3,8 +3,7 @@ import { SPRITE_ORIGIN } from '../../world/projection.js';
 import { requiredAt } from '../../encoding.js';
 import type { IndexedBitmap } from '../../../resources.js';
 import { TRANSPARENT } from '../palette.js';
-import { lineOffset } from '../video-buffers.js';
-import { fillPixels } from '../pixels.js';
+import { fillPixels, lineOffset } from '../video-buffers.js';
 
 const PIXELS_PER_COLUMN = Screen.pixelsPerColumn;
 const SPRITE_X_ORIGIN = unitsToPicture(SPRITE_ORIGIN.units);

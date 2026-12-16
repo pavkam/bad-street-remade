@@ -1,7 +1,6 @@
 import { hudLayout } from '../../ui/hud-layout.js';
 import { gaugeSegments, type HudShown } from '../../ui/hud-shown.js';
 import { Screen } from '../screen.js';
-import { TileGrid } from '../video-format.js';
 import { EMPTY_BOX } from './view.js';
 
 import type { SceneRenderer } from './renderer.js';
@@ -95,18 +94,18 @@ export class RepaintBox {
 
   private showGaugeInBox(): void {
     const { box } = this;
-    const lastRow = Math.floor((Math.min(box.bottom, Screen.height) - 1) / TileGrid.TileHeight);
-    const firstRow = Math.floor(box.top / TileGrid.TileHeight);
-    const firstColumn = Math.floor(box.left / TileGrid.SceneTileWidth);
+    const lastRow = Math.floor((Math.min(box.bottom, Screen.height) - 1) / Screen.tileSize);
+    const firstRow = Math.floor(box.top / Screen.tileSize);
+    const firstColumn = Math.floor(box.left / Screen.sceneTileWidth);
     const lastColumn = Math.floor(
-      (Math.min(box.right, Screen.columns) - 1) / TileGrid.SceneTileWidth,
+      (Math.min(box.right, Screen.columns) - 1) / Screen.sceneTileWidth,
     );
     const drawn = gaugeSegments(this.hud.opponentGauge);
 
     for (let segment = 0; segment < GAUGE.count; segment++) {
       const cell = GAUGE.first + segment;
-      const row = Math.floor(cell / TileGrid.Columns);
-      const column = cell % TileGrid.Columns;
+      const row = Math.floor(cell / Screen.tileColumns);
+      const column = cell % Screen.tileColumns;
 
       if (row >= firstRow && row <= lastRow && column >= firstColumn && column <= lastColumn) {
         this.hud.opponentShown[segment] = drawn[segment] ?? 'empty';

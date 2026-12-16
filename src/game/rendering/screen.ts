@@ -60,6 +60,8 @@ export const Screen = {
   tileSize: TILE_SIZE,
   tileColumns: WIDTH / TILE_SIZE,
   tileRows: HEIGHT / TILE_SIZE,
+  /** Scene columns across one tile. */
+  sceneTileWidth: TILE_SIZE / PIXELS_PER_COLUMN,
   /** The last picture line. */
   lastLine: HEIGHT - 1,
   /**

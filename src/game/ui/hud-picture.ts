@@ -1,4 +1,4 @@
-import { TileGrid } from '../rendering/video-format.js';
+import { Screen } from '../rendering/screen.js';
 import { characterTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { GameParameters } from '../parameters.js';
 import { screenText } from './screen-text.js';
@@ -33,7 +33,7 @@ export function scoreTiles(score: Score): number[] {
 
 /** The place of a glyph cell given by its index in the panel's grid of cells. */
 function placeOf(cell: number): TextPlace {
-  return { column: cell % TileGrid.Columns, row: Math.floor(cell / TileGrid.Columns) };
+  return { column: cell % Screen.tileColumns, row: Math.floor(cell / Screen.tileColumns) };
 }
 
 /** The turn label of a player: "1UP  S" and the end of the score label. */
@@ -42,7 +42,7 @@ function turnLabelTiles(player: number): number[] {
 }
 
 /** The leader's initials stand here, on the first row of the second panel's side. */
-const LEADER_CELL = screenText.leader[0].row * TileGrid.Columns + screenText.leader[0].column;
+const LEADER_CELL = screenText.leader[0].row * Screen.tileColumns + screenText.leader[0].column;
 
 /** A lives bar: the blank run to its left, one segment per life and the end cap (none for no lives). */
 function livesLine(rightCell: number, lives: number): HudLine {
@@ -96,7 +96,7 @@ export function hudLines(
   // The panel's rows start blank: a cell no line covers shows the background.
   for (let row = 0; row < PANEL_ROWS; row++) {
     lines.push({
-      tiles: Array.from({ length: TileGrid.Columns }, () => GlyphTile.blank),
+      tiles: Array.from({ length: Screen.tileColumns }, () => GlyphTile.blank),
       place: { column: 0, row },
       ink: hudInk.blank,
     });
@@ -185,7 +185,7 @@ export function hudLines(
 }
 
 /** The glyph cells the panel's values occupy: the panel's rows and the two rows below it, where the unassigned indicator stands. */
-const CELL_COUNT = (PANEL_ROWS + 3) * TileGrid.Columns;
+const CELL_COUNT = (PANEL_ROWS + 3) * Screen.tileColumns;
 
 /** The glyph and the ink of each of those cells as the values put them; what a cell shows, not what it once held. */
 export interface HudCells {
@@ -221,7 +221,7 @@ export function hudCells(shown: HudShown): HudCells {
     ...extra,
   ]) {
     for (const [index, tile] of tiles.entries()) {
-      const cell = place.row * TileGrid.Columns + place.column + index;
+      const cell = place.row * Screen.tileColumns + place.column + index;
 
       glyphs[cell] = tile;
       inks[cell] = ink;

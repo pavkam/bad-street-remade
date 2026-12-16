@@ -1,20 +1,20 @@
 import type { TileRectangle } from '../rendering/scene/repaint-box.js';
 import { PlayerOrdinal } from '../session/player-ordinal.js';
-import { TileGrid } from '../rendering/video-format.js';
+import { Screen } from '../rendering/screen.js';
 import { fontTiles } from './font.js';
 
 /** The index of the glyph cell at `column` and `row` (counted from the picture's upper left, row by row). */
 function cell(column: number, row: number): number {
-  return row * TileGrid.Columns + column;
+  return row * Screen.tileColumns + column;
 }
 
 /** The picture area covered by `columns` by `rows` glyph cells from `column`, `row`. */
 function glyphArea(column: number, row: number, columns: number, rows = 1): TileRectangle {
   return {
-    left: column * TileGrid.SceneTileWidth,
-    right: (column + columns) * TileGrid.SceneTileWidth,
-    top: row * TileGrid.TileHeight,
-    bottom: (row + rows) * TileGrid.TileHeight,
+    left: column * Screen.sceneTileWidth,
+    right: (column + columns) * Screen.sceneTileWidth,
+    top: row * Screen.tileSize,
+    bottom: (row + rows) * Screen.tileSize,
   };
 }
 
@@ -50,7 +50,7 @@ function playerPanelAt(firstColumn: number): {
 }
 
 const playerOneFirstColumn = 0;
-const playerTwoFirstColumn = TileGrid.Columns - PLAYER_PANEL_WIDTH;
+const playerTwoFirstColumn = Screen.tileColumns - PLAYER_PANEL_WIDTH;
 const playerOne = playerPanelAt(playerOneFirstColumn);
 const playerTwo = playerPanelAt(playerTwoFirstColumn);
 
@@ -69,7 +69,7 @@ export function playerPanel(ordinal: PlayerOrdinal): typeof playerOne | undefine
 
 /** The clock and the stamina bars share a column, centred on the screen (a half cell rounds right). */
 const CLOCK_DIGITS = 3;
-const GAUGE_COLUMN = Math.ceil((TileGrid.Columns - CLOCK_DIGITS) / 2);
+const GAUGE_COLUMN = Math.ceil((Screen.tileColumns - CLOCK_DIGITS) / 2);
 
 /** The labels of the gauges end one cell before them. */
 function labelBeforeGauge(text: string, row: number): { at: number; glyphs: number[] } {
@@ -96,8 +96,8 @@ export const hudLayout = {
   playerTwo,
   // Exception: the turn marker waits here, on the fifth row, before a player takes control.
   unassignedIndicator: cell(35, 4),
-  panel: glyphArea(0, 0, TileGrid.Columns, PANEL_ROWS),
-  panelCells: PANEL_ROWS * TileGrid.Columns,
+  panel: glyphArea(0, 0, Screen.tileColumns, PANEL_ROWS),
+  panelCells: PANEL_ROWS * Screen.tileColumns,
   labels: [labelBeforeGauge('TIME', CLOCK_ROW), labelBeforeGauge('PLAYER', SCORE_ROW)],
   timer: {
     at: cell(GAUGE_COLUMN, CLOCK_ROW),

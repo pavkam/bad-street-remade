@@ -1,6 +1,13 @@
 import { requiredAt } from '../encoding.js';
 import { Ink, PALETTE } from './palette.js';
-import { Picture, type Presentation } from './video-format.js';
+import { Screen } from './screen.js';
+
+/** What a frame shows: the game picture, or the monochrome publisher splash. */
+export type Presentation = 'picture' | 'splash';
+
+/** The publisher splash is a monochrome picture twice as wide. */
+const SPLASH_WIDTH = Screen.width * 2;
+const RGBA_CHANNELS = 4;
 
 interface DisplayFrame {
   readonly width: number;
@@ -31,15 +38,15 @@ function paintPicture(
   width: number,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
-  const height = Picture.Height;
-  const length = width * height * Picture.RgbaChannels;
+  const height = Screen.height;
+  const length = width * height * RGBA_CHANNELS;
   const pixels = reuse?.length === length ? reuse : new Uint8ClampedArray(length);
   // One 32-bit write per pixel. The table holds each colour's four bytes as they lie in memory, so
   // the bytes written are the same whatever the machine's byte order.
   const table = new Uint32Array(colors.length);
 
   for (const [entry, color] of colors.entries()) {
-    new Uint8Array(table.buffer).set(color, entry * Picture.RgbaChannels);
+    new Uint8Array(table.buffer).set(color, entry * RGBA_CHANNELS);
   }
 
   const words = new Uint32Array(pixels.buffer, pixels.byteOffset, width * height);
@@ -59,7 +66,7 @@ export function decodeMonochromeFrame(
   return paintPicture(
     indices,
     [requiredAt(COLORS, Ink.black), requiredAt(COLORS, Ink.white)],
-    Picture.MonochromeWidth,
+    SPLASH_WIDTH,
     reuse,
   );
 }
@@ -69,7 +76,7 @@ export function decodePictureFrame(
   indices: Uint8Array,
   reuse?: Uint8ClampedArray<ArrayBuffer>,
 ): DisplayFrame {
-  return paintPicture(indices, COLORS, Picture.Width, reuse);
+  return paintPicture(indices, COLORS, Screen.width, reuse);
 }
 
 export function decodeVideoFrame(
