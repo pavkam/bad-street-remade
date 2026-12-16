@@ -1,9 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
-// The speaker's smallest pitch step, in hertz at octave zero. Every pitch the speaker can make, and
+// The speaker's pitch unit, its smallest change of pitch, in hertz at octave zero. Every pitch the speaker can make, and
 // every glide and vibrato rate, is a whole number of these units.
-const frequencyStepHz = 0.061133012491096164;
+const frequencyUnitHz = 0.061133012491096164;
 // Base-octave pitches in frequency units, as measured by the independent cue recordings.
 const baseUnits = {
   C: 268,
@@ -20,7 +20,7 @@ const baseUnits = {
   B: 506,
 };
 const baseHertz = Object.fromEntries(
-  Object.entries(baseUnits).map(([spelling, units]) => [spelling, units * frequencyStepHz]),
+  Object.entries(baseUnits).map(([spelling, units]) => [spelling, units * frequencyUnitHz]),
 );
 const identifier = /^[a-z][a-z0-9-]*$/;
 
@@ -56,12 +56,12 @@ function name(value, fail) {
   return value;
 }
 
-/** A pitch change as `4units` (whole frequency units, the speaker's smallest step) or `0.5Hz`. */
+/** A pitch change as `4units` (whole pitch units, the speaker's smallest change) or `0.5Hz`. */
 function hertz(value, fail) {
   const units = /^(\d+)units$/.exec(value);
 
   if (units) {
-    return Number(units[1]) * frequencyStepHz;
+    return Number(units[1]) * frequencyUnitHz;
   }
 
   const match = /^(\d+(?:\.\d+)?)Hz$/.exec(value);
@@ -352,6 +352,23 @@ export function parseCue(file, text, patches) {
     );
   }
 
+  const patterns = [...phrases.values()].map((phrase) => phrase.events);
+  const hasNotes = (commands) =>
+    commands.some(
+      (command) =>
+        command.kind === 'playPattern' &&
+        patterns[command.pattern].some(
+          (event) => event.kind === 'note' && event.spelling !== 'hold',
+        ),
+    );
+
+  // The speaker plays the first and the third voice; a cue written on the second alone would be silent.
+  if (tracks.length > 1 && hasNotes(tracks[1]) && !tracks.some((t, i) => i !== 1 && hasNotes(t))) {
+    throw new Error(
+      `${file}: only the second track has notes, and the speaker never plays the second track: write them on the first or the third`,
+    );
+  }
+
   // The voices a cue does not write are silent: the first track is the first voice, and so on.
   for (let voice = tracks.length; voice < 3; voice += 1) {
     tracks.push([{ kind: 'stop' }]);
@@ -475,7 +492,7 @@ export async function compileScore(directory, names, unreachableDirectory, { shi
   const { cues, patches } = await readScore(directory, names, unreachableDirectory);
 
   return {
-    frequencyStepHz,
+    frequencyUnitHz,
     cues: Object.fromEntries(
       cues
         .filter(({ shipped }) => shipped || !shippedOnly)
