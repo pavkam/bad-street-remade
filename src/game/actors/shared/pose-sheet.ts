@@ -1,6 +1,11 @@
 import type { IndexedBitmap } from '../../../resources.js';
-import type { BitmapSize } from './bitmap-size.js';
 import spriteSizes from './compiled-sprite-sizes.js';
+
+/** A sprite bitmap's width and its number of rows, as the picture files hold them. */
+interface BitmapSize {
+  readonly width: number;
+  readonly rows: number;
+}
 
 /**
  * Where a pose's picture and its body are, relative to the actor. Everything is in world units: a

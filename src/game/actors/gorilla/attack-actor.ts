@@ -61,6 +61,6 @@ export class GorillaAttackActor extends EffectActor {
   }
 
   shouldKeepSwinging(): boolean {
-    return this.game.sharedByKind.gorilla.armsKeepSwinging || this.linkedCommandMatches();
+    return this.game.shared.armsKeepSwinging || this.linkedCommandMatches();
   }
 }

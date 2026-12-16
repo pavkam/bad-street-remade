@@ -258,9 +258,11 @@ async function noteHeightPhases(here) {
   effect.EffectActor.prototype.chooseRandomHeightPhase = function noted() {
     const phase = choose.call(this);
 
-    // A build from before the shared values had a record keeps the phase itself; nothing is noted there.
-    if (this.game.sharedByKind !== undefined) {
-      lastHeightPhases.set(this.game.sharedByKind, phase);
+    const record = this.game.shared ?? this.game.sharedByKind;
+
+    // An old build (rv-comb) keeps the phase elsewhere and has no record to key by.
+    if (record) {
+      lastHeightPhases.set(record, phase);
     }
 
     return phase;
@@ -299,6 +301,7 @@ async function load(directory) {
     startMotion: motionStarter(motion),
     heldButtons: heldButtonsOf(buttons),
     recordedEntity: recorded?.recordedEntity,
+    recordedJumpMomentum: recorded?.recordedJumpMomentum,
     freeRecordedSlot: recorded?.freeRecordedSlot,
     recordedError: recorded?.recordedError,
     recordedCue: recorded?.recordedCue,
@@ -310,20 +313,24 @@ async function load(directory) {
  * The values all actors of a kind share, wherever the build keeps them: in a record shared by kind,
  * or (an older build) as fields of the entity pool.
  */
-function sharedCounters(game) {
+function sharedCounters(game, build) {
   const pool = game.entities;
+  // A build keeps them as plain values of the cast, or (an older one) by kind, or as pool fields.
+  const shared = game.cast?.shared;
   const kinds = game.cast?.sharedByKind;
 
   return [
-    kinds?.player.jumpMomentum ?? pool.jumpMomentum,
-    (kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
-    kinds ? (kinds.effect.verticalPhase ?? lastHeightPhases.get(kinds) ?? 0) : pool.verticalPhase,
-    kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
-    kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
+    kinds?.player?.jumpMomentum ?? build.recordedJumpMomentum?.(pool) ?? pool.jumpMomentum,
+    (shared?.recovery ?? kinds?.effect.recovery ?? pool.recovery)?.ticksRemaining,
+    shared || kinds
+      ? (kinds?.effect.verticalPhase ?? lastHeightPhases.get(shared ?? kinds) ?? 0)
+      : pool.verticalPhase,
+    shared?.facingSnapshot ?? kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
+    shared?.armsKeepSwinging ?? kinds?.gorilla.armsKeepSwinging ?? pool.linkedCommandBypass,
     // The original's threshold a draw must reach: 200 less twice the chance in percent. A draw is at
     // most 199, so the 201 the original's table holds for "never" is the same as 200 (no chance).
-    kinds
-      ? 200 - 2 * kinds.granny.throwChancePercent
+    shared || kinds
+      ? 200 - 2 * (shared?.throwChancePercent ?? kinds.granny.throwChancePercent)
       : Math.min(200, pool.rewardThreshold ?? 200 - 2 * pool.grannyThrowChancePercent),
   ];
 }
@@ -448,7 +455,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
     const rows = stage.entities.map(rowOf);
     const shared = [
       recordedCue(stage.game.audio.playing ?? stage.game.audio.soundSequence),
-      ...sharedCounters(stage.game),
+      ...sharedCounters(stage.game, build),
     ].join('#');
 
     records.push(

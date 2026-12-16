@@ -57,6 +57,18 @@ const FAMILY_STRIKES: Record<StrikeFamily, { primary: PlayerMove; secondary: Pla
 };
 
 export class PlayerActor extends CombatantActor {
+  /**
+   * How much momentum the player's jumps have built, 0 to 255. The player is the only actor that
+   * reads it and there is one at a time; the stage start clears it with the actors, and the
+   * scheduler lets it decay every update while the player is in play.
+   */
+  jumpMomentum = 0;
+
+  /** Lets the momentum decay by one update's worth (never below 0). */
+  loseJumpMomentum(decay: number): void {
+    this.jumpMomentum = Math.max(0, this.jumpMomentum - decay);
+  }
+
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
