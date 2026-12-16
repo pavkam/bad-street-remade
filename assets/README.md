@@ -1,6 +1,6 @@
 # Assets
 
-Everything the game draws and plays from files lives here. These files are the original game's: the shipped pictures, scores and panoramas are held by pinned tests, so replacing one in place (same name, same size) is an edit, and adding one to the shipped set trips those pins on purpose (named below). New content therefore goes in a folder of your own, as the examples do ([`examples/`](../examples)); the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
+Everything the game draws and plays from files lives here. These files are the game's content. The pictures, scores and panoramas of the original are held by name by pinned tests: replace one in place (same name, same size) and the tests that hold it fail, as they should; add a file beside them and nothing of the original is touched, so no pin fails. A folder of your own, as the examples do ([`examples/`](../examples)), keeps new content out of the shipped set; the guides for an [enemy](../docs/authoring-enemies.md) and a [street](../docs/authoring-streets.md) say how to wire it in.
 
 ## Where each kind of file is
 
@@ -25,7 +25,7 @@ Start from a copy of [`examples/stomper`](../examples/stomper) (an enemy: `stomp
 2. Name the pose in the enemy: `poses: { Pounce: { anchor: 20, hurt: BODY } }` in CamelCase; `anchor` and `hurt` only where the figure differs from its picture ([the poses](../docs/authoring-enemies.md#1-poses)).
 3. Hand the folder to the game: `readPictureFolder('examples/lurker/pictures')` in a test, or `node tools/build/build-page.mjs <page.ts> <out.js> <name>=<folder>` for the page ([a page of your own](../docs/authoring-enemies.md#a-page-of-your-own)).
 
-To change a shipped sprite, replace its file. To add one to a shipped family anyway, add the file and the pose in `src/game/actors/<family>/poses.ts`, then update the pinned pose tables (`npm run verify` names them).
+To put a sprite in the shipped set, add the file under `graphics/sprites/<family>/` and the pose in `src/game/actors/<family>/poses.ts`; a new family also needs its kind in `src/game/entities/kinds.ts`, its `poses` in `src/game/actors/sheets.ts` and its place in `FAMILIES`.
 
 ## Add a sound
 
@@ -33,7 +33,7 @@ To change a shipped sprite, replace its file. To add one to a shipped family any
 2. Say which shipped cue it ranks with: `sounds: { thud: { like: SoundCueId.Jump } }` in the enemy.
 3. Play it from a move or behaviour: `this.sound(sounds.thud)`.
 
-Pages take the folder as `sounds:<name>=<folder>` of `build-page.mjs`; a test reads it with `readSoundFolder(folder)`. To add a cue to the shipped set, add the file, its id to `SoundCueId` and its group in `CUES_WEAKEST_FIRST` (`src/game/audio/sound-cues.ts`), and update the pinned cue catalogue.
+Pages take the folder as `sounds:<name>=<folder>` of `build-page.mjs`; a test reads it with `readSoundFolder(folder)`. To put a cue in the shipped set, add the file, its id to `SoundCueId` and its group in `CUES_WEAKEST_FIRST` (`src/game/audio/sound-cues.ts`).
 
 ## Add a panorama
 
@@ -41,4 +41,4 @@ Pages take the folder as `sounds:<name>=<folder>` of `build-page.mjs`; a test re
 2. Copy the manifest of a shipped panorama to `<name>.json` and set `image`, `size.width`, `endColumn` (the width divided by 8) and the `entries`: one per restart point, `opening` first, each with its `firstColumn` and `playableColumn`, and a `patch` rectangle with its own PNG where the picture changes at that restart point.
 3. Name it in a street: copy [`examples/promenade/street.ts`](../examples/promenade/street.ts), set `panorama: '<name>'` and an `id` ([authoring a street](../docs/authoring-streets.md)).
 
-`npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...ORIGINAL_STREETS, yours], streetId })` in a test (see "Testing it" in the street guide). A sixth panorama in the shipped set trips one pin, the count of five in `tests/street-scenery.test.mjs`.
+`npm run build` compiles it and the street plays like any other: `startStreet({ streets: [...ORIGINAL_STREETS, yours], streetId })` in a test (see "Testing it" in the street guide). A street of the shipped list is one more `Street` in `src/scenarios/original-streets.ts`.
