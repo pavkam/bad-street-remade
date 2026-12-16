@@ -32,7 +32,7 @@ export class EntityMotion {
   ) {}
 
   scrollActorsLeft(distance: number): void {
-    for (const { entity: actor } of this.entities.inUse()) {
+    for (const actor of this.entities.inUse()) {
       // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
       actor.blow.strikerAnchorX =
         (actor.blow.strikerAnchorX - distance + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
@@ -58,9 +58,9 @@ export class EntityMotion {
 
   /** The fixed-point movement and edge decisions retain their original order. */
   advanceEntityHorizontalMotionAndFacing(): void {
-    for (const { slot: entity, entity: actor } of this.entities.inUse()) {
+    for (const actor of this.entities.inUse()) {
       const previousHalf = Math.floor(actor.x / HALF_WORLD_WIDTH);
-      const isPlayer = entity === this.entities.playerEntitySlot;
+      const isPlayer = actor === this.entities.player;
 
       if (!this.advanceHorizontalPosition(actor, isPlayer)) {
         continue;
@@ -74,8 +74,8 @@ export class EntityMotion {
       if (isPlayer) {
         this.keepPlayerInsideStreet(actor);
       } else {
-        this.turnOpponentAtStreetEdge(entity, actor);
-        this.trackOpponentOffscreen(entity, actor);
+        this.turnOpponentAtStreetEdge(actor);
+        this.trackOpponentOffscreen(actor);
       }
     }
   }
@@ -131,7 +131,7 @@ export class EntityMotion {
   }
 
   /** An edge-bound opponent whose picture crosses a street edge stops or turns around. */
-  private turnOpponentAtStreetEdge(entity: number, actor: Entity): void {
+  private turnOpponentAtStreetEdge(actor: Entity): void {
     const mode = actor.boundaryMode;
 
     if (mode < BoundaryMode.EdgeBound || actor.artwork === ArtworkVariant.Prop) {
@@ -139,7 +139,7 @@ export class EntityMotion {
     }
 
     const near = worldCoordinate(
-      actor.x + this.geometry.measureNearAnchor(entity, actor.seen.pose),
+      actor.x + this.geometry.measureNearAnchor(actor.slot, actor.seen.pose),
     );
 
     const outsideLeft = near < STREET_LEFT_EDGE || near >= OPPONENT_WRAPPED_LEFT_FROM;
@@ -147,7 +147,7 @@ export class EntityMotion {
 
     if (!outsideLeft) {
       const far = worldCoordinate(
-        actor.x + this.geometry.measureFarAnchor(entity, actor.seen.pose),
+        actor.x + this.geometry.measureFarAnchor(actor.slot, actor.seen.pose),
       );
 
       outsideRight = far >= OPPONENT_RIGHT_EDGE;
@@ -158,7 +158,7 @@ export class EntityMotion {
     }
 
     this.screen.response.requestShakeAtStreetEdge();
-    this.setFacing(entity, outsideRight);
+    this.setFacing(actor.slot, outsideRight);
   }
 
   /**
@@ -166,7 +166,7 @@ export class EntityMotion {
    * re-enters from the opposite side once it has come back through the far edge. The side is kept
    * apart from the boundary mode: it survives a change of mode while the actor stays off screen.
    */
-  private trackOpponentOffscreen(entity: number, actor: Entity): void {
+  private trackOpponentOffscreen(actor: Entity): void {
     if (actor.x < HALF_WORLD_WIDTH) {
       actor.offscreenSide = undefined;
 
@@ -187,10 +187,10 @@ export class EntityMotion {
     }
 
     actor.x = right ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
-    this.setFacing(entity, right);
+    this.setFacing(actor.slot, right);
 
     if (actor.boundaryMode === BoundaryMode.None) {
-      this.stopEntityHorizontalMotion(entity);
+      this.stopEntityHorizontalMotion(actor.slot);
     }
 
     if (right && actor.boundaryMode !== BoundaryMode.None) {
@@ -200,7 +200,7 @@ export class EntityMotion {
 
   /** First phase of render preparation: snapshot geometry and correct the sprite origin when facing changes. */
   snapshotEntityGeometryAndFacing(): void {
-    for (const { entity: actor } of this.entities.inUse()) {
+    for (const actor of this.entities.inUse()) {
       const height = actor.y;
 
       actor.seen.height = height;
@@ -228,7 +228,7 @@ export class EntityMotion {
   }
 
   updateProjectedEntityPositions(): void {
-    for (const { entity: actor } of this.entities.inUse()) {
+    for (const actor of this.entities.inUse()) {
       let x = RULE_GRID_UNITS * Math.floor(actor.x / RULE_GRID_UNITS);
 
       if (actor.seen.facing === Facing.Left) {

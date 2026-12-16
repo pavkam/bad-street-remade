@@ -55,8 +55,8 @@ export class SceneSetup {
       record.owner = undefined;
     }
 
-    for (const { slot } of this.game.entities.allSlots()) {
-      this.game.entities.free(slot);
+    for (const entity of this.game.entities.allSlots()) {
+      this.game.entities.free(entity);
     }
 
     this.resetStageAttackProgress();

@@ -269,7 +269,7 @@ export class StagePlay {
   private leaveStage(): void {
     const state = this.game.components;
 
-    for (const { entity } of state.entities.allSlots()) {
+    for (const entity of state.entities.allSlots()) {
       entity.motion.updatesLeft = 0;
     }
 

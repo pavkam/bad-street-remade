@@ -114,13 +114,13 @@ export class EntityAssets {
       return;
     }
 
-    for (const { slot, entity } of this.entities.inUse()) {
+    for (const entity of this.entities.inUse()) {
       if (entity.role !== EntityKind.SpeechBubble) {
         continue;
       }
 
-      this.releaseEntityAssetStorage(slot);
-      this.entities.free(slot);
+      this.releaseEntityAssetStorage(entity.slot);
+      this.entities.free(entity);
       break;
     }
   }
@@ -158,8 +158,8 @@ export class EntityAssets {
       record.owner = undefined;
     }
 
-    for (const { slot, entity } of this.entities.allSlots()) {
-      this.entities.free(slot);
+    for (const entity of this.entities.allSlots()) {
+      this.entities.free(entity);
       entity.motion.updatesLeft = undefined;
       entity.motion.fraction = 0;
       entity.x = 0;

@@ -112,7 +112,7 @@ export class Encounter extends Script<boolean> {
   triggerEnemyTimeouts(cast?: EnemyCast, which: EnemyFilter = {}): void {
     const requestedPreset: string | undefined = cast && this.presetOf(cast, which.from);
 
-    for (const { entity } of this.game.entities.enemies()) {
+    for (const entity of this.game.entities.enemies()) {
       if (entity.artwork === ArtworkVariant.Prop) {
         continue;
       }
