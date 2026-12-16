@@ -164,9 +164,9 @@ test('a charger is hit like any combatant, and a timeout sends it off the way a 
   const [, charger] = stage.entities;
   const healths = new Set();
 
-  stage.game.actors.get(1).requestImpact(Impact.Low);
+  stage.blow(CHARGER_KIND, Impact.Low);
 
-  for (let n = 0; n < 80; n++) {
+  for (let n = 0; n < 12; n++) {
     stage.update();
     healths.add(charger.health);
   }
@@ -175,7 +175,8 @@ test('a charger is hit like any combatant, and a timeout sends it off the way a 
     [...healths].some((health) => health < 2),
     'the hit cost the charger health',
   );
-  charger.timedOut = true;
+  assert.ok(stage.present(CHARGER_KIND), 'it is still on the stage when its time runs out');
+  stage.timeout(CHARGER_KIND);
 
   assert.notEqual(
     stage.until(() => charger.role !== CHARGER_KIND, 400),
