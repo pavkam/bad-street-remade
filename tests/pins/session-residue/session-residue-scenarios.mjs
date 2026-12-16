@@ -279,7 +279,7 @@ function workspaceReset() {
     activePlayerOrdinal: 2,
     savedPlayerCountBeforeDemo: 2,
     stageSecondsRemaining: 88,
-    stageTimerTickCountdown: 9,
+    updatesToNextStageSecond: 9,
     furthestStreetId: 7,
     demoPollsLeft: 44,
   });
@@ -322,7 +322,7 @@ function workspaceReset() {
       session.activePlayerOrdinal,
       session.savedPlayerCountBeforeDemo,
       session.stageSecondsRemaining,
-      session.stageTimerTickCountdown,
+      session.updatesToNextStageSecond,
       session.furthestStreetId,
       session.demoPollsLeft,
       session.playerCount,

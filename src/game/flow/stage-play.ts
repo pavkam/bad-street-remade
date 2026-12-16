@@ -236,7 +236,7 @@ export class StagePlay {
   private updateStatusPanels(): void {
     const state = this.game.components;
 
-    state.session.tickStageClock(() => state.hud.updateStageTimerTiles());
+    state.session.updateStageClock(() => state.hud.updateStageTimerTiles());
     state.hud.blinkLowTimeWarning();
 
     if (state.session.mode.kind !== 'attract') {

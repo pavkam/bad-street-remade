@@ -151,10 +151,10 @@ function stageClockTicks() {
         player.health = health;
 
         for (let tick = 0; tick < 50 * 3 + 7; tick++) {
-          session.tickStageClock(() => finished++);
+          session.updateStageClock(() => finished++);
 
           if (tick % 25 === 0) {
-            trace.push([secondsOf(session), session.stageTimerTickCountdown, player.health]);
+            trace.push([secondsOf(session), session.updatesToNextStageSecond, player.health]);
           }
         }
 
