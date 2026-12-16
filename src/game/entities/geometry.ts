@@ -2,6 +2,7 @@ import { type Impact, Interruption } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { Facing } from './motion-rules.js';
+import { HIT_SEAM_X } from '../world/playfield.js';
 import { worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { InteractionDefinition } from '../actors/interactions.js';
@@ -22,16 +23,6 @@ import { type EntityPool, FLOOR_ROW, heldArtwork, type SlotSearch } from './pool
  * `ceiling` and an interaction's `height` count upward from an actor's ground line, in the same
  * lines.
  */
-
-/**
- * Where interaction extents are cut when they are compared: positions are measured from this x, so
- * an extent that crosses it has its low bound above its high bound and never matches. It lies in the
- * stretch where opponents enter, between the entry from the right and the entry from the left, so
- * an opponent that has just entered can neither hit nor be hit until it has cleared it (the
- * original behaves so; a margin added in its one-byte arithmetic put the cut here, and the
- * recordings pin it).
- */
-const HIT_SEAM_X = 384;
 
 export interface HorizontalExtent {
   /** Lower bound of the extent, in world units wrapped to the world. */
