@@ -10,7 +10,7 @@ import type { SceneRenderer } from '../rendering/scene/renderer.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 type GameHudContext = {
-  readonly renderer: Pick<SceneRenderer, 'hudShown' | 'backdrop'>;
+  readonly renderer: Pick<SceneRenderer, 'hudShown'>;
 } & {
   readonly session: Pick<
     PlayerSession,
@@ -25,11 +25,6 @@ type GameHudContext = {
   readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
   readonly highScores: Pick<HighScores, 'leader'>;
 };
-
-/** What the lives bar reports after a redraw; the time bonus counts its rounds by it (see PlayerScore). */
-export interface DrawnLivesBar {
-  lives: number;
-}
 
 /**
  * Sets the values the status panel shows (`HudShown`); the panel's picture is painted from them. The
@@ -82,14 +77,14 @@ export class GameHud {
       return;
     }
 
-    const player = this.game.session.activePlayerOrdinal;
-    const panel = panelNameOf(player);
+    const panel = panelNameOf(this.game.session.activePlayerOrdinal);
 
+    // A game has set the first player's turn before any stage shows a label.
     if (panel === undefined) {
-      this.shown.unassignedTurn = true;
-    } else {
-      this.showTurnLabel(panel, true);
+      return;
     }
+
+    this.showTurnLabel(panel, true);
 
     if (this.game.session.isTwoPlayerGame) {
       this.showTurnLabel(panel === 'first' ? 'second' : 'first', false);
@@ -124,16 +119,16 @@ export class GameHud {
     this.shown.clockDark = !this.shown.clockDark;
   }
 
-  showActivePlayerLives(): DrawnLivesBar | undefined {
+  showActivePlayerLives(): void {
     const panel = panelNameOf(this.game.session.activePlayerOrdinal);
 
-    return panel && this.showLives(panel, this.game.session.active.lives);
+    if (panel) {
+      this.showLives(panel, this.game.session.active.lives);
+    }
   }
 
-  private showLives(panel: PanelName, lives: number): DrawnLivesBar {
+  private showLives(panel: PanelName, lives: number): void {
     this.shown.panels[panel].lives = lives;
-
-    return { lives };
   }
 
   /** The player's gauge shows the stamina, up to a full gauge; a gauge that is not shown stays so. */

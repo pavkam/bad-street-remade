@@ -33,13 +33,13 @@ test('resume sets the last selection before the running action is cancelled', ()
 
   actor.beginBehavior(waiting(() => {}));
   actor.advance(services);
-  actor.setAsideAction();
-  actor.control.lastSelection = actor.control.defaultSelection;
+  actor.setAsideAction(actor.control.defaultSelection);
+  actor.control.lastSelection = null;
   actor.beginBehavior(waiting(() => (seen = actor.control.lastSelection)));
   actor.advance(services);
   actor.servicesValue = services;
   actor.resume();
-  assert.equal(seen, actor.control.resumeSelection);
+  assert.equal(seen, actor.control.defaultSelection);
 });
 
 test('an action that is replaced is cancelled before the new one clears removed', () => {

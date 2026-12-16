@@ -50,7 +50,7 @@ export const eighthStreet = street({
         } while (yield scene.repeatWhileEnemiesRemain(karateGuy.cast, 'Karate guy reinforcements'));
 
         scene.triggerEnemyTimeouts();
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {
@@ -72,7 +72,7 @@ export const eighthStreet = street({
         yield scene.spawn(karateGuy.cast, 'Patrolling karate guard', patrolling);
         yield scene.spawn(karateGuy.cast, 'Second karate guard');
         yield scene.waitForEnemies(karateGuy.cast, 'Clear the karate guys');
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {

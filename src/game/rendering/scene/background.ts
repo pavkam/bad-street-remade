@@ -25,15 +25,13 @@ export class BackgroundWorld {
   enterStreet(street: Street): number {
     const { streetId, checkpoint } = this.game.session.active;
     const restart = restartAt(street, checkpoint);
-    const panorama = restart && getPanorama(street.panorama, restart.index);
-    const opens = restart?.opens;
 
-    if (!panorama || !opens) {
-      throw new RangeError(
-        `Missing panorama '${street.panorama}' for street ${String(streetId)} checkpoint ${String(checkpoint)}`,
-      );
+    if (!restart) {
+      throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);
     }
 
+    const { opens } = restart;
+    const panorama = getPanorama(street.panorama, opens.patch);
     const firstColumn = columnAt(street, opens.at ?? 0);
 
     this.endColumn = columnAt(street, opens.gate ?? WHOLE_STREET_PERCENT);
@@ -49,7 +47,7 @@ export class BackgroundWorld {
     }
 
     if (this.game.camera.worldColumn >= this.endColumn) {
-      this.game.stage.encounter.scrollGate = 'background-held';
+      this.game.stage.encounter.holdAtEnd();
     }
   }
 

@@ -104,6 +104,14 @@ export function heldStanding(actor: Entity): Standing {
   return actor.standing;
 }
 
+/**
+ * Whether the actor has had its first update since it was made or placed: only then does a prop
+ * anchor the first band of the street's lines (the renderer asks).
+ */
+export function hasActed(actor: Entity): boolean {
+  return actor.actionLockTicks === 0;
+}
+
 /** The width of the picture of the size an actor holds, in world units. */
 export function heldWidth(actor: Entity): number {
   return SIZE_MEASURES[heldStanding(actor).size].width;
@@ -163,6 +171,10 @@ export interface Entity {
    */
   linked: Entity | undefined;
   linkedState: LinkedState;
+  /**
+   * Updates left before the actor counts as having acted: a made actor starts at 2 (and does nothing
+   * while it is 2 or more, a made-this-update pause), a prop or a bubble at 1. Read through `hasActed`.
+   */
   actionLockTicks: number;
   /**
    * The record of the slot this actor last struck, whoever occupies that slot now (a reference to the
@@ -335,8 +347,12 @@ export class EntityPool {
     entity.standing = undefined;
   }
 
-  /** The highest free slot (an unused role), the launch's search; the original search includes slot zero. */
-  findFreeEntity(): Entity | undefined {
+  /**
+   * The highest free slot, which an actor takes for what it launches (a thrown piece, an arm, a blade);
+   * unlike the street's search it may take slot zero. The slots update from the highest down, so a piece
+   * launched into a slot above its launcher's has had its turn of this update and first acts in the next.
+   */
+  highestFreeEntity(): Entity | undefined {
     for (const entity of this.allSlots()) {
       if (entity.role === undefined) {
         return entity;
@@ -397,10 +413,11 @@ export class EntityPool {
   }
 
   /**
-   * The entity a new actor takes: the first free one, unless MAX_ROOM_HOLDERS actors already
-   * use the room of the street. Spawned actors fill the pool from the front (the lowest free slot).
+   * The lowest free slot, which the street's encounters take for the actors they spawn: the pool fills
+   * from the front, and none is given while MAX_ROOM_HOLDERS actors already use the room of the street.
+   * The two searches differ as the original's two do; the recorded plays pin each of them.
    */
-  findSpawnEntity(): Entity | undefined {
+  lowestFreeEntityWithRoom(): Entity | undefined {
     let owners = 0;
 
     for (const entity of this.allSlots()) {

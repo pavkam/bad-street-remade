@@ -115,3 +115,43 @@ test('finishing street 10 enters the synthetic street, which loops to street 6',
   assert.deepEqual(game.session.advanceStageState(), { streetId: 11 });
   assert.deepEqual(game.session.advanceStageState(), { streetId: 6 });
 });
+
+// The engine earns a restart point when a stretch that is not the last ends: a stage opened at
+// restart point n has earned n + 1 once its first stretch is over, whatever the street's script says;
+// the last stretch earns none. A restart point the street does not list opens as the opening does,
+// and the point it earns is counted from there (street 6 entered at a third point earns its second).
+const instantStretch = { *play() {} };
+const unlistedStreet = {
+  ...syntheticStreet,
+  id: 12,
+  checkpoints: [instantStretch, { ...instantStretch, at: 34.48, timePenaltySeconds: 30 }],
+  unlistedRestartPoint: { timePenaltySeconds: 0 },
+};
+
+for (const [checkpoint, earned] of [
+  [0, 1],
+  [1, 1],
+  [2, 1],
+]) {
+  test(`the synthetic street entered at restart point ${String(checkpoint)} has earned point ${String(earned)} when its first stretch is over`, async () => {
+    let frame = 0;
+    let reached;
+
+    await runSession(
+      (name, game) => {
+        if (frame === 0) {
+          enterAuthoredStreet(name, game, { streetId: unlistedStreet.id, checkpoint });
+        }
+
+        if (name === 'stage.frame.after' && ++frame === 60) {
+          reached = game.components.session.active.checkpoint;
+
+          return true;
+        }
+      },
+      { streets: [...streets, unlistedStreet] },
+    );
+
+    assert.equal(reached, earned);
+  });
+}

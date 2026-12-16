@@ -168,7 +168,11 @@ function makeHand(context) {
         yield* hand.boundary('stage.frame.after');
       }
     },
-    /** Lose the life in play at the next frame; with `last`, the player's last one. */
+    /**
+     * Lose the life in play at the next frame; with `last`, the player's last one (play gets there by
+     * losing the others). A score given to a player is one play can reach: the time bonus adds single
+     * points, so that is any score up to 999,999.
+     */
     *die({ last = false, score } = {}) {
       yield* hand.boundary('stage.frame.after');
       const { session, entities } = hand.parts;
@@ -525,9 +529,9 @@ function scripted() {
     ['7 seconds', 7, {}],
     ['99 seconds', 99, {}],
     ['123 seconds', 123, {}],
-    ['999 seconds', 999, {}],
+    ['160 seconds, the longest clock of a street', 160, {}],
     ['an extra life in the bonus', 1, { score: 49_999, lives: 2 }],
-    ['into stage 10', 45, { stageNumber: 9 }],
+    ['into stage 10', 45, { streetId: 9, stageNumber: 9 }],
   ];
 
   for (const [kind, seconds, set] of bonuses) {
@@ -652,7 +656,8 @@ function scripted() {
       opened(function* (h) {
         yield* h.start();
         yield* h.frames(10);
-        yield* h.clear(31, { streetId: street - 1 });
+        // As after winning the street before it: the stage number goes with the street.
+        yield* h.clear(31, { streetId: street - 1, stageNumber: street - 1 });
         h.step(`street ${String(street)}`);
         yield* h.boundary('stage.enter');
         h.press('ArrowRight');
@@ -700,6 +705,10 @@ function scripted() {
     }),
   );
 
+  // What is set by hand here is what play passes through: the player at full stamina (10), a clock
+  // under every street's limit, the player a few steps from an enemy, and each enemy at a stamina
+  // between its first and its last (checked below).
+  //
   // Two enemies fought in turn, both alive: one with little stamina left and one with nearly all of
   // it, so that the opponent's gauge has to change when the hit goes from one to the other. The
   // player is put beside the enemy to be hit and both enemies' stamina is held where it is, the
@@ -710,7 +719,8 @@ function scripted() {
       opened(function* (h) {
         yield* h.start();
         yield* h.frames(10);
-        yield* h.clear(31, { streetId: street - 1 });
+        // As after winning the street before it: the stage number goes with the street.
+        yield* h.clear(31, { streetId: street - 1, stageNumber: street - 1 });
         h.step(`street ${String(street)}`);
         yield* h.boundary('stage.enter');
         const { entities, hud, session } = h.parts;
@@ -733,7 +743,7 @@ function scripted() {
           if (pair.length === 1) {
             // Stay by the first until the street sends a second.
             h.release('ArrowRight');
-            pair[0].health = 9;
+            pair[0].health = Math.min(pair[0].health, 9);
           } else if (pair.length === 0) {
             h.press('ArrowRight');
           }
@@ -745,7 +755,13 @@ function scripted() {
           throw new Error('the street never had two enemies at once');
         }
 
-        const stamina = [2, 9];
+        // One nearly beaten, the other with what it has: the gauge has to change between them.
+        const stamina = [1, pair[1].health];
+
+        if (pair[0].health < stamina[0] || stamina[1] <= stamina[0]) {
+          throw new Error('the two enemies cannot be told apart by their stamina');
+        }
+
         const keys = [
           ['Enter', 'ArrowRight'],
           ['Enter'],

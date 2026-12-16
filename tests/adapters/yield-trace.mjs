@@ -289,6 +289,12 @@ export function traceBehavior({
         return recordedPassCount(value.apply(receiver, args), args[0], queues, log);
       }
 
+      // A resume with no selection that set the action aside asks for the default one, which the pins
+      // had ready since the spawn: the calls it makes inside are not steps.
+      if (name === 'initialBehavior') {
+        return value.apply(actor, args);
+      }
+
       // The scripted answer of the one call that was recorded stood in for all of it, the release too.
       if (name === 'stopHoldingInsideField' && queues.clearBoundaryModeAndCheckExitBand?.length) {
         return undefined;
@@ -421,6 +427,11 @@ function recordedArguments(name, args, startArtwork) {
   if (name === 'react') {
     // The options (setAside) did not exist when the pins were recorded: the reaction's test saved the action.
     return args.slice(0, 3);
+  }
+
+  if (name === 'setAsideAction') {
+    // The selection that sets it aside is an argument now; it was a field written beside the call.
+    return [];
   }
 
   if (name === 'beginBehavior') {

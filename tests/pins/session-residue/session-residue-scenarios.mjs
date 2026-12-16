@@ -2,6 +2,7 @@ import { maskOf } from '../../adapters/buttons.mjs';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 // The stage labels and the opponent panel moved to tests/pins/hud-panel (they read the panel's values).
 import { createHash } from 'node:crypto';
+import { RECORDED_STREETS } from '../../adapters/recorded/recorded-streets.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { runSession } from '../../adapters/street-game-fixture.mjs';
 import {
@@ -39,7 +40,7 @@ function stageNumbers() {
 
   for (let number = 0; number < 100; number++) {
     for (const variant of [0, 3, 7, 10]) {
-      const game = new GameComponents();
+      const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
       const { active } = game.session;
 
       active.streetId = variant;

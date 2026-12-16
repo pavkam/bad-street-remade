@@ -7,7 +7,7 @@ import { DECIMAL_BASE } from '../encoding.js';
  * byte. For every operand the game feeds it but one, that is plain addition modulo a million
  * (proved over every score and every award by tests/score-places.test.mjs, against the byte-wise
  * form kept in tests/adapters/bcd-score.mjs). The exception, the time bonus's extra-life corner, is
- * the named rule `LivesBarRedrawRule` in score.ts (its points are `GameParameters.timeBonus.extraLifePoints`).
+ * the rule for a bonus life during the count, in score.ts (its points are `GameParameters.timeBonus.extraLifePoints`).
  */
 export type Score = number;
 

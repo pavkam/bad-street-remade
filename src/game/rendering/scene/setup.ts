@@ -34,7 +34,7 @@ export class SceneSetup {
   }
 
   clearSceneTileViewport(): void {
-    this.game.renderer.backdrop.clear();
+    this.game.renderer.clearText();
   }
 
   resetViewportAndSceneTiles(): void {
@@ -48,7 +48,7 @@ export class SceneSetup {
     this.clearActorAndArtworkOwners();
     this.resetViewportAndSceneTiles();
     this.game.camera.resetViewport();
-    this.game.stage.encounter.scrollGate = 'scrolling';
+    this.game.stage.encounter.resumeScrolling();
     this.game.renderer.backgroundColor = color;
   }
 
@@ -79,7 +79,7 @@ export class SceneSetup {
     }
 
     this.updateStageNumberPanels();
-    this.game.renderer.backdrop.show(stageStart(this.game.session.active.stageNumber), Ink.yellow);
+    this.game.renderer.showText(stageStart(this.game.session.active.stageNumber), Ink.yellow);
 
     return true;
   }

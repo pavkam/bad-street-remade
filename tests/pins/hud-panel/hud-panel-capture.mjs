@@ -43,7 +43,6 @@ export function shownBy(hud) {
     clockSeconds: shown.clockSeconds,
     clockDark: shown.clockDark,
     stageNumber: shown.stageNumber === undefined ? null : { ...shown.stageNumber },
-    unassignedTurn: shown.unassignedTurn,
     playerGauge: shown.playerGauge ?? null,
     opponentGauge: shown.opponentGauge ?? null,
     first: { ...shown.panels.first },
@@ -74,7 +73,7 @@ export function captureHudPanel() {
   note('backdrop');
   session.mode = { kind: 'players', count: 2 };
 
-  for (const ordinal of [1, 2, 0]) {
+  for (const ordinal of [1, 2]) {
     session.activePlayerOrdinal = ordinal;
     hud.showPlayerTurnLabel();
     note(`turn label ${ordinal}`);
@@ -87,9 +86,9 @@ export function captureHudPanel() {
 
     for (const lives of [5, 3, 1, 0, 4]) {
       session.active.lives = lives;
-      const bar = hud.showActivePlayerLives();
+      hud.showActivePlayerLives();
 
-      note(`lives ${ordinal} ${lives}`, bar ? { lives: bar.lives } : 'hidden');
+      note(`lives ${ordinal} ${lives}`, { lives });
     }
   }
 
@@ -168,12 +167,12 @@ export function captureHudPanel() {
   for (const count of [1, 2]) {
     session.mode = { kind: 'players', count };
     session.clock.secondsRemaining = 45;
-    game.match.startGame();
+    game.match.startGame(game.match.players.mode);
     note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
   }
 
   session.mode = { kind: 'attract' };
-  game.match.startGame();
+  game.match.startGame(game.match.players.mode);
   note('start of the attract demo');
 
   return { values, pictures };
@@ -197,7 +196,8 @@ const digestOf = (rows) => ({
 export function captureStageLabels() {
   const rows = [];
 
-  for (const ordinal of [0, 1, 2]) {
+  // The turn is never unassigned in a stage that is shown: a game sets the first player's turn first.
+  for (const ordinal of [1, 2]) {
     for (const mode of ['attract', 'players']) {
       for (let number = 0; number < 100; number++) {
         const game = new GameComponents();
@@ -214,12 +214,7 @@ export function captureStageLabels() {
           number,
           drawn,
           shownBy(game.hud),
-          renderer.backdrop.texts.map(({ column, row, text, colour }) => [
-            column,
-            row,
-            text,
-            colour,
-          ]),
+          renderer.shownText.map(({ column, row, text, colour }) => [column, row, text, colour]),
         ]);
       }
     }
@@ -270,7 +265,7 @@ export function captureOpponentPanel() {
 /** What the panel shows and what text the screen shows. */
 const screenOf = (game) => [
   shownBy(game.hud),
-  game.renderer.backdrop.texts.map(({ column, row, text, colour }) => [column, row, text, colour]),
+  game.renderer.shownText.map(({ column, row, text, colour }) => [column, row, text, colour]),
 ];
 
 export async function captureHighScoreScreen() {
@@ -286,23 +281,27 @@ export async function captureHighScoreScreen() {
 
         session.mode = attract ? { kind: 'attract' } : { kind: 'players', count: 1 };
         setScore(session.active, score);
-        const result = await highScores.runHighScoreScreen({
-          renderFrame: async () => {},
-          loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
-          waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
-          checkAttractExit: async () => false,
-          pollKey: () => undefined,
-          readNameKey: () => undefined,
-          // Released first, then pressed to accept the highlighted entry, then released.
-          readFire: () => ++fire === 2,
-          yieldInput: async () => {},
-        });
+        const result = await highScores.runHighScoreScreen(
+          {
+            renderFrame: async () => {},
+            loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
+            waitWithSceneUpdates: async () =>
+              ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
+            checkAttractExit: async () => false,
+            pollKey: () => undefined,
+            readNameKey: () => undefined,
+            // Released first, then pressed to accept the highlighted entry, then released.
+            readFire: () => ++fire === 2,
+            yieldInput: async () => {},
+          },
+          session.active.score,
+        );
 
         rows.push([
           attract,
           score,
           waitsReturn,
-          result,
+          { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
           waits,
           scoreOf(session.active),
           rowsWithSpare(highScores.table).map(entryScoreOf),
@@ -352,7 +351,7 @@ export function captureNewGame() {
     setScore(session.active, 0x12_3456);
     setScore(session.alternate, 0x65_4321);
     setSeconds(session, 321);
-    game.match.startGame();
+    game.match.startGame(game.match.players.mode);
     rows.push([
       players,
       session.active.lives,

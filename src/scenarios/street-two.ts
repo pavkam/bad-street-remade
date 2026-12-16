@@ -56,7 +56,7 @@ export const secondStreet = street({
           guard: 'Checkpoint gorilla',
           cleared: 'Clear the gorilla',
         });
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {

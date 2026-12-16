@@ -246,7 +246,7 @@ export function captureAssetAllocation() {
       fresh.entities.items[slot].standing = variantAt(variant, role);
     }
 
-    const entity = fresh.entities.findSpawnEntity();
+    const entity = fresh.entities.lowestFreeEntityWithRoom();
     // The recording also holds how many actors hold shared artwork.
     const owners = fresh.entities.items.filter(
       (actor) => actor.standing !== undefined && SIZE_MEASURES[actor.standing.size].usesRoom,

@@ -22,7 +22,7 @@ export function createVideoBuffers(): VideoBuffers {
  * part of a street line left of the street's art keeps them and scrolls with the street.
  */
 export function keepBackdrop(buffers: VideoBuffers): void {
-  const first = lineOffset(Screen.street.top);
+  const first = lineOffset(Screen.panelHeight);
 
   buffers.backdrop.set(buffers.video.subarray(first), first);
 }
@@ -40,7 +40,7 @@ export function lineOffset(line: number): number {
 export function scrollStreetLines(buffers: VideoBuffers): void {
   const kept = Screen.width - Screen.tileSize;
 
-  for (let line = Screen.street.top; line < Screen.height; line++) {
+  for (let line = Screen.panelHeight; line < Screen.height; line++) {
     const start = lineOffset(line);
 
     const from = start + Screen.tileSize;

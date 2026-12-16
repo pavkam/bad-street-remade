@@ -15,7 +15,6 @@ import { DECIMAL_BASE } from '../encoding.js';
 export const GlyphTile = {
   blank: 0,
   digitZero: 1,
-  digitNine: 10,
   /** Filled body of a stamina bar (ASCII `:`). */
   staminaSegment: 11,
   /** Right-hand end cap of a stamina bar (ASCII `;`). */
@@ -26,11 +25,9 @@ export const GlyphTile = {
   livesEnd: 14,
   /** Small cross that ends the stage-complete time bonus line (ASCII `>`). */
   timesSign: 15,
-  questionMark: 16,
   /** Underscore; the high-score name entry blinks between this and a blank (ASCII `@`). */
   underscore: 17,
   capitalA: 18,
-  capitalZ: 43,
   /** Left half of the copyright sign, which spans two cells. */
   copyrightLeft: 44,
   /** Right half of the copyright sign. */

@@ -1,14 +1,14 @@
 {
   "highScoreScreen": {
     "rows": 24,
-    "digest": "15854b483b63af6a58ce184f56bde407a7a9bb6cec66e8ce07c3006f4dea763d"
+    "digest": "9382196fc688c77e17274581521d305efa1a6019dbca63577756411dc8e607d4"
   },
   "scoreLeader": {
     "rows": 54,
-    "digest": "9c6edf1b215d349980d37064503aa6c373e667a00117dc105d256dbf497e09cf"
+    "digest": "1625bd835118e21234ebded1befa395dc555409b8ce888bd947574a965f3f01f"
   },
   "newGame": {
     "rows": 3,
-    "digest": "f7757ffec8ffa7cab0d5e6ae45190937b4204f22fc9d178a25caf835252d8277"
+    "digest": "f32919f8103d2130759da6f34fd9fd6061492b000131d53f0df3f05439d31e6b"
   }
 }

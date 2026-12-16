@@ -31,8 +31,19 @@ class RecordingScene {
   waves = [];
   open = undefined;
 
-  constructor(artworkOf) {
+  constructor(street, artworkOf, spawns) {
+    this.street = street;
     this.artworkOf = artworkOf;
+    this.spawns = spawns;
+  }
+
+  /** A cast the game does not have is named by the street and the spawn's label. */
+  checkCast(cast, label, from) {
+    if (this.spawns && !Object.values(this.spawns).includes(castEntry(cast, from))) {
+      throw new RangeError(
+        `Street ${this.street.id} names "${label}", a cast the game does not have`,
+      );
+    }
   }
 
   closeWave(repeats) {
@@ -49,6 +60,8 @@ class RecordingScene {
   }
 
   spawn(cast, label, options = {}) {
+    this.checkCast(cast, label, options.from);
+
     const { role } = castEntry(cast, options.from);
     const known = this.artworkOf(role);
 
@@ -71,7 +84,9 @@ class RecordingScene {
     return this.pause();
   }
 
-  waitForEnemies() {
+  waitForEnemies(cast, label, which = {}) {
+    this.checkCast(cast, label, which.from);
+
     return this.pause();
   }
 
@@ -79,7 +94,9 @@ class RecordingScene {
     return this.pause(true);
   }
 
-  repeatWhileEnemiesRemain() {
+  repeatWhileEnemiesRemain(cast, label, which = {}) {
+    this.checkCast(cast, label, which.from);
+
     return this.pause(true);
   }
 
@@ -94,38 +111,43 @@ class RecordingScene {
   resumeScrolling() {
     // Scrolling and checkpoints do not change what can be on screen.
   }
-
-  advanceCheckpoint() {
-    // Scrolling and checkpoints do not change what can be on screen.
-  }
-
-  resumeAtNextCheckpoint() {
-    // Scrolling and checkpoints do not change what can be on screen.
-  }
 }
 
-/** Run a street's stretches from restart point `first` on against the recording scene; a repeat runs once. */
-function recordWaves(street, first, artworkOf) {
-  const scene = new RecordingScene(artworkOf);
+/** The most calls a stretch may make: a script that never ends is named, not waited for. */
+const MOST_STEPS = 10_000;
 
-  for (const checkpoint of street.checkpoints.slice(first)) {
+/** Run a street's stretches from restart point `first` on against the recording scene; a repeat runs once. */
+function recordWaves(street, first, artworkOf, spawns) {
+  const scene = new RecordingScene(street, artworkOf, spawns);
+
+  for (const [index, checkpoint] of street.checkpoints.slice(first).entries()) {
     const script = checkpoint.play(scene);
+    let steps = 0;
 
     // A repeat call is answered false, so each wave body runs once.
     for (let step = script.next(); step.done !== true; step = script.next(false)) {
       // Every call has already recorded itself; nothing else is read from the yielded signal.
+      if (++steps > MOST_STEPS) {
+        throw new RangeError(
+          `Street ${street.id}, stretch ${first + index}: no end after ${MOST_STEPS} calls (a loop that waits for a yes the check never gives?)`,
+        );
+      }
     }
   }
 
   return scene;
 }
 
-/** The findings of the street played from restart point `entry`. `artworkOf` is the game's role table (kind to role, with its size). */
-export function checkStreetEntry(street, entry, artworkOf) {
+/**
+ * The findings of the street played from restart point `entry`. `artworkOf` is the game's role table
+ * (kind to role, with its size); `spawns`, when given, are the game's spawns by preset, and a cast
+ * outside them is an error.
+ */
+export function checkStreetEntry(street, entry, artworkOf, spawns) {
   const findings = [];
   const streetId = street.id;
 
-  for (const wave of recordWaves(street, entry, artworkOf).waves) {
+  for (const wave of recordWaves(street, entry, artworkOf, spawns).waves) {
     const held = [];
     const first = wave.spawns[0]?.label ?? '';
     const outcome = wave.repeats ? 'skipped' : 'waits';
@@ -195,6 +217,8 @@ export function checkStreetEntry(street, entry, artworkOf) {
 }
 
 /** The findings of every restart point of a street. */
-export function checkStreetArtwork(street, artworkOf) {
-  return street.checkpoints.flatMap((_, index) => checkStreetEntry(street, index, artworkOf));
+export function checkStreetArtwork(street, artworkOf, spawns) {
+  return street.checkpoints.flatMap((_, index) =>
+    checkStreetEntry(street, index, artworkOf, spawns),
+  );
 }
