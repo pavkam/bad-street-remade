@@ -234,7 +234,7 @@ function artwork() {
         [...sprite.pixels],
       ]),
     ),
-    splash: sha([...decoded.splash]),
+    splash: sha([...decoded.splash.pixels]),
   };
 }
 

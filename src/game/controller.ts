@@ -13,8 +13,8 @@ import { LEAVE_KEY } from './input/controls.js';
 import type { FlowStep } from './session/players.js';
 import { GameComponents, type GameOptions } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
-import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
-import type { Presentation } from './rendering/screen.js';
+import { copyPicture } from './rendering/drawing.js';
+import { createPictureLayers, type PictureLayers } from './rendering/scene/panorama.js';
 import type { SceneFrameEnvironment } from './rendering/scene/frame.js';
 import type { HighScoreServices } from './session/high-scores.js';
 import type { GameSpeaker } from './audio/speaker.js';
@@ -38,7 +38,7 @@ export interface GameEnvironment extends GameOptions {
   clock: GameClock;
   speaker: GameSpeaker;
   /** Show a picture. */
-  present(video: Uint8Array, presentation: Presentation): void;
+  present(picture: IndexedBitmap): void;
   yieldInput(): Promise<void>;
   waitMilliseconds(milliseconds: number): Promise<void>;
   /** Called at each point of the game's loop named by `GameBoundary`; tests watch and steer the run through it. */
@@ -52,7 +52,7 @@ export class GameExit extends Error {
 }
 export class BadstrGame {
   readonly components: GameComponents;
-  readonly buffers: VideoBuffers;
+  readonly layers: PictureLayers;
   readonly keyboard: GameKeyboard;
   /** What each actor is given with its update: the controls it reads, leaving its room, redrawing the lives (see ActorServices). */
   readonly actorServices: ActorServices;
@@ -70,7 +70,7 @@ export class BadstrGame {
     readonly assets: GameArtwork,
     readonly environment: GameEnvironment,
   ) {
-    this.buffers = createVideoBuffers();
+    this.layers = createPictureLayers();
     this.components = new GameComponents({ ...environment, panoramas: assets.panoramas });
     checkDrawable(this.components.families);
     this.sprites = new Map([
@@ -86,7 +86,7 @@ export class BadstrGame {
       redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
     this.frameEnvironment = {
-      present: () => environment.present(this.buffers.video, 'picture'),
+      present: () => environment.present(this.layers.picture),
     };
     this.highScores = {
       renderFrame: () => this.renderFrame(),
@@ -153,11 +153,11 @@ export class BadstrGame {
 
     this.serviceSoundTimer();
     this.boundary(GameBoundary.FrameBefore);
-    this.components.scene.renderEntityScene(this.sprites, this.buffers);
+    this.components.scene.renderEntityScene(this.sprites, this.layers);
 
     // A requested shake runs once, with its noise burst (or, with the sound off, one tick).
     if (this.components.renderer.response.takeShake()) {
-      this.components.scene.beginShake(this.buffers, this.frameEnvironment);
+      this.components.scene.beginShake(this.layers.picture, this.frameEnvironment);
 
       if (this.components.audio.soundEnabled) {
         const { milliseconds } = GameParameters.audio.impact;
@@ -168,14 +168,14 @@ export class BadstrGame {
         await waitTimerTickChanges(this.environment.clock, 1);
       }
 
-      this.components.scene.endShake(this.buffers);
+      this.components.scene.endShake(this.layers.picture);
     }
 
     // The frame is paced, then the updates it stood for pass on the stage clock.
     await this.components.timing.paceGameFrame(this.environment.clock);
     this.components.session.clock.advance(UPDATES_PER_FRAME);
     this.serviceSoundTimer();
-    this.environment.present(this.buffers.video, 'picture');
+    this.environment.present(this.layers.picture);
     this.boundary(GameBoundary.FrameAfter);
   }
 
@@ -210,7 +210,7 @@ export class BadstrGame {
     const state = this.components;
 
     state.input.heldButtons = ButtonSet.none;
-    this.environment.present(this.assets.splash, 'splash');
+    this.environment.present(this.assets.splash);
     await waitNominalSecondsOrKey(
       this.environment.clock,
       GameParameters.startup.splashSeconds,
@@ -221,12 +221,10 @@ export class BadstrGame {
 
     // The title is shown, and also kept as the backdrop (what lies under the picture where nothing is
     // drawn: the first menu redraw can uncover it).
-    this.buffers.backdrop.fill(0);
-    this.buffers.video.fill(0);
-    this.buffers.video.set(this.assets.title.pixels);
-    this.buffers.backdrop.set(this.assets.title.pixels);
+    copyPicture(this.layers.picture, this.assets.title, { left: 0, top: 0 });
+    copyPicture(this.layers.backdrop, this.assets.title, { left: 0, top: 0 });
     state.audio.playMusic();
-    this.environment.present(this.buffers.video, 'picture');
+    this.environment.present(this.layers.picture);
     await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>
       this.pollKey(),
     );

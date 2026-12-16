@@ -205,10 +205,10 @@ export async function shippedArtwork(root, spriteFiles) {
       },
     ]),
   );
-  const splashPixels = packer.addPixels(splash.pixels);
+  const splashEntry = packer.add(splash);
   const { data } = packer.finish();
 
-  return { data, glyphs, sprites, hud, panoramas, splash: splashPixels, title };
+  return { data, glyphs, sprites, hud, panoramas, splash: splashEntry, title };
 }
 
 /** The esbuild plugin that serves `badstr:artwork`: the shipped pictures, decoded when the game is built. */

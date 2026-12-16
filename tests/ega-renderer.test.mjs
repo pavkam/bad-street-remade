@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decodePictureFrame } from '../dist/canvas-presenter.js';
+import { decodePicture } from '../dist/canvas-presenter.js';
 
 test('The game picture uses the original 16-color RGBI palette at 320 × 200', () => {
   const pixels = new Uint8Array(64000);
@@ -9,7 +9,7 @@ test('The game picture uses the original 16-color RGBI palette at 320 × 200', (
     pixels[color] = color;
   }
 
-  const frame = decodePictureFrame(pixels);
+  const frame = decodePicture({ width: 320, height: 200, pixels });
 
   assert.deepEqual([frame.width, frame.height], [320, 200]);
   // Original palette positions 1/2/9 are white, red and brown on the 200-line RGBI interface.

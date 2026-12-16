@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
-import { decodeVideoFrame } from '../dist/canvas-presenter.js';
+import { decodePicture } from '../dist/canvas-presenter.js';
 import { runSession } from './adapters/street-game-fixture.mjs';
 import { entryState } from './replays/scenarios.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
@@ -42,7 +42,7 @@ for (const level of [1, 6]) {
 
         if (name === 'frame.after' && renderer.street) {
           frames++;
-          rgba = decodeVideoFrame(current.buffers.video, 'picture', rgba).pixels;
+          rgba = decodePicture(current.layers.picture, rgba).pixels;
 
           for (let i = 0; i < indices.length; i++) {
             const pixel = i * 4;
@@ -119,7 +119,7 @@ for (const level of [1, 6]) {
           frames++;
 
           if ([1, 20, 40].includes(frames)) {
-            const { pixels } = decodeVideoFrame(game.buffers.video, 'picture');
+            const { pixels } = decodePicture(game.layers.picture);
             const x = 320 - frames * 8;
             const offset = (32 * 320 + x) * 4;
 

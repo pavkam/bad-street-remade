@@ -57,9 +57,9 @@ export async function verifyCameraRoute(expected, inputAt = cameraInput, picture
     async yieldInput() {
       assert.fail(`${label}: unexpected input wait`);
     },
-    present(bytes, mode) {
+    present(picture) {
       if (started && canvas) {
-        canvas.present(bytes, mode);
+        canvas.present(picture);
       } else if (started) {
         recording.display(undefined, clock.readTick());
       }

@@ -147,18 +147,18 @@ test('one browser owner loads artwork, reuses pixels and shows the picture and t
   h.browser.initialize();
   assert.equal(h.requests.length, 0);
   assert.equal(h.elements.start.disabled, false);
-  const video = new Uint8Array(320 * 200);
+  const picture = { width: 320, height: 200, pixels: new Uint8Array(320 * 200) };
 
-  video.set([0, 1, 2, 3]);
-  h.browser.present(video, 'picture');
+  picture.pixels.set([0, 1, 2, 3]);
+  h.browser.present(picture);
   const first = h.frames[0];
 
   assert.deepEqual([...first.data.slice(0, 8)], [0, 0, 0, 255, 255, 255, 255, 255]);
-  video[0] = 1;
-  h.browser.present(video, 'picture');
+  picture.pixels[0] = 1;
+  h.browser.present(picture);
   assert.equal(h.frames[1], first);
   assert.deepEqual([...first.data.slice(0, 4)], [255, 255, 255, 255]);
-  h.browser.present(new Uint8Array(640 * 200), 'splash');
+  h.browser.present({ width: 640, height: 200, pixels: new Uint8Array(640 * 200) });
   assert.equal(h.elements.canvas.width, 640);
   assert.notEqual(h.frames[2], first);
 });

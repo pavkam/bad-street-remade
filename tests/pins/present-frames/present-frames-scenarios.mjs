@@ -53,9 +53,9 @@ export async function capture(script) {
     async yieldInput() {
       assert.fail('unexpected input stall');
     },
-    present(video, mode) {
+    present(picture) {
       assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
-      browser.present(video, mode);
+      browser.present(picture);
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {

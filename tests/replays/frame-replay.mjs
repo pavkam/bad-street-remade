@@ -49,8 +49,8 @@ export async function replayFrames(kase, random, onPicture, pictures) {
     async yieldInput() {
       assert.fail('unexpected input wait');
     },
-    present(video, mode) {
-      browser.present(video, mode);
+    present(picture) {
+      browser.present(picture);
       presents++;
 
       if (staged && frame >= (kase.observeFromFrame ?? FIRST_SEED_FRAME)) {

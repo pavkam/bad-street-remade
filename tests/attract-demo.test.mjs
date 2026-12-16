@@ -131,8 +131,8 @@ for (const cause of ['timeout', 'key', 'fire']) {
       async yieldInput() {
         assert.fail('unexpected input wait');
       },
-      present(video, mode) {
-        browser.present(video, mode);
+      present(picture) {
+        browser.present(picture);
       },
       onBoundary(name, current) {
         if (name === 'stage.frame.after') {

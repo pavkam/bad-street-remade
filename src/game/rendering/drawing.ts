@@ -1,11 +1,31 @@
 /*
- * What can be drawn into a picture: a sprite, text, and another picture as it is.
+ * What can be drawn into a picture: one colour, a sprite, text, and another picture as it is.
  */
 import type { IndexedBitmap } from '../../resources.js';
 import { fontTiles } from '../ui/font.js';
 import type { TextPlace } from '../ui/hud-layout.js';
 import palette from './compiled-palette.js';
 import { Screen } from './screen.js';
+
+/** A picture of one colour (index 0) to draw into. */
+export function createPicture(width: number, height: number): IndexedBitmap {
+  return { width, height, pixels: new Uint8Array(width * height) };
+}
+
+/** Where a line of the picture starts among its pixels. */
+export function lineStart(picture: IndexedBitmap, line: number): number {
+  return line * picture.width;
+}
+
+/** Fill the picture's lines from `top` up to `bottom` with one colour. */
+export function fillLines(
+  picture: IndexedBitmap,
+  top: number,
+  bottom: number,
+  colour: number,
+): void {
+  picture.pixels.fill(colour, lineStart(picture, top), lineStart(picture, bottom));
+}
 
 /** Where a sprite is drawn, in pixels of the picture, and how. */
 interface SpritePlace {

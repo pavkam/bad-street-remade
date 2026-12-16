@@ -9,13 +9,11 @@ import {
 } from '../../ui/hud-layout.js';
 import { placesOf, type Score } from '../../session/score-value.js';
 import { Ink } from '../palette.js';
-import { Screen } from '../screen.js';
 import { copyPicture, writeText } from '../drawing.js';
 import type { SceneRenderer } from './renderer.js';
 
 import type { TextPlace } from '../../ui/hud-layout.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import type { VideoBuffers } from '../video-buffers.js';
 
 /**
  * The status panel's bar pieces, as pictures (`assets/graphics/hud/<name>.png`, built into the game like
@@ -55,14 +53,13 @@ function scoreText(score: Score): string {
 export function paintHud(
   renderer: SceneRenderer,
   pictures: ReadonlyMap<string, IndexedBitmap>,
-  buffers: VideoBuffers,
+  picture: IndexedBitmap,
 ): void {
   // Before the artwork is loaded there is no font and the panel has nothing to show.
   if (renderer.glyphs.length === 0) {
     return;
   }
 
-  const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
   const { hudShown: shown } = renderer;
   const text = (at: TextPlace, content: string, colour: number): void => {
     writeText(picture, renderer.glyphs, content, at, {

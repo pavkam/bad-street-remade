@@ -19,8 +19,8 @@ export function replayDisplay(pictures = PICTURES) {
     : undefined;
 
   return {
-    present(video, mode) {
-      browser?.present(video, mode);
+    present(picture) {
+      browser?.present(picture);
     },
     get image() {
       return image;

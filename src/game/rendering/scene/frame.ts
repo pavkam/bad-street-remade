@@ -9,7 +9,8 @@
  */
 import { Screen } from '../screen.js';
 import { composePicture } from './compose.js';
-import { lineOffset, scrollStreetLines, type VideoBuffers } from '../video-buffers.js';
+import { lineStart } from '../drawing.js';
+import { type PictureLayers, scrollBackdrop } from './panorama.js';
 
 import type { BackgroundWorld } from './background.js';
 import type { StreetCamera } from '../../world/street-camera.js';
@@ -52,28 +53,21 @@ export class SceneFrames {
    * Shake the frame: the street's rows are shown shifted down. The sound follows, then `endShake`.
    * The rows pushed off the bottom are kept for it.
    */
-  beginShake(buffers: VideoBuffers, environment: SceneFrameEnvironment): void {
-    const bottom = Screen.height - SHAKE_ROWS;
+  beginShake(picture: IndexedBitmap, environment: SceneFrameEnvironment): void {
+    const street = lineStart(picture, Screen.panelHeight);
+    const bottom = lineStart(picture, picture.height - SHAKE_ROWS);
 
-    this.shaken = buffers.video.slice(lineOffset(bottom), lineOffset(Screen.height));
-    buffers.video.copyWithin(
-      lineOffset(Screen.panelHeight + SHAKE_ROWS),
-      lineOffset(Screen.panelHeight),
-      lineOffset(bottom),
-    );
+    this.shaken = picture.pixels.slice(bottom);
+    picture.pixels.copyWithin(street + lineStart(picture, SHAKE_ROWS), street, bottom);
     environment.present();
   }
 
   /** Put the street back where it was after the shake. */
-  endShake(buffers: VideoBuffers): void {
-    const bottom = Screen.height - SHAKE_ROWS;
+  endShake(picture: IndexedBitmap): void {
+    const street = lineStart(picture, Screen.panelHeight);
 
-    buffers.video.copyWithin(
-      lineOffset(Screen.panelHeight),
-      lineOffset(Screen.panelHeight + SHAKE_ROWS),
-      lineOffset(Screen.height),
-    );
-    buffers.video.set(this.shaken, lineOffset(bottom));
+    picture.pixels.copyWithin(street, street + lineStart(picture, SHAKE_ROWS));
+    picture.pixels.set(this.shaken, lineStart(picture, picture.height - SHAKE_ROWS));
   }
 
   /**
@@ -103,12 +97,12 @@ export class SceneFrames {
     this.game.motion.updateProjectedEntityPositions();
   }
 
-  renderEntityScene(sprites: ReadonlyMap<string, IndexedBitmap>, buffers: VideoBuffers): void {
+  renderEntityScene(sprites: ReadonlyMap<string, IndexedBitmap>, layers: PictureLayers): void {
     const { renderer } = this.game;
 
     this.updateScene();
-    this.followCameraScroll(buffers);
-    composePicture(renderer, sprites, buffers);
+    this.followCameraScroll(layers);
+    composePicture(renderer, sprites, layers);
   }
 
   /**
@@ -116,11 +110,11 @@ export class SceneFrames {
    * backdrop holds what the screen showed before the street, which scrolls with it). A wrap of the
    * camera column does not scroll.
    */
-  private followCameraScroll(buffers: VideoBuffers): void {
+  private followCameraScroll(layers: PictureLayers): void {
     if (!this.game.camera.takeScroll()) {
       return;
     }
 
-    scrollStreetLines(buffers);
+    scrollBackdrop(layers);
   }
 }

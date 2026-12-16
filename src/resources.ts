@@ -13,7 +13,7 @@ export interface IndexedBitmap {
 export interface GameArtwork {
   /** One 8 × 8 picture per font tile code. */
   glyphs: readonly IndexedBitmap[];
-  splash: Uint8Array;
+  splash: IndexedBitmap;
   title: IndexedBitmap;
   /** Every pose's picture, by the pose's image name (`player/walk-wide`). */
   sprites: ReadonlyMap<string, IndexedBitmap>;
@@ -52,7 +52,7 @@ export interface BuiltArtwork extends BuiltPictures {
       }
     >
   >;
-  readonly splash: { readonly offset: number; readonly length: number };
+  readonly splash: PictureEntry;
   readonly title: PictureEntry;
 }
 
@@ -83,7 +83,7 @@ export function pictureRecord(
 export function artworkOf(module: BuiltArtwork): GameArtwork {
   return {
     glyphs: module.glyphs.map((entry) => pictureOf(module, entry)),
-    splash: module.data.subarray(module.splash.offset, module.splash.offset + module.splash.length),
+    splash: pictureOf(module, module.splash),
     title: pictureOf(module, module.title),
     sprites: new Map(
       Object.entries(module.sprites).map(([name, entry]) => [name, pictureOf(module, entry)]),
