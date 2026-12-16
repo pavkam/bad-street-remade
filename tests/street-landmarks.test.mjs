@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_TEN } from './adapters/original-streets.mjs';
 import { columnAt } from '../dist/game/streets/encounter.js';
 import { panoramaLength } from '../dist/game/rendering/scene/panorama.js';
 
@@ -115,13 +115,13 @@ const RECORDED_END_GATES = [116, 148, 174, 236, 223];
 
 test('a street is as long as its picture is wide', () => {
   assert.deepEqual(
-    ORIGINAL_STREETS.map(({ panorama }) => panoramaLength(panorama)),
+    ORIGINAL_TEN.map(({ panorama }) => panoramaLength(panorama)),
     LENGTHS,
   );
 });
 
 test('every restart point and end gate resolves to its recorded world column', () => {
-  for (const [index, street] of ORIGINAL_STREETS.entries()) {
+  for (const [index, street] of ORIGINAL_TEN.entries()) {
     const last = street.checkpoints[street.checkpoints.length - 1];
 
     assert.deepEqual(
@@ -141,7 +141,7 @@ test('every landmark of every street resolves to its original world column', () 
   let checked = 0;
 
   for (const [index, name] of NAMES.entries()) {
-    const street = ORIGINAL_STREETS[index];
+    const street = ORIGINAL_TEN[index];
     const source = readFileSync(`src/scenarios/street-${name}.ts`, 'utf8');
 
     // The columns were recorded by the landmarks' old display names; they come in the order the street writes them.
