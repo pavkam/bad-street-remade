@@ -536,7 +536,14 @@ const BRAWLER = {
 new GameComponents(random, { families: [...FAMILIES, BRAWLER] });
 ```
 
-- **Names.** A family brings its own names: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, and says `'hopper'` where the shipped game says `EntityKind.Mafioso`. A name two families both bring is an error naming it when the game is built, never a silent clash. A hit is a name too (`hits: { spark: ... }`, `definition: 'spark'`). A preset (`LinkedSpawn.preset`), an impact (`Impact`), a signal (`ActorSignal`) and a spawn behaviour (`SpawnBehavior`) are names too: each is a string in the types, the shipped ones are constants (`Impact.Knockdown`) and a family adds its own beside them, declared in the family's `names: { impacts, signals, behaviors }` (a name that is neither shipped nor declared stops the game with a message naming the kind and the name; a hit's impact is checked when the game is built, a start, signal or blow as it is used; an `initialBehavior` that does not read a start it is given calls `this.unknownStart(mode)`) (the Lurker's pebble enters with the behaviour `'tumble'`, which only its own `PebbleActor.initialBehavior` reads). Only sound cues are not the family's to bring: `sound(cue)` takes the shipped `SoundCueId` names, each with a score and a priority of the original's. The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
+- **Names.** A family brings its own names and says `'hopper'` where the shipped game says `EntityKind.Mafioso`:
+  - kinds, spawn presets (`LinkedSpawn.preset` too) and hits: `kinds: { hopper: ... }`, `spawns: { hopper: ... }`, `hits: { spark: ... }`. A name two families both bring is an error naming it when the game is built.
+  - impacts, signals and spawn behaviours: strings in the types, the shipped ones constants (`Impact.Knockdown`). Declare your own in `names: { impacts, signals, behaviors }`. A name that is neither shipped nor declared stops the game with a message naming the kind and the name: a hit's impact when the game is built, a blow, a signal or a start as it is used.
+  - an `initialBehavior` that does not read a start it is given returns `this.unknownStart(mode)`.
+  - sound cues are not the family's to bring: `sound(cue)` takes the shipped `SoundCueId` names, each with a score and a priority of the original's.
+
+  The numbers the DOS recordings hold for kinds, presets, hits, impacts, cues and poses are tables of the tests (`tests/adapters/recorded/`).
+
 - **Kind.** `Entity.role`, `ActorSpawn.role` and the roles are keyed by kind name; the family's `kinds` entry holds the actor class, the artwork
   variant and the kind whose pose sheet it shows (`sheet`, itself when absent).
 - **Preset.** `spawns` is keyed by preset name; `ActorSpawn` has the kind, starting health, entry
