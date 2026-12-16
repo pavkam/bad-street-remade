@@ -103,8 +103,8 @@ export interface ActorControl {
     readonly policy: Exclude<RequestPolicy, 'none'>;
   } | null;
   /**
-   * Whether a request that may interrupt was pending this update, taken or not. RULE (traced on #930:
-   * 58 starts over every tape): a signal the actor does not react to stays pending, and the next start
+   * Whether a request that may interrupt was pending this update, taken or not. RULE (traced over
+   * 58 starts of every tape): a signal the actor does not react to stays pending, and the next start
    * it makes while it may be interrupted still sets the running action aside (see beginAction), as if
    * the signal had been taken.
    */
