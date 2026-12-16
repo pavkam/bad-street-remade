@@ -13,7 +13,6 @@ import { gaugeSegments, type SegmentState } from '../../ui/hud-shown.js';
 import { placesOf, type Score } from '../../session/score-value.js';
 import { Picture, TileGrid } from '../video-format.js';
 import { writeText } from '../text-writer.js';
-import { copyPicture } from '../copy-picture.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
 
 import type { GaugeValue } from '../../ui/hud-shown.js';
@@ -39,6 +38,24 @@ type HudPictureName = (typeof hudPictureNames)[number];
 /** The key a panel picture has among the pictures a frame is composed with. */
 export function hudPictureKey(name: string): string {
   return `hud/${name}`;
+}
+
+/** Copy a whole picture into another at `at` (its upper left), every pixel as it is. */
+function copyPicture(
+  target: IndexedBitmap,
+  source: IndexedBitmap,
+  at: { readonly left: number; readonly top: number },
+): void {
+  if (at.left + source.width > target.width || at.top + source.height > target.height) {
+    throw new RangeError('The picture does not fit where it is copied');
+  }
+
+  for (let y = 0; y < source.height; y++) {
+    target.pixels.set(
+      source.pixels.subarray(y * source.width, (y + 1) * source.width),
+      (at.top + y) * target.width + at.left,
+    );
+  }
 }
 
 /** The tiles of a score: its digits, the leading zeros blank and the last place always shown. */
