@@ -110,8 +110,6 @@ export class PlayerActor extends CombatantActor {
         return this.inputSelection(ButtonSet.of('attack', 'up', 'left'));
       case Impact.Low:
         return this.inputSelection(ButtonSet.of('attack', 'down', 'left'));
-      case Impact.Guard:
-        return this.inputSelection(ButtonSet.of('attack', 'up', 'down', 'left'));
       case Impact.Transform:
         return this.inputSelection(ButtonSet.of('attack', 'right'));
     }

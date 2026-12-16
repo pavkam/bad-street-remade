@@ -17,8 +17,8 @@ const STEPS_PER_MUSIC_FADE = 8;
 const EFFECT_RELEASE_STEPS = 15;
 
 /**
- * A frequency of the saved title performance, in the units the original's tone table counts in
- * (every frequency a voice sounds is a whole number of them, `sweepFrequency` snaps to them).
+ * A frequency of the saved title performance, counted in `FREQUENCY_STEP_HZ` steps: every frequency
+ * a voice sounds is a whole number of them, and `sweepFrequency` snaps to them (see `pc-speaker-model.ts`).
  */
 const units = (count: number): number => count * FREQUENCY_STEP_HZ;
 
@@ -214,8 +214,8 @@ export class ScorePlayer {
   /**
    * The extra-life fanfare takes over whatever is playing, whatever its priority. Unlike `play` it does
    * not restart: a second life awarded while the fanfare still plays (or has just ended) selects the
-   * cue that has already been started (provenance: the original's award routine stores the selector
-   * directly, without the request routine's priority test or restart).
+   * cue that has already been started, because the DOS award routine stored the cue directly, with no
+   * priority test or restart.
    */
   playExtraLife(): void {
     this.current = SoundCueId.ExtraLife;

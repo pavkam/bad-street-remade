@@ -24,8 +24,8 @@ test('each sprite is an independent image with original dimensions and pixels', 
     return CGA_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
-  // 142 poses share 121 pictures: poses that look alike name one file.
-  assert.equal(artwork.sprites.size, 121);
+  // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
+  assert.equal(artwork.sprites.size, 120);
   assert.equal(inPoseOrder(artwork.sprites).length, 142);
 
   // Dimensions and decoded pixels from the archived RLE bank, in content order.
@@ -119,19 +119,19 @@ test('animation selection updates image IDs without packed entity tile caches', 
   const actor = game.entities.items[0];
 
   const { WalkUpright: second, WalkFrontFoot: third } = actorPoses[EntityKind.Player].poses;
-  const { CurledForward } = actorPoses[EntityKind.Mafioso].poses;
+  const { FightCloudLimbLeft } = actorPoses[EntityKind.Mafioso].poses;
 
   Object.assign(actor, { role: EntityKind.Player, poseChanged: true, selectedPose: second });
-  game.frames.updateEntitySpriteFrames();
+  game.frames.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = false;
   actor.selectedPose = third;
-  game.frames.updateEntitySpriteFrames();
+  game.frames.showSelectedPoses();
   assert.equal(actor.shownPose, second);
   actor.poseChanged = true;
-  actor.selectedPose = CurledForward;
-  game.frames.updateEntitySpriteFrames();
-  assert.equal(actor.shownPose, CurledForward);
+  actor.selectedPose = FightCloudLimbLeft;
+  game.frames.showSelectedPoses();
+  assert.equal(actor.shownPose, FightCloudLimbLeft);
   assert.equal('copyEntityFrameTilesForward' in game.frames, false);
 });
 
@@ -141,7 +141,7 @@ test('the page and Node get the pictures the authored files hold, decoded when t
   );
   const artwork = BUNDLED_ARTWORK;
 
-  assert.equal(files.length, 125);
+  assert.equal(files.length, 124);
 
   for (const name of artwork.sprites.keys()) {
     assert.deepEqual(

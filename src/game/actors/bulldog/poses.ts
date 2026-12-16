@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { Band, body, Span } from '../shared/bodies.js';
-import { BLANK_PICTURE, type PoseDraft, poseSheet } from '../shared/pose-sheet.js';
+import { NO_PICTURE, type PoseDraft, poseSheet } from '../shared/pose-sheet.js';
 
 /** Every bulldog pose is hit in the same place; only the drawing differs. */
 const BODY = {
@@ -26,7 +26,7 @@ export const sheet = poseSheet(
     Bark: bulldogPose({ bearing: 6 }),
     CrouchTurn: bulldogPose({ bearing: 4 }),
     FaceFront: bulldogPose({ bearing: 4 }),
-    Blank: bulldogPose({ picture: BLANK_PICTURE }),
+    Hidden: bulldogPose({ picture: NO_PICTURE }),
   },
   {
     stance: 'SitWide',
@@ -36,7 +36,7 @@ export const sheet = poseSheet(
     grounded: 'Grounded',
     reel: 'Bark',
     head: 'FaceFront',
-    flinch: 'Blank',
+    flinch: 'Hidden',
   },
 );
 

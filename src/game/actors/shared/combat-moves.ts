@@ -7,9 +7,10 @@ import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
 const player = actorPoses[EntityKind.Player].poses;
-/** The curled drawings are the mafioso's: another sheet's pose is simply shown. */
-const curled = (name: 'CurledForward' | 'CurledSide' | 'CurledBack' | 'CurledLow'): Pose =>
-  actorPoses[EntityKind.Mafioso].poses[name];
+/** The fight cloud drawings are on the mafioso's sheet: another sheet's pose is simply shown. */
+const fightCloud = (
+  name: 'FightCloudLimbLeft' | 'FightCloudLimbBelow' | 'FightCloudLimbRight' | 'FightCloudLimbTop',
+): Pose => actorPoses[EntityKind.Mafioso].poses[name];
 
 /** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {
@@ -20,7 +21,7 @@ export const AssetVariantId = {
 } as const;
 const PREVIOUS_VARIANT = 'previous';
 
-/** A fatty is too heavy to be lifted or curled: it shakes the attacker off in this sequence. */
+/** A fatty is too heavy to be lifted or taken into the fight cloud: it shakes the attacker off in this sequence. */
 const FATTY_STRUGGLE = [
   step('recoil'),
   step('reel'),
@@ -276,31 +277,31 @@ export const COMBAT_MOVES = {
     alignPose: player.Ready,
     riseShift: -25,
     launchShift: -40,
-    curlShift: 50,
+    fightCloudShift: 50,
     transformVariant: AssetVariantId.Narrow,
     restoreVariant: PREVIOUS_VARIANT,
-    curledVariant: AssetVariantId.Wide,
+    fightCloudVariant: AssetVariantId.Wide,
     flinch: step('recoil'),
     crouch: step('recoil', { ground: true }),
     rise: step('recoil'),
     launch: step('stance', { hold: 2, shift: -31 }),
     landing: step('walkSecond', { ground: true }),
     fattyStruggle: FATTY_STRUGGLE,
-    curlUp: step(curled('CurledForward'), { shift: -8 }),
-    curlSpin: [
-      step(curled('CurledForward'), { hold: 2 }),
-      step(curled('CurledSide'), { hold: 2 }),
-      step(curled('CurledBack'), { hold: 2 }),
-      step(curled('CurledLow'), { hold: 2 }),
+    enterFightCloud: step(fightCloud('FightCloudLimbLeft'), { shift: -8 }),
+    spinInFightCloud: [
+      step(fightCloud('FightCloudLimbLeft'), { hold: 2 }),
+      step(fightCloud('FightCloudLimbBelow'), { hold: 2 }),
+      step(fightCloud('FightCloudLimbRight'), { hold: 2 }),
+      step(fightCloud('FightCloudLimbTop'), { hold: 2 }),
     ],
     recover: step('stance', { ground: true, stop: true }),
   },
   leaveTransformedHit: {
     spin: [
-      step(curled('CurledForward'), { speed: 45.0 }),
-      step(curled('CurledSide')),
-      step(curled('CurledBack')),
-      step(curled('CurledLow')),
+      step(fightCloud('FightCloudLimbLeft'), { speed: 45.0 }),
+      step(fightCloud('FightCloudLimbBelow')),
+      step(fightCloud('FightCloudLimbRight')),
+      step(fightCloud('FightCloudLimbTop')),
     ],
   },
   restoreTransformedAsset: {

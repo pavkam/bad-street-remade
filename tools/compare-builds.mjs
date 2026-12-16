@@ -115,11 +115,12 @@ let unitFactors = new Map();
 /**
  * The members of an enum object in their written order, by name: the value is a number in a build
  * from before impacts and signals had names, a name since, and the same member sits at the same place
- * in both. (A numeric enum's reverse entries, keyed by number, are left out.)
+ * in both. (A numeric enum's reverse entries, keyed by number, are left out, and so are the members
+ * named in `omitted`.)
  */
-function valuesByName(members) {
+function valuesByName(members, omitted = []) {
   return Object.entries(members)
-    .filter(([key]) => Number.isNaN(Number(key)))
+    .filter(([key]) => Number.isNaN(Number(key)) && !omitted.includes(key))
     .map(([, value]) => value);
 }
 
@@ -178,6 +179,21 @@ function heldButtonsOf({ ButtonSet }) {
   return (mask) => ButtonSet.of(...names.filter((_, bit) => (mask & (1 << bit)) !== 0));
 }
 
+/**
+ * Plays one update the way the game does: the game settles the pose-change marks right after it shows
+ * the poses, which is the last thing a stage's update() does. A build whose frames have no
+ * showSelectedPoses (which settles itself) has its own settle called here, under either of its names.
+ */
+function playUpdate(stage) {
+  stage.update();
+
+  const { frames } = stage.game;
+
+  if (frames.showSelectedPoses === undefined) {
+    (frames.settlePoseChanges ?? frames.settlePendingFramePhases).call(frames);
+  }
+}
+
 async function load(directory) {
   const root = resolve(directory);
   const here = (path) => import(pathToFileURL(`${root}/${path}`).href);
@@ -197,7 +213,8 @@ async function load(directory) {
 
   return {
     presets: spawnPresets.SpawnPreset,
-    impacts: valuesByName(action.Impact),
+    // The guard impact no hit delivers is left out where a build still has it, so the draws index the same list.
+    impacts: valuesByName(action.Impact, ['Guard']),
     signals: valuesByName(action.ActorSignal),
     behaviors: Object.values(action.SpawnBehavior),
     streets: streets.ORIGINAL_STREETS,
@@ -327,7 +344,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
     }
 
     try {
-      stage.update();
+      playUpdate(stage);
     } catch (error) {
       records.push(thrown(error));
       break;
@@ -602,7 +619,7 @@ function provePlayerMoves(build, label) {
   stage.services.controls.readHeldButtons = () => build.heldButtons(BUTTONS.right);
 
   for (let update = 0; update < 8; update++) {
-    stage.update();
+    playUpdate(stage);
   }
 
   if (stage.entities[0].x === before) {

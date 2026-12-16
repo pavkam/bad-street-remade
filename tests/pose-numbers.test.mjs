@@ -1,11 +1,12 @@
 import { EntityKind } from '../dist/game/entities/kinds.js';
+import { recordedPose, recordedPoseEntries } from './adapters/recorded/pose-stand-ins.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { formerImage } from './adapters/recorded/pose-pictures.mjs';
 import { RECORDED_GUARD_SLOTS } from './adapters/recorded/recorded-selectors.mjs';
 import { recordedHurt } from './adapters/recorded/recorded-hurt.mjs';
 import test from 'node:test';
-import { actorPoses, spritePoses } from '../dist/game/actors/sheets.js';
+import { actorPoses } from '../dist/game/actors/sheets.js';
 import {
   FIRST_ABSOLUTE_SELECTOR,
   localNumber,
@@ -20,6 +21,12 @@ import { kindNumber } from './adapters/recorded/kind-numbers.mjs';
 import { RECORDED_POSE_ORDER, recordedPoseName } from './adapters/recorded/pose-order.mjs';
 import { poseSheet } from '../dist/game/actors/shared/pose-sheet.js';
 
+// The poses the recordings number: the game's, but its stand-ins, and the removed ones.
+const RECORDED_COUNT = Object.entries(actorPoses).reduce(
+  (count, [kind, sheet]) => count + recordedPoseEntries(kind, sheet).length,
+  0,
+);
+
 // The table the adapter's numbers stand for, digested on de5dd57 (before poses were objects) from
 // the sheets in their order, with each pose's recorded geometry. The round trips below prove the
 // adapter consistent with itself; this proves it is the numbering the game had.
@@ -29,7 +36,7 @@ test('the adapter numbers every pose as the game did on de5dd57', () => {
   const rows = Array.from({ length: POSE_COUNT }, (_, number) => {
     const { kind, name } = poseOfNumber(number);
     const sheet = actorPoses[kind];
-    const { anchor, hurt, drawn } = recordedHurt(sheet, name, sheet.poses[name]);
+    const { anchor, hurt, drawn } = recordedHurt(sheet, name, recordedPose({ kind, name }));
 
     return {
       number,
@@ -52,7 +59,7 @@ test("the guard slots are the player's GuardBent and Ready numbers", () => {
 });
 
 test('every global image number round-trips through its pose, and 255 is no pose', () => {
-  assert.equal(POSE_COUNT, spritePoses.length);
+  assert.equal(POSE_COUNT, RECORDED_COUNT);
 
   for (let number = 0; number < POSE_COUNT; number++) {
     assert.equal(numberOfPose(poseOfNumber(number)), number);
@@ -70,7 +77,7 @@ test('the order is the one the game builds: sheets follow each other by kind', (
     next += names.length;
   }
 
-  assert.equal(next, spritePoses.length);
+  assert.equal(next, RECORDED_COUNT);
 });
 
 test('every pose of a sheet round-trips through the selector an entity of that kind keeps', () => {
@@ -84,7 +91,8 @@ test('every pose of a sheet round-trips through the selector an entity of that k
 
 test('a drawing borrowed from another sheet round-trips through the absolute selectors', () => {
   assert.equal(
-    FIRST_ABSOLUTE_SELECTOR - numberOfPose({ kind: EntityKind.Mafioso, name: 'CurledForward' }),
+    FIRST_ABSOLUTE_SELECTOR -
+      numberOfPose({ kind: EntityKind.Mafioso, name: 'FightCloudLimbLeft' }),
     44,
   );
 
@@ -112,7 +120,9 @@ test('the recorded order names exactly the poses of every shipped sheet', () => 
   for (const [kind, sheet] of Object.entries(actorPoses)) {
     assert.deepEqual(
       [...RECORDED_POSE_ORDER[kind]].sort(),
-      Object.keys(sheet.poses).sort(),
+      recordedPoseEntries(kind, sheet)
+        .map(([name]) => name)
+        .sort(),
       `kind ${kind}`,
     );
   }

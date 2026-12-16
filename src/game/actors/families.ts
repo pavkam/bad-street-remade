@@ -5,7 +5,7 @@ import { EntityKind } from '../entities/kinds.js';
 import { SpawnPreset } from '../entities/spawn-presets.js';
 import { CombatantActor } from './combatant.js';
 import { actorPoses, type ActorSheets, SHIPPED_SHEETS, spriteFiles } from './sheets.js';
-import { BLANK_PICTURE, type PoseSheet } from './shared/pose-sheet.js';
+import type { PoseSheet } from './shared/pose-sheet.js';
 import {
   type HitDefinition,
   type InteractionDefinition,
@@ -368,8 +368,8 @@ function checkPictures(
   const named = new Map<string, string>();
 
   for (const { poses } of Object.values(kinds)) {
-    for (const { image } of Object.values<{ image: string }>(poses?.poses ?? {})) {
-      if (image !== BLANK_PICTURE) {
+    for (const { image } of Object.values<{ image: string | undefined }>(poses?.poses ?? {})) {
+      if (image !== undefined) {
         named.set(image, poses?.folder ?? '');
       }
     }

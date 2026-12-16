@@ -21,8 +21,8 @@ export const Band = {
   standing: { floor: 24, ceiling: 80 },
   /** A figure low to the ground: lying, rolling or on all fours. */
   low: { floor: 24, ceiling: 40 },
-  /** A figure curled up from the ground to its full height, as the mafioso is when thrown. */
-  curled: { floor: 0, ceiling: 82 },
+  /** The fight cloud two brawlers vanish in, from the ground to its full height. */
+  fightCloud: { floor: 0, ceiling: 82 },
 } as const;
 
 /** A body of the span and band given. */
