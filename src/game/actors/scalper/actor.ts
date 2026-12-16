@@ -177,7 +177,7 @@ export abstract class ScalperBaseActor extends Actor {
       return true;
     }
 
-    const x = this.state.projectedX;
+    const x = this.state.seen.projectedX;
 
     if (x >= CENTER_BAND_START_X && x < CENTER_BAND_END_X) {
       return true;
@@ -194,7 +194,7 @@ export abstract class ScalperBaseActor extends Actor {
 
   clearLinkAndConditionallyPlaceEntityOnRight(): boolean {
     this.linkedTo(this.game.entities.player);
-    const leftOfCenter = this.game.entities.player.projectedX < CENTER_SIDE_X;
+    const leftOfCenter = this.game.entities.player.seen.projectedX < CENTER_SIDE_X;
 
     if (!leftOfCenter) {
       this.state.x = CARRIER_RIGHT_ENTRY_X;

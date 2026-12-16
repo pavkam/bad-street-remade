@@ -18,13 +18,13 @@ function outcomes(game, bodies) {
 
   for (const [name, reach] of Object.entries(game.actorContext.interactions)) {
     for (const body of bodies) {
-      target.committedPose = body;
+      target.seen.pose = body;
 
       for (const attackerGround of GROUNDS) {
-        attacker.groundRow = attackerGround;
+        attacker.seen.groundRow = attackerGround;
 
         for (const targetGround of GROUNDS) {
-          target.groundRow = targetGround;
+          target.seen.groundRow = targetGround;
           results.push([
             name,
             attackerGround,

@@ -24,29 +24,29 @@ export function strikeWindow(
   const target = game.entities.items[TARGET];
 
   for (const entity of [attacker, target]) {
-    entity.committedFacing = 0;
+    entity.seen.facing = 0;
     entity.facing = 0;
-    entity.projectedX = projectedFromPixels(100);
-    entity.groundRow = 128;
+    entity.seen.projectedX = projectedFromPixels(100);
+    entity.seen.groundRow = 128;
   }
 
-  attacker.committedPose = attackerPose;
-  target.committedPose = targetPose;
+  attacker.seen.pose = attackerPose;
+  target.seen.pose = targetPose;
   const across = [];
 
   for (let pixels = -SWEEP_PIXELS; pixels <= SWEEP_PIXELS; pixels++) {
-    target.projectedX = projectedFromPixels(100 + pixels);
+    target.seen.projectedX = projectedFromPixels(100 + pixels);
 
     if (game.geometry.overlapsEntityInteractionHorizontally(ATTACKER, TARGET, interaction)) {
       across.push(pixels * WORLD_UNITS_PER_PIXEL);
     }
   }
 
-  target.projectedX = projectedFromPixels(100);
+  target.seen.projectedX = projectedFromPixels(100);
   const up = [];
 
   for (let rows = -SWEEP_ROWS; rows <= SWEEP_ROWS; rows++) {
-    target.groundRow = 128 + rows;
+    target.seen.groundRow = 128 + rows;
 
     if (game.geometry.overlapsEntityInteractionVertically(ATTACKER, TARGET, interaction)) {
       up.push(rows);

@@ -49,15 +49,15 @@ test('a range that crosses the wrap of the rows lands wherever either end lands'
   const [attacker, target] = game.entities.items;
 
   for (const entity of [attacker, target]) {
-    entity.committedPose = STAND;
-    entity.committedFacing = 0;
+    entity.seen.pose = STAND;
+    entity.seen.facing = 0;
   }
 
-  attacker.groundRow = 20;
+  attacker.seen.groundRow = 20;
   let landed = 0;
 
   for (let ground = 0; ground < 256; ground++) {
-    target.groundRow = ground;
+    target.seen.groundRow = ground;
     const ends = [reachOf(-40), reachOf(80)].some((end) =>
       game.geometry.overlapsEntityInteractionVertically(0, 1, end),
     );
@@ -94,16 +94,16 @@ test('an odd reach acts like its neighbour to the right: the even one above faci
     const [attacker, target] = game.entities.items;
 
     for (const entity of [attacker, target]) {
-      entity.committedPose = STAND;
-      entity.committedFacing = facing;
-      entity.groundRow = 128;
+      entity.seen.pose = STAND;
+      entity.seen.facing = facing;
+      entity.seen.groundRow = 128;
     }
 
-    attacker.projectedX = 200;
+    attacker.seen.projectedX = 200;
     const across = [];
 
     for (let offset = -160; offset <= 160; offset += 2) {
-      target.projectedX = 200 + offset;
+      target.seen.projectedX = 200 + offset;
 
       if (
         game.geometry.overlapsEntityInteractionHorizontally(

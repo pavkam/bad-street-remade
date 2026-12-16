@@ -59,10 +59,10 @@ export function captureActorFacing() {
                 state.blowDirection = blowDirection;
                 state.direction = direction;
                 state.facing = facing;
-                state.projectedX = projectedFromPixels(own);
+                state.seen.projectedX = projectedFromPixels(own);
                 state.poseChanged = false;
                 linked.facing = linkedFacing;
-                linked.projectedX = projectedFromPixels(other);
+                linked.seen.projectedX = projectedFromPixels(other);
                 setInteractionFar(game.entities, -1);
                 actor.face(mode);
                 hash.update(

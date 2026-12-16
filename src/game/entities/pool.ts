@@ -8,6 +8,35 @@ import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
 import { INITIAL_POSE, type Pose } from '../actors/sheets.js';
 
+/**
+ * What the player last saw of an entity: the values the last render step committed. They are written
+ * together (the snapshot of the geometry and the projection of the positions) and read by the hits,
+ * the placement and the drawing instead of the actor's fresh choice, so an actor that changes its
+ * pose, facing or position during an update is judged by what was drawn until the next render step.
+ * A launched entity has seen nothing yet, so it carries the last occupant of its slot.
+ */
+export interface Seen {
+  /** `shownPose` as it was at the start of the update. */
+  pose: Pose | undefined;
+  /**
+   * The facing the last render step committed, which hit tests and the mirror shift read. A script
+   * (or the turn at a street edge) changes `facing` at once; this follows at the next render step.
+   */
+  facing: Facing;
+  /**
+   * Where the actor's origin lies for the rules, in world units on the rule grid (0 to 511): x cut
+   * down to the grid, plus the mirror offset while it faces left.
+   */
+  projectedX: number;
+  /** The row the actor stands on, as hits measure it: its row, less the player's moving offset. */
+  groundRow: number;
+  /**
+   * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
+   * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
+   */
+  height: number;
+}
+
 /** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
 export const LANE_BAND_HEIGHT = 42;
 /** The street line: the row an actor standing on the street has its feet on. */
@@ -73,8 +102,6 @@ export interface Entity {
   x: number;
   y: number;
   facing: Facing;
-  /** The row the actor stands on, as hits measure it: its row, less the player's moving offset. */
-  groundRow: number;
   /** The artwork the actor holds; undefined for a free slot. */
   artwork: AssetVariantDefinition | undefined;
   /**
@@ -86,23 +113,8 @@ export interface Entity {
   spawnPreset: string | undefined;
   /** The fractional part of x, in subpixels (256ths of a world unit). */
   xFraction: number;
-  /**
-   * Where the actor's origin lies for the rules, in world units on the rule grid (0 to 511): x cut
-   * down to the grid, plus the mirror offset while it faces left. A snapshot of the start of the
-   * update; hits and the rules that compare positions read it.
-   */
-  projectedX: number;
-  /**
-   * The pose the last render step committed: shownPose as it was at the start of the update, which
-   * hit tests and placement read. It differs from shownPose only for an entity that was launched
-   * during the update (it has no committed pose yet, so it carries its slot's previous occupant's).
-   */
-  committedPose: Pose | undefined;
-  /**
-   * The facing the last render step committed, which hit tests and the mirror shift read. A script
-   * (or the turn at a street edge) changes `facing` at once; this follows at the next render step.
-   */
-  committedFacing: Facing;
+  /** What the last render step left of this entity: what the hits and placement read. */
+  seen: Seen;
   /**
    * The pose the entity draws now, resolved from `selectedPose` when its frame phase is pending, or
    * undefined while nothing is selected. The drawing compares it by identity: a pose is one object.
@@ -172,11 +184,6 @@ export interface Entity {
   strikerAnchorX: number;
   /** The artwork the actor had before a transformation, which it returns to when the transformation ends. */
   untransformedArtwork: AssetVariantDefinition | undefined;
-  /**
-   * `y` as it was at the last update that had a frame pending. The street prop's first band reads it
-   * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
-   */
-  heightSnapshot: number;
 }
 /** A side of the street. */
 export type OffscreenSide = 'left' | 'right';
@@ -214,14 +221,11 @@ export class EntityPool {
     x: 0,
     y: 0,
     facing: Facing.Right,
-    groundRow: 0,
     artwork: ArtworkVariant.TallLeft,
     animationFrame: 0,
     spawnPreset: undefined,
     xFraction: 0,
-    projectedX: 0,
-    committedPose: INITIAL_POSE,
-    committedFacing: Facing.Right,
+    seen: { pose: INITIAL_POSE, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
@@ -244,7 +248,6 @@ export class EntityPool {
     anchorShift: 0,
     strikerAnchorX: 0,
     untransformedArtwork: ArtworkVariant.TallLeft,
-    heightSnapshot: 0,
   }));
 
   playerEntitySlot = 0;
@@ -280,12 +283,12 @@ export class EntityPool {
       actor.x = 0;
       actor.y = 0;
       actor.facing = Facing.Right;
-      actor.groundRow = 0;
+      actor.seen.groundRow = 0;
       actor.artwork = ArtworkVariant.TallLeft;
       actor.animationFrame = 0;
       actor.xFraction = 0;
-      actor.projectedX = 0;
-      actor.committedPose = INITIAL_POSE;
+      actor.seen.projectedX = 0;
+      actor.seen.pose = INITIAL_POSE;
       actor.motionUpdatesLeft = 0;
       actor.motionHeading = ActorDirection.Right;
       actor.motionRate = 0;
