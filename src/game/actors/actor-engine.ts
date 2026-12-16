@@ -61,7 +61,9 @@ export abstract class ActorEngine {
 
   /**
    * Sets the running action aside to be resumed; true when it did. `resumeWith` is the selection that
-   * sets it aside (a request's): the actor's last selection when it resumes; without one, the default.
+   * sets it aside (a request's): the actor's last selection when it resumes. RULE (the original kept
+   * one value, set at the spawn): a set-aside without one, by a reaction, leaves what the last request
+   * left, and with none yet the default is the last selection.
    */
   abstract setAsideAction(resumeWith?: ActionSelection): boolean;
 
@@ -86,6 +88,7 @@ export abstract class ActorEngine {
     this.control.next = null;
     this.control.pending = null;
     this.control.dying = false;
+    this.control.resumeSelection = null;
     this.state.actionMode = Interruption.ByAnything;
     this.beginBehavior(selection.behavior);
   }

@@ -502,7 +502,10 @@ export abstract class Actor extends ActorEngine {
   }
 
   setAsideAction(resumeWith?: ActionSelection): boolean {
-    this.control.resumeSelection = resumeWith ?? null;
+    if (resumeWith) {
+      this.control.resumeSelection = resumeWith;
+    }
+
     this.script.setAside();
 
     return true;
