@@ -10,8 +10,8 @@ phrase set-middle
   @held-answer
 
 phrase falling-answer
-  G5/2 hold/3 F4/2 hold/2 F2/2 C5/2
-  hold/1
+  G5/2 sustain/3 F4/2 sustain/2 F2/2 C5/2
+  sustain/1
 
 phrase low-pickup
   @held-glide

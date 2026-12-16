@@ -117,8 +117,8 @@ function titleParts(instruments: ScoreInstruments): Voices<PlayingPart> {
 
 /**
  * A first effect beginning with a hold inherits these three distinct parked voices: the original's voices
- * as they stood before any effect had played. One hears them as the short buzz at the start of the
- * knockdown, whose first rests keep sounding the parked pitches and their vibrato.
+ * as they stood before any effect had played. One hears them at the very start of the
+ * knockdown, whose leading rests sound the parked pitches with their vibrato from the first tick.
  */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
   const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);

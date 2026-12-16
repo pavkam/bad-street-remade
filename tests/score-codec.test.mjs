@@ -43,7 +43,7 @@ test('a cue says after how many steps the game enters it, before its phrases', (
 
 test('score errors identify the file, line and offending duration, instrument, label or phrase', () => {
   for (const [from, to, message] of [
-    ['C4/72', 'C4/255', 'unsupported duration'],
+    ['C4/72', 'C4/0', 'expected integer'],
     ['C4/72', 'B#2/3', 'unknown pitch'],
     ['@award-slide', '@missing', 'unknown instrument'],
     ['bell upper-chime', 'bell missing', 'unknown phrase'],
@@ -65,7 +65,7 @@ test('a timed loop and a bounded repeat compile to their own track labels', () =
       'bell upper-chime\n  stop',
       'bell\n  :cycle\n  :refrain\n  upper-chime\n  repeat 2 refrain\n  loop cycle',
     )
-    .replace('C4/72', 'G#4/1~ hold/4');
+    .replace('C4/72', 'G#4/1~ sustain/4');
   const { definition } = parseCue(file, input, library);
 
   assert.deepEqual(definition.tracks[0], [

@@ -2,15 +2,15 @@ cue bulldog-attack
 
 phrase low-bark
   @bark-low
-  C0/4 hold/2
+  C0/4 sustain/2
 
 phrase high-bark
   @bark-high
-  G4/4 hold/2
+  G4/4 sustain/2
 
 phrase middle-bark
   @bark-middle
-  C6/4 hold/2
+  C6/4 sustain/2
 
 track low-bark
   low-bark
