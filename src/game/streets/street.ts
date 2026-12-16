@@ -50,6 +50,33 @@ export interface Street {
   readonly panorama: string;
   /** Its restart points in the order the player earns them; the first is the opening. */
   readonly checkpoints: readonly Checkpoint[];
+  /**
+   * For a street that a player can enter with one restart point more than it lists (the number is
+   * the player's, and can come from the street before): the stage then opens as the opening does,
+   * with this penalty. A street without it refuses such an entry.
+   */
+  readonly unlistedRestartPoint?: { readonly timePenaltySeconds: number };
+}
+
+/** How a stage of `street` starts for a player at restart point `checkpoint`; undefined if it cannot. */
+export function restartAt(
+  street: Street,
+  checkpoint: number,
+): { index: number; opens: Checkpoint; timePenaltySeconds: number } | undefined {
+  const listed = street.checkpoints[checkpoint];
+
+  if (listed) {
+    return { index: checkpoint, opens: listed, timePenaltySeconds: listed.timePenaltySeconds ?? 0 };
+  }
+
+  const opening = street.checkpoints[0];
+  const unlisted = street.unlistedRestartPoint;
+
+  if (!opening || !unlisted || checkpoint !== street.checkpoints.length) {
+    return undefined;
+  }
+
+  return { index: 0, opens: opening, timePenaltySeconds: unlisted.timePenaltySeconds };
 }
 
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
