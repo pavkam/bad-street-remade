@@ -1,78 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Impact } from '../dist/game/actors/action.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
-import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { TUMBLE } from '../dist/examples/lurker/lurker.js';
-import {
-  LURKER_KIND,
-  LURKER_PRESET,
-  lurkers,
-  PEBBLE_KIND,
-  POUNCE_HIT,
-} from './adapters/lurker-family.mjs';
+import { LURKER_PRESET, lurkers, PEBBLE_KIND } from './adapters/lurker-family.mjs';
 
 const PEBBLE_PRESET = PEBBLE_KIND;
 
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { startCast } from './adapters/play-stage.mjs';
 
-// Impact, ActorSignal and SpawnBehavior are plain strings in the types, so the game stops on a name
-// that is neither shipped nor declared by a family (FamilyNames), with a message that names it.
-const withNames = (names, hits = lurkers.hits) => ({ ...lurkers, names, hits });
-const hitWith = (impact) => ({
-  ...lurkers.hits,
-  [POUNCE_HIT]: { ...lurkers.hits[POUNCE_HIT], impact },
-});
-
-test('a hit that asks for an impact nobody declares is refused naming the family and the name', () => {
-  assert.throws(
-    () => checkFamilies([...FAMILIES, { ...lurkers, hits: hitWith('knockdwn') }]),
-    /Hit pounce of the family of lurker, pebble asks for the impact 'knockdwn', which is not an Impact and which no family declares in names.impacts/,
-  );
-  assert.doesNotThrow(() =>
-    checkFamilies([
-      ...FAMILIES,
-      withNames({ behaviors: [TUMBLE], impacts: ['shove'] }, hitWith('shove')),
-    ]),
-  );
-});
-
-test('a family cannot declare a shipped name, or one another family declares', () => {
-  assert.throws(
-    () => checkFamilies([...FAMILIES, withNames({ impacts: [Impact.Low] })]),
-    /family of lurker, pebble declares the impact 'low', which is already a shipped name/,
-  );
-  assert.throws(
-    () =>
-      checkFamilies([
-        ...FAMILIES,
-        withNames({ signals: ['wake'] }),
-        { ...withNames({ signals: ['wake'] }), kinds: { other: lurkers.kinds[LURKER_KIND] } },
-      ]),
-    /declares the signal 'wake', which is already declared by another family/,
-  );
-});
-
+// Impact, ActorSignal and SpawnBehavior are literal unions in the types (a family adds its names by
+// declaration merging), so a misspelt name does not compile; what is left to test is a start the class
+// does not read.
 function stage(family = lurkers) {
   return startCast({ families: [...FAMILIES, family], cast: [{ preset: LURKER_PRESET, x: 300 }] });
 }
 
-test('a fighter that is struck by an impact nobody knows stops, naming the kind and the name', () => {
-  assert.throws(
-    () => stage().blow(LURKER_KIND, 'nonsense'),
-    /The lurker was given the impact 'nonsense', which is not a shipped one and which no family declares in names.impacts/,
-  );
-});
-
-test('a signal nobody knows stops the same way', () => {
-  assert.throws(
-    () => stage().game.actors.get(1).broadcast('nonsense'),
-    /The lurker was given the signal 'nonsense'/,
-  );
-});
-
-test('a start nobody declares stops, and a declared start its class does not read stops too', () => {
+test('a declared start its class does not read stops', () => {
   const start = (family, behavior) => {
     const { game } = stage(family);
 
@@ -83,20 +27,13 @@ test('a start nobody declares stops, and a declared start its class does not rea
     );
   };
 
-  assert.throws(
-    () => start(lurkers, 'bogus'),
-    /The pebble was given the behavior 'bogus', which is not a shipped one and which no family declares in names.behaviors/,
-  );
-  assert.throws(
-    () => start(withNames({ behaviors: [TUMBLE, 'other'] }), 'other'),
-    /The pebble has no start named 'other'/,
-  );
+  assert.throws(() => start(lurkers, 'other'), /The pebble has no start named 'other'/);
   assert.doesNotThrow(() => start(lurkers, TUMBLE), 'the start the family declares and reads');
   assert.equal(PEBBLE_KIND, 'pebble');
 });
 
 test('every shipped class stops on a declared start it does not read, naming its kind', () => {
-  const families = [...FAMILIES, { kinds: {}, spawns: {}, names: { behaviors: ['unread'] } }];
+  const families = [...FAMILIES, { kinds: {}, spawns: {} }];
 
   // The thrown objects and the player's own record take no start: they never read the one they are given.
   const ignoring = [
