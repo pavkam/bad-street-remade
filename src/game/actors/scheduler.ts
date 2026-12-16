@@ -1,6 +1,6 @@
 import { advanceAnimation } from './action-cycle.js';
 import { GameParameters } from '../parameters.js';
-import type { EntityAssets } from '../entities/assets.js';
+import type { ActorSpawner } from '../actors/spawner.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
 import type { ActorRoster } from './registry.js';
@@ -18,7 +18,7 @@ interface ActorActionEnvironment {
 interface ActorSchedulerContext {
   readonly actors: Pick<ActorRoster, 'of' | 'get'>;
   readonly entities: Pick<EntityPool, 'slot' | 'inUse'>;
-  readonly entityAssets: Pick<EntityAssets, 'leaveRoom'>;
+  readonly spawner: Pick<ActorSpawner, 'leaveRoom'>;
   readonly session: Pick<PlayerSession, 'street'>;
 }
 
@@ -27,7 +27,7 @@ export class ActorScheduler {
   createEntityActionServices(environment: ActorActionEnvironment): ActorServices {
     return {
       controls: environment.controls,
-      leaveRoom: (actor) => this.game.entityAssets.leaveRoom(actor),
+      leaveRoom: (actor) => this.game.spawner.leaveRoom(actor),
       redrawLives: () => environment.redrawLives(),
     };
   }

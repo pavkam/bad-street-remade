@@ -299,11 +299,7 @@ export abstract class Actor extends ActorEngine {
 
     if (
       created === undefined ||
-      this.game.entityAssets.initializeEntityFromDescriptor(
-        created,
-        spawn.preset,
-        spawn.behavior,
-      ) === 'retry'
+      this.game.spawner.spawn(created, spawn.preset, spawn.behavior) === 'retry'
     ) {
       return false;
     }
@@ -407,7 +403,7 @@ export abstract class Actor extends ActorEngine {
   changeSize(size: RoomRequest | 'previous'): boolean {
     const { previousStanding } = this.state;
 
-    return this.game.entityAssets.changeSize(
+    return this.game.spawner.changeSize(
       this.state,
       size === 'previous'
         ? previousStanding && { size: previousStanding.size, prefer: previousStanding.place }

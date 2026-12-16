@@ -1,5 +1,5 @@
 import { ActorSize, isSize } from '../entities/street-room.js';
-import type { EntityAssets } from '../entities/assets.js';
+import type { ActorSpawner } from '../actors/spawner.js';
 import { EntityKind } from '../entities/kinds.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../session/players.js';
@@ -85,7 +85,7 @@ export interface EncounterContext {
     EntityPool,
     'lowestFreeEntityWithRoom' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
   >;
-  readonly entityAssets: Pick<EntityAssets, 'initializeEntityFromDescriptor'>;
+  readonly spawner: Pick<ActorSpawner, 'spawn'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly spawns: GameComponents['spawns'];
 }
@@ -168,11 +168,7 @@ export class Encounter extends Script<boolean> {
         return ScriptSignal.Wait;
       }
 
-      const initialized = this.game.entityAssets.initializeEntityFromDescriptor(
-        free,
-        SpawnPreset.Player,
-        SpawnBehavior.Default,
-      );
+      const initialized = this.game.spawner.spawn(free, SpawnPreset.Player, SpawnBehavior.Default);
 
       if (initialized === 'retry') {
         return ScriptSignal.Wait;
@@ -197,11 +193,7 @@ export class Encounter extends Script<boolean> {
       let accepted = false;
 
       if (free !== undefined) {
-        const initialized = this.game.entityAssets.initializeEntityFromDescriptor(
-          free,
-          preset,
-          command,
-        );
+        const initialized = this.game.spawner.spawn(free, preset, command);
 
         accepted = initialized !== 'retry';
 

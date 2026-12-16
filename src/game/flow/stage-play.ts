@@ -64,7 +64,7 @@ type StagePlayContext = Pick<
     | 'streets'
     | 'score'
     | 'highScores'
-    | 'entityAssets'
+    | 'spawner'
     | 'beginScreen'
     | 'actors'
   >;
@@ -155,7 +155,7 @@ export class StagePlay {
       this.state.hud.showClock();
     }
 
-    this.state.entityAssets.resetEntityPool();
+    this.state.spawner.resetEntityPool();
     this.state.stage.startActiveStreet();
 
     return this.state.session.street;

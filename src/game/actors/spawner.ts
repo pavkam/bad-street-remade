@@ -1,6 +1,6 @@
-import { timeoutSteps } from './entry.js';
-import type { ActorSpawn } from './entry.js';
-import { SpawnBehavior } from '../actors/action.js';
+import { timeoutSteps } from '../entities/entry.js';
+import type { ActorSpawn } from '../entities/entry.js';
+import { SpawnBehavior } from './action.js';
 import {
   ActorSize,
   bubbleGivesWayTo,
@@ -10,17 +10,17 @@ import {
   type Standing,
   StreetRoom,
   type WhenDenied,
-} from './street-room.js';
-import { ActorDirection, BoundaryMode, headingOf } from './motion-rules.js';
-import { PLAYER_SLOT } from './entity-slots.js';
+} from '../entities/street-room.js';
+import { ActorDirection, BoundaryMode, headingOf } from '../entities/motion-rules.js';
+import { PLAYER_SLOT } from '../entities/entity-slots.js';
 
 import { requiredNamed } from '../encoding.js';
 
-import type { EntityRoleDefinition } from '../actors/family-tables.js';
-import type { ActorRoster } from '../actors/registry.js';
+import type { EntityRoleDefinition } from './family-tables.js';
+import type { ActorRoster } from './registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { Entity, EntityPool } from './pool.js';
-import { EntityKind } from './kinds.js';
+import type { Entity, EntityPool } from '../entities/pool.js';
+import { EntityKind } from '../entities/kinds.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {
@@ -38,8 +38,8 @@ interface RoomOutcome {
  */
 type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
-/** Gives actors their size and place in the street's room, spawns actors into free slots and releases them. */
-export class EntityAssets {
+/** Lets an actor enter the street: it gives the actor its size and place in the street's room, spawns it into a free slot and releases it. */
+export class ActorSpawner {
   /** Who holds what in the street: the room reads the actors' standings. */
   readonly room = new StreetRoom(() => this.entities.items);
 
@@ -153,7 +153,7 @@ export class EntityAssets {
     created.initializeBehavior(behavior);
   }
 
-  initializeEntityFromDescriptor(
+  spawn(
     actor: Entity,
     preset: string,
     behavior: SpawnBehavior = SpawnBehavior.Default,

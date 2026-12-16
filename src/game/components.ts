@@ -7,8 +7,9 @@ import type { ActorSpawn } from './entities/entry.js';
 import { GameInput } from './input/controls.js';
 import { CueBook } from './audio/cue-book.js';
 import { ScorePlayer } from './audio/score-player.js';
+import { INITIAL_POSE } from './actors/sheets.js';
 import { EntityPool } from './entities/pool.js';
-import { EntityAssets } from './entities/assets.js';
+import { ActorSpawner } from './actors/spawner.js';
 import { ActorScheduler } from './actors/scheduler.js';
 import { EntityGeometry } from './entities/geometry.js';
 import { EntityMotion } from './entities/motion.js';
@@ -60,7 +61,7 @@ export class GameComponents {
   /** What actors may use of the game; see ActorContext. */
   readonly actorContext: ActorContext;
   readonly actionFrames: ActorScheduler;
-  readonly entityAssets: EntityAssets;
+  readonly spawner: ActorSpawner;
   readonly entities: EntityPool;
   readonly camera = new StreetCamera();
   readonly background: BackgroundWorld;
@@ -80,7 +81,7 @@ export class GameComponents {
     options: GameComponentsOptions = {},
   ) {
     this.streets = options.streets ?? ORIGINAL_STREETS;
-    const entities = new EntityPool();
+    const entities = new EntityPool(INITIAL_POSE);
 
     // The scene renderer draws through the sprite painter, which holds it in turn, so the painter
     // arrives as a getter once it exists.
@@ -120,7 +121,7 @@ export class GameComponents {
     this.actors = new ActorRoster({ entities, actorClasses: this.actorClasses });
     this.frames = new EntityFrames(entities);
     this.geometry = new EntityGeometry(entities, this.actors);
-    this.entityAssets = new EntityAssets(
+    this.spawner = new ActorSpawner(
       entities,
       this.actors,
       this.cast.roles,
@@ -130,7 +131,7 @@ export class GameComponents {
     this.actionFrames = new ActorScheduler({
       actors: this.actors,
       entities,
-      entityAssets: this.entityAssets,
+      spawner: this.spawner,
       session: this.session,
     });
     this.actorContext = {
@@ -140,7 +141,7 @@ export class GameComponents {
       entities,
       shared: this.cast.shared,
       actors: this.actors,
-      entityAssets: this.entityAssets,
+      spawner: this.spawner,
       geometry: this.geometry,
       audio: this.audio,
       score: this.score,
@@ -160,7 +161,7 @@ export class GameComponents {
       encounters: {
         camera: this.camera,
         entities: this.entities,
-        entityAssets: this.entityAssets,
+        spawner: this.spawner,
         session: this.session,
         spawns: this.spawns,
       },
@@ -178,7 +179,7 @@ export class GameComponents {
       camera: this.camera,
       renderer: this.renderer,
       entities: this.entities,
-      room: this.entityAssets.room,
+      room: this.spawner.room,
       motion: this.motion,
     });
   }

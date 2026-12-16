@@ -25,7 +25,7 @@ const SLOTS = 5;
 function newGame() {
   const game = new GameComponents(() => 0);
 
-  game.entityAssets.resetEntityPool();
+  game.spawner.resetEntityPool();
 
   return game;
 }
@@ -55,7 +55,7 @@ const TWINS = { 0: 1, 1: 0, 4: 5, 5: 4 };
 
 /** The street's answer to a recorded request, in the recorded form: granted or not, the variant number, whether it waits. */
 function ask(game, request, replacing) {
-  const answer = game.entityAssets.askForRoom(requestOf(request), replacing);
+  const answer = game.spawner.askForRoom(requestOf(request), replacing);
 
   return {
     available: answer.standing !== undefined,
@@ -164,7 +164,7 @@ export function captureAssetAllocation() {
     for (const request of REQUESTS) {
       const fresh = shared;
 
-      fresh.entityAssets.resetEntityPool();
+      fresh.spawner.resetEntityPool();
       const releasedBefore = ownerSnapshot(fresh);
 
       for (const [slot, [variant, role]] of states.entries()) {
@@ -196,7 +196,7 @@ export function captureAssetAllocation() {
     const owned = ownerSnapshot(fresh);
 
     fresh.entities.items[3].standing = variantAt(variant);
-    fresh.entityAssets.leaveRoom(fresh.entities.slot(3));
+    fresh.spawner.leaveRoom(fresh.entities.slot(3));
     cells[variant] = { owned, released: ownerSnapshot(fresh) };
   }
 
@@ -210,10 +210,7 @@ export function captureAssetAllocation() {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
-      const result = fresh.entityAssets.initializeEntityFromDescriptor(
-        fresh.entities.slot(2),
-        preset,
-      );
+      const result = fresh.spawner.spawn(fresh.entities.slot(2), preset);
 
       spawn.push(
         [
@@ -264,13 +261,13 @@ export function captureAssetAllocation() {
     [SpawnPreset.Bomb, SpawnPreset.Bomb],
   ]) {
     const fresh = newGame();
-    const a = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(1), first);
-    const b = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(2), second);
+    const a = fresh.spawner.spawn(fresh.entities.slot(1), first);
+    const b = fresh.spawner.spawn(fresh.entities.slot(2), second);
 
-    fresh.entityAssets.leaveRoom(fresh.entities.slot(1));
+    fresh.spawner.leaveRoom(fresh.entities.slot(1));
     fresh.entities.items[1].standing = undefined;
     fresh.entities.items[1].role = undefined;
-    const c = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(3), second);
+    const c = fresh.spawner.spawn(fresh.entities.slot(3), second);
 
     props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
       (result) => `${recordedSpawn(result).initialized}/${recordedSpawn(result).accepted}`,
@@ -290,7 +287,7 @@ export function captureAssetAllocation() {
         let ok;
 
         try {
-          ok = fresh.entityAssets.changeSize(fresh.entities.slot(1), requestOf(request));
+          ok = fresh.spawner.changeSize(fresh.entities.slot(1), requestOf(request));
         } catch (error) {
           // A direct variant hangs at no height; the recorded run failed reading the lane table at its
           // "no lane" byte, which is this error now.
