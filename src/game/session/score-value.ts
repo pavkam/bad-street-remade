@@ -156,7 +156,7 @@ export function addWithDecimalAdjust(score: Score, addition: ScoreAddition): Sco
   for (let pair = 0; pair < SCORE_PLACES / PLACES_PER_ADJUSTED_PAIR; pair++) {
     const lowerIndex = SCORE_PLACES - 1 - pair * PLACES_PER_ADJUSTED_PAIR;
     const upperIndex = lowerIndex - 1;
-    const result = addPair(
+    const added = addPair(
       places[lowerIndex] ?? 0,
       places[upperIndex] ?? 0,
       addition[lowerIndex] ?? 0,
@@ -164,9 +164,9 @@ export function addWithDecimalAdjust(score: Score, addition: ScoreAddition): Sco
       carry,
     );
 
-    places[lowerIndex] = result.lower;
-    places[upperIndex] = result.upper;
-    carry = result.carry;
+    places[lowerIndex] = added.lower;
+    places[upperIndex] = added.upper;
+    carry = added.carry;
   }
 
   return asScore(places);

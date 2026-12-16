@@ -126,13 +126,13 @@ export class BadstrGame {
 
   pollKey(): string | undefined {
     this.serviceSoundTimer();
-    const result = this.keyboard.pollKeys(this.environment.speaker);
+    const polled = this.keyboard.pollKeys(this.environment.speaker);
 
-    if (this.stopped || result.exited) {
+    if (this.stopped || polled.exited) {
       throw new GameExit();
     }
 
-    return result.key;
+    return polled.key;
   }
 
   readFire(): boolean {

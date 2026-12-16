@@ -152,18 +152,18 @@ export function advanceAnimation(actor: Actor, services: ActorServices): void {
   }
 
   requestLifecycleAction(actor);
-  let result: ActorUpdate;
+  let update: ActorUpdate;
 
   const next = actor.control.next;
 
   if (next?.now) {
-    result = beginAction(actor, next.selection, services);
+    update = beginAction(actor, next.selection, services);
   } else {
     actor.beforeFrame(services);
-    result = actor.advance(services);
+    update = actor.advance(services);
   }
 
-  if (!result.removed) {
+  if (!update.removed) {
     actor.game.geometry.updateFloorStanding(actor.state);
   }
 }

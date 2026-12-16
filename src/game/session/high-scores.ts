@@ -124,14 +124,14 @@ export class HighScores {
       }
 
       typing.idlePolls = 0;
-      const result = typing.press(key);
+      const pressed = typing.press(key);
 
-      if (result === 'finished') {
+      if (pressed === 'finished') {
         break;
       }
 
       // The original redraws the cursor after an edit only; a key that changed nothing is just waited out.
-      if (result === 'edited') {
+      if (pressed === 'edited') {
         this.drawHighScoreTable();
       }
 
