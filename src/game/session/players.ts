@@ -106,6 +106,11 @@ export class PlayerSession {
    */
   mode: SessionMode = { kind: 'attract' };
 
+  /** Whether the demo is on: no player has the controls. */
+  get isDemo(): boolean {
+    return this.mode.kind === 'attract';
+  }
+
   /** Whether both players are in the game (not one player, and not the demo). */
   get isTwoPlayerGame(): boolean {
     return this.mode.kind === 'players' && this.mode.count === 2;

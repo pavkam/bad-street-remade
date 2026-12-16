@@ -58,6 +58,11 @@ export type StagePlayContext = Pick<
 export class StagePlay {
   constructor(private readonly game: StagePlayContext) {}
 
+  /** The game's parts the stage uses. */
+  private get state(): StagePlayContext['components'] {
+    return this.game.components;
+  }
+
   /** Play stage after stage until the game returns to the menu. */
   async playStages(): Promise<void> {
     let outcome: LifecycleOutcome = 'restart-stage';
@@ -73,18 +78,16 @@ export class StagePlay {
 
   /** Show the stage's cards and prepare its scene; 'to-menu' when a key or the demo's end leaves. */
   private async enterStage(): Promise<FlowStep> {
-    const state = this.game.components;
-
     this.game.boundary(GameBoundary.StageSetup);
-    state.hud.drawPlayerTurnLabel();
-    state.scenes.prepareStageBackdrop();
+    this.state.hud.drawPlayerTurnLabel();
+    this.state.scenes.prepareStageBackdrop();
 
     if ((await this.leaveClearedStage()) === 'to-menu') {
       return 'to-menu';
     }
 
     if (
-      state.scenes.prepareStageStartMessage() &&
+      this.state.scenes.prepareStageStartMessage() &&
       (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates))
     ) {
       return 'to-menu';
@@ -98,11 +101,11 @@ export class StagePlay {
       return 'to-menu';
     }
 
-    if (state.audio.playing === SoundCueId.Knockdown) {
-      state.audio.playMusic();
+    if (this.state.audio.playing === SoundCueId.Knockdown) {
+      this.state.audio.playMusic();
     }
 
-    state.session.active.completion = STAGE_HELD;
+    this.state.session.active.completion = STAGE_HELD;
     this.game.boundary(GameBoundary.StageEnter);
 
     return 'continue';
@@ -110,65 +113,59 @@ export class StagePlay {
 
   /** After a cleared stage, show its time bonus and advance the stage state; 'to-menu' when a key leaves. */
   private async leaveClearedStage(): Promise<FlowStep> {
-    const state = this.game.components;
-
-    if (state.session.active.completion.kind !== 'clearing') {
+    if (this.state.session.active.completion.kind !== 'clearing') {
       return 'continue';
     }
 
     if (
-      state.session.active.hasPassedStage &&
+      this.state.session.active.hasPassedStage &&
       (await this.awardRemainingTimeBonus()) === 'to-menu'
     ) {
       return 'to-menu';
     }
 
-    state.session.advanceStageState();
+    this.state.session.advanceStageState();
 
     return 'continue';
   }
 
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's definition. */
   private resetStageState(): ReturnType<StreetRegistry['definition']> {
-    const state = this.game.components;
-
-    if (state.session.mode.kind !== 'attract') {
-      state.session.startStageClock();
-      state.hud.markTimerTileCellsDirty();
-      state.hud.updateStageTimerTiles();
+    if (!this.state.session.isDemo) {
+      this.state.session.startStageClock();
+      this.state.hud.markTimerTileCellsDirty();
+      this.state.hud.updateStageTimerTiles();
     }
 
-    state.entityAssets.resetEntityPool();
-    state.scenes.resetStageAttackProgress();
-    state.stage.startActiveStreet();
-    const definition = state.streets.definition(state.session.active.streetId);
+    this.state.entityAssets.resetEntityPool();
+    this.state.scenes.resetStageAttackProgress();
+    this.state.stage.startActiveStreet();
+    const definition = this.state.streets.definition(this.state.session.active.streetId);
 
-    state.renderer.foregroundColorA = definition.colors.primary;
-    state.renderer.foregroundColorB = definition.colors.secondary;
+    this.state.renderer.foregroundColorA = definition.colors.primary;
+    this.state.renderer.foregroundColorB = definition.colors.secondary;
 
     return definition;
   }
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(scenery: StreetScenery, color: SceneColor): Promise<FlowStep> {
-    const state = this.game.components;
-
-    state.stage.encounter.scrollGate = 'background-held';
-    state.camera.stepUnits = 0;
-    state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
-    const entryColumn = state.background.enterStreet(scenery);
+    this.state.stage.encounter.scrollGate = 'background-held';
+    this.state.camera.stepUnits = 0;
+    this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
+    const entryColumn = this.state.background.enterStreet(scenery);
 
     // The band compositor takes ownership of these eight live edge-mask rows.
-    state.renderer.primaryTiles.fill(EDGE_MASK.glyph, EDGE_MASK.firstCell);
-    state.renderer.backgroundColor = color;
-    state.stage.advanceEncounters();
-    state.actionFrames.advanceEntityActionFrames(this.game.actions);
-    state.frames.showSelectedPoses();
-    state.entities.actorsMovedSincePicture = true;
-    const firstPlayableColumn = state.camera.beginPrefill(entryColumn);
+    this.state.renderer.primaryTiles.fill(EDGE_MASK.glyph, EDGE_MASK.firstCell);
+    this.state.renderer.backgroundColor = color;
+    this.state.stage.advanceEncounters();
+    this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
+    this.state.frames.showSelectedPoses();
+    this.state.entities.actorsMovedSincePicture = true;
+    const firstPlayableColumn = this.state.camera.beginPrefill(entryColumn);
 
     do {
-      state.background.holdAtStreetEnd();
+      this.state.background.holdAtStreetEnd();
 
       if (
         (await this.game.waitWithSceneUpdates(0)) ||
@@ -176,9 +173,9 @@ export class StagePlay {
       ) {
         return 'to-menu';
       }
-    } while (state.camera.worldColumn < firstPlayableColumn);
+    } while (this.state.camera.worldColumn < firstPlayableColumn);
 
-    state.camera.stepUnits = 0;
+    this.state.camera.stepUnits = 0;
 
     return 'continue';
   }
@@ -219,26 +216,25 @@ export class StagePlay {
    * next. The session answers and changes the players; this owns what the screens and the entities do.
    */
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
-    const state = this.game.components;
-    const { session } = state;
+    const { session } = this.state;
 
     if (this.game.pollKey() === LEAVE_STAGE_KEY) {
       return 'attract';
     }
 
-    if (state.entities.player.role !== EntityKind.Player) {
-      if (session.mode.kind === 'attract') {
+    if (this.state.entities.player.role !== EntityKind.Player) {
+      if (session.isDemo) {
         return 'end-demo';
       }
 
       const exhausted = session.takeLife();
       let returnToMenu = false;
 
-      state.hud.drawActivePlayerLives();
+      this.state.hud.drawActivePlayerLives();
 
       if (exhausted) {
-        state.hud.markTimerTileCellsDirty();
-        ({ returnToMenu } = await state.highScores.runHighScoreScreen(this.game.highScores));
+        this.state.hud.markTimerTileCellsDirty();
+        ({ returnToMenu } = await this.state.highScores.runHighScoreScreen(this.game.highScores));
       }
 
       session.switchPlayerState();
@@ -253,7 +249,7 @@ export class StagePlay {
     }
 
     const cleared = session.stageCleared(
-      () => state.stage.heldAtEnd && state.entities.countActiveNonplayerEntities() === 0,
+      () => this.state.stage.heldAtEnd && this.state.entities.countActiveNonplayerEntities() === 0,
     );
 
     if (!cleared) {
@@ -267,80 +263,70 @@ export class StagePlay {
 
   /** A stage is over: its flying pieces stop, the street's edge holds, the clock panel is redrawn. */
   private leaveStage(): void {
-    const state = this.game.components;
-
-    for (const { entity } of state.entities.allSlots()) {
+    for (const { entity } of this.state.entities.allSlots()) {
       entity.motionUpdatesLeft = 0;
     }
 
-    state.renderer.response.clear();
-    state.renderer.response.holdStreetEdge();
-    state.session.leaveStage();
-    state.hud.markTimerTileCellsDirty();
+    this.state.renderer.response.clear();
+    this.state.renderer.response.holdStreetEdge();
+    this.state.session.leaveStage();
+    this.state.hud.markTimerTileCellsDirty();
   }
 
   /** Start of a frame: the score, the street cues, the camera and the encounter follow the player. */
   private followPlayer(): void {
-    const state = this.game.components;
-
-    if (state.session.mode.kind !== 'attract') {
-      state.hud.drawActivePlayerScore();
+    if (!this.state.session.isDemo) {
+      this.state.hud.drawActivePlayerScore();
     }
 
-    state.background.holdAtStreetEnd();
-    const { player } = state.entities;
+    this.state.background.holdAtStreetEnd();
+    const { player } = this.state.entities;
 
-    state.camera.followPlayer(player.x);
-    state.stage.advanceEncounters();
+    this.state.camera.followPlayer(player.x);
+    this.state.stage.advanceEncounters();
   }
 
   /** The timer, the low-time blink and the stamina panels. */
   private updateStatusPanels(): void {
-    const state = this.game.components;
-
-    if (state.session.updateStageClock()) {
-      state.hud.updateStageTimerTiles();
+    if (this.state.session.updateStageClock()) {
+      this.state.hud.updateStageTimerTiles();
     }
 
-    state.hud.blinkLowTimeWarning();
+    this.state.hud.blinkLowTimeWarning();
 
-    if (state.session.mode.kind !== 'attract') {
-      state.hud.drawPlayerStamina();
-      state.hud.updateOpponentStaminaPanel();
+    if (!this.state.session.isDemo) {
+      this.state.hud.drawPlayerStamina();
+      this.state.hud.updateOpponentStaminaPanel();
     }
   }
 
   /** After a frame is shown: advance the actions and sprite frames and choose the next actions. */
   private prepareNextFrame(): void {
-    const state = this.game.components;
-
-    state.actionFrames.advanceEntityActionFrames(this.game.actions);
-    state.frames.showSelectedPoses();
-    state.entities.actorsMovedSincePicture = true;
-    state.actors.prepareActions();
+    this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
+    this.state.frames.showSelectedPoses();
+    this.state.entities.actorsMovedSincePicture = true;
+    this.state.actors.prepareActions();
   }
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    const state = this.game.components;
+    drawScreenText(this.state, screenText.stageComplete);
 
-    drawScreenText(state, screenText.stageComplete);
-
-    if (state.session.clock.secondsRemaining !== 0) {
-      state.hud.view.copyClockToTimeBonus();
-      drawScreenText(state, screenText.timeBonus);
+    if (this.state.session.clock.secondsRemaining !== 0) {
+      this.state.hud.view.copyClockToTimeBonus();
+      drawScreenText(this.state, screenText.timeBonus);
     }
 
-    state.score.awardTimeBonus(state.session.clock.secondsRemaining, () =>
-      state.hud.drawActivePlayerLives(),
+    this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining, () =>
+      this.state.hud.drawActivePlayerLives(),
     );
-    state.hud.drawActivePlayerScore();
+    this.state.hud.drawActivePlayerScore();
 
     if (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) {
       return 'to-menu';
     }
 
-    state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
+    this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
 
     return 'continue';
   }
