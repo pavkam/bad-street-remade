@@ -73,9 +73,9 @@ test('hit definitions keep their original bytes', () => {
   );
 });
 
-test('entity roles keep their artwork variant', () => {
+test('entity roles keep their recorded variant number', () => {
   assert.deepEqual(
-    RECORDED_KINDS.map((kind) => variantNumber(rolesOf(FAMILIES)[kind].artwork)),
+    RECORDED_KINDS.map((kind) => variantNumber(rolesOf(FAMILIES)[kind])),
     ROLES,
   );
 });

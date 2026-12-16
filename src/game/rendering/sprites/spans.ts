@@ -1,7 +1,7 @@
 import { Picture } from '../video-format.js';
 
-/** The sprite picture index that draws nothing. */
-export const TRANSPARENT = 0;
+/** The sprite picture index that draws nothing: no colour of the game has it. */
+export const TRANSPARENT = 255;
 
 export interface SpriteSpan {
   leftPixel: number;

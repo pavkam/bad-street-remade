@@ -20,7 +20,7 @@ export interface ActorSchedulerContext {
   readonly actors: Pick<ActorRoster, 'of'>;
   readonly entities: Pick<EntityPool, 'slot' | 'inUse'>;
   readonly sharedByKind: Pick<SharedByKind, 'player'>;
-  readonly entityAssets: Pick<EntityAssets, 'releaseEntityAssetStorage'>;
+  readonly entityAssets: Pick<EntityAssets, 'leaveRoom'>;
   readonly session: Pick<PlayerSession, 'active'>;
   readonly streets: Pick<StreetRegistry, 'definition'>;
 }
@@ -30,7 +30,7 @@ export class ActorScheduler {
   createEntityActionServices(environment: ActorActionEnvironment): ActorServices {
     return {
       controls: environment.controls,
-      releaseAsset: (actor) => this.game.entityAssets.releaseEntityAssetStorage(actor),
+      leaveRoom: (actor) => this.game.entityAssets.leaveRoom(actor),
       redrawLives: () => environment.redrawLives(),
     };
   }

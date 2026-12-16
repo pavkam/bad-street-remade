@@ -50,10 +50,7 @@ export class SceneSetup {
   }
 
   clearActorAndArtworkOwners(): void {
-    for (const record of this.game.renderer.ownerCells) {
-      record.savedOwner = undefined;
-      record.owner = undefined;
-    }
+    this.game.renderer.edgeMask.forgetHolders();
 
     for (const entity of this.game.entities.allSlots()) {
       this.game.entities.free(entity);

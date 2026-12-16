@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { decodeSpritePicture } from '../tools/bitmap.mjs';
+import { decodeIndexedPng } from '../tools/indexed-png.mjs';
 
 import { createHash } from 'node:crypto';
 
 import { GameComponents } from '../dist/game/components.js';
 import { FONT_GLYPH_COUNT, GlyphTile } from '../dist/game/ui/font.js';
-import { EGA_SPRITE_INKS } from '../dist/game/rendering/raster/sprite-colours.js';
-import { CGA_RGB } from '../dist/game/rendering/video-format.js';
+import { FILE_RGB } from '../dist/game/rendering/video-format.js';
+import { LEGACY_SPRITE_INKS } from './adapters/legacy-sprites.mjs';
 import { ORIGINAL_EGA_PALETTE } from './adapters/ega-registers.mjs';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
@@ -18,10 +18,10 @@ import { actorPoses, sharedSheets } from '../dist/game/actors/sheets.js';
 test('each sprite is an independent image with original dimensions and pixels', () => {
   const artwork = loadRuntimeArtwork();
   const frames = createHash('sha256');
-  const palette = EGA_SPRITE_INKS.map((ink) => {
+  const palette = LEGACY_SPRITE_INKS.map((ink) => {
     const entry = ORIGINAL_EGA_PALETTE[ink];
 
-    return CGA_RGB[(entry & 7) | ((entry >>> 1) & 8)];
+    return FILE_RGB[(entry & 7) | ((entry >>> 1) & 8)];
   });
 
   // 142 poses share 120 pictures: poses that look alike name one file, and a pose that draws nothing has none.
@@ -40,7 +40,7 @@ test('each sprite is an independent image with original dimensions and pixels', 
   );
   assert.equal(existsSync('assets/graphics/sprites.bmp'), false);
 
-  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/artwork-rules.ts']) {
+  for (const file of ['src/game/actors/sheets.ts', 'src/game/entities/street-room.ts']) {
     assert.doesNotMatch(
       readFileSync(file, 'utf8'),
       /rowWidths|SpriteFrameDefinition|SPRITE_FRAMES|atlas/,
@@ -85,7 +85,7 @@ test('a sprite bitmap is painted directly, including transparency, scaling and m
   const image = {
     width: 2,
     height: 2,
-    pixels: new Uint8Array([1, 2, 0, 3]),
+    pixels: new Uint8Array([1, 2, 255, 3]),
     palette: [0, 1, 2, 3],
   };
   const rows = [];
@@ -142,31 +142,31 @@ test('animation selection updates image IDs without packed entity tile caches', 
 });
 
 test('the page and Node get the pictures the authored files hold, decoded when the game is built', () => {
-  const files = readdirSync('assets/graphics', { recursive: true }).filter((file) =>
-    file.endsWith('.bmp'),
+  const files = readdirSync('assets/graphics', { recursive: true }).filter(
+    (file) => file.endsWith('.png') && !file.startsWith('panoramas'),
   );
   const artwork = BUNDLED_ARTWORK;
 
-  assert.equal(files.length, 124);
+  assert.equal(files.length, 123);
 
   for (const name of artwork.sprites.keys()) {
-    assert.deepEqual(
-      artwork.sprites.get(name),
-      decodeSpritePicture(readFileSync(`assets/graphics/sprites/${name}`), name),
+    const { transparent, ...file } = decodeIndexedPng(
+      readFileSync(`assets/graphics/sprites/${name.replace(/\.bmp$/, '.png')}`),
       name,
     );
+
+    assert.equal(transparent, 255, name);
+    assert.deepEqual(artwork.sprites.get(name), file, name);
   }
 
   assert.equal(files.filter((file) => file.startsWith('sprites')).length, artwork.sprites.size);
-  assert.equal(bitmapFile('splash.bmp').pixels.length, artwork.splash.length);
-  assert.deepEqual([...artwork.splash], [...bitmapFile('splash.bmp').pixels]);
+  assert.equal(bitmapFile('splash.png').pixels.length, artwork.splash.length);
+  assert.deepEqual([...artwork.splash], [...bitmapFile('splash.png').pixels]);
 
-  for (const profile of ['cga', 'ega']) {
-    const file = bitmapFile(`title-${profile}.bmp`);
+  const title = bitmapFile('title.png');
 
-    assert.equal(artwork.title[profile].width, file.width);
-    assert.equal(artwork.title[profile].height, file.height);
-  }
+  assert.equal(artwork.title.width, title.width);
+  assert.equal(artwork.title.height, title.height);
 
   // The page holds decoded pixels: no bitmap file, no decoder, no base64 text of a picture.
   const bundle = readFileSync('dist/browser-bundle.js', 'utf8');

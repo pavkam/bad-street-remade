@@ -80,8 +80,8 @@ export class SceneFrames {
     this.game.renderPreparation.prepareEntitiesForRendering();
 
     // Glyph 255 reads these cells: the tiles of the first four artwork cells, then of cells 10 to 13.
-    for (const [slot, record] of renderer.ownerCells.entries()) {
-      renderer.primaryTiles[EDGE_MASK.firstCell + slot] = record.tile;
+    for (const [slot, tile] of renderer.edgeMask.tiles.entries()) {
+      renderer.primaryTiles[EDGE_MASK.firstCell + slot] = tile;
     }
   }
 
