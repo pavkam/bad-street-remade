@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as playfield from '../dist/game/world/playfield.js';
-import { PAGE_WIDTH, WORLD_WIDTH, worldCoordinate } from '../dist/game/world/projection.js';
+import { WORLD_WIDTH, worldCoordinate } from '../dist/game/world/projection.js';
 
 // The landmarks were 25 bare numbers in eight files. These are the recorded values; each relation
 // the playfield computes is checked against the number it replaced.
-test('the second page starts at the page width', () => {
-  assert.equal(playfield.SECOND_PAGE_STARTS_AT_X, PAGE_WIDTH);
-});
-
 test('every landmark has the value it had as a bare number', () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(playfield).filter(([, value]) => typeof value === 'number')),
@@ -30,7 +26,6 @@ test('every landmark has the value it had as a bare number', () => {
       PLAYER_START_X: 460,
       EXIT_BAND_START_X: 338,
       EXIT_BAND_END_X: 442,
-      FIRST_PAGE_ENTRY_LIMIT_X: 24,
       SECOND_PAGE_ENTRY_LIMIT_UNITS: 37,
       CENTER_BAND_START_X: 80,
       CENTER_BAND_END_X: 242,
@@ -40,7 +35,6 @@ test('every landmark has the value it had as a bare number', () => {
       WALK_FOLLOW_STOPS_BELOW_X: 188,
       RUN_FOLLOW_STARTS_AT_X: 205,
       RUN_FOLLOW_STOPS_BELOW_X: 203,
-      SECOND_PAGE_STARTS_AT_X: 256,
     },
   );
 });
@@ -69,7 +63,6 @@ test('the entry points lie either side of the split, and the split is the re-ent
   assert.equal(playfield.OFFSCREEN_SPLIT_X, (346 + 434) / 2);
   assert.equal(playfield.OFFSCREEN_SPLIT_X - playfield.ENTER_FROM_RIGHT_X, 10);
   assert.equal(playfield.ENTER_FROM_LEFT_X - playfield.OFFSCREEN_SPLIT_X, 10);
-  assert.equal(playfield.FIRST_PAGE_ENTRY_LIMIT_X, playfield.STREET_LEFT_EDGE);
 });
 
 test('left of is decided from the cut of the ring, not from zero', () => {

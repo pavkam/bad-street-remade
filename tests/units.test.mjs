@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { timeoutSteps } from '../dist/game/entities/entry.js';
-import { seconds, UPDATES_PER_SECOND } from '../dist/game/units.js';
+import { GameParameters } from '../dist/game/parameters.js';
+import { seconds } from '../dist/game/units.js';
 
 test('seconds are a whole number of updates, or an error', () => {
-  assert.equal(UPDATES_PER_SECOND, 50);
+  assert.equal(GameParameters.stage.updatesPerClockSecond, 50);
   assert.equal(seconds(1), 50);
   assert.equal(seconds(12.8), 640);
   assert.equal(seconds(0.02), 1);

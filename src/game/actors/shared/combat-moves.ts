@@ -28,8 +28,7 @@ const SHAKE_OFF = [
 ] as const;
 
 /** The player's fall to the ground: vertical steps (negative is up) of each update of the arc. */
-const FALL_BACK_RISE = GameParameters.reactions.fall.backRise;
-const FALL_SEATED_ARC = GameParameters.reactions.fall.seatedArc;
+const fall = GameParameters.reactions.fall;
 
 /** The knocked-back actor flies back, lands, slides while the attacker holds on, then gets up. */
 const KNOCKBACK = {
@@ -66,11 +65,11 @@ export const COMBAT_MOVES = {
     ...GameParameters.reactions.heavyKnockdown,
     fall: [
       step(player.FallingBack, { ground: true, speed: 4.5 }),
-      ...FALL_BACK_RISE.map((shift) => step(player.FallingBack, { shift })),
-      ...FALL_SEATED_ARC.map((shift, index) =>
+      ...fall.backRise.map((shift) => step(player.FallingBack, { shift })),
+      ...fall.seatedArc.map((shift, index) =>
         step(player.FallingSeated, {
           shift,
-          ...motionOptions(index === FALL_SEATED_ARC.length - 1 ? 'stop' : 'preserve'),
+          ...motionOptions(index === fall.seatedArc.length - 1 ? 'stop' : 'preserve'),
         }),
       ),
     ],

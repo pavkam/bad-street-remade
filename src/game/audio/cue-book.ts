@@ -1,5 +1,6 @@
 import { requiredNamed } from '../encoding.js';
-import { SCORE_INSTRUMENTS, type ScoreInstruments, type SoundCue, soundCue } from './music.js';
+import { type ScoreInstruments, type SoundCue, soundCue } from './music.js';
+import score from './compiled-score.js';
 import { CUE_PRIORITIES, type SoundCueId } from './sound-cues.js';
 
 /** A cue a family brings: its score, and the shipped cue it ranks with ("like the knockdown"). */
@@ -33,7 +34,7 @@ export class CueBook {
     private readonly brought: Readonly<Record<string, FamilyCue>> = {},
     instruments: ScoreInstruments = {},
   ) {
-    this.instruments = { ...SCORE_INSTRUMENTS, ...instruments };
+    this.instruments = { ...score.instruments, ...instruments };
   }
 
   /** The score of a cue. */

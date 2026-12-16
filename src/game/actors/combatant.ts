@@ -28,7 +28,7 @@ import {
 import { heldWidth, linkedOf } from '../entities/pool.js';
 import type { Pose } from './sheets.js';
 import { BoundaryMode, Facing } from '../entities/motion-rules.js';
-import { FIRST_PAGE_ENTRY_LIMIT_X, SECOND_PAGE_ENTRY_LIMIT_UNITS } from '../world/playfield.js';
+import { SECOND_PAGE_ENTRY_LIMIT_UNITS, STREET_LEFT_EDGE } from '../world/playfield.js';
 import {
   Actor,
   type ActorInteraction,
@@ -37,8 +37,6 @@ import {
   isDepleted,
 } from './actor.js';
 
-/** The sound sequence number an impact response plays; music resumes after it. */
-const HELD_STRIKE_SOUND = SoundCueId.HeldStrike;
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;
 
@@ -149,7 +147,7 @@ export abstract class CombatantActor extends Actor {
    * if the held strike's is the sound playing.
    */
   endHeldStrikeSound(): void {
-    if (this.game.audio.playing === HELD_STRIKE_SOUND) {
+    if (this.game.audio.playing === SoundCueId.HeldStrike) {
       this.game.audio.playMusic();
     }
   }
@@ -176,7 +174,8 @@ export abstract class CombatantActor extends Actor {
       return SECOND_PAGE_ENTRY_LIMIT_UNITS < pageX;
     }
 
-    return pageX < FIRST_PAGE_ENTRY_LIMIT_X;
+    // On the first page the actor has cleared its side once it is left of the street's left edge.
+    return pageX < STREET_LEFT_EDGE;
   }
 
   /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */

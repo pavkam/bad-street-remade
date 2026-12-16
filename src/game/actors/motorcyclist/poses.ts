@@ -1,6 +1,6 @@
 import { EntityKind } from '../../entities/kinds.js';
 import { UNTOUCHABLE } from '../shared/bodies.js';
-import { NO_PICTURE, poseSheet } from '../shared/pose-sheet.js';
+import { poseSheet } from '../shared/pose-sheet.js';
 
 /** The Motorcyclist's poses. */
 export const sheet = poseSheet(
@@ -13,7 +13,7 @@ export const sheet = poseSheet(
     Hidden: {
       anchor: 96,
       hurt: UNTOUCHABLE,
-      picture: NO_PICTURE,
+      picture: null,
     },
   },
   { recoveryHidden: 'Hidden', recoveryRide: 'RideForward', recoveryCrouched: 'RideCrouched' },

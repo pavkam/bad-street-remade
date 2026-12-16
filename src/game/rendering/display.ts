@@ -1,5 +1,6 @@
 import { requiredAt } from '../encoding.js';
-import { Ink, PALETTE } from './palette.js';
+import palette from './compiled-palette.js';
+import { Ink } from './palette.js';
 import { Picture, type Presentation } from './video-format.js';
 
 export interface DisplayFrame {
@@ -21,7 +22,7 @@ function rgbaOf(packed: number): number[] {
   ];
 }
 
-const COLORS = PALETTE.map(rgbaOf);
+const COLORS = palette.colours.map(rgbaOf);
 
 /** Map every palette index of a picture to its colour. */
 function paintPicture(
