@@ -9,6 +9,7 @@ import {
   sheetsOf,
   spawnsOf,
 } from './families.js';
+import { knownNamesOf } from './names.js';
 import { ActorScheduler } from './scheduler.js';
 import { newSharedByKind, type SharedByKind } from './shared-by-kind.js';
 import type { ActorSpawn } from '../entities/entry.js';
@@ -54,6 +55,7 @@ export class Cast {
   private readonly roles: ActorContext['roles'];
   private readonly sheets: ActorContext['sheets'];
   private readonly interactions: ActorContext['interactions'];
+  private readonly names: ActorContext['names'];
   private completed: { actionFrames: ActorScheduler; actorContext: ActorContext } | undefined;
 
   constructor(
@@ -65,6 +67,7 @@ export class Cast {
     this.roles = rolesOf(families);
     this.sheets = sheetsOf(families);
     this.interactions = interactionsOf(families);
+    this.names = knownNamesOf(families);
     this.actorClasses = actorClassesOf(families);
     this.spawns = spawnsOf(families);
     this.actors = new ActorRoster({ entities, actorClasses: this.actorClasses });
@@ -105,6 +108,7 @@ export class Cast {
         roles: this.roles,
         sheets: this.sheets,
         interactions: this.interactions,
+        names: this.names,
         entities: this.entities,
         sharedByKind: this.sharedByKind,
         actors: this.actors,

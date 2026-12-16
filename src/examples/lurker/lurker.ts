@@ -1,7 +1,9 @@
-// The trial's enemy, written from docs/authoring-enemies.md: a Lurker that crawls at the player,
-// throws pebbles from afar, pounces when close, shrugs off a first blow and falls to a second, and
-// burrows away when its time is up. Its pictures are copies of the mafioso's under new names.
-import { type ActionSelection, Impact, type SpawnBehavior } from '../../game/actors/action.js';
+// A worked example of docs/authoring-enemies.md: a family of its own, written in TypeScript. The Lurker
+// crawls at the player, throws pebbles from afar (each enters with a start only this family knows),
+// pounces when close, shrugs off a first blow and falls to a second, and burrows away when its time
+// is up. Its pictures are copies of shipped ones under new names (examples/lurker/pictures). The
+// street it appears in is street.ts; page.ts plays both in a page of their own.
+import { type ActionSelection, Impact, SpawnBehavior } from '../../game/actors/action.js';
 import type { ActorSequence } from '../../game/actors/actor.js';
 import type { ActorFamily } from '../../game/actors/families.js';
 import { CombatantActor } from '../../game/actors/combatant.js';
@@ -187,9 +189,14 @@ export function makeLurker(pictures: Readonly<Record<string, IndexedBitmap>>): A
 
   class PebbleActor extends ProjectileActor {
     override initialBehavior(mode: SpawnBehavior): ActionSelection {
-      const flight = mode === TUMBLE ? moves.tumblingPebble : moves.pebble;
-
-      return this.select(() => this.flyUntilHit(flight), 'spawn:default');
+      switch (mode) {
+        case SpawnBehavior.Default:
+          return this.select(() => this.flyUntilHit(moves.pebble), 'spawn:default');
+        case TUMBLE:
+          return this.select(() => this.flyUntilHit(moves.tumblingPebble), 'spawn:default');
+        default:
+          return this.unknownStart(mode);
+      }
     }
   }
 
@@ -207,6 +214,7 @@ export function makeLurker(pictures: Readonly<Record<string, IndexedBitmap>>): A
       },
       [PEBBLE_PRESET]: { role: PEBBLE_KIND, health: 1, entry: ENTER_AT_OWNER },
     },
+    names: { behaviors: [TUMBLE] },
     hits: {
       [PEBBLE_HIT]: { impact: Impact.Combination, height: -20, near: 0, far: 20, damage: 1 },
       [POUNCE_HIT]: { impact: Impact.Knockdown, height: -40, near: 10, far: 60, damage: 2 },
