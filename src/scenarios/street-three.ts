@@ -7,7 +7,6 @@ import { scalper } from '../game/actors/scalper/spawn.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
-import { percent } from '../game/streets/progress.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -39,16 +38,16 @@ export const thirdStreet = {
 export type ThirdStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
 
 const landmarks = {
-  scalperPair: { name: 'Scalper pair', at: percent(28.74) },
-  grannyPatrol: { name: 'Granny patrol', at: percent(34.48) },
-  returningGranny: { name: 'Returning granny', at: percent(40.23) },
-  checkpointGuards: { name: 'Checkpoint guards', at: percent(45.98) },
-  bulldogPatrol: { name: 'Bulldog patrol', at: percent(57.47) },
-  rushingMafioso: { name: 'Rushing mafioso', at: percent(63.22) },
-  grannyPair: { name: 'Granny pair', at: percent(68.97) },
-  scalperAndBulldog: { name: 'Scalper and bulldog', at: percent(74.71) },
-  karateFight: { name: 'Karate fight', at: percent(80.46) },
-  finalKarateGuy: { name: 'Final karate guy', at: percent(91.95) },
+  scalperPair: { name: 'Scalper pair', at: { percent: 28.74 } },
+  grannyPatrol: { name: 'Granny patrol', at: { percent: 34.48 } },
+  returningGranny: { name: 'Returning granny', at: { percent: 40.23 } },
+  checkpointGuards: { name: 'Checkpoint guards', at: { percent: 45.98 } },
+  bulldogPatrol: { name: 'Bulldog patrol', at: { percent: 57.47 } },
+  rushingMafioso: { name: 'Rushing mafioso', at: { percent: 63.22 } },
+  grannyPair: { name: 'Granny pair', at: { percent: 68.97 } },
+  scalperAndBulldog: { name: 'Scalper and bulldog', at: { percent: 74.71 } },
+  karateFight: { name: 'Karate fight', at: { percent: 80.46 } },
+  finalKarateGuy: { name: 'Final karate guy', at: { percent: 91.95 } },
 } as const satisfies Record<string, StreetLandmark>;
 
 /** The first stretch, up to the first checkpoint fight. */

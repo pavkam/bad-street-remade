@@ -8,10 +8,6 @@ export interface StreetPosition {
   readonly percent: number;
 }
 
-export function percent(value: number): StreetPosition {
-  return { percent: value };
-}
-
 /** How many world columns a street scrolls before the end gate holds the picture. */
 export function streetLengthColumns(street: StreetDefinition): number {
   return street.scenery.endColumn;
