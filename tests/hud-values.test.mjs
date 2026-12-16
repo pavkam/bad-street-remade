@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fontTiles } from '../dist/game/ui/font.js';
-import { hudInk, hudLayout, PANELS } from '../dist/game/ui/hud-layout.js';
+import { hudLayout, PANELS } from '../dist/game/ui/hud-layout.js';
 
 // Every place and dirty rectangle of the status panel, as authored before the layout was built from
 // the panel rules (tests/hud-layout.test.mjs pins the frames they draw). Places are a column and a
@@ -20,7 +20,6 @@ const ORIGINAL = {
     stamina: { player: { column: 19, row: 1 }, opponent: { column: 19, row: 2 }, segments: 10 },
     opponentLabel: { column: 13, row: 2 },
   },
-  hudInk: { blank: 1, text: 7 },
   panels: {
     first: {
       turn: { column: 3, row: 0 },
@@ -44,8 +43,5 @@ test('the panel rules reproduce every original HUD place and rectangle', () => {
     labels: hudLayout.labels.map(({ at, text }) => ({ at, glyphs: fontTiles(text) })),
   };
 
-  assert.deepEqual(
-    JSON.parse(JSON.stringify({ hudLayout: layout, hudInk, panels: PANELS })),
-    ORIGINAL,
-  );
+  assert.deepEqual(JSON.parse(JSON.stringify({ hudLayout: layout, panels: PANELS })), ORIGINAL);
 });

@@ -81,5 +81,3 @@ export const hudLayout = {
   },
   opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
 } as const;
-
-export const hudInk = { blank: 1, text: 7 } as const;

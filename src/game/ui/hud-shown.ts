@@ -12,12 +12,7 @@ interface PanelShown {
 
 const blankPanel = (): PanelShown => ({ turnLabel: false, score: undefined, lives: undefined });
 
-/**
- * What the status panel shows of the clock, kept as values: the seconds on the digits and the ink they
- * are drawn in. The panel asks this record where it used to read its own tile cells back, so what the
- * clock does (writing only the digits that change, blinking, copying its digits to the time bonus line)
- * no longer depends on what another screen left in those cells.
- */
+/** What the status panel shows: the values the painter paints it from (`paintHud`). */
 export class HudShown {
   /** The seconds on the clock's digits; undefined while the digits are blank (before the first write). */
   clockSeconds: number | undefined = undefined;
