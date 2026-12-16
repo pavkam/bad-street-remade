@@ -4,7 +4,7 @@ import palette from '../../../dist/game/rendering/compiled-palette.js';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
-import { STREET_LINE_ROW } from '../../../dist/game/world/playfield.js';
+import { STREET_ROW } from '../../../dist/game/world/playfield.js';
 import { installUnreachableCues, startCue, startedCue } from '../../adapters/audio-cue.mjs';
 import * as soundCues from '../../../dist/game/audio/sound-cues.js';
 import { recordedPriorities, selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
@@ -102,7 +102,7 @@ function controls() {
 function players() {
   const game = gameWithRecordedPenalties(() => 0);
 
-  const lanes = [recordedLaneBaselines(STREET_LINE_ROW)];
+  const lanes = [recordedLaneBaselines(STREET_ROW)];
   const limits = [];
 
   for (let variant = 1; variant <= 10; variant++) {
