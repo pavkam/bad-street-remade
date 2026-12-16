@@ -100,7 +100,7 @@ export function workspaceStateOf(game) {
   // The fixtures recorded the edge mask as eight owner records; the adapter plays them.
   for (const key of Object.keys(out)) {
     // The text the screen shows is a record the recordings predate (they held its cells).
-    if (key.startsWith('renderer.edgeMask.') || key.startsWith('renderer.backdrop.')) {
+    if (key.startsWith('renderer.edgeMask.') || key.startsWith('renderer.shownText')) {
       delete out[key];
     }
   }

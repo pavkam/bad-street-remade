@@ -36,7 +36,7 @@ export class SceneSetup {
   }
 
   clearSceneTileViewport(): void {
-    this.game.renderer.backdrop.clear();
+    this.game.renderer.clearText();
   }
 
   resetViewportAndSceneTiles(): void {
@@ -82,7 +82,7 @@ export class SceneSetup {
 
     this.updateStageNumberPanels();
     this.game.labels.labelledStageNumber = this.game.session.active.stageNumber;
-    this.game.renderer.backdrop.show(screenText.stageStart, Ink.yellow);
+    this.game.renderer.showText(screenText.stageStart, Ink.yellow);
 
     return true;
   }

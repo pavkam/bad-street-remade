@@ -307,11 +307,11 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.state.renderer.backdrop.show(screenText.stageComplete, Ink.yellow);
+    this.state.renderer.showText(screenText.stageComplete, Ink.yellow);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
       this.state.hud.copyClockToTimeBonus();
-      this.state.renderer.backdrop.show(screenText.timeBonus, Ink.yellow);
+      this.state.renderer.showText(screenText.timeBonus, Ink.yellow);
     }
 
     this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining, () =>
