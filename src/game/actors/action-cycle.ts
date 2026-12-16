@@ -50,7 +50,7 @@ function requestLifecycleAction(actor: Actor): void {
     }
   }
 
-  if (!actor.state.timedOut || actor.control.next?.now) {
+  if (!actor.state.timeout.passed || actor.control.next?.now) {
     return;
   }
 
