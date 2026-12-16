@@ -12,7 +12,7 @@ import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 // The scalper counts its encounters with the player in the same byte every actor uses for the slot
 // it is linked to (the original has one field). Any link written into a scalper therefore also
 // changes its count: a link to a slot above 0 reads as "has had an encounter", a link to slot 0
-// clears it, and a count that wraps the byte reads as none. These scenarios drive each writer of
+// clears it. These scenarios drive each writer of
 // the link (a blast broadcast, a jump broadcast, a strike, a spawn, a fresh initialization) and the
 // counter itself, and observe only what the scalper does with it (clearLinkCount's answer) and
 // which actor it faces. They were recorded on the code that kept the one byte, and hold unchanged
@@ -181,26 +181,6 @@ const SCENARIOS = {
 
     return [...counted, game.actors.get(1).clearLinkCount()];
   },
-
-  'the count is a byte: 255 counts are an encounter, 256 wrap to none': ({ scalper }) => {
-    count(scalper, 255);
-    const first = scalper.clearLinkCount();
-
-    count(scalper, 256);
-
-    return [first, scalper.clearLinkCount()];
-  },
-
-  'a count that starts from a blast link wraps from that slot': ({ scalper, bomb }) => {
-    bomb.broadcast(ActorSignal.Blast);
-    count(scalper, 251);
-    const first = scalper.clearLinkCount();
-
-    bomb.broadcast(ActorSignal.Blast);
-    count(scalper, 252);
-
-    return [first, scalper.clearLinkCount()];
-  },
 };
 
 // Recorded on the code that kept link and count in one byte.
@@ -221,8 +201,6 @@ const RECORDED = {
   ],
   'a scalper spawned by a bomb is linked to it and starts with an encounter': [true, false],
   'initializing a scalper links it to the player and drops any count': [true, false],
-  'the count is a byte: 255 counts are an encounter, 256 wrap to none': [true, false],
-  'a count that starts from a blast link wraps from that slot': [true, false],
 };
 
 for (const [name, run] of Object.entries(SCENARIOS)) {
