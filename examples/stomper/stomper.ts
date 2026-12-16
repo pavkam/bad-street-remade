@@ -41,8 +41,7 @@ export function makeStomper(
       Down: {},
     },
     { walkSecond: 'Walk' },
-    pictures,
-    { fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' } },
+    { pictures, fighter: { stand: 'Stand', hurt: 'Hurt', fallen: 'Down' } },
   );
   const poses = sheet.poses;
 

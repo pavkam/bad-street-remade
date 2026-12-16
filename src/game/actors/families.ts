@@ -71,7 +71,7 @@ export interface ActorKind {
    */
   readonly sheet?: EntityKind;
   /**
-   * The pose sheet this kind brings itself (`poseSheet(folder, poses, reactions, pictures)`); its
+   * The pose sheet this kind brings itself (`poseSheet(folder, poses, reactions, { pictures })`); its
    * pictures are the family's `pictures`. A kind has this or `sheet`, not both.
    */
   readonly poses?: PoseSheet<string>;

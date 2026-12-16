@@ -67,7 +67,7 @@ export function makeLurker(
       head: 'Stagger',
       flinch: 'Flinch',
     },
-    pictures,
+    { pictures },
   );
   const pebbleSheet = poseSheet(
     'pebble',
@@ -76,7 +76,7 @@ export function makeLurker(
       Tumbling: { anchor: 10, hurt: { near: 0, far: 20, floor: 0, ceiling: 36 } },
     },
     {},
-    pictures,
+    { pictures },
   );
   const poses = lurkerSheet.poses;
 

@@ -65,6 +65,11 @@ export interface FighterPoses<Name extends string = string> {
 /** What a sheet states about its pictures. */
 export interface PoseSheetOptions<Name extends string = string> {
   /**
+   * The bitmaps of a sheet that a family brings itself, by the pose's `image` name (`hopper/walk`);
+   * the shipped sheets read the game's own.
+   */
+  readonly pictures?: Readonly<Record<string, IndexedBitmap>>;
+  /**
    * What most poses of the sheet have: a pose that states no `anchor` or `hurt` of its own takes
    * these, and only the poses that differ say so.
    */
@@ -186,9 +191,9 @@ export function poseSheet<const Name extends string>(
   folder: string,
   poses: Readonly<Record<Name, PoseGeometry | PoseDraft>>,
   reactions: Readonly<Partial<Record<ReactionRole, NoInfer<Name>>>> = {},
-  pictures?: Readonly<Record<string, IndexedBitmap>>,
   options: PoseSheetOptions<NoInfer<Name>> = {},
 ): PoseSheet<Name> {
+  const { pictures } = options;
   const artScale = options.artScale ?? 1;
 
   if (!Number.isInteger(artScale) || artScale < 1) {

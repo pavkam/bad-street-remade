@@ -43,7 +43,6 @@ export const sheet = poseSheet(
     head: 'Head',
     flinch: 'PurseDrawn',
   },
-  undefined,
   { common: { anchor: 48 } },
 );
 
