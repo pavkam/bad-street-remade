@@ -305,7 +305,7 @@ const SCENARIOS = {
     scripted: { commandUnchanged: [false] },
   },
   'player: held linked strike misses': {
-    preset: SpawnPreset.Player,
+    preset: SpawnPreset.MafiosoFromRight,
     slot: 0,
     via: 'attackMoves',
     method: 'heldLinkedStrike',

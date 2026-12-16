@@ -42,19 +42,6 @@ export class GameInput {
 
   constructor(private readonly game: GameInputContext) {}
 
-  /** Drop the chosen device, the demo controls and each player's held buttons. */
-  resetForNewSession(): void {
-    this.inputDevice = 'keyboard';
-    this.resetDemoControls();
-
-    this.controls = ButtonSet.none;
-  }
-
-  resetDemoControls(): void {
-    this.demoPollsRemaining = 0;
-    this.heldDemoButtons = ButtonSet.none;
-  }
-
   readDemoButtons(): ButtonSet {
     if (this.demoPollsRemaining === 0) {
       const gesture = drawAttractGesture(this.game.randomInteger);

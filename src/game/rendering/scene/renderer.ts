@@ -11,7 +11,7 @@ import { EDGE_MASK, TILE_PLANE_CELLS } from './edge-mask.js';
 import { EDGE_MASK_ARTWORK_CELLS } from '../../entities/artwork-rules.js';
 import { type DisplayProfile, SPECIAL_TILE_COLOR_BIT, TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
-import { paintStreetRectangle, type StreetEntry } from './panorama.js';
+import { paintStreetLine, type StreetEntry } from './panorama.js';
 import type { VideoBuffers } from '../video-buffers.js';
 import { LOW_NIBBLE_MASK, requiredAt } from '../../encoding.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
@@ -187,14 +187,6 @@ export class SceneRenderer {
     this.propDoubledLines = false;
   }
 
-  /** Clear what a new session must not inherit: the shake request, hit response and colours. */
-  resetForNewSession(): void {
-    this.response.reset();
-    this.backgroundColor = 0;
-    this.foregroundColorA = 0;
-    this.foregroundColorB = 0;
-  }
-
   /** Draw the background of `area` (byte columns and rows) into the picture: tiles above the street, the panorama in it. */
   drawBackgroundRectangle(buffers: VideoBuffers, area: TileRectangle): void {
     const right = Math.min(area.right, TileGrid.Columns * TileGrid.SceneTileWidth);
@@ -215,12 +207,16 @@ export class SceneRenderer {
       const left = Math.floor(area.left / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
       const tileRight = Math.ceil(right / TileGrid.SceneTileWidth) * TileGrid.SceneTileWidth;
 
-      paintStreetRectangle(street, this.parts.camera.viewportLeftUnits, buffers, {
-        left: left * Screen.pixelsPerColumn,
-        right: tileRight * Screen.pixelsPerColumn,
-        top: Math.max(Screen.street.top, area.top),
-        bottom,
-      });
+      for (let line = Math.max(Screen.street.top, area.top); line < bottom; line++) {
+        paintStreetLine(
+          street,
+          this.parts.camera.viewportLeftUnits,
+          buffers,
+          line,
+          left * Screen.pixelsPerColumn,
+          tileRight * Screen.pixelsPerColumn,
+        );
+      }
 
       return;
     }

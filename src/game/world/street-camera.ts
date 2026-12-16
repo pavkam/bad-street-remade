@@ -30,12 +30,6 @@ export class StreetCamera {
     return (this.worldColumn - PREFILL_COLUMNS) * COLUMN_UNITS;
   }
 
-  /** A new session starts at the left edge with no following request. */
-  resetForNewSession(): void {
-    this.resetViewport(0);
-    this.requestedUnitsPerUpdate = Follow.Still;
-  }
-
   resetViewport(phaseUnits = COLUMN_UNITS - 1): void {
     this.worldColumn = 0;
     this.stepUnits = 0;

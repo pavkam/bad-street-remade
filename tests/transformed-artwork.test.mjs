@@ -2,22 +2,34 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { actorFixture } from './adapters/actor-native-fixture.mjs';
 import { variantNumber } from './adapters/recorded/recorded-variants.mjs';
-import {
-  restoreTransformedAsset,
-  transformedHitReaction,
-} from '../dist/game/actors/combat/transform.js';
+import { transformedHitReaction } from '../dist/game/actors/combat/transform.js';
+import { LinkedState } from '../dist/game/actors/action.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 
 // A struck enemy takes the narrow artwork, then the wide fight cloud one, and goes back to the artwork it
 // had before the transformation: when the hit ends, and when the actor leaves the street while
-// transformed (both go through restoreTransformedAsset). Artworks are the recorded variant numbers.
+// transformed. Both go the way the game goes: the transformation installs the reaction that ends the
+// hold, and the test lets the attacker's state end it (the attacker moves on, or lets go and the actor
+// reaches the exit band). Artworks are the recorded variant numbers.
 const ARTWORKS_AFTER_EACH_UPDATE = [4, 4, 4, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];
 
 function mafioso() {
   const { game } = actorFixture(SpawnPreset.MafiosoFromRight);
   const actor = game.actors.create(1);
 
-  return { actor, artwork: () => variantNumber(actor.state.artwork) };
+  const attacker = game.entities.player;
+
+  return { actor, attacker, artwork: () => variantNumber(actor.state.artwork) };
+}
+
+/** The attacker's state ends the hold: the reaction the transformation installed answers with its behavior. */
+function endHold(actor, attacker, state) {
+  attacker.linkedState = state;
+  const fired = actor.reactions.fire('always');
+
+  assert.ok(fired, 'the transformation installed a reaction that ends the hold');
+
+  return fired.respond.create();
 }
 
 /** Runs a reaction for `updates` steps and lists the artwork the actor holds after each. */
@@ -30,26 +42,33 @@ function run(reaction, updates, artwork) {
 }
 
 test('a transformation narrows, goes into the fight cloud, and is restored to the artwork before it', () => {
-  const { actor, artwork } = mafioso();
+  const { actor, attacker, artwork } = mafioso();
   const began = artwork();
 
   assert.deepEqual(run(transformedHitReaction(actor), 14, artwork), ARTWORKS_AFTER_EACH_UPDATE);
-  restoreTransformedAsset(actor).next();
+  endHold(actor, attacker, LinkedState.Idle).next();
   assert.equal(artwork(), began);
 });
 
 test('leaving while transformed restores the same artwork', () => {
-  const { actor, artwork } = mafioso();
+  const { actor, attacker, artwork } = mafioso();
   const began = artwork();
 
   run(transformedHitReaction(actor), 6, artwork);
   assert.notEqual(artwork(), began, 'it is transformed');
-  restoreTransformedAsset(actor).next();
+  // A released attacker leaves the actor spinning in the fight cloud until it reaches the exit band.
+  endHold(actor, attacker, LinkedState.Released).next();
+  assert.notEqual(artwork(), began, 'it still spins transformed');
+  actor.state.seen.projectedX = 400;
+  const leaving = actor.reactions.fire('always');
+
+  assert.ok(leaving, 'the spin installed the reaction that sees the exit band');
+  leaving.respond.create().next();
   assert.equal(artwork(), began);
 });
 
 test('a second transformation during the first restores the artwork the first left it with', () => {
-  const { actor, artwork } = mafioso();
+  const { actor, attacker, artwork } = mafioso();
 
   run(transformedHitReaction(actor), 14, artwork);
   const second = run(transformedHitReaction(actor), 14, artwork);
@@ -59,7 +78,7 @@ test('a second transformation during the first restores the artwork the first le
     [2, 2, 2, 0, 2],
     'the second narrows and goes into the fight cloud again',
   );
-  restoreTransformedAsset(actor).next();
+  endHold(actor, attacker, LinkedState.Idle).next();
   assert.equal(
     artwork(),
     2,
