@@ -2,8 +2,7 @@ import { BUNDLED_ARTWORK, type GameArtwork, type IndexedBitmap } from './resourc
 import type { ActorFamily } from './game/actors/families.js';
 import type { Street } from './game/streets/street.js';
 import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
-import { type GameClock, MILLISECONDS_PER_SECOND } from './game/clock.js';
-import { NOMINAL_TICKS_PER_SECOND } from './game/units.js';
+import { type GameClock, MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/clock.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';

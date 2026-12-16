@@ -1,6 +1,6 @@
 import { expect } from 'playwright/test';
 import { GameParameters } from '../../dist/game/parameters.js';
-import { UPDATES_PER_FRAME } from '../../dist/game/units.js';
+import { UPDATES_PER_FRAME } from '../../dist/game/clock.js';
 import { FROZEN_STAGE_CARD_UPDATES } from '../adapters/recorded/frozen-stage-card.mjs';
 
 /**

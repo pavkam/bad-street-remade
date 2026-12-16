@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { GameBoundary } from '../../dist/game/boundary.js';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 import { replayDisplay } from './picture-mode.mjs';
@@ -89,14 +88,11 @@ export async function replayFrames(kase, random, onPicture, pictures) {
       const { components, keyboard } = current;
 
       // The title and the splash are presented before the menu; the original's renders start at the menu.
-      if (
-        name === GameBoundary.StageSetup ||
-        (name === GameBoundary.MenuEnter && kase.observeBeforeStage)
-      ) {
+      if (name === 'stage.setup' || (name === 'menu.enter' && kase.observeBeforeStage)) {
         staged = true;
       }
 
-      if (name === GameBoundary.MenuReady && kase.menuKeys) {
+      if (name === 'menu.ready' && kase.menuKeys) {
         if (menuRequests < kase.menuKeys.length) {
           const key = kase.menuKeys[menuRequests++];
 
@@ -118,7 +114,7 @@ export async function replayFrames(kase, random, onPicture, pictures) {
         }
       }
 
-      if (name === GameBoundary.StageFrameAfter) {
+      if (name === 'stage.frame.after') {
         frame++;
         kase.onFrame(components, frame);
       }

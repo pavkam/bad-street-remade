@@ -1,4 +1,3 @@
-import { DECIMAL_BASE } from './ui/font.js';
 import { GameParameters } from './parameters.js';
 import type { ScorePlayer } from './audio/score-player.js';
 import { PlayerOrdinal, type PlayerSession } from './players.js';
@@ -16,7 +15,7 @@ export type Score = number;
 
 /** A score is six decimal places; it wraps past 999,999 as the three bytes did. */
 export const SCORE_PLACES = 6;
-const SCORE_LIMIT = DECIMAL_BASE ** SCORE_PLACES;
+const SCORE_LIMIT = 10 ** SCORE_PLACES;
 
 /** The score after an award of points. */
 export function addPoints(score: Score, points: number): Score {
@@ -27,7 +26,7 @@ export function addPoints(score: Score, points: number): Score {
 export function placesOf(score: Score): number[] {
   return Array.from(
     { length: SCORE_PLACES },
-    (_, index) => Math.floor(score / DECIMAL_BASE ** (SCORE_PLACES - 1 - index)) % DECIMAL_BASE,
+    (_, index) => Math.floor(score / 10 ** (SCORE_PLACES - 1 - index)) % 10,
   );
 }
 
@@ -41,9 +40,6 @@ interface ExtraLifeBand {
 export function isInExtraLifeBand(score: Score, bands: readonly ExtraLifeBand[]): boolean {
   return bands.some(({ first, last }) => score >= first && score <= last);
 }
-
-/** The seconds left are credited a decimal place at a time; a clock past 999 wraps as the panel does. */
-const SECONDS_PER_HUNDRED = DECIMAL_BASE ** 2;
 
 /*
  * A bonus life earned while the time bonus is counted does two things to the count: the rounds left
@@ -72,14 +68,14 @@ interface PlayerScoreContext {
 export class PlayerScore {
   constructor(private readonly game: PlayerScoreContext) {}
   /**
-   * Credit the seconds left on the clock, in rounds of ones, tens and hundreds additions; whether a
-   * bonus life came of it.
+   * Credit the seconds left on the clock, in rounds of ones, tens and hundreds additions (a clock past
+   * 999 wraps as the panel does); whether a bonus life came of it.
    */
   awardTimeBonus(seconds: number): boolean {
     let earnedLife = false;
-    const hundreds = Math.floor(seconds / SECONDS_PER_HUNDRED) % DECIMAL_BASE;
-    const tens = Math.floor(seconds / DECIMAL_BASE) % DECIMAL_BASE;
-    const ones = seconds % DECIMAL_BASE;
+    const hundreds = Math.floor(seconds / 100) % 10;
+    const tens = Math.floor(seconds / 10) % 10;
+    const ones = seconds % 10;
     let roundsLeft: number = GameParameters.timeBonus.rounds;
 
     /** One addition; the points it gives on top to a tens addition that follows. */
@@ -102,8 +98,8 @@ export class PlayerScore {
       const extra = credit(ones);
 
       // Only the tens addition inherits what the previous addition's redraw left behind.
-      credit(tens * DECIMAL_BASE + extra);
-      credit(hundreds * SECONDS_PER_HUNDRED);
+      credit(tens * 10 + extra);
+      credit(hundreds * 100);
       roundsLeft--;
     }
 

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
-import { GameBoundary } from '../../dist/game/boundary.js';
 import { replayClock } from './clock.mjs';
 import { replayDisplay } from './picture-mode.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
@@ -107,7 +106,7 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
     onBoundary(name, current) {
       const { components, keyboard } = current;
 
-      if (name === GameBoundary.MenuReady) {
+      if (name === 'menu.ready') {
         if (++menuRequests === 1) {
           keyboard.press('Digit4', '4');
         } else {
@@ -115,7 +114,7 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
         }
       }
 
-      if (name === GameBoundary.HighScoreKey) {
+      if (name === 'high-score.key') {
         const key = spec.keys[polls++];
 
         if (key !== undefined && key !== null) {
@@ -124,7 +123,7 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
         }
       }
 
-      if (name !== GameBoundary.StageFrameAfter) {
+      if (name !== 'stage.frame.after') {
         return;
       }
 

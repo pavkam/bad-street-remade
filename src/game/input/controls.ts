@@ -1,7 +1,7 @@
 import { drawAttractGesture } from './attract-gestures.js';
 import { ButtonSet } from './control-button.js';
 
-import type { RandomInteger } from '../random.js';
+import type { RandomInteger } from '../components.js';
 
 /** The controls the player chose in the menu. */
 export type InputDevice = 'keyboard' | 'joystick';

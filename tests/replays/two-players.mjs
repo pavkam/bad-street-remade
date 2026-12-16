@@ -1,4 +1,3 @@
-import { GameBoundary } from '../../dist/game/boundary.js';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
 import { completionOfByte } from '../adapters/stage-completion.mjs';
 import {
@@ -33,7 +32,7 @@ function twoPlayerCase(spec) {
     ],
     // A score that makes the table asks for a name: Enter at the first poll ends it at once.
     pollKeys: {
-      boundary: GameBoundary.HighScoreKey,
+      boundary: 'high-score.key',
       keys: [
         ['Enter', '\r'],
         ['Enter', '\r'],

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { timeoutSteps } from '../dist/game/actors/entry.js';
 import { GameParameters } from '../dist/game/parameters.js';
-import { seconds } from '../dist/game/units.js';
+import { seconds } from '../dist/game/clock.js';
 
 test('seconds are a whole number of updates, or an error', () => {
   assert.equal(GameParameters.stage.updatesPerClockSecond, 50);

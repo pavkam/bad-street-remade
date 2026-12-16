@@ -2,8 +2,7 @@ import { refreshed } from './adapters/speaker-refresh.mjs';
 import { SpawnPreset } from '../dist/game/actors/kinds.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GameComponents } from '../dist/game/components.js';
-import { randomInteger } from '../dist/game/random.js';
+import { GameComponents, randomInteger } from '../dist/game/components.js';
 import { waitNominalSecondsOrKey, waitTimerTickChanges } from '../dist/game/clock.js';
 
 test('native randomness uses Math.random and supports deliberate injection', (t) => {
