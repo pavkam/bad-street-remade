@@ -35,3 +35,43 @@ One line per script. Run them from the repository root; `npm run` names are in `
 - `reference/`: the replay contract and candidate comparison, the recording of original observations ([observations](reference/observations/README.md)) and the input-only route search ([route-search](reference/route-search/README.md)).
 - `proofs/fault-check.mjs`: changes five rule values in the build (a damage, a percent, a timer, a random bound, a sound cue), one at a time, and shows that the rules check goes red for each.
 - `proofs/hit-extents.mjs`: the exhaustive comparison of the original's hit tests with the game's world-unit form (a few minutes; `tests/hit-extents.test.mjs` runs a reduced domain).
+
+## Original comparison
+
+The [DOS verification snapshot](https://github.com/pavkam/bad-street-remade/tree/dos-verification-v1) preserves the seven immutable originals, recovered instructions, Ghidra export, original comparisons and extraction tools. The original files came from the [EC1841 BADSTR directory](https://github.com/pavkam/EC1841/tree/cd4d2f42074f247d6f8e3da1a5148f0faab960d9/C/Games/BADSTR).
+
+To check local source and artwork changes against that reference, use a Git checkout with Python 3, venv and pip installed.
+
+```sh
+git fetch origin tag dos-verification-v1
+npm run verify:candidate   # required before queueing a reference run: replays every tape against the frozen original, a few minutes, no lock
+npm run prepare:archive -- /path/to/archive   # once: clone of the tag, packages, reference built (minutes)
+npm run verify:archive -- --archive /path/to/archive   # about a minute: title, street camera and artwork (streets 2 to 5 and the grey stoops of 1 and 6), hit cues, the name entry, stage cards, stage clear, two players, game over, menu and demo, the keyboard, both cue recordings
+npm run verify:reference
+```
+
+`npm run verify:candidate` builds the working tree, takes the tag's tape definitions and first entries from the tag's files and compares every recording (its EGA half) with the frozen observations. `npm run verify:archive` runs the steps against the original that need only a prepared checkout of the tag (the same ones `verify:reference` runs first, before its long replays), so a tool fault shows in a minute instead of after the replays. Neither re-records the original, so neither replaces `verify:reference`; it finds a changed behaviour or a first entry the candidate does not honour in minutes.
+
+This command builds two temporary copies with their own lockfiles. One contains the current working game, including local edits, new non-ignored files and deletions. The other checks the original file hashes and runs the archived suite and x86 recorder at the pinned evidence tag.
+
+The reference converts each stage frame to visible RGBA pixels and named session and actor values, and records every frozen browser presentation and speaker request on an injected clock. The [observation format](reference/observations/README.md) documents the units, sources, and reproduction command.
+
+The candidate replays the reference inputs and compares its output to the captured DOS observations and the accepted timing recordings. Both copies are removed afterward. `npm run test:original` runs the instruction-oracle checks alone.
+
+## Comparing two builds
+
+`node tools/compare-builds.mjs <old build> <new build> [--seeds N] [--skip-spawns] [--new-unit field=N]` compares two built checkouts (each with `dist/` and `tests/adapters/`, after `npm run build`) update by update.
+
+Both play the same fighters, crowds, thrown objects and street openings with the same random numbers and a random input script, while seven random interventions per run hit entities with any impact (lifts, knockbacks, transformations, links) or signal, free their slots in the middle of a script, run their timers out or kill them; every spawn preset and behavior is also killed at several updates.
+
+It prints the first differing update and fields of the first differing scenarios and exits 1 when any differ (about 6,500 scenarios). Use it for refactorings of the actors, which must change nothing: `tests/tools/compare-builds.test.mjs` (`npm run check:tools`) shows that it turns red when a transformed actor stops saving or restoring its artwork.
+
+When a change redefines the unit of an entity field (`projectedX` counted in another unit), `--new-unit projectedX=2` divides that field of the new build by 2 before comparing, so the field stays in the comparison and a wrong position still differs.
+
+The bomb, the heart, the purse and the invisible projectile are listed by name as "not played" for the starts the game never makes:
+
+- the stage's Default start of a bomb or a heart;
+- any start but their own;
+- a death forced while they exist.
+
+The provenance is in `docs/removed-actor-routines.md`. The tool prints how many starts it skips and stops when a listed name no longer exists.
