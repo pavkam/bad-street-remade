@@ -13,6 +13,7 @@ import {
   TUMBLE,
 } from '../dist/examples/lurker/lurker.js';
 import { readPictureFolder } from '../tools/picture-folder.mjs';
+import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { startCast } from './adapters/play-stage.mjs';
 
 // Impact, ActorSignal and SpawnBehavior are plain strings in the types, so the game stops on a name
@@ -88,4 +89,27 @@ test('a start nobody declares stops, and a declared start its class does not rea
   );
   assert.doesNotThrow(() => start(lurkers, TUMBLE), 'the start the family declares and reads');
   assert.equal(PEBBLE_KIND, 'pebble');
+});
+
+test('every shipped class stops on a declared start it does not read, naming its kind', () => {
+  const families = [...FAMILIES, { kinds: {}, spawns: {}, names: { behaviors: ['unread'] } }];
+
+  // The thrown objects and the player's own record take no start: they never read the one they are given.
+  const ignoring = [
+    SpawnPreset.Player,
+    SpawnPreset.GrannyPurse,
+    SpawnPreset.FlyingHeart,
+    SpawnPreset.InvisibleProjectile,
+    SpawnPreset.Bomb,
+  ];
+
+  for (const preset of Object.values(SpawnPreset).filter((name) => !ignoring.includes(name))) {
+    const { game } = startCast({ families, cast: [] });
+
+    assert.throws(
+      () => game.entityAssets.initializeEntityFromDescriptor(2, preset, 'unread'),
+      /has no start named 'unread'/,
+      preset,
+    );
+  }
 });

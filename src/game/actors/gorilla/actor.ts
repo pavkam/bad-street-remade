@@ -16,7 +16,7 @@ export class GorillaActor extends CombatantActor {
       case SpawnBehavior.Patrol:
         return this.select(this.boundaryApproach.bind(this), 'spawn:Patrol');
       default:
-        throw new Error(`Unsupported initial behavior: ${mode}`);
+        return this.unknownStart(mode);
     }
   }
 
