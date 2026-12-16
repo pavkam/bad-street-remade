@@ -22,7 +22,6 @@ import type { IndexedBitmap } from '../../../resources.js';
 import { Picture } from '../video-format.js';
 import { writeText } from '../text-writer.js';
 import { keepBackdrop, type VideoBuffers } from '../video-buffers.js';
-import { hudLayout } from '../../ui/hud-layout.js';
 import { paintHud } from './hud-paint.js';
 import type { SceneRenderer } from './renderer.js';
 import { SCENE_BACKGROUND_COLOR } from './setup.js';
@@ -288,7 +287,7 @@ export function composePicture(
   // The HUD rows are drawn on the scene's own background, the street on the stage's.
   renderer.drawBackgroundRectangle(
     buffers,
-    { left: 0, right: Screen.columns, top: hudLayout.panel.bottom, bottom: Screen.hud.bottom },
+    { left: 0, right: Screen.columns, top: 0, bottom: Screen.hud.bottom },
     SCENE_BACKGROUND_COLOR,
   );
   paintHud(renderer, sprites, buffers);

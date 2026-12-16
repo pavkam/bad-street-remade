@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import './recorded/tile-planes.mjs';
 import { traceHud } from './hud-trace.mjs';
+import { PANEL_CELLS } from './recorded/hud-cells.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { composePicture } from '../../dist/game/rendering/scene/compose.js';
 import { createVideoBuffers } from '../../dist/game/rendering/video-buffers.js';
@@ -25,7 +26,7 @@ export function panelPictures() {
     if (label === 'backdrop') {
       game.scenes.buildHudTileTemplate();
       // The recordings' scene load leaves the edge-mask row in the planes (see edge-mask-row.mjs); the game draws none.
-      renderer.primaryTiles.fill(0, hudLayout.panelCells, hudLayout.panelCells + Screen.columns);
+      renderer.primaryTiles.fill(0, PANEL_CELLS, PANEL_CELLS + Screen.columns);
     }
 
     renderer.glyphs = BUNDLED_ARTWORK.glyphs;
