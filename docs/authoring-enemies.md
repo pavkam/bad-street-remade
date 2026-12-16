@@ -497,8 +497,8 @@ class LurkerActor extends CombatantActor {
     return super.impactResponse(impact); // the shared reaction of this impact, on this enemy's own poses
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => this.burrowAway(), 'timeout:burrow');
+  protected override *whenTimedOut(): ActorSequence {
+    yield* this.burrowAway();
   }
 }
 ```
@@ -509,7 +509,7 @@ not touch me": the hit does not land on it at all (no damage, no reaction). `sup
 holds the shared reaction of each shipped impact (`Knockdown` is the same as a timeout) and returns
 `undefined` for an impact it does not know, so a family's own impact name needs its own answer. `timeoutResponse()`
 takes no argument and always returns a selection; `super` walks off to the left and leaves. An enemy that only leaves another way (or dies another way) does not write the selection: it overrides `whenTimedOut()` (or `whenDead()`), a behaviour, and the label and the facing to the left are the engine's: `protected override *whenTimedOut(): ActorSequence { yield* fourFrameExit(this); }`. The label
-(`'timeout:burrow'`) names the action: the actor compares it with the label of its `initialBehavior`
+of a selection you write yourself (`'impact:first'`) names the action: the actor compares it with the label of its `initialBehavior`
 selection to tell whether it is still doing its first thing, so give each behaviour its own. The response only
 chooses the reaction: a shared reaction takes health off inside itself, and one of your own takes none unless it
 calls `loseStamina` (the Lurker's stagger costs nothing). A hit's `damage` is what it costs the player.

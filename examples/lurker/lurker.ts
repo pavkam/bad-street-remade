@@ -147,8 +147,8 @@ export const lurker = enemy({
         return super.impactResponse(impact);
       }
 
-      override timeoutResponse(): ActionSelection {
-        return this.select(() => this.burrowAway(), 'timeout:burrow');
+      protected override *whenTimedOut(): ActorSequence {
+        yield* this.burrowAway();
       }
 
       *staggered(): ActorSequence {
