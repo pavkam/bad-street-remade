@@ -2,7 +2,7 @@ import { bulldog } from '../game/actors/bulldog/bulldog.js';
 import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -33,13 +33,13 @@ export type FirstStreetEntry = 'opening' | 'second-encounter';
 
 // The opening fills 40 world columns. Each following column brings one more street column into view.
 const landmarks = {
-  reinforcements: { at: { percent: 43.1 } },
-  grannyPair: { at: { percent: 51.72 } },
-  patrol: { at: { percent: 60.34 } },
-  checkpointFight: { at: { percent: 68.97 } },
-  returningPatrol: { at: { percent: 77.59 } },
-  finalWave: { at: { percent: 86.21 } },
-} as const satisfies Record<string, StreetLandmark>;
+  reinforcements: 43.1,
+  grannyPair: 51.72,
+  patrol: 60.34,
+  checkpointFight: 68.97,
+  returningPatrol: 77.59,
+  finalWave: 86.21,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso.cast, 'First opponent', fromRight);

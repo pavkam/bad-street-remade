@@ -13,10 +13,21 @@ import type {
   ScrollGate,
   StreetCheckpoint,
   StreetDefinition,
-  StreetLandmark,
   StreetScenario,
 } from './definition.js';
-import { columnAt } from './progress.js';
+
+/** A percentage counts the whole street as this. */
+const WHOLE_STREET_PERCENT = 100;
+
+/**
+ * The world column of a place along a street, given as a percentage of its length (0 is where the
+ * street starts, 100 its end gate). Percentages carry two decimals, so rounding to the nearest column
+ * reproduces every authored column: the error of a two-decimal percentage is at most 0.005% of a
+ * street, about a hundredth of a column.
+ */
+export function columnAt(street: StreetDefinition, percent: number): number {
+  return Math.round((street.scenery.endColumn * percent) / WHOLE_STREET_PERCENT);
+}
 
 export type EncounterScene = Pick<
   Encounter,
@@ -181,8 +192,8 @@ export class Encounter extends Script<boolean> {
     });
   }
 
-  waitPast(landmark: StreetLandmark): ScriptSignal {
-    return this.absoluteProgressWait(columnAt(this.definition, landmark.at));
+  waitPast(landmark: number): ScriptSignal {
+    return this.absoluteProgressWait(columnAt(this.definition, landmark));
   }
 
   pauseScrolling(): void {
@@ -218,8 +229,8 @@ export class Encounter extends Script<boolean> {
     });
   }
 
-  repeatThrough(landmark: StreetLandmark): ScriptSignal {
-    return this.repeatUntilProgress(columnAt(this.definition, landmark.at));
+  repeatThrough(landmark: number): ScriptSignal {
+    return this.repeatUntilProgress(columnAt(this.definition, landmark));
   }
 
   private repeatUntilProgress(column: number): ScriptSignal {

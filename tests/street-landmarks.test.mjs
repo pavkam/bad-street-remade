@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
-import { columnAt, streetLengthColumns } from '../dist/game/streets/progress.js';
+import { columnAt } from '../dist/game/streets/encounter.js';
 
 // The world column each landmark was authored at before streets were written as percentages
 // (afterWorldColumn in the street files, as recorded in the encounter-schedules fixture).
@@ -104,7 +104,7 @@ const LENGTHS = [116, 148, 174, 236, 233, 116, 148, 174, 236, 233];
 
 test('a street is as long as its end gate holds the picture', () => {
   assert.deepEqual(
-    ORIGINAL_SCENARIOS.map(({ definition }) => streetLengthColumns(definition)),
+    ORIGINAL_SCENARIOS.map(({ definition }) => definition.scenery.endColumn),
     LENGTHS,
   );
 });
@@ -117,7 +117,10 @@ test('every landmark of every street resolves to its original world column', () 
     const source = readFileSync(`src/scenarios/street-${name}.ts`, 'utf8');
 
     // The columns were recorded by the landmarks' old display names; they come in the order the street writes them.
-    const authored = [...source.matchAll(/: \{ at: \{ percent: ([0-9.]+) \} \}/g)];
+    const block = source.slice(source.indexOf('const landmarks = {'));
+    const authored = [
+      ...block.slice(0, block.indexOf('} as const')).matchAll(/^ {2}\w+: ([0-9.]+),$/gm),
+    ];
     const recorded = Object.entries(ORIGINAL_COLUMNS[name]);
 
     assert.equal(authored.length, recorded.length, `street ${name}: every landmark is authored`);
@@ -125,7 +128,7 @@ test('every landmark of every street resolves to its original world column', () 
     for (const [position, [label, column]] of recorded.entries()) {
       const percent = Number(authored[position][1]);
 
-      assert.equal(columnAt(street, { percent }), column, `${name}: ${label}`);
+      assert.equal(columnAt(street, percent), column, `${name}: ${label}`);
       checked++;
     }
   }

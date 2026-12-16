@@ -5,7 +5,6 @@ import { mafioso } from 'badstr/game/actors/mafioso/mafioso.js';
 import type {
   StreetCheckpoint,
   StreetDefinition,
-  StreetLandmark,
   StreetScenario,
 } from 'badstr/game/streets/definition.js';
 import type { EncounterScene } from 'badstr/game/streets/encounter.js';
@@ -36,11 +35,11 @@ function lurkerStreet(id: number, nextId: number): StreetDefinition {
 }
 
 const landmarks = {
-  first: { at: { percent: 20 } },
-  second: { at: { percent: 45 } },
-  restartFight: { at: { percent: 60 } },
-  last: { at: { percent: 85 } },
-} as const satisfies Record<string, StreetLandmark>;
+  first: 20,
+  second: 45,
+  restartFight: 60,
+  last: 85,
+} as const;
 
 /** The street's scenario, for a Lurker family (the pictures it needs are decoded by the caller). */
 export function lurkerStreetScenario(lurker: Enemy, id: number, nextId: number): StreetScenario {

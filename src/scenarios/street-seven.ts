@@ -4,7 +4,7 @@ import { gorilla } from '../game/actors/gorilla/gorilla.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -34,11 +34,11 @@ export const seventhStreet = {
 export type SeventhStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  openingMafiosoWave: { at: { percent: 40.54 } },
-  gorillaFight: { at: { percent: 68.92 } },
-  secondMafiosoWave: { at: { percent: 81.08 } },
-  closingGorilla: { at: { percent: 97.3 } },
-} as const satisfies Record<string, StreetLandmark>;
+  openingMafiosoWave: 40.54,
+  gorillaFight: 68.92,
+  secondMafiosoWave: 81.08,
+  closingGorilla: 97.3,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(granny.cast, 'Opening granny', fromRight);

@@ -3,7 +3,7 @@ import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
-import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
+import type { StreetDefinition } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 import {
@@ -37,11 +37,11 @@ export const sixthStreet = {
 export type SixthStreetEntry = 'opening' | 'second-encounter';
 
 const landmarks = {
-  grannyAndSlowMafiosi: { at: { percent: 47.41 } },
-  repeatedMafioso: { at: { percent: 68.97 } },
-  marginMafiosoWave: { at: { percent: 77.59 } },
-  karateGuy: { at: { percent: 98.28 } },
-} as const satisfies Record<string, StreetLandmark>;
+  grannyAndSlowMafiosi: 47.41,
+  repeatedMafioso: 68.97,
+  marginMafiosoWave: 77.59,
+  karateGuy: 98.28,
+} as const;
 
 const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
