@@ -19,7 +19,6 @@ import { pictureRecord, spritesWithPictures } from '../dist/resources.js';
 import { pictureFolder, readPictureFolder } from '../tools/picture-folder.mjs';
 import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
-import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 import { startCast } from './adapters/play-stage.mjs';
 import { traceMove } from './adapters/move-trace.mjs';
@@ -400,7 +399,6 @@ const hopperStreet = {
   fastMomentum: true,
   strikes: { family: 'combination', sweep: true },
   scenery: GREY_STOOPS,
-  colors: sixthStreet.colors,
 };
 
 test('the game draws the hopper from the pictures its family brings', async () => {

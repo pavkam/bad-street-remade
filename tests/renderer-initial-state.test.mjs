@@ -11,8 +11,7 @@ const initial = () => {
   const game = new GameComponents();
   const fields = { ...game.renderer };
 
-  Object.assign(fields, recordedFirstBand(fields.firstBandWorldX));
-  delete fields.firstBandWorldX;
+  Object.assign(fields, recordedFirstBand(), { firstBandY: 0, propDoubledLines: false });
 
   // The edge mask was eight owner records; the pin adapter plays them.
   delete fields.edgeMask;

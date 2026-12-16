@@ -113,6 +113,11 @@ export function heldWidth(actor: Entity): number {
 export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
   readonly slot: number;
+  /**
+   * Whether a prop-sized actor's picture is drawn with each row on two lines. A prop's arrival
+   * sets it; the actors that fly (bomb, heart, banana) clear it for themselves.
+   */
+  doubledLines: boolean;
   /** The blow that last struck this actor, and where its attacker stood; see `Blow`. */
   blow: Blow;
   /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
@@ -228,6 +233,7 @@ export class EntityPool {
    */
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
+    doubledLines: true,
     blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
     role: EntityKind.Player,
     timeout: { stepsLeft: 0, passed: false },

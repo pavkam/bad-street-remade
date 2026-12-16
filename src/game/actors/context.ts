@@ -62,8 +62,8 @@ export interface ActorContext {
   readonly input: Pick<GameInput, 'controls' | 'readActiveControls' | 'readDemoButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */
   readonly hud: Pick<GameHud, 'opponent'>;
-  /** What an actor asks of the renderer: prop line drawing and boundary responses. */
-  readonly renderer: Pick<SceneRenderer, 'drawPropWithSingleLines' | 'response'>;
+  /** What an actor asks of the renderer: boundary responses. */
+  readonly renderer: Pick<SceneRenderer, 'response'>;
   /** The game's random source (injectable in tests). */
   readonly randomInteger: RandomInteger;
 }

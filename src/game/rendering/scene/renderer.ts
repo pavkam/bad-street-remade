@@ -17,7 +17,7 @@ import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { EVEN_ROW_MASK, type PlayerOrigin, SPRITE_DRAW_ORDER, type SpriteMemory } from './view.js';
+import { type PlayerOrigin, SPRITE_DRAW_ORDER, type SpriteMemory } from './view.js';
 
 /** The player's origin correction before its first pose change. */
 const PLAYER_ORIGIN_CORRECTION = 6;
@@ -68,42 +68,14 @@ export class SceneRenderer {
 
   /** Whether the scene draws at all; the session turns it on once the HUD template is built. */
   renderingEnabled = false;
-  /**
-   * Whether the street prop is drawn with doubled lines. A session and a prop's arrival set it; an
-   * impact effect clears it, so the prop is drawn with single lines until the next set.
-   */
-  propDoubledLines = false;
   /** The tiles of the edge mask, and who held the prop. */
   readonly edgeMask = new EdgeMaskTiles();
 
   backgroundColor = 0;
-  /** The first artwork cell's owner x across both pages of the world (0 to 511); 0 when it has none. */
-  firstBandWorldX = 0;
-
-  firstBandY = 0;
   /** The camera column (mod 256) the street was last scrolled to. */
   framePulse = 0;
   constructor(readonly parts: SceneRendererParts) {
     this.backdrop = new BackdropText(parts.labels);
-  }
-
-  /**
-   * Where the prop's anchor row lies. The first artwork cell's owner places it (firstBandWorldX and
-   * firstBandY); a placed or active anchor is aligned to an even row, as the original aligned its
-   * first repaint region.
-   */
-  propAnchorY(): number {
-    const placed = this.firstBandWorldX !== 0;
-
-    return placed ? this.firstBandY & EVEN_ROW_MASK : this.firstBandY;
-  }
-
-  drawPropWithDoubledLines(): void {
-    this.propDoubledLines = true;
-  }
-
-  drawPropWithSingleLines(): void {
-    this.propDoubledLines = false;
   }
 
   /** Fold a rectangle the panel asked to have repainted into the repaint box. */

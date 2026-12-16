@@ -5,7 +5,6 @@ import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
-import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -32,7 +31,6 @@ export const thirdStreet = {
   fastMomentum: false,
   strikes: { family: 'rising', sweep: true },
   scenery: PARK_FENCE,
-  colors: GREEN_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
 export type ThirdStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';

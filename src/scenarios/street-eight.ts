@@ -4,7 +4,6 @@ import { granny } from '../game/actors/granny/granny.js';
 import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { scalper } from '../game/actors/scalper/scalper.js';
-import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
@@ -30,7 +29,6 @@ export const eighthStreet = {
   fastMomentum: true,
   strikes: { family: 'rising', sweep: false },
   scenery: PARK_FENCE,
-  colors: GREEN_STREET_PALETTE,
 } as const satisfies StreetDefinition;
 
 export type EighthStreetEntry = 'opening' | 'second-encounter' | 'final-encounter';
