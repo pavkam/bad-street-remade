@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { FAMILIES } from '../dist/game/actors/families.js';
 import { GameComponents } from '../dist/game/components.js';
+import { firstStreet } from '../dist/scenarios/street-one.js';
 import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { scheduleFixture } from './adapters/street-fixture.mjs';
 import { activeEncounter } from './adapters/engine-views.mjs';
@@ -90,4 +92,12 @@ test('native stage progression preserves the original variant order and rejects 
 
   assert.equal(activeEncounter(game.stage), null);
   assert.throws(() => game.stage.advanceEncounters(), /No encounter/);
+});
+
+test('a game given its own copy of the families still selects the authored schedule', () => {
+  const custom = new GameComponents(undefined, { families: [...FAMILIES] });
+
+  custom.session.active.streetId = 1;
+  custom.stage.startActiveStreet();
+  assert.equal(activeEncounter(custom.stage).definition, firstStreet);
 });
