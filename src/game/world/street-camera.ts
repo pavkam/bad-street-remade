@@ -12,7 +12,6 @@ import {
 const COLUMN_UNITS = Screen.tileSize;
 /** The street is drawn one screen's width of columns ahead of the camera. */
 const PREFILL_COLUMNS = Screen.tileColumns;
-const LANDMARK_PERIOD_COLUMNS = 256;
 
 /** How fast the camera is asked to follow the player, in units per update. */
 const Follow = { Still: 0, Walk: 1, Run: 2 } as const;
@@ -50,9 +49,14 @@ export class StreetCamera {
     return entryColumn + PREFILL_COLUMNS;
   }
 
-  /** Waits and wave repeats compare strictly against the low column, including on a saved entry. */
+  /**
+   * Waits and wave repeats compare strictly against the low column, including on a saved entry. The
+   * column is a plain number: the original held it in one byte, but no street reaches 256 columns (the
+   * longest ends at 236), so a landmark never meets that wrap and a longer street needs none
+   * (docs/removed-actor-routines.md, "The camera column's wrap at 256").
+   */
   hasPassedColumn(landmark: number): boolean {
-    return this.worldColumn % LANDMARK_PERIOD_COLUMNS > landmark;
+    return this.worldColumn > landmark;
   }
 
   followPlayer(playerX: number): void {
