@@ -234,7 +234,10 @@ function poolFieldsWithShared(pool, shared) {
   const fields = [];
 
   for (const [field, value] of Object.entries(pool)) {
-    fields.push([field, value]);
+    // The recordings count the updates pending as a number: 0 or 1.
+    fields.push(
+      field === 'actorsMovedSincePicture' ? ['framesPending', Number(value)] : [field, value],
+    );
 
     for (const name of SHARED_AFTER[field] ?? []) {
       if (!(name in pool) && legacy[name] !== undefined) {
