@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { decodeVideoFrame } from '../dist/game/rendering/display.js';
+import { decodeVideoFrame } from '../dist/canvas-presenter.js';
 import { drawSpans } from '../dist/game/rendering/raster/sprite-spans.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';

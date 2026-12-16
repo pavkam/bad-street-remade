@@ -13,13 +13,13 @@ import { screenText } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
 
 /** What happens after a frame: play goes on, the stage restarts, or the game leaves for the demo or the menu. */
-export type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
+type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
 
 /** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
 const LEAVE_STAGE_KEY = '1';
 
 /** What a stage needs of the game: its drawing, waits and the stage components. */
-export type StagePlayContext = Pick<
+type StagePlayContext = Pick<
   BadstrGame,
   | 'actions'
   | 'boundary'

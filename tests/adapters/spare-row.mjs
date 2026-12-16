@@ -1,4 +1,4 @@
-import { HighScoreTable } from '../../dist/game/session/high-score-table.js';
+import { HighScoreTable } from '../../dist/game/session/high-scores.js';
 
 const BLANK_ROW = { score: 0, name: '   ' };
 

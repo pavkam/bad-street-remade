@@ -135,7 +135,7 @@ The [screen layouts](src/game/ui/screen-text.ts) place words and live values by 
 
 The [ten street scenarios](src/scenarios) (see [Authoring a street](docs/authoring-streets.md) to add one) name the cast, street landmarks and checkpoint fights. A stage can wait until a landmark passes, repeat a wave, pause for a fight, and resume from an earned checkpoint. The scripts run as ordinary TypeScript generators.
 
-The demo player's moves are chosen in [src/game/input/attract-demo.ts](src/game/input/attract-demo.ts) (the demo's flow is `src/game/flow/attract-demo.ts`): weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
+The demo player's moves are chosen in [src/game/input/attract-gestures.ts](src/game/input/attract-gestures.ts) (the demo's flow is `src/game/flow/attract-demo.ts`): weighted gestures. Each gesture specifies the buttons to hold and how many times the player should read them before choosing again. The seven-poll walk to the right has three of the sixteen possible draws.
 
 The game uses native randomness and monotonic time. Verification supplies recorded draws and a controlled clock. It covers the exercised paths and compares sound requests. Electrical speaker waveforms, Tandy video and analog joysticks are outside the supported browser profiles. [Compatibility results](docs/compatibility.md) state exactly what is verified, how to reproduce it and the known gaps.
 

@@ -280,7 +280,7 @@ const parameters = {
     /**
      * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement
      * and animation can take several game updates between them; a tap is one poll), and `weight` is how
-     * many of the equally likely draws pick it. The order of the gestures is in input/attract-demo.ts and
+     * many of the equally likely draws pick it. The order of the gestures is in input/attract-gestures.ts and
      * matters: the enemies share the random source.
      */
     gestures: {

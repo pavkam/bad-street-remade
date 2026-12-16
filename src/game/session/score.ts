@@ -28,14 +28,14 @@ const LivesBarRedrawRule = {
   roundsAfterRedraw: (bar: DrawnLivesBar): number => bar.lives,
 } as const;
 
-export interface ScoreResult {
+interface ScoreResult {
   bonusLife: boolean;
   lives: number;
   score: Score;
 }
 
 /** What scoring reads of the game: the players, and the sound sequence it requests. */
-export interface PlayerScoreContext {
+interface PlayerScoreContext {
   readonly session: Pick<PlayerSession, 'active'>;
   readonly audio: Pick<ScorePlayer, 'playExtraLife'>;
 }

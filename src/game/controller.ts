@@ -2,7 +2,6 @@ import { type ActorFamily, FAMILIES } from './actors/families.js';
 import { AttractDemo } from './flow/attract-demo.js';
 import { StagePlay } from './flow/stage-play.js';
 import { TitleMenu } from './flow/title-menu.js';
-import { placeTitlePicture } from './rendering/opening-picture.js';
 import { type RandomInteger, randomInteger } from './random.js';
 import { hudPictureKey } from './rendering/scene/hud-paint.js';
 import { type GameArtwork, type IndexedBitmap, spritesWithPictures } from '../resources.js';
@@ -225,7 +224,9 @@ export class BadstrGame {
 
     this.buffers.backdrop.fill(0);
     this.buffers.video.fill(0);
-    placeTitlePicture(this.assets.title, this.buffers);
+    // The first menu redraw can uncover the title, so the backdrop holds it as well.
+    this.buffers.video.set(this.assets.title.pixels);
+    this.buffers.backdrop.set(this.assets.title.pixels);
     state.audio.playMusic();
     this.environment.present(this.buffers.video, 'picture');
     await waitNominalSecondsOrKey(this.environment.clock, GameParameters.startup.titleSeconds, () =>

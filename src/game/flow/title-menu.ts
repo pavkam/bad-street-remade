@@ -8,7 +8,7 @@ import { menuKey } from '../ui/menu-options.js';
 import { screenText } from '../ui/screen-text.js';
 
 /** What the title menu needs of the game: its polling, drawing and the session components. */
-export type TitleMenuContext = Pick<
+type TitleMenuContext = Pick<
   BadstrGame,
   'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor' | 'attract'
 > & {
