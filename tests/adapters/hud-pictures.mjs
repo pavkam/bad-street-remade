@@ -1,6 +1,7 @@
 // The composed pixels of the status panel's rows after every call of the HUD trace (hud-trace.mjs).
 import { createHash } from 'node:crypto';
 import { traceHud } from './hud-trace.mjs';
+import { EDGE_ROW } from './recorded/edge-mask-row.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { composePicture } from '../../dist/game/rendering/scene/compose.js';
 import { createVideoBuffers } from '../../dist/game/rendering/video-buffers.js';
@@ -22,6 +23,9 @@ export function panelPictures() {
     }
 
     renderer.glyphs = BUNDLED_ARTWORK.glyphs;
+    // The trace's adapter writes the old edge-mask row into the planes for its hashes; the game draws
+    // that row as plain background and has no glyph for it.
+    renderer.primaryTiles.fill(0, EDGE_ROW.first, EDGE_ROW.first + EDGE_ROW.cells);
     composePicture(renderer, new Map(), buffers);
 
     const rows = buffers.video.subarray(0, hudLayout.panel.bottom * Screen.width);

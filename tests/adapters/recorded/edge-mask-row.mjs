@@ -6,8 +6,9 @@ import { SceneSetup } from '../../../dist/game/rendering/scene/setup.js';
 
 const GLYPH = 255;
 const INK = 6;
-const FIRST_CELL = 120;
-const CELLS = 40;
+
+/** The cells of the row in the planes. */
+export const EDGE_ROW = { first: 120, cells: 40 };
 
 const load = SceneSetup.prototype.loadSceneResourceAndResetViewport;
 
@@ -16,6 +17,6 @@ SceneSetup.prototype.loadSceneResourceAndResetViewport = function loadWithEdgeRo
 
   const { primaryTiles, overlayTiles } = this.game.renderer;
 
-  primaryTiles.fill(GLYPH, FIRST_CELL, FIRST_CELL + CELLS);
-  overlayTiles.fill(INK, FIRST_CELL, FIRST_CELL + CELLS);
+  primaryTiles.fill(GLYPH, EDGE_ROW.first, EDGE_ROW.first + EDGE_ROW.cells);
+  overlayTiles.fill(INK, EDGE_ROW.first, EDGE_ROW.first + EDGE_ROW.cells);
 };
