@@ -13,7 +13,7 @@ const SKIPPED = new Set([
   'instances',
   // What the whole-frame composition keeps between frames; the recording predates it
   // (renderer-initial-state.test.mjs checks the starting values).
-  'heldCells',
+  'repaintBox',
   'spriteMemory',
   'playerOrigin',
   'streetScrolled',

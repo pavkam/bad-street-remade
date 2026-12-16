@@ -1,5 +1,6 @@
 import { GlyphTile, numberTiles } from './font.js';
-import { hudInk, hudLayout } from './hud-layout.js';
+import { hudInk, hudLayout, playerPanel, STAGE_NUMBER_CELLS } from './hud-layout.js';
+import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { GameParameters } from '../parameters.js';
 import { requiredAt } from '../encoding.js';
 import { Ink } from '../rendering/palette.js';
@@ -26,6 +27,7 @@ export class HudView {
 
   showScore(destination: number, score: Score): void {
     drawScore(this.game, destination, score);
+    this.game.renderer.hudShown.scores[destination === hudLayout.playerOne.score ? 0 : 1] = score;
   }
 
   /**
@@ -49,6 +51,25 @@ export class HudView {
     }
 
     hudShown.clockSeconds = seconds;
+  }
+
+  /**
+   * The stage number goes on the active player's panel (the unassigned indicator for a player without
+   * one) and the other panel's number is blank; the record keeps whose panel shows which number.
+   */
+  showStageNumber(player: PlayerOrdinal, stageNumber: number): void {
+    const { hudShown, primaryTiles } = this.game.renderer;
+    const panel = playerPanel(player);
+    const destination = panel?.stageOnes ?? hudLayout.unassignedIndicator;
+    const other = (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne)
+      .stageOnes;
+    const [tens, ones] = numberTiles(stageNumber, STAGE_NUMBER_CELLS);
+
+    primaryTiles[destination] = ones ?? 0;
+    primaryTiles[destination - 1] = tens ?? 0;
+    primaryTiles[other - 1] = 0;
+    primaryTiles[other] = 0;
+    hudShown.stageNumber = { player, number: stageNumber };
   }
 
   /** Return the clock's cells (and the cells after them) to the blank ink, which hides their digits. */
@@ -103,6 +124,13 @@ export class HudView {
 
   /** An empty gauge: the full row of segments in the filled ink, closed by the end cap. */
   showStaminaFrame(destination: number): void {
+    const { hudShown } = this.game.renderer;
+    const gauge =
+      destination === hudLayout.stamina.player ? hudShown.playerGauge : hudShown.opponentGauge;
+
+    gauge.framed = true;
+    gauge.filled = hudLayout.stamina.segments;
+
     for (let cell: number = hudLayout.stamina.segments; cell >= 0; cell--) {
       writePrimaryTile(
         this.game,
@@ -118,6 +146,13 @@ export class HudView {
     if (stamina > hudLayout.stamina.segments) {
       return;
     }
+
+    const { hudShown } = this.game.renderer;
+
+    (destination === hudLayout.stamina.player
+      ? hudShown.playerGauge
+      : hudShown.opponentGauge
+    ).filled = stamina;
 
     for (let cell = 0; cell < hudLayout.stamina.segments; cell++) {
       writeOverlayTile(
@@ -141,6 +176,8 @@ export class HudView {
       primaryTiles[rightCell] = GlyphTile.livesEnd;
       overlayTiles.fill(hudInk.filled, rightCell - lives, rightCell + 1);
     }
+
+    this.game.renderer.hudShown.lives[rightCell === hudLayout.playerOne.livesRight ? 0 : 1] = lives;
 
     for (const area of hudLayout.livesRedraw) {
       this.game.invalidateTiles(area);
