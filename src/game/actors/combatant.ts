@@ -206,10 +206,7 @@ export abstract class CombatantActor extends Actor {
   }
 
   commandUnchanged(): boolean {
-    return sameIdentity(
-      this.readSelection(this.services.controls).identity,
-      this.control.lastSelection?.identity,
-    );
+    return sameIdentity(this.readSelection().identity, this.control.lastSelection?.identity);
   }
 
   partnerActionActive(): boolean {

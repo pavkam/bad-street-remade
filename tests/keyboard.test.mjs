@@ -55,7 +55,7 @@ function play() {
           ? `exit ${pendingKeys(game.keyboard)}`
           : [
               menuValueOf(polled.key),
-              ALL_BUTTONS ^ maskOf(game.keyboard.readHeldButtons()),
+              ALL_BUTTONS ^ maskOf(game.input.heldButtons),
               game.audio.soundEnabled ? ON : 0,
               game.audio.musicEnabled ? ON : 0,
               silences,

@@ -213,6 +213,18 @@ function heldButtonsOf({ ButtonSet }) {
 }
 
 /**
+ * The buttons a stage finds held at each poll. The input object holds them; an older build asked a
+ * control source among the actors' services.
+ */
+function holdButtons({ game, services }, read) {
+  if (services.controls) {
+    services.controls.readHeldButtons = read;
+  }
+
+  Object.defineProperty(game.input, 'heldButtons', { configurable: true, get: read });
+}
+
+/**
  * Plays one update the way the game does: the game settles the pose-change marks right after it shows
  * the poses, which is the last thing a stage's update() does. A build whose frames have no
  * showSelectedPoses (which settles itself) has its own settle called here, under either of its names.
@@ -439,7 +451,7 @@ function play(build, stage, seed, updates, interventions, keepRows) {
   let holdFor = 3;
   const records = [];
 
-  stage.services.controls.readHeldButtons = () => build.heldButtons(held);
+  holdButtons(stage, () => build.heldButtons(held));
 
   for (let update = 0; update < updates; update++) {
     if (update % holdFor === 0) {
@@ -646,9 +658,11 @@ function spawnScenarios(oldBuild) {
 
               build.startMotion(game.entities.items[1]);
               const services = game.actionFrames.createEntityActionServices({
-                controls: { readHeldButtons: () => build.heldButtons(hold) },
+                controls: {},
                 redrawLives() {},
               });
+
+              holdButtons({ game, services }, () => build.heldButtons(hold));
               const records = [];
 
               for (let update = 0; update < SPAWN_UPDATES; update++) {
@@ -765,7 +779,7 @@ function provePlayerMoves(build, label) {
   const stage = build.startCast({ cast: [], playerX: 100, random: lcg(1) });
   const before = stage.entities[0].x;
 
-  stage.services.controls.readHeldButtons = () => build.heldButtons(BUTTONS.right);
+  holdButtons(stage, () => build.heldButtons(BUTTONS.right));
 
   for (let update = 0; update < 8; update++) {
     playUpdate(stage);

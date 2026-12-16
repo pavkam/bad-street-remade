@@ -63,7 +63,7 @@ export class GameExit extends Error {
 export class BadstrGame {
   readonly components: GameComponents;
   readonly keyboard: GameKeyboard;
-  /** What each actor is given with its update: the controls it reads, leaving its room, redrawing the lives (see ActorServices). */
+  /** What each actor is given with its update: leaving its room, redrawing the lives (see ActorServices). */
   readonly actorServices: ActorServices;
   readonly highScores: HighScoreServices;
   private readonly menu = new TitleMenu(this);
@@ -80,7 +80,6 @@ export class BadstrGame {
     checkDrawable(this.components.families);
     this.keyboard = this.components.keyboard;
     this.actorServices = this.components.actionFrames.createEntityActionServices({
-      controls: this.keyboard,
       redrawLives: () => this.components.hud.showActivePlayerLives(),
     });
     this.highScores = {
@@ -133,7 +132,7 @@ export class BadstrGame {
   }
 
   readFire(): boolean {
-    return this.components.input.pollFire(this.keyboard);
+    return this.components.input.poll().attack;
   }
 
   stop(): void {

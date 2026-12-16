@@ -88,8 +88,8 @@ test('an action that refreshes in the update it began reads the selection it beg
   );
   const readSelection = actor.readSelection.bind(actor);
 
-  actor.readSelection = (controls) => {
-    read.push(readSelection(controls));
+  actor.readSelection = () => {
+    read.push(readSelection());
 
     return read.at(-1);
   };

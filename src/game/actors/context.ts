@@ -69,7 +69,7 @@ export interface ActorContext {
   /** Which player is active, the street being played and the session mode. */
   readonly session: Pick<PlayerSession, 'active' | 'activePlayerOrdinal' | 'mode' | 'street'>;
   /** The controls the player's actor reads, live or from the attract demo. */
-  readonly input: Pick<GameInput, 'controls' | 'readActiveControls' | 'readDemoButtons'>;
+  readonly input: Pick<GameInput, 'controls' | 'poll' | 'readDemoButtons'>;
   /** The second player's slot, for the status panel an actor addresses. */
   readonly hud: Pick<GameHud, 'opponent'>;
   /** The shake of the next frame, which a blow asks for. */

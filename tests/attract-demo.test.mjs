@@ -91,8 +91,8 @@ for (const cause of ['timeout', 'key', 'fire']) {
     t.after(() => browser.dispose());
     const select = PlayerActor.prototype.readSelection;
 
-    t.mock.method(PlayerActor.prototype, 'readSelection', function (controls) {
-      const action = select.call(this, controls);
+    t.mock.method(PlayerActor.prototype, 'readSelection', function () {
+      const action = select.call(this);
 
       record(actions, 'input', recordedIdentity(action.identity));
       polls++;

@@ -2,11 +2,7 @@ import { selectorOfCue } from './recorded/cue-numbers.mjs';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
-import {
-  buttonsAsBytes,
-  recordedIdentity as buttonsRecordedIdentity,
-  sourceOf,
-} from './buttons.mjs';
+import { buttonsAsBytes, recordedIdentity as buttonsRecordedIdentity } from './buttons.mjs';
 import { recordedInteractionFar } from './recorded/recorded-interaction.mjs';
 import { createHash } from 'node:crypto';
 import { recordedPoseName } from './recorded/pose-order.mjs';
@@ -271,7 +267,6 @@ export function traceBehavior({
   setup?.(game);
 
   const services = game.actionFrames.createEntityActionServices({
-    controls: sourceOf(0),
     redrawLives() {},
   });
   const actor = game.actors.get(slot);
@@ -432,6 +427,16 @@ function withoutInterruption(key, value) {
 }
 
 function recordedArguments(name, args, startArtwork) {
+  // The services an update hands over held the control source too; of its functions only the braces were recorded.
+  if (args.some((arg) => arg?.leaveRoom)) {
+    return args.map((arg) => (arg?.leaveRoom ? { controls: {} } : arg));
+  }
+
+  // An action was read from the control source: an object of functions, so only its braces were recorded.
+  if (name === 'readSelection') {
+    return [{}];
+  }
+
   if (name === 'face') {
     // The two modes that face the partner were called linked.
     return args.map(

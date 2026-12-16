@@ -298,13 +298,15 @@ export function setProgress(player, progress) {
 // same values, so the game keeps one mask and whether fire is down; this adapter watches the polls
 // and keeps the byte itself, for the pins that record it, and shows the one set as two players.
 const fireBytes = new WeakMap();
-const { readActiveControls } = GameInput.prototype;
+const { poll } = GameInput.prototype;
 
-GameInput.prototype.readActiveControls = function readAndRecordFire(source) {
+GameInput.prototype.poll = function pollAndRecordFire() {
   const previous = fireByteOf(this);
 
-  readActiveControls.call(this, source);
+  poll.call(this);
   fireBytes.set(this, (previous >> 1) | (this.controls.attack ? 0x80 : 0));
+
+  return this.controls;
 };
 
 export function fireByteOf(input) {
@@ -316,20 +318,26 @@ export function playerControlsOf(input) {
   return [0, 1].map(() => ({ controls: maskOf(input.controls), fire: fireByteOf(input) }));
 }
 
+/** One poll that finds the buttons of `source`, a control source in the original's stored form. */
+function pollFrom(input, source) {
+  input.heldButtons = source.readHeldButtons(input.inputDevice);
+  input.poll();
+}
+
 // Polling used to return both players' history bytes together (a button held by either counts).
 export function readFireHistoryOf(input, source) {
-  input.readActiveControls(source);
+  pollFrom(input, source);
   const history = fireByteOf(input);
 
   return { history, pressed: (history & 0x80) !== 0 };
 }
 
-// readActiveControls used to return the mask with whether Attack is down and the fire sample
+// Polling used to return also the mask with whether Attack is down and the fire sample
 // being shifted out of player one's history; the captures still record that triple.
 export function pollControls(input, source) {
   const previousFireBit = (fireByteOf(input) & 1) !== 0;
 
-  input.readActiveControls(source);
+  pollFrom(input, source);
   const mask = maskOf(input.controls);
 
   return { mask, firePressed: (mask & 16) !== 0, previousFireBit };

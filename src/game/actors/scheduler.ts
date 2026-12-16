@@ -5,11 +5,9 @@ import type { EntityPool } from '../entities/pool.js';
 import type { PlayerSession } from '../players.js';
 import type { ActorRoster } from './registry.js';
 import { PlayerActor } from './player/actor.js';
-import type { ControlSource } from '../input/controls.js';
 import type { ActorServices } from './actor.js';
 
 interface ActorActionEnvironment {
-  readonly controls: ControlSource;
   redrawLives(): void;
 }
 
@@ -26,7 +24,6 @@ export class ActorScheduler {
   constructor(private readonly game: ActorSchedulerContext) {}
   createEntityActionServices(environment: ActorActionEnvironment): ActorServices {
     return {
-      controls: environment.controls,
       leaveRoom: (actor) => this.game.spawner.leaveRoom(actor),
       redrawLives: () => environment.redrawLives(),
     };
