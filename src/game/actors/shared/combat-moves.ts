@@ -1,16 +1,13 @@
 import { GameParameters } from '../../parameters.js';
 import { actorPoses } from '../sheets.js';
-import type { Pose } from './pose-sheet.js';
+import { fightCloudSheet } from './fight-cloud.js';
 import { EntityKind } from '../../entities/kinds.js';
 import { ArtworkVariant } from '../../entities/artwork-rules.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { motionOptions, step } from './frames.js';
 
 const player = actorPoses[EntityKind.Player].poses;
-/** The fight cloud drawings are on the mafioso's sheet: another sheet's pose is simply shown. */
-const fightCloud = (
-  name: 'FightCloudLimbLeft' | 'FightCloudLimbBelow' | 'FightCloudLimbRight' | 'FightCloudLimbTop',
-): Pose => actorPoses[EntityKind.Mafioso].poses[name];
+const fightCloud = fightCloudSheet.poses;
 
 /** Artwork variants the reactions swap to; `'previous'` swaps back to the variant before. */
 export const AssetVariantId = {
@@ -287,21 +284,21 @@ export const COMBAT_MOVES = {
     launch: step('stance', { hold: 2, shift: -31 }),
     landing: step('walkSecond', { ground: true }),
     fattyStruggle: FATTY_STRUGGLE,
-    enterFightCloud: step(fightCloud('FightCloudLimbLeft'), { shift: -8 }),
+    enterFightCloud: step(fightCloud.LimbLeft, { shift: -8 }),
     spinInFightCloud: [
-      step(fightCloud('FightCloudLimbLeft'), { hold: 2 }),
-      step(fightCloud('FightCloudLimbBelow'), { hold: 2 }),
-      step(fightCloud('FightCloudLimbRight'), { hold: 2 }),
-      step(fightCloud('FightCloudLimbTop'), { hold: 2 }),
+      step(fightCloud.LimbLeft, { hold: 2 }),
+      step(fightCloud.LimbBelow, { hold: 2 }),
+      step(fightCloud.LimbRight, { hold: 2 }),
+      step(fightCloud.LimbTop, { hold: 2 }),
     ],
     recover: step('stance', { ground: true, stop: true }),
   },
   leaveTransformedHit: {
     spin: [
-      step(fightCloud('FightCloudLimbLeft'), { speed: 45.0 }),
-      step(fightCloud('FightCloudLimbBelow')),
-      step(fightCloud('FightCloudLimbRight')),
-      step(fightCloud('FightCloudLimbTop')),
+      step(fightCloud.LimbLeft, { speed: 45.0 }),
+      step(fightCloud.LimbBelow),
+      step(fightCloud.LimbRight),
+      step(fightCloud.LimbTop),
     ],
   },
   restoreTransformedAsset: {

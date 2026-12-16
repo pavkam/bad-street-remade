@@ -91,7 +91,7 @@ A sheet that takes part in the shared hit reactions declares which of its poses 
 `ReactionRole` (`stance`, `walkSecond`, `walkThird`, `walkFourth`, `recoil`, `grounded`, `reel`, `head`,
 `flinch`) as the third argument of `poseSheet`; the shared moves name the role and `poseOf`
 resolves it on the actor's own sheet (`tests/reaction-slots.test.mjs` lists them per sheet). A step shows a
-pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are the mafioso's). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
+pose (`poses.WalkWide`), or a role (`'recoil'`), which is the pose the actor's own sheet gives that part; a pose of another sheet is simply that sheet's pose (the fight cloud drawings are on a shared sheet in `sheets.ts`, `sharedSheets`). A sheet that does not use the shared reactions declares none. A new enemy that reuses an existing sheet inherits all of it by naming the kind whose sheet it wears (`sheet: EntityKind.Mafioso` in its `kinds` entry), which gives it that sheet's poses and reaction poses.
 
 A role (`EntityRoleDefinition`) is `{ artwork, sheet }`: the artwork variant that decides the
 sprite budget region and lanes (`src/game/entities/artwork-rules.ts`), and the kind whose sheet it wears.
