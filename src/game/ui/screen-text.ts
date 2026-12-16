@@ -183,6 +183,23 @@ export function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): S
   });
 }
 
+/** Where the menu's title starts: two cells left of centre, authored by column. */
+const MENU_TITLE = { column: 8, row: 5 } as const;
+
+/**
+ * The HUD's own lines (its panel layouts anchor them): the label before the opponent's gauge, the
+ * leader's initials, the blank that clears a panel and the one that clears the turn label.
+ */
+const HUD_TEXT = {
+  enemyLabel: { column: 13, row: 2 },
+  leaderColumn: 32,
+  panelBlank: 17,
+  turnBlank: 7,
+} as const;
+
+/** The high-score title sits this many rows above the table. */
+const TITLE_ROWS_ABOVE_TABLE = 3;
+
 // ---- Every screen ------------------------------------------------------------------------------
 
 // Spaces erase cells even when the ink is blank.
@@ -190,7 +207,7 @@ export const screenText = {
   menu: [
     // Exception: the title sits two cells left of centre, its two leading blanks erasing the cells
     // before the words, and is white where the rest is yellow.
-    { ...line(8, 5, '  BAD STREET BRAWLER'), colour: Ink.white },
+    { ...line(MENU_TITLE.column, MENU_TITLE.row, '  BAD STREET BRAWLER'), colour: Ink.white },
     ...stageOption,
     ...playersOption,
     ...startOption,
@@ -203,10 +220,10 @@ export const screenText = {
   keyboardControls: controlsOption.keyboard,
   joystickControls: controlsOption.joystick,
   // The HUD draws these four where its panel layouts anchor them.
-  opponentLabel: [line(13, 2, 'ENEMY')],
-  leader: [line(32, 0, initial(0), initial(1), initial(2), '    ')],
-  blankPanel: [line(0, 0, ' '.repeat(17))],
-  blankPlayerTurn: [line(0, 0, ' '.repeat(7))],
+  opponentLabel: [line(HUD_TEXT.enemyLabel.column, HUD_TEXT.enemyLabel.row, 'ENEMY')],
+  leader: [line(HUD_TEXT.leaderColumn, 0, initial(0), initial(1), initial(2), '    ')],
+  blankPanel: [line(0, 0, ' '.repeat(HUD_TEXT.panelBlank))],
+  blankPlayerTurn: [line(0, 0, ' '.repeat(HUD_TEXT.turnBlank))],
   playerTurn: [line(0, 0, activePlayer, 'UP  S', GlyphTile.scoreLabelEnd)],
   // Exceptions: the stage-complete lines were authored by column, not centred.
   stageComplete: [line(STAGE_BANNER.complete.column, STAGE_BANNER.complete.row, 'STAGE COMPLETE')],
@@ -226,7 +243,7 @@ export const screenText = {
   highScoreTitle: [
     line(
       Math.floor((TileGrid.Columns - width('THE TOP TEN')) / 2),
-      highScoreTable.firstRow - 3,
+      highScoreTable.firstRow - TITLE_ROWS_ABOVE_TABLE,
       'THE TOP TEN',
     ),
   ],
