@@ -9,9 +9,13 @@ export class GorillaAttackActor extends EffectActor {
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
     switch (mode) {
       case SpawnBehavior.Default:
-        return this.select(this.spinBanana.bind(this), 'spawn:default');
+        return this.select(this.spinBanana.bind(this), 'spawn:default', {
+          interruption: Interruption.ByNothing,
+        });
       case SpawnBehavior.LinkedAttack:
-        return this.select(this.swingGorillaArms.bind(this), 'spawn:LinkedAttack');
+        return this.select(this.swingGorillaArms.bind(this), 'spawn:LinkedAttack', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         throw new Error(`Unsupported initial behavior: ${mode}`);
     }
@@ -20,7 +24,6 @@ export class GorillaAttackActor extends EffectActor {
   protected *swingGorillaArms(): ActorSequence {
     const move = gorillaMoves.swingArms;
 
-    this.setInterruption(Interruption.ByNothing);
     this.react('always', () => !this.compareLinkedCommandUnlessBypassed(), {
       create: () => this.removeParticle(),
     });
@@ -39,7 +42,6 @@ export class GorillaAttackActor extends EffectActor {
     this.game.renderer.drawPropWithSingleLines();
     this.chooseRandomHeightPhase();
     this.copyLinkedMovementFacing();
-    this.setInterruption(Interruption.ByNothing);
     this.leaveAtScreenEdge(() => this.removeParticle());
 
     for (;;) {

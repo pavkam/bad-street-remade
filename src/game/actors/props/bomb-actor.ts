@@ -18,7 +18,9 @@ export class BombActor extends EffectActor {
   override impactResponse(impact: Impact): ActionSelection {
     switch (impact) {
       case Impact.Knockback:
-        return this.select(this.bonusBounce.bind(this), 'impact:Knockback');
+        return this.select(this.bonusBounce.bind(this), 'impact:Knockback', {
+          interruption: Interruption.ByNothing,
+        });
       default:
         return super.impactResponse(impact);
     }
@@ -49,7 +51,6 @@ export class BombActor extends EffectActor {
   protected *bonusBounce(): ActorSequence {
     const move = moves.bonusBounce;
 
-    this.setInterruption(Interruption.ByNothing);
     this.copyPlayerMotionDirection();
     this.award(move.scoreAward);
     this.leaveAtScreenEdge(() => this.removeParticle());

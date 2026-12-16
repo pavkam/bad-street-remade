@@ -17,7 +17,9 @@ export class FattyActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection {
     switch (signal) {
       case ActorSignal.ThrowRelease:
-        return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
+        return this.select(this.retreat.bind(this), 'signal:ThrowRelease', {
+          interruption: Interruption.ByHitsOnly,
+        });
       default:
         return super.signalResponse(signal);
     }
@@ -58,7 +60,6 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *retreat(): ActorSequence {
-    this.setInterruption(Interruption.ByHitsOnly);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();
