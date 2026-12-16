@@ -140,7 +140,8 @@ When a spawn finds no room the engine retries it on the next update, or skips it
 
 ```js
 import { checkStreetArtwork } from './tools/artwork-check.mjs';
-import { FAMILIES, rolesOf } from './dist/game/actors/families.js';
+import { FAMILIES } from './dist/game/actors/families.js';
+import { rolesOf } from './dist/game/actors/family-tables.js';
 
 const roles = rolesOf([...FAMILIES, myFamily]);
 

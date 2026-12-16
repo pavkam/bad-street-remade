@@ -14,7 +14,7 @@ import { ENTITY_CAPACITY } from './entity-slots.js';
 
 import { requiredAt, requiredNamed } from '../encoding.js';
 
-import type { EntityRoleDefinition } from '../actors/families.js';
+import type { EntityRoleDefinition } from '../actors/family-tables.js';
 import type { ActorRoster } from '../actors/registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { Entity, EntityPool } from './pool.js';

@@ -6,7 +6,8 @@ import { recordedRoles, recordedVariantTable } from './adapters/recorded/recorde
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { FAMILIES, rolesOf } from '../dist/game/actors/families.js';
+import { FAMILIES } from '../dist/game/actors/families.js';
+import { rolesOf } from '../dist/game/actors/family-tables.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { RECORDED_SHEETS, RECORDED_SPRITE_POSES } from './adapters/recorded/pose-numbers.mjs';
 import {
