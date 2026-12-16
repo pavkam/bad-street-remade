@@ -41,11 +41,6 @@ export class ActorRoster {
     this.instances.delete(slot);
   }
 
-  /** A new session starts with no actor; the entity records are a new pool's own starting values. */
-  resetForNewSession(): void {
-    this.clear();
-  }
-
   clear(): void {
     for (const actor of this.instances.values()) {
       actor.dispose();

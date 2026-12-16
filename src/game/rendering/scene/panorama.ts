@@ -179,13 +179,6 @@ export interface StreetEntry {
   readonly firstColumn: number;
 }
 
-interface PixelRectangle {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
-
 /**
  * Paint one street line from `left` to `right` (pixels) in the picture: the underlay first, then the
  * street's picture over the part of the line that has art. A line left of the art keeps the underlay,
@@ -216,17 +209,5 @@ export function paintStreetLine(
 
     buffers.video.set(raster.subarray(source + sourceX, source + sourceX + run), row + x);
     x += run;
-  }
-}
-
-/** Project the street into the rectangle's lines of the picture. */
-export function paintStreetRectangle(
-  street: StreetEntry,
-  viewportLeft: number,
-  buffers: VideoBuffers,
-  bounds: PixelRectangle,
-): void {
-  for (let line = bounds.top; line < bounds.bottom; line++) {
-    paintStreetLine(street, viewportLeft, buffers, line, bounds.left, bounds.right);
   }
 }

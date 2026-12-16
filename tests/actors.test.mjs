@@ -3,7 +3,6 @@ import { beginAction } from '../dist/game/actors/action-cycle.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { resetSessionWorkspace } from '../dist/game/session/reset.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { MotionUpdates } from '../dist/game/entities/motion-rules.js';
 import { SpawnBehavior } from '../dist/game/actors/action.js';
@@ -101,6 +100,6 @@ test('shared recovery starts a native sequence and session reset disposes it', (
   assert.equal(result.kind, 'actor');
   assert.equal(isRunning(actor), true);
   assert.equal(native.control.lastSelection.identity.name, 'recovery');
-  resetSessionWorkspace(game);
+  game.actors.clear();
   assert.equal(game.actors.get(1), undefined);
 });

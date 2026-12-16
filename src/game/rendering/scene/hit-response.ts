@@ -53,10 +53,4 @@ export class HitResponse {
   clear(): void {
     this.shakeRequested = false;
   }
-
-  /** What a new session must not inherit. */
-  reset(): void {
-    this.shakeRequested = false;
-    this.streetEdgeHeld = false;
-  }
 }
