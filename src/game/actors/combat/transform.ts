@@ -1,3 +1,4 @@
+import { isLinkedAttackOver, LinkedState } from '../action.js';
 import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -67,8 +68,11 @@ function* enterFightCloud(
     actor.nudge(move.fightCloudShift);
   }
 
-  actor.react('always', () => actor.linkedRecoveryIdle(), {
-    create: () => leaveTransformedHit(actor),
+  actor.whenHoldEnds({
+    ends: isLinkedAttackOver,
+    movedOn: (state) => state === LinkedState.Idle,
+    finish: () => leaveTransformedHit(actor),
+    recover: () => restoreTransformedAsset(actor),
   });
   actor.nudge(move.launchShift);
   yield actor.presentFrame(move.enterFightCloud);

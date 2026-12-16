@@ -1,6 +1,6 @@
 import { standardExit, timedRemoval } from './combat/locomotion.js';
 import { SoundCueId } from '../audio/sound-cues.js';
-import { restoreTransformedAsset, transformedHitReaction } from './combat/transform.js';
+import { transformedHitReaction } from './combat/transform.js';
 import { heldComboReaction, heldLiftReaction } from './combat/lift.js';
 import { heldStrikeReaction } from './combat/held-strike.js';
 import {
@@ -20,12 +20,10 @@ import { PAGE_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 import {
   type ActionPolicy,
   type ActionSelection,
-  canRecoverFromLinkedAttack,
   Impact,
   Interruption,
   isLinkedAttackInProgress,
-  isLinkedAttackOver,
-  LinkedState,
+  type LinkedState,
   sameIdentity,
 } from './action.js';
 import { heldArtwork, linkedOf } from '../entities/pool.js';
@@ -212,32 +210,31 @@ export abstract class CombatantActor extends Actor {
     return isLinkedAttackInProgress(linkedOf(this.state).linkedState);
   }
 
-  linkedRecoveryReady(): boolean {
-    const linked = linkedOf(this.state).linkedState;
-    const ready = linked === LinkedState.Idle || linked === LinkedState.Active;
+  /**
+   * The reaction that ends a hold on this actor: it fires once the attacker's linked state satisfies
+   * `ends` and runs `finish`, or `recover` when it has seen the attacker `movedOn`. RULE (the original's):
+   * the sighting is kept from the moment the reaction asks, whatever it answers, so a later update can
+   * fire with it. The sighting lives as long as this reaction, so a move that holds again installs it
+   * anew and starts without one.
+   */
+  whenHoldEnds(hold: {
+    readonly ends: (state: LinkedState) => boolean;
+    readonly movedOn: (state: LinkedState) => boolean;
+    readonly finish: BehaviorFactory;
+    readonly recover: BehaviorFactory;
+  }): void {
+    let attackerMovedOn = false;
 
-    if (ready) {
-      this.reactions.respondWith('always', {
-        create: () => this.refreshSelection(),
-      });
-    }
+    this.react(
+      'always',
+      () => {
+        const linked = linkedOf(this.state).linkedState;
 
-    return canRecoverFromLinkedAttack(linked);
-  }
+        attackerMovedOn ||= hold.movedOn(linked);
 
-  private *refreshSelection(): ActorSequence {
-    yield this.refresh();
-  }
-
-  linkedRecoveryIdle(): boolean {
-    const linked = linkedOf(this.state).linkedState;
-
-    if (linked === LinkedState.Idle) {
-      this.reactions.respondWith('always', {
-        create: () => restoreTransformedAsset(this),
-      });
-    }
-
-    return isLinkedAttackOver(linked);
+        return hold.ends(linked);
+      },
+      { create: () => (attackerMovedOn ? hold.recover() : hold.finish()) },
+    );
   }
 }

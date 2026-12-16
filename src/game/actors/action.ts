@@ -164,6 +164,11 @@ export function canRecoverFromLinkedAttack(state: LinkedState): boolean {
   return state !== LinkedState.Selected;
 }
 
+/** The attacker has gone on to something else (or is acting), not let go and not holding. */
+export function hasLinkedAttackerMovedOn(state: LinkedState): boolean {
+  return state === LinkedState.Idle || state === LinkedState.Active;
+}
+
 /** The attack has ended or never began. */
 export function isLinkedAttackOver(state: LinkedState): boolean {
   return state === LinkedState.Released || state === LinkedState.Idle;
