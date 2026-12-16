@@ -48,7 +48,7 @@ export class PurseBonus {
     }
   }
 
-  /** An interaction with a granny: the counter grows, capped at the maximum so it fits a byte. */
+  /** An interaction with a granny: the counter grows, capped at the maximum. */
   grow(): void {
     const count = this.current;
 

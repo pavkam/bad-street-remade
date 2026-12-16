@@ -1,11 +1,11 @@
-import { getPanorama, panoramaColumns } from '../rendering/scene/panorama.js';
-import { endColumnOf, type StreetScenery } from '../streets/scenery.js';
-import type { StreetCamera } from './street-camera.js';
-import type { EntityMotion } from '../entities/motion.js';
-import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { PlayerSession } from '../session/players.js';
-import type { StreetRegistry } from '../streets/registry.js';
-import type { StageDirector } from './stage.js';
+import { getPanorama, panoramaColumns } from './panorama.js';
+import { endColumnOf, type StreetScenery } from '../../streets/scenery.js';
+import type { StreetCamera } from '../../world/street-camera.js';
+import type { EntityMotion } from '../../entities/motion.js';
+import type { SceneRenderer } from './renderer.js';
+import type { PlayerSession } from '../../session/players.js';
+import type { StreetRegistry } from '../../streets/registry.js';
+import type { StageDirector } from '../../world/stage.js';
 
 /** What the background reads of the game: the camera, the scrolling actors, the renderer's response counters and the stage. */
 export interface BackgroundWorldContext {

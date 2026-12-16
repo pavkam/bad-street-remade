@@ -20,7 +20,7 @@ export function* restoreTransformedAsset(
   }
 }
 
-/** The fatty breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
+/** The victim breaks free of a lift or a transformation: the player is turned, then the actor recovers. */
 export function* struggleFree(actor: CombatantActor, frames: readonly ActorFrame[]): ActorSequence {
   actor.setPlayerAttackerHeading();
   actor.game.renderer.response.requestShake();
@@ -45,8 +45,8 @@ function* spinInFightCloud(
   }
 }
 
-/** A fatty is too heavy to take into the fight cloud: it lands, or breaks free of the attacker, and the hit is over. */
-function* fattyThrown(
+/** A victim too heavy to take into the fight cloud: it lands, or breaks free of the attacker, and the hit is over. */
+function* heavyThrown(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
@@ -59,7 +59,7 @@ function* fattyThrown(
     return;
   }
 
-  yield* struggleFree(actor, move.fattyStruggle);
+  yield* struggleFree(actor, move.shakeOff);
 }
 
 /** The fight cloud variant is free: the actor goes into the cloud, hands recovery to the idle check and spins. */
@@ -114,8 +114,8 @@ export function* transformedHitReaction(actor: CombatantActor): ActorSequence {
     actor.nudge(move.launchShift);
     yield actor.presentFrame(move.launch);
 
-    if (actor.currentRoleIsFatty()) {
-      yield* fattyThrown(actor, move);
+    if (actor.tooHeavyToLift) {
+      yield* heavyThrown(actor, move);
 
       return;
     }
