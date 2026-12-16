@@ -20,7 +20,7 @@ test('the shipped families pass the registry check', () => {
   assert.doesNotThrow(() => checkFamilies(FAMILIES));
 });
 
-test('a family whose fighters leave by the standard exit needs the walk poses in its sheet', () => {
+test('a family whose fighters answer with the shared reactions needs their poses in its sheet', () => {
   const kind = 'extra';
   // The mafioso's actor, on a sheet that declares no stance or walk poses.
   const bare = {
@@ -30,7 +30,7 @@ test('a family whose fighters leave by the standard exit needs the walk poses in
 
   assert.throws(
     () => checkFamilies([...FAMILIES, bare]),
-    /leaves by the standard exit.*stance and walkSecond and walkThird poses/,
+    /is a fighter.*stance, walkSecond, walkThird, recoil, grounded, reel poses/,
   );
 });
 
