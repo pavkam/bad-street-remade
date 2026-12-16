@@ -1,4 +1,4 @@
-import { fontTiles, GlyphTile, numberText } from '../../ui/font.js';
+import { numberText } from '../../ui/font.js';
 import {
   along,
   hudInk,
@@ -85,17 +85,11 @@ export function paintHud(
 
   const picture = { width: Picture.Width, height: Picture.Height, pixels: buffers.video };
   const { hudShown: shown } = renderer;
-  const text = (at: TextPlace, content: string | readonly number[], colour: number): void => {
-    writeText(
-      picture,
-      renderer.glyphs,
-      typeof content === 'string' ? fontTiles(content) : content,
-      at,
-      {
-        foreground: colour,
-        background: SCENE_BACKGROUND_COLOR,
-      },
-    );
+  const text = (at: TextPlace, content: string, colour: number): void => {
+    writeText(picture, renderer.glyphs, content, at, {
+      foreground: colour,
+      background: SCENE_BACKGROUND_COLOR,
+    });
   };
 
   const bar = (at: TextPlace, name: HudPictureName): void => {
@@ -125,17 +119,13 @@ export function paintHud(
 
   if (shown.labelsBuilt) {
     for (const label of hudLayout.labels) {
-      text(label.at, label.glyphs, hudInk.text);
+      text(label.at, label.text, hudInk.text);
     }
   }
 
   for (const [index, name] of PANEL_NAMES.entries()) {
     if (shown.panels[name].turnLabel) {
-      text(
-        PANELS[name].turn,
-        [GlyphTile.digitZero + index + 1, ...fontTiles('UP  S'), GlyphTile.scoreLabelEnd],
-        hudInk.text,
-      );
+      text(PANELS[name].turn, `${String(index + 1)}UP  S»`, hudInk.text);
     }
   }
 
@@ -170,14 +160,10 @@ export function paintHud(
     text(hudLayout.opponentLabel, 'ENEMY', hudInk.text);
   }
 
-  const clock = shown.clockReading();
-
   text(
     hudLayout.timer.at,
-    numberText(clock.seconds ?? 0, hudLayout.timer.digits).replace(/\d/g, (digit) =>
-      clock.seconds === undefined ? ' ' : digit,
-    ),
-    clock.dark ? SCENE_BACKGROUND_COLOR : hudInk.blank,
+    shown.clockText(),
+    shown.clockReading().dark ? SCENE_BACKGROUND_COLOR : hudInk.blank,
   );
 
   for (const name of PANEL_NAMES) {

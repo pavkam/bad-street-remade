@@ -4,7 +4,6 @@ import type { EntityPool } from '../entities/pool.js';
 import type { GameInput } from '../input/controls.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { StreetRegistry } from '../streets/registry.js';
-import type { ScreenLabels } from '../ui/screen-labels.js';
 import { GameHud } from './hud.js';
 import { HighScores } from './high-scores.js';
 import { PlayerSession } from './players.js';
@@ -15,20 +14,16 @@ export interface MatchParts {
   readonly entities: EntityPool;
   readonly streets: StreetRegistry;
   readonly renderer: SceneRenderer;
-  /** What the live glyphs of the screens' text read. */
-  readonly labels: ScreenLabels;
   readonly audio: ScorePlayer;
   readonly input: GameInput;
 }
 
 /**
  * Who is playing and what the screen says about them: the players and their turn, the score, the
- * grannies' purse, the high-score table, the HUD and the labels the table and the HUD both draw. It
- * hides the order they are built in: the purse reads whose turn it is, the
- * HUD shows the table's leader, and the labels are what the HUD and the table share.
+ * grannies' purse, the high-score table and the HUD. It hides the order they are built in: the purse
+ * reads whose turn it is, and the HUD shows the table's leader.
  */
 export class Match {
-  readonly labels: ScreenLabels;
   readonly purse: PurseBonus = new PurseBonus(() => this.players.activePlayerOrdinal);
   readonly players: PlayerSession;
   readonly score: PlayerScore;
@@ -36,7 +31,6 @@ export class Match {
   readonly hud: GameHud;
 
   constructor(parts: MatchParts) {
-    this.labels = parts.labels;
     this.players = new PlayerSession({
       entities: parts.entities,
       streets: parts.streets,
@@ -46,14 +40,12 @@ export class Match {
       session: this.players,
       input: parts.input,
       renderer: parts.renderer,
-      labels: this.labels,
     });
     this.hud = new GameHud({
       session: this.players,
       entities: parts.entities,
       renderer: parts.renderer,
       highScores: this.highScores,
-      labels: this.labels,
     });
   }
 

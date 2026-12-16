@@ -11,7 +11,6 @@ import { TileGrid } from '../video-format.js';
 import { Facing } from '../../entities/motion-rules.js';
 import { paintStreetLine, type StreetEntry } from './panorama.js';
 import { BackdropText } from '../../ui/backdrop-text.js';
-import type { ScreenLabels } from '../../ui/screen-labels.js';
 import { fillPixels } from '../pixels.js';
 import { lineOffset, type VideoBuffers } from '../video-buffers.js';
 import type { TileRectangle } from './view.js';
@@ -36,7 +35,6 @@ export interface SceneRendererParts {
   readonly entities: Pick<EntityPool, 'items'>;
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
   /** What the live glyphs of the screen's text read. */
-  readonly labels: ScreenLabels;
 }
 
 /** SceneRenderer owns what the scene shows and the draw of a rectangle's background. */
@@ -86,7 +84,7 @@ export class SceneRenderer {
   /** The camera column (mod 256) the street was last scrolled to. */
   framePulse = 0;
   constructor(readonly parts: SceneRendererParts) {
-    this.backdrop = new BackdropText(parts.labels);
+    this.backdrop = new BackdropText();
   }
 
   /**

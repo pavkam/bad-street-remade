@@ -5,17 +5,14 @@ import { GameParameters } from '../parameters.js';
 import { Ink } from '../rendering/palette.js';
 import { otherInputDevice } from '../input/controls.js';
 import { menuKey } from '../ui/menu-options.js';
-import { screenText } from '../ui/screen-text.js';
+import { menu } from '../ui/screen-text.js';
 
 /** What the title menu needs of the game: its polling, drawing and the session components. */
 export type TitleMenuContext = Pick<
   BadstrGame,
   'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor' | 'attract'
 > & {
-  readonly components: Pick<
-    GameComponents,
-    'session' | 'input' | 'scenes' | 'renderer' | 'hud' | 'labels'
-  >;
+  readonly components: Pick<GameComponents, 'session' | 'input' | 'scenes' | 'renderer' | 'hud'>;
 };
 
 /** The title menu: choose the street, the number of players and the controls, or idle into the demo. */
@@ -63,15 +60,10 @@ export class TitleMenu {
     const state = this.game.components;
 
     this.idlePolls = 0;
-    state.labels.menuStreet = this.street;
-    state.labels.menuPlayers = this.players;
     state.renderer.backdrop.clear();
-    state.renderer.backdrop.show(screenText.menu, Ink.yellow);
+    // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
     state.renderer.backdrop.show(
-      // The menu shows a JOYSTICK choice, but the browser game reads the keyboard for both.
-      state.input.inputDevice === 'keyboard'
-        ? screenText.keyboardControls
-        : screenText.joystickControls,
+      menu({ street: this.street, players: this.players, controls: state.input.inputDevice }),
       Ink.yellow,
     );
   }

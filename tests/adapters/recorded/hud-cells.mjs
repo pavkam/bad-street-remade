@@ -3,7 +3,7 @@
 // bars, then what stands on the unassigned indicator for a player who has no panel. The game paints
 // the panel from the values directly; this is the planes' view of them, for the pins made on planes.
 import { TileGrid } from '../../../dist/game/rendering/video-format.js';
-import { characterTile, fontTiles, GlyphTile, numberTiles } from '../../../dist/game/ui/font.js';
+import { characterTile, fontTiles, GlyphTile, numberText } from '../../../dist/game/ui/font.js';
 import { placesOf } from '../../../dist/game/session/score-value.js';
 import {
   hudLayout,
@@ -24,6 +24,7 @@ const CELL_COUNT = (hudLayout.unassignedIndicator.row + 2) * TileGrid.Columns;
 export const cellOf = ({ column, row }) => row * TileGrid.Columns + column;
 /** The cells of the status panel's rows. */
 export const PANEL_CELLS = PANEL_ROWS * TileGrid.Columns;
+const numberTiles = (value, cells) => fontTiles(numberText(value, cells));
 const blanks = (count) => Array.from({ length: count }, () => GlyphTile.blank);
 
 function scoreTiles(score) {
@@ -56,7 +57,7 @@ function lines(shown) {
 
   if (shown.labelsBuilt) {
     for (const label of hudLayout.labels) {
-      line(cellOf(label.at), label.glyphs, hudInk.text);
+      line(cellOf(label.at), fontTiles(label.text), hudInk.text);
     }
   }
 

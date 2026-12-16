@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { fontTiles } from '../dist/game/ui/font.js';
 import { hudInk, hudLayout, PANELS } from '../dist/game/ui/hud-layout.js';
 
 // Every place and dirty rectangle of the status panel, as authored before the layout was built from
@@ -38,5 +39,14 @@ const ORIGINAL = {
 };
 
 test('the panel rules reproduce every original HUD place and rectangle', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify({ hudLayout, hudInk, panels: PANELS })), ORIGINAL);
+  // The layout holds the labels' texts; the pin holds their glyph numbers.
+  const layout = {
+    ...hudLayout,
+    labels: hudLayout.labels.map(({ at, text }) => ({ at, glyphs: fontTiles(text) })),
+  };
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify({ hudLayout: layout, hudInk, panels: PANELS })),
+    ORIGINAL,
+  );
 });
