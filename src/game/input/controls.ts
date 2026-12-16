@@ -30,6 +30,7 @@ export class GameInput {
    * can change between two polls. `controls` is what the last poll found.
    */
   heldButtons = ButtonSet.none;
+  /** Polls left of the demo's current gesture; at zero the next gesture is drawn first, then counted. */
   private demoPollsRemaining = 0;
   private heldDemoButtons = ButtonSet.none;
   /**

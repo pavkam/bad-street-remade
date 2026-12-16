@@ -191,7 +191,13 @@ export class ScorePlayer {
 
   readonly signals: Voices<VoiceSignal> = [newSignal(), newSignal(), newSignal()];
 
+  /**
+   * Steps the street theme waits after an effect before it starts again (it counts down), and then
+   * the steps it has faded in (it counts back up to `EFFECT_RELEASE_STEPS`, one every
+   * `STEPS_PER_MUSIC_FADE` steps); the one number is both, so it is not a plain countdown.
+   */
   private resumeDelay = EFFECT_RELEASE_STEPS;
+  /** Steps into the current fade step, from zero to `STEPS_PER_MUSIC_FADE`. */
   private fadeSteps = 0;
 
   /** The cue that is playing: the street theme between effects, silence before the title starts it. */
