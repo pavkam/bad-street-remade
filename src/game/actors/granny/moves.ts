@@ -8,16 +8,22 @@ import type { ActorFrame, ActorMotion } from '../actor.js';
 
 const poses = sheet.poses;
 
+/** How many updates the purse holds each pose of a swing: the fewer, the faster the shake. */
+const SwingHold = { Quickest: 1, Quick: 2, Medium: 3, Slow: 4 } as const;
+
+/** The height the purse gains (or loses) on each update as it rises and settles. */
+const PURSE_RISE = 5;
+
 /** The purse swings between drawn and raised; `hold` sets how fast. */
 function purseSwing(hold: number): readonly ActorFrame[] {
   return [step(poses.PurseDrawn, { hold }), step(poses.PurseRaised, { hold })];
 }
 
 /** Purse swings that rise or sink one update at a time; `motions` gives each update's horizontal speed. */
-function purseRun(verticalStep: number, motions: readonly ActorMotion[]): readonly ActorFrame[] {
+function purseRun(rise: number, motions: readonly ActorMotion[]): readonly ActorFrame[] {
   return motions.map((motion, index) =>
     step(index % 2 === 0 ? poses.PurseDrawn : poses.PurseRaised, {
-      shift: verticalStep,
+      shift: rise,
       ...motionOptions(motion),
     }),
   );
@@ -52,17 +58,17 @@ export const moves = {
       step(poses.PurseRaised, { hold: 4 }),
     ],
     exclamationBubble: speechBubble(SpawnBehavior.ExclamationBubble),
-    quickenShake: [...purseSwing(3), ...purseSwing(2)],
-    shakeFast: purseSwing(1),
+    quickenShake: [...purseSwing(SwingHold.Medium), ...purseSwing(SwingHold.Quick)],
+    shakeFast: purseSwing(SwingHold.Quickest),
     fastShakes: 3,
     liftOffSize: ReactionSize.Narrow,
     restoreSize: 'previous',
     /** The purse rises, accelerating sideways as it goes. */
     lift: [
-      ...purseRun(5, ['preserve', 'preserve', 'preserve', 'preserve']),
+      ...purseRun(PURSE_RISE, ['preserve', 'preserve', 'preserve', 'preserve']),
       ...[{ speed: 1.5 }, { speed: 3.0 }, { speed: 6.0 }].map((motion, index) =>
         step(index % 2 === 0 ? poses.PurseDrawn : poses.PurseRaised, {
-          shift: 5,
+          shift: PURSE_RISE,
           ...motionOptions(motion),
         }),
       ),
@@ -71,16 +77,20 @@ export const moves = {
     hovers: 12,
     /** The purse settles back down, slowing and stopping. */
     descent: [
-      step(poses.PurseRaised, { shift: -5, speed: 3.0 }),
-      step(poses.PurseDrawn, { shift: -5, speed: 1.5 }),
-      step(poses.PurseRaised, { shift: -5, stop: true }),
-      step(poses.PurseDrawn, { shift: -5 }),
-      step(poses.PurseRaised, { shift: -5 }),
-      step(poses.PurseDrawn, { shift: -5 }),
-      step(poses.PurseRaised, { shift: -5 }),
+      step(poses.PurseRaised, { shift: 0 - PURSE_RISE, speed: 3.0 }),
+      step(poses.PurseDrawn, { shift: 0 - PURSE_RISE, speed: 1.5 }),
+      step(poses.PurseRaised, { shift: 0 - PURSE_RISE, stop: true }),
+      step(poses.PurseDrawn, { shift: 0 - PURSE_RISE }),
+      step(poses.PurseRaised, { shift: 0 - PURSE_RISE }),
+      step(poses.PurseDrawn, { shift: 0 - PURSE_RISE }),
+      step(poses.PurseRaised, { shift: 0 - PURSE_RISE }),
     ],
     walkStep: step(poses.WalkWide, { hold: 4 }),
-    shakeDown: [...purseSwing(2), ...purseSwing(3), ...purseSwing(4)],
+    shakeDown: [
+      ...purseSwing(SwingHold.Quick),
+      ...purseSwing(SwingHold.Medium),
+      ...purseSwing(SwingHold.Slow),
+    ],
   },
   walk: {
     stride: [step(poses.WalkWide, { hold: 2, speed: 3.0 }), step(poses.WalkUpright, { hold: 2 })],
@@ -114,10 +124,12 @@ export const moves = {
  * `Actor.chance`). Provenance: the original's table of thresholds, each one 200 minus twice the
  * chance here (those of 200 and more, which can never be reached, are 0 here).
  */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- the original's table, one chance per step */
 const PURSE_THROW_CHANCE_PERCENT = [
   0, 25, 40, 50, 70, 95, 99.5, 44.5, 0, 54, 0, 54, 51, 1, 62, 53.5, 46.5, 41.5, 28.5, 100, 100, 100,
   0, 54, 46.5,
 ] as const;
+/* eslint-enable @typescript-eslint/no-magic-numbers */
 
 export function purseThrowChancePercent(bonusStep: number): number {
   const percent = PURSE_THROW_CHANCE_PERCENT[bonusStep];
