@@ -24,6 +24,20 @@ test('extra life resolves a shared patch phrase, pitched parts and the silent tr
   );
 });
 
+test('a cue may write one voice or two: the others are silent', () => {
+  const one = 'cue thud\nphrase thud\n  C2/3 G1/9\ntrack thud\n  thud\n  stop\n';
+  const { definition } = parseCue('thud.score', one, library);
+
+  assert.deepEqual(
+    definition.tracks.map((commands) => commands.map((cmd) => cmd.pattern ?? cmd.kind)),
+    [[0, 'stop'], ['stop'], ['stop']],
+  );
+  assert.throws(
+    () => parseCue('thud.score', 'cue thud\nphrase thud\n  C2/3 G1/9\n', library),
+    /expected one to three tracks/,
+  );
+});
+
 test('a cue says after how many steps the game enters it, before its phrases', () => {
   assert.equal(parseCue(file, example, library).enterAfterSteps, 0);
   assert.equal(

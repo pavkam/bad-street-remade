@@ -6,9 +6,3 @@ phrase thud
 track thud
   thud
   stop
-
-track quiet-middle
-  stop
-
-track quiet-high
-  stop
