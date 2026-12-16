@@ -3,6 +3,7 @@ import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './f
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
 import { Ink, type SceneColor } from '../rendering/palette.js';
+import { SCORE_PLACES } from '../session/score-value.js';
 import { TileGrid } from '../rendering/video-format.js';
 
 /** What the live glyphs read of the game: the labels the menu and the HUD set before they draw. */
@@ -148,6 +149,39 @@ export const highScoreTable = {
   nameColumn: 16,
   pointsColumn: 22,
 } as const;
+
+/** A row of the table: a rank and a score are right-aligned in the places of a score. */
+interface TableRow {
+  readonly name: string;
+  readonly score: number;
+}
+
+/** Where the name being typed has its cursor: the rank of its row, the cell, and whether the underscore shows. */
+export interface NameCursor {
+  readonly rank: number;
+  readonly letters: number;
+  readonly underscore: boolean;
+}
+
+/**
+ * The ten ranked rows. The cell of the name being typed shows the cursor, an underscore or a blank
+ * (the name's own character there is not shown).
+ */
+export function highScoreRows(rows: readonly TableRow[], cursor?: NameCursor): ScreenLine[] {
+  return rows.flatMap(({ name, score }, rank) => {
+    const row = highScoreTable.firstRow + rank;
+    const shown = rank === cursor?.rank && cursor.letters < name.length ? cursor : undefined;
+    const letters = Array.from(name).map((character, place) =>
+      place === shown?.letters ? (shown.underscore ? GlyphTile.underscore : ' ') : character,
+    );
+
+    return [
+      line(highScoreTable.rankColumn, row, String(rank + 1).padStart(SCORE_PLACES)),
+      line(highScoreTable.nameColumn, row, ...letters),
+      line(highScoreTable.pointsColumn, row, String(score).padStart(SCORE_PLACES)),
+    ];
+  });
+}
 
 // ---- Every screen ------------------------------------------------------------------------------
 
