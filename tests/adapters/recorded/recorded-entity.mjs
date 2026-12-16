@@ -408,6 +408,8 @@ export function recordedError(message) {
   return (
     message
       .replaceAll('entity kind undefined', 'entity kind 255')
+      // A fighter's size was read off its artwork once (a place freed in the middle of its script has neither).
+      .replace('The actor holds no size', 'The actor holds no artwork')
       // Every class worded a start it does not know like this before `Actor.unknownStart` named the kind too.
       .replace(/^The \S+ has no start named '([^']+)'$/, 'Unsupported initial behavior: $1')
       .replace(/\b([Kk]ind) ([a-z]+(?:-[a-z]+)*)\b/g, (text, word, name) =>
