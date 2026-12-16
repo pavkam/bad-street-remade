@@ -109,11 +109,19 @@ export class StagePlay {
       return 'to-menu';
     }
 
+    // Until the street has scrolled in, the panel shows the clock as it was, not the new street's
+    // full time. A key that leaves during the scroll leaves it so, for the menu.
+    if (!this.state.session.isDemo) {
+      this.state.renderer.hudShown.holdReading();
+    }
+
     const street = this.resetStageState();
 
     if ((await this.setUpStageScene(street)) === 'to-menu') {
       return 'to-menu';
     }
+
+    this.state.renderer.hudShown.releaseReading();
 
     if (this.state.audio.playing === SoundCueId.Knockdown) {
       this.state.audio.playMusic();
@@ -149,7 +157,6 @@ export class StagePlay {
   /** Reset the timer, entity pool, attack progress and spawn stream; returns the stage's street. */
   private resetStageState(): Street {
     if (!this.state.session.isDemo) {
-      this.state.renderer.hudShown.holdReading();
       this.state.session.startStageClock();
       this.state.hud.resetClockFlash();
       this.state.hud.showClock();
@@ -167,9 +174,7 @@ export class StagePlay {
     const entryColumn = this.state.background.enterStreet(street);
 
     this.state.stage.advanceEncounters();
-    this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
-    this.state.frames.showSelectedPoses();
-    this.state.entities.actorsMovedSincePicture = true;
+    this.advanceActors();
     const firstPlayableColumn = this.state.camera.beginPrefill(entryColumn);
 
     do {
@@ -183,7 +188,6 @@ export class StagePlay {
       }
     } while (this.state.camera.worldColumn < firstPlayableColumn);
 
-    this.state.renderer.hudShown.releaseReading();
     this.state.camera.stepUnits = 0;
 
     return 'continue';
@@ -317,11 +321,19 @@ export class StagePlay {
     }
   }
 
-  /** After a frame is shown: advance the actions and sprite frames and choose the next actions. */
-  private prepareNextFrame(): void {
+  /**
+   * The actions run and the poses they chose are shown. The actors have moved with that: until a
+   * picture has them, a step an action asked for is still theirs to take.
+   */
+  private advanceActors(): void {
     this.state.actionFrames.advanceEntityActionFrames(this.game.actions);
     this.state.frames.showSelectedPoses();
     this.state.entities.actorsMovedSincePicture = true;
+  }
+
+  /** After a frame is shown: the actors advance and choose their next actions. */
+  private prepareNextFrame(): void {
+    this.advanceActors();
     this.state.actors.prepareActions();
   }
 
