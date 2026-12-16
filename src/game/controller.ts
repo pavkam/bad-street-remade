@@ -60,7 +60,7 @@ export class BadstrGame {
   readonly buffers: VideoBuffers;
   readonly keyboard: GameKeyboard;
   readonly actions;
-  readonly frameEnvironment: SceneFrameEnvironment;
+  private readonly frameEnvironment: SceneFrameEnvironment;
   readonly highScores: HighScoreServices;
   private readonly menu = new TitleMenu(this);
   private readonly stagePlay = new StagePlay(this);
