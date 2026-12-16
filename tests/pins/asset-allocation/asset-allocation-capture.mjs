@@ -201,7 +201,9 @@ export function captureAssetAllocation() {
   const spawn = [];
 
   for (const [first, second] of configurations(2, VARIANTS)) {
-    for (const preset of RECORDED_PRESETS) {
+    // The player is never spawned into a slot beyond the first (both writers of its slot traced on
+    // #1037), so the sweep leaves its preset out.
+    for (const preset of RECORDED_PRESETS.filter((recorded) => recorded !== SpawnPreset.Player)) {
       const fresh = newGame();
 
       occupy(fresh, [first, second, FREE, FREE, FREE]);
