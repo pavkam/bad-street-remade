@@ -5,9 +5,6 @@ import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import type { ScriptSequence } from '../../scripting.js';
 
-/** The row past which a thrown pickup turns. */
-const PICKUP_TURN_HEIGHT = 70;
-
 /**
  * The heart the scalper offers: it hovers and bobs until the player touches it, which restores the
  * player's health and scores. It is locked from the start, so nothing can hit it, signal it or kill it.
@@ -77,7 +74,7 @@ export class FlyingHeartActor extends EffectActor {
 
   /** Whether the actor is past row 70, the height at which a thrown pickup turns. */
   isPastPickupTurnHeight(): boolean {
-    return this.state.y > PICKUP_TURN_HEIGHT;
+    return this.state.y > GameParameters.effects.pickupTurnRow;
   }
 
   restorePlayerHealth(): void {
