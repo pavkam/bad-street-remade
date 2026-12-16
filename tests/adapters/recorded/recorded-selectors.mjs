@@ -29,8 +29,8 @@ export const RECORDED_REACTION_SLOTS = {
   flinch: 9,
 };
 
-// The two drawings thrown objects alternate between were poses 0 and 1 of their own sheets.
-export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, thrownSecond: 1, fuseBlast: 2, openCoat: 3 };
+// The drawing of a thing that flies straight was pose 0 of its own sheet.
+export const RECORDED_THROWN_SLOTS = { thrownFirst: 0, openCoat: 3 };
 
 // The recovery played the motorcyclist's own pose numbers on whichever sheet recovered.
 export const RECORDED_RECOVERY_SLOTS = {

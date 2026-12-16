@@ -444,7 +444,7 @@ class SparkActor extends ProjectileActor {
 // moves.spark = { flight: step(pose, { speed: 14 }), hit: { definition, contactAhead: null }, hitCue, expireCue }
 ```
 
-`ProjectileActor` (`src/game/actors/props/projectile-actor.ts`) is a thing thrown straight ahead, and the granny's purse and the invisible projectile are the same code.
+`ProjectileActor` (`src/game/actors/projectile.ts`) is a thing thrown straight ahead, and the granny's purse and the invisible projectile are the same code.
 
 It locks the action so nothing the player does redirects or stops it, shows `flight` each update (its `speed` is how fast it flies) until the `hit` lands, where it sounds `hitCue` and goes, and removes itself with `expireCue` when it reaches the screen edge; without that the Spark would fly on for ever.
 

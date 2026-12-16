@@ -72,6 +72,8 @@ const INLINED_HELPERS = new Set([
   'comeDown',
   'upperCut',
   'lowerCut',
+  'drift',
+  'touchesPlayer',
   'faceAsAttacker',
   'faceAlongHeading',
   'faceLeftOrReverse',

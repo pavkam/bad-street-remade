@@ -142,12 +142,8 @@ export type ReactionRole =
   | 'recoveryRide'
   /** The scalper's coat held open to offer a drop (the invisible scalper's is a blank). */
   | 'openCoat'
-  /** The first of the two drawings a thrown object alternates between in flight and bounce. */
+  /** The drawing of a thing that flies straight (STRAIGHT_THROW). */
   | 'thrownFirst'
-  /** The second of those drawings. */
-  | 'thrownSecond'
-  /** The third drawing of a thrown object: the blast of a bomb, which every thrown object plays when it dies. */
-  | 'fuseBlast'
   /** The crouched drawing of the falling recovery (the motorcyclist's own, a bubble's number reaches its own pose). */
   | 'recoveryCrouched';
 

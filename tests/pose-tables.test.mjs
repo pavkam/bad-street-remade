@@ -14,6 +14,12 @@ import { capturePoseNumbering } from './pins/pose-tables/pose-tables-capture.mjs
 const fixture = (name) =>
   JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 const pinned = fixture('pose-tables');
+// Parts only the thrown things played. The bomb and the heart name their own poses now; what flies
+// straight still shows its sheet's `thrownFirst`.
+const REMOVED_ROLES = ['thrownSecond', 'fuseBlast'];
+const NAMES_ITS_OWN_POSES = ['bomb', 'flying-heart'];
+const isGone = (kind, role) =>
+  REMOVED_ROLES.includes(role) || (role === 'thrownFirst' && NAMES_ITS_OWN_POSES.includes(kind));
 const asData = (value) => JSON.parse(JSON.stringify(value));
 
 for (const [kind, sheet] of Object.entries(pinned.sheets)) {
@@ -21,7 +27,10 @@ for (const [kind, sheet] of Object.entries(pinned.sheets)) {
     const actual = asData(actorPoses[kind]);
 
     assert.equal(actual.folder, sheet.folder);
-    assert.deepEqual(actual.reactions, sheet.reactions);
+    assert.deepEqual(
+      actual.reactions,
+      Object.fromEntries(Object.entries(sheet.reactions).filter(([role]) => !isGone(kind, role))),
+    );
 
     for (const [name, pose] of Object.entries(sheet.poses)) {
       assert.deepEqual(actual.poses[name], pose, name);

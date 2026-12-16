@@ -6,8 +6,10 @@ import { ActorSignal, Impact, SpawnBehavior } from '../dist/game/actors/action.j
 import { ActorKind } from '../dist/game/actors/kinds.js';
 
 // What the lifecycles and the recordings do not reach of an enemy, played frame by frame: the rider thrown off
-// his motorcycle, the scalper's rounds, pauses, encounters and drops, and the mafioso's ways of entering. The pins were taken from the builds
-// whose moves were tables (e2a7e777, add4fcda), so each number of those moves stands behind one of them.
+// his motorcycle, the scalper's rounds, pauses, encounters and drops, the
+// mafioso's ways of entering, the bubbles, a straight throw and a bomb the player grabs. The pins were
+// taken from the builds whose moves were tables (e2a7e777, add4fcda, c5065ccb), so each number of those
+// moves stands behind one of them.
 
 /** Random numbers that repeat from run to run. */
 function seeded(seed) {
@@ -68,6 +70,11 @@ const PINS = {
   'mafioso, SlowApproach: the player at 200': '0a8af84ce20e44e0',
   'mafioso, RepeatedApproach: the player at 60': '8f67c1381e0ea581',
   'mafioso, RepeatedApproach: the player at 200': 'e5a7ba95f04b5a71',
+  'speech-bubble, Default: alone with the player': 'e8a04c0aeafd221a',
+  'speech-bubble, NiceDogBubble: alone with the player': 'b090d3f1b8be0c45',
+  'speech-bubble, ExclamationBubble: alone with the player': '8d1560f357848157',
+  'invisible-projectile, Default: alone with the player': '47e149827a2dd669',
+  'bomb, Bomb: alone with the player': '84727055e6dead17',
 };
 
 const PLAYS = {
@@ -121,6 +128,31 @@ const PLAYS = {
         },
       ]),
     ),
+  ),
+  ...Object.fromEntries(
+    [
+      ['speech-bubble', 'Default'],
+      ['speech-bubble', 'NiceDogBubble'],
+      ['speech-bubble', 'ExclamationBubble'],
+      ['invisible-projectile', 'Default'],
+      ['bomb', 'Bomb'],
+    ].map(([preset, behavior]) => [
+      `${preset}, ${behavior}: alone with the player`,
+      () => {
+        const stage = startCast({ cast: [], playerX: 120, random: seeded(1) });
+        const { spawner, slots, spawns } = stage.game;
+
+        spawner.spawn(slots.at(1), spawns[preset], SpawnBehavior[behavior]);
+        slots.at(1).x = 200;
+
+        if (preset === 'bomb') {
+          stage.update(5);
+          stage.blow(ActorKind.Bomb, Impact.Knockback);
+        }
+
+        return play(stage, 60);
+      },
+    ]),
   ),
 };
 

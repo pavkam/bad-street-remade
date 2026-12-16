@@ -64,14 +64,6 @@ const LEGACY_MOVES = {
     export: 'PLAYER_MOVES',
     keys: {},
   },
-  'props/speech-bubble-moves': {
-    export: 'SPEECH_BUBBLE_MOVES',
-    keys: {},
-  },
-  'props/thrown-object-moves': {
-    export: 'THROWN_OBJECT_MOVES',
-    keys: {},
-  },
 };
 
 /** The hits as the recorded fixtures name them (new name -> recorded name). */
@@ -90,11 +82,8 @@ export const LEGACY_HIT_NAMES = {
 // in the sheet, any other as an absolute selector.
 const OWNER_KINDS = {
   'player/moves': ActorKind.Player,
-  'props/speech-bubble-moves': ActorKind.SpeechBubble,
-  'props/thrown-object-moves': ActorKind.Bomb,
 };
 
-/** [recorded export name, moves table under its recorded move names] for a family's moves module. */
 /** The tables with the removed ones back in their old place, ahead of `combinationStrike`. */
 function withRemovedMoves(authored, removed) {
   return Object.fromEntries(
@@ -163,10 +152,7 @@ function recordedFields(move) {
 export async function legacyMoves(module) {
   const { export: exportName, keys } = LEGACY_MOVES[module];
   const ownerKind = OWNER_KINDS[module];
-  const authored =
-    module === 'props/thrown-object-moves'
-      ? await thrownObjectMoves()
-      : (await import(`../../../dist/game/actors/${module}.js`)).moves;
+  const authored = (await import(`../../../dist/game/actors/${module}.js`)).moves;
   const moves =
     module === 'player/moves'
       ? await withHeldGuard(
@@ -187,29 +173,6 @@ export async function legacyMoves(module) {
       ),
     ),
   ];
-}
-
-/**
- * The thrown objects' one recorded table (THROWN_OBJECT_MOVES), as it was before the bomb, the heart
- * and the projectiles each took their own moves: the bomb's, the heart's and the projectile's moves
- * in the recorded order, and the projectile's expiry cue as the separate finishTravelingImpact move.
- */
-export async function thrownObjectMoves(
-  load = async (name) => (await import(`../../../dist/game/actors/props/${name}.js`)).moves,
-) {
-  const [bomb, heart, projectile] = await Promise.all([
-    load('bomb-actor'),
-    load('flying-heart-actor'),
-    load('projectile-moves'),
-  ]);
-  const { expireCue, ...travelingImpact } = projectile.travelingImpact;
-
-  return {
-    ...bomb,
-    ...heart,
-    travelingImpact,
-    finishTravelingImpact: { expireCue },
-  };
 }
 
 /** The recorded members of the two hits the game no longer has. */

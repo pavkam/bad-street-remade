@@ -13,10 +13,6 @@ import { SHIPPED_SHEETS } from '../dist/game/actors/sheets.js';
 const K = ActorKind;
 const PLAYED_BY = {
   'player/moves': [K.Player],
-  'props/speech-bubble-moves': [K.SpeechBubble],
-  'props/bomb-actor': [K.Bomb],
-  'props/flying-heart-actor': [K.FlyingHeart],
-  'props/projectile-moves': [K.GrannyPurse, K.InvisibleProjectile],
 };
 // The shared reactions and walks name parts and are played by every fighter.
 const SHARED = ['combat-moves', 'movement-moves', 'effect-moves', 'recovery-moves'];

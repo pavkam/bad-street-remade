@@ -8,8 +8,7 @@ import type { ActorFrame, ActorSequence, Starts } from './actor.js';
 import { fourFrameExit } from './combat/locomotion.js';
 import { CombatantActor } from './combatant.js';
 import { companion, enemy } from './enemy.js';
-import { ProjectileActor } from './props/projectile-actor.js';
-import { moves as projectileMoves } from './props/projectile-moves.js';
+import { ProjectileActor, STRAIGHT_THROW } from './projectile.js';
 import { UNTOUCHABLE } from './shared/bodies.js';
 import { ReactionSize } from './shared/combat-moves.js';
 import { step } from './shared/frames.js';
@@ -76,7 +75,7 @@ const purseSheet = poseSheet(
       picture: 'karate-hands/horizontal',
     },
   },
-  { thrownFirst: 'Purse', thrownSecond: 'BlastDiagonal', fuseBlast: 'BlastHorizontal' },
+  { thrownFirst: 'Purse' },
 );
 const { poses } = sheet;
 
@@ -286,7 +285,7 @@ class GrannyActor extends CombatantActor {
 /** The purse a granny throws: it flies straight until it hits the player or leaves the screen. */
 class GrannyPurseActor extends ProjectileActor {
   override initialBehavior(): ActionSelection {
-    return this.flyFromStart(projectileMoves.travelingImpact);
+    return this.flyFromStart(STRAIGHT_THROW);
   }
 }
 
