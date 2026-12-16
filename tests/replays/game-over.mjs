@@ -53,6 +53,6 @@ function gameOverCase(spec) {
 }
 
 /** Plays a case on the game with the original's random draws; returns its record. */
-export function replayGameOver(spec, graphics, random, onPicture) {
-  return replayFrames(gameOverCase(spec), graphics, random, onPicture);
+export function replayGameOver(spec, graphics, random, onPicture, pictures) {
+  return replayFrames(gameOverCase(spec), graphics, random, onPicture, pictures);
 }
