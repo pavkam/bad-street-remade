@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { decodeVideoFrame } from '../dist/game/rendering/display.js';
-import { drawSpans } from '../dist/game/rendering/raster/sprite-spans.js';
+import { drawSpans } from '../dist/game/rendering/sprites/renderer.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { makeStomper } from '../dist/examples/stomper/stomper.js';
