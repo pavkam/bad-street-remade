@@ -1,5 +1,5 @@
 import { moves } from './moves.js';
-import { ActionMode, ActorSignal, LinkedState } from '../action.js';
+import { ActorSignal, Interruption, LinkedState } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import type { PlayerActor } from './actor.js';
 
@@ -48,11 +48,11 @@ export class PlayerAttackMoves {
 
     this.player.broadcast(ActorSignal.ThrowRelease);
     yield this.player.presentFrame(move.guard);
-    this.player.state.actionMode = ActionMode.Locked;
+    this.player.setInterruption(Interruption.ByNothing);
     this.player.nudge(move.crouchShift);
     yield this.player.presentFrame(move.crouch);
     this.player.nudge(move.returnShift);
-    this.player.state.actionMode = ActionMode.Interruptible;
+    this.player.setInterruption(Interruption.ByAnything);
     yield this.player.presentFrame(move.turn);
     yield this.player.presentFrame(move.kick);
 
@@ -253,7 +253,7 @@ export class PlayerAttackMoves {
   *heldLinkedStrike(): ActorSequence {
     const move = moves.heldLinkedStrike;
 
-    this.player.state.actionMode = ActionMode.Locked;
+    this.player.setInterruption(Interruption.ByNothing);
     this.player.nudge(move.lungeShift);
     yield this.player.presentFrame(move.strike);
 
@@ -263,7 +263,7 @@ export class PlayerAttackMoves {
       yield this.player.presentFrame(move.recoil);
       this.player.sound(move.liftCue);
       this.player.nudge(move.liftShift);
-      this.player.state.actionMode = ActionMode.Interruptible;
+      this.player.setInterruption(Interruption.ByAnything);
 
       if (this.player.reactionMoves.targetRoleIsFatty()) {
         yield* this.strainAgainstFatty(move);

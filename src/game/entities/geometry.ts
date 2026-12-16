@@ -1,4 +1,4 @@
-import { ActionMode, type Impact } from '../actors/action.js';
+import { type Impact, Interruption } from '../actors/action.js';
 import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js';
 import { type PoseGeometry, UNINITIALIZED_POSE_GEOMETRY } from '../actors/sheets.js';
 import { ENTITY_CAPACITY } from './entity-slots.js';
@@ -173,7 +173,7 @@ export class EntityGeometry {
   }
 
   candidateAcceptsInteractionAction(candidate: number, interactionAction: Impact): boolean {
-    if (this.entities.slot(candidate).actionMode >= ActionMode.Locked) {
+    if (this.entities.slot(candidate).actionMode >= Interruption.ByNothing) {
       return false;
     }
 
@@ -185,7 +185,7 @@ export class EntityGeometry {
     const player = this.entities.playerEntitySlot;
 
     if (entity !== player) {
-      if (this.entities.slot(player).actionMode >= ActionMode.Locked) {
+      if (this.entities.slot(player).actionMode >= Interruption.ByNothing) {
         return { found: false };
       }
 

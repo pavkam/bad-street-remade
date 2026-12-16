@@ -1,5 +1,5 @@
 import { moves } from './moves.js';
-import { ActionMode, type ActionSelection, ActorSignal, SpawnBehavior } from '../action.js';
+import { type ActionSelection, ActorSignal, Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
@@ -17,7 +17,9 @@ export class FattyActor extends CombatantActor {
   override signalResponse(signal: ActorSignal): ActionSelection {
     switch (signal) {
       case ActorSignal.ThrowRelease:
-        return this.select(this.retreat.bind(this), 'signal:ThrowRelease');
+        return this.select(this.retreat.bind(this), 'signal:ThrowRelease', {
+          interruption: Interruption.ByHitsOnly,
+        });
       default:
         return super.signalResponse(signal);
     }
@@ -38,14 +40,14 @@ export class FattyActor extends CombatantActor {
     const move = moves.strike;
 
     yield this.presentFrame(move.charge);
-    this.state.actionMode = ActionMode.ForcedOnly;
+    this.setInterruption(Interruption.ByHitsOnly);
 
     do {
       yield this.presentFrame(move.bump);
       this.strike(move.hit);
     } while (this.sharedCountLeft(move.bumps));
 
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(Interruption.ByAnything);
     this.face('linked');
     this.face('reverse');
     yield* this.walk();
@@ -58,11 +60,10 @@ export class FattyActor extends CombatantActor {
   }
 
   protected *retreat(): ActorSequence {
-    this.state.actionMode = ActionMode.ForcedOnly;
     this.face('linked');
     this.face('reverse');
     yield* this.walk();
-    this.state.actionMode = ActionMode.Interruptible;
+    this.setInterruption(Interruption.ByAnything);
     yield this.refresh();
   }
 }
