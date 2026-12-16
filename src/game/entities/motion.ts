@@ -2,7 +2,7 @@ import { ArtworkVariant } from './artwork-rules.js';
 import { BoundaryMode, Facing, headingOf, MotionUpdates } from './motion-rules.js';
 
 import type { HitResponse } from '../rendering/scene/hit-response.js';
-import { fromSubpixels, pendingStepDistance, toSubpixels } from './coordinates.js';
+import { fromFractions, pendingStepDistance, toFractions } from './coordinates.js';
 import { RULE_GRID_UNITS, WORLD_WIDTH, worldCoordinate, wrapPage } from '../world/projection.js';
 
 import type { EntityGeometry } from './geometry.js';
@@ -105,12 +105,12 @@ export class EntityMotion {
       // units, is the transformed hit's first spin), so the original's wrap of that distance at
       // half the world never applies; scanned over every frame with a motion (docs/removed-actor-routines.md).
       const distance = actor.frameStarted
-        ? fromSubpixels(actor.motionSpeed * actor.frameDuration)
+        ? fromFractions(actor.motionSpeed * actor.frameDuration)
         : 0;
-      const position = worldCoordinate(actor.x + fromSubpixels(actor.xFraction) + distance);
+      const position = worldCoordinate(actor.x + fromFractions(actor.xFraction) + distance);
 
       actor.x = Math.floor(position);
-      actor.xFraction = toSubpixels(position - actor.x);
+      actor.xFraction = toFractions(position - actor.x);
     } else if (isPlayer) {
       return false;
     }

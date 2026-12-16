@@ -7,7 +7,10 @@ import { readImage, readStreet, street } from '../tools/artwork/png-image.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
 
 for (const profile of ['cga', 'ega']) {
-  for (const [checkpoint, entry] of [street.entries.opening, street.entries.checkpoint].entries()) {
+  for (const [checkpoint, entry] of [
+    street.entries.opening,
+    street.entries['second-encounter'],
+  ].entries()) {
     test(`level 1 and 6 share the authored ${profile} panorama at entry ${checkpoint}`, () => {
       const picture = getPanorama('grey-stoops', checkpoint, profile);
 

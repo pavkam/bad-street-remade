@@ -1,10 +1,7 @@
+import { GameParameters } from './parameters.js';
 import { NOMINAL_TICKS_PER_SECOND, UPDATES_PER_FRAME } from './units.js';
 
 export const MILLISECONDS_PER_SECOND = 1000;
-/** A gap this long between two clock reads (a paused tab, say) counts as a single tick. */
-const MAX_CONTIGUOUS_TICK_GAP = 9;
-/** Frames this far behind the clock are dropped (the frame counter restarts) instead of caught up. */
-const FRAME_BACKLOG_RESET = 18;
 
 /** The updates a wait still has to cover after one more paced frame: down to zero and no further. */
 export function updatesLeftAfterFrame(updates: number): number {
@@ -65,7 +62,7 @@ export class GameTiming {
     const delta = Math.max(0, tick - this.lastClockTick);
 
     this.lastClockTick = tick;
-    this.elapsedTickAccumulator += delta >= MAX_CONTIGUOUS_TICK_GAP ? 1 : delta;
+    this.elapsedTickAccumulator += delta >= GameParameters.clock.maxContiguousTickGap ? 1 : delta;
     const lag = this.elapsedTickAccumulator - this.gameFrameCounter;
 
     if (lag < 0) {
@@ -74,7 +71,7 @@ export class GameTiming {
       return { waited: true, reset: false, elapsed: this.elapsedTickAccumulator };
     }
 
-    if (lag >= FRAME_BACKLOG_RESET) {
+    if (lag >= GameParameters.clock.frameBacklogReset) {
       this.gameFrameCounter = 0;
       this.elapsedTickAccumulator = 1;
 

@@ -1,7 +1,6 @@
 import { SpawnBehavior } from '../game/actors/action.js';
 import type { EnemyCast } from '../game/entities/entry.js';
 import type { StreetCheckpoint, StreetLandmark } from '../game/streets/definition.js';
-import { STREET_CHECKPOINTS } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
 import type { ScriptSequence } from '../game/scripting.js';
 
@@ -10,17 +9,25 @@ export type Stretch = (scene: EncounterScene) => ScriptSequence<boolean>;
 
 /**
  * Plays a street from the restart point `entry`: that checkpoint's stretch, then each later one in
- * checkpoint order. The street states a stretch for every checkpoint it offers (the type is its
- * entry union), so a start without one is an error, not a silent skip.
+ * the order its scenery lists them. The street states a stretch for every checkpoint it lists (the
+ * type is its entry union), so a start without one, or a stretch for a checkpoint the street does
+ * not list, is an error, not a silent skip.
  */
 export function* playFrom<Entry extends StreetCheckpoint>(
   scene: EncounterScene,
   entry: Entry,
   stretches: Readonly<Record<Entry, Stretch>>,
 ): ScriptSequence<boolean> {
-  const offered = STREET_CHECKPOINTS.filter(
-    (checkpoint): checkpoint is Entry => checkpoint in stretches,
-  );
+  const listed = scene.definition.scenery.checkpoints.map(({ name }) => name);
+  const stretched = Object.keys(stretches);
+
+  if (listed.length !== stretched.length || !listed.every((name) => name in stretches)) {
+    throw new RangeError(
+      `The street lists the checkpoints ${listed.join(', ')} but has stretches for ${stretched.join(', ')}`,
+    );
+  }
+
+  const offered = listed as Entry[];
   const first = offered.indexOf(entry);
 
   if (first < 0) {

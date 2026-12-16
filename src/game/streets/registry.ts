@@ -1,5 +1,5 @@
 import type { EncounterContext } from './encounter.js';
-import type { ScrollGate, StreetDefinition, StreetScenario } from './definition.js';
+import type { StreetDefinition, StreetScenario } from './definition.js';
 import { Encounter } from './encounter.js';
 import { Ink } from '../rendering/raster/sprite-colours.js';
 
@@ -14,7 +14,7 @@ const STARTUP_STREET_DEFINITION = {
   scenery: {
     panorama: 'grey-stoops',
     endColumn: 116,
-    checkpoints: [{ name: 'opening', firstColumn: 0 }],
+    checkpoints: [{ name: 'opening', firstColumn: 0, timePenaltySeconds: 0 }],
   },
   colors: {
     primary: Ink.magenta,
@@ -51,12 +51,7 @@ export class StreetRegistry {
   }
 
   /** Build the encounter that plays street `streetId` from the restart point earned at `checkpointIndex`. */
-  create(
-    game: EncounterContext,
-    streetId: number,
-    checkpointIndex: number,
-    scrollGate: ScrollGate,
-  ): Encounter | null {
+  create(game: EncounterContext, streetId: number, checkpointIndex: number): Encounter | null {
     const scenario = this.scenarios.find(({ definition }) => definition.id === streetId);
     const checkpoint = scenario?.definition.scenery.checkpoints[checkpointIndex];
 
@@ -64,6 +59,6 @@ export class StreetRegistry {
       return null;
     }
 
-    return new Encounter(game, scenario, checkpoint.name, scrollGate);
+    return new Encounter(game, scenario, checkpoint.name);
   }
 }

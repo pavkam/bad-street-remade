@@ -1,5 +1,5 @@
 import type { PurseBonus } from '../actors/granny/purse-bonus.js';
-import { DECIMAL_BASE, requiredAt } from '../encoding.js';
+import { DECIMAL_BASE } from '../encoding.js';
 import { EntityKind } from '../entities/kinds.js';
 
 import type { EntityPool } from '../entities/pool.js';
@@ -280,9 +280,15 @@ export class PlayerSession {
     const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
     // Time limits count in tens of seconds: a limit is rounded down to a multiple of ten.
     const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
-    // Past the last checkpoint the penalties start over from the first.
-    const penalties = GameParameters.stage.checkpointTimePenaltySeconds;
-    const penalty = requiredAt(penalties, this.active.checkpoint % penalties.length);
+    // Each restart point of the street states its own penalty.
+    const { streetId, checkpoint } = this.active;
+    const restartPoint = this.game.streets.definition(streetId).scenery.checkpoints[checkpoint];
+
+    if (restartPoint === undefined) {
+      throw new RangeError(`Street ${String(streetId)} has no restart point ${String(checkpoint)}`);
+    }
+
+    const penalty = restartPoint.timePenaltySeconds;
 
     this.stageSecondsRemaining =
       limit >= penalty ? limit - penalty : GameParameters.stage.minimumPenalizedSeconds;

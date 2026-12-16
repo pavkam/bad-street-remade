@@ -33,6 +33,9 @@ for (const [level, prefix] of Object.entries(PICTURE_NAMES)) {
   });
 }
 
-test('the check is not empty: the second checkpoint of street 5 has its patch pictures', () => {
-  assert.deepEqual(checked, ['poster-walls checkpoint2 cga', 'poster-walls checkpoint2 ega']);
+test('the check is not empty: the final encounter of street 5 has its patch pictures', () => {
+  assert.deepEqual(checked, [
+    'poster-walls final-encounter cga',
+    'poster-walls final-encounter ega',
+  ]);
 });

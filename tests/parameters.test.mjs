@@ -5,9 +5,8 @@ import { GameParameters } from '../dist/game/parameters.js';
 // The tunables as the game had them before they were gathered in one place.
 test('the game parameters keep their original values', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(GameParameters)), {
-    player: { maxLives: 5, startingLives: 5 },
+    player: { maxLives: 5, startingLives: 5, maxHealth: 10 },
     stage: {
-      checkpointTimePenaltySeconds: [0, 30, 40, 60],
       minimumPenalizedSeconds: 30,
       updatesPerClockSecond: 50,
       startMessageUpdates: 90,
@@ -41,6 +40,31 @@ test('the game parameters keep their original values', () => {
       knockback: { backShift: -2, awayShift: 6 },
       fall: { backRise: [-16, -8, -5], seatedArc: [-3, -1, 0, 1, 3, 5, 8, 16] },
     },
+    enemies: {
+      mafioso: {
+        nearAttack: { declinePercent: 45 },
+        patrol: {
+          keepHeadingPercent: 75,
+          attackPercent: 55,
+          skipSecondStrikePercent: 20,
+          patrolLaps: 9,
+        },
+        slowAttack: { skipRepeatsPercent: 75 },
+        briefInterruption: { skipFlinchPercent: 25 },
+      },
+      scalper: { nearRange: 60, playerEncounter: { skipBombPercent: 25 } },
+      gorilla: { projectileRange: 66, leapRange: 90, boundaryApproach: { jumpAgainPercent: 50 } },
+      karate: { nearAttack: { rollInsteadPercent: 5 } },
+      bulldog: { nearAttack: { skipBarkPercent: 75 } },
+      granny: { patrol: { patrolLaps: 6 }, rewardCheck: { showOffPercent: 1 } },
+      basketBaller: { patrol: { throwAtOncePercent: 90 } },
+    },
+    effects: {
+      motionUpdatesAfterStep: 20,
+      recoveryWaitSteps: 31,
+      recoveryRestartWaitSteps: 11,
+      speechBubbleDriftSteps: 9,
+    },
     entities: { timeoutStepUpdates: 16 },
     timeBonus: { rounds: 10 },
     hud: { lowTimeSeconds: 10, lowTimeFlashUpdates: 3, opponentSearchDelayUpdates: 9 },
@@ -52,6 +76,22 @@ test('the game parameters keep their original values', () => {
       waitUpdates: 3,
     },
     startup: { splashSeconds: 3, titleSeconds: 3 },
-    attractDemo: { durationPolls: 160, repeatDurationPolls: 255, exitWaits: 100 },
+    attractDemo: {
+      durationPolls: 160,
+      repeatDurationPolls: 255,
+      exitWaits: 100,
+      gestures: {
+        walkRight: { polls: 7, weight: 3 },
+        walkLeft: { polls: 6, weight: 1 },
+        jump: { weight: 1 },
+        jumpForward: { weight: 1 },
+        duck: { polls: 6, weight: 1 },
+        upAttack: { weight: 4 },
+        forwardAttack: { weight: 2 },
+        backAttack: { weight: 3 },
+      },
+    },
+    clock: { maxContiguousTickGap: 9, frameBacklogReset: 18 },
+    audio: { outputVolume: 0.1, highPassHertz: 80 },
   });
 });

@@ -1,7 +1,7 @@
 /**
  * The whole-number rules the game keeps where they change what the player sees: a count that wraps
- * after 255 (`toByte`), a step that is signed and at most 127 either way (`signedByte`), and the
- * low four bits of a number (`LOW_NIBBLE_MASK`). The DOS game kept each of these in one byte,
+ * after 255 (`toByte`), a step that is signed and at most 127 either way (`asSigned`), and the
+ * low four bits of a number (`LOW_NIBBLE_MASK`). The original kept each of these in one byte,
  * which is why the limits are 256 and 128; the names say "byte" for that reason only. Callers with
  * a domain type (artwork variants, actor slots, controls) use that type instead.
  */
@@ -17,13 +17,13 @@ export function toByte(value: number): number {
 }
 
 /** Whether a stored 0 to 255 value stands for a negative number (128 and up). */
-function isNegativeByte(value: number): boolean {
+function isNegativeStored(value: number): boolean {
   return value >= BYTE_HIGH_BIT;
 }
 
 /** A stored 0 to 255 value read as a signed number, -128 to 127. */
-export function signedByte(value: number): number {
-  return isNegativeByte(value) ? value - (BYTE_MASK + 1) : value;
+export function asSigned(value: number): number {
+  return isNegativeStored(value) ? value - (BYTE_MASK + 1) : value;
 }
 
 export const WORD_MASK = 0xffff;

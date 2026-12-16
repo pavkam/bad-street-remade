@@ -22,11 +22,11 @@
       "firstColumn": 0,
       "playableColumn": 40
     },
-    "checkpoint": {
+    "second-encounter": {
       "firstColumn": 54,
       "playableColumn": 94
     },
-    "checkpoint2": {
+    "final-encounter": {
       "firstColumn": 132,
       "playableColumn": 172,
       "endColumn": 223,
@@ -36,8 +36,8 @@
         "width": 728,
         "height": 112,
         "images": {
-          "cga": "poster-walls-second-checkpoint-cga.png",
-          "ega": "poster-walls-second-checkpoint-ega.png"
+          "cga": "poster-walls-final-encounter-cga.png",
+          "ega": "poster-walls-final-encounter-ega.png"
         }
       }
     }

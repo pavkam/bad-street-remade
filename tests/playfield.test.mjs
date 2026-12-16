@@ -23,6 +23,7 @@ test('every landmark has the value it had as a bare number', () => {
       OFFSCREEN_SPLIT_X: 390,
       ENTER_FROM_RIGHT_X: 380,
       ENTER_FROM_LEFT_X: 400,
+      HIT_SEAM_X: 384,
       PLAYER_START_X: 460,
       EXIT_BAND_START_X: 338,
       EXIT_BAND_END_X: 442,

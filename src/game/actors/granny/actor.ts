@@ -1,10 +1,13 @@
+import { GameParameters } from '../../parameters.js';
 import { fourFrameExit } from '../combat/locomotion.js';
 import { moves, purseThrowChancePercent } from './moves.js';
-import { tuning } from './tuning.js';
 import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
 import type { ActorSequence } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
+
+/** What decides this enemy's choices (see `GameParameters.enemies`). */
+const choices = GameParameters.enemies.granny;
 
 /** Owns its behavior methods and mutable action context. */
 export class GrannyActor extends CombatantActor {
@@ -45,7 +48,7 @@ export class GrannyActor extends CombatantActor {
       }
 
       yield* this.walk();
-    } while (this.sharedCountLeft(tuning.patrol.patrolLaps));
+    } while (this.sharedCountLeft(choices.patrol.patrolLaps));
 
     yield this.refresh();
   }
@@ -61,8 +64,8 @@ export class GrannyActor extends CombatantActor {
 
     // The show needs one roll to pass and the immediately following roll to fail.
     if (
-      !this.chance(tuning.rewardCheck.showOffPercent) ||
-      this.chance(tuning.rewardCheck.showOffPercent)
+      !this.chance(choices.rewardCheck.showOffPercent) ||
+      this.chance(choices.rewardCheck.showOffPercent)
     ) {
       return;
     }

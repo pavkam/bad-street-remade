@@ -42,9 +42,16 @@ export class GameHud {
   opponentCountdown = 0;
   /** The actor the opponent panel follows; undefined while nobody is tracked. */
   opponentSlot: number | undefined = 0;
-  /** The slot the panel last drew for, to notice when the tracked opponent changes. */
+  /**
+   * The slot the panel last drew for, to notice when the tracked opponent changes. Kept apart from
+   * `opponentSlot` because a hit sets that one between two updates (hit A, B, A draws nothing).
+   */
   previousOpponentSlot: number | undefined = 0;
-  /** Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. */
+  /**
+   * Whether the opponent's label and stamina frame are on screen; a blank panel draws nothing. In
+   * play it is blank only while the previous slot is undefined, but the session-residue pin sets
+   * every combination, so it stays a field of its own.
+   */
   opponentPanel: 'framed' | 'blank' = 'framed';
   /** Draws the readouts; the HUD decides what to show and when. */
   readonly view: HudView;

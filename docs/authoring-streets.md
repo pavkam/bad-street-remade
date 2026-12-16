@@ -76,7 +76,7 @@ const syntheticStreet = {
 - **timeLimitSeconds** starts the countdown shown in the HUD when the street is entered. The original values are 160 for street 1 and 120 for street 6, for example; see each `src/scenarios/level-*.ts`.
 - **enemyReach** and **fastMomentum** are the original per-variant rules: the original streets use 54, 60, 60 and then 64 world units for reach (27, 30, 30 and 32 scene columns of two units), and fast momentum from street 6 on (pinned in [tests/street-configuration.test.mjs](../tests/street-configuration.test.mjs)).
 - **colors** is a `StreetPalette` of three scene colors (`primary` and `secondary` foreground slots and the `backdrop`), in [src/game/streets/appearance.ts](../src/game/streets/appearance.ts). `DEFAULT_STREET_PALETTE` serves eight streets; `GREEN_STREET_PALETTE` changes only the primary slot. These are scene color indices; each graphics profile maps them to its own colors, so one definition serves CGA and EGA.
-- **scenery** is the street's whole background, stated once ([src/game/streets/scenery.ts](../src/game/streets/scenery.ts)): `panorama` names the picture under `assets/graphics/panoramas` (`'grey-stoops'`), `endColumn` is the world column where the end gate holds the picture, and `checkpoints` lists the restart points in the order the player earns them, each with the world column it opens at (and an `endColumn` of its own where the gate holds earlier). The five scenery objects of the shipped ten are in [src/scenarios/sceneries.ts](../src/scenarios/sceneries.ts); the checkpoints a street offers are exactly its scenery's. The picture's manifest states the same columns for the artwork tools, and entering a street throws if the two disagree ([tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks every shipped street).
+- **scenery** is the street's whole background, stated once ([src/game/streets/scenery.ts](../src/game/streets/scenery.ts)): `panorama` names the picture under `assets/graphics/panoramas` (`'grey-stoops'`), `endColumn` is the world column where the end gate holds the picture, and `checkpoints` lists the restart points in the order the player earns them, each with the world column it opens at, the seconds it takes off the time limit (`timePenaltySeconds`: 0 at the opening, 30 and 40 at the later two in the shipped streets) and an `endColumn` of its own where the gate holds earlier. The five scenery objects of the shipped ten are in [src/scenarios/sceneries.ts](../src/scenarios/sceneries.ts); the checkpoints a street offers are exactly its scenery's. The picture's manifest states the same columns for the artwork tools, and entering a street throws if the two disagree ([tests/street-scenery.test.mjs](../tests/street-scenery.test.mjs) checks every shipped street).
 
 ## 2. The scenario
 
@@ -168,8 +168,8 @@ The shipped ten streets use five pictures: a street and the one five places late
   "images": { "cga": "poster-walls-cga.png", "ega": "poster-walls-ega.png" },
   "entries": {
     "opening": { "firstColumn": 0, "playableColumn": 40 },
-    "checkpoint": { "firstColumn": 54, "playableColumn": 94 },
-    "checkpoint2": {
+    "second-encounter": { "firstColumn": 54, "playableColumn": 94 },
+    "final-encounter": {
       "firstColumn": 132,
       "playableColumn": 172,
       "endColumn": 223,
@@ -179,8 +179,8 @@ The shipped ten streets use five pictures: a street and the one five places late
         "width": 728,
         "height": 112,
         "images": {
-          "cga": "poster-walls-second-checkpoint-cga.png",
-          "ega": "poster-walls-second-checkpoint-ega.png"
+          "cga": "poster-walls-final-encounter-cga.png",
+          "ega": "poster-walls-final-encounter-ega.png"
         }
       }
     }

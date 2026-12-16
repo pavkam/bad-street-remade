@@ -1,5 +1,6 @@
 import { type ButtonName, ButtonSet } from './control-button.js';
 import { requiredAt } from '../encoding.js';
+import { GameParameters } from '../parameters.js';
 
 /** What the demo player does: the buttons it holds for a number of player-action polls. */
 export interface AttractGesture {
@@ -29,14 +30,15 @@ const tap = (buttons: ButtonSet, { weight = 1 }: { weight?: number } = {}): Weig
   hold(buttons, { polls: 1, weight });
 
 const buttons = (...held: ButtonName[]): ButtonSet => ButtonSet.of(...held);
-const walkRight = hold(buttons('right'), { polls: 7, weight: 3 });
-const walkLeft = hold(buttons('left'), { polls: 6 });
-const jump = tap(buttons('up'));
-const jumpForward = tap(buttons('up', 'right'));
-const duck = hold(buttons('down'), { polls: 6 });
-const upAttack = tap(buttons('up', 'attack'), { weight: 4 });
-const forwardAttack = tap(buttons('right', 'attack'), { weight: 2 });
-const backAttack = tap(buttons('left', 'attack'), { weight: 3 });
+const gestureValues = GameParameters.attractDemo.gestures;
+const walkRight = hold(buttons('right'), gestureValues.walkRight);
+const walkLeft = hold(buttons('left'), gestureValues.walkLeft);
+const jump = tap(buttons('up'), gestureValues.jump);
+const jumpForward = tap(buttons('up', 'right'), gestureValues.jumpForward);
+const duck = hold(buttons('down'), gestureValues.duck);
+const upAttack = tap(buttons('up', 'attack'), gestureValues.upAttack);
+const forwardAttack = tap(buttons('right', 'attack'), gestureValues.forwardAttack);
+const backAttack = tap(buttons('left', 'attack'), gestureValues.backAttack);
 
 /**
  * The gestures in a fixed order. One draw of `DRAWS.length` values picks the gesture: a gesture

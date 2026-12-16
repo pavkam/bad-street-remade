@@ -4,7 +4,7 @@ import { Screen } from '../rendering/screen.js';
  * The one bridge between world space and screen space.
  *
  * World space is where actors live: `x` lies in a world 512 units wide that wraps, and a scene
- * column (two picture pixels, see `Screen`) is two units. A street column is another thing: the
+ * column (see `Screen`) is two units. A street column is another thing: the
  * tile the camera scrolls the scenery by (`Screen.tileSize`, 40 across the picture), which a
  * panorama manifest's `columnWidth` counts and street landmarks are placed in. Page space is the visible stretch of it:
  * positions relative to the page wrap around after 256 units (`wrapPage`). Rows count scene lines
@@ -14,12 +14,12 @@ import { Screen } from '../rendering/screen.js';
  * them: a sprite reaches the picture only through `spriteOrigin` and the column scale below.
  */
 
-/** World units across one scene column (an actor's "pixel"); picture pixels per column are `Screen.pixelsPerColumn`. */
+/** World units across one scene column; picture pixels per column are `Screen.pixelsPerColumn`. */
 const SCENE_UNITS_PER_PIXEL = 2;
 
 /**
  * The grid the game's rules measure positions on: an actor's place is cut down to a whole number of
- * these units before any rule compares it (the DOS game counted whole scene columns). This is a
+ * these units before any rule compares it (the original counted whole scene columns). This is a
  * game rule, not a property of the artwork: a picture drawn at a finer resolution is still placed,
  * hit and compared on this grid. A hit boundary between two grid lines acts like the next line to
  * the right (see `interactionTable`).
