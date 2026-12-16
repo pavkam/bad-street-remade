@@ -1,6 +1,7 @@
-// The numbers the recordings hold for impacts and actor signals. The game names them; nothing in it
-// orders them or counts with them. Impacts 1 to 6, 8 and 9 were unused.
-import { ActorSignal, Impact } from '../../../dist/game/actors/action.js';
+// The numbers the recordings hold for impacts. The game names them; nothing in it orders them or
+// counts with them. Impacts 1 to 6, 8 and 9 were unused; the actor signals took 10 (jump), 11 (blast)
+// and 25 (throw release) of the same range, which no test reads.
+import { Impact } from '../../../dist/game/actors/action.js';
 
 const IMPACT_NUMBERS = {
   [Impact.Knockdown]: 7,
@@ -20,12 +21,6 @@ const IMPACT_NUMBERS = {
   [Impact.Transform]: 24,
 };
 
-const SIGNAL_NUMBERS = {
-  [ActorSignal.Jump]: 10,
-  [ActorSignal.Blast]: 11,
-  [ActorSignal.ThrowRelease]: 25,
-};
-
 function numbered(table, name, what) {
   const number = table[name];
 
@@ -38,6 +33,3 @@ function numbered(table, name, what) {
 
 /** The number a recording holds for an impact's name. */
 export const impactNumber = (name) => numbered(IMPACT_NUMBERS, name, 'impact');
-
-/** The number a recording holds for an actor signal's name. */
-export const signalNumber = (name) => numbered(SIGNAL_NUMBERS, name, 'signal');
