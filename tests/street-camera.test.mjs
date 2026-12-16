@@ -56,7 +56,9 @@ function cameraSample(game) {
     game.stage.encounter.scrollGate,
     game.session.active.checkpoint,
     game.entities.items.map((actor) =>
-      actor.role === undefined ? null : [kindNumber(actor.role), actor.x, actor.strikerAnchorX],
+      actor.role === undefined
+        ? null
+        : [kindNumber(actor.role), actor.x, actor.blow.strikerAnchorX],
     ),
   ];
 }
@@ -214,7 +216,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     Object.assign(game.entities.items[slot], {
       role: slot === 3 ? undefined : EntityKind.Player,
       x,
-      strikerAnchorX: anchor,
+      blow: { ...game.entities.items[slot].blow, strikerAnchorX: anchor },
     });
   }
 
@@ -245,7 +247,7 @@ test('partial camera steps preserve columns and actor positions through a pause 
     events.push([
       game.camera.worldColumn,
       game.camera.phaseUnits,
-      game.entities.items.slice(0, 4).map((actor) => [actor.x, actor.strikerAnchorX]),
+      game.entities.items.slice(0, 4).map((actor) => [actor.x, actor.blow.strikerAnchorX]),
     ]);
   }
 

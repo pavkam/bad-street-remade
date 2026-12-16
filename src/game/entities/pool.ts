@@ -37,6 +37,21 @@ export interface Seen {
   height: number;
 }
 
+/** The blow that last struck an actor and where its attacker stood. A record starts with no hit. */
+export interface Blow {
+  /** The hit that struck the actor; undefined until one has. */
+  by: InteractionDefinition | undefined;
+  /**
+   * How far from the attacker's anchor the struck actor lines its own up (world units); undefined
+   * when the hit asks for no alignment. A new record shifts by 0.
+   */
+  anchorShift: number | undefined;
+  /** The attacker's place on its page when it struck, kept level with the street as it scrolls. */
+  strikerAnchorX: number;
+  /** The heading of the attacker that struck the actor (or, for the player, the side the opponent is on). */
+  direction: ActorDirection;
+}
+
 /** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
 export const LANE_BAND_HEIGHT = 42;
 /** The street line: the row an actor standing on the street has its feet on. */
@@ -80,8 +95,8 @@ type SpawnCapacity =
 export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
   readonly slot: number;
-  /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
-  blowDirection: ActorDirection;
+  /** The blow that last struck this actor, and where its attacker stood; see `Blow`. */
+  blow: Blow;
   /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
   role: EntityKind | undefined;
   /**
@@ -184,15 +199,6 @@ export interface Entity {
    * restore it names the held variant again (the original's quirk).
    */
   previousArtwork: AssetVariantDefinition | undefined;
-  /** The hit that last struck this actor; undefined until one has. */
-  struckBy: InteractionDefinition | undefined;
-  /**
-   * How far from the attacker's anchor the struck actor lines its own up (world units); undefined
-   * when the hit asks for no alignment. A new record shifts by 0.
-   */
-  anchorShift: number | undefined;
-  /** The attacker's place on its page when it struck, kept level with the street as it scrolls. */
-  strikerAnchorX: number;
   /** The artwork the actor had before a transformation, which it returns to when the transformation ends. */
   untransformedArtwork: AssetVariantDefinition | undefined;
 }
@@ -227,7 +233,7 @@ export class EntityPool {
    */
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
-    blowDirection: ActorDirection.Right,
+    blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
     role: EntityKind.Player,
     timeoutStepsLeft: 0,
     timedOut: false,
@@ -260,9 +266,6 @@ export class EntityPool {
     frameDuration: 0,
     frameStarted: false,
     previousArtwork: ArtworkVariant.TallLeft,
-    struckBy: undefined,
-    anchorShift: 0,
-    strikerAnchorX: 0,
     untransformedArtwork: ArtworkVariant.TallLeft,
   }));
 

@@ -150,7 +150,7 @@ test('the charger street spawns a charger that runs at the player, strikes and t
   const stage = startStreet({ streets, families, streetId: 11 });
 
   const entered = stage.until(() => stage.present(CHARGER_KIND));
-  const struck = stage.until(() => stage.player.struckBy !== undefined);
+  const struck = stage.until(() => stage.player.blow.by !== undefined);
   const left = stage.until(() => !stage.present(CHARGER_KIND));
 
   assert.notEqual(entered, null, 'the charger entered');

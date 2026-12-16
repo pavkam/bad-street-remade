@@ -170,7 +170,7 @@ export abstract class CombatantActor extends Actor {
 
   /** Lines the linked actor's anchor up with `pose`'s: the held and pushed victims use the player's. */
   alignLinkedAnchor(pose: Pose): void {
-    if (this.state.anchorShift === undefined) {
+    if (this.state.blow.anchorShift === undefined) {
       return;
     }
 
@@ -178,13 +178,13 @@ export abstract class CombatantActor extends Actor {
     const ownX = wrapPage(this.state.x);
     const correction =
       linked.seen.facing === Facing.Right
-        ? this.state.strikerAnchorX +
-          this.state.anchorShift -
+        ? this.state.blow.strikerAnchorX +
+          this.state.blow.anchorShift -
           this.game.geometry.measureNearAnchor(this.slot, pose) -
           ownX
-        : this.state.strikerAnchorX +
+        : this.state.blow.strikerAnchorX +
           heldArtwork(linked).width -
-          this.state.anchorShift -
+          this.state.blow.anchorShift -
           this.game.geometry.measureFarAnchor(this.slot, pose) -
           ownX;
 

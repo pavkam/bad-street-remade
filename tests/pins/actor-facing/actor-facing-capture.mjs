@@ -56,7 +56,7 @@ export function captureActorFacing() {
           for (const linkedFacing of FACINGS) {
             for (const own of POSITIONS) {
               for (const other of POSITIONS) {
-                state.blowDirection = blowDirection;
+                state.blow.direction = blowDirection;
                 state.direction = direction;
                 state.facing = facing;
                 state.seen.projectedX = projectedFromPixels(own);
