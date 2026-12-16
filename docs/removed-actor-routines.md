@@ -706,3 +706,25 @@ never reaches 256. A yes or no holds everything the readers use (`clearLinkCount
 Every other scenario of the file stays word for word and passes.
 
 Restore with `git show <the commit before this one>:src/game/actors/scalper/actor.ts` and the test file.
+
+## The camera column's wrap at 256 (#939)
+
+Removed from `src/game/world/street-camera.ts` (`hasPassedColumn`: `worldColumn % 256 > landmark`) and from `src/game/rendering/scene/frame.ts` (`followCameraScroll`: `worldColumn % 256`): the camera column is a plain number.
+
+The original held the column in one byte (tag `dos-verification-v1`, `docs/globals.md`: `g_0000_7564` `background.worldColumn`, size 1), so it would wrap at 256. The wrap is unreachable on the shipped streets, by calculation:
+
+1. The column starts at the street's entry column (0 to 154) and `advance` adds at most one per update.
+2. `holdAtStreetEnd` (`background.ts`; called at the top of each stage frame and in the entry prefill loop, before the camera advances) sets the gate to `background-held` once the column is at or past the street's end column, and nothing releases the gate for the rest of the street (`encounter.ts` releases it only for a paused encounter, and the next frame holds it again).
+3. So the highest column a street reaches is its end column:
+
+| Street (picture)        | End column | Last checkpoint's end column |
+| ----------------------- | ---------- | ---------------------------- |
+| 1, 6 (grey stoops)      | 116        |                              |
+| 2, 7 (brick rowhouses)  | 148        |                              |
+| 3, 8 (park fence)       | 174        |                              |
+| 4, 9 (brick shopfronts) | 236        |                              |
+| 5, 10 (poster walls)    | 233        | 223                          |
+
+The highest is 236, below 256, so `% 256` never changed a value. Keeping it would break the first street longer than 255 columns (a landmark at column 20 would count as not yet passed once the column reached 276). `tests/street-camera-columns.test.mjs` walks the camera over 300 columns and checks that landmarks pass in order and stay passed. A recorded pin that drives columns past 255 would wrap in its adapter; none does.
+
+Restore with `git show <the commit before this one>:src/game/world/street-camera.ts` (and `src/game/rendering/scene/frame.ts`).
