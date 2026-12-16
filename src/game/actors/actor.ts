@@ -444,7 +444,38 @@ export abstract class Actor extends ActorEngine {
 
   /** The reaction that runs `exit` once the actor is in the band at the edge of the screen. */
   leaveAtScreenEdge(exit: BehaviorFactory): void {
-    this.react('always', () => this.clearBoundaryModeAndCheckExitBand(), { create: exit });
+    // The write is the rule, not the test: the actor that waits for the edge is not held inside the
+    // field, and it is made so on every update because a knockback in between holds it again.
+    this.react(
+      'always',
+      () => {
+        this.stopHoldingInsideField();
+
+        return this.isInExitBand();
+      },
+      { create: exit },
+    );
+  }
+
+  /** Lets the actor go beyond the edges of the field (nothing keeps it inside). */
+  stopHoldingInsideField(): void {
+    this.state.boundaryMode = BoundaryMode.None;
+  }
+
+  /** Whether the actor, as it was last drawn, stands in the band at the edge of the screen where it leaves. */
+  isInExitBand(): boolean {
+    const x = this.state.seen.projectedX;
+
+    return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
+  }
+
+  /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
+  *restoreAssetAndRefresh(): ActorSequence {
+    const move = COMBAT_MOVES.restoreAssetAndRefresh;
+
+    yield this.presentFrame(move.landing);
+    this.changeSize(move.restoreSize);
+    yield this.refresh();
   }
 
   stopReaction(phase: ReactionPhase): void {
@@ -542,23 +573,7 @@ export abstract class Actor extends ActorEngine {
     return ScriptSignal.Continue;
   }
 
-  // ---- Shared by the shipped families; a new enemy has no use for them ----------------------------
-
-  clearBoundaryModeAndCheckExitBand(): boolean {
-    this.state.boundaryMode = BoundaryMode.None;
-    const x = this.state.seen.projectedX;
-
-    return x > EXIT_BAND_START_X && x < EXIT_BAND_END_X;
-  }
-
-  /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
-  *restoreAssetAndRefresh(): ActorSequence {
-    const move = COMBAT_MOVES.restoreAssetAndRefresh;
-
-    yield this.presentFrame(move.landing);
-    this.changeSize(move.restoreSize);
-    yield this.refresh();
-  }
+  // ---- For the family checks, not for moves -----------------------------------------------------
 
   /**
    * For an `initialBehavior` that does not read the start it was given: stops with a message

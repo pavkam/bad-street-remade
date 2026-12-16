@@ -42,7 +42,7 @@ export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
     yield* actor.playSteps(move.lift);
 
     if (actor.tooHeavyToLift) {
-      actor.restoreMusicAfterImpactSound();
+      actor.endHeldStrikeSound();
 
       if (actor.changeSize(move.restoreSize)) {
         yield* struggleFree(actor, move.shakeOff);
