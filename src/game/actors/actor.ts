@@ -69,7 +69,9 @@ export interface ActorUpdate {
 }
 
 /** Every decision asks for one draw of this many equally likely values (see `chance`). */
-const DRAW_COUNT = 200;
+const CHANCE_DRAW_VALUES = 200;
+/** A percent is this many of the draw's values: the draw has two for each percent. */
+const DRAW_VALUES_PER_PERCENT = 2;
 /** Frames a newly spawned actor stays locked before it acts (see `actionLockTicks`). */
 const NEW_ACTOR_LOCK_FRAMES = 2;
 
@@ -454,7 +456,10 @@ export abstract class Actor {
    * are written this way, never as a threshold on the draw.
    */
   chance(percent: number): boolean {
-    return this.game.randomInteger(DRAW_COUNT) >= DRAW_COUNT - percent * 2;
+    return (
+      this.game.randomInteger(CHANCE_DRAW_VALUES) >=
+      CHANCE_DRAW_VALUES - percent * DRAW_VALUES_PER_PERCENT
+    );
   }
 
   /** How far the player is along the street, in world units. */
