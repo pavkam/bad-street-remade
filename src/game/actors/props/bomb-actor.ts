@@ -1,8 +1,9 @@
-import { type ActionSelection, ActorSignal, Impact, Interruption } from '../action.js';
+import { type ActionSelection, ActorSignal, Impact } from '../action.js';
 import type { ActorSequence } from '../actor.js';
 import { EffectActor } from '../effect.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
 import { hop, motionOptions, step } from '../shared/frames.js';
+import { Interruption } from '../../entities/pool.js';
 
 /** A bomb's own sheet has two fuse drawings and the blast. */
 const BombImage = { First: 'thrownFirst', Second: 'thrownSecond', Blast: 'fuseBlast' } as const;

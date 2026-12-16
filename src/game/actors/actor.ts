@@ -4,7 +4,14 @@ import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
 import type { PoseRef } from './shared/pose-sheet.js';
 import { toFractions, wrapStep } from '../entities/coordinates.js';
-import { type Entity, heldWidth, linkedOf } from '../entities/pool.js';
+import {
+  ActionLock,
+  type Entity,
+  heldWidth,
+  Interruption,
+  linkedOf,
+  LinkedState,
+} from '../entities/pool.js';
 import { PassCount } from './action-script.js';
 import type { ReactionPhase } from './reactions.js';
 import { ButtonSet } from '../input/control-button.js';
@@ -26,14 +33,12 @@ import {
   type ActorBehavior,
   type ActorSignal,
   type Impact,
-  Interruption,
-  LinkedState,
   sameIdentity,
   SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
-import { worldCoordinate, wrapPage } from '../world/projection.js';
+import { UNITS_PER_COLUMN, worldCoordinate, wrapPage } from '../world/projection.js';
 import { refreshAction } from './action-cycle.js';
 import { COMBAT_MOVES } from './shared/combat-moves.js';
 import { ActorEngine } from './actor-engine.js';
@@ -57,14 +62,15 @@ export type ActorSequence = ScriptSequence;
 const CHANCE_DRAW_VALUES = 200;
 /** A percent is this many of the draw's values: the draw has two for each percent. */
 const DRAW_VALUES_PER_PERCENT = 2;
-/** Frames a newly spawned actor stays locked before it acts (see `actionLockTicks`). */
-const NEW_ACTOR_LOCK_FRAMES = 2;
 
 /**
  * How far a linked actor's bearing point lies from its projected x: this many world units ahead
- * when facing right and as many behind when facing left.
+ * when facing right and as many behind when facing left. The original reads it from a table of two
+ * bytes indexed by the linked actor's facing (1000:4ad5 of the facing routine, 4a08 to 4a64): +33
+ * and -33 scene columns, which are 66 world units.
  */
-const LINKED_BEARING_UNITS = 66;
+const LINKED_BEARING_COLUMNS = 33;
+const LINKED_BEARING_UNITS = LINKED_BEARING_COLUMNS * UNITS_PER_COLUMN;
 
 /** An actor with no health left (zero or below) has no stamina. */
 export function isDepleted(health: number): boolean {
@@ -298,17 +304,13 @@ export abstract class Actor extends ActorEngine {
 
     if (
       created === undefined ||
-      this.game.entityAssets.initializeEntityFromDescriptor(
-        created,
-        spawn.preset,
-        spawn.behavior,
-      ) === 'retry'
+      this.game.spawner.spawn(created, spawn.preset, spawn.behavior) === 'retry'
     ) {
       return false;
     }
 
     created.actionMode = Interruption.ByNothing;
-    created.actionLockTicks = NEW_ACTOR_LOCK_FRAMES;
+    created.actionLockTicks = ActionLock.MadeByActor;
     created.direction = this.state.direction;
     this.game.actors.of(created).linkedTo(this.state);
     created.motion.updatesLeft = this.state.motion.updatesLeft;
@@ -406,7 +408,7 @@ export abstract class Actor extends ActorEngine {
   changeSize(size: RoomRequest | 'previous'): boolean {
     const { previousStanding } = this.state;
 
-    return this.game.entityAssets.changeSize(
+    return this.game.spawner.changeSize(
       this.state,
       size === 'previous'
         ? previousStanding && { size: previousStanding.size, prefer: previousStanding.place }
@@ -450,7 +452,7 @@ export abstract class Actor extends ActorEngine {
     this.react(
       'always',
       () => {
-        this.stopHoldingInsideField();
+        this.roamFreely();
 
         return this.isInExitBand();
       },
@@ -459,8 +461,8 @@ export abstract class Actor extends ActorEngine {
   }
 
   /** Lets the actor go beyond the edges of the field (nothing keeps it inside). */
-  stopHoldingInsideField(): void {
-    this.state.boundaryMode = BoundaryMode.None;
+  roamFreely(): void {
+    this.state.boundaryMode = BoundaryMode.Free;
   }
 
   /** Whether the actor, as it was last drawn, stands in the band at the edge of the screen where it leaves. */
@@ -513,7 +515,8 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, so
+   * True in `percent` rolls of a hundred, from one request for a draw. The draw has 200 values, as
+   * the original's has (it compared the draw with a threshold of 200 less two for each percent), so
    * the odds come in half percents; 0 or less is never, 100 or more is always. A decision's odds
    * are written this way, never as a threshold on the draw.
    */
@@ -530,10 +533,10 @@ export abstract class Actor extends ActorEngine {
   }
 
   /**
-   * Which side the player is struck from. This compares the two projected positions plainly, not
-   * with `isLeftOf` as `face` does: the two decisions differ only when the actors lie on
-   * either side of the split (`OFFSCREEN_SPLIT_X`), that is when one of them stands in the off-screen
-   * stretch. Whether any play strikes from there is not established, so both stay as they are.
+   * Which side the player is struck from. The original compares the two position bytes plainly here
+   * (routine 502f) and from the split for the facing (4a3f to 4a64, `isLeftOf`), so the two rules
+   * differ when one of the two stands in the off-screen stretch, on either side of the split
+   * (`OFFSCREEN_SPLIT_X`). Both stay as they are; `tests/side-rules.test.mjs` pins the case.
    */
   setPlayerAttackerHeading(): void {
     const { player } = this.game.entities;
@@ -603,9 +606,5 @@ export abstract class Actor extends ActorEngine {
    */
   protected unknownStart(mode: SpawnBehavior): never {
     throw new RangeError(`The ${this.state.role ?? 'actor'} has no start named '${mode}'`);
-  }
-
-  get streetId(): number {
-    return this.game.session.active.streetId;
   }
 }

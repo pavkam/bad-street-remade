@@ -1,6 +1,6 @@
-import { timeoutSteps } from './entry.js';
-import type { ActorSpawn } from './entry.js';
-import { SpawnBehavior } from '../actors/action.js';
+import { timeoutSteps } from '../entities/entry.js';
+import type { ActorSpawn } from '../entities/entry.js';
+import { SpawnBehavior } from './action.js';
 import {
   ActorSize,
   bubbleGivesWayTo,
@@ -10,17 +10,17 @@ import {
   type Standing,
   StreetRoom,
   type WhenDenied,
-} from './street-room.js';
-import { ActorDirection, BoundaryMode, headingOf } from './motion-rules.js';
-import { PLAYER_SLOT } from './entity-slots.js';
+} from '../entities/street-room.js';
+import { ActorDirection, BoundaryMode, headingOf } from '../entities/motion-rules.js';
+import { PLAYER_SLOT } from '../entities/entity-slots.js';
 
 import { requiredNamed } from '../encoding.js';
 
-import type { EntityRoleDefinition } from '../actors/family-tables.js';
-import type { ActorRoster } from '../actors/registry.js';
+import type { EntityRoleDefinition } from './family-tables.js';
+import type { ActorRoster } from './registry.js';
 import type { SceneRenderer } from '../rendering/scene/renderer.js';
-import type { Entity, EntityPool } from './pool.js';
-import { EntityKind } from './kinds.js';
+import { ActionLock, type Entity, type EntityPool } from '../entities/pool.js';
+import { EntityKind } from '../entities/kinds.js';
 
 /** The street's answer to a request for room: the standing granted, or none and what a denied spawn does. */
 interface RoomOutcome {
@@ -38,8 +38,8 @@ interface RoomOutcome {
  */
 type SpawnResult = 'spawned' | 'dropped' | 'retry';
 
-/** Gives actors their size and place in the street's room, spawns actors into free slots and releases them. */
-export class EntityAssets {
+/** Lets an actor enter the street: it gives the actor its size and place in the street's room, spawns it into a free slot and releases it. */
+export class ActorSpawner {
   /** Who holds what in the street: the room reads the actors' standings. */
   readonly room = new StreetRoom(() => this.entities.items);
 
@@ -80,7 +80,7 @@ export class EntityAssets {
     actor.standing = standing;
 
     if (SIZE_MEASURES[standing.size].hangsAbove === undefined) {
-      throw new Error('A size in the street hangs a set height above the street line');
+      throw new Error('A size in the street hangs a set height above the street row');
     }
 
     actor.y = this.entities.groundRowOf(standing);
@@ -153,7 +153,7 @@ export class EntityAssets {
     created.initializeBehavior(behavior);
   }
 
-  initializeEntityFromDescriptor(
+  spawn(
     actor: Entity,
     preset: string,
     behavior: SpawnBehavior = SpawnBehavior.Default,
@@ -212,12 +212,14 @@ export class EntityAssets {
     actor.onFloorLine = false;
     actor.horizontalDelta = 0;
     actor.offscreenSide = undefined;
-    actor.boundaryMode = BoundaryMode.Offscreen;
+    actor.boundaryMode = BoundaryMode.Returning;
     actor.poseChanged = false;
     actor.selectedPose = undefined;
     actor.motion.updatesLeft = undefined;
     actor.target = undefined;
-    actor.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble) ? 1 : 0;
+    actor.actionLockTicks = isSize(standing, ActorSize.Prop, ActorSize.Bubble)
+      ? ActionLock.Prop
+      : ActionLock.None;
   }
 
   /** Puts the actor at its entry point, facing the way it walks in, on the row of its lane. */

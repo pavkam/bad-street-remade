@@ -7,7 +7,6 @@ import { ActorRoster } from '../../../dist/game/actors/registry.js';
 import { ActorScheduler } from '../../../dist/game/actors/scheduler.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
 import { SceneRenderer } from '../../../dist/game/rendering/scene/renderer.js';
-import { streetById } from '../../../dist/game/streets/street.js';
 
 const rosters = new WeakMap();
 
@@ -29,7 +28,7 @@ ActorScheduler.prototype.advanceEntityActionFrames = function decaying(services)
 
   if (player instanceof PlayerActor && player.state.role === undefined) {
     const { momentumDecay } = GameParameters.jump;
-    const fast = streetById(this.game.streets, this.game.session.active.streetId).fastMomentum;
+    const fast = this.game.session.street.fastMomentum;
 
     player.loseJumpMomentum(fast ? momentumDecay.fast : momentumDecay.normal);
   }

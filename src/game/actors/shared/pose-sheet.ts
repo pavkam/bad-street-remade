@@ -20,7 +20,7 @@ export interface PoseGeometry {
   readonly anchor: number;
   /**
    * Where the pose can be hit, as distances from the origin along the facing direction
-   * (`near` to `far`) and as heights above the ground line (`floor` to `ceiling`), all in world units.
+   * (`near` to `far`) and as heights above the ground row (`floor` to `ceiling`), all in world units.
    */
   readonly hurt: {
     readonly near: number;
@@ -38,7 +38,7 @@ export interface PoseGeometry {
     /** Gap from the origin to the picture's near edge when facing right. */
     readonly bearing: number;
     readonly width: number;
-    /** Lines between the actor's ground line and the picture's lowest line. */
+    /** Rows between the actor's ground row and the picture's lowest row. */
     readonly bottomInset: number;
     readonly height: number;
   };
@@ -173,7 +173,7 @@ export interface PoseDraft {
   readonly hurt?: PoseGeometry['hurt'];
   /** Gap from the origin to the picture's near edge when facing right. */
   readonly bearing?: number;
-  /** Lines between the ground line and the picture's lowest line. */
+  /** Rows between the ground row and the picture's lowest row. */
   readonly bottomInset?: number;
   /** Drawn width, where it differs from the bitmap's. */
   readonly width?: number;
@@ -198,37 +198,46 @@ export function poseSheet<const Name extends string>(
   const { pictures } = options;
   const artScale = options.artScale ?? 1;
 
-  if (!Number.isInteger(artScale) || artScale < 1) {
-    throw new RangeError(
-      `The artScale of ${folder} must be a whole number from 1, not ${String(artScale)}`,
-    );
-  }
+  checkArtScale(folder, artScale);
 
   const sizeOf = (image: string): BitmapSize | undefined =>
     pictures === undefined
       ? spriteSizes[image]
       : // A family's own sheet reads the sizes from the pictures it brings.
         sizeOfPicture(pictures[image]);
+  const geometryOf = geometryReader(sizeOf, artScale, options.common);
   const names = Object.keys(poses) as Name[];
-
   const records = Object.fromEntries(
     names.map((name) => {
       const image = pictureOf(folder, name, poses[name], poses);
 
-      return [
-        name,
-        { image, artScale, ...geometryOf(image, poses[name], sizeOf, artScale, options.common) },
-      ];
+      return [name, { image, artScale, ...geometryOf(image, poses[name]) }];
     }),
   ) as Record<Name, Pose>;
 
-  for (const name of names) {
-    const { floor, ceiling } = records[name].hurt;
+  checkHurtRows(folder, records);
 
-    // The rules take the hurt heights as rows of one page, with no wrap (`overlapsEntityInteractionVertically`).
+  return {
+    folder,
+    poses: records,
+    reactions: reactionPosesOf(folder, records, reactions, options.fighter),
+  };
+}
+
+function checkArtScale(folder: string, artScale: number): void {
+  if (!Number.isInteger(artScale) || artScale < 1) {
+    throw new RangeError(
+      `The artScale of ${folder} must be a whole number from 1, not ${String(artScale)}`,
+    );
+  }
+}
+
+/** The rules take the hurt heights as rows of one page, with no wrap (`overlapsEntityInteractionVertically`). */
+function checkHurtRows(folder: string, records: Readonly<Record<string, Pose>>): void {
+  for (const [name, { hurt }] of Object.entries(records)) {
     for (const [edge, rows] of [
-      ['floor', floor],
-      ['ceiling', ceiling],
+      ['floor', hurt.floor],
+      ['ceiling', hurt.ceiling],
     ] as const) {
       if (!Number.isInteger(rows) || rows < 0 || rows > MAX_HURT_ROWS) {
         throw new RangeError(
@@ -237,15 +246,23 @@ export function poseSheet<const Name extends string>(
       }
     }
   }
+}
 
+/** The poses that play the reaction roles: the ones stated, and the fighter's own where none is. */
+function reactionPosesOf<Name extends string>(
+  folder: string,
+  records: Readonly<Record<Name, Pose>>,
+  reactions: Readonly<Partial<Record<ReactionRole, Name>>>,
+  fighter: FighterPoses<Name> | undefined,
+): Partial<Record<ReactionRole, Pose>> {
   const stated = Object.entries(reactions) as [ReactionRole, Name][];
-  const fighter = options.fighter;
   const filledIn = Object.entries(FIGHTER_ROLES).flatMap(([role, part]) =>
     fighter === undefined || role in reactions
       ? []
       : [[role, fighter[part]] as [ReactionRole, Name]],
   );
-  const reactionPoses = Object.fromEntries(
+
+  return Object.fromEntries(
     [...filledIn, ...stated].map(([role, pose]) => {
       if (!(pose in records)) {
         throw new RangeError(`The ${role} of ${folder} is ${pose}, which is not one of its poses`);
@@ -253,9 +270,7 @@ export function poseSheet<const Name extends string>(
 
       return [role, records[pose]];
     }),
-  ) as Partial<Record<ReactionRole, Pose>>;
-
-  return { folder, poses: records, reactions: reactionPoses };
+  );
 }
 
 function sizeOfPicture(bitmap: IndexedBitmap | undefined): BitmapSize | undefined {
@@ -294,56 +309,56 @@ function pictureOf(
 }
 
 /** The pose's full geometry: authored as is, or completed from its bitmap's size. */
-function geometryOf(
-  image: string | undefined,
-  pose: PoseGeometry | PoseDraft,
+function geometryReader(
   sizeOf: (image: string) => BitmapSize | undefined,
   artScale: number,
   common: PoseSheetOptions['common'] = {},
-): PoseGeometry {
-  if ('drawn' in pose) {
-    return pose;
-  }
-
-  if (image === undefined) {
-    const anchor = pose.anchor ?? common.anchor;
-    const hurt = pose.hurt ?? common.hurt;
-
-    if (anchor === undefined || hurt === undefined) {
-      throw new RangeError('A pose that draws nothing states its anchor and its hurt box');
+): (image: string | undefined, pose: PoseGeometry | PoseDraft) => PoseGeometry {
+  return (image, pose) => {
+    if ('drawn' in pose) {
+      return pose;
     }
+
+    if (image === undefined) {
+      const anchor = pose.anchor ?? common.anchor;
+      const hurt = pose.hurt ?? common.hurt;
+
+      if (anchor === undefined || hurt === undefined) {
+        throw new RangeError('A pose that draws nothing states its anchor and its hurt box');
+      }
+
+      return {
+        anchor,
+        hurt,
+        drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 },
+      };
+    }
+
+    const size = sizeOf(image);
+
+    if (size === undefined) {
+      throw new RangeError(`No bitmap for pose ${image}`);
+    }
+
+    const drawn = {
+      bearing: pose.bearing ?? 0,
+      width: pose.width ?? worldUnitsOf(size.width, artScale, image),
+      bottomInset: pose.bottomInset ?? 0,
+      height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
+    };
+    const anchor = pose.anchor ?? common.anchor ?? Math.floor(drawn.width / 2);
 
     return {
       anchor,
-      hurt,
-      drawn: { bearing: 0, width: 0, bottomInset: 0, height: 0 },
+      hurt: pose.hurt ??
+        common.hurt ?? {
+          near: -anchor,
+          far: drawn.width - anchor,
+          floor: drawn.bottomInset,
+          ceiling: drawn.bottomInset + drawn.height,
+        },
+      drawn,
     };
-  }
-
-  const size = sizeOf(image);
-
-  if (size === undefined) {
-    throw new RangeError(`No bitmap for pose ${image}`);
-  }
-
-  const drawn = {
-    bearing: pose.bearing ?? 0,
-    width: pose.width ?? worldUnitsOf(size.width, artScale, image),
-    bottomInset: pose.bottomInset ?? 0,
-    height: pose.height ?? worldUnitsOf(size.rows, artScale, image),
-  };
-  const anchor = pose.anchor ?? common.anchor ?? Math.floor(drawn.width / 2);
-
-  return {
-    anchor,
-    hurt: pose.hurt ??
-      common.hurt ?? {
-        near: -anchor,
-        far: drawn.width - anchor,
-        floor: drawn.bottomInset,
-        ceiling: drawn.bottomInset + drawn.height,
-      },
-    drawn,
   };
 }
 

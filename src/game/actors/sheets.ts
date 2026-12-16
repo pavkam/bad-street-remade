@@ -11,7 +11,7 @@ import { poses as motorcyclistPoses } from './motorcyclist/poses.js';
 import { poses as scalperPoses } from './scalper/poses.js';
 import { poses as propsPoses } from './props/poses.js';
 import { fightCloudSheet } from './shared/fight-cloud.js';
-import type { Pose, PoseGeometry, PoseSheet } from './shared/pose-sheet.js';
+import type { Pose, PoseSheet } from './shared/pose-sheet.js';
 
 export type { Pose, PoseGeometry } from './shared/pose-sheet.js';
 
@@ -32,17 +32,6 @@ export const actorPoses = {
 
 /** Pose sheets that belong to no kind: any actor may show their poses. */
 export const sharedSheets = { fightCloud: fightCloudSheet } as const;
-
-/**
- * What the game reads for a frame index that is past the end of the table: the original reads
- * frame FF's geometry from the bytes following the table. These are the values it observes.
- */
-export const UNINITIALIZED_POSE_GEOMETRY: PoseGeometry = {
-  anchor: 384,
-  // The box the game hits it by: frame FF doubles to the table's pose 127, whose box this is.
-  hurt: { near: 10, far: 34, floor: 24, ceiling: 80 },
-  drawn: { bearing: 48, width: 0, bottomInset: 38, height: 25 },
-};
 
 /** Every pose of every sheet: the kinds' (ascending), a sheet's poses as authored, then the shared sheets'. */
 const spritePoses: readonly Pose[] = [

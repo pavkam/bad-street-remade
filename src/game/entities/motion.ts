@@ -133,7 +133,7 @@ export class EntityMotion {
   private turnOpponentAtStreetEdge(actor: Entity): void {
     const mode = actor.boundaryMode;
 
-    if (mode < BoundaryMode.EdgeBound || isSize(actor.standing, ActorSize.Prop)) {
+    if (mode < BoundaryMode.KeptInside || isSize(actor.standing, ActorSize.Prop)) {
       return;
     }
 
@@ -184,11 +184,11 @@ export class EntityMotion {
     actor.x = right ? REENTRY_FROM_RIGHT_X : REENTRY_FROM_LEFT_X;
     this.setFacing(actor, right);
 
-    if (actor.boundaryMode === BoundaryMode.None) {
+    if (actor.boundaryMode === BoundaryMode.Free) {
       this.stopEntityHorizontalMotion(actor);
     }
 
-    if (right && actor.boundaryMode !== BoundaryMode.None) {
+    if (right && actor.boundaryMode !== BoundaryMode.Free) {
       actor.offscreenSide = 'left';
     }
   }

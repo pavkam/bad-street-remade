@@ -7,7 +7,7 @@ export function* skidAway(
   actor: CombatantActor,
   skid: typeof COMBAT_MOVES.lowHitReaction.skid,
 ): ActorSequence {
-  actor.useReactiveBoundaryMode();
+  actor.keepInsideStreet();
   actor.game.renderer.response.releaseStreetEdge();
   actor.nudge(skid.launch.shiftBefore);
   yield actor.presentFrame(skid.launch.frame);
@@ -16,7 +16,7 @@ export function* skidAway(
   actor.game.renderer.response.holdStreetEdge();
   actor.nudge(skid.stop.shiftBefore);
   yield actor.presentFrame(skid.stop.frame);
-  actor.useNormalBoundaryMode();
+  actor.roamAndReturn();
   yield actor.presentFrame(skid.recover);
 }
 

@@ -33,7 +33,7 @@ const SINGLE_LINE = 1;
 const DOUBLED_LINE = 2;
 /** Rule: sprites stand on a grid of eight world units across (the original placed them by half-byte columns). */
 const SPRITE_GRID_UNITS = 8;
-/** The player's pose on the floor line moves its origin by this much; in the air there is no correction. */
+/** The player's pose on the floor row moves its origin by this much; in the air there is no correction. */
 const PLAYER_POSE_ORIGIN_CORRECTION = 8;
 
 /** Where a sprite stands across the world: its x on the grid, counted across both pages. */
@@ -64,7 +64,7 @@ interface PlacedSprite {
  * The player's origin correction is taken whenever its drawn pose changes, and kept in between
  * (found by comparing recorded frames: it is not derived from the current pose). It is taken when
  * the picture is composed, because only then has this update's geometry said whether the player
- * stands on the floor line; at the moment the pose is shown that is still last update's answer
+ * stands on the floor row; at the moment the pose is shown that is still last update's answer
  * (taking it there changes 75 recorded presents). An empty slot forgets the drawn pose, so the
  * next frame takes it again.
  */

@@ -1,5 +1,4 @@
 import { selectorOfCue } from './recorded/cue-numbers.mjs';
-import { Interruption } from '../../dist/game/actors/action.js';
 import { lastHeightPhase } from './recorded/last-height-phase.mjs';
 import { recordedJumpMomentum } from './recorded/jump-momentum.mjs';
 import { recordedAuthoring } from './recorded/recorded-authoring.mjs';
@@ -33,6 +32,7 @@ import * as movementMoves from '../../dist/game/actors/player/movement.js';
 import * as reactionMoves from '../../dist/game/actors/player/reactions.js';
 import { GameComponents } from '../../dist/game/components.js';
 import { SpawnPreset } from '../../dist/game/entities/spawn-presets.js';
+import { Interruption } from '../../dist/game/entities/pool.js';
 
 const RECORDED_SLOTS = {
   ...RECORDED_THROWN_SLOTS,
@@ -58,7 +58,7 @@ const CYCLE_STEPS = new Set([
   'setInterruption',
   // The release half of clearBoundaryModeAndCheckExitBand; its write shows in the record the question
   // after it takes.
-  'stopHoldingInsideField',
+  'roamFreely',
 ]);
 
 /**
@@ -101,6 +101,9 @@ const RECORDED_NAMES = {
   letArmsEnd: 'disableLinkedCommandBypass',
   shouldKeepSwinging: 'compareLinkedCommandUnlessBypassed',
   carriedCountLeft: 'repeat',
+  isBeyondEntryLimit: 'passesEntryLimit',
+  roamAndReturn: 'useNormalBoundaryMode',
+  keepInsideStreet: 'useReactiveBoundaryMode',
   changeSize: 'replaceAsset',
   strike: 'interact',
   launch: 'spawn',
@@ -252,11 +255,11 @@ export function traceBehavior({
   game.session.mode = { kind: 'players', count: 1 };
   game.session.activePlayerOrdinal = 1;
   game.session.active.streetId = 1;
-  game.entityAssets.resetEntityPool();
-  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(0), SpawnPreset.Player);
-  game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(1), preset);
+  game.spawner.resetEntityPool();
+  game.spawner.spawn(game.entities.slot(0), SpawnPreset.Player);
+  game.spawner.spawn(game.entities.slot(1), preset);
   occupy.forEach((other, index) => {
-    game.entityAssets.initializeEntityFromDescriptor(game.entities.slot(index + 2), other);
+    game.spawner.spawn(game.entities.slot(index + 2), other);
   });
   game.entities.items[0].x = 100;
   game.entities.items[1].x = 150;
@@ -296,7 +299,7 @@ export function traceBehavior({
       }
 
       // The scripted answer of the one call that was recorded stood in for all of it, the release too.
-      if (name === 'stopHoldingInsideField' && queues.clearBoundaryModeAndCheckExitBand?.length) {
+      if (name === 'roamFreely' && queues.clearBoundaryModeAndCheckExitBand?.length) {
         return undefined;
       }
 

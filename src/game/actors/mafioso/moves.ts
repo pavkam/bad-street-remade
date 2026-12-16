@@ -43,17 +43,17 @@ export const moves = {
   },
   patrol: {
     windUp: step(poses.WalkWide, { hold: 3, stop: true }),
-    afterFirstStrike: step(poses.WalkWide, { hold: 2 }),
+    afterOverheadSwing: step(poses.WalkWide, { hold: 2 }),
   },
-  marginApproach: {
+  enterBladeUp: {
     hold: step(poses.BladeOverhead, { hold: 4, stop: true }),
   },
   marginAttack: {
     raiseBlade: step(poses.BladeRaised, { stop: true }),
     closeIn: step(poses.WalkWide, { stop: true }),
-    afterSecondStrike: step(poses.WalkWide),
-    afterFirstStrike: step(poses.WalkWide),
-    fourthStrikes: 4,
+    afterUpperThrust: step(poses.WalkWide),
+    afterOverheadSwing: step(poses.WalkWide),
+    crossSlashes: 4,
   },
   fastAttack: {
     windUp: step(poses.WalkWide, { hold: 3, stop: true }),
@@ -63,23 +63,23 @@ export const moves = {
   },
   slowAttack: {
     windUp: step(poses.WalkWide, { stop: true }),
-    afterSecondStrike: step(poses.WalkWide),
-    afterFirstStrike: step(poses.WalkWide, { hold: 2 }),
-    fourthStrikes: 5,
+    afterUpperThrust: step(poses.WalkWide),
+    afterOverheadSwing: step(poses.WalkWide, { hold: 2 }),
+    crossSlashes: 5,
     retreatWalks: 3,
   },
   repeatedAttack: {
     windUp: step(poses.WalkWide, { stop: true }),
-    afterSecondStrike: step(poses.WalkWide),
-    afterFirstStrike: step(poses.WalkWide),
-    fourthStrikes: 4,
+    afterUpperThrust: step(poses.WalkWide),
+    afterOverheadSwing: step(poses.WalkWide),
+    crossSlashes: 4,
   },
   briefInterruption: {
     flinch: [step(poses.KnifeLow, { hold: 4 }), step(poses.KnifeLow, { hold: 4 })],
     recover: step(poses.WalkWide),
   },
   /** Overhead swing; the blade is thrown once the swing is under way. */
-  firstStrike: {
+  overheadSwing: {
     strikeCue: SoundCueId.MafiosoOuterStrike,
     windUp: step(poses.BladeOverhead, { hold: 2, stop: true }),
     hit: { definition: InteractionId.OuterStrike, contactAhead: null },
@@ -92,21 +92,21 @@ export const moves = {
     ],
   },
   /** Straight knife thrust whose blade lands as an upper impact. */
-  secondStrike: {
+  upperThrust: {
     strikeCue: SoundCueId.MafiosoMiddleStrike,
     thrust: step(poses.KnifeForward, { stop: true }),
     blade: bladeThrow(SpawnBehavior.UpperImpact),
     followThrough: [step(poses.KnifeForward), step(poses.KnifeRetracted, { hold: 2 })],
   },
   /** Straight knife thrust whose blade lands as a lower impact. */
-  thirdStrike: {
+  lowerThrust: {
     strikeCue: SoundCueId.MafiosoMiddleStrike,
     thrust: step(poses.KnifeForward, { stop: true }),
     blade: bladeThrow(SpawnBehavior.LowerImpact),
     followThrough: [step(poses.KnifeForward), step(poses.StrikeRecover, { hold: 2 })],
   },
   /** Slash out, turn around and slash back; the blade lands as a crossing impact. */
-  fourthStrike: {
+  crossSlash: {
     strikeCue: SoundCueId.MafiosoOuterStrike,
     windUp: step(poses.BladeOverhead, { stop: true }),
     blade: bladeThrow(SpawnBehavior.CrossingImpact),
