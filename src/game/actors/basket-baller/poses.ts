@@ -32,7 +32,6 @@ export const sheet = poseSheet(
     head: 'Head',
     flinch: 'RaisedKnee',
   },
-  undefined,
   { common: { anchor: 40 } },
 );
 

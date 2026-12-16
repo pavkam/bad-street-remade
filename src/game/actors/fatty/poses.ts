@@ -22,7 +22,6 @@ export const sheet = poseSheet(
     grounded: 'Grounded',
     reel: 'BellyStrike',
   },
-  undefined,
   { common: { anchor: 48, hurt: body(Span.broad, Band.standing) } },
 );
 

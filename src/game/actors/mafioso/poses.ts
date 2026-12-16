@@ -30,7 +30,6 @@ export const sheet = poseSheet(
     head: 'Head',
     flinch: 'KnifeLow',
   },
-  undefined,
   { common: { anchor: 40, hurt: { near: 16, far: 26, ...Band.standing } } },
 );
 
