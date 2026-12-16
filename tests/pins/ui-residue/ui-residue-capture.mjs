@@ -22,7 +22,6 @@ import {
 } from '../../adapters/session-probe.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
-import { scoreFromPoints } from '../../../dist/game/session/score-value.js';
 import { TileGrid } from '../../../dist/game/rendering/video-format.js';
 import { highScoreTable } from '../../../dist/game/ui/screen-text.js';
 import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
@@ -176,7 +175,7 @@ async function highScores() {
       };
 
       game.session.playerCount = 1;
-      game.session.active.score = scoreFromPoints(points);
+      game.session.active.score = points;
       // The entry the screen took (none when the score does not rank): the original's cells kept its end.
       let entry;
       const collect = game.highScores.collectHighScoreName.bind(game.highScores);

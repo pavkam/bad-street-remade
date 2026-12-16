@@ -30,18 +30,16 @@ const sha = (value) => createHash('sha256').update(JSON.stringify(value)).digest
 /** Every scenario returns plain numbers or digests so any storage layout can reproduce them. */
 export async function sessionRuleScenarios() {
   return {
-    timeBonus: timeBonusMatrix(),
     awards: awardMatrix(),
     stageClockStart: stageClockStart(),
     stageClockTicks: stageClockTicks(),
     playerAlternation: playerAlternation(),
     lifecycle: await lifecycle(),
     highScoreInsertion: await highScoreInsertion(),
-    hudScore: hudScore(),
     sessionInitialization: sessionInitialization(),
-    // Added with the plain score (#734): the rows the approved departure leaves as they were.
-    timeBonusOutsideCorner: timeBonusMatrix({ withoutCorner: true }),
-    hudScoreDecimal: hudScore({ decimalOnly: true }),
+    // The rows of the earlier timeBonus and hudScore scenarios that the plain score (#734) leaves as they were.
+    timeBonusOutsideCorner: timeBonusMatrix(),
+    hudScoreDecimal: hudScore(),
   };
 }
 
@@ -49,9 +47,10 @@ export async function sessionRuleScenarios() {
  * The time bonus over players, lives, scores and seconds. The corner is player two's extra life
  * earned inside a ones addition: the tens addition that follows took the lives-bar cell (109, 7,300
  * points in DOS); the plain score gives 5,000 as for player one (approved 2026-12-16, task #734).
- * `withoutCorner` leaves those rows out, so that every other row stays pinned.
+ * Those rows are left out, so that every other row stays pinned; the departure has its own table
+ * (tests/pins/time-bonus/time-bonus-departures.mjs) and exhaustive proof (tests/score-places.test.mjs).
  */
-function timeBonusMatrix({ withoutCorner = false } = {}) {
+function timeBonusMatrix() {
   const scores = [
     0, 1, 7, 99, 7_777, 9_999, 49_990, 49_997, 49_999, 99_900, 99_997, 99_999, 100_000, 123_456,
     999_999,
@@ -78,6 +77,7 @@ function timeBonusMatrix({ withoutCorner = false } = {}) {
               redraw();
             });
           };
+
           game.session.activePlayerOrdinal = player;
           game.session.active.lives = lives;
           setScore(game.session.active, score);
@@ -87,7 +87,8 @@ function timeBonusMatrix({ withoutCorner = false } = {}) {
 
             return game.hud.drawActivePlayerLives();
           });
-          if (withoutCorner && inCorner) {
+
+          if (inCorner) {
             continue;
           }
 
@@ -354,14 +355,14 @@ async function highScoreInsertion() {
   return { rows: rows.length, digest: sha(rows) };
 }
 
-function hudScore({ decimalOnly = false } = {}) {
+function hudScore() {
   const rows = [];
 
   for (const ordinal of [0, 1, 2]) {
-    // 0x0a_0b0c has places above nine, which only the corner could produce.
-    const scores = [0, 5, 0x10, 0x1_234, 0x45_2301, 0x99_9999, 0x0a_0b0c];
+    // The score 0x0a_0b0c of the earlier scenario has places above nine: only the corner made one.
+    const scores = [0, 5, 0x10, 0x1_234, 0x45_2301, 0x99_9999];
 
-    for (const score of decimalOnly ? scores.slice(0, -1) : scores) {
+    for (const score of scores) {
       for (const players of [0, 1, 2]) {
         const game = new GameComponents();
         const { session, hud, renderer, labels } = game;

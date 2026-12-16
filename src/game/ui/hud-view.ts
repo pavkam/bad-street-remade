@@ -10,11 +10,9 @@ import {
   writePrimaryTile,
 } from '../rendering/tiles.js';
 
-/** What the lives bar reports after a redraw; the time bonus feeds on both values (see PlayerScore). */
+/** What the lives bar reports after a redraw; the time bonus counts its rounds by it (see PlayerScore). */
 export interface DrawnLivesBar {
   lives: number;
-  /** The tile cell just left of the bar's blanked cells. */
-  cellBeforeBar: number;
 }
 
 /**
@@ -134,6 +132,6 @@ export class HudView {
       this.game.invalidateTiles(area);
     }
 
-    return { lives, cellBeforeBar: leftCell - 1 };
+    return { lives };
   }
 }
