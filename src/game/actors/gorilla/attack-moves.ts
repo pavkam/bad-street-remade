@@ -9,6 +9,6 @@ export const moves = {
   spinBanana: {
     forwardSpin: step(poses.Banana, { speed: 15.0 }),
     backwardSpin: step(poses.Banana, { speed: 15.0 }),
-    hit: { definition: InteractionId.Banana, anchor: null },
+    hit: { definition: InteractionId.Banana, contactAhead: null },
   },
 } as const;

@@ -1,11 +1,11 @@
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { motionOptions, step } from '../shared/frames.js';
+import { hop, motionOptions, step } from '../shared/frames.js';
 
 /** A bomb's own sheet has two fuse drawings and the blast. */
 const BombImage = { First: 'thrownFirst', Second: 'thrownSecond', Blast: 'fuseBlast' } as const;
 
-/** Rise and fall of a bounce, in vertical steps per update (negative is upward). */
-const BOUNCE_ARC = [16, 9, 4, 2, 1, 0, 0, -1, -2, -4, -9, -16];
+/** A bounce climbs by these heights, one per update, hangs two updates and drops back the same way. */
+const BOUNCE_ARC = hop([16, 9, 4, 2, 1], 2);
 
 /** The moves of a bomb: it fuses and explodes where it falls, or bounces away when the player grabs it. */
 export const moves = {

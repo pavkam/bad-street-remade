@@ -2,7 +2,7 @@ import { SpawnPreset } from '../../entities/spawn-presets.js';
 import { SpawnBehavior } from '../action.js';
 import { InteractionId } from '../interactions.js';
 import { SoundCueId } from '../../audio/sound-cues.js';
-import { motionOptions, step } from '../shared/frames.js';
+import { hop, motionOptions, step } from '../shared/frames.js';
 import { sheet } from './poses.js';
 import type { ActorFrame, ActorMotion } from '../actor.js';
 import type { PoseRef } from '../shared/pose-sheet.js';
@@ -14,7 +14,13 @@ const poses = sheet.poses;
 const LAUNCH_SHIFT = 6;
 const CLIMB_SHIFT = 5;
 
-const rising = (verticalStep: number): ActorFrame => step(poses.Rising, { shift: verticalStep });
+const rising = (height: number): ActorFrame => step(poses.Rising, { shift: height });
+
+/** The climbs of the player's hops, each as the height gained on every update (27, 42, 21 and 19 in all). */
+const LOW_TUCKED_CLIMB = [1, 15, 8, 2, 1];
+const HIGH_RAISED_CLIMB = [24, 10, 6, 2];
+const LOW_RAISED_CLIMB = [16, 4, 1];
+const KICK_CLIMB = [16, 2, 1];
 
 /** Vertical displacement of each update of a jump; the first update may set the horizontal speed. */
 function jumpArc(
@@ -27,10 +33,6 @@ function jumpArc(
   );
 }
 
-const LOW_TUCKED_ARC = [1, 15, 8, 2, 1, 0, -1, -2, -8, -15, -1];
-const HIGH_RAISED_ARC = [24, 10, 6, 2, 0, -2, -6, -10, -24];
-const LOW_RAISED_ARC = [16, 4, 1, 0, -1, -4, -16];
-
 /**
  * The three jump arcs chosen by jump momentum (a fourth, 13-step tucked arc hung on a decision the original's momentum callback always answers "clear", so it was never played; see increaseJumpMomentum), each ending on a standing landing pose. A running
  * jump launches with horizontal speed; a standing jump keeps whatever speed it has.
@@ -39,9 +41,9 @@ function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArc
   const landing = step(poses.WalkUpright, { hold: 2 });
 
   return {
-    lowTuck: { arc: jumpArc(poses.JumpTucked, LOW_TUCKED_ARC, tuckedLaunch), landing },
-    highRaised: { arc: jumpArc(poses.JumpRaised, HIGH_RAISED_ARC, raisedLaunch), landing },
-    lowRaised: { arc: jumpArc(poses.JumpRaised, LOW_RAISED_ARC, raisedLaunch), landing },
+    lowTuck: { arc: jumpArc(poses.JumpTucked, hop(LOW_TUCKED_CLIMB), tuckedLaunch), landing },
+    highRaised: { arc: jumpArc(poses.JumpRaised, hop(HIGH_RAISED_CLIMB), raisedLaunch), landing },
+    lowRaised: { arc: jumpArc(poses.JumpRaised, hop(LOW_RAISED_CLIMB), raisedLaunch), landing },
   };
 }
 
@@ -66,22 +68,17 @@ export const moves = {
   /** Hop into the air along a fixed vertical arc, hitting low on every step, then land. */
   risingStrike: {
     windUp: step(poses.Ready, { hold: 2, stop: true }),
-    arc: [
-      { frame: rising(16), shiftBefore: LAUNCH_SHIFT },
-      { frame: rising(2), shiftBefore: LAUNCH_SHIFT },
-      { frame: rising(1), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(0), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(-1), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(-2), shiftBefore: CLIMB_SHIFT },
-      { frame: rising(-16), shiftBefore: CLIMB_SHIFT },
-    ],
+    arc: hop(KICK_CLIMB).map((height, update) => ({
+      frame: rising(height),
+      shiftBefore: update < 2 ? LAUNCH_SHIFT : CLIMB_SHIFT,
+    })),
     landing: READY_ON_GROUND,
-    hit: { definition: InteractionId.Low, anchor: 34 },
+    hit: { definition: InteractionId.Low, contactAhead: 34 },
   },
   /** Reach out and grab; a miss whiffs, a catch holds and may draw the dog's compliment. */
   forwardThrow: {
     grab: step(poses.ThrowReach),
-    hit: { definition: InteractionId.Knockback, anchor: 44 },
+    hit: { definition: InteractionId.Knockback, contactAhead: 44 },
     whiff: [step(poses.ThrowExtend, { hold: 3 }), step(poses.ThrowReach, { hold: 3 })],
     holdExtend: step(poses.ThrowExtend, { hold: 3 }),
     holdReach: step(poses.ThrowReach, { hold: 3 }),
@@ -104,13 +101,13 @@ export const moves = {
     settle: step(poses.Ready, { ground: true, stop: true }),
     crouchShift: -42,
     returnShift: 42,
-    hit: { definition: InteractionId.Upper, anchor: 44 },
+    hit: { definition: InteractionId.Upper, contactAhead: 44 },
     hitCue: SoundCueId.Knockback,
   },
   /** Hit with a straight strike; against a fatty it knocks them flat, otherwise it lifts the target. */
   raisedStrike: {
     strike: step(poses.StrikeExtended),
-    hit: { definition: InteractionId.Lift, anchor: 50 },
+    hit: { definition: InteractionId.Lift, contactAhead: 50 },
     follow: [
       { frame: step(poses.StrikeExtended, { hold: 2 }) },
       { frame: step(poses.StrikeRecoil, { hold: 2 }), shiftBefore: 4 },
@@ -125,7 +122,7 @@ export const moves = {
   liftStrike: {
     lungeShift: 4,
     strike: step(poses.StrikeExtended),
-    hit: { definition: InteractionId.Combination, anchor: 31 },
+    hit: { definition: InteractionId.Combination, contactAhead: 31 },
     pullBackShift: -4,
     missSettle: READY_ON_GROUND,
     hitCue: SoundCueId.LiftStrike,
@@ -136,7 +133,7 @@ export const moves = {
   turningStrike: {
     lungeShift: 4,
     strike: step(poses.StrikeExtended, { hold: 2 }),
-    hit: { definition: InteractionId.Airborne, anchor: 52 },
+    hit: { definition: InteractionId.Airborne, contactAhead: 52 },
     missShift: -4,
     follow: [
       { frame: step(poses.StrikeExtended, { hold: 3 }) },
@@ -149,7 +146,7 @@ export const moves = {
   forwardStrike: {
     lungeShift: 4,
     strike: step(poses.StrikeExtended, { hold: 2 }),
-    hit: { definition: InteractionId.Linked, anchor: 52 },
+    hit: { definition: InteractionId.Linked, contactAhead: 52 },
     pullBackShift: -4,
     extension: step(poses.StrikeExtended, { hold: 4 }),
     recoilShift: -20,
@@ -165,7 +162,7 @@ export const moves = {
     reach: step(poses.OverheadReach, { hold: 2 }),
     punchShift: 10,
     punch: step(poses.AirPunch, { hold: 2 }),
-    hit: { definition: InteractionId.Forward, anchor: 44 },
+    hit: { definition: InteractionId.Forward, contactAhead: 44 },
     hitCue: SoundCueId.LowHit,
     followThrough: step(poses.AirPunch, { hold: 2 }),
     settle: READY_ON_GROUND,
@@ -173,7 +170,7 @@ export const moves = {
   combinationStrike: {
     strikeCue: SoundCueId.Punch,
     strike: step(poses.ShortPunch),
-    hit: { definition: InteractionId.Stagger, anchor: 44 },
+    hit: { definition: InteractionId.Stagger, contactAhead: 44 },
     followThrough: [
       step(poses.ShortPunch, { hold: 2 }),
       step(poses.Ready, { hold: 2 }),
@@ -196,7 +193,7 @@ export const moves = {
       step(poses.FlyingKick),
       step(poses.FlyingKick, { shift: -3 }),
     ],
-    hit: { definition: InteractionId.Light, anchor: null },
+    hit: { definition: InteractionId.Light, contactAhead: null },
     descent: [
       step(poses.JumpRaised, { shift: 8 }),
       step(poses.JumpRaised, { shift: -6 }),
@@ -231,7 +228,7 @@ export const moves = {
   /** Held strike that swings again for as long as the player keeps the command. */
   repeatedStrike: {
     strike: step(poses.StrikeExtended),
-    hit: { definition: InteractionId.HeldStrike, anchor: 48 },
+    hit: { definition: InteractionId.HeldStrike, contactAhead: 48 },
     missSettle: READY_ON_GROUND,
     swingShift: 18,
     swingBackShift: -18,
@@ -253,7 +250,7 @@ export const moves = {
   heldLinkedStrike: {
     lungeShift: 4,
     strike: step(poses.StrikeExtended, { stop: true }),
-    hit: { definition: InteractionId.Transform, anchor: 50 },
+    hit: { definition: InteractionId.Transform, contactAhead: 50 },
     grab: step(poses.StrikeExtended, { hold: 2 }),
     recoilShift: -20,
     recoil: step(poses.StrikeRecoil, { hold: 2 }),

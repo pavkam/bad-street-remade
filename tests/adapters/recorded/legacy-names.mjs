@@ -1,7 +1,7 @@
 import { EntityKind } from '../../../dist/game/entities/kinds.js';
 import { RECORDED_HITS } from './hit-numbers.mjs';
 import { recordedNames } from './kind-numbers.mjs';
-import { recordedYOffsets } from './recorded-offsets.mjs';
+import { recordedAuthoring } from './recorded-authoring.mjs';
 import { recordedSelectors } from './recorded-selectors.mjs';
 
 // The names the authored tables had before moves, hits and exports dropped their actor's name
@@ -371,7 +371,7 @@ export async function legacyMoves(module) {
     exportName,
     recordedNames(
       recordedSelectors(
-        recordedYOffsets(
+        recordedAuthoring(
           Object.fromEntries(
             Object.entries(moves).map(([key, value]) => [keys[key] ?? key, value]),
           ),

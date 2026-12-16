@@ -6,7 +6,7 @@ import { step } from '../shared/frames.js';
 export const moves = {
   travelingImpact: {
     flight: step('thrownFirst', { speed: 18.0 }),
-    hit: { definition: InteractionId.ThrownObjectHit, anchor: null },
+    hit: { definition: InteractionId.ThrownObjectHit, contactAhead: null },
     hitCue: SoundCueId.Silence,
     expireCue: SoundCueId.Silence,
   },
