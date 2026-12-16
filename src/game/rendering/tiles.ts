@@ -82,17 +82,23 @@ export function drawScreenText(
   }
 }
 
-export function drawScore(state: TileContext, destination: number, score: Score): void {
+/** The tiles of a score: its digits, the leading zeros blank and the last place always shown. */
+export function scoreTiles(score: Score): number[] {
   let significant = false;
 
   const places = placesOf(score);
 
-  for (const [cursor, digit] of places.entries()) {
+  return places.map((digit, cursor) => {
     significant ||= digit !== 0;
-    writePrimaryTile(
-      state,
-      destination + cursor,
-      significant || cursor === places.length - 1 ? GlyphTile.digitZero + digit : GlyphTile.blank,
-    );
+
+    return significant || cursor === places.length - 1
+      ? GlyphTile.digitZero + digit
+      : GlyphTile.blank;
+  });
+}
+
+export function drawScore(state: TileContext, destination: number, score: Score): void {
+  for (const [cursor, tile] of scoreTiles(score).entries()) {
+    writePrimaryTile(state, destination + cursor, tile);
   }
 }

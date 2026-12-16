@@ -25,6 +25,7 @@ export class HudView {
 
   showScore(destination: number, score: Score): void {
     drawScore(this.game, destination, score);
+    this.game.renderer.hudShown.scores[destination === hudLayout.playerOne.score ? 0 : 1] = score;
   }
 
   /**
@@ -117,6 +118,13 @@ export class HudView {
 
   /** An empty gauge: the full row of segments in the filled ink, closed by the end cap. */
   showStaminaFrame(destination: number): void {
+    const { hudShown } = this.game.renderer;
+    const gauge =
+      destination === hudLayout.stamina.player ? hudShown.playerGauge : hudShown.opponentGauge;
+
+    gauge.framed = true;
+    gauge.filled = hudLayout.stamina.segments;
+
     for (let cell: number = hudLayout.stamina.segments; cell >= 0; cell--) {
       writePrimaryTile(
         this.game,
@@ -132,6 +140,13 @@ export class HudView {
     if (stamina > hudLayout.stamina.segments) {
       return;
     }
+
+    const { hudShown } = this.game.renderer;
+
+    (destination === hudLayout.stamina.player
+      ? hudShown.playerGauge
+      : hudShown.opponentGauge
+    ).filled = stamina;
 
     for (let cell = 0; cell < hudLayout.stamina.segments; cell++) {
       writeOverlayTile(
@@ -155,6 +170,8 @@ export class HudView {
       primaryTiles[rightCell] = GlyphTile.livesEnd;
       overlayTiles.fill(hudInk.filled, rightCell - lives, rightCell + 1);
     }
+
+    this.game.renderer.hudShown.lives[rightCell === hudLayout.playerOne.livesRight ? 0 : 1] = lives;
 
     for (const area of hudLayout.livesRedraw) {
       this.game.invalidateTiles(area);
