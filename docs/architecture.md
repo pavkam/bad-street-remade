@@ -12,7 +12,8 @@ The recorded fixtures and tapes still call a street a "level" or a "variant" and
 
 ```text
 index.html
-  └── BrowserGame  (src/game.ts)        DOM events, Canvas, Web Audio, the clock
+  └── BrowserGame  (src/game.ts)        DOM events, Web Audio, the clock
+        ├── CanvasPresenter  (src/canvas-presenter.ts)   the picture on the Canvas and its size
         └── BadstrGame  (src/game/controller.ts)   the session loop and key polling
               ├── flow/        title menu, stage play, attract demo
               ├── components   one GameComponents object holds every subsystem
@@ -26,7 +27,7 @@ index.html
               └── scenarios/             the streets' encounters, outside the engine
 ```
 
-`src/game.ts` is the only file that touches the page. Everything under `src/game/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `src/game/components.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
+`src/game.ts` and `src/canvas-presenter.ts` are the only files that touch the page. Everything under `src/game/` runs the same in a browser and in the Node tests, because it talks to the page through small interfaces (a clock, a presenter, a speaker, a key source). `src/game/components.ts` builds the subsystems; most classes take that `GameComponents` object and reach the others through it, so a class's dependencies are the `this.game.…` expressions in its body.
 
 ## How a frame is produced
 
@@ -40,7 +41,7 @@ flowchart TD
   panels --> frame["render the frame (controller.ts renderFrame)"]
   frame --> prep["render preparation (rendering/scene/render-preparation.ts)"]
   prep --> compose["scene composition (rendering/scene/frame.ts, compose.ts)"]
-  compose --> present["presenter: indices to RGBA on Canvas (game.ts, rendering/display.ts)"]
+  compose --> present["presenter: indices to RGBA on Canvas (canvas-presenter.ts, rendering/display.ts)"]
   present --> actors["next frame: advance animations, choose actions (actors/registry.ts, scheduler.ts)"]
   actors --> clock
 ```
@@ -51,7 +52,7 @@ flowchart TD
 4. **The actors, in slot order.** The entity pool holds five slots ([`pool.ts`](../src/game/entities/pool.ts)). Slots are visited from the highest down, and that order is part of the game: [`ActorRoster.prepareActions`](../src/game/actors/registry.ts) lets each live actor choose its next action, and [`ActorScheduler.advanceEntityActionFrames`](../src/game/actors/scheduler.ts) advances their animations. An actor is an instance of one class per kind, built by [`ActorRoster.create`](../src/game/actors/registry.ts) from the class its family names for the kind ([`families.ts`](../src/game/actors/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class.
 5. **Render preparation.** [`RenderPreparation`](../src/game/rendering/scene/render-preparation.ts) snapshots every entity's geometry, applies the pending horizontal motion, notes who fills each spot the edge mask shows and places the street prop. It is the bridge from game state to what will be drawn.
 6. **Scene composition.** [`SceneFrames`](../src/game/rendering/scene/frame.ts) advances the camera, scrolls the street's underlay with it and calls [`composePicture`](../src/game/rendering/scene/compose.ts), which draws the whole picture every frame: the HUD rows from the tile planes with the scene palette, the street from its panorama with the stage palette, then every entity's sprite over them, placed from the entity alone. What the picture keeps between frames is named: the invalidation union and the cells whose picture is held ([`held-cells.ts`](../src/game/rendering/scene/held-cells.ts)), what each sprite slot drew last frame, and the player's origin correction. [`renderer.ts`](../src/game/rendering/scene/renderer.ts) holds the shared state (tile planes, clip rectangle, layers). Both graphics profiles draw into one 320 × 200 picture of palette indices; [`raster/`](../src/game/rendering/raster) holds the CGA and EGA specifics (the dither, the ink table).
-7. **The presenter.** [`BrowserGame.present`](../src/game.ts) hands the index picture to [`decodeVideoFrame`](../src/game/rendering/display.ts), which maps indices to RGBA, and puts the result on the Canvas. Sound requests go to [`web-audio-speaker.ts`](../src/game/audio/web-audio-speaker.ts) in the same order they were made.
+7. **The presenter.** [`CanvasPresenter.present`](../src/canvas-presenter.ts) (called by `BrowserGame.present`) hands the index picture to [`decodeVideoFrame`](../src/game/rendering/display.ts), which maps indices to RGBA, and puts the result on the Canvas. Sound requests go to [`web-audio-speaker.ts`](../src/game/audio/web-audio-speaker.ts) in the same order they were made.
 
 Frames outside play (the title, the high-score entry, the attract demo, the stage cards) use the same loop through [`waitWithSceneUpdates`](../src/game/controller.ts) and the other flows in [`src/game/flow`](../src/game/flow).
 
