@@ -21,7 +21,8 @@ export const LURKER_KIND = 'lurker';
 export const PEBBLE_KIND = 'pebble';
 export const LURKER_PRESET = 'lurker';
 export const PEBBLE_PRESET = 'pebble';
-export const PEBBLE_HIT = 'pebble';
+const PEBBLE_HIT = 'pebble';
+
 export const POUNCE_HIT = 'pounce';
 /** The Lurker's own sound (examples/lurker/sounds/lurker-pounce.score). */
 export const POUNCE_CUE = 'lurker-pounce';
@@ -29,7 +30,7 @@ export const POUNCE_CUE = 'lurker-pounce';
 export const TUMBLE = 'tumble';
 
 /** What decides the Lurker's choices (a family from outside brings its own values). */
-export const lurkerTuning = {
+const lurkerTuning = {
   /** He pounces again at once instead of crawling on. */
   pounceAgainPercent: 40,
   /** He throws a pebble when the player is closer than this (world units). */
