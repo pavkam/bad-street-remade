@@ -247,7 +247,10 @@ function sharedCounters(game) {
     kinds?.effect.verticalPhase ?? pool.verticalPhase,
     kinds?.effect.facingSnapshot ?? pool.facingSnapshot,
     kinds?.gorilla.linkedCommandBypass ?? pool.linkedCommandBypass,
-    kinds?.granny.throwChancePercent ?? pool.grannyThrowChancePercent,
+    // The original's threshold a draw must reach: 200 less twice the chance in percent.
+    kinds
+      ? 200 - 2 * kinds.granny.throwChancePercent
+      : (pool.rewardThreshold ?? 200 - 2 * pool.grannyThrowChancePercent),
   ];
 }
 
