@@ -10,7 +10,7 @@ import {
   SpawnBehavior,
 } from '../action.js';
 import { Facing } from '../../entities/motion-rules.js';
-import type { ActorSequence } from '../actor.js';
+import type { ActorSequence, BehaviorFactory } from '../actor.js';
 import { CombatantActor } from '../combatant.js';
 
 /** What decides this enemy's choices (see `GameParameters.enemies`). */
@@ -182,9 +182,12 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *fastApproach(): ActorSequence {
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.fastAttack(),
-    });
+    yield* this.chase(() => this.fastAttack());
+  }
+
+  /** Walks fast towards the player, facing it before every stride, and strikes with `attack` once in reach. */
+  protected *chase(attack: BehaviorFactory): ActorSequence {
+    this.react('interruptible', () => this.isPlayerWithinStageReach(), { create: attack });
 
     for (;;) {
       this.face('linked');
@@ -251,14 +254,7 @@ export class MafiosoActor extends CombatantActor {
   }
 
   protected *repeatedApproach(): ActorSequence {
-    this.react('interruptible', () => this.isPlayerWithinStageReach(), {
-      create: () => this.repeatedAttack(),
-    });
-
-    for (;;) {
-      this.face('linked');
-      yield* this.fastWalk();
-    }
+    yield* this.chase(() => this.repeatedAttack());
   }
 
   protected *repeatedAttack(): ActorSequence {
