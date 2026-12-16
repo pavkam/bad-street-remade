@@ -73,7 +73,7 @@ for (const graphics of ['cga', 'ega']) {
         if (name === 'stage.frame.after' && ++frames === 5) {
           session.active.lives = 1;
           entities.player.health = 0;
-          scoresBefore = structuredClone(highScores.entries);
+          scoresBefore = structuredClone(highScores.table.rows);
 
           if (insert) {
             setScore(session.active, 0x99_9999);
@@ -91,9 +91,9 @@ for (const graphics of ['cga', 'ega']) {
           assert.equal(typed, insert ? keys.length : 0);
 
           if (insert) {
-            assert.deepEqual(nameTilesOf(highScores.entries[0].name), [18, 19, 21]);
+            assert.deepEqual(nameTilesOf(highScores.table.rows[0].name), [18, 19, 21]);
           } else {
-            assert.deepEqual(highScores.entries, scoresBefore);
+            assert.deepEqual(highScores.table.rows, scoresBefore);
           }
 
           return true;

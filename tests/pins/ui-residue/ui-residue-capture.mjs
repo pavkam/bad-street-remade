@@ -1,5 +1,6 @@
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
+import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
 import { STREET_LINE_ROW } from '../../../dist/game/entities/pool.js';
@@ -187,7 +188,7 @@ async function highScores() {
         points,
         name,
         result,
-        game.highScores.entries.map(({ score, name: letters }) => [
+        rowsWithSpare(game.highScores.table).map(({ score, name: letters }) => [
           entryScoreOf({ score }),
           nameTilesOf(letters),
         ]),

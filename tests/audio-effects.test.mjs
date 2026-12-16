@@ -70,7 +70,7 @@ for (const [index, expected] of expectedTraces.entries()) {
     for (let tick = 0; tick < 64; tick++) {
       game.audio.advanceStep();
       game.audio.advanceStep();
-      const { voice, frequencyHz } = game.speaker.renderTick({
+      const { voice, frequencyHz } = game.audio.refreshSpeaker({
         playTone() {},
         playNoise() {},
         silence() {},
