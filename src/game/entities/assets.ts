@@ -32,8 +32,8 @@ interface RoomOutcome {
 }
 
 /**
- * What a spawn did: 'spawned' an actor; 'dropped' the request (the slot already holds an actor, or the
- * size is one that is dropped when there is no room: the street's script goes on); or must 'retry'
+ * What a spawn did: 'spawned' an actor; 'dropped' the request (its size is one that is dropped when
+ * there is no room: the street's script goes on); or must 'retry'
  * (there is no room yet and the size waits for it: the script waits).
  */
 type SpawnResult = 'spawned' | 'dropped' | 'retry';
@@ -166,11 +166,13 @@ export class EntityAssets {
 
     const role = definition.role;
 
-    actor.health = definition.health;
-
     if (actor.standing !== undefined) {
-      return 'dropped';
+      throw new RangeError(
+        `Slot ${String(actor.slot)} holds an actor; a spawn takes a free slot (the pool's searches)`,
+      );
     }
+
+    actor.health = definition.health;
 
     // The player only ever stands in the first slot (PLAYER_SLOT). Another actor may take that slot
     // while no player lives, so the reverse is not checked.

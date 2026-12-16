@@ -73,7 +73,7 @@ export function captureEntityResidue() {
       actor.spawnPreset = presetOfNumber(random(22));
     }
 
-    const found = pool.entities.findFreeEntity();
+    const found = pool.entities.highestFreeEntity();
     const free = found === undefined ? { found: false } : { found: true, slot: found.slot };
 
     // The original search also returned the slot's role byte; the fixture digest includes the high-bit

@@ -83,7 +83,7 @@ export interface EncounterContext {
   readonly camera: Pick<StreetCamera, 'hasPassedColumn'>;
   readonly entities: Pick<
     EntityPool,
-    'findSpawnEntity' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
+    'lowestFreeEntityWithRoom' | 'countActiveEntitiesAndPresetMatches' | 'enemies' | 'items'
   >;
   readonly entityAssets: Pick<EntityAssets, 'initializeEntityFromDescriptor'>;
   readonly session: Pick<PlayerSession, 'active'>;
@@ -162,7 +162,7 @@ export class Encounter extends Script<boolean> {
 
   private spawnPlayer(): ScriptSignal {
     return this.retry(() => {
-      const free = this.game.entities.findSpawnEntity();
+      const free = this.game.entities.lowestFreeEntityWithRoom();
 
       if (free === undefined) {
         return ScriptSignal.Wait;
@@ -193,7 +193,7 @@ export class Encounter extends Script<boolean> {
     const command = options.behavior ?? SpawnBehavior.Default;
 
     return this.retry(() => {
-      const free = this.game.entities.findSpawnEntity();
+      const free = this.game.entities.lowestFreeEntityWithRoom();
       let accepted = false;
 
       if (free !== undefined) {
