@@ -90,7 +90,7 @@ function* playChargerStreet(scene) {
 
 const streets = new StreetRegistry([
   ...ORIGINAL_SCENARIOS,
-  { definition: chargerStreet, entries: ['opening'], play: playChargerStreet },
+  { definition: chargerStreet, play: playChargerStreet },
 ]);
 
 test('the full game plays the charger street with the charger family', async () => {
