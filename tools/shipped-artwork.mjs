@@ -114,11 +114,11 @@ function titlePicture(picture, file, size) {
  */
 export async function shippedArtwork(root, spriteFiles) {
   const load = (path) => import(pathToFileURL(join(root, 'dist', path)).href);
-  const [font, { Screen }, video] = await Promise.all([
+  const [font, { Screen }] = await Promise.all([
     load('game/ui/font.js'),
     load('game/rendering/screen.js'),
-    load('game/rendering/video-format.js'),
   ]);
+  const monochromeWidth = Screen.width * 2;
   const read = async (file) => new Uint8Array(await readFile(join(root, file)));
   const named = [...new Set(spriteFiles)].sort();
   const actual = await bitmapNames(join(root, SPRITE_FOLDER));
@@ -156,10 +156,10 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const splash = decodeIndexedPng(await read(SPLASH_FILE), SPLASH_FILE);
 
-  if (splash.width !== video.Picture.MonochromeWidth || splash.height !== video.Picture.Height) {
+  if (splash.width !== monochromeWidth || splash.height !== Screen.height) {
     throw new PictureError(
       SPLASH_FILE,
-      `The publisher splash must be ${String(video.Picture.MonochromeWidth)} x ${String(video.Picture.Height)}`,
+      `The publisher splash must be ${String(monochromeWidth)} x ${String(Screen.height)}`,
     );
   }
 
@@ -169,8 +169,8 @@ export async function shippedArtwork(root, spriteFiles) {
 
   const title = packer.add(
     titlePicture(decodeIndexedPng(await read(TITLE_FILE), TITLE_FILE), TITLE_FILE, {
-      width: video.Picture.Width,
-      height: video.Picture.Height,
+      width: Screen.width,
+      height: Screen.height,
     }),
   );
 

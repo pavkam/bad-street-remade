@@ -1,5 +1,5 @@
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { PictureError } from './indexed-png.mjs';
 
 /** The palette index that draws nothing, in every picture that has holes (sprites). */
@@ -9,16 +9,16 @@ export const TRANSPARENT_INDEX = 255;
 export const PALETTE_COLOURS = 256;
 
 /**
- * The palette every picture file carries, as 0xRRGGBB by index: the game's sixteen colours first
- * (their order is the game's, which the original's pictures and the recordings number), the rest
- * unused until the game draws with more.
+ * The palette every picture file carries, as 0xRRGGBB by index, read from
+ * `assets/graphics/palette.json`: the file the game and the tools both read, so that no tool of the
+ * build needs the game to be built first.
  */
 export async function gamePalette(root) {
-  const { GAME_RGB } = await import(
-    pathToFileURL(join(root, 'dist/game/rendering/video-format.js')).href
+  const { colours } = JSON.parse(
+    await readFile(join(root, 'assets/graphics/palette.json'), 'utf8'),
   );
 
-  return [...GAME_RGB, ...new Array(PALETTE_COLOURS - GAME_RGB.length).fill(0)];
+  return colours.map(({ rgb }) => Number.parseInt(rgb.slice(1), 16));
 }
 
 /** The colours the game draws with so far: indices 0 to 15 (the rest of the palette is unused). */

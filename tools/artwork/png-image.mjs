@@ -6,6 +6,12 @@ import { gamePalette } from '../game-palette.mjs';
 const directory = new URL('../../assets/graphics/panoramas/', import.meta.url);
 export const street = JSON.parse(readFileSync(new URL('grey-stoops.json', directory)));
 const palette = await gamePalette(new URL('../../', import.meta.url).pathname);
+// The sixteen colours in the order the DOS pictures and the reference run number them.
+const FILE_RGB = [
+  0x000000, 0x0000aa, 0x00aa00, 0x00aaaa, 0xaa0000, 0xaa00aa, 0xaa5500, 0xaaaaaa, 0x555555,
+  0x5555ff, 0x55ff55, 0x55ffff, 0xff5555, 0xff55ff, 0xffff55, 0xffffff,
+];
+const GAME_RGB = palette.slice(0, FILE_RGB.length);
 
 /** The pixels of a panorama picture: the game's palette indices, row by row. */
 export function readImage(filename, bounds) {
@@ -18,6 +24,20 @@ export function readImage(filename, bounds) {
   assert.equal(height, bounds.height, filename);
 
   return Buffer.from(pixels);
+}
+
+/**
+ * The original's own numbering of a picture's colours (the order the DOS pictures and the reference
+ * run give them: black, blue, green, ...), for comparing a panorama picture with what the original
+ * drew. A game colour shown twice (the second light red) is the one file colour.
+ */
+export function fileColours(pixels) {
+  return Buffer.from(pixels, (pixel) => FILE_RGB.indexOf(GAME_RGB[pixel]));
+}
+
+/** The game's index of each colour of the original's numbering: the first slot that shows it. */
+export function gameIndices(pixels) {
+  return Buffer.from(pixels, (pixel) => GAME_RGB.indexOf(FILE_RGB[pixel]));
 }
 
 export function writeImage(filename, width, height, pixels) {
