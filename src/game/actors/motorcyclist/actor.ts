@@ -12,15 +12,14 @@ export class MotorcyclistActor extends EffectActor {
   override impactResponse(impact: Impact): ActionSelection | undefined {
     switch (impact) {
       case Impact.Light:
-        return this.select(this.impact.bind(this), 'impact:Light', {
-          interruption: Interruption.ByNothing,
-        });
+        return this.select(this.impact.bind(this), 'impact:Light');
       default:
         return super.impactResponse(impact);
     }
   }
 
   protected *impact(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.impact;
 
     this.sound(move.impactCue);

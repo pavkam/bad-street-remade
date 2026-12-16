@@ -13,9 +13,7 @@ import type { ScriptSequence } from '../../scripting.js';
 export class FlyingHeartActor extends EffectActor {
   /** A heart is only ever launched to be collected (the scalper's `SpawnBehavior.Collectable`). */
   override initialBehavior(): ActionSelection {
-    return this.select(this.collectableApproach.bind(this), 'spawn:Collectable', {
-      interruption: Interruption.ByNothing,
-    });
+    return this.select(this.collectableApproach.bind(this), 'spawn:Collectable');
   }
 
   /** The pickup bobs up and down until the player touches it (true) or the bobbing runs out. */
@@ -38,6 +36,7 @@ export class FlyingHeartActor extends EffectActor {
   }
 
   protected *collectableApproach(): ActorSequence {
+    this.setInterruption(Interruption.ByNothing);
     const move = moves.collectableApproach;
 
     this.game.renderer.drawPropWithSingleLines();
