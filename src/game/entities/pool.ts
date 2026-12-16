@@ -146,7 +146,7 @@ export enum Interruption {
  */
 export const LinkedState = {
   /**
-   * The attacker has let go of its target. RULE (play reaches both, traced on #930: 40 against 8 tests
+   * The attacker has let go of its target. RULE (play reaches both: 40 against 8 tests
    * of a transformed victim over every tape): a transformed victim of a released attacker leaves its
    * fight cloud as it is; one whose attacker has gone on to a new action (Idle) first restores its artwork.
    */
@@ -198,7 +198,7 @@ export interface Entity {
    * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
    * no size held and the row at the floor; the freeing writes only the role and the standing).
    */
-  onFloorLine: boolean;
+  onFloorRow: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: string | undefined;
   /** What the last render step left of this entity: what the hits and placement read. */
@@ -270,7 +270,7 @@ export function linkedOf(entity: Entity): Entity {
 
 /**
  * The five records in their starting state, which is also the state a session starts in: the session's
- * reset ran once, on a pool just built, and left every field as it stands here (traced on #1037 over
+ * reset ran once, on a pool just built, and left every field as it stands here (traced over
  * 106 sessions); nothing read a record's role or artwork between the construction and that reset
  * or from it to the stage's first clearing of the slots. Each shows `startingPose`.
  */
@@ -289,7 +289,7 @@ function startingEntities(startingPose: Pose): Entity[] {
     y: 0,
     facing: Facing.Right,
     standing: standingOf(ActorSize.Tall, 0),
-    onFloorLine: false,
+    onFloorRow: false,
     spawnPreset: undefined,
     seen: { pose: startingPose, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.

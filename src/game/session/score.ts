@@ -14,7 +14,7 @@ const SECONDS_PER_HUNDRED = DECIMAL_BASE ** 2;
  * follows is worth `timeBonus.extraLifePoints` more.
  *
  * Verified original behaviour (executable's time-bonus loop; see tests/pins/time-bonus/time-bonus-cases.mjs),
- * where both came from redrawing the lives bar. Approved departure (Alex, 2026-12-16, task #734): in
+ * where both came from redrawing the lives bar. Approved departure (Alex, 2026-12-16): in
  * the original player two's extra points were 7,300 and left a stray digit glyph in the score; both
  * players get player one's 5,000. tests/score-places.test.mjs proves the rest over every score and award.
  */

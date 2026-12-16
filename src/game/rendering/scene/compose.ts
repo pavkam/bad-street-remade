@@ -73,7 +73,7 @@ function playerOriginCorrection(renderer: SceneRenderer, player: Entity, empty: 
 
   if (origin.pose !== player.shownPose) {
     origin.pose = player.shownPose;
-    origin.correction = player.onFloorLine ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
+    origin.correction = player.onFloorRow ? PLAYER_POSE_ORIGIN_CORRECTION : 0;
   }
 
   if (empty) {
