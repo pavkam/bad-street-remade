@@ -78,10 +78,11 @@ export function hit(
     readonly height: number | HeightRange;
     readonly near: number;
     readonly far: number;
+    /** The health the blow costs its target; none if omitted. */
+    readonly damage?: number;
   },
-  damage = 0,
 ): HitDefinition {
-  return { impact, ...reach, damage };
+  return { impact, damage: 0, ...reach };
 }
 
 /** A hit as the geometry code reads it: signed world units; the sums they enter wrap where they are made. */
