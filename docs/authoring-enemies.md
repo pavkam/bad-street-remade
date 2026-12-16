@@ -55,7 +55,9 @@ The sources are listed below; tests import the same modules from the built `dist
 
 ## Tuning an enemy
 
-What an enemy decides by chance, and how many laps it patrols, is written in its own `src/game/actors/<family>/tuning.ts` as one `tuning` object grouped by the move it governs (see `mafioso/tuning.ts`), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is. What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
+What an enemy decides by chance, and how many laps it patrols, is written in its own `src/game/actors/<family>/tuning.ts` as one `tuning` object grouped by the move it governs (see `mafioso/tuning.ts`), never as a number in the actor's code. Odds are percent: `this.chance(45)` is true in 45 rolls of a hundred, and the doc of each field says what happens when it is.
+
+What every fighter shares (the health and score of each hit reaction, the skid and fall arcs, the jump's momentum) is in `src/game/parameters.ts`, pinned by `tests/parameters.test.mjs`. The shared repeat counter `sharedCountLeft(passes)` takes the true number of passes.
 
 ## 1. Poses
 
@@ -120,7 +122,11 @@ const HOPPER = {
 
 ### Artwork and entry positions
 
-A kind's `artwork` is its footprint in the field the enemies are drawn into: two halves side by side, each with an upper and a lower part. At most two enemies can be on screen at once (the original's own limit: it counts the holders of shared artwork before it looks for a free slot, and refuses a third), and two footprints can share the field only when no half-and-part is in both. A spawn that finds no room waits or is dropped, by the rule below (section 7). The variants a kind can choose (`ArtworkVariant`, `src/game/entities/artwork-rules.ts`):
+A kind's `artwork` is its footprint in the field the enemies are drawn into: two halves side by side, each with an upper and a lower part.
+
+At most two enemies can be on screen at once (the original's own limit: it counts the holders of shared artwork before it looks for a free slot, and refuses a third), and two footprints can share the field only when no half-and-part is in both. A spawn that finds no room waits or is dropped, by the rule below (section 7).
+
+The variants a kind can choose (`ArtworkVariant`, `src/game/entities/artwork-rules.ts`):
 
 - `LowerLeft` / `LowerRight`: the ordinary enemy sprite on the lower half, in two twins so two such enemies can share the screen (the mafioso, granny, gorilla, bulldog, karate guy and fatty use them; the allocator takes the right twin when the left is taken).
 - `TallLeft` / `TallRight`: the same for tall, narrow sprites (the basket baller).
@@ -146,7 +152,9 @@ The tile numbers are bookkeeping only for the edge mask (`artworkCells`); the br
 
 ## 2. Moves
 
-Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates. Pose anchors, hurt boxes and drawn sizes describe the bitmap and stay in its pixels.
+Units, stated once (`src/game/units.ts`): distances are world units (a scene column is two); `hold` is in game updates (fifty a second); `speed` is world units per update; `shift` is in rows, and `shiftBefore` in world units. Times thought of in seconds (an enemy's `timeoutSeconds`) are written in seconds and must be a whole number of updates.
+
+Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolution the pictures are drawn at (section 1).
 
 A move is a named list of steps. `step(pose, { hold, shift, ground, speed, stop })` shows a pose for `hold` updates (1 if omitted), raised by `shift` rows, dropped to ground level with `ground`, with the sideways speed set by `speed` or halted by `stop`; otherwise the actor keeps its speed. `playSteps(steps)` in `CombatantActor` plays a list of `ShiftedFrame`s. In the examples `poses` is the sheet's poses (`import { sheet } from '.../actors/mafioso/poses'; const poses = sheet.poses`), and `step` comes from `src/game/actors/shared/frames.ts`. From
 `src/game/actors/mafioso/moves.ts`:
@@ -208,8 +216,8 @@ A hit is what an attack reaches and does. A family declares it signed, in `hits`
   `approachLands`) shows where a hit lands on a pose and whether a walker at a given speed can
   step over its window; the attacker may be any entity, a thrown object included.
 - Write the numbers signed, as above. `interactionsOf(families)` hands them on as the engine reads them (`InteractionDefinition`:
-  the same signed world units; the sums they enter wrap where they are made, so `-10` and `502` are the same reach) and the built-in `HITS`
-  table in `src/game/actors/interactions.ts` goes the same way through `INTERACTION_TABLE`.
+  the same signed world units; the sums they enter wrap where they are made, so `-10` and `502` are the same reach) and the shipped hits
+  (`interactionsOf(FAMILIES)`) go through the same `interactionTable` in `src/game/actors/interactions.ts`.
 - A behaviour strikes with `this.strike({ definition: BRAWLER_HIT })`: `definition` is the hit's name; an optional `anchor` names the
   linked entity's anchor the reach is measured from instead of the actor's own.
 - The hit's name is its key in `interactionsOf(families)`; the struck actor remembers the hit that struck it.
@@ -288,7 +296,9 @@ injects its random source and the replays rely on the order of draws.
 
 ### Throwing something
 
-An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.launch(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the thrown thing's artwork cannot share the screen, and the throw then does not happen, so branch on it as the mafioso does. A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
+An enemy that throws names the thrown thing as a `LinkedSpawn` (section 2) and calls `this.launch(linkedSpawn)` in its behaviour; it returns `false` when there is no free slot (see Terms) or the thrown thing's artwork cannot share the screen, and the throw then does not happen, so branch on it as the mafioso does.
+
+A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `preset` is its spawn preset, and the existing ones are in `SpawnPreset` (`src/game/entities/spawn-presets.ts`). Two behave differently, so pick by reading their class:
 
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
 - `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
@@ -305,7 +315,15 @@ class SparkActor extends ProjectileActor {
 // moves.spark = { flight: step(pose, { speed: 14 }), hit: { definition, anchor: null }, hitCue, expireCue }
 ```
 
-`ProjectileActor` (`src/game/actors/props/projectile-actor.ts`) is a thing thrown straight ahead, and the granny's purse and the invisible projectile are the same code. It locks the action so nothing the player does redirects or stops it, shows `flight` each update (its `speed` is how fast it flies) until the `hit` lands, where it sounds `hitCue` and goes, and removes itself with `expireCue` when it reaches the screen edge; without that the Spark would fly on for ever. `ProjectileActor` extends `EffectActor` (`src/game/actors/effect.ts`), the base for things that are not fighters. A projectile that flies another way (the ball's random height, the banana's alternating faces) extends `EffectActor` and writes its own loop. The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`. Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior`; `Default` is the plain one.
+`ProjectileActor` (`src/game/actors/props/projectile-actor.ts`) is a thing thrown straight ahead, and the granny's purse and the invisible projectile are the same code.
+
+It locks the action so nothing the player does redirects or stops it, shows `flight` each update (its `speed` is how fast it flies) until the `hit` lands, where it sounds `hitCue` and goes, and removes itself with `expireCue` when it reaches the screen edge; without that the Spark would fly on for ever.
+
+`ProjectileActor` extends `EffectActor` (`src/game/actors/effect.ts`), the base for things that are not fighters. A projectile that flies another way (the ball's random height, the banana's alternating faces) extends `EffectActor` and writes its own loop.
+
+The kind is registered as in section 6, with its own sheet (or a shipped kind's, `sheet: EntityKind.FlyingHeart`) and its artwork variant: a prop's variant is `ArtworkVariant.Prop`, **of which only one can be on screen at a time** (a bomb, a heart, a blade and every other prop share it), so a thrower whose projectile is still flying cannot throw a second one and `launch` returns `false`.
+
+Its preset enters `ENTER_AT_OWNER`: the thrown thing is placed by the `xOffset` and `yOffset` of the `LinkedSpawn`, not by an entry position. The spawn's `behavior` is one of the names in `SpawnBehavior`; `Default` is the plain one.
 
 ### What `Actor` offers
 
@@ -315,7 +333,9 @@ All enemy families share one base class, `Actor` (`src/game/actors/actor.ts`), r
 
 - **Hooks:** `initialBehavior`, `impactResponse`, `signalResponse`, `deathResponse`, `timeoutResponse`.
 
-`initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take. A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves one out silently lands and refreshes when it happens, so a family that can be hit must write `impactResponse`.
+`initialBehavior(mode)` is what the enemy does when it appears. The other four answer a hit, a signal from another actor (a blast, a throw release), the loss of all stamina and the stage timer running out; each returns the action to take.
+
+A `CombatantActor` supplies all four; an `Actor` or `EffectActor` that leaves one out silently lands and refreshes when it happens, so a family that can be hit must write `impactResponse`.
 
 **Verbs** (you call them from a behaviour; one line each, grouped by what they do). A verb returns nothing, or a flag, unless it says it returns a scheduling signal to `yield`.
 
@@ -482,7 +502,11 @@ These come from the original and are covered by replays and the reference. They 
 
 ## What the bitmaps can and cannot tell
 
-A pose's drawn width and height come from its bitmap (scaled to world units). The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`). Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line. `bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
+A pose's drawn width and height come from its bitmap (scaled to world units). The other fields cannot: every sprite bitmap is cropped to its opaque pixels, so its opaque bounding box is the whole bitmap (`tests/pose-bitmaps.test.mjs`).
+
+Over the 128 non-blank poses, `hurt.near`/`far`/`floor`/`ceiling`, `anchor`, `bearing` and `bottomInset` match no function of the picture (the nearest, `ceiling` against the bitmap's rows, is off by one to three rows in most poses and exact in 7), so they are authored: a hurt box is narrower and lower than the art, the anchor is the body's origin, and the bearing and inset place the picture against the ground line.
+
+`bearing` and `bottomInset` are zero in 86 and 106 of the 128 poses, which is why a declaration omits them.
 
 ## What an actor may use of the game
 
