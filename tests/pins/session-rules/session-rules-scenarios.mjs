@@ -332,7 +332,8 @@ async function highScoreInsertion() {
           {
             renderFrame: async () => {},
             loadScene: (color) => game.scenes.loadSceneResourceAndResetViewport(color),
-            waitWithSceneUpdates: async () => ++waits === 5 && waitsReturn,
+            waitWithSceneUpdates: async () =>
+              ++waits === 5 && waitsReturn ? 'to-menu' : 'continue',
             checkAttractExit: async () => false,
             pollKey: () => undefined,
             readNameKey: () => undefined,
@@ -347,7 +348,7 @@ async function highScoreInsertion() {
           attract,
           score,
           waitsReturn,
-          result,
+          { returnToMenu: result.step === 'to-menu', inserted: result.inserted },
           waits,
           scoreOf(session.active),
           rowsWithSpare(highScores.table).map(entryScoreOf),

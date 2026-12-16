@@ -60,13 +60,17 @@ export class AttractDemo {
     const state = this.game.components;
 
     // The demo's points are nobody's: its table ranks nothing.
-    if ((await state.highScores.runHighScoreScreen(this.game.highScores, undefined)).returnToMenu) {
+    if (
+      (await state.highScores.runHighScoreScreen(this.game.highScores, undefined)).step ===
+      'to-menu'
+    ) {
       return;
     }
 
     for (let remaining = GameParameters.attractDemo.exitWaits; remaining > 0; remaining--) {
       if (
-        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ||
+        (await this.game.waitWithSceneUpdates(GameParameters.highScores.waitUpdates)) ===
+          'to-menu' ||
         this.game.readFire()
       ) {
         return;

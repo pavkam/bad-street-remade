@@ -10,6 +10,7 @@ import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
 
 import type { Street } from './streets/street.js';
+import type { FlowStep } from './session/players.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
@@ -192,20 +193,20 @@ export class BadstrGame {
     } while (remaining !== 0);
   }
 
-  /** Draw frames for the updates, polling for the key that skips the wait; whether it was pressed. */
-  async waitWithSceneUpdates(delay: number): Promise<boolean> {
+  /** Draw frames for the updates, polling for the key that leaves; 'to-menu' when it was pressed. */
+  async waitWithSceneUpdates(delay: number): Promise<FlowStep> {
     let remaining = delay;
 
     do {
       if (this.pollKey() === '1') {
-        return true;
+        return 'to-menu';
       }
 
       await this.renderFrame();
       remaining = updatesLeftAfterFrame(remaining);
     } while (remaining !== 0);
 
-    return false;
+    return 'continue';
   }
 
   /** Present bundled opening artwork in the original order before entering the menu loop. */

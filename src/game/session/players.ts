@@ -159,9 +159,7 @@ export class PlayerSession {
 
     if (mode.kind === 'attract') {
       this.active.streetId = FIRST_STREET;
-    }
-
-    if (this.mode.kind !== 'attract') {
+    } else {
       this.activePlayerOrdinal = PlayerOrdinal.First;
       this.clock.secondsRemaining = 0;
 
