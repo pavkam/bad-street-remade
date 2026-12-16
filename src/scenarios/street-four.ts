@@ -39,10 +39,7 @@ export const fourthStreet = street({
   id: 4,
   nextId: 5,
   timeLimitSeconds: 150,
-  // World units (before the margin) within which enemies act on the player.
-  // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
-  fastMomentum: false,
   strikes: { family: 'heldLinked', sweep: true },
   panorama: 'brick-shopfronts',
   checkpoints: [

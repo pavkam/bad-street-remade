@@ -28,10 +28,7 @@ export const secondStreet = street({
   id: 2,
   nextId: 3,
   timeLimitSeconds: 150,
-  // World units (before the margin) within which enemies act on the player.
-  // The second and third streets engage from 60 units.
   enemyReach: 60,
-  fastMomentum: false,
   strikes: { family: 'repeated', sweep: true },
   panorama: 'brick-rowhouses',
   checkpoints: [

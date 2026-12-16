@@ -27,7 +27,6 @@ export function lurkerStreet(lurkers: ActorFamily, id: number, nextId: number): 
     nextId,
     timeLimitSeconds: 90,
     enemyReach: 60,
-    fastMomentum: false,
     strikes: { family: 'combination', sweep: true },
     panorama: 'brick-rowhouses',
     checkpoints: [

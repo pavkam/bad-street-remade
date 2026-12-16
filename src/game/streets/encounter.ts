@@ -134,7 +134,7 @@ export class Encounter extends Script<boolean> {
     }
   }
 
-  /** Checkpoints remain per-player session progress while encounter ownership moves into levels. */
+  /** Earns the next restart point: the checkpoint is the player's, not the street's. */
   advanceCheckpoint(): void {
     this.game.session.active.checkpoint++;
   }

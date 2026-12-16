@@ -13,7 +13,6 @@ export function promenadeStreet(id: number, nextId: number, enemy?: EnemyCast): 
     nextId,
     timeLimitSeconds: 60,
     enemyReach: 60,
-    fastMomentum: false,
     strikes: { family: 'combination', sweep: true },
     panorama: 'grey-stoops',
     checkpoints: [

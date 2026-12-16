@@ -34,13 +34,13 @@ export interface Street {
   readonly id: number;
   readonly nextId: number;
   readonly timeLimitSeconds: number;
-  /** How close the player must be for an enemy of this street to act on it, in world units. */
+  /** How close the player must be, before the margin, for an enemy of this street to act on it, in world units. */
   readonly enemyReach: number;
   /**
    * Whether the player's jump momentum decays faster on this street (`GameParameters.jump.momentumDecay`:
    * 3 an update instead of 2), so a running jump carries less far. It does not touch enemies.
    */
-  readonly fastMomentum: boolean;
+  readonly fastMomentum?: boolean;
   /**
    * The strikes the player has here; undefined on a street where the attack buttons only recover
    * or react (the startup street). Stated on every street, so that one cannot be left out by mistake.

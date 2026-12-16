@@ -20,7 +20,6 @@ export const firstStreet = street({
   nextId: 2,
   timeLimitSeconds: 160,
   enemyReach: 54,
-  fastMomentum: false,
   strikes: { family: 'combination', sweep: true },
   panorama: 'grey-stoops',
   checkpoints: [
