@@ -1,6 +1,7 @@
 import { completionOfByte } from '../../adapters/stage-completion.mjs';
 import { hitResponseOf } from '../../adapters/recorded/dos-hit-response.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
+import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.mjs';
 // Serves present-frames.json: the frames presented and the sounds requested per scenario.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -75,6 +76,7 @@ export async function capture(graphics, script) {
   });
 
   withSceneryDraws(game.components);
+  withFrozenStageCard(game);
 
   await assert.rejects(game.run(), (error) => error === stop);
 

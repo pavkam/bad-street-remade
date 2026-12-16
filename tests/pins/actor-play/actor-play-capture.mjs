@@ -4,6 +4,7 @@ import { BadstrGame } from '../../../dist/game/controller.js';
 import { loadRuntimeArtwork } from '../../adapters/artwork.mjs';
 import { recordedEntity } from '../../adapters/recorded/recorded-entity.mjs';
 import { withSceneryDraws } from '../../adapters/recorded/dos-scenery-draws.mjs';
+import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.mjs';
 
 // Records, frame by frame, how the actors behave in whole games: a two-player game with
 // alternating turns, deaths, respawns and continues, and a one-player stage with held attacks while
@@ -90,6 +91,7 @@ async function play(graphics, seed, onBoundary) {
   });
 
   withSceneryDraws(game.components);
+  withFrozenStageCard(game);
 
   try {
     await game.run();
