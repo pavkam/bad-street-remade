@@ -6,7 +6,7 @@ import { type GameClock, MILLISECONDS_PER_SECOND } from './game/clock.js';
 import { NOMINAL_TICKS_PER_SECOND } from './game/units.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
-import type { Presentation } from './game/rendering/video-format.js';
+import type { Presentation } from './game/rendering/display.js';
 import { type GameKey, isGameKey } from './game/input/key-codes.js';
 import { typedCharacter } from './game/input/typed-character.js';
 

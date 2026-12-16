@@ -3,7 +3,7 @@ import { hudInk, hudLayout } from './hud-layout.js';
 import type { PlayerOrdinal } from '../session/player-ordinal.js';
 import { requiredAt } from '../encoding.js';
 import { Ink } from '../rendering/palette.js';
-import { TileGrid } from '../rendering/video-format.js';
+import { Screen } from '../rendering/screen.js';
 import type { Score } from '../session/score-value.js';
 import type { ScreenLine } from './screen-text.js';
 import type { TileContext, TileRectangle } from '../rendering/scene/repaint-box.js';
@@ -17,10 +17,10 @@ export interface DrawnLivesBar {
 /**
 /** The rectangle of one glyph cell of the tile grid, which a repaint asks for. */
 function cellRectangle(cell: number): TileRectangle {
-  const top = Math.floor(cell / TileGrid.Columns) * TileGrid.TileHeight;
-  const left = (cell % TileGrid.Columns) * TileGrid.SceneTileWidth;
+  const top = Math.floor(cell / Screen.tileColumns) * Screen.tileSize;
+  const left = (cell % Screen.tileColumns) * Screen.sceneTileWidth;
 
-  return { left, right: left + TileGrid.SceneTileWidth, top, bottom: top + TileGrid.TileHeight };
+  return { left, right: left + Screen.sceneTileWidth, top, bottom: top + Screen.tileSize };
 }
 
 /**
@@ -56,7 +56,7 @@ export class HudView {
     this.repaintChangedGlyphs(
       before,
       lines.flatMap((line) =>
-        line.glyphs.map((_, index) => origin + line.row * TileGrid.Columns + line.column + index),
+        line.glyphs.map((_, index) => origin + line.row * Screen.tileColumns + line.column + index),
       ),
     );
   }
@@ -124,8 +124,8 @@ export class HudView {
     this.game.renderer.backdrop.show(
       [
         {
-          column: at % TileGrid.Columns,
-          row: Math.floor(at / TileGrid.Columns),
+          column: at % Screen.tileColumns,
+          row: Math.floor(at / Screen.tileColumns),
           glyphs: this.game.renderer.hudShown.clockTiles(),
         },
       ],

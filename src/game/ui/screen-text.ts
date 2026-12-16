@@ -4,7 +4,7 @@ import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
 import { Ink, type SceneColor } from '../rendering/palette.js';
 import { SCORE_PLACES } from '../session/score-value.js';
-import { TileGrid } from '../rendering/video-format.js';
+import { Screen } from '../rendering/screen.js';
 
 /** What the live glyphs read of the game: the labels the menu and the HUD set before they draw. */
 export interface ScreenTextContext {
@@ -40,7 +40,7 @@ function width(...parts: TextPart[]): number {
 
 /** The column that centres `cells` glyphs, rounding a half cell to the right. */
 function centred(cells: number): number {
-  return Math.ceil((TileGrid.Columns - cells) / 2);
+  return Math.ceil((Screen.tileColumns - cells) / 2);
 }
 
 // ---- Live values -------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ function credits(
 
 /** The footer fills the bottom rows, each centred. */
 function footer(...texts: string[]): ScreenLine[] {
-  const firstRow = TileGrid.Rows - texts.length;
+  const firstRow = Screen.tileRows - texts.length;
 
   return texts.map((text, index) => line(centred(width(text)), firstRow + index, text));
 }
@@ -242,7 +242,7 @@ export const screenText = {
   // heads start at the name column on the row above the table.
   highScoreTitle: [
     line(
-      Math.floor((TileGrid.Columns - width('THE TOP TEN')) / 2),
+      Math.floor((Screen.tileColumns - width('THE TOP TEN')) / 2),
       highScoreTable.firstRow - TITLE_ROWS_ABOVE_TABLE,
       'THE TOP TEN',
     ),

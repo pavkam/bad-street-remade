@@ -1,5 +1,4 @@
 import { Screen } from './screen.js';
-import { Picture, TileGrid } from './video-format.js';
 
 /**
  * The layers of the picture, one palette index per entry, both 320 × 200. `video` is the
@@ -13,8 +12,8 @@ export interface VideoBuffers {
 }
 export function createVideoBuffers(): VideoBuffers {
   return {
-    backdrop: new Uint8Array(Picture.Pixels),
-    video: new Uint8Array(Picture.Pixels),
+    backdrop: new Uint8Array(Screen.pixels),
+    video: new Uint8Array(Screen.pixels),
   };
 }
 
@@ -30,7 +29,7 @@ export function keepBackdrop(buffers: VideoBuffers): void {
 
 /** Where a screen line starts in a layer. */
 export function lineOffset(line: number): number {
-  return line * Picture.Width;
+  return line * Screen.width;
 }
 
 /**
@@ -39,13 +38,33 @@ export function lineOffset(line: number): number {
  * the lines in a ring of video memory instead of moving them; nothing it drew depended on that.)
  */
 export function scrollStreetLines(buffers: VideoBuffers): void {
-  const kept = Picture.Width - TileGrid.PixelTileWidth;
+  const kept = Screen.width - Screen.tileSize;
 
-  for (let line = Screen.street.top; line < Picture.Height; line++) {
+  for (let line = Screen.street.top; line < Screen.height; line++) {
     const start = lineOffset(line);
 
-    const from = start + TileGrid.PixelTileWidth;
+    const from = start + Screen.tileSize;
 
     buffers.backdrop.copyWithin(start, from, from + kept);
   }
+}
+
+/** Copy a run of pixels between layers, or within one when the ranges are apart. */
+export function copyPixels(
+  source: Uint8Array,
+  destination: Uint8Array,
+  sourceOffset: number,
+  destinationOffset: number,
+  count: number,
+): void {
+  destination.set(source.subarray(sourceOffset, sourceOffset + count), destinationOffset);
+}
+
+export function fillPixels(
+  surface: Uint8Array,
+  offset: number,
+  count: number,
+  color: number,
+): void {
+  surface.fill(color, offset, offset + count);
 }
