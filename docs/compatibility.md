@@ -27,9 +27,9 @@ CGA and EGA are verified on exactly the paths below, each in both profiles. Both
 320 × 200 picture of palette indices (CGA 0 to 3, EGA 0 to 15) and the presenter maps indices to RGBA, so
 a claim is about the index picture and the explicit CGA dithering and EGA sprite-colour rules.
 
-- **Gameplay tapes**: all 42 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
-  observation for CGA and for EGA (84 recordings, 1,596 intervals of 32 frames, 49,882 gameplay frames in
-  total, 24,941 per profile). Pixels, state and random requests of each recording come from the original.
+- **Gameplay tapes**: all 44 tapes of the [coverage matrix](replay-coverage-matrix.md) have an original
+  observation for CGA and for EGA (88 recordings, 1,970 intervals of 32 frames, 61,776 gameplay frames in
+  total, 30,888 per profile). Pixels, state and random requests of each recording come from the original.
 - **Street camera**: 26 reachable level and checkpoint starts in both profiles
   ([calibration](../tests/replays/camera.md)).
 - **Title and splash**: both profiles.
@@ -58,7 +58,7 @@ only groups the classes.
 | Lost life after a checkpoint, restart from it | `death-4-cp1`, `death-5-cp1`, `death-6-cp1`, `death-10-cp2`                                                                | Original, through `extra.mjs`; clear prefix then released keys                                                              |
 | Deep death, Levels 8 and 9                    | `death-8-deep` (world column 174, checkpoints 1 and 2 earned), `death-9-deep` (column 236, checkpoints 1 and 2 earned)     | Original, through `extra.mjs`; best failed beam run, then `death.mjs` with `PREFIX_TAPE`                                    |
 
-23 tapes come from the tag, 19 were recorded later on the unmodified original by tooling in this repository
+23 tapes come from the tag, 21 were recorded later on the unmodified original by tooling in this repository
 ([observation format](../tools/reference/observations/README.md)). Existing records were never
 rewritten: the later tapes only added keys to `observations.json` and `random.json`.
 Checkpoint transitions that tag tapes already pass are asserted as landmarks in

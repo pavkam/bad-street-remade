@@ -4,7 +4,9 @@ import { Screen } from '../rendering/screen.js';
  * The one bridge between world space and screen space.
  *
  * World space is where actors live: `x` lies in a world 512 units wide that wraps, and a scene
- * column (two picture pixels, see `Screen`) is two units. Page space is the visible stretch of it:
+ * column (two picture pixels, see `Screen`) is two units. A street column is another thing: the
+ * tile the camera scrolls the scenery by (`Screen.tileSize`, 40 across the picture), which a
+ * panorama manifest's `columnWidth` counts and street landmarks are placed in. Page space is the visible stretch of it:
  * positions relative to the page wrap around after 256 units (`wrapPage`). Rows count scene lines
  * downward from the top of the playfield and wrap the same way (`wrapPage`): a sum that runs past
  * the bottom of the page comes back in at the top.
