@@ -17,8 +17,6 @@ export const tenthStreet = street({
   id: 10,
   nextId: 6,
   timeLimitSeconds: 150,
-  // World units (before the margin) within which enemies act on the player.
-  // From the fourth street on, enemies engage from 64 units, the longest reach.
   enemyReach: 64,
   fastMomentum: true,
   strikes: { family: 'jumpKick', sweep: false },

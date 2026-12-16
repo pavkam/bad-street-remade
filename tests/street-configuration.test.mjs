@@ -31,7 +31,7 @@ test('street lookup returns authored definitions and preserves startup metadata'
   assert.deepEqual(
     ORIGINAL_STREETS.map((definition) => [
       recordedStreet(definition).enemyReach,
-      definition.fastMomentum,
+      definition.fastMomentum ?? false,
     ]),
     [27, 30, 30, 32, 32, 32, 32, 32, 32, 32].map((reach, index) => [reach, index >= 5]),
   );

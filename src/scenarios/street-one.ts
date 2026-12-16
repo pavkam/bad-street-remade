@@ -24,10 +24,8 @@ export const firstStreet = street({
   id: 1,
   nextId: 2,
   timeLimitSeconds: 160,
-  // World units (before the margin) within which enemies act on the player.
   // The shortest reach of the ten streets: the first street's enemies engage from 54 units.
   enemyReach: 54,
-  fastMomentum: false,
   strikes: { family: 'combination', sweep: true },
   panorama: 'grey-stoops',
   checkpoints: [
