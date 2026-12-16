@@ -48,6 +48,19 @@ function jumpArcs(tuckedLaunch: ActorMotion, raisedLaunch: ActorMotion): JumpArc
 /** The ready stance on the ground; every move that returns control to the player ends here. */
 const READY_ON_GROUND: ActorFrame = step(poses.Ready, { ground: true, stop: true });
 
+/** A victim too heavy to lift: the player strains, takes damage and collapses. */
+const TOO_HEAVY = {
+  strain: step(poses.Grounded, { hold: 4 }),
+  healthCost: 1,
+  hurtCue: SoundCueId.Knockback,
+  collapse: [
+    step(poses.Grounded, { hold: 4 }),
+    step(poses.Grounded, { hold: 4 }),
+    step(poses.Grounded, { hold: 4 }),
+    step(poses.FallingSeated),
+  ],
+} as const;
+
 /** Moves authored as named, timed poses, in order of play. Decisions stay in the actor's methods. */
 export const moves = {
   /** Hop into the air along a fixed vertical arc, hitting low on every step, then land. */
@@ -104,16 +117,7 @@ export const moves = {
       { frame: step(poses.LiftOverhead, { hold: 4 }), shiftBefore: 8 },
       { frame: step(poses.JumpRaised, { hold: 2 }), shiftBefore: 2 },
     ],
-    /** A fatty is too heavy to lift: the player strains, takes damage and collapses. */
-    fattyStrain: step(poses.Grounded, { hold: 4 }),
-    fattyHealthCost: 1,
-    fattyHurtCue: SoundCueId.Knockback,
-    fattyCollapse: [
-      step(poses.Grounded, { hold: 4 }),
-      step(poses.Grounded, { hold: 4 }),
-      step(poses.Grounded, { hold: 4 }),
-      step(poses.FallingSeated),
-    ],
+    tooHeavy: TOO_HEAVY,
     dropShift: 6,
     drop: step(poses.Squat),
     settle: READY_ON_GROUND,
@@ -255,15 +259,7 @@ export const moves = {
     recoil: step(poses.StrikeRecoil, { hold: 2 }),
     liftCue: SoundCueId.HeldStrike,
     liftShift: 10,
-    fattyStrain: step(poses.Grounded, { hold: 4 }),
-    fattyHealthCost: 1,
-    fattyHurtCue: SoundCueId.Knockback,
-    fattyCollapse: [
-      step(poses.Grounded, { hold: 4 }),
-      step(poses.Grounded, { hold: 4 }),
-      step(poses.Grounded, { hold: 4 }),
-      step(poses.FallingSeated),
-    ],
+    tooHeavy: TOO_HEAVY,
     heave: [step(poses.GrabOverhead, { hold: 3 }), step(poses.LiftOverhead, { hold: 3 })],
     hold: step(poses.GrabOverhead, { hold: 2 }),
     holdLifted: step(poses.LiftOverhead, { hold: 2 }),

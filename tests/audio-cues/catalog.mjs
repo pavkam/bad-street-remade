@@ -157,6 +157,13 @@ const MOVES_MODULE = {
   bulldog: 'game/actors/bulldog/moves.js',
 };
 
+/** A move whose victim is too heavy to lift recorded the cue of that strain as `fattyHurtCue`. */
+function withRecordedFattyCue(animation) {
+  return animation.tooHeavy === undefined
+    ? animation
+    : { ...animation, fattyHurtCue: animation.tooHeavy.hurtCue };
+}
+
 export async function catalog(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
   const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES } = await originalScoreRecords(root);
@@ -193,7 +200,7 @@ export async function catalog(root) {
     const named = [
       ...((await removedMoves())[family] ?? []),
       ...Object.values(exports).flatMap((moves) => Object.entries(moves)),
-    ];
+    ].map(([action, animation]) => [action, withRecordedFattyCue(animation)]);
 
     for (const [action, animation] of [...named, ...Object.entries(ANIMATION_CONTENT ?? {})]) {
       const selections = [

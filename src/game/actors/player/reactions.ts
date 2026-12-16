@@ -3,7 +3,6 @@ import { moves } from './moves.js';
 import { Interruption, LinkedState, sameIdentity } from '../action.js';
 import { ActorDirection, Facing } from '../../entities/motion-rules.js';
 import type { ActorFrame, ActorSequence } from '../actor.js';
-import { EntityKind } from '../../entities/kinds.js';
 import type { Entity } from '../../entities/pool.js';
 import type { PlayerActor } from './actor.js';
 
@@ -179,13 +178,14 @@ function targetOf(entity: Entity): Entity {
   return entity.target;
 }
 
-export function targetRoleIsFatty(player: PlayerActor): boolean {
-  return targetOf(player.state).role === EntityKind.Fatty;
+/** Whether the player's target is too heavy to lift (the kind's `tooHeavyToLift`). */
+export function targetIsTooHeavy(player: PlayerActor): boolean {
+  return player.game.actors.of(targetOf(player.state)).tooHeavyToLift;
 }
 
-/** Whether the player's current target is the bulldog. */
-export function playerTargetIsBulldog(player: PlayerActor): boolean {
-  return targetOf(player.game.entities.player).role === EntityKind.Bulldog;
+/** Whether the player's target answers being held with a bubble (the kind's `answersHoldWithBubble`). */
+export function targetIsGentle(player: PlayerActor): boolean {
+  return player.game.actors.of(targetOf(player.game.entities.player)).answersHoldWithBubble;
 }
 
 export function compareFacingAdjustedPlayerCommand(player: PlayerActor): boolean {
