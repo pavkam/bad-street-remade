@@ -1,4 +1,4 @@
-import { isLinkedAttackOver, LinkedState } from '../action.js';
+import { isLinkedAttackerIdle, isLinkedAttackOver } from '../action.js';
 import type { Actor, ActorFrame, ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
 import { Facing } from '../../entities/motion-rules.js';
@@ -70,7 +70,7 @@ function* enterFightCloud(
 
   actor.whenHoldEnds({
     ends: isLinkedAttackOver,
-    movedOn: (state) => state === LinkedState.Idle,
+    movedOn: isLinkedAttackerIdle,
     finish: () => leaveTransformedHit(actor),
     recover: () => restoreTransformedAsset(actor),
   });

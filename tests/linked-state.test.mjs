@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   canRecoverFromLinkedAttack,
   hasLinkedAttackerMovedOn,
+  isLinkedAttackerIdle,
   isLinkedAttackOver,
 } from '../dist/game/actors/action.js';
 import { GameComponents } from '../dist/game/components.js';
@@ -48,4 +49,11 @@ test('an attack is in progress from the moment it begins until it lets go', () =
     STATES.map((state) => ownerOf(state).linkedActionActive()),
     [false, false, true, true],
   );
+});
+
+// A hold's reaction fires in the update that sees the attacker move on, so nothing is remembered between
+// updates (the original's tests set the response only in states their own answer accepts).
+test('every state that has moved on also ends the hold', () => {
+  assert.ok(STATES.filter(hasLinkedAttackerMovedOn).every(canRecoverFromLinkedAttack));
+  assert.ok(STATES.filter(isLinkedAttackerIdle).every(isLinkedAttackOver));
 });

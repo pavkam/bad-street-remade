@@ -212,10 +212,9 @@ export abstract class CombatantActor extends Actor {
 
   /**
    * The reaction that ends a hold on this actor: it fires once the attacker's linked state satisfies
-   * `ends` and runs `finish`, or `recover` when it has seen the attacker `movedOn`. RULE (the original's):
-   * the sighting is kept from the moment the reaction asks, whatever it answers, so a later update can
-   * fire with it. The sighting lives as long as this reaction, so a move that holds again installs it
-   * anew and starts without one.
+   * `ends`, and runs `recover` if the attacker has `movedOn` by then, `finish` if not. Every state that has
+   * moved on also ends the hold (tests/linked-state.test.mjs), so the reaction fires in the update that
+   * sees it and the response, which starts in that same update, asks the state itself.
    */
   whenHoldEnds(hold: {
     readonly ends: (state: LinkedState) => boolean;
@@ -223,18 +222,9 @@ export abstract class CombatantActor extends Actor {
     readonly finish: BehaviorFactory;
     readonly recover: BehaviorFactory;
   }): void {
-    let attackerMovedOn = false;
-
-    this.react(
-      'always',
-      () => {
-        const linked = linkedOf(this.state).linkedState;
-
-        attackerMovedOn ||= hold.movedOn(linked);
-
-        return hold.ends(linked);
-      },
-      { create: () => (attackerMovedOn ? hold.recover() : hold.finish()) },
-    );
+    this.react('always', () => hold.ends(linkedOf(this.state).linkedState), {
+      create: () =>
+        hold.movedOn(linkedOf(this.state).linkedState) ? hold.recover() : hold.finish(),
+    });
   }
 }
