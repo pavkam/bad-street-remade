@@ -46,7 +46,7 @@ import {
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../playfield/landmarks.js';
 import { refreshAction } from './action-cycle.js';
-import { COMBAT_MOVES } from './shared/combat-moves.js';
+import { step } from './shared/frames.js';
 import { ActorEngine } from './actor-engine.js';
 
 export type { ActorServices, ActorUpdate } from './actor-engine.js';
@@ -483,10 +483,8 @@ export abstract class Actor extends ActorEngine {
 
   /** Lands, gives back the borrowed size and refreshes: the recovery of an actor that cannot be hit this way. */
   *restoreAssetAndRefresh(): ActorSequence {
-    const move = COMBAT_MOVES.restoreAssetAndRefresh;
-
-    yield this.presentFrame(move.landing);
-    this.changeSize(move.restoreSize);
+    yield this.presentFrame(step('stance', { ground: true, stop: true }));
+    this.changeSize('previous');
     yield this.refresh();
   }
 

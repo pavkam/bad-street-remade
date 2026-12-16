@@ -66,8 +66,13 @@ const PINS = {
   'player, street 5: every move against mafioso-from-right': 'eb84372885f8a103',
   'player, street 5: every move against fatty': 'a8b4fb82ead2c596',
   'player, street 5: every move against bulldog': '953158199b03a493',
-  'player: knocked down with 10 stamina left': 'c1f8917552206500',
-  'player: knocked down with 3 stamina left': '4f2c2760d03e4c3f',
+  'player: struck by Knockdown with 10 stamina left': 'add1679a4d69d75e',
+  'player: struck by Knockdown with 3 stamina left': '8fd1b94a816ae998',
+  'player: struck by Linked with 10 stamina left': '21fb10de6216fc8f',
+  'player: struck by Linked with 3 stamina left': '3d139b20c2c46ad8',
+  'player: struck by Lift with 10 stamina left': 'bc4524077fc279e5',
+  'player: struck by Combination with 10 stamina left': '02ad297e59fe0214',
+  'player: struck by Combination with 0 stamina left': 'd3ce5eb33a7a2466',
   'motorcyclist: thrown off by a light blow': '5c398cd90743cdb0',
   'scalper: the player at 20': '306c55d480c1911c',
   'scalper: the player at 100': '508f57a718ae4f9c',
@@ -130,16 +135,25 @@ const PLAYS = {
     ),
   ),
   ...Object.fromEntries(
-    [10, 3].map((health) => [
-      `player: knocked down with ${health} stamina left`,
+    [
+      [10, 'Knockdown'],
+      [3, 'Knockdown'],
+      [10, 'Linked'],
+      [3, 'Linked'],
+      [10, 'Lift'],
+      [10, 'Combination'],
+      [0, 'Combination'],
+    ].map(([health, impact]) => [
+      `player: struck by ${impact} with ${health} stamina left`,
       () => {
         const stage = startCast({ cast: [{ preset: 'mafioso-from-right', x: 200 }] });
 
         stage.update(5);
         stage.player.health = health;
-        stage.blow(ActorKind.Player, Impact.Knockdown);
+        stage.player.blow.by = { damage: 2 };
+        stage.blow(ActorKind.Player, Impact[impact]);
 
-        return play(stage, 70);
+        return play(stage, 90);
       },
     ]),
   ),

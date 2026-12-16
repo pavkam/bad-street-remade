@@ -1,92 +1,101 @@
+import { ActorSize } from '../../playfield/actor-size.js';
+import { Interruption } from '../../playfield/slots.js';
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
-import { COMBAT_MOVES } from '../shared/combat-moves.js';
+import { sheet as playerSheet } from '../player/poses.js';
+import { step } from '../shared/frames.js';
 import { holdUntilLetGo } from './held-strike.js';
+import { type BlowPrice, payBlow } from './knockback.js';
 import { struggleFree } from './transform.js';
-import { Interruption } from '../../playfield/slots.js';
+
+const player = playerSheet.poses;
+
+const SLAM: BlowPrice = { stamina: 2, score: 425 };
+const SLAM_SHIFT = 21;
+/** The slammed actor lies on its head for this many rounds of four frames. */
+const SLAM_CYCLES = 12;
 
 /** The lifted actor is thrown down: the slam costs it health and scores for the attacker. */
-function* slamDown(
-  actor: CombatantActor,
-  move: typeof COMBAT_MOVES.heldLiftReaction,
-): ActorSequence {
-  actor.nudge(move.slamShift);
-  yield actor.presentFrame(move.slamDrop);
+function* slamDown(actor: CombatantActor): ActorSequence {
+  actor.nudge(SLAM_SHIFT);
+  yield actor.presentFrame(step('flinch', { shift: -31 }));
   actor.stopReaction('always');
-  actor.loseStamina(move.healthCost);
-  actor.award(move.scoreAward);
+  payBlow(actor, SLAM);
 
-  const slamCycles = actor.countedPasses(move.slamCycles);
+  const slamCycles = actor.countedPasses(SLAM_CYCLES);
 
   do {
-    yield actor.presentFrame(move.slam);
+    yield actor.presentFrame(step('head', { hold: 4 }));
   } while (slamCycles.another());
 
-  actor.changeSize(move.restoreSize);
+  actor.changeSize('previous');
 }
 
+/** The victim is lifted and slammed; one that is too heavy breaks free instead. */
 export function* heldLiftReaction(actor: CombatantActor): ActorSequence {
-  const move = COMBAT_MOVES.heldLiftReaction;
-
   actor.react('always', () => !actor.partnerCommandMatches(), {
     create: () => finishLiftReaction(actor),
   });
   actor.face('attacker');
-  actor.alignPartnerAnchor(move.alignPose);
-  yield actor.presentFrame(move.grabbed);
+  actor.alignPartnerAnchor(player.Ready);
+  yield actor.presentFrame(step('recoil', { ground: true }));
 
-  if (actor.changeSize(move.heldSize)) {
+  if (actor.changeSize({ size: ActorSize.Tall })) {
     actor.react('always', () => !actor.partnerCommandMatches(), {
       create: () => restoreLiftAsset(actor),
     });
-    yield* actor.playSteps(move.lift);
+    yield* actor.playSteps([
+      { frame: step('recoil', { hold: 2, shift: 12 }), shiftBefore: -16 },
+      { frame: step('recoil', { hold: 2, shift: 29 }), shiftBefore: -32 },
+      { frame: step('recoil', { hold: 2 }) },
+      { frame: step('recoil', { hold: 2, shift: -9 }), shiftBefore: 10 },
+    ]);
 
     if (actor.tooHeavyToLift) {
       actor.endHeldStrikeSound();
 
-      if (actor.changeSize(move.restoreSize)) {
-        yield* struggleFree(actor, move.shakeOff);
+      if (actor.changeSize('previous')) {
+        yield* struggleFree(actor);
 
         return;
       }
     } else {
-      yield* slamDown(actor, move);
+      yield* slamDown(actor);
     }
   }
 
-  yield actor.presentFrame(move.released);
-  yield actor.refresh();
+  yield* finishLiftReaction(actor);
 }
 
 export function* restoreLiftAsset(actor: CombatantActor): ActorSequence {
-  const move = COMBAT_MOVES.restoreLiftAsset;
-
-  actor.changeSize(move.restoreSize);
-  yield actor.presentFrame(move.released);
-  yield actor.refresh();
+  actor.changeSize('previous');
+  yield* finishLiftReaction(actor);
 }
 
 export function* finishLiftReaction(actor: CombatantActor): ActorSequence {
-  yield actor.presentFrame(COMBAT_MOVES.finishLiftReaction.released);
+  yield actor.presentFrame(step('walkSecond', { ground: true }));
   yield actor.refresh();
 }
 
-export function* heldComboReaction(actor: CombatantActor): ActorSequence {
-  const move = COMBAT_MOVES.heldComboReaction;
+/** What each round of blows costs and scores. */
+const COMBO: BlowPrice = { stamina: 1, score: 25 };
+/** A round pulls the victim in and pushes it back this many times. */
+const COMBO_CYCLES = 4;
+const COMBO_SHIFT = 13;
 
+export function* heldComboReaction(actor: CombatantActor): ActorSequence {
   for (;;) {
     holdUntilLetGo(actor, () => finishComboReaction(actor));
     actor.face('attacker');
-    actor.loseStamina(move.healthCost);
-    actor.award(move.scoreAward);
+    payBlow(actor, COMBO);
 
     do {
-      actor.nudge(move.pullShift);
-      actor.alignPartnerAnchor(move.alignPose);
-      yield actor.presentFrame(move.pulled);
-      actor.nudge(move.pushShift);
-      yield actor.presentFrame(move.pushed);
-    } while (actor.carriedCountLeft(move.cycles) || actor.isStaminaDepleted());
+      actor.nudge(COMBO_SHIFT);
+      actor.alignPartnerAnchor(player.Ready);
+      yield actor.presentFrame(step('recoil', { hold: 2, ground: true }));
+      actor.nudge(-COMBO_SHIFT);
+      yield actor.presentFrame(step('reel', { hold: 2 }));
+    } while (actor.carriedCountLeft(COMBO_CYCLES) || actor.isStaminaDepleted());
   }
 }
 

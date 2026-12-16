@@ -11,7 +11,6 @@ import { companion, enemy } from './enemy.js';
 import { enterFacingLeftAt } from './entry.js';
 import { hit, InteractionId } from './interactions.js';
 import { Band, body, Span, UNTOUCHABLE } from './shared/bodies.js';
-import { ReactionSize } from './shared/combat-moves.js';
 import { step } from './shared/frames.js';
 import { poseSheet } from './shared/pose-sheet.js';
 
@@ -200,7 +199,7 @@ class GorillaActor extends CombatantActor {
   protected *jumpAttack(): ActorSequence {
     yield this.presentFrame(step(poses.KnuckleStand, { stop: true }));
 
-    if (this.changeSize(ReactionSize.Narrow)) {
+    if (this.changeSize({ size: ActorSize.Tall })) {
       this.setInterruption(Interruption.ByNothing);
       yield* this.rise();
       this.launch({
@@ -221,7 +220,7 @@ class GorillaActor extends CombatantActor {
     yield this.presentFrame(step(poses.KnuckleStand, { speed: 7.5 }));
     this.setInterruption(Interruption.ByNothing);
 
-    if (this.changeSize(ReactionSize.Narrow)) {
+    if (this.changeSize({ size: ActorSize.Tall })) {
       yield* this.rise();
       yield* this.comeDown();
     }

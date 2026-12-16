@@ -79,7 +79,7 @@ test('the original column equals the code, or the row says why it does not', () 
 test('a number that stands beside its code is there with the value of its row', () => {
   const lines = besideCodeDoc.split('\n').filter((line) => line.startsWith('| `'));
 
-  assert.equal(lines.length, 32);
+  assert.equal(lines.length, 47);
 
   for (const line of lines) {
     const [where, code, original, , note] = line
@@ -87,11 +87,14 @@ test('a number that stands beside its code is there with the value of its row', 
       .slice(1, -1)
       .map((cell) => cell.trim());
     const [, file, name] = where.match(/^`([^`]+)` (\w+)/);
-    const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\s/g, '');
+    const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(
+      /: BlowPrice|\s/g,
+      '',
+    );
 
     assert.ok(
       [':', '='].some((sign) =>
-        [',', ';', '}'].some((end) => source.includes(`${name}${sign}${code}${end}`)),
+        [',', ';', '}', 'as'].some((end) => source.includes(`${name}${sign}${code}${end}`)),
       ),
       `${where} is ${code}`,
     );

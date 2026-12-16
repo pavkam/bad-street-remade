@@ -83,36 +83,3 @@ export function legacyHitIds(ids) {
     }),
   );
 }
-
-// The shared transformed-hit table named its fight cloud parts "curl" things before the cloud was
-// named; the pin hashes them under those names, in their places.
-const RECORDED_KEYS = {
-  // The shake-off of a victim too heavy to lift was the fatty's struggle.
-  shakeOff: 'fattyStruggle',
-  fightCloudShift: 'curlShift',
-  fightCloudSize: 'curledVariant',
-  enterFightCloud: 'curlUp',
-  spinInFightCloud: 'curlSpin',
-};
-
-/**
- * The shared combat moves with the transformed hit's fight cloud keys under their recorded names, and
- * the restore with the artwork it was told to give back by name (the transformation carries it now).
- */
-export function recordedCombatMoves(combat) {
-  const recorded = (move) =>
-    Object.fromEntries(
-      Object.entries(move).map(([key, value]) => [RECORDED_KEYS[key] ?? key, value]),
-    );
-
-  return {
-    ...combat,
-    ...Object.fromEntries(
-      Object.entries(combat)
-        .filter(([, move]) => move.shakeOff !== undefined)
-        .map(([name, move]) => [name, recorded(move)]),
-    ),
-    restoreTransformedAsset: { restoreVariant: 'untransformed', ...combat.restoreTransformedAsset },
-    transformedHitReaction: recorded(combat.transformedHitReaction),
-  };
-}

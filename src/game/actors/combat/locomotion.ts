@@ -1,18 +1,17 @@
 import type { ActorSequence } from '../actor.js';
 import type { CombatantActor } from '../combatant.js';
-import { EFFECT_MOVES } from '../shared/effect-moves.js';
 import { step } from '../shared/frames.js';
-import { MOVEMENT_MOVES } from '../shared/movement-moves.js';
 import { Interruption } from '../../playfield/slots.js';
+
+/** A dead actor lies still for this many rests of four frames. */
+const RESTS = 3;
 
 /** A dead actor lies still for its rests, then is removed. */
 export function* timedRemoval(actor: CombatantActor): ActorSequence {
-  const move = EFFECT_MOVES.timedRemoval;
-
-  const rests = actor.countedPasses(move.rests);
+  const rests = actor.countedPasses(RESTS);
 
   do {
-    yield actor.presentFrame(move.lieStill);
+    yield actor.presentFrame(step('grounded', { hold: 4 }));
   } while (rests.another());
 
   yield actor.remove();
@@ -30,7 +29,10 @@ export function* standardWalk(actor: CombatantActor): ActorSequence {
 }
 
 export function* fourFrameWalk(actor: CombatantActor): ActorSequence {
-  yield* actor.presentFrames(MOVEMENT_MOVES.fourFrameWalk.stride);
+  yield actor.presentFrame(step('stance', { hold: 2, speed: 6 }));
+  yield actor.presentFrame(step('walkSecond', { hold: 2 }));
+  yield actor.presentFrame(step('walkThird', { hold: 2 }));
+  yield actor.presentFrame(step('walkFourth', { hold: 2 }));
 }
 
 export function* standardExit(actor: CombatantActor): ActorSequence {

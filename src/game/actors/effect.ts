@@ -1,4 +1,6 @@
-import { RECOVERY_MOVES } from './shared/recovery-moves.js';
+import { SoundCueId } from '../audio/sound-cues.js';
+import { InteractionId } from './interactions.js';
+import { step } from './shared/frames.js';
 import { partnerOf } from '../playfield/slots.js';
 import { requiredAt } from '../required.js';
 import { wrapPage } from '../playfield/coordinates.js';
@@ -22,26 +24,41 @@ const RECOVERY_WAIT_STEPS = 31;
 /** The shorter wait that follows once the recovery has restarted. */
 const RECOVERY_RESTART_WAIT_STEPS = 11;
 
-/** Shared behavior for this actor family. */
+/** The rider bounces away: the two drawings take turns, the first one crouched. */
+const BOUNCE = [
+  step('recoveryCrouched', { shift: 8, speed: 15 }),
+  step('recoveryRide', { shift: 6, speed: 12 }),
+  step('recoveryCrouched', { shift: -3 }),
+  step('recoveryRide', { shift: 4 }),
+  step('recoveryCrouched', { shift: -3 }),
+  step('recoveryRide', { shift: -1 }),
+  step('recoveryCrouched', { shift: 2 }),
+  step('recoveryRide', { shift: -3 }),
+  step('recoveryCrouched', { shift: 3 }),
+  step('recoveryRide', { shift: 2 }),
+  step('recoveryCrouched', { shift: -1 }),
+  step('recoveryRide', { shift: -5 }),
+  step('recoveryCrouched', { shift: -9 }),
+] as const;
+
+/** What is no fighter: it flies, falls or rides through. */
 export abstract class EffectActor extends Actor {
   protected *removeParticle(): ActorSequence {
     yield this.remove();
   }
 
   protected *beginFixedRecovery(): ActorSequence {
-    const move = RECOVERY_MOVES.beginFixedRecovery;
-
     this.snapshotFacing();
     this.saveFixedAction(() => this.fallingRecovery());
     this.beginRecovery();
-    this.sound(move.recoveryCue);
+    this.sound(SoundCueId.Recovery);
     this.restartRecoveryCountdown();
 
     do {
-      yield this.presentFrame(move.waiting);
+      yield this.presentFrame(step('recoveryHidden', { stop: true }));
     } while (this.advanceRecovery().finished);
 
-    yield this.presentFrame(move.appear);
+    yield this.presentFrame(step('recoveryRide'));
     this.react('interruptible', () => this.saveWhenFacingChanges(), {
       create: () => this.restartFacingRecovery(),
     });
@@ -49,22 +66,20 @@ export abstract class EffectActor extends Actor {
   }
 
   protected *restartFacingRecovery(): ActorSequence {
-    const move = RECOVERY_MOVES.restartFacingRecovery;
-
     this.beginRecovery();
 
     do {
-      yield this.presentFrame(move.waiting);
+      yield this.presentFrame(step('recoveryHidden', { stop: true }));
     } while (this.advanceRecovery().finished);
 
-    this.sound(move.recoveryCue);
+    this.sound(SoundCueId.Recovery);
     this.restartRecoveryCountdown();
 
     do {
-      yield this.presentFrame(move.waitingAgain);
+      yield this.presentFrame(step('recoveryHidden', { stop: true }));
     } while (this.advanceRecovery().finished);
 
-    yield this.presentFrame(move.appear);
+    yield this.presentFrame(step('recoveryRide'));
     this.react('interruptible', () => this.saveWhenFacingChanges(), {
       create: () => this.restartFacingRecovery(),
     });
@@ -72,21 +87,21 @@ export abstract class EffectActor extends Actor {
   }
 
   protected *fallingRecovery(): ActorSequence {
-    const move = RECOVERY_MOVES.fallingRecovery;
+    const impact = { definition: InteractionId.RidingMotorcyclist, contactAhead: 40 };
 
     // Rides in until the player is hit, then bounces away, and starts over.
     for (;;) {
-      yield this.presentFrame(move.rideIn);
+      yield this.presentFrame(step('recoveryRide', { speed: 27 }));
 
-      if (!this.strike(move.hit)) {
-        yield this.presentFrame(move.crouch);
+      if (!this.strike(impact)) {
+        yield this.presentFrame(step('recoveryCrouched', { speed: 27 }));
 
-        if (!this.strike(move.hit)) {
+        if (!this.strike(impact)) {
           continue;
         }
       }
 
-      yield* this.presentFrames(move.bounce);
+      yield* this.presentFrames(BOUNCE);
     }
   }
 

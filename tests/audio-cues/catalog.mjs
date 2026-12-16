@@ -136,17 +136,25 @@ export async function originalScoreRecords(root) {
   };
 }
 
-/** Families whose moves moved beside their actor class. */
-const MOVES_MODULE = {
-  combat: 'game/actors/shared/combat-moves.js',
-  recovery: 'game/actors/shared/recovery-moves.js',
-};
-
 /**
  * The cues of the actors whose code asks for them where it plays them: the
  * move under its recorded name.
  */
 const CUES_IN_CLASS = {
+  combat: {
+    heavyKnockdown: { knockdownCue: SoundCueId.Knockdown },
+    timeoutKnockback: { hitCue: SoundCueId.Knockback },
+    linkedKnockback: { hitCue: SoundCueId.Knockback },
+    lowHitReaction: { hitCue: SoundCueId.LowHit },
+    airborneHitReaction: { hitCue: SoundCueId.LowHit },
+    spinningHitReaction: { hitCue: SoundCueId.SpinningHit },
+    impactReaction: { hitCue: SoundCueId.SpinningHit },
+    deathAnimation: { knockdownCue: SoundCueId.Knockdown },
+  },
+  recovery: {
+    beginFixedRecovery: { recoveryCue: SoundCueId.Recovery },
+    restartFacingRecovery: { recoveryCue: SoundCueId.Recovery },
+  },
   bulldog: { bulldogSoundAttack: { barkCue: SoundCueId.BulldogAttack } },
   gorilla: {
     gorillaJumpAttack: { landingCue: SoundCueId.Landing },
@@ -191,13 +199,6 @@ const CUES_IN_CLASS = {
   },
 };
 
-/** A move whose victim is too heavy to lift recorded the cue of that strain as `fattyHurtCue`. */
-function withRecordedFattyCue(animation) {
-  return animation.tooHeavy === undefined
-    ? animation
-    : { ...animation, fattyHurtCue: animation.tooHeavy.hurtCue };
-}
-
 export async function catalog(root) {
   const module = (name) => import(pathToFileURL(resolve(root, 'dist', name)));
   const { NOTE_PATTERNS, SOUND_TRACKS, SOUND_SEQUENCES } = await originalScoreRecords(root);
@@ -218,26 +219,17 @@ export async function catalog(root) {
   uses[1].push('title/session/scene and effect return');
   uses[4].push('extra life award');
 
+  // The moves the game no longer has come first, as their family's did in the original's order.
   for (const family of actors) {
-    const movesModule = MOVES_MODULE[family] ?? `data/actor-animations/${family}.js`;
-    const { ANIMATION_CONTENT, ...exports } = CUES_IN_CLASS[family]
-      ? { moves: CUES_IN_CLASS[family] }
-      : await module(movesModule);
-
-    // Moves authored as named parts (e.g. PLAYER_MOVES) name each cue request `<name>Cue`;
-    // older entries list theirs in a `sounds` array. Moves are scanned first, in source order.
-    const named = [
+    const moves = [
       ...((await removedMoves())[family] ?? []),
-      ...Object.values(exports).flatMap((moves) => Object.entries(moves)),
-    ].map(([action, animation]) => [action, withRecordedFattyCue(animation)]);
+      ...Object.entries(CUES_IN_CLASS[family]),
+    ];
 
-    for (const [action, animation] of [...named, ...Object.entries(ANIMATION_CONTENT ?? {})]) {
-      const selections = [
-        ...(animation.sounds ?? []),
-        ...Object.entries(animation)
-          .filter(([key, value]) => key.endsWith('Cue') && typeof value !== 'object')
-          .map(([, value]) => selectorOfCue(value)),
-      ];
+    for (const [action, cues] of moves) {
+      const selections = Object.entries(cues)
+        .filter(([key, value]) => key.endsWith('Cue') && typeof value !== 'object')
+        .map(([, value]) => selectorOfCue(value));
 
       for (const selection of new Set(selections)) {
         uses[selection % 128].push(`${family}.${action}`);
