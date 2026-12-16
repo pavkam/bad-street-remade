@@ -1,5 +1,61 @@
 # Reference observations, version 1
 
+## Adding a tape
+
+A tape is a recorded route plus what the original did on it. Every step names what turns red if it
+is skipped. Needs the evidence checkout (see Reproduce below); nothing recorded earlier changes.
+
+1. **Find the keys.** An input-only route comes from the [route search](../route-search/README.md)
+   (`beam-segment.mjs`), which drives the original, not the game. A route with a given entry state
+   needs no search.
+2. **Register the tape** in [`tests/replays/ending-routes.mjs`](../../../tests/replays/ending-routes.mjs):
+   an entry of `openingClears` (an input-only clear from the opening) or `deathContinues` (a lost life
+   and the restart), which become `openingClearRoutes` and `deathRoutes`; `scenarios.mjs` spreads them
+   and `tests/replays/opening-clears.mjs` hands them to the recorder. (`routes` holds the tag's own
+   tapes, which the tag's recorder made; do not add to it.) The fields are described at the top of that
+   file. A tape that must assert something at a frame (a checkpoint, a heart) gets a line in
+   [`landmarks.mjs`](../../../tests/replays/landmarks.mjs). Without a registration the recorder does not
+   know the tape.
+3. **Record it on the original:** `node tools/reference/observations/capture.mjs "$TAG_ROOT" <id> > <id>.json`.
+   The output is `{ version, records, random }`: `records` holds `<id>/cga` and `<id>/ega`, `random`
+   holds the original's accepted random requests for `<id>`. `capture.mjs` writes nothing into the
+   repository: it prints.
+4. **Add the keys** of `records` to `tests/replays/observations.json` and `random.<id>` to
+   `tests/replays/random.json`. Nothing does this for you. From the repository root, this adds keys and
+   stops with an error if one exists (an existing recording is never replaced), then formats both files:
+
+   ```sh
+   node -e '
+   const fs = require("node:fs");
+   const file = process.argv[1];
+   const capture = JSON.parse(fs.readFileSync(file, "utf8"));
+   const add = (path, entries) => {
+     const data = JSON.parse(fs.readFileSync(path, "utf8"));
+     const target = path.endsWith("observations.json") ? data.records : data;
+     for (const [key, value] of Object.entries(entries)) {
+       if (key in target) throw new Error(path + " already has " + key);
+       target[key] = value;
+     }
+     fs.writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+   };
+   add("tests/replays/observations.json", capture.records);
+   add("tests/replays/random.json", capture.random);
+   ' <id>.json
+   npx prettier --write tests/replays/observations.json tests/replays/random.json
+   ```
+
+   Skipped: `coverage-matrix.test.mjs` fails ("has no random tape" or "no observation"), and the replay
+   of the tape fails for want of a recording.
+
+5. **Regenerate the matrix:** `node tests/replays/coverage-matrix.mjs --write`. Skipped:
+   `coverage-matrix.test.mjs` fails and prints this command.
+6. **Update the counts** in [`docs/compatibility.md`](../../../docs/compatibility.md) (tapes, recordings,
+   intervals, frames). Skipped: `doc-facts.test.mjs` fails and names the number it found.
+7. **Check:** `npm run verify:candidate` replays every tape in both profiles against the recordings.
+   The locked reference run (`npm run verify:reference`) is for the lead.
+
+A tape that presents more than 6,000 frames needs the bound raised; see "Evidence revision" below.
+
 [The recorded intervals](../../../tests/replays/observations.json) contains 720 SHA-256 intervals: 638 cover all 23 tagged tapes in CGA
 and EGA (19,872 gameplay frames) and 82 cover the candidate-side tape `clear-4` (2,588 frames, see below). Each record is keyed by `tape-id/profile`. The last interval
 of a tape may be shorter than 32 frames.
