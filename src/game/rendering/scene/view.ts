@@ -1,6 +1,4 @@
 import type { Pose } from '../../actors/sheets.js';
-import type { EntityKind } from '../../entities/kinds.js';
-import type { Facing } from '../../entities/motion-rules.js';
 
 /** Row addresses snap to even rows by clearing the lowest bit of the byte. */
 export const EVEN_ROW_MASK = 254;
@@ -22,22 +20,4 @@ export interface PlayerOrigin {
   /** The drawn pose the correction was taken at; none while nothing is drawn. */
   pose: Pose | undefined;
   correction: number;
-}
-
-/**
- * What a slot drew last frame. Two rules of the original need it: a sprite is repainted only down to
- * the lower of its old and new bottoms (rule sprite-repaint-bottom), and one that did not change keeps
- * the part of it over the HUD rows where it was while the street scrolls (rule hud-rows-do-not-scroll).
- */
-export interface SpriteMemory {
-  role: EntityKind | undefined;
-  /** Where it stood, in world units across and rows down. */
-  x: number;
-  y: number;
-  facing: Facing;
-  pose: Pose | undefined;
-  /** The bottom of its box, 0 while nothing is drawn. */
-  bottom: number;
-  /** World units its HUD-rows part lags behind the rest, from street scrolls it did not follow. */
-  hudLag: number;
 }

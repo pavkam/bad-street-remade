@@ -115,10 +115,6 @@ export class SpriteRenderer {
         x = end;
       }
 
-      // Rule work-surface-spill (tests/replays/composition-pins.mjs): a doubled line on the last row of
-      // the clip also paints the line below it; the original showed it only when a later scroll copied the
-      // whole street (death-8-deep frames 722-723), the whole-frame composition shows it at once
-      // (tests/replays/composition-exceptions.mjs).
       paint(spans.reverse(), { bottomLine: Screen.lastLine - line, rowCount: rowScale });
     }
   }

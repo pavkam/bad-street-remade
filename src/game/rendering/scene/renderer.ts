@@ -1,12 +1,10 @@
 /*
  * The scene renderer's state: what the picture is composed from each frame (`compose.ts`): the street,
- * the text a screen shows, the status panel's values, what each slot drew last frame and the
- * player's origin correction. The picture itself is composed whole: the panel from its values, the
+ * the text a screen shows, the status panel's values and the player's origin correction. The picture itself is composed whole: the panel from its values, the
  * street from its panorama, then the sprites.
  */
 import { HitResponse } from './hit-response.js';
 import { EdgeMaskTiles } from './edge-mask.js';
-import { Facing } from '../../entities/motion-rules.js';
 import type { StreetEntry } from './panorama.js';
 import type { ScreenLine } from '../../ui/screen-text.js';
 import type { SceneColor } from '../palette.js';
@@ -16,7 +14,7 @@ import type { EntityPool } from '../../entities/pool.js';
 import type { StreetCamera } from '../../world/street-camera.js';
 import type { SpriteRenderer } from '../sprites/renderer.js';
 import type { IndexedBitmap } from '../../../resources.js';
-import { type PlayerOrigin, SPRITE_DRAW_ORDER, type SpriteMemory } from './view.js';
+import type { PlayerOrigin } from './view.js';
 
 /** The player's origin correction before its first pose change. */
 const PLAYER_ORIGIN_CORRECTION = 6;
@@ -37,33 +35,19 @@ interface SceneRendererParts {
   readonly spriteRenderer: Pick<SpriteRenderer, 'paintSprite'>;
 }
 
-/** SceneRenderer holds what the scene keeps between frames: the street, the text a screen shows, the sprite memory and the hit response. */
+/** SceneRenderer holds what the scene keeps between frames: the street, the text a screen shows and the hit response. */
 export class SceneRenderer {
   street: StreetEntry | undefined;
   glyphs: readonly IndexedBitmap[] = [];
 
   /** What the status panel shows (see `HudShown`); rebuilt with the panel. */
   readonly hudShown = new HudShown();
-  /** What each slot drew last frame (see `SpriteMemory`). */
-  spriteMemory: SpriteMemory[] = Array.from({ length: SPRITE_DRAW_ORDER.length }, () => ({
-    role: undefined,
-    x: 0,
-    y: 0,
-    facing: Facing.Right,
-    // The original's views start at frame 0, the first pose.
-    pose: INITIAL_POSE,
-    bottom: 0,
-    hudLag: 0,
-  }));
-
   /**
    * The text a screen shows over its background, in the order it was shown: the scene paints it
    * every frame (`composePicture`) until `clearText` ends the screen.
    */
   readonly shownText: ShownText[] = [];
 
-  /** Whether the street scrolled since the last frame was composed. */
-  streetScrolled = false;
   /** The player's origin correction (see `PlayerOrigin`). */
   playerOrigin: PlayerOrigin = { pose: INITIAL_POSE, correction: PLAYER_ORIGIN_CORRECTION };
   /** The frame shake the game requests, with the street-edge latch (see `HitResponse`). */

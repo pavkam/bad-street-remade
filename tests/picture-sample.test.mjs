@@ -7,7 +7,7 @@ import { menuCases } from './replays/menu-cases.mjs';
 import { replayMenu } from './replays/menu.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
-// What `npm run verify` keeps of the picture comparison, which `npm run check:pictures` makes whole: the
+// The pictures `npm run verify` still compares with the original's: the
 // opening of one street and the first menu screen, each with every pixel and every
 // presentation compared with the original's.
 defineGameplayReplays(0, 1, { pictures: true, only: ['opening-3'] });

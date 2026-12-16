@@ -122,6 +122,5 @@ export class SceneFrames {
     }
 
     scrollStreetLines(buffers);
-    this.game.renderer.streetScrolled = true;
   }
 }

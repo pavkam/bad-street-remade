@@ -16,9 +16,7 @@ const SKIPPED = new Set([
   'instances',
   // What the whole-frame composition keeps between frames; the recording predates it
   // (renderer-initial-state.test.mjs checks the starting values).
-  'spriteMemory',
   'playerOrigin',
-  'streetScrolled',
   // The column the camera last composed the picture at; the recording kept it on the renderer.
   'pictureColumn',
   // What the status panel shows of the clock, kept as values (the recording read the tile planes).
