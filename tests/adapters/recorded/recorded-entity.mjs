@@ -188,15 +188,19 @@ const FIELD_ORDER = [
   'heightSnapshot',
 ];
 
-/** The record with what was last seen spread back into the fields it was before, in their order. */
+/** The record with what was last seen and the blow spread back into the fields they were before, in their order. */
 function flatRecord(entity) {
   if (entity.seen === undefined) {
     return entity;
   }
 
-  const { seen, ...rest } = entity;
+  const { seen, blow, ...rest } = entity;
   const flat = {
     ...rest,
+    blowDirection: blow.direction,
+    struckBy: blow.by,
+    anchorShift: blow.anchorShift,
+    strikerAnchorX: blow.strikerAnchorX,
     groundRow: seen.groundRow,
     projectedX: seen.projectedX,
     committedPose: seen.pose,

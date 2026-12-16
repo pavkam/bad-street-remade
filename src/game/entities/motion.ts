@@ -34,8 +34,8 @@ export class EntityMotion {
   scrollActorsLeft(distance: number): void {
     for (const { entity: actor } of this.entities.inUse()) {
       // Linked anchors repeat every 256 scene units. The actor itself traverses both halves.
-      actor.strikerAnchorX =
-        (actor.strikerAnchorX - distance + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
+      actor.blow.strikerAnchorX =
+        (actor.blow.strikerAnchorX - distance + HALF_WORLD_WIDTH) % HALF_WORLD_WIDTH;
       actor.x = worldCoordinate(actor.x - distance);
     }
   }
