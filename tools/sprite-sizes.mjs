@@ -3,8 +3,8 @@ import { join, sep } from 'node:path';
 import { decodeIndexedPng } from './indexed-png.mjs';
 
 /**
- * The size of every sprite bitmap under assets/graphics/sprites, keyed by its path below that
- * folder. The shipped pose sheets take their drawn width and height from it while they load, which
+ * The size of every sprite bitmap under assets/graphics/sprites, keyed by its picture's name (its path below that
+ * folder, without the file ending). The shipped pose sheets take their drawn width and height from it while they load, which
  * is before the artwork (whose build needs the sheets' list of pictures) can exist.
  */
 export async function spriteSizes(root) {
@@ -21,7 +21,7 @@ export async function spriteSizes(root) {
       `assets/graphics/sprites/${file}`,
     );
 
-    sizes[file.replace(/\.png$/, '.bmp')] = { width, rows: height };
+    sizes[file.replace(/\.png$/, '')] = { width, rows: height };
   }
 
   return sizes;

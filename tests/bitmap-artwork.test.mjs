@@ -150,7 +150,7 @@ test('the page and Node get the pictures the authored files hold, decoded when t
 
   for (const name of artwork.sprites.keys()) {
     const { transparent, ...file } = decodeIndexedPng(
-      readFileSync(`assets/graphics/sprites/${name.replace(/\.bmp$/, '.png')}`),
+      readFileSync(`assets/graphics/sprites/${`${name}.png`}`),
       name,
     );
 

@@ -1,6 +1,6 @@
 /**
  * The screen font. The scene's tile plane stores one byte per 8 × 8 cell, and each byte selects a
- * glyph. `assets/graphics/font.bmp` holds the drawn glyphs (digits, the question mark and the
+ * glyph. `assets/graphics/font.png` holds the drawn glyphs (digits, the question mark and the
  * times sign, capitals, the copyright sign and the score label's end) packed one after another, 16
  * cells to a row, in the order of `fontSheetTiles` in `tools/shipped-artwork.mjs`. The sheet is not
  * indexed by tile code: the stamina and lives bars and the underscore are drawn by rule (`RULE_GLYPH_ROWS`) and
@@ -58,7 +58,7 @@ function repeated(mask: number, count: number): number[] {
 }
 
 /**
- * The interface marks drawn by rule rather than from `font.bmp`: the stamina and lives bars (a
+ * The interface marks drawn by rule rather than from `font.png`: the stamina and lives bars (a
  * dotted top and bottom edge around a filled body, then a one-pixel cap) and the underscore. Each
  * entry holds the eight row masks of its cell; the sheet's cells for these tiles are blank.
  */

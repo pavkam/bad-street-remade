@@ -13,13 +13,13 @@ const SPLASH_FILE = 'assets/graphics/splash.png';
 const SPRITE_FOLDER = 'assets/graphics/sprites';
 
 /**
- * The names of every picture below a folder, as the poses name them (`player/walk-wide.bmp`, the
- * file `player/walk-wide.png`: a picture's name keeps the extension the shipped pictures had).
+ * The names of every picture below a folder, as the poses name them (`player/walk-wide`, the
+ * file `player/walk-wide.png`).
  */
 async function bitmapNames(directory) {
   return (await readdir(directory, { recursive: true }))
     .filter((file) => file.endsWith('.png'))
-    .map((file) => `${file.slice(0, -'.png'.length).split(sep).join('/')}.bmp`)
+    .map((file) => file.slice(0, -'.png'.length).split(sep).join('/'))
     .sort();
 }
 
@@ -125,14 +125,14 @@ export async function shippedArtwork(root, spriteFiles) {
 
   for (const name of actual.filter((file) => !named.includes(file))) {
     throw new PictureError(
-      `${SPRITE_FOLDER}/${name.replace(/\.bmp$/, '.png')}`,
+      `${SPRITE_FOLDER}/${name}.png`,
       'No pose names this picture',
     );
   }
 
   for (const name of named.filter((file) => !actual.includes(file))) {
     throw new PictureError(
-      `${SPRITE_FOLDER}/${name.replace(/\.bmp$/, '.png')}`,
+      `${SPRITE_FOLDER}/${name}.png`,
       'A pose names this picture but the file is missing',
     );
   }
@@ -147,7 +147,7 @@ export async function shippedArtwork(root, spriteFiles) {
   const sprites = {};
 
   for (const name of named) {
-    const file = `${SPRITE_FOLDER}/${name.replace(/\.bmp$/, '.png')}`;
+    const file = `${SPRITE_FOLDER}/${name}.png`;
     const sprite = decodeIndexedPng(await read(file), file);
 
     checkGameColours(sprite, file, palette);

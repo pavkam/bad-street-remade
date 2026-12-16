@@ -38,7 +38,7 @@ async function folderWith(files) {
 
 test('a family picture is the PNG of its name: a pixel is the colour it is drawn in', async () => {
   const directory = await folderWith({ 'stand.png': png(2, [TRANSPARENT_INDEX, 2, 7, 1]) });
-  const { 'thing/stand.bmp': stand } = await readPictureFolder(directory);
+  const { 'thing/stand': stand } = await readPictureFolder(directory);
 
   assert.deepEqual([stand.width, stand.height], [2, 2]);
   assert.deepEqual([...stand.pixels], [TRANSPARENT_INDEX, 2, 7, 1]);
@@ -76,12 +76,12 @@ test('a picture wider than the variant of its kind is an error naming it, its si
   const pictures = await readPictureFolder('examples/stomper/pictures');
   const sounds = await readSoundFolder('examples/stomper/sounds');
   const stomper = makeStomper(pictures, sounds);
-  const wide = { ...pictures['stomper/stand.bmp'], width: 40, pixels: new Uint8Array(40 * 38) };
-  const tooWide = makeStomper({ ...pictures, 'stomper/stand.bmp': wide }, sounds);
+  const wide = { ...pictures['stomper/stand'], width: 40, pixels: new Uint8Array(40 * 38) };
+  const tooWide = makeStomper({ ...pictures, 'stomper/stand': wide }, sounds);
 
   assert.doesNotThrow(() => checkFamilies([...FAMILIES, stomper]));
   assert.throws(
     () => checkFamilies([...FAMILIES, tooWide]),
-    /stomper\/stand\.bmp \(pose Stand\) is 80 units wide, but the artwork variant of its kind holds 48/,
+    /stomper\/stand \(pose Stand\) is 80 units wide, but the artwork variant of its kind holds 48/,
   );
 });

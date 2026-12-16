@@ -80,7 +80,7 @@ test('the lurker throws pebbles that fly at the player and hurt', () => {
 
   assert.ok(stage.player.health < 10, 'a pebble hurt the player');
   assert.ok(
-    shown.has('pebble/tumbling.bmp') && !shown.has('pebble/flying.bmp'),
+    shown.has('pebble/tumbling') && !shown.has('pebble/flying'),
     'the pebble enters with the behaviour only this family has (TUMBLE) and shows its own picture',
   );
 });
@@ -101,15 +101,15 @@ test('the first blow staggers the lurker, the second takes the shared reaction',
   stage.blow(LURKER_KIND, Impact.Low);
   play(30);
 
-  assert.ok(shown.includes('lurker/stagger.bmp'), 'the first blow staggers it');
-  assert.ok(!shown.includes('lurker/down.bmp'), 'and does not knock it down');
+  assert.ok(shown.includes('lurker/stagger'), 'the first blow staggers it');
+  assert.ok(!shown.includes('lurker/down'), 'and does not knock it down');
   assert.ok(stage.present(LURKER_KIND), 'it fights on');
 
   stage.first(LURKER_KIND).health = 0; // what finishes an enemy is its health, not the blow
   stage.blow(LURKER_KIND, Impact.Low);
   play(60);
 
-  assert.ok(shown.includes('lurker/down.bmp'), 'the second blow plays the shared reaction: down');
+  assert.ok(shown.includes('lurker/down'), 'the second blow plays the shared reaction: down');
 });
 
 test('a lurker whose time is up burrows away on its own pictures', () => {
@@ -124,6 +124,6 @@ test('a lurker whose time is up burrows away on its own pictures', () => {
     shown.add(stage.withKind(LURKER_KIND)[0]?.shownPose?.image);
   }
 
-  assert.ok(shown.has('lurker/burrow.bmp'), 'the timeout response ran');
+  assert.ok(shown.has('lurker/burrow'), 'the timeout response ran');
   assert.equal(stage.present(LURKER_KIND), false, 'and removed it');
 });
