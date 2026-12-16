@@ -1,5 +1,5 @@
 import { moves } from './blade-moves.js';
-import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
+import { Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -15,8 +15,8 @@ export class MafiosoBladeActor extends EffectActor {
     [SpawnBehavior.CrossingImpact]: () => this.crossingLinkedImpact(),
   };
 
-  override deathResponse(): ActionSelection {
-    return this.select(this.crossingLinkedImpact.bind(this), 'death');
+  protected override *whenDead(): ActorSequence {
+    yield* this.crossingLinkedImpact();
   }
 
   /** The blade vanishes as soon as the swing that spawned it is no longer the owner's command. */

@@ -38,7 +38,7 @@ import {
 } from './actor.js';
 
 /** The sound sequence number an impact response plays; music resumes after it. */
-const IMPACT_SOUND_SEQUENCE = SoundCueId.HeldStrike;
+const HELD_STRIKE_SOUND = SoundCueId.HeldStrike;
 /** World units added to a stage's enemy reach to decide whether the player is within marginal reach. */
 const REACH_MARGIN_UNITS = 16;
 
@@ -144,9 +144,12 @@ export abstract class CombatantActor extends Actor {
     return isDepleted(this.state.health);
   }
 
-  /** Ends the impact-response sound sequence by returning to the music, if it is the one playing. */
-  restoreMusicAfterImpactSound(): void {
-    if (this.game.audio.playing === IMPACT_SOUND_SEQUENCE) {
+  /**
+   * Ends the sound of a held strike, which plays on until the hold is over: the music comes back,
+   * if the held strike's is the sound playing.
+   */
+  endHeldStrikeSound(): void {
+    if (this.game.audio.playing === HELD_STRIKE_SOUND) {
       this.game.audio.playMusic();
     }
   }

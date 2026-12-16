@@ -47,7 +47,7 @@ function* heavyThrown(
   actor: CombatantActor,
   move: typeof COMBAT_MOVES.transformedHitReaction,
 ): ActorSequence {
-  actor.restoreMusicAfterImpactSound();
+  actor.endHeldStrikeSound();
 
   if (!actor.changeSize(move.restoreSize)) {
     yield actor.presentFrame(move.landing);
