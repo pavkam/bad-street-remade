@@ -1,46 +1,106 @@
 // Proof for docs/removed-actor-routines.md ("motionHeading and motionRate are one signed motionSpeed"):
-// the largest speed times hold over every frame with a motion in a built tree.
+// the largest speed times hold over every frame with a motion in a built tree, which must stay below
+// half the world (256 units) for the wrap of a frame's distance to be dead.
 //   node tools/proofs/motion-scan.mjs <repository root>
-
+// A module that cannot be imported is reported and fails the run: the scan proves nothing about it.
 import { readdirSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-const root = process.argv[2] + '/dist/game';
-const files = [];
-(function walk(d) {
-  for (const f of readdirSync(d)) {
-    const p = d + '/' + f;
-    statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') && files.push(p);
-  }
-})(root);
-const found = [];
-const seen = new Set();
-function visit(v, path, file) {
-  if (!v || typeof v !== 'object' || seen.has(v)) return;
-  seen.add(v);
-  if (typeof v.hold === 'number' && v.motion && typeof v.motion === 'object' && 'speed' in v.motion)
-    found.push({
-      path: file.replace(root, '') + ':' + path,
-      speed: v.motion.speed,
-      hold: v.hold,
-      product: Math.abs(v.motion.speed) * v.hold,
-    });
-  for (const [k, c] of Object.entries(v)) visit(c, path + '.' + k, file);
+
+const HALF_WORLD_WIDTH = 256;
+const REPORTED = 8;
+const root = process.argv[2];
+
+if (!root) {
+  console.error('Usage: node tools/proofs/motion-scan.mjs <repository root>');
+  process.exit(2);
 }
-for (const f of files) {
-  let m;
+
+const gameDirectory = `${root}/dist/game`;
+
+function moduleFilesUnder(directory) {
+  const files = [];
+
+  for (const name of readdirSync(directory)) {
+    const path = `${directory}/${name}`;
+
+    if (statSync(path).isDirectory()) {
+      files.push(...moduleFilesUnder(path));
+    } else if (path.endsWith('.js')) {
+      files.push(path);
+    }
+  }
+
+  return files;
+}
+
+function isFrameWithMotion(value) {
+  return (
+    typeof value.hold === 'number' &&
+    value.motion !== null &&
+    typeof value.motion === 'object' &&
+    'speed' in value.motion
+  );
+}
+
+const frames = [];
+const visited = new Set();
+
+function collectFrames(value, path) {
+  if (value === null || typeof value !== 'object' || visited.has(value)) {
+    return;
+  }
+
+  visited.add(value);
+
+  if (isFrameWithMotion(value)) {
+    frames.push({
+      path,
+      speed: value.motion.speed,
+      hold: value.hold,
+      distance: Math.abs(value.motion.speed) * value.hold,
+    });
+  }
+
+  for (const [name, member] of Object.entries(value)) {
+    collectFrames(member, `${path}.${name}`);
+  }
+}
+
+const unimportable = [];
+const files = moduleFilesUnder(gameDirectory);
+
+for (const file of files) {
+  let exports;
+
   try {
-    m = await import(pathToFileURL(f).href);
-  } catch (e) {
+    exports = await import(pathToFileURL(file).href);
+  } catch (error) {
+    unimportable.push(`${file}: ${error.message}`);
     continue;
   }
-  for (const [k, v] of Object.entries(m)) visit(v, k, f);
+
+  for (const [name, value] of Object.entries(exports)) {
+    collectFrames(value, `${file.replace(gameDirectory, '')}:${name}`);
+  }
 }
-found.sort((a, b) => b.product - a.product);
-console.log(found.length, 'frames with motion; top 8:');
-for (const x of found.slice(0, 8)) console.log(JSON.stringify(x));
+
+frames.sort((first, second) => second.distance - first.distance);
 console.log(
-  'max speed',
-  Math.max(...found.map((x) => Math.abs(x.speed))),
-  'max hold among moving',
-  Math.max(...found.map((x) => x.hold)),
+  `${files.length} modules, ${frames.length} frames with a motion; the longest distances:`,
 );
+
+for (const frame of frames.slice(0, REPORTED)) {
+  console.log(JSON.stringify(frame));
+}
+
+for (const message of unimportable) {
+  console.error(`NOT SCANNED: ${message}`);
+}
+
+const longest = frames.length > 0 ? frames[0].distance : 0;
+const dead = longest < HALF_WORLD_WIDTH;
+
+console.log(
+  `longest distance ${longest} against ${HALF_WORLD_WIDTH}: the wrap is ${dead ? 'dead' : 'REACHED'}`,
+);
+process.exitCode = unimportable.length > 0 || !dead || frames.length === 0 ? 1 : 0;
