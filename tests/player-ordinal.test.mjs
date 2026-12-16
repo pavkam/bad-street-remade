@@ -9,7 +9,7 @@ test('the turn passes between the two players', () => {
 });
 
 // The original swapped the ordinals with an exclusive-or of 3, which also turned 0 into 3. That
-// state cannot reach the swap: the ordinal is None only before a game starts and after a reset, when
+// state cannot reach the swap: the ordinal is None only before a game starts, when
 // neither player has lives (the swap needs the alternate player to have some), and starting a game
 // always leaves it at player one.
 test('a game that has not started cannot swap players, and starting one fixes the ordinal', () => {
@@ -17,7 +17,6 @@ test('a game that has not started cannot swap players, and starting one fixes th
     const game = new GameComponents();
     const { session } = game;
 
-    session.resetForNewSession();
     session.playerCount = players;
 
     assert.equal(session.activePlayerOrdinal, PlayerOrdinal.None);

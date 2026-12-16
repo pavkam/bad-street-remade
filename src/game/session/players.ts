@@ -1,4 +1,3 @@
-import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { DECIMAL_BASE } from '../encoding.js';
 import { EntityKind } from '../entities/kinds.js';
 
@@ -91,8 +90,6 @@ export interface PlayerSessionContext {
   >;
   readonly streets: Pick<StreetRegistry, 'definition'>;
   readonly renderer: Pick<SceneRenderer, 'response'>;
-  /** The grannies' purse counters start every session from nothing. */
-  readonly purse: Pick<PurseBonus, 'reset'>;
 }
 
 export class PlayerSession {
@@ -172,30 +169,6 @@ export class PlayerSession {
     if (this.mode.kind === 'attract') {
       this.playerCount = this.savedPlayerCountBeforeDemo;
     }
-  }
-
-  /** Forget the players, their scores and progress, and the demo bookkeeping of the last session. */
-  resetForNewSession(): void {
-    this.playerCount = 0;
-    this.activePlayerOrdinal = PlayerOrdinal.None;
-    this.savedPlayerCountBeforeDemo = 0;
-    this.stageSecondsRemaining = 0;
-    this.updatesToNextStageSecond = 0;
-    this.furthestStreetId = 0;
-    this.menuIdlePolls = 0;
-    this.demoPollsLeft = 0;
-
-    for (const player of this.players) {
-      player.streetId = 0;
-      player.hasPassedStage = false;
-      player.completion = STAGE_CLEARED;
-      player.lives = 0;
-      player.score = NO_SCORE;
-      player.checkpoint = 0;
-    }
-
-    this.alternate.stageNumber = 0;
-    this.game.purse.reset();
   }
 
   switchPlayerState(): boolean {
