@@ -11,7 +11,7 @@ import type { EntityPool } from '../../entities/pool.js';
 import type { ScreenLabels } from '../../ui/screen-labels.js';
 import type { PlayerSession } from '../../session/players.js';
 import type { SceneRenderer } from './renderer.js';
-import { drawScreenText, type InvalidateTiles } from '../tiles.js';
+import { drawScreenText, type TileContext } from '../tiles.js';
 import { EDGE_MASK } from './edge-mask.js';
 
 /** The colour slot the HUD rows, an empty scene and the stage, score and table screens use as background. */
@@ -27,7 +27,7 @@ const STREET_TILE_COLOR = 7;
 const STREET_OVERLAY_FIRST_CELL = 184;
 
 /** What the scene setup reads of the game: the scene renderer's planes, the street's stage and camera, the entities and the session's HUD facts. */
-export interface SceneSetupContext {
+export interface SceneSetupContext extends Pick<TileContext, 'invalidateTiles'> {
   readonly camera: Pick<StreetCamera, 'stepUnits' | 'resetViewport' | 'requestedUnitsPerUpdate'>;
   readonly entities: Pick<EntityPool, 'items' | 'free' | 'allSlots'>;
   readonly sharedByKind: Pick<SharedByKind, 'player'>;
@@ -76,22 +76,22 @@ export class SceneSetup {
     this.game.renderer.overlayTiles.fill(STREET_TILE_COLOR, STREET_OVERLAY_FIRST_CELL);
   }
 
-  clearSceneTileViewport(invalidate: InvalidateTiles): void {
+  clearSceneTileViewport(): void {
     this.game.renderer.primaryTiles.fill(0, Screen.streetFirstTile, STREET_TILES_END_CELL);
-    invalidate({ ...Screen.bounds });
+    this.game.invalidateTiles({ ...Screen.bounds });
   }
 
-  resetViewportAndSceneTiles(invalidate: InvalidateTiles): void {
+  resetViewportAndSceneTiles(): void {
     this.game.camera.stepUnits = 0;
     this.game.renderer.backgroundColor = SCENE_BACKGROUND_COLOR;
     this.resetSceneTileOverlayAttributes();
-    this.clearSceneTileViewport(invalidate);
+    this.clearSceneTileViewport();
   }
 
-  loadSceneResourceAndResetViewport(color: number, invalidate: InvalidateTiles): void {
+  loadSceneResourceAndResetViewport(color: number): void {
     this.game.renderer.street = undefined;
     this.clearActorAndArtworkOwners();
-    this.resetViewportAndSceneTiles(invalidate);
+    this.resetViewportAndSceneTiles();
     this.game.camera.resetViewport();
     this.game.stage.encounter.scrollGate = 'scrolling';
     this.game.renderer.paletteForegroundA = 0;
@@ -100,7 +100,7 @@ export class SceneSetup {
     this.invalidateFirstSceneTileRow();
   }
 
-  buildHudTileTemplate(invalidate: InvalidateTiles): void {
+  buildHudTileTemplate(): void {
     const { primaryTiles, overlayTiles } = this.game.renderer;
 
     primaryTiles.fill(0, 0, hudLayout.panelCells);
@@ -111,16 +111,16 @@ export class SceneSetup {
       overlayTiles.fill(hudInk.text, label.at, label.at + label.glyphs.length);
     }
 
-    invalidate(hudLayout.panel);
+    this.game.invalidateTiles(hudLayout.panel);
   }
 
-  initializeSceneResourceAndHudTemplate(invalidate: InvalidateTiles): void {
-    this.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR, invalidate);
-    this.buildHudTileTemplate(invalidate);
+  initializeSceneResourceAndHudTemplate(): void {
+    this.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
+    this.buildHudTileTemplate();
   }
 
-  prepareStageBackdrop(invalidate: InvalidateTiles): void {
-    this.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR, invalidate);
+  prepareStageBackdrop(): void {
+    this.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     this.game.camera.requestedUnitsPerUpdate = 0;
   }
 
@@ -138,14 +138,14 @@ export class SceneSetup {
     this.game.renderer.primaryTiles[other] = 0;
   }
 
-  prepareStageStartMessage(invalidate: InvalidateTiles): boolean {
+  prepareStageStartMessage(): boolean {
     if (this.game.session.mode.kind === 'attract') {
       return false;
     }
 
     this.updateStageNumberPanels();
     this.game.labels.labelledStageNumber = this.game.session.active.stageNumber;
-    drawScreenText(this.game, screenText.stageStart, invalidate);
+    drawScreenText(this.game, screenText.stageStart);
 
     return true;
   }

@@ -53,7 +53,6 @@ for (const graphics of ['cga', 'ega']) {
     try {
       await assert.rejects(game.run(), (error) => error === ready);
       const { session, hud, entities, scenes } = game.components;
-      const invalidate = game.invalidateTiles;
 
       session.playerCount = 2;
 
@@ -62,12 +61,12 @@ for (const graphics of ['cga', 'ega']) {
         setScore(session.active, player === 1 ? 0x01_2345 : 0x09);
         session.active.stageNumber = player === 1 ? 7 : 10;
         scenes.updateStageNumberPanels();
-        hud.drawPlayerTurnLabel(invalidate);
-        hud.drawActivePlayerScore(invalidate);
+        hud.drawPlayerTurnLabel();
+        hud.drawActivePlayerScore();
 
         for (const lives of [0, 1, 5]) {
           session.active.lives = lives;
-          hud.drawActivePlayerLives(invalidate);
+          hud.drawActivePlayerLives();
           await sample(`player ${player} with ${lives} lives`);
         }
       }
@@ -75,8 +74,8 @@ for (const graphics of ['cga', 'ega']) {
       session.activePlayerOrdinal = 0;
       setScore(session.active, 0x99_9999);
       session.active.lives = 3;
-      hud.drawActivePlayerScore(invalidate);
-      assert.equal(hud.drawActivePlayerLives(invalidate), undefined);
+      hud.drawActivePlayerScore();
+      assert.equal(hud.drawActivePlayerLives(), undefined);
       await sample('hidden score and lives');
 
       const player = entities.items[entities.playerEntitySlot];
@@ -87,15 +86,15 @@ for (const graphics of ['cga', 'ega']) {
       assert.ok(opponentSlot >= 0);
       const opponent = entities.items[opponentSlot];
 
-      hud.clearOpponentStaminaPanel(invalidate);
+      hud.clearOpponentStaminaPanel();
       await sample('empty opponent panel');
       hud.opponentSlot = opponentSlot;
 
       for (const health of [10, 4, 0]) {
         player.health = health;
         opponent.health = 10 - health;
-        hud.drawPlayerStamina(invalidate);
-        hud.updateOpponentStaminaPanel(invalidate);
+        hud.drawPlayerStamina();
+        hud.updateOpponentStaminaPanel();
         await sample(`stamina ${health} and ${opponent.health}`);
       }
 
@@ -107,13 +106,13 @@ for (const graphics of ['cga', 'ega']) {
         [[0, 0, 9], 9],
       ]) {
         session.stageSecondsRemaining = seconds;
-        hud.updateStageTimerTiles(invalidate);
-        hud.blinkLowTimeWarning(invalidate);
+        hud.updateStageTimerTiles();
+        hud.blinkLowTimeWarning();
         await sample(`clock ${digits.join('')}`);
       }
 
       for (let update = 1; update <= 6; update++) {
-        hud.blinkLowTimeWarning(invalidate);
+        hud.blinkLowTimeWarning();
         await sample(`warning update ${update}`);
       }
 

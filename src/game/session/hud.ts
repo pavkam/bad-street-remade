@@ -12,7 +12,7 @@ import { STAGE_CLEARED } from './stage-completion.js';
 import type { PlayerSession } from './players.js';
 import type { EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
-import { drawScreenText, type InvalidateTiles, type TileContext } from '../rendering/tiles.js';
+import { drawScreenText, type TileContext } from '../rendering/tiles.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
 export type GameHudContext = TileContext &
@@ -57,15 +57,15 @@ export class GameHud {
     this.opponentPanel = 'framed';
   }
 
-  drawActivePlayerScore(invalidate: InvalidateTiles): void {
+  drawActivePlayerScore(): void {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
     if (panel) {
-      this.view.showScore(panel.score, this.game.session.active.score, invalidate);
+      this.view.showScore(panel.score, this.game.session.active.score);
     }
   }
 
-  drawPlayerTurnLabel(invalidate: InvalidateTiles): void {
+  drawPlayerTurnLabel(): void {
     if (this.game.session.mode.kind === 'attract') {
       return;
     }
@@ -77,7 +77,6 @@ export class GameHud {
     drawScreenText(
       this.game,
       screenText.playerTurn,
-      invalidate,
       panel?.turn ?? hudLayout.unassignedIndicator,
       hudInk.text,
     );
@@ -86,14 +85,13 @@ export class GameHud {
       drawScreenText(
         this.game,
         screenText.blankPlayerTurn,
-        invalidate,
         (panel === hudLayout.playerOne ? hudLayout.playerTwo : hudLayout.playerOne).turn,
       );
     }
   }
 
-  updateStageTimerTiles(invalidate: InvalidateTiles): void {
-    this.view.showClock(this.game.session.stageSecondsRemaining, invalidate);
+  updateStageTimerTiles(): void {
+    this.view.showClock(this.game.session.stageSecondsRemaining);
   }
 
   markTimerTileCellsDirty(): void {
@@ -101,7 +99,7 @@ export class GameHud {
     this.warningCountdown = 0;
   }
 
-  blinkLowTimeWarning(invalidate: InvalidateTiles): void {
+  blinkLowTimeWarning(): void {
     if (
       this.game.session.mode.kind === 'attract' ||
       this.game.session.stageSecondsRemaining >= GameParameters.hud.lowTimeSeconds
@@ -116,25 +114,25 @@ export class GameHud {
     }
 
     this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
-    this.view.flashClock(invalidate);
+    this.view.flashClock();
   }
 
-  drawActivePlayerLives(invalidate: InvalidateTiles): DrawnLivesBar | undefined {
+  drawActivePlayerLives(): DrawnLivesBar | undefined {
     const panel = playerPanel(this.game.session.activePlayerOrdinal);
 
     if (!panel) {
       return undefined;
     }
 
-    return this.view.showLives(panel.livesRight, this.game.session.active.lives, invalidate);
+    return this.view.showLives(panel.livesRight, this.game.session.active.lives);
   }
 
-  drawPlayerStamina(invalidate: InvalidateTiles): void {
-    this.view.showStamina(hudLayout.stamina.player, this.game.entities.player.health, invalidate);
+  drawPlayerStamina(): void {
+    this.view.showStamina(hudLayout.stamina.player, this.game.entities.player.health);
   }
 
-  clearOpponentStaminaPanel(invalidate: InvalidateTiles): void {
-    drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.opponentLabel);
+  clearOpponentStaminaPanel(): void {
+    drawScreenText(this.game, screenText.blankPanel, hudLayout.opponentLabel);
     this.opponentSlot = undefined;
     this.previousOpponentSlot = undefined;
     this.opponentPanel = 'blank';
@@ -176,7 +174,7 @@ export class GameHud {
     }
   }
 
-  updateOpponentStaminaPanel(invalidate: InvalidateTiles): void {
+  updateOpponentStaminaPanel(): void {
     if (this.opponentSlot === undefined) {
       this.searchForOpponent();
     }
@@ -185,13 +183,13 @@ export class GameHud {
       this.previousOpponentSlot = this.opponentSlot;
 
       if (this.liveOpponentSlot() === undefined) {
-        this.clearOpponentStaminaPanel(invalidate);
+        this.clearOpponentStaminaPanel();
 
         return;
       }
 
-      drawScreenText(this.game, screenText.opponentLabel, invalidate, 0, hudInk.text);
-      this.view.showStaminaFrame(hudLayout.stamina.opponent, invalidate);
+      drawScreenText(this.game, screenText.opponentLabel, 0, hudInk.text);
+      this.view.showStaminaFrame(hudLayout.stamina.opponent);
       this.opponentPanel = 'framed';
     }
 
@@ -202,37 +200,33 @@ export class GameHud {
     const entity = this.liveOpponentSlot();
 
     if (entity === undefined) {
-      this.clearOpponentStaminaPanel(invalidate);
+      this.clearOpponentStaminaPanel();
 
       return;
     }
 
-    this.view.showStamina(
-      hudLayout.stamina.opponent,
-      this.game.entities.slot(entity).health,
-      invalidate,
-    );
+    this.view.showStamina(hudLayout.stamina.opponent, this.game.entities.slot(entity).health);
   }
 
-  drawHighScoreLeader(invalidate: InvalidateTiles): void {
+  drawHighScoreLeader(): void {
     if (this.game.session.isTwoPlayerGame) {
       return;
     }
 
     const leader = this.game.highScores.leader;
 
-    this.view.showScore(hudLayout.playerTwo.score, leader.score, invalidate);
+    this.view.showScore(hudLayout.playerTwo.score, leader.score);
 
     if (!isNoScore(leader.score)) {
       this.game.labels.leaderName = leader.name;
     }
 
-    drawScreenText(this.game, screenText.leader, invalidate, 0, hudInk.text);
+    drawScreenText(this.game, screenText.leader, 0, hudInk.text);
   }
 
-  initializePlayerSessionState(invalidate: InvalidateTiles): void {
+  initializePlayerSessionState(): void {
     if (this.game.session.mode.kind !== 'attract') {
-      this.drawStartingPanels(invalidate);
+      this.drawStartingPanels();
     }
 
     this.game.purse.reset();
@@ -244,38 +238,38 @@ export class GameHud {
     }
 
     if (this.game.session.mode.kind !== 'attract') {
-      this.drawStartingScores(invalidate);
+      this.drawStartingScores();
     }
   }
 
   /** Give both players five lives and draw the lives, timer, stamina frame and high-score leader. */
-  private drawStartingPanels(invalidate: InvalidateTiles): void {
+  private drawStartingPanels(): void {
     this.game.session.active.lives = GameParameters.player.startingLives;
     this.game.session.alternate.lives = GameParameters.player.startingLives;
 
     if (this.game.session.playerCount !== 1) {
       this.game.session.activePlayerOrdinal = PlayerOrdinal.Second;
-      this.drawActivePlayerLives(invalidate);
+      this.drawActivePlayerLives();
     } else {
-      drawScreenText(this.game, screenText.blankPanel, invalidate, hudLayout.singlePlayerBlank);
+      drawScreenText(this.game, screenText.blankPanel, hudLayout.singlePlayerBlank);
     }
 
     this.game.session.activePlayerOrdinal = PlayerOrdinal.First;
-    this.drawActivePlayerLives(invalidate);
+    this.drawActivePlayerLives();
 
     this.game.session.stageSecondsRemaining = 0;
 
-    this.updateStageTimerTiles(invalidate);
-    this.view.showStaminaFrame(hudLayout.stamina.player, invalidate);
-    this.clearOpponentStaminaPanel(invalidate);
-    this.drawHighScoreLeader(invalidate);
+    this.updateStageTimerTiles();
+    this.view.showStaminaFrame(hudLayout.stamina.player);
+    this.clearOpponentStaminaPanel();
+    this.drawHighScoreLeader();
   }
 
-  private drawStartingScores(invalidate: InvalidateTiles): void {
+  private drawStartingScores(): void {
     if (this.game.session.playerCount !== 1) {
-      this.view.showScore(hudLayout.playerTwo.score, this.game.session.alternate.score, invalidate);
+      this.view.showScore(hudLayout.playerTwo.score, this.game.session.alternate.score);
     }
 
-    this.view.showScore(hudLayout.playerOne.score, this.game.session.active.score, invalidate);
+    this.view.showScore(hudLayout.playerOne.score, this.game.session.active.score);
   }
 }
