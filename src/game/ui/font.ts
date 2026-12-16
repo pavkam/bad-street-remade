@@ -125,7 +125,12 @@ export function characterTile(character: string): number {
  * the panels, keeping only its last `cells` digits.
  */
 export function numberTiles(value: number, cells: number): number[] {
-  return fontTiles(String(value % DECIMAL_BASE ** cells).padStart(cells, ' '));
+  return fontTiles(numberText(value, cells));
+}
+
+/** A whole number as text in `cells` places: right-aligned, blank-padded, keeping only its last `cells` digits. */
+export function numberText(value: number, cells: number): string {
+  return String(value % DECIMAL_BASE ** cells).padStart(cells, ' ');
 }
 
 const copyrightSign = [GlyphTile.copyrightLeft, GlyphTile.copyrightRight];
