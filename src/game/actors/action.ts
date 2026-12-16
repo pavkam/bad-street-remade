@@ -169,6 +169,11 @@ export function hasLinkedAttackerMovedOn(state: LinkedState): boolean {
   return state === LinkedState.Idle || state === LinkedState.Active;
 }
 
+/** The attacker has gone idle: it started a selection of its own. */
+export function isLinkedAttackerIdle(state: LinkedState): boolean {
+  return state === LinkedState.Idle;
+}
+
 /** The attack has ended or never began. */
 export function isLinkedAttackOver(state: LinkedState): boolean {
   return state === LinkedState.Released || state === LinkedState.Idle;
