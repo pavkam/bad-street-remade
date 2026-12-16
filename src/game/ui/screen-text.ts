@@ -2,7 +2,7 @@ import type { ScreenLabels } from './screen-labels.js';
 import { characterTile, digitTile, fontTiles, GlyphTile, numberTiles } from './font.js';
 import { STAGE_NUMBER_CELLS } from './hud-layout.js';
 import { MENU_OPTIONS_IN_ORDER, menuKey, type MenuOptionName } from './menu-options.js';
-import type { SceneColor } from '../rendering/palette.js';
+import { Ink, type SceneColor } from '../rendering/palette.js';
 import { TileGrid } from '../rendering/video-format.js';
 
 /** What the live glyphs read of the game: the labels the menu and the HUD set before they draw. */
@@ -154,8 +154,9 @@ export const highScoreTable = {
 // Spaces erase cells even when the ink is blank.
 export const screenText = {
   menu: [
-    // Exception: the title sits two cells left of centre, its two leading blanks erasing the cells before the words.
-    line(8, 5, '  BAD STREET BRAWLER'),
+    // Exception: the title sits two cells left of centre, its two leading blanks erasing the cells
+    // before the words, and is white where the rest is yellow.
+    { ...line(8, 5, '  BAD STREET BRAWLER'), colour: Ink.white },
     ...stageOption,
     ...playersOption,
     ...startOption,
