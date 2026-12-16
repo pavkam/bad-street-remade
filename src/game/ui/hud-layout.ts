@@ -3,21 +3,10 @@ import { TileGrid } from '../rendering/video-format.js';
 import { fontTiles } from './font.js';
 
 import type { TextPlace } from '../rendering/text-writer.js';
-import type { TileRectangle } from '../rendering/scene/repaint-box.js';
 
 /** The cell `count` cells to the right of `place` (to the left for a negative count). */
 export function along(place: TextPlace, count: number): TextPlace {
   return { column: place.column + count, row: place.row };
-}
-
-/** The picture area covered by `columns` by `rows` glyph cells from `place`. */
-export function glyphArea(place: TextPlace, columns: number, rows = 1): TileRectangle {
-  return {
-    left: place.column * TileGrid.SceneTileWidth,
-    right: (place.column + columns) * TileGrid.SceneTileWidth,
-    top: place.row * TileGrid.TileHeight,
-    bottom: (place.row + rows) * TileGrid.TileHeight,
-  };
 }
 
 // The status panel has three rows: the timer and its labels in the middle of the screen, a player's
@@ -88,12 +77,10 @@ const TIME_BONUS_DIGITS: TextPlace = { column: 25, row: 12 };
 export const hudLayout = {
   // Exception: the turn marker waits here, on the fifth row, before a player takes control.
   unassignedIndicator: UNASSIGNED_INDICATOR,
-  panel: glyphArea({ column: 0, row: 0 }, TileGrid.Columns, PANEL_ROWS),
   labels: [labelBeforeGauge('TIME', CLOCK_ROW), labelBeforeGauge('PLAYER', SCORE_ROW)],
   timer: {
     at: { column: GAUGE_COLUMN, row: CLOCK_ROW },
     digits: CLOCK_DIGITS,
-    dirty: glyphArea({ column: GAUGE_COLUMN, row: CLOCK_ROW }, CLOCK_DIGITS),
   },
   stamina: {
     player: { column: GAUGE_COLUMN, row: PLAYER_STAMINA_ROW },
@@ -102,10 +89,7 @@ export const hudLayout = {
   },
   opponentLabel: labelBeforeGauge('ENEMY', OPPONENT_STAMINA_ROW).at,
   // Exception: the stage-complete screen copies the clock's three digits to this spot of the time bonus line.
-  timeBonusDigits: {
-    at: TIME_BONUS_DIGITS,
-    dirty: glyphArea(TIME_BONUS_DIGITS, CLOCK_DIGITS),
-  },
+  timeBonusDigits: { at: TIME_BONUS_DIGITS },
 } as const;
 
 export const hudInk = { blank: 1, text: 7 } as const;

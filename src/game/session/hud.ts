@@ -1,6 +1,6 @@
 import { ActorSize, isSize } from '../entities/street-room.js';
 import { Ink } from '../rendering/palette.js';
-import { along, glyphArea, hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
+import { hudLayout, type PanelName, panelNameOf } from '../ui/hud-layout.js';
 import { isNoScore, type Score } from './score-value.js';
 import { GameParameters } from '../parameters.js';
 
@@ -8,13 +8,13 @@ import type { PlayerSession } from './players.js';
 import type { Entity, EntityPool } from '../entities/pool.js';
 import type { HighScores } from './high-scores.js';
 import type { ScreenTextContext } from '../ui/screen-text.js';
-import type { TileContext } from '../rendering/scene/repaint-box.js';
-import type { TextPlace } from '../rendering/text-writer.js';
+import type { SceneRenderer } from '../rendering/scene/renderer.js';
 import type { GaugeValue } from '../ui/hud-shown.js';
 
 /** What the HUD needs of the game: the players, the entity pool, the tile layers and the high scores. */
-export type GameHudContext = TileContext &
-  ScreenTextContext & {
+export type GameHudContext = {
+  readonly renderer: Pick<SceneRenderer, 'hudShown' | 'backdrop'>;
+} & ScreenTextContext & {
     readonly session: Pick<
       PlayerSession,
       | 'mode'
@@ -69,41 +69,20 @@ export class GameHud {
     return this.game.renderer.hudShown;
   }
 
-  /**
-   * Rule picture-holds-cells (see `RepaintBox`): a value that changes asks for the panel's rows to be
-   * repainted; one set to what it was asks for nothing. A gauge's ink written without a change of
-   * its frame asks for nothing either, so the opponent's gauge lags until a later request.
-   */
-  private repaintIf(changed: boolean): void {
-    if (changed) {
-      this.game.invalidateTiles(hudLayout.panel);
-    }
-  }
-
   private showScore(panel: PanelName, score: Score): void {
-    const shown = this.shown.panels[panel];
-    const before = shown.score;
-
-    shown.score = score;
-    this.repaintIf(before !== score);
+    this.shown.panels[panel].score = score;
   }
 
-  /** A turn label goes on or off; on the second panel it covers or is covered by the leader's initials. */
+  /** A turn label goes on or off; on the second panel it takes the leader's initials' place. */
   private showTurnLabel(panel: PanelName, on: boolean): void {
-    const shown = this.shown;
-    const covered = panel === 'second' && shown.leaderName !== undefined;
-    const before = shown.panels[panel].turnLabel;
-
-    shown.panels[panel].turnLabel = on;
+    this.shown.panels[panel].turnLabel = on;
 
     if (panel === 'second') {
-      shown.leaderName = undefined;
+      this.shown.leaderName = undefined;
     }
-
-    this.repaintIf(before !== on || covered);
   }
 
-  drawActivePlayerScore(): void {
+  showActivePlayerScore(): void {
     const panel = panelNameOf(this.game.session.activePlayerOrdinal);
 
     if (panel) {
@@ -111,7 +90,7 @@ export class GameHud {
     }
   }
 
-  drawPlayerTurnLabel(): void {
+  showPlayerTurnLabel(): void {
     if (this.game.session.mode.kind === 'attract') {
       return;
     }
@@ -122,7 +101,6 @@ export class GameHud {
     this.game.labels.turnPlayer = player;
 
     if (panel === undefined) {
-      this.repaintIf(!this.shown.unassignedTurn);
       this.shown.unassignedTurn = true;
     } else {
       this.showTurnLabel(panel, true);
@@ -133,18 +111,12 @@ export class GameHud {
     }
   }
 
-  updateStageTimerTiles(): void {
-    const { shown } = this;
-    const before = shown.clockTiles();
-
-    shown.clockSeconds = this.game.session.clock.secondsRemaining;
-
-    if (shown.clockTiles().some((tile, digit) => tile !== before[digit])) {
-      this.game.invalidateTiles(hudLayout.timer.dirty);
-    }
+  showClock(): void {
+    this.shown.clockSeconds = this.game.session.clock.secondsRemaining;
   }
 
-  markTimerTileCellsDirty(): void {
+  /** The clock's digits are lit again, and the warning flashes at once. */
+  resetClockFlash(): void {
     this.shown.clockDark = false;
     this.warningCountdown = 0;
   }
@@ -165,7 +137,6 @@ export class GameHud {
 
     this.warningCountdown = GameParameters.hud.lowTimeFlashUpdates - 1;
     this.shown.clockDark = !this.shown.clockDark;
-    this.game.invalidateTiles(hudLayout.timer.dirty);
   }
 
   /** The stage-complete screen shows the seconds left by copying the clock's digits to its bonus line. */
@@ -176,7 +147,7 @@ export class GameHud {
     );
   }
 
-  drawActivePlayerLives(): DrawnLivesBar | undefined {
+  showActivePlayerLives(): DrawnLivesBar | undefined {
     const panel = panelNameOf(this.game.session.activePlayerOrdinal);
 
     return panel && this.showLives(panel, this.game.session.active.lives);
@@ -185,52 +156,29 @@ export class GameHud {
   private showLives(panel: PanelName, lives: number): DrawnLivesBar {
     this.shown.panels[panel].lives = lives;
 
-    this.repaintIf(true);
-
     return { lives };
   }
 
   /** An empty gauge: the full row of segments in the filled ink, closed by the end cap. */
-  private frameGauge(gauge: GaugeValue, first: TextPlace): void {
-    if (!gauge.framed) {
-      this.game.invalidateTiles(glyphArea(first, hudLayout.stamina.segments + 1));
-    }
-
+  private frameGauge(gauge: GaugeValue): void {
     gauge.framed = true;
     gauge.filled = hudLayout.stamina.segments;
   }
 
   /** Fill as many segments as there is stamina; a value beyond the gauge leaves it as it was. */
-  private fillGauge(gauge: GaugeValue, first: TextPlace, stamina: number): void {
-    if (stamina > hudLayout.stamina.segments) {
-      return;
+  private fillGauge(gauge: GaugeValue, stamina: number): void {
+    if (stamina <= hudLayout.stamina.segments) {
+      gauge.filled = stamina;
     }
-
-    // The segments between the old fill and the new one change their ink; a gauge never filled had none.
-    const from = Math.min(gauge.filled ?? 0, stamina);
-    const to = Math.max(gauge.filled ?? hudLayout.stamina.segments, stamina);
-
-    if (gauge.filled !== stamina) {
-      this.game.invalidateTiles(glyphArea(along(first, from), to - from));
-    }
-
-    gauge.filled = stamina;
   }
 
-  drawPlayerStamina(): void {
-    this.fillGauge(
-      this.shown.playerGauge,
-      hudLayout.stamina.player,
-      this.game.entities.player.health,
-    );
+  showPlayerStamina(): void {
+    this.fillGauge(this.shown.playerGauge, this.game.entities.player.health);
   }
 
   private clearOpponentStaminaPanel(): void {
-    const { shown } = this;
-
-    this.repaintIf(shown.opponentLabelShown || shown.opponentGauge.framed);
-    shown.opponentLabelShown = false;
-    shown.opponentGauge.framed = false;
+    this.shown.opponentLabelShown = false;
+    this.shown.opponentGauge.framed = false;
     this.opponent = undefined;
     this.previousOpponent = undefined;
   }
@@ -275,9 +223,8 @@ export class GameHud {
         return;
       }
 
-      this.repaintIf(!this.shown.opponentLabelShown);
+      this.frameGauge(this.shown.opponentGauge);
       this.shown.opponentLabelShown = true;
-      this.frameGauge(this.shown.opponentGauge, hudLayout.stamina.opponent);
     }
 
     if (this.opponentPanel === 'blank') {
@@ -292,16 +239,15 @@ export class GameHud {
       return;
     }
 
-    this.fillGauge(this.shown.opponentGauge, hudLayout.stamina.opponent, opponent.health);
+    this.fillGauge(this.shown.opponentGauge, opponent.health);
   }
 
-  drawHighScoreLeader(): void {
+  showHighScoreLeader(): void {
     if (this.game.session.isTwoPlayerGame) {
       return;
     }
 
     const leader = this.game.highScores.leader;
-    const { shown } = this;
 
     this.showScore('second', leader.score);
 
@@ -310,18 +256,15 @@ export class GameHud {
     }
 
     // The leader's initials stand where the second player's turn label does, and cover it.
-    this.repaintIf(
-      shown.leaderName !== this.game.labels.leaderName || shown.panels.second.turnLabel,
-    );
-    shown.panels.second.turnLabel = false;
-    shown.leaderName = this.game.labels.leaderName;
+    this.shown.panels.second.turnLabel = false;
+    this.shown.leaderName = this.game.labels.leaderName;
   }
 
   /**
-   * Draws what the session says of a new game (`PlayerSession.startGame`): both players' lives, the
-   * clock, the stamina frame, the high-score leader and the scores. The demo draws none of it.
+   * Shows what the session says of a new game (`PlayerSession.startGame`): both players' lives, the
+   * clock, the stamina frame, the high-score leader and the scores. The demo shows none of it.
    */
-  drawNewGame(): void {
+  showNewGame(): void {
     const { session } = this.game;
     const { shown } = this;
 
@@ -329,19 +272,13 @@ export class GameHud {
       return;
     }
 
-    if (session.isTwoPlayerGame) {
-      this.showLives('second', session.alternate.lives);
-    } else {
-      // The blank covers the second panel's lives bar.
-      this.repaintIf((shown.panels.second.lives ?? 0) > 0);
-      shown.panels.second.lives = undefined;
-    }
-
+    // A single-player game has no second panel's lives bar.
+    shown.panels.second.lives = session.isTwoPlayerGame ? session.alternate.lives : undefined;
     this.showLives('first', session.active.lives);
-    this.updateStageTimerTiles();
-    this.frameGauge(shown.playerGauge, hudLayout.stamina.player);
+    this.showClock();
+    this.frameGauge(shown.playerGauge);
     this.clearOpponentStaminaPanel();
-    this.drawHighScoreLeader();
+    this.showHighScoreLeader();
 
     if (session.isTwoPlayerGame) {
       this.showScore('second', session.alternate.score);

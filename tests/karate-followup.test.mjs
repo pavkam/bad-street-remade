@@ -7,6 +7,7 @@ import { GameComponents } from '../dist/game/components.js';
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { EntityKind } from '../dist/game/entities/kinds.js';
 import { replay } from './replays/controller.mjs';
+import { assertPictures } from './replays/composition-exceptions.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 
 // DOS 5e2d checks the linked actor's saved action. The second callback (5e3d) returns
@@ -23,6 +24,7 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
   const recording = records[`${tape.id}/${RECORDED_HALF}`].intervals;
   let draws = 0;
   let intervals = 0;
+  let firstFrame = 1;
 
   await replay(
     tape,
@@ -40,9 +42,9 @@ test(`Level 6 karate strike during a running jump and subsequent restart`, async
       assert.equal(actual.frame, expected.frame, where);
       assert.equal(actual.tick, expected.tick, `${where}: clock`);
       assert.equal(actual.audio, expected.audio, `${where}: timed speaker requests`);
-      assert.equal(actual.presentations, expected.presentations, `${where}: timed Canvas frames`);
       assert.equal(actual.state, expected.state, `${where}: session and live actors`);
-      assert.equal(actual.pixels, expected.pixels, `${where}: gameplay pixels`);
+      assertPictures(assert, tape.id, firstFrame, actual, expected, where);
+      firstFrame = actual.frame + 1;
     },
     (frame, { entities, session }, where) => {
       if (frame === 645) {

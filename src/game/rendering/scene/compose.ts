@@ -282,8 +282,6 @@ export function composePicture(
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
-  renderer.refreshShownInk();
-
   // The HUD rows are drawn on the scene's own background, the street on the stage's.
   renderer.drawBackgroundRectangle(
     buffers,

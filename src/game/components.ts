@@ -20,7 +20,6 @@ import { SceneRenderer } from './rendering/scene/renderer.js';
 import { SceneFrames } from './rendering/scene/frame.js';
 import { SceneSetup } from './rendering/scene/setup.js';
 import { Match } from './session/match.js';
-import type { InvalidateTiles } from './rendering/scene/repaint-box.js';
 import type { GameHud } from './session/hud.js';
 import { ScreenLabels } from './ui/screen-labels.js';
 import type { PlayerSession } from './session/players.js';
@@ -52,14 +51,6 @@ export class GameComponents {
   readonly score: PlayerScore;
   readonly scenes: SceneSetup;
   readonly scene: SceneFrames;
-  /**
-   * Marks the tiles of a rectangle for redraw: rectangles accumulate here and the next scene frame
-   * draws them. The HUD and the high-score table draw through it.
-   */
-  readonly invalidateTiles: InvalidateTiles = (rectangle) => {
-    this.renderer.invalidate(rectangle);
-  };
-
   readonly frames: EntityFrames;
   readonly motion: EntityMotion;
   readonly geometry: EntityGeometry;
@@ -122,7 +113,6 @@ export class GameComponents {
       renderer: this.renderer,
       audio: this.audio,
       input: this.input,
-      invalidateTiles: this.invalidateTiles,
     });
     this.session = this.match.players;
     this.labels = this.match.labels;
@@ -193,7 +183,6 @@ export class GameComponents {
       renderer: this.renderer,
       session: this.session,
       stage: this.stage,
-      invalidateTiles: this.invalidateTiles,
     });
     this.background = new BackgroundWorld({
       camera: this.camera,
