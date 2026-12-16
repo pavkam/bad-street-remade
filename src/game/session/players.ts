@@ -371,7 +371,7 @@ export class PlayerSession {
 
   private leaveStage(services: LifecycleServices): void {
     for (const { entity } of this.game.entities.allSlots()) {
-      entity.motionUpdatesLeft = 0;
+      entity.motion.updatesLeft = 0;
     }
 
     this.game.renderer.response.clear();

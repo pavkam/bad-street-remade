@@ -23,8 +23,8 @@ export function prepareAction(actor: Actor): void {
     // An actor that does not react to the request keeps it pending and leaves everything else as it is.
     if (request.selection) {
       actor.control.next = { selection: request.selection, now: true };
-      actor.state.frameDuration = 0;
-      actor.state.frameStarted = false;
+      actor.state.shownFrame.updatesLeft = 0;
+      actor.state.shownFrame.justStarted = false;
     }
 
     return;
@@ -80,10 +80,10 @@ function startSelection(actor: Actor, selection: ActionSelection): boolean {
   }
 
   actor.setInterruption(selection.interruption);
-  actor.state.motionSpeed = 0;
+  actor.state.motion.speed = 0;
   actor.state.linkedState = LinkedState.Idle;
   actor.state.boundaryMode = BoundaryMode.Offscreen;
-  actor.state.motionUpdatesLeft = undefined;
+  actor.state.motion.updatesLeft = undefined;
   actor.beginBehavior(selection.behavior);
 
   return true;
@@ -143,10 +143,10 @@ export function advanceAnimation(actor: Actor, services: ActorServices): void {
     return;
   }
 
-  if (actor.state.frameDuration > 0) {
-    actor.state.frameStarted = false;
+  if (actor.state.shownFrame.updatesLeft > 0) {
+    actor.state.shownFrame.justStarted = false;
 
-    if (--actor.state.frameDuration > 0) {
+    if (--actor.state.shownFrame.updatesLeft > 0) {
       return;
     }
   }

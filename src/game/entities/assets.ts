@@ -160,8 +160,8 @@ export class EntityAssets {
 
     for (const { slot, entity } of this.entities.allSlots()) {
       this.entities.free(slot);
-      entity.motionUpdatesLeft = undefined;
-      entity.xFraction = 0;
+      entity.motion.updatesLeft = undefined;
+      entity.motion.fraction = 0;
       entity.x = 0;
     }
 
@@ -175,8 +175,8 @@ export class EntityAssets {
 
     actor.direction = ActorDirection.Right;
     actor.timeout.passed = false;
-    actor.frameDuration = 0;
-    actor.frameStarted = false;
+    actor.shownFrame.updatesLeft = 0;
+    actor.shownFrame.justStarted = false;
     actor.selectedPose = undefined;
     actor.poseChanged = false;
     const created = this.actors.create(entity);
@@ -245,7 +245,7 @@ export class EntityAssets {
     actor.boundaryMode = BoundaryMode.Offscreen;
     actor.poseChanged = false;
     actor.selectedPose = undefined;
-    actor.motionUpdatesLeft = undefined;
+    actor.motion.updatesLeft = undefined;
     actor.target = undefined;
     actor.actionLockTicks =
       variant === ArtworkVariant.Prop || variant === ArtworkVariant.UpperBand ? 1 : 0;

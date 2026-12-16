@@ -43,9 +43,9 @@ export class EntityMotion {
   stopEntityHorizontalMotion(entity: number): void {
     const actor = this.entities.slot(entity);
 
-    actor.motionUpdatesLeft = 0;
-    actor.xFraction = 0;
-    actor.motionSpeed = 0;
+    actor.motion.updatesLeft = 0;
+    actor.motion.fraction = 0;
+    actor.motion.speed = 0;
   }
 
   setFacing(entity: number, mirrored: boolean): void {
@@ -53,7 +53,7 @@ export class EntityMotion {
 
     actor.facing = mirrored ? Facing.Left : Facing.Right;
     actor.direction = headingOf(actor.facing);
-    actor.motionSpeed = Math.abs(actor.motionSpeed) * actor.direction;
+    actor.motion.speed = Math.abs(actor.motion.speed) * actor.direction;
   }
 
   /** The fixed-point movement and edge decisions retain their original order. */
@@ -86,7 +86,7 @@ export class EntityMotion {
    */
   private advanceHorizontalPosition(actor: Entity, isPlayer: boolean): boolean {
     const delta = actor.horizontalDelta;
-    const updatesLeft = actor.motionUpdatesLeft;
+    const updatesLeft = actor.motion.updatesLeft;
 
     // A pending step (a nudge from an action or an anchor correction) takes the place of the update's
     // own motion: while actors have moved since the last picture and a step is pending, the actor
@@ -97,20 +97,20 @@ export class EntityMotion {
       actor.x = worldCoordinate(actor.x + pendingStepDistance(delta));
     } else if (updatesLeft !== undefined) {
       if (updatesLeft !== MotionUpdates.Continuous) {
-        actor.motionUpdatesLeft = updatesLeft === 0 ? undefined : updatesLeft - 1;
+        actor.motion.updatesLeft = updatesLeft === 0 ? undefined : updatesLeft - 1;
       }
 
       // RULE: a frame moves its whole distance (speed times hold) in its first update and stands
       // for the rest. No frame of any move table goes as far as half the world (the longest, 45
       // units, is the transformed hit's first spin), so the original's wrap of that distance at
       // half the world never applies; scanned over every frame with a motion (docs/removed-actor-routines.md).
-      const distance = actor.frameStarted
-        ? fromFractions(actor.motionSpeed * actor.frameDuration)
+      const distance = actor.shownFrame.justStarted
+        ? fromFractions(actor.motion.speed * actor.shownFrame.updatesLeft)
         : 0;
-      const position = worldCoordinate(actor.x + fromFractions(actor.xFraction) + distance);
+      const position = worldCoordinate(actor.x + fromFractions(actor.motion.fraction) + distance);
 
       actor.x = Math.floor(position);
-      actor.xFraction = toFractions(position - actor.x);
+      actor.motion.fraction = toFractions(position - actor.x);
     } else if (isPlayer) {
       return false;
     }

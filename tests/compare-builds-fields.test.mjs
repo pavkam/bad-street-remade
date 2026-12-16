@@ -25,8 +25,8 @@ const CASES = [
   ['seen.projectedX', (entity) => (entity.seen.projectedX += 2), 'projectedX'],
   ['seen.groundRow', (entity) => (entity.seen.groundRow += 1), 'initialYOrYCopy'],
   ['seen.height', (entity) => (entity.seen.height += 1), 'heightSnapshot'],
-  ['motionSpeed (right)', (entity) => (entity.motionSpeed = 512), 'motionRate'],
-  ['motionSpeed (left)', (entity) => (entity.motionSpeed = -512), 'movingLeft'],
+  ['motionSpeed (right)', (entity) => (entity.motion.speed = 512), 'motionRate'],
+  ['motionSpeed (left)', (entity) => (entity.motion.speed = -512), 'movingLeft'],
   [
     'timeout.passed',
     (entity) => (entity.timeout.passed = !entity.timeout.passed),

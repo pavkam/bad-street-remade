@@ -89,7 +89,7 @@ export abstract class EffectActor extends Actor {
     actor.y = wrapPage(
       requiredAt(VERTICAL_MOTION_STEPS, this.game.sharedByKind.effect.verticalPhase) + actor.y,
     );
-    actor.motionUpdatesLeft = GameParameters.effects.motionUpdatesAfterStep;
+    actor.motion.updatesLeft = GameParameters.effects.motionUpdatesAfterStep;
   }
 
   beginRecovery(): void {
@@ -115,8 +115,8 @@ export abstract class EffectActor extends Actor {
 
   /** The motion heads the way the linked actor faces. */
   copyLinkedMovementFacing(): void {
-    this.state.motionSpeed =
-      Math.abs(this.state.motionSpeed) * headingOf(linkedOf(this.state).facing);
+    this.state.motion.speed =
+      Math.abs(this.state.motion.speed) * headingOf(linkedOf(this.state).facing);
   }
 
   /**
