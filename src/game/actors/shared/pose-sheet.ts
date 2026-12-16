@@ -71,23 +71,15 @@ export interface PoseSheetOptions<Name extends string = string> {
 }
 
 /** The poses of `FighterPoses` that play the roles of a fighter. */
-const FIGHTER_ROLES: Readonly<Record<ReactionRole, keyof FighterPoses | undefined>> = {
+const FIGHTER_ROLES: Readonly<Partial<Record<ReactionRole, keyof FighterPoses>>> = {
   stance: 'stand',
   walkSecond: 'stand',
   walkThird: 'stand',
-  walkFourth: undefined,
   recoil: 'hurt',
   grounded: 'fallen',
   reel: 'hurt',
   head: 'hurt',
   flinch: 'hurt',
-  recoveryHidden: undefined,
-  recoveryRide: undefined,
-  openCoat: undefined,
-  thrownFirst: undefined,
-  thrownSecond: undefined,
-  fuseBlast: undefined,
-  recoveryCrouched: undefined,
 };
 
 /** The highest hurt floor or ceiling a pose may state: heights count rows within the 256 of a page. */
@@ -234,7 +226,7 @@ export function poseSheet<const Name extends string>(
   const stated = Object.entries(reactions) as [ReactionRole, Name][];
   const fighter = options.fighter;
   const filledIn = Object.entries(FIGHTER_ROLES).flatMap(([role, part]) =>
-    fighter === undefined || part === undefined || role in reactions
+    fighter === undefined || role in reactions
       ? []
       : [[role, fighter[part]] as [ReactionRole, Name]],
   );
