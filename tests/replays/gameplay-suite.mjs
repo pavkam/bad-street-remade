@@ -10,7 +10,8 @@ import { replay } from './controller.mjs';
 import { BOMB, FLYING_HEART, landmarks } from './landmarks.mjs';
 import { assertExceptionsUsed, assertPictures } from './composition-exceptions.mjs';
 import { scenarios } from './scenarios.mjs';
-import { PICTURES, PROFILES } from './picture-mode.mjs';
+import { RECORDED_HALF } from '../graphics.mjs';
+import { PICTURES } from './picture-mode.mjs';
 import { soundWatcher } from './sound-frames.mjs';
 
 // Independent original-game pixels and state, frozen browser timing, and original RNG requests.
@@ -113,17 +114,14 @@ function checkFrame(scenario, frame, components, where) {
   }
 }
 
-/** The scenarios and profiles one shard replays; shards balance by recording length. */
-function shardOf(shard, shards, profiles, only) {
+/** The scenarios one shard replays; shards balance by recording length. */
+function shardOf(shard, shards, only) {
   const entries = scenarios
     .filter((scenario) => !only || only.includes(scenario.id))
-    .flatMap((scenario) =>
-      profiles.map((graphics) => ({
-        scenario,
-        graphics,
-        weight: records[`${scenario.id}/${graphics}`].intervals.at(-1).frame,
-      })),
-    );
+    .map((scenario) => ({
+      scenario,
+      weight: records[`${scenario.id}/${RECORDED_HALF}`].intervals.at(-1).frame,
+    }));
   const loads = Array.from({ length: shards }, () => 0);
   const owner = new Map();
 
@@ -139,17 +137,11 @@ function shardOf(shard, shards, profiles, only) {
 }
 
 /**
- * Register the replay tests of one shard of the full set (the shards together are every tape and
- * profile). Without pictures (picture-mode.mjs) it is the rules check: no picture is composed, and what
+ * Register the replay tests of one shard of the full set (the shards together are every tape). Without pictures (picture-mode.mjs) it is the rules check: no picture is composed, and what
  * is compared with the original is what decides the game (random requests, session and actor state,
- * clock, speaker, the sound frame by frame). The picture comparison adds pixels and presentations, in
- * both profiles.
+ * clock, speaker, the sound frame by frame). The picture comparison adds pixels and presentations.
  */
-export function defineGameplayReplays(
-  shard,
-  shards,
-  { pictures = PICTURES, profiles = PROFILES, only } = {},
-) {
+export function defineGameplayReplays(shard, shards, { pictures = PICTURES, only } = {}) {
   if (shard === 0 && !only) {
     test('a portable ending tape covers each of the ten content variants', () => {
       const levels = scenarios
@@ -170,22 +162,21 @@ export function defineGameplayReplays(
     });
   }
 
-  for (const { scenario, graphics } of shardOf(shard, shards, profiles, only)) {
+  for (const { scenario } of shardOf(shard, shards, only)) {
     // With pictures, an interval holding a frame the whole-frame composition shows differently from the
     // original is left out of the picture comparison (composition-exceptions.mjs); the rest as always.
-    test(`${graphics} level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
-      const fixture = records[`${scenario.id}/${graphics}`];
+    test(`level ${scenario.level}, checkpoint ${scenario.checkpoint}: ${scenario.name}`, async () => {
+      const fixture = records[`${scenario.id}/${RECORDED_HALF}`];
       const tape = random[scenario.id];
       let draws = 0;
       let intervals = 0;
       const sound = soundWatcher();
       const used = new Set();
-      const composition = pictures ? watchPinnedFrames(scenario.id, graphics) : undefined;
+      const composition = pictures ? watchPinnedFrames(scenario.id) : undefined;
 
       try {
         await replay(
           scenario,
-          graphics,
           (frame, limit, where) => {
             const next = tape[draws++];
 
@@ -239,7 +230,7 @@ export function defineGameplayReplays(
 
       assert.equal(
         sound.encoded(),
-        sounds[`${scenario.id}/${graphics}`],
+        sounds[`${scenario.id}/${RECORDED_HALF}`],
         "the original's sound, frame by frame",
       );
 

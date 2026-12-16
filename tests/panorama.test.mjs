@@ -3,8 +3,7 @@ import test from 'node:test';
 import { Panorama } from '../dist/game/rendering/scene/panorama.js';
 import { pixelAt } from './adapters/engine-views.mjs';
 
-// The panorama answers pixelAt (the opening, with a checkpoint patch over it), the display raster
-// of each profile, and the scroll-past-the-art rule.
+// The panorama answers pixelAt (the opening, with a checkpoint patch over it), the display raster, and the scroll-past-the-art rule.
 const opening = Uint8Array.from([0, 3, 5, 7, 3, 5, 7, 0]);
 const patch = { x: 1, y: 1, width: 2, height: 1, pixels: Uint8Array.from([0, 0]) };
 
@@ -24,16 +23,17 @@ test('a patch replaces its rectangle of the opening and nothing else', () => {
   assert.equal(pixelAt(patched, 1, 0), pixelAt(plain, 1, 0));
 });
 
-test('the raster maps inks to the profile palette and applies the patch', () => {
-  const cga = new Panorama(4, 2, opening, patch).raster('cga');
+test('the raster maps picture-file colours to the game palette and applies the patch', () => {
+  const raster = new Panorama(4, 2, opening, patch).raster();
 
-  assert.deepEqual([...cga], [0, 1, 2, 3, 1, 0, 0, 0]);
-  assert.equal(new Panorama(4, 2, opening, patch).raster('cga').length, 8);
+  // File colours 3, 5 and 7 are cyan, magenta and light grey: the game's indices 3, 4 and 12.
+  assert.deepEqual([...raster], [0, 3, 4, 12, 3, 0, 0, 0]);
+  assert.equal(new Panorama(4, 2, opening, patch).raster().length, 8);
 });
 
 test('reading outside the art is an error, and a stray ink cannot be drawn', () => {
   assert.throws(() => pixelAt(new Panorama(4, 2, opening), 4, 1), RangeError);
-  assert.throws(() => new Panorama(2, 1, Uint8Array.from([0, 1])).raster('cga'), /not in the cga/);
+  assert.throws(() => new Panorama(2, 1, Uint8Array.from([0, 16])).raster(), /not in the palette/);
 });
 
 test('a column past the art reads the scenery 230 columns earlier', () => {
