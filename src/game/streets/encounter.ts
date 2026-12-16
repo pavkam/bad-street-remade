@@ -73,13 +73,12 @@ export class Encounter extends Script<boolean> {
     protected readonly game: EncounterContext,
     private readonly scenario: StreetScenario,
     readonly entryCheckpoint: StreetCheckpoint,
-    scrollGate: ScrollGate,
   ) {
     super();
     this.definition = scenario.definition;
     this.encounter = {
       unavailableSpawn: 'retry',
-      scrollGate,
+      scrollGate: 'scrolling',
       finished: false,
     };
   }
