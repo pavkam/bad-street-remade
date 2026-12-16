@@ -12,7 +12,7 @@ function packPixels(pixels) {
 
 /**
  * Compiles each street's authored pictures into the module the game loads: the opening panorama
- * and the rectangle every checkpoint redraws over it, each as palette indices. A picture that several streets draw is stored once, under its name; the columns its manifest states
+ * and the rectangle each patched restart point redraws over it, each as palette indices. A picture that several streets draw is stored once, under its name; the columns its manifest states
  * travel with it so entering a street can check them against the street's own.
  */
 export function compileStreetPictures() {
@@ -23,10 +23,12 @@ export function compileStreetPictures() {
       const street = JSON.parse(readFileSync(new URL(filename, directory)));
       const { width, height } = street.size;
 
-      // The entries are the street's checkpoints in order; one without a patch redraws nothing.
-      const checkpoints = Object.values(street.entries).map(({ patch }) => {
+      // The entries that redraw part of the picture, by the name the street's stretches give them.
+      const patches = {};
+
+      for (const [entryName, { patch }] of Object.entries(street.entries)) {
         if (!patch) {
-          return null;
+          continue;
         }
 
         assert.ok(
@@ -37,21 +39,21 @@ export function compileStreetPictures() {
           `Invalid patch bounds in ${filename}`,
         );
 
-        return {
+        patches[entryName] = {
           x: patch.x,
           y: patch.y,
           width: patch.width,
           height: patch.height,
           pixels: packPixels(readImage(patch.image, patch)),
         };
-      });
+      }
 
       return {
         name: filename.replace(/\.json$/, ''),
         width,
         height,
         opening: packPixels(readImage(street.image, street.size)),
-        checkpoints,
+        patches,
       };
     });
 }

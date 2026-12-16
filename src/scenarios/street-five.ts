@@ -68,6 +68,7 @@ export const fifthStreet = street({
     },
     {
       at: 56.65,
+      patch: 'final-encounter',
       timePenaltySeconds: 40,
       // The last gate holds ten columns early.
       gate: 95.71,

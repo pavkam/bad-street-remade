@@ -43,6 +43,7 @@ export const sixthStreet = street({
     },
     {
       at: 34.48,
+      patch: 'second-encounter',
       timePenaltySeconds: 30,
       *play(scene) {
         yield scene.spawn(bulldog.cast, 'Checkpoint bulldog');

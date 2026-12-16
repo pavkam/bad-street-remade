@@ -1,6 +1,6 @@
 // Serves street-composition.json: the composed street picture per entry and scroll column.
 import { createHash } from 'node:crypto';
-import { getPanorama } from '../../../dist/game/rendering/scene/panorama.js';
+import { recordedPanorama } from '../../adapters/recorded/recorded-panoramas.mjs';
 import { pixelAt } from '../../adapters/engine-views.mjs';
 import { fileColours } from '../../../tools/artwork/png-image.mjs';
 import { RECORDED_HALF } from '../../graphics.mjs';
@@ -32,7 +32,7 @@ export function streetHashes() {
 
   for (let level = 1; level <= 10; level++) {
     for (let checkpoint = 0; checkpoint < 3; checkpoint++) {
-      const picture = getPanorama(PICTURES[(level - 1) % 5], checkpoint);
+      const picture = recordedPanorama(PICTURES[(level - 1) % 5], checkpoint);
 
       if (picture) {
         hashes[`${level}/${RECORDED_HALF}/${checkpoint}`] = [

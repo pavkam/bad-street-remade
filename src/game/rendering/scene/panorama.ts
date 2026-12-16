@@ -2,7 +2,7 @@ import { Screen } from '../screen.js';
 import { copyPixels, lineOffset, type VideoBuffers } from '../video-buffers.js';
 import streetArt, { type CompiledStreet } from './compiled-street-art.js';
 
-/** A rectangle of a panorama that a checkpoint redraws. */
+/** A rectangle of a panorama that a restart point redraws. */
 interface PicturePatch {
   readonly x: number;
   readonly y: number;
@@ -24,10 +24,8 @@ const COLUMN_PIXELS = Screen.tileSize;
  */
 const SCENERY_LOOP_COLUMNS = 230;
 
-/** The street's scenery as one wide picture: its opening art, optionally with a checkpoint's patch redrawn over it. */
+/** The street's scenery as one wide picture: its opening art, optionally with a patch redrawn over it. */
 export class Panorama {
-  private cached: Uint8Array | undefined;
-
   /** `opening` holds one visible palette index per pixel, row by row. */
   constructor(
     readonly width: number,
@@ -44,32 +42,23 @@ export class Panorama {
     return worldX >= this.width ? worldX - SCENERY_LOOP_COLUMNS * COLUMN_PIXELS : worldX;
   }
 
-  /**
-   * The panorama with the checkpoint's patch drawn over it, so a screen line is a copy. It is built
-   * when first drawn.
-   */
-  raster(): Uint8Array {
-    if (this.cached) {
-      return this.cached;
-    }
-
-    const raster = this.opening.slice();
+  /** Copies `count` pixels of the art's row `row`, from column `x`, into `target` at `at`. */
+  copyRow(row: number, x: number, count: number, target: Uint8Array, at: number): void {
+    const start = row * this.width + x;
     const { patch } = this;
 
-    if (patch) {
-      for (let row = 0; row < patch.height; row++) {
-        const from = row * patch.width;
+    target.set(this.opening.subarray(start, start + count), at);
 
-        raster.set(
-          patch.pixels.subarray(from, from + patch.width),
-          (patch.y + row) * this.width + patch.x,
-        );
+    if (patch && row >= patch.y && row < patch.y + patch.height) {
+      const from = Math.max(x, patch.x);
+      const to = Math.min(x + count, patch.x + patch.width);
+
+      if (from < to) {
+        const patchStart = (row - patch.y) * patch.width + from - patch.x;
+
+        target.set(patch.pixels.subarray(patchStart, patchStart + to - from), at + from - x);
       }
     }
-
-    this.cached = raster;
-
-    return raster;
   }
 }
 
@@ -80,8 +69,13 @@ async function unpack(text: string): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** One panorama for every checkpoint of a street: the opening, with the checkpoint's patch redrawn. */
-async function readStreet(street: CompiledStreet): Promise<readonly Panorama[]> {
+/** What a picture shows: its opening, and each patched restart point's picture by the patch's name. */
+interface StreetPictures {
+  readonly opening: Panorama;
+  readonly patched: ReadonlyMap<string, Panorama>;
+}
+
+async function readStreet(street: CompiledStreet): Promise<StreetPictures> {
   const { width, height } = street;
   const openingPixels = await unpack(street.opening);
 
@@ -89,47 +83,49 @@ async function readStreet(street: CompiledStreet): Promise<readonly Panorama[]> 
     throw new Error('Invalid street picture size');
   }
 
-  const opening = new Panorama(width, height, openingPixels);
+  const patched = new Map<string, Panorama>();
 
-  return Promise.all(
-    street.checkpoints.map(async (checkpoint) => {
-      if (!checkpoint) {
-        return opening;
-      }
+  for (const [name, patch] of Object.entries(street.patches)) {
+    const pixels = await unpack(patch.pixels);
 
-      const pixels = await unpack(checkpoint.pixels);
+    if (pixels.length !== patch.width * patch.height) {
+      throw new Error('Invalid checkpoint patch size');
+    }
 
-      if (pixels.length !== checkpoint.width * checkpoint.height) {
-        throw new Error('Invalid checkpoint patch size');
-      }
+    patched.set(name, new Panorama(width, height, openingPixels, { ...patch, pixels }));
+  }
 
-      return new Panorama(width, height, openingPixels, { ...checkpoint, pixels });
-    }),
-  );
+  return { opening: new Panorama(width, height, openingPixels), patched };
 }
 
-const panoramas = new Map<string, readonly Panorama[]>();
+const pictures = new Map<string, StreetPictures>();
 
 await Promise.all(
   streetArt.map(async (street) => {
-    panoramas.set(street.name, await readStreet(street));
+    pictures.set(street.name, await readStreet(street));
   }),
 );
 
-/** The panorama named `name` at a checkpoint, shared by every street that draws it. */
-export function getPanorama(name: string, checkpoint: number): Panorama | undefined {
-  return panoramas.get(name)?.[checkpoint];
+/**
+ * The panorama named `name`: its opening, or with the redrawn patch `patch` over it. Shared by
+ * every street that draws it. A name or a patch it does not have is an error.
+ */
+export function getPanorama(name: string, patch?: string): Panorama {
+  const found = pictures.get(name);
+  const panorama = patch === undefined ? found?.opening : found?.patched.get(patch);
+
+  if (!panorama) {
+    throw new RangeError(
+      patch === undefined ? `No panorama '${name}'` : `Panorama '${name}' has no patch '${patch}'`,
+    );
+  }
+
+  return panorama;
 }
 
 /** The length of the picture named `name` in world columns: its width. */
 export function panoramaLength(name: string): number {
-  const panorama = panoramas.get(name)?.[0];
-
-  if (!panorama) {
-    throw new RangeError(`No panorama '${name}'`);
-  }
-
-  return panorama.width / COLUMN_PIXELS;
+  return getPanorama(name).width / COLUMN_PIXELS;
 }
 
 /** A panorama and the first world column of the checkpoint that shows it. */
@@ -158,15 +154,14 @@ export function paintStreetLine(
 
   // Pixels before the entry's first column are not the street's yet.
   let x = Math.min(right, Math.max(left, firstColumn * Screen.tileSize - viewportLeft));
-  const raster = panorama.raster();
-  const source = (line - Screen.street.top) * panorama.width;
+  const sourceRow = line - Screen.street.top;
 
   while (x < right) {
     const worldX = viewportLeft + x;
     const sourceX = panorama.sourceX(worldX);
     const run = Math.min(right - x, panorama.width - sourceX);
 
-    buffers.video.set(raster.subarray(source + sourceX, source + sourceX + run), row + x);
+    panorama.copyRow(sourceRow, sourceX, run, buffers.video, row + x);
     x += run;
   }
 }

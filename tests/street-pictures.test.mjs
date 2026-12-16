@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
-import { getPanorama } from '../dist/game/rendering/scene/panorama.js';
+import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
 import { composedPixels } from './pins/street-composition/street-composition.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/png-image.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
