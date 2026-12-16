@@ -9,13 +9,13 @@ export class EntityFrames {
    * bitmap's pixels directly), then clears the change marks of every slot.
    */
   showSelectedPoses(): void {
-    for (const { entity } of this.entities.inUse()) {
+    for (const entity of this.entities.inUse()) {
       if (entity.poseChanged) {
         entity.shownPose = entity.selectedPose;
       }
     }
 
-    for (const { entity } of this.entities.allSlots()) {
+    for (const entity of this.entities.allSlots()) {
       entity.poseChanged = false;
     }
   }

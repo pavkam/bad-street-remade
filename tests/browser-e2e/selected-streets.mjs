@@ -1,5 +1,8 @@
 import { replayClock } from '../replays/clock.mjs';
-import { openGame } from './page.mjs';
+import { FROZEN_CARD_EXTRA_FRAMES, openGame, shownFrames } from './page.mjs';
+
+/** The pictures the recorded page showed from the choice of the stage to the sampled street. */
+const RECORDED_FRAMES_TO_STREET = 108;
 
 export async function replaySelectedStreet(page, profile, level, observe, url) {
   const clock = replayClock();
@@ -15,10 +18,19 @@ export async function replaySelectedStreet(page, profile, level, observe, url) {
   }
 
   await observe('selectedMenu', canvas);
+  await advance(FROZEN_CARD_EXTRA_FRAMES);
+  const streetFrame =
+    (await shownFrames(page)) + RECORDED_FRAMES_TO_STREET - FROZEN_CARD_EXTRA_FRAMES;
+
   await page.keyboard.press('Digit4');
   await advance(9);
   await observe('announcement', canvas);
-  await advance(99);
+
+  // Counted in pictures, not ticks: the browser's timers let a picture come a tick early or late.
+  while ((await shownFrames(page)) < streetFrame) {
+    await advance(1);
+  }
+
   await observe('street', canvas);
 
   const direction = level === 2 ? 'ArrowLeft' : 'ArrowRight';

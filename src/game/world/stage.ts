@@ -22,13 +22,6 @@ export class StageDirector {
 
   constructor(private readonly game: StageDirectorContext) {}
 
-  /** Drop the encounter and leave a dormant encounter that scrolls and has not finished. */
-  resetForNewSession(): void {
-    this.reset();
-    this.encounter.scrollGate = 'scrolling';
-    this.encounter.finished = false;
-  }
-
   get encounter(): EncounterState {
     return this.running?.encounter ?? this.dormantEncounter;
   }

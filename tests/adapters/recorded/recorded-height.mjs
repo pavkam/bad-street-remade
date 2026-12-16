@@ -1,6 +1,5 @@
 import { ArtworkVariant } from '../../../dist/game/entities/artwork-rules.js';
 import { EntityAssets } from '../../../dist/game/entities/assets.js';
-import { EntityPool } from '../../../dist/game/entities/pool.js';
 import { EntityGeometry } from '../../../dist/game/entities/geometry.js';
 
 // The original kept a height frame for every entity: three frames for each two rows the entity's row
@@ -59,16 +58,6 @@ for (const name of ['initializeEntityFromDescriptor', 'replaceEntityAssetVariant
     return result;
   };
 }
-
-const resetSession = EntityPool.prototype.resetForNewSession;
-
-EntityPool.prototype.resetForNewSession = function (...args) {
-  for (const actor of this.items) {
-    HEIGHT_FRAMES.delete(actor);
-  }
-
-  return resetSession.apply(this, args);
-};
 
 const reset = EntityAssets.prototype.resetEntityPool;
 

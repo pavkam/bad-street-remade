@@ -33,7 +33,7 @@ for (const preset of [SpawnPreset.InvisibleScalper, SpawnPreset.Scalper]) {
 
         for (let tick = 0; tick < 36; tick++) {
           if (blocked === 'timeout' && tick === 1) {
-            state.entities.items[1].timedOut = true;
+            state.entities.items[1].timeout.passed = true;
           }
 
           state.actionFrames.advanceEntityActionFrames(services);

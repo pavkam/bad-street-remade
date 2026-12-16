@@ -49,7 +49,6 @@ const STOPPED_HEADING = Symbol('the heading a recording gave an actor that is no
 const TO_BYTE = {
   assetVariant: variantNumber,
   previousAssetVariant: variantNumber,
-  retainedAssetVariant: variantNumber,
   // The side an opponent left through while off screen: 0 unset, 1 left, 255 right.
   boundaryState: (side) => lookup(BOUNDARY_SIDE_BYTES, side, 'boundary side'),
   // The original held one byte: 0 to 127 moved the actor (127 for good), 128 and up held it still.
@@ -89,7 +88,6 @@ const TO_BYTE = {
 const FROM_BYTE = {
   assetVariant: variantOf,
   previousAssetVariant: variantOf,
-  retainedAssetVariant: variantOf,
   boundaryState: (byte) => lookup(BOUNDARY_SIDE_NAMES, byte, 'boundary side byte'),
   role: (byte) => (byte === 255 ? undefined : kindOfNumber(byte)),
   descriptorKind: (byte) => presetOfNumber(byte),
@@ -119,6 +117,10 @@ const REMOVED_FIELDS = [
   'callbackParameter',
   'renderMode',
   'workspaceCell',
+  // The artwork before a transformation is carried by the transformation's own moves (#1037); the
+  // recordings held it as the retained variant, which only a transformation wrote and only its own
+  // restore read.
+  'untransformedArtwork',
 ];
 
 // Fields that were renamed: the recorded name and the record's current name.
@@ -129,7 +131,6 @@ const RENAMED = {
   descriptorKind: 'spawnPreset',
   assetVariant: 'artwork',
   previousAssetVariant: 'previousArtwork',
-  retainedAssetVariant: 'untransformedArtwork',
   motionPhase: 'motionUpdatesLeft',
   framePhase: 'poseChanged',
   boundaryState: 'offscreenSide',
@@ -140,6 +141,21 @@ const RENAMED = {
   interactionDescriptor: 'struckBy',
   targetSlot: 'target',
   linkedSlot: 'linked',
+};
+
+// The flat names that are now a value inside a part of the record: the part and the value's name.
+const PART_FIELDS = {
+  timeoutStepsLeft: ['timeout', 'stepsLeft'],
+  timedOut: ['timeout', 'passed'],
+  blowDirection: ['blow', 'direction'],
+  struckBy: ['blow', 'by'],
+  anchorShift: ['blow', 'anchorShift'],
+  strikerAnchorX: ['blow', 'strikerAnchorX'],
+  xFraction: ['motion', 'fraction'],
+  motionUpdatesLeft: ['motion', 'updatesLeft'],
+  motionSpeed: ['motion', 'speed'],
+  frameDuration: ['shownFrame', 'updatesLeft'],
+  frameStarted: ['shownFrame', 'justStarted'],
 };
 
 // The record's fields in the order the recordings hold them, under the names the record had before
@@ -184,19 +200,29 @@ const FIELD_ORDER = [
   'struckBy',
   'anchorShift',
   'strikerAnchorX',
-  'untransformedArtwork',
   'heightSnapshot',
 ];
 
-/** The record with what was last seen spread back into the fields it was before, in their order. */
+/** The record with what was last seen and the blow spread back into the fields they were before, in their order. */
 function flatRecord(entity) {
   if (entity.seen === undefined) {
     return entity;
   }
 
-  const { seen, ...rest } = entity;
+  const { seen, blow, timeout, motion, shownFrame, ...rest } = entity;
   const flat = {
     ...rest,
+    xFraction: motion.fraction,
+    motionUpdatesLeft: motion.updatesLeft,
+    motionSpeed: motion.speed,
+    frameDuration: shownFrame.updatesLeft,
+    frameStarted: shownFrame.justStarted,
+    timeoutStepsLeft: timeout.stepsLeft,
+    timedOut: timeout.passed,
+    blowDirection: blow.direction,
+    struckBy: blow.by,
+    anchorShift: blow.anchorShift,
+    strikerAnchorX: blow.strikerAnchorX,
     groundRow: seen.groundRow,
     projectedX: seen.projectedX,
     committedPose: seen.pose,
@@ -260,7 +286,7 @@ export function recordedEntity(entity) {
     if (key === 'motionUpdatesLeft') {
       // One signed speed holds what the original kept as a heading flag and a rate, in that order after
       // the countdown. A stopped actor's heading is kept only by trackStoppedHeading.
-      const speed = entity.motionSpeed;
+      const speed = entity.motion.speed;
 
       copy.movingLeft = speed < 0 || (speed === 0 && entity[STOPPED_HEADING] === true);
       copy.motionRate = Math.abs(speed);
@@ -276,15 +302,15 @@ export function recordedEntity(entity) {
  * recordings only ever drew those two forms (see docs/removed-actor-routines.md).
  */
 export function recordedFrameDurationCopy(entity) {
-  return entity.frameStarted || entity.frameDuration === 0
-    ? entity.frameDuration
-    : entity.frameDuration + 1;
+  const { justStarted, updatesLeft } = entity.shownFrame;
+
+  return justStarted || updatesLeft === 0 ? updatesLeft : updatesLeft + 1;
 }
 
 /** Sets the frame's duration and its recorded copy: equal to it, or the duration plus one. */
 export function setRecordedFrameDuration(entity, duration, copy) {
-  entity.frameDuration = duration;
-  entity.frameStarted = copy === duration;
+  entity.shownFrame.updatesLeft = duration;
+  entity.shownFrame.justStarted = copy === duration;
 }
 
 /**
@@ -325,6 +351,11 @@ function poolFieldsWithShared(pool, shared) {
         ? ['framesPending', Number(value)]
         : [field === 'playerAnchorAtSnapshot' ? 'playerAnchorCorrection' : field, value],
     );
+
+    // The recordings hold the player's slot, which is the first one (docs/removed-actor-routines.md).
+    if (field === 'items') {
+      fields.push(['playerEntitySlot', pool.player.slot]);
+    }
 
     for (const name of SHARED_AFTER[field] ?? []) {
       if (!(name in pool) && legacy[name] !== undefined) {
@@ -401,12 +432,15 @@ export function freeRecordedSlot(entity) {
 
 /** Sets a migrated field on a record from its recorded byte form. */
 export function setRecorded(entity, field, byte) {
-  entity[RENAMED[field] ?? field] = FROM_BYTE[field](byte);
+  const name = RENAMED[field] ?? field;
+  const [part, key] = PART_FIELDS[name] ?? [];
+
+  (part === undefined ? entity : entity[part])[key ?? name] = FROM_BYTE[field](byte);
 }
 
 /** Sets the motion as the original held it, a rate and a heading flag: one signed speed here. */
 export function setRecordedMotion(entity, rate, movingLeft) {
-  entity.motionSpeed = movingLeft ? -rate : rate;
+  entity.motion.speed = movingLeft ? -rate : rate;
   // A recording can hold a heading with no rate; only the test keeps it, the game has no use for it
   // (see trackStoppedHeading).
   entity[STOPPED_HEADING] = movingLeft;
@@ -429,8 +463,8 @@ export function trackStoppedHeading(motion, entities) {
   motion.stopEntityHorizontalMotion = (slot) => {
     const entity = entities.slot(slot);
 
-    if (entity.motionSpeed !== 0) {
-      entity[STOPPED_HEADING] = entity.motionSpeed < 0;
+    if (entity.motion.speed !== 0) {
+      entity[STOPPED_HEADING] = entity.motion.speed < 0;
     }
 
     stop(slot);
@@ -439,5 +473,5 @@ export function trackStoppedHeading(motion, entities) {
 
 /** The motion as the original held it: [the heading flag, the rate]. */
 export function recordedMotion(entity) {
-  return [entity.motionSpeed < 0, Math.abs(entity.motionSpeed)];
+  return [entity.motion.speed < 0, Math.abs(entity.motion.speed)];
 }

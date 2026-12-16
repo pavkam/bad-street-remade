@@ -2,7 +2,7 @@ import { ArtworkVariant, type AssetVariantDefinition } from './artwork-rules.js'
 import { EntityKind } from './kinds.js';
 import { Interruption, LinkedState } from '../actors/action.js';
 import { ActorDirection, BoundaryMode, Facing, type MotionUpdates } from './motion-rules.js';
-import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS } from './entity-slots.js';
+import { ENTITY_CAPACITY, MAX_SHARED_ASSET_OWNERS, PLAYER_SLOT } from './entity-slots.js';
 import { requiredAt } from '../encoding.js';
 import { GameParameters } from '../parameters.js';
 import type { InteractionDefinition } from '../actors/interactions.js';
@@ -35,6 +35,58 @@ export interface Seen {
    * even in updates with none pending, so it can lag `y` (pinned by the geometry decision chains).
    */
   height: number;
+}
+
+/** The blow that last struck an actor and where its attacker stood. A record starts with no hit. */
+export interface Blow {
+  /** The hit that struck the actor; undefined until one has. */
+  by: InteractionDefinition | undefined;
+  /**
+   * How far from the attacker's anchor the struck actor lines its own up (world units); undefined
+   * when the hit asks for no alignment. A new record shifts by 0.
+   */
+  anchorShift: number | undefined;
+  /** The attacker's place on its page when it struck, kept level with the street as it scrolls. */
+  strikerAnchorX: number;
+  /** The heading of the attacker that struck the actor (or, for the player, the side the opponent is on). */
+  direction: ActorDirection;
+}
+
+/** An actor's horizontal motion: how long it goes on, how fast, and the part of a unit it has not yet moved. */
+export interface Motion {
+  /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
+  updatesLeft: MotionUpdates;
+  /**
+   * The horizontal motion in progress, in 256ths of a world unit per update, negative to the left: the last speed
+   * frame's speed turned to the direction presented, 0 at every selection, turned by a street-edge
+   * turn. A launched actor copies it beside its creator's direction, so the two differ for such an
+   * actor (a speech bubble).
+   */
+  speed: number;
+  /** The fractional part of x, in 256ths of a world unit. */
+  fraction: number;
+}
+
+/** The frame an actor shows: how long is left of it and whether it has had an update yet. */
+export interface ShownFrame {
+  /** Updates left of the shown frame. */
+  updatesLeft: number;
+  /**
+   * Whether the shown frame is on its first update: set when a frame is presented, cleared by the
+   * first countdown or a reset. Motion moves the actor by the whole frame's distance then.
+   */
+  justStarted: boolean;
+}
+
+/** An actor's timer. */
+export interface Timeout {
+  /**
+   * Countdown steps left before the actor times out; undefined for an actor without a timer. A timer
+   * that reaches 0 sets `passed` and is disabled one countdown step later.
+   */
+  stepsLeft: number | undefined;
+  /** The actor has timed out (its timer ran down, or its encounter ended): it leaves when it can. */
+  passed: boolean;
 }
 
 /** One band of the picture's height: the distance the prop's anchor and the first owner cell differ by. */
@@ -80,17 +132,12 @@ type SpawnCapacity =
 export interface Entity {
   /** The entity's place in the pool (its index in `items`). */
   readonly slot: number;
-  /** The heading of the attacker that struck this actor (or, for the player, the side the opponent is on). */
-  blowDirection: ActorDirection;
+  /** The blow that last struck this actor, and where its attacker stood; see `Blow`. */
+  blow: Blow;
   /** An EntityKind or a kind registered beside the built-in ones; a free slot has none. */
   role: EntityKind | undefined;
-  /**
-   * Countdown steps left before the actor times out; undefined for an actor without a timer. A timer
-   * that reaches 0 sets `timedOut` and is disabled one countdown step later.
-   */
-  timeoutStepsLeft: number | undefined;
-  /** The actor has timed out (its timer ran down, or its encounter ended): it leaves when it can. */
-  timedOut: boolean;
+  /** The actor's timer and whether it has run out; see `Timeout`. */
+  timeout: Timeout;
   health: number;
   /**
    * The actor's heading: +1 right, -1 left. It follows `facing` when an action is selected, but a
@@ -106,13 +153,15 @@ export interface Entity {
   artwork: AssetVariantDefinition | undefined;
   /**
    * Whether the player stands on the floor line. The original kept a height frame for every actor
-   * (12 for the player on the floor line); only this is read (docs/removed-actor-routines.md).
+   * (12 for the player on the floor line); only this is read (docs/removed-actor-routines.md). It is
+   * not computed where it is read (the held artwork is the player's and the row is the floor row)
+   * because it lags in one place: a freed slot keeps the value of its last standing, and the origin
+   * correction of the player's slot reads it then (10 sightings over the gameplay replays, all with
+   * no artwork held and the row at the floor; the freeing writes only the role and the artwork).
    */
   onFloorLine: boolean;
   /** The preset the actor was spawned from; several presets share one kind (two mafiosos, two grannies). */
   spawnPreset: string | undefined;
-  /** The fractional part of x, in 256ths of a world unit. */
-  xFraction: number;
   /** What the last render step left of this entity: what the hits and placement read. */
   seen: Seen;
   /**
@@ -124,15 +173,9 @@ export interface Entity {
   shownPose: Pose | undefined;
   /**
    * The actor this one is linked to: its attacker, spawner or last broadcaster, or the player. Set
-   * only through `Actor.linkedTo`, which a scalper overrides to keep its `hadEncounter` as the original did.
+   * only through `Actor.linkedTo`, which a scalper overrides to keep its encounter count as the original did.
    */
   linked: Entity | undefined;
-  /**
-   * Whether a scalper has had an encounter with the player; undefined for every other actor. The
-   * original counts them in the same byte as the link, so every link written into a scalper also
-   * sets this (a slot above 0 reads as an encounter; see ScalperActor.linkedTo).
-   */
-  hadEncounter: boolean | undefined;
   linkedState: LinkedState;
   actionLockTicks: number;
   /**
@@ -146,15 +189,8 @@ export interface Entity {
   boundaryMode: BoundaryMode;
   /** The side of the street the actor left through while off screen; undefined while it is on screen. */
   offscreenSide: OffscreenSide | undefined;
-  /** How many more updates the actor keeps moving on its own, or `MotionUpdates.Continuous`; undefined holds it still. */
-  motionUpdatesLeft: MotionUpdates;
-  /**
-   * The horizontal motion in progress, in 256ths of a world unit per update, negative to the left: the last speed
-   * frame's speed turned to the direction presented, 0 at every selection, turned by a street-edge
-   * turn. A launched actor copies it beside its creator's direction, so the two differ for such an
-   * actor (a speech bubble).
-   */
-  motionSpeed: number;
+  /** The actor's horizontal motion; see `Motion`. */
+  motion: Motion;
   /**
    * The pose the actor's script chose last; undefined for an actor that has chosen none. It stays
    * undefined (not the sheet's first pose) because the game plays on it: giving every new actor its
@@ -171,30 +207,14 @@ export interface Entity {
    * A new pose, a new facing and a height-lane artwork set it.
    */
   poseChanged: boolean;
-  /** Updates left of the shown frame. */
-  frameDuration: number;
-  /**
-   * Whether the shown frame is on its first update: set when a frame is presented, cleared by the
-   * first countdown or a reset. Motion moves the actor by the whole frame's distance then.
-   */
-  frameStarted: boolean;
+  /** The frame the actor shows; see `ShownFrame`. */
+  shownFrame: ShownFrame;
   /**
    * The artwork variant held before the last replacement; replaceAsset('previous') returns to it. It is
    * a field because actions that start after the borrowing one is gone read it, and after the fatty's
    * restore it names the held variant again (the original's quirk).
    */
   previousArtwork: AssetVariantDefinition | undefined;
-  /** The hit that last struck this actor; undefined until one has. */
-  struckBy: InteractionDefinition | undefined;
-  /**
-   * How far from the attacker's anchor the struck actor lines its own up (world units); undefined
-   * when the hit asks for no alignment. A new record shifts by 0.
-   */
-  anchorShift: number | undefined;
-  /** The attacker's place on its page when it struck, kept level with the street as it scrolls. */
-  strikerAnchorX: number;
-  /** The artwork the actor had before a transformation, which it returns to when the transformation ends. */
-  untransformedArtwork: AssetVariantDefinition | undefined;
 }
 /** A side of the street. */
 export type OffscreenSide = 'left' | 'right';
@@ -219,12 +239,17 @@ export class EntityPool {
     }
   }
 
+  /**
+   * The five records in their starting state, which is also the state a session starts in: the session's
+   * reset ran once, on a pool just built, and left every field as it stands here (traced on #1037 over
+   * 106 sessions); nothing read a record's role or artwork between the construction and that reset
+   * or from it to the stage's first clearing of the slots.
+   */
   items: Entity[] = Array.from({ length: ENTITY_CAPACITY }, (_, slot) => ({
     slot,
-    blowDirection: ActorDirection.Right,
+    blow: { by: undefined, anchorShift: 0, strikerAnchorX: 0, direction: ActorDirection.Right },
     role: EntityKind.Player,
-    timeoutStepsLeft: 0,
-    timedOut: false,
+    timeout: { stepsLeft: 0, passed: false },
     health: 0,
     direction: ActorDirection.Right,
     horizontalDelta: 0,
@@ -235,32 +260,23 @@ export class EntityPool {
     artwork: ArtworkVariant.TallLeft,
     onFloorLine: false,
     spawnPreset: undefined,
-    xFraction: 0,
     seen: { pose: INITIAL_POSE, facing: Facing.Right, projectedX: 0, groundRow: 0, height: 0 },
     // A new entity shows frame 0, the first pose, as the original's did.
     shownPose: INITIAL_POSE,
     // Set to the first slot's record in the constructor, once all five exist.
     linked: undefined,
-    hadEncounter: undefined,
     linkedState: LinkedState.Released,
     actionLockTicks: 0,
     target: undefined,
     boundaryMode: BoundaryMode.None,
     offscreenSide: undefined,
-    motionUpdatesLeft: 0,
-    motionSpeed: 0,
+    motion: { updatesLeft: 0, speed: 0, fraction: 0 },
     selectedPose: INITIAL_POSE,
     poseChanged: true,
-    frameDuration: 0,
-    frameStarted: false,
+    shownFrame: { updatesLeft: 0, justStarted: false },
     previousArtwork: ArtworkVariant.TallLeft,
-    struckBy: undefined,
-    anchorShift: 0,
-    strikerAnchorX: 0,
-    untransformedArtwork: ArtworkVariant.TallLeft,
   }));
 
-  playerEntitySlot = 0;
   /** Updates left until the next timeout step (`GameParameters.entities.timeoutStepUpdates`). */
   timeoutPrescaler: number = GameParameters.entities.timeoutStepUpdates;
 
@@ -282,38 +298,16 @@ export class EntityPool {
    */
   playerAnchorAtSnapshot = 0;
 
-  /** Returns every actor slot and the pool's shared counters to their state before the first game. */
-  resetForNewSession(): void {
-    for (const actor of this.items.slice(0, ENTITY_CAPACITY)) {
-      actor.role = EntityKind.Player;
-      actor.health = 0;
-      actor.direction = ActorDirection.Right;
-      actor.horizontalDelta = 0;
-      actor.actionMode = Interruption.ByAnything;
-      actor.x = 0;
-      actor.y = 0;
-      actor.facing = Facing.Right;
-      actor.seen.groundRow = 0;
-      actor.artwork = ArtworkVariant.TallLeft;
-      actor.onFloorLine = false;
-      actor.xFraction = 0;
-      actor.seen.projectedX = 0;
-      actor.seen.pose = INITIAL_POSE;
-      actor.motionUpdatesLeft = 0;
-      actor.motionSpeed = 0;
-    }
-
-    this.playerEntitySlot = 0;
-    this.actorsMovedSincePicture = false;
-  }
-
   slot(index: number): Entity {
     return requiredAt(this.items, index);
   }
 
-  /** The player's entity. */
+  /**
+   * The player's entity: the first slot (`PLAYER_SLOT`). Between the player's death and the restart
+   * another actor can stand there, so a reader that needs a player tests the role first.
+   */
   get player(): Entity {
-    return this.slot(this.playerEntitySlot);
+    return this.slot(PLAYER_SLOT);
   }
 
   /**
@@ -321,46 +315,44 @@ export class EntityPool {
    * states the order; every walk over the slots goes through it. A slot is looked at when the loop
    * reaches it, so one that a body of the loop frees or fills further down is seen as it then is.
    */
-  *allSlots(): Generator<{ slot: number; entity: Entity }> {
+  *allSlots(): Generator<Entity> {
     for (let slot = ENTITY_CAPACITY - 1; slot >= 0; slot--) {
-      yield { slot, entity: this.slot(slot) };
+      yield this.slot(slot);
     }
   }
 
   /** The slots that hold an entity, in the same order. */
-  *inUse(): Generator<{ slot: number; entity: Entity }> {
-    for (const occupied of this.allSlots()) {
-      if (occupied.entity.role !== undefined) {
-        yield occupied;
+  *inUse(): Generator<Entity> {
+    for (const entity of this.allSlots()) {
+      if (entity.role !== undefined) {
+        yield entity;
       }
     }
   }
 
   /** The entities in use that are not the player, in the same order. */
-  *enemies(): Generator<{ slot: number; entity: Entity }> {
-    for (const occupied of this.inUse()) {
-      if (occupied.slot !== this.playerEntitySlot) {
-        yield occupied;
+  *enemies(): Generator<Entity> {
+    for (const entity of this.inUse()) {
+      if (entity !== this.player) {
+        yield entity;
       }
     }
   }
 
   /**
-   * Frees a slot: a free slot has no role and no artwork. The shared artwork it held is given back
-   * by the caller first (`releaseEntityAssetStorage`), where the original did so.
+   * Frees an entity's slot: a free slot has no role and no artwork. The shared artwork it held is
+   * given back by the caller first (`releaseEntityAssetStorage`), where the original did so.
    */
-  free(slot: number): void {
-    const entity = this.slot(slot);
-
+  free(entity: Entity): void {
     entity.role = undefined;
     entity.artwork = undefined;
   }
 
   /** An unused role marks a free slot. The original search includes slot zero. */
   findFreeEntitySlot(): SlotSearch {
-    for (const { slot, entity } of this.allSlots()) {
+    for (const entity of this.allSlots()) {
       if (entity.role === undefined) {
-        return { found: true, slot };
+        return { found: true, slot: entity.slot };
       }
     }
 
@@ -377,8 +369,8 @@ export class EntityPool {
 
     this.timeoutPrescaler = GameParameters.entities.timeoutStepUpdates;
 
-    for (const { entity } of this.enemies()) {
-      const stepsLeft = entity.timeoutStepsLeft;
+    for (const entity of this.enemies()) {
+      const stepsLeft = entity.timeout.stepsLeft;
 
       if (stepsLeft === undefined) {
         continue;
@@ -387,10 +379,10 @@ export class EntityPool {
       // A timer that has already run out counts down once more and from then on is disabled.
       const remaining = stepsLeft === 0 ? undefined : stepsLeft - 1;
 
-      entity.timeoutStepsLeft = remaining;
+      entity.timeout.stepsLeft = remaining;
 
       if (remaining === 0) {
-        entity.timedOut = true;
+        entity.timeout.passed = true;
       }
     }
   }
@@ -406,7 +398,7 @@ export class EntityPool {
     let active = 0;
     let matching = 0;
 
-    for (const { entity } of this.enemies()) {
+    for (const entity of this.enemies()) {
       active++;
 
       if (entity.spawnPreset === preset) {
@@ -425,7 +417,7 @@ export class EntityPool {
   checkSpawnCapacityAndFindSlot(): SpawnCapacity {
     let occupiedAssets = 0;
 
-    for (const { entity } of this.allSlots()) {
+    for (const entity of this.allSlots()) {
       if (entity.artwork?.shared === true) {
         occupiedAssets++;
       }

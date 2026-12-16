@@ -25,9 +25,13 @@ const CASES = [
   ['seen.projectedX', (entity) => (entity.seen.projectedX += 2), 'projectedX'],
   ['seen.groundRow', (entity) => (entity.seen.groundRow += 1), 'initialYOrYCopy'],
   ['seen.height', (entity) => (entity.seen.height += 1), 'heightSnapshot'],
-  ['motionSpeed (right)', (entity) => (entity.motionSpeed = 512), 'motionRate'],
-  ['motionSpeed (left)', (entity) => (entity.motionSpeed = -512), 'movingLeft'],
-  ['timedOut', (entity) => (entity.timedOut = !entity.timedOut), 'timeoutTrigger'],
+  ['motionSpeed (right)', (entity) => (entity.motion.speed = 512), 'motionRate'],
+  ['motionSpeed (left)', (entity) => (entity.motion.speed = -512), 'movingLeft'],
+  [
+    'timeout.passed',
+    (entity) => (entity.timeout.passed = !entity.timeout.passed),
+    'timeoutTrigger',
+  ],
   ['linked', (entity) => (entity.linkedState = 'selected'), 'linkedState'],
 ];
 
@@ -52,11 +56,4 @@ test('compare-builds sees the pose a build last saw as a difference of the recor
   assert.ok(other !== undefined || before !== undefined);
   entity.seen.pose = entity.seen.pose === other ? undefined : other;
   assert.notEqual(recordedEntity(entity).geometryFrame, before);
-});
-
-test('a field the recorded form leaves out cannot be seen by compare-builds: hadEncounter', () => {
-  const entity = liveEntity();
-
-  assert.equal('hadEncounter' in recordedEntity(entity), false);
-  assert.equal('linkCount' in recordedEntity(entity), false);
 });

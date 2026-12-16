@@ -37,7 +37,7 @@ export interface ActorContext {
   /** The values all actors of a kind share. */
   readonly sharedByKind: SharedByKind;
   /** The other actors, by entity slot. */
-  readonly actors: Pick<ActorRoster, 'create' | 'get'>;
+  readonly actors: Pick<ActorRoster, 'create' | 'get' | 'of'>;
   /** Spawning, replacing artwork and releasing an entity's artwork. */
   readonly entityAssets: Pick<
     EntityAssets,

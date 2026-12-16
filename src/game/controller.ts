@@ -10,7 +10,6 @@ import { GameBoundary } from './boundary.js';
 import { ButtonSet } from './input/control-button.js';
 
 import type { StreetRegistry } from './streets/registry.js';
-import { resetSessionWorkspace } from './session/reset.js';
 import { GameComponents } from './components.js';
 import type { GameKeyboard } from './input/keyboard.js';
 import { createVideoBuffers, type VideoBuffers } from './rendering/video-buffers.js';
@@ -246,7 +245,7 @@ export class BadstrGame {
       state.hud.markTimerTileCellsDirty();
       state.audio.playMusic();
       await this.menu.run();
-      state.hud.initializePlayerSessionState();
+      state.match.startGame();
       await this.stagePlay.playStages();
     }
   }
@@ -256,13 +255,12 @@ export class BadstrGame {
 
     state.renderer.renderingEnabled = false;
     state.scenes.prepareStageBackdrop();
-    resetSessionWorkspace(state);
     state.renderer.response.holdStreetEdge();
     state.session.offerOpeningStreets();
     state.session.playGame(1);
     state.scenes.resetSceneRendererState();
     state.scenes.initializeSceneResourceAndHudTemplate();
     state.renderer.renderingEnabled = true;
-    state.hud.initializePlayerSessionState();
+    state.match.startGame();
   }
 }

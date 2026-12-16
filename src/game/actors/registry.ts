@@ -12,7 +12,7 @@ export type ActorClasses = Readonly<Record<EntityKind, ActorClass>>;
 
 /** What the roster reads of the game: the entity pool and the classes it builds actors from. */
 export interface ActorRosterContext {
-  readonly entities: Pick<EntityPool, 'items' | 'slot' | 'inUse' | 'resetForNewSession'>;
+  readonly entities: Pick<EntityPool, 'items' | 'slot' | 'inUse'>;
   readonly actorClasses: ActorClasses;
 }
 
@@ -41,21 +41,17 @@ export class ActorRoster {
     this.instances.delete(slot);
   }
 
-  /**
-   * A new session: the actors go first, then the entity records. An actor with cleanup code reads its
-   * own record while it is cancelled, so the records must still be there.
-   */
-  resetForNewSession(): void {
-    this.clear();
-    this.game.entities.resetForNewSession();
-  }
-
   clear(): void {
     for (const actor of this.instances.values()) {
       actor.dispose();
     }
 
     this.instances.clear();
+  }
+
+  /** The actor of an entity: the one its slot holds, made when the slot has none yet. */
+  of(entity: Entity): Actor {
+    return this.create(entity.slot);
   }
 
   create(slot: number): Actor {

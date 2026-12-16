@@ -2,7 +2,9 @@ import { recordedStreet } from './adapters/recorded/recorded-streets.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
-import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { ORIGINAL_SCENARIOS, ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+import { scoreOf } from './adapters/session-probe.mjs';
+import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { DEFAULT_STREET_PALETTE, GREEN_STREET_PALETTE } from '../dist/game/streets/appearance.js';
 import { Ink } from '../dist/game/rendering/raster/sprite-colours.js';
@@ -67,6 +69,51 @@ test('named scene colors match the actual game palette rather than standard BIOS
 // Time limits and successors were checked against the archived original stage table.
 const timeLimits = [0, 160, 150, 150, 150, 150, 120, 130, 140, 150, 150];
 const successors = [1, 2, 3, 4, 5, 6, 7, 9, 10, 8, 6];
+
+test('the registry refuses a time limit the clock cannot count or the panel cannot show', () => {
+  const scenario = ORIGINAL_SCENARIOS[0];
+  const withLimit = (timeLimitSeconds) => [
+    { ...scenario, definition: { ...scenario.definition, timeLimitSeconds } },
+  ];
+
+  for (const limit of [1, 95, 90, 999]) {
+    assert.doesNotThrow(() => new StreetRegistry(withLimit(limit)), String(limit));
+  }
+
+  for (const limit of [0, -10, 90.5, 1000, Number.NaN]) {
+    assert.throws(() => new StreetRegistry(withLimit(limit)), RangeError, String(limit));
+  }
+});
+
+test('a street of 95 seconds counts, takes its restart penalty and pays its bonus from whole seconds', () => {
+  const scenario = ORIGINAL_SCENARIOS[0];
+  const streets = new StreetRegistry([
+    { ...scenario, definition: { ...scenario.definition, timeLimitSeconds: 95 } },
+  ]);
+  const { checkpoints } = scenario.definition.scenery;
+
+  assert.equal(checkpoints[1].timePenaltySeconds, 30);
+
+  for (const [checkpoint, seconds] of [
+    [0, 95],
+    [1, 65],
+  ]) {
+    const game = new GameComponents(undefined, { streets });
+
+    Object.assign(game.session.active, { streetId: scenario.definition.id, checkpoint });
+    game.session.startStageClock();
+
+    assert.equal(game.session.clock.secondsRemaining, seconds);
+
+    const plain = new GameComponents();
+
+    plain.score.awardTimeBonus(seconds, () => undefined);
+    game.score.awardTimeBonus(game.session.clock.secondsRemaining, () => undefined);
+
+    assert.notDeepEqual(scoreOf(game.session.active), scoreOf(new GameComponents().session.active));
+    assert.deepEqual(scoreOf(game.session.active), scoreOf(plain.session.active), String(seconds));
+  }
+});
 
 test('street timers apply each checkpoint penalty and progression rolls the display to 10', () => {
   for (const [variant, seconds] of timeLimits.entries()) {

@@ -43,7 +43,7 @@ for (const graphics of ['cga', 'ega']) {
         frames++;
 
         if (frames === 5 || frames === 120) {
-          entities.items[entities.playerEntitySlot].health = 0;
+          entities.player.health = 0;
         }
       }
     });
@@ -72,7 +72,7 @@ for (const graphics of ['cga', 'ega']) {
 
         if (name === 'stage.frame.after' && ++frames === 5) {
           session.active.lives = 1;
-          entities.items[entities.playerEntitySlot].health = 0;
+          entities.player.health = 0;
           scoresBefore = structuredClone(highScores.table.rows);
 
           if (insert) {
@@ -123,7 +123,7 @@ for (const graphics of ['cga', 'ega']) {
           }
 
           if (cause === 'death') {
-            entities.items[entities.playerEntitySlot].health = 0;
+            entities.player.health = 0;
           }
 
           if (cause === 'key') {

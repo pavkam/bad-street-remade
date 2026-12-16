@@ -1,13 +1,10 @@
-import type { PurseBonus } from '../actors/granny/purse-bonus.js';
 import { ArtworkVariant } from '../entities/artwork-rules.js';
 import { hudInk, hudLayout, playerPanel } from '../ui/hud-layout.js';
 import { type DrawnLivesBar, HudView } from '../ui/hud-view.js';
 import { screenText, type ScreenTextContext } from '../ui/screen-text.js';
 import { ENTITY_CAPACITY } from '../entities/entity-slots.js';
-import { isNoScore, NO_SCORE } from './score-value.js';
+import { isNoScore } from './score-value.js';
 import { GameParameters } from '../parameters.js';
-import { PlayerOrdinal } from './player-ordinal.js';
-import { STAGE_CLEARED } from './stage-completion.js';
 
 import type { PlayerSession } from './players.js';
 import type { EntityPool } from '../entities/pool.js';
@@ -27,10 +24,8 @@ export type GameHudContext = TileContext &
       | 'isTwoPlayerGame'
       | 'clock'
     >;
-    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'playerEntitySlot' | 'enemies'>;
+    readonly entities: Pick<EntityPool, 'slot' | 'player' | 'enemies'>;
     readonly highScores: Pick<HighScores, 'leader'>;
-    /** A game starts every player's purse counters from nothing. */
-    readonly purse: Pick<PurseBonus, 'reset'>;
   };
 
 /** Draws and updates the HUD: scores, lives, timer, stamina bars and the high-score leader. */
@@ -57,12 +52,6 @@ export class GameHud {
 
   constructor(private readonly game: GameHudContext) {
     this.view = new HudView(game);
-  }
-
-  resetForNewSession(): void {
-    this.opponentSlot = 0;
-    this.previousOpponentSlot = 0;
-    this.opponentPanel = 'framed';
   }
 
   drawActivePlayerScore(): void {
@@ -176,12 +165,12 @@ export class GameHud {
       return;
     }
 
-    for (const { slot, entity } of this.game.entities.enemies()) {
+    for (const entity of this.game.entities.enemies()) {
       if (entity.artwork === ArtworkVariant.Prop || entity.artwork === ArtworkVariant.UpperBand) {
         continue;
       }
 
-      this.opponentSlot = slot;
+      this.opponentSlot = entity.slot;
       this.opponentCountdown = GameParameters.hud.opponentSearchDelayUpdates;
       break;
     }
@@ -237,32 +226,16 @@ export class GameHud {
     drawScreenText(this.game, screenText.leader, 0, hudInk.text);
   }
 
-  initializePlayerSessionState(): void {
-    if (this.game.session.mode.kind !== 'attract') {
-      this.drawStartingPanels();
-    }
-
-    this.game.purse.reset();
-
-    for (const player of this.game.session.players) {
-      player.score = NO_SCORE;
-      player.checkpoint = 0;
-      player.completion = STAGE_CLEARED;
-    }
-
-    if (this.game.session.mode.kind !== 'attract') {
-      this.drawStartingScores();
-    }
-  }
-
-  /** Give both players five lives and draw the lives, timer, stamina frame and high-score leader. */
-  private drawStartingPanels(): void {
+  /**
+   * Draws what the session says of a new game (`PlayerSession.startGame`): both players' lives, the
+   * clock, the stamina frame, the high-score leader and the scores. The demo draws none of it.
+   */
+  drawNewGame(): void {
     const { session } = this.game;
 
-    // A new game starts with player one's turn.
-    session.activePlayerOrdinal = PlayerOrdinal.First;
-    session.active.lives = GameParameters.player.startingLives;
-    session.alternate.lives = GameParameters.player.startingLives;
+    if (session.mode.kind === 'attract') {
+      return;
+    }
 
     if (session.isTwoPlayerGame) {
       this.drawLivesOn(hudLayout.playerTwo, session.alternate.lives);
@@ -271,20 +244,15 @@ export class GameHud {
     }
 
     this.drawLivesOn(hudLayout.playerOne, session.active.lives);
-
-    this.game.session.clock.secondsRemaining = 0;
-
     this.updateStageTimerTiles();
     this.view.showStaminaFrame(hudLayout.stamina.player);
     this.clearOpponentStaminaPanel();
     this.drawHighScoreLeader();
-  }
 
-  private drawStartingScores(): void {
-    if (this.game.session.isTwoPlayerGame) {
-      this.view.showScore(hudLayout.playerTwo.score, this.game.session.alternate.score);
+    if (session.isTwoPlayerGame) {
+      this.view.showScore(hudLayout.playerTwo.score, session.alternate.score);
     }
 
-    this.view.showScore(hudLayout.playerOne.score, this.game.session.active.score);
+    this.view.showScore(hudLayout.playerOne.score, session.active.score);
   }
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { GameBoundary } from '../../dist/game/boundary.js';
+import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
 import { replayCanvas } from './visible.mjs';
 
@@ -32,6 +33,8 @@ export async function replayFrames(kase, graphics, random, onPicture) {
   let frame = 0;
   let polls = 0;
   let presents = 0;
+  let renders = 0;
+  const releases = [];
   let staged = false;
 
   const game = new BadstrGame(BUNDLED_ARTWORK, {
@@ -63,26 +66,51 @@ export async function replayFrames(kase, graphics, random, onPicture) {
 
         onPicture?.(image);
         recorder.render(new Uint8Array(image.data), kase.summary(components));
+        renders++;
+
+        if (renders === kase.endAtRender) {
+          throw complete;
+        }
+
+        for (const { render, key, hold = 1 } of kase.schedule ?? []) {
+          if (render === renders) {
+            game.keyboard.press(...gameKey(key));
+            releases.push({ at: renders + hold, code: gameKey(key)[0] });
+          }
+        }
+
+        for (const { at, code } of releases) {
+          if (at === renders) {
+            game.keyboard.release(code);
+          }
+        }
       }
     },
     onBoundary(name, current) {
       const { components, keyboard } = current;
 
-      if (name === GameBoundary.StageSetup) {
+      // The title and the splash are presented before the menu; the original's renders start at the menu.
+      if (
+        name === GameBoundary.StageSetup ||
+        (name === GameBoundary.MenuEnter && kase.observeBeforeStage)
+      ) {
         staged = true;
       }
 
-      if (name === GameBoundary.MenuReady) {
+      if (name === GameBoundary.MenuReady && kase.menuKeys) {
         if (menuRequests < kase.menuKeys.length) {
-          const [code, character] = kase.menuKeys[menuRequests++];
+          const key = kase.menuKeys[menuRequests++];
 
-          keyboard.press(code, character);
+          if (key !== null) {
+            keyboard.press(...key);
+          }
         } else {
           throw complete;
         }
       }
 
-      if (kase.pollKeys && name === kase.pollKeys.boundary) {
+      // As the original's recorder does: a key already waiting in the buffer is read first.
+      if (kase.pollKeys && name === kase.pollKeys.boundary && keyboard.queued.length === 0) {
         const key = kase.pollKeys.keys[polls++];
 
         if (key) {

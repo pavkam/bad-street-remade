@@ -23,8 +23,6 @@ import { STAGE_NUMBER_CELLS } from '../ui/hud-layout.js';
 const REMEMBERED_STREETS = { offeredAtStart: 3, trackedBelow: 8 } as const;
 /** The stage counter shows two digits, so it wraps back to zero after 99. */
 const STAGE_NUMBER_LIMIT = DECIMAL_BASE ** STAGE_NUMBER_CELLS;
-/** A street's time limit counts down from a whole number of tens of seconds. */
-const TIME_LIMIT_STEP_SECONDS = 10;
 
 /** What a step of the game's flow decides: carry on, or leave for the title menu. */
 export type FlowStep = 'continue' | 'to-menu';
@@ -34,12 +32,6 @@ export interface PlayerState {
   score: Score;
   /** The street being played (its `StreetDefinition.id`; 0 before the first). */
   streetId: number;
-  /**
-   * Whether the player has passed a stage (a passed stage earns the time-bonus screen). The
-   * original kept the ones digit of the stage passed here; nothing read the digit, so the tests
-   * rebuild it (`tests/adapters/session-probe.mjs`).
-   */
-  hasPassedStage: boolean;
   /** How the street being played ends: held, its clear delay counting down, or finished. */
   completion: StageCompletion;
   /** The restart point reached in the street: 0 is the opening, then one more per checkpoint. */
@@ -62,7 +54,6 @@ function createPlayerState(): PlayerState {
     lives: 0,
     score: NO_SCORE,
     streetId: 0,
-    hasPassedStage: false,
     completion: STAGE_CLEARED,
     checkpoint: 0,
     stageNumber: 0,
@@ -88,7 +79,7 @@ export class PlayerSession {
    * of memory and swapped the two blocks at each hand-over, so which of its blocks a player was in
    * depended on the games before; a game then restarted the ordinal at one without swapping back. Here
    * a player stays in their record. The two records are interchangeable at a game's start: the
-   * session setup (`GameHud.initializePlayerSessionState` and the title menu) sets every field of both
+   * session setup (`startGame` and the title menu) sets every field of both
    * before anything reads one, and the stage number is read only by the stage card.
    */
   get active(): PlayerState {
@@ -118,10 +109,46 @@ export class PlayerSession {
 
   /** Whose turn it is on the panels: none before a game starts, and it stays where the last game left it. */
   activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
+  /**
+   * Whether the player to move has passed a stage since the game began or the last hand-over (a
+   * passed stage earns the time-bonus screen). The original kept this in both players' records, as
+   * the ones digit of the stage passed (nothing read the digit; the tests rebuild it in
+   * `tests/adapters/session-probe.mjs`), and a hand-over copied the incoming player's value to both.
+   * The incoming record's value is always "not passed": a game starts both so, only the player to
+   * move ever passes a stage, and every hand-over writes the incoming value to both again. So one
+   * value is enough, and a hand-over clears it (`tests/passed-stage.test.mjs` plays the old
+   * two-record rule beside this one).
+   */
+  hasPassedStage = false;
   /** The stage clock; the HUD draws it. */
   readonly clock = new StageClock();
   furthestStreetId = 0;
   constructor(private readonly game: PlayerSessionContext) {}
+
+  /**
+   * A game, or the demo, begins: every rule of a new game is here. A game starts with player one's
+   * turn and every player's lives full, the stage clock at zero, no stage passed, the stage not yet
+   * started (a stage entry reads a cleared one and starts the first). The demo keeps the turn, the
+   * lives and the clock it had. Scores and checkpoints start over in both.
+   */
+  startGame(): void {
+    if (this.mode.kind !== 'attract') {
+      this.activePlayerOrdinal = PlayerOrdinal.First;
+      this.clock.secondsRemaining = 0;
+
+      for (const player of this.players) {
+        player.lives = GameParameters.player.startingLives;
+      }
+    }
+
+    this.hasPassedStage = false;
+
+    for (const player of this.players) {
+      player.score = NO_SCORE;
+      player.checkpoint = 0;
+      player.completion = STAGE_CLEARED;
+    }
+  }
 
   /** A game of one or two players: the title menu offers this many, and a stage starts with them. */
   playGame(count: 1 | 2): void {
@@ -139,18 +166,16 @@ export class PlayerSession {
       return false;
     }
 
-    const incomingPassedStage = this.alternate.hasPassedStage;
-
     this.activePlayerOrdinal = otherPlayerOrdinal(this.activePlayerOrdinal);
-    // The incoming player's passed stage is copied to both records; it is deliberately not a swap.
-    this.active.hasPassedStage = incomingPassedStage;
-    this.alternate.hasPassedStage = incomingPassedStage;
+    // The original copied the incoming player's passed stage to both records (not a swap); it is
+    // always "not passed", see `hasPassedStage`.
+    this.hasPassedStage = false;
 
     return true;
   }
 
   advanceStageState(): { streetId: number } {
-    this.active.hasPassedStage = true;
+    this.hasPassedStage = true;
     this.active.stageNumber = (this.active.stageNumber + 1) % STAGE_NUMBER_LIMIT;
     const streetId = this.game.streets.definition(this.active.streetId).nextId;
 
@@ -213,9 +238,8 @@ export class PlayerSession {
 
   /** A stage starts: the clock holds the street's time limit less its restart point's penalty. */
   startStageClock(): void {
-    const { timeLimitSeconds } = this.game.streets.definition(this.active.streetId);
-    // Time limits count in tens of seconds: a limit is rounded down to a multiple of ten.
-    const limit = Math.floor(timeLimitSeconds / TIME_LIMIT_STEP_SECONDS) * TIME_LIMIT_STEP_SECONDS;
+    // The registry has refused any limit that is not a whole number of tens of seconds.
+    const { timeLimitSeconds: limit } = this.game.streets.definition(this.active.streetId);
     // Each restart point of the street states its own penalty.
     const { streetId, checkpoint } = this.active;
     const restartPoint = this.game.streets.definition(streetId).scenery.checkpoints[checkpoint];
