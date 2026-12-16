@@ -278,8 +278,11 @@ export abstract class Actor {
 
     if (
       created === undefined ||
-      !this.game.entityAssets.initializeEntityFromDescriptor(created, spawn.preset, spawn.behavior)
-        .accepted
+      this.game.entityAssets.initializeEntityFromDescriptor(
+        created,
+        spawn.preset,
+        spawn.behavior,
+      ) === 'retry'
     ) {
       return false;
     }
