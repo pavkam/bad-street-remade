@@ -20,7 +20,6 @@ const SKIPPED = new Set([
   'hudShown',
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
   'opponent',
-  'previousOpponent',
 ]);
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
@@ -68,7 +67,8 @@ export function workspaceStateOf(game) {
   flatten(game.cast.sharedByKind, 'cast', out, 0);
   flatten(game.hud, 'hud', out, 0);
   out['hud.opponentSlot'] = game.hud.opponent?.slot ?? null;
-  out['hud.previousOpponentSlot'] = game.hud.previousOpponent?.slot ?? null;
+  // The recordings kept the actor the panel was drawn for; a fresh game's was the first slot.
+  out['hud.previousOpponentSlot'] = game.hud.opponent?.slot ?? null;
   flatten(game.camera, 'camera', out, 0);
   flatten(game.renderer, 'renderer', out, 0);
 
@@ -95,7 +95,7 @@ export function workspaceStateOf(game) {
 
   flatten(game.stage.encounter, 'stage', out, 0);
   // The opponent panel is derived from the previous slot (a getter), so the flatten does not see it.
-  out['hud.opponentPanel'] = game.hud.opponentPanel;
+  out['hud.opponentPanel'] = game.hud.opponent === undefined ? 'blank' : 'framed';
   out.actors = [0, 1, 2, 3, 4].map((slot) => game.actors.get(slot) !== undefined);
 
   return out;

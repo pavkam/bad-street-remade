@@ -7,6 +7,7 @@ import { kindOfNumber } from './recorded/kind-numbers.mjs';
 import { GameComponents } from '../../dist/game/components.js';
 import { PANELS } from '../../dist/game/ui/hud-layout.js';
 import { cellOf } from './recorded/hud-cells.mjs';
+import { opponentPanelState } from './session-probe.mjs';
 
 const sha = (bytes) =>
   createHash('sha256').update(Uint8Array.from(bytes)).digest('hex').slice(0, 16);
@@ -122,7 +123,10 @@ export function traceHud(afterCall) {
     for (const health of [10, 6, 0, 12]) {
       entity.health = health;
       hud.updateOpponentStaminaPanel();
-      note(`opponent ${index} stamina ${health}`, [hud.opponent?.slot ?? null, hud.opponentPanel]);
+      note(`opponent ${index} stamina ${health}`, [
+        hud.opponent?.slot ?? null,
+        opponentPanelState(hud),
+      ]);
     }
   }
 
@@ -133,7 +137,7 @@ export function traceHud(afterCall) {
     note(`opponent search ${update}`, [
       hud.opponent?.slot ?? null,
       hud.opponentCountdown,
-      hud.opponentPanel,
+      opponentPanelState(hud),
     ]);
   }
 
