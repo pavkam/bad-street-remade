@@ -85,14 +85,18 @@ const UNSET_INSTRUMENT: ScoreInstrument = {
   vibrato: null,
 };
 
-function voiceOf(instruments: ScoreInstruments, patch: string): PlayingPart {
+function voiceOf(
+  instruments: ScoreInstruments,
+  patch: string,
+  saved: ConstructorParameters<typeof PlayingPart>[1],
+): PlayingPart {
   const instrument = instruments[patch];
 
   if (!instrument) {
     throw new Error(`Missing title instrument ${patch}`);
   }
 
-  return new PlayingPart(instrument);
+  return new PlayingPart(instrument, saved);
 }
 
 /**
@@ -156,25 +160,24 @@ function parkedPitches(steps: (typeof PARKED_STEPS)[Voice]): {
  * the knockdown (tests/audio-cues) depends on them to the last unit.
  */
 function parkedVoices(instruments: ScoreInstruments): Voices<PlayingPart> {
-  const voice = (patch: string): PlayingPart => voiceOf(instruments, patch);
-
   return {
-    arpeggio: voice('knockdown-vibrato').resume({
-      note: 'C',
+    arpeggio: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
       ...parkedPitches(PARKED_STEPS.arpeggio),
       vibratoSteps: 2,
+      vibratoRising: false,
     }),
-    pulse: voice('knockdown-vibrato').resume({
-      note: 'A',
+    pulse: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
       ...parkedPitches(PARKED_STEPS.pulse),
       vibratoSteps: 1,
       vibratoRising: true,
     }),
-    melody: voice('knockdown-vibrato').resume({
+    melody: voiceOf(instruments, 'knockdown-vibrato', {
       octave: 4,
       ...parkedPitches(PARKED_STEPS.melody),
+      vibratoSteps: 0,
+      vibratoRising: false,
     }),
   };
 }
