@@ -1,9 +1,7 @@
+import { GameParameters } from '../parameters.js';
 import { fillImpactNoise } from './impact-noise.js';
 import type { GameSpeaker } from './speaker.js';
 import { MILLISECONDS_PER_SECOND } from '../clock.js';
-
-const OUTPUT_VOLUME = 0.1;
-const HIGH_PASS_HERTZ = 80;
 
 /** The nodes of one running audio graph: a square-wave tone and noise bursts through one output. */
 interface AudioGraph {
@@ -34,9 +32,9 @@ export class WebAudioSpeaker implements GameSpeaker {
       this.graph = { context, oscillator, toneGain, outputGain };
       oscillator.type = 'square';
       toneGain.gain.value = 0;
-      outputGain.gain.value = OUTPUT_VOLUME;
+      outputGain.gain.value = GameParameters.audio.outputVolume;
       coupling.type = 'highpass';
-      coupling.frequency.value = HIGH_PASS_HERTZ;
+      coupling.frequency.value = GameParameters.audio.highPassHertz;
       oscillator.connect(toneGain).connect(outputGain);
       outputGain.connect(coupling).connect(context.destination);
       oscillator.start();

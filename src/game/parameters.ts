@@ -218,6 +218,20 @@ const parameters = {
     waitUpdates: 3,
   },
 
+  clock: {
+    /** A gap this many ticks long between two clock reads (a paused tab, say) counts as a single tick. */
+    maxContiguousTickGap: 9,
+    /** Frames this far behind the clock are dropped (the frame counter restarts) instead of caught up. */
+    frameBacklogReset: 18,
+  },
+
+  audio: {
+    /** The gain of the one output the tone and the noise share (1 is full scale). */
+    outputVolume: 0.1,
+    /** Sound below this frequency is filtered out of the output. */
+    highPassHertz: 80,
+  },
+
   startup: {
     /** The splash picture stays up this many seconds, or until a key. */
     splashSeconds: 3,
@@ -238,6 +252,22 @@ const parameters = {
     repeatDurationPolls: 255,
     /** The demo's score table checks for a key this many times before the demo restarts. */
     exitWaits: 100,
+    /**
+     * What the demo player does. A gesture holds its buttons for `polls` player-action polls (movement
+     * and animation can take several game updates between them; a tap is one poll), and `weight` is how
+     * many of the equally likely draws pick it. The order of the gestures is in input/attract-demo.ts and
+     * matters: the enemies share the random source.
+     */
+    gestures: {
+      walkRight: { polls: 7, weight: 3 },
+      walkLeft: { polls: 6, weight: 1 },
+      jump: { weight: 1 },
+      jumpForward: { weight: 1 },
+      duck: { polls: 6, weight: 1 },
+      upAttack: { weight: 4 },
+      forwardAttack: { weight: 2 },
+      backAttack: { weight: 3 },
+    },
   },
 };
 

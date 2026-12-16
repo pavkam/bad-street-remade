@@ -77,6 +77,22 @@ test('the game parameters keep their original values', () => {
       waitUpdates: 3,
     },
     startup: { splashSeconds: 3, titleSeconds: 3 },
-    attractDemo: { durationPolls: 160, repeatDurationPolls: 255, exitWaits: 100 },
+    attractDemo: {
+      durationPolls: 160,
+      repeatDurationPolls: 255,
+      exitWaits: 100,
+      gestures: {
+        walkRight: { polls: 7, weight: 3 },
+        walkLeft: { polls: 6, weight: 1 },
+        jump: { weight: 1 },
+        jumpForward: { weight: 1 },
+        duck: { polls: 6, weight: 1 },
+        upAttack: { weight: 4 },
+        forwardAttack: { weight: 2 },
+        backAttack: { weight: 3 },
+      },
+    },
+    clock: { maxContiguousTickGap: 9, frameBacklogReset: 18 },
+    audio: { outputVolume: 0.1, highPassHertz: 80 },
   });
 });
