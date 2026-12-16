@@ -1,17 +1,17 @@
 // An enemy written from docs/authoring-enemies.md alone: the Stomper walks at the player and stamps
 // when close. Its pictures, its two moves, its one hit and its one sound are its own.
-import { Impact, SpawnBehavior } from '../../game/actors/action.js';
-import type { ActorSequence } from '../../game/actors/actor.js';
-import type { ActorFamily } from '../../game/actors/families.js';
-import { CombatantActor } from '../../game/actors/combatant.js';
-import { poseSheet } from '../../game/actors/shared/pose-sheet.js';
-import { step } from '../../game/actors/shared/frames.js';
-import type { BuiltSounds } from '../../game/audio/cue-book.js';
-import { SoundCueId } from '../../game/audio/sound-cues.js';
-import { ActorSize } from '../../game/entities/street-room.js';
-import { type ActorSpawn, type EnemyCast, ENTER_FROM_RIGHT } from '../../game/entities/entry.js';
-import { requiredNamed } from '../../game/encoding.js';
-import type { IndexedBitmap } from '../../resources.js';
+import { Impact, SpawnBehavior } from 'badstr/game/actors/action.js';
+import type { ActorSequence } from 'badstr/game/actors/actor.js';
+import type { ActorFamily } from 'badstr/game/actors/families.js';
+import { CombatantActor } from 'badstr/game/actors/combatant.js';
+import { poseSheet } from 'badstr/game/actors/shared/pose-sheet.js';
+import { step } from 'badstr/game/actors/shared/frames.js';
+import type { BuiltSounds } from 'badstr/game/audio/cue-book.js';
+import { SoundCueId } from 'badstr/game/audio/sound-cues.js';
+import { ActorSize } from 'badstr/game/entities/street-room.js';
+import { type ActorSpawn, type EnemyCast, ENTER_FROM_RIGHT } from 'badstr/game/entities/entry.js';
+import { requiredNamed } from 'badstr/game/encoding.js';
+import type { IndexedBitmap } from 'badstr/resources.js';
 
 export const STOMPER_KIND = 'stomper';
 export const STOMPER_PRESET = 'stomper';
