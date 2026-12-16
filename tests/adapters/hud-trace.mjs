@@ -55,14 +55,14 @@ export function traceHud(afterCall) {
 
     for (const lives of [5, 3, 1, 0, 4]) {
       session.active.lives = lives;
-      const bar = hud.showActivePlayerLives();
+      hud.showActivePlayerLives();
 
       // The pinned name of the cell before the bar is the original's "next cell"; the game no longer
       // reports it (the time bonus stopped reading it, see PlayerScore), so it is derived here.
 
       note(
         `lives ${ordinal} ${lives}`,
-        bar ? { lives: bar.lives, nextCell: cellBeforeBar(ordinal, lives) } : 'hidden',
+        ordinal === 0 ? 'hidden' : { lives, nextCell: cellBeforeBar(ordinal, lives) },
       );
     }
   }
@@ -155,12 +155,12 @@ export function traceHud(afterCall) {
   for (const count of [1, 2]) {
     session.mode = { kind: 'players', count };
     session.clock.secondsRemaining = 45;
-    game.match.startGame();
+    game.match.startGame(game.match.players.mode);
     note(`start of a ${count}-player game`, [session.active.lives, session.alternate.lives]);
   }
 
   session.mode = { kind: 'attract' };
-  game.match.startGame();
+  game.match.startGame(game.match.players.mode);
   note('start of the attract demo');
 
   return trace;

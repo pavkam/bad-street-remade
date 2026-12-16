@@ -5,12 +5,13 @@ import { GameParameters } from '../parameters.js';
 import { Ink } from '../rendering/palette.js';
 import { otherInputDevice } from '../input/controls.js';
 import { menuKey } from '../ui/menu-options.js';
+import type { SessionMode } from '../session/players.js';
 import { menu } from '../ui/screen-text.js';
 
 /** What the title menu needs of the game: its polling, drawing and the session components. */
 type TitleMenuContext = Pick<
   BadstrGame,
-  'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor' | 'attract'
+  'boundary' | 'pollKey' | 'readFire' | 'renderFramesFor'
 > & {
   readonly components: Pick<GameComponents, 'session' | 'input' | 'scenes' | 'renderer' | 'hud'>;
 };
@@ -30,8 +31,9 @@ export class TitleMenu {
    * Opens the menu, for the first time or after the demo or a game, and runs it until a choice is
    * made. The session plays the menu's player count again: the demo took it over, and every way out
    * of the demo (a key, the demo player's death, the end of the score table) leads back here.
+   * Gives what was chosen: a game of so many players, or the demo once the menu has idled long enough.
    */
-  async run(): Promise<void> {
+  async run(): Promise<SessionMode> {
     this.game.boundary(GameBoundary.MenuEnter);
     const state = this.game.components;
 
@@ -50,8 +52,10 @@ export class TitleMenu {
 
       this.game.boundary(GameBoundary.MenuReady);
 
-      if ((await this.waitForMenuChoice()) !== 'changed') {
-        return;
+      const choice = await this.waitForMenuChoice();
+
+      if (choice !== 'changed') {
+        return choice;
       }
     }
   }
@@ -104,17 +108,15 @@ export class TitleMenu {
 
   /**
    * Poll the menu until a choice is made: 'changed' after a setting was picked (the menu redraws),
-   * 'start' to play, or 'demo' after the idle time has passed.
+   * a game to play, or the demo after the idle time has passed.
    */
-  private async waitForMenuChoice(): Promise<'changed' | 'start' | 'demo'> {
-    const state = this.game.components;
-
+  private async waitForMenuChoice(): Promise<SessionMode | 'changed'> {
     for (;;) {
       const fire = this.game.readFire();
       const key = fire ? undefined : this.game.pollKey();
 
       if (fire || key === menuKey('start')) {
-        return 'start';
+        return { kind: 'players', count: this.players };
       }
 
       if (key !== undefined && this.changeSetting(key)) {
@@ -126,10 +128,7 @@ export class TitleMenu {
       this.idlePolls++;
 
       if (this.idlePolls === GameParameters.menu.idlePollsBeforeDemo) {
-        state.session.enterDemo();
-        this.game.attract.begin();
-
-        return 'demo';
+        return { kind: 'attract' };
       }
     }
   }

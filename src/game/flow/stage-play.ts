@@ -10,12 +10,13 @@ import { SoundCueId } from '../audio/sound-cues.js';
 import { GameParameters } from '../parameters.js';
 import { stageComplete, timeBonus } from '../ui/screen-text.js';
 import { Ink } from '../rendering/palette.js';
+import { LEAVE_KEY } from '../input/controls.js';
 
-/** What happens after a frame: play goes on, the stage restarts, or the game leaves for the demo or the menu. */
-type LifecycleOutcome = 'continue' | 'restart-stage' | 'attract' | 'end-demo';
-
-/** The '1' key leaves a stage for the attract demo (the menu's one-player key, still down). */
-const LEAVE_STAGE_KEY = '1';
+/**
+ * What happens after a frame: play goes on, the stage restarts, the game leaves for the menu, or the
+ * demo's player is gone and the demo's table is shown before the menu.
+ */
+type LifecycleOutcome = FlowStep | 'restart-stage' | 'demo-over';
 
 /** What a stage needs of the game: its drawing, waits and the stage components. */
 type StagePlayContext = Pick<
@@ -83,7 +84,7 @@ export class StagePlay {
 
     if (
       this.state.scenes.prepareStageStartMessage() &&
-      (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates))
+      (await this.game.waitWithSceneUpdates(GameParameters.stage.startMessageUpdates)) === 'to-menu'
     ) {
       return 'to-menu';
     }
@@ -158,7 +159,7 @@ export class StagePlay {
       this.state.background.holdAtStreetEnd();
 
       if (
-        (await this.game.waitWithSceneUpdates(0)) ||
+        (await this.game.waitWithSceneUpdates(0)) === 'to-menu' ||
         (await this.game.attract.checkExit()) === 'to-menu'
       ) {
         return 'to-menu';
@@ -176,15 +177,15 @@ export class StagePlay {
       this.followPlayer();
 
       if ((await this.game.attract.checkExit()) === 'to-menu') {
-        return 'attract';
+        return 'to-menu';
       }
 
       const outcome = await this.outcomeAfterCheck();
 
-      if (outcome === 'end-demo') {
+      if (outcome === 'demo-over') {
         await this.game.attract.finish();
 
-        return 'attract';
+        return 'to-menu';
       }
 
       if (outcome !== 'continue') {
@@ -209,23 +210,26 @@ export class StagePlay {
   async outcomeAfterCheck(): Promise<LifecycleOutcome> {
     const { session } = this.state;
 
-    if (this.game.pollKey() === LEAVE_STAGE_KEY) {
-      return 'attract';
+    if (this.game.pollKey() === LEAVE_KEY) {
+      return 'to-menu';
     }
 
     if (this.state.entities.player.role !== EntityKind.Player) {
       if (session.isDemo) {
-        return 'end-demo';
+        return 'demo-over';
       }
 
       const exhausted = session.takeLife();
-      let returnToMenu = false;
+      let afterTable: FlowStep = 'continue';
 
       this.state.hud.showActivePlayerLives();
 
       if (exhausted) {
         this.state.hud.resetClockFlash();
-        ({ returnToMenu } = await this.state.highScores.runHighScoreScreen(this.game.highScores));
+        ({ step: afterTable } = await this.state.highScores.runHighScoreScreen(
+          this.game.highScores,
+          session.active.score,
+        ));
       }
 
       const loser = session.active;
@@ -233,7 +237,7 @@ export class StagePlay {
       session.switchPlayerState();
 
       if (session.gameOver) {
-        return 'attract';
+        return 'to-menu';
       }
 
       // It is the player who lost the life that leaves the street, also when the turn has passed:
@@ -241,7 +245,7 @@ export class StagePlay {
       session.leaveStage(loser);
       this.resetStageScreen();
 
-      return returnToMenu ? 'attract' : 'restart-stage';
+      return afterTable === 'to-menu' ? 'to-menu' : 'restart-stage';
     }
 
     const cleared = session.stageCleared(
@@ -315,12 +319,18 @@ export class StagePlay {
       );
     }
 
-    this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining, () =>
-      this.state.hud.showActivePlayerLives(),
-    );
+    // The bar is drawn when the lives change, as in the original. In play it already shows them; the
+    // recordings that set the lives by hand show the old bar through the count.
+    if (this.state.score.awardTimeBonus(this.state.session.clock.secondsRemaining)) {
+      this.state.hud.showActivePlayerLives();
+    }
+
     this.state.hud.showActivePlayerScore();
 
-    if (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) {
+    if (
+      (await this.game.waitWithSceneUpdates(GameParameters.stage.completeBannerUpdates)) ===
+      'to-menu'
+    ) {
       return 'to-menu';
     }
 
