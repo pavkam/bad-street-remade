@@ -26,7 +26,6 @@ function checkStandardExit(
 ): void {
   const walksOff =
     actor.prototype instanceof CombatantActor &&
-    actor.prototype.timeoutResponse === CombatantActor.prototype.timeoutResponse &&
     Reflect.get(actor.prototype, 'whenTimedOut') ===
       Reflect.get(CombatantActor.prototype, 'whenTimedOut');
   // A sheet number a family invents has no sheet here yet; its poses are checked where they load.
@@ -71,7 +70,6 @@ export function checkFamilies(families: readonly ActorFamily[]): void {
         throw new RangeError(`Entity kind ${kind} is registered by two families`);
       }
 
-      checkOwnSheet(kind, entry);
       checkStandardExit(kind, entry, sheets);
 
       kinds.add(kind);
@@ -173,15 +171,6 @@ function checkDeclaredNames(
 
       declared.set(key, name);
     }
-  }
-}
-
-/** A kind wears a sheet or brings one. */
-function checkOwnSheet(kind: EntityKind, { poses, sheet }: ActorKind): void {
-  if (poses !== undefined && sheet !== undefined) {
-    throw new RangeError(
-      `Entity kind ${kind} brings its own sheet and also wears the sheet of kind ${sheet}: choose one`,
-    );
   }
 }
 

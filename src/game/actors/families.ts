@@ -20,20 +20,27 @@ import { props } from './props/props.js';
 import { scalper } from './scalper/scalper.js';
 
 /** One kind of actor: the class that plays it and the size its pictures need in the street. */
-export interface ActorKind {
+export type ActorKind = {
   readonly actor: ActorClass;
   readonly size: ActorSize;
-  /**
-   * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
-   * mafioso's pictures names `EntityKind.Mafioso` and gets its poses and reaction poses.
-   */
-  readonly sheet?: EntityKind;
-  /**
-   * The pose sheet this kind brings itself (`poseSheet(folder, poses, reactions, { pictures })`); its
-   * pictures are the family's `pictures`. A kind has this or `sheet`, not both.
-   */
-  readonly poses?: PoseSheet<string>;
-}
+} & (
+  | {
+      /**
+       * The kind whose pose sheet this kind shows (itself when absent): a new enemy that wears the
+       * mafioso's pictures names `EntityKind.Mafioso` and gets its poses and reaction poses.
+       */
+      readonly sheet?: EntityKind;
+      readonly poses?: never;
+    }
+  | {
+      /**
+       * The pose sheet this kind brings itself (`poseSheet(folder, poses, reactions, { pictures })`);
+       * its pictures are the family's `pictures`. A kind has this or `sheet`, not both.
+       */
+      readonly poses: PoseSheet<string>;
+      readonly sheet?: never;
+    }
+);
 
 /**
  * What one family of actors brings to the game: its kinds (by name), the presets it spawns (by

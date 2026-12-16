@@ -23,7 +23,7 @@ export class GrannyActor extends CombatantActor {
     yield* this.walk();
     yield* this.walk();
     this.face('linked-bearing');
-    this.selectRewardChance();
+    this.setPurseChanceForAllGrannies();
 
     do {
       yield* this.rewardCheck();
@@ -141,8 +141,12 @@ export class GrannyActor extends CombatantActor {
     return this.game.sharedByKind.granny.throwChancePercent;
   }
 
-  /** The chance of throwing the purse grows with the bonus counter, one step per four counts. */
-  selectRewardChance(): void {
+  /**
+   * The chance of throwing the purse grows with the bonus counter, one step per four counts. It is
+   * one chance for all grannies, as in the original: the one to start her patrol last sets it, and
+   * every granny rolls against it (tests/granny-shared-chance.test.mjs).
+   */
+  setPurseChanceForAllGrannies(): void {
     this.game.sharedByKind.granny.throwChancePercent = purseThrowChancePercent(
       this.game.purse.chanceSteps,
     );
