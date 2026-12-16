@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { verifyArchive } from '../reference/archive.mjs';
 
-// The steps of `npm run verify:reference` that need only a prepared checkout of the tag, alone: title and
-// splash, street camera and artwork (streets 2 to 5 and the grey stoops of 1 and 6), street hit cues, both cue recordings. It builds this tree and takes
+// The steps of `npm run verify:reference` that need only a prepared checkout of the tag, alone: the
+// street camera, the street hit cues, the recorded screens and keyboard, both cue recordings. It builds this tree and takes
 // about a minute. The archive is made once with `npm run prepare:archive -- <directory>`.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const { values } = parseArgs({ options: { archive: { type: 'string' } } });

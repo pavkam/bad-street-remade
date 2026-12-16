@@ -6,13 +6,10 @@ import { withFrozenStageCard } from '../../adapters/recorded/frozen-stage-card.m
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { BadstrGame } from '../../../dist/game/controller.js';
-import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
-import { replayCanvas } from '../../replays/visible.mjs';
 import { setProgress, setScore } from '../../adapters/session-probe.mjs';
-import { RECORDED_HALF } from '../../graphics.mjs';
+import { STAND_IN_ARTWORK } from '../../adapters/stand-in-artwork.mjs';
 import { withRecordedMenu } from '../../adapters/recorded/recorded-menu.mjs';
 
-const artwork = BUNDLED_ARTWORK;
 const PRESENT_BUDGET = 9000;
 
 // A seeded sequence so every actor choice is the same in every profile and every build.
@@ -27,16 +24,13 @@ function seededDraws() {
 }
 
 /**
- * Run the controller with a scripted keyboard and record the hash of every picture handed to the
- * shipped presenter. The hash is of the displayed RGBA, which is all the player sees.
+ * Run the controller with a scripted keyboard and record the hash of every picture it presents: its
+ * colour numbers, drawn from the stand-in artwork.
  */
 export async function capture(script) {
   const stop = Symbol('scenario complete');
   const hashes = [];
   let tick = 0;
-  const browser = replayCanvas((image) => {
-    hashes.push(createHash('sha256').update(image.data).digest('hex').slice(0, 16));
-  });
   const context = {
     frame: 0,
     menus: 0,
@@ -46,7 +40,7 @@ export async function capture(script) {
       throw stop;
     },
   };
-  const game = new BadstrGame(artwork, {
+  const game = new BadstrGame(STAND_IN_ARTWORK, {
     randomInteger: seededDraws(),
     clock: { readTick: () => tick, waitForNextTick: async () => ++tick },
     speaker: { playTone() {}, playNoise() {}, silence() {} },
@@ -56,7 +50,13 @@ export async function capture(script) {
     },
     present(picture) {
       assert.ok(hashes.length < PRESENT_BUDGET, 'presentation budget exhausted');
-      browser.present(picture);
+      hashes.push(
+        createHash('sha256')
+          .update(`${picture.width}x${picture.height}`)
+          .update(picture.pixels)
+          .digest('hex')
+          .slice(0, 16),
+      );
     },
     onBoundary(name, current) {
       if (name === 'menu.ready') {
@@ -210,7 +210,7 @@ export const createScenarios = () => ({
       walkAndFight(game, context.frame);
 
       if (context.frame === 12 || context.frame === 20) {
-        hitResponseOf(game.components).request(0);
+        hitResponseOf(game.components).request(5);
       }
 
       if (context.frame >= 32) {
@@ -278,7 +278,7 @@ export async function presentFrameScenarios() {
     const script = createScenarios()[name];
 
     // The high-score tape keeps state between calls, so give each run a fresh copy.
-    result[`${name}/${RECORDED_HALF}`] = await capture(script);
+    result[name] = await capture(script);
   }
 
   return result;

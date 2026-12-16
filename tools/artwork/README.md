@@ -1,5 +1,7 @@
 # Grey stoops (streets 1 and 6) artwork
 
+This is the record of how the original's pictures became the shipped ones. No check runs it any more: the streets are repainted, and `verify-street-one.mjs` fails as soon as this one is.
+
 The two 928 × 168 PNGs are the complete street in displayed CGA and EGA colors. Edit them directly in an image editor. The 32 × 24 checkpoint PNGs replace a section of the lower edge at panorama coordinates (320, 144). All four files are opaque, lossless RGB. Their combined size at this revision is 25,907 bytes. Decoding both complete streets and both patches to RGBA takes 1,253,376 bytes.
 
 [The manifest](../../assets/graphics/panoramas/grey-stoops.json) uses original display pixels. The panorama begins at world x = 0 and display y = 32. A full viewport at world column `c` uses source x = `8 * c - 320`, width 320 and height 168. The last crop spans [608, 928). During entry, new strips appear on the right while the previous presentation scrolls out on the left, including the stage label. Capture the previous playfield at entry to reproduce that transition. The opening prefill advances from 0 to 40 and the checkpoint prefill advances from 40 to 80.
@@ -10,7 +12,6 @@ Prepare a disposable checkout of `dos-verification-v1` at commit `30da342def0e04
 
 ```sh
 node tools/artwork/verify-street-one.mjs --archive ../bad-street-remade-evidence
-node --test tests/panoramas.test.mjs
 ```
 
 The verifier checks the tag, revision, archived scene helpers, generated instruction runner and all seven original file hashes. It only reads the evidence checkout. The game reads its original resources into isolated memory for each pass. There are no browser runtime imports. Pass `--bake` to rebuild the four PNGs from the original underlay and verify the results against the checked recordings. Pass `--record PATH` to export new measurements for review. Normal verification compares against [the archived observations](street-one-observations.json).

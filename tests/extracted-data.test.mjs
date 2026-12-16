@@ -5,7 +5,6 @@ import { createHash } from 'node:crypto';
 import { GameComponents } from '../dist/game/components.js';
 
 import { originalScoreRecords } from './audio-cues/catalog.mjs';
-import { loadRuntimeArtwork } from './adapters/artwork.mjs';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -50,9 +49,7 @@ test('music retains its note patterns and track commands', async () => {
   );
 });
 
-test('the publisher splash and both title pictures match the frozen opening displays', () => {
-  const artwork = loadRuntimeArtwork();
-
+test('the artwork folder holds the pictures the build reads and nothing else', () => {
   assert.deepEqual(readdirSync('assets/graphics').sort(), [
     'font.png',
     'hud',
@@ -62,24 +59,6 @@ test('the publisher splash and both title pictures match the frozen opening disp
     'sprites',
     'title.png',
   ]);
-
-  // The frozen hash is of the original display memory: two interleaved banks, eight pixels a byte.
-  const memory = new Uint8Array(16384);
-
-  assert.equal(artwork.splash.pixels.length, 640 * 200);
-
-  for (let y = 0; y < 200; y++) {
-    for (let x = 0; x < 640; x++) {
-      memory[Math.floor(y / 2) * 80 + (y % 2) * 8192 + (x >> 3)] |=
-        artwork.splash.pixels[y * 640 + x] << (7 - (x % 8));
-    }
-  }
-
-  assert.equal(hash(memory), 'bdaa8291d2500d6cce34f64e1aa1700cbda1be190af2cf008b21b33ac19e069c');
-  assert.equal(
-    hash(artwork.title.pixels),
-    '722608e7e34f3ea3e79ef6c6778be0ca799894efd0c108cdce2711add27b27c2',
-  );
 });
 
 test('browser startup loads derived artwork and has no DOS executable dependency', () => {

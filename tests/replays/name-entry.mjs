@@ -3,7 +3,6 @@ import { rowsWithSpare } from '../adapters/spare-row.mjs';
 import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { replayClock } from './clock.mjs';
-import { replayDisplay } from './picture-mode.mjs';
 import { entryScoreOf, entryTimeoutOf, nameTilesOf, setScore } from '../adapters/session-probe.mjs';
 import { nameRecorder } from './name-record.mjs';
 import { packedFromPoints } from '../adapters/bcd-score.mjs';
@@ -59,14 +58,13 @@ function tableOf({ highScores }) {
 /**
  * Plays one case of name-cases.mjs on the game, as name-entry.mjs of tools/reference/observations
  * plays it on the original: every presented picture from the seed on is recorded (the same record
- * the original's gives), and onPicture(image) sees it too. Returns that record.
+ * the original's gives). Returns that record.
  */
-export async function replayNameEntry(spec, random, onPicture, pictures) {
+export async function replayNameEntry(spec, random) {
   let drawn = 0;
   const recorder = nameRecorder();
   const complete = Symbol('menu again');
   const clock = replayClock();
-  const browser = replayDisplay(pictures);
   let menuRequests = 0;
   let frame = 0;
   let secondDeathFrame = null;
@@ -89,19 +87,13 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
       assert.fail('unexpected input wait');
     },
     present(picture) {
-      browser.present(picture);
-
       if (frame >= FIRST_SEED_FRAME) {
         const { highScoreScreen } = game;
 
         // The original's cells keep the last entry's end: the game's entry object does too.
         lastEntry = highScoreScreen.nameEntry ?? lastEntry;
 
-        if (browser.image) {
-          onPicture?.(browser.image);
-        }
-
-        recorder.render(browser.bytes, summaryOf(game.components, lastEntry));
+        recorder.render(picture.pixels, summaryOf(game.components, lastEntry));
       }
     },
     onBoundary(name, current) {
@@ -164,8 +156,6 @@ export async function replayNameEntry(spec, random, onPicture, pictures) {
     }
 
     return recorder.finish(tableOf(game.components), polls);
-  } finally {
-    await browser.dispose();
   }
 
   assert.fail('the game exited before it returned to the menu');

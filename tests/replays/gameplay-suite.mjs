@@ -137,7 +137,7 @@ function shardOf(shard, shards, only) {
  * Register the replay tests of one shard of the full set (the shards together are every tape). No picture is composed: what
  * is compared with the original is what decides the game (random requests, session and actor state,
  * clock, speaker, the sound frame by frame). `pictures` adds pixels and presentations, for tapes
- * whose pictures are still the original's (picture-sample.test.mjs).
+ * whose pictures are still the original's.
  */
 export function defineGameplayReplays(shard, shards, { pictures = false, only } = {}) {
   if (shard === 0 && !only) {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BadstrGame } from '../dist/game/controller.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
+import { STAND_IN_ARTWORK } from './adapters/stand-in-artwork.mjs';
 import { trackHitResponse } from './adapters/recorded/dos-hit-response.mjs';
 import { replayClock } from './replays/clock.mjs';
 
@@ -91,4 +92,41 @@ test('the recorded countdown agrees: any count above zero shakes once at the nex
       `count ${String(count)}`,
     );
   }
+});
+
+test('a shake shows the street four rows lower under the panel for one frame, then puts it back', async () => {
+  const shown = [];
+  const game = new BadstrGame(STAND_IN_ARTWORK, {
+    clock: replayClock(),
+    randomInteger: () => 0,
+    speaker: { playTone() {}, playNoise() {}, silence() {} },
+    async waitMilliseconds() {},
+    async yieldInput() {
+      assert.fail('unexpected input wait');
+    },
+    present: ({ pixels }) => shown.push(pixels.slice()),
+  });
+  const { scenery, response, renderer } = game.components;
+
+  scenery.enter('grey-stoops', undefined, 0);
+  await game.renderFrame();
+  const still = shown.at(-1);
+  const { width } = renderer.picture;
+  const street = width * 32;
+  const lower = width * 4;
+
+  shown.length = 0;
+  response.requestShake();
+  await game.renderFrame();
+
+  const shaken = shown.filter((pixels) => !Buffer.from(pixels).equals(still));
+
+  assert.equal(shaken.length, 1);
+  assert.deepEqual(shaken[0].subarray(0, street), still.subarray(0, street), 'the panel stays');
+  assert.deepEqual(
+    shaken[0].subarray(street + lower),
+    still.subarray(street, still.length - lower),
+    'the street is lower',
+  );
+  assert.deepEqual(shown.at(-1), still, 'and back');
 });

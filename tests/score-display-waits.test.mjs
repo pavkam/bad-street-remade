@@ -5,11 +5,8 @@ import { withFrozenStageCard } from './adapters/recorded/frozen-stage-card.mjs';
 import { BadstrGame } from '../dist/game/controller.js';
 import { scoreOf, setScore } from './adapters/session-probe.mjs';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
-import { RECORDED_HALF } from './graphics.mjs';
 
 const artwork = BUNDLED_ARTWORK;
-// The recorded digests were taken with the original's BIOS video mode numbers (the picture was EGA mode 13).
-const BIOS_MODES = { 640: 6, 320: 13 };
 const cases = [
   { name: 'unranked score', waits: 70 },
   { name: 'name entered', ranked: true, waits: 89 },
@@ -23,7 +20,6 @@ const cases = [
 
 async function observe(scenario) {
   const start = Symbol('stage initialized');
-  const frames = createHash('sha256');
   const sound = createHash('sha256');
   let observing = false;
   let tick = 0;
@@ -50,10 +46,8 @@ async function observe(scenario) {
     async yieldInput() {
       assert.fail('unexpected input stall');
     },
-    present(picture) {
+    present() {
       if (observing) {
-        frames.update(JSON.stringify([tick - startTick, BIOS_MODES[picture.width]]));
-        frames.update(picture.pixels);
         assert.ok(++presented < 240, 'display returned within its frame budget');
       }
     },
@@ -128,7 +122,6 @@ async function observe(scenario) {
     presented,
     elapsed: tick - startTick,
     tones,
-    pixels: frames.digest('base64'),
     sound: sound.digest('base64'),
     attract: game.demo.pollsLeft,
   };
@@ -136,55 +129,47 @@ async function observe(scenario) {
 
 // Each display used one clock tick per frame on the reference tape (512ea48).
 
-// Pixel and speaker digests include the timestamp of every presentation or request.
+// The speaker digest includes the tick of every request.
 const expected = {
   'unranked score': {
     frames: 70,
     attract: 0,
     sound: 'G/PeLzyhPEWdnC22LcXF0vV60A6woCsEcNbP2jZL2y8=',
-    ega: 'vGadA+pX5oHt0JWfKowfKzo769OW1SFmDi8BCsjNl/0=',
   },
   'name entered': {
     frames: 91,
     attract: 0,
     sound: 'SKFwlLtkhTpSE8yJGLwPaK8MjMF+KnHxlUgi9aiTjPw=',
-    ega: 'vkuzx97orenOXxL2Fz6v44KryDVy/f7K0Or9V5oHlKo=',
   },
   'fire held at name entry': {
     frames: 2,
     attract: 0,
     sound: '2vajVIQTK1JczCLT59LgntP+EqTIgmlvV1i107mQUo4=',
-    ega: 'ZhLJ8wWRKFKRQ9qOzYRmjUmWMmzEMJ49yiCHq5o2iE4=',
   },
   'menu key during score display': {
     frames: 5,
     attract: 0,
     sound: 'WvAc7+gPqXBrzMGAY4zJQun5NfpH4qmd354H604tKTQ=',
-    ega: 'fJm9FVmnF+HdBSdUMRP+UfvdeHhWCg2wV000Ha+ldcI=',
   },
   'full demo exit': {
     frames: 170,
     attract: 170,
     sound: 'r5SbKlivTBi/s0O7ZLn05lqGuclFA9joioXFPso+JeE=',
-    ega: 'ynaQrSro4av9SK+58KtOhgnKgh8sH4Y/w4d/5oe9Z/s=',
   },
   'demo expires inside the table': {
     frames: 172,
     attract: 186,
     sound: 'E4JCEQFifJEmwNn4o76dw7VisYnVWNBqILrZbWNoyO8=',
-    ega: 'ilzt0IXIcFO2s6TTqO4AyOLcSfvaUCjzmqqJG3ZaafE=',
   },
   'menu key inside nested exit': {
     frames: 4,
     attract: 254,
     sound: 'LWlNwuV7DwavYE3kdCcOuIVTuIAuYN1V619SIwMrOdI=',
-    ega: 'MGxSDwyIvCYxwCTBJaPdA88uwOyZWhmAY0q8j741ymw=',
   },
   'fire during final demo wait': {
     frames: 73,
     attract: 170,
     sound: 'I0PHkaqUIdjUgOrfGsmNvSWnQendVU098EajWRdbYXU=',
-    ega: 'Xvgmi1CszKNuFu+a/Ax0V1vIRN+OpuMyOwNfYOm6tTk=',
   },
 };
 
@@ -197,7 +182,6 @@ for (const scenario of cases) {
     assert.equal(result.elapsed, baseline.frames);
     assert.equal(result.attract, baseline.attract);
     assert.ok(result.tones > 0);
-    assert.equal(result.pixels, baseline[RECORDED_HALF], 'timed presentations');
     assert.equal(result.sound, baseline.sound, 'timed speaker requests');
   });
 }

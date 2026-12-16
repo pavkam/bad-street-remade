@@ -4,7 +4,6 @@ import { BadstrGame } from '../../dist/game/controller.js';
 import { displayedDigitsOf, recordedStageNumberOf } from '../adapters/session-probe.mjs';
 import { replayClock } from './clock.mjs';
 import { frameRecorder } from './frame-record.mjs';
-import { replayDisplay } from './picture-mode.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 
 // What a session carries from one game to the next. A two-player game ends on player two's turn, the
@@ -25,11 +24,10 @@ function playersOf(session) {
   return session.mode.kind === 'demo' ? 0 : session.mode.count;
 }
 
-export async function playCarryover(pictures) {
+export async function playCarryover() {
   const recorder = frameRecorder({ holds: 3 });
   const complete = Symbol('menu again');
   const clock = replayClock();
-  const browser = replayDisplay(pictures);
   let menuRequests = 0;
   let staged = false;
   let newGame = false;
@@ -45,12 +43,10 @@ export async function playCarryover(pictures) {
       assert.fail('unexpected input wait');
     },
     present(picture) {
-      browser.present(picture);
-
       if (staged) {
         const { session } = game.components;
 
-        recorder.render(browser.bytes, [
+        recorder.render(picture.pixels, [
           session.active.lives,
           session.alternate.lives,
           session.activePlayerOrdinal,
@@ -114,8 +110,6 @@ export async function playCarryover(pictures) {
     }
 
     return { ...recorder.finish(), trace };
-  } finally {
-    await browser.dispose();
   }
 
   assert.fail('the game exited before the second game ended');

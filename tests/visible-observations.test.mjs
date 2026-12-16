@@ -6,11 +6,36 @@ import { replay } from './replays/controller.mjs';
 import { scenarios } from './replays/scenarios.mjs';
 
 const opening = { ...scenarios.find(({ id }) => id === 'opening-1'), frames: 32 };
-const fixture = (name) =>
-  JSON.parse(readFileSync(new URL(`./replays/${name}.json`, import.meta.url)));
-const expected = fixture('observations').records['opening-1/ega'].intervals[0];
-const draws = fixture('random')['opening-1'];
+const draws = JSON.parse(readFileSync(new URL('./replays/random.json', import.meta.url)))[
+  'opening-1'
+];
 const present = BrowserGame.prototype.present;
+
+/** The first interval of the opening as the replays observe it; `onFrame` sees each stage frame. */
+async function observeOpening(onFrame) {
+  let draw = 0;
+  let observation;
+
+  await replay(
+    opening,
+    (frame, limit) => {
+      const next = draws[draw++];
+
+      assert.deepEqual(next.slice(0, 2), [frame, limit]);
+
+      return next[2];
+    },
+    (interval) => {
+      observation = interval;
+    },
+    onFrame,
+  );
+
+  return observation;
+}
+
+// The same replay left alone; each change below must show in its own channels and in no other.
+const unchanged = await observeOpening();
 
 for (const [change, different] of [
   ['even scanline', ['pixels', 'presentations']],
@@ -22,7 +47,6 @@ for (const [change, different] of [
     let stageFrame = 0;
     let splash;
     let displayed = 0;
-    let draw = 0;
 
     t.mock.method(BrowserGame.prototype, 'present', function (picture) {
       let output = picture;
@@ -50,30 +74,15 @@ for (const [change, different] of [
 
       present.call(this, output);
     });
-    let observation;
+    const observation = await observeOpening((frame, { entities }) => {
+      stageFrame = frame;
 
-    await replay(
-      opening,
-      (frame, limit) => {
-        const next = draws[draw++];
+      if (change === 'actor position' && frame === opening.frames) {
+        entities.player.x++;
+      }
+    });
 
-        assert.deepEqual(next.slice(0, 2), [frame, limit]);
-
-        return next[2];
-      },
-      (interval) => {
-        observation = interval;
-      },
-      (frame, { entities }) => {
-        stageFrame = frame;
-
-        if (change === 'actor position' && frame === opening.frames) {
-          entities.player.x++;
-        }
-      },
-    );
-
-    for (const [channel, value] of Object.entries(expected)) {
+    for (const [channel, value] of Object.entries(unchanged)) {
       if (different.includes(channel)) {
         assert.notEqual(observation[channel], value, channel);
       } else {

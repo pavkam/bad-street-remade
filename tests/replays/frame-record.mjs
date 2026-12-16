@@ -107,3 +107,34 @@ export function compactRecord({ renders, intervals, holds }, draws) {
 export function drawsOf(random) {
   return random.split(' ').map((pair) => pair.split(':').map(Number));
 }
+
+/** An interval without its picture digest: 'render picture state' as 'render state'. */
+function intervalWithoutPicture(interval) {
+  if (typeof interval === 'string') {
+    const [render, , state] = interval.split(' ');
+
+    return `${render} ${state}`;
+  }
+
+  return { render: interval.render, state: interval.state };
+}
+
+/** A hold without its picture digest: the first render, how many renders it stayed, and the cells. */
+function holdWithoutPicture(hold) {
+  const [first, count, , cells] = typeof hold === 'string' ? hold.split(' ') : hold;
+
+  return [first, count, cells];
+}
+
+/**
+ * What a test compares of a record: the renders, the cells of every interval, and the screens that stay:
+ * when each comes, how many renders it stays and its cells. What the screens look like is the game's own
+ * affair (the artwork is repainted): tests/present-frames.test.mjs checks the drawing on stand-in pictures.
+ */
+export function compared({ renders, intervals, holds }) {
+  return {
+    renders,
+    intervals: intervals.map(intervalWithoutPicture),
+    holds: holds?.map(holdWithoutPicture),
+  };
+}

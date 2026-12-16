@@ -2,9 +2,22 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { recordedPanorama as getPanorama } from './adapters/recorded/recorded-panoramas.mjs';
-import { composedPixels } from './pins/street-composition/street-composition.mjs';
+import { pixelAt } from './adapters/engine-views.mjs';
 import { readImage, readStreet, street } from '../tools/artwork/png-image.mjs';
 import { ORIGINAL_STREETS } from '../dist/scenarios/original-streets.js';
+
+/** Every pixel of a street picture, left to right and top to bottom, however it is stored. */
+function composedPixels(picture) {
+  const pixels = new Uint8Array(picture.width * picture.height);
+
+  for (let y = 0; y < picture.height; y++) {
+    for (let x = 0; x < picture.width; x++) {
+      pixels[y * picture.width + x] = pixelAt(picture, x, y);
+    }
+  }
+
+  return pixels;
+}
 
 for (const [checkpoint, entry] of [
   street.entries.opening,

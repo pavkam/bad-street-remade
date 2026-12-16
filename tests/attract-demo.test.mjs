@@ -7,7 +7,6 @@ import { BadstrGame } from '../dist/game/controller.js';
 import { GameComponents } from '../dist/game/components.js';
 import { PlayerActor } from '../dist/game/actors/player/actor.js';
 import { loadRuntimeArtwork } from './adapters/artwork.mjs';
-import { replayCanvas } from './replays/visible.mjs';
 import { RECORDED_HALF } from './graphics.mjs';
 import { withRecordedMenu } from './adapters/recorded/recorded-menu.mjs';
 
@@ -72,7 +71,6 @@ test('the attract player holds each original choice for its measured number of i
 
 for (const cause of ['timeout', 'key', 'fire']) {
   test(`idle menu runs the attract demo until ${cause}`, async (t) => {
-    const display = createHash('sha256');
     const sound = createHash('sha256');
     const actions = createHash('sha256');
     const completed = Symbol('returned to menu');
@@ -83,13 +81,6 @@ for (const cause of ['timeout', 'key', 'fire']) {
     let presentations = 0;
     let expiries = 0;
     const record = (hash, ...fields) => hash.update(JSON.stringify([tick, ...fields])).update('\n');
-    const browser = replayCanvas(({ data, width, height }) => {
-      presentations++;
-      record(display, width, height);
-      display.update(data);
-    });
-
-    t.after(() => browser.dispose());
     const select = PlayerActor.prototype.readSelection;
 
     t.mock.method(PlayerActor.prototype, 'readSelection', function () {
@@ -132,8 +123,8 @@ for (const cause of ['timeout', 'key', 'fire']) {
       async yieldInput() {
         assert.fail('unexpected input wait');
       },
-      present(picture) {
-        browser.present(picture);
+      present() {
+        presentations++;
       },
       onBoundary(name, current) {
         if (name === 'stage.frame.after') {
@@ -163,7 +154,11 @@ for (const cause of ['timeout', 'key', 'fire']) {
     });
     withRecordedMenu(game);
     await assert.rejects(game.run(), (error) => error === completed);
-    // Frozen game at dos-verification-v1, run with these same controls and draws.
+    // Frozen game at dos-verification-v1, run with these same controls and draws. What its pictures
+    // looked like (`display`) is not compared: the game's artwork is its own.
+    const { display, ...recorded } = reference[`${RECORDED_HALF}/${cause}`];
+
+    assert.ok(display);
     assert.deepEqual(
       {
         frames,
@@ -172,11 +167,10 @@ for (const cause of ['timeout', 'key', 'fire']) {
         draws,
         presentations,
         expiries,
-        display: display.digest('hex'),
         sound: sound.digest('hex'),
         actions: actions.digest('hex'),
       },
-      reference[`${RECORDED_HALF}/${cause}`],
+      recorded,
     );
   });
 }

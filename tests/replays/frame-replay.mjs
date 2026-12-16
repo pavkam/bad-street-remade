@@ -3,8 +3,9 @@ import { BUNDLED_ARTWORK } from '../../dist/resources.js';
 import { BadstrGame } from '../../dist/game/controller.js';
 import { gameKey } from './frame-keys.mjs';
 import { replayClock } from './clock.mjs';
-import { replayDisplay } from './picture-mode.mjs';
 import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
+// Gives the session the original's names for its cells, which the cases' summaries read.
+import '../adapters/session-probe.mjs';
 
 // Plays one case on the game as tools/reference/observations/frame-recording.mjs plays it on the original:
 // the same menu keys, the same keys at each poll of the high-score name entry, the same seeds at the same
@@ -20,12 +21,11 @@ import { withRecordedMenu } from '../adapters/recorded/recorded-menu.mjs';
 //   result     (recorder, { polls, components })
 export const FIRST_SEED_FRAME = 5;
 
-export async function replayFrames(kase, random, onPicture, pictures) {
+export async function replayFrames(kase, random) {
   let drawn = 0;
   const recorder = kase.recorder();
   const complete = Symbol('menu again');
   const clock = replayClock();
-  const browser = replayDisplay(pictures);
   let menuRequests = 0;
   let frame = 0;
   let polls = 0;
@@ -50,7 +50,6 @@ export async function replayFrames(kase, random, onPicture, pictures) {
       assert.fail('unexpected input wait');
     },
     present(picture) {
-      browser.present(picture);
       presents++;
 
       if (staged && frame >= (kase.observeFromFrame ?? FIRST_SEED_FRAME)) {
@@ -60,11 +59,7 @@ export async function replayFrames(kase, random, onPicture, pictures) {
           return;
         }
 
-        if (browser.image) {
-          onPicture?.(browser.image);
-        }
-
-        recorder.render(browser.bytes, kase.summary(components, game));
+        recorder.render(picture.pixels, kase.summary(components, game));
         renders++;
 
         if (renders === kase.endAtRender) {
@@ -132,8 +127,6 @@ export async function replayFrames(kase, random, onPicture, pictures) {
     }
 
     return kase.result(recorder, { polls, components: game.components });
-  } finally {
-    await browser.dispose();
   }
 
   assert.fail('the game exited before it returned to the menu');

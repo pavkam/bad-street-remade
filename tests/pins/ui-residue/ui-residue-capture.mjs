@@ -1,7 +1,6 @@
 import { deviceNamed, setRecordedDevice } from '../../adapters/recorded/recorded-menu.mjs';
 // Serves ui-residue.json and screen-text.json: the menu, HUD and card tiles as the original wrote them (via adapters/session-probe.mjs).
 import { createHash } from 'node:crypto';
-import palette from '../../../dist/game/rendering/compiled-palette.js';
 import { rowsWithSpare } from '../../adapters/spare-row.mjs';
 import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { recordedLaneBaselines } from '../../adapters/recorded/recorded-variants.mjs';
@@ -25,9 +24,6 @@ import { GameComponents } from '../../../dist/game/components.js';
 import { GameParameters } from '../../../dist/game/parameters.js';
 import { TEXT_GRID } from '../../../dist/game/ui/hud-layout.js';
 import { highScoreTable } from '../../../dist/game/lobby/high-scores.js';
-import { BUNDLED_ARTWORK } from '../../../dist/resources.js';
-import { inPoseOrder } from '../../adapters/artwork.mjs';
-import { RECORDED_HALF } from '../../graphics.mjs';
 import { runHighScoreScreen } from '../../adapters/high-score-screen.mjs';
 
 // Records the audio priorities and cue playback, control decoding, player lifecycle numbers, the
@@ -208,38 +204,11 @@ async function highScores() {
   return sha(outcomes);
 }
 
-function artwork() {
-  const decoded = BUNDLED_ARTWORK;
-
-  return {
-    title: {
-      [RECORDED_HALF]: [
-        decoded.title.width,
-        decoded.title.height,
-        // The pinned title and glyph pictures carried the sixteen and the two colours they use.
-        palette.colours.slice(0, 16),
-        sha([...decoded.title.pixels]),
-      ],
-    },
-    glyphs: sha(decoded.glyphs.map((glyph) => [palette.colours.slice(0, 2), [...glyph.pixels]])),
-    sprites: sha(
-      inPoseOrder(decoded.sprites).map((sprite) => [
-        sprite.width,
-        sprite.height,
-        sprite.palette,
-        [...sprite.pixels],
-      ]),
-    ),
-    splash: sha([...decoded.splash.pixels]),
-  };
-}
-
 export async function captureUiResidue() {
   return {
     audio: audio(),
     controls: controls(),
     players: players(),
     highScores: await highScores(),
-    artwork: artwork(),
   };
 }

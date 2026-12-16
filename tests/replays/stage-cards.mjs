@@ -43,6 +43,6 @@ function cardCase(spec) {
 }
 
 /** Plays a case on the game with the original's random draws; returns its record. */
-export function replayStageCards(spec, random, onPicture, pictures) {
-  return replayFrames(cardCase(spec), random, onPicture, pictures);
+export function replayStageCards(spec, random) {
+  return replayFrames(cardCase(spec), random);
 }

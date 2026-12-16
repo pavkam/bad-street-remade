@@ -154,27 +154,5 @@
     "spawnMemoryLength": 20,
     "menuStageCharacter": 49
   },
-  "highScores": "22e66d60a313a39dcc3cfc02534226a444e1de9a09b3ae97a2f44d9cf283be53",
-  "artwork": {
-    "title": {
-      "cga": [
-        320,
-        200,
-        [0, 43690, 11141290, 11184810],
-        "6cc57aa0eec1098056eb6743bd191d2c69cfac5fb9ab95008111376d911ed6b8"
-      ],
-      "ega": [
-        320,
-        200,
-        [
-          0, 16777215, 11141120, 43690, 11141290, 43520, 170, 16777045, 16733525, 11162880,
-          16733525, 5592405, 11184810, 5635925, 5592575, 5636095
-        ],
-        "5a058c3b5926c14caa3c60389bd046f58aa8390bf78ab87e98eaafb279332dbe"
-      ]
-    },
-    "glyphs": "1bb3cc10146e14f22ecc01dd82bd1e10c0753433bc520fbc24c4af2b1006afb0",
-    "sprites": "4c05d0a834f558a595e112ac92b819934a07a0d3874cdf0b1b7fa2c312a02760",
-    "splash": "00e274bedd4138722be617f4d595f6e62265348b8f34f44fc924a7f89ccbae76"
-  }
+  "highScores": "22e66d60a313a39dcc3cfc02534226a444e1de9a09b3ae97a2f44d9cf283be53"
 }
