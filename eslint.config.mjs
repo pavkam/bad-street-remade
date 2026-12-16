@@ -108,8 +108,8 @@ export default tseslint.config(
       '@typescript-eslint/no-magic-numbers': [
         'error',
         {
-          // 10 is the base of a decimal place, 100 the whole of a percentage.
-          ignore: [-1, 0, 1, 2, 10, 100],
+          // 10 is the base of a decimal place, 100 the whole of a percentage, 1000 the milliseconds of a second.
+          ignore: [-1, 0, 1, 2, 10, 100, 1000],
           ignoreArrayIndexes: true,
           ignoreNumericLiteralTypes: true,
           ignoreEnums: true,

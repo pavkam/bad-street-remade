@@ -26,7 +26,7 @@ first: what follows says what each part of it is.
 - **Preset.** A named way to appear: a kind, its starting health and where it enters (`ActorSpawn`).
   A scenario's **cast** (`EnemyCast`) names the presets it may use, one per **entry** side (`right`, `left`).
 - **Hit.** A named attack reach and effect (`InteractionDefinition`).
-- **Units.** Distance is in world units (`src/game/entities/coordinates.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per frame; the mafioso walks at 3.75, the charger at 7). Time is in frames, 18 a second (`hold`, an enemy's `timeoutFrames`), and in seconds only for a street's `timeLimitSeconds` (`src/game/clock.ts`).
+- **Units.** Distance is in world units (`src/game/entities/coordinates.ts`; x runs 0..511 and wraps, y 0..255; two units to a shipped bitmap pixel): positions, a pose's anchor, hurt box and picture measures, a hit's `near`/`far`, `horizontalPlayerDistance()`, a street's `enemyReach`, a step's `speed` (units per frame; the mafioso walks at 3.75, the charger at 7). Time is in frames, 18 a second (`hold`, an enemy's `timeoutFrames`), and in seconds only for a street's `timeLimitSeconds` (`src/game/parameters.ts`).
 
 ## Where a family of your own lives
 
@@ -258,7 +258,7 @@ A picture wider than the size of its kind is refused when the family is checked 
 
 ## 2. Moves
 
-Units, stated once (`src/game/clock.ts`): distances are world units (a scene column is two); `hold` and every other time is in frames (18 a second); `speed` is world units per frame; `shift` and `shiftBefore` are in world units, and up is positive wherever a height is written (`shift`, a hit's `height`, a hurt box, a spawn's `yOffset`).
+Units, stated once (`src/game/parameters.ts`): distances are world units (a scene column is two); `hold` and every other time is in frames (18 a second); `speed` is world units per frame; `shift` and `shiftBefore` are in world units, and up is positive wherever a height is written (`shift`, a hit's `height`, a hurt box, a spawn's `yOffset`).
 
 Pose anchors, hurt boxes and drawn sizes are world units too, whatever resolution the pictures are drawn at (section 1).
 

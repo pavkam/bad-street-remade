@@ -1,6 +1,5 @@
 import { GameParameters } from '../parameters.js';
 import type { GameSpeaker } from './speaker.js';
-import { MILLISECONDS_PER_SECOND } from '../clock.js';
 
 /** The nodes of one running audio graph: a square-wave tone and noise bursts through one output. */
 interface AudioGraph {
@@ -69,7 +68,7 @@ export class WebAudioSpeaker implements GameSpeaker {
     const { context, toneGain, outputGain } = graph;
 
     this.noise?.stop();
-    const count = Math.ceil((context.sampleRate * durationMilliseconds) / MILLISECONDS_PER_SECOND);
+    const count = Math.ceil((context.sampleRate * durationMilliseconds) / 1000);
     const buffer = context.createBuffer(1, count, context.sampleRate);
 
     this.fillImpactNoise(buffer.getChannelData(0));

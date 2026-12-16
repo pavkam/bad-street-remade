@@ -4,7 +4,6 @@ import { Demo } from './lobby/demo.js';
 import { StagePlay } from './streets/stage-play.js';
 import { Lobby } from './lobby/lobby.js';
 import type { GameArtwork, IndexedBitmap } from '../resources.js';
-import { type GameClock, waitTimerTickChanges } from './clock.js';
 import { type GameKeyboard, LEAVE_KEY } from './input.js';
 import { GameComponents, type GameOptions } from './components.js';
 import { HighScoreScreen } from './lobby/high-scores.js';
@@ -25,6 +24,13 @@ export type GameBoundary =
   | 'stage.enter'
   | 'stage.frame.after'
   | 'high-score.key';
+
+/** The host's clock, which never goes back: `clock.framesPerSecond` ticks a second, one a frame. */
+export interface GameClock {
+  readTick(): number;
+  /** Waits until the clock shows another tick than `previous`. */
+  waitForNextTick(previous: number): Promise<number>;
+}
 
 /**
  * The game's loop. `BadstrGame` runs the title, the menu, the stages and the demo on a `GameEnvironment`
@@ -64,6 +70,8 @@ export class BadstrGame {
   private soundTicks = 0;
   private soundTimerActive = false;
   private stopped = false;
+  /** The tick the next frame is due on. */
+  private nextFrameTick = 1;
   constructor(
     readonly assets: GameArtwork,
     readonly environment: GameEnvironment,
@@ -141,18 +149,40 @@ export class BadstrGame {
         this.environment.speaker.playNoise(milliseconds);
         await this.environment.waitMilliseconds(milliseconds);
       } else {
-        await waitTimerTickChanges(this.environment.clock, 1);
+        await this.waitTick();
       }
 
       renderer.endShake();
     }
 
-    // The frame is paced, then it passes on the stage clock.
-    await this.components.timing.paceGameFrame(this.environment.clock);
+    await this.waitUntilFrameIsDue();
     this.components.session.clock.passFrame();
     this.serviceSoundTimer();
     this.environment.present(renderer.picture);
     this.boundary('frame.after');
+  }
+
+  /** Waits for the clock's next tick. */
+  async waitTick(): Promise<void> {
+    const { clock } = this.environment;
+
+    await clock.waitForNextTick(clock.readTick());
+  }
+
+  /**
+   * Every rule of the game counts frames, so this sets its speed: one frame a tick. A frame that is late
+   * is not waited for, so the game catches up; far behind (a paused tab), it goes on from where it is.
+   */
+  private async waitUntilFrameIsDue(): Promise<void> {
+    const tick = this.environment.clock.readTick();
+
+    if (tick < this.nextFrameTick) {
+      await this.waitTick();
+    } else if (tick - this.nextFrameTick >= GameParameters.clock.maxFramesBehind) {
+      this.nextFrameTick = tick;
+    }
+
+    this.nextFrameTick++;
   }
 
   /** Draws this many frames, polling before each for the key that leaves; 'to-menu' when it was pressed. */

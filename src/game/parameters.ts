@@ -3,7 +3,10 @@
  * (byte wraps, layout geometry, protocol values) stay beside the code that needs them, and what
  * decides an enemy's choices stands with the enemy (`choices` in its `actor.ts`).
  *
- * Times are in frames (`src/game/clock.ts`), unless a name says seconds. Every value here is the original game's; tests/parameters.test.mjs pins them.
+ * Times are in frames, unless a name says seconds: every actor takes one step in a frame, and every counter
+ * goes down by one in it. Distances are world units (the world is 512 wide; a scene column is two), and
+ * speeds world units per frame, whatever resolution the pictures are drawn at. Every value here is the
+ * original game's; tests/parameters.test.mjs pins them.
  */
 const parameters = {
   player: {
@@ -114,10 +117,10 @@ const parameters = {
   },
 
   clock: {
-    /** A gap this many ticks long between two clock reads (a paused tab, say) counts as a single tick. */
-    maxContiguousTickGap: 9,
-    /** Frames this far behind the clock are dropped (the frame counter restarts) instead of caught up. */
-    frameBacklogReset: 18,
+    /** The speed of the game. A second on the stage clock is a frame shorter (`stage.framesPerClockSecond`). */
+    framesPerSecond: 18,
+    /** Late frames are caught up, but this far behind (a paused tab) the game goes on from where it is. */
+    maxFramesBehind: 9,
   },
 
   audio: {

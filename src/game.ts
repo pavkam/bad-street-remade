@@ -1,13 +1,13 @@
 import { BUNDLED_ARTWORK, type GameArtwork, type IndexedBitmap } from './resources.js';
 import type { ActorFamily } from './game/actors/families.js';
 import type { Street } from './game/streets/street.js';
-import { BadstrGame, type GameEnvironment, GameExit } from './game/controller.js';
-import { type GameClock, MILLISECONDS_PER_SECOND, NOMINAL_TICKS_PER_SECOND } from './game/clock.js';
+import { BadstrGame, type GameClock, type GameEnvironment, GameExit } from './game/controller.js';
+import { GameParameters } from './game/parameters.js';
 import { WebAudioSpeaker } from './game/audio/web-audio-speaker.js';
 import { CanvasPresenter } from './canvas-presenter.js';
 import { NAMED_KEYS } from './game/input.js';
 
-const TICK_MILLISECONDS = MILLISECONDS_PER_SECOND / NOMINAL_TICKS_PER_SECOND;
+const TICK_MILLISECONDS = 1000 / GameParameters.clock.framesPerSecond;
 const HELP_TEXT = 'Arrow keys to move · Enter to attack · F1 sound · F2 music';
 
 type BrowserPhase = 'loading' | 'ready' | 'running' | 'disposed';

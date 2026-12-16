@@ -33,7 +33,7 @@ index.html
 
 ```mermaid
 flowchart TD
-  clock["clock: 18 ticks a second (clock.ts)"] --> play
+  clock["clock: 18 frames a second (controller.ts)"] --> play
   play["stage play loop (streets/stage-play.ts)"] --> follow["follow the player: score, street cues, camera, encounter"]
   follow --> encounter["encounter script spawns and waits (streets/stage.ts, encounter host)"]
   encounter --> deaths["player death or stage completion (players.ts, streets/stage-play.ts)"]
@@ -45,7 +45,7 @@ flowchart TD
   actors --> clock
 ```
 
-1. **The clock.** [`src/game/clock.ts`](../src/game/clock.ts) counts the original's 18 ticks a second. Waits and frame pacing are measured in ticks; the browser supplies a monotonic time source and tests inject their own.
+1. **The clock.** The game runs at 18 frames a second ([`BadstrGame.waitUntilFrameIsDue`](../src/game/controller.ts)), and every rule counts frames. The browser supplies a clock of 18 ticks a second and tests inject their own.
 2. **The stage loop.** [`runStageFrames`](../src/game/streets/stage-play.ts) is the heart of play. Each pass follows the player (score, street cues, the camera and the encounter), handles death or completion, updates the timer and stamina panels, renders until no frame is pending, and prepares the next frame.
 3. **The encounter.** [`StageDirector`](../src/game/streets/stage.ts) advances the active street's encounter once a frame. The encounter is a generator written in TypeScript under [`src/scenarios`](../src/scenarios): it performs its effects in methods (`spawn`, `waitPast`, `pauseScrolling`…) and yields a small scheduling signal; [`src/game/scripting.ts`](../src/game/scripting.ts) resumes it on the next update or when a wait is satisfied.
 4. **The actors, in slot order.** The entity pool holds five slots ([`pool.ts`](../src/game/entities/pool.ts)). Slots are visited from the highest down, and that order is part of the game: [`ActorRoster.prepareActions`](../src/game/actors/registry.ts) lets each live actor choose its next action, and [`ActorScheduler.advanceEntityActionFrames`](../src/game/actors/scheduler.ts) advances their animations. An actor is an instance of one class per kind, built by [`ActorRoster.create`](../src/game/actors/registry.ts) from the class its family names for the kind ([`families.ts`](../src/game/actors/families.ts)); its data (poses, moves, hits, spawn presets) stays outside the class.
