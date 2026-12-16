@@ -18,6 +18,8 @@ const SKIPPED = new Set([
   'spriteMemory',
   'playerOrigin',
   'streetScrolled',
+  // The column the camera last composed the picture at; the recording kept it on the renderer.
+  'pictureColumn',
   // What the status panel shows of the clock, kept as values (the recording read the tile planes).
   'hudShown',
   // The HUD holds the tracked actors themselves; the recording numbers them by slot.
@@ -28,7 +30,7 @@ const SKIPPED = new Set([
 
 /** The renderer state that no longer exists: the composition's views, repaint rectangles, cache source and clip, and the profile of the two looks. */
 export const GONE_RENDERER_STATE =
-  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy|profile$|foregroundColor|palette|tileColorModes|cursor\.)/;
+  /^renderer\.(entityViews|pendingBounds|flushBounds|backgroundSource|clip|copy|profile$|foregroundColor|palette|tileColorModes|cursor\.|framePulse$)/;
 
 /** A recorded workspace without the renderer state that no longer exists. */
 export function withoutGoneState(record) {

@@ -72,8 +72,6 @@ export class SceneRenderer {
   readonly edgeMask = new EdgeMaskTiles();
 
   backgroundColor = 0;
-  /** The camera column (mod 256) the street was last scrolled to. */
-  framePulse = 0;
   constructor(readonly parts: SceneRendererParts) {
     this.backdrop = new BackdropText(parts.labels);
   }
