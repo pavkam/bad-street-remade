@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { rolesOf } from '../dist/game/actors/family-tables.js';
-import { bulldog } from '../dist/game/actors/bulldog/spawn.js';
+import { bulldog } from '../dist/game/actors/bulldog/bulldog.js';
 import { fatty } from '../dist/game/actors/fatty/fatty.js';
-import { gorilla } from '../dist/game/actors/gorilla/spawn.js';
-import { karateGuy } from '../dist/game/actors/karate/spawn.js';
+import { gorilla } from '../dist/game/actors/gorilla/gorilla.js';
+import { karateGuy } from '../dist/game/actors/karate/karate.js';
 import { mafioso } from '../dist/game/actors/mafioso/mafioso.js';
-import { motorcyclist } from '../dist/game/actors/motorcyclist/spawn.js';
-import { basketBaller } from '../dist/game/actors/basket-baller/spawn.js';
+import { motorcyclist } from '../dist/game/actors/motorcyclist/motorcyclist.js';
+import { basketBaller } from '../dist/game/actors/basket-baller/basket-baller.js';
 import { SIZE_MEASURES } from '../dist/game/entities/street-room.js';
 import { checkStreetArtwork, checkStreetEntry } from '../tools/artwork-check.mjs';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
@@ -87,7 +87,7 @@ test("a wave of two ordinary enemies fits: the lower quads are each other's twin
   const found = checkStreetEntry(
     street(function* play(scene) {
       yield scene.spawn(mafioso.cast, 'First', { from: 'right' });
-      yield scene.spawn(gorilla, 'Second');
+      yield scene.spawn(gorilla.cast, 'Second');
       yield scene.waitPast({ at: 50 });
     }),
     'opening',
@@ -101,7 +101,7 @@ test('a third ordinary enemy names the street, the wave and who holds its tiles'
   const [finding, ...rest] = checkStreetEntry(
     street(function* play(scene) {
       yield scene.spawn(mafioso.cast, 'Lead mafioso', { from: 'right' });
-      yield scene.spawn(bulldog, 'Bulldog');
+      yield scene.spawn(bulldog.cast, 'Bulldog');
       yield scene.spawn(fatty.cast, 'Fatty');
       yield scene.waitPast({ at: 50 });
     }),
@@ -124,8 +124,8 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
     street(function* play(scene) {
       do {
         yield scene.spawn(mafioso.cast, 'Mafioso', { from: 'left' });
-        yield scene.spawn(gorilla, 'Gorilla');
-        yield scene.spawn(basketBaller, 'Baller');
+        yield scene.spawn(gorilla.cast, 'Gorilla');
+        yield scene.spawn(basketBaller.cast, 'Baller');
       } while (yield scene.repeatThrough({ at: 50 }));
     }),
     'opening',
@@ -141,9 +141,9 @@ test('a tall sprite fits beside one ordinary enemy but not two, and a repeating 
 test('the full-field motorcyclist conflicts with one other enemy, and with two it is the enemy limit', () => {
   const found = checkStreetEntry(
     street(function* play(scene) {
-      yield scene.spawn(karateGuy, 'Karate');
-      yield scene.spawn(gorilla, 'Gorilla');
-      yield scene.spawn(motorcyclist, 'Rider');
+      yield scene.spawn(karateGuy.cast, 'Karate');
+      yield scene.spawn(gorilla.cast, 'Gorilla');
+      yield scene.spawn(motorcyclist.cast, 'Rider');
       yield scene.waitPast({ at: 50 });
     }),
     'opening',
@@ -159,8 +159,8 @@ test('the full-field motorcyclist conflicts with one other enemy, and with two i
 test('the full-field motorcyclist conflicts with every other enemy', () => {
   const [finding] = checkStreetEntry(
     street(function* play(scene) {
-      yield scene.spawn(karateGuy, 'Karate');
-      yield scene.spawn(motorcyclist, 'Rider');
+      yield scene.spawn(karateGuy.cast, 'Karate');
+      yield scene.spawn(motorcyclist.cast, 'Rider');
       yield scene.waitPast({ at: 50 });
     }),
     'opening',

@@ -1,6 +1,6 @@
-import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { bulldog } from '../game/actors/bulldog/bulldog.js';
 import { GREY_STOOPS } from './sceneries.js';
-import { granny } from '../game/actors/granny/spawn.js';
+import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -49,7 +49,7 @@ const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
   yield* arriveAt(scene, landmarks.grannyPair);
   yield scene.spawn(mafioso.cast, 'Mafioso with granny', fromRight);
-  yield scene.spawn(granny, 'Granny', fromRight);
+  yield scene.spawn(granny.cast, 'Granny', fromRight);
   yield* arriveAt(scene, landmarks.patrol);
   yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
   yield* arriveAt(scene, landmarks.checkpointFight);
@@ -64,10 +64,10 @@ const secondEncounter: Stretch = function* (scene) {
   yield scene.waitPast(landmarks.returningPatrol);
   yield scene.spawn(mafioso.cast, 'Returning patrol', patrolFromLeft);
   yield* arriveAt(scene, landmarks.finalWave);
-  yield scene.spawn(granny, 'Granny with bulldog', fromLeft);
+  yield scene.spawn(granny.cast, 'Granny with bulldog', fromLeft);
   yield scene.spawn(mafioso.cast, 'Mafioso with bulldog', fromRight);
-  yield scene.spawn(bulldog, 'Bulldog');
-  yield scene.waitForEnemies(bulldog, 'Clear the bulldog');
+  yield scene.spawn(bulldog.cast, 'Bulldog');
+  yield scene.waitForEnemies(bulldog.cast, 'Clear the bulldog');
   yield scene.spawn(mafioso.cast, 'Last opponent', slowFromRight);
 };
 

@@ -3,15 +3,17 @@ import test from 'node:test';
 import { Impact } from '../dist/game/actors/action.js';
 import { FAMILIES } from '../dist/game/actors/families.js';
 import { checkFamilies } from '../dist/game/actors/family-checks.js';
+import { TUMBLE } from '../dist/examples/lurker/lurker.js';
 import {
   LURKER_KIND,
   LURKER_PRESET,
+  lurkers,
   PEBBLE_KIND,
-  PEBBLE_PRESET,
   POUNCE_HIT,
-  TUMBLE,
-} from '../dist/examples/lurker/lurker.js';
-import { lurkers } from './adapters/lurker-family.mjs';
+} from './adapters/lurker-family.mjs';
+
+const PEBBLE_PRESET = PEBBLE_KIND;
+
 import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 import { startCast } from './adapters/play-stage.mjs';
 

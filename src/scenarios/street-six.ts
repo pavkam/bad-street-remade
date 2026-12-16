@@ -1,7 +1,7 @@
-import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { bulldog } from '../game/actors/bulldog/bulldog.js';
 import { GREY_STOOPS } from './sceneries.js';
-import { granny } from '../game/actors/granny/spawn.js';
-import { karateGuy } from '../game/actors/karate/spawn.js';
+import { granny } from '../game/actors/granny/granny.js';
+import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -49,7 +49,7 @@ const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso.cast, 'Margin mafioso', marginFromRight);
   yield scene.spawn(mafioso.cast, 'Rushing mafioso', rushFromLeft);
   yield* arriveAt(scene, landmarks.grannyAndSlowMafiosi);
-  yield scene.spawn(granny, 'Granny', fromLeft);
+  yield scene.spawn(granny.cast, 'Granny', fromLeft);
   do {
     yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.repeatedMafioso));
@@ -60,18 +60,18 @@ const opening: Stretch = function* (scene) {
 };
 
 const secondEncounter: Stretch = function* (scene) {
-  yield scene.spawn(bulldog, 'Checkpoint bulldog');
-  yield scene.spawn(granny, 'Checkpoint granny', fromRight);
+  yield scene.spawn(bulldog.cast, 'Checkpoint bulldog');
+  yield scene.spawn(granny.cast, 'Checkpoint granny', fromRight);
   yield scene.waitPast(landmarks.marginMafiosoWave);
   do {
     yield scene.spawn(mafioso.cast, 'Margin mafioso wave', marginFromRight);
   } while (yield scene.repeatThrough(landmarks.karateGuy));
 
-  yield scene.spawn(karateGuy, 'Karate guy');
+  yield scene.spawn(karateGuy.cast, 'Karate guy');
   // Mafiosi keep arriving for as long as the karate guy is alive.
   do {
     yield scene.spawn(mafioso.cast, 'Mafioso beside the karate guy', repeatedFromRight);
-  } while (yield scene.repeatWhileEnemiesRemain(karateGuy, 'Karate guy reinforcements'));
+  } while (yield scene.repeatWhileEnemiesRemain(karateGuy.cast, 'Karate guy reinforcements'));
 
   scene.triggerEnemyTimeouts();
 };
