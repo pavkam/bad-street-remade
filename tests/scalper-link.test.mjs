@@ -14,7 +14,7 @@ import { SpawnPreset } from '../dist/game/entities/spawn-presets.js';
 // changes its count: a link to a slot above 0 reads as "has had an encounter", a link to slot 0
 // clears it. These scenarios drive each writer of
 // the link (a blast broadcast, a jump broadcast, a strike, a spawn, a fresh initialization) and the
-// counter itself, and observe only what the scalper does with it (clearLinkCount's answer) and
+// counter itself, and observe only what the scalper does with it (forgetEncounter's answer) and
 // which actor it faces. They were recorded on the code that kept the one byte, and hold unchanged
 // for the code that keeps a link and a count apart.
 
@@ -74,12 +74,12 @@ const count = (scalper, times) =>
   Array.from({ length: times }, () => scalper.playerEncounterTriggered());
 
 const SCENARIOS = {
-  'a new scalper has had no encounter': ({ scalper }) => [scalper.clearLinkCount()],
+  'a new scalper has had no encounter': ({ scalper }) => [scalper.forgetEncounter()],
 
   'a near player is counted once and the count is cleared when read': ({ scalper }) => [
     ...count(scalper, 1),
-    scalper.clearLinkCount(),
-    scalper.clearLinkCount(),
+    scalper.forgetEncounter(),
+    scalper.forgetEncounter(),
   ],
 
   'a blast broadcast from a bomb in slot 4 links the scalper to the bomb and counts as an encounter':
@@ -91,16 +91,16 @@ const SCENARIOS = {
       return [
         before,
         facingLinked(scalper),
-        scalper.clearLinkCount(),
+        scalper.forgetEncounter(),
         facingLinked(scalper),
-        scalper.clearLinkCount(),
+        scalper.forgetEncounter(),
       ];
     },
 
   'a blast from a bomb in slot 2 counts the same': ({ scalper, bomb }) => {
     bomb.broadcast(ActorSignal.Blast);
 
-    return [scalper.clearLinkCount(), scalper.clearLinkCount()];
+    return [scalper.forgetEncounter(), scalper.forgetEncounter()];
   },
 
   'a jump broadcast from the player clears a count': ({ scalper, player }) => {
@@ -108,13 +108,13 @@ const SCENARIOS = {
 
     player.broadcast(ActorSignal.Jump);
 
-    return [...counted, scalper.clearLinkCount()];
+    return [...counted, scalper.forgetEncounter()];
   },
 
   'a count after a blast broadcast is still an encounter': ({ scalper, bomb }) => {
     bomb.broadcast(ActorSignal.Blast);
 
-    return [...count(scalper, 1), scalper.clearLinkCount(), scalper.clearLinkCount()];
+    return [...count(scalper, 1), scalper.forgetEncounter(), scalper.forgetEncounter()];
   },
 
   'a later broadcast from the player clears the count the blast left': ({
@@ -125,7 +125,7 @@ const SCENARIOS = {
     bomb.broadcast(ActorSignal.Blast);
     player.broadcast(ActorSignal.ThrowRelease);
 
-    return [scalper.clearLinkCount()];
+    return [scalper.forgetEncounter()];
   },
 
   'a strike from the player links the scalper to slot 0 and clears a count': ({
@@ -139,7 +139,7 @@ const SCENARIOS = {
     game.geometry.findEntityForInteraction = () => ({ found: true, slot: 1 });
     const struck = player.strike({ definition: InteractionId.Knockdown, anchor: null });
 
-    return [...counted, struck, scalper.clearLinkCount()];
+    return [...counted, struck, scalper.forgetEncounter()];
   },
 
   'a strike written by an actor in slot 4 links the scalper to it and counts as an encounter': ({
@@ -150,7 +150,7 @@ const SCENARIOS = {
     game.geometry.findEntityForInteraction = () => ({ found: true, slot: 1 });
     const struck = bomb.strike({ definition: InteractionId.Knockdown, anchor: null });
 
-    return [struck, scalper.clearLinkCount(), scalper.clearLinkCount()];
+    return [struck, scalper.forgetEncounter(), scalper.forgetEncounter()];
   },
 
   'a scalper spawned by a bomb is linked to it and starts with an encounter': ({
@@ -170,7 +170,7 @@ const SCENARIOS = {
       game.entities.items.findIndex(({ role }) => role === EntityKind.Scalper),
     );
 
-    return [created.clearLinkCount(), created.clearLinkCount()];
+    return [created.forgetEncounter(), created.forgetEncounter()];
   },
 
   'initializing a scalper links it to the player and drops any count': ({ game, scalper }) => {
@@ -179,7 +179,7 @@ const SCENARIOS = {
     scalper.remove();
     game.entityAssets.initializeEntityFromDescriptor(1, SpawnPreset.Scalper);
 
-    return [...counted, game.actors.get(1).clearLinkCount()];
+    return [...counted, game.actors.get(1).forgetEncounter()];
   },
 };
 
