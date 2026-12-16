@@ -14,7 +14,7 @@ const STARTUP_STREET_DEFINITION = {
   scenery: {
     panorama: 'grey-stoops',
     endColumn: 116,
-    checkpoints: [{ name: 'opening', firstColumn: 0 }],
+    checkpoints: [{ name: 'opening', firstColumn: 0, timePenaltySeconds: 0 }],
   },
   colors: {
     primary: Ink.magenta,

@@ -14,8 +14,6 @@ const parameters = {
   },
 
   stage: {
-    /** Seconds taken off a street's time limit at each checkpoint reached (none at the opening). */
-    checkpointTimePenaltySeconds: [0, 30, 40, 60],
     /** A penalty larger than the limit leaves this many seconds; no shipped street reaches it. */
     minimumPenalizedSeconds: 30,
     /** Game updates in one second on the stage clock: a stage second is 17 frames (`units.ts`). */

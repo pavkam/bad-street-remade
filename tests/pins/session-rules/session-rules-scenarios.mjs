@@ -2,6 +2,7 @@ import { selectorOfCue } from '../../adapters/recorded/cue-numbers.mjs';
 // Serves session-rules.json: lives, progress, player switching and the stage counter (via adapters/session-probe.mjs).
 import { trackHitResponse } from '../../adapters/recorded/dos-hit-response.mjs';
 import { createHash } from 'node:crypto';
+import { gameWithRecordedPenalties } from '../../adapters/recorded/recorded-restart-points.mjs';
 import { trackCompletion } from '../../adapters/stage-completion.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { resetSessionWorkspace } from '../../../dist/game/session/reset.js';
@@ -119,7 +120,7 @@ function stageClockStart() {
 
   for (let variant = 1; variant <= 10; variant++) {
     for (let checkpoint = 0; checkpoint <= 3; checkpoint++) {
-      const game = new GameComponents();
+      const game = gameWithRecordedPenalties();
       const calls = [];
 
       Object.assign(game.session.active, { streetId: variant, checkpoint });

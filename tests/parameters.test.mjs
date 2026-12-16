@@ -7,7 +7,6 @@ test('the game parameters keep their original values', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(GameParameters)), {
     player: { maxLives: 5, startingLives: 5 },
     stage: {
-      checkpointTimePenaltySeconds: [0, 30, 40, 60],
       minimumPenalizedSeconds: 30,
       updatesPerClockSecond: 50,
       startMessageUpdates: 90,
