@@ -54,7 +54,7 @@ export class HighScores {
   }
 
   /** Whether the next blink shows the underscore; the phase carries over between cells. */
-  cursorBlinkedOn = false;
+  private cursorBlinkedOn = false;
   constructor(private readonly game: HighScoresContext) {}
   /**
    * Draws the table; the name being typed shows `cursor` in its next cell (the blink alternates it,
@@ -87,7 +87,7 @@ export class HighScores {
     }
   }
 
-  async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
+  private async blinkHighScoreNameEntry(services: HighScoreServices): Promise<void> {
     await services.renderFrame();
     this.cursorBlinkedOn = !this.cursorBlinkedOn;
 
