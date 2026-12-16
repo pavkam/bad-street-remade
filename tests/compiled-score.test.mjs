@@ -14,7 +14,8 @@ const COMPILED_SCORE_DIGEST = '40b0255350c511231e55fe4287177557314f4c6428879ffd7
 // their selector; the game no longer needs it.) A cue now also says where the game enters it
 // (`enterAfterSteps`, which the digest never held); it is left out of what is hashed.
 const inRecordedOrder = {
-  ...compiled,
+  // The frequency unit is hashed under the name it had.
+  frequencyStepHz: compiled.frequencyUnitHz,
   cues: Object.fromEntries(
     Object.entries(compiled.cues)
       // A cue added since is not in the recorded score: the digest says the recorded ones are unchanged.
@@ -25,6 +26,7 @@ const inRecordedOrder = {
         Object.fromEntries(Object.entries(cue).filter(([field]) => field !== 'enterAfterSteps')),
       ]),
   ),
+  instruments: compiled.instruments,
 };
 
 test('the compiled score is unchanged', () => {
