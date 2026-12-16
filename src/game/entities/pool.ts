@@ -260,12 +260,6 @@ export class EntityPool {
   framesPending = 0;
   playerAnchorCorrection = 0;
   verticalPhase = 0;
-  /**
-   * The chance in percent that a granny throws her purse each time she looks. One chance for all
-   * grannies: the latest to start her patrol sets it, and every granny rolls against it, so a second
-   * granny's patrol can change the odds the first is still rolling. None until a granny sets it.
-   */
-  grannyThrowChancePercent = 0;
   facingSnapshot = Facing.Right;
   recovery = { x: 0, ticksRemaining: 0 };
 

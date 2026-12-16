@@ -1,4 +1,5 @@
 import { type GorillaShared, newGorillaShared } from './gorilla/shared.js';
+import { type GrannyShared, newGrannyShared } from './granny/shared.js';
 
 /**
  * Values that all actors of a kind share, one record for the game. Each part is declared in its own
@@ -6,9 +7,10 @@ import { type GorillaShared, newGorillaShared } from './gorilla/shared.js';
  */
 export interface SharedByKind {
   readonly gorilla: GorillaShared;
+  readonly granny: GrannyShared;
 }
 
 /** The shared values of a new game. */
 export function newSharedByKind(): SharedByKind {
-  return { gorilla: newGorillaShared() };
+  return { gorilla: newGorillaShared(), granny: newGrannyShared() };
 }
