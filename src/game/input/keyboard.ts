@@ -43,7 +43,7 @@ export interface GameKeyboardContext {
 /** A key can change a held control immediately and leave a separate buffered menu press. */
 export class GameKeyboard {
   private readonly queued: string[] = [];
-  lastChange: { key: GameKey; pressed: boolean } | undefined;
+  private lastChange: { key: GameKey; pressed: boolean } | undefined;
   constructor(private readonly game: GameKeyboardContext) {}
 
   press(key: GameKey, character?: string): void {
