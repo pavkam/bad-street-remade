@@ -497,8 +497,8 @@ class LurkerActor extends CombatantActor {
     return super.impactResponse(impact); // the shared reaction of this impact, on this enemy's own poses
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(() => this.burrowAway(), 'timeout:burrow');
+  protected override *whenTimedOut(): ActorSequence {
+    yield* this.burrowAway();
   }
 }
 ```
@@ -509,7 +509,7 @@ not touch me": the hit does not land on it at all (no damage, no reaction). `sup
 holds the shared reaction of each shipped impact (`Knockdown` is the same as a timeout) and returns
 `undefined` for an impact it does not know, so a family's own impact name needs its own answer. `timeoutResponse()`
 takes no argument and always returns a selection; `super` walks off to the left and leaves. An enemy that only leaves another way (or dies another way) does not write the selection: it overrides `whenTimedOut()` (or `whenDead()`), a behaviour, and the label and the facing to the left are the engine's: `protected override *whenTimedOut(): ActorSequence { yield* fourFrameExit(this); }`. The label
-(`'timeout:burrow'`) names the action: the actor compares it with the label of its `initialBehavior`
+of a selection you write yourself (`'impact:first'`) names the action: the actor compares it with the label of its `initialBehavior`
 selection to tell whether it is still doing its first thing, so give each behaviour its own. The response only
 chooses the reaction: a shared reaction takes health off inside itself, and one of your own takes none unless it
 calls `loseStamina` (the Lurker's stagger costs nothing). A hit's `damage` is what it costs the player.
@@ -545,7 +545,7 @@ _Decide and react_
 - `react(phase, test, { create }, { setAside }?)` and `stopReaction(phase)`: install and clear a reaction (section 4); the `test` should only ask. `setAside: true` keeps the action it interrupts, so that `resume()` can carry on with it.
 - The first selection counts from the spawn: the interruption an actor's first selection declares applies as soon as the actor is placed, not only from its first update.
 - `setInterruption(interruption)`: from this point of the action on, what may interrupt it: anything (`Interruption.ByAnything`, how every action begins), hits only (`ByHitsOnly`) or nothing (`ByNothing`).
-- `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen.
+- `leaveAtScreenEdge(exit)`: the reaction that runs `exit` once the actor is in the band at the edge of the screen. It uses `stopHoldingInsideField()` (nothing keeps the actor inside the field any more) and `isInExitBand()` (whether it stands in that band), which a walk-off of your own uses too. `restoreAssetAndRefresh()` lands, gives back a borrowed size and refreshes: what `whenDead` and `whenTimedOut` do unless an enemy says otherwise.
 - `chance(percent)`: true in that many rolls of a hundred, from the injected random draw (never `Math.random`); odds are written as percent.
   The draw has 200 values, so odds come in half percents (`chance(44.5)`); a chance of 0 or less never happens and 100 or more always does. It is one request for a draw whatever the odds.
 - `horizontalPlayerDistance()`: how far the player is along the street, in world units.
@@ -559,12 +559,11 @@ _End the action_
 - `remove()`: free the slot and its place in the street; yields a signal.
 - `setAsideAction()`: keep the current action so a reaction may interrupt it and `resume()` it later (a side effect, so it is a call of its own, never a `react` test).
 
-`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()` and `restoreMusicAfterImpactSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
+`CombatantActor` (`src/game/actors/combatant.ts`) adds what every walking, striking enemy uses: `playSteps(steps, hit?)` (show each step, striking after each pose when given a hit), `alignLinkedAnchor(pose)`, `whenHoldEnds(hold)` (the reaction that ends a hold: it runs the hold's finish when the linked attack's state ends it, or its recover when it has seen the attacker move on), `reaction(behavior, label, policy?)` (a selection that nothing may interrupt), `isStaminaDepleted()`, `useNormalBoundaryMode()` and `useReactiveBoundaryMode()` (what the screen edge does to the actor), `isPlayerWithinMarginalReach()`, `isPlayerWithinStageReach()`, `passesEntryLimit()`, `commandUnchanged()`, `linkedActionActive()` and `endHeldStrikeSound()`. `EffectActor` (`src/game/actors/effect.ts`), the base of thrown things and particles, adds the recovery sequences and their tests: `removeParticle`, `beginFixedRecovery`, `fallingRecovery`, `restartFacingRecovery`, `isAboveHighRowLimit`, `applyRandomHeightOffsetAndResetMotionPhase`, `beginRecovery`, `restartRecoveryCountdown`, `advanceRecovery`, `copyLinkedMovementFacing`, `chooseRandomHeightPhase`, `saveFixedAction`, `saveWhenFacingChanges` and `snapshotFacing`.
 
 A kind tells the player's moves what it is through two flags of its class, both false unless the class overrides them: `tooHeavyToLift` (the player strains and collapses instead of lifting it, and it shakes off a transformation) and `answersHoldWithBubble` (holding it makes the player's hold answer with a speech bubble).
 
-`tests/actor-surface.test.mjs` keeps the hook list, the four verb groups and the `CombatantActor` and `EffectActor` lists above in step with the classes. The shipped families also use `clearBoundaryModeAndCheckExitBand()` and `restoreAssetAndRefresh()`, which sit in a part of `Actor` of their own and are not for new enemies.
-
+`tests/actor-surface.test.mjs` keeps the hook list, the four verb groups and the `CombatantActor` and `EffectActor` lists above in step with the classes.
 Count your own passes (a bark three times, a walk twice) with `countedPasses(passes)`. `carriedCountLeft(passes)` is not for new enemies: it is the original's one counter per actor, which the shipped moves of the granny, the gorilla and the scalper hand on from one stretch to the next, and its comment says how.
 
 ## 6. Registering

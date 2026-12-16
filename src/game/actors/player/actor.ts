@@ -111,14 +111,12 @@ export class PlayerActor extends CombatantActor {
     }
   }
 
-  override deathResponse(): ActionSelection {
-    return this.select(this.bound(deathAnimation), 'death');
+  protected override *whenDead(): ActorSequence {
+    yield* deathAnimation(this);
   }
 
-  override timeoutResponse(): ActionSelection {
-    return this.select(this.bound(slidingKnockdown), 'timeout', {
-      facingOnRefresh: Facing.Left,
-    });
+  protected override *whenTimedOut(): ActorSequence {
+    yield* slidingKnockdown(this);
   }
 
   /** A reaction to a blow: the player is turned left when the move ends. */

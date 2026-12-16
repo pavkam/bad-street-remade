@@ -1,7 +1,7 @@
 import { GameParameters } from '../../parameters.js';
 import { STREET_LINE_ROW } from '../../world/playfield.js';
 import { moves } from './speech-bubble-moves.js';
-import { type ActionSelection, Interruption, SpawnBehavior } from '../action.js';
+import { Interruption, SpawnBehavior } from '../action.js';
 import type { ActorSequence, Starts } from '../actor.js';
 import { EffectActor } from '../effect.js';
 
@@ -16,8 +16,8 @@ export class SpeechBubbleActor extends EffectActor {
     },
   };
 
-  override deathResponse(): ActionSelection {
-    return this.select(this.beginFixedRecovery.bind(this), 'death');
+  protected override *whenDead(): ActorSequence {
+    yield* this.beginFixedRecovery();
   }
 
   protected *showNiceDogBubble(): ActorSequence {

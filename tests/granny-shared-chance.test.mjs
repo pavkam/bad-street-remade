@@ -21,12 +21,12 @@ test('the first granny rolls against the chance the second granny set', () => {
 
   // Step 0 of the bonus counter is no chance; step 4 is 70 in 100 (a draw of 60 or more).
   game.purse.current.progress = 0;
-  first.selectRewardChance();
+  first.setPurseChanceForAllGrannies();
   assert.equal(game.cast.sharedByKind.granny.throwChancePercent, 0);
 
   // The first granny is still rolling when the second starts her patrol at a higher step.
   game.purse.current.progress = 16;
-  second.selectRewardChance();
+  second.setPurseChanceForAllGrannies();
   assert.equal(game.cast.sharedByKind.granny.throwChancePercent, 70);
 
   // A draw of 130 throws for the first granny too. Had each granny her own chance, hers would be 0.
