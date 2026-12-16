@@ -4,6 +4,8 @@ import type { StreetCheckpoint } from './definition.js';
 export interface SceneryCheckpoint {
   readonly name: StreetCheckpoint;
   readonly firstColumn: number;
+  /** Seconds taken off the street's time limit when a stage starts at this restart point. */
+  readonly timePenaltySeconds: number;
   /** The column that holds the background when it is not the street's `endColumn`. */
   readonly endColumn?: number;
 }

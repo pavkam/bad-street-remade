@@ -749,3 +749,22 @@ tables (`tools/proofs/motion-scan.mjs`: it walks every export of `dist/game` for
 speed times hold is 45 (the transformed hit's first spin, speed 45, hold 1), then 27, 24 (the fatty's charge, 6 times 4), 24, 21,
 21, 18. `presentFrame` takes only table frames, and `frameDuration` is only ever set from a frame's hold (`actor.ts`), so the
 modulo never changed a displacement. Restore by `git show <the commit before>:src/game/entities/motion.ts`.
+
+## The checkpoint's time penalty belongs to the restart point; the table's fourth entry and its wrap go (#939)
+
+Removed from `GameParameters.stage` (`checkpointTimePenaltySeconds: [0, 30, 40, 60]`) and from `PlayerSession.initializeStageTimerDigits` (`requiredAt(penalties, checkpoint % penalties.length)`): each restart point of a street states its own `timePenaltySeconds` in its scenery (0, 30, 40 in the shipped streets) and the timer reads the active player's restart point; a checkpoint the street does not list throws a `RangeError`.
+
+What the original does: at the tag (`dos-verification-v1`, `src/game/session/players.ts`) the time was cut by `DIFFICULTY_TIME_PENALTIES_TENS[difficulty & 3]` with the table `[0, 3, 4, 6]` tens of seconds, where `difficulty` is what the game calls the checkpoint. A fourth restart point (checkpoint 3) would take 60 seconds and a fifth wrap to 0. Neither exists: no street has a fourth restart point, so the original's behavior there is never observed and the 60 was dead data.
+
+Writer trace of the checkpoint (`active.checkpoint`; `difficulty` at the tag, same writers: `components.ts:200`, `level.ts:86`, `hud.ts:278`, `players.ts:262`):
+
+1. A new player record starts at 0 (`players.ts` `checkpoint: 0`).
+2. A new session sets every player's record to 0 (`PlayerSession.resetForNewSession`).
+3. `initializePlayerSessionState` (`hud.ts`) sets every player's to 0 at the start of a game and of the attract demo.
+4. `Encounter.advanceCheckpoint` adds 1 (called from a street's script: `advanceCheckpoint()` and `resumeAtNextCheckpoint()`).
+5. Leaving a stage cleared sets the active player's to 0 (`PlayerSession.stageCleared`, once the clear delay has run down).
+   Nothing else writes it. A death restarts the street at the same checkpoint (no write); a player change only switches which record is active, so each player's checkpoint is his own: a player who cleared a street starts the next at 0, whatever the other player did.
+
+Bounds: the five scenery objects list one to three restart points (`src/scenarios/sceneries.ts`), `StageDirector.startEncounter` throws past the list, and `advanceCheckpoint` is called once per further restart point of a street's script, so the checkpoint is at most 2. The tape trace over all 88 recordings (both profiles): the checkpoint at a stage timer start was 0 (118 times), 1 (16), 2 (28), never 3; after an advance 1 (32) and 2 (18). A street a future author writes with more restart points names a name for each (`STREET_CHECKPOINTS`, which has three) and gives each its penalty; a start past the list is an error, never another restart point's penalty.
+
+The stage-clock pins (`session-rules`, `ui-residue`) set checkpoints 0 to 7 on every street and recorded the table's values, so the one writer of those inputs, their captures, builds the game from `tests/adapters/recorded/recorded-restart-points.mjs` (the original streets with eight restart points whose penalties are the table by order and wrap); the pins themselves are unchanged. `tests/street-configuration.test.mjs` checks the penalties of every shipped street against 0, 30 and 40 by order and that a checkpoint past the list throws. Restore with `git show <the commit before>:src/game/session/players.ts` and `src/game/parameters.ts`.
