@@ -46,7 +46,9 @@ for (const graphics of ['cga', 'ega']) {
             const free = state.entities.findFreeEntity();
 
             assert.ok(free);
-            assert.ok(state.entityAssets.initializeEntityFromDescriptor(free, preset).initialized);
+            assert.ok(
+              state.entityAssets.initializeEntityFromDescriptor(free, preset) === 'spawned',
+            );
             actor = state.actors.get(free.slot);
           }
 

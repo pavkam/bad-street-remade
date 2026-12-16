@@ -1,5 +1,6 @@
 // Serves asset-allocation.json: the sprite-budget claims and renderer owner cells (via owner-cells.mjs).
 import { createHash } from 'node:crypto';
+import { recordedSpawn } from '../../adapters/recorded/spawn-result.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { presetNumber, RECORDED_PRESETS, roleByte } from '../../adapters/recorded/kind-numbers.mjs';
 import { SpawnPreset } from '../../../dist/game/entities/spawn-presets.js';
@@ -215,9 +216,9 @@ export function captureAssetAllocation() {
       spawn.push(
         [
           presetNumber(preset),
-          result.initialized,
-          result.accepted,
-          result.entity,
+          recordedSpawn(result).initialized,
+          recordedSpawn(result).accepted,
+          2,
           actorSnapshot(fresh, 2),
           propDoubledLinesOf(fresh.renderer),
           ownerSnapshot(fresh),
@@ -268,7 +269,7 @@ export function captureAssetAllocation() {
     const c = fresh.entityAssets.initializeEntityFromDescriptor(fresh.entities.slot(3), second);
 
     props[`${presetNumber(first)}>${presetNumber(second)}`] = [a, b, c].map(
-      (result) => `${result.initialized}/${result.accepted}`,
+      (result) => `${recordedSpawn(result).initialized}/${recordedSpawn(result).accepted}`,
     );
   }
 
