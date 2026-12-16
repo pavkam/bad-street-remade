@@ -147,13 +147,6 @@ const MOVES_MODULE = {
   player: 'game/actors/player/moves.js',
   'speech-bubble': 'game/actors/props/speech-bubble-moves.js',
   'thrown-object': 'game/actors/props/thrown-object-moves.js',
-  scalper: 'game/actors/scalper/moves.js',
-  motorcyclist: 'game/actors/motorcyclist/moves.js',
-  fatty: 'game/actors/fatty/moves.js',
-  'karate-guy': 'game/actors/karate/moves.js',
-  'karate-hands': 'game/actors/karate/hands-moves.js',
-  'basket-baller': 'game/actors/basket-baller/moves.js',
-  basketball: 'game/actors/basket-baller/ball-moves.js',
   mafioso: 'game/actors/mafioso/moves.js',
   'mafioso-blade': 'game/actors/mafioso/blade-moves.js',
   gorilla: 'game/actors/gorilla/moves.js',
@@ -167,6 +160,10 @@ const MOVES_MODULE = {
  */
 const CUES_IN_CLASS = {
   bulldog: { bulldogSoundAttack: { barkCue: SoundCueId.BulldogAttack } },
+  motorcyclist: {
+    motorcyclistImpact: { impactCue: SoundCueId.Knockback },
+    finishMotorcyclistImpact: { finishCue: SoundCueId.FuseImpact },
+  },
 };
 
 /** A move whose victim is too heavy to lift recorded the cue of that strain as `fattyHurtCue`. */

@@ -86,17 +86,6 @@ const LEGACY_MOVES = {
     export: 'MAFIOSO_BLADE_MOVES',
     keys: {},
   },
-  'basket-baller/moves': {
-    export: 'BASKET_BALLER_MOVES',
-    keys: {
-      patrol: 'basketBallerPatrol',
-      walk: 'basketBallerWalk',
-    },
-  },
-  'basket-baller/ball-moves': {
-    export: 'BASKETBALL_MOVES',
-    keys: {},
-  },
   'granny/moves': {
     export: 'GRANNY_MOVES',
     keys: {
@@ -121,43 +110,6 @@ const LEGACY_MOVES = {
   'gorilla/attack-moves': {
     export: 'GORILLA_ATTACK_MOVES',
     keys: {},
-  },
-  'karate/moves': {
-    export: 'KARATE_GUY_MOVES',
-    keys: {
-      nearAttack: 'karateGuyNearAttack',
-      linkedAttack: 'karateGuyLinkedAttack',
-      walk: 'karateGuyWalk',
-      firstProjectile: 'karateGuyFirstProjectile',
-      secondProjectile: 'karateGuySecondProjectile',
-    },
-  },
-  'karate/hands-moves': {
-    export: 'KARATE_HANDS_MOVES',
-    keys: {},
-  },
-  'fatty/moves': {
-    export: 'FATTY_MOVES',
-    keys: {
-      strike: 'fattyStrike',
-      walk: 'fattyWalk',
-    },
-  },
-  'motorcyclist/moves': {
-    export: 'MOTORCYCLIST_MOVES',
-    keys: {
-      impact: 'motorcyclistImpact',
-      finishImpact: 'finishMotorcyclistImpact',
-    },
-  },
-  'scalper/moves': {
-    export: 'SCALPER_MOVES',
-    keys: {
-      patrol: 'scalperPatrol',
-      playerEncounter: 'scalperPlayerEncounter',
-      walk: 'scalperWalk',
-      run: 'scalperRun',
-    },
   },
   'props/speech-bubble-moves': {
     export: 'SPEECH_BUBBLE_MOVES',
@@ -187,17 +139,10 @@ const OWNER_KINDS = {
   'player/moves': ActorKind.Player,
   'mafioso/moves': ActorKind.Mafioso,
   'mafioso/blade-moves': ActorKind.MafiosoBlade,
-  'basket-baller/moves': ActorKind.BasketBaller,
-  'basket-baller/ball-moves': ActorKind.Basketball,
   'granny/moves': ActorKind.Granny,
   // swingArms is played by the arms' own entity, the rest by the gorilla.
   'gorilla/moves': [ActorKind.Gorilla, ActorKind.GorillaAttack],
   'gorilla/attack-moves': ActorKind.GorillaAttack,
-  'karate/moves': ActorKind.KarateGuy,
-  'karate/hands-moves': ActorKind.KarateHands,
-  'fatty/moves': ActorKind.Fatty,
-  'motorcyclist/moves': ActorKind.Motorcyclist,
-  'scalper/moves': ActorKind.Scalper,
   'props/speech-bubble-moves': ActorKind.SpeechBubble,
   'props/thrown-object-moves': ActorKind.Bomb,
 };
@@ -226,9 +171,6 @@ const RECORDED_TUNING = {
     ],
     ['briefInterruption', 'skipFlinchThreshold', null, ['briefInterruption', 'skipFlinchPercent']],
   ],
-  'scalper/moves': [
-    ['playerEncounter', 'skipBombThreshold', 'offered', ['playerEncounter', 'skipBombPercent']],
-  ],
   'gorilla/moves': [
     [
       'boundaryApproach',
@@ -237,15 +179,9 @@ const RECORDED_TUNING = {
       ['boundaryApproach', 'jumpAgainPercent'],
     ],
   ],
-  'karate/moves': [
-    ['nearAttack', 'rollInsteadThreshold', null, ['nearAttack', 'rollInsteadPercent']],
-  ],
   'granny/moves': [
     ['patrol', 'patrolLaps', null, ['patrol', 'patrolLaps'], 'count', 'create'],
     ['rewardCheck', 'showOffThreshold', 'earnedBonusBubble', ['rewardCheck', 'showOffPercent']],
-  ],
-  'basket-baller/moves': [
-    ['patrol', 'dribbleAgainThreshold', null, ['patrol', 'throwAtOncePercent']],
   ],
 };
 

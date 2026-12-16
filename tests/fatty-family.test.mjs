@@ -2,21 +2,19 @@ import { recordedSpawn } from './adapters/recorded/recorded-spawns.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { legacyMoves } from './adapters/recorded/legacy-names.mjs';
 import { recordedSheet } from './adapters/recorded/recorded-selectors.mjs';
 import { actorPoses } from '../dist/game/actors/sheets.js';
 import { actorSpawns } from './adapters/shipped.mjs';
 import { ActorKind } from '../dist/game/actors/kinds.js';
 import { SpawnPreset } from './adapters/recorded/kind-numbers.mjs';
 
-// The fatty family's authored values as its consumers see them, in key order. Pinned before the
-// family moved into src/game/actors/fatty/ and was rebuilt as declarations.
-const PINNED = '178cf4b41fda7cc0f0ed4193064595184b6d13d3eddf1b32b6d35582e9082cc4';
+// The poses and spawns of the fatty family as the game reads them, in key order, pinned on the build before its files
+// became one. What it does is pinned by its play: the lifecycles, yield sequences and recordings.
+const PINNED = 'b6b181fd49835f2dfa9e62ada3d9d108ed0bcf20bf2bd42aa69a46b4609adb9b';
 
-test('the fatty family assembles to exactly the values it had as separate tables', async () => {
+test('the fatty family assembles to exactly the values it had as separate tables', () => {
   const assembled = JSON.stringify({
     sheets: { Fatty: recordedSheet(actorPoses[ActorKind.Fatty]) },
-    moves: Object.fromEntries([await legacyMoves('fatty/moves')]),
     spawns: { Fatty: recordedSpawn(actorSpawns[SpawnPreset.Fatty]) },
   });
 

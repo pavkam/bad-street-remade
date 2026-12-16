@@ -444,7 +444,7 @@ An enemy that throws names the thrown thing as a `LaunchedSpawn` (section 2) and
 A thrown thing is its own kind with its own actor class, which runs by itself once spawned; `kind` names it, and the existing ones are in `ActorKind` (`src/game/actors/kinds.ts`). Two behave differently, so pick by reading their class:
 
 - `MafiosoBlade` is a short strike the mafioso puts `xOffset` units ahead of itself; it does not fly.
-- `Basketball` (`src/game/actors/basket-baller/ball-actor.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
+- `Basketball` (`src/game/actors/basket-baller.ts`) flies at its own speed and takes a random vertical offset from the game's random source each update, until it hits or rises above row 20. A test whose random source returns `0` therefore loses it above the street at once; use the real source or a recorded sequence when asserting that a ball reaches the player.
 
 `xOffset` is in world units from the thrower's anchor and `yOffset` the same above it (up is positive), and `inheritFacing` gives the thrown thing the thrower's facing. A thrown thing flies on its own once spawned, so a new projectile is a kind of its own with a class of its own. The Hopper of [`tests/hopper-enemy.test.mjs`](../tests/hopper-enemy.test.mjs) throws a Spark:
 

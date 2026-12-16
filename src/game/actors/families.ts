@@ -6,17 +6,17 @@ import type { PoseSheet } from './shared/pose-sheet.js';
 import type { FamilySounds } from '../audio/cue-book.js';
 import type { HitDefinition, InteractionId } from './interactions.js';
 import type { ActorClass } from './registry.js';
-import { basketBaller } from './basket-baller/basket-baller.js';
+import { basketBaller } from './basket-baller.js';
 import { bulldog } from './bulldog.js';
-import { fatty } from './fatty/fatty.js';
+import { fatty } from './fatty.js';
 import { gorilla } from './gorilla/gorilla.js';
 import { granny } from './granny/granny.js';
-import { karateGuy } from './karate/karate.js';
+import { karateGuy } from './karate-guy.js';
 import { mafioso } from './mafioso/mafioso.js';
-import { motorcyclist } from './motorcyclist/motorcyclist.js';
+import { motorcyclist } from './motorcyclist.js';
 import { player } from './player/player.js';
 import { props } from './props/props.js';
-import { scalper } from './scalper/scalper.js';
+import { scalper } from './scalper.js';
 
 /** One kind of actor: the class that plays it and the size its pictures need in the street. */
 export type FamilyKind = {

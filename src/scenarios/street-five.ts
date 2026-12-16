@@ -1,10 +1,10 @@
-import { basketBaller } from '../game/actors/basket-baller/basket-baller.js';
+import { basketBaller } from '../game/actors/basket-baller.js';
 import { bulldog } from '../game/actors/bulldog.js';
-import { fatty } from '../game/actors/fatty/fatty.js';
+import { fatty } from '../game/actors/fatty.js';
 import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
-import { motorcyclist } from '../game/actors/motorcyclist/motorcyclist.js';
-import { scalper } from '../game/actors/scalper/scalper.js';
+import { motorcyclist } from '../game/actors/motorcyclist.js';
+import { scalper } from '../game/actors/scalper.js';
 import {
   fightCheckpointGuard,
   fromLeft,

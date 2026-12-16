@@ -13,12 +13,9 @@ import {
 import { actorSpawns } from './adapters/shipped.mjs';
 import { actorPoses, sharedSheets, spriteFiles } from '../dist/game/actors/sheets.js';
 import { shippedArtwork } from '../tools/build/shipped-artwork.mjs';
-import { moves as basketBaller } from '../dist/game/actors/basket-baller/moves.js';
 import { moves as granny } from '../dist/game/actors/granny/moves.js';
 import { moves as gorilla } from '../dist/game/actors/gorilla/moves.js';
-import { moves as karateGuy } from '../dist/game/actors/karate/moves.js';
 import { moves as mafioso } from '../dist/game/actors/mafioso/moves.js';
-import { moves as scalper } from '../dist/game/actors/scalper/moves.js';
 import { moves as bubbles } from '../dist/game/actors/props/speech-bubble-moves.js';
 import { BUNDLED_ARTWORK } from '../dist/resources.js';
 import { bitmapFile, inPoseOrder, loadRuntimeArtwork } from './adapters/artwork.mjs';
@@ -67,7 +64,11 @@ test('named actor classes retain every original content ID and spawn identity', 
     assert.equal(kindNumber(ActorKind[name]), id);
     game.actors.release(1);
     game.slots.items[1].role = ActorKind[name];
-    assert.equal(game.actors.create(1).constructor.name, `${name}Actor`);
+    // Both scalpers are played by one class.
+    assert.equal(
+      game.actors.create(1).constructor.name,
+      `${name === 'InvisibleScalper' ? 'Scalper' : name}Actor`,
+    );
   }
 
   assert.deepEqual(
@@ -129,16 +130,10 @@ test('all spawn presets enter with their original position, facing, health and e
 });
 
 test('linked attack and drop names agree with their spawning characters', () => {
-  assert.equal(basketBaller.patrol.ball.kind, SpawnPreset.Basketball);
   assert.equal(granny.projectileAttack.purse.kind, SpawnPreset.GrannyPurse);
   assert.equal(gorilla.projectileAttack.attack.kind, SpawnPreset.GorillaAttack);
   assert.equal(gorilla.jumpAttack.shockwave.kind, SpawnPreset.GorillaAttack);
-  assert.equal(karateGuy.firstProjectile.blast.kind, SpawnPreset.KarateHands);
   assert.equal(mafioso.overheadSwing.blade.kind, SpawnPreset.MafiosoBlade);
-  assert.deepEqual(
-    [scalper.playerEncounter.bomb, scalper.playerEncounter.heart].map(({ kind }) => kind),
-    [SpawnPreset.Bomb, SpawnPreset.FlyingHeart],
-  );
 });
 
 test('speech and attack image labels retain their original frame correspondence', () => {
