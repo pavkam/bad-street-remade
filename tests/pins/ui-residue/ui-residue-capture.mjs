@@ -59,7 +59,10 @@ function audio() {
       rows.push([
         selectorOfCue(fresh.audio.playing),
         selectorOfCue(startedCue(fresh.audio)),
-        fresh.audio.signals.map(({ frequencyHz, triggered }) => [frequencyHz, triggered]),
+        Object.values(fresh.audio.signals).map(({ frequencyHz, triggered }) => [
+          frequencyHz,
+          triggered,
+        ]),
       ]);
     }
 
