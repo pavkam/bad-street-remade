@@ -102,18 +102,30 @@ export function opponentPanelOf(hud) {
   ];
 }
 
-// The menu's stored characters: ASCII "1" (49) is the first street, 48 + count the player digit,
+// The number of players as the pins and tests set and read it: 0 is the demo. The game keeps one form,
+// the session's mode (#1038); this accessor is the translation.
+Object.defineProperty(PlayerSession.prototype, 'playerCount', {
+  configurable: true,
+  get() {
+    return this.mode.kind === 'attract' ? 0 : this.mode.count;
+  },
+  set(count) {
+    this.mode = count === 0 ? { kind: 'attract' } : { kind: 'players', count };
+  },
+});
+
+// The menu's stored characters (read from the labels it draws with): ASCII "1" (49) is the first street, 48 + count the player digit,
 // and 47 (blank) or 83 ("S") the plural marker.
-export function menuStageOf(session) {
-  return 49 + session.menuStreet;
+export function menuStageOf(labels) {
+  return 49 + labels.menuStreet;
 }
 
-export function menuPlayerMarkerOf(session) {
-  return 48 + session.menuPlayers;
+export function menuPlayerMarkerOf(labels) {
+  return 48 + labels.menuPlayers;
 }
 
-export function menuDeviceMarkerOf(session) {
-  return session.menuPlayers === 1 ? 47 : 83;
+export function menuDeviceMarkerOf(labels) {
+  return labels.menuPlayers === 1 ? 47 : 83;
 }
 
 // The player records used to hold the stage "progress" as a byte: 0 before any stage was passed,

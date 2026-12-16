@@ -67,7 +67,7 @@ export type SessionMode =
     }
   | {
       kind: 'players';
-      count: number;
+      count: 1 | 2;
     };
 
 function createPlayerState(): PlayerState {
@@ -117,62 +117,39 @@ export class PlayerSession {
     return this.players[this.activePlayerOrdinal === PlayerOrdinal.Second ? 0 : 1];
   }
 
-  /** Whether the demo or a game of one or two players is on; the one truth `playerCount` is read from. */
+  /**
+   * Whether the demo or a game of one or two players is on: the one form of the number of players (the
+   * demo has none). The title menu keeps the player count it offers and puts it here when it opens.
+   */
   mode: SessionMode = { kind: 'attract' };
+
   /** Whether both players are in the game (not one player, and not the demo). */
   get isTwoPlayerGame(): boolean {
-    return this.playerCount === 2;
-  }
-
-  /** The number of players in the game: 0 while the demo runs. */
-  get playerCount(): number {
-    return this.mode.kind === 'attract' ? 0 : this.mode.count;
-  }
-
-  set playerCount(count: number) {
-    this.mode = count === 0 ? { kind: 'attract' } : { kind: 'players', count };
+    return this.mode.kind === 'players' && this.mode.count === 2;
   }
 
   /** Whose turn it is on the panels: none before a game starts, and it stays where the last game left it. */
   activePlayerOrdinal: PlayerOrdinal = PlayerOrdinal.None;
-  /** The player count the menu had when the demo took over; the menu gets it back (see `leaveDemo`). */
-  savedPlayerCountBeforeDemo = 0;
   /** Whole seconds left on the stage clock; the panel shows them as three decimal digits. */
   stageSecondsRemaining = 0;
   /** Updates left until the stage clock shows the next second; reloaded when it reaches zero. */
   updatesToNextStageSecond = 0;
   furthestStreetId = 0;
-  /** Polls the title menu has gone without a key; at `menu.idlePollsBeforeDemo` the demo starts. */
-  menuIdlePolls = 0;
-  /**
-   * Polls the demo has left, set by the demo's start and counted down by each exit check. The high-score
-   * table the demo ends on keeps counting the same value: from what is left when the demo's player died,
-   * or, from 0, reloaded to `attractDemo.repeatDurationPolls`.
-   */
-  demoPollsLeft = 0;
-  /** The street the menu offers to start on, counted from zero. */
-  menuStreet = 0;
-  /** The player count the menu last showed; "PLAYER" takes an S unless it is one. */
-  menuPlayers = 0;
   constructor(private readonly game: PlayerSessionContext) {}
 
-  /** The menu has idled long enough: the demo takes over, on the first street, for its own length. */
-  startDemo(): void {
-    this.savedPlayerCountBeforeDemo = this.playerCount;
-    this.playerCount = 0;
-    this.active.streetId = 0;
-    this.demoPollsLeft = GameParameters.attractDemo.durationPolls;
+  /** A game of one or two players: the title menu offers this many, and a stage starts with them. */
+  playGame(count: 1 | 2): void {
+    this.mode = { kind: 'players', count };
   }
 
-  /** Back at the menu after a demo: the player count the menu had comes back. */
-  leaveDemo(): void {
-    if (this.mode.kind === 'attract') {
-      this.playerCount = this.savedPlayerCountBeforeDemo;
-    }
+  /** The menu has idled long enough: the demo takes over, on the first street. */
+  enterDemo(): void {
+    this.mode = { kind: 'attract' };
+    this.active.streetId = 0;
   }
 
   switchPlayerState(): boolean {
-    if (this.playerCount === 1 || this.alternate.lives === 0) {
+    if (!this.isTwoPlayerGame || this.alternate.lives === 0) {
       return false;
     }
 
