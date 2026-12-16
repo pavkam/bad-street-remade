@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pins } from './replays/composition-pins.mjs';
-import { PLAYED_PROFILES } from './replays/gameplay-suite.mjs';
+import { PICTURE_PROFILES } from './replays/gameplay-suite.mjs';
 import { scenarios } from './replays/scenarios.mjs';
 
 // A pinned frame is hashed while the gameplay replay of its tape and profile runs. A pin that names
@@ -18,7 +18,7 @@ test('every composition pin names a tape and a profile that the gameplay replays
       scenarios.some(({ id }) => id === pin.tape),
       `${where}: no registered tape`,
     );
-    assert.ok(PLAYED_PROFILES.includes(pin.graphics), `${where}: profile is never replayed`);
+    assert.ok(PICTURE_PROFILES.includes(pin.graphics), `${where}: profile is never replayed`);
     assert.match(pin.sha1, /^[0-9a-f]{40}$/, `${where}: not a sha1`);
   }
 });
