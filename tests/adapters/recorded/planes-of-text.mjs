@@ -8,7 +8,7 @@ import { Screen } from '../../../dist/game/rendering/screen.js';
 export function planeWithText(renderer) {
   const plane = Array.from(renderer.primaryTiles);
 
-  for (const { column, row, text } of renderer.backdrop.texts) {
+  for (const { column, row, text } of renderer.shownText) {
     for (const [index, tile] of fontTiles(text).entries()) {
       plane[row * Screen.tileColumns + column + index] = tile;
     }

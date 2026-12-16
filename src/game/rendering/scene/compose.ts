@@ -145,14 +145,6 @@ function placeSprite(renderer: SceneRenderer, slot: number): PlacedSprite | unde
 
   const { drawn } = pose;
 
-  // The renderer draws a picture at the shipped resolution only; a sheet that states a larger
-  // artScale needs the drawing side of it (the rules already play it identically).
-  if (pose.image !== undefined && pose.artScale !== 1) {
-    throw new RangeError(
-      `The renderer cannot draw ${pose.image} at artScale ${String(pose.artScale)} yet; only artScale 1 is drawn`,
-    );
-  }
-
   let right: number;
 
   if (actor.facing === Facing.Right) {
@@ -264,7 +256,7 @@ function drawSprites(
 
     drawSprite(renderer, sprites, buffers, slot, placed, {
       lag: 0,
-      top: lag > 0 ? Screen.hud.bottom : 0,
+      top: lag > 0 ? Screen.panelHeight : 0,
       bottom,
     });
 
@@ -272,7 +264,7 @@ function drawSprites(
       drawSprite(renderer, sprites, buffers, slot, placed, {
         lag,
         top: 0,
-        bottom: Screen.hud.bottom,
+        bottom: Screen.panelHeight,
       });
     }
 
@@ -292,7 +284,7 @@ function drawSprites(
 function paintShownText(renderer: SceneRenderer, buffers: VideoBuffers): void {
   const picture = { width: Screen.width, height: Screen.height, pixels: buffers.video };
 
-  for (const { column, row, text, colour } of renderer.backdrop.texts) {
+  for (const { column, row, text, colour } of renderer.shownText) {
     writeText(
       picture,
       renderer.glyphs,
@@ -316,12 +308,12 @@ function paintStreet(renderer: SceneRenderer, buffers: VideoBuffers): void {
   const { street } = renderer;
 
   if (street === undefined) {
-    fillLines(buffers, Screen.street.top, Screen.height, renderer.backgroundColor);
+    fillLines(buffers, Screen.panelHeight, Screen.height, renderer.backgroundColor);
 
     return;
   }
 
-  for (let line = Screen.street.top; line < Screen.height; line++) {
+  for (let line = Screen.panelHeight; line < Screen.height; line++) {
     paintStreetLine(
       street,
       renderer.parts.camera.viewportLeftUnits,
@@ -339,7 +331,7 @@ export function composePicture(
   sprites: ReadonlyMap<string, IndexedBitmap>,
   buffers: VideoBuffers,
 ): void {
-  fillLines(buffers, 0, Screen.hud.bottom, SCENE_BACKGROUND_COLOR);
+  fillLines(buffers, 0, Screen.panelHeight, SCENE_BACKGROUND_COLOR);
   paintHud(renderer, sprites, buffers);
   paintStreet(renderer, buffers);
 

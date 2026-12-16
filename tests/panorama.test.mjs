@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Panorama } from '../dist/game/rendering/scene/panorama.js';
+import { getPanorama, Panorama } from '../dist/game/rendering/scene/panorama.js';
 import { pixelAt } from './adapters/engine-views.mjs';
 
 // The panorama answers pixelAt (the opening, with a checkpoint patch over it), the display raster, and the scroll-past-the-art rule.
@@ -23,10 +23,22 @@ test('a patch replaces its rectangle of the opening and nothing else', () => {
   assert.equal(pixelAt(patched, 1, 0), pixelAt(plain, 1, 0));
 });
 
-test('the raster is the opening with the patch over it, as palette indices', () => {
-  const raster = new Panorama(4, 2, opening, patch).raster();
+test('a row is copied from the opening with the patch over it, as palette indices', () => {
+  const panorama = new Panorama(4, 2, opening, patch);
+  const target = new Uint8Array(6);
 
-  assert.deepEqual([...raster], [0, 3, 5, 7, 3, 0, 0, 0]);
+  panorama.copyRow(1, 0, 4, target, 1);
+  assert.deepEqual([...target], [0, 3, 0, 0, 0, 0]);
+
+  panorama.copyRow(1, 2, 2, target, 0);
+  assert.deepEqual([...target].slice(0, 2), [0, 0]);
+  assert.deepEqual([...opening.subarray(4)], [3, 5, 7, 0]);
+});
+
+test('a name or a patch the picture does not have is an error', () => {
+  assert.throws(() => getPanorama('no-such-street'), RangeError);
+  assert.throws(() => getPanorama('grey-stoops', 'no-such-entry'), RangeError);
+  assert.throws(() => getPanorama('brick-rowhouses', 'second-encounter'), RangeError);
 });
 
 test('reading outside the art is an error', () => {

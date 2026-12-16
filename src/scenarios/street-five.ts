@@ -39,7 +39,6 @@ export const fifthStreet = street({
         // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
         scene.resumeScrolling();
         yield scene.spawn(scalper.cast, 'Checkpoint scalper');
-        scene.advanceCheckpoint();
       },
     },
     {
@@ -65,11 +64,11 @@ export const fifthStreet = street({
         scene.resumeScrolling();
         scene.triggerEnemyTimeouts();
         yield scene.spawn(scalper.cast, 'Checkpoint scalper');
-        scene.advanceCheckpoint();
       },
     },
     {
       at: 56.65,
+      patch: 'final-encounter',
       timePenaltySeconds: 40,
       // The last gate holds ten columns early.
       gate: 95.71,

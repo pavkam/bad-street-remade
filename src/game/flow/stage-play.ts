@@ -143,7 +143,7 @@ export class StagePlay {
 
   /** Build the stage's first screen and scroll to where play starts; 'to-menu' when a key or the demo's end leaves. */
   private async setUpStageScene(street: Street): Promise<FlowStep> {
-    this.state.stage.encounter.scrollGate = 'background-held';
+    this.state.stage.encounter.holdAtEnd();
     this.state.camera.stepUnits = 0;
     this.state.scenes.loadSceneResourceAndResetViewport(SCENE_BACKGROUND_COLOR);
     const entryColumn = this.state.background.enterStreet(street);
@@ -310,13 +310,10 @@ export class StagePlay {
 
   /** Show the stage-complete banner and the time bonus; 'to-menu' when a key skips the wait. */
   private async awardRemainingTimeBonus(): Promise<FlowStep> {
-    this.state.renderer.backdrop.show(stageComplete, Ink.yellow);
+    this.state.renderer.showText(stageComplete, Ink.yellow);
 
     if (this.state.session.clock.secondsRemaining !== 0) {
-      this.state.renderer.backdrop.show(
-        timeBonus(this.state.renderer.hudShown.clockText()),
-        Ink.yellow,
-      );
+      this.state.renderer.showText(timeBonus(this.state.renderer.hudShown.clockText()), Ink.yellow);
     }
 
     // The bar is drawn when the lives change, as in the original. In play it already shows them; the

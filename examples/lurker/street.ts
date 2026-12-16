@@ -34,7 +34,7 @@ export function lurkerStreet(enemy: Enemy, id: number, nextId: number): Street {
           scene.pauseScrolling();
           yield scene.spawn(lurker, 'Guard lurker', fromRight);
           yield scene.waitForEnemies(lurker, 'Guard gone');
-          scene.resumeAtNextCheckpoint();
+          scene.resumeScrolling();
         },
       },
       {

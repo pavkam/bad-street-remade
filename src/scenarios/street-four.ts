@@ -67,7 +67,6 @@ export const fourthStreet = street({
         // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
         scene.resumeScrolling();
         yield scene.spawn(scalper.cast, 'Checkpoint scalper', patrolling);
-        scene.advanceCheckpoint();
       },
     },
     {
@@ -96,7 +95,7 @@ export const fourthStreet = street({
         yield scene.spawn(gorilla.cast, 'Gorilla beside the fatty');
         yield scene.spawn(fatty.cast, 'Fatty checkpoint guard');
         yield scene.waitForEnemies(fatty.cast, 'Clear the fatty');
-        scene.resumeAtNextCheckpoint();
+        scene.resumeScrolling();
       },
     },
     {

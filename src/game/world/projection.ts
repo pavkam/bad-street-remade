@@ -8,7 +8,7 @@
  * positions relative to the page wrap around after 256 units (`wrapPage`). Rows count scene lines
  * downward from the top of the playfield and wrap the same way (`wrapPage`): a sum that runs past
  * the bottom of the page comes back in at the top.
- * The picture is the renderer's: a scene column reaches it through `columnToPicture`
+ * The picture is the renderer's: world units reach it through `unitsToPicture`
  * (rendering/screen.ts), and nothing in the world knows its resolution.
  */
 

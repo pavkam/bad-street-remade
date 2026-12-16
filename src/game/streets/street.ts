@@ -22,6 +22,12 @@ export interface StreetStrikes {
 export interface Checkpoint {
   /** Where along the street the first visible column lies, as a percent of its length; the opening is 0. */
   readonly at?: number;
+  /**
+   * The part of the street's picture this restart point redraws over the opening: the name of an
+   * entry of its manifest that has a patch (assets/graphics/panoramas). Without one the picture is
+   * the opening as it is.
+   */
+  readonly patch?: string;
   /** Seconds taken off the street's time limit when a stage starts at this restart point. */
   readonly timePenaltySeconds?: number;
   /** Where the end gate holds the picture when it is not the street's end, as a percent of its length. */
@@ -41,11 +47,8 @@ export interface Street {
    * 3 an update instead of 2), so a running jump carries less far. It does not touch enemies.
    */
   readonly fastMomentum?: boolean;
-  /**
-   * The strikes the player has here; undefined on a street where the attack buttons only recover
-   * or react (the startup street). Stated on every street, so that one cannot be left out by mistake.
-   */
-  readonly strikes: StreetStrikes | undefined;
+  /** The strikes the player has here. */
+  readonly strikes: StreetStrikes;
   /** The picture it draws (its name under assets/graphics/panoramas); its width is the street's length. */
   readonly panorama: string;
   /** Its restart points in the order the player earns them; the first is the opening. */
@@ -82,25 +85,6 @@ export function restartAt(
 /** The longest time limit the clock panel can show: all its digit cells at nine. */
 const LONGEST_TIME_LIMIT_SECONDS = DECIMAL_BASE ** hudLayout.timer.digits - 1;
 
-/** Street zero precedes the first playable street; it is never entered. */
-const STARTUP_STREET = {
-  id: 0,
-  nextId: 1,
-  timeLimitSeconds: 0,
-  enemyReach: 0,
-  fastMomentum: false,
-  strikes: undefined,
-  // The street before the first has no picture of its own, so it names the first's.
-  panorama: 'grey-stoops',
-  checkpoints: [
-    {
-      *play() {
-        // Never played: the stage starts at a street of the list.
-      },
-    },
-  ],
-} as const satisfies Street;
-
 /**
  * A street as its author states it. Throws a RangeError for a street whose time limit the clock
  * cannot count or the panel cannot show.
@@ -123,10 +107,6 @@ export function street(spec: Street): Street {
 
 /** The street with this id among `streets`. Progression is each street's `nextId`. */
 export function streetById(streets: readonly Street[], id: number): Street {
-  if (id === STARTUP_STREET.id) {
-    return STARTUP_STREET;
-  }
-
   const found = streets.find((candidate) => candidate.id === id);
 
   if (!found) {

@@ -3,6 +3,7 @@ import { EntityKind } from '../../../dist/game/entities/kinds.js';
 // Serves session-residue.json: scores, names, stage clock and menu state as the original stored them (via adapters/session-probe.mjs).
 import { variantAt } from '../../adapters/recorded/recorded-variants.mjs';
 import { createHash } from 'node:crypto';
+import { RECORDED_STREETS } from '../../adapters/recorded/recorded-streets.mjs';
 import { GameComponents } from '../../../dist/game/components.js';
 import { visibleCells } from '../../adapters/recorded/visible-cells.mjs';
 import { planeWithHud } from '../../adapters/recorded/planes-of-hud.mjs';
@@ -47,7 +48,7 @@ function stageNumbers() {
 
   for (let number = 0; number < 100; number++) {
     for (const variant of [0, 3, 7, 10]) {
-      const game = new GameComponents();
+      const game = new GameComponents(undefined, { streets: RECORDED_STREETS });
       const { active } = game.session;
 
       active.streetId = variant;
