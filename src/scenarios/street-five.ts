@@ -1,11 +1,11 @@
-import { basketBaller } from '../game/actors/basket-baller/spawn.js';
+import { basketBaller } from '../game/actors/basket-baller/basket-baller.js';
 import { POSTER_WALLS } from './sceneries.js';
-import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { bulldog } from '../game/actors/bulldog/bulldog.js';
 import { fatty } from '../game/actors/fatty/fatty.js';
-import { granny } from '../game/actors/granny/spawn.js';
+import { granny } from '../game/actors/granny/granny.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
-import { motorcyclist } from '../game/actors/motorcyclist/spawn.js';
-import { scalper } from '../game/actors/scalper/spawn.js';
+import { motorcyclist } from '../game/actors/motorcyclist/motorcyclist.js';
+import { scalper } from '../game/actors/scalper/scalper.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -58,41 +58,41 @@ const opening: Stretch = function* (scene) {
   yield scene.waitForEnemies(mafioso.cast, 'Clear the mafiosi', fromRight);
   // The scalper arrives after scrolling resumes, and only then is the checkpoint earned.
   scene.resumeScrolling();
-  yield scene.spawn(scalper, 'Checkpoint scalper');
+  yield scene.spawn(scalper.cast, 'Checkpoint scalper');
   scene.advanceCheckpoint();
 };
 
 const secondEncounter: Stretch = function* (scene) {
-  yield scene.spawn(granny, 'Checkpoint granny', fromLeft);
+  yield scene.spawn(granny.cast, 'Checkpoint granny', fromLeft);
   do {
     yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.bulldogAndRepeatedMafiosi));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(bulldog, 'Bulldog');
+  yield scene.spawn(bulldog.cast, 'Bulldog');
   do {
     yield scene.spawn(mafioso.cast, 'Repeated mafioso wave', repeatedFromRight);
   } while (yield scene.repeatThrough(landmarks.basketBallerFight));
 
-  yield* fightCheckpointGuard(scene, basketBaller, {
+  yield* fightCheckpointGuard(scene, basketBaller.cast, {
     guard: 'Basket baller checkpoint guard',
     cleared: 'Clear the basket baller',
   });
   // Stragglers time out and a scalper follows before the checkpoint is earned.
   scene.resumeScrolling();
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(scalper, 'Checkpoint scalper');
+  yield scene.spawn(scalper.cast, 'Checkpoint scalper');
   scene.advanceCheckpoint();
 };
 
 const finalEncounter: Stretch = function* (scene) {
-  yield scene.spawn(granny, 'Final granny', fromLeft);
+  yield scene.spawn(granny.cast, 'Final granny', fromLeft);
   do {
     yield scene.spawn(mafioso.cast, 'Slow mafioso wave', slowFromRight);
   } while (yield scene.repeatThrough(landmarks.motorcyclistFinale));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(motorcyclist, 'Final motorcyclist');
+  yield scene.spawn(motorcyclist.cast, 'Final motorcyclist');
 };
 
 export function* playFifthStreet(

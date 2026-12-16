@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { makeLurker } from '../../dist/examples/lurker/lurker.js';
+import { lurker } from '../../dist/examples/lurker/lurker.js';
 import { readPictureFolder } from '../../tools/picture-folder.mjs';
 import { readSoundFolder } from '../../tools/sound-folder.mjs';
 
@@ -8,4 +8,12 @@ const folder = (name) => fileURLToPath(new URL(`../../examples/lurker/${name}`, 
 
 export const lurkerPictures = await readPictureFolder(folder('pictures'));
 export const lurkerSounds = await readSoundFolder(folder('sounds'));
-export const lurkers = makeLurker(lurkerPictures, lurkerSounds);
+export const lurkers = lurker.family(lurkerPictures, lurkerSounds);
+
+// The ids the Lurker's tests ask for.
+export const LURKER_KIND = lurker.name;
+export const LURKER_PRESET = lurker.name;
+export const PEBBLE_KIND = 'pebble';
+export const POUNCE_HIT = 'pounce';
+export const POUNCE_CUE = 'lurker-pounce';
+export { lurker };

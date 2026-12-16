@@ -1,9 +1,9 @@
-import { bulldog } from '../game/actors/bulldog/spawn.js';
+import { bulldog } from '../game/actors/bulldog/bulldog.js';
 import { PARK_FENCE } from './sceneries.js';
-import { granny } from '../game/actors/granny/spawn.js';
-import { karateGuy } from '../game/actors/karate/spawn.js';
+import { granny } from '../game/actors/granny/granny.js';
+import { karateGuy } from '../game/actors/karate/karate.js';
 import { mafioso } from '../game/actors/mafioso/mafioso.js';
-import { scalper } from '../game/actors/scalper/spawn.js';
+import { scalper } from '../game/actors/scalper/scalper.js';
 import { fightCheckpointGuard } from './checkpoint-fight.js';
 import { GREEN_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
@@ -55,13 +55,13 @@ const opening: Stretch = function* (scene) {
   yield scene.spawn(mafioso.cast, 'First rushing mafioso', rushFromRight);
   yield scene.spawn(mafioso.cast, 'Second rushing mafioso', rushFromLeft);
   yield* arriveAt(scene, landmarks.scalperPair);
-  yield scene.spawn(scalper, 'Scalper');
+  yield scene.spawn(scalper.cast, 'Scalper');
   yield scene.spawn(mafioso.cast, 'Scalper escort', rushFromRight);
   yield* arriveAt(scene, landmarks.grannyPatrol);
   yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
-  yield scene.spawn(granny, 'Granny with patrol', fromRight);
+  yield scene.spawn(granny.cast, 'Granny with patrol', fromRight);
   yield* arriveAt(scene, landmarks.returningGranny);
-  yield scene.spawn(granny, 'Returning granny', fromLeft);
+  yield scene.spawn(granny.cast, 'Returning granny', fromLeft);
   yield scene.spawn(mafioso.cast, 'Granny escort', fromRight);
   yield* arriveAt(scene, landmarks.checkpointGuards);
   scene.pauseScrolling();
@@ -74,20 +74,20 @@ const opening: Stretch = function* (scene) {
 /** From the first checkpoint to the karate fight. */
 const secondEncounter: Stretch = function* (scene) {
   yield scene.spawn(mafioso.cast, 'Checkpoint rush', rushFromRight);
-  yield scene.spawn(bulldog, 'Bulldog');
+  yield scene.spawn(bulldog.cast, 'Bulldog');
   yield* arriveAt(scene, landmarks.bulldogPatrol);
   yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
-  yield scene.spawn(bulldog, 'Patrol bulldog');
-  yield* arriveAt(scene, landmarks.rushingMafioso, bulldog);
+  yield scene.spawn(bulldog.cast, 'Patrol bulldog');
+  yield* arriveAt(scene, landmarks.rushingMafioso, bulldog.cast);
   yield scene.spawn(mafioso.cast, 'Rushing mafioso', slowFromRight);
   yield* arriveAt(scene, landmarks.grannyPair);
-  yield scene.spawn(granny, 'Granny', fromRight);
+  yield scene.spawn(granny.cast, 'Granny', fromRight);
   yield scene.spawn(mafioso.cast, 'Granny escort', patrolFromRight);
   yield* arriveAt(scene, landmarks.scalperAndBulldog);
-  yield scene.spawn(scalper, 'Scalper');
-  yield scene.spawn(bulldog, 'Bulldog with scalper');
-  yield* arriveAt(scene, landmarks.karateFight, bulldog);
-  yield* fightCheckpointGuard(scene, karateGuy, {
+  yield scene.spawn(scalper.cast, 'Scalper');
+  yield scene.spawn(bulldog.cast, 'Bulldog with scalper');
+  yield* arriveAt(scene, landmarks.karateFight, bulldog.cast);
+  yield* fightCheckpointGuard(scene, karateGuy.cast, {
     guard: 'Karate checkpoint guard',
     cleared: 'Clear the karate guy',
   });
@@ -99,14 +99,14 @@ const finalEncounter: Stretch = function* (scene) {
   scene.triggerEnemyTimeouts();
   yield scene.spawn(mafioso.cast, 'First mafioso', fromRight);
   yield scene.spawn(mafioso.cast, 'Slow approach', slowFromLeft);
-  yield scene.spawn(granny, 'Granny', fromLeft);
+  yield scene.spawn(granny.cast, 'Granny', fromLeft);
   do {
     yield scene.spawn(mafioso.cast, 'Mafioso wave', rushFromRight);
   } while (yield scene.repeatThrough(landmarks.finalKarateGuy));
 
   scene.triggerEnemyTimeouts();
-  yield scene.spawn(granny, 'Returning granny', fromLeft);
-  yield scene.spawn(karateGuy, 'Final karate guy');
+  yield scene.spawn(granny.cast, 'Returning granny', fromLeft);
+  yield scene.spawn(karateGuy.cast, 'Final karate guy');
 };
 
 export function* playThirdStreet(

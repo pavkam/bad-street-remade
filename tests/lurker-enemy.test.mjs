@@ -7,13 +7,18 @@ import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
 import { lurkerStreetScenario } from '../dist/examples/lurker/street.js';
-import { LURKER_KIND, LURKER_PRESET, PEBBLE_KIND } from '../dist/examples/lurker/lurker.js';
-import { lurkers } from './adapters/lurker-family.mjs';
+import {
+  lurker,
+  LURKER_KIND,
+  LURKER_PRESET,
+  lurkers,
+  PEBBLE_KIND,
+} from './adapters/lurker-family.mjs';
 import { startCast, startStreet } from './adapters/play-stage.mjs';
 import { enterAuthoredStreet, runSession } from './adapters/street-game-fixture.mjs';
 
 const families = [...FAMILIES, lurkers];
-const scenario = lurkerStreetScenario(lurkers, 11, 1);
+const scenario = lurkerStreetScenario(lurker, 11, 1);
 const streets = new StreetRegistry([
   ...ORIGINAL_SCENARIOS.map((original) =>
     original.definition === tenthStreet

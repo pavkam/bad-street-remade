@@ -2,8 +2,6 @@
 // restart points, a palette of its own, a ninety-second limit, and the Lurker (lurker.ts) as its
 // cast. Where it stands in the order is the caller's: a test puts it eleventh, the page first.
 import { mafioso } from 'badstr/game/actors/mafioso/mafioso.js';
-import type { ActorFamily } from 'badstr/game/actors/families.js';
-import type { EnemyCast } from 'badstr/game/entities/entry.js';
 import { Ink } from 'badstr/game/rendering/palette.js';
 import type { StreetPalette } from 'badstr/game/streets/appearance.js';
 import type {
@@ -22,7 +20,7 @@ import {
   rushFromRight,
   type Stretch,
 } from 'badstr/scenarios/street-beats.js';
-import { LURKER_PRESET } from './lurker.js';
+import type { Enemy } from 'badstr/game/actors/enemy.js';
 
 export type LurkerStreetEntry = Extract<StreetCheckpoint, 'opening' | 'second-encounter'>;
 
@@ -54,38 +52,26 @@ const landmarks = {
 } as const satisfies Record<string, StreetLandmark>;
 
 /** The street's scenario, for a Lurker family (the pictures it needs are decoded by the caller). */
-export function lurkerStreetScenario(
-  lurkers: ActorFamily,
-  id: number,
-  nextId: number,
-): StreetScenario {
-  const spawn = lurkers.spawns[LURKER_PRESET];
-
-  if (spawn === undefined) {
-    throw new Error('The family has no lurker preset');
-  }
-
-  const lurker: EnemyCast = { entries: { right: spawn } };
-
+export function lurkerStreetScenario(lurker: Enemy, id: number, nextId: number): StreetScenario {
   const opening: Stretch = function* (scene) {
-    yield scene.spawn(lurker, 'Lone lurker', fromRight);
+    yield scene.spawn(lurker.cast, 'Lone lurker', fromRight);
     yield* arriveAt(scene, landmarks.first);
-    yield scene.spawn(lurker, 'First lurker', fromRight);
+    yield scene.spawn(lurker.cast, 'First lurker', fromRight);
     yield scene.spawn(mafioso.cast, 'Escort', rushFromRight);
     yield* arriveAt(scene, landmarks.second);
-    yield scene.spawn(lurker, 'Second pair lurker', fromRight);
+    yield scene.spawn(lurker.cast, 'Second pair lurker', fromRight);
     yield* arriveAt(scene, landmarks.restartFight);
     scene.pauseScrolling();
-    yield scene.spawn(lurker, 'Guard lurker', fromRight);
-    yield scene.waitForEnemies(lurker, 'Guard gone');
+    yield scene.spawn(lurker.cast, 'Guard lurker', fromRight);
+    yield scene.waitForEnemies(lurker.cast, 'Guard gone');
     scene.resumeAtNextCheckpoint();
   };
 
   const secondEncounter: Stretch = function* (scene) {
-    yield scene.spawn(lurker, 'Late lurker', fromRight);
+    yield scene.spawn(lurker.cast, 'Late lurker', fromRight);
     yield scene.spawn(mafioso.cast, 'Late mafioso', rushFromRight);
     yield* arriveAt(scene, landmarks.last);
-    yield scene.spawn(lurker, 'Last lurker', fromRight);
+    yield scene.spawn(lurker.cast, 'Last lurker', fromRight);
   };
 
   return {

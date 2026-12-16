@@ -7,7 +7,7 @@ import { StreetRegistry } from '../dist/game/streets/registry.js';
 import { ORIGINAL_SCENARIOS } from '../dist/scenarios/original-streets.js';
 import { STREET_DEFINITIONS } from './adapters/shipped.mjs';
 import { GameComponents } from '../dist/game/components.js';
-import { granny } from '../dist/game/actors/granny/spawn.js';
+import { granny } from '../dist/game/actors/granny/granny.js';
 import { mafioso } from '../dist/game/actors/mafioso/mafioso.js';
 import { sixthStreet } from '../dist/scenarios/street-six.js';
 import { tenthStreet } from '../dist/scenarios/street-ten.js';
@@ -38,7 +38,7 @@ function* playSyntheticStreet(scene) {
     from: 'left',
     behavior: SpawnBehavior.FastApproach,
   });
-  yield scene.spawn(granny, 'Granny', { from: 'right' });
+  yield scene.spawn(granny.cast, 'Granny', { from: 'right' });
   scene.triggerEnemyTimeouts();
 }
 
