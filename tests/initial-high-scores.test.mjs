@@ -3,7 +3,7 @@ import test from 'node:test';
 import { GameComponents } from '../dist/game/components.js';
 import { scoreFromPoints } from '../dist/game/session/score-value.js';
 
-// The table a new game starts with, as stored before it moved into session/high-scores.ts.
+// The table a new game starts with, as stored before it moved into session/high-score-table.ts.
 const EXPECTED = [
   ['AMB', 9820],
   ['NSB', 9780],
@@ -15,15 +15,14 @@ const EXPECTED = [
   ['DAV', 5760],
   ['BSB', 2250],
   ['WIL', 1730],
-  ['   ', 0],
 ];
 
-test('a new game starts with the original high-score table, best first, ending in an empty row', () => {
-  const { entries } = new GameComponents().highScores;
+test('a new game starts with the original high-score table, best first', () => {
+  const { rows } = new GameComponents().highScores.table;
 
   assert.deepEqual(
-    entries,
+    rows,
     EXPECTED.map(([name, points]) => ({ name, score: scoreFromPoints(points) })),
   );
-  assert.deepEqual(Object.keys(entries[0]), ['score', 'name']);
+  assert.deepEqual(Object.keys(rows[0]), ['score', 'name']);
 });
