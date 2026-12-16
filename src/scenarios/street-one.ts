@@ -1,7 +1,7 @@
 import { bulldog } from '../game/actors/bulldog/spawn.js';
 import { GREY_STOOPS } from './sceneries.js';
 import { granny } from '../game/actors/granny/spawn.js';
-import { mafioso } from '../game/actors/mafioso/spawn.js';
+import { mafioso } from '../game/actors/mafioso/mafioso.js';
 import { DEFAULT_STREET_PALETTE } from '../game/streets/appearance.js';
 import type { StreetDefinition, StreetLandmark } from '../game/streets/definition.js';
 import type { EncounterScene } from '../game/streets/encounter.js';
@@ -44,31 +44,31 @@ const landmarks = {
 } as const satisfies Record<string, StreetLandmark>;
 
 const opening: Stretch = function* (scene) {
-  yield scene.spawn(mafioso, 'First opponent', fromRight);
+  yield scene.spawn(mafioso.cast, 'First opponent', fromRight);
   yield scene.waitPast(landmarks.reinforcements);
-  yield scene.spawn(mafioso, 'Reinforcement', fromRight);
+  yield scene.spawn(mafioso.cast, 'Reinforcement', fromRight);
   yield* arriveAt(scene, landmarks.grannyPair);
-  yield scene.spawn(mafioso, 'Mafioso with granny', fromRight);
+  yield scene.spawn(mafioso.cast, 'Mafioso with granny', fromRight);
   yield scene.spawn(granny, 'Granny', fromRight);
   yield* arriveAt(scene, landmarks.patrol);
-  yield scene.spawn(mafioso, 'Patrol', patrolFromRight);
+  yield scene.spawn(mafioso.cast, 'Patrol', patrolFromRight);
   yield* arriveAt(scene, landmarks.checkpointFight);
   scene.pauseScrolling();
-  yield scene.spawn(mafioso, 'Checkpoint guard', rushFromRight);
-  yield scene.waitForEnemies(mafioso, 'Clear the checkpoint', fromRight);
+  yield scene.spawn(mafioso.cast, 'Checkpoint guard', rushFromRight);
+  yield scene.waitForEnemies(mafioso.cast, 'Clear the checkpoint', fromRight);
   scene.resumeAtNextCheckpoint();
 };
 
 const secondEncounter: Stretch = function* (scene) {
-  yield scene.spawn(mafioso, 'First opponent after checkpoint', fromRight);
+  yield scene.spawn(mafioso.cast, 'First opponent after checkpoint', fromRight);
   yield scene.waitPast(landmarks.returningPatrol);
-  yield scene.spawn(mafioso, 'Returning patrol', patrolFromLeft);
+  yield scene.spawn(mafioso.cast, 'Returning patrol', patrolFromLeft);
   yield* arriveAt(scene, landmarks.finalWave);
   yield scene.spawn(granny, 'Granny with bulldog', fromLeft);
-  yield scene.spawn(mafioso, 'Mafioso with bulldog', fromRight);
+  yield scene.spawn(mafioso.cast, 'Mafioso with bulldog', fromRight);
   yield scene.spawn(bulldog, 'Bulldog');
   yield scene.waitForEnemies(bulldog, 'Clear the bulldog');
-  yield scene.spawn(mafioso, 'Last opponent', slowFromRight);
+  yield scene.spawn(mafioso.cast, 'Last opponent', slowFromRight);
 };
 
 export function* playFirstStreet(

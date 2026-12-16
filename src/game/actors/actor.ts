@@ -29,7 +29,7 @@ import {
   Interruption,
   LinkedState,
   sameIdentity,
-  type SpawnBehavior,
+  SpawnBehavior,
 } from './action.js';
 import type { SoundCueId } from '../audio/sound-cues.js';
 import { EXIT_BAND_END_X, EXIT_BAND_START_X, isLeftOf } from '../world/playfield.js';
@@ -121,6 +121,12 @@ export abstract class Actor extends ActorEngine {
    */
   protected readonly starts: Starts = {};
 
+  /**
+   * The script of an actor with one way of entering: it is the start named `default`, so an actor
+   * that writes `*begin()` has no `starts` to list. (Several ways to enter are `starts`.)
+   */
+  protected begin?(): ActorSequence;
+
   /** Whether the player cannot lift this kind: he strains against it and collapses, and it shakes off a transformation. */
   readonly tooHeavyToLift: boolean = false;
 
@@ -129,7 +135,12 @@ export abstract class Actor extends ActorEngine {
 
   /** Selects the start `mode` names; a name the actor does not list stops (`unknownStart`). */
   override initialBehavior(mode: SpawnBehavior): ActionSelection {
-    const start = Object.hasOwn(this.starts, mode) ? this.starts[mode] : undefined;
+    const begin = this.begin?.bind(this);
+    const start = Object.hasOwn(this.starts, mode)
+      ? this.starts[mode]
+      : mode === SpawnBehavior.Default
+        ? begin
+        : undefined;
 
     if (start === undefined) {
       return this.unknownStart(mode);
