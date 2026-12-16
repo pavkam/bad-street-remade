@@ -1,4 +1,4 @@
-import { asSigned, requiredNamed } from '../encoding.js';
+import { requiredNamed } from '../encoding.js';
 import { ArtworkVariant, type AssetVariantDefinition } from '../entities/artwork-rules.js';
 import type { InteractionId } from './interactions.js';
 import { poseOf } from './pose-ref.js';
@@ -205,6 +205,7 @@ export abstract class Actor extends ActorEngine {
   }
 
   nudge(delta: number): void {
+    // A byte, see `Blow.strikerAnchorX`.
     this.state.horizontalDelta = wrapStep(
       this.state.horizontalDelta + (this.state.direction === ActorDirection.Right ? delta : -delta),
     );
@@ -246,6 +247,7 @@ export abstract class Actor extends ActorEngine {
         // Faces the linked actor, or the point a fixed distance ahead of it (its bearing): it faces
         // left unless it is left of that place on the ring (`isLeftOf`).
         const linked = linkedOf(state);
+        // A bearing past the world's end aims at the other end of the ring.
         const targetX =
           mode === 'linked-bearing'
             ? worldCoordinate(
@@ -287,13 +289,15 @@ export abstract class Actor extends ActorEngine {
 
     created.facing = facing;
     created.seen.facing = facing;
+    // Facing left, the thrown thing is placed from the thrower's far edge back to its own far edge.
     const offset =
       facing === Facing.Right
         ? spawn.xOffset
-        : wrapPage(heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width);
-    const signed = asSigned(offset);
+        : heldArtwork(this.state).width - spawn.xOffset - heldArtwork(created).width;
 
-    created.x = worldCoordinate(this.state.x + signed);
+    // The thrown thing appears across the world's seam when its thrower stands within reach of it.
+    created.x = worldCoordinate(this.state.x + offset);
+    // Rows count down the page: one thrown from the bottom row appears at the top (as the ball does, below).
     created.y = wrapPage(this.state.y + spawn.yOffset);
     this.game.actors.of(created).control.linkedIdentity =
       this.control.lastSelection?.identity ?? null;
@@ -320,6 +324,7 @@ export abstract class Actor extends ActorEngine {
 
     linked.blow.direction = this.state.direction;
     linked.blow.anchorShift = interaction.anchor ?? undefined;
+    // A byte, see `Blow.strikerAnchorX`.
     linked.blow.strikerAnchorX = wrapPage(this.state.x);
     this.game.actors.of(linked).requestImpact(definition.action);
     linked.blow.by = definition;
